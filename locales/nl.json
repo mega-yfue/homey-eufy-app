@@ -1,19 +1,13 @@
 {
   "pair": {
-    "intro": "Log in met je eufy-account. Dit hoeft maar één keer — alle eufy-apparaatcategorieën gebruiken dezelfde login.",
-    "email": "E-mailadres",
-    "password": "Wachtwoord",
-    "country": "Landcode",
-    "identity_note": "Deze app logt in met een eigen apparaat-identiteit en logt je telefoon dus niet uit de eufy-app.",
-    "sign_in": "Inloggen",
-    "submit": "Doorgaan",
-    "busy": "Bezig met inloggen…",
+    "captcha_title": "Verificatieafbeelding",
     "captcha_intro": "eufy vraagt om een verificatieafbeelding. Typ de tekens die je ziet.",
     "captcha_label": "Tekens",
-    "code": "Verificatiecode"
+    "submit": "Doorgaan"
   },
   "error": {
     "not_signed_in": "Niet ingelogd bij eufy. Repareer dit apparaat om opnieuw in te loggen.",
+    "sign_in_failed": "Inloggen bij eufy is mislukt. Controleer je e-mailadres en wachtwoord.",
     "unreachable": "Dit apparaat is niet bereikbaar."
   }
 }

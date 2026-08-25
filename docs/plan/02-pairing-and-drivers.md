@@ -84,43 +84,40 @@ Two things this must get right — and the first is the opposite of what the bri
 
 ## The pair session
 
-One login for the whole app; each tile filters the same device list.
+Homey's own view templates do the work — `login_credentials`, `loading`, `pincode`, `list_devices`,
+`add_devices`, `done`. Only the captcha has no template, so it is the single custom view.
+
+An earlier draft hand-wrote the credentials, captcha and 2FA screens as one custom view. That was a
+mistake twice over: it rendered blank when its `data-i18n` lookups did not resolve, and a custom view
+with a `navigation.next` gets Homey's own Continue button, so the flow could be walked straight past
+an empty page. Templates bring their own layout, translations and validation.
+
+The flow is a **router**, not a straight line, because a sign-in can demand a captcha, a 2FA code,
+both, or neither:
 
 ```
-┌──────────────┐   already authenticated?   ┌──────────────┐   ┌─────────────┐
-│  (tile tap)  │ ─────────── yes ─────────► │ list_devices │ ─►│ add_devices │
-└──────┬───────┘                            └──────────────┘   └─────────────┘
-       │ no
-       ▼
-┌──────────────┐    ┌─────────┐    ┌──────────┐
-│  login_eufy  │ ─► │ captcha │ ─► │   2fa    │ ──► (list_devices)
-└──────────────┘    └─────────┘    └──────────┘
-      (custom credentials view)  (both conditional)
+login_credentials ──► loading ──┬──► captcha ──┐
+                        ▲       ├──► pincode ──┤
+                        └───────┴──────────────┘
+                                └──► list_devices ──► add_devices   (pair)
+                                └──► done                           (repair)
 ```
 
-- **`login_eufy`** — a custom view, not the `login_credentials` template, because the eufy flow needs
-  a country selector alongside e-mail and password, and needs to hand back a challenge rather than a
-  boolean.
-- **`captcha`** — a custom view showing the challenge image the SDK returns as a data URI, with a
-  "new image" affordance mapped to the SDK's re-trigger.
-- **`2fa`** — the `pincode` template fits; the SDK reports which method was used so the copy can say
-  where the code went.
-- **`list_devices`** — the standard template. Entries are built from `describe()`:
+`loading` is the only view that decides where to go, and it decides from the session state alone —
+one pure function, `nextPairView(state, mode)`, which is unit-tested against the composed manifest so
+it cannot name a view the flow does not ship. Every challenge view returns to it. The alternative,
+branching inside each view's navigation, spreads one decision across six files.
 
-  ```js
-  {
-    name: m.name,                 // owner's device name, falling back to modelName
-    data: { sn: m.sn },           // serial: unique and immutable — never an IP
-    store: { model: m.model },    // mutable/derived facts live here
-    capabilities: mapCapabilities(dev),   // derived per device — see 03
-  }
-  ```
+An already-signed-in app skips `login_credentials` entirely, so adding a second device costs no
+sign-in.
 
-  Filtered to the tile's category, and **devices already paired are excluded**, which the old app
-  did not do and which generates a steady trickle of duplicate-device support questions.
+**There is no country field.** The SDK discovers the account's region shard itself
+(`estimate_domain`) and treats a country code only as the starting hint, defaulting to `US`. The old
+app asked users to pick a region; they no longer have to, and getting it wrong is no longer possible.
 
-- **Repair** re-runs `login_eufy` → `captcha` → `2fa` only. Repair exists for the case that actually
-  happens: the account session was invalidated and needs new credentials or a fresh code.
+The captcha view writes every string as literal English in the markup and only **upgrades** it when a
+translation resolves. A blank screen is the worst possible failure for a view the user must act on,
+and that is exactly what the hand-rolled version produced.
 
 ## The account warning that does NOT have to stay
 

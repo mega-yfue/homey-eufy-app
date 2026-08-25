@@ -1,19 +1,13 @@
 {
   "pair": {
-    "intro": "Sign in with your eufy account. You only need to do this once — every eufy device category will use the same sign-in.",
-    "email": "E-mail address",
-    "password": "Password",
-    "country": "Country code",
-    "identity_note": "This app signs in with its own device identity, so it will not sign your phone out of the eufy app.",
-    "sign_in": "Sign in",
-    "submit": "Continue",
-    "busy": "Signing in…",
+    "captcha_title": "Verification image",
     "captcha_intro": "eufy asked for a verification image. Type the characters you see.",
     "captcha_label": "Characters",
-    "code": "Verification code"
+    "submit": "Continue"
   },
   "error": {
     "not_signed_in": "Not signed in to eufy. Repair this device to sign in again.",
+    "sign_in_failed": "Could not sign in to eufy. Check your e-mail address and password.",
     "unreachable": "This device could not be reached."
   }
 }

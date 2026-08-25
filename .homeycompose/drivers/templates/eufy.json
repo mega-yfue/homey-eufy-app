@@ -6,9 +6,60 @@
   "connectivity": ["cloud"],
   "platforms": ["local"],
   "pair": [
-    { "id": "login_eufy", "navigation": { "next": "list_devices" } },
+    {
+      "id": "login_credentials",
+      "template": "login_credentials",
+      "options": {
+        "logo": "../../../assets/icon.svg",
+        "title": { "en": "Sign in with your eufy account" },
+        "usernameLabel": { "en": "E-mail address" },
+        "usernamePlaceholder": { "en": "you@example.com" },
+        "passwordLabel": { "en": "Password" }
+      },
+      "navigation": { "next": "loading" }
+    },
+    { "id": "loading", "template": "loading" },
+    { "id": "captcha" },
+    {
+      "id": "pincode",
+      "template": "pincode",
+      "options": {
+        "title": { "en": "Two-factor verification" },
+        "hint": { "en": "Enter the verification code eufy sent you." },
+        "type": "number",
+        "length": 6
+      },
+      "navigation": { "next": "loading" }
+    },
     { "id": "list_devices", "template": "list_devices", "navigation": { "next": "add_devices" } },
     { "id": "add_devices", "template": "add_devices" }
   ],
-  "repair": [{ "id": "login_eufy" }]
+  "repair": [
+    {
+      "id": "login_credentials",
+      "template": "login_credentials",
+      "options": {
+        "logo": "../../../assets/icon.svg",
+        "title": { "en": "Sign in with your eufy account" },
+        "usernameLabel": { "en": "E-mail address" },
+        "usernamePlaceholder": { "en": "you@example.com" },
+        "passwordLabel": { "en": "Password" }
+      },
+      "navigation": { "next": "loading" }
+    },
+    { "id": "loading", "template": "loading" },
+    { "id": "captcha" },
+    {
+      "id": "pincode",
+      "template": "pincode",
+      "options": {
+        "title": { "en": "Two-factor verification" },
+        "hint": { "en": "Enter the verification code eufy sent you." },
+        "type": "number",
+        "length": 6
+      },
+      "navigation": { "next": "loading" }
+    },
+    { "id": "done", "template": "done" }
+  ]
 }
