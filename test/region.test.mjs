@@ -9,6 +9,30 @@ test('the list is read from eufy’s own published file', () => {
   assert.equal(REGION_URL, 'https://mysecurity.eufylife.com/region.json');
 });
 
+test('eufy’s real shape is parsed — { data: [{ name, phoneCode, code }] }', () => {
+  // The confirmed shape, verbatim from https://mysecurity.eufylife.com/region.json.
+  const real = {
+    data: [
+      { name: 'Netherlands', phoneCode: '31', code: 'NL' },
+      { name: 'United States', phoneCode: '1', code: 'US' },
+      { name: 'Réunion Island', phoneCode: '262', code: 'RE' },
+    ],
+  };
+  assert.deepEqual(parseRegions(real), [
+    { id: 'NL', label: 'Netherlands' },
+    { id: 'RE', label: 'Réunion Island' },
+    { id: 'US', label: 'United States' },
+  ]);
+});
+
+test('phoneCode is ignored — only the code reaches the SDK', () => {
+  // eufy's phone codes are wrong in places (Armenia carries American Samoa's), and they are for
+  // formatting a number, not for routing. Nothing downstream should ever see them.
+  const parsed = parseRegions({ data: [{ name: 'Armenia', phoneCode: '1684', code: 'AM' }] });
+  assert.deepEqual(parsed, [{ id: 'AM', label: 'Armenia' }]);
+  assert.ok(!('phoneCode' in parsed[0]));
+});
+
 test('a flat array of entries is parsed', () => {
   assert.deepEqual(
     parseRegions([{ country_code: 'NL', country_name: 'Netherlands' }, { country_code: 'US', country_name: 'United States' }]),
@@ -81,10 +105,29 @@ test('the fallback list is alphabetical and well-formed', async () => {
   for (const c of countries) assert.match(c.id, /^[A-Z]{2}$/);
 });
 
-test('the fallback list covers both server regions', () => {
+test('the fallback list is eufy’s own, captured whole', () => {
+  // 216 entries as published. If this changes, the snapshot was hand-edited rather than regenerated.
+  assert.equal(FALLBACK_COUNTRIES.length, 216);
   const ids = new Set(FALLBACK_COUNTRIES.map((c) => c.id));
-  assert.ok(ids.has('NL'), 'no European country to fall back to');
-  assert.ok(ids.has('US'), 'no non-European country to fall back to');
+  for (const id of ['NL', 'US', 'GB', 'DE', 'AU', 'JP']) assert.ok(ids.has(id), `missing ${id}`);
+});
+
+test('the snapshot reproduces eufy’s values, oddities included', () => {
+  // eufy files Palestine under BL, which is really Saint Barthélemy. It is what their cloud accepts,
+  // so "fixing" it here would be the bug — this test exists to stop someone tidying it up.
+  const byId = Object.fromEntries(FALLBACK_COUNTRIES.map((c) => [c.id, c.label]));
+  assert.equal(byId.BL, 'Palestine');
+  assert.equal(byId.CZ, 'Czech', 'eufy calls it "Czech", not "Czechia"');
+  assert.equal(byId.MK, 'Macedonia');
+});
+
+test('every snapshot entry is well-formed and unique', () => {
+  const ids = FALLBACK_COUNTRIES.map((c) => c.id);
+  assert.equal(new Set(ids).size, ids.length, 'duplicate country codes');
+  for (const c of FALLBACK_COUNTRIES) {
+    assert.match(c.id, /^[A-Z]{2}$/);
+    assert.ok(c.label && typeof c.label === 'string');
+  }
 });
 
 test('anything unusable normalises to the SDK’s own default', () => {

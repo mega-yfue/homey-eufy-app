@@ -124,9 +124,17 @@ error to explain why.
 So the country is a view of its own, ahead of the credentials — asking afterwards would be too late.
 The list is fetched at pair time from **eufy's own published region file**
 (`https://mysecurity.eufylife.com/region.json`) rather than maintained here, so it cannot drift from
-what the vendor accepts. Its shape is undocumented and can be reshaped without warning, so the parser
-is deliberately tolerant across the plausible wrappings and falls back to a short built-in list when
-the file cannot be read — an empty dropdown would leave the user with no way forward at all.
+what the vendor accepts. The shape is confirmed — `{ data: [{ name, phoneCode, code }] }`, 216
+entries — but undocumented, so the parser stays tolerant of the other plausible wrappings and treats
+`code`/`name` as the primary fields. `phoneCode` is ignored: it is for formatting a number, not for
+routing, and eufy's own values are wrong in places.
+
+`lib/region-fallback.js` is an offline capture of the same file, used only when it cannot be reached —
+an empty dropdown would leave the user with no way forward at all. It reproduces eufy's values as
+published, oddities included (Palestine is filed under `BL`, which is really Saint Barthélemy), because
+those are the codes their cloud accepts; a test pins them so nobody tidies them up. `npm run
+sync:regions` re-takes the capture, and it is deliberately not a CI gate — a stale snapshot is not a
+failure, and CI cannot always reach the vendor.
 
 Both custom views are **shared templates**, not per-driver files. Homey Compose resolves a view's
 `$template` against `.homeycompose/drivers/pair/<id>/index.html` and materialises a copy into every

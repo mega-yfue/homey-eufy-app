@@ -12,7 +12,8 @@
     "validate:publish": "homey app validate --level=publish",
     "test": "node --test test/*.test.mjs",
     "verify": "node tools/gen-capabilities.mjs --check && node tools/sync-pair-views.mjs --check && npm test && npm run validate:publish",
-    "sync:views": "node tools/sync-pair-views.mjs"
+    "sync:views": "node tools/sync-pair-views.mjs",
+    "sync:regions": "node tools/sync-regions.mjs"
   },
   "dependencies": {
     "@mega-yfue/eufy-sdk": "file:../eufy-sdk"
