@@ -120,9 +120,17 @@ are not a property at all:
   works
 - Snooze
 
-Note the SDK's WS protocol doc lists capability **action verbs** (PTZ, siren, talkback) as *not yet
-exposed* — only property writes are. Those actions are an SDK dependency, tracked in
-[06 · Roadmap](./06-roadmap.md), not something to work around here with guessed wire calls.
+These verbs come from the SDK's fluent capability API — `dev.panTilt()?.rotate(…)`,
+`dev.camera()?.snapshot()`, `dev.light()?.setBrightness(…)` — not from anywhere else. Where the SDK
+has no verb yet, the card is not written: a guessed wire call is exactly what the SDK's
+"unverified writes throw rather than guess" rule exists to prevent, and working around it here would
+put the guess in the app instead.
+
+> **The bridge is not the ceiling.** `ha-eufy-sdk-bridge`'s WS protocol doc lists action verbs, guard
+> mode writes, recording and talkback under *"Not yet exposed"*. That is **the bridge's** gap — it
+> forwards property writes and has not wired the verbs — not a statement about the SDK, whose own
+> README demonstrates `panTilt().rotate()`. Read that list as a to-do for the bridge, and check the
+> SDK directly before concluding anything is unavailable here.
 
 ## Widgets
 

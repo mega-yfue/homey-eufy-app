@@ -57,6 +57,49 @@ See [04](./04-media.md) for the recommendation.
 > naming a specific host or its stack in that repository, and `guard:consumer-agnostic` enforces it in
 > CI. "A host runtime on Node 22" and "a caller without `ffmpeg` available", not "Homey".
 
+## What comes from where
+
+The app follows **the SDK for everything the device is or does**. The old apps are a source of
+*product* judgement only — never of protocol knowledge.
+
+**From `eufy-sdk`, exclusively — device truth:**
+
+| | |
+| --- | --- |
+| Which tile a device belongs to | `describe().codec` + `capabilities` |
+| Which capabilities it gets | `device.properties` — the property manifest |
+| What they read | `getProperties()` |
+| What fires a Flow | the SDK's semantic events |
+| What a control does | the fluent capability API (`panTilt().rotate()`, `camera().snapshot()`, …) |
+| Whether a control exists at all | the SDK's verified-write flags |
+| Live media | the SDK's fMP4/CMAF egress |
+
+**From the old apps — product judgement, carried deliberately:**
+
+- The Flow **trigger vocabulary** (`personDetected`, `doorbellPress`, …), so rebuilt Flows are
+  recognisable — see [05](./05-migration.md).
+- The "use a separate eufy account" warning, which exists because of a real cloud constraint.
+- The two-image device layout: a pushed **Event** image and an on-demand **Snapshot**.
+- Per-category `deprecated: true` retirement — the Clean app already does this.
+- The 37-model driver list, used as a **coverage checklist**, not as a driver list.
+- Locales, brand colour, and `ffmpeg-binary.helper.js` as the [04](./04-media.md) fallback — the only
+  place old *code* is a candidate for reuse, and it touches no protocol.
+
+**From the old apps — nothing else. Specifically not:**
+
+Parameter ids, command frames, value polarity, property names, `PropertyName.*` constants, or any
+other wire detail. Both old apps are built on `eufy-security-client`; `eufy-sdk`'s `AGENTS.md` is
+categorical about this:
+
+> Older third-party eufy clients are **wrong** for this protocol, and a model will confidently
+> reproduce them — a borrowed *name* may be credited to a third-party project, but that is provenance
+> for a label only, never authority for behaviour.
+
+That rule binds this repository too. The old app's source is a useful record of *what users wanted*
+and *what broke*; it is not a reference for how to talk to a device. Where this plan cites old code —
+the `setVideo()` excerpt in [04](./04-media.md), for instance — it is citing a **limitation**, not a
+technique.
+
 ## Where the inspiration lands
 
 | App | What we take |
