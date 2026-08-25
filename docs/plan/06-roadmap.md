@@ -57,7 +57,6 @@ Flow action returning an image token, and no runaway P2P session after a viewer 
 
 - Drivers `vacuum`, `mower`, `light`.
 - `vacuumcleaner_state`, consumables, fan speed; room selection as an autocomplete Flow argument.
-- Verify the mower device class question from [02](./02-pairing-and-drivers.md).
 
 **Exit:** the Clean app's vacuum coverage is matched, and mowers and lights pair with capabilities
 derived from their reported properties.
@@ -99,5 +98,4 @@ Phase 6 (a published Homey app cannot depend on a git branch), not development.
 | **Homey Pro memory** under concurrent streams | Hard concurrency cap, idle teardown, one shared HTTP server, stream budget honoured. |
 | **Custom capability codegen drifts** from the SDK's property catalogue | The generator runs in CI and fails on drift, the way the SDK's own guard scripts do. |
 | **App Store review** on a first submission | First-time submissions must be complete — all icons, images and texts. Budget Phase 5 properly rather than treating assets as a footnote. |
-| **Mower class** does not exist | `other` is a working fallback; costs UI affordances only. |
 | **Real device data leaking** into the repo | The SDK's rule applies here too: no serials, P2P device ids, account ids, device names, IPs or capture files. Synthetic placeholders in every fixture, doc and commit message. |

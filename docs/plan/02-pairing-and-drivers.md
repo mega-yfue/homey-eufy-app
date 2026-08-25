@@ -14,7 +14,7 @@ are the same list — there is no separate grouping mechanism to reach for. Eigh
 | Keypads | `keypad` | `remote` | `keypad` | Security keypad |
 | Sensors | `sensor` | `sensor` | `sensor` | Entry, motion, leak, smoke, CO |
 | Robot vacuums | `vacuum` | `vacuumcleaner` | `vacuum` | RoboVac / X / S / L / G / C, Omni |
-| Lawn mowers | `mower` | `other` ⚠️ | `mower` | eufy robot mowers |
+| Lawn mowers | `mower` | `lawnmower` | `mower` | eufy robot mowers |
 | Lights | `light` | `light` | `light` | eufy smart lighting (`smart_light`) |
 
 `Codec` is a closed union in the SDK:
@@ -27,8 +27,9 @@ from codecs, plus Doorbells split out of Cameras.
 disagrees, and so does the device — a keypad arms and disarms rather than reporting a measurement,
 which is why it takes Homey's `remote` class.
 
-⚠️ **Verify before Phase 4:** Homey's device-class list must be checked for a mower/lawnmower class.
-If one exists, use it; `other` is the honest fallback and costs only the class-specific UI affordances.
+The mower class question is **resolved**: Homey ships `lawnmower` (confirmed against `homey-lib`'s
+class registry, which the CLI itself reads), so no `other` fallback is needed. `keypad` takes
+`remote`, the closest standard class for a device whose job is arming and disarming.
 
 ### Why doorbells are their own tile
 
