@@ -1,0 +1,52 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { reachability, silenceReason } from '../lib/availability.js';
+import { CODECS } from '../lib/routing.js';
+
+const HOUR = 3_600_000;
+const DAY = 24 * HOUR;
+const NOW = 1_700_000_000_000;
+
+test('a device that has never reported is treated as reachable', () => {
+  assert.equal(reachability('camera', undefined, NOW).reachable, true);
+  assert.equal(reachability('camera', NaN, NOW).reachable, true);
+});
+
+test('a battery sensor stays reachable through days of silence', () => {
+  // The case this table exists for: an entry sensor is near-silent by design. Flapping it to
+  // unavailable after an hour would train people to ignore the state entirely.
+  assert.equal(reachability('sensor', NOW - 3 * DAY, NOW).reachable, true);
+});
+
+test('a mains-powered station is called unreachable far sooner than a sensor', () => {
+  const silence = 12 * HOUR;
+  assert.equal(reachability('station', NOW - silence, NOW).reachable, false);
+  assert.equal(reachability('sensor', NOW - silence, NOW).reachable, true);
+});
+
+test('silence beyond the budget marks the device unreachable', () => {
+  const r = reachability('station', NOW - 7 * HOUR, NOW);
+  assert.equal(r.reachable, false);
+  assert.ok(r.silentMs > r.budgetMs);
+});
+
+test('a clock skew into the future does not report negative silence', () => {
+  const r = reachability('camera', NOW + HOUR, NOW);
+  assert.equal(r.silentMs, 0);
+  assert.equal(r.reachable, true);
+});
+
+test('every routable codec has an explicit budget rather than the fallback', () => {
+  const fallback = reachability('made-up-codec', NOW - 1, NOW).budgetMs;
+  for (const codec of CODECS) {
+    const b = reachability(codec, NOW - 1, NOW).budgetMs;
+    assert.equal(typeof b, 'number');
+    if (codec === 'sensor' || codec === 'keypad' || codec === 'printer') continue; // legitimately the same
+    assert.notEqual(b, fallback, `codec "${codec}" is falling through to the default budget`);
+  }
+});
+
+test('the silence reason reads in hours, then days', () => {
+  assert.match(silenceReason(7 * HOUR), /7 hours/);
+  assert.match(silenceReason(3 * DAY), /3 days/);
+});

@@ -1,0 +1,10 @@
+{
+  "type": "string",
+  "title": {
+    "en": "Snooze Time"
+  },
+  "getable": true,
+  "setable": true,
+  "uiComponent": "sensor",
+  "insights": false
+}

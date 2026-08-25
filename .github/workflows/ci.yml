@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: homey-eufy-app
+
+      # The app depends on the SDK by path while 0.1.0 is unpublished. Once it is on npm this whole
+      # step goes away and the dependency resolves normally.
+      - uses: actions/checkout@v4
+        with:
+          repository: mega-yfue/eufy-sdk
+          ref: beta-0.1.0
+          path: eufy-sdk
+          token: ${{ secrets.SDK_READ_TOKEN }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Build the SDK
+        working-directory: eufy-sdk
+        run: npm ci && npm run build
+
+      - name: Install
+        working-directory: homey-eufy-app
+        run: npm install --no-audit --no-fund
+
+      - name: Generated capabilities are in sync
+        working-directory: homey-eufy-app
+        run: node tools/gen-capabilities.mjs --check
+
+      - name: Test
+        working-directory: homey-eufy-app
+        run: npm test
+
+      - name: Validate (publish level)
+        working-directory: homey-eufy-app
+        run: npx homey app validate --level=publish

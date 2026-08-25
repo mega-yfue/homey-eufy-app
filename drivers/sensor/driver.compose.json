@@ -1,0 +1,6 @@
+{
+  "name": { "en": "Sensors" },
+  "class": "sensor",
+  "capabilities": [],
+  "$extends": ["eufy"]
+}

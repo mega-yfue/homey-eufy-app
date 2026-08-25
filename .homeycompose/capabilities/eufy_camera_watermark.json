@@ -1,0 +1,30 @@
+{
+  "type": "enum",
+  "title": {
+    "en": "Watermark"
+  },
+  "getable": true,
+  "setable": true,
+  "uiComponent": "picker",
+  "insights": false,
+  "values": [
+    {
+      "id": "0",
+      "title": {
+        "en": "Off"
+      }
+    },
+    {
+      "id": "1",
+      "title": {
+        "en": "Timestamp"
+      }
+    },
+    {
+      "id": "2",
+      "title": {
+        "en": "Timestamp + Logo"
+      }
+    }
+  ]
+}

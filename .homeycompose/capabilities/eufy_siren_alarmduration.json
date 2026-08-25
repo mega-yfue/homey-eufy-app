@@ -1,0 +1,13 @@
+{
+  "type": "number",
+  "title": {
+    "en": "Alarm Duration"
+  },
+  "getable": true,
+  "setable": true,
+  "uiComponent": "slider",
+  "insights": true,
+  "units": {
+    "en": "s"
+  }
+}

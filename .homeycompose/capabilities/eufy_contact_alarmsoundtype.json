@@ -1,0 +1,42 @@
+{
+  "type": "enum",
+  "title": {
+    "en": "Alarm Sound Type"
+  },
+  "getable": true,
+  "setable": true,
+  "uiComponent": "picker",
+  "insights": false,
+  "values": [
+    {
+      "id": "0",
+      "title": {
+        "en": "None"
+      }
+    },
+    {
+      "id": "1",
+      "title": {
+        "en": "Water"
+      }
+    },
+    {
+      "id": "2",
+      "title": {
+        "en": "Classic"
+      }
+    },
+    {
+      "id": "3",
+      "title": {
+        "en": "Light"
+      }
+    },
+    {
+      "id": "4",
+      "title": {
+        "en": "Ding"
+      }
+    }
+  ]
+}

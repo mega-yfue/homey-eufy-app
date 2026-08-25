@@ -1,0 +1,10 @@
+{
+  "type": "string",
+  "title": {
+    "en": "Mop Water"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "insights": false
+}

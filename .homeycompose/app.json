@@ -1,0 +1,26 @@
+{
+  "id": "com.eufylife",
+  "version": "0.1.0",
+  "compatibility": ">=12.9.0",
+  "sdk": 3,
+  "brandColor": "#2a6185",
+  "platforms": ["local"],
+  "name": { "en": "Eufy" },
+  "description": {
+    "en": "Cameras, doorbells, HomeBases, locks, sensors, robot vacuums, mowers and lights."
+  },
+  "category": ["security", "appliances"],
+  "permissions": [],
+  "images": {
+    "small": "/assets/images/small.png",
+    "large": "/assets/images/large.png",
+    "xlarge": "/assets/images/xlarge.png"
+  },
+  "author": { "name": "mega-yfue" },
+  "bugs": { "url": "https://github.com/mega-yfue/homey-eufy-app/issues" },
+  "source": "https://github.com/mega-yfue/homey-eufy-app",
+  "support": "https://github.com/mega-yfue/homey-eufy-app/issues",
+  "tags": {
+    "en": ["eufy", "anker", "camera", "doorbell", "homebase", "lock", "sensor", "robovac", "vacuum", "mower", "security"]
+  }
+}

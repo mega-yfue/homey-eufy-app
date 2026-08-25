@@ -1,0 +1,21 @@
+{
+  "name": "com.eufylife",
+  "version": "0.1.0",
+  "type": "module",
+  "main": "app.js",
+  "private": true,
+  "license": "Apache-2.0",
+  "scripts": {
+    "gen:capabilities": "node tools/gen-capabilities.mjs",
+    "validate": "homey app validate --level=debug",
+    "validate:publish": "homey app validate --level=publish",
+    "test": "node --test test/*.test.mjs",
+    "verify": "npm run gen:capabilities -- --check && npm test && npm run validate"
+  },
+  "dependencies": {
+    "@mega-yfue/eufy-sdk": "file:../eufy-sdk"
+  },
+  "devDependencies": {
+    "homey": "^4.4.0"
+  }
+}

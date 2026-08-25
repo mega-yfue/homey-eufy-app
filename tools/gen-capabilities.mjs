@@ -1,0 +1,126 @@
+/**
+ * Generate `.homeycompose/capabilities/*.json` from the SDK's own capability tables.
+ *
+ * Homey capability definitions are static files, so a property with no standard Homey equivalent
+ * needs one on disk. Hand-maintaining ~90 of them across nine device families is exactly the
+ * per-model drift this app exists to avoid, so they are generated from `CAPABILITY_MODULES` — the
+ * same declaration the SDK derives its own getters and setters from.
+ *
+ *   node tools/gen-capabilities.mjs           write the files
+ *   node tools/gen-capabilities.mjs --check   fail if the files are out of date (CI)
+ *
+ * Titles are derived from the property NAME, never from the SDK's `description`: those descriptions
+ * are protocol documentation and carry wire ids, model codes and verification notes that must not
+ * reach a user-facing label.
+ */
+
+import { mkdirSync, readFileSync, readdirSync, writeFileSync, rmSync, existsSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { CAPABILITY_MODULES } from '@mega-yfue/eufy-sdk';
+import { STANDARD, customIdFor, shapeOf } from '../lib/capability-map.js';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const OUT = join(ROOT, '.homeycompose', 'capabilities');
+const check = process.argv.includes('--check');
+
+/** `nightVision` → `Night Vision`; `rssi` → `RSSI`. */
+function titleOf(name) {
+  const initialisms = { rssi: 'RSSI', ai: 'AI', led: 'LED', sd: 'SD', wdr: 'WDR', iq: 'IQ', pir: 'PIR' };
+  return name
+    .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+    .split(/[\s_]+/)
+    .map((w) => initialisms[w.toLowerCase()] ?? w.charAt(0).toUpperCase() + w.slice(1))
+    .join(' ');
+}
+
+/** Homey `units` wants a translation object; the SDK gives a bare string. */
+function unitsOf(spec) {
+  return spec.unit ? { en: spec.unit } : undefined;
+}
+
+/**
+ * A percent-kind number is 0–100 with a known domain; everything else is left unbounded, because
+ * inventing a range the device does not honour makes the slider lie.
+ */
+function rangeOf(spec) {
+  if (spec.kind === 'percent') return { min: 0, max: 100, step: 1 };
+  return {};
+}
+
+function definitionFor(capability, spec) {
+  const shape = shapeOf({ type: spec.type, writable: spec.writable });
+  if (!shape) return null;
+
+  const def = {
+    type: shape.type,
+    title: { en: titleOf(spec.name) },
+    getable: true,
+    setable: Boolean(spec.writable),
+    uiComponent: shape.uiComponent,
+    insights: shape.insights && shape.type !== 'string',
+  };
+
+  const units = unitsOf(spec);
+  if (units) def.units = units;
+  if (shape.type === 'number') Object.assign(def, rangeOf(spec));
+  if (shape.type === 'enum') {
+    def.values = Object.entries(spec.enumValues ?? {}).map(([value, label]) => ({
+      id: String(value),
+      title: { en: String(label) },
+    }));
+    // An enum with no declared domain cannot be rendered as a picker.
+    if (!def.values.length) return null;
+  }
+  return def;
+}
+
+const generated = new Map();
+const skipped = [];
+
+for (const [capability, module] of Object.entries(CAPABILITY_MODULES)) {
+  for (const spec of module.properties ?? []) {
+    if (STANDARD[`${capability}.${spec.name}`]) continue; // Rule 1 covers it
+    const id = customIdFor(capability, spec.name);
+    if (generated.has(id)) continue;
+    const def = definitionFor(capability, spec);
+    if (!def) {
+      skipped.push(`${capability}.${spec.name} (${spec.type})`);
+      continue;
+    }
+    generated.set(id, def);
+  }
+}
+
+const serialise = (def) => `${JSON.stringify(def, null, 2)}\n`;
+
+if (check) {
+  const onDisk = existsSync(OUT) ? readdirSync(OUT).filter((f) => f.endsWith('.json')) : [];
+  const expected = [...generated.keys()].map((id) => `${id}.json`).sort();
+  const problems = [];
+
+  for (const f of onDisk) if (!expected.includes(f)) problems.push(`stale: ${f}`);
+  for (const id of generated.keys()) {
+    const file = join(OUT, `${id}.json`);
+    if (!existsSync(file)) {
+      problems.push(`missing: ${id}.json`);
+      continue;
+    }
+    if (readFileSync(file, 'utf8') !== serialise(generated.get(id))) problems.push(`changed: ${id}.json`);
+  }
+
+  if (problems.length) {
+    console.error('Generated capabilities are out of date. Run `npm run gen:capabilities`.\n');
+    for (const p of problems) console.error(`  ${p}`);
+    process.exit(1);
+  }
+  console.log(`capabilities up to date (${generated.size})`);
+  process.exit(0);
+}
+
+rmSync(OUT, { recursive: true, force: true });
+mkdirSync(OUT, { recursive: true });
+for (const [id, def] of generated) writeFileSync(join(OUT, `${id}.json`), serialise(def));
+
+console.log(`generated ${generated.size} capabilities`);
+if (skipped.length) console.log(`skipped ${skipped.length} unrenderable:\n  ${skipped.join('\n  ')}`);

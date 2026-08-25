@@ -1,0 +1,6 @@
+{
+  "name": { "en": "Robot vacuums" },
+  "class": "vacuumcleaner",
+  "capabilities": [],
+  "$extends": ["eufy"]
+}

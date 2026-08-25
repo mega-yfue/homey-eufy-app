@@ -1,0 +1,53 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readdirSync, readFileSync } from 'node:fs';
+import { STANDARD } from '../lib/capability-map.js';
+
+const DIR = '.homeycompose/capabilities';
+const files = readdirSync(DIR).filter((f) => f.endsWith('.json'));
+const defs = Object.fromEntries(files.map((f) => [f.replace('.json', ''), JSON.parse(readFileSync(`${DIR}/${f}`, 'utf8'))]));
+
+test('generated capabilities exist', () => {
+  assert.ok(files.length > 0);
+});
+
+test('no generated capability duplicates a standard mapping', () => {
+  const standardIds = new Set(Object.values(STANDARD).map((s) => s.id));
+  for (const id of Object.keys(defs)) {
+    assert.ok(!standardIds.has(id), `${id} is both generated and standard-mapped`);
+  }
+});
+
+test('no wire detail reaches a user-facing label', () => {
+  // The SDK's property descriptions are protocol documentation — parameter ids, model codes,
+  // verification notes. None of it belongs in a title a person reads.
+  const forbidden = /verified|param|paramType|T8\d{3}|SET_PAYLOAD|CMD_|0x[0-9a-f]+|\bch\d\b/i;
+  for (const [id, def] of Object.entries(defs)) {
+    const text = JSON.stringify(def);
+    assert.ok(!forbidden.test(text), `${id} leaks protocol detail: ${text.slice(0, 200)}`);
+  }
+});
+
+test('every generated capability is well-formed for Homey', () => {
+  for (const [id, def] of Object.entries(defs)) {
+    assert.match(id, /^eufy_[a-z0-9_]+$/, `${id} is not a safe capability id`);
+    assert.ok(['boolean', 'number', 'string', 'enum'].includes(def.type), `${id} has type ${def.type}`);
+    assert.ok(def.title?.en, `${id} has no English title`);
+    assert.equal(typeof def.getable, 'boolean');
+    assert.equal(typeof def.setable, 'boolean');
+  }
+});
+
+test('every generated enum declares its options', () => {
+  for (const [id, def] of Object.entries(defs)) {
+    if (def.type !== 'enum') continue;
+    assert.ok(Array.isArray(def.values) && def.values.length, `${id} is an enum with no values`);
+    for (const v of def.values) assert.ok(v.id !== undefined && v.title?.en, `${id} has a malformed option`);
+  }
+});
+
+test('string capabilities are not logged to Insights', () => {
+  for (const [id, def] of Object.entries(defs)) {
+    if (def.type === 'string') assert.equal(def.insights, false, `${id} charts a string`);
+  }
+});

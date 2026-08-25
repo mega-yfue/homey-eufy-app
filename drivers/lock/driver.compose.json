@@ -1,0 +1,6 @@
+{
+  "name": { "en": "Locks" },
+  "class": "lock",
+  "capabilities": [],
+  "$extends": ["eufy"]
+}

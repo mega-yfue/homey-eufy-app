@@ -1,0 +1,6 @@
+{
+  "name": { "en": "Doorbells" },
+  "class": "doorbell",
+  "capabilities": [],
+  "$extends": ["eufy"]
+}

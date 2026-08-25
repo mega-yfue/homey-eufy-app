@@ -1,0 +1,10 @@
+{
+  "type": "number",
+  "title": {
+    "en": "Hub Alarm Tone"
+  },
+  "getable": true,
+  "setable": true,
+  "uiComponent": "slider",
+  "insights": true
+}

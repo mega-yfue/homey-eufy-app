@@ -1,0 +1,16 @@
+{
+  "type": "number",
+  "title": {
+    "en": "Dingdong Volume"
+  },
+  "getable": true,
+  "setable": true,
+  "uiComponent": "slider",
+  "insights": true,
+  "units": {
+    "en": "%"
+  },
+  "min": 0,
+  "max": 100,
+  "step": 1
+}

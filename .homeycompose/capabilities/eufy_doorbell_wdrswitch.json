@@ -1,0 +1,10 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "WDR Switch"
+  },
+  "getable": true,
+  "setable": true,
+  "uiComponent": "toggle",
+  "insights": true
+}

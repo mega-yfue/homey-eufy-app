@@ -1,0 +1,13 @@
+{
+  "type": "number",
+  "title": {
+    "en": "Storage Free"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "insights": true,
+  "units": {
+    "en": "MB"
+  }
+}

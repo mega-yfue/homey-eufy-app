@@ -1,0 +1,13 @@
+{
+  "type": "number",
+  "title": {
+    "en": "Clear Time"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "insights": true,
+  "units": {
+    "en": "s"
+  }
+}

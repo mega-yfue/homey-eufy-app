@@ -1,0 +1,10 @@
+{
+  "type": "number",
+  "title": {
+    "en": "Working Mode"
+  },
+  "getable": true,
+  "setable": true,
+  "uiComponent": "slider",
+  "insights": true
+}

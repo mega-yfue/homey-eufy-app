@@ -1,0 +1,6 @@
+{
+  "name": { "en": "Cameras" },
+  "class": "camera",
+  "capabilities": [],
+  "$extends": ["eufy"]
+}

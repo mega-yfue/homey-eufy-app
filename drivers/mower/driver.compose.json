@@ -1,0 +1,6 @@
+{
+  "name": { "en": "Lawn mowers" },
+  "class": "lawnmower",
+  "capabilities": [],
+  "$extends": ["eufy"]
+}

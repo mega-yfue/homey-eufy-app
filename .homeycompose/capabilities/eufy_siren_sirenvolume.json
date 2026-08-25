@@ -1,0 +1,10 @@
+{
+  "type": "number",
+  "title": {
+    "en": "Siren Volume"
+  },
+  "getable": true,
+  "setable": true,
+  "uiComponent": "slider",
+  "insights": true
+}

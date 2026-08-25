@@ -1,0 +1,108 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { capabilitiesFor, customIdFor, resolveRead, shapeOf, STANDARD } from '../lib/capability-map.js';
+
+const read = (property, over = {}) => ({ property, type: 'number', writable: false, ...over });
+
+test('a mapped property becomes its standard Homey capability', () => {
+  const r = resolveRead('battery', read('battery'));
+  assert.equal(r.id, 'measure_battery');
+  assert.equal(r.standard, true);
+});
+
+test('an unmapped property becomes a namespaced custom capability', () => {
+  const r = resolveRead('camera', read('nightVision', { type: 'enum', writable: true }));
+  assert.equal(r.id, 'eufy_camera_nightvision');
+  assert.equal(r.standard, false);
+});
+
+test('custom ids are safe Homey identifiers', () => {
+  assert.match(customIdFor('vacuum_clean', 'lifetimeCleanArea'), /^[a-z0-9_]+$/);
+  assert.equal(customIdFor('vacuum_clean', 'lifetimeCleanArea'), 'eufy_vacuum_clean_lifetimecleanarea');
+});
+
+test('the SDK decides writability, not the mapping table', () => {
+  // `locked` is modelled as writable in the table, but the SDK says this unit cannot be written.
+  // A control that silently does nothing must not reach the user.
+  const r = resolveRead('lock', read('locked', { type: 'bool', writable: false }));
+  assert.equal(r.id, 'locked');
+  assert.equal(r.writable, false);
+});
+
+test('brightness is converted between eufy percent and Homey 0..1', () => {
+  const r = resolveRead('light', read('brightness', { writable: true }));
+  assert.equal(r.id, 'dim');
+  assert.equal(r.read(60), 0.6);
+  assert.equal(r.write(0.6), 60);
+});
+
+test('brightness conversion clamps out-of-range values instead of passing them through', () => {
+  const r = resolveRead('light', read('brightness', { writable: true }));
+  assert.equal(r.read(140), 1);
+  assert.equal(r.read(-10), 0);
+  assert.equal(r.write(1.5), 100);
+});
+
+test('microphone-on is inverted into Homey volume_mute', () => {
+  const r = resolveRead('audio', read('microphone', { type: 'bool', writable: true }));
+  assert.equal(r.id, 'volume_mute');
+  assert.equal(r.read(true), false, 'mic on means not muted');
+  assert.equal(r.write(true), false, 'muting means mic off');
+});
+
+test('guard modes with no Homey equivalent leave homealarm_state alone', () => {
+  const r = resolveRead('arming', read('armingMode', { type: 'enum', writable: true }));
+  assert.equal(r.read(0), 'armed');
+  assert.equal(r.read(1), 'partially_armed');
+  assert.equal(r.read(63), 'disarmed');
+  // schedule / geofence have no Homey equivalent; flattening them would report a wrong state.
+  assert.equal(r.read(2), undefined);
+  assert.equal(r.read(47), undefined);
+});
+
+test('a property whose type cannot be rendered is skipped, not guessed', () => {
+  assert.equal(shapeOf({ type: 'blob', writable: false }), null);
+  const out = capabilitiesFor({ details: [{ capability: 'x', reads: [read('weird', { type: 'blob' })] }] });
+  assert.deepEqual(out.capabilities, []);
+  assert.deepEqual(out.skipped, ['x.weird']);
+});
+
+test('two properties mapping to one Homey capability keep the first, not both', () => {
+  const out = capabilitiesFor({
+    details: [
+      { capability: 'battery', reads: [read('battery')] },
+      { capability: 'lock', reads: [read('battery')] },
+    ],
+  });
+  assert.deepEqual(out.capabilities, ['measure_battery']);
+  assert.equal(out.bindings.get('measure_battery').capability, 'battery');
+});
+
+test('bindings record where each capability came from', () => {
+  const out = capabilitiesFor({ details: [{ capability: 'contact', reads: [read('contact', { type: 'bool' })] }] });
+  const b = out.bindings.get('alarm_contact');
+  assert.equal(b.capability, 'contact');
+  assert.equal(b.property, 'contact');
+});
+
+test('an empty manifest yields no capabilities rather than throwing', () => {
+  assert.deepEqual(capabilitiesFor({}).capabilities, []);
+  assert.deepEqual(capabilitiesFor({ details: [] }).capabilities, []);
+});
+
+test('every standard mapping targets a real Homey system capability', async () => {
+  const { Device } = await import('homey-lib');
+  const known = Device.getCapabilities();
+  for (const [key, entry] of Object.entries(STANDARD)) {
+    assert.ok(known[entry.id], `${key} → "${entry.id}" is not a Homey system capability`);
+  }
+});
+
+test('every standard mapping that declares a write targets a setable capability', async () => {
+  const { Device } = await import('homey-lib');
+  const known = Device.getCapabilities();
+  for (const [key, entry] of Object.entries(STANDARD)) {
+    if (!entry.writable) continue;
+    assert.ok(known[entry.id].setable, `${key} → "${entry.id}" is not setable in Homey`);
+  }
+});

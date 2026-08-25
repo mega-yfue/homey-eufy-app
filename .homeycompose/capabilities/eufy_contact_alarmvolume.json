@@ -1,0 +1,10 @@
+{
+  "type": "number",
+  "title": {
+    "en": "Alarm Volume"
+  },
+  "getable": true,
+  "setable": true,
+  "uiComponent": "slider",
+  "insights": true
+}

@@ -1,0 +1,24 @@
+{
+  "type": "enum",
+  "title": {
+    "en": "Power Source"
+  },
+  "getable": true,
+  "setable": true,
+  "uiComponent": "picker",
+  "insights": false,
+  "values": [
+    {
+      "id": "0",
+      "title": {
+        "en": "Battery"
+      }
+    },
+    {
+      "id": "1",
+      "title": {
+        "en": "External Solar Panel"
+      }
+    }
+  ]
+}

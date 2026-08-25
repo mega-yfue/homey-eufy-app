@@ -1,0 +1,16 @@
+{
+  "type": "number",
+  "title": {
+    "en": "Volume"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "insights": true,
+  "units": {
+    "en": "%"
+  },
+  "min": 0,
+  "max": 100,
+  "step": 1
+}

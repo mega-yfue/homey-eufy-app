@@ -1,0 +1,30 @@
+{
+  "type": "enum",
+  "title": {
+    "en": "Night Vision"
+  },
+  "getable": true,
+  "setable": true,
+  "uiComponent": "picker",
+  "insights": false,
+  "values": [
+    {
+      "id": "0",
+      "title": {
+        "en": "Off"
+      }
+    },
+    {
+      "id": "1",
+      "title": {
+        "en": "Infrared"
+      }
+    },
+    {
+      "id": "2",
+      "title": {
+        "en": "Full Color"
+      }
+    }
+  ]
+}

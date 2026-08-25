@@ -1,0 +1,1413 @@
+{
+  "_comment": "This file is generated. Please edit .homeycompose/app.json instead.",
+  "id": "com.eufylife",
+  "version": "0.1.0",
+  "compatibility": ">=12.9.0",
+  "sdk": 3,
+  "brandColor": "#2a6185",
+  "platforms": [
+    "local"
+  ],
+  "name": {
+    "en": "Eufy"
+  },
+  "description": {
+    "en": "Cameras, doorbells, HomeBases, locks, sensors, robot vacuums, mowers and lights."
+  },
+  "category": [
+    "security",
+    "appliances"
+  ],
+  "permissions": [],
+  "images": {
+    "small": "/assets/images/small.png",
+    "large": "/assets/images/large.png",
+    "xlarge": "/assets/images/xlarge.png"
+  },
+  "author": {
+    "name": "mega-yfue"
+  },
+  "bugs": {
+    "url": "https://github.com/mega-yfue/homey-eufy-app/issues"
+  },
+  "source": "https://github.com/mega-yfue/homey-eufy-app",
+  "support": "https://github.com/mega-yfue/homey-eufy-app/issues",
+  "tags": {
+    "en": [
+      "eufy",
+      "anker",
+      "camera",
+      "doorbell",
+      "homebase",
+      "lock",
+      "sensor",
+      "robovac",
+      "vacuum",
+      "mower",
+      "security"
+    ]
+  },
+  "esm": true,
+  "drivers": [
+    {
+      "images": {
+        "small": "/drivers/camera/assets/images/small.png",
+        "large": "/drivers/camera/assets/images/large.png"
+      },
+      "connectivity": [
+        "cloud"
+      ],
+      "platforms": [
+        "local"
+      ],
+      "pair": [
+        {
+          "id": "login_eufy",
+          "navigation": {
+            "next": "list_devices"
+          }
+        },
+        {
+          "id": "list_devices",
+          "template": "list_devices",
+          "navigation": {
+            "next": "add_devices"
+          }
+        },
+        {
+          "id": "add_devices",
+          "template": "add_devices"
+        }
+      ],
+      "repair": [
+        {
+          "id": "login_eufy"
+        }
+      ],
+      "name": {
+        "en": "Cameras"
+      },
+      "class": "camera",
+      "capabilities": [],
+      "id": "camera"
+    },
+    {
+      "images": {
+        "small": "/drivers/doorbell/assets/images/small.png",
+        "large": "/drivers/doorbell/assets/images/large.png"
+      },
+      "connectivity": [
+        "cloud"
+      ],
+      "platforms": [
+        "local"
+      ],
+      "pair": [
+        {
+          "id": "login_eufy",
+          "navigation": {
+            "next": "list_devices"
+          }
+        },
+        {
+          "id": "list_devices",
+          "template": "list_devices",
+          "navigation": {
+            "next": "add_devices"
+          }
+        },
+        {
+          "id": "add_devices",
+          "template": "add_devices"
+        }
+      ],
+      "repair": [
+        {
+          "id": "login_eufy"
+        }
+      ],
+      "name": {
+        "en": "Doorbells"
+      },
+      "class": "doorbell",
+      "capabilities": [],
+      "id": "doorbell"
+    },
+    {
+      "images": {
+        "small": "/drivers/keypad/assets/images/small.png",
+        "large": "/drivers/keypad/assets/images/large.png"
+      },
+      "connectivity": [
+        "cloud"
+      ],
+      "platforms": [
+        "local"
+      ],
+      "pair": [
+        {
+          "id": "login_eufy",
+          "navigation": {
+            "next": "list_devices"
+          }
+        },
+        {
+          "id": "list_devices",
+          "template": "list_devices",
+          "navigation": {
+            "next": "add_devices"
+          }
+        },
+        {
+          "id": "add_devices",
+          "template": "add_devices"
+        }
+      ],
+      "repair": [
+        {
+          "id": "login_eufy"
+        }
+      ],
+      "name": {
+        "en": "Keypads"
+      },
+      "class": "remote",
+      "capabilities": [],
+      "id": "keypad"
+    },
+    {
+      "images": {
+        "small": "/drivers/light/assets/images/small.png",
+        "large": "/drivers/light/assets/images/large.png"
+      },
+      "connectivity": [
+        "cloud"
+      ],
+      "platforms": [
+        "local"
+      ],
+      "pair": [
+        {
+          "id": "login_eufy",
+          "navigation": {
+            "next": "list_devices"
+          }
+        },
+        {
+          "id": "list_devices",
+          "template": "list_devices",
+          "navigation": {
+            "next": "add_devices"
+          }
+        },
+        {
+          "id": "add_devices",
+          "template": "add_devices"
+        }
+      ],
+      "repair": [
+        {
+          "id": "login_eufy"
+        }
+      ],
+      "name": {
+        "en": "Lights"
+      },
+      "class": "light",
+      "capabilities": [],
+      "id": "light"
+    },
+    {
+      "images": {
+        "small": "/drivers/lock/assets/images/small.png",
+        "large": "/drivers/lock/assets/images/large.png"
+      },
+      "connectivity": [
+        "cloud"
+      ],
+      "platforms": [
+        "local"
+      ],
+      "pair": [
+        {
+          "id": "login_eufy",
+          "navigation": {
+            "next": "list_devices"
+          }
+        },
+        {
+          "id": "list_devices",
+          "template": "list_devices",
+          "navigation": {
+            "next": "add_devices"
+          }
+        },
+        {
+          "id": "add_devices",
+          "template": "add_devices"
+        }
+      ],
+      "repair": [
+        {
+          "id": "login_eufy"
+        }
+      ],
+      "name": {
+        "en": "Locks"
+      },
+      "class": "lock",
+      "capabilities": [],
+      "id": "lock"
+    },
+    {
+      "images": {
+        "small": "/drivers/mower/assets/images/small.png",
+        "large": "/drivers/mower/assets/images/large.png"
+      },
+      "connectivity": [
+        "cloud"
+      ],
+      "platforms": [
+        "local"
+      ],
+      "pair": [
+        {
+          "id": "login_eufy",
+          "navigation": {
+            "next": "list_devices"
+          }
+        },
+        {
+          "id": "list_devices",
+          "template": "list_devices",
+          "navigation": {
+            "next": "add_devices"
+          }
+        },
+        {
+          "id": "add_devices",
+          "template": "add_devices"
+        }
+      ],
+      "repair": [
+        {
+          "id": "login_eufy"
+        }
+      ],
+      "name": {
+        "en": "Lawn mowers"
+      },
+      "class": "lawnmower",
+      "capabilities": [],
+      "id": "mower"
+    },
+    {
+      "images": {
+        "small": "/drivers/sensor/assets/images/small.png",
+        "large": "/drivers/sensor/assets/images/large.png"
+      },
+      "connectivity": [
+        "cloud"
+      ],
+      "platforms": [
+        "local"
+      ],
+      "pair": [
+        {
+          "id": "login_eufy",
+          "navigation": {
+            "next": "list_devices"
+          }
+        },
+        {
+          "id": "list_devices",
+          "template": "list_devices",
+          "navigation": {
+            "next": "add_devices"
+          }
+        },
+        {
+          "id": "add_devices",
+          "template": "add_devices"
+        }
+      ],
+      "repair": [
+        {
+          "id": "login_eufy"
+        }
+      ],
+      "name": {
+        "en": "Sensors"
+      },
+      "class": "sensor",
+      "capabilities": [],
+      "id": "sensor"
+    },
+    {
+      "images": {
+        "small": "/drivers/station/assets/images/small.png",
+        "large": "/drivers/station/assets/images/large.png"
+      },
+      "connectivity": [
+        "cloud"
+      ],
+      "platforms": [
+        "local"
+      ],
+      "pair": [
+        {
+          "id": "login_eufy",
+          "navigation": {
+            "next": "list_devices"
+          }
+        },
+        {
+          "id": "list_devices",
+          "template": "list_devices",
+          "navigation": {
+            "next": "add_devices"
+          }
+        },
+        {
+          "id": "add_devices",
+          "template": "add_devices"
+        }
+      ],
+      "repair": [
+        {
+          "id": "login_eufy"
+        }
+      ],
+      "name": {
+        "en": "HomeBase & hubs"
+      },
+      "class": "homealarm",
+      "capabilities": [],
+      "id": "station"
+    },
+    {
+      "images": {
+        "small": "/drivers/vacuum/assets/images/small.png",
+        "large": "/drivers/vacuum/assets/images/large.png"
+      },
+      "connectivity": [
+        "cloud"
+      ],
+      "platforms": [
+        "local"
+      ],
+      "pair": [
+        {
+          "id": "login_eufy",
+          "navigation": {
+            "next": "list_devices"
+          }
+        },
+        {
+          "id": "list_devices",
+          "template": "list_devices",
+          "navigation": {
+            "next": "add_devices"
+          }
+        },
+        {
+          "id": "add_devices",
+          "template": "add_devices"
+        }
+      ],
+      "repair": [
+        {
+          "id": "login_eufy"
+        }
+      ],
+      "name": {
+        "en": "Robot vacuums"
+      },
+      "class": "vacuumcleaner",
+      "capabilities": [],
+      "id": "vacuum"
+    }
+  ],
+  "capabilities": {
+    "eufy_audio_audiorecording": {
+      "type": "boolean",
+      "title": {
+        "en": "Audio Recording"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "toggle",
+      "insights": true
+    },
+    "eufy_audio_speaker": {
+      "type": "boolean",
+      "title": {
+        "en": "Speaker"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "toggle",
+      "insights": true
+    },
+    "eufy_battery_batteryhealth": {
+      "type": "number",
+      "title": {
+        "en": "Battery Health"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "units": {
+        "en": "%"
+      },
+      "min": 0,
+      "max": 100,
+      "step": 1
+    },
+    "eufy_battery_batterypowerstats": {
+      "type": "string",
+      "title": {
+        "en": "Battery Power Stats"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": false
+    },
+    "eufy_battery_camerainfo": {
+      "type": "number",
+      "title": {
+        "en": "Camera Info"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true
+    },
+    "eufy_battery_powersource": {
+      "type": "enum",
+      "title": {
+        "en": "Power Source"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "picker",
+      "insights": false,
+      "values": [
+        {
+          "id": "0",
+          "title": {
+            "en": "Battery"
+          }
+        },
+        {
+          "id": "1",
+          "title": {
+            "en": "External Solar Panel"
+          }
+        }
+      ]
+    },
+    "eufy_battery_recordautostop": {
+      "type": "boolean",
+      "title": {
+        "en": "Record Auto Stop"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "toggle",
+      "insights": true
+    },
+    "eufy_battery_recordduration": {
+      "type": "number",
+      "title": {
+        "en": "Record Duration"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "slider",
+      "insights": true,
+      "units": {
+        "en": "s"
+      }
+    },
+    "eufy_battery_recordinterval": {
+      "type": "number",
+      "title": {
+        "en": "Record Interval"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "slider",
+      "insights": true,
+      "units": {
+        "en": "s"
+      }
+    },
+    "eufy_battery_solarconnected24h": {
+      "type": "boolean",
+      "title": {
+        "en": "Solar Connected24h"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true
+    },
+    "eufy_battery_solarintensity": {
+      "type": "number",
+      "title": {
+        "en": "Solar Intensity"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true
+    },
+    "eufy_battery_workingmode": {
+      "type": "number",
+      "title": {
+        "en": "Working Mode"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "slider",
+      "insights": true
+    },
+    "eufy_camera_antitheftdetection": {
+      "type": "boolean",
+      "title": {
+        "en": "Anti Theft Detection"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "toggle",
+      "insights": true
+    },
+    "eufy_camera_imageflipped": {
+      "type": "boolean",
+      "title": {
+        "en": "Image Flipped"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "toggle",
+      "insights": true
+    },
+    "eufy_camera_nightvision": {
+      "type": "enum",
+      "title": {
+        "en": "Night Vision"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "picker",
+      "insights": false,
+      "values": [
+        {
+          "id": "0",
+          "title": {
+            "en": "Off"
+          }
+        },
+        {
+          "id": "1",
+          "title": {
+            "en": "Infrared"
+          }
+        },
+        {
+          "id": "2",
+          "title": {
+            "en": "Full Color"
+          }
+        }
+      ]
+    },
+    "eufy_camera_statusled": {
+      "type": "boolean",
+      "title": {
+        "en": "Status LED"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "toggle",
+      "insights": true
+    },
+    "eufy_camera_videoquality": {
+      "type": "string",
+      "title": {
+        "en": "Video Quality"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "sensor",
+      "insights": false
+    },
+    "eufy_camera_watermark": {
+      "type": "enum",
+      "title": {
+        "en": "Watermark"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "picker",
+      "insights": false,
+      "values": [
+        {
+          "id": "0",
+          "title": {
+            "en": "Off"
+          }
+        },
+        {
+          "id": "1",
+          "title": {
+            "en": "Timestamp"
+          }
+        },
+        {
+          "id": "2",
+          "title": {
+            "en": "Timestamp + Logo"
+          }
+        }
+      ]
+    },
+    "eufy_co_lastseen": {
+      "type": "number",
+      "title": {
+        "en": "Last Seen"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true
+    },
+    "eufy_contact_alarmsoundtype": {
+      "type": "enum",
+      "title": {
+        "en": "Alarm Sound Type"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "picker",
+      "insights": false,
+      "values": [
+        {
+          "id": "0",
+          "title": {
+            "en": "None"
+          }
+        },
+        {
+          "id": "1",
+          "title": {
+            "en": "Water"
+          }
+        },
+        {
+          "id": "2",
+          "title": {
+            "en": "Classic"
+          }
+        },
+        {
+          "id": "3",
+          "title": {
+            "en": "Light"
+          }
+        },
+        {
+          "id": "4",
+          "title": {
+            "en": "Ding"
+          }
+        }
+      ]
+    },
+    "eufy_contact_alarmvolume": {
+      "type": "number",
+      "title": {
+        "en": "Alarm Volume"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "slider",
+      "insights": true
+    },
+    "eufy_contact_lastseen": {
+      "type": "number",
+      "title": {
+        "en": "Last Seen"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true
+    },
+    "eufy_doorbell_chimeswitch": {
+      "type": "boolean",
+      "title": {
+        "en": "Chime Switch"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true
+    },
+    "eufy_doorbell_dingdongringtone": {
+      "type": "number",
+      "title": {
+        "en": "Dingdong Ringtone"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "slider",
+      "insights": true
+    },
+    "eufy_doorbell_dingdongvolume": {
+      "type": "number",
+      "title": {
+        "en": "Dingdong Volume"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "slider",
+      "insights": true,
+      "units": {
+        "en": "%"
+      },
+      "min": 0,
+      "max": 100,
+      "step": 1
+    },
+    "eufy_doorbell_mechanicalchimeswitch": {
+      "type": "boolean",
+      "title": {
+        "en": "Mechanical Chime Switch"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "toggle",
+      "insights": true
+    },
+    "eufy_doorbell_notificationmode": {
+      "type": "string",
+      "title": {
+        "en": "Notification Mode"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": false
+    },
+    "eufy_doorbell_ringtonevolume": {
+      "type": "number",
+      "title": {
+        "en": "Ringtone Volume"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "slider",
+      "insights": true,
+      "units": {
+        "en": "%"
+      },
+      "min": 0,
+      "max": 100,
+      "step": 1
+    },
+    "eufy_doorbell_wdrswitch": {
+      "type": "boolean",
+      "title": {
+        "en": "WDR Switch"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "toggle",
+      "insights": true
+    },
+    "eufy_leak_lastseen": {
+      "type": "number",
+      "title": {
+        "en": "Last Seen"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true
+    },
+    "eufy_locate_locating": {
+      "type": "boolean",
+      "title": {
+        "en": "Locating"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "toggle",
+      "insights": true
+    },
+    "eufy_motion_aidetecttype": {
+      "type": "number",
+      "title": {
+        "en": "AI Detect Type"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "slider",
+      "insights": true
+    },
+    "eufy_motion_humanonlyatnight": {
+      "type": "boolean",
+      "title": {
+        "en": "Human Only At Night"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "toggle",
+      "insights": true
+    },
+    "eufy_motion_indoorsensitivity": {
+      "type": "number",
+      "title": {
+        "en": "Indoor Sensitivity"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true
+    },
+    "eufy_motion_loiteringdetection": {
+      "type": "boolean",
+      "title": {
+        "en": "Loitering Detection"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "toggle",
+      "insights": true
+    },
+    "eufy_motion_motiondetection": {
+      "type": "boolean",
+      "title": {
+        "en": "Motion Detection"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "toggle",
+      "insights": true
+    },
+    "eufy_motion_motionsensitivity": {
+      "type": "number",
+      "title": {
+        "en": "Motion Sensitivity"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true
+    },
+    "eufy_motion_pirsensitivityraw": {
+      "type": "number",
+      "title": {
+        "en": "PIR Sensitivity Raw"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true
+    },
+    "eufy_motion_sensorpirsensitivity": {
+      "type": "number",
+      "title": {
+        "en": "Sensor PIR Sensitivity"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true
+    },
+    "eufy_motion_snoozetime": {
+      "type": "string",
+      "title": {
+        "en": "Snooze Time"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "sensor",
+      "insights": false
+    },
+    "eufy_motion_solosensitivity": {
+      "type": "number",
+      "title": {
+        "en": "Solo Sensitivity"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true
+    },
+    "eufy_motion_testmode": {
+      "type": "boolean",
+      "title": {
+        "en": "Test Mode"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "toggle",
+      "insights": true
+    },
+    "eufy_person_detection_persondetection": {
+      "type": "boolean",
+      "title": {
+        "en": "Person Detection"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true
+    },
+    "eufy_ptz_panangle": {
+      "type": "number",
+      "title": {
+        "en": "Pan Angle"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "units": {
+        "en": "°"
+      }
+    },
+    "eufy_ptz_rotationspeed": {
+      "type": "number",
+      "title": {
+        "en": "Rotation Speed"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true
+    },
+    "eufy_ptz_tiltangle": {
+      "type": "number",
+      "title": {
+        "en": "Tilt Angle"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "units": {
+        "en": "°"
+      }
+    },
+    "eufy_rtsp_recordingmode": {
+      "type": "enum",
+      "title": {
+        "en": "Recording Mode"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "picker",
+      "insights": false,
+      "values": [
+        {
+          "id": "0",
+          "title": {
+            "en": "Events"
+          }
+        },
+        {
+          "id": "1",
+          "title": {
+            "en": "Continuous"
+          }
+        }
+      ]
+    },
+    "eufy_rtsp_rtspstream": {
+      "type": "boolean",
+      "title": {
+        "en": "Rtsp Stream"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "toggle",
+      "insights": true
+    },
+    "eufy_siren_alarmduration": {
+      "type": "number",
+      "title": {
+        "en": "Alarm Duration"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "slider",
+      "insights": true,
+      "units": {
+        "en": "s"
+      }
+    },
+    "eufy_siren_donotdisturb": {
+      "type": "boolean",
+      "title": {
+        "en": "Do Not Disturb"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true
+    },
+    "eufy_siren_hubalarmtone": {
+      "type": "number",
+      "title": {
+        "en": "Hub Alarm Tone"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "slider",
+      "insights": true
+    },
+    "eufy_siren_sirenvolume": {
+      "type": "number",
+      "title": {
+        "en": "Siren Volume"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "slider",
+      "insights": true
+    },
+    "eufy_smart_light_lightcloudeffectid": {
+      "type": "number",
+      "title": {
+        "en": "Light Cloud Effect Id"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true
+    },
+    "eufy_smart_light_lightcolorgradient": {
+      "type": "boolean",
+      "title": {
+        "en": "Light Color Gradient"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true
+    },
+    "eufy_smart_light_lighteffectid": {
+      "type": "number",
+      "title": {
+        "en": "Light Effect Id"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true
+    },
+    "eufy_smart_light_lighteffectmode": {
+      "type": "number",
+      "title": {
+        "en": "Light Effect Mode"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true
+    },
+    "eufy_smart_light_lightlength": {
+      "type": "number",
+      "title": {
+        "en": "Light Length"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true
+    },
+    "eufy_smoke_lastseen": {
+      "type": "number",
+      "title": {
+        "en": "Last Seen"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true
+    },
+    "eufy_storage_sdcard": {
+      "type": "number",
+      "title": {
+        "en": "SD Card"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true
+    },
+    "eufy_storage_storagefree": {
+      "type": "number",
+      "title": {
+        "en": "Storage Free"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "units": {
+        "en": "MB"
+      }
+    },
+    "eufy_storage_storagetotal": {
+      "type": "number",
+      "title": {
+        "en": "Storage Total"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "units": {
+        "en": "MB"
+      }
+    },
+    "eufy_suction_boostiq": {
+      "type": "boolean",
+      "title": {
+        "en": "Boost IQ"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "toggle",
+      "insights": true
+    },
+    "eufy_suction_suction": {
+      "type": "number",
+      "title": {
+        "en": "Suction"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "slider",
+      "insights": true
+    },
+    "eufy_vacuum_clean_activity": {
+      "type": "string",
+      "title": {
+        "en": "Activity"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": false
+    },
+    "eufy_vacuum_clean_childlock": {
+      "type": "boolean",
+      "title": {
+        "en": "Child Lock"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true
+    },
+    "eufy_vacuum_clean_cleaningstrength": {
+      "type": "string",
+      "title": {
+        "en": "Cleaning Strength"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": false
+    },
+    "eufy_vacuum_clean_cleantype": {
+      "type": "string",
+      "title": {
+        "en": "Clean Type"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": false
+    },
+    "eufy_vacuum_clean_cleararea": {
+      "type": "number",
+      "title": {
+        "en": "Clear Area"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true
+    },
+    "eufy_vacuum_clean_cleartime": {
+      "type": "number",
+      "title": {
+        "en": "Clear Time"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "units": {
+        "en": "s"
+      }
+    },
+    "eufy_vacuum_clean_donotdisturb": {
+      "type": "boolean",
+      "title": {
+        "en": "Do Not Disturb"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true
+    },
+    "eufy_vacuum_clean_errorcode": {
+      "type": "number",
+      "title": {
+        "en": "Error Code"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true
+    },
+    "eufy_vacuum_clean_language": {
+      "type": "string",
+      "title": {
+        "en": "Language"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": false
+    },
+    "eufy_vacuum_clean_lifetimecleanarea": {
+      "type": "number",
+      "title": {
+        "en": "Lifetime Clean Area"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true
+    },
+    "eufy_vacuum_clean_lifetimecleantime": {
+      "type": "number",
+      "title": {
+        "en": "Lifetime Clean Time"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "units": {
+        "en": "s"
+      }
+    },
+    "eufy_vacuum_clean_loudness": {
+      "type": "number",
+      "title": {
+        "en": "Loudness"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "units": {
+        "en": "%"
+      },
+      "min": 0,
+      "max": 100,
+      "step": 1
+    },
+    "eufy_vacuum_clean_mopwater": {
+      "type": "string",
+      "title": {
+        "en": "Mop Water"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": false
+    },
+    "eufy_vacuum_clean_sidebrushhours": {
+      "type": "number",
+      "title": {
+        "en": "Side Brush Hours"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "units": {
+        "en": "h"
+      }
+    },
+    "eufy_vacuum_clean_volume": {
+      "type": "number",
+      "title": {
+        "en": "Volume"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "units": {
+        "en": "%"
+      },
+      "min": 0,
+      "max": 100,
+      "step": 1
+    },
+    "eufy_vacuum_clean_workmode": {
+      "type": "string",
+      "title": {
+        "en": "Work Mode"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": false
+    },
+    "eufy_vacuum_clean_workstatus": {
+      "type": "string",
+      "title": {
+        "en": "Work Status"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": false
+    },
+    "eufy_vacuum_dock_dockfirmwareversion": {
+      "type": "string",
+      "title": {
+        "en": "Dock Firmware Version"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": false
+    },
+    "eufy_vacuum_dock_dockstate": {
+      "type": "string",
+      "title": {
+        "en": "Dock State"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": false
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "type": "string",
+  "title": {
+    "en": "Video Quality"
+  },
+  "getable": true,
+  "setable": true,
+  "uiComponent": "sensor",
+  "insights": false
+}

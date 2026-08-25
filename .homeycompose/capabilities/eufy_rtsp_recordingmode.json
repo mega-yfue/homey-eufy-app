@@ -1,0 +1,24 @@
+{
+  "type": "enum",
+  "title": {
+    "en": "Recording Mode"
+  },
+  "getable": true,
+  "setable": true,
+  "uiComponent": "picker",
+  "insights": false,
+  "values": [
+    {
+      "id": "0",
+      "title": {
+        "en": "Events"
+      }
+    },
+    {
+      "id": "1",
+      "title": {
+        "en": "Continuous"
+      }
+    }
+  ]
+}

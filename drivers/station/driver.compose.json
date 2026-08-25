@@ -1,0 +1,6 @@
+{
+  "name": { "en": "HomeBase & hubs" },
+  "class": "homealarm",
+  "capabilities": [],
+  "$extends": ["eufy"]
+}

@@ -1,0 +1,6 @@
+{
+  "name": { "en": "Keypads" },
+  "class": "remote",
+  "capabilities": [],
+  "$extends": ["eufy"]
+}

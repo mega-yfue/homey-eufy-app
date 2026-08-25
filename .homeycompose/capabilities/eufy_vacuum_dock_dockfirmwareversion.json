@@ -1,0 +1,10 @@
+{
+  "type": "string",
+  "title": {
+    "en": "Dock Firmware Version"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "insights": false
+}
