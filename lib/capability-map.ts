@@ -17,6 +17,57 @@
  * stable, rather than the accessor name on the capability object.
  */
 
+import type { Capability, DeviceManifest } from '@mega-yfue/eufy-sdk';
+
+/**
+ * What this app needs of a `ReadDescriptor` from `describe().details[].reads[]`.
+ *
+ * Declared structurally rather than imported: the SDK does not re-export the type from its barrel,
+ * and naming only the fields actually read keeps a test able to pass a literal.
+ */
+export interface Read {
+  property: string;
+  type: 'bool' | 'number' | 'string' | 'enum' | string;
+  writable: boolean;
+  kind?: string;
+  unit?: string;
+  values?: readonly (string | number)[];
+  labels?: Readonly<Record<string, string>>;
+  description?: string;
+}
+
+/** One capability's slice of a device manifest, as far as this app reads it. */
+export interface Detail {
+  capability: Capability | string;
+  reads?: readonly Read[];
+}
+
+/** A mapping-table entry: the Homey capability, and how values cross the boundary. */
+export interface StandardEntry {
+  id: string;
+  writable?: boolean;
+  read?: (value: never) => unknown;
+  write?: (value: never) => unknown;
+}
+
+/** A resolved mapping for one read — what the device binds at runtime. */
+export interface Binding {
+  id: string;
+  standard: boolean;
+  writable: boolean;
+  read?: (value: never) => unknown;
+  write?: (value: never) => unknown;
+  capability: string;
+  property: string;
+}
+
+/** How a property with no standard equivalent is rendered as a custom capability. */
+export interface Shape {
+  type: 'boolean' | 'number' | 'string' | 'enum';
+  uiComponent: 'button' | 'sensor' | 'picker' | 'slider' | null;
+  insights: boolean;
+}
+
 /** Custom capability ids are prefixed so they can never collide with a Homey system capability. */
 export const CUSTOM_PREFIX = 'eufy_';
 
@@ -26,7 +77,7 @@ export const CUSTOM_PREFIX = 'eufy_';
  * `read` converts an SDK value to Homey's representation; `write` converts back. A pair is only
  * declared where the two representations genuinely differ, so most entries are a bare id.
  */
-export const STANDARD = {
+export const STANDARD: Readonly<Record<string, StandardEntry>> = {
   // --- power -------------------------------------------------------------
   'battery.battery': { id: 'measure_battery' },
   'lock.battery': { id: 'measure_battery' },
@@ -110,19 +161,19 @@ export const STANDARD = {
  * `homealarm_state` untouched rather than being flattened into a wrong one, and is read through the
  * generated enum capability instead.
  */
-const ARMING_TO_HOMEY = {
+const ARMING_TO_HOMEY: Readonly<Record<string, string>> = {
   0: 'armed',
   1: 'partially_armed',
   63: 'disarmed',
 };
 
-const HOMEY_TO_ARMING = {
+const HOMEY_TO_ARMING: Readonly<Record<string, number>> = {
   armed: 0,
   partially_armed: 1,
   disarmed: 63,
 };
 
-function clamp01(n) {
+function clamp01(n: unknown): number {
   return Math.min(1, Math.max(0, Number(n)));
 }
 
@@ -133,11 +184,13 @@ function clamp01(n) {
  * switch, enum → select, number → number, else sensor), so the two hosts present the same device the
  * same way. A divergence between them should be a deliberate note, not an accident.
  *
- * @returns {{ type: string, uiComponent: string|null, insights: boolean }}
  */
-export function shapeOf(read) {
+export function shapeOf(read: Pick<Read, 'type' | 'writable'>): Shape | null {
   const { type, writable } = read;
-  if (type === 'bool') return { type: 'boolean', uiComponent: writable ? 'toggle' : 'sensor', insights: true };
+  // A writable boolean renders as a BUTTON, not a toggle. Both hold state — `volume_mute` is a
+  // getable, setable boolean button in Homey's own capability set — but a wall of toggles reads as a
+  // control panel, while buttons read as the settings-like switches these actually are.
+  if (type === 'bool') return { type: 'boolean', uiComponent: writable ? 'button' : 'sensor', insights: true };
   if (type === 'enum') return { type: 'enum', uiComponent: 'picker', insights: false };
   if (type === 'number') return { type: 'number', uiComponent: writable ? 'slider' : 'sensor', insights: true };
   if (type === 'string') return { type: 'string', uiComponent: 'sensor', insights: false };
@@ -145,18 +198,17 @@ export function shapeOf(read) {
 }
 
 /** The generated capability id for a property with no standard equivalent. */
-export function customIdFor(capability, property) {
+export function customIdFor(capability: string, property: string): string {
   return `${CUSTOM_PREFIX}${capability}_${property}`.toLowerCase().replace(/[^a-z0-9_]/g, '_');
 }
 
 /**
  * Resolve one `ReadDescriptor` to the Homey capability that should carry it.
  *
- * @param {string} capability the SDK capability id (`battery`, `camera`, …)
- * @param {object} read a `ReadDescriptor` from `describe().details[].reads[]`
- * @returns {{ id: string, standard: boolean, writable: boolean, read?: Function, write?: Function }|null}
+ * @param capability the SDK capability id (`battery`, `camera`, …)
+ * @param read a `ReadDescriptor` from `describe().details[].reads[]`
  */
-export function resolveRead(capability, read) {
+export function resolveRead(capability: string, read: Read): Omit<Binding, 'capability' | 'property'> | null {
   const key = `${capability}.${read.property}`;
   const std = STANDARD[key];
   if (std) {
@@ -181,15 +233,18 @@ export function resolveRead(capability, read) {
  * dropped, first-wins, because two SDK properties mapping to one Homey capability means the table
  * above is wrong, not that the device has two of that thing.
  *
- * @param {object} manifest the result of `device.describe()`
- * @returns {{ capabilities: string[], bindings: Map<string, object>, skipped: string[] }}
+ * @param manifest the result of `device.describe()`
  */
-export function capabilitiesFor(manifest) {
-  const capabilities = [];
-  const bindings = new Map();
-  const skipped = [];
+export function capabilitiesFor(manifest: Pick<DeviceManifest, 'details'> | { details?: readonly Detail[] }): {
+  capabilities: string[];
+  bindings: Map<string, Binding>;
+  skipped: string[];
+} {
+  const capabilities: string[] = [];
+  const bindings = new Map<string, Binding>();
+  const skipped: string[] = [];
 
-  for (const detail of manifest.details ?? []) {
+  for (const detail of (manifest.details ?? []) as readonly Detail[]) {
     for (const read of detail.reads ?? []) {
       const resolved = resolveRead(detail.capability, read);
       if (!resolved) {

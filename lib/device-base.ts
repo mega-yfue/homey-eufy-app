@@ -8,16 +8,46 @@
  */
 
 import Homey from 'homey';
-import { capabilitiesFor } from './capability-map.js';
+import type { Device as EufyDevice } from '@mega-yfue/eufy-sdk';
+import { capabilitiesFor, type Binding } from './capability-map.js';
 import { reachability, silenceReason } from './availability.js';
+import type { EufyApp } from '../app.js';
+
+/**
+ * The diff between what Homey has installed and what the device actually reports.
+ *
+ * Extracted so it can be tested without a Homey to run against — the reconciliation policy is the
+ * part worth getting right, and `addCapability`/`removeCapability` are just how it is applied.
+ */
+export function capabilityDiff(
+  current: Iterable<string>,
+  wanted: Iterable<string>,
+): { add: string[]; remove: string[] } {
+  const have = new Set(current);
+  const want = new Set(wanted);
+  return {
+    add: [...want].filter((id) => !have.has(id)),
+    remove: [...have].filter((id) => !want.has(id)),
+  };
+}
 
 export class EufyDeviceBase extends Homey.Device {
-  async onInit() {
-    this.sn = this.getData().sn;
-    /** id → { capability, property, standard, writable, read, write } */
+  sn!: string;
+  /** Homey capability id → where its value comes from. */
+  bindings: Map<string, Binding> = new Map();
+  dev?: EufyDevice;
+  private writeListeners?: Set<string>;
+
+  /** The app, typed — `this.homey.app` is `unknown` to the Homey types. */
+  protected get eufyApp(): EufyApp {
+    return this.homey.app as unknown as EufyApp;
+  }
+
+  override async onInit(): Promise<void> {
+    this.sn = (this.getData() as { sn: string }).sn;
     this.bindings = new Map();
 
-    this.homey.app.registry.register(this.sn, this);
+    this.eufyApp.registry.register(this.sn, this);
     await this.connect();
   }
 
@@ -27,8 +57,8 @@ export class EufyDeviceBase extends Homey.Device {
    * Kept separate from `onInit` because it also runs after a re-login, when the SDK object the app
    * held has been replaced.
    */
-  async connect() {
-    const eufy = this.homey.app.client;
+  async connect(): Promise<void> {
+    const eufy = this.eufyApp.client;
     if (!eufy) {
       await this.setUnavailable(this.homey.__('error.not_signed_in')).catch(this.error);
       return;
@@ -54,25 +84,23 @@ export class EufyDeviceBase extends Homey.Device {
    * is the common case. Capabilities only ever widen in the SDK, so a removal here means the mapping
    * table changed between app versions, not that the device lost a feature — worth a log line.
    */
-  async reconcileCapabilities() {
+  async reconcileCapabilities(): Promise<void> {
+    if (!this.dev) return;
     const manifest = this.dev.describe();
     const { capabilities, bindings, skipped } = capabilitiesFor(manifest);
     this.bindings = bindings;
 
     if (skipped.length) this.log('unrenderable properties skipped:', skipped.join(', '));
 
-    const current = new Set(this.getCapabilities());
-    const wanted = new Set(capabilities);
+    const { add, remove } = capabilityDiff(this.getCapabilities(), capabilities);
 
-    for (const id of wanted) {
-      if (current.has(id)) continue;
+    for (const id of add) {
       this.log('adding capability', id);
-      await this.addCapability(id).catch((err) => this.error(`addCapability ${id}`, err));
+      await this.addCapability(id).catch((err: unknown) => this.error(`addCapability ${id}`, err));
     }
-    for (const id of current) {
-      if (wanted.has(id)) continue;
+    for (const id of remove) {
       this.log('removing capability', id, '(no longer reported)');
-      await this.removeCapability(id).catch((err) => this.error(`removeCapability ${id}`, err));
+      await this.removeCapability(id).catch((err: unknown) => this.error(`removeCapability ${id}`, err));
     }
 
     this.registerWriteListeners();
@@ -85,21 +113,23 @@ export class EufyDeviceBase extends Homey.Device {
    * for, or one whose wire is unverified, is not installed and never reaches here. That is what keeps
    * a control that silently does nothing off the user's screen.
    */
-  registerWriteListeners() {
+  registerWriteListeners(): void {
     for (const [id, binding] of this.bindings) {
       if (!binding.writable || this.writeListeners?.has(id)) continue;
       this.writeListeners ??= new Set();
       this.writeListeners.add(id);
-      this.registerCapabilityListener(id, async (value) => {
-        const outgoing = binding.write ? binding.write(value) : value;
+      this.registerCapabilityListener(id, async (value: unknown) => {
+        const outgoing = binding.write ? binding.write(value as never) : value;
         this.log(`write ${id} → ${binding.capability}.${binding.property} =`, outgoing);
-        await this.homey.app.client.setProperty(this.sn, binding.property, outgoing);
+        const eufy = this.eufyApp.client;
+        if (!eufy) throw new Error(this.homey.__('error.not_signed_in'));
+        await eufy.setProperty(this.sn, binding.property, outgoing as boolean | number | string);
       });
     }
   }
 
   /** Pull every bound property's current value and push it into Homey. */
-  async refresh() {
+  async refresh(): Promise<void> {
     if (!this.dev) return;
     const values = this.dev.getProperties();
     for (const [id, binding] of this.bindings) {
@@ -116,32 +146,34 @@ export class EufyDeviceBase extends Homey.Device {
    * A transform returning `undefined` means "this SDK value has no Homey representation" — the guard
    * mode enum is the live example — and leaves the capability untouched rather than clearing it.
    */
-  async publish(id, binding, raw) {
-    const value = binding.read ? binding.read(raw) : raw;
+  async publish(id: string, binding: Binding, raw: unknown): Promise<void> {
+    const value = binding.read ? binding.read(raw as never) : raw;
     if (value === undefined) return;
     if (this.getCapabilityValue(id) === value) return;
-    await this.setCapabilityValue(id, value).catch((err) => this.error(`setCapabilityValue ${id}`, err));
+    await this.setCapabilityValue(id, value as never).catch((err: unknown) =>
+      this.error(`setCapabilityValue ${id}`, err),
+    );
   }
 
   /** A semantic event arrived for this device. */
-  async onEufyEvent(event) {
-    await this.driver.onEufyEvent?.(this, event);
+  async onEufyEvent(event: unknown): Promise<void> {
+    await (this.driver as { onEufyEvent?: (d: EufyDeviceBase, e: unknown) => Promise<void> }).onEufyEvent?.(this, event);
     // An event usually means a property moved too; the SDK has already applied it to the device.
     await this.refresh();
   }
 
   /** The SDK re-resolved this device and it gained capabilities. */
-  async onEufyCapabilities(info) {
+  async onEufyCapabilities(info: { gained?: readonly string[] }): Promise<void> {
     this.log('capabilities widened:', info?.gained?.join(', '));
     await this.reconcileCapabilities();
     await this.refresh();
   }
 
-  async onEufyState() {
+  async onEufyState(): Promise<void> {
     await this.updateAvailability();
   }
 
-  async onEufyAvailability() {
+  async onEufyAvailability(): Promise<void> {
     await this.updateAvailability();
   }
 
@@ -151,11 +183,11 @@ export class EufyDeviceBase extends Homey.Device {
    * The SDK deliberately reports no `online` boolean, because the right threshold differs per device.
    * lib/availability.js owns that opinion; this only applies it.
    */
-  async updateAvailability() {
-    const eufy = this.homey.app.client;
+  async updateAvailability(): Promise<void> {
+    const eufy = this.eufyApp.client;
     if (!eufy || !this.dev) return;
 
-    let lastSeenMs;
+    let lastSeenMs: number | undefined;
     try {
       lastSeenMs = eufy.deviceState(this.sn)?.lastSeenMs;
     } catch {
@@ -167,15 +199,15 @@ export class EufyDeviceBase extends Homey.Device {
       if (!this.getAvailable()) await this.setAvailable().catch(this.error);
       return;
     }
-    if (this.getAvailable()) await this.setUnavailable(silenceReason(silentMs)).catch(this.error);
+    if (this.getAvailable()) await this.setUnavailable(silenceReason(silentMs ?? 0)).catch(this.error);
   }
 
-  async onDeleted() {
-    this.homey.app.registry.unregister(this.sn);
+  override async onDeleted(): Promise<void> {
+    this.eufyApp.registry.unregister(this.sn);
   }
 
-  async onUninit() {
-    this.homey.app.registry.unregister(this.sn);
+  override async onUninit(): Promise<void> {
+    this.eufyApp.registry.unregister(this.sn);
   }
 }
 

@@ -1,7 +1,7 @@
 /**
  * Refresh the offline snapshot of eufy's region list.
  *
- * `lib/region-fallback.js` exists so the country dropdown is never empty when the live file cannot be
+ * `lib/region-fallback.ts` exists so the country dropdown is never empty when the live file cannot be
  * reached. It is a capture, not a maintained list — run this to re-take it.
  *
  *   node tools/sync-regions.mjs                     fetch the live file and rewrite the snapshot
@@ -21,7 +21,7 @@ const localPath = process.argv[2];
 
 const payload = localPath
   ? JSON.parse(readFileSync(localPath, 'utf8'))
-  : await (await fetch(REGION_URL)).json();
+  : ((await (await fetch(REGION_URL)).json()) as unknown);
 
 const regions = parseRegions(payload);
 if (!regions.length) {
@@ -31,8 +31,10 @@ if (!regions.length) {
 
 const body = regions.map((c) => `  { id: '${c.id}', label: ${JSON.stringify(c.label)} },`).join('\n');
 writeFileSync(
-  join(ROOT, 'lib', 'region-fallback.js'),
-  `/**
+  join(ROOT, 'lib', 'region-fallback.ts'),
+  `import type { CountryOption } from './region.js';
+
+/**
  * Offline snapshot of eufy's published region list.
  *
  * A verbatim capture of \`${REGION_URL}\` (${regions.length} entries), normalised to
@@ -46,7 +48,7 @@ writeFileSync(
  *
  * Regenerate with \`npm run sync:regions\` — do not hand-edit.
  */
-export const FALLBACK_REGIONS = [
+export const FALLBACK_REGIONS: readonly CountryOption[] = [
 ${body}
 ];
 `,

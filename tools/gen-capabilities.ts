@@ -18,15 +18,31 @@ import { mkdirSync, readFileSync, readdirSync, writeFileSync, rmSync, existsSync
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { CAPABILITY_MODULES } from '@mega-yfue/eufy-sdk';
-import { STANDARD, customIdFor, shapeOf } from '../lib/capability-map.js';
+import type { PropertySpec } from '@mega-yfue/eufy-sdk';
+
+/** A Homey custom-capability definition, as it is written to `.homeycompose/capabilities/<id>.json`. */
+interface CapabilityDefinition {
+  type: 'boolean' | 'number' | 'string' | 'enum';
+  title: { en: string };
+  getable: boolean;
+  setable: boolean;
+  uiComponent: string | null;
+  insights: boolean;
+  units?: { en: string };
+  min?: number;
+  max?: number;
+  step?: number;
+  values?: { id: string; title: { en: string } }[];
+}
+import { STANDARD, customIdFor, shapeOf, type Read } from '../lib/capability-map.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = join(ROOT, '.homeycompose', 'capabilities');
 const check = process.argv.includes('--check');
 
 /** `nightVision` → `Night Vision`; `rssi` → `RSSI`. */
-function titleOf(name) {
-  const initialisms = { rssi: 'RSSI', ai: 'AI', led: 'LED', sd: 'SD', wdr: 'WDR', iq: 'IQ', pir: 'PIR' };
+function titleOf(name: string): string {
+  const initialisms: Record<string, string> = { rssi: 'RSSI', ai: 'AI', led: 'LED', sd: 'SD', wdr: 'WDR', iq: 'IQ', pir: 'PIR' };
   return name
     .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
     .split(/[\s_]+/)
@@ -35,7 +51,7 @@ function titleOf(name) {
 }
 
 /** Homey `units` wants a translation object; the SDK gives a bare string. */
-function unitsOf(spec) {
+function unitsOf(spec: PropertySpec): { en: string } | undefined {
   return spec.unit ? { en: spec.unit } : undefined;
 }
 
@@ -43,16 +59,16 @@ function unitsOf(spec) {
  * A percent-kind number is 0–100 with a known domain; everything else is left unbounded, because
  * inventing a range the device does not honour makes the slider lie.
  */
-function rangeOf(spec) {
+function rangeOf(spec: PropertySpec): { min?: number; max?: number; step?: number } {
   if (spec.kind === 'percent') return { min: 0, max: 100, step: 1 };
   return {};
 }
 
-function definitionFor(capability, spec) {
-  const shape = shapeOf({ type: spec.type, writable: spec.writable });
+function definitionFor(spec: PropertySpec): CapabilityDefinition | null {
+  const shape = shapeOf({ type: spec.type, writable: Boolean(spec.writable) } as Read);
   if (!shape) return null;
 
-  const def = {
+  const def: CapabilityDefinition = {
     type: shape.type,
     title: { en: titleOf(spec.name) },
     getable: true,
@@ -75,15 +91,15 @@ function definitionFor(capability, spec) {
   return def;
 }
 
-const generated = new Map();
-const skipped = [];
+const generated = new Map<string, CapabilityDefinition>();
+const skipped: string[] = [];
 
 for (const [capability, module] of Object.entries(CAPABILITY_MODULES)) {
   for (const spec of module.properties ?? []) {
     if (STANDARD[`${capability}.${spec.name}`]) continue; // Rule 1 covers it
     const id = customIdFor(capability, spec.name);
     if (generated.has(id)) continue;
-    const def = definitionFor(capability, spec);
+    const def = definitionFor(spec);
     if (!def) {
       skipped.push(`${capability}.${spec.name} (${spec.type})`);
       continue;
@@ -92,12 +108,12 @@ for (const [capability, module] of Object.entries(CAPABILITY_MODULES)) {
   }
 }
 
-const serialise = (def) => `${JSON.stringify(def, null, 2)}\n`;
+const serialise = (def: CapabilityDefinition): string => `${JSON.stringify(def, null, 2)}\n`;
 
 if (check) {
   const onDisk = existsSync(OUT) ? readdirSync(OUT).filter((f) => f.endsWith('.json')) : [];
   const expected = [...generated.keys()].map((id) => `${id}.json`).sort();
-  const problems = [];
+  const problems: string[] = [];
 
   for (const f of onDisk) if (!expected.includes(f)) problems.push(`stale: ${f}`);
   for (const id of generated.keys()) {
@@ -106,7 +122,7 @@ if (check) {
       problems.push(`missing: ${id}.json`);
       continue;
     }
-    if (readFileSync(file, 'utf8') !== serialise(generated.get(id))) problems.push(`changed: ${id}.json`);
+    if (readFileSync(file, 'utf8') !== serialise(generated.get(id)!)) problems.push(`changed: ${id}.json`);
   }
 
   if (problems.length) {

@@ -41,13 +41,17 @@ jobs:
         # The exact check the Homey CLI runs before copying an app's production dependencies.
         run: npm ls --parseable --all --omit=dev > /dev/null
 
+      - name: Typecheck
+        working-directory: homey-eufy-app
+        run: npm run typecheck
+
       - name: Generated capabilities are in sync
         working-directory: homey-eufy-app
-        run: node tools/gen-capabilities.mjs --check
+        run: npx tsx tools/gen-capabilities.ts --check
 
       - name: Shared pair views are in sync
         working-directory: homey-eufy-app
-        run: node tools/sync-pair-views.mjs --check
+        run: npx tsx tools/sync-pair-views.ts --check
 
       - name: Test
         working-directory: homey-eufy-app

@@ -27,12 +27,12 @@ const views = existsSync(PAIR)
   ? readdirSync(PAIR, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name)
   : [];
 
-const expected = new Map(
+const expected = new Map<string, string>(
   views.map((id) => [id, BANNER.replace('%s', id) + readFileSync(join(PAIR, id, 'index.html'), 'utf8')]),
 );
 
 if (check) {
-  const problems = [];
+  const problems: string[] = [];
   const onDisk = existsSync(REPAIR)
     ? readdirSync(REPAIR, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name)
     : [];

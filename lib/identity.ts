@@ -14,16 +14,22 @@ import { randomBytes } from 'node:crypto';
 
 const SETTING = 'openudid';
 
+/** The slice of Homey's settings manager this needs — narrow, so a test can pass a plain object. */
+export interface SettingsStore {
+  get(key: string): unknown;
+  set(key: string, value: unknown): void;
+}
+
 /**
  * The stable per-install device id, generated once and persisted.
  *
  * Must not change across restarts or app updates: the token is bound to it, so a new id means a new
  * login (and usually a fresh 2FA prompt).
  *
- * @param {import('homey').Manager} settings `this.homey.settings`
- * @returns {string} 32 lowercase hex characters
+ * @param settings `this.homey.settings`
+ * @returns 32 lowercase hex characters
  */
-export function openudid(settings) {
+export function openudid(settings: SettingsStore): string {
   const existing = settings.get(SETTING);
   if (typeof existing === 'string' && /^[0-9a-f]{32}$/.test(existing)) return existing;
 

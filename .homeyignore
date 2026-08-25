@@ -4,3 +4,8 @@ tools/
 .github/
 *.md
 !README.md
+
+# Compiled into .homeybuild by tsc; the sources themselves never run on Homey.
+*.ts
+tsconfig.json
+vitest.config.ts

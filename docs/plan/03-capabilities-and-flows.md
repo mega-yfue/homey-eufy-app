@@ -54,9 +54,19 @@ app's `CMD_*` / `NTFY_*` custom capabilities re-invented several of these and go
 
 The same rule the bridge documents for Home Assistant entities, so the two hosts stay aligned:
 
+A writable boolean becomes a **button**, not a toggle. Both hold state — Homey's own `volume_mute` is
+a `getable`, `setable` boolean button — but most of these are configuration (status LED, image flip,
+watermark, WDR), and a page of toggles reads as a control panel when it should read as a list of
+switches.
+
+Device *settings* would be the obvious home for configuration, and they are the wrong one: Homey
+declares settings statically per driver, while this app's properties are resolved per device. A
+settings form would have to list the union of everything any device might expose and show most of it
+to devices that do not have it — exactly the per-model guessing the app exists to avoid.
+
 | Property shape | Homey capability |
 | --- | --- |
-| `writable` + `bool` | custom boolean, `uiComponent: "toggle"` |
+| `writable` + `bool` | custom boolean, `uiComponent: "button"` |
 | read-only `bool` | custom boolean, `uiComponent: "sensor"` |
 | `enum` | custom enum, `uiComponent: "picker"`, values from `enumValues` |
 | `number` + `writable` | custom number, `uiComponent: "slider"`, `min`/`max`/`unit` from the spec |

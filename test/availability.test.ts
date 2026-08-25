@@ -1,4 +1,4 @@
-import { test } from 'node:test';
+import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import { reachability, silenceReason } from '../lib/availability.js';
 import { CODECS } from '../lib/routing.js';

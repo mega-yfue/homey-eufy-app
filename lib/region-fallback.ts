@@ -1,3 +1,5 @@
+import type { CountryOption } from './region.js';
+
 /**
  * Offline snapshot of eufy's published region list.
  *
@@ -12,7 +14,7 @@
  *
  * Regenerate with `npm run sync:regions` — do not hand-edit.
  */
-export const FALLBACK_REGIONS = [
+export const FALLBACK_REGIONS: readonly CountryOption[] = [
   { id: 'AF', label: "Afghanistan" },
   { id: 'AL', label: "Albania" },
   { id: 'DZ', label: "Algeria" },

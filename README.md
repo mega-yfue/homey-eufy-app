@@ -18,8 +18,8 @@ git clone -b beta-0.1.0 git@github.com:mega-yfue/eufy-sdk.git   # as a SIBLING o
 npm --prefix ../eufy-sdk ci && npm --prefix ../eufy-sdk run build
 
 npm install          # copies the SDK in — see .npmrc
-npm run verify       # codegen check + tests + homey app validate --level=publish
-homey app run
+npm run verify       # typecheck + codegen checks + tests + homey app validate --level=publish
+homey app run        # the Homey CLI runs `npm run build` (tsc) itself
 ```
 
 `.npmrc` sets `install-links=true`, which is load-bearing: without it npm **symlinks** the SDK, its
@@ -63,17 +63,17 @@ in the middle — the app holds the SDK client itself.
 
 | | |
 | --- | --- |
-| `app.js` | owns the one SDK client for the whole app |
-| `lib/session.js` | login state machine — credentials, captcha, 2FA, silent re-auth |
-| `lib/identity.js` | the app's own `openudid`, so it does not sign your phone out of eufy |
-| `lib/routing.js` | one total, testable table: SDK codec → pairing tile |
-| `lib/capability-map.js` | `describe()` → Homey capabilities, standard-first |
-| `lib/device-base.js` | capability reconciliation, writes, availability |
-| `lib/driver-base.js` | shared pairing and device listing |
-| `tools/gen-capabilities.mjs` | generates the 82 custom capabilities from the SDK's own tables |
+| `app.ts` | owns the one SDK client for the whole app |
+| `lib/session.ts` | login state machine — credentials, captcha, 2FA, silent re-auth |
+| `lib/identity.ts` | the app's own `openudid`, so it does not sign your phone out of eufy |
+| `lib/routing.ts` | one total, testable table: SDK codec → pairing tile |
+| `lib/capability-map.ts` | `describe()` → Homey capabilities, standard-first |
+| `lib/device-base.ts` | capability reconciliation, writes, availability |
+| `lib/driver-base.ts` | shared pairing and device listing |
+| `tools/gen-capabilities.ts` | generates the 82 custom capabilities from the SDK's own tables |
 | `.homeycompose/drivers/pair/*/index.html` | the two pair views Homey has no template for, shared by all nine drivers |
-| `tools/sync-pair-views.mjs` | mirrors those into the repair tree, which Compose looks up separately |
-| `lib/region.js` | the account's country — fetched live from eufy's region file, with an offline capture |
+| `tools/sync-pair-views.ts` | mirrors those into the repair tree, which Compose looks up separately |
+| `lib/region.ts` | the account's country — fetched live from eufy's region file, with an offline capture |
 | `drivers/*` | nine tiles, each a compose file and a one-line predicate |
 
 Not built yet: media (snapshots and live video), Flow cards, widgets, app settings.

@@ -21,7 +21,7 @@ const DAY = 24 * HOUR;
  * nothing, because the capability values carry their own timestamps and realtime events arrive
  * regardless.
  */
-const SILENCE_BUDGET_MS = {
+const SILENCE_BUDGET_MS: Readonly<Record<string, number>> = {
   station: 6 * HOUR, // mains-powered and always connected
   camera: 2 * DAY, // battery cameras sleep hard between events
   doorbell: 2 * DAY,
@@ -43,12 +43,15 @@ const DEFAULT_BUDGET_MS = 7 * DAY;
  * A device that has never reported is treated as reachable: absence of evidence at startup is not
  * evidence of absence, and the alternative is every device pairing into an unavailable state.
  *
- * @param {string} codec the SDK codec
- * @param {number|undefined} lastSeenMs epoch ms of the last cloud report
- * @param {number} [now] injectable clock, for tests
- * @returns {{ reachable: boolean, silentMs?: number, budgetMs: number }}
+ * @param codec the SDK codec
+ * @param lastSeenMs epoch ms of the last cloud report
+ * @param now injectable clock, for tests
  */
-export function reachability(codec, lastSeenMs, now = Date.now()) {
+export function reachability(
+  codec: string,
+  lastSeenMs: number | undefined,
+  now: number = Date.now(),
+): { reachable: boolean; silentMs?: number; budgetMs: number } {
   const budgetMs = SILENCE_BUDGET_MS[codec] ?? DEFAULT_BUDGET_MS;
   if (typeof lastSeenMs !== 'number' || !Number.isFinite(lastSeenMs)) {
     return { reachable: true, budgetMs };
@@ -58,7 +61,7 @@ export function reachability(codec, lastSeenMs, now = Date.now()) {
 }
 
 /** A reason string for `setUnavailable`, in hours because minutes read as noise at these scales. */
-export function silenceReason(silentMs) {
+export function silenceReason(silentMs: number): string {
   const hours = Math.floor(silentMs / HOUR);
   if (hours < 48) return `No report from this device for ${hours} hours.`;
   return `No report from this device for ${Math.floor(hours / 24)} days.`;

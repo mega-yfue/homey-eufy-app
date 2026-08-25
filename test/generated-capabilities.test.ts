@@ -1,4 +1,4 @@
-import { test } from 'node:test';
+import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { STANDARD } from '../lib/capability-map.js';
@@ -49,5 +49,23 @@ test('every generated enum declares its options', () => {
 test('string capabilities are not logged to Insights', () => {
   for (const [id, def] of Object.entries(defs)) {
     if (def.type === 'string') assert.equal(def.insights, false, `${id} charts a string`);
+  }
+});
+
+test('a writable boolean is a button, and still reports its state', () => {
+  // Both forms hold state — Homey's own volume_mute is a getable, setable boolean button — so
+  // choosing button over toggle costs no readback. Losing `getable` would.
+  const writableBooleans = Object.entries(defs).filter(([, d]) => d.type === 'boolean' && d.setable);
+  assert.ok(writableBooleans.length > 0, 'no writable booleans generated');
+  for (const [id, def] of writableBooleans) {
+    assert.equal(def.uiComponent, 'button', `${id} should render as a button`);
+    assert.equal(def.getable, true, `${id} must still report its state`);
+  }
+});
+
+test('a read-only boolean stays a sensor — there is nothing to press', () => {
+  for (const [id, def] of Object.entries(defs)) {
+    if (def.type !== 'boolean' || def.setable) continue;
+    assert.equal(def.uiComponent, 'sensor', `${id} is read-only and should be a sensor`);
   }
 });

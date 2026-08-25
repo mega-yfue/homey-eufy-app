@@ -1,4 +1,4 @@
-import { test } from 'node:test';
+import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import { execSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
@@ -107,5 +107,5 @@ test('each custom view exists once, as a shared template', () => {
 test('the repair copies are in sync with the pair sources', () => {
   // Compose looks up pair and repair templates in separate trees, so the repair copies are generated
   // from the pair ones. Drift between them is exactly the bug this arrangement removes.
-  execSync('node tools/sync-pair-views.mjs --check');
+  execSync('npx tsx tools/sync-pair-views.ts --check');
 });

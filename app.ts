@@ -7,18 +7,22 @@
 
 import Homey from 'homey';
 import path from 'node:path';
-import { Session, AuthState } from './lib/session.js';
+import type { EufyMega } from '@mega-yfue/eufy-sdk';
+import { Session, AuthState, type SessionHost } from './lib/session.js';
 import { Registry } from './lib/registry.js';
 
 /** How often to re-read slow cloud state. The SDK default; exposed because it is worth tuning. */
 const DEFAULT_POLL_MS = 600_000;
 
-export default class EufyApp extends Homey.App {
-  async onInit() {
+export class EufyApp extends Homey.App {
+  registry!: Registry;
+  session!: Session;
+
+  override async onInit(): Promise<void> {
     this.registry = new Registry(this);
     this.session = new Session({
-      app: this,
-      sessionPath: path.join(this.homey.env.userDataPath ?? '/userdata', 'eufy-session.json'),
+      app: this as unknown as SessionHost,
+      sessionPath: path.join('/userdata', 'eufy-session.json'),
     });
 
     // Re-attach the event fan-out whenever a login produces a client, including after a re-auth.
@@ -30,7 +34,7 @@ export default class EufyApp extends Homey.App {
 
     if (this.session.credentials()) {
       // Fire-and-forget: a Homey app must finish onInit promptly, and login can wait on 2FA forever.
-      this.session.login().catch((err) => this.error('[app] initial login failed', err));
+      this.session.login().catch((err: unknown) => this.error('[app] initial login failed', err));
     } else {
       this.log('no credentials yet — pair a device to sign in');
     }
@@ -39,7 +43,7 @@ export default class EufyApp extends Homey.App {
   }
 
   /** The live SDK client, or `undefined` before a successful login. */
-  get client() {
+  get client(): EufyMega | undefined {
     return this.session?.state === AuthState.Ok ? this.session.client : undefined;
   }
 
@@ -50,7 +54,7 @@ export default class EufyApp extends Homey.App {
    * path with no `PATH` lookup, which is how the media paths work on a host with no system ffmpeg,
    * but pointing at one that does not exist would turn a clean "unavailable" into a confusing error.
    */
-  clientOptions() {
+  clientOptions(): Record<string, unknown> {
     const pollMs = Number(this.homey.settings.get('pollMs'));
     return {
       pollMs: Number.isFinite(pollMs) && pollMs >= 0 ? pollMs : DEFAULT_POLL_MS,
@@ -58,16 +62,20 @@ export default class EufyApp extends Homey.App {
   }
 
   /** Re-resolve every paired device against a freshly built client. */
-  async reconnectDevices() {
+  async reconnectDevices(): Promise<void> {
     for (const driver of Object.values(this.homey.drivers.getDrivers())) {
       for (const device of driver.getDevices()) {
-        if (typeof device.connect === 'function') await device.connect().catch(this.error);
+        const connect = (device as { connect?: () => Promise<void> }).connect;
+        if (typeof connect === 'function') await connect.call(device).catch(this.error);
       }
     }
   }
 
-  async onUninit() {
+  override async onUninit(): Promise<void> {
     this.registry?.detach();
     await this.session?.destroy();
   }
 }
+
+// Homey instantiates the default export.
+export default EufyApp;

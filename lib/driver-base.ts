@@ -23,34 +23,55 @@
  */
 
 import Homey from 'homey';
+import type { Device as EufyDevice, DeviceManifest } from '@mega-yfue/eufy-sdk';
 import { AuthState, nextPairView } from './session.js';
 import { fetchRegions, normaliseCountry } from './region.js';
+import type { EufyApp } from '../app.js';
+
+/**
+ * The pair session, taken from Homey's own `Driver.onPair` signature.
+ *
+ * Its type ships as a declaration file with no runtime module behind it, so it cannot be imported by
+ * path; deriving it from the method that receives it keeps the binding to Homey's own definition.
+ */
+type PairSession = Parameters<Homey.Driver['onPair']>[0];
+
+/** A device offered in the pairing list. */
+export interface PairListEntry {
+  name: string;
+  data: { sn: string };
+  store: { model: string | null; modelName: string; codec: string };
+}
 
 export class EufyDriverBase extends Homey.Driver {
+  /** The app, typed — `this.homey.app` is `unknown` to the Homey types. */
+  protected get eufyApp(): EufyApp {
+    return this.homey.app as unknown as EufyApp;
+  }
+
   /**
    * Whether a resolved SDK device belongs in this driver's tile.
    *
-   * @param {object} _manifest the result of `device.describe()`
-   * @param {object} _dev the SDK `Device`, for `has(capability)` tests
-   * @returns {boolean}
+   * @param _manifest the result of `device.describe()`
+   * @param _dev the SDK `Device`, for `has(capability)` tests
    */
-  accepts(_manifest, _dev) {
+  accepts(_manifest: DeviceManifest, _dev: EufyDevice): boolean {
     throw new Error(`${this.constructor.name} must implement accepts()`);
   }
 
-  async onPair(session) {
-    this.#bind(session, 'pair');
+  override async onPair(session: PairSession): Promise<void> {
+    this.bind(session, 'pair');
   }
 
   /** Repair re-drives authentication only; the device itself is untouched. */
-  async onRepair(session) {
-    this.#bind(session, 'repair');
+  override async onRepair(session: PairSession): Promise<void> {
+    this.bind(session, 'repair');
   }
 
-  #bind(session, mode) {
-    const auth = this.homey.app.session;
+  private bind(session: PairSession, mode: 'pair' | 'repair'): void {
+    const auth = this.eufyApp.session;
 
-    session.setHandler('showView', async (view) => {
+    session.setHandler('showView', async (view: string) => {
       try {
         // Already signed in: skip straight past the country and credentials views, so adding a
         // second device costs no sign-in. `loading` then routes on to the device list.
@@ -77,7 +98,7 @@ export class EufyDriverBase extends Homey.Driver {
       return { countries, selected: this.homey.settings.get('country') ?? null };
     });
 
-    session.setHandler('country', async (code) => {
+    session.setHandler('country', async (code: unknown) => {
       this.homey.settings.set('country', normaliseCountry(code));
       return true;
     });
@@ -93,7 +114,7 @@ export class EufyDriverBase extends Homey.Driver {
      * credentials template has no room for a third field, and the choice has to be made before the
      * sign-in rather than alongside it.
      */
-    session.setHandler('login', async ({ username, password }) => {
+    session.setHandler('login', async ({ username, password }: { username: string; password: string }) => {
       const status = await auth.login({ email: username, password });
       if (status.state === AuthState.Fresh) {
         throw new Error(status.error || this.homey.__('error.sign_in_failed'));
@@ -105,13 +126,13 @@ export class EufyDriverBase extends Homey.Driver {
     // showView. A push races the view's own listener registration; a pull cannot.
     session.setHandler('captcha_image', async () => auth.challenge?.image ?? null);
 
-    session.setHandler('captcha', async (answer) => {
+    session.setHandler('captcha', async (answer: unknown) => {
       await auth.solveCaptcha(String(answer ?? '').trim());
       return true;
     });
 
     // The pincode template hands over an array of digits, one per box.
-    session.setHandler('pincode', async (code) => {
+    session.setHandler('pincode', async (code: unknown) => {
       await auth.submitCode(Array.isArray(code) ? code.join('') : String(code ?? ''));
       return true;
     });
@@ -125,16 +146,16 @@ export class EufyDriverBase extends Homey.Driver {
    * The exclusion is what the old app lacked, and it is the source of a steady trickle of
    * duplicate-device reports: without it every pair session re-offers everything you already have.
    */
-  async listDevices() {
-    const eufy = this.homey.app.client;
+  async listDevices(): Promise<PairListEntry[]> {
+    const eufy = this.eufyApp.client;
     if (!eufy) throw new Error(this.homey.__('error.not_signed_in'));
 
-    const paired = new Set(this.getDevices().map((d) => d.getData().sn));
+    const paired = new Set(this.getDevices().map((d) => (d.getData() as { sn: string }).sn));
     const records = await eufy.getDevices();
-    const out = [];
+    const out: PairListEntry[] = [];
 
     for (const record of records) {
-      const sn = record.sn ?? record.device_sn;
+      const sn = record.sn ?? (record as { device_sn?: string }).device_sn;
       if (!sn || paired.has(sn)) continue;
       try {
         const dev = await eufy.getDevice(sn);
@@ -147,7 +168,7 @@ export class EufyDriverBase extends Homey.Driver {
         });
       } catch (err) {
         // One unresolvable device must not empty the whole list.
-        this.log(`skipping ${sn}: ${err?.message ?? err}`);
+        this.log(`skipping ${sn}: ${err instanceof Error ? err.message : String(err)}`);
       }
     }
     return out;

@@ -1,0 +1,111 @@
+/**
+ * Serial → Homey device index, and the single subscription that fans SDK events out to them.
+ *
+ * Every device event goes through one `eufy.on("event", …)` listener. That catch-all fires for every
+ * semantic event with the payload tagged by `eventName`, so the app never registers a listener per
+ * event name — which also means an event the SDK adds later arrives without an app change, and a
+ * re-login cannot leave duplicate listeners behind.
+ */
+
+/** The logging surface this needs of the Homey App — narrow, so a test can pass a plain object. */
+export interface Logger {
+  log(...args: unknown[]): void;
+  error(...args: unknown[]): void;
+}
+
+/** A device this registry can deliver to. Every handler is optional; missing ones are skipped. */
+export interface EufyEventTarget {
+  onEufyEvent?(event: unknown): unknown;
+  onEufyCapabilities?(info: unknown): unknown;
+  onEufyState?(state: unknown): unknown;
+  onEufyAvailability?(observation: unknown): unknown;
+}
+
+/** The client surface this subscribes to — `EufyMega`, or a fake in a test. */
+export interface EventSource {
+  // Deliberately loose. `EufyMega.on` is typed per event name, so a single signature covering every
+  // event cannot be written structurally; the payloads are narrowed where they are read instead.
+  /* eslint-disable @typescript-eslint/no-explicit-any */
+  on(event: any, listener: any): unknown;
+  off(event: any, listener: any): unknown;
+  /* eslint-enable @typescript-eslint/no-explicit-any */
+}
+
+type Handler = keyof EufyEventTarget;
+
+export class Registry {
+  private readonly app: Logger;
+  readonly devices = new Map<string, EufyEventTarget>();
+  private unsubscribe?: () => void;
+
+  constructor(app: Logger) {
+    this.app = app;
+  }
+
+  /** Index a Homey device by serial. Called from the device's own `onInit`. */
+  register(sn: string, device: EufyEventTarget): void {
+    this.devices.set(sn, device);
+  }
+
+  unregister(sn: string): void {
+    this.devices.delete(sn);
+  }
+
+  get(sn: string): EufyEventTarget | undefined {
+    return this.devices.get(sn);
+  }
+
+  /** Attach to a freshly built client. Safe to call again after a re-login. */
+  attach(eufy: EventSource): void {
+    this.detach();
+
+    const sn = (payload: unknown, ...keys: string[]): string | undefined => {
+      const record = payload as Record<string, unknown> | null | undefined;
+      for (const key of keys) if (typeof record?.[key] === 'string') return record[key] as string;
+      return undefined;
+    };
+
+    const onEvent = (e: unknown) => this.dispatch('onEufyEvent', sn(e, 'deviceSn', 'stationSn'), e);
+    const onCapabilities = (i: unknown) => this.dispatch('onEufyCapabilities', sn(i, 'deviceSn'), i);
+    const onState = (s: unknown) => this.dispatch('onEufyState', sn(s, 'sn'), s);
+    const onAvailability = (o: unknown) => this.dispatch('onEufyAvailability', sn(o, 'deviceSn', 'sn'), o);
+
+    eufy.on('event', onEvent);
+    eufy.on('deviceCapabilities', onCapabilities);
+    eufy.on('deviceState', onState);
+    eufy.on('availability', onAvailability);
+
+    this.unsubscribe = () => {
+      eufy.off('event', onEvent);
+      eufy.off('deviceCapabilities', onCapabilities);
+      eufy.off('deviceState', onState);
+      eufy.off('availability', onAvailability);
+    };
+  }
+
+  detach(): void {
+    this.unsubscribe?.();
+    this.unsubscribe = undefined;
+  }
+
+  /**
+   * Deliver to the one device that owns the serial.
+   *
+   * An event for a serial Homey has not paired is normal — the account holds devices the user chose
+   * not to add — so it is dropped silently rather than logged, which would otherwise produce a steady
+   * stream of noise from every unpaired camera.
+   */
+  private dispatch(method: Handler, sn: string | undefined, payload: unknown): void {
+    if (!sn) return;
+    const device = this.devices.get(sn);
+    const handler = device?.[method];
+    if (!device || typeof handler !== 'function') return;
+    try {
+      const result = (handler as (p: unknown) => unknown).call(device, payload);
+      // Device handlers are async; an unhandled rejection is fatal on some Homey platforms.
+      if (result instanceof Promise) result.catch((err: unknown) => this.app.error(method, err));
+    } catch (err) {
+      this.app.error(`[registry] ${method} threw for ${sn}`, err);
+    }
+  }
+}

@@ -1327,7 +1327,7 @@
       },
       "getable": true,
       "setable": true,
-      "uiComponent": "toggle",
+      "uiComponent": "button",
       "insights": true
     },
     "eufy_audio_speaker": {
@@ -1337,7 +1337,7 @@
       },
       "getable": true,
       "setable": true,
-      "uiComponent": "toggle",
+      "uiComponent": "button",
       "insights": true
     },
     "eufy_battery_batteryhealth": {
@@ -1407,7 +1407,7 @@
       },
       "getable": true,
       "setable": true,
-      "uiComponent": "toggle",
+      "uiComponent": "button",
       "insights": true
     },
     "eufy_battery_recordduration": {
@@ -1473,7 +1473,7 @@
       },
       "getable": true,
       "setable": true,
-      "uiComponent": "toggle",
+      "uiComponent": "button",
       "insights": true
     },
     "eufy_camera_imageflipped": {
@@ -1483,7 +1483,7 @@
       },
       "getable": true,
       "setable": true,
-      "uiComponent": "toggle",
+      "uiComponent": "button",
       "insights": true
     },
     "eufy_camera_nightvision": {
@@ -1523,7 +1523,7 @@
       },
       "getable": true,
       "setable": true,
-      "uiComponent": "toggle",
+      "uiComponent": "button",
       "insights": true
     },
     "eufy_camera_videoquality": {
@@ -1681,7 +1681,7 @@
       },
       "getable": true,
       "setable": true,
-      "uiComponent": "toggle",
+      "uiComponent": "button",
       "insights": true
     },
     "eufy_doorbell_notificationmode": {
@@ -1717,7 +1717,7 @@
       },
       "getable": true,
       "setable": true,
-      "uiComponent": "toggle",
+      "uiComponent": "button",
       "insights": true
     },
     "eufy_leak_lastseen": {
@@ -1737,7 +1737,7 @@
       },
       "getable": true,
       "setable": true,
-      "uiComponent": "toggle",
+      "uiComponent": "button",
       "insights": true
     },
     "eufy_motion_aidetecttype": {
@@ -1757,7 +1757,7 @@
       },
       "getable": true,
       "setable": true,
-      "uiComponent": "toggle",
+      "uiComponent": "button",
       "insights": true
     },
     "eufy_motion_indoorsensitivity": {
@@ -1777,7 +1777,7 @@
       },
       "getable": true,
       "setable": true,
-      "uiComponent": "toggle",
+      "uiComponent": "button",
       "insights": true
     },
     "eufy_motion_motiondetection": {
@@ -1787,7 +1787,7 @@
       },
       "getable": true,
       "setable": true,
-      "uiComponent": "toggle",
+      "uiComponent": "button",
       "insights": true
     },
     "eufy_motion_motionsensitivity": {
@@ -1847,7 +1847,7 @@
       },
       "getable": true,
       "setable": true,
-      "uiComponent": "toggle",
+      "uiComponent": "button",
       "insights": true
     },
     "eufy_person_detection_persondetection": {
@@ -1927,7 +1927,7 @@
       },
       "getable": true,
       "setable": true,
-      "uiComponent": "toggle",
+      "uiComponent": "button",
       "insights": true
     },
     "eufy_siren_alarmduration": {
@@ -2076,7 +2076,7 @@
       },
       "getable": true,
       "setable": true,
-      "uiComponent": "toggle",
+      "uiComponent": "button",
       "insights": true
     },
     "eufy_suction_suction": {

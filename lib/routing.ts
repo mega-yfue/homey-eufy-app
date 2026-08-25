@@ -1,3 +1,20 @@
+import type { Capability, Codec } from '@mega-yfue/eufy-sdk';
+
+/** The pairing tiles this app ships — one per driver folder. */
+export type Tile = 'doorbell' | 'camera' | 'station' | 'lock' | 'keypad' | 'sensor' | 'vacuum' | 'mower' | 'light';
+
+/** What `tileFor` needs of a device manifest — a subset, so a test can pass a literal. */
+export interface RoutableManifest {
+  codec?: Codec | string;
+  capabilities?: readonly Capability[] | readonly string[];
+}
+
+/** What `tileFor` needs of a bound device: the capability test, when one is available. */
+export interface CapabilityProbe {
+  has?(capability: Capability): boolean;
+  capabilities?: readonly Capability[] | readonly string[];
+}
+
 /**
  * Which pairing tile a device belongs to — one ordered, total table.
  *
@@ -10,10 +27,12 @@
  */
 
 /** Codecs the SDK can report. Kept here so a test can prove the table covers all of them. */
-export const CODECS = ['station', 'camera', 'sensor', 'lock', 'keypad', 'vacuum', 'mower', 'light', 'printer'];
+export const CODECS = [
+  'station', 'camera', 'sensor', 'lock', 'keypad', 'vacuum', 'mower', 'light', 'printer',
+] as const satisfies readonly Codec[];
 
 /** Tiles that are deliberately not offered, and why. */
-export const UNSUPPORTED = {
+export const UNSUPPORTED: Partial<Record<Codec, string>> = {
   // eufy's label printers have no sensible Homey device class and no demand. Named rather than
   // omitted so the codec → tile mapping stays total: nine codecs in, every one accounted for.
   printer: 'no suitable Homey device class',
@@ -23,7 +42,7 @@ export const UNSUPPORTED = {
  * Ordered rules. First match wins, which is what makes doorbell-before-camera correct rather than
  * ambiguous — a doorbell IS a camera by codec, and only the order says which tile claims it.
  */
-const RULES = [
+const RULES: readonly { tile: Tile; when: (m: RoutableManifest, dev: CapabilityProbe | undefined) => boolean }[] = [
   { tile: 'doorbell', when: (m, dev) => m.codec === 'camera' && has(dev, 'doorbell') },
   {
     tile: 'camera',
@@ -42,9 +61,9 @@ const RULES = [
 ];
 
 /** Capability test that tolerates a bare manifest (no live `Device` to ask). */
-function has(dev, capability) {
+function has(dev: CapabilityProbe | undefined, capability: Capability): boolean {
   if (dev && typeof dev.has === 'function') return dev.has(capability);
-  return Array.isArray(dev?.capabilities) && dev.capabilities.includes(capability);
+  return Array.isArray(dev?.capabilities) && (dev.capabilities as readonly string[]).includes(capability);
 }
 
 /**
@@ -54,15 +73,17 @@ function has(dev, capability) {
  * default without any camera capability genuinely has no home, and offering it under a tile would be
  * worse than leaving it out. The caller logs it.
  *
- * @param {object} manifest the result of `device.describe()`
- * @param {object} [dev] the SDK `Device`; falls back to `manifest.capabilities`
- * @returns {string|null}
+ * @param manifest the result of `device.describe()`
+ * @param dev the SDK `Device`; falls back to `manifest.capabilities`
  */
-export function tileFor(manifest, dev = manifest) {
+export function tileFor(
+  manifest: RoutableManifest | null | undefined,
+  dev: CapabilityProbe | undefined = manifest ?? undefined,
+): Tile | null {
   if (!manifest?.codec) return null;
   for (const rule of RULES) if (rule.when(manifest, dev)) return rule.tile;
   return null;
 }
 
 /** Every tile the table can produce — the driver ids this app must ship. */
-export const TILES = RULES.map((r) => r.tile);
+export const TILES: readonly Tile[] = RULES.map((r) => r.tile);

@@ -1,0 +1,191 @@
+import { test } from 'vitest';
+import assert from 'node:assert/strict';
+import { Registry, type EufyEventTarget, type EventSource, type Logger } from '../lib/registry.js';
+
+/** A logger that records rather than prints, so a test can assert on what was reported. */
+function recorder(): Logger & { logs: unknown[][]; errors: unknown[][] } {
+  const logs: unknown[][] = [];
+  const errors: unknown[][] = [];
+  return { logs, errors, log: (...a) => void logs.push(a), error: (...a) => void errors.push(a) };
+}
+
+/** A stand-in for the SDK client that lets a test fire events by name. */
+function fakeClient(): EventSource & { fire(event: string, payload: unknown): void; listenerCount(): number } {
+  const listeners = new Map<string, Set<(p: unknown) => void>>();
+  return {
+    on(event: string, listener: (p: unknown) => void) {
+      if (!listeners.has(event)) listeners.set(event, new Set());
+      listeners.get(event)!.add(listener);
+      return this;
+    },
+    off(event: string, listener: (p: unknown) => void) {
+      listeners.get(event)?.delete(listener);
+      return this;
+    },
+    fire(event, payload) {
+      for (const l of listeners.get(event) ?? []) l(payload);
+    },
+    listenerCount: () => [...listeners.values()].reduce((n, s) => n + s.size, 0),
+  };
+}
+
+test('an event is delivered to the device that owns the serial', () => {
+  const registry = new Registry(recorder());
+  const client = fakeClient();
+  const seen: unknown[] = [];
+  registry.register('SN-1', { onEufyEvent: (e) => void seen.push(e) });
+  registry.attach(client);
+
+  client.fire('event', { eventName: 'motion', deviceSn: 'SN-1' });
+  assert.deepEqual(seen, [{ eventName: 'motion', deviceSn: 'SN-1' }]);
+});
+
+test('an event is not delivered to any other device', () => {
+  const registry = new Registry(recorder());
+  const client = fakeClient();
+  const mine: unknown[] = [];
+  const theirs: unknown[] = [];
+  registry.register('SN-1', { onEufyEvent: (e) => void mine.push(e) });
+  registry.register('SN-2', { onEufyEvent: (e) => void theirs.push(e) });
+  registry.attach(client);
+
+  client.fire('event', { deviceSn: 'SN-1' });
+  assert.equal(mine.length, 1);
+  assert.equal(theirs.length, 0);
+});
+
+test('an event for an unpaired serial is dropped silently', () => {
+  // The account holds devices the user chose not to add. Logging those would be a steady stream of
+  // noise from every unpaired camera.
+  const app = recorder();
+  const registry = new Registry(app);
+  const client = fakeClient();
+  registry.attach(client);
+
+  client.fire('event', { deviceSn: 'NOT-PAIRED' });
+  assert.deepEqual(app.errors, []);
+  assert.deepEqual(app.logs, []);
+});
+
+test('an event with no serial at all is dropped', () => {
+  const app = recorder();
+  const registry = new Registry(app);
+  registry.attach(fakeClient());
+  const client = fakeClient();
+  registry.attach(client);
+  client.fire('event', {});
+  client.fire('event', null);
+  assert.deepEqual(app.errors, []);
+});
+
+test('a camera event falls back to the station serial', () => {
+  // Some events are tagged only with the station that carried them.
+  const registry = new Registry(recorder());
+  const client = fakeClient();
+  const seen: unknown[] = [];
+  registry.register('STATION-1', { onEufyEvent: (e) => void seen.push(e) });
+  registry.attach(client);
+
+  client.fire('event', { stationSn: 'STATION-1' });
+  assert.equal(seen.length, 1);
+});
+
+test('each event kind reaches its own handler', () => {
+  const registry = new Registry(recorder());
+  const client = fakeClient();
+  const calls: string[] = [];
+  registry.register('SN-1', {
+    onEufyEvent: () => void calls.push('event'),
+    onEufyCapabilities: () => void calls.push('capabilities'),
+    onEufyState: () => void calls.push('state'),
+    onEufyAvailability: () => void calls.push('availability'),
+  });
+  registry.attach(client);
+
+  client.fire('event', { deviceSn: 'SN-1' });
+  client.fire('deviceCapabilities', { deviceSn: 'SN-1' });
+  client.fire('deviceState', { sn: 'SN-1' });
+  client.fire('availability', { deviceSn: 'SN-1' });
+  assert.deepEqual(calls, ['event', 'capabilities', 'state', 'availability']);
+});
+
+test('a device without a given handler is skipped rather than crashing', () => {
+  const app = recorder();
+  const registry = new Registry(app);
+  const client = fakeClient();
+  registry.register('SN-1', {}); // implements nothing
+  registry.attach(client);
+
+  client.fire('event', { deviceSn: 'SN-1' });
+  assert.deepEqual(app.errors, []);
+});
+
+test('a handler that throws is reported, and does not break the registry', () => {
+  const app = recorder();
+  const registry = new Registry(app);
+  const client = fakeClient();
+  const after: unknown[] = [];
+  registry.register('BAD', { onEufyEvent: () => { throw new Error('boom'); } });
+  registry.register('GOOD', { onEufyEvent: (e) => void after.push(e) });
+  registry.attach(client);
+
+  client.fire('event', { deviceSn: 'BAD' });
+  client.fire('event', { deviceSn: 'GOOD' });
+  assert.equal(app.errors.length, 1);
+  assert.equal(after.length, 1, 'a later device still receives its events');
+});
+
+test('a handler that rejects is caught — an unhandled rejection is fatal on Homey', async () => {
+  const app = recorder();
+  const registry = new Registry(app);
+  const client = fakeClient();
+  registry.register('SN-1', { onEufyEvent: async () => { throw new Error('async boom'); } });
+  registry.attach(client);
+
+  client.fire('event', { deviceSn: 'SN-1' });
+  await new Promise((r) => setImmediate(r));
+  assert.equal(app.errors.length, 1);
+});
+
+test('re-attaching after a re-login does not double up listeners', () => {
+  // The whole reason the subscription is centralised: a second login must not deliver every event
+  // twice.
+  const registry = new Registry(recorder());
+  const client = fakeClient();
+  const seen: unknown[] = [];
+  registry.register('SN-1', { onEufyEvent: (e) => void seen.push(e) });
+
+  registry.attach(client);
+  registry.attach(client);
+  assert.equal(client.listenerCount(), 4, 'one listener per event kind, not two');
+
+  client.fire('event', { deviceSn: 'SN-1' });
+  assert.equal(seen.length, 1);
+});
+
+test('detaching stops delivery', () => {
+  const registry = new Registry(recorder());
+  const client = fakeClient();
+  const seen: unknown[] = [];
+  registry.register('SN-1', { onEufyEvent: (e) => void seen.push(e) });
+  registry.attach(client);
+  registry.detach();
+
+  client.fire('event', { deviceSn: 'SN-1' });
+  assert.equal(seen.length, 0);
+  assert.equal(client.listenerCount(), 0);
+});
+
+test('an unregistered device stops receiving events', () => {
+  const registry = new Registry(recorder());
+  const client = fakeClient();
+  const seen: unknown[] = [];
+  const device: EufyEventTarget = { onEufyEvent: (e) => void seen.push(e) };
+  registry.register('SN-1', device);
+  registry.attach(client);
+  registry.unregister('SN-1');
+
+  client.fire('event', { deviceSn: 'SN-1' });
+  assert.equal(seen.length, 0);
+  assert.equal(registry.get('SN-1'), undefined);
+});
