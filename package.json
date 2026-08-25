@@ -6,16 +6,18 @@
   "private": true,
   "license": "Apache-2.0",
   "scripts": {
+    "sync:sdk": "npm --prefix ../eufy-sdk run build && node -e \"require('node:fs').rmSync('node_modules/@mega-yfue',{recursive:true,force:true})\" && npm install --no-audit --no-fund",
     "gen:capabilities": "node tools/gen-capabilities.mjs",
     "validate": "homey app validate --level=debug",
     "validate:publish": "homey app validate --level=publish",
     "test": "node --test test/*.test.mjs",
-    "verify": "npm run gen:capabilities -- --check && npm test && npm run validate"
+    "verify": "npm run gen:capabilities -- --check && npm test && npm run validate:publish"
   },
   "dependencies": {
     "@mega-yfue/eufy-sdk": "file:../eufy-sdk"
   },
   "devDependencies": {
-    "homey": "^4.4.0"
+    "homey": "^4.4.0",
+    "homey-lib": "^2.30.0"
   }
 }

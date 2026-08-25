@@ -30,9 +30,16 @@ jobs:
         working-directory: eufy-sdk
         run: npm ci && npm run build
 
+      # .npmrc sets install-links=true, so this copies the built SDK in and pulls its production
+      # dependencies into the app tree — which is what `homey app validate` needs to resolve.
       - name: Install
         working-directory: homey-eufy-app
         run: npm install --no-audit --no-fund
+
+      - name: App dependency tree is self-contained
+        working-directory: homey-eufy-app
+        # The exact check the Homey CLI runs before copying an app's production dependencies.
+        run: npm ls --parseable --all --omit=dev > /dev/null
 
       - name: Generated capabilities are in sync
         working-directory: homey-eufy-app

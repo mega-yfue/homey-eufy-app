@@ -7,10 +7,28 @@ vacuums, lawn mowers and lights — built on [`eufy-sdk`](https://github.com/meg
 > against the Homey App Store's `publish` level. Nothing has been run against real hardware yet.
 > The plan lives in [`docs/plan/`](./docs/plan/).
 
+### Running it
+
+The SDK is not on npm yet, so the app depends on a **sibling checkout by path**. It must be built
+before the app installs — npm copies the package as `npm pack` would, and the SDK publishes `dist/`
+only.
+
+```bash
+git clone -b beta-0.1.0 git@github.com:mega-yfue/eufy-sdk.git   # as a SIBLING of this repo
+npm --prefix ../eufy-sdk ci && npm --prefix ../eufy-sdk run build
+
+npm install          # copies the SDK in — see .npmrc
+npm run verify       # codegen check + tests + homey app validate --level=publish
+homey app run
 ```
-npm install          # needs ../eufy-sdk checked out on beta-0.1.0 and built
-npm run verify       # capability codegen check + tests + homey app validate
-```
+
+`.npmrc` sets `install-links=true`, which is load-bearing: without it npm **symlinks** the SDK, its
+production dependencies never enter this app's `node_modules`, and `homey app run` fails in
+`_copyAppProductionDependencies` with a list of missing packages. Copying it in also stops npm
+treating the SDK as a workspace and demanding its devDependencies.
+
+The tradeoff is that the copy is a snapshot. After changing the SDK, run **`npm run sync:sdk`** —
+rebuild, drop the copy, reinstall — or the app keeps running the old build.
 
 ## Why a new app
 
