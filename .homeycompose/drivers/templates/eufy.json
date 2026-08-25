@@ -3,63 +3,133 @@
     "small": "{{driverAssetsPath}}/images/small.png",
     "large": "{{driverAssetsPath}}/images/large.png"
   },
-  "connectivity": ["cloud"],
-  "platforms": ["local"],
+  "connectivity": [
+    "cloud"
+  ],
+  "platforms": [
+    "local"
+  ],
   "pair": [
+    {
+      "id": "country",
+      "navigation": {
+        "next": "login_credentials"
+      }
+    },
     {
       "id": "login_credentials",
       "template": "login_credentials",
       "options": {
         "logo": "../../../assets/icon.svg",
-        "title": { "en": "Sign in with your eufy account" },
-        "usernameLabel": { "en": "E-mail address" },
-        "usernamePlaceholder": { "en": "you@example.com" },
-        "passwordLabel": { "en": "Password" }
+        "title": {
+          "en": "Sign in with your eufy account"
+        },
+        "usernameLabel": {
+          "en": "E-mail address"
+        },
+        "usernamePlaceholder": {
+          "en": "you@example.com"
+        },
+        "passwordLabel": {
+          "en": "Password"
+        }
       },
-      "navigation": { "next": "loading" }
+      "navigation": {
+        "next": "loading"
+      }
     },
-    { "id": "loading", "template": "loading" },
-    { "id": "captcha" },
+    {
+      "id": "loading",
+      "template": "loading"
+    },
+    {
+      "id": "captcha"
+    },
     {
       "id": "pincode",
       "template": "pincode",
       "options": {
-        "title": { "en": "Two-factor verification" },
-        "hint": { "en": "Enter the verification code eufy sent you." },
+        "title": {
+          "en": "Two-factor verification"
+        },
+        "hint": {
+          "en": "Enter the verification code eufy sent you."
+        },
         "type": "number",
         "length": 6
       },
-      "navigation": { "next": "loading" }
+      "navigation": {
+        "next": "loading"
+      }
     },
-    { "id": "list_devices", "template": "list_devices", "navigation": { "next": "add_devices" } },
-    { "id": "add_devices", "template": "add_devices" }
+    {
+      "id": "list_devices",
+      "template": "list_devices",
+      "navigation": {
+        "next": "add_devices"
+      }
+    },
+    {
+      "id": "add_devices",
+      "template": "add_devices"
+    }
   ],
   "repair": [
     {
+      "id": "country",
+      "navigation": {
+        "next": "login_credentials"
+      }
+    },
+    {
       "id": "login_credentials",
       "template": "login_credentials",
       "options": {
         "logo": "../../../assets/icon.svg",
-        "title": { "en": "Sign in with your eufy account" },
-        "usernameLabel": { "en": "E-mail address" },
-        "usernamePlaceholder": { "en": "you@example.com" },
-        "passwordLabel": { "en": "Password" }
+        "title": {
+          "en": "Sign in with your eufy account"
+        },
+        "usernameLabel": {
+          "en": "E-mail address"
+        },
+        "usernamePlaceholder": {
+          "en": "you@example.com"
+        },
+        "passwordLabel": {
+          "en": "Password"
+        }
       },
-      "navigation": { "next": "loading" }
+      "navigation": {
+        "next": "loading"
+      }
     },
-    { "id": "loading", "template": "loading" },
-    { "id": "captcha" },
+    {
+      "id": "loading",
+      "template": "loading"
+    },
+    {
+      "id": "captcha"
+    },
     {
       "id": "pincode",
       "template": "pincode",
       "options": {
-        "title": { "en": "Two-factor verification" },
-        "hint": { "en": "Enter the verification code eufy sent you." },
+        "title": {
+          "en": "Two-factor verification"
+        },
+        "hint": {
+          "en": "Enter the verification code eufy sent you."
+        },
         "type": "number",
         "length": 6
       },
-      "navigation": { "next": "loading" }
+      "navigation": {
+        "next": "loading"
+      }
     },
-    { "id": "done", "template": "done" }
+    {
+      "id": "done",
+      "template": "done"
+    }
   ]
 }

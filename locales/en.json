@@ -1,5 +1,8 @@
 {
   "pair": {
+    "country_title": "Where is your eufy account?",
+    "country_intro": "Pick the country your eufy account was registered in. eufy keeps accounts on separate regional servers, so this has to match or the sign-in will fail.",
+    "country_label": "Country",
     "captcha_title": "Verification image",
     "captcha_intro": "eufy asked for a verification image. Type the characters you see.",
     "captcha_label": "Characters",
@@ -7,7 +10,7 @@
   },
   "error": {
     "not_signed_in": "Not signed in to eufy. Repair this device to sign in again.",
-    "sign_in_failed": "Could not sign in to eufy. Check your e-mail address and password.",
+    "sign_in_failed": "Could not sign in to eufy. Check your e-mail address, password, and that the country matches where the account was registered.",
     "unreachable": "This device could not be reached."
   }
 }

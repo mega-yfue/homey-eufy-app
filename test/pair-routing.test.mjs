@@ -41,19 +41,37 @@ test('every view the router can return exists in the composed pair or repair flo
   }
 });
 
-test('every driver ships the same pair flow, and the captcha is the only custom view', () => {
+test('every driver ships the same pair flow, with only the two views Homey has no template for', () => {
+  // Homey has a template for everything else; a country picker and a captcha are the two it does not.
   const app = JSON.parse(readFileSync('app.json', 'utf8'));
   for (const driver of app.drivers) {
-    const custom = driver.pair.filter((v) => !v.template).map((v) => v.id);
-    assert.deepEqual(custom, ['captcha'], `${driver.id} has unexpected custom views: ${custom}`);
+    const custom = driver.pair.filter((v) => !v.template).map((v) => v.id).sort();
+    assert.deepEqual(custom, ['captcha', 'country'], `${driver.id} has unexpected custom views: ${custom}`);
   }
 });
 
-test('the captcha view renders readable text even if no translation resolves', () => {
+test('the country view comes before the credentials view in both flows', () => {
+  // The cloud resolves the account's server from the country BEFORE credentials are sent, so asking
+  // afterwards would be too late.
+  const app = JSON.parse(readFileSync('app.json', 'utf8'));
+  for (const driver of app.drivers) {
+    for (const flow of ['pair', 'repair']) {
+      const ids = driver[flow].map((v) => v.id);
+      assert.ok(ids.indexOf('country') < ids.indexOf('login_credentials'), `${driver.id} ${flow}`);
+    }
+  }
+});
+
+test('the custom views render readable text even if no translation resolves', () => {
   // The bug this replaces: a view whose every string came from data-i18n rendered blank when the
   // lookups did not resolve, leaving only Homey's own Continue button.
-  const html = readFileSync('drivers/camera/pair/captcha.html', 'utf8');
-  for (const literal of ['Verification image', 'Characters', 'Continue']) {
-    assert.ok(html.includes(`>${literal}<`) || html.includes(`>\n    ${literal}`), `missing literal: ${literal}`);
+  for (const [file, literals] of [
+    ['captcha.html', ['Verification image', 'Characters', 'Continue']],
+    ['country.html', ['Where is your eufy account?', 'Country', 'Continue']],
+  ]) {
+    const html = readFileSync(`drivers/camera/pair/${file}`, 'utf8');
+    for (const literal of literals) {
+      assert.ok(html.includes(`>${literal}<`), `${file} is missing the literal: ${literal}`);
+    }
   }
 });

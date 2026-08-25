@@ -62,6 +62,12 @@
       ],
       "pair": [
         {
+          "id": "country",
+          "navigation": {
+            "next": "login_credentials"
+          }
+        },
+        {
           "id": "login_credentials",
           "template": "login_credentials",
           "options": {
@@ -120,6 +126,12 @@
         }
       ],
       "repair": [
+        {
+          "id": "country",
+          "navigation": {
+            "next": "login_credentials"
+          }
+        },
         {
           "id": "login_credentials",
           "template": "login_credentials",
@@ -191,6 +203,12 @@
       ],
       "pair": [
         {
+          "id": "country",
+          "navigation": {
+            "next": "login_credentials"
+          }
+        },
+        {
           "id": "login_credentials",
           "template": "login_credentials",
           "options": {
@@ -249,6 +267,12 @@
         }
       ],
       "repair": [
+        {
+          "id": "country",
+          "navigation": {
+            "next": "login_credentials"
+          }
+        },
         {
           "id": "login_credentials",
           "template": "login_credentials",
@@ -320,6 +344,12 @@
       ],
       "pair": [
         {
+          "id": "country",
+          "navigation": {
+            "next": "login_credentials"
+          }
+        },
+        {
           "id": "login_credentials",
           "template": "login_credentials",
           "options": {
@@ -378,6 +408,12 @@
         }
       ],
       "repair": [
+        {
+          "id": "country",
+          "navigation": {
+            "next": "login_credentials"
+          }
+        },
         {
           "id": "login_credentials",
           "template": "login_credentials",
@@ -449,6 +485,12 @@
       ],
       "pair": [
         {
+          "id": "country",
+          "navigation": {
+            "next": "login_credentials"
+          }
+        },
+        {
           "id": "login_credentials",
           "template": "login_credentials",
           "options": {
@@ -507,6 +549,12 @@
         }
       ],
       "repair": [
+        {
+          "id": "country",
+          "navigation": {
+            "next": "login_credentials"
+          }
+        },
         {
           "id": "login_credentials",
           "template": "login_credentials",
@@ -578,6 +626,12 @@
       ],
       "pair": [
         {
+          "id": "country",
+          "navigation": {
+            "next": "login_credentials"
+          }
+        },
+        {
           "id": "login_credentials",
           "template": "login_credentials",
           "options": {
@@ -636,6 +690,12 @@
         }
       ],
       "repair": [
+        {
+          "id": "country",
+          "navigation": {
+            "next": "login_credentials"
+          }
+        },
         {
           "id": "login_credentials",
           "template": "login_credentials",
@@ -707,6 +767,12 @@
       ],
       "pair": [
         {
+          "id": "country",
+          "navigation": {
+            "next": "login_credentials"
+          }
+        },
+        {
           "id": "login_credentials",
           "template": "login_credentials",
           "options": {
@@ -765,6 +831,12 @@
         }
       ],
       "repair": [
+        {
+          "id": "country",
+          "navigation": {
+            "next": "login_credentials"
+          }
+        },
         {
           "id": "login_credentials",
           "template": "login_credentials",
@@ -836,6 +908,12 @@
       ],
       "pair": [
         {
+          "id": "country",
+          "navigation": {
+            "next": "login_credentials"
+          }
+        },
+        {
           "id": "login_credentials",
           "template": "login_credentials",
           "options": {
@@ -894,6 +972,12 @@
         }
       ],
       "repair": [
+        {
+          "id": "country",
+          "navigation": {
+            "next": "login_credentials"
+          }
+        },
         {
           "id": "login_credentials",
           "template": "login_credentials",
@@ -965,6 +1049,12 @@
       ],
       "pair": [
         {
+          "id": "country",
+          "navigation": {
+            "next": "login_credentials"
+          }
+        },
+        {
           "id": "login_credentials",
           "template": "login_credentials",
           "options": {
@@ -1023,6 +1113,12 @@
         }
       ],
       "repair": [
+        {
+          "id": "country",
+          "navigation": {
+            "next": "login_credentials"
+          }
+        },
         {
           "id": "login_credentials",
           "template": "login_credentials",
@@ -1094,6 +1190,12 @@
       ],
       "pair": [
         {
+          "id": "country",
+          "navigation": {
+            "next": "login_credentials"
+          }
+        },
+        {
           "id": "login_credentials",
           "template": "login_credentials",
           "options": {
@@ -1152,6 +1254,12 @@
         }
       ],
       "repair": [
+        {
+          "id": "country",
+          "navigation": {
+            "next": "login_credentials"
+          }
+        },
         {
           "id": "login_credentials",
           "template": "login_credentials",

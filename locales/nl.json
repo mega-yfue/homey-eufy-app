@@ -1,5 +1,8 @@
 {
   "pair": {
+    "country_title": "Waar is je eufy-account geregistreerd?",
+    "country_intro": "Kies het land waarin je eufy-account is geregistreerd. eufy houdt accounts op aparte regionale servers, dus dit moet kloppen — anders mislukt het inloggen.",
+    "country_label": "Land",
     "captcha_title": "Verificatieafbeelding",
     "captcha_intro": "eufy vraagt om een verificatieafbeelding. Typ de tekens die je ziet.",
     "captcha_label": "Tekens",
@@ -7,7 +10,7 @@
   },
   "error": {
     "not_signed_in": "Niet ingelogd bij eufy. Repareer dit apparaat om opnieuw in te loggen.",
-    "sign_in_failed": "Inloggen bij eufy is mislukt. Controleer je e-mailadres en wachtwoord.",
+    "sign_in_failed": "Inloggen bij eufy is mislukt. Controleer je e-mailadres, wachtwoord en of het land klopt met waar het account is geregistreerd.",
     "unreachable": "Dit apparaat is niet bereikbaar."
   }
 }

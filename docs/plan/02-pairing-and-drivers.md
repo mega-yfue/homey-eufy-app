@@ -96,11 +96,11 @@ The flow is a **router**, not a straight line, because a sign-in can demand a ca
 both, or neither:
 
 ```
-login_credentials ──► loading ──┬──► captcha ──┐
-                        ▲       ├──► pincode ──┤
-                        └───────┴──────────────┘
-                                └──► list_devices ──► add_devices   (pair)
-                                └──► done                           (repair)
+country ──► login_credentials ──► loading ──┬──► captcha ──┐
+                                    ▲       ├──► pincode ──┤
+                                    └───────┴──────────────┘
+                                            └──► list_devices ──► add_devices   (pair)
+                                            └──► done                           (repair)
 ```
 
 `loading` is the only view that decides where to go, and it decides from the session state alone —
@@ -111,9 +111,22 @@ branching inside each view's navigation, spreads one decision across six files.
 An already-signed-in app skips `login_credentials` entirely, so adding a second device costs no
 sign-in.
 
-**There is no country field.** The SDK discovers the account's region shard itself
-(`estimate_domain`) and treats a country code only as the starting hint, defaulting to `US`. The old
-app asked users to pick a region; they no longer have to, and getting it wrong is no longer possible.
+**The country is asked first, and it is load-bearing.** An earlier draft dropped the field on the
+belief that the SDK detects the region on its own. It does not, and the mistake is worth recording:
+
+`estimate_domain` runs **before** login and is unauthenticated, so the cloud has no account to look
+up — it answers from the country code alone (`ab: <country>`). The resolved shard then fixes the
+passport host for the whole session (`app-passport-<shard>.eufy.com`), and **nothing later corrects
+it**: there is no domain switch in the login response. A wrong country means the account is searched
+for on the wrong one of the two shards (`eu-pr` / `us-pr`) and the sign-in fails with nothing in the
+error to explain why.
+
+So the country is a view of its own, ahead of the credentials — asking afterwards would be too late.
+The list is fetched at pair time from **eufy's own published region file**
+(`https://mysecurity.eufylife.com/region.json`) rather than maintained here, so it cannot drift from
+what the vendor accepts. Its shape is undocumented and can be reshaped without warning, so the parser
+is deliberately tolerant across the plausible wrappings and falls back to a short built-in list when
+the file cannot be read — an empty dropdown would leave the user with no way forward at all.
 
 The captcha view writes every string as literal English in the markup and only **upgrades** it when a
 translation resolves. A blank screen is the worst possible failure for a view the user must act on,

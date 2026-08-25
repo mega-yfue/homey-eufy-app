@@ -1,0 +1,88 @@
+<!--
+  Where the eufy account is registered.
+
+  Homey has no template for a single-choice question, so this is a custom view — written the same way
+  as the captcha one: literal English in the markup, upgraded to a translation only when one resolves,
+  so it can never render blank.
+
+  It matters more than it looks. The cloud picks the account's server from this country BEFORE login,
+  and there is no recovery: get it wrong and the sign-in fails with nothing to say why.
+-->
+<div class="homey-form" style="display:flex;flex-direction:column;height:100%">
+  <div style="flex:1">
+    <h1 class="homey-title homey-text-align-center" id="title">Where is your eufy account?</h1>
+    <p class="homey-text-regular" id="intro">
+      Pick the country your eufy account was registered in. eufy keeps European and non-European
+      accounts on separate servers, so this has to match or the sign-in will fail.
+    </p>
+
+    <fieldset class="homey-form-fieldset">
+      <div class="homey-form-group">
+        <label class="homey-form-label" for="country" id="label">Country</label>
+        <select class="homey-form-select" id="country"></select>
+      </div>
+    </fieldset>
+    <p class="homey-text-small" id="error" style="display:none;color:#c0392b"></p>
+  </div>
+
+  <button class="homey-button-primary-full" id="submit" type="button">Continue</button>
+</div>
+
+<script type="text/javascript">
+  function translate(id, key) {
+    try {
+      const value = Homey.__(key);
+      if (value && value !== key) document.getElementById(id).textContent = value;
+    } catch (err) {
+      // Keep the literal text.
+    }
+  }
+
+  function fail(message) {
+    const el = document.getElementById('error');
+    el.textContent = message || '';
+    el.style.display = message ? 'block' : 'none';
+  }
+
+  async function submit() {
+    const button = document.getElementById('submit');
+    button.disabled = true;
+    fail('');
+    try {
+      await Homey.emit('country', document.getElementById('country').value);
+      await Homey.showView('login_credentials');
+    } catch (err) {
+      button.disabled = false;
+      fail(String((err && err.message) || err));
+    }
+  }
+
+  document.getElementById('submit').addEventListener('click', submit);
+
+  Homey.ready().then(async function () {
+    translate('title', 'pair.country_title');
+    translate('intro', 'pair.country_intro');
+    translate('label', 'pair.country_label');
+    translate('submit', 'pair.submit');
+
+    const $select = document.getElementById('country');
+    try {
+      const { countries, selected } = await Homey.emit('country_options');
+      for (const country of countries) {
+        const option = document.createElement('option');
+        option.value = country.id;
+        option.textContent = country.label;
+        if (country.id === selected) option.selected = true;
+        $select.appendChild(option);
+      }
+    } catch (err) {
+      // Without the list there is nothing to choose from, so offer the SDK's own default rather
+      // than an empty dropdown the user cannot get past.
+      const option = document.createElement('option');
+      option.value = 'US';
+      option.textContent = 'United States';
+      $select.appendChild(option);
+      fail(String((err && err.message) || err));
+    }
+  });
+</script>

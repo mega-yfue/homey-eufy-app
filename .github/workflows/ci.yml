@@ -51,4 +51,4 @@ jobs:
 
       - name: Validate (publish level)
         working-directory: homey-eufy-app
-        run: npx homey app validate --level=publish
+        run: ./node_modules/.bin/homey app validate --level=publish
