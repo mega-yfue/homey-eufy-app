@@ -23,13 +23,23 @@ from piping a P2P stream through a bundled `ffmpeg` to grab a single frame, writ
 
 ## What the SDK changes
 
-`eufy-sdk` produces live media itself: raw frames, a Node `Readable`, or **fragmented MP4 (CMAF) muxed
-with zero native dependencies**, with one shared pull per camera fanned out to every consumer and
-keyframe-priming for late joiners. Battery and solar cameras get a stream budget with extend and
-auto-stop; wired cameras stream unbounded.
+The `camera` capability binds a `MediaProvider`, and its methods are the whole media story:
 
-That removes the RTSP precondition entirely. Every camera the SDK can open can have live video in
-Homey.
+| Method | Returns | Needs `ffmpeg` |
+| --- | --- | --- |
+| `snapshotStored()` | latest validated push thumbnail | **no** — "no network, storage, P2P, live-media, or transcoding work" |
+| `snapshotLive(opts)` | `{ jpeg, width, height }` from a short live burst | yes |
+| `live(opts)` | `LiveStreamHandle` emitting Annex-B frames | no |
+| `openReadable(opts)` | a `node:stream` Readable of Annex-B | no |
+| `recordFragments(opts)` | `FragmentRecordingHandle` — an init segment then keyframe-bounded **fMP4/CMAF** fragments | no |
+| `record(seconds)` | an mp4 Buffer (opens its **own** pull) | yes |
+| `talkback(opts)` | `TalkbackHandle` | — |
+
+Several cameras behind one station stream simultaneously; each handle receives only the frames tagged
+for its camera, and every egress except `record()` joins one **shared pull**. Battery and solar
+cameras get a power budget with `SharedSourceHints`; wired cameras stream unbounded.
+
+That removes the RTSP precondition entirely. Every camera the SDK can open can have live video.
 
 ## Live video — the design
 
@@ -69,40 +79,54 @@ Three consequences worth stating plainly:
 Keep `createVideoRTSP()` as a per-device **setting** for cameras that do expose native RTSP — it is a
 shorter path when it is available, and the old app's users already have it enabled.
 
-## Snapshots — the open problem
+## Snapshots — solved, two ways, no SDK work
 
-`setCameraImage(id, title, image)` with an image from `homey.images.createImage()` is the Homey side,
-and it is settled. The question is where the JPEG comes from.
+`setCameraImage(id, title, image)` with an image from `homey.images.createImage()` is the Homey side.
+The earlier draft treated the JPEG source as an open problem. It is not:
 
-The SDK's snapshot path is one of the three that need `ffmpeg`, and **Homey apps have no system
-`ffmpeg`**. Three options:
+**The Event image is free.** `camera().snapshotStored()` returns the latest validated push thumbnail
+and is documented as performing no network, storage, P2P, live-media or transcoding work. No
+`ffmpeg`, no stream, no battery cost. It is exactly the "last detection picture" the old app showed,
+and it is the default image on every camera.
 
-| Option | Cost | Verdict |
-| --- | --- | --- |
-| **A.** SDK grows a dependency-free keyframe → JPEG path | SDK work; a baseline JPEG encoder over a decoded keyframe is not trivial but is bounded, and it benefits every host without `ffmpeg` | **Recommended.** Filed as an SDK issue, written consumer-agnostically. |
-| **B.** Bundle a static `ffmpeg` binary in the app | ~30 MB per architecture in the app bundle; proven — the old app's `lib/helpers/ffmpeg-binary.helper.js` does exactly this | Acceptable **fallback** if A slips. Cheap to adopt because the code already exists. |
-| **C.** Use the cloud event thumbnail instead | Free, and already what the "event image" is | Not a substitute — it is the *last event's* picture, not a snapshot on demand. Useful **alongside** either A or B, never instead. |
+**The on-demand Snapshot uses a bundled binary, supported first-class.** `snapshotLive()` needs
+`ffmpeg`, and `EufyMegaOptions.ffmpegPath` exists for precisely this case — an absolute path
+"resolved without any `PATH` lookup, so those paths work on a host that has no system ffmpeg at all".
+The SDK explicitly declines to touch `process.env.PATH` and names this as the supported way to point
+at a host-managed build.
 
-Ship **C plus B** if A is not ready when Phase 3 starts; swap B out for A when it lands. The device
-surface does not change either way.
+So the app ships a static `ffmpeg` (the old app's `lib/helpers/ffmpeg-binary.helper.js` already does
+this and is reusable — it touches no protocol) and passes `ffmpegPath`. Cost is bundle size; there is
+no correctness or support question, and no SDK change to wait on.
 
-Both images belong on the device, as the old app already had them: an **Event** image (the last
-detection picture, pushed) and a **Snapshot** image (fetched on demand). Keep both, and keep them as
-separate image ids so a Flow can attach either.
+Both images belong on the device, as the old app already had them: an **Event** image (pushed,
+`snapshotStored()`) and a **Snapshot** image (on demand, `snapshotLive()`), as separate image ids so a
+Flow can attach either. `ffmpegLogLevel` forwards ffmpeg's stderr to the SDK logger when a decode
+misbehaves.
 
 ## Recording and audio
 
-Out of scope for v1, and say so. The SDK exposes one-shot mp4 recording (an `ffmpeg` path, so it
-inherits B1's problem) and there is no Homey surface for two-way talk. Revisit once the snapshot
-question is settled — the answer there decides the recording answer too.
+`record(seconds)` and `talkback()` both exist on `beta-0.1.0`, so neither is blocked by the SDK — but
+both stay out of v1:
+
+- **Recording** opens its *own* pull rather than joining the shared source, so it costs a second
+  concurrent stream on a camera that is already streaming. On Homey Pro that is a resource decision,
+  not a feature decision, and it wants the concurrency work below to land first. `recordFragments()`
+  is the shared-consumer alternative and is what the HLS path already uses.
+- **Talkback** has no Homey surface to expose it through. The capability is there when one appears.
 
 ## Resource budget
 
 Homey Pro is not a server. Enforce this from the first camera, not after the first bug report:
 
 - A hard cap on concurrent live sessions, exposed as an app setting with a conservative default.
-- The SDK's stream budget honoured for battery and solar cameras — never hold a battery camera open
-  because a Homey dashboard tab was left in the background.
+- The SDK's power budget honoured via `SharedSourceHints` for battery and solar cameras — never hold a
+  battery camera open because a Homey dashboard tab was left in the background. `p2pIdleMs` (default
+  5 min) and `prewarmMs` (default 28 s) are the SDK-side knobs; both are worth exposing as app
+  settings.
+- `prewarmEvents` defaults to `doorbellPress`, `personDetected`, `petDetection`, `packageDelivered` —
+  deliberately **not** raw `motion`, which a battery camera sees constantly. Leave that default alone
+  unless a user has only wired cameras.
 - Idle teardown measured from the last segment request, not from a timer started at open.
 - Snapshot requests for the same camera coalesced, not queued — the old app tracked snapshot tasks in
   a map for exactly this reason.

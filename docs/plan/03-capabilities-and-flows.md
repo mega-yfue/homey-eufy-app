@@ -5,17 +5,32 @@
 The old security app hand-maintains a capability array per model — 37 of them, each drifting from the
 others. `eufy-sdk` reports a **property manifest** per device, so the app derives the list instead.
 
-At pair time, and reconciled on every `onInit`:
+### The source is `describe()`, not `properties`
+
+`device.properties` is the **schema** — every property the resolved model says this product can have.
+`describe()` returns a `DeviceManifest` whose `details[]` is what **this unit actually installed**,
+derived from the live bound object with evidence gates, provider gates and unverified-write gating
+already applied. That distinction is the whole point of the SDK's "a described write is one a caller
+can offer" rule, and it is the manifest the app reads.
 
 ```js
-const spec  = dev.properties;          // [{ name, type, unit, kind, writable, enumValues, … }]
-const caps  = dev.describe().capabilities;
-const homeyCaps = mapCapabilities(spec, caps);
+const m = dev.describe();          // DeviceManifest
+for (const cap of m.details) {     // CapabilityDescriptor
+  cap.capability;                  // "battery" | "light" | "ptz" | …
+  cap.reads;                       // ReadDescriptor[] → Homey capabilities
+  cap.actions;                     // ActionDescriptor[] (ActionSpec + name + args) → Flow actions
+  cap.events;                      // string[] → Flow triggers
+}
 ```
 
-`lib/capability-map.js` is the **single source of truth**, in the spirit of the SDK's one-members-table
-rule: one entry per mapping, and the Flow cards, the settings UI and the capability options are all
-projections of it. A table per concern, joined by name, is how one feature ends up spelled six ways.
+Each `ReadDescriptor` carries `accessor`, `property`, `type`, `kind`, `unit`, `values`, `labels`,
+`writable` and `description` — everything needed to pick a Homey capability and render it, with no
+eufy wire vocabulary crossing the boundary. `writable` is read off the bound object, so it already
+means "a caller can write this **on this device**".
+
+`lib/capability-map.js` is the **single source of truth** for the mapping, in the spirit of the SDK's
+one-members-table rule: one entry per mapping, and the Flow cards, settings UI and capability options
+are all projections of it.
 
 ### Rule 1 — a standard Homey capability wherever one fits
 
@@ -59,12 +74,18 @@ If a device never reported a property, the capability is **not installed**. This
 evidence-gated getters. Likewise, a property whose write the SDK marks unverified gets a read-only
 capability, never a control that silently does nothing.
 
-### Reconciliation
+### Reconciliation — and it is not only at init
 
-`addCapability` / `removeCapability` are expensive. On `onInit`, diff the derived list against
-`getCapabilities()` and apply only the difference — typically empty. A firmware update that adds a
-property surfaces as a new capability on the next init, which is the behaviour users expect and the
-old app could only deliver with an app release.
+`addCapability` / `removeCapability` are expensive, so diff the derived list against
+`getCapabilities()` and apply only the difference.
+
+But init is not the only moment it changes. The SDK emits **`deviceCapabilities`**
+(`{ deviceSn, gained, capabilities }`) when a device reports evidence it hadn't before — the `Device`
+re-resolves and re-binds **in place**, so the accessor appears on the object the app is already
+holding. The app subscribes to that event and re-reconciles then.
+
+Capabilities only ever widen; the SDK never retracts one. So reconciliation is add-only in practice,
+and a `removeCapability` should be treated as a bug signal rather than a normal path.
 
 ## Vacuums and mowers
 
@@ -83,22 +104,27 @@ Follow Ecovacs / iRobot rather than inventing controls:
 
 ## The Flow surface
 
-### Triggers — keep the vocabulary, generalise the mechanism
+### Triggers — keep the vocabulary, generate the cards
 
-The old app's detection triggers are what users' existing Flows are built on, so the vocabulary is
-worth preserving even though the app id changes. One device trigger per SDK semantic event:
+Each `CapabilityDescriptor` carries `events[]`, and the client's `EufyMegaEventMap` is the typed union
+of every semantic event, so the trigger set is **derivable** rather than hand-listed. The old app's
+vocabulary survives because it is the SDK's vocabulary too:
 
 `motion` · `personDetected` · `strangerDetected` · `doorbellPress` · `petDetection` ·
 `packageDelivered` · `packageTaken` · `packageStranded` · `soundDetected` · `cryingDetected` ·
 `vehicleDetected` · `dogDetected` · `armingModeChanged` · `alarm` · `lockState` · `contactState` ·
 `batteryLevel` · `batteryAlert` · `ptzNotify` · `smartLightState`
 
-Plus, from Reolink, a generic **"any detection"** trigger carrying the detection type as a token — so
-a detection class the SDK adds later works in Flows without an app release, and users who just want
-"something happened" do not have to wire up twelve cards.
+Two mechanisms make this cheap:
 
-Detection triggers that carry a picture should expose it as an **image token**, which is what makes
-"send me a photo when someone is at the door" a two-card Flow.
+- **`eufy.on("event", …)`** is a catch-all firing for every semantic event with the payload tagged by
+  `eventName`. One listener fans the lot to the registry — no listener per name, and no missed event
+  when the SDK adds one.
+- A generic **"any detection"** trigger (from Reolink) carries the type as a token, so a detection
+  class added later works in Flows with no app release.
+
+Detection triggers that carry a picture expose it as an **image token**, which is what makes "send me
+a photo when someone is at the door" a two-card Flow.
 
 ### Conditions
 
@@ -108,29 +134,27 @@ is …*, *is a known face* (the old app had this and it is genuinely useful).
 
 ### Actions
 
-Property writes come free from writable capabilities. Explicit action cards are only for verbs that
-are not a property at all:
+Property writes come free from writable capabilities. Beyond those, `ActionDescriptor` gives the app
+everything an action card needs — `name`, `description`, `form` (`momentary` | `stateful`),
+`reflects`, and typed `args[]` — so **action cards are generated from the manifest** rather than
+hand-written per verb. That covers PTZ, siren, snapshot, quick response, reboot and the rest without
+the app naming any of them.
 
-- PTZ move / preset (cameras with pan-tilt)
-- Trigger and silence the siren (station and camera)
-- Take a snapshot now (returns an image token)
-- Start / stop the live stream
-- Quick response (doorbells)
-- Reboot the HomeBase — `describe()` marks this with `canReboot`, so the card is only offered where it
-  works
-- Snooze
+Three things stay hand-written, because they are app concerns rather than device verbs:
 
-These verbs come from the SDK's fluent capability API — `dev.panTilt()?.rotate(…)`,
-`dev.camera()?.snapshot()`, `dev.light()?.setBrightness(…)` — not from anywhere else. Where the SDK
-has no verb yet, the card is not written: a guessed wire call is exactly what the SDK's
-"unverified writes throw rather than guess" rule exists to prevent, and working around it here would
-put the guess in the app instead.
+- Start / stop the **live stream** (a Homey media-lifecycle concern, see [04](./04-media.md)).
+- **Take a snapshot now** returning an image token — the SDK returns a `Buffer`; wrapping it as a
+  Homey image token is the app's job.
+- The generic **any-detection** trigger described above.
+
+`undescribedActions[]` lists installed, callable actions the SDK has not described. Those are
+deliberately **not** turned into cards — an undescribed action cannot be offered safely — but they are
+worth logging at debug, because the list is the SDK's own to-do surfacing itself.
 
 > **The bridge is not the ceiling.** `ha-eufy-sdk-bridge`'s WS protocol doc lists action verbs, guard
 > mode writes, recording and talkback under *"Not yet exposed"*. That is **the bridge's** gap — it
-> forwards property writes and has not wired the verbs — not a statement about the SDK, whose own
-> README demonstrates `panTilt().rotate()`. Read that list as a to-do for the bridge, and check the
-> SDK directly before concluding anything is unavailable here.
+> forwards property writes and has not wired the verbs. On `beta-0.1.0` the SDK has all of them, and
+> `describe().actions` enumerates exactly which ones a given device installed.
 
 ## Widgets
 

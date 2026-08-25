@@ -32,30 +32,71 @@ deprecated its five series drivers in favour of a single `Robovac`.
 | --- | --- | --- |
 | **D1** | The SDK is **embedded in the app**, not reached over a bridge | Homey Pro *is* a local Node host. The Home Assistant path needs `ha-eufy-sdk-bridge` because HA integrations are Python; Homey has no such gap. Requiring users to run Docker beside Homey would not pass App Store review and would be a poor experience regardless. |
 | **D2** | **One driver per category**, capabilities derived at runtime | Kills the per-model driver explosion. See [02](./02-pairing-and-drivers.md). |
-| **D3** | **Eight** pairing tiles: Cameras, Doorbells, HomeBase & hubs, Locks, Sensors, Robot vacuums, Lawn mowers, Lights | Doorbells split from cameras because Homey's device `class` is a static manifest field and `doorbell` unlocks native handling. See [02](./02-pairing-and-drivers.md). |
-| **D4** | **One app-level login**, shared by every driver | Hue-style: authenticate once, then every category tile lists devices immediately. The eufy cloud allows one active session per account, so a per-driver login would fight itself. |
+| **D3** | **Nine** pairing tiles — the eight codecs that map to a Homey class, plus Doorbells split out of Cameras | Doorbells split because Homey's device `class` is a static manifest field and `doorbell` unlocks native handling; `keypad` is its own SDK codec; `printer` is deferred. See [02](./02-pairing-and-drivers.md). |
+| **D4** | **One app-level login**, shared by every driver, under the app's **own `openudid`** | Hue-style: authenticate once, then every category tile lists devices immediately. The app's own device identity keeps its session from displacing the phone app's — see F1 below. |
 | **D5** | Live video over **HLS served by the app**, handed to `homey.videos.createVideoHLS()` | The SDK's fragmented-MP4 egress needs no native dependencies, and Homey ≥12.12.0 re-serves any registered video as WebRTC — so this works in the Web App and away from home. See [04](./04-media.md). |
 | **D6** | App id `com.eufylife` | Consistent with `com.eufylife.security` / `com.eufylife.home`, and the umbrella both collapse into. |
-| **D7** | Standard Homey capabilities wherever one fits; custom capabilities generated only for what has no standard equivalent | The old app invented `CMD_*` / `NTFY_*` capabilities for things Homey already models (`alarm_motion`, `measure_battery`, `homealarm_state`). Standard capabilities get native UI, Insights, and voice for free. |
+| **D7** | Standard Homey capabilities wherever one fits; custom capabilities generated from `describe().details` for what has no standard equivalent | The old app invented `CMD_*` / `NTFY_*` capabilities for things Homey already models (`alarm_motion`, `measure_battery`, `homealarm_state`). Standard capabilities get native UI, Insights, and voice for free. |
 
-## Blockers — resolve before Phase 1
+## Blockers — both dissolved against `beta-0.1.0`
 
-Both live in `eufy-sdk`, not here. Neither is hard; both are load-bearing.
+The plan was first written against `main`, where `src/` is scaffold stubs and npm carries an empty
+`0.0.1`. The real SDK lives on the **`beta-0.1.0`** branch — 264 files, ~38k lines — and checking the
+two blockers against it resolves both.
 
-**B1 — Node floor.** The SDK declares `engines: { node: ">=24.5.0" }` and pins `24.5.0` in `.nvmrc`.
-**Homey runs Node 22** on every platform as of Homey v12.9.0. The app cannot embed the SDK until the
-SDK supports Node 22. This needs a real audit of Node 24-only API usage once the source lands, not
-just an `engines` edit.
+**B1 — Node floor. Not a blocker.** The SDK declares `engines: >=24.5.0`, but on Node **22.22.2**:
 
-**B2 — JPEG snapshots without `ffmpeg`.** The SDK's snapshot path is one of the three that use
-`ffmpeg`, and Homey apps have no system `ffmpeg`. Either the SDK grows a dependency-free
-keyframe → JPEG path, or the app bundles a static binary the way the old app did
-(`lib/helpers/ffmpeg-binary.helper.js` — proven, but ~30 MB of app bundle per architecture).
-See [04](./04-media.md) for the recommendation.
+| Check | Result |
+| --- | --- |
+| `npm ci` | clean |
+| `tsc --noEmit` | clean |
+| `npm run build` | clean |
+| `vitest run` | **2780 tests, 138 files, all passing** |
+| Node 24-only API scan | no hits |
 
-> When filing either as an SDK issue, write it **consumer-agnostic** — `eufy-sdk`'s `AGENTS.md` bans
-> naming a specific host or its stack in that repository, and `guard:consumer-agnostic` enforces it in
-> CI. "A host runtime on Node 22" and "a caller without `ffmpeg` available", not "Homey".
+The floor is conservative, not load-bearing. **Action:** ask the SDK to lower `engines` to `>=22`, or
+state why 24.5 is required — but the app is not waiting on it.
+
+**B2 — snapshots without `ffmpeg`. Not a blocker.** Two SDK affordances the earlier draft missed:
+
+- **`camera().snapshotStored()`** — the latest validated push thumbnail, documented as performing
+  "no network, storage, P2P, live-media, or transcoding work". A free, `ffmpeg`-less snapshot.
+- **`EufyMegaOptions.ffmpegPath`** — an absolute path resolved with no `PATH` lookup, so the media
+  paths "work on a host that has no system ffmpeg at all". Bundling a static binary is a **supported,
+  first-class** configuration, not a workaround.
+
+So: `snapshotStored()` for the event image, bundled binary + `ffmpegPath` for on-demand
+`snapshotLive()`. No SDK work required. See [04](./04-media.md).
+
+## What the SDK turned out to provide
+
+Three findings that changed the design, not just the risk list.
+
+**F1 — `openudid` ends the account-fighting problem.** The old app tells users, in the username label,
+to make a second eufy admin account. The SDK's own contended-session error says what is actually
+wrong: *"another client may be signed in with the same account and device identity, and each login
+displaces the other's session; give each client its own openudid"*. `openudid` is a
+`MegaClientConfig` option — "stable per-install device id (the auth token binds to it)", defaulting to
+a value **derived from the email**, which is exactly why two SDK installs on one account collide.
+
+The app sets its own stable `openudid`, persisted at first run. Homey then holds a session identity
+distinct from the phone app and from the HA bridge, and stops trading logins with them. **The
+separate-account advice is dropped** — it was a workaround for a shared device identity, not a cloud
+limit.
+
+**F2 — `describe()` is the right source for capabilities, not `device.properties`.** `describe()`
+returns a `DeviceManifest` whose `details[]` carry, per capability, the `reads[]` actually installed
+(`accessor`, `property`, `type`, `kind`, `unit`, `values`, `labels`, `writable`, `description`), the
+offerable `actions[]` (with `args`), and the `events[]` it emits. It is derived from the **live bound
+object**, so evidence gates, provider gates and unverified-write gating are already applied —
+`device.properties` is the schema, `describe().details` is what this unit actually has. The earlier
+draft named the wrong one. It also means Flow **action cards and triggers are generatable**, not just
+capabilities.
+
+**F3 — nine codecs, not eight.** `Codec` is
+`station | camera | sensor | lock | keypad | vacuum | mower | light | printer`. `keypad` is its own
+codec (the draft folded it into sensors) and `printer` exists. Doorbell is a **capability**, not a
+codec — which confirms the doorbell driver splits on `has("doorbell")`.
 
 ## What comes from where
 

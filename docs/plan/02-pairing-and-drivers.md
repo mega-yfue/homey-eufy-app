@@ -5,16 +5,27 @@
 Homey's "Add device" screen shows one tile per **driver**. So the category list and the driver list
 are the same list — there is no separate grouping mechanism to reach for. Eight tiles:
 
-| Tile | Driver id | Homey `class` | Covers |
-| --- | --- | --- | --- |
-| Cameras | `camera` | `camera` | eufyCam, SoloCam, Indoor Cam, Outdoor Cam, Floodlight Cam, Wall Light Cam |
-| Doorbells | `doorbell` | `doorbell` | Video Doorbell (battery and wired, dual-lens included) |
-| HomeBase & hubs | `station` | `homealarm` | HomeBase 1/2/3, Chime, and any station-role device |
-| Locks | `lock` | `lock` | Smart Lock, Smart Lock Touch, retrofit locks |
-| Sensors | `sensor` | `sensor` | Entry Sensor, Motion Sensor, Keypad |
-| Robot vacuums | `vacuum` | `vacuumcleaner` | RoboVac / X / S / L / G / C series, Omni |
-| Lawn mowers | `mower` | `other` ⚠️ | eufy robot mowers |
-| Lights | `light` | `light` | eufy smart lighting |
+| Tile | Driver id | Homey `class` | SDK `codec` | Covers |
+| --- | --- | --- | --- | --- |
+| Cameras | `camera` | `camera` | `camera` | eufyCam, SoloCam, Indoor/Outdoor Cam, Floodlight Cam, Wall Light Cam |
+| Doorbells | `doorbell` | `doorbell` | `camera` + `has("doorbell")` | Video Doorbell, battery and wired |
+| HomeBase & hubs | `station` | `homealarm` | `station` | HomeBase 1/2/3, Chime |
+| Locks | `lock` | `lock` | `lock` | Smart Lock, Smart Lock Touch, retrofit |
+| Keypads | `keypad` | `remote` | `keypad` | Security keypad |
+| Sensors | `sensor` | `sensor` | `sensor` | Entry, motion, leak, smoke, CO |
+| Robot vacuums | `vacuum` | `vacuumcleaner` | `vacuum` | RoboVac / X / S / L / G / C, Omni |
+| Lawn mowers | `mower` | `other` ⚠️ | `mower` | eufy robot mowers |
+| Lights | `light` | `light` | `light` | eufy smart lighting (`smart_light`) |
+
+`Codec` is a closed union in the SDK:
+`station | camera | sensor | lock | keypad | vacuum | mower | light | printer`. Every codec above gets
+a tile except **`printer`**, which is deferred — eufy's label printers have no sensible Homey class and
+no demand. Naming it here rather than omitting it keeps the mapping total: nine codecs, eight tiles
+from codecs, plus Doorbells split out of Cameras.
+
+**`keypad` is its own codec**, not a sensor. An earlier draft folded it into the sensor tile; the SDK
+disagrees, and so does the device — a keypad arms and disarms rather than reporting a measurement,
+which is why it takes Homey's `remote` class.
 
 ⚠️ **Verify before Phase 4:** Homey's device-class list must be checked for a mower/lawnmower class.
 If one exists, use it; `other` is the honest fallback and costs only the class-specific UI affordances.
@@ -44,25 +55,31 @@ Classification comes from the SDK, not from a model table. `describe()` returns 
 family) and `capabilities` (a string list). The routing rule is:
 
 ```
-codec === "station"                              → station
-codec === "camera" && caps.includes("doorbell")  → doorbell
-codec === "camera" || caps.includes("video")     → camera
-codec === "lock"                                 → lock
-codec === "sensor"                               → sensor
-codec === "vacuum"                               → vacuum
-codec === "mower"                                → mower
-codec === "light"                                → light
+codec === "camera" && dev.has("doorbell")   → doorbell
+codec === "camera"                          → camera
+codec === "station" | "lock" | "keypad"     → same-named driver
+codec === "sensor" | "vacuum" | "mower"     → same-named driver
+codec === "light"                           → light
+codec === "printer"                         → not offered (deferred)
 ```
 
-Two things this must get right, both learned from the bridge:
+Two things this must get right — and the first is the opposite of what the bridge's comments suggest:
 
-1. **A camera behind a HomeBase can report a downgraded family.** `device-view.mjs` notes the SDK
-   downgrades such a camera to `other`, which is why the bridge keys on *capabilities* rather than
-   `codec` alone. Do the same here: `capabilities.includes("camera" | "video")` is the reliable test.
-2. **An unrecognised device is not an error.** A device matching no rule is listed under the tile
-   whose capabilities it best matches, or omitted with a log line — never crashes the pair session.
-   The whole point of dynamic classification is that a device released after this app shipped still
-   pairs.
+1. **The classifier never returns "unknown" — it defaults to `camera`.** `classify()` is documented as
+   *always* returning a concrete codec, falling back to `"camera"` as "the most common eufy-security
+   device and a safe read-only default". (`ha-eufy-sdk-bridge`'s `device-view.mjs` says the SDK
+   downgrades a camera behind a HomeBase to `"other"` — that is stale: `Codec` on `beta-0.1.0` has no
+   `other` member.)
+
+   The consequence is a real one and it runs the other way: **an unrecognised device lands in the
+   Cameras tile.** So the camera tile does not accept `codec === "camera"` alone — it also requires
+   `has("camera") || has("video")`. A device that fell through to the default with neither is listed
+   with a warning rather than offered as a camera, and `describe().source` (`"model"` | `"category"` |
+   `"inferred"`) says how confident the classification was.
+
+2. **An unrecognised device is still not an error.** It is logged and, where its capabilities suggest a
+   better home, listed there — never a crashed pair session. Dynamic classification exists so a device
+   released after this app shipped still pairs.
 
 ## The pair session
 
@@ -104,15 +121,33 @@ One login for the whole app; each tile filters the same device list.
 - **Repair** re-runs `login_eufy` → `captcha` → `2fa` only. Repair exists for the case that actually
   happens: the account session was invalidated and needs new credentials or a fresh code.
 
-## The account warning that has to stay
+## The account warning that does NOT have to stay
 
 The old app's pairing screen says, in the username label itself, *"Use an extra Eufy admin account"*.
-That is not decoration — the eufy cloud allows **one active session per account**, so signing Homey in
-with the same account you use on your phone means the two keep kicking each other out.
+That advice is a workaround for the wrong diagnosis.
 
-Keep the guidance, but move it out of the field label and into proper copy on the login view, where
-it can be a sentence instead of a parenthetical. This is the single most common source of "it keeps
-logging out" reports on the old app, and it deserves better than a label.
+The eufy cloud binds an auth token to a **device identity**, not to the account alone. The SDK's own
+contended-session error names both the cause and the fix:
+
+> another client may be signed in with the same account and device identity, and each login displaces
+> the other's session; **give each client its own `openudid`**
+
+`openudid` is a `MegaClientConfig` option — "stable per-install device id (the auth token binds to
+it)" — and it **defaults to a value derived from the email**. That default is precisely why two SDK
+installs on one account fight: same email, same derived id, one session.
+
+So the app generates its own `openudid` once, at first run, and persists it in app settings. Homey
+then holds a session identity distinct from the phone app and from the HA bridge, and the three stop
+kicking each other out.
+
+Two consequences:
+
+- **Drop the separate-account advice.** It solved a symptom at real cost to the user.
+- **The `sessionExpired` event still matters**, because a token can expire for ordinary reasons. Silent
+  re-login stays; it is just no longer the common path.
+
+If `openudid` isolation does not hold up on a real account, the advice comes back — but it is a
+finding to make, not an assumption to ship.
 
 ## Device identity
 

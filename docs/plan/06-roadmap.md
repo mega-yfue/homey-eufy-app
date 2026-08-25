@@ -2,19 +2,22 @@
 
 Phases are gated on exit criteria, not dates. Each phase leaves the app installable and useful.
 
-## Phase 0 — Unblock
+## Phase 0 — Verify the blockers · **done**
 
-Nothing here is in this repository; all of it is in `eufy-sdk`.
+Both blockers were checked against `eufy-sdk`'s **`beta-0.1.0`** branch (the real source; `main` is
+scaffold only) and neither survives.
 
-| | Item | Exit criterion |
+| | Item | Outcome |
 | --- | --- | --- |
-| **B1** | Node 22 support | `eufy-sdk` installs and its test suite passes on Node 22. Needs an audit of Node 24-only API usage once the source lands, not just an `engines` edit. |
-| **B2** | Snapshot without `ffmpeg` | Either a dependency-free keyframe → JPEG path in the SDK, or a decision to bundle a static binary (see [04](./04-media.md)). A decision, not necessarily the code. |
-| | SDK `0.1.0` published | The app cannot depend on `0.0.1` — it is an empty placeholder package. |
+| **B1** | Node 22 | **Not a blocker.** On Node 22.22.2: `npm ci`, `tsc --noEmit` and `npm run build` all clean; `vitest run` = 138 files / **2780 tests, all passing**; no Node 24-only APIs in `src/`. |
+| **B2** | Snapshot without `ffmpeg` | **Not a blocker.** `snapshotStored()` is `ffmpeg`-free by contract, and `ffmpegPath` is the SDK's supported way to point at a bundled binary on a host with no system `ffmpeg`. |
 
-> File B1 and B2 in `eufy-sdk` **consumer-agnostically**. That repository's `AGENTS.md` forbids naming
-> a specific host or its stack, and `guard:consumer-agnostic` fails CI on it. "A host on Node 22",
-> "a caller with no `ffmpeg` available".
+Two follow-ups remain, neither gating:
+
+- **Lower the SDK's `engines`** to `>=22`, or state why `24.5.0` is required. Filed
+  consumer-agnostically — that repo's `guard:consumer-agnostic` fails CI on naming a host.
+- **Publish `0.1.0`.** Until then the app depends on the branch (`file:` link locally, as
+  `ha-eufy-sdk-bridge` already does with `file:../eufy-sdk`).
 
 ## Phase 1 — Skeleton and the first camera
 
@@ -24,13 +27,14 @@ Nothing here is in this repository; all of it is in `eufy-sdk`.
 - `lib/registry.js` and event fan-out.
 - `lib/capability-map.js` and the build-time custom-capability generator in `tools/`.
 - Driver `camera`, read paths only — no media, no writes.
+- A stable `openudid`, generated once and persisted (see [02](./02-pairing-and-drivers.md)).
 
 **Exit:** a camera pairs against a real account, reports battery, motion and its other read-only
 properties, survives an app restart, and recovers from a session kicked by the phone app.
 
 ## Phase 2 — Security breadth
 
-- Drivers `doorbell`, `station`, `sensor`, `lock`.
+- Drivers `doorbell`, `station`, `sensor`, `lock`, `keypad`.
 - Guard mode onto `homealarm_state`.
 - Writable capabilities, gated on the SDK's verified-write flags.
 - The full trigger set plus the generic any-detection trigger.
@@ -76,20 +80,22 @@ each is covered, keeping both old apps published for at least one release cycle 
 ## Dependency graph
 
 ```
-B1 (Node 22) ──┬─► Phase 1 ──► Phase 2 ──┬─► Phase 4 ──► Phase 5 ──► Phase 6
-               │                          │
-B2 (snapshot) ─┴──────────────────────────┴─► Phase 3 ─────────────────┘
+Phase 0 ✓ ──► Phase 1 ──► Phase 2 ──┬─► Phase 3 ──┐
+                                     └─► Phase 4 ──┴─► Phase 5 ──► Phase 6
 ```
 
-Phase 3 needs both blockers; Phases 1, 2 and 4 need only B1. If B2 drags, media slips without
-stalling the app.
+With both blockers cleared, Phases 3 and 4 are independent of each other and can proceed in either
+order once Phase 2 lands. The only external dependency left is publishing SDK `0.1.0`, which gates
+Phase 6 (a published Homey app cannot depend on a git branch), not development.
 
 ## Risks
 
 | Risk | Mitigation |
 | --- | --- |
-| **B1 turns out to be deep** — the SDK uses Node 24 APIs with no Node 22 equivalent | Audit early, in Phase 0. This is the only risk that can end the project, so it is the first thing to find out. |
-| **One session per account** — Homey and the phone app fight | Documented on the login view; silent reauth; recommend a dedicated account. Already the old app's top support issue, so it is a known quantity. |
+| ~~**B1 — Node 24 APIs**~~ | **Retired.** Full suite green on Node 22; no Node 24-only APIs. |
+| **`openudid` isolation does not hold** on a real account — Homey and the phone app still fight | The SDK's own error names this as the fix, so it is well-grounded, but it is untested here. First thing to confirm against a real account in Phase 1. Fallback is the old separate-account advice. |
+| **Unknown devices default to `camera`** — the classifier never returns "unknown" | The camera tile also requires `has("camera") \|\| has("video")`; `describe().source` reports classification confidence. |
+| **SDK is a moving branch**, not a release | Pin to a commit while `0.1.0` is unpublished; the `file:` link makes drift visible immediately. |
 | **Homey Pro memory** under concurrent streams | Hard concurrency cap, idle teardown, one shared HTTP server, stream budget honoured. |
 | **Custom capability codegen drifts** from the SDK's property catalogue | The generator runs in CI and fails on drift, the way the SDK's own guard scripts do. |
 | **App Store review** on a first submission | First-time submissions must be complete — all icons, images and texts. Budget Phase 5 properly rather than treating assets as a footnote. |
