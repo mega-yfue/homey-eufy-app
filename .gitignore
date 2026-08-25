@@ -145,3 +145,6 @@ vite.config.ts.timestamp-*
 
 # Added by Homey CLI
 /.homeybuild/
+# Materialised by Homey Compose from .homeycompose/drivers/pair|repair/<id>/index.html
+drivers/*/pair/
+drivers/*/repair/

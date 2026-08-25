@@ -128,6 +128,13 @@ what the vendor accepts. Its shape is undocumented and can be reshaped without w
 is deliberately tolerant across the plausible wrappings and falls back to a short built-in list when
 the file cannot be read — an empty dropdown would leave the user with no way forward at all.
 
+Both custom views are **shared templates**, not per-driver files. Homey Compose resolves a view's
+`$template` against `.homeycompose/drivers/pair/<id>/index.html` and materialises a copy into every
+driver at build time, so nine drivers cost one file rather than nine. Compose looks pair and repair
+templates up in separate trees with no way to point one at the other, so the repair copies are
+generated from the pair ones by `tools/sync-pair-views.mjs`, with a `--check` mode in CI — two hand-kept
+copies would drift, which is the whole failure this arrangement removes.
+
 The captcha view writes every string as literal English in the markup and only **upgrades** it when a
 translation resolves. A blank screen is the worst possible failure for a view the user must act on,
 and that is exactly what the hand-rolled version produced.

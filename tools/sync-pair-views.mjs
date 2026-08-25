@@ -1,0 +1,64 @@
+/**
+ * Mirror the shared pair views into the repair tree.
+ *
+ * Homey Compose resolves `$template` against `.homeycompose/drivers/pair/` for a pair view and
+ * `.homeycompose/drivers/repair/` for a repair one — two separate lookups, with no way to point the
+ * second at the first. Our country and captcha views are the same views in both flows, so without
+ * this they would be two hand-kept copies that drift.
+ *
+ * `.homeycompose/drivers/pair/<id>/index.html` is the source of truth. The repair copies are
+ * generated and should not be edited.
+ *
+ *   node tools/sync-pair-views.mjs           write the copies
+ *   node tools/sync-pair-views.mjs --check   fail if they are stale (CI)
+ */
+
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const PAIR = join(ROOT, '.homeycompose', 'drivers', 'pair');
+const REPAIR = join(ROOT, '.homeycompose', 'drivers', 'repair');
+const BANNER = '<!-- GENERATED from .homeycompose/drivers/pair/%s/ — edit that, then run npm run sync:views -->\n';
+const check = process.argv.includes('--check');
+
+const views = existsSync(PAIR)
+  ? readdirSync(PAIR, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name)
+  : [];
+
+const expected = new Map(
+  views.map((id) => [id, BANNER.replace('%s', id) + readFileSync(join(PAIR, id, 'index.html'), 'utf8')]),
+);
+
+if (check) {
+  const problems = [];
+  const onDisk = existsSync(REPAIR)
+    ? readdirSync(REPAIR, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name)
+    : [];
+
+  for (const id of onDisk) if (!expected.has(id)) problems.push(`stale: repair/${id}`);
+  for (const [id, html] of expected) {
+    const file = join(REPAIR, id, 'index.html');
+    if (!existsSync(file)) problems.push(`missing: repair/${id}`);
+    else if (readFileSync(file, 'utf8') !== html) problems.push(`changed: repair/${id}`);
+  }
+
+  if (problems.length) {
+    console.error('Repair views are out of date. Run `npm run sync:views`.\n');
+    for (const p of problems) console.error(`  ${p}`);
+    process.exit(1);
+  }
+  console.log(`repair views up to date (${expected.size})`);
+  process.exit(0);
+}
+
+rmSync(REPAIR, { recursive: true, force: true });
+for (const [id, html] of expected) {
+  mkdirSync(join(REPAIR, id), { recursive: true });
+  const { writeFileSync } = await import('node:fs');
+  writeFileSync(join(REPAIR, id, 'index.html'), html);
+  const assets = join(PAIR, id, 'assets');
+  if (existsSync(assets)) cpSync(assets, join(REPAIR, id, 'assets'), { recursive: true });
+}
+console.log(`synced ${expected.size} repair views`);

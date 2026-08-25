@@ -45,6 +45,10 @@ jobs:
         working-directory: homey-eufy-app
         run: node tools/gen-capabilities.mjs --check
 
+      - name: Shared pair views are in sync
+        working-directory: homey-eufy-app
+        run: node tools/sync-pair-views.mjs --check
+
       - name: Test
         working-directory: homey-eufy-app
         run: npm test

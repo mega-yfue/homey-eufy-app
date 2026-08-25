@@ -14,7 +14,8 @@
       "id": "country",
       "navigation": {
         "next": "login_credentials"
-      }
+      },
+      "$template": "country"
     },
     {
       "id": "login_credentials",
@@ -43,7 +44,8 @@
       "template": "loading"
     },
     {
-      "id": "captcha"
+      "id": "captcha",
+      "$template": "captcha"
     },
     {
       "id": "pincode",
@@ -79,7 +81,8 @@
       "id": "country",
       "navigation": {
         "next": "login_credentials"
-      }
+      },
+      "$template": "country"
     },
     {
       "id": "login_credentials",
@@ -108,7 +111,8 @@
       "template": "loading"
     },
     {
-      "id": "captcha"
+      "id": "captcha",
+      "$template": "captcha"
     },
     {
       "id": "pincode",
