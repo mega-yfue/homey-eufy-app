@@ -139,3 +139,17 @@ function stream(frames: LiveFrame[], onStop: () => void) {
     },
   };
 }
+
+test('a stream is stopped even when the still never arrives', async () => {
+  // A snapshot opens a live consumer on the camera. Every exit — success, refusal, timeout, a stream
+  // error — has to close it, or a camera that cannot produce a keyframe leaks one consumer per
+  // attempt, which is the shape of every memory bug this app has had.
+  for (const frames of [
+    [{ keyframe: true, data: KEYFRAME }], // success
+    [{ keyframe: false, data: Buffer.from([0, 0, 0, 1, 0x41]) }], // never decodable → timeout
+  ]) {
+    let stopped = 0;
+    await captureStill(async () => stream(frames, () => (stopped += 1)), 40).catch(() => undefined);
+    assert.equal(stopped, 1, 'the live consumer must be released exactly once');
+  }
+});

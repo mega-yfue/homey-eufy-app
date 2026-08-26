@@ -95,6 +95,20 @@ export class EufyCameraDevice extends EufyDeviceBase {
    * clean refusal rather than a wrong picture — and that refusal is what hands over to ffmpeg.
    */
   private async takeSnapshot(): Promise<Buffer> {
+    // Coalesced, not queued. A snapshot OPENS A LIVE STREAM, so two overlapping requests would attach
+    // two consumers to the same camera and decode the same keyframe twice — and a dashboard polling
+    // `?fresh=1` makes that the normal case, not the rare one. Everyone waiting gets the same still,
+    // which is what they would have got anyway: they asked within a second of each other.
+    this.capturing ??= this.capture().finally(() => {
+      this.capturing = undefined;
+    });
+    return this.capturing;
+  }
+
+  /** The capture in flight, so concurrent askers share one stream. See {@link takeSnapshot}. */
+  private capturing?: Promise<Buffer>;
+
+  private async capture(): Promise<Buffer> {
     const camera = this.camera();
     if (!camera) throw new Error(this.homey.__('error.unreachable'));
 
