@@ -307,3 +307,38 @@ test('every generated action card is one of the two tables, and nothing else', (
     assert.deepEqual(actions.map((a) => a.id), expected, `${tile} action cards are stale`);
   }
 });
+
+// ── pan and tilt ──
+
+test('a camera and a doorbell both get the four pan/tilt cards', () => {
+  for (const tile of ['camera', 'doorbell'] as const) {
+    const ptz = offeredActions(tile).filter((a) => a.capability === 'ptz');
+    assert.deepEqual(ptz.map((a) => a.method).sort(), ['down', 'left', 'right', 'up'], tile);
+    for (const card of ptz) {
+      assert.deepEqual(card.args, [], `${card.id} should be a plain button`);
+      assert.match(card.id, new RegExp(`^eufy_${tile}_`));
+    }
+  }
+});
+
+test('the pan/tilt cards say which axis they move', () => {
+  const titles = new Map(offeredActions('camera').map((a) => [a.method, a.title]));
+  assert.deepEqual(
+    ['left', 'right', 'up', 'down'].map((m) => titles.get(m)),
+    ['Pan left', 'Pan right', 'Tilt up', 'Tilt down'],
+  );
+});
+
+test('rotate is not offered beside them, and zoom and preset cannot be', () => {
+  const offered = new Set(offeredActions('camera').map((a) => a.method));
+  // `rotate(direction, zoom)` drives the same wire as the four above with the direction as an
+  // argument — a fifth card doing what four already do. Left out on purpose, not for want of a way.
+  assert.ok(methodsIn('ptz').includes('rotate'));
+  assert.ok(!offered.has('rotate'));
+  // `zoom(dstZoom, region?)` and `preset()` state no arguments, so there is nothing to render a
+  // control from. Offering them would mean this app inventing a signature the SDK did not publish.
+  for (const method of ['zoom', 'preset']) {
+    assert.ok(methodsIn('ptz').includes(method));
+    assert.ok(!offered.has(method), `${method} cannot be offered without a stated signature`);
+  }
+});

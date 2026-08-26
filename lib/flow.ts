@@ -229,6 +229,13 @@ const NUMERIC_KINDS = new Set(['percent', 'celsius', 'dbm', 'seconds', 'hours', 
  * here because Homey has no equivalent: without it a paused robot can only be started afresh.
  */
 export const ACTION_TITLES: Readonly<Record<string, ActionCopy>> = {
+  // Pan and tilt, one step per card. `ptz.rotate(direction, zoom)` drives the same wire with the
+  // direction as an argument, and is deliberately not offered beside these: it would be a fifth card
+  // doing what four already do, with a step-size argument nobody asked for.
+  'ptz.left': { title: 'Pan left' },
+  'ptz.right': { title: 'Pan right' },
+  'ptz.up': { title: 'Tilt up' },
+  'ptz.down': { title: 'Tilt down' },
   'siren.trigger': { title: 'Sound the alarm', titleFormatted: 'Sound the alarm for [[seconds]] seconds' },
   'siren.stop': { title: 'Stop the alarm' },
   'locate.locate': { title: 'Find the robot', titleFormatted: 'Find the robot: [[on]]' },

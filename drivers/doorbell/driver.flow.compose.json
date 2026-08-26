@@ -114,6 +114,24 @@
   ],
   "actions": [
     {
+      "id": "eufy_doorbell_down",
+      "title": {
+        "en": "Tilt down"
+      }
+    },
+    {
+      "id": "eufy_doorbell_left",
+      "title": {
+        "en": "Pan left"
+      }
+    },
+    {
+      "id": "eufy_doorbell_right",
+      "title": {
+        "en": "Pan right"
+      }
+    },
+    {
       "id": "eufy_doorbell_stop",
       "title": {
         "en": "Stop the alarm"
@@ -137,6 +155,12 @@
           "min": 1
         }
       ]
+    },
+    {
+      "id": "eufy_doorbell_up",
+      "title": {
+        "en": "Tilt up"
+      }
     }
   ]
 }

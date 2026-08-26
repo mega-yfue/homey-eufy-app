@@ -84,6 +84,24 @@
   ],
   "actions": [
     {
+      "id": "eufy_camera_down",
+      "title": {
+        "en": "Tilt down"
+      }
+    },
+    {
+      "id": "eufy_camera_left",
+      "title": {
+        "en": "Pan left"
+      }
+    },
+    {
+      "id": "eufy_camera_right",
+      "title": {
+        "en": "Pan right"
+      }
+    },
+    {
       "id": "eufy_camera_stop",
       "title": {
         "en": "Stop the alarm"
@@ -107,6 +125,12 @@
           "min": 1
         }
       ]
+    },
+    {
+      "id": "eufy_camera_up",
+      "title": {
+        "en": "Tilt up"
+      }
     }
   ]
 }

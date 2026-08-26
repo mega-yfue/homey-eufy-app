@@ -131,8 +131,21 @@ else. The reasoning is in
 Not in scope, and not this app's to fix: the six uncaptured guard modes and `setAlarmDelayConfig`.
 Both are refusals the SDK makes on evidence, and both need a capture rather than code here.
 
-**Left for a following pass:** copy for the nullary verbs that already work (`ptz.left`/`right`/`up`/
-`down`, `rtsp.publish`/`withdraw`, `doorbell.playQuickResponse`), and Flow **conditions**.
+5. **Pan and tilt**, four cards on the camera and doorbell tiles. Pure copy — `ptz.left`/`right`/
+   `up`/`down` are nullary verified methods, so the mechanism from (2) already carried them.
+
+**Blocked on the SDK, not on this app.** `ptz.zoom(dstZoom, region?)` and the `ptz.preset` sub-API
+are the two PTZ controls still missing, and neither can be offered from here: `zoom` states no
+arguments, and `preset` is an `answers` method whose verbs (`goto`, `save`, `list`) are nested inside
+the object it returns and are not described at all. Both need a declaration in `eufy-sdk` —
+`args: [{ name: "dstZoom", kind: "scalar" }]` for the first, and describing the sub-API for the
+second. Offering either without that would mean this app inventing a signature the SDK did not
+publish, which is the drift the whole derivation exists to prevent. Worth doing, but it lands in the
+SDK first: [ci.yml](../../.github/workflows/ci.yml) pins the SDK to `beta-0.1.0`, so a change on
+another branch turns this repo's CI red until it merges.
+
+**Left for a following pass:** copy for the other nullary verbs that already work
+(`rtsp.publish`/`withdraw`, `doorbell.playQuickResponse`), and Flow **conditions**.
 
 ---
 
