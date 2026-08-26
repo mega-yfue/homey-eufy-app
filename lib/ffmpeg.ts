@@ -15,10 +15,15 @@
  * device, and a Homey with no runnable binary simply has no Snapshot image on the cameras that
  * needed one.
  *
- * **The binary is not bundled.** The old app shipped `bin/ffmpeg-arm64` (59 MB) and
- * `bin/ffmpeg-arm32` (29 MB) for the two Homey Pro generations, which is 88 MB of every install for
- * one optional image — and dead weight on Homey Cloud, whose hosts are neither. Instead a matching
- * static build is fetched once, on the host that needs it, and cached in `/userdata`.
+ * **A binary IS bundled, for Homey Pro.** `bin/ffmpeg-arm64` and `bin/ffmpeg-arm32` are the same two
+ * static builds `com.eufylife.security` ships, byte-for-byte, and they are there because downloading
+ * does not work on that hardware: a fetched build lands byte-perfect in `/userdata` and `execve`
+ * answers ENOENT, while the old app has run these from its own `bin/` for years. Homey Pro is two
+ * known SKUs, so two files cover it exactly.
+ *
+ * Everywhere else needs no bundle. A self-hosted Homey runs on hardware nobody can predict — and is
+ * the one platform where the user owns the box, so `ffmpeg` on `PATH` is a package away and is what
+ * this looks for. Homey Cloud will not execute anything, and gets the Event image.
  *
  * **The path is read at CLIENT CONSTRUCTION**, not per call: `EufyMega` copies `ffmpegPath` into its
  * command router when it is built. A binary that lands after the client is up cannot reach it, which
@@ -33,8 +38,38 @@ import {
 } from 'node:fs';
 import { get } from 'node:https';
 import { arch, platform } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { createGunzip } from 'node:zlib';
+
+/**
+ * The builds shipped in `bin/`, by the `os.arch()` they are for.
+ *
+ * Linux only, and only these two: they are Homey Pro 2023 (arm64) and Homey Pro 2019 (arm), the two
+ * SKUs that exist. Anything else falls through to `PATH`, which is the right answer on a machine
+ * whose owner can install a package.
+ */
+export const BUNDLED: Readonly<Record<string, string>> = {
+  arm64: 'ffmpeg-arm64',
+  arm: 'ffmpeg-arm32',
+};
+
+/** The bundled build for a host, or `undefined` where none is shipped. */
+export function bundledFor(host: Target, dir = bundledDir()): string | undefined {
+  if (host.platform !== 'linux') return undefined;
+  const name = BUNDLED[host.arch];
+  return name ? join(dir, name) : undefined;
+}
+
+/**
+ * Where `bin/` sits relative to this module.
+ *
+ * `lib/ffmpeg.js` at runtime, so the app root is one level up. The Homey CLI copies the app directory
+ * before compiling TypeScript into it, so the built tree keeps the same shape and this holds in both.
+ */
+function bundledDir(): string {
+  return join(dirname(fileURLToPath(import.meta.url)), '..', 'bin');
+}
 
 /**
  * Where a downloaded binary is kept.
@@ -109,6 +144,8 @@ export interface FfmpegHost {
   /** Injectable for tests. */
   host?: Target;
   dir?: string;
+  /** The shipped binary for this host. Injectable so a test does not depend on `bin/` being present. */
+  bundled?: string;
   /**
    * How a candidate is proved to run. Injectable so the preference order can be tested without
    * depending on whether the machine running the tests happens to have ffmpeg.
@@ -145,14 +182,23 @@ export class FfmpegResolver {
       this.deps.error(`[ffmpeg] the configured binary ${override}: ${why}`);
     }
 
+    // What this app SHIPS, before anything it might find. On a Homey Pro it is the only thing that
+    // runs, and on a self-hosted ARM box it is a build known to work rather than whatever is installed.
+    const bundled = this.deps.bundled ?? bundledFor(this.host);
+    if (bundled) {
+      const why = this.whyNotRunnable(bundled);
+      if (!why) return bundled;
+      this.deps.error(`[ffmpeg] the bundled binary ${bundled}: ${why}`);
+    }
+
     const target = targetFor(this.host);
     if (target) {
       const downloaded = cachePathFor(target, this.dir);
       if (this.runnable(downloaded)) return downloaded;
     }
 
-    // The bare name, looked up on PATH — the same resolution the SDK would do for itself. A Homey Pro
-    // has none; a self-hosted Homey server on a normal Linux box usually does.
+    // The bare name, looked up on PATH — the same resolution the SDK would do for itself. This is the
+    // self-hosted answer: unpredictable hardware, but a machine whose owner can install a package.
     return this.runnable('ffmpeg') ? 'ffmpeg' : undefined;
   }
 
@@ -168,6 +214,13 @@ export class FfmpegResolver {
     if (this.deps.cloud) return undefined;
     if (this.deps.cannotExec) {
       this.deps.log('[ffmpeg] this Homey has already proved it will not run a downloaded binary — not fetching again');
+      return undefined;
+    }
+
+    if (this.deps.bundled ?? bundledFor(this.host)) {
+      // The shipped build did not run, and a downloaded one is the same architecture — it will not
+      // run either. This is the Homey Pro case, where nothing fetched has ever been executable.
+      this.deps.log('[ffmpeg] a build is bundled for this host and did not run; not downloading another');
       return undefined;
     }
 

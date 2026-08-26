@@ -1,7 +1,9 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
+import { readFileSync, statSync } from 'node:fs';
 import {
-  CANNOT_EXEC, DOWNLOAD_TARGETS, FFMPEG_STATIC_RELEASE, FfmpegResolver, cachePathFor, downloadUrlFor, targetFor,
+  CANNOT_EXEC, DOWNLOAD_TARGETS, FFMPEG_STATIC_RELEASE, FfmpegResolver, bundledFor, cachePathFor,
+  downloadUrlFor, targetFor,
 } from '../lib/ffmpeg.js';
 
 const silent = { log: () => {}, error: () => {} };
@@ -140,4 +142,77 @@ test('a host that cannot run a downloaded binary is not asked to download anothe
 test('the refusal is remembered, so later starts do not repeat it', () => {
   // The flag has to outlive the process: an app restart is exactly when the download would recur.
   assert.equal(CANNOT_EXEC, 'ffmpegCannotExec');
+});
+
+// ── the bundled builds ──
+
+test('a build is shipped for each Homey Pro generation, and nothing else', () => {
+  // Homey Pro 2023 is arm64, Homey Pro 2019 is arm. Two SKUs, two files — the hardware is the one
+  // thing here that does not need predicting.
+  assert.ok(bundledFor({ platform: 'linux', arch: 'arm64' }, '/bin')?.endsWith('ffmpeg-arm64'));
+  assert.ok(bundledFor({ platform: 'linux', arch: 'arm' }, '/bin')?.endsWith('ffmpeg-arm32'));
+  // A self-hosted Homey runs on hardware nobody can predict, and is the one platform whose owner can
+  // install a package — so it gets no bundle and falls through to PATH.
+  assert.equal(bundledFor({ platform: 'linux', arch: 'x64' }, '/bin'), undefined);
+  assert.equal(bundledFor({ platform: 'darwin', arch: 'arm64' }, '/bin'), undefined);
+  assert.equal(bundledFor({ platform: 'win32', arch: 'x64' }, '/bin'), undefined);
+});
+
+test('the shipped binary wins over whatever is on PATH', () => {
+  // On a Homey Pro it is the only thing that runs; on a self-hosted ARM box it is a build known to
+  // work rather than whatever happens to be installed.
+  const found = resolver({ runs: ['/app/bin/ffmpeg-arm64', 'ffmpeg'] });
+  assert.equal(
+    new FfmpegResolver({
+      ...silent,
+      host: { platform: 'linux', arch: 'arm64' },
+      bundled: '/app/bin/ffmpeg-arm64',
+      probe: (b) => ['/app/bin/ffmpeg-arm64', 'ffmpeg'].includes(b),
+    }).cached(),
+    '/app/bin/ffmpeg-arm64',
+  );
+  assert.ok(found);
+});
+
+test('a path the user set still wins over the shipped one', () => {
+  const found = new FfmpegResolver({
+    ...silent,
+    host: { platform: 'linux', arch: 'arm64' },
+    bundled: '/app/bin/ffmpeg-arm64',
+    override: '/opt/mine',
+    probe: (b) => ['/opt/mine', '/app/bin/ffmpeg-arm64'].includes(b),
+  }).cached();
+  assert.equal(found, '/opt/mine');
+});
+
+test('a host with a shipped build never downloads another', async () => {
+  // Same architecture, so a fetched copy would not run either — and on Homey Pro nothing fetched
+  // ever has. This is what stops 49 MB being pulled for a binary that is already on disk.
+  let probed = 0;
+  const out = await new FfmpegResolver({
+    ...silent,
+    host: { platform: 'linux', arch: 'arm64' },
+    bundled: '/app/bin/ffmpeg-arm64',
+    probe: () => {
+      probed++;
+      return false;
+    },
+  }).fetch();
+  assert.equal(out, undefined);
+  assert.equal(probed, 0, 'nothing should be downloaded or probed');
+});
+
+test('the shipped files are really there, and really for those architectures', () => {
+  // The check a bad checkout needs: an LFS pointer, a truncated copy or a deleted file all leave the
+  // app looking fine until a snapshot is asked for on real hardware.
+  for (const [name, machine, bits] of [
+    ['bin/ffmpeg-arm64', 0xb7, 2], // EM_AARCH64, 64-bit
+    ['bin/ffmpeg-arm32', 0x28, 1], // EM_ARM, 32-bit
+  ] as const) {
+    const head = readFileSync(name).subarray(0, 20);
+    assert.deepEqual([...head.subarray(0, 4)], [0x7f, 0x45, 0x4c, 0x46], `${name} is not an ELF`);
+    assert.equal(head[4], bits, `${name} has the wrong ELF class`);
+    assert.equal(head.readUInt16LE(0x12), machine, `${name} is for the wrong machine`);
+    assert.ok(statSync(name).size > 10_000_000, `${name} is too small to be ffmpeg`);
+  }
 });

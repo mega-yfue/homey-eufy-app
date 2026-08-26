@@ -125,13 +125,17 @@ generations, plus `mediamtx` (43 MB) for RTSP. This app needs none of that:
 
 - **`mediamtx` is gone.** `recordFragments()` gives CMAF straight from the SDK's own muxer, so there
   is no RTSP server to run.
-- **The binaries are not bundled.** 88 MB on every install, for one optional image, on a platform
-  where the app also ships to Homey Cloud — whose hosts are neither ARM generation. Instead
-  `lib/ffmpeg.ts` resolves one at runtime: a path the user set, then a build downloaded earlier, then
-  a system `ffmpeg`, and only if none of those answer does it fetch a matching static build once and
-  cache it in `/userdata/bin`. Each candidate is proved by running `-version`, because the failure
-  that bites is not "missing" but "present and not runnable here" — `/userdata` restored from a
-  different Homey, or a binary built against another libc.
+- **The two Homey Pro binaries ARE bundled**, byte-for-byte the ones `com.eufylife.security` ships:
+  `bin/ffmpeg-arm64` (59 MB, HP23) and `bin/ffmpeg-arm32` (29 MB, HP19). Not a first choice — a
+  measured conclusion. A fetched build lands byte-perfect in `/userdata` and `execve` answers ENOENT,
+  while the old app has run these from its own `bin/` for years, so what fails is executing from
+  `/userdata`, not ffmpeg. Homey Pro is two known SKUs; two files cover it exactly and predict
+  nothing.
+
+`lib/ffmpeg.ts` resolves in order: a path the user set, **the shipped build for this architecture**,
+a build downloaded earlier, then a system `ffmpeg`. Each candidate is proved by running `-version`,
+because the failure that bites is not "missing" but "present and not runnable here". A host that
+ships a build never downloads another — same architecture, same outcome.
 
 Two consequences worth stating, because both are deliberate:
 
