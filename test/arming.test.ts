@@ -3,7 +3,9 @@ import assert from 'node:assert/strict';
 import { execSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { CAPABILITY_MODULES } from '@mega-yfue/eufy-sdk';
-import { capabilitiesFor, narrowsWrite, writeIsNarrowed, type Detail } from '../lib/capability-map.js';
+import {
+  capabilitiesFor, narrowsWrite, writeIsNarrowed, writeOnlyMembers, type Detail,
+} from '../lib/capability-map.js';
 
 /**
  * A HomeBase's guard mode as `describe()` reports it: nine modes readable, three writable.
@@ -101,4 +103,91 @@ test('the generated capability file matches: nine values, not setable', () => {
   assert.equal(def.setable, false);
   assert.equal(def.uiComponent, 'sensor', 'a picker the user cannot move is a control that does nothing');
   assert.deepEqual(def.values.map((v) => v.id), ['0', '1', '2', '3', '4', '5', '6', '47', '63']);
+});
+
+// ── write-only members ──
+
+/** A HomeBase that published its alarm-volume setter, as `describe()` shapes it. */
+const withVolume: Detail = {
+  capability: 'siren',
+  accessor: 'siren',
+  reads: [],
+  actions: [{ name: 'setAlarmVolume', args: [{ name: 'alarmVolume' }] }],
+};
+
+test('a HomeBase gets its alarm volume, which no read reports', () => {
+  const { capabilities, bindings } = capabilitiesFor({ details: [withVolume] });
+  assert.deepEqual(capabilities, ['eufy_siren_alarmvolume']);
+  const binding = bindings.get('eufy_siren_alarmvolume')!;
+  assert.ok(binding.writable);
+  assert.deepEqual(binding.setter, { method: 'setAlarmVolume', arg: 'alarmVolume' });
+});
+
+test('the write goes through the setter, because there is no property name to resolve', () => {
+  // `setProperty` resolves a name in the flat property namespace; a write-only member is not in it.
+  assert.ok(capabilitiesFor({ details: [withVolume] }).bindings.get('eufy_siren_alarmvolume')!.setter);
+});
+
+test('a device that did not publish the setter gets no capability', () => {
+  const without: Detail = { capability: 'siren', accessor: 'siren', reads: [], actions: [] };
+  assert.deepEqual(capabilitiesFor({ details: [without] }).capabilities, []);
+});
+
+test('only wire-verified write-only members are offered at all', () => {
+  // The SDK installs no setter for an `unverified` member — an AIoT write is fire-and-forget, so a
+  // wrong frame looks exactly like success. 23 of the 29 are unverified, and none may reach a file.
+  for (const capability of ['vacuum_clean', 'vacuum_dock', 'lock']) {
+    assert.deepEqual(writeOnlyMembers(capability), [], `${capability} offers an unverified write`);
+  }
+  assert.deepEqual(
+    writeOnlyMembers('siren').map((w) => w.member),
+    ['alarmVolume'],
+  );
+});
+
+test('every offered write-only member names the setter the SDK actually installs', () => {
+  // The convention is `writeAs ?? set<Member>`, and `light.spotlightEnabled` is the member that
+  // renames itself — deriving the setter without honouring `writeAs` would give a capability that
+  // binds to nothing on every device that has it.
+  const members = (CAPABILITY_MODULES as unknown as Record<string, { members: Record<string, { writeAs?: string }> }>);
+  for (const capability of ['siren', 'audio', 'camera', 'light']) {
+    for (const wo of writeOnlyMembers(capability)) {
+      const writeAs = members[capability]!.members[wo.member]!.writeAs;
+      assert.equal(wo.setter, writeAs ?? `set${wo.member[0]!.toUpperCase()}${wo.member.slice(1)}`, wo.member);
+      // The ARGUMENT keeps the member's own name even where the setter is renamed — `describeWrite`
+      // derives it from the member key, not from the setter.
+      assert.equal(wo.arg, wo.member);
+    }
+  }
+  assert.equal(writeOnlyMembers('light').find((w) => w.member === 'spotlightEnabled')?.setter, 'setEnabled');
+});
+
+test('the six verified write-only members are the ones we expect', () => {
+  const all = ['siren', 'audio', 'camera', 'light', 'smart_light', 'doorbell', 'contact', 'motion']
+    .flatMap((c) => writeOnlyMembers(c).map((w) => `${w.capability}.${w.member}`))
+    .sort();
+  assert.deepEqual(all, [
+    'audio.promptVolume',
+    'audio.ringtoneVolume',
+    'camera.privacy',
+    'light.colorTemp',
+    'light.spotlightEnabled',
+    'siren.alarmVolume',
+  ]);
+});
+
+test('a write-only value is never charted', () => {
+  // Insights plots a value over time; this one is only ever what Homey last wrote, so the chart would
+  // be a flat line at the last write.
+  const def = JSON.parse(readFileSync('.homeycompose/capabilities/eufy_siren_alarmvolume.json', 'utf8')) as {
+    insights: boolean;
+    setable: boolean;
+    uiComponent: string;
+    min: number;
+    max: number;
+  };
+  assert.equal(def.insights, false);
+  assert.equal(def.setable, true);
+  assert.equal(def.uiComponent, 'slider');
+  assert.deepEqual([def.min, def.max], [0, 100]);
 });

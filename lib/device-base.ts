@@ -129,6 +129,12 @@ export class EufyDeviceBase extends Homey.Device {
         if (binding.command) return this.command(id, binding, value);
 
         const outgoing = binding.write ? binding.write(value as never) : value;
+        // A write-only member has no name in the flat property namespace for `setProperty` to
+        // resolve, so its own setter is the only way in.
+        if (binding.setter) {
+          return this.runAction(binding.capability, binding.setter.method, { [binding.setter.arg]: outgoing });
+        }
+
         this.log(`write ${id} → ${binding.capability}.${binding.property} =`, outgoing);
         const eufy = this.eufyApp.client;
         if (!eufy) throw new Error(this.homey.__('error.not_signed_in'));

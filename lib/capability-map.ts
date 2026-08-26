@@ -17,7 +17,8 @@
  * stable, rather than the accessor name on the capability object.
  */
 
-import type { Capability, DeviceManifest } from '@mega-yfue/eufy-sdk';
+import { CAPABILITY_MODULES } from '@mega-yfue/eufy-sdk';
+import type { Capability, DeviceManifest, PropertySpec } from '@mega-yfue/eufy-sdk';
 
 /**
  * What this app needs of a `ReadDescriptor` from `describe().details[].reads[]`.
@@ -217,6 +218,76 @@ export interface CommandEntry {
   pick: (value: string, current: unknown) => readonly string[];
 }
 
+/**
+ * A member the device never reports back: settable, with nothing to read.
+ *
+ * These are invisible to everything else in this file, because everything else starts from
+ * `details[].reads[]`. A member with no getter produces no `ReadDescriptor` — and it is absent from
+ * the SDK's flat `properties` schema too — so it exists only as a setter in `details[].actions[]`.
+ * Six are wire-verified, among them both HomeBase volumes and the doorbell chime volume; the rest are
+ * `unverified`, and the SDK installs no setter for those at all, so they can never reach a device.
+ *
+ * They are rendered as ordinary capabilities rather than Flow cards: a volume wants to be a slider on
+ * the device, not a card you have to build a Flow to use. The value shown is the last one written
+ * THROUGH HOMEY — Homey stores it when the write succeeds — which is right until someone changes it
+ * in the eufy app. There is no reading it back to find out; that is what write-only means.
+ */
+export interface WriteOnlyMember {
+  capability: string;
+  /** The member's own name (`alarmVolume`), which stands in for a property name it does not have. */
+  member: string;
+  /** The setter on the bound object. Its presence in `actions[]` is how a device says it has this. */
+  setter: string;
+  /** The setter's first argument name — how `runAction` positions the value. */
+  arg: string;
+  /** The member rendered as a read, so it goes through the same shaping as everything else. */
+  read: Read;
+  /** The same member as a `PropertySpec`, for the capability-file generator. */
+  spec: PropertySpec;
+}
+
+/**
+ * The write-only members one capability declares, in table order.
+ *
+ * Read from the module table rather than a device, because Homey needs the capability files to exist
+ * at build time. Whether a given unit installed the setter is decided against `actions[]` at bind
+ * time — see {@link capabilitiesFor}.
+ */
+export function writeOnlyMembers(capability: string): WriteOnlyMember[] {
+  const members = (CAPABILITY_MODULES as Readonly<Record<string, { members?: Record<string, RawMember> }>>)[capability]
+    ?.members;
+  const out: WriteOnlyMember[] = [];
+  for (const [member, m] of Object.entries(members ?? {})) {
+    // `unverified` is the SDK's mark for a wire it has not captured, and it installs NO setter for
+    // one — an AIoT write is fire-and-forget, so a wrong frame looks exactly like success. Mirrored
+    // here so the generator does not write capability files nothing can ever bind to: 23 of the 29
+    // write-only members are unverified, most of them the vacuum's uncaptured ModeCtrl verbs.
+    if (!m?.writeOnly || m.unverified || !m.type) continue;
+    const values = m.enumValues && Object.keys(m.enumValues).map(Number);
+    out.push({
+      capability,
+      member,
+      // `writeAs` where the member renames its setter, else the SDK's own `set<Member>` convention.
+      setter: m.writeAs ?? `set${member[0]!.toUpperCase()}${member.slice(1)}`,
+      arg: member,
+      read: { accessor: member, property: member, type: m.type, writable: true, kind: m.kind, unit: m.unit, values },
+      spec: { name: member, type: m.type, writable: true, kind: m.kind, unit: m.unit, enumValues: m.enumValues },
+    } as WriteOnlyMember);
+  }
+  return out;
+}
+
+/** A member as read off the SDK's table — only the fields this file renders from. */
+interface RawMember {
+  type?: string;
+  kind?: string;
+  unit?: string;
+  writeOnly?: true;
+  unverified?: true;
+  writeAs?: string;
+  enumValues?: Record<number, string>;
+}
+
 /** A resolved mapping for one read — what the device binds at runtime. */
 export interface Binding {
   id: string;
@@ -233,6 +304,13 @@ export interface Binding {
    * `undefined` back means the device cannot reach that value at all.
    */
   command?: (value: string, current: unknown) => string | undefined;
+  /**
+   * A write on this capability is a SETTER CALL rather than a property write.
+   *
+   * For a member the device never reports back: it has no entry in the flat property namespace, so
+   * `setProperty` has no name to resolve, and the bound setter is the only way in.
+   */
+  setter?: { method: string; arg: string };
 }
 
 /** How a property with no standard equivalent is rendered as a custom capability. */
@@ -580,6 +658,26 @@ export function capabilitiesFor(manifest: Pick<DeviceManifest, 'details'> | { de
         property: read.property,
       });
       capabilities.push(customId);
+    }
+
+    // Write-only members, which the reads above cannot see: no getter, no ReadDescriptor, and absent
+    // from the flat property schema too. The device says it has one by publishing its setter.
+    const setters = new Set((detail.actions ?? []).map((a) => a.name));
+    for (const wo of writeOnlyMembers(detail.capability)) {
+      if (!setters.has(wo.setter)) continue;
+      const id = customIdFor(wo.capability, wo.member);
+      const shape = shapeOf(wo.read);
+      if (bindings.has(id) || !shape) continue;
+      bindings.set(id, {
+        id,
+        standard: false,
+        writable: true,
+        ...coercionFor(shape, wo.read),
+        capability: wo.capability,
+        property: wo.member,
+        setter: { method: wo.setter, arg: wo.arg },
+      });
+      capabilities.push(id);
     }
   }
 

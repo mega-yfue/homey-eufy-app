@@ -34,7 +34,7 @@ interface CapabilityDefinition {
   step?: number;
   values?: { id: string; title: { en: string } }[];
 }
-import { STANDARD, customIdFor, narrowsWrite, shapeOf, type Read } from '../lib/capability-map.js';
+import { STANDARD, customIdFor, narrowsWrite, shapeOf, writeOnlyMembers, type Read } from '../lib/capability-map.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = join(ROOT, '.homeycompose', 'capabilities');
@@ -141,6 +141,21 @@ for (const [capability, module] of Object.entries(CAPABILITY_MODULES)) {
       continue;
     }
     generated.set(id, def);
+  }
+
+  // Write-only members are absent from `properties` — no getter means no PropertySpec — so they need
+  // their own pass, or the capability their setter binds to would have no file on disk.
+  for (const wo of writeOnlyMembers(capability)) {
+    const id = customIdFor(wo.capability, wo.member);
+    if (generated.has(id)) continue;
+    const def = definitionFor(capability, wo.spec);
+    if (!def) {
+      skipped.push(`${capability}.${wo.member} (${wo.spec.type}, write-only)`);
+      continue;
+    }
+    // Never charted: Insights plots a value over time, and this one is only ever what Homey last
+    // wrote. The chart would be a flat line at the last write, which says nothing about the device.
+    generated.set(id, { ...def, insights: false });
   }
 }
 

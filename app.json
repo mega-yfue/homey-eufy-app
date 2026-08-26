@@ -2327,6 +2327,38 @@
       "uiComponent": "button",
       "insights": true
     },
+    "eufy_audio_promptvolume": {
+      "type": "number",
+      "title": {
+        "en": "Prompt Volume"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "slider",
+      "insights": false,
+      "units": {
+        "en": "%"
+      },
+      "min": 0,
+      "max": 100,
+      "step": 1
+    },
+    "eufy_audio_ringtonevolume": {
+      "type": "number",
+      "title": {
+        "en": "Ringtone Volume"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "slider",
+      "insights": false,
+      "units": {
+        "en": "%"
+      },
+      "min": 0,
+      "max": 100,
+      "step": 1
+    },
     "eufy_audio_speaker": {
       "type": "boolean",
       "title": {
@@ -2512,6 +2544,16 @@
           }
         }
       ]
+    },
+    "eufy_camera_privacy": {
+      "type": "boolean",
+      "title": {
+        "en": "Privacy"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "button",
+      "insights": false
     },
     "eufy_camera_statusled": {
       "type": "boolean",
@@ -2727,6 +2769,26 @@
       "uiComponent": "sensor",
       "insights": true
     },
+    "eufy_light_colortemp": {
+      "type": "number",
+      "title": {
+        "en": "Color Temp"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "slider",
+      "insights": false
+    },
+    "eufy_light_spotlightenabled": {
+      "type": "boolean",
+      "title": {
+        "en": "Spotlight Enabled"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "button",
+      "insights": false
+    },
     "eufy_locate_locating": {
       "type": "boolean",
       "title": {
@@ -2939,6 +3001,22 @@
       "units": {
         "en": "s"
       }
+    },
+    "eufy_siren_alarmvolume": {
+      "type": "number",
+      "title": {
+        "en": "Alarm Volume"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "slider",
+      "insights": false,
+      "units": {
+        "en": "%"
+      },
+      "min": 0,
+      "max": 100,
+      "step": 1
     },
     "eufy_siren_donotdisturb": {
       "type": "boolean",
