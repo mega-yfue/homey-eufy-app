@@ -54,7 +54,16 @@ driver ships, without waiting on mowers or lights.
 
 ## Naming and store presence
 
-- **App id `com.eufy`** — shorter than the `com.eufylife.*` pair it replaces, and the brand as people say it.
+- **App id `com.eufy`** — it names the API the app speaks, not just the brand.
+
+  The old apps are `com.eufylife.*` because they talk to eufy's older API on **`eufylife.com`**
+  (`security-app.eufylife.com` and its regional variants). This app is built on `eufy-sdk`, whose
+  auth, device and push surface is **`eufy.com`** — `mega-<region>`, `app-passport-<region>`,
+  `app-openapi-<region>`, `app-push-<region>`. Different generation, different id.
+
+  Not a perfectly clean split: the SDK still reaches `eufylife.com` for the security-app data host
+  and for WebRTC signalling. But everything that decides how a device is discovered, authenticated
+  and driven now lives on `eufy.com`, which is what the id is naming.
 - **Name: "Eufy"**, not "Eufy Security" or "Eufy Clean". The whole point is that it is one app.
 - **Category** is an array; `["security", "appliances"]` covers the range, with `video` a candidate
   given live streaming is a headline feature.
