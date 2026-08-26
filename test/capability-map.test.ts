@@ -106,3 +106,53 @@ test('every standard mapping that declares a write targets a setable capability'
     assert.ok(known[entry.id].setable, `${key} → "${entry.id}" is not setable in Homey`);
   }
 });
+
+test('an enum is handed to Homey as a string, because that is what the option ids are', () => {
+  // Found on real hardware: the SDK coerces an enum to a NUMBER, while a generated Homey enum
+  // capability declares its ids as STRINGS (they are JSON object keys). setCapabilityValue(id, 0)
+  // against ids of "0"/"1" is rejected, and the only symptom was a dropdown that never filled in.
+  const r = resolveRead('battery', {
+    property: 'powerSource', type: 'enum', writable: true, values: [0, 1],
+  });
+  assert.equal(r?.id, 'eufy_battery_powersource');
+  assert.equal(r?.read?.(0 as never), '0');
+  assert.equal(r?.read?.(1 as never), '1');
+});
+
+test('an enum written from Homey goes back to the SDK as a number', () => {
+  const r = resolveRead('battery', {
+    property: 'powerSource', type: 'enum', writable: true, values: [0, 1],
+  });
+  assert.equal(r?.write?.('1' as never), 1);
+  assert.equal(typeof r?.write?.('1' as never), 'number');
+});
+
+test('an enum whose domain is genuinely textual stays textual', () => {
+  const r = resolveRead('x', { property: 'mode', type: 'enum', writable: true, values: ['eco', 'max'] });
+  assert.equal(r?.write?.('eco' as never), 'eco');
+});
+
+test('an enum with no declared domain assumes the SDK’s numeric coercion', () => {
+  const r = resolveRead('x', { property: 'mode', type: 'enum', writable: true });
+  assert.equal(r?.write?.('2' as never), 2);
+});
+
+test('an absent enum value leaves the capability alone rather than writing "undefined"', () => {
+  const r = resolveRead('battery', { property: 'powerSource', type: 'enum', writable: true });
+  assert.equal(r?.read?.(undefined as never), undefined);
+  assert.equal(r?.read?.(null as never), undefined);
+});
+
+test('a number that is not numeric is dropped, not pushed at Homey', () => {
+  // The SDK keeps a non-numeric wire value as its raw string rather than lie-casting to NaN, so a
+  // misreporting device would otherwise hand Homey a string for a number capability.
+  const r = resolveRead('battery', { property: 'solarIntensity', type: 'number', writable: false });
+  assert.equal(r?.read?.(42 as never), 42);
+  assert.equal(r?.read?.('42' as never), 42);
+  assert.equal(r?.read?.('not-a-number' as never), undefined);
+});
+
+test('standard mappings keep their own conversion — this does not override them', () => {
+  const dim = resolveRead('light', { property: 'brightness', type: 'number', writable: true });
+  assert.equal(dim?.read?.(60 as never), 0.6, 'percent → 0..1 must survive');
+});

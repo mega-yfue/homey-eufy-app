@@ -152,7 +152,14 @@ export class EufyDeviceBase extends Homey.Device {
     if (value === undefined) return;
     if (this.getCapabilityValue(id) === value) return;
     await this.setCapabilityValue(id, value as never).catch((err: unknown) =>
-      this.error(`setCapabilityValue ${id}`, err),
+      // Name the value AND its type. Homey rejects a value of the wrong type for a capability, and
+      // the only symptom is a control that never fills in — a bare error message does not say which
+      // of the two sides is wrong.
+      this.error(
+        `setCapabilityValue ${id} rejected ${typeof value} ${JSON.stringify(value)}` +
+          ` (from ${binding.capability}.${binding.property} = ${typeof raw} ${JSON.stringify(raw)})`,
+        err,
+      ),
     );
   }
 

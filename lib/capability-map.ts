@@ -259,8 +259,48 @@ export function resolveRead(capability: string, read: Read): Omit<Binding, 'capa
       write: std.write,
     };
   }
-  if (!shapeOf(read)) return null;
-  return { id: customIdFor(capability, read.property), standard: false, writable: read.writable };
+  const shape = shapeOf(read);
+  if (!shape) return null;
+  return {
+    id: customIdFor(capability, read.property),
+    standard: false,
+    writable: read.writable,
+    ...coercionFor(shape, read),
+  };
+}
+
+/**
+ * Bridge the gap between how the SDK stores a value and what Homey will accept.
+ *
+ * The two disagree in one place that matters, and it fails silently: the SDK coerces an `enum` to a
+ * NUMBER, while a generated Homey enum capability declares its option ids as STRINGS (they are JSON
+ * object keys). `setCapabilityValue(id, 0)` against ids of `"0"` and `"1"` is rejected, and because
+ * the call is caught and logged the only symptom is a dropdown that never fills in.
+ *
+ * The number case is the same class of bug one step further out: the SDK keeps a non-numeric wire
+ * value as its raw string rather than lie-casting to NaN, so a misreporting device would hand Homey
+ * a string for a number capability. Dropping it beats pushing a value Homey will refuse.
+ */
+function coercionFor(shape: Shape, read: Read): Pick<Binding, 'read' | 'write'> {
+  if (shape.type === 'enum') {
+    // Written back as a number unless the domain says otherwise, matching the SDK's own coercion.
+    const numeric = !read.values?.length || read.values.every((v) => typeof v === 'number');
+    return {
+      read: ((v: unknown) => (v === undefined || v === null ? undefined : String(v))) as Binding['read'],
+      write: ((v: unknown) => (numeric ? Number(v) : String(v))) as Binding['write'],
+    };
+  }
+
+  if (shape.type === 'number') {
+    return {
+      read: ((v: unknown) => {
+        const n = typeof v === 'number' ? v : Number(v);
+        return Number.isFinite(n) ? n : undefined;
+      }) as Binding['read'],
+    };
+  }
+
+  return {};
 }
 
 /**
