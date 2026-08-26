@@ -15,3 +15,6 @@ vitest.config.ts
 # running the decoder with this directory moved aside.
 node_modules/broadway-player/Decoder/
 node_modules/broadway-player/templates/
+
+# Local toolchain only — never part of what runs on Homey.
+.nvmrc
