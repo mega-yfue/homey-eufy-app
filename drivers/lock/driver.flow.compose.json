@@ -1,0 +1,22 @@
+{
+  "triggers": [
+    {
+      "id": "eufy_lock_battery_alert",
+      "title": {
+        "en": "The battery is low"
+      }
+    },
+    {
+      "id": "eufy_lock_battery_level",
+      "title": {
+        "en": "The battery level changed"
+      }
+    },
+    {
+      "id": "eufy_lock_lock_state",
+      "title": {
+        "en": "The lock changed"
+      }
+    }
+  ]
+}

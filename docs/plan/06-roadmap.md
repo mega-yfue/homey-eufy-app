@@ -39,6 +39,14 @@ properties, survives an app restart, and recovers from a session kicked by the p
 - Writable capabilities, gated on the SDK's verified-write flags.
 - The full trigger set plus the generic any-detection trigger.
 
+**Done so far:** the five drivers exist, guard mode maps to `homealarm_state`, writes are gated on the
+SDK's verified-write flags, and the Flow trigger surface is generated from the SDK's own capability
+events — 19 events, namespaced per tile because Homey requires Flow ids unique app-wide, plus a
+generic "anything was detected" card carrying the kind as a token. A test proves every SDK event is
+reachable from at least one tile, so the hand-written scope table cannot orphan one.
+
+**Still open:** conditions and action cards, and the device-verified half of the exit criteria.
+
 **Exit:** every device the old security app supports pairs and reports correctly, with the exception
 of media. Verified against the old app's 37-model driver list as a coverage checklist — that list is
 the closest thing to a device inventory that exists.

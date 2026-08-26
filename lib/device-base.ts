@@ -11,6 +11,7 @@ import Homey from 'homey';
 import type { Device as EufyDevice } from '@mega-yfue/eufy-sdk';
 import { capabilitiesFor, type Binding } from './capability-map.js';
 import { reachability, silenceReason } from './availability.js';
+import { anyDetectionIdFor, isDetection, triggerIdFor } from './flow.js';
 import type { EufyApp } from '../app.js';
 
 /**
@@ -157,9 +158,32 @@ export class EufyDeviceBase extends Homey.Device {
 
   /** A semantic event arrived for this device. */
   async onEufyEvent(event: unknown): Promise<void> {
+    const name = (event as { eventName?: string } | undefined)?.eventName;
+    if (name) await this.fireTriggers(name);
     await (this.driver as { onEufyEvent?: (d: EufyDeviceBase, e: unknown) => Promise<void> }).onEufyEvent?.(this, event);
     // An event usually means a property moved too; the SDK has already applied it to the device.
     await this.refresh();
+  }
+
+  /**
+   * Fire the Flow cards for one semantic event: its own, and the generic detection card.
+   *
+   * A card the driver does not declare throws on lookup rather than returning undefined, so each is
+   * attempted independently — one missing card must not swallow the other, and an event a driver was
+   * not generated for is a gap in the scope table worth seeing in the log rather than a crash.
+   */
+  private async fireTriggers(event: string): Promise<void> {
+    const fire = async (id: string, tokens: Record<string, unknown>): Promise<void> => {
+      try {
+        await this.homey.flow.getDeviceTriggerCard(id).trigger(this, tokens, {});
+      } catch (err) {
+        this.log(`no flow card "${id}" for ${event}: ${err instanceof Error ? err.message : String(err)}`);
+      }
+    };
+
+    const tile = this.driver.id;
+    await fire(triggerIdFor(tile, event), {});
+    if (isDetection(event)) await fire(anyDetectionIdFor(tile), { type: event });
   }
 
   /** The SDK re-resolved this device and it gained capabilities. */

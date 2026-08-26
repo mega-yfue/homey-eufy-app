@@ -1,0 +1,28 @@
+{
+  "triggers": [
+    {
+      "id": "eufy_station_alarm",
+      "title": {
+        "en": "The alarm went off"
+      }
+    },
+    {
+      "id": "eufy_station_arming_mode_changed",
+      "title": {
+        "en": "The guard mode changed"
+      }
+    },
+    {
+      "id": "eufy_station_battery_alert",
+      "title": {
+        "en": "The battery is low"
+      }
+    },
+    {
+      "id": "eufy_station_battery_level",
+      "title": {
+        "en": "The battery level changed"
+      }
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "triggers": [
+    {
+      "id": "eufy_sensor_battery_alert",
+      "title": {
+        "en": "The battery is low"
+      }
+    },
+    {
+      "id": "eufy_sensor_battery_level",
+      "title": {
+        "en": "The battery level changed"
+      }
+    },
+    {
+      "id": "eufy_sensor_contact_state",
+      "title": {
+        "en": "The contact opened or closed"
+      }
+    },
+    {
+      "id": "eufy_sensor_crying_detected",
+      "title": {
+        "en": "Crying was detected"
+      }
+    },
+    {
+      "id": "eufy_sensor_dog_detected",
+      "title": {
+        "en": "A dog was detected"
+      }
+    },
+    {
+      "id": "eufy_sensor_motion",
+      "title": {
+        "en": "Motion was detected"
+      }
+    },
+    {
+      "id": "eufy_sensor_sound_detected",
+      "title": {
+        "en": "A sound was detected"
+      }
+    },
+    {
+      "id": "eufy_sensor_vehicle_detected",
+      "title": {
+        "en": "A vehicle was detected"
+      }
+    },
+    {
+      "id": "eufy_sensor_any_detection",
+      "title": {
+        "en": "Anything was detected"
+      },
+      "hint": {
+        "en": "Fires for every detection this device reports. The token says which kind."
+      },
+      "tokens": [
+        {
+          "name": "type",
+          "type": "string",
+          "title": {
+            "en": "Detection"
+          },
+          "example": {
+            "en": "personDetected"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "triggers": [
+    {
+      "id": "eufy_mower_battery_alert",
+      "title": {
+        "en": "The battery is low"
+      }
+    },
+    {
+      "id": "eufy_mower_battery_level",
+      "title": {
+        "en": "The battery level changed"
+      }
+    }
+  ]
+}

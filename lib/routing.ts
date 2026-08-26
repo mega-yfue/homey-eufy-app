@@ -87,3 +87,28 @@ export function tileFor(
 
 /** Every tile the table can produce — the driver ids this app must ship. */
 export const TILES: readonly Tile[] = RULES.map((r) => r.tile);
+
+/**
+ * Which SDK capabilities each tile's devices can plausibly have.
+ *
+ * Needed because Homey's Flow cards are STATIC per driver while capabilities are resolved per device:
+ * a card has to be declared at build time for a device that may or may not turn out to have it. The
+ * table is deliberately category-level — nine rows, the same granularity as the tiles themselves — and
+ * never per model, which is the thing this app exists not to do.
+ *
+ * Over-inclusion is the safe direction: a trigger declared for a device that cannot fire it is a card
+ * that never fires, whereas omitting one makes a real event unreachable from Flows. `codecBaseline()`
+ * alone is too narrow — it gives a camera `video`/`motion` but not `battery`, `light` or `ptz`, which
+ * every battery camera has.
+ */
+export const TILE_CAPABILITIES: Readonly<Record<Tile, readonly Capability[]>> = {
+  camera: ['camera', 'video', 'snapshot', 'motion', 'person_detection', 'battery', 'light', 'ptz', 'siren', 'audio', 'rtsp', 'storage', 'info'],
+  doorbell: ['camera', 'video', 'snapshot', 'motion', 'person_detection', 'doorbell', 'battery', 'light', 'ptz', 'siren', 'audio', 'rtsp', 'storage', 'info'],
+  station: ['arming', 'storage', 'siren', 'battery', 'info'],
+  lock: ['lock', 'battery', 'info'],
+  keypad: ['keypad', 'battery', 'info'],
+  sensor: ['contact', 'leak', 'smoke', 'co', 'motion', 'battery', 'info'],
+  vacuum: ['vacuum_clean', 'vacuum_dock', 'suction', 'locate', 'battery', 'info'],
+  mower: ['vacuum_clean', 'battery', 'info'],
+  light: ['smart_light', 'info'],
+} as const;

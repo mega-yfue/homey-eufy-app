@@ -71,6 +71,7 @@ in the middle — the app holds the SDK client itself.
 | `lib/device-base.ts` | capability reconciliation, writes, availability |
 | `lib/driver-base.ts` | shared pairing and device listing |
 | `tools/gen-capabilities.ts` | generates the 82 custom capabilities from the SDK's own tables |
+| `lib/flow.ts` + `tools/gen-flow.ts` | Flow triggers, one per SDK semantic event, plus a generic detection card |
 | `.homeycompose/drivers/pair/*/index.html` | the two pair views Homey has no template for, shared by all nine drivers |
 | `tools/sync-pair-views.ts` | mirrors those into the repair tree, which Compose looks up separately |
 | `lib/region.ts` | the account's country — fetched live from eufy's region file, with an offline capture |

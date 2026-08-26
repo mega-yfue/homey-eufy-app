@@ -49,6 +49,10 @@ jobs:
         working-directory: homey-eufy-app
         run: npx tsx tools/gen-capabilities.ts --check
 
+      - name: Generated Flow cards are in sync
+        working-directory: homey-eufy-app
+        run: npx tsx tools/gen-flow.ts --check
+
       - name: Shared pair views are in sync
         working-directory: homey-eufy-app
         run: npx tsx tools/sync-pair-views.ts --check

@@ -125,6 +125,18 @@ vocabulary survives because it is the SDK's vocabulary too:
 `vehicleDetected` · `dogDetected` · `armingModeChanged` · `alarm` · `lockState` · `contactState` ·
 `batteryLevel` · `batteryAlert` · `ptzNotify` · `smartLightState`
 
+Implemented in `lib/flow.ts` and generated per driver by `tools/gen-flow.ts`. Two details the design
+did not anticipate:
+
+- **Flow card ids must be unique across the whole app**, not per driver — and most of these events are
+  emitted by several tiles (a battery alert comes from cameras, locks, keypads and sensors alike). So
+  ids are namespaced by tile, `eufy_<tile>_<event>`, which is what lets each driver declare only the
+  cards its devices can fire.
+- **Which events a driver can declare** needs a scope table, because Flow cards are static while
+  capabilities are per device. `TILE_CAPABILITIES` in `lib/routing.ts` is that table — nine rows, the
+  same category-level granularity as the tiles, never per model. Over-inclusion is the safe direction:
+  a card that never fires costs nothing, an omitted one makes a real event unreachable.
+
 Two mechanisms make this cheap:
 
 - **`eufy.on("event", …)`** is a catch-all firing for every semantic event with the payload tagged by
