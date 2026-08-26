@@ -48,6 +48,17 @@ export interface StandardEntry {
   writable?: boolean;
   read?: (value: never) => unknown;
   write?: (value: never) => unknown;
+  /**
+   * Also generate the custom capability, beside the standard one.
+   *
+   * For a property whose domain is WIDER than the Homey capability it maps to. Guard mode has six
+   * eufy modes and Homey has three; a vacuum reports `returning` and `error`, which
+   * `vacuumcleaner_state` cannot express. Mapping what fits and dropping the rest would leave those
+   * states invisible, and flattening them into a neighbouring value would report the device as doing
+   * something it is not — so both are installed: the standard one for Flows and voice, the generated
+   * one for the truth.
+   */
+  alsoCustom?: boolean;
 }
 
 /** A resolved mapping for one read — what the device binds at runtime. */
@@ -144,13 +155,39 @@ export const STANDARD: Readonly<Record<string, StandardEntry>> = {
   'arming.armingMode': {
     id: 'homealarm_state',
     writable: true,
+    alsoCustom: true,
     read: (v) => ARMING_TO_HOMEY[String(v)],
     write: (v) => HOMEY_TO_ARMING[v],
   },
 
   // --- vacuum ------------------------------------------------------------
+  // `returning` and `error` have no Homey equivalent and are deliberately left unmapped rather than
+  // flattened; `alsoCustom` keeps the precise activity visible beside this.
+  'vacuum_clean.activity': {
+    id: 'vacuumcleaner_state',
+    alsoCustom: true,
+    read: (v) => VACUUM_ACTIVITY_TO_HOMEY[String(v)],
+  },
   'vacuum_clean.waterTank': { id: 'alarm_tank_empty', read: (v) => !v },
   'vacuum_clean.mopPad': { id: 'alarm_cleaning_pad_missing', read: (v) => !v },
+};
+
+/**
+ * The SDK's vacuum activity → Homey's `vacuumcleaner_state`.
+ *
+ * The SDK reports `idle | error | docked | cleaning | returning | paused | unknown`; Homey offers
+ * `cleaning | spot_cleaning | docked | charging | stopped`. Four map cleanly. `returning` does not —
+ * a robot driving home is neither cleaning nor docked, and calling it either would fire the wrong
+ * Flow — so it is left unmapped, as are `error` and `unknown`, which are not run states at all.
+ *
+ * `charging` is unreachable by design: the SDK folds the charging status into `docked`, so claiming
+ * it would be inventing a distinction the device did not report.
+ */
+const VACUUM_ACTIVITY_TO_HOMEY: Readonly<Record<string, string | undefined>> = {
+  cleaning: 'cleaning',
+  docked: 'docked',
+  idle: 'stopped',
+  paused: 'stopped',
 };
 
 /**
@@ -251,9 +288,24 @@ export function capabilitiesFor(manifest: Pick<DeviceManifest, 'details'> | { de
         skipped.push(`${detail.capability}.${read.property}`);
         continue;
       }
-      if (bindings.has(resolved.id)) continue;
-      bindings.set(resolved.id, { ...resolved, capability: detail.capability, property: read.property });
-      capabilities.push(resolved.id);
+      if (!bindings.has(resolved.id)) {
+        bindings.set(resolved.id, { ...resolved, capability: detail.capability, property: read.property });
+        capabilities.push(resolved.id);
+      }
+
+      // A property whose domain is wider than its Homey capability also gets the generated one, so
+      // the states the standard capability cannot express stay visible.
+      if (!STANDARD[`${detail.capability}.${read.property}`]?.alsoCustom) continue;
+      const customId = customIdFor(detail.capability, read.property);
+      if (bindings.has(customId) || !shapeOf(read)) continue;
+      bindings.set(customId, {
+        id: customId,
+        standard: false,
+        writable: read.writable,
+        capability: detail.capability,
+        property: read.property,
+      });
+      capabilities.push(customId);
     }
   }
 

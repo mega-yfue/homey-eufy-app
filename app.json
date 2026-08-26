@@ -2016,6 +2016,72 @@
     }
   ],
   "capabilities": {
+    "eufy_arming_armingmode": {
+      "type": "enum",
+      "title": {
+        "en": "Arming Mode"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "picker",
+      "insights": false,
+      "values": [
+        {
+          "id": "0",
+          "title": {
+            "en": "away"
+          }
+        },
+        {
+          "id": "1",
+          "title": {
+            "en": "home"
+          }
+        },
+        {
+          "id": "2",
+          "title": {
+            "en": "schedule"
+          }
+        },
+        {
+          "id": "3",
+          "title": {
+            "en": "custom1"
+          }
+        },
+        {
+          "id": "4",
+          "title": {
+            "en": "custom2"
+          }
+        },
+        {
+          "id": "5",
+          "title": {
+            "en": "custom3"
+          }
+        },
+        {
+          "id": "6",
+          "title": {
+            "en": "off"
+          }
+        },
+        {
+          "id": "47",
+          "title": {
+            "en": "geo"
+          }
+        },
+        {
+          "id": "63",
+          "title": {
+            "en": "disarmed"
+          }
+        }
+      ]
+    },
     "eufy_audio_audiorecording": {
       "type": "boolean",
       "title": {

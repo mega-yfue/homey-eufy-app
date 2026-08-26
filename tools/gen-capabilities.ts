@@ -96,7 +96,10 @@ const skipped: string[] = [];
 
 for (const [capability, module] of Object.entries(CAPABILITY_MODULES)) {
   for (const spec of module.properties ?? []) {
-    if (STANDARD[`${capability}.${spec.name}`]) continue; // Rule 1 covers it
+    // Rule 1 covers it — unless the property's domain is wider than the Homey capability,
+    // in which case both are installed (see StandardEntry.alsoCustom).
+    const standard = STANDARD[`${capability}.${spec.name}`];
+    if (standard && !standard.alsoCustom) continue;
     const id = customIdFor(capability, spec.name);
     if (generated.has(id)) continue;
     const def = definitionFor(spec);

@@ -111,7 +111,7 @@ export class EufyCameraDevice extends EufyDeviceBase {
     if (!camera?.recordFragments) return undefined;
 
     return {
-      open: async ({ onInit, onFragment, onError }) => {
+      open: async ({ onInit, onFragment, onEnd, onError }) => {
         const handle = camera.recordFragments!();
         // Drained in the background: the server wants the session open, not the first fragment.
         void (async () => {
@@ -127,6 +127,10 @@ export class EufyCameraDevice extends EufyDeviceBase {
               }
               onFragment(data, duration ?? 0);
             }
+            // Ran to completion: the camera stopped on its own, most often a battery camera whose
+            // stream budget expired. Not a fault, but the session must close rather than serve the
+            // last few fragments over and over.
+            onEnd();
           } catch (err) {
             onError(err);
           }

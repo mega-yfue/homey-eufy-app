@@ -80,7 +80,7 @@ in the middle — the app holds the SDK client itself.
 | `lib/camera-device.ts` | the event and snapshot images, and the live-stream registration |
 | `drivers/*` | nine tiles, each a compose file and a one-line predicate |
 
-Not built yet: Flow conditions and action cards, widgets, app settings. Nothing has run against real hardware.
+Not built yet: Flow conditions and action cards, room-selection for vacuums, widgets, app settings. Nothing has run against real hardware.
 
 ## The plan
 

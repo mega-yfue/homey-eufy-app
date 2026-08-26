@@ -1,0 +1,100 @@
+import { test } from 'vitest';
+import assert from 'node:assert/strict';
+import { CAPABILITY_MODULES } from '@mega-yfue/eufy-sdk';
+import { STANDARD, capabilitiesFor, resolveRead, type Detail } from '../lib/capability-map.js';
+
+/** The capability set a vacuum reporting everything its modules can would receive. */
+function vacuumCapabilities(): string[] {
+  const details: Detail[] = ['vacuum_clean', 'vacuum_dock', 'suction', 'locate'].map((cap) => ({
+    capability: cap,
+    reads: (CAPABILITY_MODULES[cap as never]?.properties ?? []).map((p) => ({
+      property: p.name,
+      type: p.type,
+      writable: Boolean(p.writable),
+    })),
+  }));
+  return capabilitiesFor({ details }).capabilities;
+}
+
+const activity = (v: string) =>
+  resolveRead('vacuum_clean', { property: 'activity', type: 'string', writable: false })?.read?.(v as never);
+
+test('a vacuum gets Homey’s own vacuum capability, not a bespoke one', () => {
+  const caps = vacuumCapabilities();
+  for (const id of ['vacuumcleaner_state', 'onoff', 'measure_battery']) {
+    assert.ok(caps.includes(id), `missing ${id}`);
+  }
+});
+
+test('the states Homey can express are mapped', () => {
+  assert.equal(activity('cleaning'), 'cleaning');
+  assert.equal(activity('docked'), 'docked');
+  assert.equal(activity('idle'), 'stopped');
+  assert.equal(activity('paused'), 'stopped');
+});
+
+test('a robot driving home is not reported as cleaning or docked', () => {
+  // Homey has no "returning". Calling it either would fire the wrong Flow, so it is left unmapped
+  // and the capability keeps its previous value while the precise activity sensor shows the truth.
+  assert.equal(activity('returning'), undefined);
+});
+
+test('states that are not run states are left unmapped', () => {
+  assert.equal(activity('error'), undefined);
+  assert.equal(activity('unknown'), undefined);
+});
+
+test('every mapped value is one Homey actually accepts', async () => {
+  const { Device } = await import('homey-lib');
+  const allowed = new Set(
+    (Device.getCapabilities().vacuumcleaner_state.values as { id: string }[]).map((v) => v.id),
+  );
+  for (const raw of ['cleaning', 'docked', 'idle', 'paused']) {
+    assert.ok(allowed.has(activity(raw) as string), `${raw} → ${String(activity(raw))} is not a Homey value`);
+  }
+});
+
+test('every activity the SDK can report is either mapped or deliberately not', () => {
+  // Guards against the SDK adding an activity that silently falls through.
+  const known = ['idle', 'error', 'docked', 'cleaning', 'returning', 'paused', 'unknown'];
+  const spec = CAPABILITY_MODULES.vacuum_clean.properties?.find((p) => p.name === 'activity');
+  const declared = (spec?.decodedValues ?? known) as readonly string[];
+  assert.deepEqual([...declared].sort(), [...known].sort(), 'the SDK activity domain changed');
+});
+
+test('the precise activity is installed beside the standard capability', () => {
+  // vacuumcleaner_state cannot express "returning" or "error", so dropping the raw value would make
+  // those states invisible.
+  const caps = vacuumCapabilities();
+  assert.ok(caps.includes('vacuumcleaner_state'));
+  assert.ok(caps.includes('eufy_vacuum_clean_activity'));
+});
+
+test('guard mode does the same — six eufy modes, three Homey values', () => {
+  const details: Detail[] = [
+    { capability: 'arming', reads: [{ property: 'armingMode', type: 'enum', writable: true }] },
+  ];
+  const caps = capabilitiesFor({ details }).capabilities;
+  assert.ok(caps.includes('homealarm_state'));
+  assert.ok(caps.includes('eufy_arming_armingmode'), 'the modes Homey cannot express must stay reachable');
+});
+
+test('only properties that need it are doubled up', () => {
+  // Doubling every property would clutter every device; alsoCustom is for a wider domain only.
+  const doubled = Object.entries(STANDARD).filter(([, e]) => e.alsoCustom).map(([k]) => k);
+  assert.deepEqual(doubled.sort(), ['arming.armingMode', 'vacuum_clean.activity']);
+});
+
+test('suction is left as its own picker rather than forced into Homey’s job modes', () => {
+  // eufy has Quiet/Standard/Turbo/Max/BoostIQ/MaxPro; Homey has off/normal/high/turbo/mop/auto. The
+  // names do not correspond, so mapping them would misreport the setting.
+  assert.equal(STANDARD['suction.suction'], undefined);
+  assert.ok(vacuumCapabilities().includes('eufy_suction_suction'));
+});
+
+test('consumables and dock state come through as readings', () => {
+  const caps = vacuumCapabilities();
+  for (const id of ['eufy_vacuum_clean_sidebrushhours', 'eufy_vacuum_dock_dockstate', 'alarm_tank_empty']) {
+    assert.ok(caps.includes(id), `missing ${id}`);
+  }
+});

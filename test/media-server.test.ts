@@ -7,12 +7,14 @@ function fakeCamera() {
   let push: ((data: Buffer, duration: number) => void) | undefined;
   let init: ((data: Buffer) => void) | undefined;
   let fail: ((err: unknown) => void) | undefined;
+  let end: (() => void) | undefined;
   const state = { opens: 0, closes: 0 };
   const source: CameraSource = {
     async open(h) {
       state.opens += 1;
       init = h.onInit;
       push = h.onFragment;
+      end = h.onEnd;
       fail = h.onError;
       return () => {
         state.closes += 1;
@@ -31,6 +33,9 @@ function fakeCamera() {
     },
     breakIt(err: unknown) {
       fail?.(err);
+    },
+    finish() {
+      end?.();
     },
   };
 }
@@ -223,5 +228,21 @@ test('health reports which cameras are streaming', async () => {
     const health = (await (await fetch(`${base}/healthz`)).json()) as { ok: boolean; streaming: string[] };
     assert.equal(health.ok, true);
     assert.deepEqual(health.streaming, ['CAM1']);
+  });
+});
+
+test('a feed that ends on its own closes the session rather than serving stale segments', async () => {
+  // A battery camera's stream budget expiring is the common case: not an error, but no fragment is
+  // coming either, so the playlist must stop being served instead of repeating the last few.
+  const cam = fakeCamera();
+  await withServer(() => cam.source, async (base, server) => {
+    await fetch(`${base}/live/CAM1/index.m3u8`);
+    cam.prime();
+    assert.equal((await fetch(`${base}/live/CAM1/index.m3u8`)).status, 200);
+
+    cam.finish();
+    await new Promise((r) => setImmediate(r));
+    assert.equal(server.activeSessions, 0);
+    assert.equal(cam.state.closes, 1, 'the camera was released without waiting for the idle sweep');
   });
 });

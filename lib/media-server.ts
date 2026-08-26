@@ -23,6 +23,13 @@ export interface CameraSource {
   open(handlers: {
     onInit: (data: Buffer) => void;
     onFragment: (data: Buffer, duration: number) => void;
+    /**
+     * The feed ended of its own accord — the battery budget ran out, or the camera closed the
+     * session. Distinct from `onError` because it is not a fault, and distinct from silence because
+     * no further fragment is coming: without it the playlist would keep serving stale segments until
+     * the idle sweep noticed.
+     */
+    onEnd: () => void;
     onError: (err: unknown) => void;
   }): Promise<() => Promise<void> | void>;
   /** A still, for `/snapshot/<sn>.jpg`. */
@@ -211,6 +218,10 @@ export class MediaServer {
       session.close = await source.open({
         onInit: (data) => window.setInit(data),
         onFragment: (data, duration) => void window.append(data, duration),
+        onEnd: () => {
+          this.log('stream ended', sn);
+          void this.stop(sn);
+        },
         onError: (err) => {
           this.reportError('stream', sn, err);
           void this.stop(sn);
