@@ -15,6 +15,24 @@
   ],
   "actions": [
     {
+      "id": "eufy_vacuum_locate",
+      "title": {
+        "en": "Find the robot"
+      },
+      "titleFormatted": {
+        "en": "Find the robot: [[on]]"
+      },
+      "args": [
+        {
+          "name": "on",
+          "type": "checkbox",
+          "title": {
+            "en": "Beep (uncheck to stop)"
+          }
+        }
+      ]
+    },
+    {
       "id": "eufy_vacuum_resume_cleaning",
       "title": {
         "en": "Resume cleaning"

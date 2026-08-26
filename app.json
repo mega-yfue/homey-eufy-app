@@ -744,6 +744,80 @@
     ],
     "actions": [
       {
+        "id": "eufy_camera_stop",
+        "title": {
+          "en": "Stop the alarm"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=camera"
+          }
+        ]
+      },
+      {
+        "id": "eufy_camera_trigger",
+        "title": {
+          "en": "Sound the alarm"
+        },
+        "titleFormatted": {
+          "en": "Sound the alarm for [[seconds]] seconds"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=camera"
+          },
+          {
+            "name": "seconds",
+            "type": "number",
+            "title": {
+              "en": "For how long (seconds)"
+            },
+            "min": 1
+          }
+        ]
+      },
+      {
+        "id": "eufy_doorbell_stop",
+        "title": {
+          "en": "Stop the alarm"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=doorbell"
+          }
+        ]
+      },
+      {
+        "id": "eufy_doorbell_trigger",
+        "title": {
+          "en": "Sound the alarm"
+        },
+        "titleFormatted": {
+          "en": "Sound the alarm for [[seconds]] seconds"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=doorbell"
+          },
+          {
+            "name": "seconds",
+            "type": "number",
+            "title": {
+              "en": "For how long (seconds)"
+            },
+            "min": 1
+          }
+        ]
+      },
+      {
         "id": "eufy_mower_resume_cleaning",
         "title": {
           "en": "Resume mowing"
@@ -753,6 +827,66 @@
             "type": "device",
             "name": "device",
             "filter": "driver_id=mower"
+          }
+        ]
+      },
+      {
+        "id": "eufy_station_stop",
+        "title": {
+          "en": "Stop the alarm"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=station"
+          }
+        ]
+      },
+      {
+        "id": "eufy_station_trigger",
+        "title": {
+          "en": "Sound the alarm"
+        },
+        "titleFormatted": {
+          "en": "Sound the alarm for [[seconds]] seconds"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=station"
+          },
+          {
+            "name": "seconds",
+            "type": "number",
+            "title": {
+              "en": "For how long (seconds)"
+            },
+            "min": 1
+          }
+        ]
+      },
+      {
+        "id": "eufy_vacuum_locate",
+        "title": {
+          "en": "Find the robot"
+        },
+        "titleFormatted": {
+          "en": "Find the robot: [[on]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=vacuum"
+          },
+          {
+            "name": "on",
+            "type": "checkbox",
+            "title": {
+              "en": "Beep (uncheck to stop)"
+            }
           }
         ]
       },

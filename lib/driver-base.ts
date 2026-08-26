@@ -76,8 +76,8 @@ export class EufyDriverBase extends Homey.Driver {
       try {
         this.homey.flow
           .getActionCard(action.id)
-          .registerRunListener(async ({ device }: { device: EufyDeviceBase }) =>
-            device.runAction(action.capability, action.method),
+          .registerRunListener(async ({ device, ...values }: { device: EufyDeviceBase }) =>
+            device.runAction(action.capability, action.method, values),
           );
       } catch (err) {
         this.error(`no flow card "${action.id}" — run \`npm run gen:flow\``, err);

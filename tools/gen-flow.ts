@@ -17,6 +17,7 @@ import { CAPABILITY_MODULES } from '@mega-yfue/eufy-sdk';
 import type { Capability } from '@mega-yfue/eufy-sdk';
 import { TILE_CAPABILITIES, TILES, type Tile } from '../lib/routing.js';
 import { anyDetectionIdFor, isDetection, offeredActions, titleFor, triggerIdFor } from '../lib/flow.js';
+import type { FlowArg } from '../lib/flow.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const check = process.argv.includes('--check');
@@ -31,6 +32,8 @@ interface TriggerCard {
 interface ActionCard {
   id: string;
   title: { en: string };
+  titleFormatted?: { en: string };
+  args?: FlowArg[];
 }
 
 /** A driver's whole Flow contribution. A key is omitted rather than written empty. */
@@ -78,12 +81,16 @@ function cardsForTile(tile: Tile): TriggerCard[] {
 /**
  * The action cards a tile offers.
  *
- * Every card is a plain button: the offered set is restricted to the SDK's no-argument methods, so
- * there is nothing for the user to fill in and the card needs no `args` beyond the device Homey
- * injects itself.
+ * A card's `args` are the SDK's own published arguments for the method, rendered as Homey controls.
+ * Homey Compose adds the `device` argument itself, so the list here is the method's arguments only.
  */
 function actionsForTile(tile: Tile): ActionCard[] {
-  return offeredActions(tile).map((action) => ({ id: action.id, title: { en: action.title } }));
+  return offeredActions(tile).map((action) => ({
+    id: action.id,
+    title: { en: action.title },
+    ...(action.titleFormatted ? { titleFormatted: { en: action.titleFormatted } } : {}),
+    ...(action.args.length ? { args: action.args } : {}),
+  }));
 }
 
 const expected = new Map<string, string>();

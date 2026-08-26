@@ -118,10 +118,10 @@ const methodsIn = (cap: string): string[] =>
     .map(([name]) => name);
 
 test('the vacuum tile offers resume, which Homey has no card of its own for', () => {
-  const actions = offeredActions('vacuum');
-  assert.deepEqual(actions.map((a) => a.method), ['resumeCleaning']);
-  assert.equal(actions[0]!.capability, 'vacuum_clean');
-  assert.equal(actions[0]!.id, 'eufy_vacuum_resume_cleaning');
+  const resume = offeredActions('vacuum').find((a) => a.method === 'resumeCleaning')!;
+  assert.equal(resume.capability, 'vacuum_clean');
+  assert.equal(resume.id, 'eufy_vacuum_resume_cleaning');
+  assert.deepEqual(resume.args, [], 'a plain button');
 });
 
 test('start, stop and dock are left to Homey’s own capability cards', () => {
@@ -149,16 +149,26 @@ test('every offered action is a verified SDK method, never a write-only guess', 
 });
 
 test('an SDK method with no hand-written title gets no card at all', () => {
-  // The gate, stated as a test: `locate.locate` exists on the vacuum tile and is deliberately not
-  // offered, so a method landing in the SDK cannot appear as a button nobody has named.
-  assert.ok(methodsIn('locate').includes('locate'));
-  assert.ok(!offeredActions('vacuum').some((a) => a.capability === 'locate'));
+  // The gate, stated as a test: `vacuum_clean.schedules` and `.scenes` are installed methods on the
+  // vacuum tile and are deliberately not offered, so a method landing in the SDK cannot appear as a
+  // button nobody has named. (They ANSWER rather than act, which is exactly why they have no card.)
+  const offered = offeredActions('vacuum').map((a) => `${a.capability}.${a.method}`);
+  for (const method of ['schedules', 'scenes']) {
+    assert.ok(methodsIn('vacuum_clean').includes(method), `${method} is not an SDK method`);
+    assert.ok(!offered.includes(`vacuum_clean.${method}`), `vacuum_clean.${method} should have no card`);
+  }
 });
 
 test('a mower gets the clean line in its own words', () => {
   const mower = new Map(offeredActions('mower').map((a) => [a.method, a.title]));
   assert.equal(mower.get('resumeCleaning'), 'Resume mowing');
   assert.equal(offeredActions('vacuum').find((a) => a.method === 'resumeCleaning')?.title, 'Resume cleaning');
+});
+
+test('every title in the table is copy for a method, not a bare string left over', () => {
+  for (const [key, copy] of Object.entries(ACTION_TITLES)) {
+    assert.ok(copy.title?.trim(), `${key} has no title`);
+  }
 });
 
 test('action card ids are valid Homey identifiers, unique within a tile and distinct across tiles', () => {
@@ -199,4 +209,61 @@ test('the generated action cards match the generator', () => {
     );
     for (const card of actions) assert.ok(card.title.en, `${card.id} has no title`);
   }
+});
+
+// ── action arguments ──
+
+test('the alarm card carries the duration the SDK asks for', () => {
+  // `siren.trigger` is a method that takes a positive whole number of seconds, and it is on every
+  // tile whose devices have a siren — a HomeBase, a camera, a doorbell.
+  for (const tile of ['station', 'camera', 'doorbell'] as const) {
+    const card = offeredActions(tile).find((a) => a.method === 'trigger')!;
+    assert.equal(card.capability, 'siren', `${tile} has no siren trigger card`);
+    assert.deepEqual(card.args, [
+      { name: 'seconds', type: 'number', title: { en: 'For how long (seconds)' }, min: 1 },
+    ]);
+  }
+});
+
+test('a card that takes an argument carries the sentence Homey’s verified level requires', () => {
+  for (const tile of TILES) {
+    for (const action of offeredActions(tile)) {
+      if (!action.args.length) continue;
+      assert.ok(action.titleFormatted, `${action.id} takes arguments but has no titleFormatted`);
+      for (const arg of action.args) {
+        assert.ok(
+          action.titleFormatted!.includes(`[[${arg.name}]]`),
+          `${action.id}'s sentence does not place [[${arg.name}]]`,
+        );
+      }
+    }
+  }
+});
+
+test('an argument renders as the control its kind calls for', () => {
+  const seconds = offeredActions('station').find((a) => a.method === 'trigger')!.args[0]!;
+  assert.equal(seconds.type, 'number', 'a `seconds` kind is a number field');
+  const on = offeredActions('vacuum').find((a) => a.method === 'locate')!.args[0]!;
+  assert.equal(on.type, 'checkbox', 'a `boolean` kind is a checkbox');
+});
+
+test('an argument’s name is the key its value arrives under', () => {
+  // Homey hands the run listener `{ device, ...args }` keyed by `name`, and `actionArguments`
+  // positions them by the same name. A rendered name that is not the SDK's would silently drop.
+  for (const tile of TILES) {
+    for (const action of offeredActions(tile)) {
+      const declared = (
+        (CAPABILITY_MODULES as Record<string, { members?: Record<string, { args?: { name: string }[] }> }>)[
+          action.capability
+        ]?.members?.[action.method]?.args ?? []
+      ).map((a) => a.name);
+      assert.deepEqual(action.args.map((a) => a.name), declared, `${action.id} renders the wrong argument names`);
+    }
+  }
+});
+
+test('the stop card stays a plain button', () => {
+  const stop = offeredActions('station').find((a) => a.method === 'stop')!;
+  assert.deepEqual(stop.args, []);
+  assert.equal(stop.titleFormatted, undefined);
 });

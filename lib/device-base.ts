@@ -9,7 +9,7 @@
 
 import Homey from 'homey';
 import type { Device as EufyDevice } from '@mega-yfue/eufy-sdk';
-import { capabilitiesFor, resolveAction, type Binding } from './capability-map.js';
+import { actionArguments, capabilitiesFor, resolveAction, type Binding } from './capability-map.js';
 import { reachability, silenceReason } from './availability.js';
 import { anyDetectionIdFor, isDetection, triggerIdFor } from './flow.js';
 import type { EufyApp } from '../app.js';
@@ -219,20 +219,24 @@ export class EufyDeviceBase extends Homey.Device {
    * Run one of the SDK's own actions on this device — what a Flow action card lands on.
    *
    * See {@link resolveAction} for why the manifest is consulted rather than the method called blind.
+   * `values` are the Flow card's own arguments, keyed by name; they are positioned against the
+   * arguments THIS device publishes, not against what the card was generated from, so a card that has
+   * drifted from the device refuses rather than sending a wrong frame.
    */
-  async runAction(capability: string, method: string): Promise<void> {
+  async runAction(capability: string, method: string, values: Readonly<Record<string, unknown>> = {}): Promise<void> {
     if (!this.dev) throw new Error(this.homey.__('error.unreachable'));
 
-    const accessor = resolveAction(this.dev.describe(), capability, method);
-    const bound = accessor ? this.boundCapability(accessor) : undefined;
+    const resolved = resolveAction(this.dev.describe(), capability, method);
+    const args = resolved && actionArguments(resolved.args, values);
+    const bound = resolved ? this.boundCapability(resolved.accessor) : undefined;
     const fn = bound?.[method];
-    if (typeof fn !== 'function') {
+    if (!args || typeof fn !== 'function') {
       this.log(`action ${capability}.${method} is not available on this device`);
       throw new Error(this.homey.__('error.action_unavailable'));
     }
 
-    this.log(`action ${capability}.${method}`);
-    await (fn as () => Promise<void>).call(bound);
+    this.log(`action ${capability}.${method}(${args.map((a) => JSON.stringify(a)).join(', ')})`);
+    await (fn as (...a: unknown[]) => Promise<void>).apply(bound, args);
     // The robot answers on its realtime wire, not to the command, so nothing has moved yet. Refresh
     // anyway: it costs one property read, and it is what picks up a state that landed while we waited.
     await this.refresh();

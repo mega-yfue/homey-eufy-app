@@ -2,7 +2,7 @@ import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import { CAPABILITY_MODULES } from '@mega-yfue/eufy-sdk';
 import {
-  STANDARD, VACUUM_STATE_COMMANDS, capabilitiesFor, resolveAction, resolveRead, type Detail,
+  STANDARD, VACUUM_STATE_COMMANDS, actionArguments, capabilitiesFor, resolveAction, resolveRead, type Detail,
 } from '../lib/capability-map.js';
 
 
@@ -139,7 +139,7 @@ const aiotRobot = {
 
 test('start, pause, resume and dock resolve on a robot that installed them', () => {
   for (const method of ['startCleaning', 'pauseCleaning', 'resumeCleaning', 'returnToDock']) {
-    assert.equal(resolveAction(aiotRobot, 'vacuum_clean', method), 'vacuumClean', method);
+    assert.deepEqual(resolveAction(aiotRobot, 'vacuum_clean', method), { accessor: 'vacuumClean', args: [] }, method);
   }
 });
 
@@ -151,11 +151,29 @@ test('an action the device did not install is refused rather than called', () =>
   assert.equal(resolveAction(aiotRobot, 'locate', 'locate'), null);
 });
 
-test('an action that takes an argument is refused, because the card is a plain button', () => {
+test('an action that takes an argument resolves, and is positioned by name', () => {
   const takesOne = {
     details: [{ capability: 'siren', accessor: 'siren', actions: [{ name: 'trigger', args: [{ name: 'seconds' }] }] }],
   };
-  assert.equal(resolveAction(takesOne, 'siren', 'trigger'), null);
+  const resolved = resolveAction(takesOne, 'siren', 'trigger')!;
+  assert.deepEqual(resolved.args, [{ name: 'seconds' }]);
+  assert.deepEqual(actionArguments(resolved.args, { seconds: 30 }), [30]);
+});
+
+test('a required argument the card did not fill in refuses the call', () => {
+  // Better a card that says it cannot run than one that sends a frame with a missing field.
+  assert.equal(actionArguments([{ name: 'seconds' }], {}), null);
+});
+
+test('an optional argument may be omitted, leaving the SDK’s own default', () => {
+  assert.deepEqual(actionArguments([{ name: 'on', optional: true }], {}), []);
+  assert.deepEqual(actionArguments([{ name: 'on', optional: true }], { on: false }), [false]);
+});
+
+test('a dropdown over a numeric domain hands the number back, not its option id', () => {
+  // Same boundary as the enum capabilities: Homey option ids are strings, the SDK wants the number.
+  assert.deepEqual(actionArguments([{ name: 'mode', values: [0, 1, 63] }], { mode: '63' }), [63]);
+  assert.deepEqual(actionArguments([{ name: 'tone', values: ['a', 'b'] }], { tone: 'b' }), ['b']);
 });
 
 test('an action whose arguments are undescribed is refused, not assumed nullary', () => {
@@ -164,6 +182,13 @@ test('an action whose arguments are undescribed is refused, not assumed nullary'
     details: [{ capability: 'vacuum_clean', accessor: 'vacuumClean', actions: [{ name: 'startCleaning' }] }],
   };
   assert.equal(resolveAction(unstated, 'vacuum_clean', 'startCleaning'), null);
+});
+
+test('an argument-taking verb still cannot back the state picker', () => {
+  // The picker has no argument of its own, so `callableActions` stays strict where `resolveAction`
+  // has widened: a `startCleaning(room)` must not become a picker value that calls it with nothing.
+  const binding = stateBinding([{ name: 'startCleaning', args: [{ name: 'room' }] }]);
+  assert.equal(binding?.writable, false);
 });
 
 // ── the vacuumcleaner_state picker ──
@@ -228,12 +253,6 @@ test('a verb the robot did not publish is never named, whatever the table says',
   assert.equal(onlyDock.command!('docked', 'cleaning'), 'returnToDock');
   assert.equal(onlyDock.command!('cleaning', 'idle'), undefined);
   assert.equal(onlyDock.command!('stopped', 'cleaning'), undefined);
-});
-
-test('an argument-taking verb cannot back the picker', () => {
-  // Same rule as the Flow cards: a control with no argument of its own must not call one that needs one.
-  const binding = stateBinding([{ name: 'startCleaning', args: [{ name: 'room' }] }]);
-  assert.equal(binding?.writable, false);
 });
 
 test('every verb the command table can name is one the SDK still declares', () => {

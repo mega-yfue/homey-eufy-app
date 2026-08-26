@@ -81,5 +81,32 @@
         }
       ]
     }
+  ],
+  "actions": [
+    {
+      "id": "eufy_camera_stop",
+      "title": {
+        "en": "Stop the alarm"
+      }
+    },
+    {
+      "id": "eufy_camera_trigger",
+      "title": {
+        "en": "Sound the alarm"
+      },
+      "titleFormatted": {
+        "en": "Sound the alarm for [[seconds]] seconds"
+      },
+      "args": [
+        {
+          "name": "seconds",
+          "type": "number",
+          "title": {
+            "en": "For how long (seconds)"
+          },
+          "min": 1
+        }
+      ]
+    }
   ]
 }

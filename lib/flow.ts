@@ -126,7 +126,88 @@ export interface OfferedAction {
   /** The Flow card id. */
   id: string;
   title: string;
+  /**
+   * The card's sentence form, with `[[arg]]` where each argument goes.
+   *
+   * Homey's `verified` level requires one on any card that takes an argument, and it is the right
+   * requirement: a Flow reads as a sentence, and "Sound the alarm" followed by a bare number field
+   * says less than "Sound the alarm for 30 seconds".
+   */
+  titleFormatted?: string;
+  /** The card's own arguments, in the order the method takes them. Empty for a plain button. */
+  args: FlowArg[];
 }
+
+/** One Homey Flow-card argument, as it is written into `driver.flow.compose.json`. */
+export interface FlowArg {
+  name: string;
+  type: 'number' | 'dropdown' | 'checkbox' | 'text';
+  title: { en: string };
+  min?: number;
+  max?: number;
+  step?: number;
+  values?: { id: string; label: { en: string } }[];
+}
+
+/** What the SDK states about one argument, as far as rendering a control for it needs. */
+interface ArgSpec {
+  name: string;
+  kind?: string;
+  optional?: boolean;
+  min?: number;
+  max?: number;
+  step?: number;
+  values?: readonly (string | number)[];
+  labels?: Readonly<Record<string, string>>;
+}
+
+/**
+ * Argument labels, where the argument's own name does not read as one.
+ *
+ * A FALLBACK, unlike {@link ACTION_TITLES}: the card is already gated by having a title, and an
+ * unlabelled argument on an otherwise-named card is a wording problem, not a control nobody vetted.
+ * Keyed `<capability>.<method>.<arg>`.
+ */
+const ACTION_ARG_TITLES: Readonly<Record<string, string>> = {
+  'siren.trigger.seconds': 'For how long (seconds)',
+  'locate.locate.on': 'Beep (uncheck to stop)',
+};
+
+/**
+ * Render one published argument as a Homey Flow argument.
+ *
+ * Driven by the SDK's `kind` vocabulary, which is deliberately OPEN — a kind this version does not
+ * model has to degrade to a text field rather than fail to build, the same fallback the SDK asks every
+ * caller to write.
+ */
+function flowArgFor(key: string, arg: ArgSpec): FlowArg {
+  const title = { en: ACTION_ARG_TITLES[key] ?? humanise(arg.name) };
+  if (arg.values?.length) {
+    return {
+      name: arg.name,
+      type: 'dropdown',
+      title,
+      values: arg.values.map((v) => ({ id: String(v), label: { en: arg.labels?.[String(v)] ?? String(v) } })),
+    };
+  }
+  if (arg.kind === 'boolean') return { name: arg.name, type: 'checkbox', title };
+  if (NUMERIC_KINDS.has(arg.kind ?? '')) {
+    const range = arg.kind === 'percent' ? { min: 0, max: 100, step: 1 } : {};
+    return {
+      name: arg.name,
+      type: 'number',
+      title,
+      ...range,
+      ...(arg.min === undefined ? {} : { min: arg.min }),
+      ...(arg.max === undefined ? {} : { max: arg.max }),
+      ...(arg.step === undefined ? {} : { step: arg.step }),
+    };
+  }
+  return { name: arg.name, type: 'text', title };
+}
+
+/** The SDK value kinds that render as a number field. `enum` is not here: it renders as a dropdown. */
+const NUMERIC_KINDS = new Set(['percent', 'celsius', 'dbm', 'seconds', 'hours', 'megabytes', 'degrees', 'scalar']);
 
 /**
  * The SDK methods this app offers as Flow cards of its own, and what each is called.
@@ -147,9 +228,18 @@ export interface OfferedAction {
  * ours beside them would put two identically-named cards in front of the user. `resumeCleaning` is
  * here because Homey has no equivalent: without it a paused robot can only be started afresh.
  */
-export const ACTION_TITLES: Readonly<Record<string, string>> = {
-  'vacuum_clean.resumeCleaning': 'Resume cleaning',
+export const ACTION_TITLES: Readonly<Record<string, ActionCopy>> = {
+  'siren.trigger': { title: 'Sound the alarm', titleFormatted: 'Sound the alarm for [[seconds]] seconds' },
+  'siren.stop': { title: 'Stop the alarm' },
+  'locate.locate': { title: 'Find the robot', titleFormatted: 'Find the robot: [[on]]' },
+  'vacuum_clean.resumeCleaning': { title: 'Resume cleaning' },
 };
+
+/** What a card says: its name in the picker, and its sentence form once an argument is filled in. */
+export interface ActionCopy {
+  title: string;
+  titleFormatted?: string;
+}
 
 /**
  * Copy for a tile that shares a capability but not its vocabulary.
@@ -157,14 +247,14 @@ export const ACTION_TITLES: Readonly<Record<string, string>> = {
  * A mower runs the same `vacuum_clean` module as a robot vacuum — the SDK models one clean line — but
  * "Resume cleaning" is not what a person calls sending a mower back out.
  */
-const TILE_ACTION_TITLES: Readonly<Record<string, Readonly<Record<string, string>>>> = {
+const TILE_ACTION_TITLES: Readonly<Record<string, Readonly<Record<string, ActionCopy>>>> = {
   mower: {
-    'vacuum_clean.resumeCleaning': 'Resume mowing',
+    'vacuum_clean.resumeCleaning': { title: 'Resume mowing' },
   },
 };
 
-/** The card title for one action on one tile, or `undefined` for an action this app does not offer. */
-export function actionTitleFor(tile: string, capability: string, method: string): string | undefined {
+/** The copy for one action on one tile, or `undefined` for an action this app does not offer. */
+export function actionTitleFor(tile: string, capability: string, method: string): ActionCopy | undefined {
   const key = `${capability}.${method}`;
   return TILE_ACTION_TITLES[tile]?.[key] ?? ACTION_TITLES[key];
 }
@@ -176,11 +266,19 @@ export function actionTitleFor(tile: string, capability: string, method: string)
  * build time, long before any robot has been resolved. The table is the wider set of the two: whether
  * a given unit actually installed the method is decided at call time, off `describe()`.
  */
-function methodMembersOf(capability: string): string[] {
-  const module = (CAPABILITY_MODULES as Readonly<Record<string, { members?: Record<string, unknown> }>>)[capability];
+function methodMembersOf(capability: string): [string, ArgSpec[]][] {
+  const module = (CAPABILITY_MODULES as Readonly<Record<string, { members?: Record<string, MethodMember> }>>)[
+    capability
+  ];
   return Object.entries(module?.members ?? {})
-    .filter(([, member]) => typeof (member as { method?: unknown } | null)?.method === 'function')
-    .map(([name]) => name);
+    .filter(([, member]) => typeof member?.method === 'function')
+    .map(([name, member]) => [name, [...(member.args ?? [])]]);
+}
+
+/** A `method()` member, as far as building a card from it needs. */
+interface MethodMember {
+  method?: unknown;
+  args?: readonly ArgSpec[];
 }
 
 /** Every action card a tile offers, ordered by id so the generated file has a stable diff. */
@@ -188,14 +286,21 @@ export function offeredActions(tile: Tile): OfferedAction[] {
   const out: OfferedAction[] = [];
   const claimed = new Map<string, string>();
   for (const capability of TILE_CAPABILITIES[tile]) {
-    for (const method of methodMembersOf(capability)) {
-      const title = actionTitleFor(tile, capability, method);
-      if (!title) continue;
+    for (const [method, args] of methodMembersOf(capability)) {
+      const copy = actionTitleFor(tile, capability, method);
+      if (!copy) continue;
       const id = actionIdFor(tile, method);
       const owner = claimed.get(id);
       if (owner) throw new Error(`flow action ${id}: claimed by both ${owner} and ${capability}.${method}`);
       claimed.set(id, `${capability}.${method}`);
-      out.push({ capability, method, id, title });
+      out.push({
+        capability,
+        method,
+        id,
+        title: copy.title,
+        ...(copy.titleFormatted ? { titleFormatted: copy.titleFormatted } : {}),
+        args: args.map((arg) => flowArgFor(`${capability}.${method}.${arg.name}`, arg)),
+      });
     }
   }
   return out.sort((a, b) => a.id.localeCompare(b.id));

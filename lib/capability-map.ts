@@ -52,9 +52,16 @@ export interface Read {
  */
 export interface ActionRef {
   name: string;
-  args?: readonly { values?: readonly (string | number)[] }[];
+  args?: readonly ActionArgRef[];
   /** For a setter, the read ACCESSOR whose value it changes — see {@link Read.accessor}. */
   reflects?: string;
+}
+
+/** One published argument of an action — enough to render a control for it and to fill it in. */
+export interface ActionArgRef {
+  name?: string;
+  optional?: boolean;
+  values?: readonly (string | number)[];
 }
 
 /** One capability's slice of a device manifest, as far as this app reads it. */
@@ -79,7 +86,9 @@ export interface ActionManifest {
  * nothing. One rule, in one place, for both the cards and the pickers.
  */
 export function callableActions(detail: Pick<Detail, 'actions'>): Set<string> {
-  return new Set((detail.actions ?? []).filter((a) => a.args?.length === 0).map((a) => a.name));
+  return new Set(
+    (detail.actions ?? []).filter((a) => a.args?.length === 0).map((a) => a.name),
+  );
 }
 
 /**
@@ -117,9 +126,43 @@ export function writeIsNarrowed(detail: Pick<Detail, 'actions'>, read: Pick<Read
  * that gave evidence for it — the SDK gates `startCleaning` on the AIoT clean line, so the same card
  * on a legacy Tuya robot has to fail with a sentence rather than a `TypeError`.
  */
-export function resolveAction(manifest: ActionManifest, capability: string, method: string): string | null {
+export function resolveAction(
+  manifest: ActionManifest,
+  capability: string,
+  method: string,
+): { accessor: string; args: readonly ActionArgRef[] } | null {
   const detail = manifest.details.find((d) => d.capability === capability);
-  return detail && callableActions(detail).has(method) ? detail.accessor : null;
+  const action = detail?.actions?.find((a) => a.name === method);
+  // Args must be STATED. `[]` is the SDK saying "genuinely takes nothing"; `undefined` means nobody
+  // has described them yet, which is a different promise and not one a control can be built on.
+  if (!detail || !action?.args) return null;
+  return { accessor: detail.accessor, args: action.args };
+}
+
+/**
+ * The positional arguments to call an action with, from the values a Flow card collected.
+ *
+ * Positional because that is what the published list is: the SDK states the arguments in the order
+ * the method takes them. An argument the card did not fill in is `undefined`, which is only allowed
+ * where the SDK marked it optional — a required one missing means the card and the device disagree
+ * about the method, and calling anyway would send a wrong frame to real hardware.
+ */
+export function actionArguments(
+  args: readonly ActionArgRef[],
+  values: Readonly<Record<string, unknown>>,
+): unknown[] | null {
+  const out: unknown[] = [];
+  for (const arg of args) {
+    const value = arg.name === undefined ? undefined : values[arg.name];
+    if (value === undefined) {
+      if (!arg.optional) return null;
+      break; // nothing after an omitted optional can be positioned
+    }
+    // A dropdown hands back its option id as a STRING; a numeric domain wants the number back.
+    const numeric = arg.values?.length && arg.values.every((v) => typeof v === 'number');
+    out.push(numeric ? Number(value) : value);
+  }
+  return out;
 }
 
 /** A mapping-table entry: the Homey capability, and how values cross the boundary. */
