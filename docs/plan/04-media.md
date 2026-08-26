@@ -41,6 +41,23 @@ cameras get a power budget with `SharedSourceHints`; wired cameras stream unboun
 
 That removes the RTSP precondition entirely. Every camera the SDK can open can have live video.
 
+## Live video is Homey Pro only
+
+The app ships for both platforms, and this is the one feature that cannot cross. Homey Cloud runs the
+app in Athom's datacenter, in a multi-tenant sandbox with no App Web API and no route from a viewer
+back to the app — so the HLS endpoint below cannot be hosted there, and could not be reached if it
+were. `snapshotLive()` goes the same way: it opens a media session and shells out to `ffmpeg`.
+
+What a camera still does on Homey Cloud: pairs, reports every property, fires every Flow trigger, and
+shows its **event image** — `snapshotStored()` is the last push thumbnail with no network, P2P or
+transcoding, so it needs no gate at all. That is a genuinely useful camera; it is just not a live one.
+
+`lib/platform.ts` owns the decision — `supportsLiveVideo()`, `supportsLocalServer()`,
+`supportsLiveSnapshot()`, all derived from `homey.platform` — so the answer is in one place rather than
+re-derived per call site. An unreported platform counts as local: `platform` is optional and absent on
+firmware from before Homey Cloud existed, and guessing "cloud" there would disable media on a Pro that
+simply did not say what it was.
+
 ## Live video — the design
 
 Homey's `ManagerVideos` offers `createVideoHLS()`, `createVideoRTSP()`, `createVideoDASH()` and

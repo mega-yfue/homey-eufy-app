@@ -74,6 +74,7 @@ in the middle — the app holds the SDK client itself.
 | `.homeycompose/drivers/pair/*/index.html` | the two pair views Homey has no template for, shared by all nine drivers |
 | `tools/sync-pair-views.ts` | mirrors those into the repair tree, which Compose looks up separately |
 | `lib/region.ts` | the account's country — fetched live from eufy's region file, with an offline capture |
+| `lib/platform.ts` | what this Homey can do — live video is Homey Pro only |
 | `drivers/*` | nine tiles, each a compose file and a one-line predicate |
 
 Not built yet: media (snapshots and live video), Flow cards, widgets, app settings.

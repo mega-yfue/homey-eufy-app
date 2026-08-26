@@ -6,7 +6,8 @@
   "sdk": 3,
   "brandColor": "#2a6185",
   "platforms": [
-    "local"
+    "local",
+    "cloud"
   ],
   "name": {
     "en": "Eufy"
@@ -58,7 +59,8 @@
         "cloud"
       ],
       "platforms": [
-        "local"
+        "local",
+        "cloud"
       ],
       "pair": [
         {
@@ -199,7 +201,8 @@
         "cloud"
       ],
       "platforms": [
-        "local"
+        "local",
+        "cloud"
       ],
       "pair": [
         {
@@ -340,7 +343,8 @@
         "cloud"
       ],
       "platforms": [
-        "local"
+        "local",
+        "cloud"
       ],
       "pair": [
         {
@@ -481,7 +485,8 @@
         "cloud"
       ],
       "platforms": [
-        "local"
+        "local",
+        "cloud"
       ],
       "pair": [
         {
@@ -622,7 +627,8 @@
         "cloud"
       ],
       "platforms": [
-        "local"
+        "local",
+        "cloud"
       ],
       "pair": [
         {
@@ -763,7 +769,8 @@
         "cloud"
       ],
       "platforms": [
-        "local"
+        "local",
+        "cloud"
       ],
       "pair": [
         {
@@ -904,7 +911,8 @@
         "cloud"
       ],
       "platforms": [
-        "local"
+        "local",
+        "cloud"
       ],
       "pair": [
         {
@@ -1045,7 +1053,8 @@
         "cloud"
       ],
       "platforms": [
-        "local"
+        "local",
+        "cloud"
       ],
       "pair": [
         {
@@ -1186,7 +1195,8 @@
         "cloud"
       ],
       "platforms": [
-        "local"
+        "local",
+        "cloud"
       ],
       "pair": [
         {

@@ -7,7 +7,8 @@
     "cloud"
   ],
   "platforms": [
-    "local"
+    "local",
+    "cloud"
   ],
   "pair": [
     {
