@@ -27,6 +27,14 @@
   "author": {
     "name": "mega-yfue"
   },
+  "contributors": {
+    "developers": [
+      {
+        "name": "Martijn Poppen",
+        "email": "eufy@martijnpoppen.nl"
+      }
+    ]
+  },
   "bugs": {
     "url": "https://github.com/mega-yfue/homey-eufy-app/issues"
   },
