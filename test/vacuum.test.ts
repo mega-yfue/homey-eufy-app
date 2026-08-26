@@ -2,6 +2,7 @@ import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import { CAPABILITY_MODULES } from '@mega-yfue/eufy-sdk';
 import { STANDARD, capabilitiesFor, resolveRead, type Detail } from '../lib/capability-map.js';
+import { resolveAction } from '../lib/flow.js';
 
 /** The capability set a vacuum reporting everything its modules can would receive. */
 function vacuumCapabilities(): string[] {
@@ -114,4 +115,51 @@ test('leak, smoke and CO are the same case on the sensor side', () => {
     const events = (CAPABILITY_MODULES[cap]?.events ?? []).map((e) => e.emit).filter(Boolean);
     assert.deepEqual(events, [], `${cap} now emits events`);
   }
+});
+
+// ── action cards ──
+
+/** A manifest slice as `describe()` returns it for a robot that installed all four verbs. */
+const aiotRobot = {
+  details: [
+    {
+      capability: 'vacuum_clean',
+      accessor: 'vacuumClean',
+      actions: [
+        { name: 'startCleaning', args: [] },
+        { name: 'pauseCleaning', args: [] },
+        { name: 'resumeCleaning', args: [] },
+        { name: 'returnToDock', args: [] },
+      ],
+    },
+  ],
+};
+
+test('start, pause, resume and dock resolve on a robot that installed them', () => {
+  for (const method of ['startCleaning', 'pauseCleaning', 'resumeCleaning', 'returnToDock']) {
+    assert.equal(resolveAction(aiotRobot, 'vacuum_clean', method), 'vacuumClean', method);
+  }
+});
+
+test('an action the device did not install is refused rather than called', () => {
+  // The legacy Tuya robot: the card exists for the whole tile, the method exists only on AIoT.
+  const tuyaRobot = { details: [{ capability: 'vacuum_clean', accessor: 'vacuumClean', actions: [] }] };
+  assert.equal(resolveAction(tuyaRobot, 'vacuum_clean', 'startCleaning'), null);
+  // And a capability the device does not have at all.
+  assert.equal(resolveAction(aiotRobot, 'locate', 'locate'), null);
+});
+
+test('an action that takes an argument is refused, because the card is a plain button', () => {
+  const takesOne = {
+    details: [{ capability: 'siren', accessor: 'siren', actions: [{ name: 'trigger', args: [{ name: 'seconds' }] }] }],
+  };
+  assert.equal(resolveAction(takesOne, 'siren', 'trigger'), null);
+});
+
+test('an action whose arguments are undescribed is refused, not assumed nullary', () => {
+  // `undefined` args mean "nobody has stated them", which is not the same promise as `[]`.
+  const unstated = {
+    details: [{ capability: 'vacuum_clean', accessor: 'vacuumClean', actions: [{ name: 'startCleaning' }] }],
+  };
+  assert.equal(resolveAction(unstated, 'vacuum_clean', 'startCleaning'), null);
 });

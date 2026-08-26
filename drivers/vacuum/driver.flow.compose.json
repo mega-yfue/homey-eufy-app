@@ -12,5 +12,31 @@
         "en": "The battery level changed"
       }
     }
+  ],
+  "actions": [
+    {
+      "id": "eufy_vacuum_pause_cleaning",
+      "title": {
+        "en": "Pause cleaning"
+      }
+    },
+    {
+      "id": "eufy_vacuum_resume_cleaning",
+      "title": {
+        "en": "Resume cleaning"
+      }
+    },
+    {
+      "id": "eufy_vacuum_return_to_dock",
+      "title": {
+        "en": "Send to the dock"
+      }
+    },
+    {
+      "id": "eufy_vacuum_start_cleaning",
+      "title": {
+        "en": "Start cleaning"
+      }
+    }
   ]
 }

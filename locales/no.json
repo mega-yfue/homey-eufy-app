@@ -11,7 +11,8 @@
   "error": {
     "not_signed_in": "Ikke logget inn på eufy. Reparer denne enheten for å logge inn igjen.",
     "sign_in_failed": "Kunne ikke logge inn på eufy. Sjekk e-postadresse, passord og at landet stemmer med kontoen.",
-    "unreachable": "Denne enheten kunne ikke nås."
+    "unreachable": "Denne enheten kunne ikke nås.",
+    "action_unavailable": "Denne enheten støtter ikke den handlingen."
   },
   "settings": {
     "intro": "Disse innstillingene gjelder alle eufy-enheter, fordi appen bruker én tilkobling og én medieserver for alle.",

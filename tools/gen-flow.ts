@@ -1,9 +1,10 @@
 /**
- * Generate each driver's Flow trigger cards from the SDK's own capability modules.
+ * Generate each driver's Flow cards — triggers and actions — from the SDK's own capability modules.
  *
  * Homey declares Flow cards statically, so a card must exist at build time for an event a device may
- * or may not turn out to fire. The event names come from `CAPABILITY_MODULES`, scoped to each tile by
- * `TILE_CAPABILITIES`; only the English comes from this repo.
+ * or may not turn out to fire, and for a method a device may or may not turn out to have installed.
+ * The names come from `CAPABILITY_MODULES`, scoped to each tile by `TILE_CAPABILITIES`; only the
+ * English comes from this repo.
  *
  *   npx tsx tools/gen-flow.ts           write drivers/<id>/driver.flow.compose.json
  *   npx tsx tools/gen-flow.ts --check   fail if they are stale (CI)
@@ -15,7 +16,7 @@ import { fileURLToPath } from 'node:url';
 import { CAPABILITY_MODULES } from '@mega-yfue/eufy-sdk';
 import type { Capability } from '@mega-yfue/eufy-sdk';
 import { TILE_CAPABILITIES, TILES, type Tile } from '../lib/routing.js';
-import { anyDetectionIdFor, isDetection, titleFor, triggerIdFor } from '../lib/flow.js';
+import { anyDetectionIdFor, isDetection, offeredActions, titleFor, triggerIdFor } from '../lib/flow.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const check = process.argv.includes('--check');
@@ -25,6 +26,17 @@ interface TriggerCard {
   title: { en: string };
   hint?: { en: string };
   tokens?: { name: string; type: string; title: { en: string }; example?: { en: string } }[];
+}
+
+interface ActionCard {
+  id: string;
+  title: { en: string };
+}
+
+/** A driver's whole Flow contribution. A key is omitted rather than written empty. */
+interface FlowCards {
+  triggers?: TriggerCard[];
+  actions?: ActionCard[];
 }
 
 /** Every event a capability emits, from the module's own inbound mappings. */
@@ -63,11 +75,26 @@ function cardsForTile(tile: Tile): TriggerCard[] {
   return cards;
 }
 
+/**
+ * The action cards a tile offers.
+ *
+ * Every card is a plain button: the offered set is restricted to the SDK's no-argument methods, so
+ * there is nothing for the user to fill in and the card needs no `args` beyond the device Homey
+ * injects itself.
+ */
+function actionsForTile(tile: Tile): ActionCard[] {
+  return offeredActions(tile).map((action) => ({ id: action.id, title: { en: action.title } }));
+}
+
 const expected = new Map<string, string>();
 for (const tile of TILES) {
-  const cards = cardsForTile(tile);
-  if (!cards.length) continue;
-  expected.set(tile, `${JSON.stringify({ triggers: cards }, null, 2)}\n`);
+  const triggers = cardsForTile(tile);
+  const actions = actionsForTile(tile);
+  if (!triggers.length && !actions.length) continue;
+  const cards: FlowCards = {};
+  if (triggers.length) cards.triggers = triggers;
+  if (actions.length) cards.actions = actions;
+  expected.set(tile, `${JSON.stringify(cards, null, 2)}\n`);
 }
 
 const fileFor = (tile: string) => join(ROOT, 'drivers', tile, 'driver.flow.compose.json');
@@ -100,5 +127,6 @@ for (const tile of TILES) {
 }
 console.log(`generated flow cards for ${expected.size} drivers`);
 for (const [tile, json] of expected) {
-  console.log(`  ${tile.padEnd(9)} ${(JSON.parse(json).triggers as TriggerCard[]).length} triggers`);
+  const cards = JSON.parse(json) as FlowCards;
+  console.log(`  ${tile.padEnd(9)} ${cards.triggers?.length ?? 0} triggers, ${cards.actions?.length ?? 0} actions`);
 }

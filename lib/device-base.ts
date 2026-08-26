@@ -11,7 +11,7 @@ import Homey from 'homey';
 import type { Device as EufyDevice } from '@mega-yfue/eufy-sdk';
 import { capabilitiesFor, type Binding } from './capability-map.js';
 import { reachability, silenceReason } from './availability.js';
-import { anyDetectionIdFor, isDetection, triggerIdFor } from './flow.js';
+import { anyDetectionIdFor, isDetection, resolveAction, triggerIdFor } from './flow.js';
 import type { EufyApp } from '../app.js';
 
 /**
@@ -186,6 +186,35 @@ export class EufyDeviceBase extends Homey.Device {
     if (!add.length && !remove.length) return;
     this.log('capability set changed:', { add, remove });
     await this.reconcileCapabilities();
+  }
+
+  /**
+   * Run one of the SDK's own actions on this device — what a Flow action card lands on.
+   *
+   * See {@link resolveAction} for why the manifest is consulted rather than the method called blind.
+   */
+  async runAction(capability: string, method: string): Promise<void> {
+    if (!this.dev) throw new Error(this.homey.__('error.unreachable'));
+
+    const accessor = resolveAction(this.dev.describe(), capability, method);
+    const bound = accessor ? this.boundCapability(accessor) : undefined;
+    const fn = bound?.[method];
+    if (typeof fn !== 'function') {
+      this.log(`action ${capability}.${method} is not available on this device`);
+      throw new Error(this.homey.__('error.action_unavailable'));
+    }
+
+    this.log(`action ${capability}.${method}`);
+    await (fn as () => Promise<void>).call(bound);
+    // The robot answers on its realtime wire, not to the command, so nothing has moved yet. Refresh
+    // anyway: it costs one property read, and it is what picks up a state that landed while we waited.
+    await this.refresh();
+  }
+
+  /** The bound capability object behind a manifest accessor (`dev.vacuumClean()`), if it is installed. */
+  private boundCapability(accessor: string): Record<string, unknown> | undefined {
+    const get = (this.dev as unknown as Record<string, unknown>)[accessor];
+    return typeof get === 'function' ? (get as () => Record<string, unknown> | undefined).call(this.dev) : undefined;
   }
 
   /** A semantic event arrived for this device. */

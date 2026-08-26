@@ -11,7 +11,8 @@
   "error": {
     "not_signed_in": "No has iniciado sesión en eufy. Repara este dispositivo para volver a iniciar sesión.",
     "sign_in_failed": "No se pudo iniciar sesión en eufy. Comprueba el correo, la contraseña y que el país coincida con la cuenta.",
-    "unreachable": "No se pudo contactar con este dispositivo."
+    "unreachable": "No se pudo contactar con este dispositivo.",
+    "action_unavailable": "Este dispositivo no admite esa acción."
   },
   "settings": {
     "intro": "Estos ajustes se aplican a todos tus dispositivos eufy, porque la app usa una sola conexión y un solo servidor multimedia.",

@@ -25,7 +25,10 @@
 import Homey from 'homey';
 import type { Device as EufyDevice, DeviceManifest } from '@mega-yfue/eufy-sdk';
 import { AuthState, nextPairView } from './session.js';
+import { offeredActions } from './flow.js';
 import { fetchRegions, normaliseCountry } from './region.js';
+import type { Tile } from './routing.js';
+import type { EufyDeviceBase } from './device-base.js';
 import type { EufyApp } from '../app.js';
 
 /**
@@ -57,6 +60,29 @@ export class EufyDriverBase extends Homey.Driver {
    */
   accepts(_manifest: DeviceManifest, _dev: EufyDevice): boolean {
     throw new Error(`${this.constructor.name} must implement accepts()`);
+  }
+
+  /**
+   * Bind this tile's Flow action cards to the SDK methods they stand for.
+   *
+   * Here rather than in the app because the cards are generated per tile from the same table
+   * (`offeredActions`), so the driver that declares a card is the one that can bind it without a
+   * second list to keep in step. A card missing from the compose file means the generator has not
+   * been re-run; that is a build problem, and it is logged rather than thrown so one stale card
+   * cannot stop the driver — and with it every device in the tile — from starting.
+   */
+  override async onInit(): Promise<void> {
+    for (const action of offeredActions(this.id as Tile)) {
+      try {
+        this.homey.flow
+          .getActionCard(action.id)
+          .registerRunListener(async ({ device }: { device: EufyDeviceBase }) =>
+            device.runAction(action.capability, action.method),
+          );
+      } catch (err) {
+        this.error(`no flow card "${action.id}" — run \`npm run gen:flow\``, err);
+      }
+    }
   }
 
   override async onPair(session: PairSession): Promise<void> {

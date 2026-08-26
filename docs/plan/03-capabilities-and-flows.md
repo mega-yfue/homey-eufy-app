@@ -158,9 +158,34 @@ is …*, *is a known face* (the old app had this and it is genuinely useful).
 
 Property writes come free from writable capabilities. Beyond those, `ActionDescriptor` gives the app
 everything an action card needs — `name`, `description`, `form` (`momentary` | `stateful`),
-`reflects`, and typed `args[]` — so **action cards are generated from the manifest** rather than
-hand-written per verb. That covers PTZ, siren, snapshot, quick response, reboot and the rest without
-the app naming any of them.
+`reflects`, and typed `args[]`.
+
+Homey declares Flow cards **statically**, though, so the manifest cannot be the build-time source: it
+describes one resolved unit, and the card has to exist before any device is paired. The surface is
+therefore generated in two halves, both driven by the SDK's own declaration:
+
+- **Build time** (`tools/gen-flow.ts` → `lib/flow.ts` `offeredActions`) walks the `method()` members
+  of each capability in `TILE_CAPABILITIES` and writes one card per tile. `method()` is the SDK's own
+  mark for a verb captured on real hardware; its `writeOnly` + `unverified` siblings
+  (`stopCleaning`, `startWashingMops`, …) are not method members and can never reach the surface.
+- **Call time** (`lib/flow.ts` `resolveAction`) checks the card's method against *this* device's
+  `describe().actions` before calling it. The card exists for the whole tile; the method exists only
+  on the units that gave evidence for it, so a legacy Tuya robot gets a sentence rather than a
+  `TypeError`.
+
+`ACTION_TITLES` is a **gate, not a fallback** — the opposite of `EVENT_TITLES`. An event with no
+title still gets a card, because an event that cannot reach a Flow is lost the moment it fires; a
+method with no title gets no card at all, because an auto-generated name on a button that commands
+real hardware is worse than no button. Adding a verb to the surface is one line of copy.
+
+Only **no-argument** actions are offered today: a card with no `args` of its own renders as a plain
+button, and `resolveAction` refuses anything whose published spec does not state `args: []`. An
+argument-taking verb (`siren.trigger(seconds)`, `locate.locate(on)`) needs its argument rendered
+before it can be offered, which is the next step here. `vacuum_clean` start / pause / resume /
+return-to-dock are live; PTZ, siren, quick response and reboot follow the same pattern.
+
+A `mower` shares the `vacuum_clean` module with a robot vacuum — one clean line in the SDK — so it
+gets the same four verbs under its own vocabulary via a per-tile copy override.
 
 Three things stay hand-written, because they are app concerns rather than device verbs:
 

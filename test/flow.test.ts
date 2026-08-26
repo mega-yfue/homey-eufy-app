@@ -4,7 +4,8 @@ import { execSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { CAPABILITY_MODULES } from '@mega-yfue/eufy-sdk';
 import {
-  DETECTION_EVENTS, EVENT_TITLES, anyDetectionIdFor, humanise, isDetection, titleFor, triggerIdFor,
+  ACTION_TITLES, DETECTION_EVENTS, EVENT_TITLES, actionIdFor, anyDetectionIdFor, humanise, isDetection,
+  offeredActions, titleFor, triggerIdFor,
 } from '../lib/flow.js';
 import { TILES, TILE_CAPABILITIES } from '../lib/routing.js';
 
@@ -106,4 +107,89 @@ test('the doorbell tile carries the doorbell press and the camera tile does not'
       .triggers.map((c) => c.id);
   assert.ok(read('doorbell').includes(triggerIdFor('doorbell', 'doorbellPress')));
   assert.ok(!read('camera').includes(triggerIdFor('camera', 'doorbellPress')));
+});
+
+// ── actions ──
+
+/** Every `method()` member any capability in the tile scope declares. */
+const methodsIn = (cap: string): string[] =>
+  Object.entries(((CAPABILITY_MODULES as Record<string, { members?: Record<string, unknown> }>)[cap]?.members) ?? {})
+    .filter(([, m]) => typeof (m as { method?: unknown })?.method === 'function')
+    .map(([name]) => name);
+
+test('the vacuum tile offers start, pause, resume and dock', () => {
+  const actions = offeredActions('vacuum');
+  assert.deepEqual(
+    actions.map((a) => a.method).sort(),
+    ['pauseCleaning', 'resumeCleaning', 'returnToDock', 'startCleaning'],
+  );
+  for (const a of actions) assert.equal(a.capability, 'vacuum_clean');
+  assert.equal(offeredActions('vacuum').find((a) => a.method === 'startCleaning')?.id, 'eufy_vacuum_start_cleaning');
+});
+
+test('every offered action is a verified SDK method, never a write-only guess', () => {
+  // `stopCleaning`, `startWashingMops` and their siblings are declared `unverified` — the wire is not
+  // captured, and an AIoT write is fire-and-forget, so a wrong one looks exactly like success. They
+  // are value members rather than `method()` members, and this is what keeps them off the surface.
+  for (const tile of TILES) {
+    for (const action of offeredActions(tile)) {
+      assert.ok(
+        methodsIn(action.capability).includes(action.method),
+        `${action.capability}.${action.method} is not a method member`,
+      );
+    }
+  }
+});
+
+test('an SDK method with no hand-written title gets no card at all', () => {
+  // The gate, stated as a test: `locate.locate` exists on the vacuum tile and is deliberately not
+  // offered, so a method landing in the SDK cannot appear as a button nobody has named.
+  assert.ok(methodsIn('locate').includes('locate'));
+  assert.ok(!offeredActions('vacuum').some((a) => a.capability === 'locate'));
+});
+
+test('a mower gets the clean line in its own words', () => {
+  const mower = new Map(offeredActions('mower').map((a) => [a.method, a.title]));
+  assert.equal(mower.get('startCleaning'), 'Start mowing');
+  assert.equal(offeredActions('vacuum').find((a) => a.method === 'startCleaning')?.title, 'Start cleaning');
+});
+
+test('action card ids are valid Homey identifiers, unique within a tile and distinct across tiles', () => {
+  for (const tile of TILES) {
+    const ids = offeredActions(tile).map((a) => a.id);
+    assert.equal(new Set(ids).size, ids.length, `collision in ${tile}`);
+    for (const id of ids) assert.match(id, /^[a-z0-9_]+$/);
+  }
+  assert.notEqual(actionIdFor('vacuum', 'startCleaning'), actionIdFor('mower', 'startCleaning'));
+});
+
+test('no action card id collides with a trigger card id', () => {
+  // Homey requires ids unique across the whole app, triggers and actions alike.
+  for (const tile of TILES) {
+    const triggers = new Set([...allEvents.map((e) => triggerIdFor(tile, e)), anyDetectionIdFor(tile)]);
+    for (const action of offeredActions(tile)) assert.ok(!triggers.has(action.id), `${action.id} collides`);
+  }
+});
+
+test('every title in the table names a method the SDK still has', () => {
+  // The rename guard: a description left pointing at nothing would silently drop the card.
+  const declared = new Set(
+    TILES.flatMap((tile) => TILE_CAPABILITIES[tile].flatMap((cap) => methodsIn(cap).map((m) => `${cap}.${m}`))),
+  );
+  for (const key of Object.keys(ACTION_TITLES)) assert.ok(declared.has(key), `${key} is not an SDK method`);
+});
+
+test('the generated action cards match the generator', () => {
+  for (const tile of TILES) {
+    const file = `drivers/${tile}/driver.flow.compose.json`;
+    const actions = existsSync(file)
+      ? ((JSON.parse(readFileSync(file, 'utf8')) as { actions?: { id: string; title: { en: string } }[] }).actions ?? [])
+      : [];
+    assert.deepEqual(
+      actions.map((c) => c.id),
+      offeredActions(tile).map((a) => a.id),
+      `${tile} action cards are stale`,
+    );
+    for (const card of actions) assert.ok(card.title.en, `${card.id} has no title`);
+  }
 });
