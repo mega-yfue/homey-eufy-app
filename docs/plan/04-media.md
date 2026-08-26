@@ -160,6 +160,50 @@ One of the three, and the one that degrades most gracefully: a camera with no Sn
 shows its last detection. The gap that leaves is a freshly paired camera on a Homey with no ffmpeg,
 which has no image at all until its first detection pushes a thumbnail.
 
+### Could the fMP4 muxer do it instead?
+
+No, and the reason is the same one that makes streaming free. `Fmp4Muxer` is a **container writer**:
+it takes H.264/H.265 NAL units the camera already encoded and wraps them in MP4 boxes. It holds
+`width`/`height`, but only parsed out of the SPS to fill the MP4 header — it never touches a pixel.
+Bytes in are compressed video; bytes out are the same compressed video with headers around it. Hand
+Homey an `.mp4` where it wants a JPEG and you get a broken-image icon.
+
+A JPEG out of a keyframe is a **decode**: NAL parsing, exp-Golomb, entropy decode, intra prediction,
+inverse transform, deblocking, then YUV→RGB→JPEG. Three ways to avoid shipping ffmpeg for it:
+
+1. **Let the camera encode it.** Two routes exist in the SDK already. `PTZ_PRESET_PIC` (6097) tells a
+   PTZ camera to capture its current frame as a preset thumbnail, and `preset().image(id)` fetches it
+   back as base64 JPEG — genuine camera-side encoding, no decode anywhere. But it is PTZ-only, it
+   **writes into a preset slot** and so clobbers a saved position, the base64-JPEG encoding is
+   *"JS-grounded, not yet wire-captured"*, and the result is a thumbnail sized for the app's preset
+   list. `CMD_DATABASE_IMAGE` (1308) — `P2PSession.requestImage(filePath)` — fetches a stored **event**
+   image from the HomeBase as plain JPEG, but it is not a live still, it is not surfaced through
+   `MediaProvider`, and the SDK marks it *"needs live-device validation"*. Neither is shippable today.
+
+2. **A WASM decoder plus a pure-JS JPEG encode.** The real alternative, and cheaper than it sounds:
+   **`jpeg-js` is already an SDK runtime dependency** (the v2 push-thumbnail decoder uses it — pure
+   JS, zero transitive deps), so the encode half costs nothing. One WASM artifact would serve every
+   architecture, *including Homey Cloud*, and remove the download entirely.
+
+   It hinges on what the cameras actually encode, which nothing in either repo records — the SDK
+   parses parameter sets only to re-prepend them, and the SPS bytes in its tests are synthetic stubs.
+   `lib/video-profile.ts` reads it out of a keyframe and `tools/probe-video-profile.ts` runs that
+   against a live account. What the answer decides:
+
+   | Keyframe says | Decoder |
+   | --- | --- |
+   | H.264 Constrained Baseline, CAVLC | Broadway.js or h264bsd — a few hundred KB |
+   | H.264 Main/High, or CABAC | openh264-class, ~1–3 MB — Broadway and h264bsd are baseline-only |
+   | H.265 | libde265-class as well, or ffmpeg.wasm at ~30 MB |
+
+3. **Keep the fetched binary**, which is what ships today.
+
+**How does the eufy phone app do it, then?** It decodes too — it just gets the decoder free. Android
+hands a keyframe to `MediaCodec` and iOS to VideoToolbox, both backed by hardware in the SoC, and the
+platform encodes the JPEG on the way back out. Nothing is bundled because the codec is in the OS.
+Node has no equivalent: there is no WebCodecs in Node 22, so a Homey app has to bring its own —
+which is exactly the choice above.
+
 ## Recording and audio
 
 `record(seconds)` and `talkback()` both exist on `beta-0.1.0`, so neither is blocked by the SDK — but
