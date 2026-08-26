@@ -139,9 +139,10 @@ Two consequences worth stating, because both are deliberate:
   router when the client is BUILT, so a binary that lands afterwards cannot reach it. Blocking
   sign-in on a 30 MB download to avoid that would be the worse trade — it would delay every device,
   on the one run where the user is also entering a password and a 2FA code.
-- **No binary means no Snapshot image**, not a Snapshot image that errors. The camera tiles install
-  it only where the SDK bound `snapshotLive` *and* the app holds a proved path. On Homey Cloud that
-  is never, and nothing is probed or downloaded there at all.
+- **Neither decoder means no Snapshot image**, not a Snapshot image that errors. The camera tiles
+  install it where the SDK bound `live` (the in-process decoder might serve) or where it bound
+  `snapshotLive` *and* the app holds a proved ffmpeg path. Homey Cloud can still reach the first of
+  those; nothing is probed or downloaded there.
 
 Both images belong on the device, as the old app already had them: an **Event** image (pushed,
 `snapshotStored()`) and a **Snapshot** image (on demand, `snapshotLive()`), as separate image ids so a
@@ -180,23 +181,37 @@ inverse transform, deblocking, then YUV→RGB→JPEG. Three ways to avoid shippi
    image from the HomeBase as plain JPEG, but it is not a live still, it is not surfaced through
    `MediaProvider`, and the SDK marks it *"needs live-device validation"*. Neither is shippable today.
 
-2. **A WASM decoder plus a pure-JS JPEG encode.** The real alternative, and cheaper than it sounds:
-   **`jpeg-js` is already an SDK runtime dependency** (the v2 push-thumbnail decoder uses it — pure
-   JS, zero transitive deps), so the encode half costs nothing. One WASM artifact would serve every
-   architecture, *including Homey Cloud*, and remove the download entirely.
+2. **An in-process decoder plus a pure-JS JPEG encode — built, and tried first.** Cheaper than it
+   sounds: **`jpeg-js` was already an SDK runtime dependency** (the v2 push-thumbnail decoder uses
+   it — pure JS, zero transitive deps), so the encode half cost nothing. `lib/snapshot.ts` pairs it
+   with **Broadway**, an emscripten build of Android's H.264 decoder: ~300 KB of asm.js, one artifact
+   for every architecture, running wherever Node runs — both Homey Pro generations, a self-hosted
+   server, and Homey Cloud, where a spawned binary never will.
 
-   It hinges on what the cameras actually encode, which nothing in either repo records — the SDK
-   parses parameter sets only to re-prepend them, and the SPS bytes in its tests are synthetic stubs.
-   `lib/video-profile.ts` reads it out of a keyframe and `tools/probe-video-profile.ts` runs that
-   against a live account. What the answer decides:
+   Measured on the reference keyframe in `test/fixtures/`: ~45 ms to construct, ~280 ms for the first
+   decode (asm.js warm-up) then 2–4 ms, ~6 ms for the colour conversion, ~70 ms for the JPEG. Around
+   400 ms cold, 80 ms warm, for 560×304.
 
-   | Keyframe says | Decoder |
+   **Broadway decodes Baseline only, and that is the whole risk.** It does not fail cleanly on a
+   Main/High stream — it produces a picture that is subtly or wildly wrong. So nothing reaches it
+   until `lib/video-profile.ts` has read the profile out of the stream's own parameter sets:
+
+   | Keyframe says | What happens |
    | --- | --- |
-   | H.264 Constrained Baseline, CAVLC | Broadway.js or h264bsd — a few hundred KB |
-   | H.264 Main/High, or CABAC | openh264-class, ~1–3 MB — Broadway and h264bsd are baseline-only |
-   | H.265 | libde265-class as well, or ffmpeg.wasm at ~30 MB |
+   | H.264 Baseline, CAVLC | decoded in-process; no binary, no download, works on Homey Cloud |
+   | H.264 Main/High, or CABAC | refused by name, and the camera falls back to `ffmpeg` |
+   | H.265 | refused the same way |
 
-3. **Keep the fetched binary**, which is what ships today.
+   Which eufy's cameras encode is still unmeasured — the SDK parses parameter sets only to re-prepend
+   them, and the SPS bytes in its tests are synthetic stubs. It no longer has to be measured up front:
+   the first snapshot on each camera finds out and logs which decoder served it.
+   `tools/probe-video-profile.ts` answers the same question ahead of time against a live account.
+
+   If it turns out every camera is High/CABAC, Broadway earns nothing and the next step is an
+   openh264-class WASM decoder (~1–3 MB) behind the same gate. If some are Baseline, those cameras
+   need no binary at all.
+
+3. **Keep the fetched binary** as the fallback, which is what the camera tiles do.
 
 **How does the eufy phone app do it, then?** It decodes too — it just gets the decoder free. Android
 hands a keyframe to `MediaCodec` and iOS to VideoToolbox, both backed by hardware in the SoC, and the

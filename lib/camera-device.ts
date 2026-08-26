@@ -7,13 +7,17 @@
  * Two images, as the old app had and users expect:
  *   - **Event** — the last push thumbnail. `snapshotStored()` does no network, P2P or transcoding, so
  *     it is free and works on any platform.
- *   - **Snapshot** — a fresh still from a short live burst. Costs a media session and needs `ffmpeg`,
- *     so it is installed only where the SDK bound the method AND the app found a binary to run.
+ *   - **Snapshot** — a fresh still from a short live burst. Costs a media session, and something has
+ *     to turn an encoded keyframe into a JPEG. Two things can: the in-process Broadway decoder, which
+ *     needs nothing installed but handles only H.264 Baseline, and the SDK's `snapshotLive()`, which
+ *     handles anything but needs an `ffmpeg` binary. The first is tried, the second catches what it
+ *     cannot take, and a camera with neither has no Snapshot image rather than one that always fails.
  */
 
 import type { Device as EufyDevice } from '@mega-yfue/eufy-sdk';
 import { EufyDeviceBase } from './device-base.js';
 import type { CameraSource } from './media-server.js';
+import { UnsupportedStreamError, captureStill, type LiveSource } from './snapshot.js';
 
 /**
  * `homey.videos` is not in `homey-apps-sdk-v3-types@0.3.12`, though it exists at runtime — the old
@@ -32,6 +36,8 @@ interface CameraActions {
   snapshotStored?(): Promise<Buffer>;
   snapshotLive?(opts?: Record<string, unknown>): Promise<{ jpeg: Buffer }>;
   recordFragments?(opts?: Record<string, unknown>): AsyncIterable<unknown> & { stop?: () => unknown };
+  /** A shared consumer of the live pull — what the in-process decoder takes its keyframe from. */
+  live?(opts?: Record<string, unknown>): Promise<LiveSource>;
 }
 
 export class EufyCameraDevice extends EufyDeviceBase {
@@ -62,11 +68,51 @@ export class EufyCameraDevice extends EufyDeviceBase {
     if (camera.snapshotStored && !this.eventImage) {
       this.eventImage = await this.registerImage('event', 'Event', () => camera.snapshotStored!());
     }
-    if (camera.snapshotLive && this.eufyApp.ffmpegPath && !this.snapshotImage) {
-      this.snapshotImage = await this.registerImage('snapshot', 'Snapshot', async () =>
-        (await camera.snapshotLive!()).jpeg,
-      );
+    if (this.canSnapshot(camera) && !this.snapshotImage) {
+      this.snapshotImage = await this.registerImage('snapshot', 'Snapshot', () => this.takeSnapshot());
     }
+  }
+
+  /** Whether either decoder could produce a still for this device. */
+  private canSnapshot(camera: CameraActions): boolean {
+    return Boolean(camera.live) || Boolean(camera.snapshotLive && this.eufyApp.ffmpegPath);
+  }
+
+  /**
+   * Which decoder this device's stream turned out to need.
+   *
+   * Remembered, but only for the one failure that is a property of the stream rather than of the
+   * moment: an unsupported profile is the same on every keyframe, so re-opening the camera to be told
+   * again would cost a media session per snapshot. A timeout or an offline camera is not remembered.
+   */
+  private decoder?: 'in-process' | 'ffmpeg';
+
+  /**
+   * A fresh still, from whichever decoder can produce one.
+   *
+   * Broadway first: it costs no binary, no download and no spawn, and works on Homey Cloud. It is
+   * given nothing until it has read the stream's own parameter sets, so an unsupported profile is a
+   * clean refusal rather than a wrong picture — and that refusal is what hands over to ffmpeg.
+   */
+  private async takeSnapshot(): Promise<Buffer> {
+    const camera = this.camera();
+    if (!camera) throw new Error(this.homey.__('error.unreachable'));
+
+    if (camera.live && this.decoder !== 'ffmpeg') {
+      try {
+        const still = await captureStill(() => camera.live!());
+        if (!this.decoder) this.log(`snapshot decoded in-process: ${still.width}×${still.height}`);
+        this.decoder = 'in-process';
+        return still.jpeg;
+      } catch (err) {
+        if (!(err instanceof UnsupportedStreamError)) throw err;
+        this.log(`in-process decoding is not possible for this camera: ${err.message}`);
+        this.decoder = 'ffmpeg';
+      }
+    }
+
+    if (camera.snapshotLive && this.eufyApp.ffmpegPath) return (await camera.snapshotLive()).jpeg;
+    throw new Error(this.homey.__('error.action_unavailable'));
   }
 
   private eventImage?: unknown;
@@ -142,12 +188,9 @@ export class EufyCameraDevice extends EufyDeviceBase {
         };
       },
       snapshotStored: camera.snapshotStored ? async () => camera.snapshotStored!() : undefined,
-      // Same gate as the Snapshot image: `?fresh=1` falls back to the stored thumbnail on a Homey
-      // with no ffmpeg, rather than answering an error to something rendering a dashboard tile.
-      snapshotLive:
-        camera.snapshotLive && this.eufyApp.ffmpegPath
-          ? async () => (await camera.snapshotLive!()).jpeg
-          : undefined,
+      // Same two decoders as the Snapshot image. `?fresh=1` falls back to the stored thumbnail where
+      // neither can serve, rather than answering an error to something rendering a dashboard tile.
+      snapshotLive: this.canSnapshot(camera) ? () => this.takeSnapshot() : undefined,
     };
   }
 }

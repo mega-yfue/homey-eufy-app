@@ -22,7 +22,9 @@
     "gen:assets": "tsx tools/gen-assets.ts"
   },
   "dependencies": {
-    "@mega-yfue/eufy-sdk": "file:../eufy-sdk"
+    "@mega-yfue/eufy-sdk": "file:../eufy-sdk",
+    "broadway-player": "^0.1.1",
+    "jpeg-js": "^0.4.4"
   },
   "devDependencies": {
     "@tsconfig/node22": "^22.0.6",
