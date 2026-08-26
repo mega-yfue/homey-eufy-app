@@ -195,3 +195,22 @@ test('the same device yields its capabilities once the reports arrive', () => {
   assert.ok(out.capabilities.includes('eufy_vacuum_clean_power'));
   assert.ok(!out.capabilities.includes('onoff'));
 });
+
+test('a config blob typed as a string is dropped, not pushed at a text capability', () => {
+  // Real hardware: `doorbell.notificationMode` is typed `string` because the device reports the
+  // config WHOLE and nothing decodes it — but a param declared JSON-encoded is STORED as a decoded
+  // object, so Homey rejected it on every refresh, on every doorbell, forever.
+  const r = resolveRead('doorbell', { property: 'notificationMode', type: 'string', writable: false })!;
+  assert.equal(r.id, 'eufy_doorbell_notificationmode');
+  assert.equal(r.read?.({ notification_style: 2 } as never), undefined, 'an object has no honest text form');
+  assert.equal(r.read?.([1, 2] as never), undefined);
+});
+
+test('a primitive reported where a string was declared still gets through', () => {
+  // Dropping everything non-string would lose a firmware number or a flag reported as one — those
+  // have an honest text form, which is the whole difference from a structure.
+  const r = resolveRead('doorbell', { property: 'notificationMode', type: 'string', writable: false })!;
+  assert.equal(r.read?.(42 as never), '42');
+  assert.equal(r.read?.(true as never), 'true');
+  assert.equal(r.read?.('already text' as never), 'already text');
+});

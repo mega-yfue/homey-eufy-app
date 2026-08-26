@@ -193,17 +193,27 @@ export class EufyDeviceBase extends Homey.Device {
     const value = binding.read ? binding.read(raw as never) : raw;
     if (value === undefined) return;
     if (this.getCapabilityValue(id) === value) return;
-    await this.setCapabilityValue(id, value as never).catch((err: unknown) =>
+    await this.setCapabilityValue(id, value as never).catch((err: unknown) => {
+      // ONCE per capability. A rejection is a property of the mapping, not of the moment: the same
+      // value arrives on every refresh, so logging each one buries the rest of the log — on real
+      // hardware a single mistyped property produced an eight-line stack trace every thirty seconds,
+      // on two devices, forever. The first one says everything the tenth would.
+      if (this.rejected?.has(id)) return;
+      (this.rejected ??= new Set()).add(id);
       // Name the value AND its type. Homey rejects a value of the wrong type for a capability, and
       // the only symptom is a control that never fills in — a bare error message does not say which
       // of the two sides is wrong.
       this.error(
         `setCapabilityValue ${id} rejected ${typeof value} ${JSON.stringify(value)}` +
-          ` (from ${binding.capability}.${binding.property} = ${typeof raw} ${JSON.stringify(raw)})`,
+          ` (from ${binding.capability}.${binding.property} = ${typeof raw} ${JSON.stringify(raw)});` +
+          ' further rejections of this capability are not logged',
         err,
-      ),
-    );
+      );
+    });
   }
+
+  /** Capabilities whose rejection has already been reported — see {@link publish}. */
+  private rejected?: Set<string>;
 
   /**
    * Reconcile only when the derived capability set has actually changed.

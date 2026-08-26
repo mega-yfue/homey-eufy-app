@@ -22,7 +22,9 @@
  */
 
 import { spawnSync } from 'node:child_process';
-import { accessSync, constants, createWriteStream, mkdirSync, renameSync, chmodSync, unlink } from 'node:fs';
+import {
+  accessSync, constants, createWriteStream, mkdirSync, renameSync, chmodSync, statSync, unlink,
+} from 'node:fs';
 import { get } from 'node:https';
 import { arch, platform } from 'node:os';
 import { join } from 'node:path';
@@ -118,8 +120,9 @@ export class FfmpegResolver {
 
     const override = this.deps.override?.trim();
     if (override) {
-      if (this.runnable(override)) return override;
-      this.deps.error(`[ffmpeg] the configured binary does not run here: ${override}`);
+      const why = this.whyNotRunnable(override);
+      if (!why) return override;
+      this.deps.error(`[ffmpeg] the configured binary ${override}: ${why}`);
     }
 
     const target = targetFor(this.host);
@@ -154,19 +157,28 @@ export class FfmpegResolver {
     const url = downloadUrlFor(target);
     this.deps.log(`[ffmpeg] fetching a build for ${target.platform}/${target.arch} from ${url}`);
 
+    let bytes = 0;
     try {
       mkdirSync(this.dir, { recursive: true });
       const tmp = `${dest}.part`;
       await download(url, tmp);
       chmodSync(tmp, 0o755);
+      bytes = statSync(tmp).size;
       renameSync(tmp, dest);
     } catch (err) {
       this.deps.error('[ffmpeg] download failed', err);
       return undefined;
     }
 
-    if (!this.runnable(dest)) {
-      this.deps.error(`[ffmpeg] the downloaded build does not run here: ${dest}`);
+    const why = this.whyNotRunnable(dest);
+    if (why) {
+      // The size separates a bad download from a host that will not run a good one: a build for this
+      // architecture is tens of megabytes, so a few kilobytes means the transfer or the gunzip failed.
+      this.deps.error(
+        `[ffmpeg] ${dest} (${Math.round(bytes / 1024)} KB): ${why}.` +
+          ' If this says EACCES or EPERM, this Homey will not execute a downloaded binary at all —' +
+          ' set an ffmpeg path in the app settings, or rely on the in-process decoder.',
+      );
       return undefined;
     }
     this.deps.log(`[ffmpeg] ready at ${dest}`);
@@ -180,12 +192,34 @@ export class FfmpegResolver {
    * and it is at most a few milliseconds against a binary that is already in the page cache.
    */
   private runnable(binary: string): boolean {
-    if (this.deps.probe) return this.deps.probe(binary);
+    return this.whyNotRunnable(binary) === undefined;
+  }
+
+  /**
+   * Why a binary will not run, or `undefined` if it does.
+   *
+   * The reason is the whole value of this function. "Does not run here" is not actionable and the
+   * causes need different answers: `EACCES` on a path under `/userdata` means the filesystem is
+   * mounted `noexec` and NO downloaded binary will ever run there, whatever we fetch; `EPERM` means
+   * the sandbox forbids exec at all; `ENOEXEC` means the bytes are wrong — a truncated download, or a
+   * build for another architecture. Reported on real hardware as a bare failure once already, which
+   * is why it now says which.
+   */
+  private whyNotRunnable(binary: string): string | undefined {
+    if (this.deps.probe) return this.deps.probe(binary) ? undefined : 'probe said no';
+    const path = binary.includes('/') || binary.includes('\\');
     try {
-      if (binary.includes('/') || binary.includes('\\')) accessSync(binary, constants.X_OK);
-      return spawnSync(binary, ['-version'], { timeout: 5_000, stdio: 'ignore' }).status === 0;
-    } catch {
-      return false;
+      if (path) accessSync(binary, constants.X_OK);
+    } catch (err) {
+      return `not executable (${codeOf(err)})`;
+    }
+    try {
+      const run = spawnSync(binary, ['-version'], { timeout: 5_000, stdio: 'ignore' });
+      if (run.error) return `could not be started (${codeOf(run.error)})`;
+      if (run.signal) return `killed by ${run.signal}`;
+      return run.status === 0 ? undefined : `exited ${run.status}`;
+    } catch (err) {
+      return `could not be started (${codeOf(err)})`;
     }
   }
 }
@@ -233,4 +267,10 @@ function download(url: string, dest: string, redirectsLeft = MAX_REDIRECTS): Pro
     });
     request.on('error', fail);
   });
+}
+
+/** An errno code off a thrown or returned error, for a log line that names the cause. */
+function codeOf(err: unknown): string {
+  const code = (err as { code?: unknown } | null)?.code;
+  return typeof code === 'string' ? code : err instanceof Error ? err.message : String(err);
 }

@@ -613,6 +613,21 @@ function coercionFor(shape: Shape, read: Read): Pick<Binding, 'read' | 'write'> 
     };
   }
 
+  if (shape.type === 'string') {
+    return {
+      read: ((v: unknown) => {
+        if (typeof v === 'string') return v;
+        // A number or a boolean has an honest text form; a structure does not. The doorbell's
+        // `notificationMode` is the live case: the SDK types it `string` because the device reports
+        // the config WHOLE and nothing decodes it, but a param the dictionary declares JSON-encoded
+        // is stored as a DECODED OBJECT. Homey then rejects it on every refresh forever, and
+        // `JSON.stringify` would only replace that with a config dump on the user's tile.
+        if (typeof v === 'number' || typeof v === 'boolean') return String(v);
+        return undefined;
+      }) as Binding['read'],
+    };
+  }
+
   return {};
 }
 
