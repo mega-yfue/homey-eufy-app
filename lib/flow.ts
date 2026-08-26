@@ -129,7 +129,7 @@ export interface OfferedAction {
 }
 
 /**
- * The SDK methods this app offers as Flow cards, and what each is called.
+ * The SDK methods this app offers as Flow cards of its own, and what each is called.
  *
  * Keyed `<capability>.<method>`, and it is a GATE, not a fallback: an SDK method with no line here
  * gets no card. That is what keeps the surface to controls whose wire the SDK has confirmed and whose
@@ -138,28 +138,28 @@ export interface OfferedAction {
  * `startWashingMops`, …) are not method members and can never reach here at all.
  *
  * Only NO-ARGUMENT actions belong here. A card is rendered as a plain button, and
- * `EufyDeviceBase.runAction` refuses anything whose published spec takes an argument — so an action
- * that grows one falls off the surface rather than being called wrong.
+ * `resolveAction` refuses anything whose published spec takes an argument — so an action that grows
+ * one falls off the surface rather than being called wrong.
+ *
+ * **A verb Homey's own capability already offers does not belong here either.** `vacuumcleaner_state`
+ * brings `clean`, `dock` and `stop` cards with it, translated into thirteen languages and highlighted
+ * in the Flow editor, and `VACUUM_STATE_COMMANDS` routes those to the same three SDK verbs. Adding
+ * ours beside them would put two identically-named cards in front of the user. `resumeCleaning` is
+ * here because Homey has no equivalent: without it a paused robot can only be started afresh.
  */
 export const ACTION_TITLES: Readonly<Record<string, string>> = {
-  'vacuum_clean.startCleaning': 'Start cleaning',
-  'vacuum_clean.pauseCleaning': 'Pause cleaning',
   'vacuum_clean.resumeCleaning': 'Resume cleaning',
-  'vacuum_clean.returnToDock': 'Send to the dock',
 };
 
 /**
  * Copy for a tile that shares a capability but not its vocabulary.
  *
  * A mower runs the same `vacuum_clean` module as a robot vacuum — the SDK models one clean line — but
- * "Start cleaning" is not what a person calls sending a mower out.
+ * "Resume cleaning" is not what a person calls sending a mower back out.
  */
 const TILE_ACTION_TITLES: Readonly<Record<string, Readonly<Record<string, string>>>> = {
   mower: {
-    'vacuum_clean.startCleaning': 'Start mowing',
-    'vacuum_clean.pauseCleaning': 'Pause mowing',
     'vacuum_clean.resumeCleaning': 'Resume mowing',
-    'vacuum_clean.returnToDock': 'Send to the dock',
   },
 };
 
@@ -199,31 +199,4 @@ export function offeredActions(tile: Tile): OfferedAction[] {
     }
   }
   return out.sort((a, b) => a.id.localeCompare(b.id));
-}
-
-/** As much of `describe()` as {@link resolveAction} reads — declared structurally so a test can pass a literal. */
-export interface ActionManifest {
-  details: readonly {
-    capability: string;
-    accessor: string;
-    actions: readonly { name: string; args?: readonly unknown[] }[];
-  }[];
-}
-
-/**
- * Whether a device can be asked to run one action, and where the method lives if so.
- *
- * A Flow action card exists for every device in its tile, while the method exists only on the units
- * that gave evidence for it — the SDK gates `startCleaning` on the AIoT clean line, so the same card
- * on a legacy Tuya robot has to fail with a sentence rather than a `TypeError`.
- *
- * The published spec must state the action takes NO arguments. A card is a plain button, so an action
- * that grows a required argument has to fall off the surface instead of being called with nothing —
- * and `args: []` is the SDK's own way of saying "genuinely nullary", as opposed to `undefined`, which
- * only means nobody has described the arguments yet.
- */
-export function resolveAction(manifest: ActionManifest, capability: string, method: string): string | null {
-  const detail = manifest.details.find((d) => d.capability === capability);
-  const spec = detail?.actions.find((a) => a.name === method);
-  return detail && spec?.args?.length === 0 ? detail.accessor : null;
 }

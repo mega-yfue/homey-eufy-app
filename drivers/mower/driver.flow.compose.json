@@ -15,27 +15,9 @@
   ],
   "actions": [
     {
-      "id": "eufy_mower_pause_cleaning",
-      "title": {
-        "en": "Pause mowing"
-      }
-    },
-    {
       "id": "eufy_mower_resume_cleaning",
       "title": {
         "en": "Resume mowing"
-      }
-    },
-    {
-      "id": "eufy_mower_return_to_dock",
-      "title": {
-        "en": "Send to the dock"
-      }
-    },
-    {
-      "id": "eufy_mower_start_cleaning",
-      "title": {
-        "en": "Start mowing"
       }
     }
   ]

@@ -117,14 +117,21 @@ const methodsIn = (cap: string): string[] =>
     .filter(([, m]) => typeof (m as { method?: unknown })?.method === 'function')
     .map(([name]) => name);
 
-test('the vacuum tile offers start, pause, resume and dock', () => {
+test('the vacuum tile offers resume, which Homey has no card of its own for', () => {
   const actions = offeredActions('vacuum');
-  assert.deepEqual(
-    actions.map((a) => a.method).sort(),
-    ['pauseCleaning', 'resumeCleaning', 'returnToDock', 'startCleaning'],
-  );
-  for (const a of actions) assert.equal(a.capability, 'vacuum_clean');
-  assert.equal(offeredActions('vacuum').find((a) => a.method === 'startCleaning')?.id, 'eufy_vacuum_start_cleaning');
+  assert.deepEqual(actions.map((a) => a.method), ['resumeCleaning']);
+  assert.equal(actions[0]!.capability, 'vacuum_clean');
+  assert.equal(actions[0]!.id, 'eufy_vacuum_resume_cleaning');
+});
+
+test('start, stop and dock are left to Homey’s own capability cards', () => {
+  // `vacuumcleaner_state` ships `clean`, `dock` and `stop` cards, translated and highlighted, and
+  // VACUUM_STATE_COMMANDS routes them to the same SDK verbs. Ours beside them would be duplicates.
+  const ours = offeredActions('vacuum').map((a) => a.method);
+  for (const method of ['startCleaning', 'pauseCleaning', 'returnToDock']) {
+    assert.ok(methodsIn('vacuum_clean').includes(method), `${method} is not an SDK method`);
+    assert.ok(!ours.includes(method), `${method} duplicates a built-in capability card`);
+  }
 });
 
 test('every offered action is a verified SDK method, never a write-only guess', () => {
@@ -150,8 +157,8 @@ test('an SDK method with no hand-written title gets no card at all', () => {
 
 test('a mower gets the clean line in its own words', () => {
   const mower = new Map(offeredActions('mower').map((a) => [a.method, a.title]));
-  assert.equal(mower.get('startCleaning'), 'Start mowing');
-  assert.equal(offeredActions('vacuum').find((a) => a.method === 'startCleaning')?.title, 'Start cleaning');
+  assert.equal(mower.get('resumeCleaning'), 'Resume mowing');
+  assert.equal(offeredActions('vacuum').find((a) => a.method === 'resumeCleaning')?.title, 'Resume cleaning');
 });
 
 test('action card ids are valid Homey identifiers, unique within a tile and distinct across tiles', () => {

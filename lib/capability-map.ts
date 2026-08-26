@@ -36,10 +36,53 @@ export interface Read {
   description?: string;
 }
 
+/**
+ * One action published on a capability, as far as this app reads it.
+ *
+ * `args` is the whole of what matters here. `[]` is the SDK's own way of saying "genuinely takes
+ * nothing"; `undefined` means nobody has described the arguments yet, which is a different promise —
+ * so only the first is treated as callable.
+ */
+export interface ActionRef {
+  name: string;
+  args?: readonly unknown[];
+}
+
 /** One capability's slice of a device manifest, as far as this app reads it. */
 export interface Detail {
   capability: Capability | string;
+  /** The fluent accessor the capability is reached under: `dev[accessor]()`. */
+  accessor?: string;
   reads?: readonly Read[];
+  actions?: readonly ActionRef[];
+}
+
+/** As much of `describe()` as {@link resolveAction} reads. */
+export interface ActionManifest {
+  details: readonly (Detail & { accessor: string })[];
+}
+
+/**
+ * The actions on one capability this app is willing to call: installed, and taking no arguments.
+ *
+ * A Homey control that stands for an action — a Flow card, a picker value — carries no arguments of
+ * its own, so an action that takes one has to fall off the surface rather than be called with
+ * nothing. One rule, in one place, for both the cards and the pickers.
+ */
+export function callableActions(detail: Pick<Detail, 'actions'>): Set<string> {
+  return new Set((detail.actions ?? []).filter((a) => a.args?.length === 0).map((a) => a.name));
+}
+
+/**
+ * Whether a device can be asked to run one action, and where the method lives if so.
+ *
+ * A Flow action card exists for every device in its tile, while the method exists only on the units
+ * that gave evidence for it — the SDK gates `startCleaning` on the AIoT clean line, so the same card
+ * on a legacy Tuya robot has to fail with a sentence rather than a `TypeError`.
+ */
+export function resolveAction(manifest: ActionManifest, capability: string, method: string): string | null {
+  const detail = manifest.details.find((d) => d.capability === capability);
+  return detail && callableActions(detail).has(method) ? detail.accessor : null;
 }
 
 /** A mapping-table entry: the Homey capability, and how values cross the boundary. */
@@ -59,6 +102,39 @@ export interface StandardEntry {
    * one for the truth.
    */
   alsoCustom?: boolean;
+  /**
+   * A write on this capability is a COMMAND, not a property write.
+   *
+   * Some Homey capabilities are a state you SET and the device obeys; a robot's is a state it
+   * REPORTS, and the way to change it is to tell the robot to do something. `vacuumcleaner_state` is
+   * the case: writing `cleaning` is not a value the device stores, it is `startCleaning`.
+   *
+   * Which methods a given unit actually installed decides whether the control is writable at all, so
+   * the entry names its whole method set rather than only the resolver — see {@link CommandEntry}.
+   */
+  command?: CommandEntry;
+}
+
+/** How a Homey value on a command capability is turned into an SDK method call. */
+export interface CommandEntry {
+  /**
+   * Every method {@link pick} can name.
+   *
+   * The control is offered only where the device installed at least one of them, so this set is what
+   * keeps a picker that cannot move anything off a robot the SDK has not confirmed the verbs for.
+   */
+  methods: readonly string[];
+  /**
+   * The methods that would bring `value` about, best first.
+   *
+   * A LIST rather than one name because the best verb can be unavailable: a paused robot should
+   * resume rather than start a fresh run, but `resumeCleaning` is not installed everywhere, and
+   * starting again is a fair second choice. The caller takes the first the device has.
+   *
+   * @param value the Homey capability value being written
+   * @param current the device's current value for the same SDK property
+   */
+  pick: (value: string, current: unknown) => readonly string[];
 }
 
 /** A resolved mapping for one read — what the device binds at runtime. */
@@ -70,6 +146,13 @@ export interface Binding {
   write?: (value: never) => unknown;
   capability: string;
   property: string;
+  /**
+   * A write on this capability runs an SDK METHOD rather than setting a property.
+   *
+   * Already narrowed to what this device installed, so a name it returns is one that can be called.
+   * `undefined` back means the device cannot reach that value at all.
+   */
+  command?: (value: string, current: unknown) => string | undefined;
 }
 
 /** How a property with no standard equivalent is rendered as a custom capability. */
@@ -81,6 +164,42 @@ export interface Shape {
 
 /** Custom capability ids are prefixed so they can never collide with a Homey system capability. */
 export const CUSTOM_PREFIX = 'eufy_';
+
+/**
+ * Homey's `vacuumcleaner_state` → the SDK verb that brings it about.
+ *
+ * This is what makes the tile's own picker and Homey's built-in *Start cleaning* / *Return to dock* /
+ * *Stop* Flow cards work: those cards set the capability, and the capability's write lands here.
+ *
+ * Three of the five values map, and the two that do not are refused rather than approximated:
+ *
+ * - `cleaning` — `resumeCleaning` when the robot is PAUSED, otherwise `startCleaning`. The SDK is
+ *   explicit that starting is a fresh run, so picking "cleaning" on a paused robot would silently
+ *   throw away where it had got to. Falls back to starting where resume is not installed.
+ * - `stopped` — `pauseCleaning`. eufy's true stop verb exists but its wire is `unverified`, and an
+ *   AIoT write is fire-and-forget, so a wrong method number would look exactly like success. Pause is
+ *   the confirmed one, and it is the safer reading of "stop" anyway: the job stays resumable.
+ * - `docked` and `charging` — `returnToDock`. Two values, one verb, because driving home IS how the
+ *   robot charges; there is no separate "go and charge" command to give it.
+ * - `spot_cleaning` — refused. eufy has no confirmed spot-clean verb, and the nearest thing
+ *   (`startCleaning`) would send the robot over the whole floor instead of the one spot asked for.
+ */
+export const VACUUM_STATE_COMMANDS: CommandEntry = {
+  methods: ['startCleaning', 'resumeCleaning', 'pauseCleaning', 'returnToDock'],
+  pick: (value, current) => {
+    switch (value) {
+      case 'cleaning':
+        return current === 'paused' ? ['resumeCleaning', 'startCleaning'] : ['startCleaning'];
+      case 'stopped':
+        return ['pauseCleaning'];
+      case 'docked':
+      case 'charging':
+        return ['returnToDock'];
+      default:
+        return [];
+    }
+  },
+};
 
 /**
  * Rule 1 — the standard-capability table.
@@ -163,10 +282,14 @@ export const STANDARD: Readonly<Record<string, StandardEntry>> = {
   // --- vacuum ------------------------------------------------------------
   // `returning` and `error` have no Homey equivalent and are deliberately left unmapped rather than
   // flattened; `alsoCustom` keeps the precise activity visible beside this.
+  //
+  // Writable through COMMANDS rather than a property write — the SDK reports the activity read-only,
+  // because a robot's state is something it tells you, not something you store on it.
   'vacuum_clean.activity': {
     id: 'vacuumcleaner_state',
     alsoCustom: true,
     read: (v) => VACUUM_ACTIVITY_TO_HOMEY[String(v)],
+    command: VACUUM_STATE_COMMANDS,
   },
   'vacuum_clean.waterTank': { id: 'alarm_tank_empty', read: (v) => !v },
   'vacuum_clean.mopPad': { id: 'alarm_cleaning_pad_missing', read: (v) => !v },
@@ -189,7 +312,6 @@ const VACUUM_ACTIVITY_TO_HOMEY: Readonly<Record<string, string | undefined>> = {
   idle: 'stopped',
   paused: 'stopped',
 };
-
 /**
  * eufy guard mode → Homey's three-value alarm state.
  *
@@ -244,19 +366,30 @@ export function customIdFor(capability: string, property: string): string {
  *
  * @param capability the SDK capability id (`battery`, `camera`, …)
  * @param read a `ReadDescriptor` from `describe().details[].reads[]`
+ * @param installed the callable actions on the same capability ({@link callableActions}), which is
+ *   what decides whether a COMMAND capability is writable on this device. Omitted means none, so a
+ *   caller that does not pass them gets the read-only surface rather than a control that cannot act.
  */
-export function resolveRead(capability: string, read: Read): Omit<Binding, 'capability' | 'property'> | null {
+export function resolveRead(
+  capability: string,
+  read: Read,
+  installed: ReadonlySet<string> = new Set(),
+): Omit<Binding, 'capability' | 'property'> | null {
   const key = `${capability}.${read.property}`;
   const std = STANDARD[key];
   if (std) {
+    const command = std.command && commandFor(std.command, installed);
     return {
       id: std.id,
       standard: true,
       // The SDK's `writable` is authoritative: it is read off the bound object, so it already means
       // "a caller can write this on THIS device". The table only says whether a write is *modelled*.
-      writable: Boolean(std.writable && read.writable),
+      // A command capability is different: its value is not a property the device stores at all, so
+      // what makes it writable is having a verb to call, not a settable read.
+      writable: command ? true : Boolean(std.writable && read.writable),
       read: std.read,
       write: std.write,
+      command,
     };
   }
   const shape = shapeOf(read);
@@ -267,6 +400,17 @@ export function resolveRead(capability: string, read: Read): Omit<Binding, 'capa
     writable: read.writable,
     ...coercionFor(shape, read),
   };
+}
+
+/**
+ * Narrow a {@link CommandEntry} to the verbs THIS device installed.
+ *
+ * Answers `undefined` when it installed none — the control is then not offered at all, rather than
+ * offered and failing on every value.
+ */
+function commandFor(entry: CommandEntry, installed: ReadonlySet<string>): Binding['command'] | undefined {
+  if (!entry.methods.some((m) => installed.has(m))) return undefined;
+  return (value, current) => entry.pick(value, current).find((m) => installed.has(m));
 }
 
 /**
@@ -322,8 +466,9 @@ export function capabilitiesFor(manifest: Pick<DeviceManifest, 'details'> | { de
   const skipped: string[] = [];
 
   for (const detail of (manifest.details ?? []) as readonly Detail[]) {
+    const installed = callableActions(detail);
     for (const read of detail.reads ?? []) {
-      const resolved = resolveRead(detail.capability, read);
+      const resolved = resolveRead(detail.capability, read, installed);
       if (!resolved) {
         skipped.push(`${detail.capability}.${read.property}`);
         continue;

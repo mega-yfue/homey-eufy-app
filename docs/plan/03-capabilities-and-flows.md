@@ -181,11 +181,40 @@ real hardware is worse than no button. Adding a verb to the surface is one line 
 Only **no-argument** actions are offered today: a card with no `args` of its own renders as a plain
 button, and `resolveAction` refuses anything whose published spec does not state `args: []`. An
 argument-taking verb (`siren.trigger(seconds)`, `locate.locate(on)`) needs its argument rendered
-before it can be offered, which is the next step here. `vacuum_clean` start / pause / resume /
-return-to-dock are live; PTZ, siren, quick response and reboot follow the same pattern.
+before it can be offered, which is the next step here. PTZ, siren, quick response and reboot follow
+the same pattern.
 
 A `mower` shares the `vacuum_clean` module with a robot vacuum — one clean line in the SDK — so it
-gets the same four verbs under its own vocabulary via a per-tile copy override.
+gets the same verbs under its own vocabulary via a per-tile copy override.
+
+### Command capabilities
+
+Some Homey capabilities are a state you **set** and the device stores; a robot's is a state it
+**reports**, and the way to change it is to tell the robot to do something. `vacuumcleaner_state` is
+the case: the SDK publishes `activity` read-only, so a plain `writable` mapping would leave the
+device tile's picker inert.
+
+A `STANDARD` entry can therefore carry a `command` instead: the set of SDK verbs behind it, and a
+resolver from Homey value to verb. Writability then comes from whether *this* device published any
+of those verbs, not from whether the read is settable, and `EufyDeviceBase` routes the write to
+`runAction` rather than `setProperty`.
+
+This is what makes Homey's **own** capability Flow cards work. `vacuumcleaner_state` ships `clean`,
+`dock` and `stop` — highlighted in the Flow editor and translated into thirteen languages — and they
+set the capability, which lands on the command binding. So the app writes none of those three. It
+adds one card of its own, `Resume cleaning`, because Homey has no equivalent and without it a paused
+robot can only be started afresh.
+
+| Homey value | eufy verb | why |
+|---|---|---|
+| `cleaning` | `resumeCleaning` when paused, else `startCleaning` | the SDK is explicit that starting is a *fresh* run, so it would throw away a paused job |
+| `stopped` | `pauseCleaning` | eufy's true stop verb is `unverified`, and an AIoT write is fire-and-forget, so a wrong method number would look like success |
+| `docked`, `charging` | `returnToDock` | driving home *is* how the robot charges; there is no separate "go and charge" verb |
+| `spot_cleaning` | *refused* | no confirmed spot-clean verb, and `startCleaning` would do the whole floor instead |
+
+The resolver sees the device's **current** value for the same property, which is what lets the paused
+case pick a different verb; it also drops any verb this unit did not publish, falling back down the
+list (resume → start) rather than failing.
 
 Three things stay hand-written, because they are app concerns rather than device verbs:
 

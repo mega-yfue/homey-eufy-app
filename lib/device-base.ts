@@ -9,9 +9,9 @@
 
 import Homey from 'homey';
 import type { Device as EufyDevice } from '@mega-yfue/eufy-sdk';
-import { capabilitiesFor, type Binding } from './capability-map.js';
+import { capabilitiesFor, resolveAction, type Binding } from './capability-map.js';
 import { reachability, silenceReason } from './availability.js';
-import { anyDetectionIdFor, isDetection, resolveAction, triggerIdFor } from './flow.js';
+import { anyDetectionIdFor, isDetection, triggerIdFor } from './flow.js';
 import type { EufyApp } from '../app.js';
 
 /**
@@ -113,6 +113,12 @@ export class EufyDeviceBase extends Homey.Device {
    * `binding.writable` already reflects the SDK's own gating — a write the device gave no evidence
    * for, or one whose wire is unverified, is not installed and never reaches here. That is what keeps
    * a control that silently does nothing off the user's screen.
+   *
+   * Two kinds of write reach this. Most are a PROPERTY the device stores. A few are a COMMAND: the
+   * value is a state the device reports rather than one it holds, and the way to reach it is to tell
+   * the device to do something. A robot's `vacuumcleaner_state` is the second kind — which is what
+   * makes the tile's picker and Homey's own *Start cleaning* / *Return to dock* / *Stop* Flow cards
+   * work, since those set the capability and land here.
    */
   registerWriteListeners(): void {
     for (const [id, binding] of this.bindings) {
@@ -120,6 +126,8 @@ export class EufyDeviceBase extends Homey.Device {
       this.writeListeners ??= new Set();
       this.writeListeners.add(id);
       this.registerCapabilityListener(id, async (value: unknown) => {
+        if (binding.command) return this.command(id, binding, value);
+
         const outgoing = binding.write ? binding.write(value as never) : value;
         this.log(`write ${id} → ${binding.capability}.${binding.property} =`, outgoing);
         const eufy = this.eufyApp.client;
@@ -127,6 +135,25 @@ export class EufyDeviceBase extends Homey.Device {
         await eufy.setProperty(this.sn, binding.property, outgoing as boolean | number | string);
       });
     }
+  }
+
+  /**
+   * Bring a command capability to the value asked for, by running the SDK verb that causes it.
+   *
+   * The device's CURRENT value for the same property goes to the resolver, because the right verb
+   * can depend on where the device is now: a paused robot asked to clean should carry on rather than
+   * start again. A value with no verb behind it — `spot_cleaning` on a robot that has no spot-clean
+   * command — is refused, so the picker says so instead of doing something else.
+   */
+  private async command(id: string, binding: Binding, value: unknown): Promise<void> {
+    const current = this.dev?.getProperties()[binding.property]?.value;
+    const method = binding.command?.(String(value), current);
+    if (!method) {
+      this.log(`write ${id} = ${String(value)}: no ${binding.capability} command reaches that state`);
+      throw new Error(this.homey.__('error.action_unavailable'));
+    }
+    this.log(`write ${id} = ${String(value)} → ${binding.capability}.${method}() (currently ${String(current)})`);
+    await this.runAction(binding.capability, method);
   }
 
   /**

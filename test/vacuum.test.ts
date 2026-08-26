@@ -1,8 +1,10 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import { CAPABILITY_MODULES } from '@mega-yfue/eufy-sdk';
-import { STANDARD, capabilitiesFor, resolveRead, type Detail } from '../lib/capability-map.js';
-import { resolveAction } from '../lib/flow.js';
+import {
+  STANDARD, VACUUM_STATE_COMMANDS, capabilitiesFor, resolveAction, resolveRead, type Detail,
+} from '../lib/capability-map.js';
+
 
 /** The capability set a vacuum reporting everything its modules can would receive. */
 function vacuumCapabilities(): string[] {
@@ -162,4 +164,95 @@ test('an action whose arguments are undescribed is refused, not assumed nullary'
     details: [{ capability: 'vacuum_clean', accessor: 'vacuumClean', actions: [{ name: 'startCleaning' }] }],
   };
   assert.equal(resolveAction(unstated, 'vacuum_clean', 'startCleaning'), null);
+});
+
+// ── the vacuumcleaner_state picker ──
+
+/** The four verbs a confirmed AIoT robot publishes, as `describe()` shapes them. */
+const VERBS = ['startCleaning', 'pauseCleaning', 'resumeCleaning', 'returnToDock'].map((name) => ({
+  name,
+  args: [],
+}));
+
+/** The `vacuumcleaner_state` binding for a robot publishing `actions`, or none. */
+function stateBinding(actions: { name: string; args?: readonly unknown[] }[]) {
+  const detail: Detail = {
+    capability: 'vacuum_clean',
+    accessor: 'vacuumClean',
+    reads: [{ property: 'activity', type: 'enum', writable: false }],
+    actions,
+  };
+  return capabilitiesFor({ details: [detail] }).bindings.get('vacuumcleaner_state');
+}
+
+test('the state picker is writable on a robot that published the verbs', () => {
+  const binding = stateBinding(VERBS);
+  assert.ok(binding?.writable, 'vacuumcleaner_state should be writable');
+  assert.ok(binding?.command, 'and its writes should be commands, not property writes');
+});
+
+test('the state picker is read-only where the SDK confirmed no verb', () => {
+  // The legacy Tuya robot: the activity read lands, so the capability appears, but nothing can move
+  // it. A picker that silently does nothing is the thing this keeps off the screen.
+  const binding = stateBinding([]);
+  assert.equal(binding?.writable, false);
+  assert.equal(binding?.command, undefined);
+});
+
+test('each state the robot can be told to reach maps to its verb', () => {
+  const command = stateBinding(VERBS)!.command!;
+  assert.equal(command('cleaning', 'idle'), 'startCleaning');
+  assert.equal(command('stopped', 'cleaning'), 'pauseCleaning');
+  assert.equal(command('docked', 'cleaning'), 'returnToDock');
+  // Driving home is how the robot charges; there is no separate "go and charge" verb.
+  assert.equal(command('charging', 'cleaning'), 'returnToDock');
+});
+
+test('a paused robot told to clean carries on rather than starting again', () => {
+  // `startCleaning` is a FRESH run per the SDK, so using it here would throw away the job in progress.
+  assert.equal(stateBinding(VERBS)!.command!('cleaning', 'paused'), 'resumeCleaning');
+});
+
+test('and falls back to starting where resume was not published', () => {
+  const partial = VERBS.filter((v) => v.name !== 'resumeCleaning');
+  assert.equal(stateBinding(partial)!.command!('cleaning', 'paused'), 'startCleaning');
+});
+
+test('spot cleaning is refused rather than approximated', () => {
+  // eufy has no confirmed spot-clean verb, and `startCleaning` would do the whole floor instead.
+  assert.equal(stateBinding(VERBS)!.command!('spot_cleaning', 'idle'), undefined);
+});
+
+test('a verb the robot did not publish is never named, whatever the table says', () => {
+  const onlyDock = stateBinding([{ name: 'returnToDock', args: [] }])!;
+  assert.equal(onlyDock.command!('docked', 'cleaning'), 'returnToDock');
+  assert.equal(onlyDock.command!('cleaning', 'idle'), undefined);
+  assert.equal(onlyDock.command!('stopped', 'cleaning'), undefined);
+});
+
+test('an argument-taking verb cannot back the picker', () => {
+  // Same rule as the Flow cards: a control with no argument of its own must not call one that needs one.
+  const binding = stateBinding([{ name: 'startCleaning', args: [{ name: 'room' }] }]);
+  assert.equal(binding?.writable, false);
+});
+
+test('every verb the command table can name is one the SDK still declares', () => {
+  // The rename guard: a table pointing at a method that no longer exists would leave a dead picker.
+  const declared = Object.entries(
+    (CAPABILITY_MODULES.vacuum_clean as unknown as { members: Record<string, unknown> }).members,
+  )
+    .filter(([, m]) => typeof (m as { method?: unknown })?.method === 'function')
+    .map(([name]) => name);
+  for (const method of VACUUM_STATE_COMMANDS.methods) {
+    assert.ok(declared.includes(method), `${method} is not an SDK method member`);
+  }
+});
+
+test('every state VACUUM_ACTIVITY_TO_HOMEY reports is one the picker can also be set to', () => {
+  // Otherwise the picker shows a value it refuses to accept back — a control that reads one way and
+  // writes another. `spot_cleaning` is the deliberate exception: nothing ever reports it.
+  const reported = ['cleaning', 'docked', 'stopped'];
+  for (const state of reported) {
+    assert.notEqual(VACUUM_STATE_COMMANDS.pick(state, 'idle').length, 0, `${state} cannot be set`);
+  }
 });

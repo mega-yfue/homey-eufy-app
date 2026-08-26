@@ -744,19 +744,6 @@
     ],
     "actions": [
       {
-        "id": "eufy_mower_pause_cleaning",
-        "title": {
-          "en": "Pause mowing"
-        },
-        "args": [
-          {
-            "type": "device",
-            "name": "device",
-            "filter": "driver_id=mower"
-          }
-        ]
-      },
-      {
         "id": "eufy_mower_resume_cleaning",
         "title": {
           "en": "Resume mowing"
@@ -770,74 +757,9 @@
         ]
       },
       {
-        "id": "eufy_mower_return_to_dock",
-        "title": {
-          "en": "Send to the dock"
-        },
-        "args": [
-          {
-            "type": "device",
-            "name": "device",
-            "filter": "driver_id=mower"
-          }
-        ]
-      },
-      {
-        "id": "eufy_mower_start_cleaning",
-        "title": {
-          "en": "Start mowing"
-        },
-        "args": [
-          {
-            "type": "device",
-            "name": "device",
-            "filter": "driver_id=mower"
-          }
-        ]
-      },
-      {
-        "id": "eufy_vacuum_pause_cleaning",
-        "title": {
-          "en": "Pause cleaning"
-        },
-        "args": [
-          {
-            "type": "device",
-            "name": "device",
-            "filter": "driver_id=vacuum"
-          }
-        ]
-      },
-      {
         "id": "eufy_vacuum_resume_cleaning",
         "title": {
           "en": "Resume cleaning"
-        },
-        "args": [
-          {
-            "type": "device",
-            "name": "device",
-            "filter": "driver_id=vacuum"
-          }
-        ]
-      },
-      {
-        "id": "eufy_vacuum_return_to_dock",
-        "title": {
-          "en": "Send to the dock"
-        },
-        "args": [
-          {
-            "type": "device",
-            "name": "device",
-            "filter": "driver_id=vacuum"
-          }
-        ]
-      },
-      {
-        "id": "eufy_vacuum_start_cleaning",
-        "title": {
-          "en": "Start cleaning"
         },
         "args": [
           {
