@@ -243,11 +243,47 @@ for memory it makes things worse, not better. Nothing smaller covers High/CABAC 
 and Broadway are the same baseline-only lineage, and there is no maintained openh264 or libde265 on
 npm.
 
-**The distinction that decides it: a native binary costs DISK, a wasm one costs RAM.** ffmpeg spawned
+### The way out, if someone captures it: ask the camera
+
+Every route above decodes video on the host, which is why every route is expensive. The camera does
+not have that problem — it already has a JPEG encoder in it, and the SDK can already prove it:
+`PTZ_PRESET_PIC` (6097) makes a pan-tilt camera capture its CURRENT frame as a preset thumbnail, and
+`preset().image(id)` fetches it back as base64 JPEG. Camera-side encode, no decoder anywhere. It is
+unusable as the snapshot path only because it is PTZ-only, clobbers a saved preset slot, and its
+encoding is documented as *"JS-grounded, not yet wire-captured"*.
+
+But it establishes the principle, and the vendor's own command table has the general form of it:
+
+```
+CMD_RECORD_IMG: 1021    CMD_RECORD_IMG_STOP: 1022    CMD_DOWNLOAD_VIDEO: 1024
+CMD_RECORD_VIEW: 1025   CMD_DELLETE_RECORD: 1027     CMD_SNAPSHOT: 1028
+```
+
+**`CMD_SNAPSHOT` (1028) has never been sent by this SDK** — it is one of 413 catalogued commands out
+of 513 that exist only as a decompiled constant, so the ID is real and the frame shape is not. Its
+neighbours are the SD-card recording block, so it may well write a still to storage rather than reply
+with one — in which case `CMD_DATABASE_IMAGE` (1308), which the SDK already implements and which
+returns plain JPEG, is the second half.
+
+That is the only route that needs no decoder on ANY platform: Homey Pro of either generation, a
+self-hosted server on hardware nobody can predict, and Homey Cloud. It costs one capture of the
+vendor's app taking a snapshot, in `eufy-sdk`, and nothing in this repo.
+
+**The distinction that decides it meanwhile: a native binary costs DISK, a wasm one costs RAM.** ffmpeg spawned
 as a separate process does its 60 MB of work in its own address space and exits; the app never carries
 it. The wasm build carries it forever, in the one budget that is already exhausted. Which points back
-at what the old app does — bundle the binary in the app directory, where it is executable — for
-anything but Homey Cloud.
+at what the old app does — bundle the binary in the app directory, where it is executable.
+
+And "make sure every device has ffmpeg" is not the problem it first looks like, because the platforms
+divide cleanly by who controls the machine:
+
+| | How a snapshot gets decoded |
+| --- | --- |
+| Homey Pro 2019 / 2023 | two known SKUs, two bundled binaries — nothing to predict |
+| Self-hosted, any hardware | the system `ffmpeg` on `PATH`, which `FfmpegResolver` already tries, plus the settings override. This is the platform where the user owns the box and `apt install ffmpeg` is one line — the easy case, not the hard one |
+| Homey Cloud | no exec, ever. Event image only, unless 1028 lands |
+
+The unpredictable-hardware case is the one that needs no bundle at all.
 
 **How does the eufy phone app do it, then?** It decodes too — it just gets the decoder free. Android
 hands a keyframe to `MediaCodec` and iOS to VideoToolbox, both backed by hardware in the SoC, and the
