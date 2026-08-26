@@ -1,0 +1,29 @@
+{
+  "pair": {
+    "country_title": "Hvor er eufy-kontoen din registrert?",
+    "country_intro": "Velg landet eufy-kontoen din ble registrert i. eufy holder kontoer på egne regionale servere, så dette må stemme — ellers mislykkes innloggingen.",
+    "country_label": "Land",
+    "captcha_title": "Bekreftelsesbilde",
+    "captcha_intro": "eufy ber om et bekreftelsesbilde. Skriv tegnene du ser.",
+    "captcha_label": "Tegn",
+    "submit": "Fortsett"
+  },
+  "error": {
+    "not_signed_in": "Ikke logget inn på eufy. Reparer denne enheten for å logge inn igjen.",
+    "sign_in_failed": "Kunne ikke logge inn på eufy. Sjekk e-postadresse, passord og at landet stemmer med kontoen.",
+    "unreachable": "Denne enheten kunne ikke nås."
+  },
+  "settings": {
+    "intro": "Disse innstillingene gjelder alle eufy-enheter, fordi appen bruker én tilkobling og én medieserver for alle.",
+    "cloud": "Sky",
+    "cameras": "Kameraer",
+    "poll": "Oppdateringsintervall",
+    "country": "Kontoens land",
+    "sessions": "Kameraer direkte samtidig",
+    "save": "Lagre",
+    "saved": "Lagret.",
+    "poll_hint": "Minutes between cloud refreshes of slow-moving values like battery level. Motion, doorbell presses and locks arrive instantly regardless. 0 turns polling off.",
+    "country_hint": "Where your eufy account is registered. Changing this signs the app out; repair a device to sign in again.",
+    "sessions_hint": "Each live stream is a separate connection to the camera and costs memory on Homey."
+  }
+}

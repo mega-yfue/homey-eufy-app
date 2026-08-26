@@ -1,0 +1,29 @@
+{
+  "pair": {
+    "country_title": "eufy 계정은 어디에 등록되어 있나요?",
+    "country_intro": "eufy 계정을 등록한 국가를 선택하세요. eufy는 계정을 지역별 서버에 나누어 두므로, 일치하지 않으면 로그인에 실패합니다.",
+    "country_label": "국가",
+    "captcha_title": "확인 이미지",
+    "captcha_intro": "eufy가 확인 이미지를 요청했습니다. 보이는 문자를 입력하세요.",
+    "captcha_label": "문자",
+    "submit": "계속"
+  },
+  "error": {
+    "not_signed_in": "eufy에 로그인되어 있지 않습니다. 이 기기를 복구하여 다시 로그인하세요.",
+    "sign_in_failed": "eufy에 로그인하지 못했습니다. 이메일, 비밀번호, 그리고 국가가 계정과 맞는지 확인하세요.",
+    "unreachable": "이 기기에 연결할 수 없습니다."
+  },
+  "settings": {
+    "intro": "이 설정은 모든 eufy 기기에 적용됩니다. 앱이 하나의 연결과 하나의 미디어 서버를 사용하기 때문입니다.",
+    "cloud": "클라우드",
+    "cameras": "카메라",
+    "poll": "새로 고침 간격",
+    "country": "계정 국가",
+    "sessions": "동시 라이브 카메라 수",
+    "save": "저장",
+    "saved": "저장됨.",
+    "poll_hint": "Minutes between cloud refreshes of slow-moving values like battery level. Motion, doorbell presses and locks arrive instantly regardless. 0 turns polling off.",
+    "country_hint": "Where your eufy account is registered. Changing this signs the app out; repair a device to sign in again.",
+    "sessions_hint": "Each live stream is a separate connection to the camera and costs memory on Homey."
+  }
+}

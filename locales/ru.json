@@ -1,0 +1,29 @@
+{
+  "pair": {
+    "country_title": "Где зарегистрирован ваш аккаунт eufy?",
+    "country_intro": "Выберите страну регистрации аккаунта eufy. eufy хранит аккаунты на отдельных региональных серверах, поэтому это должно совпадать — иначе вход не удастся.",
+    "country_label": "Страна",
+    "captcha_title": "Изображение проверки",
+    "captcha_intro": "eufy запрашивает изображение проверки. Введите символы, которые видите.",
+    "captcha_label": "Символы",
+    "submit": "Продолжить"
+  },
+  "error": {
+    "not_signed_in": "Вход в eufy не выполнен. Восстановите это устройство, чтобы войти снова.",
+    "sign_in_failed": "Не удалось войти в eufy. Проверьте адрес почты, пароль и совпадение страны с аккаунтом.",
+    "unreachable": "Не удалось связаться с устройством."
+  },
+  "settings": {
+    "intro": "Эти настройки действуют для всех устройств eufy: приложение использует одно подключение и один медиасервер.",
+    "cloud": "Облако",
+    "cameras": "Камеры",
+    "poll": "Интервал обновления",
+    "country": "Страна аккаунта",
+    "sessions": "Камер в прямом эфире одновременно",
+    "save": "Сохранить",
+    "saved": "Сохранено.",
+    "poll_hint": "Minutes between cloud refreshes of slow-moving values like battery level. Motion, doorbell presses and locks arrive instantly regardless. 0 turns polling off.",
+    "country_hint": "Where your eufy account is registered. Changing this signs the app out; repair a device to sign in again.",
+    "sessions_hint": "Each live stream is a separate connection to the camera and costs memory on Homey."
+  }
+}

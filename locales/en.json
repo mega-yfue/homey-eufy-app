@@ -12,5 +12,18 @@
     "not_signed_in": "Not signed in to eufy. Repair this device to sign in again.",
     "sign_in_failed": "Could not sign in to eufy. Check your e-mail address, password, and that the country matches where the account was registered.",
     "unreachable": "This device could not be reached."
+  },
+  "settings": {
+    "intro": "These settings apply to every eufy device, because the app holds one connection and one media server for all of them.",
+    "cloud": "Cloud",
+    "cameras": "Cameras",
+    "poll": "Refresh interval",
+    "country": "Account country",
+    "sessions": "Cameras streaming at once",
+    "save": "Save",
+    "saved": "Saved.",
+    "poll_hint": "Minutes between cloud refreshes of slow-moving values like battery level. Motion, doorbell presses and locks arrive instantly regardless. 0 turns polling off.",
+    "country_hint": "Where your eufy account is registered. Changing this signs the app out; repair a device to sign in again.",
+    "sessions_hint": "Each live stream is a separate connection to the camera and costs memory on Homey."
   }
 }

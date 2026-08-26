@@ -71,11 +71,28 @@ derived from their reported properties.
 
 ## Phase 5 — Finish
 
-- Widgets: camera (snapshot + live), guard mode.
-- App settings: poll interval, stream concurrency, logging.
-- Locales carried over from both old apps.
-- Store assets at every required size; `README.txt` including the independence disclaimer.
-- `homey app validate --level=publish` clean.
+**Built:** two widgets (camera and guard mode), an app settings page, and all twelve locales the old
+security app shipped. Store assets and `README.txt` were already in place, and validation runs at
+`verified` — a level above the `publish` this phase originally asked for.
+
+Three constraints shaped the widgets, all of them Homey Cloud:
+
+- **No `api.js`.** The settings page cannot call the app, so the country list is cached into a
+  setting at startup and read from there. Same list as the pair view, so the two places a country is
+  chosen cannot disagree.
+- **No Web API, so a Homey device id cannot be resolved.** Homey's `devices` picker hands back a
+  device id and resolving one needs `homey:manager:api`. The widgets use an **autocomplete** whose id
+  *is* the serial the registry is already keyed by, so nothing has to translate.
+- **`homey.dashboards` is missing from the published types**, like `homey.videos`. Both are declared
+  in one place each, to delete when the types catch up.
+
+The camera widget shows the **retained** thumbnail, never a live frame — a dashboard polls forever,
+and waking a battery camera every minute would flatten it in a day. Working that through found a real
+bug: `/snapshot/<sn>.jpg` preferred the live burst, so it now serves the free stored image by default
+and takes a fresh one only for `?fresh=1`.
+
+**Not built:** a logging setting — the SDK's logger is wired to the app's own log already, and a level
+control is not worth a setting nobody will find.
 
 ## Phase 6 — Publish and deprecate
 

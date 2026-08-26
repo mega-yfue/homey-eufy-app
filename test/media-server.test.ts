@@ -8,7 +8,7 @@ function fakeCamera() {
   let init: ((data: Buffer) => void) | undefined;
   let fail: ((err: unknown) => void) | undefined;
   let end: (() => void) | undefined;
-  const state = { opens: 0, closes: 0 };
+  const state = { opens: 0, closes: 0, stored: 0, live: 0 };
   const source: CameraSource = {
     async open(h) {
       state.opens += 1;
@@ -20,8 +20,13 @@ function fakeCamera() {
         state.closes += 1;
       };
     },
-    async snapshot() {
-      return Buffer.from('jpeg-bytes');
+    async snapshotStored() {
+      state.stored += 1;
+      return Buffer.from('stored-jpeg');
+    },
+    async snapshotLive() {
+      state.live += 1;
+      return Buffer.from('live-jpeg');
     },
   };
   return {
@@ -199,14 +204,32 @@ test('a camera that fails to open leaves no session behind', async () => {
   });
 });
 
-test('snapshots are served without opening a stream', async () => {
+test('a snapshot defaults to the free retained thumbnail', async () => {
+  // A dashboard widget polls forever; defaulting to a live burst would wake a battery camera on
+  // every refresh and flatten it in a day.
   const cam = fakeCamera();
-  await withServer(() => cam.source, async (base, server) => {
+  await withServer(() => cam.source, async (base) => {
     const res = await fetch(`${base}/snapshot/CAM1.jpg`);
     assert.equal(res.status, 200);
     assert.equal(res.headers.get('content-type'), 'image/jpeg');
-    assert.equal(await res.text(), 'jpeg-bytes');
+    assert.equal(await res.text(), 'stored-jpeg');
+    assert.equal(cam.state.live, 0, 'no live burst was taken');
     assert.equal(cam.state.opens, 0, 'a still must not cost a live session');
+  });
+});
+
+test('a fresh still has to be asked for explicitly', async () => {
+  const cam = fakeCamera();
+  await withServer(() => cam.source, async (base) => {
+    assert.equal(await (await fetch(`${base}/snapshot/CAM1.jpg?fresh=1`)).text(), 'live-jpeg');
+    assert.equal(cam.state.live, 1);
+  });
+});
+
+test('a camera with no live snapshot falls back to the stored one rather than failing', async () => {
+  const source = { async open() { return () => {}; }, async snapshotStored() { return Buffer.from('only-stored'); } };
+  await withServer(() => source, async (base) => {
+    assert.equal(await (await fetch(`${base}/snapshot/CAM1.jpg?fresh=1`)).text(), 'only-stored');
   });
 });
 

@@ -1,0 +1,139 @@
+<!--
+  App settings.
+
+  Deliberately short. Homey's own guidance is that most apps should not need app-level settings, and
+  everything device-shaped already lives on the device — these are the three knobs that are genuinely
+  app-wide because one client and one media server serve every device.
+
+  Written the same way as the pair views: literal English in the markup, upgraded to a translation
+  only when one resolves, so a failed lookup never leaves a blank page.
+-->
+<h1 class="homey-title" id="title">Eufy</h1>
+<p class="homey-text-regular" id="intro">
+  These settings apply to every eufy device, because the app holds one connection and one media
+  server for all of them.
+</p>
+
+<fieldset class="homey-form-fieldset">
+  <legend class="homey-form-legend" id="legend-cloud">Cloud</legend>
+
+  <div class="homey-form-group">
+    <label class="homey-form-label" for="pollMinutes" id="label-poll">Refresh interval</label>
+    <input class="homey-form-input" id="pollMinutes" type="number" min="0" max="120" step="1" />
+    <p class="homey-form-hint" id="hint-poll">
+      Minutes between cloud refreshes of slow-moving values like battery level. Motion, doorbell
+      presses and locks arrive instantly regardless and are unaffected. 0 turns polling off.
+      The cloud only updates these every few minutes, so below 1 mostly adds traffic.
+    </p>
+  </div>
+
+  <div class="homey-form-group">
+    <label class="homey-form-label" for="country" id="label-country">Account country</label>
+    <select class="homey-form-select" id="country"></select>
+    <p class="homey-form-hint" id="hint-country">
+      Where your eufy account is registered. Changing this signs the app out; you will need to
+      repair a device to sign in again.
+    </p>
+  </div>
+</fieldset>
+
+<fieldset class="homey-form-fieldset">
+  <legend class="homey-form-legend" id="legend-cameras">Cameras</legend>
+
+  <div class="homey-form-group">
+    <label class="homey-form-label" for="maxSessions" id="label-sessions">Cameras streaming at once</label>
+    <input class="homey-form-input" id="maxSessions" type="number" min="1" max="6" step="1" />
+    <p class="homey-form-hint" id="hint-sessions">
+      Each live stream is a separate connection to the camera and costs memory on Homey. Raise this
+      only if you actually watch several at once.
+    </p>
+  </div>
+</fieldset>
+
+<p class="homey-text-small" id="status" style="min-height:1.2em"></p>
+<button id="save" class="homey-button-primary-full">Save</button>
+
+<script type="text/javascript">
+  // Minutes in the UI, milliseconds in storage: the SDK takes ms, but nobody wants to type 600000.
+  var DEFAULTS = { pollMinutes: 10, maxSessions: 2, country: 'US' };
+
+  function translate(id, key) {
+    try {
+      var value = Homey.__(key);
+      if (value && value !== key) document.getElementById(id).textContent = value;
+    } catch (err) {
+      /* keep the literal text */
+    }
+  }
+
+  function say(message, isError) {
+    var el = document.getElementById('status');
+    el.textContent = message || '';
+    el.style.color = isError ? '#c0392b' : '';
+  }
+
+  function readNumber(id, fallback, min, max) {
+    var raw = Number(document.getElementById(id).value);
+    if (!isFinite(raw)) return fallback;
+    return Math.min(max, Math.max(min, Math.round(raw)));
+  }
+
+  function save() {
+    var minutes = readNumber('pollMinutes', DEFAULTS.pollMinutes, 0, 120);
+    var sessions = readNumber('maxSessions', DEFAULTS.maxSessions, 1, 6);
+    var country = document.getElementById('country').value;
+
+    Homey.set('pollMs', minutes * 60000, function (err) {
+      if (err) return say(String(err), true);
+      Homey.set('maxSessions', sessions, function (err2) {
+        if (err2) return say(String(err2), true);
+        Homey.set('country', country, function (err3) {
+          if (err3) return say(String(err3), true);
+          say(Homey.__('settings.saved') || 'Saved.');
+        });
+      });
+    });
+  }
+
+  function onHomeyReady(Homey) {
+    translate('intro', 'settings.intro');
+    translate('legend-cloud', 'settings.cloud');
+    translate('legend-cameras', 'settings.cameras');
+    translate('label-poll', 'settings.poll');
+    translate('hint-poll', 'settings.poll_hint');
+    translate('label-country', 'settings.country');
+    translate('hint-country', 'settings.country_hint');
+    translate('label-sessions', 'settings.sessions');
+    translate('hint-sessions', 'settings.sessions_hint');
+    translate('save', 'settings.save');
+
+    Homey.get('pollMs', function (err, value) {
+      var ms = typeof value === 'number' ? value : DEFAULTS.pollMinutes * 60000;
+      document.getElementById('pollMinutes').value = String(Math.round(ms / 60000));
+    });
+    Homey.get('maxSessions', function (err, value) {
+      document.getElementById('maxSessions').value = String(value || DEFAULTS.maxSessions);
+    });
+
+    // The country list comes from a setting the app refreshes at startup, NOT from an app API:
+    // Homey Cloud does not allow api.js, and this app ships for both platforms. It is the same list
+    // the pair view uses — eufy's own region file, with the offline snapshot behind it — so the two
+    // places a country is chosen cannot disagree.
+    Homey.get('countryList', function (listErr, list) {
+      Homey.get('country', function (selErr, selected) {
+        var select = document.getElementById('country');
+        var countries = Array.isArray(list) && list.length ? list : [{ id: 'US', label: 'United States' }];
+        countries.forEach(function (country) {
+          var option = document.createElement('option');
+          option.value = country.id;
+          option.textContent = country.label;
+          if (country.id === (selected || DEFAULTS.country)) option.selected = true;
+          select.appendChild(option);
+        });
+      });
+    });
+
+    document.getElementById('save').addEventListener('click', save);
+    Homey.ready();
+  }
+</script>

@@ -32,8 +32,16 @@ export interface CameraSource {
     onEnd: () => void;
     onError: (err: unknown) => void;
   }): Promise<() => Promise<void> | void>;
-  /** A still, for `/snapshot/<sn>.jpg`. */
-  snapshot?(): Promise<Buffer>;
+  /**
+   * The retained push thumbnail. Free — no network, P2P or transcoding — so it is what a polling
+   * caller like a dashboard widget gets.
+   */
+  snapshotStored?(): Promise<Buffer>;
+  /**
+   * A fresh still from a short live burst. Opens a media session and costs battery, so it is only
+   * served when explicitly asked for with `?fresh=1`.
+   */
+  snapshotLive?(): Promise<Buffer>;
 }
 
 export interface MediaServerOptions {
@@ -158,9 +166,13 @@ export class MediaServer {
 
     if (route.kind === 'snapshot') {
       const source = this.opts.resolve(route.sn);
-      if (!source?.snapshot) return void res.writeHead(404).end();
+      // A dashboard polls forever. Defaulting to the live burst would wake a battery camera every
+      // refresh and flatten it in a day, so a fresh still has to be asked for.
+      const fresh = new URL(req.url ?? '/', 'http://localhost').searchParams.get('fresh') === '1';
+      const take = (fresh ? source?.snapshotLive : source?.snapshotStored) ?? source?.snapshotStored;
+      if (!take) return void res.writeHead(404).end();
       try {
-        const jpeg = await source.snapshot();
+        const jpeg = await take();
         res.writeHead(200, { 'content-type': 'image/jpeg', 'cache-control': 'no-store' });
         return void res.end(jpeg);
       } catch (err) {

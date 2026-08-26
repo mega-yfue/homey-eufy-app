@@ -1,0 +1,12 @@
+{
+  "name": { "en": "Guard mode" },
+  "height": 120,
+  "transparent": false,
+  "settings": [
+    { "id": "station", "type": "autocomplete", "title": { "en": "HomeBase" } }
+  ],
+  "api": {
+    "getMode": { "method": "GET", "path": "/" },
+    "setMode": { "method": "POST", "path": "/" }
+  }
+}

@@ -2015,6 +2015,71 @@
       "id": "vacuum"
     }
   ],
+  "widgets": {
+    "camera": {
+      "name": {
+        "en": "Camera"
+      },
+      "height": 220,
+      "transparent": false,
+      "settings": [
+        {
+          "id": "camera",
+          "type": "autocomplete",
+          "title": {
+            "en": "Camera"
+          }
+        },
+        {
+          "id": "refreshSeconds",
+          "type": "number",
+          "title": {
+            "en": "Refresh every"
+          },
+          "hint": {
+            "en": "Seconds between refreshes. The retained image costs the camera nothing."
+          },
+          "value": 60,
+          "min": 10,
+          "max": 900
+        }
+      ],
+      "api": {
+        "getCamera": {
+          "method": "GET",
+          "path": "/"
+        }
+      },
+      "id": "camera"
+    },
+    "guard": {
+      "name": {
+        "en": "Guard mode"
+      },
+      "height": 120,
+      "transparent": false,
+      "settings": [
+        {
+          "id": "station",
+          "type": "autocomplete",
+          "title": {
+            "en": "HomeBase"
+          }
+        }
+      ],
+      "api": {
+        "getMode": {
+          "method": "GET",
+          "path": "/"
+        },
+        "setMode": {
+          "method": "POST",
+          "path": "/"
+        }
+      },
+      "id": "guard"
+    }
+  },
   "capabilities": {
     "eufy_arming_armingmode": {
       "type": "enum",

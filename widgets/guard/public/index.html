@@ -1,0 +1,66 @@
+<style>
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, sans-serif; }
+  .wrap { display: flex; flex-direction: column; gap: 8px; padding: 12px; height: 100vh; box-sizing: border-box; }
+  .name { font-size: 13px; opacity: .7; }
+  .modes { display: flex; gap: 6px; flex: 1; }
+  button {
+    flex: 1; border: 0; border-radius: 8px; font-size: 13px; cursor: pointer;
+    background: rgba(127,127,127,.18); color: inherit;
+  }
+  button[aria-pressed='true'] { background: #2a6185; color: #fff; }
+  button:disabled { opacity: .5; cursor: default; }
+  .note { font-size: 12px; opacity: .7; }
+</style>
+
+<div class="wrap">
+  <div class="name" id="name">Pick a HomeBase in the widget settings.</div>
+  <div class="modes" id="modes" hidden>
+    <button type="button" data-mode="disarmed">Disarmed</button>
+    <button type="button" data-mode="partially_armed">Home</button>
+    <button type="button" data-mode="armed">Away</button>
+  </div>
+  <div class="note" id="note"></div>
+</div>
+
+<script type="text/javascript">
+  function onHomeyReady(Homey) {
+    var settings = Homey.getSettings();
+    var sn = settings.station && settings.station.id;
+    var modes = document.getElementById('modes');
+    var note = document.getElementById('note');
+    var buttons = [].slice.call(modes.querySelectorAll('button'));
+
+    if (!sn) return Homey.ready();
+    modes.hidden = false;
+
+    function paint(state) {
+      if (!state) return;
+      document.getElementById('name').textContent = state.name || '';
+      buttons.forEach(function (b) {
+        b.setAttribute('aria-pressed', String(b.dataset.mode === state.mode));
+      });
+    }
+
+    function refresh() {
+      Homey.api('GET', '/?sn=' + encodeURIComponent(sn))
+        .then(paint)
+        .catch(function (err) { note.textContent = String((err && err.message) || err); });
+    }
+
+    buttons.forEach(function (button) {
+      button.addEventListener('click', function () {
+        note.textContent = '';
+        buttons.forEach(function (b) { b.disabled = true; });
+        Homey.haptics && Homey.haptics('selection');
+        Homey.api('POST', '/', { sn: sn, mode: button.dataset.mode })
+          .then(refresh)
+          .catch(function (err) { note.textContent = String((err && err.message) || err); })
+          .then(function () { buttons.forEach(function (b) { b.disabled = false; }); });
+      });
+    });
+
+    refresh();
+    setInterval(refresh, 30000);
+    Homey.ready();
+  }
+</script>

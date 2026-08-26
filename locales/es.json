@@ -1,0 +1,29 @@
+{
+  "pair": {
+    "country_title": "¿Dónde está registrada tu cuenta eufy?",
+    "country_intro": "Elige el país en el que se registró tu cuenta eufy. eufy mantiene las cuentas en servidores regionales, así que debe coincidir o el inicio de sesión fallará.",
+    "country_label": "País",
+    "captcha_title": "Imagen de verificación",
+    "captcha_intro": "eufy pide una imagen de verificación. Escribe los caracteres que ves.",
+    "captcha_label": "Caracteres",
+    "submit": "Continuar"
+  },
+  "error": {
+    "not_signed_in": "No has iniciado sesión en eufy. Repara este dispositivo para volver a iniciar sesión.",
+    "sign_in_failed": "No se pudo iniciar sesión en eufy. Comprueba el correo, la contraseña y que el país coincida con la cuenta.",
+    "unreachable": "No se pudo contactar con este dispositivo."
+  },
+  "settings": {
+    "intro": "Estos ajustes se aplican a todos tus dispositivos eufy, porque la app usa una sola conexión y un solo servidor multimedia.",
+    "cloud": "Nube",
+    "cameras": "Cámaras",
+    "poll": "Intervalo de actualización",
+    "country": "País de la cuenta",
+    "sessions": "Cámaras en directo a la vez",
+    "save": "Guardar",
+    "saved": "Guardado.",
+    "poll_hint": "Minutes between cloud refreshes of slow-moving values like battery level. Motion, doorbell presses and locks arrive instantly regardless. 0 turns polling off.",
+    "country_hint": "Where your eufy account is registered. Changing this signs the app out; repair a device to sign in again.",
+    "sessions_hint": "Each live stream is a separate connection to the camera and costs memory on Homey."
+  }
+}

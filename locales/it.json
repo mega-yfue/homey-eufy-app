@@ -1,0 +1,29 @@
+{
+  "pair": {
+    "country_title": "Dov'è registrato il tuo account eufy?",
+    "country_intro": "Scegli il paese in cui è stato registrato il tuo account eufy. eufy tiene gli account su server regionali distinti: se non corrisponde, l'accesso non riuscirà.",
+    "country_label": "Paese",
+    "captcha_title": "Immagine di verifica",
+    "captcha_intro": "eufy richiede un'immagine di verifica. Digita i caratteri che vedi.",
+    "captcha_label": "Caratteri",
+    "submit": "Continua"
+  },
+  "error": {
+    "not_signed_in": "Non hai effettuato l'accesso a eufy. Ripara questo dispositivo per accedere di nuovo.",
+    "sign_in_failed": "Accesso a eufy non riuscito. Controlla e-mail, password e che il paese corrisponda all'account.",
+    "unreachable": "Impossibile raggiungere questo dispositivo."
+  },
+  "settings": {
+    "intro": "Queste impostazioni valgono per tutti i dispositivi eufy, perché l'app usa una sola connessione e un solo server multimediale.",
+    "cloud": "Cloud",
+    "cameras": "Telecamere",
+    "poll": "Intervallo di aggiornamento",
+    "country": "Paese dell'account",
+    "sessions": "Telecamere in diretta insieme",
+    "save": "Salva",
+    "saved": "Salvato.",
+    "poll_hint": "Minutes between cloud refreshes of slow-moving values like battery level. Motion, doorbell presses and locks arrive instantly regardless. 0 turns polling off.",
+    "country_hint": "Where your eufy account is registered. Changing this signs the app out; repair a device to sign in again.",
+    "sessions_hint": "Each live stream is a separate connection to the camera and costs memory on Homey."
+  }
+}

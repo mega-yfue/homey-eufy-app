@@ -139,11 +139,8 @@ export class EufyCameraDevice extends EufyDeviceBase {
           handle.stop?.();
         };
       },
-      snapshot: camera.snapshotLive
-        ? async () => (await camera.snapshotLive!()).jpeg
-        : camera.snapshotStored
-          ? async () => camera.snapshotStored!()
-          : undefined,
+      snapshotStored: camera.snapshotStored ? async () => camera.snapshotStored!() : undefined,
+      snapshotLive: camera.snapshotLive ? async () => (await camera.snapshotLive!()).jpeg : undefined,
     };
   }
 }

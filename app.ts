@@ -12,10 +12,26 @@ import { Session, AuthState, type SessionHost } from './lib/session.js';
 import { Registry } from './lib/registry.js';
 import { MediaServer, type CameraSource } from './lib/media-server.js';
 import { isCloud } from './lib/platform.js';
+import { fetchRegions } from './lib/region.js';
 
 /** What the media server needs of a paired device. Implemented only by the camera tiles. */
 interface CameraCapable {
   cameraSource(): CameraSource | undefined;
+}
+
+/**
+ * `homey.dashboards` is not in `homey-apps-sdk-v3-types@0.3.12` though it exists at runtime.
+ * Declared here rather than cast at the call site, so there is one place to delete when the types
+ * catch up — the same treatment `homey.videos` gets in `lib/camera-device.ts`.
+ */
+interface WidgetHandle {
+  registerSettingAutocompleteListener(
+    setting: string,
+    listener: (query: string) => Promise<{ id: string; name: string }[]>,
+  ): void;
+}
+interface ManagerDashboards {
+  getWidget(id: string): WidgetHandle;
 }
 
 /** How often to re-read slow cloud state. The SDK default; exposed because it is worth tuning. */
@@ -49,7 +65,64 @@ export class EufyApp extends Homey.App {
     }
 
     await this.startMedia();
+    this.cacheCountryList().catch((err: unknown) => this.error('[app] country list', err));
+    this.registerWidgets();
     this.log('Eufy app initialised');
+  }
+
+  /**
+   * Let the widgets pick a device.
+   *
+   * An autocomplete rather than Homey's `devices` picker, because that hands back a Homey device id
+   * and resolving one needs the Web API — which Homey Cloud does not allow. An autocomplete lets the
+   * id BE the serial, which the registry is already keyed by, so nothing has to translate.
+   */
+  private registerWidgets(): void {
+    const dashboards = (this.homey as unknown as { dashboards?: ManagerDashboards }).dashboards;
+    if (!dashboards) {
+      this.log('this Homey has no dashboards manager; widgets not registered');
+      return;
+    }
+
+    const pick = (drivers: string[]) => async (query: string) => {
+      const wanted = query.trim().toLowerCase();
+      const out: { id: string; name: string }[] = [];
+      for (const id of drivers) {
+        let driver;
+        try {
+          driver = this.homey.drivers.getDriver(id);
+        } catch {
+          continue; // a driver with nothing paired
+        }
+        for (const device of driver.getDevices()) {
+          const sn = (device.getData() as { sn?: string }).sn;
+          const name = device.getName();
+          if (!sn) continue;
+          if (!wanted || name.toLowerCase().includes(wanted)) out.push({ id: sn, name });
+        }
+      }
+      return out;
+    };
+
+    try {
+      dashboards.getWidget('camera').registerSettingAutocompleteListener('camera', pick(['camera', 'doorbell']));
+      dashboards.getWidget('guard').registerSettingAutocompleteListener('station', pick(['station']));
+    } catch (err) {
+      this.error('[app] could not register widget pickers', err);
+    }
+  }
+
+  /**
+   * Cache eufy's country list into settings for the settings page to read.
+   *
+   * Not an app API: Homey Cloud does not allow `api.js`, and this app ships for both platforms. The
+   * settings page therefore reads a setting rather than calling the app, and this keeps that setting
+   * fresh from the same source the pair view uses.
+   */
+  private async cacheCountryList(): Promise<void> {
+    const { countries, source } = await fetchRegions();
+    this.homey.settings.set('countryList', countries);
+    if (source === 'fallback') this.log('[app] eufy region list unavailable — cached the built-in one');
   }
 
   /**
@@ -65,6 +138,7 @@ export class EufyApp extends Homey.App {
       resolve: (sn) => (this.registry.get(sn) as Partial<CameraCapable> | undefined)?.cameraSource?.(),
       log: (...args) => this.log(...args),
       error: (...args) => this.error(...args),
+      maxSessions: this.streamLimit(),
     });
     try {
       await this.media.listen(0);
@@ -72,6 +146,20 @@ export class EufyApp extends Homey.App {
       this.error('[app] media server could not start; live video unavailable', err);
       this.media = undefined;
     }
+  }
+
+  /** Where the widget fetches this camera's retained thumbnail. */
+  async snapshotUrlFor(sn: string): Promise<string> {
+    if (!this.media) throw new Error('media server is not running');
+    const port = this.media.address();
+    const host = isCloud(this.homey) ? '127.0.0.1' : (await this.homey.cloud.getLocalAddress()).split(':')[0];
+    return `http://${host}:${port}/snapshot/${sn}.jpg`;
+  }
+
+  /** How many cameras may stream at once, from settings. Clamped: each session costs real memory. */
+  private streamLimit(): number {
+    const configured = Number(this.homey.settings.get('maxSessions'));
+    return Number.isFinite(configured) ? Math.min(6, Math.max(1, Math.round(configured))) : 2;
   }
 
   /**
