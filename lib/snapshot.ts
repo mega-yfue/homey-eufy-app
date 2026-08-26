@@ -15,6 +15,9 @@
  * Measured on the reference clips in `test/`: ~45 ms to construct the decoder, ~280 ms for the first
  * decode (asm.js warm-up) then 2–4 ms, ~6 ms for the colour conversion and ~70 ms for the JPEG. Around
  * 400 ms cold and 80 ms warm for a 560×304 frame — comfortably inside what a snapshot may cost.
+ *
+ * `tools/probe-snapshot.ts` runs this against a real account without a Homey, and `--save` writes the
+ * JPEGs out — the only way to tell a correct decode from a plausible-looking wrong one.
  */
 
 import { createRequire } from 'node:module';

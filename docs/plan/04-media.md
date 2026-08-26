@@ -208,7 +208,12 @@ inverse transform, deblocking, then YUV→RGB→JPEG. Three ways to avoid shippi
    Which eufy's cameras encode is still unmeasured — the SDK parses parameter sets only to re-prepend
    them, and the SPS bytes in its tests are synthetic stubs. It no longer has to be measured up front:
    the first snapshot on each camera finds out and logs which decoder served it.
-   `tools/probe-video-profile.ts` answers the same question ahead of time against a live account.
+
+   **`tools/probe-snapshot.ts` answers it in one command, without installing anything on a Homey.**
+   It runs the same `lib/snapshot.ts` the app runs, so a picture there means a picture here, and prints
+   one line per camera — what it encodes, whether the decode worked, and how long it took. `--save DIR`
+   writes the JPEGs, which is the only way to tell a correct decode from a plausible-looking wrong one;
+   nothing is written without it, because these are pictures of someone's home.
 
    If it turns out every camera is High/CABAC, Broadway earns nothing and the next step is an
    openh264-class WASM decoder (~1–3 MB) behind the same gate. If some are Baseline, those cameras
