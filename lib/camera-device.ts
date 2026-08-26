@@ -1,0 +1,147 @@
+/**
+ * The camera half of a device: a still image, and a live stream.
+ *
+ * Shared by the `camera` and `doorbell` tiles, which differ only in Homey device class and in the
+ * doorbell's own events.
+ *
+ * Two images, as the old app had and users expect:
+ *   - **Event** — the last push thumbnail. `snapshotStored()` does no network, P2P or transcoding, so
+ *     it is free and works on any platform.
+ *   - **Snapshot** — a fresh still from a short live burst. Costs a media session and needs `ffmpeg`,
+ *     so it is only installed when the SDK actually bound it.
+ */
+
+import type { Device as EufyDevice } from '@mega-yfue/eufy-sdk';
+import { EufyDeviceBase } from './device-base.js';
+import type { CameraSource } from './media-server.js';
+
+/**
+ * `homey.videos` is not in `homey-apps-sdk-v3-types@0.3.12`, though it exists at runtime — the old
+ * app uses `createVideoRTSP()` in production. Declared here rather than cast at the call site so
+ * there is one place to delete when the types catch up.
+ */
+interface VideoHandle {
+  registerVideoUrlListener(listener: () => Promise<{ url: string }>): void;
+}
+interface ManagerVideos {
+  createVideoHLS(): Promise<VideoHandle>;
+}
+
+/** The camera methods the SDK binds, when it binds them. All are optional by contract. */
+interface CameraActions {
+  snapshotStored?(): Promise<Buffer>;
+  snapshotLive?(opts?: Record<string, unknown>): Promise<{ jpeg: Buffer }>;
+  recordFragments?(opts?: Record<string, unknown>): AsyncIterable<unknown> & { stop?: () => unknown };
+}
+
+export class EufyCameraDevice extends EufyDeviceBase {
+  override async connect(): Promise<void> {
+    await super.connect();
+    if (!this.dev) return;
+    await this.setupImages();
+    await this.setupVideo();
+  }
+
+  private camera(): CameraActions | undefined {
+    return (this.dev as (EufyDevice & { camera?: () => CameraActions | undefined }) | undefined)?.camera?.();
+  }
+
+  /**
+   * Register the event and snapshot images.
+   *
+   * Each is installed only when the SDK bound the method behind it — a camera whose snapshot wire is
+   * unverified, or a host with no `ffmpeg`, simply has no Snapshot image rather than one that always
+   * fails.
+   */
+  private async setupImages(): Promise<void> {
+    const camera = this.camera();
+    if (!camera) return;
+
+    if (camera.snapshotStored && !this.eventImage) {
+      this.eventImage = await this.registerImage('event', 'Event', () => camera.snapshotStored!());
+    }
+    if (camera.snapshotLive && !this.snapshotImage) {
+      this.snapshotImage = await this.registerImage('snapshot', 'Snapshot', async () =>
+        (await camera.snapshotLive!()).jpeg,
+      );
+    }
+  }
+
+  private eventImage?: unknown;
+  private snapshotImage?: unknown;
+
+  /** Create a Homey image backed by a Buffer producer, and attach it to this device. */
+  private async registerImage(id: string, title: string, produce: () => Promise<Buffer>): Promise<unknown> {
+    const image = await this.homey.images.createImage();
+    image.setStream(async (stream: NodeJS.WritableStream) => {
+      stream.end(await produce());
+    });
+    await this.setCameraImage(id, title, image);
+    return image;
+  }
+
+  /**
+   * Hand Homey the URL of this camera's HLS playlist.
+   *
+   * The URL is resolved per request rather than once, because the media server's port is only known
+   * after it binds and Homey's own address can change. Fetching that URL is what opens the camera —
+   * see `media-server.ts`.
+   */
+  private async setupVideo(): Promise<void> {
+    if (!this.camera()?.recordFragments) return;
+    const videos = (this.homey as unknown as { videos?: ManagerVideos }).videos;
+    if (!videos) {
+      this.log('this Homey has no video support; live stream not registered');
+      return;
+    }
+
+    try {
+      const video = await videos.createVideoHLS();
+      video.registerVideoUrlListener(async () => ({ url: await this.eufyApp.mediaUrlFor(this.sn) }));
+      await (this as unknown as { setCameraVideo(id: string, title: string, v: unknown): Promise<void> })
+        .setCameraVideo('live', 'Live', video);
+    } catch (err) {
+      this.error('could not register live video', err);
+    }
+  }
+
+  /** What the media server needs to serve this camera. */
+  cameraSource(): CameraSource | undefined {
+    const camera = this.camera();
+    if (!camera?.recordFragments) return undefined;
+
+    return {
+      open: async ({ onInit, onFragment, onError }) => {
+        const handle = camera.recordFragments!();
+        // Drained in the background: the server wants the session open, not the first fragment.
+        void (async () => {
+          try {
+            let first = true;
+            for await (const chunk of handle) {
+              const { data, duration } = chunk as { data?: Buffer; duration?: number };
+              if (!data) continue;
+              if (first) {
+                onInit(data);
+                first = false;
+                continue;
+              }
+              onFragment(data, duration ?? 0);
+            }
+          } catch (err) {
+            onError(err);
+          }
+        })();
+        return () => {
+          handle.stop?.();
+        };
+      },
+      snapshot: camera.snapshotLive
+        ? async () => (await camera.snapshotLive!()).jpeg
+        : camera.snapshotStored
+          ? async () => camera.snapshotStored!()
+          : undefined,
+    };
+  }
+}
+
+export default EufyCameraDevice;

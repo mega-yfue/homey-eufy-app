@@ -10,6 +10,13 @@ import path from 'node:path';
 import type { EufyMega } from '@mega-yfue/eufy-sdk';
 import { Session, AuthState, type SessionHost } from './lib/session.js';
 import { Registry } from './lib/registry.js';
+import { MediaServer, type CameraSource } from './lib/media-server.js';
+import { isCloud } from './lib/platform.js';
+
+/** What the media server needs of a paired device. Implemented only by the camera tiles. */
+interface CameraCapable {
+  cameraSource(): CameraSource | undefined;
+}
 
 /** How often to re-read slow cloud state. The SDK default; exposed because it is worth tuning. */
 const DEFAULT_POLL_MS = 600_000;
@@ -17,6 +24,8 @@ const DEFAULT_POLL_MS = 600_000;
 export class EufyApp extends Homey.App {
   registry!: Registry;
   session!: Session;
+  /** One HTTP listener for every camera — see lib/media-server.ts for why it is not one per device. */
+  media?: MediaServer;
 
   override async onInit(): Promise<void> {
     this.registry = new Registry(this);
@@ -39,7 +48,44 @@ export class EufyApp extends Homey.App {
       this.log('no credentials yet — pair a device to sign in');
     }
 
+    await this.startMedia();
     this.log('Eufy app initialised');
+  }
+
+  /**
+   * Start the media listener.
+   *
+   * Failure is not fatal: everything except live video keeps working, and a camera that cannot stream
+   * is far better than an app that will not start.
+   */
+  private async startMedia(): Promise<void> {
+    this.media = new MediaServer({
+      // Only a camera device implements `cameraSource`; every other paired device resolves to
+      // undefined, which the server answers as "not a camera" rather than opening anything.
+      resolve: (sn) => (this.registry.get(sn) as Partial<CameraCapable> | undefined)?.cameraSource?.(),
+      log: (...args) => this.log(...args),
+      error: (...args) => this.error(...args),
+    });
+    try {
+      await this.media.listen(0);
+    } catch (err) {
+      this.error('[app] media server could not start; live video unavailable', err);
+      this.media = undefined;
+    }
+  }
+
+  /**
+   * The URL Homey should fetch this camera's playlist from.
+   *
+   * On Homey Pro the fetch comes from elsewhere on the network, so the URL is built from Homey's own
+   * LAN address. On Homey Cloud there is no LAN address and the fetch happens inside the same
+   * sandbox, so loopback is the honest answer — see lib/platform.ts.
+   */
+  async mediaUrlFor(sn: string): Promise<string> {
+    if (!this.media) throw new Error('media server is not running');
+    const port = this.media.address();
+    const host = isCloud(this.homey) ? '127.0.0.1' : (await this.homey.cloud.getLocalAddress()).split(':')[0];
+    return `http://${host}:${port}/live/${sn}/index.m3u8`;
   }
 
   /** The live SDK client, or `undefined` before a successful login. */

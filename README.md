@@ -76,9 +76,11 @@ in the middle — the app holds the SDK client itself.
 | `tools/sync-pair-views.ts` | mirrors those into the repair tree, which Compose looks up separately |
 | `lib/region.ts` | the account's country — fetched live from eufy's region file, with an offline capture |
 | `lib/platform.ts` | Pro vs Cloud, and how the media endpoint is addressed on each |
+| `lib/hls.ts` + `lib/media-server.ts` | live video: one HTTP listener, HLS per camera, idle teardown |
+| `lib/camera-device.ts` | the event and snapshot images, and the live-stream registration |
 | `drivers/*` | nine tiles, each a compose file and a one-line predicate |
 
-Not built yet: media (snapshots and live video), Flow cards, widgets, app settings.
+Not built yet: Flow conditions and action cards, widgets, app settings. Nothing has run against real hardware.
 
 ## The plan
 

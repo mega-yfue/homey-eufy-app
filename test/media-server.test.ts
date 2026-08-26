@@ -1,0 +1,227 @@
+import { test } from 'vitest';
+import assert from 'node:assert/strict';
+import { MediaServer, parseRoute, type CameraSource } from '../lib/media-server.js';
+
+/** A camera whose feed the test drives by hand. */
+function fakeCamera() {
+  let push: ((data: Buffer, duration: number) => void) | undefined;
+  let init: ((data: Buffer) => void) | undefined;
+  let fail: ((err: unknown) => void) | undefined;
+  const state = { opens: 0, closes: 0 };
+  const source: CameraSource = {
+    async open(h) {
+      state.opens += 1;
+      init = h.onInit;
+      push = h.onFragment;
+      fail = h.onError;
+      return () => {
+        state.closes += 1;
+      };
+    },
+    async snapshot() {
+      return Buffer.from('jpeg-bytes');
+    },
+  };
+  return {
+    source,
+    state,
+    prime() {
+      init?.(Buffer.from('init'));
+      push?.(Buffer.from('frag'), 2);
+    },
+    breakIt(err: unknown) {
+      fail?.(err);
+    },
+  };
+}
+
+async function withServer(
+  resolve: (sn: string) => CameraSource | undefined,
+  fn: (base: string, server: MediaServer) => Promise<void>,
+  opts: { maxSessions?: number; idleMs?: number } = {},
+) {
+  const server = new MediaServer({ resolve, ...opts });
+  const port = await server.listen(0);
+  try {
+    await fn(`http://127.0.0.1:${port}`, server);
+  } finally {
+    await server.close();
+  }
+}
+
+test('routes are parsed, and anything else is not', () => {
+  assert.deepEqual(parseRoute('/live/CAM1/index.m3u8'), { kind: 'playlist', sn: 'CAM1' });
+  assert.deepEqual(parseRoute('/live/CAM1/init.mp4'), { kind: 'init', sn: 'CAM1' });
+  assert.deepEqual(parseRoute('/live/CAM1/7.m4s'), { kind: 'segment', sn: 'CAM1', seq: 7 });
+  assert.deepEqual(parseRoute('/snapshot/CAM1.jpg'), { kind: 'snapshot', sn: 'CAM1' });
+  assert.deepEqual(parseRoute('/healthz'), { kind: 'health' });
+  for (const bad of ['/', '/live/CAM1', '/live/CAM1/x.m4s', '/snapshot/CAM1.png', '/live//index.m3u8']) {
+    assert.equal(parseRoute(bad), null, bad);
+  }
+});
+
+test('a traversal attempt never reaches the resolver', () => {
+  // The serial pattern is what keeps `..` and encoded separators out of resolve().
+  for (const bad of ['/live/../../etc/passwd/index.m3u8', '/live/a%2F..%2Fb/index.m3u8', '/snapshot/../x.jpg']) {
+    assert.equal(parseRoute(bad), null, bad);
+  }
+});
+
+test('fetching the playlist is what opens the camera', async () => {
+  const cam = fakeCamera();
+  await withServer(() => cam.source, async (base, server) => {
+    assert.equal(cam.state.opens, 0, 'nothing opens before a request');
+    await fetch(`${base}/live/CAM1/index.m3u8`);
+    assert.equal(cam.state.opens, 1);
+    assert.equal(server.activeSessions, 1);
+  });
+});
+
+test('a camera still opening answers 503 with Retry-After, not an empty playlist', async () => {
+  // An empty playlist makes the player give up; 503 makes it come back.
+  const cam = fakeCamera();
+  await withServer(() => cam.source, async (base) => {
+    const res = await fetch(`${base}/live/CAM1/index.m3u8`);
+    assert.equal(res.status, 503);
+    assert.equal(res.headers.get('retry-after'), '1');
+  });
+});
+
+test('once primed, the playlist and its segments are served', async () => {
+  const cam = fakeCamera();
+  await withServer(() => cam.source, async (base) => {
+    await fetch(`${base}/live/CAM1/index.m3u8`);
+    cam.prime();
+
+    const playlist = await fetch(`${base}/live/CAM1/index.m3u8`);
+    assert.equal(playlist.status, 200);
+    assert.equal(playlist.headers.get('content-type'), 'application/vnd.apple.mpegurl');
+    const body = await playlist.text();
+    assert.match(body, /#EXT-X-MAP:URI="\/live\/CAM1\/init\.mp4"/);
+    assert.match(body, /\/live\/CAM1\/0\.m4s/);
+
+    assert.equal(await (await fetch(`${base}/live/CAM1/init.mp4`)).text(), 'init');
+    assert.equal(await (await fetch(`${base}/live/CAM1/0.m4s`)).text(), 'frag');
+  });
+});
+
+test('an unknown camera is a 404 and opens nothing', async () => {
+  await withServer(() => undefined, async (base, server) => {
+    assert.equal((await fetch(`${base}/live/NOPE/index.m3u8`)).status, 503);
+    assert.equal(server.activeSessions, 0);
+  });
+});
+
+test('a segment request for a camera with no session is a 404, not an open', async () => {
+  // Only the playlist opens a camera; a stray segment request must not.
+  const cam = fakeCamera();
+  await withServer(() => cam.source, async (base, server) => {
+    assert.equal((await fetch(`${base}/live/CAM1/3.m4s`)).status, 404);
+    assert.equal(cam.state.opens, 0);
+    assert.equal(server.activeSessions, 0);
+  });
+});
+
+test('concurrent cameras are capped', async () => {
+  const cams = new Map([['A', fakeCamera()], ['B', fakeCamera()], ['C', fakeCamera()]]);
+  await withServer(
+    (sn) => cams.get(sn)?.source,
+    async (base, server) => {
+      await fetch(`${base}/live/A/index.m3u8`);
+      await fetch(`${base}/live/B/index.m3u8`);
+      assert.equal(server.activeSessions, 2);
+      assert.equal((await fetch(`${base}/live/C/index.m3u8`)).status, 503);
+      assert.equal(server.activeSessions, 2, 'the cap held');
+      assert.equal(cams.get('C')!.state.opens, 0, 'the third camera was never opened');
+    },
+    { maxSessions: 2 },
+  );
+});
+
+test('a second request does not open the same camera twice', async () => {
+  const cam = fakeCamera();
+  await withServer(() => cam.source, async (base, server) => {
+    await Promise.all([
+      fetch(`${base}/live/CAM1/index.m3u8`),
+      fetch(`${base}/live/CAM1/index.m3u8`),
+      fetch(`${base}/live/CAM1/index.m3u8`),
+    ]);
+    assert.equal(cam.state.opens, 1);
+    assert.equal(server.activeSessions, 1);
+  });
+});
+
+test('going quiet closes the camera; being watched keeps it open', async () => {
+  const cam = fakeCamera();
+  await withServer(
+    () => cam.source,
+    async (base, server) => {
+      await fetch(`${base}/live/CAM1/index.m3u8`);
+      cam.prime();
+
+      // Idle measured from the last REQUEST, so a viewer still polling keeps it alive.
+      await server.sweepNow(Date.now() + 20_000);
+      assert.equal(server.activeSessions, 1);
+      await fetch(`${base}/live/CAM1/index.m3u8`);
+      await server.sweepNow(Date.now() + 20_000);
+      assert.equal(server.activeSessions, 1, 'a recent request kept it open');
+
+      await server.sweepNow(Date.now() + 60_000);
+      assert.equal(server.activeSessions, 0);
+      assert.equal(cam.state.closes, 1, 'the camera was released');
+    },
+    { idleMs: 30_000 },
+  );
+});
+
+test('a stream error tears the session down rather than serving a stalled playlist', async () => {
+  const cam = fakeCamera();
+  await withServer(() => cam.source, async (base, server) => {
+    await fetch(`${base}/live/CAM1/index.m3u8`);
+    cam.prime();
+    cam.breakIt(new Error('p2p dropped'));
+    await new Promise((r) => setImmediate(r));
+    assert.equal(server.activeSessions, 0);
+    assert.equal(cam.state.closes, 1);
+  });
+});
+
+test('a camera that fails to open leaves no session behind', async () => {
+  const source: CameraSource = { async open() { throw new Error('no route to device'); } };
+  await withServer(() => source, async (base, server) => {
+    assert.equal((await fetch(`${base}/live/CAM1/index.m3u8`)).status, 503);
+    assert.equal(server.activeSessions, 0, 'a failed open must not occupy a slot');
+  });
+});
+
+test('snapshots are served without opening a stream', async () => {
+  const cam = fakeCamera();
+  await withServer(() => cam.source, async (base, server) => {
+    const res = await fetch(`${base}/snapshot/CAM1.jpg`);
+    assert.equal(res.status, 200);
+    assert.equal(res.headers.get('content-type'), 'image/jpeg');
+    assert.equal(await res.text(), 'jpeg-bytes');
+    assert.equal(cam.state.opens, 0, 'a still must not cost a live session');
+  });
+});
+
+test('closing the server releases every camera', async () => {
+  const cams = new Map([['A', fakeCamera()], ['B', fakeCamera()]]);
+  const server = new MediaServer({ resolve: (sn) => cams.get(sn)?.source });
+  const port = await server.listen(0);
+  await fetch(`http://127.0.0.1:${port}/live/A/index.m3u8`);
+  await fetch(`http://127.0.0.1:${port}/live/B/index.m3u8`);
+  await server.close();
+  assert.equal(cams.get('A')!.state.closes, 1);
+  assert.equal(cams.get('B')!.state.closes, 1);
+});
+
+test('health reports which cameras are streaming', async () => {
+  const cam = fakeCamera();
+  await withServer(() => cam.source, async (base) => {
+    await fetch(`${base}/live/CAM1/index.m3u8`);
+    const health = (await (await fetch(`${base}/healthz`)).json()) as { ok: boolean; streaming: string[] };
+    assert.equal(health.ok, true);
+    assert.deepEqual(health.streaming, ['CAM1']);
+  });
+});

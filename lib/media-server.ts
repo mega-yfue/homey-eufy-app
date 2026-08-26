@@ -1,0 +1,265 @@
+/**
+ * One HTTP listener serving live HLS and snapshots for every camera.
+ *
+ * One server, not one per camera: Homey Pro is memory-constrained and a listener per device is the
+ * kind of thing that shows up as an app restart three weeks later.
+ *
+ * **Fetching the playlist is what starts the camera; going quiet is what stops it.** There is no
+ * "streaming" flag to drift out of sync with reality — the same model `ha-eufy-sdk-bridge` settled
+ * on. A session opens on the first playlist request and closes when nothing has asked for a segment
+ * for `idleMs`, which is measured from the last REQUEST rather than from a timer started at open, so
+ * a viewer who keeps watching keeps the camera awake and one who closes the tab does not.
+ */
+
+import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
+import { HlsWindow } from './hls.js';
+
+/** What the app supplies per camera; the server never touches the SDK itself. */
+export interface CameraSource {
+  /**
+   * Open the fragment feed. Each fragment is handed to `onFragment`; the returned function stops it
+   * and releases the camera. The app wires this to the SDK's `recordFragments()`.
+   */
+  open(handlers: {
+    onInit: (data: Buffer) => void;
+    onFragment: (data: Buffer, duration: number) => void;
+    onError: (err: unknown) => void;
+  }): Promise<() => Promise<void> | void>;
+  /** A still, for `/snapshot/<sn>.jpg`. */
+  snapshot?(): Promise<Buffer>;
+}
+
+export interface MediaServerOptions {
+  /** Resolve a serial to its source, or `undefined` when the device is not paired or not a camera. */
+  resolve(sn: string): CameraSource | undefined;
+  log?: (...args: unknown[]) => void;
+  error?: (...args: unknown[]) => void;
+  /** Idle window before a session is torn down. Default 30s — two or three missed segment polls. */
+  idleMs?: number;
+  /**
+   * Most cameras streaming at once. A hard cap because each open session is a P2P session and a
+   * muxer; the alternative is discovering the limit as an out-of-memory restart.
+   */
+  maxSessions?: number;
+  /** Fragments retained per camera. */
+  capacity?: number;
+}
+
+const DEFAULT_IDLE_MS = 30_000;
+const DEFAULT_MAX_SESSIONS = 2;
+
+interface Session {
+  window: HlsWindow;
+  close: () => Promise<void> | void;
+  lastRequestAt: number;
+}
+
+/** Route parse result. Exported for tests — URL shapes are worth pinning. */
+export type Route =
+  | { kind: 'playlist'; sn: string }
+  | { kind: 'init'; sn: string }
+  | { kind: 'segment'; sn: string; seq: number }
+  | { kind: 'snapshot'; sn: string }
+  | { kind: 'health' }
+  | null;
+
+/**
+ * Parse a request path.
+ *
+ * A serial is restricted to the characters a serial actually uses, which also keeps `..` and encoded
+ * separators out of anything that reaches `resolve()`.
+ */
+export function parseRoute(pathname: string): Route {
+  if (pathname === '/healthz') return { kind: 'health' };
+  const sn = '([A-Za-z0-9_-]{1,64})';
+  let m = new RegExp(`^/live/${sn}/index\\.m3u8$`).exec(pathname);
+  if (m?.[1]) return { kind: 'playlist', sn: m[1] };
+  m = new RegExp(`^/live/${sn}/init\\.mp4$`).exec(pathname);
+  if (m?.[1]) return { kind: 'init', sn: m[1] };
+  m = new RegExp(`^/live/${sn}/(\\d{1,10})\\.m4s$`).exec(pathname);
+  if (m?.[1] && m[2]) return { kind: 'segment', sn: m[1], seq: Number(m[2]) };
+  m = new RegExp(`^/snapshot/${sn}\\.jpg$`).exec(pathname);
+  if (m?.[1]) return { kind: 'snapshot', sn: m[1] };
+  return null;
+}
+
+export class MediaServer {
+  private readonly opts: Required<Pick<MediaServerOptions, 'idleMs' | 'maxSessions' | 'capacity'>> &
+    MediaServerOptions;
+  private readonly sessions = new Map<string, Session>();
+  private server?: Server;
+  private sweeper?: ReturnType<typeof setInterval>;
+
+  constructor(options: MediaServerOptions) {
+    this.opts = {
+      idleMs: options.idleMs ?? DEFAULT_IDLE_MS,
+      maxSessions: options.maxSessions ?? DEFAULT_MAX_SESSIONS,
+      capacity: options.capacity ?? 4,
+      ...options,
+    };
+  }
+
+  private log(...args: unknown[]): void {
+    this.opts.log?.('[media]', ...args);
+  }
+
+  private reportError(...args: unknown[]): void {
+    this.opts.error?.('[media]', ...args);
+  }
+
+  /** Start listening. `port: 0` picks a free one, which is what tests use. */
+  async listen(port = 0): Promise<number> {
+    if (this.server) return this.address();
+    const server = createServer((req, res) => {
+      this.handle(req, res).catch((err: unknown) => {
+        this.reportError('handler failed', err);
+        if (!res.headersSent) res.writeHead(500);
+        res.end();
+      });
+    });
+    await new Promise<void>((resolve, reject) => {
+      server.once('error', reject);
+      server.listen(port, '0.0.0.0', () => resolve());
+    });
+    this.server = server;
+    // Sessions are closed by a sweep rather than a per-session timer, so one timer covers every
+    // camera and nothing is left armed after a session is gone.
+    this.sweeper = setInterval(() => void this.sweep(), Math.max(1000, Math.floor(this.opts.idleMs / 3)));
+    this.sweeper.unref?.();
+    this.log('listening on', this.address());
+    return this.address();
+  }
+
+  address(): number {
+    const addr = this.server?.address();
+    return typeof addr === 'object' && addr ? addr.port : 0;
+  }
+
+  /** The number of cameras streaming right now. */
+  get activeSessions(): number {
+    return this.sessions.size;
+  }
+
+  private async handle(req: IncomingMessage, res: ServerResponse): Promise<void> {
+    const route = parseRoute(new URL(req.url ?? '/', 'http://localhost').pathname);
+    if (!route) return void res.writeHead(404).end();
+
+    if (route.kind === 'health') {
+      res.writeHead(200, { 'content-type': 'application/json' });
+      return void res.end(JSON.stringify({ ok: true, streaming: [...this.sessions.keys()] }));
+    }
+
+    if (route.kind === 'snapshot') {
+      const source = this.opts.resolve(route.sn);
+      if (!source?.snapshot) return void res.writeHead(404).end();
+      try {
+        const jpeg = await source.snapshot();
+        res.writeHead(200, { 'content-type': 'image/jpeg', 'cache-control': 'no-store' });
+        return void res.end(jpeg);
+      } catch (err) {
+        this.reportError('snapshot', route.sn, err);
+        return void res.writeHead(503).end();
+      }
+    }
+
+    const session = route.kind === 'playlist' ? await this.openOrTouch(route.sn) : this.touch(route.sn);
+    if (!session) return void res.writeHead(route.kind === 'playlist' ? 503 : 404).end();
+
+    if (route.kind === 'playlist') {
+      if (!session.window.ready) {
+        // The camera is opening. 503 + Retry-After is the honest answer; an empty playlist would
+        // make the player give up.
+        res.writeHead(503, { 'retry-after': '1' });
+        return void res.end();
+      }
+      res.writeHead(200, { 'content-type': 'application/vnd.apple.mpegurl', 'cache-control': 'no-store' });
+      return void res.end(session.window.playlist(`/live/${route.sn}`));
+    }
+
+    const body = route.kind === 'init' ? session.window.init : session.window.get(route.seq)?.data;
+    if (!body) return void res.writeHead(404).end();
+    res.writeHead(200, { 'content-type': 'video/mp4', 'cache-control': 'no-store' });
+    res.end(body);
+  }
+
+  /** Mark a session as still wanted. Returns it, or `undefined` when there is none. */
+  private touch(sn: string): Session | undefined {
+    const session = this.sessions.get(sn);
+    if (session) session.lastRequestAt = Date.now();
+    return session;
+  }
+
+  /** The playlist request is what opens a camera. */
+  private async openOrTouch(sn: string): Promise<Session | undefined> {
+    const existing = this.touch(sn);
+    if (existing) return existing;
+
+    const source = this.opts.resolve(sn);
+    if (!source) return undefined;
+    if (this.sessions.size >= this.opts.maxSessions) {
+      this.reportError(`refusing ${sn}: already streaming ${this.sessions.size} camera(s)`);
+      return undefined;
+    }
+
+    const window = new HlsWindow({ capacity: this.opts.capacity });
+    // Registered BEFORE opening so a concurrent request cannot open the same camera twice, and so
+    // the cap counts an in-flight open.
+    const session: Session = { window, close: () => {}, lastRequestAt: Date.now() };
+    this.sessions.set(sn, session);
+
+    try {
+      session.close = await source.open({
+        onInit: (data) => window.setInit(data),
+        onFragment: (data, duration) => void window.append(data, duration),
+        onError: (err) => {
+          this.reportError('stream', sn, err);
+          void this.stop(sn);
+        },
+      });
+      this.log('opened', sn);
+      return session;
+    } catch (err) {
+      this.sessions.delete(sn);
+      this.reportError('could not open', sn, err);
+      return undefined;
+    }
+  }
+
+  /** Close one camera's session. Safe to call for a serial that has none. */
+  async stop(sn: string): Promise<void> {
+    const session = this.sessions.get(sn);
+    if (!session) return;
+    this.sessions.delete(sn);
+    session.window.reset();
+    try {
+      await session.close();
+    } catch (err) {
+      this.reportError('close', sn, err);
+    }
+    this.log('closed', sn);
+  }
+
+  /** Close every session whose last request is older than the idle window. */
+  private async sweep(now = Date.now()): Promise<void> {
+    for (const [sn, session] of [...this.sessions]) {
+      if (now - session.lastRequestAt >= this.opts.idleMs) {
+        this.log('idle, stopping', sn);
+        await this.stop(sn);
+      }
+    }
+  }
+
+  /** For tests: run the idle sweep at a chosen instant instead of waiting for the timer. */
+  async sweepNow(now: number): Promise<void> {
+    await this.sweep(now);
+  }
+
+  async close(): Promise<void> {
+    if (this.sweeper) clearInterval(this.sweeper);
+    this.sweeper = undefined;
+    for (const sn of [...this.sessions.keys()]) await this.stop(sn);
+    const server = this.server;
+    this.server = undefined;
+    if (server) await new Promise<void>((resolve) => server.close(() => resolve()));
+  }
+}
