@@ -80,6 +80,7 @@ in the middle — the app holds the SDK client itself.
 | `lib/camera-device.ts` | the event and snapshot images, and the live-stream registration |
 | `widgets/` | dashboard widgets: a camera picture, and guard mode |
 | `settings/` | app settings: refresh interval, account country, stream limit |
+| `tools/gen-assets.ts` | renders every store and driver image from the driver glyphs |
 | `drivers/*` | nine tiles, each a compose file and a one-line predicate |
 
 Not built yet: Flow conditions and action cards, room-selection for vacuums. Nothing has run against real hardware.

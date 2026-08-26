@@ -31,10 +31,14 @@ none has met. The order below is roughly the order things are most likely to be 
 2. **Update Homey App Version** (Actions tab) — bumps the version and writes the changelog entry.
 3. **Publish Homey App** (Actions tab) — needs `HOMEY_PAT` in repository secrets.
 
-First submissions are reviewed against completeness, and the assets currently in the repo are
-**placeholders**: flat brand-colour PNGs at the right dimensions, and simple-shape widget previews.
-They pass validation and will not pass a human reviewer. Real store imagery is the last thing to do
-before submitting, and the only remaining item that is neither gated nor written.
+First submissions are reviewed against completeness. The imagery is now real rather than
+placeholder — `npm run gen:assets` renders all 25 files from the same glyphs the driver icons use, so
+the store listing, the device picker and the app icon cannot drift apart, and a colour change is one
+line rather than twenty files.
+
+Deliberately no product photography and no eufy wordmark: the app is independent and unofficial, and
+imagery that looked like eufy's own would imply otherwise. What is there is geometric device
+silhouettes on the brand gradient.
 
 ## Deprecating the old apps
 
