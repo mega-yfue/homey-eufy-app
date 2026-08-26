@@ -95,37 +95,50 @@ export class EufyApp extends Homey.App {
   }
 
   /**
-   * Settle on an ffmpeg for the on-demand Snapshot image.
+   * Note whether this Homey already has an ffmpeg, without fetching one.
    *
-   * The no-network half runs now, so a Homey that already has a binary — one downloaded on an
-   * earlier start, a path the user set, or a system ffmpeg — has it in hand before the client is
-   * built. Only a Homey that has never had one downloads, in the background, and that binary is
-   * picked up on the next app start rather than this one: nothing here is worth delaying sign-in or
-   * device resolution for, and the Event image and live streaming need no ffmpeg at all.
+   * The no-network half only. A binary that is already here — downloaded on an earlier start, a path
+   * the user set, or a system ffmpeg — is in hand before the client is built, because the SDK copies
+   * `ffmpegPath` into its command router at construction.
+   *
+   * **Nothing is downloaded here.** Snapshots are decoded in-process by default (lib/snapshot.ts) and
+   * that needs no binary at all, so fetching 30 MB at every first start would be paying up front for
+   * something most Homeys never use. The fetch is {@link ensureFfmpeg}, and only a camera whose
+   * stream the in-process decoder cannot read asks for it.
    */
   private resolveFfmpeg(): void {
-    const resolver = new FfmpegResolver({
+    this.ffmpegPath = this.ffmpegResolver().cached();
+    if (this.ffmpegPath) this.log('[app] ffmpeg:', this.ffmpegPath);
+  }
+
+  private ffmpegResolver(): FfmpegResolver {
+    return new FfmpegResolver({
       log: (...args) => this.log(...(args as [])),
       error: (...args) => this.error(...(args as [])),
       override: String(this.homey.settings.get('ffmpegPath') ?? ''),
       cloud: isCloud(this.homey),
     });
+  }
 
-    this.ffmpegPath = resolver.cached();
-    if (this.ffmpegPath) {
-      this.log('[app] ffmpeg:', this.ffmpegPath);
-      return;
-    }
-    if (isCloud(this.homey)) {
-      this.log('[app] no ffmpeg on Homey Cloud — live snapshots are unavailable, everything else works');
-      return;
-    }
+  /** Whether a fetch has already been started, so a second camera does not start another. */
+  private fetchingFfmpeg?: Promise<void>;
 
-    this.log('[app] no ffmpeg yet — fetching one; live snapshots start working after the next restart');
-    resolver
+  /**
+   * Fetch an ffmpeg, because a camera turned out to need one.
+   *
+   * Called only from the fallback path: the in-process decoder handles H.264 Baseline and refuses
+   * anything else by name, and that refusal is the one thing that makes a binary worth 30 MB of
+   * someone's connection. At most once per app run, and the binary it lands is picked up on the next
+   * start — the SDK reads the path when the client is BUILT, and rebuilding a live client to change
+   * one option would drop every P2P session with it.
+   */
+  ensureFfmpeg(): void {
+    if (this.ffmpegPath || this.fetchingFfmpeg || isCloud(this.homey)) return;
+    this.log('[app] a camera needs ffmpeg — fetching one; it takes effect after the next restart');
+    this.fetchingFfmpeg = this.ffmpegResolver()
       .fetch()
       .then((path) => {
-        if (path) this.log('[app] ffmpeg ready; restart the app to enable live snapshots');
+        if (path) this.log('[app] ffmpeg ready; restart the app to enable snapshots on that camera');
       })
       .catch((err: unknown) => this.error('[app] ffmpeg', err));
   }

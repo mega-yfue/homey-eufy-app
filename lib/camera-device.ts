@@ -108,6 +108,9 @@ export class EufyCameraDevice extends EufyDeviceBase {
         if (!(err instanceof UnsupportedStreamError)) throw err;
         this.log(`in-process decoding is not possible for this camera: ${err.message}`);
         this.decoder = 'ffmpeg';
+        // The first camera that cannot be decoded here is what makes a binary worth fetching. Until
+        // one turns up, this Homey downloads nothing.
+        this.eufyApp.ensureFfmpeg();
       }
     }
 

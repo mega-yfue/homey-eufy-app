@@ -135,6 +135,9 @@ generations, plus `mediamtx` (43 MB) for RTSP. This app needs none of that:
 
 Two consequences worth stating, because both are deliberate:
 
+- **Nothing is fetched until a camera actually needs it.** Snapshots are decoded in-process by
+  default, so most Homeys never download anything; the first camera whose stream Broadway refuses is
+  what makes a binary worth 30 MB of someone's connection, and it asks for one then.
 - **A download takes effect at the next app start.** `EufyMega` copies `ffmpegPath` into its command
   router when the client is BUILT, so a binary that lands afterwards cannot reach it. Blocking
   sign-in on a 30 MB download to avoid that would be the worse trade — it would delay every device,

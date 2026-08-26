@@ -1,13 +1,19 @@
 /**
- * Finding an `ffmpeg` this Homey can actually run.
+ * Finding an `ffmpeg` this Homey can actually run — the FALLBACK decoder, not the first choice.
  *
- * Exactly one thing in this app needs it. Live streaming does not: `recordFragments()` muxes CMAF
- * with the SDK's own dependency-free `Fmp4Muxer`. The Event image does not: `snapshotStored()`
- * returns a push thumbnail that is already a JPEG. Only the on-demand **Snapshot** does, because
- * turning an Annex-B keyframe into a JPEG is a video decode, and that is what ffmpeg is for.
+ * Almost nothing in this app needs it. Live streaming does not: `recordFragments()` muxes CMAF with
+ * the SDK's own dependency-free `Fmp4Muxer`. The Event image does not: `snapshotStored()` returns a
+ * push thumbnail that is already a JPEG. The on-demand Snapshot does not either, usually —
+ * lib/snapshot.ts decodes the keyframe in-process with Broadway, which needs no binary and works on
+ * every architecture including Homey Cloud.
+ *
+ * What is left is the one case Broadway cannot take: a stream that is not H.264 Baseline. Only a
+ * camera that turns out to be one asks for a binary, and only then is anything fetched — see
+ * `EufyApp.ensureFfmpeg`. A Homey whose cameras are all decodable in-process downloads nothing, ever.
  *
  * So this is a nice-to-have, and it is built as one. Nothing here blocks app start, nothing fails a
- * device, and a Homey with no runnable binary simply has no Snapshot image beside its Event image.
+ * device, and a Homey with no runnable binary simply has no Snapshot image on the cameras that
+ * needed one.
  *
  * **The binary is not bundled.** The old app shipped `bin/ffmpeg-arm64` (59 MB) and
  * `bin/ffmpeg-arm32` (29 MB) for the two Homey Pro generations, which is 88 MB of every install for
