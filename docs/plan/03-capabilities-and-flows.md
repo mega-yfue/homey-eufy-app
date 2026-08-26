@@ -50,6 +50,27 @@ are all projections of it.
 Standard capabilities get native UI, Insights history, voice control and Flow cards for free. The old
 app's `CMD_*` / `NTFY_*` custom capabilities re-invented several of these and got none of it.
 
+#### `onoff` means the DEVICE is on
+
+Only the property that answers *"is this device on"* may claim it. That is not the same as "any
+switch the device has", and treating it as such produced a real bug: a Floodlight Cam carries both
+`camera` and `light` (the `light` capability is detected off genuine spotlight params — 1400, 1401,
+1403, 6080, 6082 — and floodlight model names), both mapped to `onoff`, and `capabilitiesFor`
+resolves a duplicate first-wins off manifest order. The user got one switch that turned off either
+the camera or the spotlight, with no way to tell which.
+
+So the spotlight is its own control now, and its brightness went with it — Homey renders `dim` as the
+brightness of whatever `onoff` switches, so a camera `onoff` beside a spotlight `dim` would be the
+same lie, quieter. A robot's `power` is out for a different reason: the SDK is explicit that it is the
+power switch and **not** a way to start a job, and beside `vacuumcleaner_state` an `onoff` reads as
+start/stop and would be pressed as one. All three are still offered, as generated capabilities named
+for what they do — *Spotlight*, *Spotlight brightness*, *Power*.
+
+A duplicate is fine where both properties answer the same question — a lock's charge read from two
+params is still one battery level — and `test/standard-collisions.test.ts` is the line between the
+two: it walks every pair of capabilities that can co-occur on a tile, and fails on any shared standard
+id that is not listed with a reason.
+
 ### Rule 2 — everything else follows the property's shape
 
 The same rule the bridge documents for Home Assistant entities, so the two hosts stay aligned:

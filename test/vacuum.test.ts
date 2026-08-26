@@ -24,9 +24,13 @@ const activity = (v: string) =>
 
 test('a vacuum gets Homey’s own vacuum capability, not a bespoke one', () => {
   const caps = vacuumCapabilities();
-  for (const id of ['vacuumcleaner_state', 'onoff', 'measure_battery']) {
+  for (const id of ['vacuumcleaner_state', 'measure_battery']) {
     assert.ok(caps.includes(id), `missing ${id}`);
   }
+  // `power` is deliberately not `onoff`: beside the state picker it would read as start/stop, which
+  // the SDK says it is not. It stays available, named for what it does.
+  assert.ok(caps.includes('eufy_vacuum_clean_power'));
+  assert.ok(!caps.includes('onoff'));
 });
 
 test('the states Homey can express are mapped', () => {

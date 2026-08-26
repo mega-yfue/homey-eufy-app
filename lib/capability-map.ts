@@ -396,19 +396,29 @@ export const STANDARD: Readonly<Record<string, StandardEntry>> = {
   'siren.siren': { id: 'alarm_generic' },
 
   // --- actuation ---------------------------------------------------------
+  //
+  // `onoff` means THE DEVICE is on, so only the property that answers that may claim it. A camera's
+  // `enabled` and a bulb's `lightPower` do; a camera's floodlight and a robot's power switch do not,
+  // and both used to:
+  //
+  //   - A Floodlight Cam has BOTH `camera.enabled` and `light.light` (the `light` capability is
+  //     detected off genuine spotlight params — 1400/1401/1403/6080/6082 — and floodlight model
+  //     names). Two properties, one `onoff`, resolved first-wins by whichever `describe().details`
+  //     happened to list first: the user got a switch that turned off either the camera or the
+  //     spotlight, with no way to tell which. `light.brightness` went with it, because Homey renders
+  //     `dim` as the brightness of the thing `onoff` switches — pairing the camera's power with the
+  //     spotlight's level would be a second, quieter version of the same lie.
+  //   - A robot's `power` is its power switch, and the SDK is explicit that it is NOT a way to start
+  //     a job. Beside `vacuumcleaner_state`, which IS, an `onoff` reads as start/stop and would be
+  //     pressed as one.
+  //
+  // Both are still offered, as generated capabilities of their own, where a name says what they do.
   'lock.locked': { id: 'locked', writable: true },
   'camera.enabled': { id: 'onoff', writable: true },
-  'light.light': { id: 'onoff', writable: true },
   'smart_light.lightPower': { id: 'onoff', writable: true },
-  'vacuum_clean.power': { id: 'onoff', writable: true },
 
-  // Homey `dim` is 0..1; both eufy brightness properties are percentages.
-  'light.brightness': {
-    id: 'dim',
-    writable: true,
-    read: (v) => clamp01(v / 100),
-    write: (v) => Math.round(clamp01(v) * 100),
-  },
+  // Homey `dim` is 0..1; the eufy brightness property is a percentage. Only the bulb's, though — see
+  // the note above for why a camera's spotlight brightness is not the brightness of its `onoff`.
   'smart_light.lightBrightness': {
     id: 'dim',
     writable: true,

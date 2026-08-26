@@ -40,6 +40,20 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = join(ROOT, '.homeycompose', 'capabilities');
 const check = process.argv.includes('--check');
 
+/**
+ * Titles the property's own name does not give.
+ *
+ * Keyed by the generated capability id, and used sparingly: the derived name is right for almost
+ * everything, and the SDK's `description` must never become a title — those are protocol
+ * documentation carrying wire ids and model codes. These are the cases where the derived name is
+ * ambiguous ON THE TILE it appears: a camera's spotlight controls sit next to the camera's own on/off
+ * and brightness means nothing without saying whose.
+ */
+const TITLES: Readonly<Record<string, string>> = {
+  eufy_light_light: 'Spotlight',
+  eufy_light_brightness: 'Spotlight brightness',
+};
+
 /** `nightVision` → `Night Vision`; `rssi` → `RSSI`. */
 function titleOf(name: string): string {
   const initialisms: Record<string, string> = { rssi: 'RSSI', ai: 'AI', led: 'LED', sd: 'SD', wdr: 'WDR', iq: 'IQ', pir: 'PIR' };
@@ -124,6 +138,12 @@ function definitionFor(capability: string, spec: PropertySpec): CapabilityDefini
   return def;
 }
 
+/** Apply a {@link TITLES} override, if this id has one. */
+function titled(id: string, def: CapabilityDefinition): CapabilityDefinition {
+  const override = TITLES[id];
+  return override ? { ...def, title: { en: override } } : def;
+}
+
 const generated = new Map<string, CapabilityDefinition>();
 const skipped: string[] = [];
 
@@ -140,7 +160,7 @@ for (const [capability, module] of Object.entries(CAPABILITY_MODULES)) {
       skipped.push(`${capability}.${spec.name} (${spec.type})`);
       continue;
     }
-    generated.set(id, def);
+    generated.set(id, titled(id, def));
   }
 
   // Write-only members are absent from `properties` — no getter means no PropertySpec — so they need
@@ -155,7 +175,7 @@ for (const [capability, module] of Object.entries(CAPABILITY_MODULES)) {
     }
     // Never charted: Insights plots a value over time, and this one is only ever what Homey last
     // wrote. The chart would be a flat line at the last write, which says nothing about the device.
-    generated.set(id, { ...def, insights: false });
+    generated.set(id, { ...titled(id, def), insights: false });
   }
 }
 

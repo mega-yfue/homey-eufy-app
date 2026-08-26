@@ -30,17 +30,26 @@ test('the SDK decides writability, not the mapping table', () => {
 });
 
 test('brightness is converted between eufy percent and Homey 0..1', () => {
-  const r = resolveRead('light', read('brightness', { writable: true }));
+  // A bulb's, specifically. A camera spotlight's brightness is NOT `dim` — see
+  // test/standard-collisions.test.ts for why the thing `onoff` switches decides that.
+  const r = resolveRead('smart_light', read('lightBrightness', { writable: true }));
   assert.equal(r.id, 'dim');
   assert.equal(r.read(60), 0.6);
   assert.equal(r.write(0.6), 60);
 });
 
 test('brightness conversion clamps out-of-range values instead of passing them through', () => {
-  const r = resolveRead('light', read('brightness', { writable: true }));
+  const r = resolveRead('smart_light', read('lightBrightness', { writable: true }));
   assert.equal(r.read(140), 1);
   assert.equal(r.read(-10), 0);
   assert.equal(r.write(1.5), 100);
+});
+
+test('a camera spotlight gets a control of its own, not the camera’s on/off', () => {
+  // A Floodlight Cam carries both `camera` and `light`, so the spotlight must not claim `onoff`.
+  assert.equal(resolveRead('camera', read('enabled', { writable: true }))?.id, 'onoff');
+  assert.equal(resolveRead('light', read('light', { type: 'bool', writable: true }))?.id, 'eufy_light_light');
+  assert.equal(resolveRead('light', read('brightness', { writable: true }))?.id, 'eufy_light_brightness');
 });
 
 test('microphone-on is inverted into Homey volume_mute', () => {
@@ -153,7 +162,7 @@ test('a number that is not numeric is dropped, not pushed at Homey', () => {
 });
 
 test('standard mappings keep their own conversion — this does not override them', () => {
-  const dim = resolveRead('light', { property: 'brightness', type: 'number', writable: true });
+  const dim = resolveRead('smart_light', { property: 'lightBrightness', type: 'number', writable: true });
   assert.equal(dim?.read?.(60 as never), 0.6, 'percent → 0..1 must survive');
 });
 
@@ -181,5 +190,8 @@ test('the same device yields its capabilities once the reports arrive', () => {
   });
   assert.ok(out.capabilities.includes('measure_battery'));
   assert.ok(out.capabilities.includes('vacuumcleaner_state'));
-  assert.ok(out.capabilities.includes('onoff'));
+  // The power switch is a control of its own, not `onoff` — beside the state picker an `onoff` reads
+  // as start/stop, and the SDK is explicit that `power` is not a way to start a job.
+  assert.ok(out.capabilities.includes('eufy_vacuum_clean_power'));
+  assert.ok(!out.capabilities.includes('onoff'));
 });

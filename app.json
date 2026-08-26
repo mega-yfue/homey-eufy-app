@@ -2889,6 +2889,22 @@
       "uiComponent": "sensor",
       "insights": true
     },
+    "eufy_light_brightness": {
+      "type": "number",
+      "title": {
+        "en": "Spotlight brightness"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "slider",
+      "insights": true,
+      "units": {
+        "en": "%"
+      },
+      "min": 0,
+      "max": 100,
+      "step": 1
+    },
     "eufy_light_colortemp": {
       "type": "number",
       "title": {
@@ -2898,6 +2914,16 @@
       "setable": true,
       "uiComponent": "slider",
       "insights": false
+    },
+    "eufy_light_light": {
+      "type": "boolean",
+      "title": {
+        "en": "Spotlight"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "button",
+      "insights": true
     },
     "eufy_light_spotlightenabled": {
       "type": "boolean",
@@ -3415,6 +3441,16 @@
       "setable": false,
       "uiComponent": "sensor",
       "insights": false
+    },
+    "eufy_vacuum_clean_power": {
+      "type": "boolean",
+      "title": {
+        "en": "Power"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "button",
+      "insights": true
     },
     "eufy_vacuum_clean_resumeclean": {
       "type": "boolean",
