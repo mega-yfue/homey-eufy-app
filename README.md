@@ -4,7 +4,7 @@
 vacuums, lawn mowers and lights — built on [`eufy-sdk`](https://github.com/mega-yfue/eufy-sdk).
 
 > **Status: early build.** The app scaffold, the shared core and all nine drivers exist and validate
-> against the Homey App Store's `publish` level. Nothing has been run against real hardware yet.
+> against the Homey App Store's strictest `verified` level. Nothing has been run against real hardware yet.
 > The plan lives in [`docs/plan/`](./docs/plan/).
 
 ### Running it
@@ -18,7 +18,7 @@ git clone -b beta-0.1.0 git@github.com:mega-yfue/eufy-sdk.git   # as a SIBLING o
 npm --prefix ../eufy-sdk ci && npm --prefix ../eufy-sdk run build
 
 npm install          # copies the SDK in — see .npmrc
-npm run verify       # typecheck + codegen checks + tests + homey app validate --level=publish
+npm run verify       # typecheck + codegen checks + tests + homey app validate --level=verified
 homey app run        # the Homey CLI runs `npm run build` (tsc) itself
 ```
 

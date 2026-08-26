@@ -57,6 +57,8 @@ jobs:
         working-directory: homey-eufy-app
         run: npm test
 
-      - name: Validate (publish level)
+      # `verified` is the strictest level the CLI offers — above debug and publish — and is what an
+      # Athom-verified App Store listing is held to.
+      - name: Validate (verified level)
         working-directory: homey-eufy-app
-        run: ./node_modules/.bin/homey app validate --level=publish
+        run: ./node_modules/.bin/homey app validate --level=verified
