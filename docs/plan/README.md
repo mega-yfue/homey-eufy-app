@@ -13,6 +13,7 @@ replacing both [`com.eufylife.security`](https://github.com/martijnpoppen/com.eu
 | 4 | [Media](./04-media.md) | Snapshots and live video — the one place the old app gave up |
 | 5 | [Migration](./05-migration.md) | Deprecating two apps without stranding their users |
 | 6 | [Roadmap](./06-roadmap.md) | Phases, exit criteria, and what blocks what |
+| 7 | [Release](./07-release.md) | The two gates left, what to check on hardware first, and deprecating the old apps |
 
 ---
 

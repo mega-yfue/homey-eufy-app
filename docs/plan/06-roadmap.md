@@ -96,8 +96,11 @@ control is not worth a setting nobody will find.
 
 ## Phase 6 — Publish and deprecate
 
-Per [05 · Migration](./05-migration.md): publish, then deprecate old drivers category by category as
-each is covered, keeping both old apps published for at least one release cycle after full coverage.
+**Prepared:** the changelog, the version and publish workflows (Athom's own actions), the user-facing
+[migration guide](../migration.md), and the deprecation changeset for both old apps.
+
+**Gated, and not on code:** the SDK is not on npm, and nothing has run against hardware. Both, plus
+what to check first and in what order, are in [07 · Release](./07-release.md).
 
 ---
 

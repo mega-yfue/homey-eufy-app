@@ -1,0 +1,53 @@
+# 7 · Release
+
+Everything publishing needs is in place. Two gates are not, and neither is code.
+
+## Gates
+
+**G1 — `@mega-yfue/eufy-sdk` on npm.** The app resolves the SDK from a sibling checkout while it is
+unpublished (see `.npmrc`). A clean CI runner does not have that checkout and the App Store bundle
+could not carry it, so `homey-app-publish.yml` assumes the published package and is blocked until it
+exists. Nothing in the app changes when it lands — only the install step stops needing a sibling
+build.
+
+**G2 — verified against real hardware.** Every phase's exit criteria has a device-verified half that
+none has met. The order below is roughly the order things are most likely to be wrong in.
+
+## What to check first, and why
+
+| # | Check | Why it is first |
+| --- | --- | --- |
+| 1 | Sign-in completes, including captcha and 2FA | Nothing else can be checked until it does. The template contracts — `pincode` handing over a digit array, `loading` firing `showView` — are taken from the old app's working code, not verified here. |
+| 2 | The app and the phone app stay signed in together | The `openudid` fix is well-grounded in the SDK's own error text but untested. If it does not hold, the old separate-account advice comes back. |
+| 3 | Devices pair into the right tile | The routing table is total and tested, but `TILE_CAPABILITIES` is hand-written; a device landing under the wrong tile means a row is wrong. |
+| 4 | Capabilities look right on a real device | `describe().details` drives everything. A device reporting a property shape the mapper skips shows up as a missing control. |
+| 5 | Flow triggers fire | Events are wired through one catch-all listener; a trigger that never fires means the event name or the scope table is wrong. |
+| 6 | Live video | The largest assumption in the codebase: that `recordFragments()` yields the init segment first and then fragments carrying `{ data, duration }`. Documented contract, never run. |
+| 7 | Widgets appear and populate | `homey.dashboards` is absent from the published types; the app logs and skips if the manager is not there. |
+
+## Publishing
+
+1. `npm run verify` — typecheck, both codegen checks, 162 tests, `homey app validate --level=verified`.
+2. **Update Homey App Version** (Actions tab) — bumps the version and writes the changelog entry.
+3. **Publish Homey App** (Actions tab) — needs `HOMEY_PAT` in repository secrets.
+
+First submissions are reviewed against completeness, and the assets currently in the repo are
+**placeholders**: flat brand-colour PNGs at the right dimensions, and simple-shape widget previews.
+They pass validation and will not pass a human reviewer. Real store imagery is the last thing to do
+before submitting, and the only remaining item that is neither gated nor written.
+
+## Deprecating the old apps
+
+Per [05 · Migration](./05-migration.md): do not unpublish. Mark drivers `deprecated: true` so existing
+devices keep working while the driver disappears from *Add device*, category by category as this app
+covers each.
+
+Those two repositories are not this one, so the change is recorded here rather than made:
+
+**`com.eufylife.security`** — add `"deprecated": true` to each of the 37 model drivers'
+`driver.compose.json`, once cameras, doorbells, stations, sensors and keypads are verified here.
+
+**`com.eufylife.home`** — add it to `drivers/Robovac/driver.compose.json`. The five series drivers
+already carry the flag, so that app is one line from fully deprecated once vacuums are verified.
+
+Both keep receiving fixes for at least one release cycle after this app covers everything.

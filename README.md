@@ -84,6 +84,11 @@ in the middle — the app holds the SDK client itself.
 
 Not built yet: Flow conditions and action cards, room-selection for vacuums. Nothing has run against real hardware.
 
+## Moving from the old apps
+
+[docs/migration.md](./docs/migration.md) is the user-facing guide: what carries over, what has to be
+rebuilt, and the order to do it in.
+
 ## The plan
 
 Start at [`docs/plan/README.md`](./docs/plan/README.md) for the summary, the decisions and the two
