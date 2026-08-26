@@ -12,6 +12,7 @@ import { Session, AuthState, type SessionHost } from './lib/session.js';
 import { Registry } from './lib/registry.js';
 import { MediaServer, type CameraSource } from './lib/media-server.js';
 import { isCloud } from './lib/platform.js';
+import { FfmpegResolver } from './lib/ffmpeg.js';
 import { fetchRegions } from './lib/region.js';
 
 /** What the media server needs of a paired device. Implemented only by the camera tiles. */
@@ -53,6 +54,13 @@ export class EufyApp extends Homey.App {
   session!: Session;
   /** One HTTP listener for every camera — see lib/media-server.ts for why it is not one per device. */
   media?: MediaServer;
+  /**
+   * The `ffmpeg` this Homey can run, or `undefined` where there is none.
+   *
+   * Read by `clientOptions()` and by the camera tiles, which install the Snapshot image only when
+   * there is a binary behind it. See lib/ffmpeg.ts for why it is resolved before the first login.
+   */
+  ffmpegPath?: string;
   private refreshTimer?: ReturnType<typeof setInterval>;
 
   override async onInit(): Promise<void> {
@@ -69,6 +77,10 @@ export class EufyApp extends Homey.App {
       this.onSignedIn().catch(this.error);
     });
 
+    // Before the first login, because the SDK copies `ffmpegPath` into its command router when the
+    // client is BUILT — a binary that lands later cannot reach a client that is already up.
+    this.resolveFfmpeg();
+
     if (this.session.credentials()) {
       // Fire-and-forget: a Homey app must finish onInit promptly, and login can wait on 2FA forever.
       this.session.login().catch((err: unknown) => this.error('[app] initial login failed', err));
@@ -80,6 +92,42 @@ export class EufyApp extends Homey.App {
     this.cacheCountryList().catch((err: unknown) => this.error('[app] country list', err));
     this.registerWidgets();
     this.log('Eufy app initialised');
+  }
+
+  /**
+   * Settle on an ffmpeg for the on-demand Snapshot image.
+   *
+   * The no-network half runs now, so a Homey that already has a binary — one downloaded on an
+   * earlier start, a path the user set, or a system ffmpeg — has it in hand before the client is
+   * built. Only a Homey that has never had one downloads, in the background, and that binary is
+   * picked up on the next app start rather than this one: nothing here is worth delaying sign-in or
+   * device resolution for, and the Event image and live streaming need no ffmpeg at all.
+   */
+  private resolveFfmpeg(): void {
+    const resolver = new FfmpegResolver({
+      log: (...args) => this.log(...(args as [])),
+      error: (...args) => this.error(...(args as [])),
+      override: String(this.homey.settings.get('ffmpegPath') ?? ''),
+      cloud: isCloud(this.homey),
+    });
+
+    this.ffmpegPath = resolver.cached();
+    if (this.ffmpegPath) {
+      this.log('[app] ffmpeg:', this.ffmpegPath);
+      return;
+    }
+    if (isCloud(this.homey)) {
+      this.log('[app] no ffmpeg on Homey Cloud — live snapshots are unavailable, everything else works');
+      return;
+    }
+
+    this.log('[app] no ffmpeg yet — fetching one; live snapshots start working after the next restart');
+    resolver
+      .fetch()
+      .then((path) => {
+        if (path) this.log('[app] ffmpeg ready; restart the app to enable live snapshots');
+      })
+      .catch((err: unknown) => this.error('[app] ffmpeg', err));
   }
 
   /**
@@ -196,13 +244,15 @@ export class EufyApp extends Homey.App {
   /**
    * SDK options this app imposes, merged into the client the session builds.
    *
-   * `ffmpegPath` is deliberately absent until the app bundles a binary: the SDK resolves an absolute
-   * path with no `PATH` lookup, which is how the media paths work on a host with no system ffmpeg,
-   * but pointing at one that does not exist would turn a clean "unavailable" into a confusing error.
+   * `ffmpegPath` is passed only when a binary has been PROVED to run here — see lib/ffmpeg.ts.
+   * Naming one that does not exist would turn a clean "no live snapshot" into a spawn error on every
+   * attempt, and leaving it unset is not the same thing: unset means the SDK looks up the bare name
+   * on `PATH`, which is the right fallback on a host that has a system ffmpeg.
    */
   clientOptions(): Record<string, unknown> {
     const pollMs = Number(this.homey.settings.get('pollMs'));
     return {
+      ...(this.ffmpegPath ? { ffmpegPath: this.ffmpegPath } : {}),
       pollMs: Number.isFinite(pollMs) && pollMs >= 0 ? pollMs : DEFAULT_POLL_MS,
       // Tie the SDK's read-through cache to the user's poll interval, so the refresh loop below
       // pushes state often without ever fetching from the cloud more often than they asked for.

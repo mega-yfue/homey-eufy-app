@@ -104,7 +104,7 @@ Three consequences worth stating plainly:
 Keep `createVideoRTSP()` as a per-device **setting** for cameras that do expose native RTSP — it is a
 shorter path when it is available, and the old app's users already have it enabled.
 
-## Snapshots — solved, two ways, no SDK work
+## Snapshots — two images, one optional binary
 
 `setCameraImage(id, title, image)` with an image from `homey.images.createImage()` is the Homey side.
 The earlier draft treated the JPEG source as an open problem. It is not:
@@ -114,20 +114,51 @@ and is documented as performing no network, storage, P2P, live-media or transcod
 `ffmpeg`, no stream, no battery cost. It is exactly the "last detection picture" the old app showed,
 and it is the default image on every camera.
 
-**The on-demand Snapshot uses a bundled binary, supported first-class.** `snapshotLive()` needs
-`ffmpeg`, and `EufyMegaOptions.ffmpegPath` exists for precisely this case — an absolute path
-"resolved without any `PATH` lookup, so those paths work on a host that has no system ffmpeg at all".
-The SDK explicitly declines to touch `process.env.PATH` and names this as the supported way to point
-at a host-managed build.
+**The on-demand Snapshot is the only thing in the app that needs `ffmpeg`**, and it is fetched, not
+bundled. `EufyMegaOptions.ffmpegPath` exists for precisely this case — an absolute path "resolved
+without any `PATH` lookup, so those paths work on a host that has no system ffmpeg at all". The SDK
+declines to touch `process.env.PATH` and names this as the supported way to point at a host-managed
+build.
 
-So the app ships a static `ffmpeg` (the old app's `lib/helpers/ffmpeg-binary.helper.js` already does
-this and is reusable — it touches no protocol) and passes `ffmpegPath`. Cost is bundle size; there is
-no correctness or support question, and no SDK change to wait on.
+The old app bundles `bin/ffmpeg-arm64` (59 MB) and `bin/ffmpeg-arm32` (29 MB) for the two Homey Pro
+generations, plus `mediamtx` (43 MB) for RTSP. This app needs none of that:
+
+- **`mediamtx` is gone.** `recordFragments()` gives CMAF straight from the SDK's own muxer, so there
+  is no RTSP server to run.
+- **The binaries are not bundled.** 88 MB on every install, for one optional image, on a platform
+  where the app also ships to Homey Cloud — whose hosts are neither ARM generation. Instead
+  `lib/ffmpeg.ts` resolves one at runtime: a path the user set, then a build downloaded earlier, then
+  a system `ffmpeg`, and only if none of those answer does it fetch a matching static build once and
+  cache it in `/userdata/bin`. Each candidate is proved by running `-version`, because the failure
+  that bites is not "missing" but "present and not runnable here" — `/userdata` restored from a
+  different Homey, or a binary built against another libc.
+
+Two consequences worth stating, because both are deliberate:
+
+- **A download takes effect at the next app start.** `EufyMega` copies `ffmpegPath` into its command
+  router when the client is BUILT, so a binary that lands afterwards cannot reach it. Blocking
+  sign-in on a 30 MB download to avoid that would be the worse trade — it would delay every device,
+  on the one run where the user is also entering a password and a 2FA code.
+- **No binary means no Snapshot image**, not a Snapshot image that errors. The camera tiles install
+  it only where the SDK bound `snapshotLive` *and* the app holds a proved path. On Homey Cloud that
+  is never, and nothing is probed or downloaded there at all.
 
 Both images belong on the device, as the old app already had them: an **Event** image (pushed,
 `snapshotStored()`) and a **Snapshot** image (on demand, `snapshotLive()`), as separate image ids so a
 Flow can attach either. `ffmpegLogLevel` forwards ffmpeg's stderr to the SDK logger when a decode
 misbehaves.
+
+### What actually needs ffmpeg
+
+| | Path | ffmpeg |
+| --- | --- | --- |
+| Live video | `recordFragments()` → `Fmp4Muxer` → HLS | **no** — the SDK's muxer is dependency-free |
+| Event image | `snapshotStored()` → retained push thumbnail | **no** — it is already a JPEG |
+| Snapshot image | `snapshotLive()` → Annex-B keyframe → mjpeg | **yes** — it is a video decode |
+
+One of the three, and the one that degrades most gracefully: a camera with no Snapshot image still
+shows its last detection. The gap that leaves is a freshly paired camera on a Homey with no ffmpeg,
+which has no image at all until its first detection pushes a thumbnail.
 
 ## Recording and audio
 

@@ -48,6 +48,16 @@
       only if you actually watch several at once.
     </p>
   </div>
+
+  <div class="homey-form-group">
+    <label class="homey-form-label" for="ffmpegPath" id="label-ffmpeg">ffmpeg</label>
+    <input class="homey-form-input" id="ffmpegPath" type="text" placeholder="" />
+    <p class="homey-form-hint" id="hint-ffmpeg">
+      Only the on-demand snapshot needs ffmpeg; live video and the event image do not. Leave this
+      empty and the app finds or fetches one by itself. Set a full path to use your own build.
+    </p>
+  </div>
+
 </fieldset>
 
 <p class="homey-text-small" id="status" style="min-height:1.2em"></p>
@@ -83,6 +93,9 @@
     var sessions = readNumber('maxSessions', DEFAULTS.maxSessions, 1, 6);
     var country = document.getElementById('country').value;
 
+    var ffmpegPath = (document.getElementById('ffmpegPath').value || '').trim();
+
+    Homey.set('ffmpegPath', ffmpegPath, function () {});
     Homey.set('pollMs', minutes * 60000, function (err) {
       if (err) return say(String(err), true);
       Homey.set('maxSessions', sessions, function (err2) {
@@ -105,6 +118,8 @@
     translate('hint-country', 'settings.country_hint');
     translate('label-sessions', 'settings.sessions');
     translate('hint-sessions', 'settings.sessions_hint');
+    translate('label-ffmpeg', 'settings.ffmpeg');
+    translate('hint-ffmpeg', 'settings.ffmpeg_hint');
     translate('save', 'settings.save');
 
     Homey.get('pollMs', function (err, value) {
@@ -131,6 +146,10 @@
           select.appendChild(option);
         });
       });
+    });
+
+    Homey.get('ffmpegPath', function (err, value) {
+      if (typeof value === 'string') document.getElementById('ffmpegPath').value = value;
     });
 
     document.getElementById('save').addEventListener('click', save);

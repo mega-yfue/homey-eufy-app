@@ -8,7 +8,7 @@
  *   - **Event** — the last push thumbnail. `snapshotStored()` does no network, P2P or transcoding, so
  *     it is free and works on any platform.
  *   - **Snapshot** — a fresh still from a short live burst. Costs a media session and needs `ffmpeg`,
- *     so it is only installed when the SDK actually bound it.
+ *     so it is installed only where the SDK bound the method AND the app found a binary to run.
  */
 
 import type { Device as EufyDevice } from '@mega-yfue/eufy-sdk';
@@ -49,9 +49,11 @@ export class EufyCameraDevice extends EufyDeviceBase {
   /**
    * Register the event and snapshot images.
    *
-   * Each is installed only when the SDK bound the method behind it — a camera whose snapshot wire is
-   * unverified, or a host with no `ffmpeg`, simply has no Snapshot image rather than one that always
-   * fails.
+   * Each is installed only where the whole path behind it works. For the Event image that is the SDK
+   * having bound `snapshotStored`. For the Snapshot image it is that AND an ffmpeg the app has proved
+   * it can run: the decode from an Annex-B keyframe to a JPEG is the one thing in this app that needs
+   * one, and a Homey without it — Homey Cloud, or a Pro whose first download has not landed yet —
+   * gets no Snapshot image rather than one that fails every time it is asked.
    */
   private async setupImages(): Promise<void> {
     const camera = this.camera();
@@ -60,7 +62,7 @@ export class EufyCameraDevice extends EufyDeviceBase {
     if (camera.snapshotStored && !this.eventImage) {
       this.eventImage = await this.registerImage('event', 'Event', () => camera.snapshotStored!());
     }
-    if (camera.snapshotLive && !this.snapshotImage) {
+    if (camera.snapshotLive && this.eufyApp.ffmpegPath && !this.snapshotImage) {
       this.snapshotImage = await this.registerImage('snapshot', 'Snapshot', async () =>
         (await camera.snapshotLive!()).jpeg,
       );
@@ -140,7 +142,12 @@ export class EufyCameraDevice extends EufyDeviceBase {
         };
       },
       snapshotStored: camera.snapshotStored ? async () => camera.snapshotStored!() : undefined,
-      snapshotLive: camera.snapshotLive ? async () => (await camera.snapshotLive!()).jpeg : undefined,
+      // Same gate as the Snapshot image: `?fresh=1` falls back to the stored thumbnail on a Homey
+      // with no ffmpeg, rather than answering an error to something rendering a dashboard tile.
+      snapshotLive:
+        camera.snapshotLive && this.eufyApp.ffmpegPath
+          ? async () => (await camera.snapshotLive!()).jpeg
+          : undefined,
     };
   }
 }

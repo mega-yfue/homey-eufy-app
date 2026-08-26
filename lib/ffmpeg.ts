@@ -1,0 +1,236 @@
+/**
+ * Finding an `ffmpeg` this Homey can actually run.
+ *
+ * Exactly one thing in this app needs it. Live streaming does not: `recordFragments()` muxes CMAF
+ * with the SDK's own dependency-free `Fmp4Muxer`. The Event image does not: `snapshotStored()`
+ * returns a push thumbnail that is already a JPEG. Only the on-demand **Snapshot** does, because
+ * turning an Annex-B keyframe into a JPEG is a video decode, and that is what ffmpeg is for.
+ *
+ * So this is a nice-to-have, and it is built as one. Nothing here blocks app start, nothing fails a
+ * device, and a Homey with no runnable binary simply has no Snapshot image beside its Event image.
+ *
+ * **The binary is not bundled.** The old app shipped `bin/ffmpeg-arm64` (59 MB) and
+ * `bin/ffmpeg-arm32` (29 MB) for the two Homey Pro generations, which is 88 MB of every install for
+ * one optional image — and dead weight on Homey Cloud, whose hosts are neither. Instead a matching
+ * static build is fetched once, on the host that needs it, and cached in `/userdata`.
+ *
+ * **The path is read at CLIENT CONSTRUCTION**, not per call: `EufyMega` copies `ffmpegPath` into its
+ * command router when it is built. A binary that lands after the client is up cannot reach it, which
+ * is why {@link FfmpegResolver.cached} — the no-network half — is what app start uses, and a download
+ * takes effect at the next start. That is a one-time wait on a host that has never had ffmpeg, and it
+ * is why the two halves are separate methods rather than one `resolve()`.
+ */
+
+import { spawnSync } from 'node:child_process';
+import { accessSync, constants, createWriteStream, mkdirSync, renameSync, chmodSync, unlink } from 'node:fs';
+import { get } from 'node:https';
+import { arch, platform } from 'node:os';
+import { join } from 'node:path';
+import { createGunzip } from 'node:zlib';
+
+/**
+ * Where a downloaded binary is kept.
+ *
+ * `/userdata` is the one writable directory a Homey app has, and it survives app updates — so the
+ * download happens once per Homey, not once per release.
+ */
+export const DOWNLOAD_DIR = '/userdata/bin';
+
+/**
+ * The release of `eugeneware/ffmpeg-static` to fetch from.
+ *
+ * Pinned rather than tracking latest: the URL is fetched by a device with no user watching, and a
+ * moving target would turn an upstream retag into a silent behaviour change on every Homey at once.
+ */
+export const FFMPEG_STATIC_RELEASE = 'b6.1.1';
+
+/** The platform/arch pairs that release publishes a build for. Anything else has no download. */
+export const DOWNLOAD_TARGETS: Readonly<Record<string, readonly string[]>> = {
+  linux: ['x64', 'ia32', 'arm64', 'arm'],
+  darwin: ['x64', 'arm64'],
+  win32: ['x64', 'ia32'],
+  freebsd: ['x64'],
+};
+
+/** The host this app is running on, as far as picking a binary needs. */
+export interface Target {
+  platform: string;
+  arch: string;
+}
+
+/** This host, or `null` where no build is published for it. */
+export function targetFor(host: Target): Target | null {
+  return DOWNLOAD_TARGETS[host.platform]?.includes(host.arch) ? host : null;
+}
+
+/** Where a target's binary is cached. Named by target so a restored `/userdata` cannot be wrong. */
+export function cachePathFor(target: Target, dir: string = DOWNLOAD_DIR): string {
+  return join(dir, `ffmpeg-${target.platform}-${target.arch}${target.platform === 'win32' ? '.exe' : ''}`);
+}
+
+/** The release asset for a target — a bare gzipped binary, so unpacking needs no tar or zip. */
+export function downloadUrlFor(target: Target, release: string = FFMPEG_STATIC_RELEASE): string {
+  return (
+    `https://github.com/eugeneware/ffmpeg-static/releases/download/${release}` +
+    `/ffmpeg-${target.platform}-${target.arch}.gz`
+  );
+}
+
+/** What the resolver needs of its host. */
+export interface FfmpegHost {
+  log(...args: unknown[]): void;
+  error(...args: unknown[]): void;
+  /** An explicit path the user set, which wins over everything. */
+  override?: string;
+  /** Homey Cloud runs the app in Athom's sandbox: nothing is downloaded and nothing is spawned. */
+  cloud?: boolean;
+  /** Injectable for tests. */
+  host?: Target;
+  dir?: string;
+  /**
+   * How a candidate is proved to run. Injectable so the preference order can be tested without
+   * depending on whether the machine running the tests happens to have ffmpeg.
+   */
+  probe?: (binary: string) => boolean;
+}
+
+const MAX_REDIRECTS = 5;
+
+export class FfmpegResolver {
+  private readonly dir: string;
+  private readonly host: Target;
+
+  constructor(private readonly deps: FfmpegHost) {
+    this.dir = deps.dir ?? DOWNLOAD_DIR;
+    this.host = deps.host ?? { platform: platform(), arch: arch() };
+  }
+
+  /**
+   * A binary this host can run **right now**, without touching the network.
+   *
+   * In preference order: the path the user set, a build already downloaded, then whatever `ffmpeg`
+   * resolves to on `PATH`. Each is proved by running `-version` rather than by a `stat`, because the
+   * failure that matters is not "missing" but "present and not runnable here" — a binary restored
+   * from a backup of a different Homey, or one built against another libc.
+   */
+  cached(): string | undefined {
+    if (this.deps.cloud) return undefined;
+
+    const override = this.deps.override?.trim();
+    if (override) {
+      if (this.runnable(override)) return override;
+      this.deps.error(`[ffmpeg] the configured binary does not run here: ${override}`);
+    }
+
+    const target = targetFor(this.host);
+    if (target) {
+      const downloaded = cachePathFor(target, this.dir);
+      if (this.runnable(downloaded)) return downloaded;
+    }
+
+    // The bare name, looked up on PATH — the same resolution the SDK would do for itself. A Homey Pro
+    // has none; a self-hosted Homey server on a normal Linux box usually does.
+    return this.runnable('ffmpeg') ? 'ffmpeg' : undefined;
+  }
+
+  /**
+   * Fetch a matching static build and cache it, answering the path.
+   *
+   * Only ever called when {@link cached} found nothing, and never on Homey Cloud. Returns `undefined`
+   * rather than throwing for every ordinary failure — no published build for this host, no network,
+   * a binary that will not run — because the caller's response to all of them is the same: carry on
+   * without a Snapshot image.
+   */
+  async fetch(): Promise<string | undefined> {
+    if (this.deps.cloud) return undefined;
+
+    const target = targetFor(this.host);
+    if (!target) {
+      this.deps.log(`[ffmpeg] no published build for ${this.host.platform}/${this.host.arch}`);
+      return undefined;
+    }
+
+    const dest = cachePathFor(target, this.dir);
+    const url = downloadUrlFor(target);
+    this.deps.log(`[ffmpeg] fetching a build for ${target.platform}/${target.arch} from ${url}`);
+
+    try {
+      mkdirSync(this.dir, { recursive: true });
+      const tmp = `${dest}.part`;
+      await download(url, tmp);
+      chmodSync(tmp, 0o755);
+      renameSync(tmp, dest);
+    } catch (err) {
+      this.deps.error('[ffmpeg] download failed', err);
+      return undefined;
+    }
+
+    if (!this.runnable(dest)) {
+      this.deps.error(`[ffmpeg] the downloaded build does not run here: ${dest}`);
+      return undefined;
+    }
+    this.deps.log(`[ffmpeg] ready at ${dest}`);
+    return dest;
+  }
+
+  /**
+   * Whether a path is an ffmpeg that runs, proved by running it.
+   *
+   * `spawnSync` on purpose: this answers a branch the caller has to take before building the client,
+   * and it is at most a few milliseconds against a binary that is already in the page cache.
+   */
+  private runnable(binary: string): boolean {
+    if (this.deps.probe) return this.deps.probe(binary);
+    try {
+      if (binary.includes('/') || binary.includes('\\')) accessSync(binary, constants.X_OK);
+      return spawnSync(binary, ['-version'], { timeout: 5_000, stdio: 'ignore' }).status === 0;
+    } catch {
+      return false;
+    }
+  }
+}
+
+/**
+ * Download a gzipped file, unpacking as it lands.
+ *
+ * Redirects are followed by hand because the release asset is served as one, and `node:https` does
+ * not follow them. A failure at any stage removes the partial file: a truncated binary that survives
+ * would be found by `cached()` on the next start, fail its `-version`, and be re-downloaded — which
+ * works, but wastes the bandwidth twice over and reads as a mystery in the log.
+ */
+function download(url: string, dest: string, redirectsLeft = MAX_REDIRECTS): Promise<void> {
+  return new Promise<void>((resolve, reject) => {
+    const file = createWriteStream(dest);
+    const fail = (err: Error): void => {
+      file.close();
+      unlink(dest, () => reject(err));
+    };
+
+    const request = get(url, { headers: { 'User-Agent': 'homey-eufy' } }, (response) => {
+      const status = response.statusCode ?? 0;
+      const location = response.headers.location;
+      if (status >= 300 && status < 400 && location) {
+        response.resume();
+        file.close();
+        unlink(dest, () => {
+          if (redirectsLeft <= 0) reject(new Error('too many redirects'));
+          else download(location, dest, redirectsLeft - 1).then(resolve, reject);
+        });
+        return;
+      }
+      if (status !== 200) {
+        response.resume();
+        fail(new Error(`HTTP ${status}`));
+        return;
+      }
+
+      const gunzip = createGunzip();
+      response.on('error', fail);
+      gunzip.on('error', fail);
+      file.on('error', (err) => unlink(dest, () => reject(err)));
+      file.on('finish', () => file.close(() => resolve()));
+      response.pipe(gunzip).pipe(file);
+    });
+    request.on('error', fail);
+  });
+}

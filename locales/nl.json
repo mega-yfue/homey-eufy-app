@@ -25,6 +25,8 @@
     "saved": "Opgeslagen.",
     "poll_hint": "Minuten tussen cloud-verversingen van traag veranderende waarden zoals batterijniveau. Beweging, deurbel en sloten komen sowieso direct binnen. 0 zet pollen uit.",
     "country_hint": "Waar je eufy-account is geregistreerd. Wijzigen logt de app uit; repareer een apparaat om opnieuw in te loggen.",
-    "sessions_hint": "Elke livestream is een aparte verbinding met de camera en kost geheugen op Homey."
+    "sessions_hint": "Elke livestream is een aparte verbinding met de camera en kost geheugen op Homey.",
+    "ffmpeg": "ffmpeg",
+    "ffmpeg_hint": "Alleen de momentopname op verzoek heeft ffmpeg nodig; live video en de gebeurtenisafbeelding niet. Laat dit leeg en de app zoekt of downloadt er zelf een. Vul een volledig pad in om je eigen build te gebruiken."
   }
 }

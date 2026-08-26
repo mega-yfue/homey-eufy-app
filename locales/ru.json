@@ -25,6 +25,8 @@
     "saved": "Сохранено.",
     "poll_hint": "Minutes between cloud refreshes of slow-moving values like battery level. Motion, doorbell presses and locks arrive instantly regardless. 0 turns polling off.",
     "country_hint": "Where your eufy account is registered. Changing this signs the app out; repair a device to sign in again.",
-    "sessions_hint": "Each live stream is a separate connection to the camera and costs memory on Homey."
+    "sessions_hint": "Each live stream is a separate connection to the camera and costs memory on Homey.",
+    "ffmpeg": "ffmpeg",
+    "ffmpeg_hint": "ffmpeg нужен только для снимка по запросу; прямому видео и снимку события — нет. Оставьте поле пустым, и приложение само найдёт или загрузит его. Укажите полный путь, чтобы использовать свою сборку."
   }
 }
