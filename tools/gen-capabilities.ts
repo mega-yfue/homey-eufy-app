@@ -34,7 +34,7 @@ interface CapabilityDefinition {
   step?: number;
   values?: { id: string; title: { en: string } }[];
 }
-import { STANDARD, customIdFor, shapeOf, type Read } from '../lib/capability-map.js';
+import { STANDARD, customIdFor, narrowsWrite, shapeOf, type Read } from '../lib/capability-map.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = join(ROOT, '.homeycompose', 'capabilities');
@@ -64,15 +64,48 @@ function rangeOf(spec: PropertySpec): { min?: number; max?: number; step?: numbe
   return {};
 }
 
-function definitionFor(spec: PropertySpec): CapabilityDefinition | null {
-  const shape = shapeOf({ type: spec.type, writable: Boolean(spec.writable) } as Read);
+/**
+ * The member a property is published from — `property` when it names one, else the member's own key.
+ *
+ * Needed because a `PropertySpec` states the READ domain only, and whether the setter accepts less
+ * than that is declared on the member, in the argument the SDK publishes for it.
+ */
+function memberFor(capability: string, property: string): { args?: readonly ActionArg[] } | undefined {
+  const members = (CAPABILITY_MODULES as Readonly<Record<string, { members?: Record<string, Member> }>>)[capability]
+    ?.members;
+  const found = Object.entries(members ?? {}).find(([name, m]) => (m?.property ?? name) === property);
+  return found?.[1];
+}
+
+interface ActionArg {
+  values?: readonly (string | number)[];
+}
+interface Member {
+  property?: string;
+  args?: readonly ActionArg[];
+}
+
+/**
+ * Whether this property's setter accepts fewer values than the read reports.
+ *
+ * See `narrowsWrite` — the capability is then generated read-only, because a Homey enum has one
+ * domain for both directions and the read's has to win.
+ */
+function narrowed(capability: string, spec: PropertySpec): boolean {
+  const readValues = Object.keys(spec.enumValues ?? {}).map(Number);
+  return narrowsWrite(readValues, memberFor(capability, spec.name)?.args?.[0]?.values);
+}
+
+function definitionFor(capability: string, spec: PropertySpec): CapabilityDefinition | null {
+  const writable = Boolean(spec.writable) && !narrowed(capability, spec);
+  const shape = shapeOf({ type: spec.type, writable } as Read);
   if (!shape) return null;
 
   const def: CapabilityDefinition = {
     type: shape.type,
     title: { en: titleOf(spec.name) },
     getable: true,
-    setable: Boolean(spec.writable),
+    setable: writable,
     uiComponent: shape.uiComponent,
     insights: shape.insights && shape.type !== 'string',
   };
@@ -102,7 +135,7 @@ for (const [capability, module] of Object.entries(CAPABILITY_MODULES)) {
     if (standard && !standard.alsoCustom) continue;
     const id = customIdFor(capability, spec.name);
     if (generated.has(id)) continue;
-    const def = definitionFor(spec);
+    const def = definitionFor(capability, spec);
     if (!def) {
       skipped.push(`${capability}.${spec.name} (${spec.type})`);
       continue;

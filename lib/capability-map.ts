@@ -26,6 +26,13 @@ import type { Capability, DeviceManifest } from '@mega-yfue/eufy-sdk';
  * and naming only the fields actually read keeps a test able to pass a literal.
  */
 export interface Read {
+  /**
+   * The getter's name on the capability object (`dev.arming()?.mode` → `mode`).
+   *
+   * Kept beside {@link property} because the two differ, and the difference matters: a setter's
+   * `reflects` names the ACCESSOR, so this is the key that joins a read to the action that writes it.
+   */
+  accessor?: string;
   property: string;
   type: 'bool' | 'number' | 'string' | 'enum' | string;
   writable: boolean;
@@ -45,7 +52,9 @@ export interface Read {
  */
 export interface ActionRef {
   name: string;
-  args?: readonly unknown[];
+  args?: readonly { values?: readonly (string | number)[] }[];
+  /** For a setter, the read ACCESSOR whose value it changes — see {@link Read.accessor}. */
+  reflects?: string;
 }
 
 /** One capability's slice of a device manifest, as far as this app reads it. */
@@ -71,6 +80,34 @@ export interface ActionManifest {
  */
 export function callableActions(detail: Pick<Detail, 'actions'>): Set<string> {
   return new Set((detail.actions ?? []).filter((a) => a.args?.length === 0).map((a) => a.name));
+}
+
+/**
+ * Whether a setter accepts FEWER values than its read reports.
+ *
+ * The SDK states both domains, and for one member they differ: a station REPORTS nine guard modes and
+ * ACCEPTS three, because only three writes were ever captured leaving the vendor's app. A Homey enum
+ * capability has one domain for both directions, so the two cannot both be honoured — and the read
+ * domain has to win, since a station sitting in `schedule` must still render.
+ *
+ * Which makes the narrowed capability READ-ONLY: it is a display, and the write goes through the
+ * standard capability beside it (`homealarm_state` covers exactly the three settable modes). A
+ * narrowed enum with no standard counterpart would need a Flow action card instead; there is none
+ * today, and this is where to look when there is.
+ */
+export function narrowsWrite(
+  readValues: readonly (string | number)[] | undefined,
+  writeValues: readonly (string | number)[] | undefined,
+): boolean {
+  if (!readValues?.length || !writeValues?.length) return false;
+  return readValues.some((v) => !writeValues.includes(v));
+}
+
+/** {@link narrowsWrite}, answered from a manifest: the setter is found by `reflects`. */
+export function writeIsNarrowed(detail: Pick<Detail, 'actions'>, read: Pick<Read, 'accessor' | 'values'>): boolean {
+  if (!read.accessor) return false;
+  const setter = detail.actions?.find((a) => a.reflects === read.accessor);
+  return narrowsWrite(read.values, setter?.args?.[0]?.values);
 }
 
 /**
@@ -350,7 +387,8 @@ export function shapeOf(read: Pick<Read, 'type' | 'writable'>): Shape | null {
   // getable, setable boolean button in Homey's own capability set — but a wall of toggles reads as a
   // control panel, while buttons read as the settings-like switches these actually are.
   if (type === 'bool') return { type: 'boolean', uiComponent: writable ? 'button' : 'sensor', insights: true };
-  if (type === 'enum') return { type: 'enum', uiComponent: 'picker', insights: false };
+  // A picker the user cannot move is a control that does nothing; a read-only enum is a readout.
+  if (type === 'enum') return { type: 'enum', uiComponent: writable ? 'picker' : 'sensor', insights: false };
   if (type === 'number') return { type: 'number', uiComponent: writable ? 'slider' : 'sensor', insights: true };
   if (type === 'string') return { type: 'string', uiComponent: 'sensor', insights: false };
   return null; // unrenderable — omitted, with a log line at the call site
@@ -482,11 +520,19 @@ export function capabilitiesFor(manifest: Pick<DeviceManifest, 'details'> | { de
       // the states the standard capability cannot express stay visible.
       if (!STANDARD[`${detail.capability}.${read.property}`]?.alsoCustom) continue;
       const customId = customIdFor(detail.capability, read.property);
-      if (bindings.has(customId) || !shapeOf(read)) continue;
+      // Read-only where the setter accepts less than the read reports — the generated file is
+      // generated `setable: false` for the same reason, and a listener on it would never fire.
+      const writable = read.writable && !writeIsNarrowed(detail, read);
+      const shape = shapeOf({ type: read.type, writable });
+      if (bindings.has(customId) || !shape) continue;
       bindings.set(customId, {
         id: customId,
         standard: false,
-        writable: read.writable,
+        writable,
+        // The same coercion the primary binding gets. Without it the SDK's numeric enum value is
+        // pushed at a capability whose option ids are strings, Homey rejects it, and the picker
+        // simply never fills in — the failure this generated capability existed to prevent.
+        ...coercionFor(shape, read),
         capability: detail.capability,
         property: read.property,
       });
