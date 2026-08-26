@@ -13,6 +13,7 @@
 
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import { HlsWindow } from './hls.js';
+import { memorySuffix } from './memory.js';
 
 /** What the app supplies per camera; the server never touches the SDK itself. */
 export interface CameraSource {
@@ -135,18 +136,7 @@ export class MediaServer {
     this.opts.log?.('[media]', ...args);
   }
 
-  /**
-   * Resident memory, for the two lines that bracket a stream.
-   *
-   * The decisive measurement, and the one nothing else gives: if RSS comes back down after a session
-   * closes, video is allocation CHURN — thousands of short-lived Buffers a second that the allocator
-   * has not returned to the OS yet — and the answer is to hold and allocate less. If it stays up, the
-   * app is RETAINING something, and there is a specific object to find. Guessing between those two
-   * costs days; two log lines settle it.
-   */
-  private rssMb(): number {
-    return Math.round(process.memoryUsage().rss / 1024 / 1024);
-  }
+
 
   private reportError(...args: unknown[]): void {
     this.opts.error?.('[media]', ...args);
@@ -283,11 +273,18 @@ export class MediaServer {
         return undefined;
       }
 
-      this.log('opened', sn, `— memory ${this.rssMb()} MB`);
+      this.log('opened', sn + memorySuffix());
       return session;
     } catch (err) {
+      // `session.close` is the real closer if `open` had already returned one, and the placeholder if
+      // it had not — so this releases a camera that opened and then failed on something after it.
+      // The alternative is what a broken diagnostic caused on real hardware: the throw came AFTER the
+      // camera was streaming, the session was dropped from the map, and the recording ran on with
+      // nobody left to stop it.
+      const close = session.close;
       this.sessions.delete(sn);
       this.reportError('could not open', sn, err);
+      await this.release(sn, close);
       return undefined;
     }
   }
@@ -302,7 +299,7 @@ export class MediaServer {
     session.stopped = true;
     session.window.reset();
     await this.release(sn, session.close);
-    this.log('closed', sn, `— memory ${this.rssMb()} MB`);
+    this.log('closed', sn + memorySuffix());
   }
 
   /** Run a session's closer, reporting rather than throwing — a failed close must not strand a camera. */

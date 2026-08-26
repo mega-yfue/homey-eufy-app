@@ -13,6 +13,7 @@ import { Registry } from './lib/registry.js';
 import { MediaServer, type CameraSource } from './lib/media-server.js';
 import { isCloud } from './lib/platform.js';
 import { CANNOT_EXEC, FfmpegResolver } from './lib/ffmpeg.js';
+import { rssMb } from './lib/memory.js';
 import { fetchRegions } from './lib/region.js';
 
 /** What the media server needs of a paired device. Implemented only by the camera tiles. */
@@ -109,11 +110,13 @@ export class EufyApp extends Homey.App {
   private memoryHighWater = 0;
 
   private noteMemory(): void {
-    const { rss, heapUsed } = process.memoryUsage();
-    const mb = Math.round(rss / 1024 / 1024);
-    if (mb < this.memoryHighWater + MEMORY_STEP_MB) return;
+    const mb = rssMb();
+    // Not every platform reports it — Homey Pro's app container has no `/proc` entry for libuv to
+    // read, so asking throws rather than answering. A diagnostic that can take the app down is worse
+    // than no diagnostic; `rssMb` answers `undefined` there and asks only once.
+    if (mb === undefined || mb < this.memoryHighWater + MEMORY_STEP_MB) return;
     this.memoryHighWater = mb;
-    this.log(`[app] memory ${mb} MB (heap ${Math.round(heapUsed / 1024 / 1024)} MB)`);
+    this.log(`[app] memory ${mb} MB`);
   }
 
   /**
