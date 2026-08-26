@@ -238,6 +238,32 @@ both stay out of v1:
   is the shared-consumer alternative and is what the HLS path already uses.
 - **Talkback** has no Homey surface to expose it through. The capability is there when one appears.
 
+## The memory ceiling
+
+Both this app and `com.eufylife.security` have been killed by Homey's memory limit when a stream
+starts. Two independent implementations — one piping P2P through a bundled `ffmpeg` and `mediamtx`,
+one muxing CMAF in-process — hitting the same wall says the wall is the platform, not either app's
+bookkeeping.
+
+What is actually RETAINED here is small. A 1080p camera at ~2 Mbps gives ~500 KB per two-second
+fragment, and the window holds three: about 1.5 MB per camera, capped at two cameras. That is not
+what kills an app.
+
+What is large is the ALLOCATION RATE. Every P2P frame becomes a Buffer, tens of times a second, and
+the muxer accumulates a fragment's worth before concatenating. Node pools those and the allocator
+does not hand pages back to the OS promptly, so RSS climbs and stays climbed — and Homey's watchdog
+reads RSS, not live heap. A leak and a high allocation rate look identical from outside the process,
+and they need opposite fixes.
+
+So the media server logs RSS on `opened` and on `closed`. Those two lines separate the cases:
+
+- **RSS returns after `closed`** → churn. The answer is to hold and allocate less: fewer fragments,
+  shorter fragments, fewer concurrent sessions. Nothing to hunt.
+- **RSS stays up after `closed`** → retention, and there is a specific object still reachable.
+
+Everything else — the high-water line in `app.ts`, the idle sweep, the session cap — supports that
+one measurement. Guessing between the two costs days; the two lines settle it.
+
 ## Resource budget
 
 Homey Pro is not a server. Enforce this from the first camera, not after the first bug report:

@@ -61,6 +61,16 @@ export interface MediaServerOptions {
 }
 
 const DEFAULT_IDLE_MS = 30_000;
+
+/**
+ * Fragments held per camera.
+ *
+ * Three is the HLS minimum for a stable live playlist, and on a Homey the minimum is the right
+ * number: every extra fragment is another two seconds of 1080p video resident for a late joiner who
+ * usually is not coming. Both this app and the one it replaces have hit the platform's memory limit
+ * when a stream starts, so the budget is spent where it is needed rather than on history.
+ */
+const DEFAULT_CAPACITY = 3;
 const DEFAULT_MAX_SESSIONS = 2;
 
 interface Session {
@@ -109,13 +119,26 @@ export class MediaServer {
     this.opts = {
       idleMs: options.idleMs ?? DEFAULT_IDLE_MS,
       maxSessions: options.maxSessions ?? DEFAULT_MAX_SESSIONS,
-      capacity: options.capacity ?? 4,
+      capacity: options.capacity ?? DEFAULT_CAPACITY,
       ...options,
     };
   }
 
   private log(...args: unknown[]): void {
     this.opts.log?.('[media]', ...args);
+  }
+
+  /**
+   * Resident memory, for the two lines that bracket a stream.
+   *
+   * The decisive measurement, and the one nothing else gives: if RSS comes back down after a session
+   * closes, video is allocation CHURN — thousands of short-lived Buffers a second that the allocator
+   * has not returned to the OS yet — and the answer is to hold and allocate less. If it stays up, the
+   * app is RETAINING something, and there is a specific object to find. Guessing between those two
+   * costs days; two log lines settle it.
+   */
+  private rssMb(): number {
+    return Math.round(process.memoryUsage().rss / 1024 / 1024);
   }
 
   private reportError(...args: unknown[]): void {
@@ -239,7 +262,7 @@ export class MediaServer {
           void this.stop(sn);
         },
       });
-      this.log('opened', sn);
+      this.log('opened', sn, `— memory ${this.rssMb()} MB`);
       return session;
     } catch (err) {
       this.sessions.delete(sn);
@@ -259,7 +282,7 @@ export class MediaServer {
     } catch (err) {
       this.reportError('close', sn, err);
     }
-    this.log('closed', sn);
+    this.log('closed', sn, `— memory ${this.rssMb()} MB`);
   }
 
   /** Close every session whose last request is older than the idle window. */
