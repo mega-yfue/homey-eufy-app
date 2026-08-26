@@ -5,7 +5,10 @@
     "rootDir": ".",
     "module": "nodenext",
     "moduleResolution": "nodenext",
-    "types": ["node", "homey"],
+    "types": [
+      "node",
+      "homey"
+    ],
     "strict": true,
     "noUncheckedIndexedAccess": true,
     "noImplicitOverride": true,
@@ -15,6 +18,16 @@
     "sourceMap": true,
     "skipLibCheck": true
   },
-  "include": ["app.ts", "lib/**/*.ts", "drivers/**/*.ts"],
-  "exclude": ["node_modules", ".homeybuild", "test", "tools"]
+  "include": [
+    "app.ts",
+    "lib/**/*.ts",
+    "drivers/**/*.ts",
+    "widgets/**/*.ts"
+  ],
+  "exclude": [
+    "node_modules",
+    ".homeybuild",
+    "test",
+    "tools"
+  ]
 }

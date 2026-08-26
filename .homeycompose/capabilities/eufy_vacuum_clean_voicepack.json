@@ -1,0 +1,10 @@
+{
+  "type": "number",
+  "title": {
+    "en": "Voice Pack"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "insights": true
+}

@@ -2999,16 +2999,6 @@
       "uiComponent": "sensor",
       "insights": true
     },
-    "eufy_vacuum_clean_language": {
-      "type": "string",
-      "title": {
-        "en": "Language"
-      },
-      "getable": true,
-      "setable": false,
-      "uiComponent": "sensor",
-      "insights": false
-    },
     "eufy_vacuum_clean_lifetimecleanarea": {
       "type": "number",
       "title": {
@@ -3058,6 +3048,36 @@
       "uiComponent": "sensor",
       "insights": false
     },
+    "eufy_vacuum_clean_resumeclean": {
+      "type": "boolean",
+      "title": {
+        "en": "Resume Clean"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true
+    },
+    "eufy_vacuum_clean_scenecount": {
+      "type": "number",
+      "title": {
+        "en": "Scene Count"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true
+    },
+    "eufy_vacuum_clean_schedulecount": {
+      "type": "number",
+      "title": {
+        "en": "Schedule Count"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true
+    },
     "eufy_vacuum_clean_sidebrushhours": {
       "type": "number",
       "title": {
@@ -3070,6 +3090,16 @@
       "units": {
         "en": "h"
       }
+    },
+    "eufy_vacuum_clean_voicepack": {
+      "type": "number",
+      "title": {
+        "en": "Voice Pack"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true
     },
     "eufy_vacuum_clean_volume": {
       "type": "number",
