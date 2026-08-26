@@ -221,6 +221,34 @@ inverse transform, deblocking, then YUV→RGB→JPEG. Three ways to avoid shippi
 
 3. **Keep the fetched binary** as the fallback, which is what the camera tiles do.
 
+### Measured on hardware: Broadway is out, and so is ffmpeg.wasm
+
+Two cameras on a real account both report **H.264 High, CABAC**. Broadway is Baseline-only, so it
+refuses them by name and hands over — which is the gate working, and also the end of the in-process
+route for those cameras. The `ffmpeg` fallback then downloads a byte-perfect 49,935 KB statically
+linked aarch64 build and cannot execute it: `access(X_OK)` passes, `execve` answers `ENOENT`. The old
+app runs the same kind of binary from its own `bin/` directory, so what does not work is executing
+from `/userdata`, not ffmpeg itself.
+
+`ffmpeg.wasm` was the obvious escape — one artifact, no exec, works on Homey Cloud — and it does not
+survive contact:
+
+| | |
+| --- | --- |
+| `@ffmpeg/core` 0.12 | compiled browser/worker-only (`ENVIRONMENT_IS_NODE=false`, XHR, `FileReaderSync`). **Cannot run in Node at all.** |
+| `@ffmpeg/core` 0.11 | the last Node-capable release. Instantiates in ~100 ms — and takes RSS from 42 MB to **116 MB**, before decoding a single frame. |
+
+That +74 MB is resident, in-process, and emscripten never returns it. On an app already being killed
+for memory it makes things worse, not better. Nothing smaller covers High/CABAC either: `tinyh264`
+and Broadway are the same baseline-only lineage, and there is no maintained openh264 or libde265 on
+npm.
+
+**The distinction that decides it: a native binary costs DISK, a wasm one costs RAM.** ffmpeg spawned
+as a separate process does its 60 MB of work in its own address space and exits; the app never carries
+it. The wasm build carries it forever, in the one budget that is already exhausted. Which points back
+at what the old app does — bundle the binary in the app directory, where it is executable — for
+anything but Homey Cloud.
+
 **How does the eufy phone app do it, then?** It decodes too — it just gets the decoder free. Android
 hands a keyframe to `MediaCodec` and iOS to VideoToolbox, both backed by hardware in the SoC, and the
 platform encodes the JPEG on the way back out. Nothing is bundled because the codec is in the OS.
