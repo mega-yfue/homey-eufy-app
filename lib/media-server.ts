@@ -77,6 +77,13 @@ interface Session {
   window: HlsWindow;
   close: () => Promise<void> | void;
   lastRequestAt: number;
+  /**
+   * Set by {@link MediaServer.stop} before it awaits the closer.
+   *
+   * A session can be stopped WHILE it is still opening, and then the closer it is about to be given
+   * is the only thing that can tear the camera down — see the note in `openOrTouch`.
+   */
+  stopped?: boolean;
 }
 
 /** Route parse result. Exported for tests — URL shapes are worth pinning. */
@@ -250,7 +257,7 @@ export class MediaServer {
     this.sessions.set(sn, session);
 
     try {
-      session.close = await source.open({
+      const close = await source.open({
         onInit: (data) => window.setInit(data),
         onFragment: (data, duration) => void window.append(data, duration),
         onEnd: () => {
@@ -262,6 +269,20 @@ export class MediaServer {
           void this.stop(sn);
         },
       });
+      session.close = close;
+
+      // The session can be stopped WHILE `open` is still awaiting, and until this line its closer is
+      // a placeholder that tears nothing down. `open` starts draining the camera before it resolves,
+      // so an `onError` from that drain — a P2P session that never connected, say — calls `stop`
+      // against the placeholder, and the real closer then lands on a session no longer in the map.
+      // The recording stayed attached to the shared source, ingesting frames nobody would ever read,
+      // for as long as the app ran. Every open/close cycle left another one behind, which is what
+      // "too many frames" looks like from outside.
+      if (session.stopped || this.sessions.get(sn) !== session) {
+        await this.release(sn, close);
+        return undefined;
+      }
+
       this.log('opened', sn, `— memory ${this.rssMb()} MB`);
       return session;
     } catch (err) {
@@ -276,13 +297,21 @@ export class MediaServer {
     const session = this.sessions.get(sn);
     if (!session) return;
     this.sessions.delete(sn);
+    // Before awaiting anything: `openOrTouch` reads this to find out that the closer it is holding
+    // is the last chance to tear the camera down.
+    session.stopped = true;
     session.window.reset();
+    await this.release(sn, session.close);
+    this.log('closed', sn, `— memory ${this.rssMb()} MB`);
+  }
+
+  /** Run a session's closer, reporting rather than throwing — a failed close must not strand a camera. */
+  private async release(sn: string, close: () => Promise<void> | void): Promise<void> {
     try {
-      await session.close();
+      await close();
     } catch (err) {
       this.reportError('close', sn, err);
     }
-    this.log('closed', sn, `— memory ${this.rssMb()} MB`);
   }
 
   /** Close every session whose last request is older than the idle window. */

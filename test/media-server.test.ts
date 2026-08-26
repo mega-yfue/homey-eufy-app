@@ -269,3 +269,73 @@ test('a feed that ends on its own closes the session rather than serving stale s
     assert.equal(cam.state.closes, 1, 'the camera was released without waiting for the idle sweep');
   });
 });
+
+// ── a session stopped while it is still opening ──
+
+/**
+ * A camera whose drain fails immediately, before `open` has resolved.
+ *
+ * Exactly what a P2P session that never connects does: `cameraSource.open` starts draining in the
+ * background and returns its closer a tick later, so `onError` — and the `stop` it triggers — run
+ * against a session whose closer is still the placeholder.
+ */
+function failingSource(onClosed: () => void) {
+  return {
+    open: async (handlers: { onError: (e: unknown) => void }) => {
+      // Fails on the next tick, while `open` is still being awaited below.
+      setTimeout(() => handlers.onError(new Error('P2P session did not connect')), 0);
+      await new Promise((r) => setTimeout(r, 10));
+      return onClosed;
+    },
+  };
+}
+
+test('a camera stopped while still opening is still torn down', async () => {
+  // The leak this replaces: the real closer landed on a session already removed from the map, so the
+  // recording stayed attached to the shared source ingesting frames nobody would ever read. Every
+  // open/close cycle left another one behind — "too many frames", from outside the process.
+  let closed = 0;
+  const server = new MediaServer({
+    resolve: () => failingSource(() => void closed++) as never,
+    log: () => {},
+    error: () => {},
+  });
+  const port = await server.listen(0);
+  try {
+    await fetch(`http://127.0.0.1:${port}/live/T0000000000000001/index.m3u8`).catch(() => undefined);
+    await new Promise((r) => setTimeout(r, 60));
+    assert.equal(closed, 1, 'the camera was never released');
+    assert.equal(server.activeSessions, 0, 'a stopped session must not stay in the map');
+  } finally {
+    await server.close();
+  }
+});
+
+test('repeated open/close cycles leave nothing behind', async () => {
+  // The symptom reported from hardware: opening and closing several streams in a row crashed the app.
+  let opened = 0;
+  let closed = 0;
+  const server = new MediaServer({
+    resolve: () =>
+      ({
+        open: async () => {
+          opened++;
+          return () => void closed++;
+        },
+      }) as never,
+    log: () => {},
+    error: () => {},
+  });
+  const port = await server.listen(0);
+  try {
+    for (let i = 0; i < 5; i++) {
+      await fetch(`http://127.0.0.1:${port}/live/T0000000000000002/index.m3u8`).catch(() => undefined);
+      await server.stop('T0000000000000002');
+    }
+    assert.equal(opened, 5);
+    assert.equal(closed, opened, 'every camera opened must be released');
+    assert.equal(server.activeSessions, 0);
+  } finally {
+    await server.close();
+  }
+});

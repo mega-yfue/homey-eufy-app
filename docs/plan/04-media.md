@@ -264,6 +264,24 @@ So the media server logs RSS on `opened` and on `closed`. Those two lines separa
 Everything else — the high-water line in `app.ts`, the idle sweep, the session cap — supports that
 one measurement. Guessing between the two costs days; the two lines settle it.
 
+### One retention bug, found from the symptom
+
+"Opening and closing several streams in a row also crashed" is not what churn looks like — churn does
+not care how many times you did it. It is what an orphan per cycle looks like, and there was one.
+
+A session is registered in the map BEFORE `source.open()` is awaited, so that a concurrent request
+cannot open the same camera twice. Until the closer comes back, though, `Session.close` is a
+placeholder that tears nothing down — and `open` starts draining the camera before it resolves. A
+P2P session that never connects therefore calls `onError` → `stop` against the placeholder, and the
+real closer lands a tick later on a session already removed from the map. Nobody ever calls it. The
+`FragmentRecording` stays attached to the shared live source, muxing frames into a window no request
+will ever read, for as long as the app runs — and the next open leaves another one.
+
+`stop` now marks the session before it awaits anything, and `openOrTouch` checks that mark the moment
+it has a real closer: if the session went away while it was opening, it releases the camera there and
+then. Two tests pin it — one reproducing the stopped-while-opening race, one cycling five
+open/closes and asserting every camera opened was released.
+
 ## Resource budget
 
 Homey Pro is not a server. Enforce this from the first camera, not after the first bug report:
