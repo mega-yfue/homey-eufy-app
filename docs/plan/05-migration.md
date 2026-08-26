@@ -7,7 +7,7 @@ mechanism to move a device — or a Flow — between apps.
 | --- | --- | --- | --- |
 | Eufy Security | `com.eufylife.security` | cameras, doorbells, HomeBase, sensors | 37 model drivers |
 | Eufy Clean | `com.eufylife.home` | robot vacuums | 1 active + 5 deprecated series drivers |
-| **Eufy** (new) | `com.eufylife` | **everything** | 8 category drivers |
+| **Eufy** (new) | `com.eufy` | **everything** | 8 category drivers |
 
 ## What cannot be carried over
 
@@ -54,7 +54,7 @@ driver ships, without waiting on mowers or lights.
 
 ## Naming and store presence
 
-- **App id `com.eufylife`** — the umbrella both old ids sit under.
+- **App id `com.eufy`** — shorter than the `com.eufylife.*` pair it replaces, and the brand as people say it.
 - **Name: "Eufy"**, not "Eufy Security" or "Eufy Clean". The whole point is that it is one app.
 - **Category** is an array; `["security", "appliances"]` covers the range, with `video` a candidate
   given live streaming is a headline feature.

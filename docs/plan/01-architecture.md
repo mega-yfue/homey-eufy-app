@@ -7,7 +7,7 @@ Inside the app. Homey Pro runs apps as Node processes on the hub itself, so `euf
 
 ```
 Homey Pro (Node 22)
-└── com.eufylife  (this app)
+└── com.eufy  (this app)
     ├── app.js ──────────── owns the ONE EufyClient instance + login state machine
     ├── lib/
     │   ├── session.js ──── credentials, 2FA/captcha, reauth, persistence
