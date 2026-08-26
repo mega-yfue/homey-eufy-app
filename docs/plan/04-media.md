@@ -273,6 +273,11 @@ That is the only route that needs no decoder on ANY platform: Homey Pro of eithe
 self-hosted server on hardware nobody can predict, and Homey Cloud. It costs one capture of the
 vendor's app taking a snapshot, in `eufy-sdk`, and nothing in this repo.
 
+**Written up as a brief anyone can pick up:**
+[investigations/cmd-snapshot.md](../investigations/cmd-snapshot.md) — what is known, the two
+hypotheses, the third possibility that would close it, how to capture it, and the escape hatches
+(`routeControlRaw`, `p2pQuery`) for probing before committing to a capture.
+
 **The distinction that decides it meanwhile: a native binary costs DISK, a wasm one costs RAM.** ffmpeg spawned
 as a separate process does its 60 MB of work in its own address space and exits; the app never carries
 it. The wasm build carries it forever, in the one budget that is already exhausted. Which points back

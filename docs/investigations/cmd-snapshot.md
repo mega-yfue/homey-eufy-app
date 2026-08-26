@@ -1,0 +1,138 @@
+# Does `CMD_SNAPSHOT` (1028) make a camera produce a JPEG?
+
+**Where the work lands:** [`eufy-sdk`](https://github.com/mega-yfue/eufy-sdk). Nothing in this repo
+changes until the SDK exposes something; this file is here because the context is here.
+
+**Status:** unanswered. The command id is real; its frame shape, its reply and its meaning are not.
+
+---
+
+## Why it is worth an afternoon
+
+Every way of turning a camera's video into a still decodes H.264 **on the host**, and that is the
+expensive part — not the parsing, which is a hundred lines, but the entropy decode, inverse
+transform, intra prediction and deblocking behind it. It is why the options are a 60 MB native binary
+per architecture, or a wasm build that costs +74 MB resident, and why neither works everywhere:
+
+| | Today |
+| --- | --- |
+| Homey Pro 2019 / 2023 | bundled `bin/ffmpeg-arm*` — 88 MB in the app |
+| Self-hosted, any hardware | system `ffmpeg` on `PATH`, if the owner installed one |
+| Homey Cloud | nothing. No exec, ever. Event image only |
+
+A camera-side JPEG needs **no decoder on any of them**. It would delete the bundled binaries, the
+`PATH` dependency, and the Homey Cloud gap in one go.
+
+**And the camera can already do it.** This is not a hope — the SDK proves it. `PTZ_PRESET_PIC` (6097)
+tells a pan-tilt camera to capture its *current frame* as a preset thumbnail, and `preset().image(id)`
+fetches it back as base64 JPEG (`src/model/capabilities/ptz.ts`, `presetPicCommand` /
+`parsePresetImage`). There is a JPEG encoder in the camera. What is missing is a general way to ask it
+for a still without hijacking a preset slot.
+
+## What is known
+
+`CMD_SNAPSHOT` sits in `src/transport/p2p/commands.ts` and **has never been sent by this SDK** — it is
+one of 413 catalogued ids out of 513 that exist only as decompiled constants from the vendor app. The
+id is real; nothing else about it is.
+
+Its neighbours place it in the SD-card / recording block, which matters for the hypotheses below:
+
+```
+CMD_RECORD_IMG: 1021        CMD_RECORD_IMG_STOP: 1022    CMD_DOWNLOAD_VIDEO: 1024
+CMD_RECORD_VIEW: 1025       CMD_DELLETE_RECORD: 1027     CMD_SNAPSHOT: 1028
+CMD_FORMAT_SD: 1029
+```
+
+Two pieces of existing machinery you will need:
+
+- **`CMD_DATABASE_IMAGE` (1308)** — `P2PSession.requestImage(filePath)` asks the station for a stored
+  image by path, and the session decodes the reply and emits an `image` event carrying **plain JPEG**
+  (`src/transport/p2p/p2p-session.ts`). Already implemented; marked as needing live validation.
+- **The numeric result code.** A `CMD_SET_PAYLOAD` reply with no JSON body is an int32 result for the
+  command just sent, and a negative value is a failure — `-104` is file-not-found. That is how you
+  tell *accepted* from *rejected* without seeing an image at all.
+
+## Two hypotheses
+
+1. **1028 replies with the image**, the way 1308 does. Then the whole feature is one command plus the
+   existing `image` decode.
+2. **1028 writes a still to storage** and something else fetches it — most likely `CMD_DATABASE_IMAGE`
+   with a path the reply names. Its neighbours make this the more likely of the two.
+
+There is a third possibility, and it should be taken seriously rather than discovered late: **the
+vendor app may not use 1028 at all.** A phone decodes H.264 for free — `MediaCodec` on Android,
+VideoToolbox on iOS, both hardware — so its snapshot button plausibly grabs a frame from the live
+decoder locally and never asks the camera for anything. If the capture shows that, 1028 is a legacy
+SD-recording feature and this line of enquiry is closed. **That is a good outcome too**: it is the
+answer, and it stops anyone else spending an afternoon on it.
+
+## How to answer it
+
+### 1. Capture the vendor app taking a snapshot — this is the evidence
+
+`AGENTS.md`: *"Ground every wire claim in evidence you can point at. A parameter id, a polarity or a
+frame shape is valid only when it comes from the current app's own behaviour."* So the run that
+matters is the real app, on a real camera, with its traffic captured — the same method behind every
+verified wire in the SDK.
+
+Capture a session that includes, in this order and with pauses between so the frames are separable:
+
+1. open the live view and let it settle
+2. press the snapshot / camera button **once**
+3. wait, then press it again
+4. leave live view
+
+Then look for:
+
+- **is 1028 sent at all?** If not, note what the app *did* do and stop — the question is answered.
+- if it is: the outer wrapper (`1350` `SET_PAYLOAD` vs `1700` control vs bare), the channel, and the
+  exact JSON or binary body
+- **what comes back**: an inline image, a path, a bare result code, or nothing
+- whether a `1308` fetch follows, and where its `file` path came from
+
+### 2. Probe from a script — exploration only, never evidence
+
+Cheap, and it will tell you quickly whether the id is even accepted. `EufyMega` has escape hatches for
+exactly this, both `@internal` and both documented as being for reversing:
+
+```ts
+// Send a raw control command under an outer wrapper (default 1700).
+await eufy.routeControlRaw(sn, 1700, { commandType: 1028, data: { value: 0 } });
+
+// Or send-and-await-a-reply, for a sub-command whose answer you want to see.
+const reply = await eufy.p2pQuery(sn, 1028, { timeoutMs: 15_000 });
+```
+
+Attach to the session's `image` event first, so an inline JPEG is not missed, and log every frame —
+including the result code, which is the signal when nothing else comes back.
+
+**A probe that appears to work is not evidence.** A P2P write is fire-and-forget: a wrong frame looks
+exactly like a right one, and the SDK's rule is that an unverified wire throws rather than ships. Use
+the probe to decide whether the capture is worth doing, not to skip it.
+
+### 3. Land it in the SDK
+
+If it is real, it becomes a member on the `snapshot` capability — which exists today as
+behaviour-only, with no properties, precisely so it has somewhere to go
+(`src/model/capabilities/snapshot.ts`). It needs:
+
+- the wire id and the evidence it was confirmed on, in the member's own doc — the byte-exact frame,
+  the model, the date
+- `provenance: "verified"`, and no `unverified` flag only once the capture backs it
+- an `available` gate if it turns out to be family-specific
+- a described action, so a caller can offer it without knowing the SDK
+
+Then this app drops the fallback chain to: camera-side JPEG → Broadway → bundled ffmpeg, and Homey
+Cloud gets live snapshots for the first time.
+
+## Rules that apply to whatever you write down
+
+From `eufy-sdk/AGENTS.md`, and they are not optional:
+
+- **No real device data anywhere** — not in code, tests, docs, or commit messages. Serials (`T####…`),
+  the P2P device id (treat it as a credential), account and user ids, device names, LAN/WAN IPs, key
+  material, capture files. Redact to synthetic placeholders. Grep the diff before committing.
+- **Older third-party eufy clients are wrong for this protocol.** A borrowed *name* may be credited as
+  provenance for a label, never as authority for behaviour.
+- **The SDK is consumer-agnostic** — no naming Homey or its stack in that repository; `guard:consumer-agnostic`
+  enforces it in CI. That is why this brief lives here and the code lands there.
