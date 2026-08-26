@@ -129,9 +129,18 @@ export class EufyDeviceBase extends Homey.Device {
     }
   }
 
-  /** Pull every bound property's current value and push it into Homey. */
+  /**
+   * Pull every bound property's current value and push it into Homey.
+   *
+   * Also re-checks the capability set, because a device's reads are evidence-gated: they are
+   * installed only once it has actually reported the backing parameter. A device whose state lives
+   * only on its realtime wire — a robot vacuum — can resolve with NOTHING installed if its first
+   * report has not arrived yet, and the SDK's `deviceCapabilities` event fires off the cloud poll,
+   * which such a device never appears in. Without this it would stay empty forever.
+   */
   async refresh(): Promise<void> {
     if (!this.dev) return;
+    await this.syncCapabilities();
     const values = this.dev.getProperties();
     for (const [id, binding] of this.bindings) {
       const entry = values[binding.property];
@@ -161,6 +170,22 @@ export class EufyDeviceBase extends Homey.Device {
         err,
       ),
     );
+  }
+
+  /**
+   * Reconcile only when the derived capability set has actually changed.
+   *
+   * Called on every refresh, so it must be cheap in the common case: `describe()` reads property
+   * descriptors off the bound object and the comparison is a set difference, with
+   * `addCapability`/`removeCapability` — the expensive part — reached only on a real change.
+   */
+  private async syncCapabilities(): Promise<void> {
+    if (!this.dev) return;
+    const { capabilities } = capabilitiesFor(this.dev.describe());
+    const { add, remove } = capabilityDiff(this.bindings.keys(), capabilities);
+    if (!add.length && !remove.length) return;
+    this.log('capability set changed:', { add, remove });
+    await this.reconcileCapabilities();
   }
 
   /** A semantic event arrived for this device. */

@@ -156,3 +156,30 @@ test('standard mappings keep their own conversion — this does not override the
   const dim = resolveRead('light', { property: 'brightness', type: 'number', writable: true });
   assert.equal(dim?.read?.(60 as never), 0.6, 'percent → 0..1 must survive');
 });
+
+test('a device that reports nothing yet yields nothing — and is not an error', () => {
+  // This is the vacuum-at-startup case. Reads are evidence-gated, so a device whose state lives only
+  // on its realtime wire resolves with an empty manifest until its first report lands. Callers must
+  // treat that as "not yet", which is why refresh re-checks rather than trusting the first answer.
+  const out = capabilitiesFor({ details: [{ capability: 'vacuum_clean', reads: [] }] });
+  assert.deepEqual(out.capabilities, []);
+  assert.deepEqual(out.skipped, []);
+});
+
+test('the same device yields its capabilities once the reports arrive', () => {
+  const out = capabilitiesFor({
+    details: [
+      {
+        capability: 'vacuum_clean',
+        reads: [
+          { property: 'battery', type: 'number', writable: false },
+          { property: 'activity', type: 'string', writable: false },
+          { property: 'power', type: 'bool', writable: true },
+        ],
+      },
+    ],
+  });
+  assert.ok(out.capabilities.includes('measure_battery'));
+  assert.ok(out.capabilities.includes('vacuumcleaner_state'));
+  assert.ok(out.capabilities.includes('onoff'));
+});

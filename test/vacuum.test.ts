@@ -98,3 +98,20 @@ test('consumables and dock state come through as readings', () => {
     assert.ok(caps.includes(id), `missing ${id}`);
   }
 });
+
+test('no vacuum capability emits an event, so nothing arrives unprompted', () => {
+  // The reason a vacuum needs a refresh loop rather than event-driven updates: the SDK's vacuum
+  // modules declare no inbound events at all, so a device driven only by events is frozen at
+  // whatever it had when it was first resolved.
+  for (const cap of ['vacuum_clean', 'vacuum_dock', 'suction', 'locate'] as const) {
+    const events = (CAPABILITY_MODULES[cap]?.events ?? []).map((e) => e.emit).filter(Boolean);
+    assert.deepEqual(events, [], `${cap} now emits events — the refresh loop may be redundant for it`);
+  }
+});
+
+test('leak, smoke and CO are the same case on the sensor side', () => {
+  for (const cap of ['leak', 'smoke', 'co'] as const) {
+    const events = (CAPABILITY_MODULES[cap]?.events ?? []).map((e) => e.emit).filter(Boolean);
+    assert.deepEqual(events, [], `${cap} now emits events`);
+  }
+});

@@ -37,11 +37,23 @@ interface ManagerDashboards {
 /** How often to re-read slow cloud state. The SDK default; exposed because it is worth tuning. */
 const DEFAULT_POLL_MS = 600_000;
 
+/**
+ * How often to push what the SDK holds into Homey.
+ *
+ * Not a cloud poll — see `startRefreshLoop`. Frequent enough that a robot vacuum's MQTT-pushed state
+ * shows up promptly, cheap because it reads memory for any device kept fresh by push.
+ */
+const REFRESH_MS = 30_000;
+
+/** How long to wait for push and MQTT before resolving devices. Expiry is not a failure. */
+const REALTIME_WAIT_MS = 20_000;
+
 export class EufyApp extends Homey.App {
   registry!: Registry;
   session!: Session;
   /** One HTTP listener for every camera — see lib/media-server.ts for why it is not one per device. */
   media?: MediaServer;
+  private refreshTimer?: ReturnType<typeof setInterval>;
 
   override async onInit(): Promise<void> {
     this.registry = new Registry(this);
@@ -54,7 +66,7 @@ export class EufyApp extends Homey.App {
     this.session.onChange((status) => {
       if (status.state !== AuthState.Ok || !this.session.client) return;
       this.registry.attach(this.session.client);
-      this.reconnectDevices().catch(this.error);
+      this.onSignedIn().catch(this.error);
     });
 
     if (this.session.credentials()) {
@@ -192,7 +204,60 @@ export class EufyApp extends Homey.App {
     const pollMs = Number(this.homey.settings.get('pollMs'));
     return {
       pollMs: Number.isFinite(pollMs) && pollMs >= 0 ? pollMs : DEFAULT_POLL_MS,
+      // Tie the SDK's read-through cache to the user's poll interval, so the refresh loop below
+      // pushes state often without ever fetching from the cloud more often than they asked for.
+      cacheTtlMs: Number.isFinite(pollMs) && pollMs > 0 ? pollMs : DEFAULT_POLL_MS,
     };
+  }
+
+  /**
+   * Bring devices up once a sign-in completes.
+   *
+   * Waits for the realtime channels first. A device whose state exists only on its realtime wire —
+   * a robot vacuum — resolves with nothing installed if its first report has not arrived, and
+   * `getDevice()` only waits a few seconds for it. Resolving devices before MQTT is up is the
+   * difference between a vacuum that works and one that shows an empty tile.
+   *
+   * A timeout is not a failure: the devices come up either way, and the refresh loop fills in
+   * whatever arrives late.
+   */
+  private async onSignedIn(): Promise<void> {
+    const eufy = this.session.client;
+    try {
+      const readiness = await eufy?.waitForRealtime({ timeoutMs: REALTIME_WAIT_MS });
+      this.log('[app] realtime', readiness?.state ?? 'unavailable');
+    } catch (err) {
+      this.error('[app] waiting for realtime failed; continuing', err);
+    }
+    await this.reconnectDevices();
+    this.startRefreshLoop();
+  }
+
+  /**
+   * Push SDK state into Homey on a timer.
+   *
+   * Events alone are not enough: most capabilities emit none at all — every vacuum capability, and
+   * leak, smoke and CO on the sensor side — so a device driven only by events is frozen at whatever
+   * it had when it was first resolved. This is the loop that makes those devices live.
+   *
+   * It is not a cloud poll. `getProperties()` reads what the SDK already holds and only schedules a
+   * fetch when its own cache has gone stale, which `cacheTtlMs` ties to the user's poll interval —
+   * so a fast tick costs nothing for a device kept fresh by push, and cannot out-poll the setting.
+   */
+  private startRefreshLoop(): void {
+    if (this.refreshTimer) return;
+    this.refreshTimer = this.homey.setInterval(() => {
+      this.refreshDevices().catch((err: unknown) => this.error('[app] refresh', err));
+    }, REFRESH_MS);
+  }
+
+  private async refreshDevices(): Promise<void> {
+    for (const driver of Object.values(this.homey.drivers.getDrivers())) {
+      for (const device of driver.getDevices()) {
+        const refresh = (device as { refresh?: () => Promise<void> }).refresh;
+        if (typeof refresh === 'function') await refresh.call(device).catch(this.error);
+      }
+    }
   }
 
   /** Re-resolve every paired device against a freshly built client. */
