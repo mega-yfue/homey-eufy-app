@@ -41,22 +41,30 @@ cameras get a power budget with `SharedSourceHints`; wired cameras stream unboun
 
 That removes the RTSP precondition entirely. Every camera the SDK can open can have live video.
 
-## Live video is Homey Pro only
+## Both platforms, and what is actually unknown
 
-The app ships for both platforms, and this is the one feature that cannot cross. Homey Cloud runs the
-app in Athom's datacenter, in a multi-tenant sandbox with no App Web API and no route from a viewer
-back to the app — so the HLS endpoint below cannot be hosted there, and could not be reached if it
-were. `snapshotLive()` goes the same way: it opens a media session and shells out to `ffmpeg`.
+Homey's video API — `homey.videos.createVideo*` plus `Device#setCameraVideo` — is documented as
+available on Homey Pro (2023–2026) and Homey Pro mini since v12.7.0, **and on Homey Cloud**. Live
+video is therefore not a Pro-only feature, and the app does not gate it.
 
-What a camera still does on Homey Cloud: pairs, reports every property, fires every Flow trigger, and
-shows its **event image** — `snapshotStored()` is the last push thumbnail with no network, P2P or
-transcoding, so it needs no gate at all. That is a genuinely useful camera; it is just not a live one.
+An earlier draft of this plan did, reasoning that Homey Cloud runs the app in Athom's datacenter and
+so could not host the HLS endpoint or be reached at it. That was an inference about the platform, not
+a documented limit, and it was wrong — worth recording because the gate it produced would have
+silently withheld the headline feature from every Cloud user.
 
-`lib/platform.ts` owns the decision — `supportsLiveVideo()`, `supportsLocalServer()`,
-`supportsLiveSnapshot()`, all derived from `homey.platform` — so the answer is in one place rather than
-re-derived per call site. An unreported platform counts as local: `platform` is optional and absent on
-firmware from before Homey Cloud existed, and guessing "cloud" there would disable media on a Pro that
-simply did not say what it was.
+Two things are genuinely unverified, and neither is "does Cloud support video":
+
+1. **How the endpoint is addressed on Cloud.** On Pro the URL is built from
+   `homey.cloud.getLocalAddress()`. On Cloud there is no LAN address, and the fetch happens inside the
+   same sandbox, so loopback is the plausible answer. `lib/platform.ts` isolates that choice.
+2. **Whether eufy's P2P traverses from a datacenter.** It uses eufy's own lookup and relay servers, so
+   it may well — that is how the phone app streams remotely — but a multi-tenant sandbox may restrict
+   outbound UDP. If it does not traverse, more of the camera surface degrades on Cloud than media
+   alone, and that is a finding to make on a real install rather than a guess to encode here.
+
+Separately, Homey re-serves any registered video as WebRTC through its own proxy — listed for Homey
+Pro (2023–2026), Homey Pro mini and Homey Self-Hosted Server from v12.12.0 — which is what puts the
+stream in the Web App and outside the local network.
 
 ## Live video — the design
 
