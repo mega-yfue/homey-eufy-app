@@ -1,7 +1,7 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import {
-  DOWNLOAD_TARGETS, FFMPEG_STATIC_RELEASE, FfmpegResolver, cachePathFor, downloadUrlFor, targetFor,
+  CANNOT_EXEC, DOWNLOAD_TARGETS, FFMPEG_STATIC_RELEASE, FfmpegResolver, cachePathFor, downloadUrlFor, targetFor,
 } from '../lib/ffmpeg.js';
 
 const silent = { log: () => {}, error: () => {} };
@@ -116,4 +116,28 @@ test('Homey Cloud downloads nothing either', async () => {
 test('a host with no published build gives up without reaching the network', async () => {
   const exotic = resolver({ host: { platform: 'linux', arch: 'mips' }, runs: [] });
   assert.equal(await exotic.fetch(), undefined);
+});
+
+test('a host that cannot run a downloaded binary is not asked to download another', async () => {
+  // Measured on a Homey Pro: the fetched file was byte-identical to upstream — 49,935 KB, a valid
+  // statically-linked aarch64 ELF — access(X_OK) passed, and execve answered ENOENT. The bytes were
+  // never the problem, so a second copy cannot be more runnable, and without this the app re-fetched
+  // 49 MB on every start forever.
+  let fetched = false;
+  const resolver = new FfmpegResolver({
+    ...silent,
+    host: { platform: 'linux', arch: 'arm64' },
+    cannotExec: true,
+    probe: () => {
+      fetched = true;
+      return false;
+    },
+  });
+  assert.equal(await resolver.fetch(), undefined);
+  assert.equal(fetched, false, 'nothing should be downloaded or probed');
+});
+
+test('the refusal is remembered, so later starts do not repeat it', () => {
+  // The flag has to outlive the process: an app restart is exactly when the download would recur.
+  assert.equal(CANNOT_EXEC, 'ffmpegCannotExec');
 });

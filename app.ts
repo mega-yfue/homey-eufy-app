@@ -12,7 +12,7 @@ import { Session, AuthState, type SessionHost } from './lib/session.js';
 import { Registry } from './lib/registry.js';
 import { MediaServer, type CameraSource } from './lib/media-server.js';
 import { isCloud } from './lib/platform.js';
-import { FfmpegResolver } from './lib/ffmpeg.js';
+import { CANNOT_EXEC, FfmpegResolver } from './lib/ffmpeg.js';
 import { fetchRegions } from './lib/region.js';
 
 /** What the media server needs of a paired device. Implemented only by the camera tiles. */
@@ -48,6 +48,9 @@ const REFRESH_MS = 30_000;
 
 /** How long to wait for push and MQTT before resolving devices. Expiry is not a failure. */
 const REALTIME_WAIT_MS = 20_000;
+
+/** Report memory only once it has climbed this much past the last reported high. */
+const MEMORY_STEP_MB = 8;
 
 export class EufyApp extends Homey.App {
   registry!: Registry;
@@ -95,6 +98,25 @@ export class EufyApp extends Homey.App {
   }
 
   /**
+   * Log memory when it reaches a new high, and only then.
+   *
+   * A Homey Pro app is killed on a memory limit with no indication of what grew, and a periodic line
+   * would bury the log in noise a healthy app has no reason to print. A high-water mark does neither:
+   * a stable app prints a handful of lines during start-up and then goes quiet forever, while one
+   * that leaks prints a staircase — and the staircase is timestamped against everything else in the
+   * log, so what it climbs alongside is visible without a profiler.
+   */
+  private memoryHighWater = 0;
+
+  private noteMemory(): void {
+    const { rss, heapUsed } = process.memoryUsage();
+    const mb = Math.round(rss / 1024 / 1024);
+    if (mb < this.memoryHighWater + MEMORY_STEP_MB) return;
+    this.memoryHighWater = mb;
+    this.log(`[app] memory ${mb} MB (heap ${Math.round(heapUsed / 1024 / 1024)} MB)`);
+  }
+
+  /**
    * Note whether this Homey already has an ffmpeg, without fetching one.
    *
    * The no-network half only. A binary that is already here — downloaded on an earlier start, a path
@@ -117,6 +139,8 @@ export class EufyApp extends Homey.App {
       error: (...args) => this.error(...(args as [])),
       override: String(this.homey.settings.get('ffmpegPath') ?? ''),
       cloud: isCloud(this.homey),
+      cannotExec: Boolean(this.homey.settings.get(CANNOT_EXEC)),
+      rememberCannotExec: () => this.homey.settings.set(CANNOT_EXEC, true),
     });
   }
 
@@ -310,6 +334,7 @@ export class EufyApp extends Homey.App {
   private startRefreshLoop(): void {
     if (this.refreshTimer) return;
     this.refreshTimer = this.homey.setInterval(() => {
+      this.noteMemory();
       this.refreshDevices().catch((err: unknown) => this.error('[app] refresh', err));
     }, REFRESH_MS);
   }

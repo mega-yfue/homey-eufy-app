@@ -84,12 +84,26 @@ export function downloadUrlFor(target: Target, release: string = FFMPEG_STATIC_R
   );
 }
 
+/**
+ * The settings key that remembers a host which downloaded a good binary and could not run it.
+ *
+ * Measured on a Homey Pro: the fetched file was byte-identical to upstream — 49,935 KB, a valid
+ * statically-linked aarch64 ELF, no interpreter to be missing — `access(X_OK)` passed, and `execve`
+ * answered ENOENT. So the bytes were never the problem and a second download cannot fix it. Without
+ * this the app re-fetched 49 MB on every single start, forever, for a binary it would never run.
+ */
+export const CANNOT_EXEC = 'ffmpegCannotExec';
+
 /** What the resolver needs of its host. */
 export interface FfmpegHost {
   log(...args: unknown[]): void;
   error(...args: unknown[]): void;
   /** An explicit path the user set, which wins over everything. */
   override?: string;
+  /** Whether this host has already proved it cannot run a downloaded binary. */
+  cannotExec?: boolean;
+  /** Remember that, so no later start repeats the download. */
+  rememberCannotExec?: () => void;
   /** Homey Cloud runs the app in Athom's sandbox: nothing is downloaded and nothing is spawned. */
   cloud?: boolean;
   /** Injectable for tests. */
@@ -152,6 +166,10 @@ export class FfmpegResolver {
    */
   async fetch(): Promise<string | undefined> {
     if (this.deps.cloud) return undefined;
+    if (this.deps.cannotExec) {
+      this.deps.log('[ffmpeg] this Homey has already proved it will not run a downloaded binary — not fetching again');
+      return undefined;
+    }
 
     const target = targetFor(this.host);
     if (!target) {
@@ -180,10 +198,16 @@ export class FfmpegResolver {
     if (why) {
       // The size separates a bad download from a host that will not run a good one: a build for this
       // architecture is tens of megabytes, so a few kilobytes means the transfer or the gunzip failed.
+      // The download worked and the host will not run it. Remembered rather than retried: a second
+      // copy of the same bytes cannot be more runnable than the first, and 49 MB per app start is a
+      // real cost on a device this size. The size is logged so a genuinely bad transfer — kilobytes
+      // rather than tens of megabytes — is still distinguishable from a host that refuses a good one.
+      this.deps.rememberCannotExec?.();
       this.deps.error(
         `[ffmpeg] ${dest} (${Math.round(bytes / 1024)} KB): ${why}.` +
-          ' If this says EACCES or EPERM, this Homey will not execute a downloaded binary at all —' +
-          ' set an ffmpeg path in the app settings, or rely on the in-process decoder.',
+          ' The download itself is fine, so this Homey will not run a binary from there at all.' +
+          ' Snapshots use the in-process decoder; set an ffmpeg path in the app settings to override.' +
+          ' Not fetching again.',
       );
       return undefined;
     }

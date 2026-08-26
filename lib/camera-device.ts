@@ -138,8 +138,16 @@ export class EufyCameraDevice extends EufyDeviceBase {
    * after it binds and Homey's own address can change. Fetching that URL is what opens the camera —
    * see `media-server.ts`.
    */
+  /** Whether the live video handle has been registered — see {@link setupVideo}. */
+  private videoRegistered = false;
+
   private async setupVideo(): Promise<void> {
     if (!this.camera()?.recordFragments) return;
+    // ONCE per device, like the images beside it. `connect()` runs again on every re-login and on
+    // every `reconnectDevices`, and without this each pass built another video handle and registered
+    // another URL listener against the same device — handles nothing ever released, accumulating for
+    // as long as the app stayed up.
+    if (this.videoRegistered) return;
     const videos = (this.homey as unknown as { videos?: ManagerVideos }).videos;
     if (!videos) {
       this.log('this Homey has no video support; live stream not registered');
@@ -151,6 +159,7 @@ export class EufyCameraDevice extends EufyDeviceBase {
       video.registerVideoUrlListener(async () => ({ url: await this.eufyApp.mediaUrlFor(this.sn) }));
       await (this as unknown as { setCameraVideo(id: string, title: string, v: unknown): Promise<void> })
         .setCameraVideo('live', 'Live', video);
+      this.videoRegistered = true;
     } catch (err) {
       this.error('could not register live video', err);
     }
