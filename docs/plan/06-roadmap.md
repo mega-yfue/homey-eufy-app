@@ -102,29 +102,37 @@ control is not worth a setting nobody will find.
 **Gated, and not on code:** the SDK is not on npm, and nothing has run against hardware. Both, plus
 what to check first and in what order, are in [07 · Release](./07-release.md).
 
-## Phase 7 — Read the write side of the manifest
+## Phase 7 — Read the write side of the manifest · **done**
 
-Opened by testing on real hardware. The app derives its whole surface from `details[].reads[]` and
-never reads `details[].actions[]`, which is why a HomeBase shows guard mode and storage and little
-else. The full inventory and the reasoning are in
-[03 · `reads[]` is not the whole surface](./03-capabilities-and-flows.md#reads-is-not-the-whole-surface);
-the work, in the order it pays off:
+Opened by testing on real hardware: the app derived its whole surface from `details[].reads[]` and
+never read `details[].actions[]`, which is why a HomeBase showed guard mode and storage and little
+else. The reasoning is in
+[03 · `reads[]` is not the whole surface](./03-capabilities-and-flows.md#reads-is-not-the-whole-surface).
 
-1. **Fix the arming picker.** `eufy_arming_armingmode` never fills in — the `alsoCustom` binding
-   skips the enum coercion — and it offers nine modes where the SDK sends three. Two small fixes to
-   `capabilitiesFor`: apply `coercionFor` to the second binding, and take the option set from the
-   setter's `args[0].values` where the manifest publishes one. Join `actions[]` to `reads[]` on
+1. **The arming picker.** Fixed twice over: the `alsoCustom` binding now gets the same enum coercion
+   the primary one does — without it the SDK's numeric `0` was rejected against string option ids and
+   the picker simply stayed blank — and it is a readout rather than a picker, because the SDK sends
+   three of the nine modes it reports. `narrowsWrite` is shared by the runtime binding and the
+   generator, so the file on disk and the listener registration cannot disagree. The join is on
    `accessor`, not `property`.
-2. **Render argument-taking actions.** `ActionSpec.args[]` carries `kind`, `min`, `max`, `values`
-   and `labels` — enough to generate a Homey Flow argument per arg. Unlocks `siren.trigger(seconds)`,
-   `locate(on)`, the PTZ verbs and `smart_light.setEffect` in one change, across every tile.
-3. **Surface write-only members** as `setable`-without-`getable` capabilities. Six are wire-verified,
-   including both HomeBase volumes and the doorbell chime volume.
-4. **Name the two client-level operations** the manifest cannot describe: `EufyMega.reboot(sn)`
-   (HomeBase only, hardware-tested) and `EufyMega.renameDevice(sn, name)`. A Flow action card each.
+2. **Argument-taking actions.** A card renders the SDK's published `args[]` as Homey controls, and
+   the values are positioned against what *this* device publishes rather than what the card was
+   generated from. Gave the HomeBase its alarm (`siren.trigger(seconds)`, `siren.stop()`) and the
+   vacuum `locate(on)`. The PTZ verbs stay out: they state no arguments, so there is nothing to
+   render them from — `left`/`right`/`up`/`down` are nullary and need only copy.
+3. **Write-only members**, six wire-verified, each now a capability — both HomeBase volumes, the
+   doorbell chime volume, camera privacy, and the two spotlight controls. Getable, holding the last
+   value written through Homey, never charted. The other 23 are `unverified` and the SDK installs no
+   setter for them, so they stay off the surface.
+4. **Restart the HomeBase**, from `EufyMega.reboot(sn)` — an operation `describe()` cannot report
+   because it is not a capability. `CLIENT_ACTIONS` names it; a test holds it against
+   `EufyMega.prototype`. `renameDevice` is deliberately not offered.
 
 Not in scope, and not this app's to fix: the six uncaptured guard modes and `setAlarmDelayConfig`.
 Both are refusals the SDK makes on evidence, and both need a capture rather than code here.
+
+**Left for a following pass:** copy for the nullary verbs that already work (`ptz.left`/`right`/`up`/
+`down`, `rtsp.publish`/`withdraw`, `doorbell.playQuickResponse`), and Flow **conditions**.
 
 ---
 

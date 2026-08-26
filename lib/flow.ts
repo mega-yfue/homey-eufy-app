@@ -305,3 +305,41 @@ export function offeredActions(tile: Tile): OfferedAction[] {
   }
   return out.sort((a, b) => a.id.localeCompare(b.id));
 }
+
+// ── operations that are not capabilities ──
+
+/**
+ * An operation on the CLIENT rather than on a capability.
+ *
+ * `describe()` cannot report these by construction: they live on `EufyMega`, not in a capability
+ * module, so no amount of manifest reading will surface them and this app has to name them itself.
+ * Which makes this table the exception to every rule above — it is hand-written, and each entry is a
+ * promise that the operation exists and is wire-confirmed, with nothing generated to check it
+ * against. Keep it to operations the SDK has verified on real hardware.
+ */
+export interface ClientAction {
+  id: string;
+  /** The `EufyMega` method, called with the device's serial. */
+  method: 'reboot';
+  /** The tiles that offer it. */
+  tiles: readonly Tile[];
+  title: string;
+  hint?: string;
+}
+
+export const CLIENT_ACTIONS: readonly ClientAction[] = [
+  {
+    id: actionIdFor('station', 'reboot'),
+    method: 'reboot',
+    // HomeBases only — the SDK refuses a non-HomeBase serial rather than doing nothing, and the
+    // station tile is the only one whose devices can be one.
+    tiles: ['station'],
+    title: 'Restart the HomeBase',
+    hint: 'The hub drops its connection and comes back after a minute or two. Every device behind it is offline until it does.',
+  },
+];
+
+/** The client operations one tile offers. */
+export function clientActionsFor(tile: Tile): ClientAction[] {
+  return CLIENT_ACTIONS.filter((a) => a.tiles.includes(tile));
+}

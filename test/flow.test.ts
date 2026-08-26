@@ -2,10 +2,10 @@ import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import { execSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
-import { CAPABILITY_MODULES } from '@mega-yfue/eufy-sdk';
+import { CAPABILITY_MODULES, EufyMega } from '@mega-yfue/eufy-sdk';
 import {
-  ACTION_TITLES, DETECTION_EVENTS, EVENT_TITLES, actionIdFor, anyDetectionIdFor, humanise, isDetection,
-  offeredActions, titleFor, triggerIdFor,
+  ACTION_TITLES, CLIENT_ACTIONS, DETECTION_EVENTS, EVENT_TITLES, actionIdFor, anyDetectionIdFor,
+  clientActionsFor, humanise, isDetection, offeredActions, titleFor, triggerIdFor,
 } from '../lib/flow.js';
 import { TILES, TILE_CAPABILITIES } from '../lib/routing.js';
 
@@ -196,17 +196,12 @@ test('every title in the table names a method the SDK still has', () => {
   for (const key of Object.keys(ACTION_TITLES)) assert.ok(declared.has(key), `${key} is not an SDK method`);
 });
 
-test('the generated action cards match the generator', () => {
+test('every generated action card has a title', () => {
   for (const tile of TILES) {
     const file = `drivers/${tile}/driver.flow.compose.json`;
-    const actions = existsSync(file)
-      ? ((JSON.parse(readFileSync(file, 'utf8')) as { actions?: { id: string; title: { en: string } }[] }).actions ?? [])
-      : [];
-    assert.deepEqual(
-      actions.map((c) => c.id),
-      offeredActions(tile).map((a) => a.id),
-      `${tile} action cards are stale`,
-    );
+    if (!existsSync(file)) continue;
+    const actions = (JSON.parse(readFileSync(file, 'utf8')) as { actions?: { id: string; title: { en: string } }[] })
+      .actions ?? [];
     for (const card of actions) assert.ok(card.title.en, `${card.id} has no title`);
   }
 });
@@ -266,4 +261,49 @@ test('the stop card stays a plain button', () => {
   const stop = offeredActions('station').find((a) => a.method === 'stop')!;
   assert.deepEqual(stop.args, []);
   assert.equal(stop.titleFormatted, undefined);
+});
+
+// ── operations that are not capabilities ──
+
+test('the station tile can restart a HomeBase', () => {
+  const reboot = clientActionsFor('station').find((a) => a.method === 'reboot')!;
+  assert.equal(reboot.id, 'eufy_station_reboot');
+  assert.ok(reboot.hint, 'a card that takes the hub offline should say so');
+});
+
+test('restart is offered on the station tile only', () => {
+  // The SDK refuses a serial that is not a HomeBase, and no other tile's devices can be one.
+  for (const tile of TILES) {
+    if (tile === 'station') continue;
+    assert.deepEqual(clientActionsFor(tile), [], `${tile} should not offer a client action`);
+  }
+});
+
+test('a client action’s id collides with nothing else in its tile', () => {
+  for (const tile of TILES) {
+    const taken = new Set([
+      ...allEvents.map((e) => triggerIdFor(tile, e)),
+      anyDetectionIdFor(tile),
+      ...offeredActions(tile).map((a) => a.id),
+    ]);
+    for (const action of clientActionsFor(tile)) assert.ok(!taken.has(action.id), `${action.id} collides`);
+  }
+});
+
+test('every client action is a method the SDK client actually has', () => {
+  // Nothing generated checks this table, so this is the check: the operation must exist on EufyMega.
+  for (const action of CLIENT_ACTIONS) {
+    assert.equal(typeof (EufyMega.prototype as unknown as Record<string, unknown>)[action.method], 'function',
+      `EufyMega has no ${action.method}()`);
+  }
+});
+
+test('every generated action card is one of the two tables, and nothing else', () => {
+  for (const tile of TILES) {
+    const file = `drivers/${tile}/driver.flow.compose.json`;
+    if (!existsSync(file)) continue;
+    const actions = (JSON.parse(readFileSync(file, 'utf8')) as { actions?: { id: string }[] }).actions ?? [];
+    const expected = [...offeredActions(tile).map((a) => a.id), ...clientActionsFor(tile).map((a) => a.id)].sort();
+    assert.deepEqual(actions.map((a) => a.id), expected, `${tile} action cards are stale`);
+  }
 });

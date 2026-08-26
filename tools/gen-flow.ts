@@ -16,7 +16,7 @@ import { fileURLToPath } from 'node:url';
 import { CAPABILITY_MODULES } from '@mega-yfue/eufy-sdk';
 import type { Capability } from '@mega-yfue/eufy-sdk';
 import { TILE_CAPABILITIES, TILES, type Tile } from '../lib/routing.js';
-import { anyDetectionIdFor, isDetection, offeredActions, titleFor, triggerIdFor } from '../lib/flow.js';
+import { anyDetectionIdFor, clientActionsFor, isDetection, offeredActions, titleFor, triggerIdFor } from '../lib/flow.js';
 import type { FlowArg } from '../lib/flow.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -33,6 +33,7 @@ interface ActionCard {
   id: string;
   title: { en: string };
   titleFormatted?: { en: string };
+  hint?: { en: string };
   args?: FlowArg[];
 }
 
@@ -85,12 +86,21 @@ function cardsForTile(tile: Tile): TriggerCard[] {
  * Homey Compose adds the `device` argument itself, so the list here is the method's arguments only.
  */
 function actionsForTile(tile: Tile): ActionCard[] {
-  return offeredActions(tile).map((action) => ({
+  const fromCapabilities: ActionCard[] = offeredActions(tile).map((action) => ({
     id: action.id,
     title: { en: action.title },
     ...(action.titleFormatted ? { titleFormatted: { en: action.titleFormatted } } : {}),
     ...(action.args.length ? { args: action.args } : {}),
   }));
+
+  // Operations that are not capabilities, so nothing above can find them.
+  const fromClient: ActionCard[] = clientActionsFor(tile).map((action) => ({
+    id: action.id,
+    title: { en: action.title },
+    ...(action.hint ? { hint: { en: action.hint } } : {}),
+  }));
+
+  return [...fromCapabilities, ...fromClient].sort((a, b) => a.id.localeCompare(b.id));
 }
 
 const expected = new Map<string, string>();

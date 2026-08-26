@@ -831,6 +831,22 @@
         ]
       },
       {
+        "id": "eufy_station_reboot",
+        "title": {
+          "en": "Restart the HomeBase"
+        },
+        "hint": {
+          "en": "The hub drops its connection and comes back after a minute or two. Every device behind it is offline until it does."
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=station"
+          }
+        ]
+      },
+      {
         "id": "eufy_station_stop",
         "title": {
           "en": "Stop the alarm"

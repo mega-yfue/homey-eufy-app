@@ -25,7 +25,7 @@
 import Homey from 'homey';
 import type { Device as EufyDevice, DeviceManifest } from '@mega-yfue/eufy-sdk';
 import { AuthState, nextPairView } from './session.js';
-import { offeredActions } from './flow.js';
+import { clientActionsFor, offeredActions } from './flow.js';
 import { fetchRegions, normaliseCountry } from './region.js';
 import type { Tile } from './routing.js';
 import type { EufyDeviceBase } from './device-base.js';
@@ -72,17 +72,22 @@ export class EufyDriverBase extends Homey.Driver {
    * cannot stop the driver — and with it every device in the tile — from starting.
    */
   override async onInit(): Promise<void> {
-    for (const action of offeredActions(this.id as Tile)) {
+    const tile = this.id as Tile;
+    const bind = (id: string, run: (device: EufyDeviceBase, values: Record<string, unknown>) => Promise<void>): void => {
       try {
         this.homey.flow
-          .getActionCard(action.id)
-          .registerRunListener(async ({ device, ...values }: { device: EufyDeviceBase }) =>
-            device.runAction(action.capability, action.method, values),
-          );
+          .getActionCard(id)
+          .registerRunListener(async ({ device, ...values }: { device: EufyDeviceBase }) => run(device, values));
       } catch (err) {
-        this.error(`no flow card "${action.id}" — run \`npm run gen:flow\``, err);
+        this.error(`no flow card "${id}" — run \`npm run gen:flow\``, err);
       }
+    };
+
+    for (const action of offeredActions(tile)) {
+      bind(action.id, (device, values) => device.runAction(action.capability, action.method, values));
     }
+    // Operations that are not capabilities — see `CLIENT_ACTIONS`.
+    for (const action of clientActionsFor(tile)) bind(action.id, (device) => device.runClientAction(action.method));
   }
 
   override async onPair(session: PairSession): Promise<void> {

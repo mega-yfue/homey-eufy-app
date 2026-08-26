@@ -248,6 +248,27 @@ export class EufyDeviceBase extends Homey.Device {
     await this.refresh();
   }
 
+  /**
+   * Run an operation that lives on the CLIENT rather than on a capability.
+   *
+   * `reboot` is not in any capability module, so `describe()` cannot report it and `runAction` cannot
+   * reach it. The SDK refuses a serial that is not a HomeBase rather than doing nothing, so the
+   * refusal arrives as a throw — logged with the SDK's own reason, and re-thrown as the same sentence
+   * every other unavailable action gives, since the Flow editor is not the place for a device-type
+   * diagnostic.
+   */
+  async runClientAction(method: 'reboot'): Promise<void> {
+    const eufy = this.eufyApp.client;
+    if (!eufy) throw new Error(this.homey.__('error.not_signed_in'));
+    this.log(`client action ${method}`);
+    try {
+      await eufy[method](this.sn);
+    } catch (err) {
+      this.error(`${method} refused`, err);
+      throw new Error(this.homey.__('error.action_unavailable'));
+    }
+  }
+
   /** The bound capability object behind a manifest accessor (`dev.vacuumClean()`), if it is installed. */
   private boundCapability(accessor: string): Record<string, unknown> | undefined {
     const get = (this.dev as unknown as Record<string, unknown>)[accessor];
