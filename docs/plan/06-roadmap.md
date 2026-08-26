@@ -102,6 +102,30 @@ control is not worth a setting nobody will find.
 **Gated, and not on code:** the SDK is not on npm, and nothing has run against hardware. Both, plus
 what to check first and in what order, are in [07 · Release](./07-release.md).
 
+## Phase 7 — Read the write side of the manifest
+
+Opened by testing on real hardware. The app derives its whole surface from `details[].reads[]` and
+never reads `details[].actions[]`, which is why a HomeBase shows guard mode and storage and little
+else. The full inventory and the reasoning are in
+[03 · `reads[]` is not the whole surface](./03-capabilities-and-flows.md#reads-is-not-the-whole-surface);
+the work, in the order it pays off:
+
+1. **Fix the arming picker.** `eufy_arming_armingmode` never fills in — the `alsoCustom` binding
+   skips the enum coercion — and it offers nine modes where the SDK sends three. Two small fixes to
+   `capabilitiesFor`: apply `coercionFor` to the second binding, and take the option set from the
+   setter's `args[0].values` where the manifest publishes one. Join `actions[]` to `reads[]` on
+   `accessor`, not `property`.
+2. **Render argument-taking actions.** `ActionSpec.args[]` carries `kind`, `min`, `max`, `values`
+   and `labels` — enough to generate a Homey Flow argument per arg. Unlocks `siren.trigger(seconds)`,
+   `locate(on)`, the PTZ verbs and `smart_light.setEffect` in one change, across every tile.
+3. **Surface write-only members** as `setable`-without-`getable` capabilities. Six are wire-verified,
+   including both HomeBase volumes and the doorbell chime volume.
+4. **Name the two client-level operations** the manifest cannot describe: `EufyMega.reboot(sn)`
+   (HomeBase only, hardware-tested) and `EufyMega.renameDevice(sn, name)`. A Flow action card each.
+
+Not in scope, and not this app's to fix: the six uncaptured guard modes and `setAlarmDelayConfig`.
+Both are refusals the SDK makes on evidence, and both need a capture rather than code here.
+
 ---
 
 ## Dependency graph

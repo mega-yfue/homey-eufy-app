@@ -112,6 +112,104 @@ Follow Ecovacs / iRobot rather than inventing controls:
 - Mowers reuse the same shape where the SDK reports the same properties. Where a mower has no
   standard analogue (schedule, cutting height), Rule 2 handles it.
 
+## HomeBases
+
+The station tile is the one where the derived surface is visibly thinner than what the SDK offers, so
+it is worth writing out what a HomeBase actually exposes and where each piece currently lands.
+
+| What the SDK has | Where it lives | On the tile today |
+| --- | --- | --- |
+| Guard mode, **read** — 9 modes (`away`, `home`, `schedule`, `custom1..3`, `off`, `geo`, `disarmed`) | `arming.mode`, property `armingMode` | `homealarm_state` + `eufy_arming_armingmode` |
+| Guard mode, **write** — 3 modes only (`away` 0, `home` 1, `disarmed` 63) | the same member's `args[0].values` | `homealarm_state` writes all three; the generated picker wrongly offers nine |
+| Alarm on / off | `siren.trigger(seconds)`, `siren.stop()` | ✗ neither |
+| Alarm volume, 0–100 % | `siren.alarmVolume` — **write-only** | ✗ invisible |
+| Alarm tone | `siren.alarmTone`, property `hubAlarmTone` | ✓ when the station reports the param |
+| Alarm duration | `siren.alarmDuration` | ✓ when reported |
+| Voice-prompt volume, 0–100 % | `audio.promptVolume` — **write-only** | ✗ invisible |
+| Alarm / arm delay per mode | `arming.setAlarmDelayConfig(mode, config)` | ✗ not offerable — see below |
+| Restart the hub | `EufyMega.reboot(sn)` — **not a capability** | ✗ invisible |
+| Rename | `EufyMega.renameDevice(sn, name)` — **not a capability** | ✗ invisible |
+| SD card state, free / total storage | `storage` | ✓ |
+
+### Custom guard modes are the SDK's refusal, not the app's gap
+
+Worth stating plainly, because it looks like a hole and is not one. The SDK captured the guard-mode
+write byte-exact on a T8030 and re-confirmed all three live: `away`, `home`, `disarmed`. The other
+six modes are **named by the vendor's app but never observed leaving it**. On a fire-and-forget wire a
+wrong `mode_type` looks exactly like success, so the SDK reads all nine and sends three — and says so
+in one declaration: `enumValues` carries the nine labels, the setter's `args[0].values` carries the
+three integers.
+
+The app is meant to render "nine labels, three choices" off that declaration. It renders nine
+choices, because it derives the picker's options from the READ domain and its writability from
+`ReadDescriptor.writable`, never looking at the setter's own argument. Six of those nine will be
+refused by the SDK. **Closing this needs a capture of one of the six leaving the vendor's app, in the
+SDK — not a change here.** What belongs here is not offering what cannot be sent.
+
+### Alarm delay is deliberately not offerable
+
+`setAlarmDelayConfig` takes a mode *and* a whole nested config: which sensor channels the delay
+applies to, a second countdown whose trigger is unconfirmed, and per-device action codes whose
+meaning is unknown. The corresponding GET replied empty in every capture, so the current config
+cannot be read back and a partial write risks clobbering the rest. The SDK ships it as
+caller-supplies-everything for exactly that reason, and there is nothing sound to render it as. It
+stays off the surface until the GET is understood.
+
+## `reads[]` is not the whole surface
+
+Everything above traces to one thing: the app derives its capabilities from `details[].reads[]`, and
+its Flow actions from the SDK's nullary `method()` members. It never reads `details[].actions[]`.
+Three consequences, in the order they cost the user something:
+
+**1. Write-only members are invisible.** A member the device does not report back has no getter, so
+it produces no `ReadDescriptor` and does not appear in `properties` either — it exists only as an
+entry in `actions[]`. There are 29 SDK-wide, six of them wire-verified rather than `unverified`:
+
+| Member | What it is |
+| --- | --- |
+| `siren.alarmVolume` | HomeBase alarm volume 0–100 %, verified audible on a T8030 |
+| `audio.promptVolume` | HomeBase voice-prompt volume 0–100 %, verified audible |
+| `audio.ringtoneVolume` | Doorbell chime volume 0–100 %, wire verified live |
+| `camera.privacy` | Privacy mode |
+| `light.colorTemp` | Colour temperature, 0 warm → 100 cool |
+| `light.spotlightEnabled` | Spotlight master switch |
+
+These are ordinary controls — a volume slider, a switch. What makes them awkward is that Homey
+capabilities are getable-and-setable by default, and there is nothing to get. A `setable: true,
+getable: false` capability is the honest shape; the value shown is then the last one this app wrote,
+which is worth being explicit about rather than pretending it is the device's state.
+
+**2. A setter's argument domain is ignored.** `describeWrite` publishes the write's own `values`,
+`min`, `max`, `kind` — the guard-mode narrowing is the case that bites, but any member whose write
+domain differs from its read domain has the same problem. Reading it means joining `actions[]` back
+to `reads[]`, and the join key is **`accessor`, not `property`**: a setter's `reflects` names the
+member (`mode`), while the read names the flat property (`armingMode`). Those differ often enough
+that getting it wrong would look like the feature simply not working.
+
+**3. Argument-taking actions have no rendering.** `resolveAction` refuses anything whose spec does
+not state `args: []`, which is right as a default and is why `siren.trigger(seconds)`, `locate(on)`,
+the PTZ verbs and `smart_light.setEffect` are all absent. `ActionSpec.args[]` carries `kind`, `min`,
+`max`, `values` and `labels` — enough to generate a Homey Flow argument (`number`, `dropdown`,
+`checkbox`) per arg. This is the single change that unlocks the most surface across every tile.
+
+### Two defects this turned up
+
+- **The generated arming picker never fills in.** `eufy_arming_armingmode` is an enum, and the
+  `alsoCustom` branch of `capabilitiesFor` builds its binding without `coercionFor` — so the SDK's
+  numeric `0` is pushed at a capability whose option ids are the strings `"0"`, `"1"`, `"63"`, and
+  Homey rejects it. Same class as the bug fixed for the primary binding; the second binding was
+  missed. It is the only `alsoCustom` entry affected today, because the vacuum's is a string.
+- **That same picker is setable with nine options**, per the narrowing above.
+
+### Not capabilities at all
+
+`reboot` and `renameDevice` live on `EufyMega`, not on a capability module, so they are absent from
+`describe()` by construction and no amount of manifest reading will surface them. Both are
+wire-confirmed and hardware-tested. They need to be named explicitly by this app — a Flow action card
+each, with `reboot` gated on the device being a HomeBase (the SDK throws for anything else, and the
+hub takes everything behind it offline for a minute or two, so it wants a confirmation-shaped card
+rather than a silent one).
+
 ## The Flow surface
 
 ### Triggers — keep the vocabulary, generate the cards
