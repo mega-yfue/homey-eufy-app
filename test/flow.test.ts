@@ -275,8 +275,9 @@ test('restart is offered on the station tile only', () => {
   // The SDK refuses a serial that is not a HomeBase, and no other tile's devices can be one.
   for (const tile of TILES) {
     if (tile === 'station') continue;
-    assert.deepEqual(clientActionsFor(tile), [], `${tile} should not offer a client action`);
+    assert.ok(!clientActionsFor(tile).some((a) => a.method === 'reboot'), `${tile} should not offer restart`);
   }
+  assert.deepEqual(clientActionsFor('station').map((a) => a.method), ['reboot']);
 });
 
 test('a client action’s id collides with nothing else in its tile', () => {
@@ -290,11 +291,27 @@ test('a client action’s id collides with nothing else in its tile', () => {
   }
 });
 
-test('every client action is a method the SDK client actually has', () => {
-  // Nothing generated checks this table, so this is the check: the operation must exist on EufyMega.
-  for (const action of CLIENT_ACTIONS) {
+test('every client-target action is a method the SDK client actually has', () => {
+  // Nothing generated checks this table, so this is the check: an operation that claims to live on
+  // the client must exist there. A `device` target is this app's own work and has nothing to check.
+  for (const action of CLIENT_ACTIONS.filter((a) => a.target === 'client')) {
     assert.equal(typeof (EufyMega.prototype as unknown as Record<string, unknown>)[action.method], 'function',
       `EufyMega has no ${action.method}()`);
+  }
+});
+
+test('taking a snapshot is a card, on the tiles that have a camera', () => {
+  // On demand, deliberately. Homey calls an image's producer whenever it renders the tile, so a
+  // producer that captured live would open a P2P stream every time a dashboard drew the camera.
+  for (const tile of ['camera', 'doorbell'] as const) {
+    const card = clientActionsFor(tile).find((a) => a.method === 'snapshot');
+    assert.ok(card, `${tile} should offer a snapshot card`);
+    assert.equal(card!.target, 'device');
+    assert.equal(card!.id, `eufy_${tile}_snapshot`);
+  }
+  // Nothing else has a camera to point at.
+  for (const tile of TILES.filter((t) => t !== 'camera' && t !== 'doorbell')) {
+    assert.ok(!clientActionsFor(tile).some((a) => a.method === 'snapshot'), `${tile} should not offer one`);
   }
 });
 

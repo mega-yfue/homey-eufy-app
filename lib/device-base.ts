@@ -11,7 +11,7 @@ import Homey from 'homey';
 import type { Device as EufyDevice } from '@mega-yfue/eufy-sdk';
 import { actionArguments, capabilitiesFor, resolveAction, type Binding } from './capability-map.js';
 import { reachability, silenceReason } from './availability.js';
-import { anyDetectionIdFor, isDetection, triggerIdFor } from './flow.js';
+import { anyDetectionIdFor, isDetection, triggerIdFor, type ClientAction } from './flow.js';
 import type { EufyApp } from '../app.js';
 
 /**
@@ -267,7 +267,8 @@ export class EufyDeviceBase extends Homey.Device {
    * every other unavailable action gives, since the Flow editor is not the place for a device-type
    * diagnostic.
    */
-  async runClientAction(method: 'reboot'): Promise<void> {
+  async runClientAction(method: ClientAction['method']): Promise<void> {
+    if (method !== 'reboot') throw new Error(this.homey.__('error.action_unavailable'));
     const eufy = this.eufyApp.client;
     if (!eufy) throw new Error(this.homey.__('error.not_signed_in'));
     this.log(`client action ${method}`);

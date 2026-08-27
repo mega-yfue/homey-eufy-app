@@ -7,11 +7,16 @@
  * Two images, as the old app had and users expect:
  *   - **Event** — the last push thumbnail. `snapshotStored()` does no network, P2P or transcoding, so
  *     it is free and works on any platform.
- *   - **Snapshot** — a fresh still from a short live burst. Costs a media session, and something has
- *     to turn an encoded keyframe into a JPEG. Two things can: the in-process Broadway decoder, which
- *     needs nothing installed but handles only H.264 Baseline, and the SDK's `snapshotLive()`, which
- *     handles anything but needs an `ffmpeg` binary. The first is tried, the second catches what it
- *     cannot take, and a camera with neither has no Snapshot image rather than one that always fails.
+ *   - **Snapshot** — the last still taken from a live burst, refreshed ON DEMAND by the *Take a
+ *     snapshot* Flow card. Homey calls an image's producer whenever it renders the tile, so a
+ *     producer that captured live would open a P2P stream every time a dashboard drew this camera —
+ *     on a battery camera, repeatedly, for nobody. The card is the trigger and the image is the
+ *     result, which is the line the old app draws too.
+ *
+ * Taking one costs a media session, and something has to turn the encoded keyframe into a JPEG. Two
+ * things can: the in-process Broadway decoder, which needs nothing installed but handles only H.264
+ * Baseline, and the SDK's `snapshotLive()`, which handles anything but needs an `ffmpeg` binary. The
+ * first is tried, the second catches what it cannot take.
  */
 
 import type { Device as EufyDevice } from '@mega-yfue/eufy-sdk';
@@ -55,11 +60,9 @@ export class EufyCameraDevice extends EufyDeviceBase {
   /**
    * Register the event and snapshot images.
    *
-   * Each is installed only where the whole path behind it works. For the Event image that is the SDK
-   * having bound `snapshotStored`. For the Snapshot image it is that AND an ffmpeg the app has proved
-   * it can run: the decode from an Annex-B keyframe to a JPEG is the one thing in this app that needs
-   * one, and a Homey without it — Homey Cloud, or a Pro whose first download has not landed yet —
-   * gets no Snapshot image rather than one that fails every time it is asked.
+   * Neither producer opens a camera. The Event image reads a push thumbnail the SDK already holds,
+   * and the Snapshot image serves the last still the *Take a snapshot* card produced — falling back
+   * to the same push thumbnail until one has been taken, so the tile is never blank.
    */
   private async setupImages(): Promise<void> {
     const camera = this.camera();
@@ -69,8 +72,30 @@ export class EufyCameraDevice extends EufyDeviceBase {
       this.eventImage = await this.registerImage('event', 'Event', () => camera.snapshotStored!());
     }
     if (this.canSnapshot(camera) && !this.snapshotImage) {
-      this.snapshotImage = await this.registerImage('snapshot', 'Snapshot', () => this.takeSnapshot());
+      this.snapshotImage = await this.registerImage('snapshot', 'Snapshot', async () => {
+        if (this.lastStill) return this.lastStill;
+        // Nothing taken yet. The push thumbnail is free and is a picture of the same camera, which
+        // beats an empty tile until the card is run.
+        if (camera.snapshotStored) return camera.snapshotStored();
+        throw new Error(this.homey.__('error.action_unavailable'));
+      });
     }
+  }
+
+  /** The last still taken, served by the Snapshot image. See {@link runClientAction}. */
+  private lastStill?: Buffer;
+
+  /**
+   * Take a snapshot, on demand.
+   *
+   * The Flow card lands here. It captures, keeps the still, and tells Homey the image changed so
+   * anything showing it re-reads — which is the only time a camera is opened for a still.
+   */
+  override async runClientAction(method: 'reboot' | 'snapshot'): Promise<void> {
+    if (method !== 'snapshot') return super.runClientAction(method);
+    this.lastStill = await this.takeSnapshot();
+    await (this.snapshotImage as { update?: () => Promise<void> } | undefined)?.update?.();
+    this.log(`snapshot taken (${this.lastStill.length} bytes)`);
   }
 
   /** Whether either decoder could produce a still for this device. */
@@ -214,8 +239,8 @@ export class EufyCameraDevice extends EufyDeviceBase {
         };
       },
       snapshotStored: camera.snapshotStored ? async () => camera.snapshotStored!() : undefined,
-      // Same two decoders as the Snapshot image. `?fresh=1` falls back to the stored thumbnail where
-      // neither can serve, rather than answering an error to something rendering a dashboard tile.
+      // `?fresh=1` is someone deliberately asking for a new one, so it still captures — unlike the
+      // image producer, which Homey calls whenever it feels like drawing the tile.
       snapshotLive: this.canSnapshot(camera) ? () => this.takeSnapshot() : undefined,
     };
   }

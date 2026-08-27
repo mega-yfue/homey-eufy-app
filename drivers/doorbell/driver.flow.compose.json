@@ -132,6 +132,15 @@
       }
     },
     {
+      "id": "eufy_doorbell_snapshot",
+      "title": {
+        "en": "Take a snapshot"
+      },
+      "hint": {
+        "en": "Opens the camera briefly, takes a still, and updates its Snapshot image."
+      }
+    },
+    {
       "id": "eufy_doorbell_stop",
       "title": {
         "en": "Stop the alarm"

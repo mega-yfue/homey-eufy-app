@@ -783,6 +783,22 @@
         ]
       },
       {
+        "id": "eufy_camera_snapshot",
+        "title": {
+          "en": "Take a snapshot"
+        },
+        "hint": {
+          "en": "Opens the camera briefly, takes a still, and updates its Snapshot image."
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=camera"
+          }
+        ]
+      },
+      {
         "id": "eufy_camera_stop",
         "title": {
           "en": "Stop the alarm"
@@ -862,6 +878,22 @@
         "id": "eufy_doorbell_right",
         "title": {
           "en": "Pan right"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=doorbell"
+          }
+        ]
+      },
+      {
+        "id": "eufy_doorbell_snapshot",
+        "title": {
+          "en": "Take a snapshot"
+        },
+        "hint": {
+          "en": "Opens the camera briefly, takes a still, and updates its Snapshot image."
         },
         "args": [
           {

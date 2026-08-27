@@ -326,8 +326,16 @@ export function offeredActions(tile: Tile): OfferedAction[] {
  */
 export interface ClientAction {
   id: string;
-  /** The `EufyMega` method, called with the device's serial. */
-  method: 'reboot';
+  /** What to run. `EufyDeviceBase.runClientAction` dispatches on it. */
+  method: 'reboot' | 'snapshot';
+  /**
+   * Where the operation lives.
+   *
+   * `client` is a method on `EufyMega` taking the serial. `device` is this app's own work — no SDK
+   * method exists to check it against, which is worth saying out loud in a table whose whole point is
+   * that nothing generated verifies it.
+   */
+  target: 'client' | 'device';
   /** The tiles that offer it. */
   tiles: readonly Tile[];
   title: string;
@@ -335,9 +343,26 @@ export interface ClientAction {
 }
 
 export const CLIENT_ACTIONS: readonly ClientAction[] = [
+  /**
+   * Take a snapshot — ON DEMAND, which is the whole point of it being a card.
+   *
+   * The Snapshot image serves the last still taken; this is what takes a new one. Homey calls an
+   * image's producer whenever it renders the tile, so a producer that captured live would open a P2P
+   * stream every time a dashboard drew the camera — on a battery camera, repeatedly, for nobody. The
+   * old app draws the same line and for the same reason: a Flow action the user triggers.
+   */
+  ...(['camera', 'doorbell'] as const).map((tile) => ({
+    id: actionIdFor(tile, 'snapshot'),
+    method: 'snapshot' as const,
+    target: 'device' as const,
+    tiles: [tile],
+    title: 'Take a snapshot',
+    hint: 'Opens the camera briefly, takes a still, and updates its Snapshot image.',
+  })),
   {
     id: actionIdFor('station', 'reboot'),
     method: 'reboot',
+    target: 'client',
     // HomeBases only — the SDK refuses a non-HomeBase serial rather than doing nothing, and the
     // station tile is the only one whose devices can be one.
     tiles: ['station'],

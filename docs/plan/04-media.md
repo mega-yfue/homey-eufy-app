@@ -152,8 +152,15 @@ Two consequences worth stating, because both are deliberate:
   those; nothing is probed or downloaded there.
 
 Both images belong on the device, as the old app already had them: an **Event** image (pushed,
-`snapshotStored()`) and a **Snapshot** image (on demand, `snapshotLive()`), as separate image ids so a
-Flow can attach either. `ffmpegLogLevel` forwards ffmpeg's stderr to the SDK logger when a decode
+`snapshotStored()`) and a **Snapshot** image, as separate image ids so a Flow can attach either.
+
+**Neither image producer opens a camera.** Homey calls a producer whenever it renders the tile, so a
+Snapshot producer that captured live would open a P2P stream every time a dashboard drew the camera —
+on a battery camera, repeatedly, for nobody. Instead the Snapshot image serves the last still taken,
+and a **Take a snapshot** Flow card is what takes a new one. That is the line the old app draws too:
+`action_CMD_SNAPSHOT` → `onCapability_START_LIVESTREAM('snapshot')`, triggered by the user, never
+pulled. Until one has been taken the image falls back to the push thumbnail, so the tile is never
+blank. The media server's `?fresh=1` still captures, because that is someone deliberately asking. `ffmpegLogLevel` forwards ffmpeg's stderr to the SDK logger when a decode
 misbehaves.
 
 ### What actually needs ffmpeg

@@ -102,6 +102,15 @@
       }
     },
     {
+      "id": "eufy_camera_snapshot",
+      "title": {
+        "en": "Take a snapshot"
+      },
+      "hint": {
+        "en": "Opens the camera briefly, takes a still, and updates its Snapshot image."
+      }
+    },
+    {
       "id": "eufy_camera_stop",
       "title": {
         "en": "Stop the alarm"

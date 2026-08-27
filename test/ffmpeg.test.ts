@@ -1,6 +1,6 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { readFileSync, statSync } from 'node:fs';
+import { closeSync, openSync, readSync, statSync } from 'node:fs';
 import {
   CANNOT_EXEC, DOWNLOAD_TARGETS, FFMPEG_STATIC_RELEASE, FfmpegResolver, bundledFor, cachePathFor,
   downloadUrlFor, targetFor,
@@ -209,7 +209,15 @@ test('the shipped files are really there, and really for those architectures', (
     ['bin/ffmpeg-arm64', 0xb7, 2], // EM_AARCH64, 64-bit
     ['bin/ffmpeg-arm32', 0x28, 1], // EM_ARM, 32-bit
   ] as const) {
-    const head = readFileSync(name).subarray(0, 20);
+    // Only the header. Reading 88 MB across two assertions to check 40 bytes made this test fail
+    // under memory pressure when the whole suite ran together — a flaky test is a broken one.
+    const fd = openSync(name, 'r');
+    const head = Buffer.alloc(20);
+    try {
+      readSync(fd, head, 0, head.length, 0);
+    } finally {
+      closeSync(fd);
+    }
     assert.deepEqual([...head.subarray(0, 4)], [0x7f, 0x45, 0x4c, 0x46], `${name} is not an ELF`);
     assert.equal(head[4], bits, `${name} has the wrong ELF class`);
     assert.equal(head.readUInt16LE(0x12), machine, `${name} is for the wrong machine`);
