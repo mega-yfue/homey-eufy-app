@@ -135,9 +135,16 @@ Three things the RTSP path has to handle, all in `lib/rtsp-video.ts`:
    Homey that the device has not answered on. The proper fix is a device-reported URL —
    `docs/investigations/nas-test-stream.md`.
 
-Authentication is requested with `requireAuth(user, pass, 'digest')` using per-device credentials
-minted into the device store. Enforcement is topology-dependent: a HomeBase-attached endpoint has
-been observed storing credentials and still answering an unauthenticated `DESCRIBE`, so this is a
+Authentication is requested with `requireAuth(user, pass, 'basic')` using per-device credentials
+minted into the device store — Basic rather than the vendor app's Digest default, because the
+credentials reach Homey inside the URL and nothing else, and URL credentials are what an RTSP client
+authenticates with using Basic. Digest costs a challenge round-trip the player may not answer, and
+the failure mode is a tile that never loads.
+
+Basic base64-encodes the password on every request rather than hashing it, so it is readable by
+anyone on the LAN segment — for a per-device credential to a plain-RTSP stream that same watcher
+could read anyway. Enforcement is topology-dependent in either scheme: a HomeBase-attached endpoint
+has been observed storing credentials and still answering an unauthenticated `DESCRIBE`, so this is a
 request rather than a guarantee, and it is worth a `DESCRIBE` on real hardware to see which it is.
 
 ## Snapshots — two images, one optional binary

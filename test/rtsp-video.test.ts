@@ -4,7 +4,7 @@ import { RtspPublication, type RtspCapability } from '../lib/rtsp-video.js';
 
 /** A camera whose publish switch the test can watch. */
 function fakeCamera() {
-  const calls = { publish: 0, withdraw: 0, auth: 0 };
+  const calls = { publish: 0, withdraw: 0, auth: 0, scheme: undefined as string | undefined };
   let published = false;
   const rtsp: RtspCapability = {
     async publish() {
@@ -15,8 +15,9 @@ function fakeCamera() {
       calls.withdraw += 1;
       published = false;
     },
-    async requireAuth() {
+    async requireAuth(_username, _password, scheme) {
       calls.auth += 1;
+      calls.scheme = scheme;
     },
   };
   return { rtsp, calls, isPublished: () => published };
@@ -61,6 +62,9 @@ test('asking for the URL publishes the camera and stores credentials once', asyn
   assert.equal(await publication.url(), 'rtsp://user:pass@10.0.0.5:554/live0');
   assert.equal(cam.calls.publish, 1);
   assert.equal(cam.calls.auth, 1);
+  // Basic, not Digest: the player is given a URL and nothing else, and URL credentials are what an
+  // RTSP client authenticates with using Basic.
+  assert.equal(cam.calls.scheme, 'basic');
 
   // A second viewer reuses the verified endpoint rather than re-writing the switch.
   assert.equal(await publication.url(), 'rtsp://user:pass@10.0.0.5:554/live0');

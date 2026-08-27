@@ -132,11 +132,19 @@ export class RtspPublication {
   /** Store credentials (once) and turn the publication on (once). */
   private async publish(): Promise<void> {
     if (!this.authorised) {
-      // Digest is the vendor app's own default and does not put the password on the wire on every
-      // request. Enforcement is topology-dependent — a HomeBase-attached endpoint has been observed
-      // storing credentials and still answering an unauthenticated DESCRIBE — so this is a request,
-      // not a guarantee, and the URL carries the credentials either way.
-      await this.opts.rtsp.requireAuth(this.opts.credentials.username, this.opts.credentials.password, 'digest');
+      // Basic, not the vendor app's Digest default: the credentials reach Homey inside the URL and
+      // nothing else, so the player has to be able to authenticate from URL credentials alone —
+      // Basic is what every RTSP client does that with. Digest costs a challenge round-trip the
+      // player may not answer, and the failure mode is a tile that never loads.
+      //
+      // What Basic gives up is real: the password is base64-encoded, not hashed, on every request,
+      // so anyone watching this LAN segment can read it. It is a per-device credential for a stream
+      // that same watcher could read anyway, on a link that is plain RTSP either way.
+      //
+      // Enforcement is topology-dependent regardless — a HomeBase-attached endpoint has been
+      // observed storing credentials and still answering an unauthenticated DESCRIBE — so this is a
+      // request, not a guarantee.
+      await this.opts.rtsp.requireAuth(this.opts.credentials.username, this.opts.credentials.password, 'basic');
       this.authorised = true;
     }
     if (this.published) return;
