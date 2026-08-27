@@ -1,0 +1,205 @@
+/**
+ * A camera's RTSP publication: turned on when someone wants to watch, off again when nobody does.
+ *
+ * eufy's RTSP switch is a **persistent device setting**, not a session — the SDK says so plainly:
+ * "an RTSP consumer connects directly to the serving device; the SDK does not observe consumer
+ * disconnects and does not withdraw in response." Left on, a camera encodes continuously, which
+ * flattens a battery cell and, more awkwardly, collides with its neighbours: a station publishes for
+ * **one attached camera at a time**, and enabling a second silently withdraws the first.
+ *
+ * So this wraps the setting in the same model the HLS path already uses, where asking for the URL is
+ * what starts the camera and going quiet is what stops it. {@link RtspPublication.url} publishes,
+ * waits for the device to actually serve, and hands back an address that has answered a `DESCRIBE`;
+ * nothing having asked for {@link idleMs} withdraws it again. Four cameras on one HomeBase then take
+ * turns instead of fighting, and none of them encodes for nobody.
+ */
+
+import {
+  describeStatus,
+  discoverPath,
+  isServed,
+  rtspUrl,
+  type RtspCredentials,
+} from './rtsp.js';
+
+/** The `dev.rtsp()` members this needs. All are verified writes in the SDK. */
+export interface RtspCapability {
+  publish(): Promise<void>;
+  withdraw(): Promise<void>;
+  requireAuth(username: string, password: string, scheme?: 'digest' | 'basic'): Promise<void>;
+}
+
+export interface RtspPublicationOptions {
+  rtsp: RtspCapability;
+  /** Credentials already stored on the device, or to store on first publish. */
+  credentials: RtspCredentials;
+  /** The serving device's LAN address — the station for an attached camera, the camera itself when not. */
+  lanIp: () => Promise<string | undefined>;
+  /** No request for this long withdraws the publication. Default 5 minutes. */
+  idleMs?: number;
+  log?: (...args: unknown[]) => void;
+  /** Seams for tests. */
+  probe?: typeof describeStatus;
+  wait?: (ms: number) => Promise<void>;
+  now?: () => number;
+}
+
+/** How long a camera keeps publishing after the last request for its URL. */
+const DEFAULT_IDLE_MS = 300_000;
+
+/**
+ * How long to wait for a freshly published camera to start serving.
+ *
+ * Publishing is a param write the station acts on asynchronously — `DESCRIBE` answers 404 until the
+ * server is up. Measured on a HomeBase this is well under a second, but a battery camera has to wake
+ * first, so the window is generous and the poll is cheap.
+ */
+const READY_TIMEOUT_MS = 15_000;
+const READY_POLL_MS = 750;
+
+const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
+
+export class RtspPublication {
+  private readonly opts: Required<Omit<RtspPublicationOptions, 'log'>> & Pick<RtspPublicationOptions, 'log'>;
+  /** The address that last answered a DESCRIBE. Re-verified, not trusted, on the next request. */
+  private endpoint?: { host: string; path: string };
+  private published = false;
+  /** Whether the credentials have been written this run. Cheap to repeat, pointless to. */
+  private authorised = false;
+  private lastRequestAt = 0;
+  private sweeper?: ReturnType<typeof setInterval>;
+  /** The resolve in flight, so two viewers opening at once publish once. */
+  private resolving?: Promise<string | undefined>;
+
+  constructor(options: RtspPublicationOptions) {
+    this.opts = {
+      idleMs: options.idleMs ?? DEFAULT_IDLE_MS,
+      probe: options.probe ?? describeStatus,
+      wait: options.wait ?? sleep,
+      now: options.now ?? Date.now,
+      ...options,
+    };
+  }
+
+  private log(...args: unknown[]): void {
+    this.opts.log?.('[rtsp]', ...args);
+  }
+
+  /**
+   * The URL to play, publishing the camera if it is not already.
+   *
+   * `undefined` means this camera cannot be served over RTSP right now — an unreachable station, a
+   * LAN address that moved, or a path this app does not know. Every one of those is a reason for the
+   * caller to fall back to the HLS path rather than hand Homey a URL that will not play.
+   */
+  async url(): Promise<string | undefined> {
+    this.lastRequestAt = this.opts.now();
+    this.arm();
+    // Coalesced: Homey asks for the URL once per viewer, and two viewers opening the same camera at
+    // the same moment must not both write the publish param.
+    this.resolving ??= this.resolve().finally(() => {
+      this.resolving = undefined;
+    });
+    return await this.resolving;
+  }
+
+  private async resolve(): Promise<string | undefined> {
+    if (this.endpoint && isServed(await this.opts.probe(this.endpoint.host, this.endpoint.path))) {
+      return rtspUrl(this.endpoint.host, this.endpoint.path, this.opts.credentials);
+    }
+    // Either nothing published yet, or the address moved. Both are re-resolved from scratch: a
+    // remembered host that stopped answering is exactly the stale-DHCP case.
+    this.endpoint = undefined;
+
+    const host = await this.opts.lanIp();
+    if (!host) {
+      this.log('no LAN address for the serving device');
+      return undefined;
+    }
+
+    await this.publish();
+
+    const path = await this.waitForPath(host);
+    if (!path) {
+      this.log(`published, but ${host} serves none of the known paths`);
+      return undefined;
+    }
+
+    this.endpoint = { host, path };
+    return rtspUrl(host, path, this.opts.credentials);
+  }
+
+  /** Store credentials (once) and turn the publication on (once). */
+  private async publish(): Promise<void> {
+    if (!this.authorised) {
+      // Digest is the vendor app's own default and does not put the password on the wire on every
+      // request. Enforcement is topology-dependent — a HomeBase-attached endpoint has been observed
+      // storing credentials and still answering an unauthenticated DESCRIBE — so this is a request,
+      // not a guarantee, and the URL carries the credentials either way.
+      await this.opts.rtsp.requireAuth(this.opts.credentials.username, this.opts.credentials.password, 'digest');
+      this.authorised = true;
+    }
+    if (this.published) return;
+    await this.opts.rtsp.publish();
+    this.published = true;
+    this.log('published');
+  }
+
+  /**
+   * Poll until the device actually serves something, or the window runs out.
+   *
+   * Bounded by BOTH a deadline and an attempt count. The clock is the meaningful limit; the count is
+   * what makes the loop terminate anyway if `now()` is frozen or non-monotonic, which is the
+   * difference between a slow answer and a hung app.
+   */
+  private async waitForPath(host: string): Promise<string | undefined> {
+    const deadline = this.opts.now() + READY_TIMEOUT_MS;
+    for (let attempt = Math.ceil(READY_TIMEOUT_MS / READY_POLL_MS); attempt > 0; attempt--) {
+      const path = await discoverPath(host, { probe: this.opts.probe });
+      if (path) return path;
+      if (this.opts.now() >= deadline) break;
+      await this.opts.wait(READY_POLL_MS);
+    }
+    return undefined;
+  }
+
+  /** Withdraw now. Called on idle, and when the device goes away. */
+  async release(): Promise<void> {
+    this.disarm();
+    this.endpoint = undefined;
+    if (!this.published) return;
+    this.published = false;
+    try {
+      await this.opts.rtsp.withdraw();
+      this.log('withdrawn');
+    } catch (err) {
+      // Worth saying, not worth throwing: the caller is usually on its way out anyway, and the
+      // station drops the publication when the camera next reports in.
+      this.log('withdraw failed', err);
+    }
+  }
+
+  /** Whether this camera is publishing right now. */
+  get isPublished(): boolean {
+    return this.published;
+  }
+
+  private arm(): void {
+    if (this.sweeper) return;
+    this.sweeper = setInterval(() => void this.sweep(), Math.max(1000, Math.floor(this.opts.idleMs / 3)));
+    this.sweeper.unref?.();
+  }
+
+  private disarm(): void {
+    if (!this.sweeper) return;
+    clearInterval(this.sweeper);
+    this.sweeper = undefined;
+  }
+
+  private async sweep(): Promise<void> {
+    if (!this.published) return void this.disarm();
+    if (this.opts.now() - this.lastRequestAt < this.opts.idleMs) return;
+    this.log('idle');
+    await this.release();
+  }
+}

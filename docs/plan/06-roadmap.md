@@ -54,7 +54,8 @@ the closest thing to a device inventory that exists.
 ## Phase 3 — Media
 
 - `lib/media-server.js`: one HTTP listener, HLS per camera, idle teardown.
-- `setCameraVideo` via `createVideoHLS()`; native RTSP as a per-device setting.
+- `setCameraVideo` via `createVideoRTSP()` where the camera has eufy's own server, `createVideoHLS()`
+  everywhere else — see `04-media.md`.
 - Event image and on-demand snapshot images.
 - Concurrency cap and battery-camera stream budget.
 

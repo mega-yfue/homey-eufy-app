@@ -8,7 +8,7 @@
 import Homey from 'homey';
 import { randomBytes } from 'node:crypto';
 import path from 'node:path';
-import type { EufyMega } from '@mega-yfue/eufy-sdk';
+import { freshestLanIp, type EufyMega } from '@mega-yfue/eufy-sdk';
 import { Session, AuthState, type SessionHost } from './lib/session.js';
 import { Registry } from './lib/registry.js';
 import { MediaServer, type CameraSource } from './lib/media-server.js';
@@ -249,6 +249,32 @@ export class EufyApp extends Homey.App {
     } catch (err) {
       this.error('[app] media server could not start; live video unavailable', err);
       this.media = undefined;
+    }
+  }
+
+  /**
+   * The LAN address of the device that SERVES this camera's RTSP stream.
+   *
+   * A HomeBase-attached camera is served by its station, a standalone one by itself, so the address
+   * wanted is the station record's — which is why this resolves `stationSn` first rather than reading
+   * the camera's own. `freshestLanIp` prefers a timestamped param IP over the record's `ip_addr`,
+   * which is frozen at pairing and goes stale the moment a device changes subnet.
+   *
+   * Re-read from the roster on every call rather than cached: this is asked when a viewer opens a
+   * camera, which is exactly when a stale address would be discovered the expensive way.
+   */
+  async lanIpFor(sn: string): Promise<string | undefined> {
+    const eufy = this.client;
+    if (!eufy) return undefined;
+    try {
+      const devices = await eufy.getDevices();
+      const self = devices.find((d) => d.sn === sn);
+      if (!self) return undefined;
+      const serving = devices.find((d) => d.sn === (self.stationSn ?? sn)) ?? self;
+      return freshestLanIp(serving.raw);
+    } catch (err) {
+      this.error('[app] could not resolve a LAN address for', sn, err);
+      return undefined;
     }
   }
 

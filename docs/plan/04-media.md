@@ -101,8 +101,44 @@ Three consequences worth stating plainly:
    is memory-constrained and a listener per camera is the kind of thing that shows up as an app
    restart three weeks later.
 
-Keep `createVideoRTSP()` as a per-device **setting** for cameras that do expose native RTSP — it is a
-shorter path when it is available, and the old app's users already have it enabled.
+### RTSP is the default, HLS is the fallback
+
+An earlier draft had this the other way round — HLS everywhere, `createVideoRTSP()` as an opt-in
+setting. That is wrong for the same reason the old app was right to use RTSP: when a camera has eufy's
+own RTSP server, it is a **strictly shorter path**. Homey's player pulls from the station directly, so
+no video enters this process at all — no P2P session here, no muxer, no rolling window of 1080p
+fragments resident on a Homey that has already hit its memory limit twice.
+
+```
+RTSP:  station ──────────── RTSP ────────────► Homey ── WebRTC ──► app / away
+HLS:   station ── P2P ──► this app ── HLS ──► Homey ── WebRTC ──► app / away
+                          (muxer + window, in our heap)
+```
+
+So: **RTSP where the camera reports the publish switch (param 1145) and there is a LAN to reach the
+station on; HLS everywhere else.** HLS is not a lesser path — it is what makes live video work on a
+battery camera with no RTSP server, and on Homey Cloud, which is the headline feature the old app
+lacked. It stays.
+
+Three things the RTSP path has to handle, all in `lib/rtsp-video.ts`:
+
+1. **It is a persistent setting, not a session.** The SDK says so plainly: nothing observes consumer
+   disconnects, so nothing withdraws. Left on, the camera encodes continuously. So the publication is
+   wrapped in the same model the HLS path uses — asking for the URL publishes, and five minutes with
+   nobody asking withdraws.
+2. **One camera at a time per station.** Enabling a second silently withdraws the first. Publishing
+   on demand rather than on connect is what stops four cameras on one HomeBase fighting: they take
+   turns instead.
+3. **The URL is not reported.** `dev.rtsp()` publishes but does not say where. The host comes from
+   `freshestLanIp()` on the station's record; the path is a candidate list, and every candidate is
+   confirmed with a real `DESCRIBE` against the real device before it is used. Nothing is handed to
+   Homey that the device has not answered on. The proper fix is a device-reported URL —
+   `docs/investigations/nas-test-stream.md`.
+
+Authentication is requested with `requireAuth(user, pass, 'digest')` using per-device credentials
+minted into the device store. Enforcement is topology-dependent: a HomeBase-attached endpoint has
+been observed storing credentials and still answering an unauthenticated `DESCRIBE`, so this is a
+request rather than a guarantee, and it is worth a `DESCRIBE` on real hardware to see which it is.
 
 ## Snapshots — two images, one optional binary
 

@@ -1,0 +1,100 @@
+# Where does the vendor app get a camera's RTSP URL?
+
+**Where the work lands:** [`eufy-sdk`](https://github.com/mega-yfue/eufy-sdk). This app already ships
+RTSP without it; the SDK is where a proper answer belongs.
+
+**Status:** unanswered, and worth answering — it would delete the one guess in this app's RTSP path.
+
+---
+
+## The gap
+
+`dev.rtsp()` publishes a camera's stream (`publish`, `withdraw`, `requireAuth` — all verified writes
+on both topologies). It does not report **where** the device then serves. The SDK's own docs keep
+referring to "the device-reported URL, which embeds the credentials" as the thing you verify storage
+against, which strongly implies one exists — but nothing reads it.
+
+So `lib/rtsp.ts` in this app assembles the URL instead:
+
+| Part | Where it comes from | Confidence |
+| --- | --- | --- |
+| host | `freshestLanIp()` on the **station's** cloud record | good — timestamped param IP, falls back to `ip_addr` |
+| port | 554 | the vendor app offers no way to change it |
+| credentials | minted here, written with `requireAuth()` | verified write |
+| **path** | **a candidate list, confirmed with a live `DESCRIBE`** | **this is the guess** |
+
+The path is the weak link. `discoverPath()` never ships one the device has not answered `200` or
+`401` on, so a wrong candidate costs a failed probe rather than a broken stream — but a camera whose
+path is not in the list gets no RTSP at all and silently falls back to HLS. A device-reported URL
+would remove the list, the probe, and that failure mode together.
+
+## The lead
+
+`CMD_NAS_TEST_STREAM` (1146, app `NAS_TEST_STREAM`) sits directly beside the publish switch:
+
+```
+CMD_NAS_STREAM_SWITHC: 1145   ← publish on/off, verified
+CMD_NAS_TEST_STREAM:   1146   ← read-only in the dictionary, observed on T8442
+```
+
+The param dictionary has it as `nasTestStream`, `type: "bool"`, `writable: false`, observed on one
+model. "Test the stream" is exactly the name a vendor gives the call whose answer is *here is the
+URL, go try it* — and a bool that is never written but is observed is the shape of something whose
+real payload the dictionary has not seen.
+
+Note the third-party-client rule from `eufy-sdk/AGENTS.md` before going further: another client's
+property name may be credited as **provenance for a label, never authority for behaviour**. If an
+older client has a `DeviceRTSPStreamUrl`, that is a hint about where to look. It is not evidence, and
+it does not get to define the frame.
+
+## How to answer it
+
+### 1. Capture the vendor app enabling RTSP — this is the evidence
+
+Capture a session that contains, with pauses so the frames separate:
+
+1. open the camera's settings and let them settle
+2. turn the **RTSP / NAS stream** switch **on**
+3. wait for the app to display the URL it shows the user
+4. change the authentication mode, so the URL is re-issued
+5. turn the switch **off**
+
+Then look for:
+
+- what the app sends **after** 1145 — is 1146 sent at all, and in what wrapper (`1350` `SET_PAYLOAD`,
+  `1700` control, or bare)?
+- **what comes back**: a JSON body carrying a URL or a host, a bare int32 result, or nothing — and
+  whether the URL the app *displays* ever appeared on the wire at all
+- if it did not: where the app got it. A URL assembled client-side from the record's IP would mean
+  the app is doing exactly what this repo does, and that is a real answer — it closes the question
+  and justifies the candidate list staying.
+
+### 2. Probe from a script — exploration only, never evidence
+
+```ts
+const reply = await eufy.p2pQuery(sn, 1146, { timeoutMs: 15_000 });
+```
+
+Log every frame including the numeric result code, which is the signal when nothing else comes back.
+A P2P write is fire-and-forget: a wrong frame looks exactly like a right one, so use the probe to
+decide whether the capture is worth doing, not to skip it.
+
+### 3. Land it in the SDK
+
+If it is real, it becomes a read on the `rtsp` capability — a `streamUrl` property or a
+`describeStream()` method beside `publish`/`withdraw` — carrying the wire id, the model and the date
+it was confirmed on. Then this app deletes `CANDIDATE_PATHS` and `discoverPath`, and asks the device.
+
+## Rules that apply to whatever you write down
+
+From `eufy-sdk/AGENTS.md`, and they are not optional:
+
+- **No real device data anywhere** — not in code, tests, docs, or commit messages. Serials (`T####…`),
+  the P2P device id (treat it as a credential), account and user ids, device names, LAN/WAN IPs, key
+  material, capture files. Redact to synthetic placeholders. Grep the diff before committing. RTSP
+  credentials read off a real device are secrets like any other.
+- **Older third-party eufy clients are wrong for this protocol.** A borrowed *name* may be credited as
+  provenance for a label, never as authority for behaviour.
+- **The SDK is consumer-agnostic** — no naming Homey or its stack in that repository;
+  `guard:consumer-agnostic` enforces it in CI. That is why this brief lives here and the code lands
+  there.

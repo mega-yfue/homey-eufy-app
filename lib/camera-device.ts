@@ -13,15 +13,26 @@
  *     on a battery camera, repeatedly, for nobody. The card is the trigger and the image is the
  *     result, which is the line the old app draws too.
  *
- * Taking one costs a media session, and something has to turn the encoded keyframe into a JPEG. Two
- * things can: the in-process Broadway decoder, which needs nothing installed but handles only H.264
- * Baseline, and the SDK's `snapshotLive()`, which handles anything but needs an `ffmpeg` binary. The
- * first is tried, the second catches what it cannot take.
+ * Live video prefers **eufy's own RTSP server** and falls back to this app's HLS one. RTSP is by far
+ * the shorter path — Homey's player pulls straight from the station, so no video enters this process
+ * — but it only exists on a camera that reports the publish switch, and only where there is a LAN to
+ * reach the station on. See {@link EufyCameraDevice.setupRtspVideo} and lib/rtsp-video.ts.
+ *
+ * A snapshot takes whichever route is cheapest for how this camera is already streaming:
+ *
+ *   1. **`ffmpeg` off the RTSP stream** — the camera is already publishing for the live tile, so this
+ *      is one connection and no P2P session, and ffmpeg reads every profile.
+ *   2. **The in-process Broadway decoder** — needs nothing installed and works on Homey Cloud, but
+ *      handles only H.264 Baseline, and refuses by name rather than producing a wrong picture.
+ *   3. **The SDK's `snapshotLive()`** — handles anything, needs an `ffmpeg` binary.
  */
 
 import type { Device as EufyDevice } from '@mega-yfue/eufy-sdk';
 import { EufyDeviceBase } from './device-base.js';
 import type { CameraSource } from './media-server.js';
+import { isCloud } from './platform.js';
+import { generateCredentials, grabStill, redactUrl, type RtspCredentials } from './rtsp.js';
+import { RtspPublication, type RtspCapability } from './rtsp-video.js';
 import { UnsupportedStreamError, captureStill, type LiveSource } from './snapshot.js';
 
 /**
@@ -34,7 +45,14 @@ interface VideoHandle {
 }
 interface ManagerVideos {
   createVideoHLS(): Promise<VideoHandle>;
+  createVideoRTSP?(): Promise<VideoHandle>;
 }
+
+/** Where this camera's live video comes from, once one has been registered. */
+type VideoPath = 'rtsp' | 'hls';
+
+/** The store key holding this camera's RTSP credentials. Per device, minted once, never logged. */
+const RTSP_STORE_KEY = 'rtspCredentials';
 
 /** The camera methods the SDK binds, when it binds them. All are optional by contract. */
 interface CameraActions {
@@ -49,8 +67,10 @@ export class EufyCameraDevice extends EufyDeviceBase {
   override async connect(): Promise<void> {
     await super.connect();
     if (!this.dev) return;
-    await this.setupImages();
+    // Video first: whether this camera publishes over RTSP decides how a still is taken, and
+    // `setupImages` only registers an image when something can produce one.
     await this.setupVideo();
+    await this.setupImages();
   }
 
   private camera(): CameraActions | undefined {
@@ -100,6 +120,7 @@ export class EufyCameraDevice extends EufyDeviceBase {
 
   /** Whether either decoder could produce a still for this device. */
   private canSnapshot(camera: CameraActions): boolean {
+    if (this.publication && this.eufyApp.ffmpegPath) return true;
     return Boolean(camera.live) || Boolean(camera.snapshotLive && this.eufyApp.ffmpegPath);
   }
 
@@ -134,6 +155,12 @@ export class EufyCameraDevice extends EufyDeviceBase {
   private capturing?: Promise<Buffer>;
 
   private async capture(): Promise<Buffer> {
+    // The camera is already publishing for the live tile on this path, so a still costs one ffmpeg
+    // connection and no P2P session at all — and ffmpeg reads every profile, which the in-process
+    // decoder does not.
+    const fromRtsp = await this.rtspStill();
+    if (fromRtsp) return fromRtsp;
+
     const camera = this.camera();
     if (!camera) throw new Error(this.homey.__('error.unreachable'));
 
@@ -170,38 +197,159 @@ export class EufyCameraDevice extends EufyDeviceBase {
     return image;
   }
 
-  /**
-   * Hand Homey the URL of this camera's HLS playlist.
-   *
-   * The URL is resolved per request rather than once, because the media server's port is only known
-   * after it binds and Homey's own address can change. Fetching that URL is what opens the camera —
-   * see `media-server.ts`.
-   */
-  /** Whether the live video handle has been registered — see {@link setupVideo}. */
-  private videoRegistered = false;
+  /** Which path the registered live video uses, or `undefined` before one is registered. */
+  private videoPath?: VideoPath;
 
+  /** This camera's RTSP publication, while one is registered. See lib/rtsp-video.ts. */
+  private publication?: RtspPublication;
+
+  /**
+   * Register live video, preferring eufy's own RTSP server.
+   *
+   * RTSP first because it is the shorter path by a long way: Homey's player pulls straight from the
+   * station, so the video never enters this process — no P2P session here, no muxer, no rolling
+   * window of 1080p fragments on a memory-constrained Homey. The HLS path is what covers everything
+   * RTSP cannot: a camera that does not report the publish switch, Homey Cloud (no LAN to reach a
+   * station on), and any camera whose address or path this app cannot confirm.
+   *
+   * ONCE per device. `connect()` runs again on every re-login and on every `reconnectDevices`, and
+   * without this each pass built another video handle and registered another URL listener against the
+   * same device — handles nothing ever released, accumulating for as long as the app stayed up.
+   */
   private async setupVideo(): Promise<void> {
-    if (!this.camera()?.recordFragments) return;
-    // ONCE per device, like the images beside it. `connect()` runs again on every re-login and on
-    // every `reconnectDevices`, and without this each pass built another video handle and registered
-    // another URL listener against the same device — handles nothing ever released, accumulating for
-    // as long as the app stayed up.
-    if (this.videoRegistered) return;
+    if (this.videoPath) return;
     const videos = (this.homey as unknown as { videos?: ManagerVideos }).videos;
     if (!videos) {
       this.log('this Homey has no video support; live stream not registered');
       return;
     }
 
+    if (await this.setupRtspVideo(videos)) return;
+    if (!this.camera()?.recordFragments) return;
+
     try {
       const video = await videos.createVideoHLS();
       video.registerVideoUrlListener(async () => ({ url: await this.eufyApp.mediaUrlFor(this.sn) }));
-      await (this as unknown as { setCameraVideo(id: string, title: string, v: unknown): Promise<void> })
-        .setCameraVideo('live', 'Live', video);
-      this.videoRegistered = true;
+      await this.registerVideo(video);
+      this.videoPath = 'hls';
+      this.log('live video over HLS, served by this app');
     } catch (err) {
       this.error('could not register live video', err);
     }
+  }
+
+  /**
+   * Register live video over eufy's own RTSP server, if this camera has one we can reach.
+   *
+   * Nothing is published here — registering costs a handle, not a camera. The publication happens in
+   * the URL listener, when a viewer actually opens the tile, and lapses when nobody has asked for a
+   * while: a station serves ONE attached camera at a time, so publishing all four on connect would
+   * have them silently withdraw each other, and a camera left publishing encodes continuously.
+   *
+   * Returns whether it registered. `false` means the caller should fall back to HLS.
+   */
+  private async setupRtspVideo(videos: ManagerVideos): Promise<boolean> {
+    const rtsp = this.rtsp();
+    if (!rtsp || !videos.createVideoRTSP) return false;
+    if (isCloud(this.homey)) {
+      // The app runs in Athom's datacenter with no route to the customer's LAN, so a station address
+      // is unreachable by construction. HLS is served from inside the same sandbox and does work.
+      this.log('Homey Cloud has no LAN route to the station; using HLS');
+      return false;
+    }
+
+    try {
+      const publication = new RtspPublication({
+        rtsp,
+        credentials: await this.rtspCredentials(),
+        lanIp: () => this.eufyApp.lanIpFor(this.sn),
+        log: (...args) => this.log(...args),
+      });
+
+      const video = await videos.createVideoRTSP();
+      video.registerVideoUrlListener(async () => {
+        const url = await publication.url();
+        if (!url) throw new Error(this.homey.__('error.unreachable'));
+        this.log(`live: ${redactUrl(url)}`);
+        return { url };
+      });
+      await this.registerVideo(video);
+
+      this.publication = publication;
+      this.videoPath = 'rtsp';
+      this.log("live video over eufy's own RTSP");
+      // Snapshots on this path are an ffmpeg frame-grab, so a Homey without a binary now has a
+      // reason to fetch one. No-op where one is bundled, resolved, or impossible.
+      if (!this.eufyApp.ffmpegPath) this.eufyApp.ensureFfmpeg();
+      return true;
+    } catch (err) {
+      this.error('could not register RTSP video; falling back to HLS', err);
+      return false;
+    }
+  }
+
+  /**
+   * A still off the RTSP stream, or `undefined` when this camera has no publication or this Homey has
+   * no `ffmpeg`.
+   *
+   * Never throws: every failure here has a fallback behind it, and a snapshot that took the long way
+   * round is better than one that did not happen.
+   */
+  private async rtspStill(): Promise<Buffer | undefined> {
+    const ffmpeg = this.eufyApp.ffmpegPath;
+    if (!this.publication || !ffmpeg) return undefined;
+    try {
+      const url = await this.publication.url();
+      if (!url) return undefined;
+      return await grabStill(ffmpeg, url);
+    } catch (err) {
+      this.log('snapshot over RTSP failed; trying the other decoders', err);
+      return undefined;
+    }
+  }
+
+  /** `dev.rtsp()`, present only on a camera that reports the publish switch (param 1145). */
+  private rtsp(): RtspCapability | undefined {
+    return (this.dev as (EufyDevice & { rtsp?: () => RtspCapability | undefined }) | undefined)?.rtsp?.();
+  }
+
+  /**
+   * This camera's RTSP credentials, minted once and kept in the device store.
+   *
+   * Per device rather than per app: they are written to the camera itself, and a shared secret would
+   * mean one camera's stolen URL opened every other. Kept in the store so a restart does not have to
+   * re-write them, and so the URL Homey plays stays the same across one.
+   */
+  private async rtspCredentials(): Promise<RtspCredentials> {
+    const stored = this.getStoreValue(RTSP_STORE_KEY) as RtspCredentials | undefined;
+    if (stored?.username && stored.password) return stored;
+    const fresh = generateCredentials();
+    await this.setStoreValue(RTSP_STORE_KEY, fresh);
+    return fresh;
+  }
+
+  /**
+   * Attach a video handle to this device.
+   *
+   * NOT named `setCameraVideo`: that is Homey's own three-argument method on `Device`, and a
+   * same-named override would shadow it — the cast below would then resolve back to this method and
+   * recurse rather than reaching the platform. `setCameraVideo` is missing from
+   * `homey-apps-sdk-v3-types@0.3.12` though it exists at runtime, which is what the cast is for.
+   */
+  private async registerVideo(video: unknown): Promise<void> {
+    await (this as unknown as { setCameraVideo(id: string, title: string, v: unknown): Promise<void> })
+      .setCameraVideo('live', 'Live', video);
+  }
+
+  /** Stop publishing when this device goes away — nothing else will. */
+  override async onDeleted(): Promise<void> {
+    await this.publication?.release();
+    await super.onDeleted();
+  }
+
+  override async onUninit(): Promise<void> {
+    await this.publication?.release();
+    await super.onUninit();
   }
 
   /** What the media server needs to serve this camera. */
