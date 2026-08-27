@@ -2591,32 +2591,6 @@
       "uiComponent": "button",
       "insights": true
     },
-    "eufy_battery_recordduration": {
-      "type": "number",
-      "title": {
-        "en": "Record Duration"
-      },
-      "getable": true,
-      "setable": true,
-      "uiComponent": "slider",
-      "insights": true,
-      "units": {
-        "en": "s"
-      }
-    },
-    "eufy_battery_recordinterval": {
-      "type": "number",
-      "title": {
-        "en": "Record Interval"
-      },
-      "getable": true,
-      "setable": true,
-      "uiComponent": "slider",
-      "insights": true,
-      "units": {
-        "en": "s"
-      }
-    },
     "eufy_battery_solarconnected24h": {
       "type": "boolean",
       "title": {
@@ -2637,30 +2611,10 @@
       "uiComponent": "sensor",
       "insights": true
     },
-    "eufy_battery_workingmode": {
-      "type": "number",
-      "title": {
-        "en": "Working Mode"
-      },
-      "getable": true,
-      "setable": true,
-      "uiComponent": "slider",
-      "insights": true
-    },
     "eufy_camera_antitheftdetection": {
       "type": "boolean",
       "title": {
         "en": "Anti Theft Detection"
-      },
-      "getable": true,
-      "setable": true,
-      "uiComponent": "button",
-      "insights": true
-    },
-    "eufy_camera_imageflipped": {
-      "type": "boolean",
-      "title": {
-        "en": "Image Flipped"
       },
       "getable": true,
       "setable": true,
@@ -2937,16 +2891,6 @@
       "max": 100,
       "step": 1
     },
-    "eufy_light_colortemp": {
-      "type": "number",
-      "title": {
-        "en": "Color Temp"
-      },
-      "getable": true,
-      "setable": true,
-      "uiComponent": "slider",
-      "insights": false
-    },
     "eufy_light_light": {
       "type": "boolean",
       "title": {
@@ -2957,16 +2901,6 @@
       "uiComponent": "button",
       "insights": true
     },
-    "eufy_light_spotlightenabled": {
-      "type": "boolean",
-      "title": {
-        "en": "Spotlight Enabled"
-      },
-      "getable": true,
-      "setable": true,
-      "uiComponent": "button",
-      "insights": false
-    },
     "eufy_locate_locating": {
       "type": "boolean",
       "title": {
@@ -2975,16 +2909,6 @@
       "getable": true,
       "setable": true,
       "uiComponent": "button",
-      "insights": true
-    },
-    "eufy_motion_aidetecttype": {
-      "type": "number",
-      "title": {
-        "en": "AI Detect Type"
-      },
-      "getable": true,
-      "setable": true,
-      "uiComponent": "slider",
       "insights": true
     },
     "eufy_motion_humanonlyatnight": {

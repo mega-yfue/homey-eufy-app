@@ -313,6 +313,43 @@ export interface Binding {
   setter?: { method: string; arg: string };
 }
 
+/**
+ * Properties that are real, readable and deliberately NOT put on a tile.
+ *
+ * Rule 3, after "map to a standard capability" and "generate one": some properties are settings, not
+ * controls. A Homey tile is where a device is operated — the things someone reaches for while
+ * standing in the room — and every raw number beside them costs attention that the ones that matter
+ * needed. These are configured once in the eufy app, if ever, and then never touched again.
+ *
+ * They fail in two distinct ways, and both are worth naming because the fix differs:
+ *
+ *   - **A number with no meaning at the tile.** `workingMode`, `aiDetectType`, `recordDuration` and
+ *     `recordInterval` render as sliders over a raw wire value — "AI Detect Type: 3" is not a
+ *     control, it is a protocol field with a slider drawn on it. Giving them labelled pickers would
+ *     take a verified enum domain per model, which the SDK does not have.
+ *   - **A write-only setting that shows a value it cannot know.** `spotlightEnabled` and `colorTemp`
+ *     are accepted by the device and never reported back, so the capability shows whatever this
+ *     Homey last wrote — authoritative-looking and wrong the moment anyone touches the eufy app.
+ *     `imageFlipped` is readable but is a mount-time setting; nobody flips their picture from a tile.
+ *
+ * Withheld from the TILE, not from the app: they stay in the SDK, and a Flow card can still expose
+ * one where a caller asks for it. Removing an entry is how one comes back.
+ */
+export const WITHHELD: ReadonlySet<string> = new Set([
+  'battery.workingMode',
+  'battery.recordDuration',
+  'battery.recordInterval',
+  'motion.aiDetectType',
+  'camera.imageFlipped',
+  'light.spotlightEnabled',
+  'light.colorTemp',
+]);
+
+/** Whether this property is withheld from the tile. See {@link WITHHELD}. */
+export function isWithheld(capability: string, property: string): boolean {
+  return WITHHELD.has(`${capability}.${property}`);
+}
+
 /** How a property with no standard equivalent is rendered as a custom capability. */
 export interface Shape {
   type: 'boolean' | 'number' | 'string' | 'enum';
@@ -545,6 +582,7 @@ export function resolveRead(
   installed: ReadonlySet<string> = new Set(),
 ): Omit<Binding, 'capability' | 'property'> | null {
   const key = `${capability}.${read.property}`;
+  if (WITHHELD.has(key)) return null;
   const std = STANDARD[key];
   if (std) {
     const command = std.command && commandFor(std.command, installed);
@@ -652,6 +690,9 @@ export function capabilitiesFor(manifest: Pick<DeviceManifest, 'details'> | { de
   for (const detail of (manifest.details ?? []) as readonly Detail[]) {
     const installed = callableActions(detail);
     for (const read of detail.reads ?? []) {
+      // Withheld on purpose, so it is not a skip to report: `skipped` is what the device offered and
+      // this app could not render, and a line there is a prompt to go and fix something.
+      if (isWithheld(detail.capability, read.property)) continue;
       const resolved = resolveRead(detail.capability, read, installed);
       if (!resolved) {
         skipped.push(`${detail.capability}.${read.property}`);
@@ -689,7 +730,7 @@ export function capabilitiesFor(manifest: Pick<DeviceManifest, 'details'> | { de
     // from the flat property schema too. The device says it has one by publishing its setter.
     const setters = new Set((detail.actions ?? []).map((a) => a.name));
     for (const wo of writeOnlyMembers(detail.capability)) {
-      if (!setters.has(wo.setter)) continue;
+      if (!setters.has(wo.setter) || isWithheld(wo.capability, wo.member)) continue;
       const id = customIdFor(wo.capability, wo.member);
       const shape = shapeOf(wo.read);
       if (bindings.has(id) || !shape) continue;

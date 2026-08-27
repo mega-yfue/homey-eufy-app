@@ -1,6 +1,6 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { capabilitiesFor, customIdFor, resolveRead, shapeOf, STANDARD } from '../lib/capability-map.js';
+import { capabilitiesFor, customIdFor, resolveRead, shapeOf, STANDARD, WITHHELD } from '../lib/capability-map.js';
 
 const read = (property, over = {}) => ({ property, type: 'number', writable: false, ...over });
 
@@ -213,4 +213,43 @@ test('a primitive reported where a string was declared still gets through', () =
   assert.equal(r.read?.(42 as never), '42');
   assert.equal(r.read?.(true as never), 'true');
   assert.equal(r.read?.('already text' as never), 'already text');
+});
+
+test('a setting is withheld from the tile, at both the read and the write-only pass', () => {
+  // The seven the maintainer asked for by name. Pinned so a regenerate cannot quietly bring one
+  // back, and so removing one is a deliberate edit here rather than a side effect somewhere else.
+  assert.deepEqual(
+    [...WITHHELD].sort(),
+    [
+      'battery.recordDuration',
+      'battery.recordInterval',
+      'battery.workingMode',
+      'camera.imageFlipped',
+      'light.colorTemp',
+      'light.spotlightEnabled',
+      'motion.aiDetectType',
+    ],
+  );
+
+  // A readable one: resolveRead refuses it, so no capability and no binding.
+  assert.equal(
+    resolveRead('camera', { accessor: 'imageFlipped', property: 'imageFlipped', type: 'bool', writable: true }),
+    null,
+  );
+
+  // A write-only one: the other pass, which reads members rather than reads.
+  const manifest = {
+    details: [
+      {
+        capability: 'light',
+        reads: [{ accessor: 'imageFlipped', property: 'imageFlipped', type: 'bool', writable: true }],
+        actions: [{ name: 'setEnabled' }, { name: 'setColorTemp' }],
+      },
+    ],
+  };
+  const { capabilities, skipped } = capabilitiesFor(manifest as never);
+  assert.equal(capabilities.includes('eufy_light_spotlightenabled'), false);
+  assert.equal(capabilities.includes('eufy_light_colortemp'), false);
+  // Withholding is a decision, not a failure — it must not show up as something to go and fix.
+  assert.deepEqual(skipped, []);
 });

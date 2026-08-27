@@ -34,7 +34,15 @@ interface CapabilityDefinition {
   step?: number;
   values?: { id: string; title: { en: string } }[];
 }
-import { STANDARD, customIdFor, narrowsWrite, shapeOf, writeOnlyMembers, type Read } from '../lib/capability-map.js';
+import {
+  STANDARD,
+  customIdFor,
+  isWithheld,
+  narrowsWrite,
+  shapeOf,
+  writeOnlyMembers,
+  type Read,
+} from '../lib/capability-map.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = join(ROOT, '.homeycompose', 'capabilities');
@@ -153,6 +161,8 @@ for (const [capability, module] of Object.entries(CAPABILITY_MODULES)) {
     // in which case both are installed (see StandardEntry.alsoCustom).
     const standard = STANDARD[`${capability}.${spec.name}`];
     if (standard && !standard.alsoCustom) continue;
+    // Rule 3: a setting rather than a control. No file, so nothing can bind one. See WITHHELD.
+    if (isWithheld(capability, spec.name)) continue;
     const id = customIdFor(capability, spec.name);
     if (generated.has(id)) continue;
     const def = definitionFor(capability, spec);
@@ -166,6 +176,7 @@ for (const [capability, module] of Object.entries(CAPABILITY_MODULES)) {
   // Write-only members are absent from `properties` — no getter means no PropertySpec — so they need
   // their own pass, or the capability their setter binds to would have no file on disk.
   for (const wo of writeOnlyMembers(capability)) {
+    if (isWithheld(wo.capability, wo.member)) continue;
     const id = customIdFor(wo.capability, wo.member);
     if (generated.has(id)) continue;
     const def = definitionFor(capability, wo.spec);
