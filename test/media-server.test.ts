@@ -48,7 +48,7 @@ function fakeCamera() {
 async function withServer(
   resolve: (sn: string) => CameraSource | undefined,
   fn: (base: string, server: MediaServer) => Promise<void>,
-  opts: { maxSessions?: number; idleMs?: number } = {},
+  opts: { maxSessions?: number; idleMs?: number; token?: string } = {},
 ) {
   const server = new MediaServer({ resolve, ...opts });
   const port = await server.listen(0);
@@ -68,6 +68,42 @@ test('routes are parsed, and anything else is not', () => {
   for (const bad of ['/', '/live/CAM1', '/live/CAM1/x.m4s', '/snapshot/CAM1.png', '/live//index.m3u8']) {
     assert.equal(parseRoute(bad), null, bad);
   }
+});
+
+test('with a token, only the prefixed paths are routes', () => {
+  const t = 'sEcReT';
+  assert.deepEqual(parseRoute(`/${t}/live/CAM1/index.m3u8`, t), { kind: 'playlist', sn: 'CAM1' });
+  assert.deepEqual(parseRoute(`/${t}/snapshot/CAM1.jpg`, t), { kind: 'snapshot', sn: 'CAM1' });
+  // Health carries nothing, so it stays reachable — it is how a listener is checked at all.
+  assert.deepEqual(parseRoute('/healthz', t), { kind: 'health' });
+  for (const bad of [
+    '/live/CAM1/index.m3u8', // the unprefixed path a LAN scanner would try
+    '/snapshot/CAM1.jpg',
+    '/sEcReTx/live/CAM1/index.m3u8',
+    '/sEcRe/live/CAM1/index.m3u8',
+    `/${t}`,
+  ]) {
+    assert.equal(parseRoute(bad, t), null, bad);
+  }
+});
+
+test('a tokened server refuses an unprefixed request and its playlist carries the prefix', async () => {
+  const cam = fakeCamera();
+  const token = 'tok3n';
+  await withServer(
+    () => cam.source,
+    async (base, server) => {
+      assert.equal(server.pathPrefix, `/${token}`);
+      assert.equal((await fetch(`${base}/live/CAM1/index.m3u8`)).status, 404);
+      assert.equal((await fetch(`${base}/snapshot/CAM1.jpg`)).status, 404);
+
+      await fetch(`${base}/${token}/live/CAM1/index.m3u8`);
+      cam.prime();
+      const playlist = await (await fetch(`${base}/${token}/live/CAM1/index.m3u8`)).text();
+      assert.ok(playlist.includes(`/${token}/live/CAM1/`), playlist);
+    },
+    { token },
+  );
 });
 
 test('a traversal attempt never reaches the resolver', () => {

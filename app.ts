@@ -6,6 +6,7 @@
  */
 
 import Homey from 'homey';
+import { randomBytes } from 'node:crypto';
 import path from 'node:path';
 import type { EufyMega } from '@mega-yfue/eufy-sdk';
 import { Session, AuthState, type SessionHost } from './lib/session.js';
@@ -239,6 +240,9 @@ export class EufyApp extends Homey.App {
       log: (...args) => this.log(...args),
       error: (...args) => this.error(...args),
       maxSessions: this.streamLimit(),
+      // The listener has to answer the LAN for a phone to play a stream, so the URLs carry a secret
+      // rather than the server trusting whoever reaches it. Minted per run, held only in memory.
+      token: randomBytes(16).toString('base64url'),
     });
     try {
       await this.media.listen(0);
@@ -253,7 +257,7 @@ export class EufyApp extends Homey.App {
     if (!this.media) throw new Error('media server is not running');
     const port = this.media.address();
     const host = isCloud(this.homey) ? '127.0.0.1' : (await this.homey.cloud.getLocalAddress()).split(':')[0];
-    return `http://${host}:${port}/snapshot/${sn}.jpg`;
+    return `http://${host}:${port}${this.media.pathPrefix}/snapshot/${sn}.jpg`;
   }
 
   /** How many cameras may stream at once, from settings. Clamped: each session costs real memory. */
@@ -273,7 +277,7 @@ export class EufyApp extends Homey.App {
     if (!this.media) throw new Error('media server is not running');
     const port = this.media.address();
     const host = isCloud(this.homey) ? '127.0.0.1' : (await this.homey.cloud.getLocalAddress()).split(':')[0];
-    return `http://${host}:${port}/live/${sn}/index.m3u8`;
+    return `http://${host}:${port}${this.media.pathPrefix}/live/${sn}/index.m3u8`;
   }
 
   /** The live SDK client, or `undefined` before a successful login. */

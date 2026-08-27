@@ -11,6 +11,7 @@
  * a viewer who keeps watching keeps the camera awake and one who closes the tab does not.
  */
 
+import { timingSafeEqual } from 'node:crypto';
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import { HlsWindow } from './hls.js';
 import { memorySuffix } from './memory.js';
@@ -59,6 +60,19 @@ export interface MediaServerOptions {
   maxSessions?: number;
   /** Fragments retained per camera. */
   capacity?: number;
+  /**
+   * An unguessable first path segment every media URL must carry.
+   *
+   * The listener binds `0.0.0.0`, because on Homey Pro the player fetching the playlist is a phone
+   * or a dashboard elsewhere on the network — loopback would serve nobody. That makes every camera
+   * on the account reachable by anyone on the LAN who can guess a serial, and a serial is printed on
+   * the device. The token closes that: it is minted per app run, never written to disk, and only
+   * ever handed out through `mediaUrlFor` / `snapshotUrlFor`, so a URL stops working when the app
+   * restarts and nothing on the wire is a stable target.
+   *
+   * Omitted in tests, where there is no LAN to defend against.
+   */
+  token?: string;
 }
 
 const DEFAULT_IDLE_MS = 30_000;
@@ -101,9 +115,18 @@ export type Route =
  *
  * A serial is restricted to the characters a serial actually uses, which also keeps `..` and encoded
  * separators out of anything that reaches `resolve()`.
+ *
+ * With a `token`, every route but `/healthz` must be prefixed with it — a path that is not is not a
+ * route at all, so it answers 404 like any other unknown path rather than 403, which would confirm
+ * to a scanner that it had found the right host.
  */
-export function parseRoute(pathname: string): Route {
+export function parseRoute(pathname: string, token?: string): Route {
   if (pathname === '/healthz') return { kind: 'health' };
+  if (token !== undefined) {
+    const slash = pathname.indexOf('/', 1);
+    if (slash < 0 || !sameSecret(pathname.slice(1, slash), token)) return null;
+    pathname = pathname.slice(slash);
+  }
   const sn = '([A-Za-z0-9_-]{1,64})';
   let m = new RegExp(`^/live/${sn}/index\\.m3u8$`).exec(pathname);
   if (m?.[1]) return { kind: 'playlist', sn: m[1] };
@@ -114,6 +137,13 @@ export function parseRoute(pathname: string): Route {
   m = new RegExp(`^/snapshot/${sn}\\.jpg$`).exec(pathname);
   if (m?.[1]) return { kind: 'snapshot', sn: m[1] };
   return null;
+}
+
+/** Compare a candidate against a secret without leaking its length or its first mismatch. */
+function sameSecret(candidate: string, secret: string): boolean {
+  const a = Buffer.from(candidate);
+  const b = Buffer.from(secret);
+  return a.length === b.length && timingSafeEqual(a, b);
 }
 
 export class MediaServer {
@@ -165,6 +195,11 @@ export class MediaServer {
     return this.address();
   }
 
+  /** What every media URL is rooted at: `""` without a token, `/<token>` with one. */
+  get pathPrefix(): string {
+    return this.opts.token === undefined ? '' : `/${this.opts.token}`;
+  }
+
   address(): number {
     const addr = this.server?.address();
     return typeof addr === 'object' && addr ? addr.port : 0;
@@ -176,7 +211,7 @@ export class MediaServer {
   }
 
   private async handle(req: IncomingMessage, res: ServerResponse): Promise<void> {
-    const route = parseRoute(new URL(req.url ?? '/', 'http://localhost').pathname);
+    const route = parseRoute(new URL(req.url ?? '/', 'http://localhost').pathname, this.opts.token);
     if (!route) return void res.writeHead(404).end();
 
     if (route.kind === 'health') {
@@ -212,7 +247,7 @@ export class MediaServer {
         return void res.end();
       }
       res.writeHead(200, { 'content-type': 'application/vnd.apple.mpegurl', 'cache-control': 'no-store' });
-      return void res.end(session.window.playlist(`/live/${route.sn}`));
+      return void res.end(session.window.playlist(`${this.pathPrefix}/live/${route.sn}`));
     }
 
     const body = route.kind === 'init' ? session.window.init : session.window.get(route.seq)?.data;
