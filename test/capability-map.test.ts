@@ -228,6 +228,7 @@ test('a setting is withheld from the tile, at both the read and the write-only p
       'light.colorTemp',
       'light.spotlightEnabled',
       'motion.aiDetectType',
+      'person_detection.personDetected',
     ],
   );
 
@@ -252,4 +253,22 @@ test('a setting is withheld from the tile, at both the read and the write-only p
   assert.equal(capabilities.includes('eufy_light_colortemp'), false);
   // Withholding is a decision, not a failure — it must not show up as something to go and fix.
   assert.deepEqual(skipped, []);
+});
+
+test('a device that emits detections gets a capability for each, with no binding behind it', () => {
+  const manifest = {
+    details: [
+      {
+        capability: 'motion',
+        reads: [],
+        actions: [],
+        events: ['motion', 'petDetection', 'batteryLevel'],
+      },
+    ],
+  };
+  const { capabilities, bindings } = capabilitiesFor(manifest as never);
+  assert.deepEqual(capabilities, ['alarm_motion', 'eufy_detect_pet']);
+  // No binding: there is no property to publish from, and `refresh()` must not clear what the latch
+  // is holding. See lib/detection.ts.
+  assert.equal(bindings.size, 0);
 });

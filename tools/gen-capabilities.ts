@@ -34,6 +34,7 @@ interface CapabilityDefinition {
   step?: number;
   values?: { id: string; title: { en: string } }[];
 }
+import { DETECTION_CAPABILITIES } from '../lib/detection.js';
 import {
   STANDARD,
   customIdFor,
@@ -188,6 +189,21 @@ for (const [capability, module] of Object.entries(CAPABILITY_MODULES)) {
     // wrote. The chart would be a flat line at the last write, which says nothing about the device.
     generated.set(id, { ...titled(id, def), insights: false });
   }
+}
+
+// Detection alarms. These come from push EVENTS rather than from any property, so no pass over
+// `CAPABILITY_MODULES` can find them — Homey still needs a capability file for each, and only
+// `alarm_motion` exists as a standard one. Read-only booleans: the device reports a detection, and
+// nothing a user presses could make one true. See lib/detection.ts.
+for (const [id, title] of Object.entries(DETECTION_CAPABILITIES)) {
+  generated.set(id, {
+    type: 'boolean',
+    title: { en: title },
+    getable: true,
+    setable: false,
+    uiComponent: 'sensor',
+    insights: true,
+  });
 }
 
 const serialise = (def: CapabilityDefinition): string => `${JSON.stringify(def, null, 2)}\n`;

@@ -11,6 +11,7 @@ import Homey from 'homey';
 import type { Device as EufyDevice } from '@mega-yfue/eufy-sdk';
 import { actionArguments, capabilitiesFor, resolveAction, type Binding } from './capability-map.js';
 import { reachability, silenceReason } from './availability.js';
+import { AlarmLatch, DEFAULT_CLEAR_SECONDS, DETECTION_ALARM_IDS, clearSecondsFrom } from './detection.js';
 import { anyDetectionIdFor, isDetection, triggerIdFor, type ClientAction } from './flow.js';
 import type { EufyApp } from '../app.js';
 
@@ -74,6 +75,9 @@ export class EufyDeviceBase extends Homey.Device {
     }
 
     await this.reconcileCapabilities();
+    // After reconcile, so a capability added on this pass is included; before refresh, so nothing
+    // reads a detection this app is about to admit it cannot vouch for.
+    await this.resetDetections();
     await this.refresh();
     await this.setAvailable().catch(this.error);
   }
@@ -289,6 +293,9 @@ export class EufyDeviceBase extends Homey.Device {
   /** A semantic event arrived for this device. */
   async onEufyEvent(event: unknown): Promise<void> {
     const name = (event as { eventName?: string } | undefined)?.eventName;
+    // The latch first: a Flow triggered by the card may read the capability in its condition, and a
+    // trigger that fires before the state it describes is a race the user sees as a flaky Flow.
+    if (name) this.latch.trip(name);
     if (name) await this.fireTriggers(name);
     await (this.driver as { onEufyEvent?: (d: EufyDeviceBase, e: unknown) => Promise<void> }).onEufyEvent?.(this, event);
     // An event usually means a property moved too; the SDK has already applied it to the device.
@@ -356,11 +363,49 @@ export class EufyDeviceBase extends Homey.Device {
     if (this.getAvailable()) await this.setUnavailable(silenceReason(silentMs ?? 0)).catch(this.error);
   }
 
+  /**
+   * Holds detection alarms true for a while — see lib/detection.ts.
+   *
+   * Built lazily so a device with no detections never makes one, and so it reads `has` against the
+   * capabilities the device has RIGHT NOW: they widen when the SDK re-resolves, and a latch built at
+   * connect time would keep refusing a capability that has since been added.
+   */
+  private get latch(): AlarmLatch {
+    return (this.alarmLatch ??= new AlarmLatch({
+      set: async (id, value) => {
+        await this.setCapabilityValue(id, value);
+      },
+      has: (id) => this.hasCapability(id),
+      clearSeconds: () => clearSecondsFrom(this.getSetting('detectionClearSeconds') ?? DEFAULT_CLEAR_SECONDS),
+      error: (...args) => this.error(...args),
+    }));
+  }
+
+  private alarmLatch?: AlarmLatch;
+
+  /**
+   * Put every detection alarm down at startup.
+   *
+   * Homey PERSISTS capability values, and the timer that would have cleared one does not survive a
+   * restart — so an app that stopped between a detection and its clear comes back with a camera
+   * permanently reporting a person, and nothing will ever set it false. A detection is by definition
+   * about the recent past, so on connect the honest value is off.
+   */
+  protected async resetDetections(): Promise<void> {
+    for (const id of DETECTION_ALARM_IDS) {
+      if (!this.hasCapability(id) || this.getCapabilityValue(id) !== true) continue;
+      this.log('clearing a detection left on by a restart:', id);
+      await this.setCapabilityValue(id, false).catch((err: unknown) => this.error(`reset ${id}`, err));
+    }
+  }
+
   override async onDeleted(): Promise<void> {
+    this.alarmLatch?.dispose();
     this.eufyApp.registry.unregister(this.sn);
   }
 
   override async onUninit(): Promise<void> {
+    this.alarmLatch?.dispose();
     this.eufyApp.registry.unregister(this.sn);
   }
 }

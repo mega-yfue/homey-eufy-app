@@ -1198,6 +1198,24 @@
       },
       "class": "camera",
       "capabilities": [],
+      "settings": [
+        {
+          "id": "detectionClearSeconds",
+          "type": "number",
+          "label": {
+            "en": "Detection reset time"
+          },
+          "hint": {
+            "en": "How long a detection stays on after it is reported. eufy announces a detection but never announces that it has ended, so the app clears it on a timer. Longer gives a Flow condition more time to read it; shorter reacts sooner to the next detection."
+          },
+          "value": 30,
+          "min": 1,
+          "max": 3600,
+          "units": {
+            "en": "seconds"
+          }
+        }
+      ],
       "id": "camera"
     },
     {
@@ -1340,6 +1358,24 @@
       },
       "class": "doorbell",
       "capabilities": [],
+      "settings": [
+        {
+          "id": "detectionClearSeconds",
+          "type": "number",
+          "label": {
+            "en": "Detection reset time"
+          },
+          "hint": {
+            "en": "How long a detection stays on after it is reported. eufy announces a detection but never announces that it has ended, so the app clears it on a timer. Longer gives a Flow condition more time to read it; shorter reacts sooner to the next detection."
+          },
+          "value": 30,
+          "min": 1,
+          "max": 3600,
+          "units": {
+            "en": "seconds"
+          }
+        }
+      ],
       "id": "doorbell"
     },
     {
@@ -2050,6 +2086,24 @@
       },
       "class": "sensor",
       "capabilities": [],
+      "settings": [
+        {
+          "id": "detectionClearSeconds",
+          "type": "number",
+          "label": {
+            "en": "Detection reset time"
+          },
+          "hint": {
+            "en": "How long a detection stays on after it is reported. eufy announces a detection but never announces that it has ended, so the app clears it on a timer. Longer gives a Flow condition more time to read it; shorter reacts sooner to the next detection."
+          },
+          "value": 30,
+          "min": 1,
+          "max": 3600,
+          "units": {
+            "en": "seconds"
+          }
+        }
+      ],
       "id": "sensor"
     },
     {
@@ -2777,6 +2831,106 @@
       "type": "number",
       "title": {
         "en": "Last Seen"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true
+    },
+    "eufy_detect_crying": {
+      "type": "boolean",
+      "title": {
+        "en": "Crying detected"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true
+    },
+    "eufy_detect_dog": {
+      "type": "boolean",
+      "title": {
+        "en": "Dog detected"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true
+    },
+    "eufy_detect_package_delivered": {
+      "type": "boolean",
+      "title": {
+        "en": "Package delivered"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true
+    },
+    "eufy_detect_package_stranded": {
+      "type": "boolean",
+      "title": {
+        "en": "Package waiting"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true
+    },
+    "eufy_detect_package_taken": {
+      "type": "boolean",
+      "title": {
+        "en": "Package taken"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true
+    },
+    "eufy_detect_person": {
+      "type": "boolean",
+      "title": {
+        "en": "Person detected"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true
+    },
+    "eufy_detect_pet": {
+      "type": "boolean",
+      "title": {
+        "en": "Pet detected"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true
+    },
+    "eufy_detect_sound": {
+      "type": "boolean",
+      "title": {
+        "en": "Sound detected"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true
+    },
+    "eufy_detect_stranger": {
+      "type": "boolean",
+      "title": {
+        "en": "Stranger detected"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true
+    },
+    "eufy_detect_vehicle": {
+      "type": "boolean",
+      "title": {
+        "en": "Vehicle detected"
       },
       "getable": true,
       "setable": false,

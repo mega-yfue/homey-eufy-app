@@ -57,6 +57,8 @@ the closest thing to a device inventory that exists.
 - `setCameraVideo` via `createVideoRTSP()` where the camera has eufy's own server, `createVideoHLS()`
   everywhere else — see `04-media.md`.
 - Event image and on-demand snapshot images.
+- Detection alarms: every push detection latched into a capability, cleared on a per-device timer
+  (`lib/detection.ts`), so a Flow condition and a dashboard can read what a trigger only announced.
 - Concurrency cap and battery-camera stream budget.
 
 **Exit:** live video on a battery camera — the thing the old app cannot do at all — plus a snapshot

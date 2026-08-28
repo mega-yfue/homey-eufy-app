@@ -19,6 +19,7 @@
 
 import { CAPABILITY_MODULES } from '@mega-yfue/eufy-sdk';
 import type { Capability, DeviceManifest, PropertySpec } from '@mega-yfue/eufy-sdk';
+import { alarmIdsForEvents } from './detection.js';
 
 /**
  * What this app needs of a `ReadDescriptor` from `describe().details[].reads[]`.
@@ -72,6 +73,8 @@ export interface Detail {
   accessor?: string;
   reads?: readonly Read[];
   actions?: readonly ActionRef[];
+  /** Semantic event names this capability emits on this device. See lib/detection.ts. */
+  events?: readonly string[];
 }
 
 /** As much of `describe()` as {@link resolveAction} reads. */
@@ -343,6 +346,11 @@ export const WITHHELD: ReadonlySet<string> = new Set([
   'camera.imageFlipped',
   'light.spotlightEnabled',
   'light.colorTemp',
+  // A placeholder, not a reading. The SDK keeps param 1016 "so the flag has a home if a param turns
+  // out to mirror it" and states the device announces a person as a push EVENT instead. Without this
+  // line it falls out of the standard table and becomes a generated sensor that can never fill in.
+  // The event drives `alarm_motion` and `eufy_detect_person` — see lib/detection.ts.
+  'person_detection.personDetected',
 ]);
 
 /** Whether this property is withheld from the tile. See {@link WITHHELD}. */
@@ -425,7 +433,11 @@ export const STANDARD: Readonly<Record<string, StandardEntry>> = {
   'vacuum_clean.rssi': { id: 'measure_signal_strength' },
 
   // --- detection ---------------------------------------------------------
-  'person_detection.personDetected': { id: 'alarm_motion' },
+  // `person_detection.personDetected` used to map here, and it never worked: the SDK is explicit that
+  // the device "does not actually hold [it] as state — it announces a person as a push event", and
+  // param 1016 is a `guessed` placeholder "kept so the flag has a home if a param turns out to mirror
+  // it". So the one detection sensor this app had was fed by an id no device has been seen to report.
+  // The events own `alarm_motion` now — see lib/detection.ts.
   'contact.contact': { id: 'alarm_contact' },
   'leak.leakDetected': { id: 'alarm_water' },
   'smoke.smokeDetected': { id: 'alarm_smoke' },
@@ -743,6 +755,14 @@ export function capabilitiesFor(manifest: Pick<DeviceManifest, 'details'> | { de
         property: wo.member,
         setter: { method: wo.setter, arg: wo.arg },
       });
+      capabilities.push(id);
+    }
+
+    // Detections. These are push events with no state behind them, so they get a capability and NO
+    // binding: there is no property to publish from, and `refresh()` must not touch what the latch
+    // owns. See lib/detection.ts.
+    for (const id of alarmIdsForEvents(detail.events ?? [])) {
+      if (bindings.has(id) || capabilities.includes(id)) continue;
       capabilities.push(id);
     }
   }

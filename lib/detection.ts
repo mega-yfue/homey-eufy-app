@@ -1,0 +1,182 @@
+/**
+ * Detections as STATE, not just as an edge.
+ *
+ * The SDK announces a detection as a push event — `petDetection` arrives when a pet is seen, and
+ * nothing ever arrives to say the pet has gone. That is the whole story on the wire: eufy has no
+ * "no pet now" signal, because a camera reports what it saw rather than what it currently sees.
+ *
+ * A Flow trigger is the natural shape for that and the app has had one per detection all along. What
+ * it cannot do is answer a question later: a trigger fires and is over, so a Flow condition cannot ask
+ * "was a vehicle seen in the last minute?", a dashboard has nothing to draw, and Insights has nothing
+ * to chart. That is what the old app's row of binary sensors was for.
+ *
+ * So the state is synthesised: the event sets the capability true, and a timer clears it. The clear
+ * time is a per-device setting because the right answer depends on the camera and on what the Flow is
+ * for — a driveway watching for a vehicle wants longer than a doorbell watching for a face.
+ *
+ * The synthesis is honest as long as it is not mistaken for a reading: the capability means "this was
+ * detected within the last N seconds", never "this is present now". Nothing here reads a param.
+ */
+
+/** One detection, and the capabilities its event lights up. */
+export interface DetectionAlarm {
+  /** The SDK semantic event name, as `DeviceEventMap` declares it. */
+  event: string;
+  /** Every capability the event sets true. */
+  ids: readonly string[];
+}
+
+/**
+ * The event → capability table.
+ *
+ * `motion` and `personDetected` both light Homey's own `alarm_motion`, because that is what a Homey
+ * user, a dashboard and every other app mean by motion — and a person walking past is motion. Person
+ * ALSO gets its own capability, since "someone was there" and "something moved" are different
+ * questions and a Flow should be able to ask either.
+ *
+ * `doorbellPress` is deliberately absent: a press is an instant with no duration, the tile already
+ * shows it, and a latched "the doorbell rang recently" sensor is not a thing anyone reaches for.
+ */
+export const DETECTION_ALARMS: readonly DetectionAlarm[] = [
+  { event: 'motion', ids: ['alarm_motion'] },
+  { event: 'personDetected', ids: ['alarm_motion', 'eufy_detect_person'] },
+  { event: 'strangerDetected', ids: ['eufy_detect_stranger'] },
+  { event: 'petDetection', ids: ['eufy_detect_pet'] },
+  { event: 'dogDetected', ids: ['eufy_detect_dog'] },
+  { event: 'vehicleDetected', ids: ['eufy_detect_vehicle'] },
+  { event: 'soundDetected', ids: ['eufy_detect_sound'] },
+  { event: 'cryingDetected', ids: ['eufy_detect_crying'] },
+  { event: 'packageDelivered', ids: ['eufy_detect_package_delivered'] },
+  { event: 'packageTaken', ids: ['eufy_detect_package_taken'] },
+  { event: 'packageStranded', ids: ['eufy_detect_package_stranded'] },
+];
+
+/**
+ * Titles for the capabilities this app has to define itself.
+ *
+ * Homey has `alarm_motion` and nothing else that fits — no `alarm_pet`, no `alarm_vehicle` — so every
+ * other detection is a generated boolean sensor. Past tense on purpose: the capability says something
+ * WAS detected, which is the only thing the wire supports saying.
+ */
+export const DETECTION_CAPABILITIES: Readonly<Record<string, string>> = {
+  eufy_detect_person: 'Person detected',
+  eufy_detect_stranger: 'Stranger detected',
+  eufy_detect_pet: 'Pet detected',
+  eufy_detect_dog: 'Dog detected',
+  eufy_detect_vehicle: 'Vehicle detected',
+  eufy_detect_sound: 'Sound detected',
+  eufy_detect_crying: 'Crying detected',
+  eufy_detect_package_delivered: 'Package delivered',
+  eufy_detect_package_taken: 'Package taken',
+  eufy_detect_package_stranded: 'Package waiting',
+};
+
+const BY_EVENT = new Map(DETECTION_ALARMS.map((a) => [a.event, a]));
+
+/** Every capability a detection can light, across all of them. */
+export const DETECTION_ALARM_IDS: readonly string[] = [
+  ...new Set(DETECTION_ALARMS.flatMap((a) => a.ids)),
+];
+
+/** The capabilities one event lights up, or none if it is not a detection. */
+export function alarmIdsFor(event: string): readonly string[] {
+  return BY_EVENT.get(event)?.ids ?? [];
+}
+
+/** Every capability a device emitting these events should carry. Order is stable for tests. */
+export function alarmIdsForEvents(events: readonly string[]): string[] {
+  const ids: string[] = [];
+  for (const alarm of DETECTION_ALARMS) {
+    if (!events.includes(alarm.event)) continue;
+    for (const id of alarm.ids) if (!ids.includes(id)) ids.push(id);
+  }
+  return ids;
+}
+
+/** How long a detection stays true when the device has not been told otherwise. */
+export const DEFAULT_CLEAR_SECONDS = 30;
+
+/**
+ * Bounds on the per-device setting.
+ *
+ * Below a second the alarm would clear before a Flow could read it; above an hour it is not a
+ * detection any more, it is a mode. Clamped rather than rejected — a setting out of range should
+ * behave sensibly, not stop the device working.
+ */
+export const MIN_CLEAR_SECONDS = 1;
+export const MAX_CLEAR_SECONDS = 3600;
+
+/** Read a stored setting into a usable number of seconds. */
+export function clearSecondsFrom(setting: unknown): number {
+  const n = Number(setting);
+  if (!Number.isFinite(n)) return DEFAULT_CLEAR_SECONDS;
+  return Math.min(MAX_CLEAR_SECONDS, Math.max(MIN_CLEAR_SECONDS, Math.round(n)));
+}
+
+export interface AlarmLatchOptions {
+  /** Write a capability. Rejections are the caller's to log. */
+  set(id: string, value: boolean): Promise<void>;
+  /** Whether this device actually carries the capability. Asked per trip, since they can widen. */
+  has(id: string): boolean;
+  /**
+   * How long an alarm stays true, in seconds.
+   *
+   * Asked at TRIP time rather than held, so changing the setting applies to the next detection
+   * instead of to the next restart.
+   */
+  clearSeconds(): number;
+  error?(...args: unknown[]): void;
+}
+
+/**
+ * Holds detection alarms true for a while.
+ *
+ * One per device. Re-tripping restarts the clock rather than adding a second timer, so a camera
+ * announcing motion every two seconds stays true throughout and clears once, at the end.
+ */
+export class AlarmLatch {
+  private readonly timers = new Map<string, ReturnType<typeof setTimeout>>();
+
+  constructor(private readonly opts: AlarmLatchOptions) {}
+
+  /** A detection arrived. No-op for an event that is not one, or a capability this device lacks. */
+  trip(event: string): void {
+    const ms = Math.round(this.opts.clearSeconds() * 1000);
+    for (const id of alarmIdsFor(event)) {
+      if (!this.opts.has(id)) continue;
+      this.write(id, true);
+
+      const running = this.timers.get(id);
+      if (running) clearTimeout(running);
+      const timer = setTimeout(() => {
+        this.timers.delete(id);
+        this.write(id, false);
+      }, ms);
+      timer.unref?.();
+      this.timers.set(id, timer);
+    }
+  }
+
+  /** Whether an alarm is currently held true. Tests, and a caller that wants to know. */
+  get held(): readonly string[] {
+    return [...this.timers.keys()];
+  }
+
+  /**
+   * Drop every pending clear and put the alarms back down.
+   *
+   * Both halves matter on the way out: a timer left armed fires against a device that is gone, and an
+   * alarm left true is a detection that never ends.
+   */
+  dispose(): void {
+    for (const [id, timer] of this.timers) {
+      clearTimeout(timer);
+      this.write(id, false);
+    }
+    this.timers.clear();
+  }
+
+  private write(id: string, value: boolean): void {
+    void this.opts.set(id, value).catch((err: unknown) => this.opts.error?.(`detection ${id}`, err));
+  }
+}

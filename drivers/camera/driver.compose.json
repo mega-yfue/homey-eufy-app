@@ -1,6 +1,28 @@
 {
-  "name": { "en": "Cameras" },
+  "name": {
+    "en": "Cameras"
+  },
   "class": "camera",
   "capabilities": [],
-  "$extends": ["eufy"]
+  "$extends": [
+    "eufy"
+  ],
+  "settings": [
+    {
+      "id": "detectionClearSeconds",
+      "type": "number",
+      "label": {
+        "en": "Detection reset time"
+      },
+      "hint": {
+        "en": "How long a detection stays on after it is reported. eufy announces a detection but never announces that it has ended, so the app clears it on a timer. Longer gives a Flow condition more time to read it; shorter reacts sooner to the next detection."
+      },
+      "value": 30,
+      "min": 1,
+      "max": 3600,
+      "units": {
+        "en": "seconds"
+      }
+    }
+  ]
 }
