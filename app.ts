@@ -14,6 +14,7 @@ import { Registry } from './lib/registry.js';
 import { MediaServer, type CameraSource } from './lib/media-server.js';
 import { isCloud } from './lib/platform.js';
 import { CANNOT_EXEC, FfmpegResolver } from './lib/ffmpeg.js';
+import { FaceRoster } from './lib/faces.js';
 import { rssMb } from './lib/memory.js';
 import { fetchRegions } from './lib/region.js';
 
@@ -251,6 +252,26 @@ export class EufyApp extends Homey.App {
       this.media = undefined;
     }
   }
+
+  /**
+   * The account's enrolled faces, for naming a recognised person.
+   *
+   * One per app, not per device: the roster is an account-level list, and four cameras seeing the
+   * same person should share both the cache and the one request that filled it. Built lazily, so an
+   * account that never recognises anybody never calls the endpoint.
+   */
+  get faces(): FaceRoster {
+    return (this.faceRoster ??= new FaceRoster({
+      fetch: async () => {
+        const eufy = this.client;
+        if (!eufy) throw new Error('not signed in');
+        return await eufy.api.getFaces();
+      },
+      log: (...args) => this.log('[faces]', ...args),
+    }));
+  }
+
+  private faceRoster?: FaceRoster;
 
   /**
    * The LAN address of the device that SERVES this camera's RTSP stream.

@@ -31,6 +31,10 @@ detection triggers — *a person was detected*, *the doorbell was pressed*, *a v
 mean what they used to. Most of the old `CMD_*` action cards are now ordinary controls on the device,
 so those Flows get shorter.
 
+*A person was detected* also carries a **Person** token — the name of the recognised face, when the
+camera reports one and the account has it enrolled. eufy separates a recognised person from a stranger
+on the wire, so *An unrecognised person was detected* is the card for the other case.
+
 The old app's detection **sensors** are here too — person, stranger, pet, dog, vehicle, sound, crying
 and the three package ones — and they work the same way, because eufy leaves no choice: a detection is
 announced and its end never is, so the sensor is held on for a while and then cleared. How long is a

@@ -19,6 +19,15 @@ export interface EufyEventTarget {
   onEufyCapabilities?(info: unknown): unknown;
   onEufyState?(state: unknown): unknown;
   onEufyAvailability?(observation: unknown): unknown;
+  /**
+   * A raw push arrived for this device, carrying the payload the semantic events are decoded from.
+   *
+   * Delivered BEFORE those events, because that is the order the SDK emits them in — `push` first,
+   * then every semantic event decoded from the same message, in one synchronous handler. A device
+   * that wants what the semantic event dropped (who was recognised, how many people) reads it here
+   * and uses it when the event lands, rather than correlating two streams by timing.
+   */
+  onEufyPush?(push: unknown): unknown;
 }
 
 /** The client surface this subscribes to — `EufyMega`, or a fake in a test. */
@@ -66,17 +75,20 @@ export class Registry {
     };
 
     const onEvent = (e: unknown) => this.dispatch('onEufyEvent', sn(e, 'deviceSn', 'stationSn'), e);
+    const onPush = (p: unknown) => this.dispatch('onEufyPush', sn(p, 'deviceSn', 'stationSn'), p);
     const onCapabilities = (i: unknown) => this.dispatch('onEufyCapabilities', sn(i, 'deviceSn'), i);
     const onState = (s: unknown) => this.dispatch('onEufyState', sn(s, 'sn'), s);
     const onAvailability = (o: unknown) => this.dispatch('onEufyAvailability', sn(o, 'deviceSn', 'sn'), o);
 
     eufy.on('event', onEvent);
+    eufy.on('push', onPush);
     eufy.on('deviceCapabilities', onCapabilities);
     eufy.on('deviceState', onState);
     eufy.on('availability', onAvailability);
 
     this.unsubscribe = () => {
       eufy.off('event', onEvent);
+      eufy.off('push', onPush);
       eufy.off('deviceCapabilities', onCapabilities);
       eufy.off('deviceState', onState);
       eufy.off('availability', onAvailability);

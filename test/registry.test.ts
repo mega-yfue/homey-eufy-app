@@ -157,7 +157,8 @@ test('re-attaching after a re-login does not double up listeners', () => {
 
   registry.attach(client);
   registry.attach(client);
-  assert.equal(client.listenerCount(), 4, 'one listener per event kind, not two');
+  // Five kinds: event, push, deviceCapabilities, deviceState, availability.
+  assert.equal(client.listenerCount(), 5, 'one listener per event kind, not two');
 
   client.fire('event', { deviceSn: 'SN-1' });
   assert.equal(seen.length, 1);
@@ -188,4 +189,27 @@ test('an unregistered device stops receiving events', () => {
   client.fire('event', { deviceSn: 'SN-1' });
   assert.equal(seen.length, 0);
   assert.equal(registry.get('SN-1'), undefined);
+});
+
+test('a push is delivered to the device before the events decoded from it', () => {
+  const seen: string[] = [];
+  const app = { log() {}, error() {} };
+  const registry = new Registry(app);
+  registry.register('T8000P0000000000', {
+    onEufyPush: () => void seen.push('push'),
+    onEufyEvent: () => void seen.push('event'),
+  });
+
+  const listeners = new Map<string, (payload: unknown) => void>();
+  registry.attach({
+    on: (name: string, fn: (payload: unknown) => void) => listeners.set(name, fn),
+    off: () => {},
+  });
+
+  // The order the SDK emits in: `push`, then every semantic event decoded from that same message.
+  listeners.get('push')?.({ deviceSn: 'T8000P0000000000', payload: { person_id: 12 } });
+  listeners.get('event')?.({ deviceSn: 'T8000P0000000000', eventName: 'personDetected' });
+  assert.deepEqual(seen, ['push', 'event']);
+
+  registry.detach();
 });

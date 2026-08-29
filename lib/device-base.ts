@@ -12,6 +12,7 @@ import type { Device as EufyDevice } from '@mega-yfue/eufy-sdk';
 import { actionArguments, capabilitiesFor, resolveAction, type Binding } from './capability-map.js';
 import { reachability, silenceReason } from './availability.js';
 import { AlarmLatch, DEFAULT_CLEAR_SECONDS, DETECTION_ALARM_IDS, clearSecondsFrom } from './detection.js';
+import { personClaimFrom, type PersonClaim } from './faces.js';
 import { anyDetectionIdFor, isDetection, triggerIdFor, type ClientAction } from './flow.js';
 import type { EufyApp } from '../app.js';
 
@@ -290,6 +291,21 @@ export class EufyDeviceBase extends Homey.Device {
     return typeof get === 'function' ? (get as () => Record<string, unknown> | undefined).call(this.dev) : undefined;
   }
 
+  /**
+   * The push that the next semantic events are decoded from.
+   *
+   * Held for exactly as long as it takes those events to arrive: the SDK emits `push` and then every
+   * event decoded from it in ONE synchronous handler, so by the time anything else runs this is the
+   * payload behind the event being handled. Kept as the claim rather than the whole payload — that
+   * is all any card wants, and a whole push retained per device is a push retained forever.
+   */
+  private lastClaim?: PersonClaim;
+
+  /** A raw push arrived. See {@link lastClaim}. */
+  async onEufyPush(push: unknown): Promise<void> {
+    this.lastClaim = personClaimFrom((push as { payload?: unknown } | undefined)?.payload);
+  }
+
   /** A semantic event arrived for this device. */
   async onEufyEvent(event: unknown): Promise<void> {
     const name = (event as { eventName?: string } | undefined)?.eventName;
@@ -319,8 +335,25 @@ export class EufyDeviceBase extends Homey.Device {
     };
 
     const tile = this.driver.id;
-    await fire(triggerIdFor(tile, event), {});
+    const tokens = await this.tokensFor(event);
+    await fire(triggerIdFor(tile, event), tokens);
+    // Only `type` here: the generic card declares that and nothing else, and a token a card did not
+    // declare is at best ignored and at worst a rejected trigger.
     if (isDetection(event)) await fire(anyDetectionIdFor(tile), { type: event });
+  }
+
+  /**
+   * The tokens a card carries beyond its own name.
+   *
+   * Only `personDetected` has any: it is the one event where the push says WHO, and the semantic
+   * event drops it. An empty string rather than an omitted token, because Homey requires every
+   * declared token to be present — a person the camera did not recognise gives a blank tag, which is
+   * what a Flow comparing against a name should see.
+   */
+  private async tokensFor(event: string): Promise<Record<string, unknown>> {
+    if (event !== 'personDetected') return {};
+    const person = await this.eufyApp.faces.nameFor(this.lastClaim);
+    return { person: person ?? '' };
   }
 
   /** The SDK re-resolved this device and it gained capabilities. */

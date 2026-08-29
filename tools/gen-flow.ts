@@ -57,11 +57,36 @@ function eventsForTile(tile: Tile): string[] {
   return [...events].sort();
 }
 
+/**
+ * Tokens a specific trigger carries.
+ *
+ * Only `personDetected` has one. eufy distinguishes a recognised person (3111) from a stranger
+ * (3112) on the wire and the push names who it recognised, but the SDK's semantic event drops that —
+ * so the app reads it off the push and resolves the id against the account's face roster. See
+ * lib/faces.ts.
+ */
+const EVENT_TOKENS: Readonly<Record<string, TriggerCard['tokens']>> = {
+  personDetected: [
+    { name: 'person', type: 'string', title: { en: 'Person' }, example: { en: 'Alex' } },
+  ],
+};
+
+/** Hints for the cards that carry a token, since a token needs explaining more than a title does. */
+const EVENT_HINTS: Readonly<Record<string, { en: string }>> = {
+  personDetected: {
+    en:
+      'The Person token is the name of the recognised face, when the camera reports one and the ' +
+      'account has it enrolled. It is empty for a person the camera did not recognise — use ' +
+      '"An unrecognised person was detected" for that case.',
+  },
+};
+
 function cardsForTile(tile: Tile): TriggerCard[] {
   const events = eventsForTile(tile);
   const cards: TriggerCard[] = events.map((event) => ({
     id: triggerIdFor(tile, event),
     title: { en: titleFor(event) },
+    ...(EVENT_TOKENS[event] ? { tokens: EVENT_TOKENS[event], hint: EVENT_HINTS[event] } : {}),
   }));
 
   // One card that fires for every detection, with the kind as a token — so a detection class the SDK

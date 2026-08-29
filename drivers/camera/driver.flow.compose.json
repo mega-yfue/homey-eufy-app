@@ -40,6 +40,21 @@
       "id": "eufy_camera_person_detected",
       "title": {
         "en": "A person was detected"
+      },
+      "tokens": [
+        {
+          "name": "person",
+          "type": "string",
+          "title": {
+            "en": "Person"
+          },
+          "example": {
+            "en": "Alex"
+          }
+        }
+      ],
+      "hint": {
+        "en": "The Person token is the name of the recognised face, when the camera reports one and the account has it enrolled. It is empty for a person the camera did not recognise — use \"An unrecognised person was detected\" for that case."
       }
     },
     {
