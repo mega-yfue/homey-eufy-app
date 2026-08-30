@@ -13,7 +13,7 @@ import { Session, AuthState, type SessionHost } from './lib/session.js';
 import { Registry } from './lib/registry.js';
 import { MediaServer, type CameraSource } from './lib/media-server.js';
 import { isCloud } from './lib/platform.js';
-import { CANNOT_EXEC, FfmpegResolver } from './lib/ffmpeg.js';
+import { FfmpegResolver } from './lib/ffmpeg.js';
 import { FaceRoster } from './lib/faces.js';
 import { memory, memorySuffix } from './lib/memory.js';
 import { fetchRegions } from './lib/region.js';
@@ -125,67 +125,23 @@ export class EufyApp extends Homey.App {
   }
 
   /**
-   * Note whether this Homey already has an ffmpeg, without fetching one.
+   * Note whether this host has an ffmpeg, once, before the client is built — the SDK copies
+   * `ffmpegPath` into its command router at construction, so a binary found later cannot reach it.
    *
-   * The no-network half only. A binary that is already here — downloaded on an earlier start, a path
-   * the user set, or a system ffmpeg — is in hand before the client is built, because the SDK copies
-   * `ffmpegPath` into its command router at construction.
-   *
-   * **Nothing is downloaded here.** Snapshots are decoded in-process by default (lib/snapshot.ts) and
-   * that needs no binary at all, so fetching 30 MB at every first start would be paying up front for
-   * something most Homeys never use. The fetch is {@link ensureFfmpeg}, and only a camera whose
-   * stream the in-process decoder cannot read asks for it.
+   * Nothing is bundled and nothing is downloaded any more. Both were built on the assumption that
+   * Homey Pro can execute a binary, and that is measured false — the platform will not start ANY
+   * child process. Live video and in-process snapshots need no binary; only the self-hosted RTSP
+   * frame-grab does, and a self-hosted owner installs ffmpeg as a package or points the setting at
+   * one.
    */
   private resolveFfmpeg(): void {
-    const resolver = this.ffmpegResolver();
-    this.ffmpegPath = resolver.cached();
-    if (this.ffmpegPath) this.log('[app] ffmpeg:', this.ffmpegPath);
-    // A host that will not start ANY binary can never run ffmpeg, so remember that rather than
-    // proving it again on every start — and so `ensureFfmpeg` can say "cannot" instead of "fetching".
-    if (resolver.execBlocked && !this.homey.settings.get(CANNOT_EXEC)) {
-      this.log('[app] this Homey does not allow running binaries; snapshots will use the in-process decoder only');
-      this.homey.settings.set(CANNOT_EXEC, true);
-    }
-  }
-
-  private ffmpegResolver(): FfmpegResolver {
-    return new FfmpegResolver({
+    this.ffmpegPath = new FfmpegResolver({
       log: (...args) => this.log(...(args as [])),
       error: (...args) => this.error(...(args as [])),
       override: String(this.homey.settings.get('ffmpegPath') ?? ''),
       cloud: isCloud(this.homey),
-      cannotExec: Boolean(this.homey.settings.get(CANNOT_EXEC)),
-      rememberCannotExec: () => this.homey.settings.set(CANNOT_EXEC, true),
-    });
-  }
-
-  /** Whether a fetch has already been started, so a second camera does not start another. */
-  private fetchingFfmpeg?: Promise<void>;
-
-  /**
-   * Fetch an ffmpeg, because a camera turned out to need one.
-   *
-   * Called only from the fallback path: the in-process decoder handles H.264 Baseline and refuses
-   * anything else by name, and that refusal is the one thing that makes a binary worth 30 MB of
-   * someone's connection. At most once per app run, and the binary it lands is picked up on the next
-   * start — the SDK reads the path when the client is BUILT, and rebuilding a live client to change
-   * one option would drop every P2P session with it.
-   */
-  ensureFfmpeg(): void {
-    if (this.ffmpegPath || this.fetchingFfmpeg || isCloud(this.homey)) return;
-    if (this.homey.settings.get(CANNOT_EXEC)) {
-      // Saying "fetching one" and then "not fetching again" in consecutive lines is worse than
-      // saying nothing: it reads as a retry loop when it is a settled fact about the host.
-      this.log('[app] this camera needs ffmpeg, and this Homey cannot run one — no snapshot for it');
-      return;
-    }
-    this.log('[app] a camera needs ffmpeg — fetching one; it takes effect after the next restart');
-    this.fetchingFfmpeg = this.ffmpegResolver()
-      .fetch()
-      .then((path) => {
-        if (path) this.log('[app] ffmpeg ready; restart the app to enable snapshots on that camera');
-      })
-      .catch((err: unknown) => this.error('[app] ffmpeg', err));
+    }).cached();
+    if (this.ffmpegPath) this.log('[app] ffmpeg:', this.ffmpegPath);
   }
 
   /**

@@ -192,42 +192,28 @@ and is documented as performing no network, storage, P2P, live-media or transcod
 `ffmpeg`, no stream, no battery cost. It is exactly the "last detection picture" the old app showed,
 and it is the default image on every camera.
 
-**The on-demand Snapshot is the only thing in the app that needs `ffmpeg`**, and it is fetched, not
-bundled. `EufyMegaOptions.ffmpegPath` exists for precisely this case — an absolute path "resolved
-without any `PATH` lookup, so those paths work on a host that has no system ffmpeg at all". The SDK
-declines to touch `process.env.PATH` and names this as the supported way to point at a host-managed
-build.
+**Nothing needs `ffmpeg` on a Homey — and no Homey can run one anyway.** This section used to
+describe two bundled static builds (88 MB) and a download-and-cache pipeline behind them, all resting
+on the assumption that Homey Pro can execute a binary. That assumption is measured false, twice over:
+a byte-perfect static build with no interpreter gets ENOENT from `execve`, and Node spawning its own
+`process.execPath` — which exists and is the right architecture by construction — fails the same way.
+The platform does not exec. The binaries and the downloader are gone.
 
-The old app bundles `bin/ffmpeg-arm64` (59 MB) and `bin/ffmpeg-arm32` (29 MB) for the two Homey Pro
-generations, plus `mediamtx` (43 MB) for RTSP. This app needs none of that:
+What each media feature actually needs:
 
-- **`mediamtx` is gone.** `recordFragments()` gives CMAF straight from the SDK's own muxer, so there
-  is no RTSP server to run.
-- **The two Homey Pro binaries ARE bundled**, byte-for-byte the ones `com.eufylife.security` ships:
-  `bin/ffmpeg-arm64` (59 MB, HP23) and `bin/ffmpeg-arm32` (29 MB, HP19). Not a first choice — a
-  measured conclusion. A fetched build lands byte-perfect in `/userdata` and `execve` answers ENOENT,
-  while the old app has run these from its own `bin/` for years, so what fails is executing from
-  `/userdata`, not ffmpeg. Homey Pro is two known SKUs; two files cover it exactly and predict
-  nothing.
+- **Live video**: nothing. Raw NALUs from `live()` are muxed in-process with jmuxer
+  (`lib/live-mux.ts`).
+- **Event image**: nothing. `snapshotStored()` is already a JPEG.
+- **On-demand snapshot**: the in-process Broadway decoder — the only decoder that can exist on a
+  platform with no exec — which handles H.264 Baseline and refuses anything else by name. A High/
+  CABAC camera has no snapshot on a Homey until the camera-side JPEG
+  (`docs/investigations/cmd-snapshot.md`) exists. That is stated, not worked around.
+- **Self-hosted only**: `lib/ffmpeg.ts` still resolves an ffmpeg — the path the user set, else
+  `PATH`, each proved by running `-version` — because there the user owns the box and a binary
+  enables the RTSP frame-grab snapshot for streams Broadway refuses.
 
-`lib/ffmpeg.ts` resolves in order: a path the user set, **the shipped build for this architecture**,
-a build downloaded earlier, then a system `ffmpeg`. Each candidate is proved by running `-version`,
-because the failure that bites is not "missing" but "present and not runnable here". A host that
-ships a build never downloads another — same architecture, same outcome.
-
-Two consequences worth stating, because both are deliberate:
-
-- **Nothing is fetched until a camera actually needs it.** Snapshots are decoded in-process by
-  default, so most Homeys never download anything; the first camera whose stream Broadway refuses is
-  what makes a binary worth 30 MB of someone's connection, and it asks for one then.
-- **A download takes effect at the next app start.** `EufyMega` copies `ffmpegPath` into its command
-  router when the client is BUILT, so a binary that lands afterwards cannot reach it. Blocking
-  sign-in on a 30 MB download to avoid that would be the worse trade — it would delay every device,
-  on the one run where the user is also entering a password and a 2FA code.
-- **Neither decoder means no Snapshot image**, not a Snapshot image that errors. The camera tiles
-  install it where the SDK bound `live` (the in-process decoder might serve) or where it bound
-  `snapshotLive` *and* the app holds a proved ffmpeg path. Homey Cloud can still reach the first of
-  those; nothing is probed or downloaded there.
+- **Neither decoder means no Snapshot image**, not a Snapshot image that errors. Homey Cloud probes
+  and spawns nothing.
 
 Both images belong on the device, as the old app already had them: an **Event** image (pushed,
 `snapshotStored()`) and a **Snapshot** image, as separate image ids so a Flow can attach either.

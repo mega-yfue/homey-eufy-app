@@ -67,7 +67,6 @@ const RTSP_PROVED_KEY = 'rtspProved';
 interface CameraActions {
   snapshotStored?(): Promise<Buffer>;
   snapshotLive?(opts?: Record<string, unknown>): Promise<{ jpeg: Buffer }>;
-  recordFragments?(opts?: Record<string, unknown>): AsyncIterable<unknown> & { stop?: () => unknown };
   /** A shared consumer of the live pull — what the in-process decoder takes its keyframe from. */
   live?(opts?: Record<string, unknown>): Promise<LiveSource>;
 }
@@ -181,11 +180,10 @@ export class EufyCameraDevice extends EufyDeviceBase {
         return still.jpeg;
       } catch (err) {
         if (!(err instanceof UnsupportedStreamError)) throw err;
+        // A property of the stream, not of the moment — every keyframe after this one says the same.
+        // Nothing is fetched: no Homey can exec a binary, and a self-hosted owner installs one.
         this.log(`in-process decoding is not possible for this camera: ${err.message}`);
         this.decoder = 'ffmpeg';
-        // The first camera that cannot be decoded here is what makes a binary worth fetching. Until
-        // one turns up, this Homey downloads nothing.
-        this.eufyApp.ensureFfmpeg();
       }
     }
 
@@ -242,8 +240,8 @@ export class EufyCameraDevice extends EufyDeviceBase {
       this.log('live video is set to RTSP only, and RTSP is not working on this camera yet');
       return;
     }
-    if (!this.camera()?.recordFragments) {
-      this.log('this camera offers neither RTSP nor fragments; no live video');
+    if (!this.camera()?.live) {
+      this.log('this camera offers neither RTSP nor a live feed; no live video');
       return;
     }
 
@@ -348,9 +346,6 @@ export class EufyCameraDevice extends EufyDeviceBase {
       this.publication = publication;
       this.videoPath = 'rtsp';
       this.log("live video over eufy's own RTSP");
-      // Snapshots on this path are an ffmpeg frame-grab, so a Homey without a binary now has a
-      // reason to fetch one. No-op where one is bundled, resolved, or impossible.
-      if (!this.eufyApp.ffmpegPath) this.eufyApp.ensureFfmpeg();
       return true;
     } catch (err) {
       this.error('could not register RTSP video; falling back to HLS', err);
@@ -445,20 +440,15 @@ export class EufyCameraDevice extends EufyDeviceBase {
   /** What the media server needs to serve this camera. */
   cameraSource(): CameraSource | undefined {
     const camera = this.camera();
-    if (!camera?.recordFragments && !camera?.live) return undefined;
+    if (!camera?.live) return undefined;
 
     return {
-      open: async (handlers) => {
-        // jmuxer over the raw live feed, ahead of the SDK's own muxer. Homey fetched that muxer's
-        // fragments and decoded nothing, every time; jmuxer's output has years in the field behind
-        // it via the previous app. The SDK path stays as the fallback for a camera that exposes
-        // fragments but no raw feed. See lib/live-mux.ts.
-        if (camera.live) {
-          this.log('live video muxed in-app (jmuxer)');
-          return openLiveMux(() => camera.live!(), handlers);
-        }
-        return this.openSdkFragments(camera, handlers);
-      },
+      // The raw live feed, muxed in-app with jmuxer — see lib/live-mux.ts. The SDK's own
+      // `recordFragments()` used to be an alternative here and is deliberately NOT one any more:
+      // Homey fetched its fragments and decoded nothing, every time, so a "fallback" to it was a
+      // fallback to a black tile. A camera with no raw feed has no live video, which at least says
+      // so instead of pretending.
+      open: async (handlers) => openLiveMux(() => camera.live!(), handlers),
       snapshotStored: camera.snapshotStored ? async () => camera.snapshotStored!() : undefined,
       // `?fresh=1` is someone deliberately asking for a new one, so it still captures — unlike the
       // image producer, which Homey calls whenever it feels like drawing the tile.
@@ -466,38 +456,6 @@ export class EufyCameraDevice extends EufyDeviceBase {
     };
   }
 
-  /** The SDK's own fragment feed — the fallback when a camera has no raw live feed. */
-  private async openSdkFragments(
-    camera: CameraActions,
-    { onInit, onFragment, onEnd, onError }: Parameters<CameraSource['open']>[0],
-  ): ReturnType<CameraSource['open']> {
-    const handle = camera.recordFragments!();
-    // Drained in the background: the server wants the session open, not the first fragment.
-    void (async () => {
-      try {
-        let first = true;
-        for await (const chunk of handle) {
-          const { data, duration } = chunk as { data?: Buffer; duration?: number };
-          if (!data) continue;
-          if (first) {
-            onInit(data);
-            first = false;
-            continue;
-          }
-          onFragment(data, duration ?? 0);
-        }
-        // Ran to completion: the camera stopped on its own, most often a battery camera whose
-        // stream budget expired. Not a fault, but the session must close rather than serve the
-        // last few fragments over and over.
-        onEnd();
-      } catch (err) {
-        onError(err);
-      }
-    })();
-    return () => {
-      handle.stop?.();
-    };
-  }
 }
 
 export default EufyCameraDevice;

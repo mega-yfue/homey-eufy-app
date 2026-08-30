@@ -16,7 +16,7 @@ per architecture, or a wasm build that costs +74 MB resident, and why neither wo
 
 | | Today |
 | --- | --- |
-| Homey Pro 2019 / 2023 | bundled `bin/ffmpeg-arm*` — 88 MB in the app |
+| Homey Pro 2019 / 2023 | **nothing** — the platform will not exec any binary (measured), so a non-Baseline camera has no snapshot at all |
 | Self-hosted, any hardware | system `ffmpeg` on `PATH`, if the owner installed one |
 | Homey Cloud | nothing. No exec, ever. Event image only |
 
