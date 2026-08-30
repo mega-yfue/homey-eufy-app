@@ -1,6 +1,6 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { RtspPublication, type RtspCapability } from '../lib/rtsp-video.js';
+import { RtspPublication, splitAddress, type RtspCapability } from '../lib/rtsp-video.js';
 
 /** A camera whose publish switch the test can watch. */
 function fakeCamera() {
@@ -180,4 +180,51 @@ test('a camera with no LAN address verifies as no without publishing anything', 
   assert.equal(await publication.verify(), undefined);
   assert.equal(cam.calls.publish, 0);
   assert.equal(cam.calls.withdraw, 0);
+});
+
+test('an address may carry a port, since a user pointing at one may not mean 554', () => {
+  assert.deepEqual(splitAddress('10.0.0.5'), ['10.0.0.5', 554]);
+  assert.deepEqual(splitAddress('10.0.0.5:8554'), ['10.0.0.5', 8554]);
+  // Not a port: keep the whole thing as the host rather than truncating it into something wrong.
+  assert.deepEqual(splitAddress('10.0.0.5:'), ['10.0.0.5:', 554]);
+  assert.deepEqual(splitAddress('10.0.0.5:nonsense'), ['10.0.0.5:nonsense', 554]);
+  assert.deepEqual(splitAddress('10.0.0.5:99999'), ['10.0.0.5:99999', 554]);
+});
+
+test('a path the user supplied is the only one tried, and is still checked first', async () => {
+  const cam = fakeCamera();
+  const asked: string[] = [];
+  const publication = new RtspPublication({
+    rtsp: cam.rtsp,
+    credentials,
+    lanIp: async () => '10.0.0.5:8554',
+    path: () => '/its/own/path',
+    now: () => 1000,
+    wait: async () => {},
+    probe: async (_host, path, opts) => {
+      asked.push(`${path}@${opts?.port}`);
+      return cam.isPublished() && path === '/its/own/path' ? 200 : 404;
+    },
+  });
+
+  assert.equal(await publication.url(), 'rtsp://user:pass@10.0.0.5:8554/its/own/path');
+  // The built-in guesses are not tried alongside it — they would only report the wrong reason.
+  assert.deepEqual(asked, ['/its/own/path@8554']);
+  await publication.release();
+});
+
+test('a supplied path that is not served fails as a wrong path, not as a broken stream', async () => {
+  const cam = fakeCamera();
+  const publication = new RtspPublication({
+    rtsp: cam.rtsp,
+    credentials,
+    lanIp: async () => '10.0.0.5',
+    path: () => '/typo',
+    now: () => 1000,
+    wait: async () => {},
+    probe: async () => 404,
+  });
+
+  assert.equal(await publication.verify(), undefined);
+  assert.equal(cam.calls.withdraw, 1);
 });

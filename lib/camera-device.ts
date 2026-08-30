@@ -233,6 +233,14 @@ export class EufyCameraDevice extends EufyDeviceBase {
     }
 
     if (await this.setupRtspVideo(videos)) return;
+
+    if (this.eufyApp.rtspOnly) {
+      // The user has asked for RTSP and nothing else. Serving HLS here would put the video back
+      // through this process — a P2P session, the SDK's muxer and a fragment window inside the app's
+      // memory budget — which is the whole thing that setting exists to avoid.
+      this.log('live video is set to RTSP only, and RTSP is not working on this camera yet');
+      return;
+    }
     if (!this.camera()?.recordFragments) {
       this.log('this camera offers neither RTSP nor fragments; no live video');
       return;
@@ -265,6 +273,17 @@ export class EufyCameraDevice extends EufyDeviceBase {
     if (this.getStoreValue(RTSP_PROVED_KEY) !== null && this.getStoreValue(RTSP_PROVED_KEY) !== undefined) return;
     const rtsp = this.rtsp();
     if (!rtsp || isCloud(this.homey)) return;
+
+    // NOT on a battery camera unless the user asked for it. The SDK's own guidance: "a published
+    // stream encodes continuously… The feature is meant for mains-powered cameras feeding a recorder.
+    // Check `dev.has("battery")` before offering it, leave it off by default." Probing publishes, so
+    // proving RTSP on a battery camera costs battery for a feature it should not be offered anyway.
+    // Supplying an address or a path is the explicit ask that overrides this.
+    const asked = Boolean(this.textSetting('rtspHost') ?? this.textSetting('rtspPath'));
+    if (!asked && this.dev?.has('battery')) {
+      this.log('battery camera: not publishing to test RTSP, which would keep it encoding');
+      return;
+    }
 
     try {
       const path = await (await this.publicationFor(rtsp)).verify();
@@ -363,9 +382,19 @@ export class EufyCameraDevice extends EufyDeviceBase {
     return new RtspPublication({
       rtsp,
       credentials: await this.rtspCredentials(),
-      lanIp: () => this.eufyApp.lanIpFor(this.sn),
+      // A user-supplied address wins: this app derives one from the station's cloud record, and that
+      // record can carry no private IP at all — which is what "no LAN address" in the log means.
+      lanIp: async () => this.textSetting('rtspHost') ?? (await this.eufyApp.lanIpFor(this.sn)),
+      path: () => this.textSetting('rtspPath'),
       log: (...args) => this.log(...args),
     });
+  }
+
+  /** A text device setting, or `undefined` when it is empty — which is how Homey stores "unset". */
+  private textSetting(key: string): string | undefined {
+    const raw = this.getSetting(key) as unknown;
+    const value = typeof raw === 'string' ? raw.trim() : '';
+    return value === '' ? undefined : value;
   }
 
   /** `dev.rtsp()`, present only on a camera that reports the publish switch (param 1145). */

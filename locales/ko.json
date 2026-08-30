@@ -27,6 +27,8 @@
     "country_hint": "Where your eufy account is registered. Changing this signs the app out; repair a device to sign in again.",
     "sessions_hint": "Each live stream is a separate connection to the camera and costs memory on Homey.",
     "ffmpeg": "ffmpeg",
-    "ffmpeg_hint": "요청 시 스냅샷에만 ffmpeg가 필요하며, 라이브 영상과 이벤트 이미지에는 필요하지 않습니다. 비워 두면 앱이 알아서 찾거나 내려받습니다. 직접 빌드한 파일을 쓰려면 전체 경로를 입력하세요."
+    "ffmpeg_hint": "요청 시 스냅샷에만 ffmpeg가 필요하며, 라이브 영상과 이벤트 이미지에는 필요하지 않습니다. 비워 두면 앱이 알아서 찾거나 내려받습니다. 직접 빌드한 파일을 쓰려면 전체 경로를 입력하세요.",
+    "rtsp_only": "Only use the camera's own RTSP stream",
+    "rtsp_only_hint": "With this off, a camera that cannot serve RTSP still gets live video, streamed through the app. That works everywhere, but the video passes through Homey's memory and a few cameras at once can reach the limit. With it on, video comes straight from the camera to Homey and costs the app nothing — and a camera that cannot do it shows no live video at all."
   }
 }

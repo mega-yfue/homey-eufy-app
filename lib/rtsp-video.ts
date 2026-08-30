@@ -15,6 +15,7 @@
  */
 
 import {
+  RTSP_PORT,
   describeStatus,
   discoverPath,
   isServed,
@@ -36,6 +37,15 @@ export interface RtspPublicationOptions {
   credentials: RtspCredentials;
   /** The serving device's LAN address — the station for an attached camera, the camera itself when not. */
   lanIp: () => Promise<string | undefined>;
+  /**
+   * A path the user supplied, skipping discovery.
+   *
+   * The candidate list is a guess by construction — the SDK does not report where a device serves —
+   * so a model it does not cover has no way in without this. The path is still confirmed with a
+   * `DESCRIBE` before use: a typo should fail as "that path is not served", not as a stream that
+   * never plays.
+   */
+  path?: () => string | undefined;
   /** No request for this long withdraws the publication. Default 5 minutes. */
   idleMs?: number;
   log?: (...args: unknown[]) => void;
@@ -60,10 +70,21 @@ const READY_POLL_MS = 750;
 
 const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
 
+/** `10.0.0.5` or `10.0.0.5:8554` → host and port. */
+export function splitAddress(address: string, fallbackPort = RTSP_PORT): [string, number] {
+  const at = address.lastIndexOf(':');
+  if (at <= 0) return [address, fallbackPort];
+  const port = Number(address.slice(at + 1));
+  return Number.isInteger(port) && port > 0 && port < 65536
+    ? [address.slice(0, at), port]
+    : [address, fallbackPort];
+}
+
 export class RtspPublication {
-  private readonly opts: Required<Omit<RtspPublicationOptions, 'log'>> & Pick<RtspPublicationOptions, 'log'>;
+  private readonly opts: Required<Omit<RtspPublicationOptions, 'log' | 'path'>> &
+    Pick<RtspPublicationOptions, 'log' | 'path'>;
   /** The address that last answered a DESCRIBE. Re-verified, not trusted, on the next request. */
-  private endpoint?: { host: string; path: string };
+  private endpoint?: { host: string; path: string; port: number };
   private published = false;
   /** Whether the credentials have been written this run. Cheap to repeat, pointless to. */
   private authorised = false;
@@ -105,28 +126,31 @@ export class RtspPublication {
   }
 
   private async resolve(): Promise<string | undefined> {
-    if (this.endpoint && isServed(await this.opts.probe(this.endpoint.host, this.endpoint.path))) {
-      return rtspUrl(this.endpoint.host, this.endpoint.path, this.opts.credentials);
+    const known = this.endpoint;
+    if (known && isServed(await this.opts.probe(known.host, known.path, { port: known.port }))) {
+      return rtspUrl(known.host, known.path, this.opts.credentials, known.port);
     }
     // Either nothing published yet, or the address moved. Both are re-resolved from scratch: a
     // remembered host that stopped answering is exactly the stale-DHCP case.
     this.endpoint = undefined;
 
-    const host = await this.opts.lanIp();
-    if (!host) {
-      this.log('no LAN address for the serving device');
+    const address = await this.opts.lanIp();
+    if (!address) {
+      this.log('no LAN address for the serving device — set one in the device settings to use RTSP');
       return undefined;
     }
+    // `host` or `host:port`, since a user supplying an address may be pointing at a forwarded one.
+    const [host, port] = splitAddress(address);
 
     await this.publish();
 
-    const path = await this.waitForPath(host);
+    const path = await this.waitForPath(host, port);
     if (!path) return undefined; // waitForPath has already said what it found
 
     
 
-    this.endpoint = { host, path };
-    return rtspUrl(host, path, this.opts.credentials);
+    this.endpoint = { host, path, port };
+    return rtspUrl(host, path, this.opts.credentials, port);
   }
 
   /** Store credentials (once) and turn the publication on (once). */
@@ -160,11 +184,16 @@ export class RtspPublication {
    * what makes the loop terminate anyway if `now()` is frozen or non-monotonic, which is the
    * difference between a slow answer and a hung app.
    */
-  private async waitForPath(host: string): Promise<string | undefined> {
+  private async waitForPath(host: string, port: number): Promise<string | undefined> {
+    // A path the user gave is the only candidate — trying the built-in guesses after it would just
+    // report the wrong reason for the failure.
+    const supplied = this.opts.path?.();
+    const candidates = supplied ? [supplied] : undefined;
+
     const deadline = this.opts.now() + READY_TIMEOUT_MS;
     let last: Awaited<ReturnType<typeof discoverPath>> | undefined;
     for (let attempt = Math.ceil(READY_TIMEOUT_MS / READY_POLL_MS); attempt > 0; attempt--) {
-      last = await discoverPath(host, { probe: this.opts.probe });
+      last = await discoverPath(host, { probe: this.opts.probe, candidates, port });
       if (last.path) return last.path;
       if (this.opts.now() >= deadline) break;
       await this.opts.wait(READY_POLL_MS);

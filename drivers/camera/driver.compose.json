@@ -23,6 +23,28 @@
       "units": {
         "en": "seconds"
       }
+    },
+    {
+      "id": "rtspHost",
+      "type": "text",
+      "label": {
+        "en": "RTSP address"
+      },
+      "hint": {
+        "en": "Only needed when live video stays on HLS because no address could be worked out, or the one it found is wrong. The LAN address of the device that SERVES this camera — the HomeBase for an attached camera, the camera itself when standalone. Add :port if it is not 554. Leave empty to work it out automatically."
+      },
+      "value": ""
+    },
+    {
+      "id": "rtspPath",
+      "type": "text",
+      "label": {
+        "en": "RTSP path"
+      },
+      "hint": {
+        "en": "Only needed when the log says the camera serves none of the known paths. The path part of its RTSP URL, such as /live0. It is still checked against the camera before use, so a wrong one fails clearly instead of producing a stream that never plays. Leave empty to try the usual ones."
+      },
+      "value": ""
     }
   ]
 }

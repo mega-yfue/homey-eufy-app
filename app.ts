@@ -335,6 +335,19 @@ export class EufyApp extends Homey.App {
     return Number.isFinite(value) ? value : undefined;
   }
 
+  /**
+   * Whether live video may only come from eufy's own RTSP server.
+   *
+   * On this app's HLS path the video passes through this process — a P2P session, the SDK's muxer and
+   * a window of fragments, all inside Homey's per-app memory limit. RTSP does not: Homey's player
+   * pulls from the station directly and nothing lands here. On a Homey where that budget is the
+   * binding constraint, the honest choice is to serve only what costs nothing, and show no live video
+   * on a camera that cannot do it — rather than to serve it and risk the app.
+   */
+  get rtspOnly(): boolean {
+    return Boolean(this.homey.settings.get('rtspOnly'));
+  }
+
   /** How many cameras may stream at once, from settings. Clamped: each session costs real memory. */
   private streamLimit(): number {
     const configured = this.numberSetting('maxSessions');

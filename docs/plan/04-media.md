@@ -101,7 +101,36 @@ Three consequences worth stating plainly:
    is memory-constrained and a listener per camera is the kind of thing that shows up as an app
    restart three weeks later.
 
-### RTSP is the default, HLS is the fallback
+### What the SDK says about choosing, and why both paths stay
+
+`eufy-sdk/docs/rtsp.md` is explicit, and it settles a question this app got wrong for a while:
+
+| You want | Use |
+| --- | --- |
+| Frames in your own process | live media |
+| **Several cameras at once** | **live media** |
+| **A battery camera, occasionally** | **live media** |
+| A recorder (NAS/NVR) to pull the stream | RTSP |
+| Continuous recording of a wired camera | RTSP |
+
+> Live media is the general answer. RTSP earns its place when the consumer is an existing recorder
+> that speaks RTSP and you would rather not proxy frames through your own application.
+
+Two hard constraints behind that, both of which a Homey hits immediately:
+
+- **One camera at a time per HomeBase.** Publishing a second silently stops the first. So "RTSP for
+  everything" on a HomeBase means at most one camera has live video at any moment, and opening
+  another kills the first — with nothing in the UI to explain it.
+- **It drains a battery camera**, because a published stream encodes continuously. The SDK's own
+  instruction is to check `has("battery")`, leave it off by default, and make the caller own
+  `withdraw()`.
+
+So RTSP cannot be the general answer here, and the memory cost of the HLS path has to be solved
+rather than side-stepped. Both paths stay, RTSP is preferred where it is genuinely free (a
+mains-powered camera whose endpoint has been proved), and an app setting lets an owner who cares more
+about the memory ceiling than about coverage take RTSP only.
+
+### RTSP is preferred where it is proved, HLS is the general path
 
 An earlier draft had this the other way round — HLS everywhere, `createVideoRTSP()` as an opt-in
 setting. That is wrong for the same reason the old app was right to use RTSP: when a camera has eufy's
