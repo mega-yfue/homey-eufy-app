@@ -351,6 +351,15 @@ export const WITHHELD: ReadonlySet<string> = new Set([
   // line it falls out of the standard table and becomes a generated sensor that can never fill in.
   // The event drives `alarm_motion` and `eufy_detect_person` — see lib/detection.ts.
   'person_detection.personDetected',
+  // PTZ readouts on a camera that cannot pan or tilt. All three are `guessed` placeholders that the
+  // SDK says no probed device reports — and `tiltAngle` claims param 1207, which the dictionary has
+  // as `rotateImage` ("Image rotate 180°", write verified live) on ten-plus models, most of them not
+  // PTZ at all. So on an ordinary camera that reports 1207 this was not clutter, it was an
+  // image-rotate flag rendered as a tilt angle in degrees. Movement is command-driven anyway: there
+  // is no "go to angle X" write for these to pair with.
+  'ptz.panAngle',
+  'ptz.tiltAngle',
+  'ptz.rotationSpeed',
 ]);
 
 /** Whether this property is withheld from the tile. See {@link WITHHELD}. */

@@ -134,8 +134,15 @@ export class EufyApp extends Homey.App {
    * stream the in-process decoder cannot read asks for it.
    */
   private resolveFfmpeg(): void {
-    this.ffmpegPath = this.ffmpegResolver().cached();
+    const resolver = this.ffmpegResolver();
+    this.ffmpegPath = resolver.cached();
     if (this.ffmpegPath) this.log('[app] ffmpeg:', this.ffmpegPath);
+    // A host that will not start ANY binary can never run ffmpeg, so remember that rather than
+    // proving it again on every start — and so `ensureFfmpeg` can say "cannot" instead of "fetching".
+    if (resolver.execBlocked && !this.homey.settings.get(CANNOT_EXEC)) {
+      this.log('[app] this Homey does not allow running binaries; snapshots will use the in-process decoder only');
+      this.homey.settings.set(CANNOT_EXEC, true);
+    }
   }
 
   private ffmpegResolver(): FfmpegResolver {
@@ -163,6 +170,12 @@ export class EufyApp extends Homey.App {
    */
   ensureFfmpeg(): void {
     if (this.ffmpegPath || this.fetchingFfmpeg || isCloud(this.homey)) return;
+    if (this.homey.settings.get(CANNOT_EXEC)) {
+      // Saying "fetching one" and then "not fetching again" in consecutive lines is worse than
+      // saying nothing: it reads as a retry loop when it is a settled fact about the host.
+      this.log('[app] this camera needs ffmpeg, and this Homey cannot run one — no snapshot for it');
+      return;
+    }
     this.log('[app] a camera needs ffmpeg — fetching one; it takes effect after the next restart');
     this.fetchingFfmpeg = this.ffmpegResolver()
       .fetch()
@@ -307,10 +320,25 @@ export class EufyApp extends Homey.App {
     return `http://${host}:${port}${this.media.pathPrefix}/snapshot/${sn}.jpg`;
   }
 
+  /**
+   * A numeric setting, or `undefined` where the user has not set one.
+   *
+   * `Number(null)` is `0`, and `Number.isFinite(0)` is true — so an UNSET Homey setting, which reads
+   * back as `null`, sailed through a finite check as a deliberate zero. That silently pinned the
+   * stream cap to 1 (clamped up from 0) and the poll interval to 0, on every install that had never
+   * opened the settings page. Which is all of them.
+   */
+  private numberSetting(key: string): number | undefined {
+    const raw = this.homey.settings.get(key);
+    if (raw === null || raw === undefined || raw === '') return undefined;
+    const value = Number(raw);
+    return Number.isFinite(value) ? value : undefined;
+  }
+
   /** How many cameras may stream at once, from settings. Clamped: each session costs real memory. */
   private streamLimit(): number {
-    const configured = Number(this.homey.settings.get('maxSessions'));
-    return Number.isFinite(configured) ? Math.min(6, Math.max(1, Math.round(configured))) : 2;
+    const configured = this.numberSetting('maxSessions');
+    return configured === undefined ? 2 : Math.min(6, Math.max(1, Math.round(configured)));
   }
 
   /**
@@ -341,13 +369,14 @@ export class EufyApp extends Homey.App {
    * on `PATH`, which is the right fallback on a host that has a system ffmpeg.
    */
   clientOptions(): Record<string, unknown> {
-    const pollMs = Number(this.homey.settings.get('pollMs'));
+    const configured = this.numberSetting('pollMs');
+    const pollMs = configured !== undefined && configured >= 0 ? configured : DEFAULT_POLL_MS;
     return {
       ...(this.ffmpegPath ? { ffmpegPath: this.ffmpegPath } : {}),
-      pollMs: Number.isFinite(pollMs) && pollMs >= 0 ? pollMs : DEFAULT_POLL_MS,
+      pollMs,
       // Tie the SDK's read-through cache to the user's poll interval, so the refresh loop below
       // pushes state often without ever fetching from the cloud more often than they asked for.
-      cacheTtlMs: Number.isFinite(pollMs) && pollMs > 0 ? pollMs : DEFAULT_POLL_MS,
+      cacheTtlMs: pollMs > 0 ? pollMs : DEFAULT_POLL_MS,
     };
   }
 

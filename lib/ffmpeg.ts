@@ -308,6 +308,17 @@ export class FfmpegResolver {
   private execWorks?: boolean;
 
   /**
+   * Whether this host has been shown to refuse every child process.
+   *
+   * `undefined` until something failed and {@link execVerdict} was asked. A host that answers `true`
+   * here can never run ffmpeg, whatever is shipped or fetched — so the caller should remember it
+   * rather than re-deriving it on every start.
+   */
+  get execBlocked(): boolean | undefined {
+    return this.execWorks === undefined ? undefined : !this.execWorks;
+  }
+
+  /**
    * Why a binary will not run, or `undefined` if it does.
    *
    * The reason is the whole value of this function. "Does not run here" is not actionable and the
