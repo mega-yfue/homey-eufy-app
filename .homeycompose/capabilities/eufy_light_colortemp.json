@@ -1,0 +1,10 @@
+{
+  "type": "number",
+  "title": {
+    "en": "Color Temp"
+  },
+  "getable": true,
+  "setable": true,
+  "uiComponent": "slider",
+  "insights": false
+}

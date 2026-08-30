@@ -38,7 +38,6 @@ import { DETECTION_CAPABILITIES } from '../lib/detection.js';
 import {
   STANDARD,
   customIdFor,
-  isWithheld,
   narrowsWrite,
   shapeOf,
   writeOnlyMembers,
@@ -162,8 +161,7 @@ for (const [capability, module] of Object.entries(CAPABILITY_MODULES)) {
     // in which case both are installed (see StandardEntry.alsoCustom).
     const standard = STANDARD[`${capability}.${spec.name}`];
     if (standard && !standard.alsoCustom) continue;
-    // Rule 3: a setting rather than a control. No file, so nothing can bind one. See WITHHELD.
-    if (isWithheld(capability, spec.name)) continue;
+    // NOT skipped for being withheld — see the note above the WITHHELD pass at the end of this file.
     const id = customIdFor(capability, spec.name);
     if (generated.has(id)) continue;
     const def = definitionFor(capability, spec);
@@ -177,7 +175,6 @@ for (const [capability, module] of Object.entries(CAPABILITY_MODULES)) {
   // Write-only members are absent from `properties` — no getter means no PropertySpec — so they need
   // their own pass, or the capability their setter binds to would have no file on disk.
   for (const wo of writeOnlyMembers(capability)) {
-    if (isWithheld(wo.capability, wo.member)) continue;
     const id = customIdFor(wo.capability, wo.member);
     if (generated.has(id)) continue;
     const def = definitionFor(capability, wo.spec);
@@ -190,6 +187,22 @@ for (const [capability, module] of Object.entries(CAPABILITY_MODULES)) {
     generated.set(id, { ...titled(id, def), insights: false });
   }
 }
+
+/*
+ * A withheld capability keeps its DEFINITION, and only stops being assigned.
+ *
+ * Deleting the file looked right and broke every paired device. Homey validates a device's whole
+ * capability array on every `addCapability`/`removeCapability`, so one id the app no longer defines
+ * fails all of them — including the `removeCapability` that would clear it. A device that already
+ * carried `eufy_motion_aidetecttype` could therefore neither shed it nor gain anything new: every
+ * call answered `Invalid Capability` with a 404, for as long as the definition was missing.
+ *
+ * So the definitions stay and `capabilitiesFor` does the withholding (lib/capability-map.ts). No
+ * device is given one, an installed device sheds the one it has, and nothing appears on a tile.
+ *
+ * They can be deleted for real once no install still carries one — a release or two, not this one.
+ * Until then a definition with nothing assigned to it costs a few hundred bytes of app.json.
+ */
 
 // Detection alarms. These come from push EVENTS rather than from any property, so no pass over
 // `CAPABILITY_MODULES` can find them — Homey still needs a capability file for each, and only

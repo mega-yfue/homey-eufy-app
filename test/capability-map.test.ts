@@ -272,3 +272,33 @@ test('a device that emits detections gets a capability for each, with no binding
   // is holding. See lib/detection.ts.
   assert.equal(bindings.size, 0);
 });
+
+test('a withheld capability keeps its definition, so a device carrying one can shed it', async () => {
+  // The migration trap: Homey validates a device's WHOLE capability array on every add and every
+  // remove, so an id the app no longer defines fails all of them — including the removeCapability
+  // that would clear it. Deleting these files stranded every paired camera until they came back.
+  const { existsSync } = await import('node:fs');
+  const { join, dirname } = await import('node:path');
+  const { fileURLToPath } = await import('node:url');
+  const dir = join(dirname(fileURLToPath(import.meta.url)), '..', '.homeycompose', 'capabilities');
+
+  for (const key of WITHHELD) {
+    const [capability, property] = key.split('.');
+    const file = join(dir, `${customIdFor(capability, property)}.json`);
+    assert.ok(existsSync(file), `${key} must keep its definition for devices that still carry it`);
+  }
+});
+
+test('and is still never given to a device', () => {
+  const manifest = {
+    details: [
+      {
+        capability: 'motion',
+        reads: [{ accessor: 'aiDetectType', property: 'aiDetectType', type: 'number', writable: true }],
+        actions: [],
+      },
+    ],
+  };
+  const { capabilities } = capabilitiesFor(manifest as never);
+  assert.deepEqual(capabilities, []);
+});

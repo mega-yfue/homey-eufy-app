@@ -100,13 +100,16 @@ export class EufyDeviceBase extends Homey.Device {
 
     const { add, remove } = capabilityDiff(this.getCapabilities(), capabilities);
 
+    // REMOVE FIRST. Homey validates the device's whole capability array on every add and every
+    // remove, so one id this app no longer defines fails all of them — shedding what is going before
+    // asking for what is arriving means a device carrying something stale can still move.
+    for (const id of remove) {
+      this.log('removing capability', id, '(no longer offered)');
+      await this.removeCapability(id).catch((err: unknown) => this.error(`removeCapability ${id}`, err));
+    }
     for (const id of add) {
       this.log('adding capability', id);
       await this.addCapability(id).catch((err: unknown) => this.error(`addCapability ${id}`, err));
-    }
-    for (const id of remove) {
-      this.log('removing capability', id, '(no longer reported)');
-      await this.removeCapability(id).catch((err: unknown) => this.error(`removeCapability ${id}`, err));
     }
 
     this.registerWriteListeners();
