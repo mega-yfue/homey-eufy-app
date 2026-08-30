@@ -48,9 +48,11 @@ function fakeCamera() {
 async function withServer(
   resolve: (sn: string) => CameraSource | undefined,
   fn: (base: string, server: MediaServer) => Promise<void>,
-  opts: { maxSessions?: number; idleMs?: number; token?: string } = {},
+  opts: { maxSessions?: number; idleMs?: number; token?: string; readyTimeoutMs?: number } = {},
 ) {
-  const server = new MediaServer({ resolve, ...opts });
+  // A short hold by default: a test that never primes its camera should not wait out the real
+  // thirty-second window that exists for hardware.
+  const server = new MediaServer({ resolve, readyTimeoutMs: 150, ...opts });
   const port = await server.listen(0);
   try {
     await fn(`http://127.0.0.1:${port}`, server);
@@ -271,7 +273,7 @@ test('a camera with no live snapshot falls back to the stored one rather than fa
 
 test('closing the server releases every camera', async () => {
   const cams = new Map([['A', fakeCamera()], ['B', fakeCamera()]]);
-  const server = new MediaServer({ resolve: (sn) => cams.get(sn)?.source });
+  const server = new MediaServer({ resolve: (sn) => cams.get(sn)?.source, readyTimeoutMs: 150 });
   const port = await server.listen(0);
   await fetch(`http://127.0.0.1:${port}/live/A/index.m3u8`);
   await fetch(`http://127.0.0.1:${port}/live/B/index.m3u8`);
@@ -332,6 +334,7 @@ test('a camera stopped while still opening is still torn down', async () => {
   // open/close cycle left another one behind — "too many frames", from outside the process.
   let closed = 0;
   const server = new MediaServer({
+    readyTimeoutMs: 150,
     resolve: () => failingSource(() => void closed++) as never,
     log: () => {},
     error: () => {},
@@ -352,6 +355,7 @@ test('repeated open/close cycles leave nothing behind', async () => {
   let opened = 0;
   let closed = 0;
   const server = new MediaServer({
+    readyTimeoutMs: 150,
     resolve: () =>
       ({
         open: async () => {
@@ -374,4 +378,45 @@ test('repeated open/close cycles leave nothing behind', async () => {
   } finally {
     await server.close();
   }
+});
+
+test('a playlist request is held until the camera produces something', async () => {
+  const cam = fakeCamera();
+  await withServer(
+    () => cam.source,
+    async (base) => {
+      // The camera takes a while — measured at five to twenty-five seconds on real hardware, because
+      // it has to wake, negotiate P2P and reach a keyframe.
+      setTimeout(() => cam.prime(), 400);
+
+      const started = Date.now();
+      const res = await fetch(`${base}/live/CAM1/index.m3u8`);
+      const waited = Date.now() - started;
+
+      // Held, not refused. 503 was the old answer and the player gave up before the camera was ready.
+      assert.equal(res.status, 200, 'must not answer 503 while the camera is still starting');
+      assert.ok(waited >= 350, `answered in ${waited}ms — it did not wait`);
+      const playlist = await res.text();
+      assert.match(playlist, /#EXTM3U/);
+      assert.match(playlist, /#EXT-X-MAP:URI="\/live\/CAM1\/init\.mp4"/);
+      assert.match(playlist, /\/live\/CAM1\/0\.m4s/);
+    },
+    { readyTimeoutMs: 3000 },
+  );
+});
+
+test('a camera that never produces anything still answers, rather than hanging forever', async () => {
+  const cam = fakeCamera();
+  await withServer(
+    () => cam.source,
+    async (base) => {
+      // Nothing is ever primed, so the hold runs to its deadline and then answers honestly. A player
+      // that keeps asking is no worse off than before; one that gives up was never going to see video.
+      const started = Date.now();
+      const res = await fetch(`${base}/live/CAM1/index.m3u8`);
+      assert.equal(res.status, 503);
+      assert.ok(Date.now() - started >= 120, 'it waited before refusing');
+    },
+    { readyTimeoutMs: 150 },
+  );
 });

@@ -93,11 +93,17 @@ Three consequences worth stating plainly:
 1. **It works away from home.** Homey Pro (2023–2026), Homey Pro mini and Homey Self-Hosted Server
    ≥12.12.0 automatically re-serve any registered video as WebRTC through Homey's own proxy — so the
    stream shows up in the Homey Web App and outside the local network without the app doing anything.
-2. **Fetching the URL is what starts the camera.** The bridge makes this explicit and it is the right
+2. **A starting camera is held, not refused.** A eufy camera takes five to twenty-five seconds to
+   deliver its first fragment — it wakes, negotiates P2P, and reaches a keyframe. Answering
+   `503 + Retry-After` through that window looked correct and lost every stream: Homey's player
+   stopped asking before the camera was ready, once by 0.4 seconds, and the session then streamed to
+   nobody until the idle sweep closed it. No video, no error. The playlist request is now HELD until
+   the window has something, which is what an HLS origin does for a stream that is starting.
+3. **Fetching the URL is what starts the camera.** The bridge makes this explicit and it is the right
    model: no "is streaming" flag to drift out of sync. The playlist request opens the P2P session; an
    idle timeout with no segment requests tears it down. Port the bridge's `stream-idle` logic rather
    than re-deriving it.
-3. **One server, not one per device.** A single HTTP listener in `app.js`, routed by serial. Homey Pro
+4. **One server, not one per device.** A single HTTP listener in `app.js`, routed by serial. Homey Pro
    is memory-constrained and a listener per camera is the kind of thing that shows up as an app
    restart three weeks later.
 

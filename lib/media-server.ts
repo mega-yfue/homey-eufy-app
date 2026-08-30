@@ -61,6 +61,13 @@ export interface MediaServerOptions {
   /** Fragments retained per camera. */
   capacity?: number;
   /**
+   * How long to hold a playlist request while the camera starts. Default {@link READY_TIMEOUT_MS}.
+   *
+   * Injectable because a test that never primes a camera would otherwise wait out the real window,
+   * and because a host that knows its player's own timeout can align with it.
+   */
+  readyTimeoutMs?: number;
+  /**
    * An unguessable first path segment every media URL must carry.
    *
    * The listener binds `0.0.0.0`, because on Homey Pro the player fetching the playlist is a phone
@@ -78,6 +85,16 @@ export interface MediaServerOptions {
 const DEFAULT_IDLE_MS = 30_000;
 
 /**
+ * How long a playlist request may be held while the camera starts.
+ *
+ * Measured on real cameras: five seconds for one already awake, twenty-five for a battery camera that
+ * had to wake, negotiate P2P and reach a keyframe. Thirty gives the slow case room without holding a
+ * request so long that the player's own timeout fires first.
+ */
+const READY_TIMEOUT_MS = 30_000;
+const READY_POLL_MS = 250;
+
+/**
  * Fragments held per camera.
  *
  * Three is the HLS minimum for a stable live playlist, and on a Homey the minimum is the right
@@ -92,6 +109,10 @@ interface Session {
   window: HlsWindow;
   /** Fragments this session has received. Drives the periodic memory line; see `openOrTouch`. */
   fragments: number;
+  /** When the camera was opened, so the log can say how long the first playlist took to serve. */
+  openedAt: number;
+  /** Whether a playlist has been served yet — the moment a stream becomes watchable. */
+  served?: boolean;
   close: () => Promise<void> | void;
   lastRequestAt: number;
   /**
@@ -149,7 +170,9 @@ function sameSecret(candidate: string, secret: string): boolean {
 }
 
 export class MediaServer {
-  private readonly opts: Required<Pick<MediaServerOptions, 'idleMs' | 'maxSessions' | 'capacity'>> &
+  private readonly opts: Required<
+    Pick<MediaServerOptions, 'idleMs' | 'maxSessions' | 'capacity' | 'readyTimeoutMs'>
+  > &
     MediaServerOptions;
   private readonly sessions = new Map<string, Session>();
   private server?: Server;
@@ -160,6 +183,7 @@ export class MediaServer {
       idleMs: options.idleMs ?? DEFAULT_IDLE_MS,
       maxSessions: options.maxSessions ?? DEFAULT_MAX_SESSIONS,
       capacity: options.capacity ?? DEFAULT_CAPACITY,
+      readyTimeoutMs: options.readyTimeoutMs ?? READY_TIMEOUT_MS,
       ...options,
     };
   }
@@ -242,20 +266,57 @@ export class MediaServer {
     if (!session) return void res.writeHead(route.kind === 'playlist' ? 503 : 404).end();
 
     if (route.kind === 'playlist') {
-      if (!session.window.ready) {
-        // The camera is opening. 503 + Retry-After is the honest answer; an empty playlist would
-        // make the player give up.
+      // HOLD the request until the camera has produced something, rather than answering 503.
+      //
+      // 503 + Retry-After was wrong, and measurably so: a eufy camera takes between five and twenty-
+      // five seconds to deliver its first fragment — it has to wake, negotiate P2P and reach a
+      // keyframe — and Homey's player stopped asking BEFORE that in every recorded attempt. On one
+      // run it gave up 0.4 s before the first fragment landed. The session then sat there, streaming
+      // to nobody, until the idle sweep closed it. From the outside: no video, no error, twice.
+      //
+      // A held request is what an HLS origin does for a stream that is starting, and it converts a
+      // race the player usually loses into a wait it always wins.
+      const ready = await this.awaitReady(route.sn, session);
+      session.lastRequestAt = Date.now(); // measured from the ANSWER, not from when it was asked
+      if (!ready) {
         res.writeHead(503, { 'retry-after': '1' });
         return void res.end();
+      }
+      if (!session.served) {
+        session.served = true;
+        this.log(`serving ${route.sn} after ${Math.round((Date.now() - session.openedAt) / 100) / 10}s`);
       }
       res.writeHead(200, { 'content-type': 'application/vnd.apple.mpegurl', 'cache-control': 'no-store' });
       return void res.end(session.window.playlist(`${this.pathPrefix}/live/${route.sn}`));
     }
 
     const body = route.kind === 'init' ? session.window.init : session.window.get(route.seq)?.data;
-    if (!body) return void res.writeHead(404).end();
+    if (!body) {
+      // Worth reporting rather than a bare 404: a player asking for a segment the window has already
+      // evicted is falling behind, and that is a different fault from one that never started.
+      this.reportError(`${route.sn}: no ${route.kind === 'init' ? 'init segment' : `segment ${route.seq}`} to serve`);
+      return void res.writeHead(404).end();
+    }
     res.writeHead(200, { 'content-type': 'video/mp4', 'cache-control': 'no-store' });
     res.end(body);
+  }
+
+  /**
+   * Wait for the camera to produce its first fragment, up to {@link READY_TIMEOUT_MS}.
+   *
+   * Polled rather than event-driven because the window is a plain object shared with the fragment
+   * callback, and a 250 ms poll for at most half a minute is not the expensive part of opening a
+   * camera. Gives up early if the session is stopped or replaced underneath us — that session's
+   * player is gone and holding its request open helps nobody.
+   */
+  private async awaitReady(sn: string, session: Session): Promise<boolean> {
+    const deadline = Date.now() + this.opts.readyTimeoutMs;
+    for (;;) {
+      if (session.window.ready) return true;
+      if (session.stopped || this.sessions.get(sn) !== session) return false;
+      if (Date.now() >= deadline) return false;
+      await new Promise((resolve) => setTimeout(resolve, READY_POLL_MS));
+    }
   }
 
   /** Mark a session as still wanted. Returns it, or `undefined` when there is none. */
@@ -280,7 +341,13 @@ export class MediaServer {
     const window = new HlsWindow({ capacity: this.opts.capacity });
     // Registered BEFORE opening so a concurrent request cannot open the same camera twice, and so
     // the cap counts an in-flight open.
-    const session: Session = { window, close: () => {}, lastRequestAt: Date.now(), fragments: 0 };
+    const session: Session = {
+      window,
+      close: () => {},
+      lastRequestAt: Date.now(),
+      openedAt: Date.now(),
+      fragments: 0,
+    };
     this.sessions.set(sn, session);
 
     try {
