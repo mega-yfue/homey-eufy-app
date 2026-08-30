@@ -19,6 +19,7 @@ import {
   discoverPath,
   isServed,
   rtspUrl,
+  whyNoPath,
   type RtspCredentials,
 } from './rtsp.js';
 
@@ -120,10 +121,9 @@ export class RtspPublication {
     await this.publish();
 
     const path = await this.waitForPath(host);
-    if (!path) {
-      this.log(`published, but ${host} serves none of the known paths`);
-      return undefined;
-    }
+    if (!path) return undefined; // waitForPath has already said what it found
+
+    
 
     this.endpoint = { host, path };
     return rtspUrl(host, path, this.opts.credentials);
@@ -162,12 +162,16 @@ export class RtspPublication {
    */
   private async waitForPath(host: string): Promise<string | undefined> {
     const deadline = this.opts.now() + READY_TIMEOUT_MS;
+    let last: Awaited<ReturnType<typeof discoverPath>> | undefined;
     for (let attempt = Math.ceil(READY_TIMEOUT_MS / READY_POLL_MS); attempt > 0; attempt--) {
-      const path = await discoverPath(host, { probe: this.opts.probe });
-      if (path) return path;
+      last = await discoverPath(host, { probe: this.opts.probe });
+      if (last.path) return last.path;
       if (this.opts.now() >= deadline) break;
       await this.opts.wait(READY_POLL_MS);
     }
+    // The reason, not just the failure: "nothing is listening" and "listening, wrong path" need
+    // different fixes, and only one of them is a list this app can widen.
+    if (last) this.log(`published, but ${whyNoPath(last.tried)}`);
     return undefined;
   }
 

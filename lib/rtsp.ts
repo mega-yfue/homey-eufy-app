@@ -149,11 +149,39 @@ export async function discoverPath(
     timeoutMs?: number;
     probe?: typeof describeStatus;
   } = {},
-): Promise<string | undefined> {
+): Promise<DiscoveryResult> {
+  const tried: [string, number | undefined][] = [];
   for (const path of candidates) {
-    if (isServed(await probe(host, path, { port, timeoutMs }))) return path;
+    const status = await probe(host, path, { port, timeoutMs });
+    tried.push([path, status]);
+    if (isServed(status)) return { path, tried };
   }
-  return undefined;
+  return { tried };
+}
+
+/** What discovery found, and what it asked to find it. */
+export interface DiscoveryResult {
+  /** The path the device serves, absent when none of the candidates was. */
+  path?: string;
+  /** Every candidate and what it answered — `undefined` where nothing answered at all. */
+  tried: readonly (readonly [string, number | undefined])[];
+}
+
+/**
+ * Why discovery failed, in words a log line can carry.
+ *
+ * The distinction that matters: **nothing answered** means no RTSP server is listening — the publish
+ * did not take, or it serves on another port — and widening the path list cannot help. **Answers, but
+ * not on these paths** means the server is there and the candidate list is simply wrong for this
+ * model, which is a list this app can fix. "None of the known paths" said neither.
+ */
+export function whyNoPath(tried: DiscoveryResult['tried']): string {
+  const answered = tried.filter(([, status]) => status !== undefined);
+  if (answered.length === 0) {
+    return `nothing answered RTSP on port ${RTSP_PORT} (tried ${tried.map(([p]) => p).join(', ')})`;
+  }
+  const detail = answered.map(([path, status]) => `${path} → ${status}`).join(', ');
+  return `an RTSP server answered but serves none of the paths this app knows: ${detail}`;
 }
 
 /**

@@ -188,7 +188,7 @@ export class FfmpegResolver {
     if (bundled) {
       const why = this.whyNotRunnable(bundled);
       if (!why) return bundled;
-      this.deps.error(`[ffmpeg] the bundled binary ${bundled}: ${why}`);
+      this.deps.error(`[ffmpeg] the bundled binary ${bundled}: ${why}${this.execVerdict()}`);
     }
 
     const target = targetFor(this.host);
@@ -277,6 +277,35 @@ export class FfmpegResolver {
   private runnable(binary: string): boolean {
     return this.whyNotRunnable(binary) === undefined;
   }
+
+  /**
+   * Whether this host will run ANY child process at all, asked once and only when something failed.
+   *
+   * `ENOENT` from `execve` on a file that demonstrably exists has two causes and they need opposite
+   * answers: the kernel cannot load that binary's format (wrong architecture — ship or fetch a
+   * different build), or the sandbox refuses to exec anything (no binary will ever help, and the
+   * 88 MB in `bin/` is dead weight on this platform).
+   *
+   * `process.execPath` settles it. It is the Node running this code, so it exists, it is the right
+   * architecture by construction, and it is cheap to ask for its version. If THAT will not start,
+   * the host does not do exec.
+   */
+  private execVerdict(): string {
+    if (this.execWorks === undefined) {
+      try {
+        const run = spawnSync(process.execPath, ['--version'], { timeout: 5_000, stdio: 'ignore' });
+        this.execWorks = !run.error && run.status === 0;
+      } catch {
+        this.execWorks = false;
+      }
+    }
+    return this.execWorks
+      ? ' — but this host does run other binaries, so the build is wrong for it, not the sandbox'
+      : ' — and this host will not start ANY binary, so no ffmpeg of any architecture will run here';
+  }
+
+  /** Cached answer for {@link execVerdict}; a host does not change its mind. */
+  private execWorks?: boolean;
 
   /**
    * Why a binary will not run, or `undefined` if it does.

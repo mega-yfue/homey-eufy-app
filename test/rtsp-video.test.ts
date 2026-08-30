@@ -48,7 +48,7 @@ function build(
     idleMs: opts.idleMs,
     now: time.now,
     wait: async () => {},
-    probe: async (host, path) =>
+    probe: async (host: string, path: string) =>
       // Nothing is served until the camera is actually publishing — the real device answers 404 first.
       cam.isPublished() ? (opts.served ?? ((_h, p) => (p === '/live0' ? 200 : 404)))(host, path) : 404,
   });

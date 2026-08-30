@@ -9,6 +9,7 @@ import {
   isServed,
   redactUrl,
   rtspUrl,
+  whyNoPath,
 } from '../lib/rtsp.js';
 
 /** A listener that speaks just enough RTSP to answer a DESCRIBE. */
@@ -79,14 +80,26 @@ test('discovery returns the path the device actually serves', async () => {
     asked.push(path);
     return path === '/live' ? 200 : 404;
   };
-  assert.equal(await discoverPath('10.0.0.5', { probe }), '/live');
+  assert.equal((await discoverPath('10.0.0.5', { probe })).path, '/live');
   // Stopped at the hit rather than probing the rest.
   assert.deepEqual(asked, ['/live0', '/live']);
 });
 
 test('discovery gives up rather than guessing when nothing is served', async () => {
   const probe = async () => 404;
-  assert.equal(await discoverPath('10.0.0.5', { probe }), undefined);
+  assert.equal((await discoverPath('10.0.0.5', { probe })).path, undefined);
+});
+
+test('a failure says whether anything was listening, since the fixes differ', async () => {
+  // Nothing answered: no server on 554, so widening the path list cannot help.
+  const silent = await discoverPath('10.0.0.5', { probe: async () => undefined });
+  assert.match(whyNoPath(silent.tried), /nothing answered RTSP on port 554/);
+  assert.match(whyNoPath(silent.tried), /\/live0/);
+
+  // Answered, but not on a path this app knows — that IS a list this app can fix.
+  const wrongPath = await discoverPath('10.0.0.5', { probe: async () => 404 });
+  assert.match(whyNoPath(wrongPath.tried), /answered but serves none of the paths/);
+  assert.match(whyNoPath(wrongPath.tried), /\/live0 → 404/);
 });
 
 test('every candidate is a path, so a URL built from one is well formed', () => {
