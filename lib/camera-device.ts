@@ -54,6 +54,14 @@ type VideoPath = 'rtsp' | 'hls';
 /** The store key holding this camera's RTSP credentials. Per device, minted once, never logged. */
 const RTSP_STORE_KEY = 'rtspCredentials';
 
+/**
+ * The store key remembering that RTSP was PROVED to work on this camera.
+ *
+ * Presence is the whole signal — the path itself is re-probed at play time, since an address can
+ * move. Absent means "not proved (yet)", and the camera gets HLS.
+ */
+const RTSP_PROVED_KEY = 'rtspProved';
+
 /** The camera methods the SDK binds, when it binds them. All are optional by contract. */
 interface CameraActions {
   snapshotStored?(): Promise<Buffer>;
@@ -225,7 +233,10 @@ export class EufyCameraDevice extends EufyDeviceBase {
     }
 
     if (await this.setupRtspVideo(videos)) return;
-    if (!this.camera()?.recordFragments) return;
+    if (!this.camera()?.recordFragments) {
+      this.log('this camera offers neither RTSP nor fragments; no live video');
+      return;
+    }
 
     try {
       const video = await videos.createVideoHLS();
@@ -235,6 +246,38 @@ export class EufyCameraDevice extends EufyDeviceBase {
       this.log('live video over HLS, served by this app');
     } catch (err) {
       this.error('could not register live video', err);
+    }
+
+    // Having registered something that works, find out in the BACKGROUND whether the shorter path
+    // would also work — and if it would, use it from the next connect. Never blocks this one: proving
+    // it means publishing the camera and waiting for its server to come up, which is seconds per
+    // camera, and paying that in `connect()` would hold up every other device behind it.
+    void this.proveRtsp();
+  }
+
+  /**
+   * Publish once, see whether anything serves, withdraw, and remember the answer.
+   *
+   * Runs at most once per device — the answer is kept in the store, so a restart goes straight to
+   * RTSP and a camera that cannot do it is not re-probed at every login.
+   */
+  private async proveRtsp(): Promise<void> {
+    if (this.getStoreValue(RTSP_PROVED_KEY) !== null && this.getStoreValue(RTSP_PROVED_KEY) !== undefined) return;
+    const rtsp = this.rtsp();
+    if (!rtsp || isCloud(this.homey)) return;
+
+    try {
+      const path = await (await this.publicationFor(rtsp)).verify();
+      await this.setStoreValue(RTSP_PROVED_KEY, Boolean(path));
+      this.log(
+        path
+          ? `eufy's own RTSP server works here; live video will use it from the next restart`
+          : "this camera's RTSP server did not answer; staying on HLS",
+      );
+    } catch (err) {
+      // Not remembered as a no: a station that was unreachable this once may answer next time, and a
+      // permanent `false` would be a worse mistake than probing again.
+      this.log('could not prove RTSP; staying on HLS', err);
     }
   }
 
@@ -257,19 +300,26 @@ export class EufyCameraDevice extends EufyDeviceBase {
       this.log('Homey Cloud has no LAN route to the station; using HLS');
       return false;
     }
+    // PROOF, not the presence of the accessor. `dev.rtsp()` only means the camera reports the publish
+    // switch — it says nothing about whether a station can be reached at an address this app can
+    // work out, or whether it serves a path this app knows. Registering on the accessor alone gave
+    // cameras a handle that threw at every play, with the HLS path that would have worked never
+    // registered at all. So RTSP is used only once it has actually served; see `proveRtsp`.
+    if (!this.getStoreValue(RTSP_PROVED_KEY)) return false;
 
     try {
-      const publication = new RtspPublication({
-        rtsp,
-        credentials: await this.rtspCredentials(),
-        lanIp: () => this.eufyApp.lanIpFor(this.sn),
-        log: (...args) => this.log(...args),
-      });
-
+      const publication = await this.publicationFor(rtsp);
       const video = await videos.createVideoRTSP();
       video.registerVideoUrlListener(async () => {
         const url = await publication.url();
-        if (!url) throw new Error(this.homey.__('error.unreachable'));
+        if (!url) {
+          // It worked once and does not now — a station that moved, or a camera that stopped serving.
+          // Forgetting the proof puts this device back on HLS at the next connect rather than leaving
+          // it with a handle that cannot answer.
+          await this.setStoreValue(RTSP_PROVED_KEY, false).catch(() => {});
+          this.error('RTSP stopped answering; falling back to HLS on the next restart');
+          throw new Error(this.homey.__('error.unreachable'));
+        }
         this.log(`live: ${redactUrl(url)}`);
         return { url };
       });
@@ -306,6 +356,16 @@ export class EufyCameraDevice extends EufyDeviceBase {
       this.log('snapshot over RTSP failed; trying the other decoders', err);
       return undefined;
     }
+  }
+
+  /** One publication per device, built the same way whether it is being proved or used. */
+  private async publicationFor(rtsp: RtspCapability): Promise<RtspPublication> {
+    return new RtspPublication({
+      rtsp,
+      credentials: await this.rtspCredentials(),
+      lanIp: () => this.eufyApp.lanIpFor(this.sn),
+      log: (...args) => this.log(...args),
+    });
   }
 
   /** `dev.rtsp()`, present only on a camera that reports the publish switch (param 1145). */

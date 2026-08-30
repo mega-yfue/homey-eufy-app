@@ -171,6 +171,23 @@ export class RtspPublication {
     return undefined;
   }
 
+  /**
+   * Prove this camera can actually be served over RTSP, then put it back down.
+   *
+   * Publishing and probing is the ONLY way to find out: the port is not open until the camera
+   * publishes, so nothing can be learned without turning it on. Answers the path it served, or
+   * `undefined` — which is a caller's cue to use a path that does work rather than to register a
+   * handle that will throw at every play.
+   */
+  async verify(): Promise<string | undefined> {
+    try {
+      await this.resolve();
+      return this.endpoint?.path;
+    } finally {
+      await this.release();
+    }
+  }
+
   /** Withdraw now. Called on idle, and when the device goes away. */
   async release(): Promise<void> {
     this.disarm();

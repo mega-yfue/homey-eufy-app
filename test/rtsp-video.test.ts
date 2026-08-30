@@ -153,3 +153,31 @@ test('release on a camera that never published writes nothing', async () => {
   await publication.release();
   assert.equal(cam.calls.withdraw, 0);
 });
+
+test('verifying publishes, reads the path, and puts the camera back down', async () => {
+  const cam = fakeCamera();
+  const { publication } = build(cam);
+
+  assert.equal(await publication.verify(), '/live0');
+  assert.equal(cam.calls.publish, 1);
+  assert.equal(cam.calls.withdraw, 1, 'proving must not leave the camera publishing');
+  assert.equal(publication.isPublished, false);
+});
+
+test('a camera whose RTSP server never answers verifies as no, and is left withdrawn', async () => {
+  const cam = fakeCamera();
+  const { publication } = build(cam, { served: () => 404 });
+
+  assert.equal(await publication.verify(), undefined);
+  assert.equal(cam.calls.withdraw, 1);
+  assert.equal(publication.isPublished, false);
+});
+
+test('a camera with no LAN address verifies as no without publishing anything', async () => {
+  const cam = fakeCamera();
+  const { publication } = build(cam, { lanIp: async () => undefined });
+
+  assert.equal(await publication.verify(), undefined);
+  assert.equal(cam.calls.publish, 0);
+  assert.equal(cam.calls.withdraw, 0);
+});
