@@ -1,0 +1,157 @@
+/**
+ * Live video over WebRTC — the camera's NALUs pushed straight to the phone's player.
+ *
+ * Homey's `createVideoWebRTC` inverts the usual arrangement: the MOBILE APP generates an SDP offer
+ * when the user opens the tile, and this app must answer it and then send media. werift terminates
+ * the peer — ICE, DTLS-SRTP — in pure TypeScript, which matters on this platform more than
+ * anywhere: Homey will not exec a binary, and werift needs none.
+ *
+ * Against the HLS path this deletes every piece of overhead at once: no muxer (the container
+ * question that ate a day simply does not exist — H.264 rides RTP natively), no playlist polling, no
+ * fragment window in memory, and latency drops from the 4–8 s of a three-segment live playlist to
+ * however fast RTP crosses a LAN. Frames are forwarded as they arrive and retained nowhere.
+ *
+ * What it costs: DTLS-SRTP encrypts every packet in JS, so CPU per viewer is real, and each viewer
+ * is a full peer. The camera pull is shared — the SDK's live() is a SHARED consumer — so N viewers
+ * cost N encryptions of the same frames, not N camera sessions.
+ */
+
+import type { LiveFrame, LiveSource } from './snapshot.js';
+
+/** The offer Homey hands over and the answer it wants back — `registerOfferListener`'s shape. */
+export interface OfferExchange {
+  offerSdp: string;
+  answerSdp: string;
+}
+
+export interface WebrtcSessionOptions {
+  /** Open the camera's live feed. Called once per session, when the offer arrives. */
+  open(): Promise<LiveSource>;
+  log?(...args: unknown[]): void;
+  error?(...args: unknown[]): void;
+  /**
+   * Tear the session down when the player has not confirmed liveness for this long. Homey's
+   * keep-alive listener is the confirmation; without this, a phone that vanished mid-stream would
+   * hold the camera open forever — the same lesson the HLS idle sweep encodes.
+   */
+  idleMs?: number;
+}
+
+const DEFAULT_IDLE_MS = 45_000;
+
+/** 90 kHz is the RTP clock every H.264 profile uses. */
+const RTP_CLOCK = 90_000;
+
+/** One live WebRTC session: a peer, a camera pull, and the pump between them. */
+export interface WebrtcSession {
+  readonly answerSdp: string;
+  /** Homey's keep-alive arrived — the player is still there. */
+  keepAlive(): void;
+  close(): Promise<void>;
+}
+
+/**
+ * Answer an offer and start pumping the camera into the peer.
+ *
+ * The werift import is dynamic and cached: the stack is a few MB of JS that only a camera someone
+ * actually watches should pay for.
+ */
+export async function answerOffer(offerSdp: string, opts: WebrtcSessionOptions): Promise<WebrtcSession> {
+  const { RTCPeerConnection, MediaStreamTrack, RTCRtpCodecParameters, RtpPacket, RtpHeader } = await import('werift');
+  const { packetize } = await import('./rtp-h264.js');
+
+  // Baseline-and-up H.264, packetization-mode 1. `level-asymmetry-allowed` because the camera picks
+  // its own level and the player has no say in it.
+  const h264 = new RTCRtpCodecParameters({
+    mimeType: 'video/H264',
+    clockRate: RTP_CLOCK,
+    rtcpFeedback: [{ type: 'nack' }, { type: 'nack', parameter: 'pli' }, { type: 'goog-remb' }],
+    parameters: 'packetization-mode=1;profile-level-id=42e01f;level-asymmetry-allowed=1',
+  });
+
+  const pc = new RTCPeerConnection({ codecs: { video: [h264] } });
+  const track = new MediaStreamTrack({ kind: 'video' });
+  pc.addTrack(track);
+
+  await pc.setRemoteDescription({ type: 'offer', sdp: offerSdp });
+  await pc.setLocalDescription(await pc.createAnswer());
+  // werift resolves setLocalDescription once ICE gathering is done, so the SDP is complete here —
+  // no trickle round-trip exists in Homey's exchange, the answer has to carry the candidates.
+  const answerSdp = pc.localDescription?.sdp;
+  if (!answerSdp) throw new Error('no answer SDP was produced');
+
+  const stream = await opts.open();
+
+  let seq = Math.floor(Math.random() * 0xffff);
+  const ssrc = Math.floor(Math.random() * 0xffffffff) >>> 0;
+  const startedAt = Date.now();
+  let sawKeyframe = false;
+
+  const sendFrame = (frame: LiveFrame): void => {
+    // Nothing before the first keyframe decodes, and sending it anyway makes some players wait for
+    // a picture that cannot come instead of asking (PLI) for one that can.
+    if (!sawKeyframe) {
+      if (!frame.keyframe) return;
+      sawKeyframe = true;
+    }
+    const timestamp = (Math.round(((Date.now() - startedAt) / 1000) * RTP_CLOCK) >>> 0) % 0x100000000;
+    for (const { payload, last } of packetize(frame.data)) {
+      const header = new RtpHeader({
+        version: 2,
+        payloadType: 96, // rewritten by the track to the negotiated PT; werift keys on the track
+        marker: last,
+        sequenceNumber: seq,
+        timestamp,
+        ssrc,
+      });
+      seq = (seq + 1) & 0xffff;
+      try {
+        track.writeRtp(new RtpPacket(header, payload));
+      } catch (err) {
+        opts.error?.('[webrtc] writeRtp', err);
+      }
+    }
+  };
+
+  stream.on('video', sendFrame);
+  stream.on('error', (err) => opts.error?.('[webrtc] live stream', err));
+
+  let lastAliveAt = Date.now();
+  let closed = false;
+  const close = async (): Promise<void> => {
+    if (closed) return;
+    closed = true;
+    clearInterval(sweeper);
+    try {
+      stream.stop();
+    } catch {
+      /* best effort on the way out */
+    }
+    try {
+      await pc.close();
+    } catch {
+      /* likewise */
+    }
+    opts.log?.('[webrtc] session closed');
+  };
+
+  const idleMs = opts.idleMs ?? DEFAULT_IDLE_MS;
+  const sweeper = setInterval(() => {
+    if (Date.now() - lastAliveAt >= idleMs) void close();
+  }, Math.max(1000, Math.floor(idleMs / 3)));
+  sweeper.unref?.();
+
+  // The peer knows when the player is gone faster than the keep-alive does.
+  pc.connectionStateChange.subscribe((state) => {
+    opts.log?.(`[webrtc] connection ${state}`);
+    if (state === 'failed' || state === 'closed' || state === 'disconnected') void close();
+  });
+
+  return {
+    answerSdp,
+    keepAlive: () => {
+      lastAliveAt = Date.now();
+    },
+    close,
+  };
+}

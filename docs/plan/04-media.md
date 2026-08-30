@@ -68,6 +68,20 @@ stream in the Web App and outside the local network.
 
 ## Live video — the design
 
+**The preference order is WebRTC → RTSP (proved) → HLS**, and the reasoning is overhead:
+
+| Path | Container | In-app cost per viewer | Latency |
+| --- | --- | --- | --- |
+| WebRTC | none — H.264 rides RTP natively | packetize + DTLS-SRTP encrypt; nothing retained | sub-second |
+| RTSP | none — Homey pulls from the station | zero | player-defined |
+| HLS | fMP4, muxed in-app (jmuxer) | mux + a 3-fragment window | 4–8 s |
+
+`createVideoWebRTC` inverts the usual arrangement: the PHONE sends the SDP offer when the tile
+opens, and the app answers it and streams. werift terminates the peer in pure TypeScript — which is
+the whole reason this works on a platform that will not exec a binary. A WebSocket player is not an
+option at all: `setCameraVideo` accepts only what `ManagerVideos` mints, and none of it is WS.
+
+
 Homey's `ManagerVideos` offers `createVideoHLS()`, `createVideoRTSP()`, `createVideoDASH()` and
 `createVideoRTMP()`. Each takes a URL listener; the app registers the resulting video on the device
 with `setCameraVideo(id, title, video)`. **HLS is the right one here** because the SDK already emits

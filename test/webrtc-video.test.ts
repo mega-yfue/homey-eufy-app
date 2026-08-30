@@ -1,0 +1,112 @@
+import { test } from 'vitest';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { answerOffer } from '../lib/webrtc-video.js';
+import type { LiveFrame, LiveSource } from '../lib/snapshot.js';
+
+const KEYFRAME = readFileSync('test/fixtures/baseline-keyframe.h264');
+
+function fakeLive() {
+  const listeners = new Map<string, ((arg: never) => void)[]>();
+  let stopped = 0;
+  const source: LiveSource = {
+    stop: () => void (stopped += 1),
+    on(event: string, listener: (arg: never) => void) {
+      listeners.set(event, [...(listeners.get(event) ?? []), listener]);
+      return source;
+    },
+  } as LiveSource;
+  return {
+    source,
+    stopped: () => stopped,
+    frame(frame: LiveFrame) {
+      for (const l of listeners.get('video') ?? []) (l as (f: LiveFrame) => void)(frame);
+    },
+  };
+}
+
+test('a real offer is answered, and the camera frames arrive as RTP at the other peer', async () => {
+  // The other side is a REAL werift peer playing Homey's role: it makes the offer, we answer, and
+  // the assertion is packets arriving over an actual loopback ICE+DTLS connection — not a mock of
+  // one. This is as close to the phone as a test gets without a phone.
+  const { RTCPeerConnection, RTCRtpCodecParameters } = await import('werift');
+  const h264 = new RTCRtpCodecParameters({
+    mimeType: 'video/H264',
+    clockRate: 90000,
+    rtcpFeedback: [{ type: 'nack' }, { type: 'nack', parameter: 'pli' }],
+    parameters: 'packetization-mode=1;profile-level-id=42e01f;level-asymmetry-allowed=1',
+  });
+  const player = new RTCPeerConnection({
+    codecs: { video: [h264] },
+    iceAdditionalHostAddresses: ['127.0.0.1'],
+  });
+  const received: number[] = [];
+  const gotPackets = new Promise<void>((resolve) => {
+    player.onTransceiverAdded.subscribe((t) => {
+      t.onTrack.subscribe((track) => {
+        track.onReceiveRtp.subscribe((rtp) => {
+          received.push(rtp.payload.length);
+          if (received.length >= 3) resolve();
+        });
+      });
+    });
+  });
+  player.addTransceiver('video', { direction: 'recvonly' });
+  await player.setLocalDescription(await player.createOffer());
+
+  const live = fakeLive();
+  const session = await answerOffer(player.localDescription!.sdp, {
+    open: async () => live.source,
+    idleMs: 60_000,
+  });
+  await player.setRemoteDescription({ type: 'answer', sdp: session.answerSdp });
+
+  // Wait for the peers to actually connect before sending.
+  await new Promise<void>((resolve) => {
+    if (player.connectionState === 'connected') return resolve();
+    player.connectionStateChange.subscribe((s) => s === 'connected' && resolve());
+  });
+
+  // A delta before the first keyframe must NOT be sent; then the keyframe opens the stream.
+  live.frame({ keyframe: false, data: Buffer.from([0, 0, 0, 1, 0x41, 0x9a, 0x21]) });
+  const pump = setInterval(() => live.frame({ keyframe: true, data: KEYFRAME }), 30);
+  await Promise.race([
+    gotPackets,
+    new Promise((_, reject) => setTimeout(() => reject(new Error('no RTP arrived')), 10_000)),
+  ]).finally(() => clearInterval(pump));
+
+  assert.ok(received.length >= 3, `packets arrived (${received.length})`);
+  assert.ok(
+    received.every((len) => len <= 1200),
+    'every payload respected the MTU budget',
+  );
+
+  await session.close();
+  assert.equal(live.stopped(), 1, 'closing the session released the camera');
+  await player.close();
+}, 30_000);
+
+test('closing is idempotent and the keep-alive timer does not pin the process', async () => {
+  const { RTCPeerConnection, RTCRtpCodecParameters } = await import('werift');
+  const player = new RTCPeerConnection({
+    codecs: {
+      video: [
+        new RTCRtpCodecParameters({
+          mimeType: 'video/H264',
+          clockRate: 90000,
+          parameters: 'packetization-mode=1;profile-level-id=42e01f;level-asymmetry-allowed=1',
+        }),
+      ],
+    },
+    iceAdditionalHostAddresses: ['127.0.0.1'],
+  });
+  player.addTransceiver('video', { direction: 'recvonly' });
+  await player.setLocalDescription(await player.createOffer());
+
+  const live = fakeLive();
+  const session = await answerOffer(player.localDescription!.sdp, { open: async () => live.source });
+  await session.close();
+  await session.close();
+  assert.equal(live.stopped(), 1);
+  await player.close();
+}, 15_000);

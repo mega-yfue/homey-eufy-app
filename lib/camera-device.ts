@@ -30,6 +30,7 @@
 import type { Device as EufyDevice } from '@mega-yfue/eufy-sdk';
 import { EufyDeviceBase } from './device-base.js';
 import { openLiveMux } from './live-mux.js';
+import { answerOffer, type WebrtcSession } from './webrtc-video.js';
 import type { CameraSource } from './media-server.js';
 import { isCloud } from './platform.js';
 import { generateCredentials, grabStill, redactUrl, type RtspCredentials } from './rtsp.js';
@@ -47,10 +48,19 @@ interface VideoHandle {
 interface ManagerVideos {
   createVideoHLS(): Promise<VideoHandle>;
   createVideoRTSP?(): Promise<VideoHandle>;
+  createVideoWebRTC?(): Promise<WebrtcVideoHandle>;
+}
+
+/** `createVideoWebRTC`'s handle: the offer comes FROM the phone, this app answers and streams. */
+interface WebrtcVideoHandle {
+  registerOfferListener(
+    listener: (data: { offerSdp: string }) => Promise<{ answerSdp: string; streamId?: string }>,
+  ): void;
+  registerKeepAliveListener?(listener: (data: { streamId?: string }) => Promise<void> | void): void;
 }
 
 /** Where this camera's live video comes from, once one has been registered. */
-type VideoPath = 'rtsp' | 'hls';
+type VideoPath = 'webrtc' | 'rtsp' | 'hls';
 
 /** The store key holding this camera's RTSP credentials. Per device, minted once, never logged. */
 const RTSP_STORE_KEY = 'rtspCredentials';
@@ -231,6 +241,7 @@ export class EufyCameraDevice extends EufyDeviceBase {
       return;
     }
 
+    if (await this.setupWebrtcVideo(videos)) return;
     if (await this.setupRtspVideo(videos)) return;
 
     if (this.eufyApp.rtspOnly) {
@@ -296,6 +307,57 @@ export class EufyCameraDevice extends EufyDeviceBase {
       // Not remembered as a no: a station that was unreachable this once may answer next time, and a
       // permanent `false` would be a worse mistake than probing again.
       this.log('could not prove RTSP; staying on HLS', err);
+    }
+  }
+
+  /** WebRTC sessions in flight, by the streamId handed back to Homey. */
+  private readonly webrtcSessions = new Map<string, WebrtcSession>();
+
+  /**
+   * Register live video over WebRTC — the preferred path wherever Homey offers it.
+   *
+   * Homey's player sends an SDP OFFER when the user opens the tile; this app answers it with a
+   * werift peer and pushes the camera's NALUs as RTP. No muxer, no playlist polling, no fragment
+   * window: frames are forwarded as they arrive and retained nowhere, and latency is RTP-across-a-
+   * LAN rather than a three-segment live playlist. werift is pure TypeScript, which is what lets a
+   * platform that will not exec a binary terminate DTLS-SRTP at all.
+   *
+   * Returns whether it registered; `false` falls through to RTSP, then HLS.
+   */
+  private async setupWebrtcVideo(videos: ManagerVideos): Promise<boolean> {
+    const camera = this.camera();
+    if (!videos.createVideoWebRTC || !camera?.live) return false;
+
+    try {
+      const video = await videos.createVideoWebRTC();
+      video.registerOfferListener(async ({ offerSdp }) => {
+        const session = await answerOffer(offerSdp, {
+          open: () => camera.live!(),
+          log: (...args) => this.log(...args),
+          error: (...args) => this.error(...args),
+        });
+        // The session closes ITSELF on peer failure or keep-alive silence; the map must follow, or
+        // it grows by one entry per opened tile for the life of the device.
+        const originalClose = session.close.bind(session);
+        (session as { close: () => Promise<void> }).close = async () => {
+          this.webrtcSessions.delete(streamId);
+          await originalClose();
+        };
+        const streamId = `${this.sn}-${Date.now().toString(36)}`;
+        this.webrtcSessions.set(streamId, session);
+        this.log('[webrtc] answering an offer');
+        return { answerSdp: session.answerSdp, streamId };
+      });
+      video.registerKeepAliveListener?.(({ streamId }) => {
+        if (streamId) this.webrtcSessions.get(streamId)?.keepAlive();
+      });
+      await this.registerVideo(video);
+      this.videoPath = 'webrtc';
+      this.log('live video over WebRTC, streamed by this app');
+      return true;
+    } catch (err) {
+      this.error('could not register WebRTC video; trying the next path', err);
+      return false;
     }
   }
 
@@ -426,15 +488,23 @@ export class EufyCameraDevice extends EufyDeviceBase {
       .setCameraVideo('live', 'Live', video);
   }
 
-  /** Stop publishing when this device goes away — nothing else will. */
+  /** Stop publishing and streaming when this device goes away — nothing else will. */
   override async onDeleted(): Promise<void> {
+    await this.closeVideoSessions();
     await this.publication?.release();
     await super.onDeleted();
   }
 
   override async onUninit(): Promise<void> {
+    await this.closeVideoSessions();
     await this.publication?.release();
     await super.onUninit();
+  }
+
+  private async closeVideoSessions(): Promise<void> {
+    const open = [...this.webrtcSessions.values()];
+    this.webrtcSessions.clear();
+    await Promise.all(open.map((s) => s.close().catch(() => {})));
   }
 
   /** What the media server needs to serve this camera. */

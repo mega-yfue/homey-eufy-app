@@ -25,7 +25,8 @@
     "@mega-yfue/eufy-sdk": "file:../eufy-sdk",
     "broadway-player": "^0.1.1",
     "jmuxer": "^2.1.2",
-    "jpeg-js": "^0.4.4"
+    "jpeg-js": "^0.4.4",
+    "werift": "^0.24.4"
   },
   "devDependencies": {
     "@tsconfig/node22": "^22.0.6",
