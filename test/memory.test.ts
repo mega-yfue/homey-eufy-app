@@ -1,13 +1,24 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { memorySuffix, memoryUnavailable, resetMemoryProbe, rssMb } from '../lib/memory.js';
+import { memory, memorySuffix, memoryUnavailable, resetMemoryProbe, rssMb } from '../lib/memory.js';
 
 test('memory is reported where the platform answers', () => {
   resetMemoryProbe();
   const mb = rssMb();
   assert.equal(typeof mb, 'number');
   assert.ok(mb! > 0);
-  assert.match(memorySuffix(), / — memory \d+ MB/);
+  assert.match(memorySuffix(), / — memory: rss \d+ MB, heap \d+ MB, video \d+ MB/);
+});
+
+test('off-heap bytes are what the reading is for — a Buffer must move `video`', () => {
+  // Every retained video fragment is a Buffer, and a Buffer is invisible in `used_heap_size`. If this
+  // number did not move, the reading would be blind to the one thing that fills a Homey.
+  resetMemoryProbe();
+  const before = memory().externalMb;
+  const held = Buffer.alloc(40 * 1024 * 1024);
+  const after = memory().externalMb;
+  assert.ok(after - before >= 35, `expected ~40 MB, saw ${after - before}`);
+  assert.equal(held.length, 40 * 1024 * 1024); // keep it alive across the reading
 });
 
 test('a platform that cannot report memory yields nothing, and never throws', () => {
@@ -22,8 +33,18 @@ test('a platform that cannot report memory yields nothing, and never throws', ()
       throw Object.assign(new Error('ENOENT: no such file or directory, uv_resident_set_memory'), { code: 'ENOENT' });
     }) as typeof process.memoryUsage;
     assert.equal(rssMb(), undefined);
-    assert.equal(memorySuffix(), '', 'the suffix must be safe to append unconditionally');
     assert.ok(memoryUnavailable());
+    // And it still reports. The first version answered an empty string here, which left the ONE
+    // platform with a memory limit as the one platform with no memory reporting — so an
+    // out-of-memory crash had nothing in the log before it. `v8.getHeapStatistics()` asks V8
+    // in-process and needs no /proc, so these two numbers are available everywhere.
+    const suffix = memorySuffix();
+    assert.doesNotMatch(suffix, /rss/, 'no RSS to report here');
+    assert.match(suffix, / — memory: heap \d+ MB, video \d+ MB/);
+    const reading = memory();
+    assert.equal(reading.rssMb, undefined);
+    assert.equal(typeof reading.heapMb, 'number');
+    assert.equal(typeof reading.externalMb, 'number');
   } finally {
     process.memoryUsage = real;
     resetMemoryProbe();

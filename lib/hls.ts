@@ -30,10 +30,26 @@ export interface HlsWindowOptions {
    * raised automatically when a longer fragment arrives rather than trusted from configuration.
    */
   targetDuration?: number;
+  /**
+   * The most bytes to hold, across all retained fragments.
+   *
+   * The limit that actually bounds memory. `capacity` counts fragments, and a fragment is two seconds
+   * of whatever bitrate the camera picked — so a count is a proxy that fails exactly where it matters,
+   * on the high-bitrate camera that fills a Homey's memory fastest.
+   */
+  maxBytes?: number;
 }
 
 const DEFAULT_CAPACITY = 4;
 const DEFAULT_TARGET_DURATION = 2;
+
+/**
+ * Bytes retained per camera. 6 MB is roughly three seconds of a 2K stream, and with the default
+ * two-camera cap it keeps the retained video under about 12 MB — a share of a Homey's budget that
+ * leaves room for the rest of the app. A camera that exceeds it simply keeps fewer fragments, which
+ * costs a late joiner some history and costs a live viewer nothing.
+ */
+const DEFAULT_MAX_BYTES = 6 * 1024 * 1024;
 
 /**
  * A sliding window of fragments for one camera.
@@ -44,6 +60,7 @@ const DEFAULT_TARGET_DURATION = 2;
  */
 export class HlsWindow {
   private readonly capacity: number;
+  private readonly maxBytes: number;
   private readonly fragments: Fragment[] = [];
   private nextSeq = 0;
   private evicted = 0;
@@ -51,9 +68,19 @@ export class HlsWindow {
   /** The fMP4 initialisation segment. A playlist is not servable until this exists. */
   private initSegment?: Buffer;
 
-  constructor({ capacity = DEFAULT_CAPACITY, targetDuration = DEFAULT_TARGET_DURATION }: HlsWindowOptions = {}) {
+  constructor({
+    capacity = DEFAULT_CAPACITY,
+    targetDuration = DEFAULT_TARGET_DURATION,
+    maxBytes = DEFAULT_MAX_BYTES,
+  }: HlsWindowOptions = {}) {
     this.capacity = Math.max(1, capacity);
+    this.maxBytes = Math.max(1, maxBytes);
     this.targetDurationSeconds = Math.max(1, targetDuration);
+  }
+
+  /** Bytes currently held. Every fragment is a Buffer, so this is off-heap memory. */
+  get bytes(): number {
+    return this.fragments.reduce((total, f) => total + f.data.length, 0);
   }
 
   /** Store the init segment. Replacing it resets the window: old fragments no longer decode. */
@@ -95,7 +122,13 @@ export class HlsWindow {
     this.fragments.push({ seq, data, duration: safeDuration });
     // A player stalls if any fragment exceeds the advertised target, so grow to fit rather than clamp.
     this.targetDurationSeconds = Math.max(this.targetDurationSeconds, Math.ceil(safeDuration));
-    while (this.fragments.length > this.capacity) {
+    // Two limits, because one of them does not bound memory. `capacity` is about HLS — three
+    // fragments is the minimum for a stable live playlist — and says nothing about bytes: a fragment
+    // is two seconds of whatever bitrate the camera chose, and on a 2K camera three of them is a
+    // different number entirely from three on a 1080p one. The byte budget is what actually holds
+    // this process inside a memory limit. One fragment is always kept: a window with none in it
+    // cannot be played at all, which is worse than being briefly over budget.
+    while (this.fragments.length > this.capacity || (this.fragments.length > 1 && this.bytes > this.maxBytes)) {
       this.fragments.shift();
       this.evicted += 1;
     }

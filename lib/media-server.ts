@@ -271,7 +271,7 @@ export class MediaServer {
     const source = this.opts.resolve(sn);
     if (!source) return undefined;
     if (this.sessions.size >= this.opts.maxSessions) {
-      this.reportError(`refusing ${sn}: already streaming ${this.sessions.size} camera(s)`);
+      this.reportError(`refusing ${sn}: already streaming ${this.sessions.size} camera(s)${memorySuffix()}`);
       return undefined;
     }
 
@@ -284,7 +284,15 @@ export class MediaServer {
     try {
       const close = await source.open({
         onInit: (data) => window.setInit(data),
-        onFragment: (data, duration) => void window.append(data, duration),
+        onFragment: (data, duration) => {
+          window.append(data, duration);
+          // Every tenth fragment — roughly twenty seconds — so a session that grows rather than
+          // holding steady is visible in the log BEFORE the platform kills the app for it. The
+          // previous out-of-memory left nothing behind but the crash line.
+          if (window.mediaSequence % 10 === 0) {
+            this.log(`${sn} holding ${Math.round(window.bytes / 1024)} KB in ${window.size} fragments${memorySuffix()}`);
+          }
+        },
         onEnd: () => {
           this.log('stream ended', sn);
           void this.stop(sn);
