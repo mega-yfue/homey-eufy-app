@@ -24,6 +24,7 @@
   "dependencies": {
     "@mega-yfue/eufy-sdk": "file:../eufy-sdk",
     "broadway-player": "^0.1.1",
+    "jmuxer": "^2.1.2",
     "jpeg-js": "^0.4.4"
   },
   "devDependencies": {

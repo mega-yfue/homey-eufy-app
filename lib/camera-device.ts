@@ -29,6 +29,7 @@
 
 import type { Device as EufyDevice } from '@mega-yfue/eufy-sdk';
 import { EufyDeviceBase } from './device-base.js';
+import { openLiveMux } from './live-mux.js';
 import type { CameraSource } from './media-server.js';
 import { isCloud } from './platform.js';
 import { generateCredentials, grabStill, redactUrl, type RtspCredentials } from './rtsp.js';
@@ -444,41 +445,57 @@ export class EufyCameraDevice extends EufyDeviceBase {
   /** What the media server needs to serve this camera. */
   cameraSource(): CameraSource | undefined {
     const camera = this.camera();
-    if (!camera?.recordFragments) return undefined;
+    if (!camera?.recordFragments && !camera?.live) return undefined;
 
     return {
-      open: async ({ onInit, onFragment, onEnd, onError }) => {
-        const handle = camera.recordFragments!();
-        // Drained in the background: the server wants the session open, not the first fragment.
-        void (async () => {
-          try {
-            let first = true;
-            for await (const chunk of handle) {
-              const { data, duration } = chunk as { data?: Buffer; duration?: number };
-              if (!data) continue;
-              if (first) {
-                onInit(data);
-                first = false;
-                continue;
-              }
-              onFragment(data, duration ?? 0);
-            }
-            // Ran to completion: the camera stopped on its own, most often a battery camera whose
-            // stream budget expired. Not a fault, but the session must close rather than serve the
-            // last few fragments over and over.
-            onEnd();
-          } catch (err) {
-            onError(err);
-          }
-        })();
-        return () => {
-          handle.stop?.();
-        };
+      open: async (handlers) => {
+        // jmuxer over the raw live feed, ahead of the SDK's own muxer. Homey fetched that muxer's
+        // fragments and decoded nothing, every time; jmuxer's output has years in the field behind
+        // it via the previous app. The SDK path stays as the fallback for a camera that exposes
+        // fragments but no raw feed. See lib/live-mux.ts.
+        if (camera.live) {
+          this.log('live video muxed in-app (jmuxer)');
+          return openLiveMux(() => camera.live!(), handlers);
+        }
+        return this.openSdkFragments(camera, handlers);
       },
       snapshotStored: camera.snapshotStored ? async () => camera.snapshotStored!() : undefined,
       // `?fresh=1` is someone deliberately asking for a new one, so it still captures — unlike the
       // image producer, which Homey calls whenever it feels like drawing the tile.
       snapshotLive: this.canSnapshot(camera) ? () => this.takeSnapshot() : undefined,
+    };
+  }
+
+  /** The SDK's own fragment feed — the fallback when a camera has no raw live feed. */
+  private async openSdkFragments(
+    camera: CameraActions,
+    { onInit, onFragment, onEnd, onError }: Parameters<CameraSource['open']>[0],
+  ): ReturnType<CameraSource['open']> {
+    const handle = camera.recordFragments!();
+    // Drained in the background: the server wants the session open, not the first fragment.
+    void (async () => {
+      try {
+        let first = true;
+        for await (const chunk of handle) {
+          const { data, duration } = chunk as { data?: Buffer; duration?: number };
+          if (!data) continue;
+          if (first) {
+            onInit(data);
+            first = false;
+            continue;
+          }
+          onFragment(data, duration ?? 0);
+        }
+        // Ran to completion: the camera stopped on its own, most often a battery camera whose
+        // stream budget expired. Not a fault, but the session must close rather than serve the
+        // last few fragments over and over.
+        onEnd();
+      } catch (err) {
+        onError(err);
+      }
+    })();
+    return () => {
+      handle.stop?.();
     };
   }
 }
