@@ -1,6 +1,14 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { capabilitiesFor, customIdFor, resolveRead, shapeOf, STANDARD, WITHHELD } from '../lib/capability-map.js';
+import {
+  capabilitiesFor,
+  capabilityDiff,
+  customIdFor,
+  resolveRead,
+  shapeOf,
+  STANDARD,
+  WITHHELD,
+} from '../lib/capability-map.js';
 
 const read = (property, over = {}) => ({ property, type: 'number', writable: false, ...over });
 
@@ -301,4 +309,33 @@ test('and is still never given to a device', () => {
   };
   const { capabilities } = capabilitiesFor(manifest as never);
   assert.deepEqual(capabilities, []);
+});
+
+test('a latched detection capability settles, rather than looking missing on every refresh', () => {
+  // The regression this pins: `syncCapabilities` compared the wanted set against `bindings`, and a
+  // detection alarm has a capability with NO binding — it is fed by events, not published from a
+  // property. So every refresh saw eleven capabilities "missing", logged a change, and called a
+  // reconcile that correctly found nothing to do. The comparison has to be against what the DEVICE
+  // carries.
+  const manifest = {
+    details: [
+      {
+        capability: 'motion',
+        reads: [],
+        actions: [],
+        events: ['motion', 'petDetection'],
+      },
+    ],
+  };
+  const { capabilities, bindings } = capabilitiesFor(manifest as never);
+  assert.deepEqual(capabilities, ['alarm_motion', 'eufy_detect_pet']);
+  assert.equal(bindings.size, 0);
+
+  // What the device carries once the adds have landed — this is what must compare equal.
+  assert.deepEqual(capabilityDiff(capabilities, capabilities), { add: [], remove: [] });
+  // And what the old comparison did: bindings vs wanted, which never converges.
+  assert.deepEqual(capabilityDiff(bindings.keys(), capabilities), {
+    add: ['alarm_motion', 'eufy_detect_pet'],
+    remove: [],
+  });
 });

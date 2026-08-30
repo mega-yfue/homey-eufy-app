@@ -9,30 +9,13 @@
 
 import Homey from 'homey';
 import type { Device as EufyDevice } from '@mega-yfue/eufy-sdk';
-import { actionArguments, capabilitiesFor, resolveAction, type Binding } from './capability-map.js';
+import { actionArguments, capabilitiesFor, capabilityDiff, resolveAction, type Binding } from './capability-map.js';
 import { reachability, silenceReason } from './availability.js';
 import { AlarmLatch, DEFAULT_CLEAR_SECONDS, DETECTION_ALARM_IDS, clearSecondsFrom } from './detection.js';
 import { personClaimFrom, type PersonClaim } from './faces.js';
 import { anyDetectionIdFor, isDetection, triggerIdFor, type ClientAction } from './flow.js';
 import type { EufyApp } from '../app.js';
 
-/**
- * The diff between what Homey has installed and what the device actually reports.
- *
- * Extracted so it can be tested without a Homey to run against — the reconciliation policy is the
- * part worth getting right, and `addCapability`/`removeCapability` are just how it is applied.
- */
-export function capabilityDiff(
-  current: Iterable<string>,
-  wanted: Iterable<string>,
-): { add: string[]; remove: string[] } {
-  const have = new Set(current);
-  const want = new Set(wanted);
-  return {
-    add: [...want].filter((id) => !have.has(id)),
-    remove: [...have].filter((id) => !want.has(id)),
-  };
-}
 
 export class EufyDeviceBase extends Homey.Device {
   sn!: string;
@@ -233,7 +216,14 @@ export class EufyDeviceBase extends Homey.Device {
   private async syncCapabilities(): Promise<void> {
     if (!this.dev) return;
     const { capabilities } = capabilitiesFor(this.dev.describe());
-    const { add, remove } = capabilityDiff(this.bindings.keys(), capabilities);
+    // Against what the DEVICE has, not against `bindings`. Bindings used to be a fair proxy for the
+    // installed set — every capability had one — and then detection alarms arrived, which have a
+    // capability and deliberately NO binding, because they are fed by events rather than published
+    // from a property. Diffing against bindings therefore reported all eleven of them as missing on
+    // every refresh, forever: this logged "capability set changed", called reconcile, and reconcile —
+    // which diffs against `getCapabilities()` and was right — found nothing to do. Hence a steady
+    // stream of the message with no add ever following it.
+    const { add, remove } = capabilityDiff(this.getCapabilities(), capabilities);
     if (!add.length && !remove.length) return;
     this.log('capability set changed:', { add, remove });
     await this.reconcileCapabilities();

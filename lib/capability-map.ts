@@ -769,3 +769,21 @@ export function capabilitiesFor(manifest: Pick<DeviceManifest, 'details'> | { de
 
   return { capabilities, bindings, skipped };
 }
+
+/**
+ * The diff between what Homey has installed and what the device actually reports.
+ *
+ * Extracted so it can be tested without a Homey to run against — the reconciliation policy is the
+ * part worth getting right, and `addCapability`/`removeCapability` are just how it is applied.
+ */
+export function capabilityDiff(
+  current: Iterable<string>,
+  wanted: Iterable<string>,
+): { add: string[]; remove: string[] } {
+  const have = new Set(current);
+  const want = new Set(wanted);
+  return {
+    add: [...want].filter((id) => !have.has(id)),
+    remove: [...have].filter((id) => !want.has(id)),
+  };
+}
