@@ -15,7 +15,7 @@ import { MediaServer, type CameraSource } from './lib/media-server.js';
 import { isCloud } from './lib/platform.js';
 import { CANNOT_EXEC, FfmpegResolver } from './lib/ffmpeg.js';
 import { FaceRoster } from './lib/faces.js';
-import { rssMb } from './lib/memory.js';
+import { memory, memorySuffix } from './lib/memory.js';
 import { fetchRegions } from './lib/region.js';
 
 /** What the media server needs of a paired device. Implemented only by the camera tiles. */
@@ -97,7 +97,9 @@ export class EufyApp extends Homey.App {
     await this.startMedia();
     this.cacheCountryList().catch((err: unknown) => this.error('[app] country list', err));
     this.registerWidgets();
-    this.log('Eufy app initialised');
+    // The zero point. Every later reading is only meaningful against what the app costs before a
+    // camera has streamed anything.
+    this.log(`Eufy app initialised${memorySuffix()}`);
   }
 
   /**
@@ -112,13 +114,14 @@ export class EufyApp extends Homey.App {
   private memoryHighWater = 0;
 
   private noteMemory(): void {
-    const mb = rssMb();
-    // Not every platform reports it — Homey Pro's app container has no `/proc` entry for libuv to
-    // read, so asking throws rather than answering. A diagnostic that can take the app down is worse
-    // than no diagnostic; `rssMb` answers `undefined` there and asks only once.
-    if (mb === undefined || mb < this.memoryHighWater + MEMORY_STEP_MB) return;
-    this.memoryHighWater = mb;
-    this.log(`[app] memory ${mb} MB`);
+    // Heap PLUS off-heap, because the off-heap half is the video and is the half that moves. RSS
+    // would be the better single number, but Homey's app container has no `/proc` entry for libuv to
+    // read it from — see lib/memory.ts. These two come from V8 in-process and are always available.
+    const { heapMb, externalMb, rssMb } = memory();
+    const total = heapMb + externalMb;
+    if (total < this.memoryHighWater + MEMORY_STEP_MB) return;
+    this.memoryHighWater = total;
+    this.log(`[app] memory high-water ${total} MB (heap ${heapMb}, video ${externalMb}${rssMb === undefined ? '' : `, rss ${rssMb}`})`);
   }
 
   /**

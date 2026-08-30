@@ -90,6 +90,8 @@ const DEFAULT_MAX_SESSIONS = 2;
 
 interface Session {
   window: HlsWindow;
+  /** Fragments this session has received. Drives the periodic memory line; see `openOrTouch`. */
+  fragments: number;
   close: () => Promise<void> | void;
   lastRequestAt: number;
   /**
@@ -278,7 +280,7 @@ export class MediaServer {
     const window = new HlsWindow({ capacity: this.opts.capacity });
     // Registered BEFORE opening so a concurrent request cannot open the same camera twice, and so
     // the cap counts an in-flight open.
-    const session: Session = { window, close: () => {}, lastRequestAt: Date.now() };
+    const session: Session = { window, close: () => {}, lastRequestAt: Date.now(), fragments: 0 };
     this.sessions.set(sn, session);
 
     try {
@@ -289,8 +291,16 @@ export class MediaServer {
           // Every tenth fragment — roughly twenty seconds — so a session that grows rather than
           // holding steady is visible in the log BEFORE the platform kills the app for it. The
           // previous out-of-memory left nothing behind but the crash line.
-          if (window.mediaSequence % 10 === 0) {
-            this.log(`${sn} holding ${Math.round(window.bytes / 1024)} KB in ${window.size} fragments${memorySuffix()}`);
+          //
+          // Counted here rather than off `mediaSequence`, which counts fragments EVICTED: that is 0
+          // until the window first fills, so `% 10` would fire on every one of the first few and
+          // then go quiet for twenty seconds — noisiest exactly where the least is happening.
+          session.fragments += 1;
+          if (session.fragments % 10 === 0) {
+            this.log(
+              `${sn} #${session.fragments}: holding ${Math.round(window.bytes / 1024)} KB` +
+                ` in ${window.size} fragments${memorySuffix()}`,
+            );
           }
         },
         onEnd: () => {
