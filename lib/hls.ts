@@ -141,18 +141,41 @@ export class HlsWindow {
   }
 
   /**
+   * One SERVABLE segment by sequence number: the init segment prepended to the fragment.
+   *
+   * Self-initialising, so a segment decodes on its own wherever the player starts reading — which is
+   * what makes the separate `init.mp4` fetch optional instead of load-bearing. Homey's player was
+   * observed skipping that fetch entirely: playlist, then media, never the init — and a `moof` with
+   * no `moov` in front of it has no codec config, so it decoded to nothing.
+   *
+   * Concatenated at SERVE time and not retained: the init is one or two KB against a quarter-MB
+   * fragment, and holding pre-joined copies would double the window's memory for bytes a Buffer
+   * concat produces in microseconds. A demuxer reading a sequence of these sees `ftyp`+`moov` again
+   * at each segment boundary and skips the duplicates — that is normal fMP4 handling.
+   */
+  segment(seq: number): Buffer | undefined {
+    const fragment = this.get(seq);
+    if (!fragment) return undefined;
+    return this.initSegment ? Buffer.concat([this.initSegment, fragment.data]) : fragment.data;
+  }
+
+  /**
    * The live media playlist.
    *
    * No `#EXT-X-ENDLIST`: the stream is live and open-ended, and adding one tells the player it has
    * reached the end and to stop polling.
    */
   playlist(basePath: string): string {
+    // No `#EXT-X-MAP`. The segments this window serves are SELF-INITIALISING — see {@link get} — so
+    // the playlist must not point at a separate init: a compliant player would prepend it and hand
+    // its demuxer two copies of `ftyp`+`moov` per segment. This is not a stylistic choice: Homey's
+    // player was observed fetching the playlist and a media segment and never `init.mp4`, and an fMP4
+    // fragment without its `moov` carries no codec config — undecodable, a black tile, no error.
     const lines = [
       '#EXTM3U',
       '#EXT-X-VERSION:7',
       `#EXT-X-TARGETDURATION:${this.targetDurationSeconds}`,
       `#EXT-X-MEDIA-SEQUENCE:${this.mediaSequence}`,
-      `#EXT-X-MAP:URI="${basePath}/init.mp4"`,
     ];
     for (const f of this.fragments) {
       lines.push(`#EXTINF:${f.duration.toFixed(3)},`);

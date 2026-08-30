@@ -19,6 +19,7 @@
  * heap by nothing.
  */
 
+import { readFileSync } from 'node:fs';
 import { getHeapStatistics } from 'node:v8';
 
 /** A reading, and where it came from — the two sources are not the same measurement. */
@@ -31,8 +32,8 @@ export interface Memory {
   externalMb: number;
 }
 
-/** `undefined` until asked, then whether the platform reports RSS at all. */
-let rssAvailable: boolean | undefined;
+/** Which way RSS can be read here — settled on first use, so no path throws on every reading. */
+let rssSource: 'uv' | 'statm' | 'none' | undefined;
 
 const mb = (bytes: number): number => Math.round(bytes / 1024 / 1024);
 
@@ -46,13 +47,48 @@ export function memory(): Memory {
     externalMb: mb(heap.external_memory ?? 0),
   };
 
-  if (rssAvailable === false) return reading;
-  try {
-    reading.rssMb = mb(process.memoryUsage().rss);
-    rssAvailable = true;
-  } catch {
-    rssAvailable = false;
+  if (rssSource === 'none') return reading;
+
+  if (rssSource === 'statm') {
+    try {
+      const pages = Number(readFileSync('/proc/self/statm', 'utf8').split(' ')[1]);
+      if (Number.isFinite(pages) && pages > 0) reading.rssMb = mb(pages * 4096);
+      return reading;
+    } catch {
+      rssSource = 'none';
+      return reading;
+    }
   }
+
+  if (rssSource === undefined || rssSource === 'uv') {
+    try {
+      reading.rssMb = mb(process.memoryUsage().rss);
+      rssSource = 'uv';
+      return reading;
+    } catch {
+      if (rssSource === 'uv') {
+        // It worked before and stopped — treat as gone rather than probing on every reading.
+        rssSource = 'none';
+        return reading;
+      }
+    }
+  }
+
+  // libuv's call failed, but that only proves ITS path is missing. The platform killed this app at a
+  // measured heap+external of ~35 MB against a 120 MB limit, so most of what the limit counts is
+  // invisible to V8 — and RSS is the only number that would show it. `/proc/self/statm` is the same
+  // fact from the same kernel, read as a file: field 2 is resident pages.
+  try {
+    const pages = Number(readFileSync('/proc/self/statm', 'utf8').split(' ')[1]);
+    if (Number.isFinite(pages) && pages > 0) {
+      reading.rssMb = mb(pages * 4096);
+      rssSource = 'statm';
+      return reading;
+    }
+  } catch {
+    /* genuinely unavailable */
+  }
+  rssSource = 'none';
   return reading;
 }
 
@@ -76,10 +112,10 @@ export function memorySuffix(): string {
 
 /** Whether the platform has told us it cannot report RSS. Only meaningful after a call. */
 export function memoryUnavailable(): boolean {
-  return rssAvailable === false;
+  return rssSource === 'none';
 }
 
 /** Reset the cached answer. Tests only. */
 export function resetMemoryProbe(): void {
-  rssAvailable = undefined;
+  rssSource = undefined;
 }

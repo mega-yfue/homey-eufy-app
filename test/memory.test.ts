@@ -21,30 +21,30 @@ test('off-heap bytes are what the reading is for — a Buffer must move `video`'
   assert.equal(held.length, 40 * 1024 * 1024); // keep it alive across the reading
 });
 
-test('a platform that cannot report memory yields nothing, and never throws', () => {
-  // Homey Pro throws `ENOENT: uv_resident_set_memory` — libuv reads RSS out of the process's own
-  // /proc entry and the app container has none. An unguarded call there is not a missing number, it
-  // is an exception on whatever path asked: it took a media session down mid-open and then killed
-  // the app from a timer.
+test('losing libuv RSS falls back to /proc, which is the Homey case, and never throws', () => {
+  // Homey Pro throws `ENOENT: uv_resident_set_memory` from process.memoryUsage(). The app crashed at
+  // a MEASURED heap+external of ~35 MB against a 120 MB platform limit, so most of what that limit
+  // counts is invisible to V8 — RSS is the only number that would show it, and giving up on the
+  // first failed API is what left the crash unexplained. `/proc/self/statm` is the same fact read as
+  // a file.
   const real = process.memoryUsage;
   resetMemoryProbe();
   try {
     process.memoryUsage = (() => {
       throw Object.assign(new Error('ENOENT: no such file or directory, uv_resident_set_memory'), { code: 'ENOENT' });
     }) as typeof process.memoryUsage;
-    assert.equal(rssMb(), undefined);
-    assert.ok(memoryUnavailable());
-    // And it still reports. The first version answered an empty string here, which left the ONE
-    // platform with a memory limit as the one platform with no memory reporting — so an
-    // out-of-memory crash had nothing in the log before it. `v8.getHeapStatistics()` asks V8
-    // in-process and needs no /proc, so these two numbers are available everywhere.
-    const suffix = memorySuffix();
-    assert.doesNotMatch(suffix, /rss/, 'no RSS to report here');
-    assert.match(suffix, / — memory: heap \d+ MB, video \d+ MB/);
+
     const reading = memory();
-    assert.equal(reading.rssMb, undefined);
+    // Never throws either way; whether RSS is present depends on the host having /proc.
     assert.equal(typeof reading.heapMb, 'number');
     assert.equal(typeof reading.externalMb, 'number');
+    if (reading.rssMb !== undefined) {
+      assert.ok(reading.rssMb > 0, 'the /proc fallback read a real number');
+      assert.match(memorySuffix(), / — memory: rss \d+ MB, heap \d+ MB, video \d+ MB/);
+    } else {
+      assert.ok(memoryUnavailable());
+      assert.match(memorySuffix(), / — memory: heap \d+ MB, video \d+ MB/);
+    }
   } finally {
     process.memoryUsage = real;
     resetMemoryProbe();

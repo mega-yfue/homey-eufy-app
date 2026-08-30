@@ -145,11 +145,13 @@ test('once primed, the playlist and its segments are served', async () => {
     assert.equal(playlist.status, 200);
     assert.equal(playlist.headers.get('content-type'), 'application/vnd.apple.mpegurl');
     const body = await playlist.text();
-    assert.match(body, /#EXT-X-MAP:URI="\/live\/CAM1\/init\.mp4"/);
+    // Self-contained: no EXT-X-MAP (Homey's player never fetches a separate init), and each media
+    // segment carries its own init so it decodes wherever the player starts reading.
+    assert.doesNotMatch(body, /EXT-X-MAP/);
     assert.match(body, /\/live\/CAM1\/0\.m4s/);
 
-    assert.equal(await (await fetch(`${base}/live/CAM1/init.mp4`)).text(), 'init');
-    assert.equal(await (await fetch(`${base}/live/CAM1/0.m4s`)).text(), 'frag');
+    assert.equal(await (await fetch(`${base}/live/CAM1/init.mp4`)).text(), 'init', 'still served if asked');
+    assert.equal(await (await fetch(`${base}/live/CAM1/0.m4s`)).text(), 'initfrag');
   });
 });
 
@@ -432,7 +434,7 @@ test('a playlist request is held until the camera produces something', async () 
       assert.ok(waited >= 350, `answered in ${waited}ms — it did not wait`);
       const playlist = await res.text();
       assert.match(playlist, /#EXTM3U/);
-      assert.match(playlist, /#EXT-X-MAP:URI="\/live\/CAM1\/init\.mp4"/);
+      assert.doesNotMatch(playlist, /EXT-X-MAP/);
       assert.match(playlist, /\/live\/CAM1\/0\.m4s/);
     },
     { readyTimeoutMs: 3000 },

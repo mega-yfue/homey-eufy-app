@@ -312,7 +312,9 @@ export class MediaServer {
       return void res.end(body);
     }
 
-    const body = route.kind === 'init' ? session.window.init : session.window.get(route.seq)?.data;
+    // `segment()` is init + fragment — self-initialising, because Homey's player never fetches
+    // `/init.mp4` (kept served anyway, for any player that does ask).
+    const body = route.kind === 'init' ? session.window.init : session.window.segment(route.seq);
     if (!body) {
       // Worth reporting rather than a bare 404: a player asking for a segment the window has already
       // evicted is falling behind, and that is a different fault from one that never started.

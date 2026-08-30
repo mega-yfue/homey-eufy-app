@@ -41,18 +41,26 @@ test('EXT-X-MEDIA-SEQUENCE counts fragments evicted, not appended', () => {
   assert.equal(w.mediaSequence, 2);
 });
 
-test('the playlist points at the init segment and every retained fragment', () => {
+test('the playlist is self-contained: no EXT-X-MAP, and segments carry their own init', () => {
   const w = new HlsWindow({ capacity: 3 });
-  w.setInit(Buffer.from('init'));
-  w.append(frag(0), 2);
-  w.append(frag(1), 2);
-  const m3u8 = w.playlist('/live/CAM');
+  w.setInit(Buffer.from('INIT'));
+  w.append(Buffer.from('FRAG0'), 2);
+  w.append(Buffer.from('FRAG1'), 2);
 
-  assert.match(m3u8, /^#EXTM3U\n/);
-  assert.match(m3u8, /#EXT-X-VERSION:7/);
-  assert.match(m3u8, /#EXT-X-MAP:URI="\/live\/CAM\/init\.mp4"/);
+  const m3u8 = w.playlist('/live/CAM');
+  // No EXT-X-MAP on purpose. Homey's player was observed fetching the playlist and a media segment
+  // and never the init — so the init cannot be a separate, load-bearing fetch. And since segments
+  // now carry it themselves, pointing at it as well would hand a compliant player two copies.
+  assert.doesNotMatch(m3u8, /EXT-X-MAP/);
   assert.match(m3u8, /\/live\/CAM\/0\.m4s/);
   assert.match(m3u8, /\/live\/CAM\/1\.m4s/);
+
+  // Every served segment decodes on its own: init first, then the fragment.
+  assert.equal(w.segment(0)!.toString(), 'INITFRAG0');
+  assert.equal(w.segment(1)!.toString(), 'INITFRAG1');
+  // The raw fragment is still what the window STORES — the join happens at serve time, not in memory.
+  assert.equal(w.get(0)!.data.toString(), 'FRAG0');
+  assert.equal(w.segment(99), undefined);
 });
 
 test('a live playlist never carries EXT-X-ENDLIST', () => {
