@@ -68,12 +68,33 @@ export async function answerOffer(offerSdp: string, opts: WebrtcSessionOptions):
     rtcpFeedback: [{ type: 'nack' }, { type: 'nack', parameter: 'pli' }, { type: 'goog-remb' }],
     parameters: 'packetization-mode=1;profile-level-id=42e01f;level-asymmetry-allowed=1',
   });
+  // Opus is configured even though nothing is SENT on it. A phone's offer carries an audio m-line
+  // (talkback) and a datachannel beside the video, and werift refuses the WHOLE offer if any m-line
+  // has no matching codec — "negotiate codecs failed", which the tile renders as "stream
+  // unavailable". Reproduced exactly with a phone-shaped offer; audio media can ride it later.
+  const opus = new RTCRtpCodecParameters({
+    mimeType: 'audio/opus',
+    clockRate: 48_000,
+    channels: 2,
+  });
 
-  const pc = new RTCPeerConnection({ codecs: { video: [h264] } });
+  const pc = new RTCPeerConnection({ codecs: { video: [h264], audio: [opus] } });
   const track = new MediaStreamTrack({ kind: 'video' });
   pc.addTrack(track);
 
-  await pc.setRemoteDescription({ type: 'offer', sdp: offerSdp });
+  try {
+    await pc.setRemoteDescription({ type: 'offer', sdp: offerSdp });
+  } catch (err) {
+    // The one line that turns "stream unavailable" into a diagnosis: what the offer asked for.
+    const mLines = [...offerSdp.matchAll(/^m=(\S+)/gm)].map((m) => m[1]).join(', ');
+    opts.error?.(`[webrtc] could not negotiate the offer (m-lines: ${mLines})`, err);
+    try {
+      await pc.close();
+    } catch {
+      /* already down */
+    }
+    throw err;
+  }
   await pc.setLocalDescription(await pc.createAnswer());
   // werift resolves setLocalDescription once ICE gathering is done, so the SDP is complete here —
   // no trickle round-trip exists in Homey's exchange, the answer has to carry the candidates.

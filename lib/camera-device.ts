@@ -331,10 +331,15 @@ export class EufyCameraDevice extends EufyDeviceBase {
     try {
       const video = await videos.createVideoWebRTC();
       video.registerOfferListener(async ({ offerSdp }) => {
+        // Failures are logged HERE as well as thrown: Homey renders a rejected offer as a bare
+        // "stream unavailable", and without this line the log showed nothing at all.
         const session = await answerOffer(offerSdp, {
           open: () => camera.live!(),
           log: (...args) => this.log(...args),
           error: (...args) => this.error(...args),
+        }).catch((err: unknown) => {
+          this.error('[webrtc] offer failed', err);
+          throw err;
         });
         // The session closes ITSELF on peer failure or keep-alive silence; the map must follow, or
         // it grows by one entry per opened tile for the life of the device.

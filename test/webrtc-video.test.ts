@@ -36,10 +36,16 @@ test('a real offer is answered, and the camera frames arrive as RTP at the other
     rtcpFeedback: [{ type: 'nack' }, { type: 'nack', parameter: 'pli' }],
     parameters: 'packetization-mode=1;profile-level-id=42e01f;level-asymmetry-allowed=1',
   });
+  // Phone-shaped, not minimal: a real offer carries several video codecs, an audio m-line for
+  // talkback, and a datachannel. A video-only answerer failed this exact shape with "negotiate
+  // codecs failed", which the tile renders as "stream unavailable".
+  const vp8 = new RTCRtpCodecParameters({ mimeType: 'video/VP8', clockRate: 90000 });
+  const opus = new RTCRtpCodecParameters({ mimeType: 'audio/opus', clockRate: 48000, channels: 2 });
   const player = new RTCPeerConnection({
-    codecs: { video: [h264] },
+    codecs: { video: [vp8, h264], audio: [opus] },
     iceAdditionalHostAddresses: ['127.0.0.1'],
   });
+  player.createDataChannel('control');
   const received: number[] = [];
   const gotPackets = new Promise<void>((resolve) => {
     player.onTransceiverAdded.subscribe((t) => {
@@ -52,6 +58,7 @@ test('a real offer is answered, and the camera frames arrive as RTP at the other
     });
   });
   player.addTransceiver('video', { direction: 'recvonly' });
+  player.addTransceiver('audio', { direction: 'sendrecv' });
   await player.setLocalDescription(await player.createOffer());
 
   const live = fakeLive();
@@ -59,6 +66,7 @@ test('a real offer is answered, and the camera frames arrive as RTP at the other
     open: async () => live.source,
     idleMs: 60_000,
   });
+  assert.match(session.answerSdp, /m=audio/, 'the audio m-line is answered, not dropped');
   await player.setRemoteDescription({ type: 'answer', sdp: session.answerSdp });
 
   // Wait for the peers to actually connect before sending.
