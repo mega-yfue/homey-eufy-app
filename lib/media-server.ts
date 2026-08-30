@@ -113,6 +113,14 @@ interface Session {
   openedAt: number;
   /** Whether a playlist has been served yet — the moment a stream becomes watchable. */
   served?: boolean;
+  /**
+   * Route kinds already logged for this session.
+   *
+   * A live player asks for a segment every couple of seconds, so logging each one would bury the log.
+   * Logging the FIRST of each kind answers the question that matters — did the player come back for
+   * the media after reading the playlist, or did it read the playlist and stop?
+   */
+  seen: Set<string>;
   close: () => Promise<void> | void;
   lastRequestAt: number;
   /**
@@ -177,6 +185,8 @@ export class MediaServer {
   private readonly sessions = new Map<string, Session>();
   private server?: Server;
   private sweeper?: ReturnType<typeof setInterval>;
+  /** How many unrouted requests have been reported. See the note in `handle`. */
+  private unrouted = 0;
 
   constructor(options: MediaServerOptions) {
     this.opts = {
@@ -238,7 +248,17 @@ export class MediaServer {
 
   private async handle(req: IncomingMessage, res: ServerResponse): Promise<void> {
     const route = parseRoute(new URL(req.url ?? '/', 'http://localhost').pathname, this.opts.token);
-    if (!route) return void res.writeHead(404).end();
+    if (!route) {
+      // Bounded, because an unrouted path is also what a LAN scanner produces and this must not
+      // become a log flood. The first few are the valuable ones: if a player asks for something this
+      // server does not serve — a different playlist name, a byte-range, a key — that is invisible
+      // otherwise, and reads from the outside as "no video" with nothing to explain it.
+      if (this.unrouted < 5) {
+        this.unrouted += 1;
+        this.reportError(`no route for ${req.method ?? 'GET'} ${req.url ?? '/'}`);
+      }
+      return void res.writeHead(404).end();
+    }
 
     if (route.kind === 'health') {
       res.writeHead(200, { 'content-type': 'application/json' });
@@ -286,8 +306,10 @@ export class MediaServer {
         session.served = true;
         this.log(`serving ${route.sn} after ${Math.round((Date.now() - session.openedAt) / 100) / 10}s`);
       }
+      const body = session.window.playlist(`${this.pathPrefix}/live/${route.sn}`);
+      this.first(session, 'playlist', `${route.sn}: playlist served, ${session.window.size} segment(s)`);
       res.writeHead(200, { 'content-type': 'application/vnd.apple.mpegurl', 'cache-control': 'no-store' });
-      return void res.end(session.window.playlist(`${this.pathPrefix}/live/${route.sn}`));
+      return void res.end(body);
     }
 
     const body = route.kind === 'init' ? session.window.init : session.window.get(route.seq)?.data;
@@ -297,8 +319,20 @@ export class MediaServer {
       this.reportError(`${route.sn}: no ${route.kind === 'init' ? 'init segment' : `segment ${route.seq}`} to serve`);
       return void res.writeHead(404).end();
     }
+    this.first(
+      session,
+      route.kind,
+      `${route.sn}: ${route.kind === 'init' ? 'init segment' : 'first media segment'} served, ${body.length} bytes`,
+    );
     res.writeHead(200, { 'content-type': 'video/mp4', 'cache-control': 'no-store' });
     res.end(body);
+  }
+
+  /** Log the first time a session serves each kind of thing. See {@link Session.seen}. */
+  private first(session: Session, kind: string, message: string): void {
+    if (session.seen.has(kind)) return;
+    session.seen.add(kind);
+    this.log(message);
   }
 
   /**
@@ -317,6 +351,28 @@ export class MediaServer {
       if (Date.now() >= deadline) return false;
       await new Promise((resolve) => setTimeout(resolve, READY_POLL_MS));
     }
+  }
+
+  /**
+   * Reopen a camera whose feed ended while someone was still watching.
+   *
+   * The session and its window are kept, so the playlist a player is already reading stays valid and
+   * its sequence numbers keep climbing. Only the feed underneath is replaced.
+   */
+  private async restart(sn: string, session: Session): Promise<void> {
+    if (session.stopped || this.sessions.get(sn) !== session) return;
+    const source = this.opts.resolve(sn);
+    if (!source) return void this.stop(sn);
+
+    // Release the old feed FIRST: the SDK holds a recording per open, and reopening without closing
+    // is how one camera ends up with two of them.
+    const previous = session.close;
+    session.close = () => {};
+    await this.release(sn, previous);
+
+    if (session.stopped || this.sessions.get(sn) !== session) return;
+    if (await this.attach(sn, session, source)) this.log('restarted', sn + memorySuffix());
+    else this.reportError(`${sn}: could not restart after the camera stopped`);
   }
 
   /** Mark a session as still wanted. Returns it, or `undefined` when there is none. */
@@ -338,18 +394,31 @@ export class MediaServer {
       return undefined;
     }
 
-    const window = new HlsWindow({ capacity: this.opts.capacity });
     // Registered BEFORE opening so a concurrent request cannot open the same camera twice, and so
     // the cap counts an in-flight open.
     const session: Session = {
-      window,
+      window: new HlsWindow({ capacity: this.opts.capacity }),
       close: () => {},
       lastRequestAt: Date.now(),
       openedAt: Date.now(),
       fragments: 0,
+      seen: new Set<string>(),
     };
     this.sessions.set(sn, session);
 
+    if (!(await this.attach(sn, session, source))) return undefined;
+    this.log('opened', sn + memorySuffix());
+    return session;
+  }
+
+  /**
+   * Point a session at a fresh feed from the camera.
+   *
+   * Separate from {@link openOrTouch} because a restart needs exactly this and nothing else: the
+   * session, its window and its sequence numbers survive, only the feed underneath is replaced.
+   */
+  private async attach(sn: string, session: Session, source: CameraSource): Promise<boolean> {
+    const { window } = session;
     try {
       const close = await source.open({
         onInit: (data) => window.setInit(data),
@@ -371,8 +440,17 @@ export class MediaServer {
           }
         },
         onEnd: () => {
-          this.log('stream ended', sn);
-          void this.stop(sn);
+          // The camera stopped on its own — most often a battery camera whose stream budget expired,
+          // measured at around fifty seconds. That is NOT the viewer leaving, so tearing the session
+          // down is the wrong response: a player still asking gets nothing more, and from the outside
+          // the picture freezes and never comes back.
+          //
+          // If someone is still watching, open it again. The window survives, so `mediaSequence`
+          // keeps climbing and the playlist a player is already reading stays valid across the gap.
+          const watching = Date.now() - session.lastRequestAt < this.opts.idleMs;
+          this.log(`stream ended ${sn}${watching ? ' — still being watched, restarting' : ''}`);
+          if (watching) void this.restart(sn, session);
+          else void this.stop(sn);
         },
         onError: (err) => {
           this.reportError('stream', sn, err);
@@ -390,22 +468,17 @@ export class MediaServer {
       // "too many frames" looks like from outside.
       if (session.stopped || this.sessions.get(sn) !== session) {
         await this.release(sn, close);
-        return undefined;
+        return false;
       }
-
-      this.log('opened', sn + memorySuffix());
-      return session;
+      return true;
     } catch (err) {
       // `session.close` is the real closer if `open` had already returned one, and the placeholder if
       // it had not — so this releases a camera that opened and then failed on something after it.
-      // The alternative is what a broken diagnostic caused on real hardware: the throw came AFTER the
-      // camera was streaming, the session was dropped from the map, and the recording ran on with
-      // nobody left to stop it.
       const close = session.close;
       this.sessions.delete(sn);
       this.reportError('could not open', sn, err);
       await this.release(sn, close);
-      return undefined;
+      return false;
     }
   }
 

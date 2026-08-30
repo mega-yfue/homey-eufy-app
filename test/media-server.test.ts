@@ -292,20 +292,54 @@ test('health reports which cameras are streaming', async () => {
   });
 });
 
-test('a feed that ends on its own closes the session rather than serving stale segments', async () => {
-  // A battery camera's stream budget expiring is the common case: not an error, but no fragment is
-  // coming either, so the playlist must stop being served instead of repeating the last few.
+test('a feed that ends while someone is watching is restarted, not torn down', async () => {
+  // A battery camera's stream budget expires at around fifty seconds. That is the camera stopping,
+  // not the viewer leaving — so closing the session freezes the picture for someone who is still
+  // asking, and it never comes back.
   const cam = fakeCamera();
   await withServer(() => cam.source, async (base, server) => {
     await fetch(`${base}/live/CAM1/index.m3u8`);
     cam.prime();
-    assert.equal((await fetch(`${base}/live/CAM1/index.m3u8`)).status, 200);
+    const before = await (await fetch(`${base}/live/CAM1/index.m3u8`)).text();
+    assert.match(before, /#EXT-X-MEDIA-SEQUENCE:0/);
 
     cam.finish();
-    await new Promise((r) => setImmediate(r));
-    assert.equal(server.activeSessions, 0);
-    assert.equal(cam.state.closes, 1, 'the camera was released without waiting for the idle sweep');
+    await new Promise((r) => setTimeout(r, 60));
+
+    assert.equal(server.activeSessions, 1, 'still streaming for the viewer who is still there');
+    assert.equal(cam.state.closes, 1, 'the old feed was released before the new one opened');
+    assert.equal(cam.state.opens, 2, 'and a fresh feed was opened');
+
+    // The window survived, so the playlist a player is already reading stays valid. What proves it
+    // is that fragment numbers keep CLIMBING: a fresh window would start over at 0.m4s, and a player
+    // that had already read segment 0 would either replay it or skip. (`MEDIA-SEQUENCE` staying 0 is
+    // right here — it counts fragments evicted, and none have been.)
+    cam.prime();
+    const after = await (await fetch(`${base}/live/CAM1/index.m3u8`)).text();
+    assert.match(before, /\/live\/CAM1\/0\.m4s/);
+    assert.match(after, /\/live\/CAM1\/1\.m4s/, 'the restarted feed continued the sequence');
   });
+});
+
+test('a feed that ends after the viewer left is closed', async () => {
+  const cam = fakeCamera();
+  await withServer(
+    () => cam.source,
+    async (base, server) => {
+      await fetch(`${base}/live/CAM1/index.m3u8`);
+      cam.prime();
+
+      // Nobody has asked for longer than the idle window, so the camera stopping is the end of it.
+      await new Promise((r) => setTimeout(r, 60));
+      cam.finish();
+      await new Promise((r) => setTimeout(r, 20));
+
+      assert.equal(server.activeSessions, 0);
+      assert.equal(cam.state.opens, 1, 'not restarted for a viewer who is gone');
+      assert.equal(cam.state.closes, 1, 'released without waiting for the idle sweep');
+    },
+    { idleMs: 50 },
+  );
 });
 
 // ── a session stopped while it is still opening ──
