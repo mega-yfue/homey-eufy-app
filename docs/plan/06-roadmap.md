@@ -163,6 +163,17 @@ With both blockers cleared, Phases 3 and 4 are independent of each other and can
 order once Phase 2 lands. The only external dependency left is publishing SDK `0.1.0`, which gates
 Phase 6 (a published Homey app cannot depend on a git branch), not development.
 
+## Open work for the SDK
+
+Three things this app cannot fix in this repo, each written up so someone can pick it up without the
+context that produced it. All land in `eufy-sdk`; the briefs live here because the evidence does.
+
+| Brief | What it unlocks | State |
+| --- | --- | --- |
+| [`cmd-snapshot.md`](../investigations/cmd-snapshot.md) | A camera-side JPEG — deletes the bundled `ffmpeg` binaries, the `PATH` dependency and the Homey Cloud snapshot gap in one go | Open question; needs a capture |
+| [`nas-test-stream.md`](../investigations/nas-test-stream.md) | A device-reported RTSP URL — deletes this app's candidate-path list and the `DESCRIBE` probe behind it | Open question; needs a capture |
+| [`scoped-p2p-warm.md`](../investigations/scoped-p2p-warm.md) | Stops dialling stations nobody paired, and stops re-dialling ones that never answer | Understood; needs a decision, not a capture |
+
 ## Risks
 
 | Risk | Mitigation |

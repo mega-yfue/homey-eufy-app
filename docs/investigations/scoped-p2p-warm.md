@@ -1,13 +1,22 @@
-# Don't dial stations nobody asked for
+# Don't dial stations nobody asked for, and don't re-dial ones that never answer
 
 **Where the work lands:** [`eufy-sdk`](https://github.com/mega-yfue/eufy-sdk). Unlike the other two
-briefs here, this is not an open question — the behaviour is understood and the fix is a small option.
-What it needs is a decision, not a capture.
+briefs here, neither of these is an open question — the behaviour is understood and both fixes are
+small. What they need is a decision, not a capture.
 
 **Reported from a real account:** standalone cameras that are on the eufy account, not added to Homey,
-and currently switched off. The app dials them at every login.
+and currently switched off. The app dials them at every login, and every attempt runs to its timeout.
+
+Two changes come out of that, independent, either useful alone:
+
+| | Stops | |
+| --- | --- | --- |
+| **1** | dialling stations the host does not want | a `warmStations` predicate |
+| **2** | re-dialling stations that never answer | a per-station backoff window |
 
 ---
+
+# Change 1 — warm only the stations the host wants
 
 ## What happens today
 
@@ -40,7 +49,7 @@ consequences, in order of how much they cost:
 
 So there is no host-side fix. Hence this brief.
 
-## The change
+## The option
 
 One option, consulted where the warm set is built:
 
@@ -80,13 +89,63 @@ warmStations: (stationSn) => this.registry.ownsDeviceUnder(stationSn),
 
 Which is a roster lookup (`EufyDevice.stationSn`) intersected with the host's own paired set.
 
-## Worth deciding at the same time
+---
 
-Whether a station that failed to warm should be retried on the next login at all, or backed off. A
-switched-off device is not a transient failure — it is off until someone turns it on — and dialling it
-every login is the same cost repeated. That is a separate change from this one, and possibly a better
-one for the reported case, but it does not remove the need for the predicate: an unpaired device that
-IS on gets dialled successfully today, and should not be.
+# Change 2 — back off a station that will not answer
+
+Independent of the predicate, and for the reported case possibly the more valuable of the two: the
+predicate stops dialling devices the host does not want, while this stops re-dialling devices that are
+not there.
+
+Neither replaces the other. A switched-off device the host DOES want is still worth one attempt — it
+may be back. An unpaired device that IS powered warms successfully today, so no backoff ever triggers
+on it, and only the predicate keeps it out.
+
+## Why every login is the wrong cadence
+
+A warm failure is not a transient fault. A station that did not answer is switched off, unplugged or
+off the network, and it stays that way until a person changes something — minutes to months. Retrying
+on a schedule the SDK picked (every login, every re-login) spends a full connect timeout on each,
+learns nothing new, and delays the stations that would have answered, since the warm set starts
+together.
+
+## The shape
+
+Per station, in the same place the warm set is built:
+
+```
+attempt 1 fails  → do not retry for  1 min
+attempt 2 fails  → 5 min
+attempt 3 fails  → 15 min
+attempt 4+       → 60 min (the cap)
+```
+
+Held in memory, not persisted: a process restart is a reasonable moment to believe the world may have
+changed, and persisting it would mean a station stayed shunned across an update that was meant to fix
+it.
+
+Four properties; the first and the last are what keep it safe:
+
+- **The window is consulted only for the SPECULATIVE warm.** An on-demand open — a command, a stream,
+  an event pre-warm — ignores it completely and dials immediately. Backoff must never be the reason a
+  user's tap does nothing; the worst it may cost is a pre-warm.
+- **Success resets it**, to nothing, not to the previous step.
+- **Evidence that the device is back resets it too, immediately.** The SDK already has an account-wide
+  push socket and MQTT; a signal from a station that is being backed off is proof it is reachable, and
+  the next warm should not wait out a 60-minute window it has just disproved. This is the detail that
+  turns "backed off" from a penalty into an inference.
+- **A warm the predicate declined is not a failure.** It never entered the set, so it has no attempt
+  count and no window — otherwise unpairing a device would leave it shunned for an hour after it was
+  paired again.
+
+## What it should report
+
+`p2pConnect` / `p2pClose` already track sessions coming and going. A station being SKIPPED is neither,
+and it is exactly what a host needs to explain a device that feels slow to wake — so it is worth an
+event, or at minimum a logged reason carrying the station and the remaining window. Without one, the
+difference between "backed off" and "the SDK forgot about it" is invisible from outside.
+
+---
 
 ## Rules that apply to whatever you write down
 
