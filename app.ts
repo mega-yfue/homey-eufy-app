@@ -371,7 +371,41 @@ export class EufyApp extends Homey.App {
       this.error('[app] waiting for realtime failed; continuing', err);
     }
     await this.reconnectDevices();
+    await this.reportWarmScope();
     this.startRefreshLoop();
+  }
+
+  /**
+   * Say how many stations the SDK dialled that nothing here needs.
+   *
+   * `autoRealtime` warms P2P for every WIRED station on the ACCOUNT — a standalone mains camera is
+   * its own station, so one that was never paired, or is switched off, is dialled at every login and
+   * runs to its timeout. There is no way to narrow that from here: `autoRealtime` is all-or-nothing
+   * and the bring-up methods behind it are private, so turning it off would lose push and MQTT too.
+   * See docs/investigations/scoped-p2p-warm.md for the SDK option that would fix it.
+   *
+   * Until then this at least says how much it costs on this account. COUNTS, not serials: a log line
+   * gets pasted into an issue, and a serial does not belong in one.
+   */
+  private async reportWarmScope(): Promise<void> {
+    const eufy = this.client;
+    if (!eufy) return;
+    try {
+      const warmed = [...eufy.getP2pSessions().keys()];
+      if (warmed.length === 0) return;
+
+      const devices = await eufy.getDevices();
+      const wanted = new Set(
+        devices.filter((d) => this.registry.get(d.sn)).map((d) => d.stationSn ?? d.sn),
+      );
+      const spare = warmed.filter((sn) => !wanted.has(sn)).length;
+      this.log(
+        `[app] P2P warmed ${warmed.length} station(s)` +
+          (spare ? `; ${spare} of them own no device paired here` : ''),
+      );
+    } catch (err) {
+      this.error('[app] could not report the P2P warm scope', err);
+    }
   }
 
   /**
