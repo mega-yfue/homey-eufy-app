@@ -219,3 +219,29 @@ test('a non-SDP offer fails with one honest error, not two crashes deep', async 
     /not an SDP/,
   );
 });
+
+test('the cadence clock turns bursty arrivals into smooth timestamps', async () => {
+  const { CadenceClock } = await import('../lib/webrtc-video.js');
+  const clock = new CadenceClock(15);
+  // The camera's true cadence is 15 fps, but P2P delivers three frames at once every 200 ms — the
+  // exact arrival pattern that, stamped directly, renders as burst-freeze-burst stutter.
+  const outputs: number[] = [];
+  for (let burst = 0; burst < 50; burst += 1) {
+    const at = burst * 200;
+    outputs.push(clock.at(at), clock.at(at + 1), clock.at(at + 2));
+  }
+  // After warmup, consecutive media times step by roughly one real frame interval (66.7 ms) — never
+  // by the ~0 ms the arrivals within a burst show.
+  const settled = outputs.slice(30);
+  for (let i = 1; i < settled.length; i += 1) {
+    const step = settled[i] - settled[i - 1];
+    assert.ok(step > 25 && step < 140, `smooth steps, got ${step.toFixed(1)} ms`);
+  }
+  // And the clock stays anchored: media time cannot drift away from wall time into growing latency.
+  const lastArrival = 49 * 200 + 2;
+  assert.ok(Math.abs(outputs[outputs.length - 1] - lastArrival) < 400, 'anchored to wall clock');
+
+  // A stream pause is a restart, not something to smooth: the clock snaps.
+  const resumed = clock.at(lastArrival + 30_000);
+  assert.equal(resumed, lastArrival + 30_000);
+});

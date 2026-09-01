@@ -62,6 +62,56 @@ const DEFAULT_IDLE_MS = 45_000;
 /** 90 kHz is the RTP clock every H.264 profile uses. */
 const RTP_CLOCK = 90_000;
 
+/**
+ * Synthesises a smooth media clock for frames whose transport carries no timestamp.
+ *
+ * The camera's P2P delivery is BURSTY — several access units land almost at once, then a gap — and
+ * eufy's wire format has no PTS to recover the capture cadence from. Stamping frames with their
+ * arrival time therefore passes the transport's jitter straight into the RTP timestamps, and the
+ * player renders exactly what the timestamps say: a burst of frames at nearly the same instant,
+ * then a freeze. Watched on hardware, that is stutter.
+ *
+ * So the clock ticks at the stream's own cadence instead: an EWMA over arrival intervals (bursts
+ * and stalls clamped out) recovers the frame rate, each frame advances the media clock by one tick,
+ * and a slow correction re-anchors it to wall clock so the estimate can never drift into growing
+ * latency — with a hard snap for gross gaps (a paused stream), because a second of drift is a
+ * restart, not something to smooth.
+ */
+export class CadenceClock {
+  private tickMs: number;
+  private mediaMs?: number;
+  private lastArrivalMs?: number;
+
+  constructor(nominalFps = 15) {
+    this.tickMs = 1000 / nominalFps;
+  }
+
+  /** The estimated frame interval, ms. Exposed for the stats line. */
+  get intervalMs(): number {
+    return this.tickMs;
+  }
+
+  /** Media time in ms for a frame arriving `arrivalMs` after the stream started. */
+  at(arrivalMs: number): number {
+    if (this.lastArrivalMs !== undefined) {
+      const delta = arrivalMs - this.lastArrivalMs;
+      // Inside a burst delta is ~0 and across a stall it is huge; neither says anything about the
+      // capture cadence, so neither reaches the estimate.
+      if (delta >= 1 && delta <= 500) this.tickMs += (delta - this.tickMs) * 0.05;
+    }
+    this.lastArrivalMs = arrivalMs;
+    if (this.mediaMs === undefined) {
+      this.mediaMs = arrivalMs;
+    } else {
+      this.mediaMs += this.tickMs;
+      const drift = arrivalMs - this.mediaMs;
+      if (Math.abs(drift) > 1000) this.mediaMs = arrivalMs;
+      else this.mediaMs += drift * 0.05;
+    }
+    return this.mediaMs;
+  }
+}
+
 /** One live WebRTC session: a peer, a camera pull, and the pump between them. */
 export interface WebrtcSession {
   readonly answerSdp: string;
@@ -146,6 +196,40 @@ export async function answerOffer(offerSdp: string, opts: WebrtcSessionOptions):
   const ssrc = Math.floor(Math.random() * 0xffffffff) >>> 0;
   const startedAt = Date.now();
   let sawKeyframe = false;
+  const clock = new CadenceClock();
+
+  // Packets leave through a paced queue, not in one synchronous blast. A 2K keyframe fragments
+  // into 100–200 packets; fired back-to-back they are exactly the burst a phone's WiFi drops, and
+  // recovery cannot be counted on — werift's retransmission cache is a hardcoded 128-packet ring,
+  // so the front of a large keyframe is already evicted by its own tail when the NACK for it
+  // arrives. Sixteen packets (~19 KB) every couple of milliseconds spreads the largest keyframe
+  // over ~25 ms, comfortably inside a frame interval.
+  const PACE_CHUNK = 16;
+  const PACE_GAP_MS = 2;
+  /** Past this the link is not draining; frames are dropped whole (below), never mid-frame. */
+  const QUEUE_LIMIT = 1024;
+  const sendQueue: InstanceType<typeof RtpPacket>[] = [];
+  let pumping = false;
+  let queuePeak = 0;
+  const pump = (): void => {
+    if (closed) {
+      sendQueue.length = 0;
+      pumping = false;
+      return;
+    }
+    for (let i = 0; i < PACE_CHUNK && sendQueue.length > 0; i += 1) {
+      try {
+        track.writeRtp(sendQueue.shift()!);
+      } catch (err) {
+        opts.error?.('[webrtc] writeRtp', err);
+      }
+    }
+    if (sendQueue.length > 0) setTimeout(pump, PACE_GAP_MS);
+    else pumping = false;
+  };
+
+  let framesSent = 0;
+  let framesDropped = 0;
 
   const sendFrame = (frame: LiveFrame): void => {
     // Nothing before the first keyframe decodes, and sending it anyway makes some players wait for
@@ -154,7 +238,15 @@ export async function answerOffer(offerSdp: string, opts: WebrtcSessionOptions):
       if (!frame.keyframe) return;
       sawKeyframe = true;
     }
-    const timestamp = (Math.round(((Date.now() - startedAt) / 1000) * RTP_CLOCK) >>> 0) % 0x100000000;
+    if (sendQueue.length >= QUEUE_LIMIT) {
+      // The link is behind by seconds of video. Sending harder cannot help; drop whole frames and
+      // resynchronise at the next keyframe, which is the only frame a decoder can rejoin at.
+      sendQueue.length = 0;
+      sawKeyframe = false;
+      framesDropped += 1;
+      return;
+    }
+    const timestamp = (Math.round(clock.at(Date.now() - startedAt) * (RTP_CLOCK / 1000)) >>> 0) % 0x100000000;
     for (const { payload, last } of packetize(frame.data)) {
       const header = new RtpHeader({
         version: 2,
@@ -165,13 +257,30 @@ export async function answerOffer(offerSdp: string, opts: WebrtcSessionOptions):
         ssrc,
       });
       seq = (seq + 1) & 0xffff;
-      try {
-        track.writeRtp(new RtpPacket(header, payload));
-      } catch (err) {
-        opts.error?.('[webrtc] writeRtp', err);
-      }
+      sendQueue.push(new RtpPacket(header, payload));
+    }
+    framesSent += 1;
+    queuePeak = Math.max(queuePeak, sendQueue.length);
+    if (!pumping) {
+      pumping = true;
+      pump();
     }
   };
+
+  // One line every 30 s while streaming: enough to read cadence and congestion off a device log
+  // without narrating every frame.
+  const stats = setInterval(() => {
+    if (framesSent === 0 && framesDropped === 0) return;
+    const fps = (framesSent / 30).toFixed(1);
+    const dropped = framesDropped > 0 ? `, dropped ${framesDropped} frame(s) to congestion` : '';
+    opts.log?.(
+      `[webrtc] streaming at ${fps} fps (interval ~${clock.intervalMs.toFixed(0)} ms, queue peak ${queuePeak} pkts${dropped})${memorySuffix()}`,
+    );
+    framesSent = 0;
+    framesDropped = 0;
+    queuePeak = 0;
+  }, 30_000);
+  stats.unref?.();
 
   stream.on('video', sendFrame);
   stream.on('error', (err) => opts.error?.('[webrtc] live stream', err));
@@ -182,6 +291,8 @@ export async function answerOffer(offerSdp: string, opts: WebrtcSessionOptions):
     if (closed) return;
     closed = true;
     clearInterval(sweeper);
+    clearInterval(stats);
+    sendQueue.length = 0;
     try {
       stream.stop();
     } catch {
