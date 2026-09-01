@@ -166,9 +166,8 @@ Phase 6 (a published Homey app cannot depend on a git branch), not development.
 ## Open work outside this repo
 
 Things this app cannot fix by itself, each written up so someone can pick it up without the context
-that produced it. Most land in `eufy-sdk`; `malloc-arenas.md` lands in the platform (Athom), with
-the experiment already staged in this app's `env.json`. The briefs live here because the evidence
-does.
+that produced it. Most land in `eufy-sdk`; `malloc-arenas.md` lands in the platform (Athom) — the in-app experiment
+already ruled out every lever this app holds. The briefs live here because the evidence does.
 
 | Brief | What it unlocks | State |
 | --- | --- | --- |
@@ -176,7 +175,7 @@ does.
 | [`nas-test-stream.md`](../investigations/nas-test-stream.md) | A device-reported RTSP URL — deletes this app's candidate-path list and the `DESCRIBE` probe behind it | Open question; needs a capture |
 | [`scoped-p2p-warm.md`](../investigations/scoped-p2p-warm.md) | Stops dialling stations nobody paired, and stops re-dialling ones that never answer | Understood; needs a decision, not a capture |
 | [`sdk-import-cost.md`](../investigations/sdk-import-cost.md) | Takes ~37 MB of barrel-import RSS out of every consumer's baseline — the app idles at ~120 MB against a platform memory limit | Measured; needs lazy corners or a slim entry |
-| [`malloc-arenas.md`](../investigations/malloc-arenas.md) | If the 20–33 MB RSS steps are glibc arenas, `MALLOC_ARENA_MAX=2` caps them — the experiment is staged in `env.json`, the init log shows whether the value reached the process | Experiment deployed; needs a profiler before/after |
+| [`malloc-arenas.md`](../investigations/malloc-arenas.md) | If the 20–33 MB RSS steps are glibc arenas, `MALLOC_ARENA_MAX=2` in the app-host spawn environment caps them — proven unreachable from inside an app (`env.json` never touches `process.env`) | Experiment run; the ask now sits with Athom |
 
 ## Risks
 

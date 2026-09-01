@@ -99,8 +99,8 @@ export class EufyApp extends Homey.App {
     this.registerWidgets();
     // The zero point. Every later reading is only meaningful against what the app costs before a
     // camera has streamed anything.
-    // Whether the malloc-arena experiment reached glibc — see docs/investigations/malloc-arenas.md.
-    // Present-but-ineffective means the env landed after process start; absent means never injected.
+    // Tripwire for docs/investigations/malloc-arenas.md: prints "unset" today because Homey's
+    // env.json never reaches process.env — a value here means the platform started injecting one.
     this.log(
       `Eufy app initialised${memorySuffix()} — MALLOC_ARENA_MAX=${process.env.MALLOC_ARENA_MAX ?? 'unset'}`,
     );
