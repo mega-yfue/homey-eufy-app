@@ -173,6 +173,7 @@ context that produced it. All land in `eufy-sdk`; the briefs live here because t
 | [`cmd-snapshot.md`](../investigations/cmd-snapshot.md) | A camera-side JPEG — deletes the bundled `ffmpeg` binaries, the `PATH` dependency and the Homey Cloud snapshot gap in one go | Open question; needs a capture |
 | [`nas-test-stream.md`](../investigations/nas-test-stream.md) | A device-reported RTSP URL — deletes this app's candidate-path list and the `DESCRIBE` probe behind it | Open question; needs a capture |
 | [`scoped-p2p-warm.md`](../investigations/scoped-p2p-warm.md) | Stops dialling stations nobody paired, and stops re-dialling ones that never answer | Understood; needs a decision, not a capture |
+| [`sdk-import-cost.md`](../investigations/sdk-import-cost.md) | Takes ~37 MB of barrel-import RSS out of every consumer's baseline — the app idles at ~120 MB against a platform memory limit | Measured; needs lazy corners or a slim entry |
 
 ## Risks
 

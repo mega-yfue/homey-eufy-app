@@ -16,6 +16,7 @@
  * cost N encryptions of the same frames, not N camera sessions.
  */
 
+import { memorySuffix } from './memory.js';
 import type { LiveFrame, LiveSource } from './snapshot.js';
 
 /** Pull the SDP out of whatever shape the platform hands the listener. `v=0` opens every SDP. */
@@ -183,7 +184,7 @@ export async function answerOffer(offerSdp: string, opts: WebrtcSessionOptions):
     } catch {
       /* likewise */
     }
-    opts.log?.('[webrtc] session closed');
+    opts.log?.(`[webrtc] session closed${memorySuffix()}`);
   };
 
   const idleMs = opts.idleMs ?? DEFAULT_IDLE_MS;
@@ -194,7 +195,7 @@ export async function answerOffer(offerSdp: string, opts: WebrtcSessionOptions):
 
   // The peer knows when the player is gone faster than the keep-alive does.
   pc.connectionStateChange.subscribe((state) => {
-    opts.log?.(`[webrtc] connection ${state}`);
+    opts.log?.(`[webrtc] connection ${state}${memorySuffix()}`);
     if (state === 'failed' || state === 'closed' || state === 'disconnected') void close();
   });
 
