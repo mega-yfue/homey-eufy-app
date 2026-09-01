@@ -123,6 +123,77 @@ test('closing is idempotent and the keep-alive timer does not pin the process', 
   await player.close();
 }, 15_000);
 
+test('a connected session outlives idleMs without a single keep-alive', async () => {
+  // The hardware failure this pins: Homey never delivered keep-alive events, so an idle timer fed
+  // only by them closed every WATCHED stream at exactly idleMs + one sweep (60.0 s on the dot in
+  // the logs). A connected peer is its own liveness signal; the idle reaper must not touch it.
+  const { RTCPeerConnection, RTCRtpCodecParameters } = await import('werift');
+  const player = new RTCPeerConnection({
+    codecs: {
+      video: [
+        new RTCRtpCodecParameters({
+          mimeType: 'video/H264',
+          clockRate: 90000,
+          parameters: 'packetization-mode=1;profile-level-id=42e01f;level-asymmetry-allowed=1',
+        }),
+      ],
+    },
+    iceAdditionalHostAddresses: ['127.0.0.1'],
+  });
+  player.addTransceiver('video', { direction: 'recvonly' });
+  await player.setLocalDescription(await player.createOffer());
+
+  const live = fakeLive();
+  const session = await answerOffer(player.localDescription!.sdp, {
+    open: async () => live.source,
+    idleMs: 1200, // sweep every second; three sweeps land inside the wait below
+  });
+  await player.setRemoteDescription({ type: 'answer', sdp: session.answerSdp });
+  await new Promise<void>((resolve) => {
+    if (player.connectionState === 'connected') return resolve();
+    player.connectionStateChange.subscribe((s) => s === 'connected' && resolve());
+  });
+
+  await new Promise((r) => setTimeout(r, 3500));
+  assert.equal(session.closed, false, 'a connected session must not be idle-reaped');
+
+  await session.close();
+  assert.equal(session.closed, true);
+  assert.equal(live.stopped(), 1);
+  await player.close();
+}, 30_000);
+
+test('a session that never connects is reaped at idleMs', async () => {
+  const { RTCPeerConnection, RTCRtpCodecParameters } = await import('werift');
+  const player = new RTCPeerConnection({
+    codecs: {
+      video: [
+        new RTCRtpCodecParameters({
+          mimeType: 'video/H264',
+          clockRate: 90000,
+          parameters: 'packetization-mode=1;profile-level-id=42e01f;level-asymmetry-allowed=1',
+        }),
+      ],
+    },
+    iceAdditionalHostAddresses: ['127.0.0.1'],
+  });
+  player.addTransceiver('video', { direction: 'recvonly' });
+  await player.setLocalDescription(await player.createOffer());
+
+  const live = fakeLive();
+  // The answer is never applied at the player: the peer stays connecting forever, which is the
+  // phone-walked-away-mid-handshake case the reaper exists for.
+  const session = await answerOffer(player.localDescription!.sdp, {
+    open: async () => live.source,
+    idleMs: 1200,
+  });
+  const deadline = Date.now() + 10_000;
+  while (!session.closed && Date.now() < deadline) await new Promise((r) => setTimeout(r, 100));
+  assert.equal(session.closed, true, 'an unconnected session must reap itself');
+  assert.equal(live.stopped(), 1, 'the reap released the camera');
+  await player.close();
+}, 15_000);
+
 test('the SDP is extracted from whichever shape the platform hands over', async () => {
   const { extractSdp } = await import('../lib/webrtc-video.js');
   const sdp = 'v=0\r\no=- 0 0 IN IP4 0.0.0.0\r\nm=video 9 UDP/TLS/RTP/SAVPF 96\r\n';

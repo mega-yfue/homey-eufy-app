@@ -48,9 +48,11 @@ export interface WebrtcSessionOptions {
   log?(...args: unknown[]): void;
   error?(...args: unknown[]): void;
   /**
-   * Tear the session down when the player has not confirmed liveness for this long. Homey's
-   * keep-alive listener is the confirmation; without this, a phone that vanished mid-stream would
-   * hold the camera open forever — the same lesson the HLS idle sweep encodes.
+   * Tear the session down when nothing has confirmed liveness for this long. A CONNECTED peer
+   * confirms itself — DTLS-SRTP only stands while both ends hold it up — so this only reaps
+   * sessions that never finished connecting or lost their disconnect event. It must NOT depend on
+   * Homey's keep-alive listener: on hardware those events never arrived, and an idle timer fed
+   * only by them executed every watched stream at exactly idleMs + one sweep.
    */
   idleMs?: number;
 }
@@ -63,6 +65,8 @@ const RTP_CLOCK = 90_000;
 /** One live WebRTC session: a peer, a camera pull, and the pump between them. */
 export interface WebrtcSession {
   readonly answerSdp: string;
+  /** Whether the session has torn itself down (peer failure, idle reap, or an explicit close). */
+  readonly closed: boolean;
   /** Homey's keep-alive arrived — the player is still there. */
   keepAlive(): void;
   close(): Promise<void>;
@@ -106,12 +110,16 @@ export async function answerOffer(offerSdp: string, opts: WebrtcSessionOptions):
   const pc = new RTCPeerConnection({ codecs: { video: [h264], audio: [opus] } });
   const track = new MediaStreamTrack({ kind: 'video' });
   pc.addTrack(track);
-  // An audio track is added even though no audio RTP is ever written. Without one, werift REJECTS
-  // the phone's audio m-line — port 0 — while still listing its mid in `a=group:BUNDLE`, and Chrome
-  // refuses the whole answer over exactly that contradiction: "The m= section with mid='1' should be
-  // rejected". With the track, the section is answered `sendonly` on a real port and carries
-  // silence; camera audio can ride it later.
-  pc.addTrack(new MediaStreamTrack({ kind: 'audio' }));
+  // An audio track is added — but ONLY when the offer carries an audio m-line — even though no
+  // audio RTP is ever written. Without one, werift REJECTS the phone's audio m-line — port 0 —
+  // while still listing its mid in `a=group:BUNDLE`, and Chrome refuses the whole answer over
+  // exactly that contradiction: "The m= section with mid='1' should be rejected". With the track,
+  // the section is answered `sendonly` on a real port and carries silence; camera audio can ride
+  // it later. The offer check matters just as much: against an offer with NO audio m-line the
+  // track is an orphan whose transport can never connect, and werift then aggregates the whole
+  // peer's connectionState to `failed` while video flows regardless — which would make the
+  // connected-peer liveness check below read a healthy session as dead.
+  if (/^m=audio /m.test(offerSdp)) pc.addTrack(new MediaStreamTrack({ kind: 'audio' }));
 
   try {
     await pc.setRemoteDescription({ type: 'offer', sdp: offerSdp });
@@ -189,6 +197,15 @@ export async function answerOffer(offerSdp: string, opts: WebrtcSessionOptions):
 
   const idleMs = opts.idleMs ?? DEFAULT_IDLE_MS;
   const sweeper = setInterval(() => {
+    // A connected peer IS the liveness signal: the phone's ICE consent checks keep the connection
+    // up only while the player exists, and connectionStateChange below catches its departure. The
+    // idle clock therefore only runs against sessions that are not (or no longer) connected —
+    // hardware proved Homey's keep-alive events cannot be relied on to feed it (none ever arrived,
+    // and every watched stream died at exactly idleMs + one sweep).
+    if (pc.connectionState === 'connected') {
+      lastAliveAt = Date.now();
+      return;
+    }
     if (Date.now() - lastAliveAt >= idleMs) void close();
   }, Math.max(1000, Math.floor(idleMs / 3)));
   sweeper.unref?.();
@@ -201,6 +218,9 @@ export async function answerOffer(offerSdp: string, opts: WebrtcSessionOptions):
 
   return {
     answerSdp,
+    get closed() {
+      return closed;
+    },
     keepAlive: () => {
       lastAliveAt = Date.now();
     },

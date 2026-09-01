@@ -363,7 +363,20 @@ export class EufyCameraDevice extends EufyDeviceBase {
         this.log('[webrtc] answering an offer');
         return { answerSdp: session.answerSdp, streamId };
       });
+      // Keep-alives are a BONUS signal, never the lifeline: on hardware none ever arrived, and a
+      // session whose idle timer depended on them died at exactly idleMs + one sweep while the
+      // user was watching. Liveness comes from the peer connection itself (see webrtc-video.ts);
+      // this listener only settles, once, whether the platform sends these events at all.
+      let sawKeepAlive = false;
+      if (!video.registerKeepAliveListener) {
+        this.log('[webrtc] this platform exposes no keep-alive listener; peer state is the liveness signal');
+      }
       video.registerKeepAliveListener?.((data) => {
+        if (!sawKeepAlive) {
+          sawKeepAlive = true;
+          const keys = data && typeof data === 'object' ? Object.keys(data).join(', ') : typeof data;
+          this.log(`[webrtc] first keep-alive arrived (keys: ${keys})`);
+        }
         const streamId = (data as { streamId?: unknown } | undefined)?.streamId;
         if (typeof streamId === 'string') this.webrtcSessions.get(streamId)?.keepAlive();
         // No streamId? Keep every session for this camera alive rather than letting the right one
