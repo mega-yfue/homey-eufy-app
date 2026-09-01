@@ -30,7 +30,7 @@
 import type { Device as EufyDevice } from '@mega-yfue/eufy-sdk';
 import { EufyDeviceBase } from './device-base.js';
 import { openLiveMux } from './live-mux.js';
-import { answerOffer, type WebrtcSession } from './webrtc-video.js';
+import { answerOffer, extractSdp, type WebrtcSession } from './webrtc-video.js';
 import type { CameraSource } from './media-server.js';
 import { isCloud } from './platform.js';
 import { generateCredentials, grabStill, redactUrl, type RtspCredentials } from './rtsp.js';
@@ -53,11 +53,10 @@ interface ManagerVideos {
 
 /** `createVideoWebRTC`'s handle: the offer comes FROM the phone, this app answers and streams. */
 interface WebrtcVideoHandle {
-  registerOfferListener(
-    listener: (data: { offerSdp: string }) => Promise<{ answerSdp: string; streamId?: string }>,
-  ): void;
-  registerKeepAliveListener?(listener: (data: { streamId?: string }) => Promise<void> | void): void;
+  registerOfferListener(listener: (data: unknown) => Promise<{ answerSdp: string; streamId?: string }>): void;
+  registerKeepAliveListener?(listener: (data: unknown) => Promise<void> | void): void;
 }
+
 
 /** Where this camera's live video comes from, once one has been registered. */
 type VideoPath = 'webrtc' | 'rtsp' | 'hls';
@@ -330,7 +329,18 @@ export class EufyCameraDevice extends EufyDeviceBase {
 
     try {
       const video = await videos.createVideoWebRTC();
-      video.registerOfferListener(async ({ offerSdp }) => {
+      video.registerOfferListener(async (data) => {
+        // The payload shape is not documented and the first guess was wrong on hardware: the
+        // listener got a payload without `offerSdp` and the failure surfaced two errors deep. So the
+        // SDP is EXTRACTED rather than destructured — every plausible key, or the payload itself
+        // when it is the string — and a shape with none of them logs its keys, which is the one
+        // thing the next log needs to carry to settle the real shape.
+        const offerSdp = extractSdp(data);
+        if (!offerSdp) {
+          const keys = data && typeof data === 'object' ? Object.keys(data).join(', ') : typeof data;
+          this.error(`[webrtc] offer payload carried no SDP (keys: ${keys})`);
+          throw new Error(this.homey.__('error.action_unavailable'));
+        }
         // Failures are logged HERE as well as thrown: Homey renders a rejected offer as a bare
         // "stream unavailable", and without this line the log showed nothing at all.
         const session = await answerOffer(offerSdp, {
@@ -353,8 +363,12 @@ export class EufyCameraDevice extends EufyDeviceBase {
         this.log('[webrtc] answering an offer');
         return { answerSdp: session.answerSdp, streamId };
       });
-      video.registerKeepAliveListener?.(({ streamId }) => {
-        if (streamId) this.webrtcSessions.get(streamId)?.keepAlive();
+      video.registerKeepAliveListener?.((data) => {
+        const streamId = (data as { streamId?: unknown } | undefined)?.streamId;
+        if (typeof streamId === 'string') this.webrtcSessions.get(streamId)?.keepAlive();
+        // No streamId? Keep every session for this camera alive rather than letting the right one
+        // idle out because the payload shape differed.
+        else for (const session of this.webrtcSessions.values()) session.keepAlive();
       });
       await this.registerVideo(video);
       this.videoPath = 'webrtc';

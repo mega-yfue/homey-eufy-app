@@ -118,3 +118,29 @@ test('closing is idempotent and the keep-alive timer does not pin the process', 
   assert.equal(live.stopped(), 1);
   await player.close();
 }, 15_000);
+
+test('the SDP is extracted from whichever shape the platform hands over', async () => {
+  const { extractSdp } = await import('../lib/webrtc-video.js');
+  const sdp = 'v=0\r\no=- 0 0 IN IP4 0.0.0.0\r\nm=video 9 UDP/TLS/RTP/SAVPF 96\r\n';
+  // Every shape seen in the wild or plausible from the docs; the hardware run proved the first
+  // guess ({ offerSdp }) is not what at least one firmware sends.
+  assert.equal(extractSdp({ offerSdp: sdp }), sdp);
+  assert.equal(extractSdp({ offer: sdp }), sdp);
+  assert.equal(extractSdp({ sdp }), sdp);
+  assert.equal(extractSdp({ offer: { sdp, type: 'offer' } }), sdp);
+  assert.equal(extractSdp(sdp), sdp);
+  // And the honest misses: no SDP is a clear undefined, never a crash.
+  assert.equal(extractSdp(undefined), undefined);
+  assert.equal(extractSdp({}), undefined);
+  assert.equal(extractSdp({ offerSdp: 42 }), undefined);
+  assert.equal(extractSdp('not an sdp'), undefined);
+});
+
+test('a non-SDP offer fails with one honest error, not two crashes deep', async () => {
+  await assert.rejects(
+    // The hardware failure mode: undefined reached answerOffer, setRemoteDescription threw on it,
+    // and the m-lines diagnostic then crashed on the same undefined.
+    answerOffer(undefined as unknown as string, { open: async () => fakeLive().source }),
+    /not an SDP/,
+  );
+});

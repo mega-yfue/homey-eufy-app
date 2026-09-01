@@ -18,6 +18,23 @@
 
 import type { LiveFrame, LiveSource } from './snapshot.js';
 
+/** Pull the SDP out of whatever shape the platform hands the listener. `v=0` opens every SDP. */
+export function extractSdp(data: unknown): string | undefined {
+  if (typeof data === 'string') return data.startsWith('v=0') ? data : undefined;
+  if (!data || typeof data !== 'object') return undefined;
+  const record = data as Record<string, unknown>;
+  for (const key of ['offerSdp', 'offer', 'sdp']) {
+    const value = record[key];
+    if (typeof value === 'string' && value.startsWith('v=0')) return value;
+    // One level of nesting covers `{ offer: { sdp } }`, the other common shape.
+    if (value && typeof value === 'object') {
+      const inner = (value as Record<string, unknown>).sdp;
+      if (typeof inner === 'string' && inner.startsWith('v=0')) return inner;
+    }
+  }
+  return undefined;
+}
+
 /** The offer Homey hands over and the answer it wants back — `registerOfferListener`'s shape. */
 export interface OfferExchange {
   offerSdp: string;
@@ -57,6 +74,13 @@ export interface WebrtcSession {
  * actually watches should pay for.
  */
 export async function answerOffer(offerSdp: string, opts: WebrtcSessionOptions): Promise<WebrtcSession> {
+  if (typeof offerSdp !== 'string' || !offerSdp.includes('m=')) {
+    // Guarded HERE because the caller's shape guess already missed once: Homey handed the listener a
+    // payload without the key this code read, `setRemoteDescription` threw on undefined, and the
+    // m-lines diagnostic below then crashed on the same undefined — two errors deep before the first
+    // honest one.
+    throw new Error(`the offer is not an SDP (got ${typeof offerSdp})`);
+  }
   const { RTCPeerConnection, MediaStreamTrack, RTCRtpCodecParameters, RtpPacket, RtpHeader } = await import('werift');
   const { packetize } = await import('./rtp-h264.js');
 
