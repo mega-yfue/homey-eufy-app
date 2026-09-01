@@ -105,6 +105,12 @@ export async function answerOffer(offerSdp: string, opts: WebrtcSessionOptions):
   const pc = new RTCPeerConnection({ codecs: { video: [h264], audio: [opus] } });
   const track = new MediaStreamTrack({ kind: 'video' });
   pc.addTrack(track);
+  // An audio track is added even though no audio RTP is ever written. Without one, werift REJECTS
+  // the phone's audio m-line — port 0 — while still listing its mid in `a=group:BUNDLE`, and Chrome
+  // refuses the whole answer over exactly that contradiction: "The m= section with mid='1' should be
+  // rejected". With the track, the section is answered `sendonly` on a real port and carries
+  // silence; camera audio can ride it later.
+  pc.addTrack(new MediaStreamTrack({ kind: 'audio' }));
 
   try {
     await pc.setRemoteDescription({ type: 'offer', sdp: offerSdp });

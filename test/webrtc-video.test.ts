@@ -58,7 +58,7 @@ test('a real offer is answered, and the camera frames arrive as RTP at the other
     });
   });
   player.addTransceiver('video', { direction: 'recvonly' });
-  player.addTransceiver('audio', { direction: 'sendrecv' });
+  player.addTransceiver('audio', { direction: 'recvonly' });
   await player.setLocalDescription(await player.createOffer());
 
   const live = fakeLive();
@@ -66,6 +66,10 @@ test('a real offer is answered, and the camera frames arrive as RTP at the other
     open: async () => live.source,
     idleMs: 60_000,
   });
+  // The shape Chrome enforces, pinned: every m-line answered on a REAL port. werift's default for
+  // an unfulfilled audio line is port 0 while its mid stays in a=group:BUNDLE, and Chrome rejects
+  // the whole answer over that contradiction — which on the phone read as "stream unavailable".
+  assert.doesNotMatch(session.answerSdp, /^m=audio 0 /m, 'a rejected audio line breaks the bundle');
   assert.match(session.answerSdp, /m=audio/, 'the audio m-line is answered, not dropped');
   await player.setRemoteDescription({ type: 'answer', sdp: session.answerSdp });
 
