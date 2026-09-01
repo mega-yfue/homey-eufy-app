@@ -199,7 +199,7 @@ export async function answerOffer(offerSdp: string, opts: WebrtcSessionOptions):
   const answerSdp = pc.localDescription?.sdp;
   if (!answerSdp) throw new Error('no answer SDP was produced');
 
-  const stream = await opts.open();
+  let stream = await opts.open();
 
   let seq = Math.floor(Math.random() * 0xffff);
   const ssrc = Math.floor(Math.random() * 0xffffffff) >>> 0;
@@ -297,8 +297,58 @@ export async function answerOffer(offerSdp: string, opts: WebrtcSessionOptions):
   }, 30_000);
   stats.unref?.();
 
-  stream.on('video', sendFrame);
-  stream.on('error', (err) => opts.error?.('[webrtc] live stream', err));
+  // The feed needs holding open, not just consuming — this is what starved the first hardware
+  // streams down to single-digit fps and 30-second gaps:
+  // - A battery camera's shared source runs a ~45 s budget and AUTO-STOPS the pull unless a
+  //   consumer extends it. Someone with a connected peer is exactly the consumer that should.
+  // - A feed can stop under the session anyway (budget missed, station hiccup, cameras the SDK
+  //   documents as simply going quiet). The phone is still connected and waiting; reopen the feed
+  //   under it rather than letting the picture starve until the player gives up and re-offers.
+  // A camera that dies right back after each reopen is genuinely refusing to stream — after three
+  // consecutive fast deaths the session closes honestly instead of hammering the station.
+  const FAST_STOP_MS = 5000;
+  const MAX_FAST_STOPS = 3;
+  let openedAt = Date.now();
+  let fastStops = 0;
+  let reopening = false;
+  const reopen = async (): Promise<void> => {
+    if (closed || reopening) return;
+    reopening = true;
+    const livedMs = Date.now() - openedAt;
+    fastStops = livedMs < FAST_STOP_MS ? fastStops + 1 : 0;
+    if (fastStops >= MAX_FAST_STOPS) {
+      opts.error?.(`[webrtc] the live feed died ${fastStops} times in a row right after opening; giving up`);
+      await close();
+      return;
+    }
+    opts.log?.(`[webrtc] live feed stopped after ${Math.round(livedMs / 1000)} s while watched; reopening`);
+    try {
+      const next = await opts.open();
+      if (closed) {
+        next.stop();
+        return;
+      }
+      stream = next;
+      openedAt = Date.now();
+      sawKeyframe = false; // rejoin the new feed at a keyframe, never mid-GOP
+      attach(next);
+    } catch (err) {
+      opts.error?.('[webrtc] could not reopen the live feed', err);
+      await close();
+    } finally {
+      reopening = false;
+    }
+  };
+  const attach = (s: LiveSource): void => {
+    s.on('video', sendFrame);
+    s.on('error', (err) => opts.error?.('[webrtc] live stream', err));
+    s.on('budget', (notice) => {
+      opts.log?.('[webrtc] battery budget extended — a viewer is connected');
+      notice.extend();
+    });
+    s.on('stop', () => void reopen());
+  };
+  attach(stream);
 
   let lastAliveAt = Date.now();
   let closed = false;

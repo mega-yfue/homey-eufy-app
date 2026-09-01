@@ -19,6 +19,9 @@ function fakeLive() {
   return {
     source,
     stopped: () => stopped,
+    emit(event: string, arg?: unknown) {
+      for (const l of listeners.get(event) ?? []) (l as (a?: unknown) => void)(arg);
+    },
     frame(frame: LiveFrame) {
       for (const l of listeners.get('video') ?? []) (l as (f: LiveFrame) => void)(frame);
     },
@@ -276,3 +279,56 @@ test('the cadence clock never snaps inside a run-and-stall stream', async () => 
   const offsets = outputs.map((o, i) => arrivals[i] - o).slice(60);
   assert.ok(Math.max(...offsets.map(Math.abs)) < 600, 'offset from wall clock stays bounded');
 });
+
+test('the session holds the camera feed open: budget extended, stops reopened, a dead feed given up on', async () => {
+  // What starved the hardware streams to single-digit fps: a battery camera's shared source runs a
+  // ~45 s budget and auto-stops the pull unless a consumer extends it, and the WebRTC session
+  // subscribed to neither `budget` nor `stop` — the feed died under a connected phone.
+  const { RTCPeerConnection, RTCRtpCodecParameters } = await import('werift');
+  const player = new RTCPeerConnection({
+    codecs: {
+      video: [
+        new RTCRtpCodecParameters({
+          mimeType: 'video/H264',
+          clockRate: 90000,
+          parameters: 'packetization-mode=1;profile-level-id=42e01f;level-asymmetry-allowed=1',
+        }),
+      ],
+    },
+    iceAdditionalHostAddresses: ['127.0.0.1'],
+  });
+  player.addTransceiver('video', { direction: 'recvonly' });
+  await player.setLocalDescription(await player.createOffer());
+
+  const lives: ReturnType<typeof fakeLive>[] = [];
+  const session = await answerOffer(player.localDescription!.sdp, {
+    open: async () => {
+      const live = fakeLive();
+      lives.push(live);
+      return live.source;
+    },
+  });
+  const settle = () => new Promise((r) => setTimeout(r, 20));
+
+  // A budget notice is extended — a viewer is connected, the pull must not auto-stop.
+  let extended = 0;
+  lives[0].emit('budget', { extend: () => void (extended += 1) });
+  assert.equal(extended, 1, 'the battery budget is extended while watched');
+
+  // The feed stopping under the session reopens it rather than starving the viewer.
+  lives[0].emit('stop');
+  await settle();
+  assert.equal(lives.length, 2, 'a stopped feed is reopened');
+  assert.equal(session.closed, false);
+
+  // But a feed that dies right back after every reopen is a camera refusing to stream: after three
+  // consecutive fast deaths the session closes honestly instead of hammering the station.
+  lives[1].emit('stop');
+  await settle();
+  lives[2]?.emit('stop');
+  await settle();
+  assert.equal(session.closed, true, 'repeated instant deaths close the session');
+  assert.equal(lives.length, 3, 'no fourth reopen after giving up');
+
+  await player.close();
+}, 15_000);

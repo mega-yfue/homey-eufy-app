@@ -181,11 +181,24 @@ export interface LiveFrame {
   data: Buffer;
 }
 
-/** A live stream, narrowed to what a capture needs. */
+/** The SDK's battery-budget notice: call `extend()` to keep a watched stream pulling. */
+export interface BudgetNotice {
+  extend(): void;
+}
+
+/**
+ * A live stream, narrowed to what this app consumes. `stop` and `budget` matter to anyone HOLDING
+ * a stream: a battery camera's shared source auto-stops its pull ~45 s in unless a consumer
+ * extends the budget, and a feed can stop under a consumer for other reasons too (the SDK
+ * documents cameras that simply go quiet). A capture that grabs one keyframe never sees either;
+ * a WebRTC session that ignores them starves mid-view.
+ */
 export interface LiveSource {
   stop(): void;
   on(event: 'video', listener: (frame: LiveFrame) => void): unknown;
   on(event: 'error', listener: (err: Error) => void): unknown;
+  on(event: 'stop', listener: () => void): unknown;
+  on(event: 'budget', listener: (notice: BudgetNotice) => void): unknown;
 }
 
 /**
