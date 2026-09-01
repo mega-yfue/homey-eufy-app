@@ -245,3 +245,34 @@ test('the cadence clock turns bursty arrivals into smooth timestamps', async () 
   const resumed = clock.at(lastArrival + 30_000);
   assert.equal(resumed, lastArrival + 30_000);
 });
+
+test('the cadence clock never snaps inside a run-and-stall stream', async () => {
+  // The delivery pattern the hardware log settled: runs of frames ~41 ms apart separated by
+  // stalls beyond half a second, averaging ~70 ms per frame (the "interval ~41 ms" at 14.2 fps
+  // line). The first clock excluded the stalls from its rate estimate, ticked at run speed,
+  // drifted behind through every stall, and snapped when the drift crossed a threshold — a
+  // timestamp discontinuity per stall cycle, which the player rendered as a stuck stream.
+  const { CadenceClock } = await import('../lib/webrtc-video.js');
+  const clock = new CadenceClock(15);
+  const outputs: number[] = [];
+  const arrivals: number[] = [];
+  for (let cycle = 0; cycle < 60; cycle += 1) {
+    const runStart = cycle * 1120; // 16 frames per 1120 ms: 41 ms inside the run, 70 ms on average
+    for (let i = 0; i < 16; i += 1) {
+      const at = runStart + i * 41;
+      arrivals.push(at);
+      outputs.push(clock.at(at));
+    }
+  }
+  const interval = clock.intervalMs;
+  assert.ok(interval > 55 && interval < 90, `the estimate includes the stalls (got ${interval.toFixed(1)} ms)`);
+  const settled = outputs.slice(60);
+  for (let i = 1; i < settled.length; i += 1) {
+    const step = settled[i] - settled[i - 1];
+    // Every step stays inside the slew clamp — no ~0 ms burst steps and, above all, no snap.
+    assert.ok(step >= interval / 3 && step <= interval * 2.5, `no discontinuity, got ${step.toFixed(1)} ms`);
+  }
+  // Bounded offset: the clock neither falls behind the stream nor runs ahead of it.
+  const offsets = outputs.map((o, i) => arrivals[i] - o).slice(60);
+  assert.ok(Math.max(...offsets.map(Math.abs)) < 600, 'offset from wall clock stays bounded');
+});

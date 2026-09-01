@@ -377,11 +377,14 @@ export class EufyCameraDevice extends EufyDeviceBase {
           const keys = data && typeof data === 'object' ? Object.keys(data).join(', ') : typeof data;
           this.log(`[webrtc] first keep-alive arrived (keys: ${keys})`);
         }
-        const streamId = (data as { streamId?: unknown } | undefined)?.streamId;
-        if (typeof streamId === 'string') this.webrtcSessions.get(streamId)?.keepAlive();
-        // No streamId? Keep every session for this camera alive rather than letting the right one
-        // idle out because the payload shape differed.
-        else for (const session of this.webrtcSessions.values()) session.keepAlive();
+        // Hardware settled the shape: the payload IS the streamId, as a bare string.
+        const streamId =
+          typeof data === 'string' ? data : (data as { streamId?: unknown } | undefined)?.streamId;
+        const session = typeof streamId === 'string' ? this.webrtcSessions.get(streamId) : undefined;
+        if (session) session.keepAlive();
+        // Unrecognised shape or id? Keep every session for this camera alive rather than letting
+        // the right one idle out over a payload difference.
+        else for (const s of this.webrtcSessions.values()) s.keepAlive();
       });
       await this.registerVideo(video);
       this.videoPath = 'webrtc';

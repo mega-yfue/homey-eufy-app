@@ -71,43 +71,52 @@ const RTP_CLOCK = 90_000;
  * player renders exactly what the timestamps say: a burst of frames at nearly the same instant,
  * then a freeze. Watched on hardware, that is stutter.
  *
- * So the clock ticks at the stream's own cadence instead: an EWMA over arrival intervals (bursts
- * and stalls clamped out) recovers the frame rate, each frame advances the media clock by one tick,
- * and a slow correction re-anchors it to wall clock so the estimate can never drift into growing
- * latency — with a hard snap for gross gaps (a paused stream), because a second of drift is a
- * restart, not something to smooth.
+ * So the clock ticks at the stream's own cadence instead, and both halves are shaped by what the
+ * hardware actually delivers: RUNS of frames ~40 ms apart separated by stalls of half a second and
+ * more, averaging out to the camera's real frame rate.
+ *
+ * - The cadence estimate is a sliding window over arrivals — total span over frame count — because
+ *   it must INCLUDE the stalls: a per-interval average that excludes them measures the intra-run
+ *   spacing (~41 ms) instead of the true cadence (~70 ms), ticks the media clock too slowly, and
+ *   drifts behind wall clock through every stall. That drift is what froze the stream: each time it
+ *   passed a snap threshold the timestamps jumped, and a timestamp discontinuity reads to the
+ *   player as a broken stream.
+ * - Re-anchoring therefore never snaps inside a live stream: each frame steps the clock toward
+ *   wall time, with the step clamped to [½ tick, 2 ticks] — playback never runs slower than half
+ *   nor faster than double cadence, jitter is attenuated tenfold, and a stall is caught up over a
+ *   few frames instead of discharged as one jump. Only a multi-second gap snaps, because that is a
+ *   paused stream restarting, not jitter.
  */
 export class CadenceClock {
-  private tickMs: number;
+  private readonly arrivals: number[] = [];
+  private readonly nominalMs: number;
   private mediaMs?: number;
-  private lastArrivalMs?: number;
 
   constructor(nominalFps = 15) {
-    this.tickMs = 1000 / nominalFps;
+    this.nominalMs = 1000 / nominalFps;
   }
 
   /** The estimated frame interval, ms. Exposed for the stats line. */
   get intervalMs(): number {
-    return this.tickMs;
+    const a = this.arrivals;
+    // Too few frames to span a run-stall cycle; the nominal rate is closer than any early guess.
+    if (a.length < 8) return this.nominalMs;
+    const span = a[a.length - 1]! - a[0]!;
+    return Math.min(200, Math.max(10, span / (a.length - 1)));
   }
 
   /** Media time in ms for a frame arriving `arrivalMs` after the stream started. */
   at(arrivalMs: number): number {
-    if (this.lastArrivalMs !== undefined) {
-      const delta = arrivalMs - this.lastArrivalMs;
-      // Inside a burst delta is ~0 and across a stall it is huge; neither says anything about the
-      // capture cadence, so neither reaches the estimate.
-      if (delta >= 1 && delta <= 500) this.tickMs += (delta - this.tickMs) * 0.05;
-    }
-    this.lastArrivalMs = arrivalMs;
-    if (this.mediaMs === undefined) {
+    this.arrivals.push(arrivalMs);
+    if (this.arrivals.length > 90) this.arrivals.shift();
+    if (this.mediaMs === undefined || arrivalMs - this.mediaMs > 3000) {
       this.mediaMs = arrivalMs;
-    } else {
-      this.mediaMs += this.tickMs;
-      const drift = arrivalMs - this.mediaMs;
-      if (Math.abs(drift) > 1000) this.mediaMs = arrivalMs;
-      else this.mediaMs += drift * 0.05;
+      return this.mediaMs;
     }
+    const tick = this.intervalMs;
+    const correction = 0.1 * (arrivalMs - this.mediaMs - tick);
+    const step = Math.min(2 * tick, Math.max(tick / 2, tick + correction));
+    this.mediaMs += step;
     return this.mediaMs;
   }
 }
@@ -230,8 +239,13 @@ export async function answerOffer(offerSdp: string, opts: WebrtcSessionOptions):
 
   let framesSent = 0;
   let framesDropped = 0;
+  let lastFrameAt: number | undefined;
+  let maxGapMs = 0;
 
   const sendFrame = (frame: LiveFrame): void => {
+    const nowMs = Date.now();
+    if (lastFrameAt !== undefined) maxGapMs = Math.max(maxGapMs, nowMs - lastFrameAt);
+    lastFrameAt = nowMs;
     // Nothing before the first keyframe decodes, and sending it anyway makes some players wait for
     // a picture that cannot come instead of asking (PLI) for one that can.
     if (!sawKeyframe) {
@@ -246,7 +260,7 @@ export async function answerOffer(offerSdp: string, opts: WebrtcSessionOptions):
       framesDropped += 1;
       return;
     }
-    const timestamp = (Math.round(clock.at(Date.now() - startedAt) * (RTP_CLOCK / 1000)) >>> 0) % 0x100000000;
+    const timestamp = (Math.round(clock.at(nowMs - startedAt) * (RTP_CLOCK / 1000)) >>> 0) % 0x100000000;
     for (const { payload, last } of packetize(frame.data)) {
       const header = new RtpHeader({
         version: 2,
@@ -274,11 +288,12 @@ export async function answerOffer(offerSdp: string, opts: WebrtcSessionOptions):
     const fps = (framesSent / 30).toFixed(1);
     const dropped = framesDropped > 0 ? `, dropped ${framesDropped} frame(s) to congestion` : '';
     opts.log?.(
-      `[webrtc] streaming at ${fps} fps (interval ~${clock.intervalMs.toFixed(0)} ms, queue peak ${queuePeak} pkts${dropped})${memorySuffix()}`,
+      `[webrtc] streaming at ${fps} fps (interval ~${clock.intervalMs.toFixed(0)} ms, max gap ${maxGapMs} ms, queue peak ${queuePeak} pkts${dropped})${memorySuffix()}`,
     );
     framesSent = 0;
     framesDropped = 0;
     queuePeak = 0;
+    maxGapMs = 0;
   }, 30_000);
   stats.unref?.();
 
