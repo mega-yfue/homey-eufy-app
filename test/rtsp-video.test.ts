@@ -213,6 +213,30 @@ test('a path the user supplied is the only one tried, and is still checked first
   await publication.release();
 });
 
+test('a device-reported path is tried first, with the built-in guesses still behind it', async () => {
+  const cam = fakeCamera();
+  const asked: string[] = [];
+  const publication = new RtspPublication({
+    rtsp: cam.rtsp,
+    credentials,
+    lanIp: async () => '10.0.0.5',
+    // The record volunteered a path the candidate list does not know — but records go stale, so
+    // when the hint is not served, discovery must fall through to a guess that is.
+    pathHint: async () => '/device/said/here',
+    now: () => 1000,
+    wait: async () => {},
+    probe: async (_host, path) => {
+      asked.push(path);
+      return cam.isPublished() && path === '/live0' ? 200 : 404;
+    },
+  });
+
+  assert.equal(await publication.url(), 'rtsp://user:pass@10.0.0.5:554/live0');
+  assert.equal(asked[0], '/device/said/here', 'the reported path is the first candidate');
+  assert.ok(asked.includes('/live0'), 'the built-in guesses stay behind the hint');
+  await publication.release();
+});
+
 test('a supplied path that is not served fails as a wrong path, not as a broken stream', async () => {
   const cam = fakeCamera();
   const publication = new RtspPublication({

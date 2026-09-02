@@ -19,6 +19,7 @@
  */
 
 import {
+  CANDIDATE_PATHS,
   RTSP_PORT,
   describeStatus,
   discoverPath,
@@ -50,6 +51,12 @@ export interface RtspPublicationOptions {
    * never plays.
    */
   path?: () => string | undefined;
+  /**
+   * A path the DEVICE reported (mined from its cloud record), tried before the built-in candidates
+   * but never alone: device-volunteered data is a hint, not a promise the path is served today, so
+   * the guesses stay behind it and every candidate is still confirmed with a `DESCRIBE`.
+   */
+  pathHint?: () => Promise<string | undefined>;
   /** No request for this long withdraws the publication. Default 5 minutes. */
   idleMs?: number;
   log?: (...args: unknown[]) => void;
@@ -85,8 +92,8 @@ export function splitAddress(address: string, fallbackPort = RTSP_PORT): [string
 }
 
 export class RtspPublication {
-  private readonly opts: Required<Omit<RtspPublicationOptions, 'log' | 'path'>> &
-    Pick<RtspPublicationOptions, 'log' | 'path'>;
+  private readonly opts: Required<Omit<RtspPublicationOptions, 'log' | 'path' | 'pathHint'>> &
+    Pick<RtspPublicationOptions, 'log' | 'path' | 'pathHint'>;
   /** The address that last answered a DESCRIBE. Re-verified, not trusted, on the next request. */
   private endpoint?: { host: string; path: string; port: number };
   private published = false;
@@ -190,9 +197,15 @@ export class RtspPublication {
    */
   private async waitForPath(host: string, port: number): Promise<string | undefined> {
     // A path the user gave is the only candidate — trying the built-in guesses after it would just
-    // report the wrong reason for the failure.
+    // report the wrong reason for the failure. A device-reported hint, by contrast, goes in FRONT
+    // of the guesses: better evidence first, but a stale record must not cost the working fallback.
     const supplied = this.opts.path?.();
-    const candidates = supplied ? [supplied] : undefined;
+    const hint = supplied ? undefined : await this.opts.pathHint?.();
+    const candidates = supplied
+      ? [supplied]
+      : hint
+        ? [hint, ...CANDIDATE_PATHS.filter((p) => p !== hint)]
+        : undefined;
 
     const deadline = this.opts.now() + READY_TIMEOUT_MS;
     let last: Awaited<ReturnType<typeof discoverPath>> | undefined;

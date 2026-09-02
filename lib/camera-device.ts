@@ -508,6 +508,7 @@ export class EufyCameraDevice extends EufyDeviceBase {
       // record can carry no private IP at all — which is what "no LAN address" in the log means.
       lanIp: async () => this.textSetting('rtspHost') ?? (await this.eufyApp.lanIpFor(this.sn)),
       path: () => this.textSetting('rtspPath'),
+      pathHint: () => this.eufyApp.reportedRtspPathFor(this.sn),
       log: (...args) => this.log(...args),
     });
   }

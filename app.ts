@@ -8,7 +8,7 @@
 import Homey from 'homey';
 import { randomBytes } from 'node:crypto';
 import path from 'node:path';
-import { freshestLanIp, type EufyMega } from '@mega-yfue/eufy-sdk';
+import { freshestLanIp, isPrivateIpv4, reportedRtspUrl, type EufyMega } from '@mega-yfue/eufy-sdk';
 import { Session, AuthState, type SessionHost } from './lib/session.js';
 import { Registry } from './lib/registry.js';
 import { MediaServer, type CameraSource } from './lib/media-server.js';
@@ -267,10 +267,44 @@ export class EufyApp extends Homey.App {
       const devices = await eufy.getDevices();
       const self = devices.find((d) => d.sn === sn);
       if (!self) return undefined;
-      const serving = devices.find((d) => d.sn === (self.stationSn ?? sn)) ?? self;
-      return freshestLanIp(serving.raw);
+      const servingSn = self.stationSn ?? sn;
+      // The best evidence outranks every record field: a LIVE P2P session is, by definition,
+      // exchanging datagrams with the station at its address right now. Only a private address
+      // counts — a relay-connected session carries the relay's WAN address, which serves no RTSP.
+      const live = eufy.getP2pSessions().get(servingSn)?.remoteAddress?.host;
+      if (live && isPrivateIpv4(live)) return live;
+      const serving = devices.find((d) => d.sn === servingSn) ?? self;
+      const recorded = freshestLanIp(serving.raw);
+      if (recorded) return recorded;
+      // Last resort: the host inside a device-reported rtsp:// URL, if the record carries one.
+      const reported = reportedRtspUrl(serving.raw) ?? reportedRtspUrl(self.raw);
+      const host = reported ? new URL(reported).hostname : undefined;
+      return host && isPrivateIpv4(host) ? host : undefined;
     } catch (err) {
       this.error('[app] could not resolve a LAN address for', sn, err);
+      return undefined;
+    }
+  }
+
+  /**
+   * The path of a device-reported `rtsp://` URL from the cloud record, or `undefined`.
+   *
+   * A HINT for path discovery, probed before the built-in candidates and confirmed with the same
+   * `DESCRIBE` — the record is device-volunteered data, not a promise the path is served today.
+   */
+  async reportedRtspPathFor(sn: string): Promise<string | undefined> {
+    const eufy = this.client;
+    if (!eufy) return undefined;
+    try {
+      const devices = await eufy.getDevices();
+      const self = devices.find((d) => d.sn === sn);
+      if (!self) return undefined;
+      const serving = devices.find((d) => d.sn === (self.stationSn ?? sn)) ?? self;
+      const reported = reportedRtspUrl(self.raw) ?? reportedRtspUrl(serving.raw);
+      if (!reported) return undefined;
+      const path = new URL(reported).pathname;
+      return path && path !== '/' ? path : undefined;
+    } catch {
       return undefined;
     }
   }
