@@ -8,7 +8,7 @@
 import Homey from 'homey';
 import { randomBytes } from 'node:crypto';
 import path from 'node:path';
-import { freshestLanIp, isPrivateIpv4, reportedRtspUrl, type EufyMega } from '@mega-yfue/eufy-sdk';
+import { reportedRtspUrl, type EufyMega } from '@mega-yfue/eufy-sdk';
 import { Session, AuthState, type SessionHost } from './lib/session.js';
 import { Registry } from './lib/registry.js';
 import { MediaServer, type CameraSource } from './lib/media-server.js';
@@ -250,80 +250,36 @@ export class EufyApp extends Homey.App {
   private faceRoster?: FaceRoster;
 
   /**
-   * The LAN address of the device that SERVES this camera's RTSP stream.
+   * The `rtsp://` URL the DEVICE reports for this camera — host, path, and the credentials it
+   * currently enforces — or `undefined`.
    *
-   * A HomeBase-attached camera is served by its station, a standalone one by itself, so the address
-   * wanted is the station record's — which is why this resolves `stationSn` first rather than reading
-   * the camera's own. `freshestLanIp` prefers a timestamped param IP over the record's `ip_addr`,
-   * which is frozen at pairing and goes stale the moment a device changes subnet.
-   *
-   * Re-read from the roster on every call rather than cached: this is asked when a viewer opens a
-   * camera, which is exactly when a stale address would be discovered the expensive way.
+   * The credentials are the point: the device regenerates them on every publish toggle, so this
+   * reads the live pair rather than imposing one, and a NAS/NVR already consuming the stream keeps
+   * working. The live P2P read (which opens the station's session on demand and is time-bounded in
+   * the SDK) is the only source of the current pair; the cloud record lags a cycle and is the
+   * fallback. Both are fetched so the log can say which one answered.
    */
-  async lanIpFor(sn: string): Promise<string | undefined> {
+  async reportedRtspUrlFor(sn: string): Promise<string | undefined> {
     const eufy = this.client;
     if (!eufy) return undefined;
     try {
-      // `deviceState().stationSn` is the RESOLVED covering station. The record's own `stationSn`
-      // field is frequently absent or empty on attached devices (the SDK documents this on a
-      // T8010's sensors), and keying on it silently resolves an attached camera to ITSELF — a
-      // session lookup that finds nothing and a record read that finds a battery camera with no IP.
       const servingSn = eufy.deviceState(sn).stationSn || sn;
-      // The best evidence outranks every record field: a LIVE P2P session is, by definition,
-      // exchanging datagrams with the station at its address right now. Only a private address
-      // counts — a relay-connected session carries the relay's WAN address, which serves no RTSP.
-      const session = eufy.getP2pSessions().get(servingSn);
-      const live = session?.remoteAddress?.host;
-      if (live && isPrivateIpv4(live)) return live;
       const devices = await eufy.getDevices();
       const self = devices.find((d) => d.sn === sn);
       const serving = devices.find((d) => d.sn === servingSn) ?? self;
-      const recorded = serving ? freshestLanIp(serving.raw) : undefined;
-      if (recorded) return recorded;
-      // Last resort: the host inside a device-reported rtsp:// URL, if the record carries one.
-      const reported = (serving && reportedRtspUrl(serving.raw)) ?? (self && reportedRtspUrl(self.raw));
-      const host = reported ? new URL(reported).hostname : undefined;
-      if (host && isPrivateIpv4(host)) return host;
-      // Say which link broke, or the next log is the same dead end with no lead to pull on.
-      const sessionNote = !session
-        ? 'no live P2P session'
-        : !session.isConnected
-          ? 'P2P session not connected yet'
-          : live
-            ? `P2P connected via relay (${live} is not a LAN address)`
-            : 'P2P connected but its address is unknown';
-      this.log(
-        `[app] no LAN address for ${sn}: serving station ${servingSn} — ${sessionNote}; no private IP in the cloud record; no device-reported rtsp URL`,
-      );
-      return undefined;
-    } catch (err) {
-      this.error('[app] could not resolve a LAN address for', sn, err);
-      return undefined;
-    }
-  }
+      const record = (self && reportedRtspUrl(self.raw)) ?? (serving && reportedRtspUrl(serving.raw)) ?? undefined;
 
-  /**
-   * The path of a device-reported `rtsp://` URL from the cloud record, or `undefined`.
-   *
-   * A HINT for path discovery, probed before the built-in candidates and confirmed with the same
-   * `DESCRIBE` — the record is device-volunteered data, not a promise the path is served today.
-   */
-  async reportedRtspPathFor(sn: string): Promise<string | undefined> {
-    const eufy = this.client;
-    if (!eufy) return undefined;
-    try {
-      // Only the PATH is wanted here (a discovery hint tried ahead of the built-in candidates), and
-      // the path does not rotate the way the embedded credentials do — so the cloud record is a
-      // fine source and no P2P round trip is spent. The app supplies its own credentials; it never
-      // needs the device-reported URL's pair.
-      const servingSn = eufy.deviceState(sn).stationSn || sn;
-      const devices = await eufy.getDevices();
-      const self = devices.find((d) => d.sn === sn);
-      const serving = devices.find((d) => d.sn === servingSn) ?? self;
-      const reported = (self && reportedRtspUrl(self.raw)) ?? (serving && reportedRtspUrl(serving.raw));
-      if (!reported) return undefined;
-      const path = new URL(reported).pathname;
-      return path && path !== '/' ? path : undefined;
+      const fresh = await eufy.reportedRtspUrl(sn);
+      if (fresh && fresh !== record) {
+        this.log('[rtsp] live P2P read produced a fresh URL (differs from the cloud record)');
+        return fresh;
+      }
+      this.log(
+        fresh
+          ? '[rtsp] reported URL matches the cloud record'
+          : '[rtsp] no live P2P URL within the window; falling back to the cloud record',
+      );
+      return fresh ?? record;
     } catch {
       return undefined;
     }

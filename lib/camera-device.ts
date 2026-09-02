@@ -33,7 +33,7 @@ import { openLiveMux } from './live-mux.js';
 import { answerOffer, extractSdp, type WebrtcSession } from './webrtc-video.js';
 import type { CameraSource } from './media-server.js';
 import { isCloud } from './platform.js';
-import { generateCredentials, grabStill, redactUrl, type RtspCredentials } from './rtsp.js';
+import { grabStill, redactUrl } from './rtsp.js';
 import { RtspPublication, type RtspCapability } from './rtsp-video.js';
 import { UnsupportedStreamError, captureStill, type LiveSource } from './snapshot.js';
 
@@ -60,9 +60,6 @@ interface WebrtcVideoHandle {
 
 /** Where this camera's live video comes from, once one has been registered. */
 type VideoPath = 'webrtc' | 'rtsp' | 'hls';
-
-/** The store key holding this camera's RTSP credentials. Per device, minted once, never logged. */
-const RTSP_STORE_KEY = 'rtspCredentials';
 
 /** The camera methods the SDK binds, when it binds them. All are optional by contract. */
 interface CameraActions {
@@ -425,15 +422,12 @@ export class EufyCameraDevice extends EufyDeviceBase {
   private async publicationFor(rtsp: RtspCapability): Promise<RtspPublication> {
     return new RtspPublication({
       rtsp,
-      credentials: await this.rtspCredentials(),
-      // A user-supplied address wins: this app derives one from the station's cloud record, and that
-      // record can carry no private IP at all — which is what "no LAN address" in the log means.
-      lanIp: async () => this.textSetting('rtspHost') ?? (await this.eufyApp.lanIpFor(this.sn)),
-      path: () => this.textSetting('rtspPath'),
-      pathHint: () => this.eufyApp.reportedRtspPathFor(this.sn),
+      // The device's own live URL — host, path, and the credentials it currently enforces. The app
+      // reads this rather than imposing a pair, so a NAS/NVR already consuming the stream is safe.
+      reportedUrl: () => this.eufyApp.reportedRtspUrlFor(this.sn),
       // Device truth for the publish switch (param 1145, reported back as `rtspStream`): a
-      // publication the vendor app or a NAS setup already turned on keeps its switch (not re-written,
-      // not withdrawn) while this app still writes its OWN credentials over it.
+      // publication the vendor app or a NAS setup already turned on keeps its switch — not
+      // re-written, not withdrawn. Only a camera that was OFF is enabled, and only that one withdrawn.
       isPublished: () => {
         const v = this.dev?.getProperties()['rtspStream']?.value;
         return typeof v === 'boolean' ? v : undefined;
@@ -452,21 +446,6 @@ export class EufyCameraDevice extends EufyDeviceBase {
   /** `dev.rtsp()`, present only on a camera that reports the publish switch (param 1145). */
   private rtsp(): RtspCapability | undefined {
     return (this.dev as (EufyDevice & { rtsp?: () => RtspCapability | undefined }) | undefined)?.rtsp?.();
-  }
-
-  /**
-   * This camera's RTSP credentials, minted once and kept in the device store.
-   *
-   * Per device rather than per app: they are written to the camera itself, and a shared secret would
-   * mean one camera's stolen URL opened every other. Kept in the store so a restart does not have to
-   * re-write them, and so the URL Homey plays stays the same across one.
-   */
-  private async rtspCredentials(): Promise<RtspCredentials> {
-    const stored = this.getStoreValue(RTSP_STORE_KEY) as RtspCredentials | undefined;
-    if (stored?.username && stored.password) return stored;
-    const fresh = generateCredentials();
-    await this.setStoreValue(RTSP_STORE_KEY, fresh);
-    return fresh;
   }
 
   /**

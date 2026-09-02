@@ -18,52 +18,30 @@
  * turns instead of fighting, and none of them encodes for nobody.
  */
 
-import {
-  CANDIDATE_PATHS,
-  RTSP_PORT,
-  describeStatus,
-  discoverPath,
-  isServed,
-  rtspUrl,
-  whyNoPath,
-  type RtspCredentials,
-} from './rtsp.js';
+import { RTSP_PORT, describeStatus } from './rtsp.js';
 
 /** The `dev.rtsp()` members this needs. All are verified writes in the SDK. */
 export interface RtspCapability {
   publish(): Promise<void>;
   withdraw(): Promise<void>;
-  requireAuth(username: string, password: string, scheme?: 'digest' | 'basic'): Promise<void>;
 }
 
 export interface RtspPublicationOptions {
   rtsp: RtspCapability;
-  /** Credentials already stored on the device, or to store on first publish. */
-  credentials: RtspCredentials;
-  /** The serving device's LAN address — the station for an attached camera, the camera itself when not. */
-  lanIp: () => Promise<string | undefined>;
-  /**
-   * A path the user supplied, skipping discovery.
-   *
-   * The candidate list is a guess by construction — the SDK does not report where a device serves —
-   * so a model it does not cover has no way in without this. The path is still confirmed with a
-   * `DESCRIBE` before use: a typo should fail as "that path is not served", not as a stream that
-   * never plays.
-   */
-  path?: () => string | undefined;
   /**
    * Device truth for the publish switch: what the camera currently REPORTS `rtspStream` to be, or
-   * `undefined` when it has not reported. When it is already on (vendor app, a NAS setup), this app
-   * writes its OWN credentials but does NOT re-write the switch, and does NOT withdraw it on idle —
-   * the switch is someone else's; only the credentials are the app's to set.
+   * `undefined` when it has not reported. When it is already on (vendor app, a NAS setup) the switch
+   * is left exactly as it is — not re-written, not withdrawn on idle — and its credentials are read,
+   * never replaced. Only a camera that was OFF is enabled here, and only that one is withdrawn.
    */
   isPublished?: () => boolean | undefined;
   /**
-   * A path the DEVICE reported (mined from its cloud record), tried before the built-in candidates
-   * but never alone: device-volunteered data is a hint, not a promise the path is served today, so
-   * the guesses stay behind it and every candidate is still confirmed with a `DESCRIBE`.
+   * The full `rtsp://` URL the device itself reports — host, path, and the credentials it CURRENTLY
+   * enforces (via the SDK's live P2P read, provoked by the publish switch). This is the only correct
+   * credential source: the app reads the device's own pair rather than imposing one, so a NAS/NVR
+   * already consuming the stream is never broken.
    */
-  pathHint?: () => Promise<string | undefined>;
+  reportedUrl?: () => Promise<string | undefined>;
   /** No request for this long withdraws the publication. Default 5 minutes. */
   idleMs?: number;
   log?: (...args: unknown[]) => void;
@@ -99,15 +77,13 @@ export function splitAddress(address: string, fallbackPort = RTSP_PORT): [string
 }
 
 export class RtspPublication {
-  private readonly opts: Required<Omit<RtspPublicationOptions, 'log' | 'path' | 'pathHint' | 'isPublished'>> &
-    Pick<RtspPublicationOptions, 'log' | 'path' | 'pathHint' | 'isPublished'>;
-  /** The address that last answered a DESCRIBE. Re-verified, not trusted, on the next request. */
-  private endpoint?: { host: string; path: string; port: number };
+  private readonly opts: Required<Omit<RtspPublicationOptions, 'log' | 'isPublished' | 'reportedUrl'>> &
+    Pick<RtspPublicationOptions, 'log' | 'isPublished' | 'reportedUrl'>;
   private published = false;
   /** Whether THIS app turned the switch on — so release() withdraws only what it published. */
   private ownsSwitch = false;
-  /** Whether the credentials have been written this run. Cheap to repeat, pointless to. */
-  private authorised = false;
+  /** The device-reported URL last confirmed serving — reused until it stops authenticating. */
+  private adoptedUrl?: string;
   private lastRequestAt = 0;
   private sweeper?: ReturnType<typeof setInterval>;
   /** The resolve in flight, so two viewers opening at once publish once. */
@@ -146,138 +122,72 @@ export class RtspPublication {
   }
 
   private async resolve(): Promise<string | undefined> {
-    // A remembered endpoint that still authenticates with OUR credentials is reused as-is.
-    const known = this.endpoint;
-    if (known && (await this.opts.probe(known.host, known.path, { port: known.port, credentials: this.opts.credentials })) === 200) {
-      return rtspUrl(known.host, known.path, this.opts.credentials, known.port);
-    }
-    this.endpoint = undefined;
+    // A URL adopted earlier that still authenticates with its OWN embedded credentials is reused.
+    if (this.adoptedUrl && (await this.servesWithOwnCreds(this.adoptedUrl))) return this.adoptedUrl;
+    this.adoptedUrl = undefined;
 
-    // The app OWNS the credentials. It writes its own pair with requireAuth and plays the URL built
-    // from them — so it always knows the credentials without a P2P read or a cloud-record mine, both
-    // of which proved unreliable (the record lags a vendor-app regeneration, and a camera whose RTSP
-    // serves fine over TCP can still have its P2P unreachable, which is where the live read dies).
-    // Publishing opens the station's session on demand and yields the address; a miss is retried on
-    // its far side, and a camera with no address even then is withdrawn rather than left encoding.
-    let address = await this.opts.lanIp();
-    await this.publish();
-    address ??= await this.opts.lanIp();
-    if (!address) {
-      this.log('no LAN address for the serving device — set one in the device settings to use RTSP');
-      await this.release();
-      return undefined;
-    }
-    const [host, port] = splitAddress(address);
+    // Enable the publish switch if it is off — a camera that is not publishing cannot be streamed,
+    // and turning the switch on is what starts it (and, on demand, what makes the station push its
+    // URL). This NEVER writes credentials: a NAS/NVR already consuming this stream keeps its pair.
+    await this.enable();
 
-    const path = await this.waitForPath(host, port);
-    if (!path) return undefined; // waitForPath has already said what it found
-
-    // Our credentials may take a moment to take effect on the device after requireAuth — confirm a
-    // DESCRIBE authenticates with them, retrying briefly for that propagation before giving up. If
-    // the device never accepts them the URL is still handed over: an open endpoint ignores the
-    // credentials and serves anyway, so a chance beats withholding it.
-    if (!(await this.confirmCredentials(host, path, port))) {
-      this.log("heads-up: the device did not accept this app's RTSP credentials within the window; the stream may not authenticate");
+    // Read the URL the DEVICE reports — host, path, and the credentials it currently enforces. This
+    // is the only correct source: the app does not impose credentials, it reads the device's own.
+    // The read is retried across the propagation/warm-up window.
+    for (let attempt = Math.ceil(READY_TIMEOUT_MS / READY_POLL_MS); attempt > 0; attempt--) {
+      const reported = await this.opts.reportedUrl?.();
+      if (reported && (await this.servesWithOwnCreds(reported))) {
+        this.adoptedUrl = reported;
+        this.log('serving the device-reported RTSP URL, with the credentials the device enforces');
+        return reported;
+      }
+      if (attempt > 1) await this.opts.wait(READY_POLL_MS);
     }
-    this.endpoint = { host, path, port };
-    return rtspUrl(host, path, this.opts.credentials, port);
+
+    // No readable URL — the app will not invent credentials, so there is nothing safe to serve.
+    this.log('could not read the device RTSP URL (no live report and no served fallback); using HLS');
+    await this.release();
+    return undefined;
+  }
+
+  /** Whether a full rtsp:// URL serves a 200 with its OWN embedded credentials. */
+  private async servesWithOwnCreds(url: string): Promise<boolean> {
+    try {
+      const u = new URL(url);
+      const port = u.port ? Number(u.port) : RTSP_PORT;
+      const creds = u.username
+        ? { username: decodeURIComponent(u.username), password: decodeURIComponent(u.password) }
+        : undefined;
+      const status = await this.opts.probe(u.hostname, u.pathname, { port, credentials: creds });
+      // 200 means the embedded credentials authenticated (or the server is open). A URL with no
+      // credentials that a server merely challenges (401) is not usable — only a real 200 counts.
+      return status === 200;
+    } catch {
+      return false;
+    }
   }
 
   /**
-   * Publish the stream under THIS app's credentials — the only flow now.
+   * Turn the publish switch on when it is off — and ONLY the switch, never the credentials.
    *
-   * requireAuth writes the app's own pair (Basic: the player authenticates from the URL alone), and
-   * the switch is turned on. When the device already reports the switch on, the switch write is
-   * skipped but the credentials are still written — that is the whole point, so the app knows the
-   * pair the stream will enforce. Idempotent: both writes happen once per publication.
+   * The switch and the credentials are separate device commands. Enabling a camera that was not
+   * publishing is required to stream it at all; a camera the vendor app (or a NAS setup) already
+   * turned on is left exactly as it is — its switch untouched, its credentials untouched, and its
+   * publication not withdrawn on idle, because it is not this app's to end.
    */
-  private async publish(): Promise<void> {
-    if (!this.authorised) {
-      // Basic, not the vendor app's Digest default: the credentials reach Homey inside the URL and
-      // nothing else, so the player has to authenticate from URL credentials alone — Basic is what
-      // every RTSP client does that with. Digest costs a challenge round-trip the player may not
-      // answer, and the failure mode is a tile that never loads.
-      await this.opts.rtsp.requireAuth(this.opts.credentials.username, this.opts.credentials.password, 'basic');
-      this.authorised = true;
-    }
+  private async enable(): Promise<void> {
     if (this.published) return;
-    // Turn the switch on only when the device does not already report it on — re-writing a running
-    // publication is what was observed cycling the server out from under it. When we do turn it on,
-    // it is ours to turn off again on idle.
     if (this.opts.isPublished?.() !== true) {
       await this.opts.rtsp.publish();
       this.ownsSwitch = true;
     }
     this.published = true;
-    this.log('published');
-  }
-
-  /**
-   * Confirm the app's credentials authenticate a DESCRIBE, retrying for the propagation delay after
-   * requireAuth. Returns true on the first authenticated 200.
-   */
-  private async confirmCredentials(host: string, path: string, port: number): Promise<boolean> {
-    for (let attempt = 4; attempt > 0; attempt--) {
-      if ((await this.opts.probe(host, path, { port, credentials: this.opts.credentials })) === 200) return true;
-      if (attempt > 1) await this.opts.wait(READY_POLL_MS);
-    }
-    return false;
-  }
-
-  /**
-   * Poll until the device actually serves something, or the window runs out.
-   *
-   * Bounded by BOTH a deadline and an attempt count. The clock is the meaningful limit; the count is
-   * what makes the loop terminate anyway if `now()` is frozen or non-monotonic, which is the
-   * difference between a slow answer and a hung app.
-   */
-  private async waitForPath(host: string, port: number): Promise<string | undefined> {
-    // A path the user gave is the only candidate — trying the built-in guesses after it would just
-    // report the wrong reason for the failure. A device-reported hint, by contrast, goes in FRONT
-    // of the guesses: better evidence first, but a stale record must not cost the working fallback.
-    const supplied = this.opts.path?.();
-    const hint = supplied ? undefined : await this.opts.pathHint?.();
-    const candidates = supplied
-      ? [supplied]
-      : hint
-        ? [hint, ...CANDIDATE_PATHS.filter((p) => p !== hint)]
-        : undefined;
-
-    const deadline = this.opts.now() + READY_TIMEOUT_MS;
-    let last: Awaited<ReturnType<typeof discoverPath>> | undefined;
-    for (let attempt = Math.ceil(READY_TIMEOUT_MS / READY_POLL_MS); attempt > 0; attempt--) {
-      last = await discoverPath(host, { probe: this.opts.probe, candidates, port });
-      if (last.path) return last.path;
-      if (this.opts.now() >= deadline) break;
-      await this.opts.wait(READY_POLL_MS);
-    }
-    // The reason, not just the failure: "nothing is listening" and "listening, wrong path" need
-    // different fixes, and only one of them is a list this app can widen.
-    if (last) this.log(`published, but ${whyNoPath(last.tried, host, port)}`);
-    return undefined;
-  }
-
-  /**
-   * Prove this camera can actually be served over RTSP, then put it back down.
-   *
-   * Publishing and probing is the ONLY way to find out: the port is not open until the camera
-   * publishes, so nothing can be learned without turning it on. Answers the path it served, or
-   * `undefined` — which is a caller's cue to use a path that does work rather than to register a
-   * handle that will throw at every play.
-   */
-  async verify(): Promise<string | undefined> {
-    try {
-      await this.resolve();
-      return this.endpoint?.path;
-    } finally {
-      await this.release();
-    }
+    this.log(this.ownsSwitch ? 'published' : 'already published on the device; reading its URL');
   }
 
   /** Withdraw now. Called on idle, and when the device goes away. */
   async release(): Promise<void> {
     this.disarm();
-    this.endpoint = undefined;
     if (!this.published) return;
     this.published = false;
     if (!this.ownsSwitch) return; // the switch was already on when we attached — not ours to turn off
