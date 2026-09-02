@@ -431,6 +431,7 @@ export class EufyCameraDevice extends EufyDeviceBase {
       lanIp: async () => this.textSetting('rtspHost') ?? (await this.eufyApp.lanIpFor(this.sn)),
       path: () => this.textSetting('rtspPath'),
       pathHint: () => this.eufyApp.reportedRtspPathFor(this.sn),
+      reportedUrl: () => this.eufyApp.reportedRtspUrlFor(this.sn),
       // Device truth for the publish switch (param 1145, reported back as `rtspStream`): a
       // publication the vendor app or a NAS setup already turned on is adopted, not re-written.
       isPublished: () => {

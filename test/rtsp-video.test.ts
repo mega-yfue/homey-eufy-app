@@ -323,3 +323,56 @@ test('an adopted switch that serves nothing is distrusted: re-written once and p
   await publication.release();
   assert.equal(cam.calls.withdraw, 1, 'having written the switch, it is ours to turn off');
 });
+
+test('a running vendor publication is adopted wholesale: its reported URL, zero writes', async () => {
+  const cam = fakeCamera();
+  // The user enabled RTSP in the vendor app; the record carries the link that app displays, with
+  // the DEVICE's credentials embedded. Adopting must play exactly that and write NOTHING — the
+  // credential write is a write too, and writing this app's pair over the vendor's is what cycled
+  // the server out from under the link on hardware.
+  const reported = 'rtsp://deviceuser:devicepass@10.0.0.5/live0';
+  const probed: string[] = [];
+  const publication = new RtspPublication({
+    rtsp: cam.rtsp,
+    credentials,
+    lanIp: async () => '10.0.0.5',
+    isPublished: () => true,
+    reportedUrl: async () => reported,
+    now: () => 1000,
+    wait: async () => {},
+    probe: async (h, p) => {
+      probed.push(`${h}${p}`);
+      return h === '10.0.0.5' && p === '/live0' ? 200 : 404;
+    },
+  });
+
+  assert.equal(await publication.url(), reported, 'the device-reported URL is served verbatim');
+  assert.equal(cam.calls.publish, 0);
+  assert.equal(cam.calls.auth, 0, 'no credential write over the vendor pair');
+  // A second viewer re-verifies and reuses the adopted URL.
+  assert.equal(await publication.url(), reported);
+  await publication.release();
+  assert.equal(cam.calls.withdraw, 0, 'the vendor publication is not this app\'s to withdraw');
+});
+
+test('a reported URL that is not serving falls back to publishing under this app', async () => {
+  const cam = fakeCamera();
+  const publication = new RtspPublication({
+    rtsp: cam.rtsp,
+    credentials,
+    lanIp: async () => '10.0.0.5',
+    isPublished: () => true,
+    // The record still carries a link, but nothing answers it — a stale record or a dead server.
+    reportedUrl: async () => 'rtsp://deviceuser:devicepass@10.0.0.9/live0',
+    now: () => 1000,
+    wait: async () => {},
+    // Only THIS app's own publish brings the server up, on the resolved address.
+    probe: async (h, p) => (cam.isPublished() && h === '10.0.0.5' && p === '/live0' ? 200 : 404),
+  });
+
+  assert.equal(await publication.url(), 'rtsp://user:pass@10.0.0.5:554/live0');
+  assert.equal(cam.calls.publish, 1, 'the owned flow published for real');
+  assert.equal(cam.calls.auth, 1, 'the owned flow wrote its credentials');
+  await publication.release();
+  assert.equal(cam.calls.withdraw, 1, 'an owned publication is withdrawn as usual');
+});

@@ -59,6 +59,13 @@ export interface RtspPublicationOptions {
    */
   isPublished?: () => boolean | undefined;
   /**
+   * The complete `rtsp://` URL the device itself reported (the vendor app's NAS link — host, path,
+   * and the device's OWN embedded credentials). When the device says it is publishing, this is
+   * played verbatim: adopting a running stream must not write anything, least of all this app's
+   * credentials over the pair inside the link the user can see.
+   */
+  reportedUrl?: () => Promise<string | undefined>;
+  /**
    * A path the DEVICE reported (mined from its cloud record), tried before the built-in candidates
    * but never alone: device-volunteered data is a hint, not a promise the path is served today, so
    * the guesses stay behind it and every candidate is still confirmed with a `DESCRIBE`.
@@ -99,13 +106,15 @@ export function splitAddress(address: string, fallbackPort = RTSP_PORT): [string
 }
 
 export class RtspPublication {
-  private readonly opts: Required<Omit<RtspPublicationOptions, 'log' | 'path' | 'pathHint' | 'isPublished'>> &
-    Pick<RtspPublicationOptions, 'log' | 'path' | 'pathHint' | 'isPublished'>;
+  private readonly opts: Required<Omit<RtspPublicationOptions, 'log' | 'path' | 'pathHint' | 'isPublished' | 'reportedUrl'>> &
+    Pick<RtspPublicationOptions, 'log' | 'path' | 'pathHint' | 'isPublished' | 'reportedUrl'>;
   /** The address that last answered a DESCRIBE. Re-verified, not trusted, on the next request. */
   private endpoint?: { host: string; path: string; port: number };
   private published = false;
   /** The device reported the switch already ON when this publication attached — see publish(). */
   private adopted = false;
+  /** The device-reported URL adopted verbatim — served as-is, with the device's own credentials. */
+  private adoptedUrl?: string;
   /** Whether the credentials have been written this run. Cheap to repeat, pointless to. */
   private authorised = false;
   private lastRequestAt = 0;
@@ -146,6 +155,15 @@ export class RtspPublication {
   }
 
   private async resolve(): Promise<string | undefined> {
+    if (this.adoptedUrl) {
+      const u = new URL(this.adoptedUrl);
+      const port = u.port ? Number(u.port) : RTSP_PORT;
+      if (isServed(await this.opts.probe(u.hostname, u.pathname, { port }))) return this.adoptedUrl;
+      // The adopted stream went away; fall through and resolve from scratch like anything else.
+      this.adoptedUrl = undefined;
+      this.adopted = false;
+      this.published = false;
+    }
     const known = this.endpoint;
     if (known && isServed(await this.opts.probe(known.host, known.path, { port: known.port }))) {
       return rtspUrl(known.host, known.path, this.opts.credentials, known.port);
@@ -153,6 +171,31 @@ export class RtspPublication {
     // Either nothing published yet, or the address moved. Both are re-resolved from scratch: a
     // remembered host that stopped answering is exactly the stale-DHCP case.
     this.endpoint = undefined;
+
+    // A stream the DEVICE says is running is adopted wholesale: its own reported URL — host, path
+    // and the device's embedded credentials — verified with one DESCRIBE and handed over untouched.
+    // No credential write, no switch write: writing this app's credentials over a vendor-app
+    // publication is exactly the touch that can cycle the server out from under the link the user
+    // is looking at (observed as ECONNREFUSED on the very host/port/path the vendor app displays).
+    if (this.opts.isPublished?.() === true) {
+      const reported = await this.opts.reportedUrl?.();
+      if (reported) {
+        try {
+          const u = new URL(reported);
+          const port = u.port ? Number(u.port) : RTSP_PORT;
+          if (isServed(await this.opts.probe(u.hostname, u.pathname, { port }))) {
+            this.adopted = true;
+            this.published = true;
+            this.adoptedUrl = reported;
+            this.log('adopted the device-reported stream, untouched');
+            return reported;
+          }
+          this.log('the device-reported URL is not serving; publishing under this app instead');
+        } catch {
+          this.log('the device-reported URL could not be parsed; publishing under this app instead');
+        }
+      }
+    }
 
     // An address miss is retried once on the far side of the publish: the publish command travels
     // over the station's P2P session, opening one on demand if the station was idle — and a live
@@ -176,8 +219,7 @@ export class RtspPublication {
       // is what a stale param looks like (a station that rebooted keeps the setting and drops the
       // server). Stop trusting the claim: write the switch, own the publication, probe again.
       this.log('the device claims it is publishing but nothing serves; re-writing the switch');
-      this.adopted = false;
-      await this.opts.rtsp.publish();
+      await this.publishOwned();
       path = await this.waitForPath(host, port);
     }
     if (!path) return undefined; // waitForPath has already said what it found
@@ -188,8 +230,23 @@ export class RtspPublication {
     return rtspUrl(host, path, this.opts.credentials, port);
   }
 
-  /** Store credentials (once) and turn the publication on (once). */
+  /** Turn the publication on (once) — adopting a device-reported ON switch without any write. */
   private async publish(): Promise<void> {
+    if (this.published) return;
+    if (this.opts.isPublished?.() === true) {
+      // The device itself reports the switch as already ON — the vendor app or a NAS setup turned
+      // it on, and that publication is theirs: adopt the stream without writing ANYTHING (the
+      // credential write is a write too), and never withdraw on their behalf (see release).
+      this.adopted = true;
+      this.published = true;
+      this.log('already published on the device; adopting without touching the switch');
+      return;
+    }
+    await this.publishOwned();
+  }
+
+  /** Store credentials (once) and write the publish switch: the flow where this app is the owner. */
+  private async publishOwned(): Promise<void> {
     if (!this.authorised) {
       // Basic, not the vendor app's Digest default: the credentials reach Homey inside the URL and
       // nothing else, so the player has to be able to authenticate from URL credentials alone —
@@ -206,17 +263,8 @@ export class RtspPublication {
       await this.opts.rtsp.requireAuth(this.opts.credentials.username, this.opts.credentials.password, 'basic');
       this.authorised = true;
     }
-    if (this.published) return;
-    if (this.opts.isPublished?.() === true) {
-      // The device itself reports the switch as already ON — the vendor app or a NAS setup turned
-      // it on, and that publication is theirs: adopt the stream without re-writing the switch, and
-      // never withdraw on their behalf (see release). Device truth, not a remembered flag.
-      this.adopted = true;
-      this.published = true;
-      this.log('already published on the device; adopting without touching the switch');
-      return;
-    }
     await this.opts.rtsp.publish();
+    this.adopted = false;
     this.published = true;
     this.log('published');
   }
@@ -275,6 +323,7 @@ export class RtspPublication {
   async release(): Promise<void> {
     this.disarm();
     this.endpoint = undefined;
+    this.adoptedUrl = undefined;
     if (!this.published) return;
     this.published = false;
     if (this.adopted) {

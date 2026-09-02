@@ -309,6 +309,22 @@ export class EufyApp extends Homey.App {
    * `DESCRIBE` — the record is device-volunteered data, not a promise the path is served today.
    */
   async reportedRtspPathFor(sn: string): Promise<string | undefined> {
+    try {
+      const reported = await this.reportedRtspUrlFor(sn);
+      if (!reported) return undefined;
+      const path = new URL(reported).pathname;
+      return path && path !== '/' ? path : undefined;
+    } catch {
+      return undefined;
+    }
+  }
+
+  /**
+   * The complete `rtsp://` URL the device reported into its cloud record — host, path and the
+   * device's OWN embedded credentials — or `undefined`. This is the link the vendor app's NAS page
+   * displays; a publication the user enabled there is adopted by playing exactly this, untouched.
+   */
+  async reportedRtspUrlFor(sn: string): Promise<string | undefined> {
     const eufy = this.client;
     if (!eufy) return undefined;
     try {
@@ -317,10 +333,7 @@ export class EufyApp extends Homey.App {
       const self = devices.find((d) => d.sn === sn);
       if (!self) return undefined;
       const serving = devices.find((d) => d.sn === servingSn) ?? self;
-      const reported = reportedRtspUrl(self.raw) ?? reportedRtspUrl(serving.raw);
-      if (!reported) return undefined;
-      const path = new URL(reported).pathname;
-      return path && path !== '/' ? path : undefined;
+      return reportedRtspUrl(self.raw) ?? reportedRtspUrl(serving.raw);
     } catch {
       return undefined;
     }
