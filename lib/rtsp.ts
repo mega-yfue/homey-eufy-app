@@ -88,19 +88,27 @@ const DESCRIBE_TIMEOUT_MS = 4000;
 export async function describeStatus(
   host: string,
   path: string,
-  { port = RTSP_PORT, timeoutMs = DESCRIBE_TIMEOUT_MS }: { port?: number; timeoutMs?: number } = {},
+  {
+    port = RTSP_PORT,
+    timeoutMs = DESCRIBE_TIMEOUT_MS,
+    failure,
+  }: { port?: number; timeoutMs?: number; failure?: (why: string) => void } = {},
 ): Promise<number | undefined> {
   return await new Promise<number | undefined>((resolve) => {
     let settled = false;
-    const done = (status?: number): void => {
+    const done = (status?: number, why?: string): void => {
       if (settled) return;
       settled = true;
       clearTimeout(timer);
       socket.destroy();
+      // The socket error code is the fact that separates "reachable, nothing listening"
+      // (ECONNREFUSED — the server is down) from "no route from THIS host" (ETIMEDOUT /
+      // EHOSTUNREACH — a VLAN or firewall, even when a phone on another segment sees the server).
+      if (status === undefined && why) failure?.(why);
       resolve(status);
     };
 
-    const timer = setTimeout(() => done(undefined), timeoutMs);
+    const timer = setTimeout(() => done(undefined, `no answer within ${timeoutMs} ms`), timeoutMs);
     const socket = createConnection({ host, port });
     socket.setNoDelay(true);
 
@@ -116,11 +124,11 @@ export async function describeStatus(
       // The status line is the first line; nothing after it changes the answer.
       const line = /^RTSP\/1\.\d (\d{3})/.exec(received);
       if (line) done(Number(line[1]));
-      else if (received.includes('\r\n')) done(undefined); // answered, but not RTSP
+      else if (received.includes('\r\n')) done(undefined, 'answered, but not with RTSP');
     });
 
-    socket.on('error', () => done(undefined));
-    socket.on('close', () => done(undefined));
+    socket.on('error', (err) => done(undefined, (err as NodeJS.ErrnoException).code ?? err.message));
+    socket.on('close', () => done(undefined, 'closed without answering'));
   });
 }
 
@@ -150,10 +158,11 @@ export async function discoverPath(
     probe?: typeof describeStatus;
   } = {},
 ): Promise<DiscoveryResult> {
-  const tried: [string, number | undefined][] = [];
+  const tried: [string, number | undefined, string?][] = [];
   for (const path of candidates) {
-    const status = await probe(host, path, { port, timeoutMs });
-    tried.push([path, status]);
+    let why: string | undefined;
+    const status = await probe(host, path, { port, timeoutMs, failure: (w) => (why = w) });
+    tried.push([path, status, why]);
     if (isServed(status)) return { path, tried };
   }
   return { tried };
@@ -163,8 +172,8 @@ export async function discoverPath(
 export interface DiscoveryResult {
   /** The path the device serves, absent when none of the candidates was. */
   path?: string;
-  /** Every candidate and what it answered — `undefined` where nothing answered at all. */
-  tried: readonly (readonly [string, number | undefined])[];
+  /** Every candidate, what it answered, and — where nothing answered — why the probe failed. */
+  tried: readonly (readonly [string, number | undefined, string?])[];
 }
 
 /**
@@ -179,7 +188,11 @@ export function whyNoPath(tried: DiscoveryResult['tried'], host?: string, port: 
   const where = host ? `${host}:${port}` : `port ${port}`;
   const answered = tried.filter(([, status]) => status !== undefined);
   if (answered.length === 0) {
-    return `nothing answered RTSP at ${where} (tried ${tried.map(([p]) => p).join(', ')})`;
+    // The socket's failure code is the diagnosis: ECONNREFUSED = the host is reachable and no
+    // server listens; a timeout or EHOSTUNREACH = no route from THIS host, whatever a phone on
+    // another network segment sees.
+    const reasons = [...new Set(tried.map(([, , why]) => why).filter(Boolean))].join('; ');
+    return `nothing answered RTSP at ${where} (${reasons || 'no answer'}; tried ${tried.map(([p]) => p).join(', ')})`;
   }
   const detail = answered.map(([path, status]) => `${path} → ${status}`).join(', ');
   return `an RTSP server at ${where} answered, but serves none of the paths this app knows: ${detail}`;
