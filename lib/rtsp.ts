@@ -22,7 +22,7 @@
  * `docs/investigations/nas-test-stream.md`.
  */
 
-import { randomBytes } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
 import { createConnection } from 'node:net';
 
 /** The port eufy serves RTSP on. The vendor app offers no way to change it. */
@@ -85,51 +85,133 @@ const DESCRIBE_TIMEOUT_MS = 4000;
  * Written against a raw socket rather than a client library because this is four lines of a text
  * protocol and the alternative is a dependency on a Homey.
  */
+/**
+ * One `DESCRIBE` on one connection: the status, and the `WWW-Authenticate` challenge when the
+ * answer was a 401. Headers are read to their end (`\r\n\r\n`) so the challenge is actually
+ * captured; a status line with headers that never finish still resolves on the timeout with the
+ * status it has, which beats reporting a talking server as silent.
+ */
+function describeOnce(
+  host: string,
+  path: string,
+  {
+    port = RTSP_PORT,
+    timeoutMs = DESCRIBE_TIMEOUT_MS,
+    authorization,
+    failure,
+  }: { port?: number; timeoutMs?: number; authorization?: string; failure?: (why: string) => void } = {},
+): Promise<{ status?: number; challenge?: string }> {
+  return new Promise((resolve) => {
+    let settled = false;
+    let received = '';
+    const finish = (why?: string): void => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      socket.destroy();
+      const status = /^RTSP\/1\.\d (\d{3})/.exec(received);
+      if (!status) {
+        // The socket error code is the fact that separates "reachable, nothing listening"
+        // (ECONNREFUSED — the server is down) from "no route from THIS host" (ETIMEDOUT /
+        // EHOSTUNREACH — a VLAN or firewall, even when a phone on another segment sees the server).
+        if (why) failure?.(why);
+        else if (received.includes('\r\n')) failure?.('answered, but not with RTSP');
+        return resolve({});
+      }
+      const challenge = /^WWW-Authenticate:\s*(.+?)\r?$/im.exec(received)?.[1];
+      resolve({ status: Number(status[1]), challenge });
+    };
+
+    const timer = setTimeout(() => finish(`no answer within ${timeoutMs} ms`), timeoutMs);
+    const socket = createConnection({ host, port });
+    socket.setNoDelay(true);
+
+    socket.on('connect', () => {
+      socket.write(
+        `DESCRIBE rtsp://${host}:${port}${path} RTSP/1.0\r\n` +
+          'CSeq: 1\r\n' +
+          (authorization ? `Authorization: ${authorization}\r\n` : '') +
+          'Accept: application/sdp\r\n\r\n',
+      );
+    });
+
+    socket.on('data', (chunk) => {
+      received += chunk.toString('latin1');
+      if (received.includes('\r\n\r\n')) finish();
+    });
+
+    socket.on('error', (err) => finish((err as NodeJS.ErrnoException).code ?? err.message));
+    socket.on('close', () => finish('closed without answering'));
+  });
+}
+
+/**
+ * The Authorization header answering a 401 challenge, or `undefined` for one this cannot answer.
+ *
+ * Digest is RFC 2617 MD5 (with and without `qop=auth`) — eufy's own default scheme, so a
+ * credential CHECK has to speak it even though this app requests Basic for its own publications: a
+ * device-reported URL's embedded pair can only be verified against whatever the device enforces.
+ */
+function authorizationFor(
+  challenge: string | undefined,
+  credentials: RtspCredentials,
+  uri: string,
+): string | undefined {
+  const md5 = (v: string): string => createHash('md5').update(v).digest('hex');
+  if (!challenge || /^basic/i.test(challenge)) {
+    return `Basic ${Buffer.from(`${credentials.username}:${credentials.password}`).toString('base64')}`;
+  }
+  if (!/^digest/i.test(challenge)) return undefined;
+  const field = (name: string): string | undefined =>
+    new RegExp(`${name}="([^"]*)"`, 'i').exec(challenge)?.[1] ??
+    new RegExp(`${name}=([^",\\s]+)`, 'i').exec(challenge)?.[1];
+  const realm = field('realm') ?? '';
+  const nonce = field('nonce') ?? '';
+  const qop = field('qop')?.split(',')[0]?.trim();
+  const ha1 = md5(`${credentials.username}:${realm}:${credentials.password}`);
+  const ha2 = md5(`DESCRIBE:${uri}`);
+  if (qop === 'auth') {
+    const cnonce = randomBytes(8).toString('hex');
+    const nc = '00000001';
+    const response = md5(`${ha1}:${nonce}:${nc}:${cnonce}:auth:${ha2}`);
+    return (
+      `Digest username="${credentials.username}", realm="${realm}", nonce="${nonce}", uri="${uri}", ` +
+      `response="${response}", qop=auth, nc=${nc}, cnonce="${cnonce}", algorithm=MD5`
+    );
+  }
+  const response = md5(`${ha1}:${nonce}:${ha2}`);
+  return `Digest username="${credentials.username}", realm="${realm}", nonce="${nonce}", uri="${uri}", response="${response}", algorithm=MD5`;
+}
+
 export async function describeStatus(
   host: string,
   path: string,
   {
     port = RTSP_PORT,
     timeoutMs = DESCRIBE_TIMEOUT_MS,
+    credentials,
     failure,
-  }: { port?: number; timeoutMs?: number; failure?: (why: string) => void } = {},
+  }: {
+    port?: number;
+    timeoutMs?: number;
+    /**
+     * When given and the server answers 401, the challenge is ANSWERED (Basic or Digest, per what
+     * the server asks) on a second connection, and the authenticated status is what comes back —
+     * so `200` means "served AND these credentials work", where the plain probe's 401 only means
+     * "served and protected". This is what makes a device-reported URL's embedded pair verifiable:
+     * hardware proved the record can carry a previous cycle's credentials for a stream that is
+     * otherwise perfectly alive.
+     */
+    credentials?: RtspCredentials;
+    failure?: (why: string) => void;
+  } = {},
 ): Promise<number | undefined> {
-  return await new Promise<number | undefined>((resolve) => {
-    let settled = false;
-    const done = (status?: number, why?: string): void => {
-      if (settled) return;
-      settled = true;
-      clearTimeout(timer);
-      socket.destroy();
-      // The socket error code is the fact that separates "reachable, nothing listening"
-      // (ECONNREFUSED — the server is down) from "no route from THIS host" (ETIMEDOUT /
-      // EHOSTUNREACH — a VLAN or firewall, even when a phone on another segment sees the server).
-      if (status === undefined && why) failure?.(why);
-      resolve(status);
-    };
-
-    const timer = setTimeout(() => done(undefined, `no answer within ${timeoutMs} ms`), timeoutMs);
-    const socket = createConnection({ host, port });
-    socket.setNoDelay(true);
-
-    socket.on('connect', () => {
-      socket.write(
-        `DESCRIBE rtsp://${host}:${port}${path} RTSP/1.0\r\n` + 'CSeq: 1\r\n' + 'Accept: application/sdp\r\n\r\n',
-      );
-    });
-
-    let received = '';
-    socket.on('data', (chunk) => {
-      received += chunk.toString('latin1');
-      // The status line is the first line; nothing after it changes the answer.
-      const line = /^RTSP\/1\.\d (\d{3})/.exec(received);
-      if (line) done(Number(line[1]));
-      else if (received.includes('\r\n')) done(undefined, 'answered, but not with RTSP');
-    });
-
-    socket.on('error', (err) => done(undefined, (err as NodeJS.ErrnoException).code ?? err.message));
-    socket.on('close', () => done(undefined, 'closed without answering'));
-  });
+  const first = await describeOnce(host, path, { port, timeoutMs, failure });
+  if (first.status !== 401 || !credentials) return first.status;
+  const authorization = authorizationFor(first.challenge, credentials, `rtsp://${host}:${port}${path}`);
+  if (!authorization) return first.status;
+  const second = await describeOnce(host, path, { port, timeoutMs, authorization, failure });
+  return second.status;
 }
 
 /** A status the device gave that means "this path is served". `401` is served AND protected. */

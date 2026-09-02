@@ -216,7 +216,8 @@ test('a path the user supplied is the only one tried, and is still checked first
 
   assert.equal(await publication.url(), 'rtsp://user:pass@10.0.0.5:8554/its/own/path');
   // The built-in guesses are not tried alongside it — they would only report the wrong reason.
-  assert.deepEqual(asked, ['/its/own/path@8554']);
+  // (The second probe of the same path is the credential verification after discovery.)
+  assert.ok(asked.every((a) => a === '/its/own/path@8554'), `only the supplied path is probed (${asked})`);
   await publication.release();
 });
 
@@ -375,4 +376,34 @@ test('a reported URL that is not serving falls back to publishing under this app
   assert.equal(cam.calls.auth, 1, 'the owned flow wrote its credentials');
   await publication.release();
   assert.equal(cam.calls.withdraw, 1, 'an owned publication is withdrawn as usual');
+});
+
+test('a reported URL whose embedded credentials are stale is NOT adopted', async () => {
+  const cam = fakeCamera();
+  // The hardware case that forced this: the record (cloud AND realtime) still carries a previous
+  // cycle's pair — the vendor app regenerates the credentials on every publish toggle and the
+  // device reports the new pair nowhere this app can read. The stream answers a DESCRIBE, so a
+  // serve-only check adopts a link the player cannot authenticate; only a 200 WITH the embedded
+  // credentials may adopt.
+  const publication = new RtspPublication({
+    rtsp: cam.rtsp,
+    credentials,
+    lanIp: async () => '10.0.0.5',
+    isPublished: () => true,
+    reportedUrl: async () => 'rtsp://staleuser:stalepass@10.0.0.5/live0',
+    now: () => 1000,
+    wait: async () => {},
+    probe: async (_h, p, opts) => {
+      if (p !== '/live0') return 404;
+      // Served and protected: only the app's own pair authenticates; the stale pair gets 401.
+      if (!opts?.credentials) return 401;
+      return opts.credentials.username === 'user' && opts.credentials.password === 'pass' ? 200 : 401;
+    },
+  });
+
+  assert.equal(await publication.url(), 'rtsp://user:pass@10.0.0.5:554/live0', 'the owned flow takes over');
+  assert.equal(cam.calls.auth, 1, 'the owned flow wrote its own credentials');
+  assert.equal(cam.calls.publish, 1);
+  await publication.release();
+  assert.equal(cam.calls.withdraw, 1);
 });

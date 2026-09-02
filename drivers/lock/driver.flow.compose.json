@@ -7,12 +7,6 @@
       }
     },
     {
-      "id": "eufy_lock_battery_level",
-      "title": {
-        "en": "The battery level changed"
-      }
-    },
-    {
       "id": "eufy_lock_lock_state",
       "title": {
         "en": "The lock changed"

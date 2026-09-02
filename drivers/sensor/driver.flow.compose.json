@@ -7,12 +7,6 @@
       }
     },
     {
-      "id": "eufy_sensor_battery_level",
-      "title": {
-        "en": "The battery level changed"
-      }
-    },
-    {
       "id": "eufy_sensor_contact_state",
       "title": {
         "en": "The contact opened or closed"

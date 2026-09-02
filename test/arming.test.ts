@@ -159,10 +159,12 @@ test('every offered write-only member names the setter the SDK actually installs
       assert.equal(wo.arg, wo.member);
     }
   }
-  assert.equal(writeOnlyMembers('light').find((w) => w.member === 'spotlightEnabled')?.setter, 'setEnabled');
+  // spotlightEnabled graduated: the SDK verified a live READ for it (param 1403), so it is no
+  // longer write-only at all — pinned so a regression back to write-only is noticed here.
+  assert.equal(writeOnlyMembers('light').find((w) => w.member === 'spotlightEnabled'), undefined);
 });
 
-test('the six verified write-only members are the ones we expect', () => {
+test('the five verified write-only members are the ones we expect', () => {
   const all = ['siren', 'audio', 'camera', 'light', 'smart_light', 'doorbell', 'contact', 'motion']
     .flatMap((c) => writeOnlyMembers(c).map((w) => `${w.capability}.${w.member}`))
     .sort();
@@ -171,7 +173,6 @@ test('the six verified write-only members are the ones we expect', () => {
     'audio.ringtoneVolume',
     'camera.privacy',
     'light.colorTemp',
-    'light.spotlightEnabled',
     'siren.alarmVolume',
   ]);
 });

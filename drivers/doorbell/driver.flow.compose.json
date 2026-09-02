@@ -7,18 +7,6 @@
       }
     },
     {
-      "id": "eufy_doorbell_battery_level",
-      "title": {
-        "en": "The battery level changed"
-      }
-    },
-    {
-      "id": "eufy_doorbell_camera_enabled",
-      "title": {
-        "en": "The camera was turned on or off"
-      }
-    },
-    {
       "id": "eufy_doorbell_crying_detected",
       "title": {
         "en": "Crying was detected"

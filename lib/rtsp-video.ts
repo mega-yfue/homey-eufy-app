@@ -95,6 +95,12 @@ const READY_POLL_MS = 750;
 
 const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
 
+/** The credentials embedded in an rtsp:// URL, or `undefined` when it carries none. */
+function urlCredentials(u: URL): RtspCredentials | undefined {
+  if (!u.username) return undefined;
+  return { username: decodeURIComponent(u.username), password: decodeURIComponent(u.password) };
+}
+
 /** `10.0.0.5` or `10.0.0.5:8554` → host and port. */
 export function splitAddress(address: string, fallbackPort = RTSP_PORT): [string, number] {
   const at = address.lastIndexOf(':');
@@ -158,7 +164,8 @@ export class RtspPublication {
     if (this.adoptedUrl) {
       const u = new URL(this.adoptedUrl);
       const port = u.port ? Number(u.port) : RTSP_PORT;
-      if (isServed(await this.opts.probe(u.hostname, u.pathname, { port }))) return this.adoptedUrl;
+      if ((await this.opts.probe(u.hostname, u.pathname, { port, credentials: urlCredentials(u) })) === 200)
+        return this.adoptedUrl;
       // The adopted stream went away; fall through and resolve from scratch like anything else.
       this.adoptedUrl = undefined;
       this.adopted = false;
@@ -168,6 +175,8 @@ export class RtspPublication {
     if (known && isServed(await this.opts.probe(known.host, known.path, { port: known.port }))) {
       return rtspUrl(known.host, known.path, this.opts.credentials, known.port);
     }
+    /** The device's claim was checked and found wanting — the owned flow must not re-adopt it. */
+    let rejectedReported = false;
     // Either nothing published yet, or the address moved. Both are re-resolved from scratch: a
     // remembered host that stopped answering is exactly the stale-DHCP case.
     this.endpoint = undefined;
@@ -183,16 +192,28 @@ export class RtspPublication {
         try {
           const u = new URL(reported);
           const port = u.port ? Number(u.port) : RTSP_PORT;
-          if (isServed(await this.opts.probe(u.hostname, u.pathname, { port }))) {
+          // Not `isServed` but a strict 200 WITH the URL's own embedded credentials: hardware
+          // proved the record can carry a PREVIOUS cycle's pair for a stream that is otherwise
+          // alive — the vendor app regenerates the credentials on every publish toggle and the
+          // device does not report the new pair anywhere this app can read (cloud and realtime
+          // both verified stale). A link that does not authenticate must not reach the player.
+          const status = await this.opts.probe(u.hostname, u.pathname, { port, credentials: urlCredentials(u) });
+          if (status === 200) {
             this.adopted = true;
             this.published = true;
             this.adoptedUrl = reported;
             this.log('adopted the device-reported stream, untouched');
             return reported;
           }
-          this.log('the device-reported URL is not serving; publishing under this app instead');
+          this.log(
+            status === 401
+              ? 'the device-reported URL carries stale credentials (401 with them); publishing under this app instead'
+              : 'the device-reported URL is not serving; publishing under this app instead',
+          );
+          rejectedReported = true;
         } catch {
           this.log('the device-reported URL could not be parsed; publishing under this app instead');
+          rejectedReported = true;
         }
       }
     }
@@ -203,7 +224,11 @@ export class RtspPublication {
     // address even then is withdrawn on the spot rather than left encoding for a URL that cannot
     // be built.
     let address = await this.opts.lanIp();
-    await this.publish();
+    // A rejected device claim (a reported URL that does not authenticate or serve) means the
+    // adopt-without-writing branch inside publish() must not run either — the whole point of
+    // falling through is to write credentials this app KNOWS and publish under them.
+    if (rejectedReported) await this.publishOwned();
+    else await this.publish();
     address ??= await this.opts.lanIp();
     if (!address) {
       this.log('no LAN address for the serving device — set one in the device settings to use RTSP');
@@ -223,6 +248,17 @@ export class RtspPublication {
       path = await this.waitForPath(host, port);
     }
     if (!path) return undefined; // waitForPath has already said what it found
+
+    // Whether this app's own credentials authenticate is worth one more DESCRIBE: requireAuth is a
+    // stored request the device may not honour (the SDK observed an endpoint storing credentials
+    // and still serving open), and a device enforcing its OWN generated pair instead would hand the
+    // player a challenge this app cannot answer — say so here rather than letting the tile fail mute.
+    const withOurs = await this.opts.probe(host, path, { port, credentials: this.opts.credentials });
+    if (withOurs !== 200) {
+      this.log(
+        `heads-up: a DESCRIBE with this app's credentials answered ${withOurs ?? 'nothing'} — the device may enforce its own pair, which it does not report`,
+      );
+    }
 
     
 

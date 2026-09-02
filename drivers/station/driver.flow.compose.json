@@ -17,12 +17,6 @@
       "title": {
         "en": "The battery is low"
       }
-    },
-    {
-      "id": "eufy_station_battery_level",
-      "title": {
-        "en": "The battery level changed"
-      }
     }
   ],
   "actions": [

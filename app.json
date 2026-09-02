@@ -73,32 +73,6 @@
         ]
       },
       {
-        "id": "eufy_camera_battery_level",
-        "title": {
-          "en": "The battery level changed"
-        },
-        "args": [
-          {
-            "type": "device",
-            "name": "device",
-            "filter": "driver_id=camera"
-          }
-        ]
-      },
-      {
-        "id": "eufy_camera_camera_enabled",
-        "title": {
-          "en": "The camera was turned on or off"
-        },
-        "args": [
-          {
-            "type": "device",
-            "name": "device",
-            "filter": "driver_id=camera"
-          }
-        ]
-      },
-      {
         "id": "eufy_camera_crying_detected",
         "title": {
           "en": "Crying was detected"
@@ -236,32 +210,6 @@
         "id": "eufy_doorbell_battery_alert",
         "title": {
           "en": "The battery is low"
-        },
-        "args": [
-          {
-            "type": "device",
-            "name": "device",
-            "filter": "driver_id=doorbell"
-          }
-        ]
-      },
-      {
-        "id": "eufy_doorbell_battery_level",
-        "title": {
-          "en": "The battery level changed"
-        },
-        "args": [
-          {
-            "type": "device",
-            "name": "device",
-            "filter": "driver_id=doorbell"
-          }
-        ]
-      },
-      {
-        "id": "eufy_doorbell_camera_enabled",
-        "title": {
-          "en": "The camera was turned on or off"
         },
         "args": [
           {
@@ -484,35 +432,9 @@
         ]
       },
       {
-        "id": "eufy_keypad_battery_level",
-        "title": {
-          "en": "The battery level changed"
-        },
-        "args": [
-          {
-            "type": "device",
-            "name": "device",
-            "filter": "driver_id=keypad"
-          }
-        ]
-      },
-      {
         "id": "eufy_lock_battery_alert",
         "title": {
           "en": "The battery is low"
-        },
-        "args": [
-          {
-            "type": "device",
-            "name": "device",
-            "filter": "driver_id=lock"
-          }
-        ]
-      },
-      {
-        "id": "eufy_lock_battery_level",
-        "title": {
-          "en": "The battery level changed"
         },
         "args": [
           {
@@ -549,35 +471,9 @@
         ]
       },
       {
-        "id": "eufy_mower_battery_level",
-        "title": {
-          "en": "The battery level changed"
-        },
-        "args": [
-          {
-            "type": "device",
-            "name": "device",
-            "filter": "driver_id=mower"
-          }
-        ]
-      },
-      {
         "id": "eufy_sensor_battery_alert",
         "title": {
           "en": "The battery is low"
-        },
-        "args": [
-          {
-            "type": "device",
-            "name": "device",
-            "filter": "driver_id=sensor"
-          }
-        ]
-      },
-      {
-        "id": "eufy_sensor_battery_level",
-        "title": {
-          "en": "The battery level changed"
         },
         "args": [
           {
@@ -733,35 +629,9 @@
         ]
       },
       {
-        "id": "eufy_station_battery_level",
-        "title": {
-          "en": "The battery level changed"
-        },
-        "args": [
-          {
-            "type": "device",
-            "name": "device",
-            "filter": "driver_id=station"
-          }
-        ]
-      },
-      {
         "id": "eufy_vacuum_battery_alert",
         "title": {
           "en": "The battery is low"
-        },
-        "args": [
-          {
-            "type": "device",
-            "name": "device",
-            "filter": "driver_id=vacuum"
-          }
-        ]
-      },
-      {
-        "id": "eufy_vacuum_battery_level",
-        "title": {
-          "en": "The battery level changed"
         },
         "args": [
           {
@@ -3193,7 +3063,7 @@
       "getable": true,
       "setable": true,
       "uiComponent": "button",
-      "insights": false
+      "insights": true
     },
     "eufy_locate_locating": {
       "type": "boolean",
