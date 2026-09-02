@@ -264,22 +264,38 @@ export class EufyApp extends Homey.App {
     const eufy = this.client;
     if (!eufy) return undefined;
     try {
-      const devices = await eufy.getDevices();
-      const self = devices.find((d) => d.sn === sn);
-      if (!self) return undefined;
-      const servingSn = self.stationSn ?? sn;
+      // `deviceState().stationSn` is the RESOLVED covering station. The record's own `stationSn`
+      // field is frequently absent or empty on attached devices (the SDK documents this on a
+      // T8010's sensors), and keying on it silently resolves an attached camera to ITSELF — a
+      // session lookup that finds nothing and a record read that finds a battery camera with no IP.
+      const servingSn = eufy.deviceState(sn).stationSn || sn;
       // The best evidence outranks every record field: a LIVE P2P session is, by definition,
       // exchanging datagrams with the station at its address right now. Only a private address
       // counts — a relay-connected session carries the relay's WAN address, which serves no RTSP.
-      const live = eufy.getP2pSessions().get(servingSn)?.remoteAddress?.host;
+      const session = eufy.getP2pSessions().get(servingSn);
+      const live = session?.remoteAddress?.host;
       if (live && isPrivateIpv4(live)) return live;
+      const devices = await eufy.getDevices();
+      const self = devices.find((d) => d.sn === sn);
       const serving = devices.find((d) => d.sn === servingSn) ?? self;
-      const recorded = freshestLanIp(serving.raw);
+      const recorded = serving ? freshestLanIp(serving.raw) : undefined;
       if (recorded) return recorded;
       // Last resort: the host inside a device-reported rtsp:// URL, if the record carries one.
-      const reported = reportedRtspUrl(serving.raw) ?? reportedRtspUrl(self.raw);
+      const reported = (serving && reportedRtspUrl(serving.raw)) ?? (self && reportedRtspUrl(self.raw));
       const host = reported ? new URL(reported).hostname : undefined;
-      return host && isPrivateIpv4(host) ? host : undefined;
+      if (host && isPrivateIpv4(host)) return host;
+      // Say which link broke, or the next log is the same dead end with no lead to pull on.
+      const sessionNote = !session
+        ? 'no live P2P session'
+        : !session.isConnected
+          ? 'P2P session not connected yet'
+          : live
+            ? `P2P connected via relay (${live} is not a LAN address)`
+            : 'P2P connected but its address is unknown';
+      this.log(
+        `[app] no LAN address for ${sn}: serving station ${servingSn} — ${sessionNote}; no private IP in the cloud record; no device-reported rtsp URL`,
+      );
+      return undefined;
     } catch (err) {
       this.error('[app] could not resolve a LAN address for', sn, err);
       return undefined;
@@ -296,10 +312,11 @@ export class EufyApp extends Homey.App {
     const eufy = this.client;
     if (!eufy) return undefined;
     try {
+      const servingSn = eufy.deviceState(sn).stationSn || sn;
       const devices = await eufy.getDevices();
       const self = devices.find((d) => d.sn === sn);
       if (!self) return undefined;
-      const serving = devices.find((d) => d.sn === (self.stationSn ?? sn)) ?? self;
+      const serving = devices.find((d) => d.sn === servingSn) ?? self;
       const reported = reportedRtspUrl(self.raw) ?? reportedRtspUrl(serving.raw);
       if (!reported) return undefined;
       const path = new URL(reported).pathname;

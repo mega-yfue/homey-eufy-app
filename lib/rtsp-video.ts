@@ -52,6 +52,13 @@ export interface RtspPublicationOptions {
    */
   path?: () => string | undefined;
   /**
+   * Device truth for the publish switch: what the camera currently REPORTS `rtspStream` to be, or
+   * `undefined` when it has not reported. Read at publish time so a publication someone else turned
+   * on (the vendor app, a NAS setup) is adopted rather than re-written — and never withdrawn on
+   * their behalf.
+   */
+  isPublished?: () => boolean | undefined;
+  /**
    * A path the DEVICE reported (mined from its cloud record), tried before the built-in candidates
    * but never alone: device-volunteered data is a hint, not a promise the path is served today, so
    * the guesses stay behind it and every candidate is still confirmed with a `DESCRIBE`.
@@ -92,11 +99,13 @@ export function splitAddress(address: string, fallbackPort = RTSP_PORT): [string
 }
 
 export class RtspPublication {
-  private readonly opts: Required<Omit<RtspPublicationOptions, 'log' | 'path' | 'pathHint'>> &
-    Pick<RtspPublicationOptions, 'log' | 'path' | 'pathHint'>;
+  private readonly opts: Required<Omit<RtspPublicationOptions, 'log' | 'path' | 'pathHint' | 'isPublished'>> &
+    Pick<RtspPublicationOptions, 'log' | 'path' | 'pathHint' | 'isPublished'>;
   /** The address that last answered a DESCRIBE. Re-verified, not trusted, on the next request. */
   private endpoint?: { host: string; path: string; port: number };
   private published = false;
+  /** The device reported the switch already ON when this publication attached — see publish(). */
+  private adopted = false;
   /** Whether the credentials have been written this run. Cheap to repeat, pointless to. */
   private authorised = false;
   private lastRequestAt = 0;
@@ -145,15 +154,21 @@ export class RtspPublication {
     // remembered host that stopped answering is exactly the stale-DHCP case.
     this.endpoint = undefined;
 
-    const address = await this.opts.lanIp();
+    // An address miss is retried once on the far side of the publish: the publish command travels
+    // over the station's P2P session, opening one on demand if the station was idle — and a live
+    // session is the best address source the resolver has (its socket peer). A camera that has no
+    // address even then is withdrawn on the spot rather than left encoding for a URL that cannot
+    // be built.
+    let address = await this.opts.lanIp();
+    await this.publish();
+    address ??= await this.opts.lanIp();
     if (!address) {
       this.log('no LAN address for the serving device — set one in the device settings to use RTSP');
+      await this.release();
       return undefined;
     }
     // `host` or `host:port`, since a user supplying an address may be pointing at a forwarded one.
     const [host, port] = splitAddress(address);
-
-    await this.publish();
 
     const path = await this.waitForPath(host, port);
     if (!path) return undefined; // waitForPath has already said what it found
@@ -183,6 +198,15 @@ export class RtspPublication {
       this.authorised = true;
     }
     if (this.published) return;
+    if (this.opts.isPublished?.() === true) {
+      // The device itself reports the switch as already ON — the vendor app or a NAS setup turned
+      // it on, and that publication is theirs: adopt the stream without re-writing the switch, and
+      // never withdraw on their behalf (see release). Device truth, not a remembered flag.
+      this.adopted = true;
+      this.published = true;
+      this.log('already published on the device; adopting without touching the switch');
+      return;
+    }
     await this.opts.rtsp.publish();
     this.published = true;
     this.log('published');
@@ -244,6 +268,12 @@ export class RtspPublication {
     this.endpoint = undefined;
     if (!this.published) return;
     this.published = false;
+    if (this.adopted) {
+      // Not this publication's switch to turn off: the device reported it already ON when adopted,
+      // so someone else's recorder may be reading it.
+      this.adopted = false;
+      return;
+    }
     try {
       await this.opts.rtsp.withdraw();
       this.log('withdrawn');

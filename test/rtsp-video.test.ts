@@ -128,12 +128,18 @@ test('an address that stops answering is re-resolved, not served stale', async (
   await publication.release();
 });
 
-test('no LAN address means no URL, and the camera is not published for nothing', async () => {
+test('no LAN address means no URL, and the camera is not LEFT publishing for nothing', async () => {
   const cam = fakeCamera();
   const { publication } = build(cam, { lanIp: async () => undefined });
 
   assert.equal(await publication.url(), undefined);
-  assert.equal(cam.calls.publish, 0);
+  // One publish is spent on purpose: the publish command opens the station's P2P session on
+  // demand, and the live session is the resolver's best address source — so the address is
+  // retried on the far side of it. When that retry also misses, the camera must not be left
+  // encoding: the publication withdraws on the spot.
+  assert.equal(cam.calls.publish, 1);
+  assert.equal(cam.calls.withdraw, 1);
+  assert.equal(publication.isPublished, false);
 });
 
 test('a camera that publishes but serves no known path answers undefined', async () => {
@@ -173,13 +179,14 @@ test('a camera whose RTSP server never answers verifies as no, and is left withd
   assert.equal(publication.isPublished, false);
 });
 
-test('a camera with no LAN address verifies as no without publishing anything', async () => {
+test('a camera with no LAN address verifies as no, withdrawn and not left encoding', async () => {
   const cam = fakeCamera();
   const { publication } = build(cam, { lanIp: async () => undefined });
 
   assert.equal(await publication.verify(), undefined);
-  assert.equal(cam.calls.publish, 0);
-  assert.equal(cam.calls.withdraw, 0);
+  assert.equal(cam.calls.publish, 1);
+  assert.equal(cam.calls.withdraw, 1);
+  assert.equal(publication.isPublished, false);
 });
 
 test('an address may carry a port, since a user pointing at one may not mean 554', () => {
@@ -250,5 +257,46 @@ test('a supplied path that is not served fails as a wrong path, not as a broken 
   });
 
   assert.equal(await publication.verify(), undefined);
+  assert.equal(cam.calls.withdraw, 1);
+});
+
+test('a switch the device reports already ON is adopted: no re-write, and never withdrawn', async () => {
+  const cam = fakeCamera();
+  // The vendor app (or a NAS setup) turned the switch on before this app ever looked: device truth
+  // says published, so this publication must not write the switch — and, on idle or release, must
+  // not turn off a stream someone else's recorder may be reading.
+  const time = clock();
+  const publication = new RtspPublication({
+    rtsp: cam.rtsp,
+    credentials,
+    lanIp: async () => '10.0.0.5',
+    isPublished: () => true,
+    now: time.now,
+    wait: async () => {},
+    probe: async (_h, p) => (p === '/live0' ? 200 : 404),
+  });
+
+  assert.equal(await publication.url(), 'rtsp://user:pass@10.0.0.5:554/live0');
+  assert.equal(cam.calls.publish, 0, 'the switch is not re-written');
+  await publication.release();
+  assert.equal(cam.calls.withdraw, 0, 'someone else turned it on; it is not ours to turn off');
+});
+
+test('a switch the device reports OFF is published normally and withdrawn as usual', async () => {
+  const cam = fakeCamera();
+  const time = clock();
+  const publication = new RtspPublication({
+    rtsp: cam.rtsp,
+    credentials,
+    lanIp: async () => '10.0.0.5',
+    isPublished: () => false,
+    now: time.now,
+    wait: async () => {},
+    probe: async (_h, p) => (cam.isPublished() && p === '/live0' ? 200 : 404),
+  });
+
+  assert.equal(await publication.url(), 'rtsp://user:pass@10.0.0.5:554/live0');
+  assert.equal(cam.calls.publish, 1);
+  await publication.release();
   assert.equal(cam.calls.withdraw, 1);
 });
