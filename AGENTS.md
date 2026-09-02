@@ -1,0 +1,126 @@
+# Code practice
+
+The rules for writing code in this repository. They apply to everyone — this file is named `AGENTS.md`
+because AI coding tools load it automatically, and an agent that hasn't read them will produce
+plausible-looking wrong output.
+
+Setup and the dev workflow are in the [README](./README.md). The design record is
+[`docs/plan/`](./docs/plan/). Changes to the SDK itself are governed by the **sibling repo's own
+`AGENTS.md`** — read it before touching `../eufy-sdk`.
+
+## Stack
+
+- **TypeScript** (strict, plus `noUncheckedIndexedAccess` and `noImplicitOverride`),
+  `module`/`moduleResolution` **nodenext**, `"type": "module"` → **ESM** with explicit `.js` import
+  specifiers. Compiles to `.homeybuild/`; the Homey CLI runs `npm run build` (plain `tsc`) itself.
+- **Homey Apps SDK v3** — types come from `homey-apps-sdk-v3-types` (aliased as `@types/homey`).
+  `this.homey.app` is `unknown` to those types; go through the typed `eufyApp` getter on the bases.
+- **Node.js 24** (see `.nvmrc` — the sibling SDK requires ≥ 24.5 to build).
+- Runtime deps: **`@mega-yfue/eufy-sdk`** (a `file:../eufy-sdk` sibling checkout until it is on npm),
+  **werift, jmuxer, jpeg-js, broadway-player**. `.npmrc`'s `install-links=true` is **load-bearing** —
+  see the README — and the copy it makes is a snapshot: after changing the SDK, run
+  **`npm run sync:sdk`** or the app keeps running the old build.
+- Tests: **Vitest** (esbuild type-strip, specs run as real ESM). Type safety is `tsc`'s job via
+  `npm run typecheck`, not the test runner's. Same split as the SDK repo. No linter.
+- **`npm run verify` is the gate** — typecheck, the three codegen `--check`s, the tests, and
+  `homey app validate --level=verified`, the strictest level the CLI offers. CI runs exactly this.
+
+## Architecture — thin edges, one testable core
+
+- **`app.ts`** owns the **one SDK client** for the whole app. One app-level login
+  (`lib/session.ts`), one device registry (`lib/registry.ts`), shared by every driver.
+- **`lib/`** is where behaviour lives — capability mapping, availability, detection, Flow, region,
+  platform, and the whole media stack. Modules here are framework-thin on purpose: they declare
+  **structural subsets** of what they need (`RoutableManifest`, `PlatformHost`, `Read`, …) so a spec
+  can pass a literal instead of a Homey or an SDK object. Follow that pattern: decisions in a pure
+  module, I/O at the edge (`lib/hls.ts` decides, `lib/media-server.ts` moves bytes).
+- **`drivers/<tile>/`** — nine category tiles. A `driver.ts` is **one predicate** delegating to
+  `tileFor()`; a `device.ts` is **one line** extending a `lib/` base. That thinness is the point:
+  the same reconciliation serves a camera, a lock and a mower because the SDK reports what each unit
+  exposes and `lib/device-base.ts` renders it. A driver overrides only where the Homey device
+  **class** genuinely differs (a doorbell's press, a station's guard mode) — **never to name a eufy
+  parameter**, and never per model.
+- **`lib/routing.ts`** holds the app's single classification decision: one ordered, total table from
+  SDK codec to pairing tile, provably total and mutually exclusive in its spec. Do not add a second
+  place that decides what a device is.
+- **`widgets/`** (dashboard widgets), **`settings/`** (app settings page), **`locales/`**
+  (translations), **`.homeycompose/`** (the Compose sources the manifest is built from).
+
+### Generated surfaces — regenerate, never hand-edit
+
+Several committed trees are build products with a generator and a CI `--check` that fails when they
+drift. Change the **source**, rerun the tool, commit both:
+
+| Generated | Tool | Source |
+| --- | --- | --- |
+| `app.json` (root) | `homey app …` (Compose) | `.homeycompose/` and `drivers/*/driver.compose.json` |
+| `.homeycompose/capabilities/*.json` | `npm run gen:capabilities` | the SDK's `CAPABILITY_MODULES` |
+| `drivers/*/driver.flow.compose.json` | `npm run gen:flow` | `CAPABILITY_MODULES` + `lib/flow.ts` copy |
+| `.homeycompose/drivers/repair/*` | `npm run sync:views` | the `pair/` views (the source of truth) |
+| store + driver images | `npm run gen:assets` | the driver glyphs |
+
+Hand-maintained capability lists and per-model files are exactly the drift this app exists to kill;
+do not reintroduce them by editing a generated file in place.
+
+## Reuse before abstraction
+
+1. **Search before creating.** Before adding a helper, type or module, search the whole repository by
+   operation and data shape, including the primitive APIs it uses rather than only its proposed name.
+2. **Preserve ownership and contract.** Reuse or extend an existing primitive when it owns the same
+   operation and satisfies the required semantics.
+3. **Reduce after green.** After focused tests and typechecking pass, inspect the diff for
+   same-contract helpers, value shapes and test setup already owned elsewhere before running
+   `npm run verify`.
+
+## Hard rules
+
+- **Device truth lives in the SDK; this app is presentation.** The converse of the SDK's
+  consumer-agnostic rule. Wire ids, parameter polarity, frame shapes, device classification and
+  evidence gating are SDK concerns and never appear here — this repo decides which asset to show,
+  which Homey capability fits, what a card says, when to poll. A wrong or missing device fact is
+  fixed in `../eufy-sdk` (under its rules), then pulled in with `npm run sync:sdk` — never patched
+  around here with a model check or a hard-coded id.
+- **Map capabilities from `describe().details`, never from `device.properties`.** `details` is built
+  from the live bound object with the SDK's evidence, provider and unverified-write gates already
+  applied — it describes what THIS unit has. The flat schema describes what the product line can
+  have. A control the SDK will not honour must never reach a user.
+- **Standard Homey capability first.** A standard capability gets native UI, Insights, voice control
+  and generated Flow cards for free; a generated custom one is the fallback, shaped by the property's
+  own type and kind. Both come out of `lib/capability-map.ts` — the single source of truth for the
+  mapping; do not map a eufy property to a Homey capability anywhere else.
+- **The user-facing English lives in this repo — and only user-facing English.** SDK property
+  descriptions are protocol documentation carrying wire ids and verification notes; they never reach
+  a label, a card or a hint. The asymmetry in `lib/flow.ts` is deliberate: an event with no copy
+  still gets a trigger card (a lost event cannot be re-fired), a method with no copy gets **no**
+  action card (an auto-named button that commands real hardware is worse than none).
+- **Locales stay in lockstep.** Every language the old apps shipped is carried forward, and every
+  bundle has exactly the keys English has — `test/locales.test.ts` enforces both. A new string means
+  twelve files, not one.
+- **No real device data — anywhere** (code, tests, docs, commit messages, fixtures). Serials
+  (`T####…`), the P2P device id (an encryption-key input — treat it as a credential), account and
+  user ids, device names, LAN/WAN IPs, key material and capture files are PII or secrets. Redact to
+  synthetic placeholders; when a spec needs a correctly _shaped_ value, synthesize it rather than
+  pasting a real one. Grep your diff before committing. Never commit a `.env` or a session file.
+- **Homey is a constrained host — write like memory is scarce, because it is.** Video fragments are
+  Buffers, Buffers are **external** memory, and `process.memoryUsage()` **throws** on Homey — use
+  `lib/memory.ts`, which reads V8 directly, and log memory on every media open/close. Everything
+  that holds bytes gets an explicit budget and an idle teardown (`lib/media-server.ts`); nothing may
+  assume the app can `exec` a binary — it cannot (no ffmpeg, no native tooling; that assumption has
+  been removed once already).
+- **Gate nothing by platform; isolate what differs.** Homey's video API is documented on Pro **and**
+  Cloud. What differs is how the media endpoint is addressed, and `lib/platform.ts` is the only
+  module allowed to know. A platform limit must be a **documented** limit before code branches on
+  it — an inference about the platform has been wrong here before.
+- **Comments: JSDoc above the declaration, ground-truth, no inline body comments.** Put the rationale
+  in a JSDoc block **above** the function, type or field; do not narrate inside the body with `//`
+  lines. State what is verified, not the iteration history of how you got there. Where behaviour was
+  established empirically (a Homey quirk, a player's tolerance), the JSDoc says what was measured.
+- **No backward-compat below 1.0.** Remove speculative and dead code rather than keeping old shapes
+  beside new ones. Nothing has run against real hardware yet; do not preserve code out of caution.
+
+## Recording what you learn
+
+`docs/plan/` is the design record; `docs/investigations/` is where an experiment's **verdict** goes —
+what was tried, what the numbers showed, and where the work lands (this repo, the SDK, or Athom).
+When a change rests on a measurement or a platform quirk, write it down there or in the relevant
+JSDoc; a conclusion that lives only in a chat log will be re-derived wrongly.
