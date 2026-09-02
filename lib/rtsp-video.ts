@@ -53,18 +53,11 @@ export interface RtspPublicationOptions {
   path?: () => string | undefined;
   /**
    * Device truth for the publish switch: what the camera currently REPORTS `rtspStream` to be, or
-   * `undefined` when it has not reported. Read at publish time so a publication someone else turned
-   * on (the vendor app, a NAS setup) is adopted rather than re-written — and never withdrawn on
-   * their behalf.
+   * `undefined` when it has not reported. When it is already on (vendor app, a NAS setup), this app
+   * writes its OWN credentials but does NOT re-write the switch, and does NOT withdraw it on idle —
+   * the switch is someone else's; only the credentials are the app's to set.
    */
   isPublished?: () => boolean | undefined;
-  /**
-   * The complete `rtsp://` URL the device itself reported (the vendor app's NAS link — host, path,
-   * and the device's OWN embedded credentials). When the device says it is publishing, this is
-   * played verbatim: adopting a running stream must not write anything, least of all this app's
-   * credentials over the pair inside the link the user can see.
-   */
-  reportedUrl?: () => Promise<string | undefined>;
   /**
    * A path the DEVICE reported (mined from its cloud record), tried before the built-in candidates
    * but never alone: device-volunteered data is a hint, not a promise the path is served today, so
@@ -95,12 +88,6 @@ const READY_POLL_MS = 750;
 
 const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
 
-/** The credentials embedded in an rtsp:// URL, or `undefined` when it carries none. */
-function urlCredentials(u: URL): RtspCredentials | undefined {
-  if (!u.username) return undefined;
-  return { username: decodeURIComponent(u.username), password: decodeURIComponent(u.password) };
-}
-
 /** `10.0.0.5` or `10.0.0.5:8554` → host and port. */
 export function splitAddress(address: string, fallbackPort = RTSP_PORT): [string, number] {
   const at = address.lastIndexOf(':');
@@ -112,15 +99,13 @@ export function splitAddress(address: string, fallbackPort = RTSP_PORT): [string
 }
 
 export class RtspPublication {
-  private readonly opts: Required<Omit<RtspPublicationOptions, 'log' | 'path' | 'pathHint' | 'isPublished' | 'reportedUrl'>> &
-    Pick<RtspPublicationOptions, 'log' | 'path' | 'pathHint' | 'isPublished' | 'reportedUrl'>;
+  private readonly opts: Required<Omit<RtspPublicationOptions, 'log' | 'path' | 'pathHint' | 'isPublished'>> &
+    Pick<RtspPublicationOptions, 'log' | 'path' | 'pathHint' | 'isPublished'>;
   /** The address that last answered a DESCRIBE. Re-verified, not trusted, on the next request. */
   private endpoint?: { host: string; path: string; port: number };
   private published = false;
-  /** The device reported the switch already ON when this publication attached — see publish(). */
-  private adopted = false;
-  /** The device-reported URL adopted verbatim — served as-is, with the device's own credentials. */
-  private adoptedUrl?: string;
+  /** Whether THIS app turned the switch on — so release() withdraws only what it published. */
+  private ownsSwitch = false;
   /** Whether the credentials have been written this run. Cheap to repeat, pointless to. */
   private authorised = false;
   private lastRequestAt = 0;
@@ -161,148 +146,82 @@ export class RtspPublication {
   }
 
   private async resolve(): Promise<string | undefined> {
-    if (this.adoptedUrl) {
-      const u = new URL(this.adoptedUrl);
-      const port = u.port ? Number(u.port) : RTSP_PORT;
-      if ((await this.opts.probe(u.hostname, u.pathname, { port, credentials: urlCredentials(u) })) === 200)
-        return this.adoptedUrl;
-      // The adopted stream went away; fall through and resolve from scratch like anything else.
-      this.adoptedUrl = undefined;
-      this.adopted = false;
-      this.published = false;
-    }
+    // A remembered endpoint that still authenticates with OUR credentials is reused as-is.
     const known = this.endpoint;
-    if (known && isServed(await this.opts.probe(known.host, known.path, { port: known.port }))) {
+    if (known && (await this.opts.probe(known.host, known.path, { port: known.port, credentials: this.opts.credentials })) === 200) {
       return rtspUrl(known.host, known.path, this.opts.credentials, known.port);
     }
-    /** The device's claim was checked and found wanting — the owned flow must not re-adopt it. */
-    let rejectedReported = false;
-    // Either nothing published yet, or the address moved. Both are re-resolved from scratch: a
-    // remembered host that stopped answering is exactly the stale-DHCP case.
     this.endpoint = undefined;
 
-    // A stream the DEVICE says is running is adopted wholesale: its own reported URL — host, path
-    // and the device's embedded credentials — verified with one DESCRIBE and handed over untouched.
-    // No credential write, no switch write: writing this app's credentials over a vendor-app
-    // publication is exactly the touch that can cycle the server out from under the link the user
-    // is looking at (observed as ECONNREFUSED on the very host/port/path the vendor app displays).
-    if (this.opts.isPublished?.() === true) {
-      const reported = await this.opts.reportedUrl?.();
-      if (reported) {
-        try {
-          const u = new URL(reported);
-          const port = u.port ? Number(u.port) : RTSP_PORT;
-          // Not `isServed` but a strict 200 WITH the URL's own embedded credentials: hardware
-          // proved the record can carry a PREVIOUS cycle's pair for a stream that is otherwise
-          // alive — the vendor app regenerates the credentials on every publish toggle and the
-          // device does not report the new pair anywhere this app can read (cloud and realtime
-          // both verified stale). A link that does not authenticate must not reach the player.
-          const status = await this.opts.probe(u.hostname, u.pathname, { port, credentials: urlCredentials(u) });
-          if (status === 200) {
-            this.adopted = true;
-            this.published = true;
-            this.adoptedUrl = reported;
-            this.log('adopted the device-reported stream, untouched');
-            return reported;
-          }
-          this.log(
-            status === 401
-              ? 'the device-reported URL carries stale credentials (401 with them); publishing under this app instead'
-              : 'the device-reported URL is not serving; publishing under this app instead',
-          );
-          rejectedReported = true;
-        } catch {
-          this.log('the device-reported URL could not be parsed; publishing under this app instead');
-          rejectedReported = true;
-        }
-      }
-    }
-
-    // An address miss is retried once on the far side of the publish: the publish command travels
-    // over the station's P2P session, opening one on demand if the station was idle — and a live
-    // session is the best address source the resolver has (its socket peer). A camera that has no
-    // address even then is withdrawn on the spot rather than left encoding for a URL that cannot
-    // be built.
+    // The app OWNS the credentials. It writes its own pair with requireAuth and plays the URL built
+    // from them — so it always knows the credentials without a P2P read or a cloud-record mine, both
+    // of which proved unreliable (the record lags a vendor-app regeneration, and a camera whose RTSP
+    // serves fine over TCP can still have its P2P unreachable, which is where the live read dies).
+    // Publishing opens the station's session on demand and yields the address; a miss is retried on
+    // its far side, and a camera with no address even then is withdrawn rather than left encoding.
     let address = await this.opts.lanIp();
-    // A rejected device claim (a reported URL that does not authenticate or serve) means the
-    // adopt-without-writing branch inside publish() must not run either — the whole point of
-    // falling through is to write credentials this app KNOWS and publish under them.
-    if (rejectedReported) await this.publishOwned();
-    else await this.publish();
+    await this.publish();
     address ??= await this.opts.lanIp();
     if (!address) {
       this.log('no LAN address for the serving device — set one in the device settings to use RTSP');
       await this.release();
       return undefined;
     }
-    // `host` or `host:port`, since a user supplying an address may be pointing at a forwarded one.
     const [host, port] = splitAddress(address);
 
-    let path = await this.waitForPath(host, port);
-    if (!path && this.adopted) {
-      // The device REPORTED the switch as on, so the write was skipped — but nothing serves, which
-      // is what a stale param looks like (a station that rebooted keeps the setting and drops the
-      // server). Stop trusting the claim: write the switch, own the publication, probe again.
-      this.log('the device claims it is publishing but nothing serves; re-writing the switch');
-      await this.publishOwned();
-      path = await this.waitForPath(host, port);
-    }
+    const path = await this.waitForPath(host, port);
     if (!path) return undefined; // waitForPath has already said what it found
 
-    // Whether this app's own credentials authenticate is worth one more DESCRIBE: requireAuth is a
-    // stored request the device may not honour (the SDK observed an endpoint storing credentials
-    // and still serving open), and a device enforcing its OWN generated pair instead would hand the
-    // player a challenge this app cannot answer — say so here rather than letting the tile fail mute.
-    const withOurs = await this.opts.probe(host, path, { port, credentials: this.opts.credentials });
-    if (withOurs !== 200) {
-      this.log(
-        `heads-up: a DESCRIBE with this app's credentials answered ${withOurs ?? 'nothing'} — the device may enforce its own pair, which it does not report`,
-      );
+    // Our credentials may take a moment to take effect on the device after requireAuth — confirm a
+    // DESCRIBE authenticates with them, retrying briefly for that propagation before giving up. If
+    // the device never accepts them the URL is still handed over: an open endpoint ignores the
+    // credentials and serves anyway, so a chance beats withholding it.
+    if (!(await this.confirmCredentials(host, path, port))) {
+      this.log("heads-up: the device did not accept this app's RTSP credentials within the window; the stream may not authenticate");
     }
-
-    
-
     this.endpoint = { host, path, port };
     return rtspUrl(host, path, this.opts.credentials, port);
   }
 
-  /** Turn the publication on (once) — adopting a device-reported ON switch without any write. */
+  /**
+   * Publish the stream under THIS app's credentials — the only flow now.
+   *
+   * requireAuth writes the app's own pair (Basic: the player authenticates from the URL alone), and
+   * the switch is turned on. When the device already reports the switch on, the switch write is
+   * skipped but the credentials are still written — that is the whole point, so the app knows the
+   * pair the stream will enforce. Idempotent: both writes happen once per publication.
+   */
   private async publish(): Promise<void> {
-    if (this.published) return;
-    if (this.opts.isPublished?.() === true) {
-      // The device itself reports the switch as already ON — the vendor app or a NAS setup turned
-      // it on, and that publication is theirs: adopt the stream without writing ANYTHING (the
-      // credential write is a write too), and never withdraw on their behalf (see release).
-      this.adopted = true;
-      this.published = true;
-      this.log('already published on the device; adopting without touching the switch');
-      return;
-    }
-    await this.publishOwned();
-  }
-
-  /** Store credentials (once) and write the publish switch: the flow where this app is the owner. */
-  private async publishOwned(): Promise<void> {
     if (!this.authorised) {
       // Basic, not the vendor app's Digest default: the credentials reach Homey inside the URL and
-      // nothing else, so the player has to be able to authenticate from URL credentials alone —
-      // Basic is what every RTSP client does that with. Digest costs a challenge round-trip the
-      // player may not answer, and the failure mode is a tile that never loads.
-      //
-      // What Basic gives up is real: the password is base64-encoded, not hashed, on every request,
-      // so anyone watching this LAN segment can read it. It is a per-device credential for a stream
-      // that same watcher could read anyway, on a link that is plain RTSP either way.
-      //
-      // Enforcement is topology-dependent regardless — a HomeBase-attached endpoint has been
-      // observed storing credentials and still answering an unauthenticated DESCRIBE — so this is a
-      // request, not a guarantee.
+      // nothing else, so the player has to authenticate from URL credentials alone — Basic is what
+      // every RTSP client does that with. Digest costs a challenge round-trip the player may not
+      // answer, and the failure mode is a tile that never loads.
       await this.opts.rtsp.requireAuth(this.opts.credentials.username, this.opts.credentials.password, 'basic');
       this.authorised = true;
     }
-    await this.opts.rtsp.publish();
-    this.adopted = false;
+    if (this.published) return;
+    // Turn the switch on only when the device does not already report it on — re-writing a running
+    // publication is what was observed cycling the server out from under it. When we do turn it on,
+    // it is ours to turn off again on idle.
+    if (this.opts.isPublished?.() !== true) {
+      await this.opts.rtsp.publish();
+      this.ownsSwitch = true;
+    }
     this.published = true;
     this.log('published');
+  }
+
+  /**
+   * Confirm the app's credentials authenticate a DESCRIBE, retrying for the propagation delay after
+   * requireAuth. Returns true on the first authenticated 200.
+   */
+  private async confirmCredentials(host: string, path: string, port: number): Promise<boolean> {
+    for (let attempt = 4; attempt > 0; attempt--) {
+      if ((await this.opts.probe(host, path, { port, credentials: this.opts.credentials })) === 200) return true;
+      if (attempt > 1) await this.opts.wait(READY_POLL_MS);
+    }
+    return false;
   }
 
   /**
@@ -359,15 +278,10 @@ export class RtspPublication {
   async release(): Promise<void> {
     this.disarm();
     this.endpoint = undefined;
-    this.adoptedUrl = undefined;
     if (!this.published) return;
     this.published = false;
-    if (this.adopted) {
-      // Not this publication's switch to turn off: the device reported it already ON when adopted,
-      // so someone else's recorder may be reading it.
-      this.adopted = false;
-      return;
-    }
+    if (!this.ownsSwitch) return; // the switch was already on when we attached — not ours to turn off
+    this.ownsSwitch = false;
     try {
       await this.opts.rtsp.withdraw();
       this.log('withdrawn');

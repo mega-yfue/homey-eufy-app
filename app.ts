@@ -309,48 +309,21 @@ export class EufyApp extends Homey.App {
    * `DESCRIBE` — the record is device-volunteered data, not a promise the path is served today.
    */
   async reportedRtspPathFor(sn: string): Promise<string | undefined> {
-    try {
-      const reported = await this.reportedRtspUrlFor(sn);
-      if (!reported) return undefined;
-      const path = new URL(reported).pathname;
-      return path && path !== '/' ? path : undefined;
-    } catch {
-      return undefined;
-    }
-  }
-
-  /**
-   * The complete `rtsp://` URL the device reported into its cloud record — host, path and the
-   * device's OWN embedded credentials — or `undefined`. This is the link the vendor app's NAS page
-   * displays; a publication the user enabled there is adopted by playing exactly this, untouched.
-   */
-  async reportedRtspUrlFor(sn: string): Promise<string | undefined> {
     const eufy = this.client;
     if (!eufy) return undefined;
     try {
-      // The record's copy is the fallback AND the yardstick: hardware proved it serves a PREVIOUS
-      // cycle's URL (the vendor app regenerates the embedded credentials on every publish toggle,
-      // and the old pair authenticates nothing), so a live P2P read that merely echoes it produced
-      // nothing useful. Both are fetched so the log can say which one won.
+      // Only the PATH is wanted here (a discovery hint tried ahead of the built-in candidates), and
+      // the path does not rotate the way the embedded credentials do — so the cloud record is a
+      // fine source and no P2P round trip is spent. The app supplies its own credentials; it never
+      // needs the device-reported URL's pair.
       const servingSn = eufy.deviceState(sn).stationSn || sn;
       const devices = await eufy.getDevices();
       const self = devices.find((d) => d.sn === sn);
       const serving = devices.find((d) => d.sn === servingSn) ?? self;
-      const record = (self && reportedRtspUrl(self.raw)) ?? (serving && reportedRtspUrl(serving.raw)) ?? undefined;
-
-      // The live P2P read — the only source of the current credentials. It opens the station's
-      // session on demand and is time-bounded inside the SDK.
-      const fresh = await eufy.reportedRtspUrl(sn);
-      if (fresh && fresh !== record) {
-        this.log('[rtsp] live P2P read produced a fresh URL (differs from the cloud record)');
-        return fresh;
-      }
-      this.log(
-        fresh
-          ? '[rtsp] reported URL matches the cloud record — the live read did not produce a newer one'
-          : '[rtsp] no live P2P URL within the window; falling back to the cloud record',
-      );
-      return fresh ?? record;
+      const reported = (self && reportedRtspUrl(self.raw)) ?? (serving && reportedRtspUrl(serving.raw));
+      if (!reported) return undefined;
+      const path = new URL(reported).pathname;
+      return path && path !== '/' ? path : undefined;
     } catch {
       return undefined;
     }

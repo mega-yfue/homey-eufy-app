@@ -431,9 +431,9 @@ export class EufyCameraDevice extends EufyDeviceBase {
       lanIp: async () => this.textSetting('rtspHost') ?? (await this.eufyApp.lanIpFor(this.sn)),
       path: () => this.textSetting('rtspPath'),
       pathHint: () => this.eufyApp.reportedRtspPathFor(this.sn),
-      reportedUrl: () => this.eufyApp.reportedRtspUrlFor(this.sn),
       // Device truth for the publish switch (param 1145, reported back as `rtspStream`): a
-      // publication the vendor app or a NAS setup already turned on is adopted, not re-written.
+      // publication the vendor app or a NAS setup already turned on keeps its switch (not re-written,
+      // not withdrawn) while this app still writes its OWN credentials over it.
       isPublished: () => {
         const v = this.dev?.getProperties()['rtspStream']?.value;
         return typeof v === 'boolean' ? v : undefined;

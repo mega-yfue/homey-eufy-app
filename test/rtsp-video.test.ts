@@ -261,28 +261,6 @@ test('a supplied path that is not served fails as a wrong path, not as a broken 
   assert.equal(cam.calls.withdraw, 1);
 });
 
-test('a switch the device reports already ON is adopted: no re-write, and never withdrawn', async () => {
-  const cam = fakeCamera();
-  // The vendor app (or a NAS setup) turned the switch on before this app ever looked: device truth
-  // says published, so this publication must not write the switch — and, on idle or release, must
-  // not turn off a stream someone else's recorder may be reading.
-  const time = clock();
-  const publication = new RtspPublication({
-    rtsp: cam.rtsp,
-    credentials,
-    lanIp: async () => '10.0.0.5',
-    isPublished: () => true,
-    now: time.now,
-    wait: async () => {},
-    probe: async (_h, p) => (p === '/live0' ? 200 : 404),
-  });
-
-  assert.equal(await publication.url(), 'rtsp://user:pass@10.0.0.5:554/live0');
-  assert.equal(cam.calls.publish, 0, 'the switch is not re-written');
-  await publication.release();
-  assert.equal(cam.calls.withdraw, 0, 'someone else turned it on; it is not ours to turn off');
-});
-
 test('a switch the device reports OFF is published normally and withdrawn as usual', async () => {
   const cam = fakeCamera();
   const time = clock();
@@ -302,108 +280,29 @@ test('a switch the device reports OFF is published normally and withdrawn as usu
   assert.equal(cam.calls.withdraw, 1);
 });
 
-test('an adopted switch that serves nothing is distrusted: re-written once and probed again', async () => {
+test('when the switch is already on, the app writes its own credentials but keeps the switch', async () => {
   const cam = fakeCamera();
-  // The hardware case: the device REPORTS rtspStream on, but nothing answers a DESCRIBE — a stale
-  // param (a station that rebooted keeps the setting and drops the server). The claim must not be
-  // the last word: the switch is written for real, and the probe runs again.
-  const time = clock();
+  // The vendor app (or a NAS setup) already turned RTSP on. The app owns the CREDENTIALS — it writes
+  // its own pair so it knows what the stream enforces — but it does NOT re-write the switch (that
+  // cycles the server), and does NOT withdraw it on idle (someone else turned it on).
+  let switchOn = true;
   const publication = new RtspPublication({
-    rtsp: cam.rtsp,
+    rtsp: {
+      publish: async () => { switchOn = true; cam.calls.publish += 1; },
+      withdraw: async () => { switchOn = false; cam.calls.withdraw += 1; },
+      requireAuth: async (_u, _p, scheme) => { cam.calls.auth += 1; cam.calls.scheme = scheme; },
+    },
     credentials,
     lanIp: async () => '10.0.0.5',
-    isPublished: () => true,
-    now: time.now,
+    isPublished: () => switchOn,
+    now: () => 1000,
     wait: async () => {},
-    // Nothing serves until OUR write actually lands — the reported state was a lie.
-    probe: async (_h, p) => (cam.isPublished() && p === '/live0' ? 200 : 404),
+    probe: async (_h, p) => (p === '/live0' ? 200 : 404),
   });
 
   assert.equal(await publication.url(), 'rtsp://user:pass@10.0.0.5:554/live0');
-  assert.equal(cam.calls.publish, 1, 'the stale claim was overridden with a real write');
+  assert.equal(cam.calls.auth, 1, 'our credentials are written even when adopting the switch');
+  assert.equal(cam.calls.publish, 0, 'the running switch is not re-written');
   await publication.release();
-  assert.equal(cam.calls.withdraw, 1, 'having written the switch, it is ours to turn off');
-});
-
-test('a running vendor publication is adopted wholesale: its reported URL, zero writes', async () => {
-  const cam = fakeCamera();
-  // The user enabled RTSP in the vendor app; the record carries the link that app displays, with
-  // the DEVICE's credentials embedded. Adopting must play exactly that and write NOTHING — the
-  // credential write is a write too, and writing this app's pair over the vendor's is what cycled
-  // the server out from under the link on hardware.
-  const reported = 'rtsp://deviceuser:devicepass@10.0.0.5/live0';
-  const probed: string[] = [];
-  const publication = new RtspPublication({
-    rtsp: cam.rtsp,
-    credentials,
-    lanIp: async () => '10.0.0.5',
-    isPublished: () => true,
-    reportedUrl: async () => reported,
-    now: () => 1000,
-    wait: async () => {},
-    probe: async (h, p) => {
-      probed.push(`${h}${p}`);
-      return h === '10.0.0.5' && p === '/live0' ? 200 : 404;
-    },
-  });
-
-  assert.equal(await publication.url(), reported, 'the device-reported URL is served verbatim');
-  assert.equal(cam.calls.publish, 0);
-  assert.equal(cam.calls.auth, 0, 'no credential write over the vendor pair');
-  // A second viewer re-verifies and reuses the adopted URL.
-  assert.equal(await publication.url(), reported);
-  await publication.release();
-  assert.equal(cam.calls.withdraw, 0, 'the vendor publication is not this app\'s to withdraw');
-});
-
-test('a reported URL that is not serving falls back to publishing under this app', async () => {
-  const cam = fakeCamera();
-  const publication = new RtspPublication({
-    rtsp: cam.rtsp,
-    credentials,
-    lanIp: async () => '10.0.0.5',
-    isPublished: () => true,
-    // The record still carries a link, but nothing answers it — a stale record or a dead server.
-    reportedUrl: async () => 'rtsp://deviceuser:devicepass@10.0.0.9/live0',
-    now: () => 1000,
-    wait: async () => {},
-    // Only THIS app's own publish brings the server up, on the resolved address.
-    probe: async (h, p) => (cam.isPublished() && h === '10.0.0.5' && p === '/live0' ? 200 : 404),
-  });
-
-  assert.equal(await publication.url(), 'rtsp://user:pass@10.0.0.5:554/live0');
-  assert.equal(cam.calls.publish, 1, 'the owned flow published for real');
-  assert.equal(cam.calls.auth, 1, 'the owned flow wrote its credentials');
-  await publication.release();
-  assert.equal(cam.calls.withdraw, 1, 'an owned publication is withdrawn as usual');
-});
-
-test('a reported URL whose embedded credentials are stale is NOT adopted', async () => {
-  const cam = fakeCamera();
-  // The hardware case that forced this: the record (cloud AND realtime) still carries a previous
-  // cycle's pair — the vendor app regenerates the credentials on every publish toggle and the
-  // device reports the new pair nowhere this app can read. The stream answers a DESCRIBE, so a
-  // serve-only check adopts a link the player cannot authenticate; only a 200 WITH the embedded
-  // credentials may adopt.
-  const publication = new RtspPublication({
-    rtsp: cam.rtsp,
-    credentials,
-    lanIp: async () => '10.0.0.5',
-    isPublished: () => true,
-    reportedUrl: async () => 'rtsp://staleuser:stalepass@10.0.0.5/live0',
-    now: () => 1000,
-    wait: async () => {},
-    probe: async (_h, p, opts) => {
-      if (p !== '/live0') return 404;
-      // Served and protected: only the app's own pair authenticates; the stale pair gets 401.
-      if (!opts?.credentials) return 401;
-      return opts.credentials.username === 'user' && opts.credentials.password === 'pass' ? 200 : 401;
-    },
-  });
-
-  assert.equal(await publication.url(), 'rtsp://user:pass@10.0.0.5:554/live0', 'the owned flow takes over');
-  assert.equal(cam.calls.auth, 1, 'the owned flow wrote its own credentials');
-  assert.equal(cam.calls.publish, 1);
-  await publication.release();
-  assert.equal(cam.calls.withdraw, 1);
+  assert.equal(cam.calls.withdraw, 0, 'a switch we did not turn on is not ours to turn off');
 });
