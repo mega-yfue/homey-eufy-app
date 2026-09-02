@@ -4,8 +4,12 @@
  * eufy's RTSP switch is a **persistent device setting**, not a session — the SDK says so plainly:
  * "an RTSP consumer connects directly to the serving device; the SDK does not observe consumer
  * disconnects and does not withdraw in response." Left on, a camera encodes continuously, which
- * flattens a battery cell and, more awkwardly, collides with its neighbours: a station publishes for
- * **one attached camera at a time**, and enabling a second silently withdraws the first.
+ * flattens a battery cell and, more awkwardly, may collide with its neighbours: the SDK's doc says a
+ * station publishes for **one attached camera at a time** (enabling a second silently withdraws the
+ * first), but a field report from another SDK consumer has a HomeBase serving five cameras at once,
+ * each on its own channel. Publish-on-demand is correct under either reading — if streams do
+ * coexist, parallel tiles simply work; if not, the second tile's publish withdraws the first and the
+ * first's URL listener reports it stopped answering.
  *
  * So this wraps the setting in the same model the HLS path already uses, where asking for the URL is
  * what starts the camera and going quiet is what stops it. {@link RtspPublication.url} publishes,

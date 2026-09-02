@@ -72,6 +72,19 @@ const RTSP_STORE_KEY = 'rtspCredentials';
  */
 const RTSP_PROVED_KEY = 'rtspProved';
 
+/**
+ * Publish-probes run one at a time, app-wide. Whether a station can serve several cameras at once
+ * is exactly what is in dispute (the SDK doc says one, a field report says five) — and if it really
+ * is one, eight cameras probing in parallel at connect would withdraw each other and every one of
+ * them would remember a false "no".
+ */
+let rtspProbeQueue: Promise<unknown> = Promise.resolve();
+function enqueueRtspProbe<T>(probe: () => Promise<T>): Promise<T> {
+  const turn = rtspProbeQueue.then(probe, probe);
+  rtspProbeQueue = turn.catch(() => undefined);
+  return turn;
+}
+
 /** The camera methods the SDK binds, when it binds them. All are optional by contract. */
 interface CameraActions {
   snapshotStored?(): Promise<Buffer>;
@@ -240,14 +253,26 @@ export class EufyCameraDevice extends EufyDeviceBase {
       return;
     }
 
-    if (await this.setupWebrtcVideo(videos)) return;
+    // RTSP-only means exactly that: the station serves the video and this app stays out of the
+    // media path entirely — no P2P pull, no werift peer, no per-viewer DTLS. On a platform that
+    // kills this app over invisible RSS, that offload is the whole point of the setting, so WebRTC
+    // must not win the registration first.
+    if (!this.eufyApp.rtspOnly && (await this.setupWebrtcVideo(videos))) return;
     if (await this.setupRtspVideo(videos)) return;
 
     if (this.eufyApp.rtspOnly) {
-      // The user has asked for RTSP and nothing else. Serving HLS here would put the video back
-      // through this process — a P2P session, the SDK's muxer and a fragment window inside the app's
-      // memory budget — which is the whole thing that setting exists to avoid.
-      this.log('live video is set to RTSP only, and RTSP is not working on this camera yet');
+      // The user has asked for RTSP and nothing else — which makes the setting itself the probe
+      // trigger: without proof RTSP never registers, and this branch used to end without ever
+      // probing, a dead end no restart could escape. Probing in the background (it publishes and
+      // waits for the station's server, seconds per camera) keeps connect() moving; a stored "no"
+      // is re-tested here because the user is explicitly asking again.
+      this.log('live video is set to RTSP only; proving the station serves it');
+      void (async () => {
+        await this.proveRtsp(true);
+        if (this.videoPath) return;
+        if (await this.setupRtspVideo(videos)) return;
+        this.log('RTSP did not prove on this camera; no live video while RTSP-only is set');
+      })().catch((err) => this.error('could not set up RTSP-only video', err));
       return;
     }
     if (!this.camera()?.live) {
@@ -278,8 +303,12 @@ export class EufyCameraDevice extends EufyDeviceBase {
    * Runs at most once per device — the answer is kept in the store, so a restart goes straight to
    * RTSP and a camera that cannot do it is not re-probed at every login.
    */
-  private async proveRtsp(): Promise<void> {
-    if (this.getStoreValue(RTSP_PROVED_KEY) !== null && this.getStoreValue(RTSP_PROVED_KEY) !== undefined) return;
+  private async proveRtsp(retryNo = false): Promise<void> {
+    const remembered = this.getStoreValue(RTSP_PROVED_KEY);
+    // A remembered yes always stands; a remembered no stands unless the caller is acting on an
+    // explicit fresh ask (RTSP-only mode) — a user testing RTSP must not be blocked forever by one
+    // failed probe from before their station was reachable.
+    if (remembered !== null && remembered !== undefined && !(retryNo && remembered === false)) return;
     const rtsp = this.rtsp();
     if (!rtsp || isCloud(this.homey)) return;
 
@@ -287,20 +316,21 @@ export class EufyCameraDevice extends EufyDeviceBase {
     // stream encodes continuously… The feature is meant for mains-powered cameras feeding a recorder.
     // Check `dev.has("battery")` before offering it, leave it off by default." Probing publishes, so
     // proving RTSP on a battery camera costs battery for a feature it should not be offered anyway.
-    // Supplying an address or a path is the explicit ask that overrides this.
-    const asked = Boolean(this.textSetting('rtspHost') ?? this.textSetting('rtspPath'));
+    // Supplying an address or a path — or switching the app to RTSP-only — is the explicit ask that
+    // overrides this.
+    const asked = this.eufyApp.rtspOnly || Boolean(this.textSetting('rtspHost') ?? this.textSetting('rtspPath'));
     if (!asked && this.dev?.has('battery')) {
       this.log('battery camera: not publishing to test RTSP, which would keep it encoding');
       return;
     }
 
     try {
-      const path = await (await this.publicationFor(rtsp)).verify();
+      const path = await enqueueRtspProbe(async () => (await this.publicationFor(rtsp)).verify());
       await this.setStoreValue(RTSP_PROVED_KEY, Boolean(path));
       this.log(
         path
-          ? `eufy's own RTSP server works here; live video will use it from the next restart`
-          : "this camera's RTSP server did not answer; staying on HLS",
+          ? `eufy's own RTSP server works here; live video will use it`
+          : "this camera's RTSP server did not answer",
       );
     } catch (err) {
       // Not remembered as a no: a station that was unreachable this once may answer next time, and a
@@ -408,7 +438,11 @@ export class EufyCameraDevice extends EufyDeviceBase {
    */
   private async setupRtspVideo(videos: ManagerVideos): Promise<boolean> {
     const rtsp = this.rtsp();
-    if (!rtsp || !videos.createVideoRTSP) return false;
+    if (!rtsp) return false;
+    if (!videos.createVideoRTSP) {
+      if (this.eufyApp.rtspOnly) this.log('this Homey offers no RTSP video registration; RTSP-only cannot work here');
+      return false;
+    }
     if (isCloud(this.homey)) {
       // The app runs in Athom's datacenter with no route to the customer's LAN, so a station address
       // is unreachable by construction. HLS is served from inside the same sandbox and does work.
