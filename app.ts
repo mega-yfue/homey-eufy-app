@@ -328,6 +328,13 @@ export class EufyApp extends Homey.App {
     const eufy = this.client;
     if (!eufy) return undefined;
     try {
+      // The FRESH read first — hardware proved the cached roster serves yesterday's URL: the
+      // embedded credentials are regenerated on every vendor-app publish toggle, and a previous
+      // cycle's pair authenticates nothing.
+      const fresh = await eufy.reportedRtspUrl(sn);
+      if (fresh) return fresh;
+      // Fallback: mine the cached roster, the serving station's record included — a URL can sit on
+      // either side of the topology, and stale is still a probe-confirmed hint for path discovery.
       const servingSn = eufy.deviceState(sn).stationSn || sn;
       const devices = await eufy.getDevices();
       const self = devices.find((d) => d.sn === sn);
