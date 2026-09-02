@@ -170,7 +170,16 @@ export class RtspPublication {
     // `host` or `host:port`, since a user supplying an address may be pointing at a forwarded one.
     const [host, port] = splitAddress(address);
 
-    const path = await this.waitForPath(host, port);
+    let path = await this.waitForPath(host, port);
+    if (!path && this.adopted) {
+      // The device REPORTED the switch as on, so the write was skipped — but nothing serves, which
+      // is what a stale param looks like (a station that rebooted keeps the setting and drops the
+      // server). Stop trusting the claim: write the switch, own the publication, probe again.
+      this.log('the device claims it is publishing but nothing serves; re-writing the switch');
+      this.adopted = false;
+      await this.opts.rtsp.publish();
+      path = await this.waitForPath(host, port);
+    }
     if (!path) return undefined; // waitForPath has already said what it found
 
     
@@ -241,7 +250,7 @@ export class RtspPublication {
     }
     // The reason, not just the failure: "nothing is listening" and "listening, wrong path" need
     // different fixes, and only one of them is a list this app can widen.
-    if (last) this.log(`published, but ${whyNoPath(last.tried)}`);
+    if (last) this.log(`published, but ${whyNoPath(last.tried, host, port)}`);
     return undefined;
   }
 

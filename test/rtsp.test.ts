@@ -93,12 +93,14 @@ test('discovery gives up rather than guessing when nothing is served', async () 
 test('a failure says whether anything was listening, since the fixes differ', async () => {
   // Nothing answered: no server on 554, so widening the path list cannot help.
   const silent = await discoverPath('10.0.0.5', { probe: async () => undefined });
-  assert.match(whyNoPath(silent.tried), /nothing answered RTSP on port 554/);
+  assert.match(whyNoPath(silent.tried), /nothing answered RTSP at port 554/);
+  // With the probed host known, the line names it — which box was silent matters as much as that one was.
+  assert.match(whyNoPath(silent.tried, '10.0.0.5'), /nothing answered RTSP at 10\.0\.0\.5:554/);
   assert.match(whyNoPath(silent.tried), /\/live0/);
 
   // Answered, but not on a path this app knows — that IS a list this app can fix.
   const wrongPath = await discoverPath('10.0.0.5', { probe: async () => 404 });
-  assert.match(whyNoPath(wrongPath.tried), /answered but serves none of the paths/);
+  assert.match(whyNoPath(wrongPath.tried), /answered, but serves none of the paths/);
   assert.match(whyNoPath(wrongPath.tried), /\/live0 → 404/);
 });
 

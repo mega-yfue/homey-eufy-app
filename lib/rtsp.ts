@@ -175,13 +175,14 @@ export interface DiscoveryResult {
  * not on these paths** means the server is there and the candidate list is simply wrong for this
  * model, which is a list this app can fix. "None of the known paths" said neither.
  */
-export function whyNoPath(tried: DiscoveryResult['tried']): string {
+export function whyNoPath(tried: DiscoveryResult['tried'], host?: string, port: number = RTSP_PORT): string {
+  const where = host ? `${host}:${port}` : `port ${port}`;
   const answered = tried.filter(([, status]) => status !== undefined);
   if (answered.length === 0) {
-    return `nothing answered RTSP on port ${RTSP_PORT} (tried ${tried.map(([p]) => p).join(', ')})`;
+    return `nothing answered RTSP at ${where} (tried ${tried.map(([p]) => p).join(', ')})`;
   }
   const detail = answered.map(([path, status]) => `${path} → ${status}`).join(', ');
-  return `an RTSP server answered but serves none of the paths this app knows: ${detail}`;
+  return `an RTSP server at ${where} answered, but serves none of the paths this app knows: ${detail}`;
 }
 
 /**

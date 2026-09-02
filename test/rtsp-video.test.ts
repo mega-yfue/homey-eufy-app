@@ -300,3 +300,26 @@ test('a switch the device reports OFF is published normally and withdrawn as usu
   await publication.release();
   assert.equal(cam.calls.withdraw, 1);
 });
+
+test('an adopted switch that serves nothing is distrusted: re-written once and probed again', async () => {
+  const cam = fakeCamera();
+  // The hardware case: the device REPORTS rtspStream on, but nothing answers a DESCRIBE — a stale
+  // param (a station that rebooted keeps the setting and drops the server). The claim must not be
+  // the last word: the switch is written for real, and the probe runs again.
+  const time = clock();
+  const publication = new RtspPublication({
+    rtsp: cam.rtsp,
+    credentials,
+    lanIp: async () => '10.0.0.5',
+    isPublished: () => true,
+    now: time.now,
+    wait: async () => {},
+    // Nothing serves until OUR write actually lands — the reported state was a lie.
+    probe: async (_h, p) => (cam.isPublished() && p === '/live0' ? 200 : 404),
+  });
+
+  assert.equal(await publication.url(), 'rtsp://user:pass@10.0.0.5:554/live0');
+  assert.equal(cam.calls.publish, 1, 'the stale claim was overridden with a real write');
+  await publication.release();
+  assert.equal(cam.calls.withdraw, 1, 'having written the switch, it is ours to turn off');
+});
