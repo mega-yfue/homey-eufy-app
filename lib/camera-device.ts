@@ -256,23 +256,15 @@ export class EufyCameraDevice extends EufyDeviceBase {
     // RTSP-only means exactly that: the station serves the video and this app stays out of the
     // media path entirely — no P2P pull, no werift peer, no per-viewer DTLS. On a platform that
     // kills this app over invisible RSS, that offload is the whole point of the setting, so WebRTC
-    // must not win the registration first.
+    // must not win the registration first — and no proof is demanded either (setupRtspVideo skips
+    // the gate in this mode): the user has said what they want, the handle registers directly, and
+    // opening the tile is the test. The proof machinery exists only for the automatic mode, where
+    // RTSP silently replaces a working fallback and must not register a handle that throws.
     if (!this.eufyApp.rtspOnly && (await this.setupWebrtcVideo(videos))) return;
     if (await this.setupRtspVideo(videos)) return;
 
     if (this.eufyApp.rtspOnly) {
-      // The user has asked for RTSP and nothing else — which makes the setting itself the probe
-      // trigger: without proof RTSP never registers, and this branch used to end without ever
-      // probing, a dead end no restart could escape. Probing in the background (it publishes and
-      // waits for the station's server, seconds per camera) keeps connect() moving; a stored "no"
-      // is re-tested here because the user is explicitly asking again.
-      this.log('live video is set to RTSP only; proving the station serves it');
-      void (async () => {
-        await this.proveRtsp(true);
-        if (this.videoPath) return;
-        if (await this.setupRtspVideo(videos)) return;
-        this.log('RTSP did not prove on this camera; no live video while RTSP-only is set');
-      })().catch((err) => this.error('could not set up RTSP-only video', err));
+      this.log('RTSP only is set, but RTSP video could not be registered on this camera');
       return;
     }
     if (!this.camera()?.live) {
@@ -303,12 +295,9 @@ export class EufyCameraDevice extends EufyDeviceBase {
    * Runs at most once per device — the answer is kept in the store, so a restart goes straight to
    * RTSP and a camera that cannot do it is not re-probed at every login.
    */
-  private async proveRtsp(retryNo = false): Promise<void> {
+  private async proveRtsp(): Promise<void> {
     const remembered = this.getStoreValue(RTSP_PROVED_KEY);
-    // A remembered yes always stands; a remembered no stands unless the caller is acting on an
-    // explicit fresh ask (RTSP-only mode) — a user testing RTSP must not be blocked forever by one
-    // failed probe from before their station was reachable.
-    if (remembered !== null && remembered !== undefined && !(retryNo && remembered === false)) return;
+    if (remembered !== null && remembered !== undefined) return;
     const rtsp = this.rtsp();
     if (!rtsp || isCloud(this.homey)) return;
 
@@ -316,9 +305,9 @@ export class EufyCameraDevice extends EufyDeviceBase {
     // stream encodes continuously… The feature is meant for mains-powered cameras feeding a recorder.
     // Check `dev.has("battery")` before offering it, leave it off by default." Probing publishes, so
     // proving RTSP on a battery camera costs battery for a feature it should not be offered anyway.
-    // Supplying an address or a path — or switching the app to RTSP-only — is the explicit ask that
-    // overrides this.
-    const asked = this.eufyApp.rtspOnly || Boolean(this.textSetting('rtspHost') ?? this.textSetting('rtspPath'));
+    // Supplying an address or a path is the explicit ask that overrides this. (RTSP-only mode never
+    // reaches this probe at all — it registers directly, without proof.)
+    const asked = Boolean(this.textSetting('rtspHost') ?? this.textSetting('rtspPath'));
     if (!asked && this.dev?.has('battery')) {
       this.log('battery camera: not publishing to test RTSP, which would keep it encoding');
       return;
@@ -449,12 +438,14 @@ export class EufyCameraDevice extends EufyDeviceBase {
       this.log('Homey Cloud has no LAN route to the station; using HLS');
       return false;
     }
-    // PROOF, not the presence of the accessor. `dev.rtsp()` only means the camera reports the publish
-    // switch — it says nothing about whether a station can be reached at an address this app can
-    // work out, or whether it serves a path this app knows. Registering on the accessor alone gave
-    // cameras a handle that threw at every play, with the HLS path that would have worked never
-    // registered at all. So RTSP is used only once it has actually served; see `proveRtsp`.
-    if (!this.getStoreValue(RTSP_PROVED_KEY)) return false;
+    // In the AUTOMATIC mode only: proof, not the presence of the accessor. `dev.rtsp()` only means
+    // the camera reports the publish switch — it says nothing about whether a station can be
+    // reached at an address this app can work out, or whether it serves a path this app knows.
+    // Registering on the accessor alone gave cameras a handle that threw at every play, with the
+    // HLS path that would have worked never registered at all. So automatic RTSP is used only once
+    // it has actually served (see `proveRtsp`) — while RTSP-only registers directly: the user has
+    // said what they want, there is no fallback to protect, and opening the tile IS the test.
+    if (!this.eufyApp.rtspOnly && !this.getStoreValue(RTSP_PROVED_KEY)) return false;
 
     try {
       const publication = await this.publicationFor(rtsp);
@@ -462,11 +453,15 @@ export class EufyCameraDevice extends EufyDeviceBase {
       video.registerVideoUrlListener(async () => {
         const url = await publication.url();
         if (!url) {
-          // It worked once and does not now — a station that moved, or a camera that stopped serving.
-          // Forgetting the proof puts this device back on HLS at the next connect rather than leaving
-          // it with a handle that cannot answer.
-          await this.setStoreValue(RTSP_PROVED_KEY, false).catch(() => {});
-          this.error('RTSP stopped answering; falling back to HLS on the next restart');
+          if (this.eufyApp.rtspOnly) {
+            this.error('RTSP is not answering on this camera (no station address, no served path, or nothing listening)');
+          } else {
+            // It worked once and does not now — a station that moved, or a camera that stopped
+            // serving. Forgetting the proof puts this device back on HLS at the next connect rather
+            // than leaving it with a handle that cannot answer.
+            await this.setStoreValue(RTSP_PROVED_KEY, false).catch(() => {});
+            this.error('RTSP stopped answering; falling back to HLS on the next restart');
+          }
           throw new Error(this.homey.__('error.unreachable'));
         }
         this.log(`live: ${redactUrl(url)}`);
