@@ -328,19 +328,29 @@ export class EufyApp extends Homey.App {
     const eufy = this.client;
     if (!eufy) return undefined;
     try {
-      // The FRESH read first — hardware proved the cached roster serves yesterday's URL: the
-      // embedded credentials are regenerated on every vendor-app publish toggle, and a previous
-      // cycle's pair authenticates nothing.
-      const fresh = await eufy.reportedRtspUrl(sn);
-      if (fresh) return fresh;
-      // Fallback: mine the cached roster, the serving station's record included — a URL can sit on
-      // either side of the topology, and stale is still a probe-confirmed hint for path discovery.
+      // The record's copy is the fallback AND the yardstick: hardware proved it serves a PREVIOUS
+      // cycle's URL (the vendor app regenerates the embedded credentials on every publish toggle,
+      // and the old pair authenticates nothing), so a live P2P read that merely echoes it produced
+      // nothing useful. Both are fetched so the log can say which one won.
       const servingSn = eufy.deviceState(sn).stationSn || sn;
       const devices = await eufy.getDevices();
       const self = devices.find((d) => d.sn === sn);
-      if (!self) return undefined;
       const serving = devices.find((d) => d.sn === servingSn) ?? self;
-      return reportedRtspUrl(self.raw) ?? reportedRtspUrl(serving.raw);
+      const record = (self && reportedRtspUrl(self.raw)) ?? (serving && reportedRtspUrl(serving.raw)) ?? undefined;
+
+      // The live P2P read — the only source of the current credentials. It opens the station's
+      // session on demand and is time-bounded inside the SDK.
+      const fresh = await eufy.reportedRtspUrl(sn);
+      if (fresh && fresh !== record) {
+        this.log('[rtsp] live P2P read produced a fresh URL (differs from the cloud record)');
+        return fresh;
+      }
+      this.log(
+        fresh
+          ? '[rtsp] reported URL matches the cloud record — the live read did not produce a newer one'
+          : '[rtsp] no live P2P URL within the window; falling back to the cloud record',
+      );
+      return fresh ?? record;
     } catch {
       return undefined;
     }
