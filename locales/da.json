@@ -16,16 +16,14 @@
     "device_timeout": "Enheden svarede ikke i tide."
   },
   "settings": {
-    "intro": "Disse indstillinger gælder alle eufy-enheder, fordi appen bruger én forbindelse og én medieserver til dem alle.",
-    "cloud": "Cloud",
-    "cameras": "Kameraer",
-    "poll": "Opdateringsinterval",
-    "country": "Kontoens land",
-    "save": "Gem",
-    "saved": "Gemt.",
-    "poll_hint": "Minutes between cloud refreshes of slow-moving values like battery level. Motion, doorbell presses and locks arrive instantly regardless. 0 turns polling off.",
-    "country_hint": "Where your eufy account is registered. Changing this signs the app out; repair a device to sign in again.",
-    "ffmpeg": "ffmpeg",
-    "ffmpeg_hint": "Kun det manuelle øjebliksbillede kræver ffmpeg; live-video og hændelsesbilledet gør ikke. Lad feltet stå tomt, så finder eller henter appen selv et. Angiv en fuld sti for at bruge din egen build."
+    "intro": "eufy-kontoen, som denne app er knyttet til.",
+    "account": "Tilknyttet konto",
+    "status": "Status",
+    "signed_in": "Logget ind",
+    "signed_out": "Ikke logget ind",
+    "email": "Konto",
+    "country": "Land",
+    "device": "Vises i eufy som",
+    "manage_hint": "Tilføj eller reparer en enhed for at logge ind, skifte konto eller logge ud."
   }
 }

@@ -16,16 +16,14 @@
     "device_timeout": "Il dispositivo non ha risposto in tempo."
   },
   "settings": {
-    "intro": "Queste impostazioni valgono per tutti i dispositivi eufy, perché l'app usa una sola connessione e un solo server multimediale.",
-    "cloud": "Cloud",
-    "cameras": "Telecamere",
-    "poll": "Intervallo di aggiornamento",
-    "country": "Paese dell'account",
-    "save": "Salva",
-    "saved": "Salvato.",
-    "poll_hint": "Minutes between cloud refreshes of slow-moving values like battery level. Motion, doorbell presses and locks arrive instantly regardless. 0 turns polling off.",
-    "country_hint": "Where your eufy account is registered. Changing this signs the app out; repair a device to sign in again.",
-    "ffmpeg": "ffmpeg",
-    "ffmpeg_hint": "Solo l'istantanea su richiesta richiede ffmpeg; il video in diretta e l'immagine dell'evento no. Lascia vuoto e l'app ne trova o ne scarica uno. Indica un percorso completo per usare la tua build."
+    "intro": "L’account eufy a cui è collegata questa app.",
+    "account": "Account collegato",
+    "status": "Stato",
+    "signed_in": "Accesso eseguito",
+    "signed_out": "Accesso non eseguito",
+    "email": "Account",
+    "country": "Paese",
+    "device": "Appare in eufy come",
+    "manage_hint": "Per accedere, cambiare account o disconnetterti, associa o ripara un dispositivo."
   }
 }

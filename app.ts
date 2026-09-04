@@ -70,6 +70,9 @@ export class EufyApp extends Homey.App {
 
     // Re-attach the event fan-out whenever a login produces a client, including after a re-auth.
     this.session.onChange((status) => {
+      // Publish sign-in state on EVERY change, so the (read-only) account settings page reflects it —
+      // signed out, mid-challenge, or connected — not only the moment a client appears.
+      this.homey.settings.set('signedIn', status.state === AuthState.Ok);
       if (status.state !== AuthState.Ok || !this.session.client) return;
       this.registry.attach(this.session.client);
       this.onSignedIn().catch(this.error);

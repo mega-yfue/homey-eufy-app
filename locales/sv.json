@@ -16,16 +16,14 @@
     "device_timeout": "Enheten svarade inte i tid."
   },
   "settings": {
-    "intro": "Dessa inställningar gäller alla eufy-enheter, eftersom appen använder en anslutning och en mediaserver för alla.",
-    "cloud": "Moln",
-    "cameras": "Kameror",
-    "poll": "Uppdateringsintervall",
-    "country": "Kontots land",
-    "save": "Spara",
-    "saved": "Sparat.",
-    "poll_hint": "Minutes between cloud refreshes of slow-moving values like battery level. Motion, doorbell presses and locks arrive instantly regardless. 0 turns polling off.",
-    "country_hint": "Where your eufy account is registered. Changing this signs the app out; repair a device to sign in again.",
-    "ffmpeg": "ffmpeg",
-    "ffmpeg_hint": "Endast ögonblicksbilden på begäran behöver ffmpeg; livevideo och händelsebilden gör det inte. Lämna tomt så hittar eller hämtar appen ett själv. Ange en fullständig sökväg för att använda din egen build."
+    "intro": "eufy-kontot som den här appen är kopplad till.",
+    "account": "Kopplat konto",
+    "status": "Status",
+    "signed_in": "Inloggad",
+    "signed_out": "Inte inloggad",
+    "email": "Konto",
+    "country": "Land",
+    "device": "Visas i eufy som",
+    "manage_hint": "Lägg till eller reparera en enhet för att logga in, byta konto eller logga ut."
   }
 }

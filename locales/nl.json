@@ -16,16 +16,14 @@
     "device_timeout": "Het apparaat reageerde niet op tijd."
   },
   "settings": {
-    "intro": "Deze instellingen gelden voor al je eufy-apparaten, omdat de app één verbinding en één mediaserver voor alles gebruikt.",
-    "cloud": "Cloud",
-    "cameras": "Camera's",
-    "poll": "Verversinterval",
-    "country": "Land van account",
-    "save": "Opslaan",
-    "saved": "Opgeslagen.",
-    "poll_hint": "Minuten tussen cloud-verversingen van traag veranderende waarden zoals batterijniveau. Beweging, deurbel en sloten komen sowieso direct binnen. 0 zet pollen uit.",
-    "country_hint": "Waar je eufy-account is geregistreerd. Wijzigen logt de app uit; repareer een apparaat om opnieuw in te loggen.",
-    "ffmpeg": "ffmpeg",
-    "ffmpeg_hint": "Alleen de momentopname op verzoek heeft ffmpeg nodig; live video en de gebeurtenisafbeelding niet. Laat dit leeg en de app zoekt of downloadt er zelf een. Vul een volledig pad in om je eigen build te gebruiken."
+    "intro": "Het eufy-account waaraan deze app is gekoppeld.",
+    "account": "Gekoppeld account",
+    "status": "Status",
+    "signed_in": "Aangemeld",
+    "signed_out": "Niet aangemeld",
+    "email": "Account",
+    "country": "Land",
+    "device": "Verschijnt in eufy als",
+    "manage_hint": "Koppel of herstel een apparaat om aan te melden, van account te wisselen of af te melden."
   }
 }

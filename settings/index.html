@@ -1,63 +1,45 @@
 <!--
-  App settings.
+  App settings — information only.
 
-  Deliberately short. Homey's own guidance is that most apps should not need app-level settings, and
-  everything device-shaped already lives on the device — these are the three knobs that are genuinely
-  app-wide because one client and one media server serve every device.
+  There is nothing to configure here: a device is signed in by pairing it, and everything device-shaped
+  lives on the device. This page just SHOWS which eufy account the app is linked to, so a user can
+  confirm it and recognise the "Homey" entry in their eufy account's trusted-device list.
 
   Written the same way as the pair views: literal English in the markup, upgraded to a translation
   only when one resolves, so a failed lookup never leaves a blank page.
 -->
 <h1 class="homey-title" id="title">Eufy</h1>
-<p class="homey-text-regular" id="intro">
-  These settings apply to every eufy device, because the app holds one connection and one media
-  server for all of them.
+<p class="homey-text-regular" id="intro">The eufy account this app is linked to.</p>
+
+<fieldset class="homey-form-fieldset">
+  <legend class="homey-form-legend" id="legend-account">Linked account</legend>
+
+  <div class="homey-form-group">
+    <span class="homey-form-label" id="label-status">Status</span>
+    <p class="homey-text-regular" id="value-status">—</p>
+  </div>
+
+  <div class="homey-form-group">
+    <span class="homey-form-label" id="label-email">Account</span>
+    <p class="homey-text-regular" id="value-email">—</p>
+  </div>
+
+  <div class="homey-form-group">
+    <span class="homey-form-label" id="label-country">Country</span>
+    <p class="homey-text-regular" id="value-country">—</p>
+  </div>
+
+  <div class="homey-form-group">
+    <span class="homey-form-label" id="label-device">Appears in eufy as</span>
+    <p class="homey-text-regular" id="value-device">—</p>
+  </div>
+</fieldset>
+
+<p class="homey-text-small" id="manage-hint">
+  To sign in, switch account, or sign out, pair or repair a device.
 </p>
 
-<fieldset class="homey-form-fieldset">
-  <legend class="homey-form-legend" id="legend-cloud">Cloud</legend>
-
-  <div class="homey-form-group">
-    <label class="homey-form-label" for="pollMinutes" id="label-poll">Refresh interval</label>
-    <input class="homey-form-input" id="pollMinutes" type="number" min="0" max="120" step="1" />
-    <p class="homey-form-hint" id="hint-poll">
-      Minutes between cloud refreshes of slow-moving values like battery level. Motion, doorbell
-      presses and locks arrive instantly regardless and are unaffected. 0 turns polling off.
-      The cloud only updates these every few minutes, so below 1 mostly adds traffic.
-    </p>
-  </div>
-
-  <div class="homey-form-group">
-    <label class="homey-form-label" for="country" id="label-country">Account country</label>
-    <select class="homey-form-select" id="country"></select>
-    <p class="homey-form-hint" id="hint-country">
-      Where your eufy account is registered. Changing this signs the app out; you will need to
-      repair a device to sign in again.
-    </p>
-  </div>
-</fieldset>
-
-<fieldset class="homey-form-fieldset">
-  <legend class="homey-form-legend" id="legend-cameras">Cameras</legend>
-
-  <div class="homey-form-group">
-    <label class="homey-form-label" for="ffmpegPath" id="label-ffmpeg">ffmpeg</label>
-    <input class="homey-form-input" id="ffmpegPath" type="text" placeholder="" />
-    <p class="homey-form-hint" id="hint-ffmpeg">
-      Only the on-demand snapshot needs ffmpeg; live video and the event image do not. Leave this
-      empty and the app finds or fetches one by itself. Set a full path to use your own build.
-    </p>
-  </div>
-
-</fieldset>
-
-<p class="homey-text-small" id="status" style="min-height:1.2em"></p>
-<button id="save" class="homey-button-primary-full">Save</button>
-
 <script type="text/javascript">
-  // Minutes in the UI, milliseconds in storage: the SDK takes ms, but nobody wants to type 600000.
-  var DEFAULTS = { pollMinutes: 10, country: 'US' };
-
   function translate(id, key) {
     try {
       var value = Homey.__(key);
@@ -67,73 +49,52 @@
     }
   }
 
-  function say(message, isError) {
-    var el = document.getElementById('status');
-    el.textContent = message || '';
-    el.style.color = isError ? '#c0392b' : '';
+  function set(id, text) {
+    document.getElementById(id).textContent = text || '—';
   }
 
-  function readNumber(id, fallback, min, max) {
-    var raw = Number(document.getElementById(id).value);
-    if (!isFinite(raw)) return fallback;
-    return Math.min(max, Math.max(min, Math.round(raw)));
-  }
-
-  function save() {
-    var minutes = readNumber('pollMinutes', DEFAULTS.pollMinutes, 0, 120);
-    var country = document.getElementById('country').value;
-    var ffmpegPath = (document.getElementById('ffmpegPath').value || '').trim();
-
-    Homey.set('ffmpegPath', ffmpegPath, function () {});
-    Homey.set('pollMs', minutes * 60000, function (err) {
-      if (err) return say(String(err), true);
-      Homey.set('country', country, function (err3) {
-        if (err3) return say(String(err3), true);
-        say(Homey.__('settings.saved') || 'Saved.');
+  function get(key) {
+    return new Promise(function (resolve) {
+      Homey.get(key, function (err, value) {
+        resolve(err ? undefined : value);
       });
     });
   }
 
   function onHomeyReady(Homey) {
     translate('intro', 'settings.intro');
-    translate('legend-cloud', 'settings.cloud');
-    translate('legend-cameras', 'settings.cameras');
-    translate('label-poll', 'settings.poll');
-    translate('hint-poll', 'settings.poll_hint');
+    translate('legend-account', 'settings.account');
+    translate('label-status', 'settings.status');
+    translate('label-email', 'settings.email');
     translate('label-country', 'settings.country');
-    translate('hint-country', 'settings.country_hint');
-    translate('label-ffmpeg', 'settings.ffmpeg');
-    translate('hint-ffmpeg', 'settings.ffmpeg_hint');
-    translate('save', 'settings.save');
+    translate('label-device', 'settings.device');
+    translate('manage-hint', 'settings.manage_hint');
 
-    Homey.get('pollMs', function (err, value) {
-      var ms = typeof value === 'number' ? value : DEFAULTS.pollMinutes * 60000;
-      document.getElementById('pollMinutes').value = String(Math.round(ms / 60000));
-    });
+    Promise.all([get('signedIn'), get('email'), get('country'), get('countryList'), get('trustedDeviceName')]).then(
+      function (values) {
+        var signedIn = values[0];
+        var email = values[1];
+        var country = values[2];
+        var list = values[3];
+        var deviceName = values[4];
 
-    // The country list comes from a setting the app refreshes at startup, NOT from an app API:
-    // Homey Cloud does not allow api.js, and this app ships for both platforms. It is the same list
-    // the pair view uses — eufy's own region file, with the offline snapshot behind it — so the two
-    // places a country is chosen cannot disagree.
-    Homey.get('countryList', function (listErr, list) {
-      Homey.get('country', function (selErr, selected) {
-        var select = document.getElementById('country');
-        var countries = Array.isArray(list) && list.length ? list : [{ id: 'US', label: 'United States' }];
-        countries.forEach(function (country) {
-          var option = document.createElement('option');
-          option.value = country.id;
-          option.textContent = country.label;
-          if (country.id === (selected || DEFAULTS.country)) option.selected = true;
-          select.appendChild(option);
-        });
-      });
-    });
+        set('value-status', Homey.__(signedIn ? 'settings.signed_in' : 'settings.signed_out'));
+        set('value-email', typeof email === 'string' && email ? email : '—');
 
-    Homey.get('ffmpegPath', function (err, value) {
-      if (typeof value === 'string') document.getElementById('ffmpegPath').value = value;
-    });
+        // Show the country's readable name where the region list has one, else the raw code.
+        var label = country;
+        if (Array.isArray(list)) {
+          var match = list.find(function (c) {
+            return c && c.id === country;
+          });
+          if (match && match.label) label = match.label;
+        }
+        set('value-country', label || '—');
 
-    document.getElementById('save').addEventListener('click', save);
+        set('value-device', typeof deviceName === 'string' && deviceName.trim() ? deviceName.trim() : 'Homey');
+      },
+    );
+
     Homey.ready();
   }
 </script>
