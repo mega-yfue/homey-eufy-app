@@ -32,6 +32,11 @@ import type { Device as EufyDevice } from '@mega-yfue/eufy-sdk';
 import { EufyDeviceBase } from './device-base.js';
 import { isDetection } from './flow.js';
 import { LastGoodImage } from './last-good-image.js';
+import {
+  PLACEHOLDER_DISABLED_JPEG,
+  PLACEHOLDER_OFFLINE_JPEG,
+  PLACEHOLDER_UNAVAILABLE_JPEG,
+} from './placeholder-image.js';
 import { isCloud } from './platform.js';
 import { grabStill, redactUrl } from './rtsp.js';
 import { RtspPublication, type RtspCapability } from './rtsp-video.js';
@@ -225,13 +230,30 @@ export class EufyCameraDevice extends EufyDeviceBase {
    * stream on every render, so the wrapper's cache is shared across them.
    */
   private async registerImage(id: string, title: string, produce: () => Promise<Buffer>): Promise<unknown> {
-    const cache = new LastGoodImage({ produce, log: (...a) => this.log(`[image ${id}]`, ...a) });
+    const cache = new LastGoodImage({
+      produce,
+      placeholder: () => this.placeholderFor(),
+      log: (...a) => this.log(`[image ${id}]`, ...a),
+    });
     const image = await this.homey.images.createImage();
     image.setStream(async (stream: NodeJS.WritableStream) => {
       stream.end(await cache.get());
     });
     await this.setCameraImage(id, title, image);
     return image;
+  }
+
+  /**
+   * Which placeholder a camera image should fall back to, by WHY there is nothing to show.
+   *
+   * Camera switched off → "camera off"; device unreachable → "camera offline"; otherwise → "no image".
+   * The same three the sibling SDK consumer ships, selected from state this device already tracks
+   * (`onoff` and Homey availability) rather than a snapshot mode.
+   */
+  private placeholderFor(): Buffer {
+    if (this.hasCapability('onoff') && this.getCapabilityValue('onoff') === false) return PLACEHOLDER_DISABLED_JPEG;
+    if (!this.getAvailable()) return PLACEHOLDER_OFFLINE_JPEG;
+    return PLACEHOLDER_UNAVAILABLE_JPEG;
   }
 
   /** Which path the registered live video uses, or `undefined` before one is registered. */

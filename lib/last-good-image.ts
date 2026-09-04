@@ -16,34 +16,41 @@
  * real picture a second ago.
  */
 
-import { PLACEHOLDER_JPEG } from './placeholder-image.js';
+import { PLACEHOLDER_UNAVAILABLE_JPEG } from './placeholder-image.js';
 
 /** A JPEG larger than this is refused as last-good — a runaway producer must not be cached. */
-const MAX_JPEG_BYTES = 8 * 1024 * 1024;
+const MAX_JPEG_BYTES = 10 * 1024 * 1024;
 
 /**
  * Whether a buffer is a bounded JPEG.
  *
- * The SOI marker (`FF D8 FF`) is enough to tell a real still from an error page or an empty buffer a
- * producer returned instead of throwing, and the size cap keeps a corrupt or runaway payload out of
- * the cache. Cheap on purpose: it runs on every render.
+ * Both ends are checked — the SOI marker (`FF D8 FF`) at the start and the EOI marker (`FF D9`) at the
+ * end — so a truncated capture or an error page returned instead of a throw is refused, not cached; the
+ * size cap keeps a corrupt or runaway payload out too. This is the sibling SDK consumer's exact check.
+ * Cheap on purpose: it runs on every render.
  */
 export function isBoundedJpeg(buf: unknown, maxBytes = MAX_JPEG_BYTES): buf is Buffer {
   return (
     Buffer.isBuffer(buf) &&
-    buf.length >= 3 &&
+    buf.length > 5 &&
     buf.length <= maxBytes &&
     buf[0] === 0xff &&
     buf[1] === 0xd8 &&
-    buf[2] === 0xff
+    buf[2] === 0xff &&
+    buf[buf.length - 2] === 0xff &&
+    buf[buf.length - 1] === 0xd9
   );
 }
 
 export interface LastGoodImageOptions {
   /** Produce a fresh picture. May throw, time out, or return something that is not a JPEG. */
   produce: () => Promise<unknown>;
-  /** The placeholder to serve when there is no fresh picture and none cached. Defaults to "No image". */
-  placeholder?: Buffer;
+  /**
+   * The placeholder to serve when there is no fresh picture and none cached. A resolver, not a fixed
+   * buffer, so the caller can pick which one by why there is nothing to show — camera off, device
+   * offline, or simply no image. Defaults to the "No image" placeholder.
+   */
+  placeholder?: () => Buffer;
   /** Report why a fresh picture was not used. Optional. */
   log?: (...args: unknown[]) => void;
 }
@@ -51,12 +58,12 @@ export interface LastGoodImageOptions {
 export class LastGoodImage {
   private lastGood?: Buffer;
   private readonly produce: LastGoodImageOptions['produce'];
-  private readonly placeholder: Buffer;
+  private readonly placeholder: () => Buffer;
   private readonly log?: LastGoodImageOptions['log'];
 
   constructor(options: LastGoodImageOptions) {
     this.produce = options.produce;
-    this.placeholder = options.placeholder ?? PLACEHOLDER_JPEG;
+    this.placeholder = options.placeholder ?? (() => PLACEHOLDER_UNAVAILABLE_JPEG);
     this.log = options.log;
   }
 
@@ -76,7 +83,7 @@ export class LastGoodImage {
     } catch (err) {
       this.log?.('image producer failed; serving the last good image', err);
     }
-    return this.lastGood ?? this.placeholder;
+    return this.lastGood ?? this.placeholder();
   }
 
   /** Whether a real picture has been served and cached — the tile is not on the placeholder. */

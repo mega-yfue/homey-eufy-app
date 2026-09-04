@@ -1,10 +1,14 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import { LastGoodImage, isBoundedJpeg } from '../lib/last-good-image.js';
-import { PLACEHOLDER_JPEG } from '../lib/placeholder-image.js';
+import {
+  PLACEHOLDER_DISABLED_JPEG,
+  PLACEHOLDER_OFFLINE_JPEG,
+  PLACEHOLDER_UNAVAILABLE_JPEG,
+} from '../lib/placeholder-image.js';
 
-/** A minimal buffer that passes the JPEG sniff: SOI marker + a byte. */
-const jpeg = (tag: number) => Buffer.from([0xff, 0xd8, 0xff, tag]);
+/** A minimal buffer that passes the JPEG sniff: SOI marker … EOI marker, > 5 bytes. */
+const jpeg = (tag: number) => Buffer.from([0xff, 0xd8, 0xff, tag, 0x00, 0xff, 0xd9]);
 
 test('a bounded JPEG is recognised, and everything else is refused', () => {
   assert.ok(isBoundedJpeg(jpeg(0x01)));
@@ -12,10 +16,14 @@ test('a bounded JPEG is recognised, and everything else is refused', () => {
   assert.ok(!isBoundedJpeg(Buffer.from([])), 'empty is not a JPEG');
   assert.ok(!isBoundedJpeg('not a buffer' as unknown), 'a string is not a JPEG');
   assert.ok(!isBoundedJpeg(jpeg(0x01), 2), 'over the size cap is refused');
+  // The EOI check: a truncated capture with the right start but no end marker is refused.
+  assert.ok(!isBoundedJpeg(Buffer.from([0xff, 0xd8, 0xff, 0x01, 0x00, 0x00])), 'no EOI marker is refused');
 });
 
-test('the placeholder is itself a valid JPEG, so the fallback is never broken', () => {
-  assert.ok(isBoundedJpeg(PLACEHOLDER_JPEG), 'the embedded placeholder must be a JPEG');
+test('every embedded placeholder is a valid JPEG, so the fallback is never broken', () => {
+  for (const p of [PLACEHOLDER_UNAVAILABLE_JPEG, PLACEHOLDER_DISABLED_JPEG, PLACEHOLDER_OFFLINE_JPEG]) {
+    assert.ok(isBoundedJpeg(p), 'an embedded placeholder must be a bounded JPEG');
+  }
 });
 
 test('a fresh JPEG is served and remembered', async () => {
@@ -45,14 +53,19 @@ test('a producer returning a non-JPEG does not poison the cache', async () => {
   assert.equal(await img.get(), good, 'a malformed payload is ignored in favour of the last good one');
 });
 
-test('with nothing good ever produced, the placeholder is served', async () => {
+test('with nothing good ever produced, the default placeholder is served', async () => {
   const img = new LastGoodImage({ produce: async () => { throw new Error('never worked'); } });
-  assert.equal(await img.get(), PLACEHOLDER_JPEG);
+  assert.equal(await img.get(), PLACEHOLDER_UNAVAILABLE_JPEG);
   assert.equal(img.hasLastGood, false);
 });
 
-test('a custom placeholder is honoured', async () => {
-  const placeholder = jpeg(0xee);
-  const img = new LastGoodImage({ produce: async () => undefined, placeholder });
-  assert.equal(await img.get(), placeholder);
+test('the placeholder resolver is consulted at serve time, so it can vary by state', async () => {
+  let state: 'off' | 'offline' = 'off';
+  const img = new LastGoodImage({
+    produce: async () => undefined,
+    placeholder: () => (state === 'off' ? PLACEHOLDER_DISABLED_JPEG : PLACEHOLDER_OFFLINE_JPEG),
+  });
+  assert.equal(await img.get(), PLACEHOLDER_DISABLED_JPEG);
+  state = 'offline';
+  assert.equal(await img.get(), PLACEHOLDER_OFFLINE_JPEG, 'resolved fresh each time, not fixed at construction');
 });
