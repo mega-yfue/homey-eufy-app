@@ -462,13 +462,43 @@
       "id": "eufy_doorbell_down",
       "title": {
         "en": "Tilt down"
-      }
+      },
+      "titleFormatted": {
+        "en": "Tilt down [[steps]] step(s)"
+      },
+      "args": [
+        {
+          "name": "steps",
+          "type": "number",
+          "title": {
+            "en": "How many steps"
+          },
+          "min": 1,
+          "max": 10,
+          "step": 1
+        }
+      ]
     },
     {
       "id": "eufy_doorbell_left",
       "title": {
         "en": "Pan left"
-      }
+      },
+      "titleFormatted": {
+        "en": "Pan left [[steps]] step(s)"
+      },
+      "args": [
+        {
+          "name": "steps",
+          "type": "number",
+          "title": {
+            "en": "How many steps"
+          },
+          "min": 1,
+          "max": 10,
+          "step": 1
+        }
+      ]
     },
     {
       "id": "eufy_doorbell_light_light_set",
@@ -634,7 +664,22 @@
       "id": "eufy_doorbell_right",
       "title": {
         "en": "Pan right"
-      }
+      },
+      "titleFormatted": {
+        "en": "Pan right [[steps]] step(s)"
+      },
+      "args": [
+        {
+          "name": "steps",
+          "type": "number",
+          "title": {
+            "en": "How many steps"
+          },
+          "min": 1,
+          "max": 10,
+          "step": 1
+        }
+      ]
     },
     {
       "id": "eufy_doorbell_rtsp_rtspstream_set",
@@ -706,7 +751,22 @@
       "id": "eufy_doorbell_up",
       "title": {
         "en": "Tilt up"
-      }
+      },
+      "titleFormatted": {
+        "en": "Tilt up [[steps]] step(s)"
+      },
+      "args": [
+        {
+          "name": "steps",
+          "type": "number",
+          "title": {
+            "en": "How many steps"
+          },
+          "min": 1,
+          "max": 10,
+          "step": 1
+        }
+      ]
     }
   ]
 }

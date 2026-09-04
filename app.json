@@ -1392,11 +1392,24 @@
         "title": {
           "en": "Tilt down"
         },
+        "titleFormatted": {
+          "en": "Tilt down [[steps]] step(s)"
+        },
         "args": [
           {
             "type": "device",
             "name": "device",
             "filter": "driver_id=camera"
+          },
+          {
+            "name": "steps",
+            "type": "number",
+            "title": {
+              "en": "How many steps"
+            },
+            "min": 1,
+            "max": 10,
+            "step": 1
           }
         ]
       },
@@ -1405,11 +1418,24 @@
         "title": {
           "en": "Pan left"
         },
+        "titleFormatted": {
+          "en": "Pan left [[steps]] step(s)"
+        },
         "args": [
           {
             "type": "device",
             "name": "device",
             "filter": "driver_id=camera"
+          },
+          {
+            "name": "steps",
+            "type": "number",
+            "title": {
+              "en": "How many steps"
+            },
+            "min": 1,
+            "max": 10,
+            "step": 1
           }
         ]
       },
@@ -1603,11 +1629,24 @@
         "title": {
           "en": "Pan right"
         },
+        "titleFormatted": {
+          "en": "Pan right [[steps]] step(s)"
+        },
         "args": [
           {
             "type": "device",
             "name": "device",
             "filter": "driver_id=camera"
+          },
+          {
+            "name": "steps",
+            "type": "number",
+            "title": {
+              "en": "How many steps"
+            },
+            "min": 1,
+            "max": 10,
+            "step": 1
           }
         ]
       },
@@ -1706,11 +1745,24 @@
         "title": {
           "en": "Tilt up"
         },
+        "titleFormatted": {
+          "en": "Tilt up [[steps]] step(s)"
+        },
         "args": [
           {
             "type": "device",
             "name": "device",
             "filter": "driver_id=camera"
+          },
+          {
+            "name": "steps",
+            "type": "number",
+            "title": {
+              "en": "How many steps"
+            },
+            "min": 1,
+            "max": 10,
+            "step": 1
           }
         ]
       },
@@ -2015,11 +2067,24 @@
         "title": {
           "en": "Tilt down"
         },
+        "titleFormatted": {
+          "en": "Tilt down [[steps]] step(s)"
+        },
         "args": [
           {
             "type": "device",
             "name": "device",
             "filter": "driver_id=doorbell"
+          },
+          {
+            "name": "steps",
+            "type": "number",
+            "title": {
+              "en": "How many steps"
+            },
+            "min": 1,
+            "max": 10,
+            "step": 1
           }
         ]
       },
@@ -2028,11 +2093,24 @@
         "title": {
           "en": "Pan left"
         },
+        "titleFormatted": {
+          "en": "Pan left [[steps]] step(s)"
+        },
         "args": [
           {
             "type": "device",
             "name": "device",
             "filter": "driver_id=doorbell"
+          },
+          {
+            "name": "steps",
+            "type": "number",
+            "title": {
+              "en": "How many steps"
+            },
+            "min": 1,
+            "max": 10,
+            "step": 1
           }
         ]
       },
@@ -2226,11 +2304,24 @@
         "title": {
           "en": "Pan right"
         },
+        "titleFormatted": {
+          "en": "Pan right [[steps]] step(s)"
+        },
         "args": [
           {
             "type": "device",
             "name": "device",
             "filter": "driver_id=doorbell"
+          },
+          {
+            "name": "steps",
+            "type": "number",
+            "title": {
+              "en": "How many steps"
+            },
+            "min": 1,
+            "max": 10,
+            "step": 1
           }
         ]
       },
@@ -2329,11 +2420,24 @@
         "title": {
           "en": "Tilt up"
         },
+        "titleFormatted": {
+          "en": "Tilt up [[steps]] step(s)"
+        },
         "args": [
           {
             "type": "device",
             "name": "device",
             "filter": "driver_id=doorbell"
+          },
+          {
+            "name": "steps",
+            "type": "number",
+            "title": {
+              "en": "How many steps"
+            },
+            "min": 1,
+            "max": 10,
+            "step": 1
           }
         ]
       },

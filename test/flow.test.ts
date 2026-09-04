@@ -254,7 +254,9 @@ test('an argument’s name is the key its value arrives under', () => {
           action.capability
         ]?.members?.[action.method]?.args ?? []
       ).map((a) => a.name);
-      assert.deepEqual(action.args.map((a) => a.name), declared, `${action.id} renders the wrong argument names`);
+      // A stepped action's repeat count is the app's own, not an SDK method argument — exclude it.
+      const rendered = action.args.map((a) => a.name).filter((n) => n !== action.repeat);
+      assert.deepEqual(rendered, declared, `${action.id} renders the wrong argument names`);
     }
   }
 });
@@ -333,12 +335,16 @@ test('every generated action card is one of the three tables, and nothing else',
 
 // ── pan and tilt ──
 
-test('a camera and a doorbell both get the four pan/tilt cards', () => {
+test('a camera and a doorbell both get the four pan/tilt cards, each with a step count', () => {
   for (const tile of ['camera', 'doorbell'] as const) {
     const ptz = offeredActions(tile).filter((a) => a.capability === 'ptz');
     assert.deepEqual(ptz.map((a) => a.method).sort(), ['down', 'left', 'right', 'up'], tile);
     for (const card of ptz) {
-      assert.deepEqual(card.args, [], `${card.id} should be a plain button`);
+      // The SDK verb moves one step; the card carries a repeat count the runtime applies.
+      assert.deepEqual(card.args.map((a) => a.name), ['steps'], `${card.id} should take a step count`);
+      assert.equal(card.args[0]!.type, 'number');
+      assert.equal(card.repeat, 'steps', `${card.id} should repeat on its step count`);
+      assert.ok(card.titleFormatted?.includes('[[steps]]'), `${card.id} sentence must place the count`);
       assert.match(card.id, new RegExp(`^eufy_${tile}_`));
     }
   }
@@ -364,6 +370,17 @@ test('rotate is not offered beside them, and zoom and preset cannot be', () => {
     assert.ok(methodsIn('ptz').includes(method));
     assert.ok(!offered.has(method), `${method} cannot be offered without a stated signature`);
   }
+});
+
+test('the pan/tilt step count is a bounded number, and only the pan/tilt cards repeat', () => {
+  const left = offeredActions('camera').find((a) => a.method === 'left')!;
+  const steps = left.args.find((a) => a.name === 'steps')!;
+  assert.equal(steps.min, 1, 'at least one step');
+  assert.ok((steps.max ?? 0) >= 1 && steps.max! <= 50, 'a sane upper bound');
+  // A non-stepped action (the alarm) carries its SDK argument and no repeat.
+  const siren = offeredActions('camera').find((a) => a.method === 'trigger')!;
+  assert.equal(siren.repeat, undefined, 'the alarm is not a repeated step');
+  assert.ok(!siren.args.some((a) => a.name === 'steps'));
 });
 
 // ── toggle capabilities (writable booleans) ──

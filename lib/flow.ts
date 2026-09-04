@@ -138,6 +138,15 @@ export interface OfferedAction {
   titleFormatted?: string;
   /** The card's own arguments, in the order the method takes them. Empty for a plain button. */
   args: FlowArg[];
+  /**
+   * The name of a REPEAT-COUNT argument, if the card has one.
+   *
+   * A stepped action — the SDK's pan/tilt verbs each move exactly one step — carries a `steps` number
+   * the caller sets, and the runtime calls the one-step method that many times. The count is NOT an
+   * SDK method argument (the method takes none); it is a repetition the app applies, which is why it
+   * is named here rather than positioned into the call. See {@link EufyDeviceBase.runAction}.
+   */
+  repeat?: string;
 }
 
 /** One Homey Flow-card argument, as it is written into `driver.flow.compose.json`. */
@@ -231,13 +240,14 @@ const NUMERIC_KINDS = new Set(['percent', 'celsius', 'dbm', 'seconds', 'hours', 
  * here because Homey has no equivalent: without it a paused robot can only be started afresh.
  */
 export const ACTION_TITLES: Readonly<Record<string, ActionCopy>> = {
-  // Pan and tilt, one step per card. `ptz.rotate(direction, zoom)` drives the same wire with the
-  // direction as an argument, and is deliberately not offered beside these: it would be a fifth card
-  // doing what four already do, with a step-size argument nobody asked for.
-  'ptz.left': { title: 'Pan left' },
-  'ptz.right': { title: 'Pan right' },
-  'ptz.up': { title: 'Tilt up' },
-  'ptz.down': { title: 'Tilt down' },
+  // Pan and tilt. The SDK's verbs each move exactly ONE step, so the card takes a step COUNT and the
+  // runtime repeats the one-step call that many times (see `stepped`). `ptz.rotate(direction, zoom)`
+  // drives the same wire with the direction as an argument and a step-SIZE zoom; it is deliberately
+  // not offered beside these — it would be a fifth card doing what four already do.
+  'ptz.left': { title: 'Pan left', titleFormatted: 'Pan left [[steps]] step(s)', stepped: true },
+  'ptz.right': { title: 'Pan right', titleFormatted: 'Pan right [[steps]] step(s)', stepped: true },
+  'ptz.up': { title: 'Tilt up', titleFormatted: 'Tilt up [[steps]] step(s)', stepped: true },
+  'ptz.down': { title: 'Tilt down', titleFormatted: 'Tilt down [[steps]] step(s)', stepped: true },
   'siren.trigger': { title: 'Sound the alarm', titleFormatted: 'Sound the alarm for [[seconds]] seconds' },
   'siren.stop': { title: 'Stop the alarm' },
   'locate.locate': { title: 'Find the robot', titleFormatted: 'Find the robot: [[on]]' },
@@ -248,7 +258,19 @@ export const ACTION_TITLES: Readonly<Record<string, ActionCopy>> = {
 export interface ActionCopy {
   title: string;
   titleFormatted?: string;
+  /**
+   * A stepped action: the SDK verb moves one step, and the card takes a `steps` count the runtime
+   * repeats. Adds the synthetic number argument the `titleFormatted` places, and marks the offered
+   * action with `repeat: 'steps'`.
+   */
+  stepped?: boolean;
 }
+
+/** The repeat-count argument a {@link ACTION_TITLES} entry marked `stepped` carries. */
+const STEPS_ARG: FlowArg = { name: 'steps', type: 'number', title: { en: 'How many steps' }, min: 1, max: 10, step: 1 };
+
+/** The name of the repeat argument, so the generator, the runtime and a test agree on it. */
+export const REPEAT_ARG = STEPS_ARG.name;
 
 /**
  * Copy for a tile that shares a capability but not its vocabulary.
@@ -302,13 +324,16 @@ export function offeredActions(tile: Tile): OfferedAction[] {
       const owner = claimed.get(id);
       if (owner) throw new Error(`flow action ${id}: claimed by both ${owner} and ${capability}.${method}`);
       claimed.set(id, `${capability}.${method}`);
+      const methodArgs = args.map((arg) => flowArgFor(`${capability}.${method}.${arg.name}`, arg));
       out.push({
         capability,
         method,
         id,
         title: copy.title,
         ...(copy.titleFormatted ? { titleFormatted: copy.titleFormatted } : {}),
-        args: args.map((arg) => flowArgFor(`${capability}.${method}.${arg.name}`, arg)),
+        // A stepped action appends the repeat-count argument the SDK method itself does not take.
+        args: copy.stepped ? [...methodArgs, STEPS_ARG] : methodArgs,
+        ...(copy.stepped ? { repeat: REPEAT_ARG } : {}),
       });
     }
   }

@@ -356,13 +356,43 @@
       "id": "eufy_camera_down",
       "title": {
         "en": "Tilt down"
-      }
+      },
+      "titleFormatted": {
+        "en": "Tilt down [[steps]] step(s)"
+      },
+      "args": [
+        {
+          "name": "steps",
+          "type": "number",
+          "title": {
+            "en": "How many steps"
+          },
+          "min": 1,
+          "max": 10,
+          "step": 1
+        }
+      ]
     },
     {
       "id": "eufy_camera_left",
       "title": {
         "en": "Pan left"
-      }
+      },
+      "titleFormatted": {
+        "en": "Pan left [[steps]] step(s)"
+      },
+      "args": [
+        {
+          "name": "steps",
+          "type": "number",
+          "title": {
+            "en": "How many steps"
+          },
+          "min": 1,
+          "max": 10,
+          "step": 1
+        }
+      ]
     },
     {
       "id": "eufy_camera_light_light_set",
@@ -528,7 +558,22 @@
       "id": "eufy_camera_right",
       "title": {
         "en": "Pan right"
-      }
+      },
+      "titleFormatted": {
+        "en": "Pan right [[steps]] step(s)"
+      },
+      "args": [
+        {
+          "name": "steps",
+          "type": "number",
+          "title": {
+            "en": "How many steps"
+          },
+          "min": 1,
+          "max": 10,
+          "step": 1
+        }
+      ]
     },
     {
       "id": "eufy_camera_rtsp_rtspstream_set",
@@ -600,7 +645,22 @@
       "id": "eufy_camera_up",
       "title": {
         "en": "Tilt up"
-      }
+      },
+      "titleFormatted": {
+        "en": "Tilt up [[steps]] step(s)"
+      },
+      "args": [
+        {
+          "name": "steps",
+          "type": "number",
+          "title": {
+            "en": "How many steps"
+          },
+          "min": 1,
+          "max": 10,
+          "step": 1
+        }
+      ]
     }
   ]
 }

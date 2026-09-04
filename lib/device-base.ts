@@ -236,8 +236,17 @@ export class EufyDeviceBase extends Homey.Device {
    * `values` are the Flow card's own arguments, keyed by name; they are positioned against the
    * arguments THIS device publishes, not against what the card was generated from, so a card that has
    * drifted from the device refuses rather than sending a wrong frame.
+   *
+   * `times` repeats the call for a STEPPED action — the SDK's pan/tilt verbs move one step each, so a
+   * "pan left 3 steps" card calls the one-step method three times. The count is clamped and the
+   * refresh runs once at the end rather than after every step.
    */
-  async runAction(capability: string, method: string, values: Readonly<Record<string, unknown>> = {}): Promise<void> {
+  async runAction(
+    capability: string,
+    method: string,
+    values: Readonly<Record<string, unknown>> = {},
+    times = 1,
+  ): Promise<void> {
     if (!this.dev) throw new Error(this.homey.__('error.unreachable'));
 
     const resolved = resolveAction(this.dev.describe(), capability, method);
@@ -249,9 +258,10 @@ export class EufyDeviceBase extends Homey.Device {
       throw new Error(this.homey.__('error.action_unavailable'));
     }
 
-    this.log(`action ${capability}.${method}(${args.map((a) => JSON.stringify(a)).join(', ')})`);
-    await (fn as (...a: unknown[]) => Promise<void>).apply(bound, args);
-    // The robot answers on its realtime wire, not to the command, so nothing has moved yet. Refresh
+    const repeats = Math.min(50, Math.max(1, Math.round(Number(times) || 1)));
+    this.log(`action ${capability}.${method}(${args.map((a) => JSON.stringify(a)).join(', ')})${repeats > 1 ? ` ×${repeats}` : ''}`);
+    for (let i = 0; i < repeats; i++) await (fn as (...a: unknown[]) => Promise<void>).apply(bound, args);
+    // The device answers on its realtime wire, not to the command, so nothing has moved yet. Refresh
     // anyway: it costs one property read, and it is what picks up a state that landed while we waited.
     await this.refresh();
   }
