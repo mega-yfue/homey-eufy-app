@@ -1,6 +1,6 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { openudid } from '../lib/identity.js';
+import { DEFAULT_DEVICE_NAME, openudid, trustedDeviceName } from '../lib/identity.js';
 
 /** Minimal stand-in for `this.homey.settings`. */
 function settings(initial = {}) {
@@ -29,4 +29,15 @@ test('a corrupted stored id is replaced rather than used', () => {
     const s = settings({ openudid: bad });
     assert.match(openudid(s), /^[0-9a-f]{32}$/);
   }
+});
+
+test('the trusted-device name defaults to Homey, so the account shows a name it recognises', () => {
+  assert.equal(trustedDeviceName(settings()), DEFAULT_DEVICE_NAME);
+  assert.equal(trustedDeviceName(settings({ trustedDeviceName: '  ' })), DEFAULT_DEVICE_NAME, 'blank falls back');
+  assert.equal(trustedDeviceName(settings({ trustedDeviceName: 42 })), DEFAULT_DEVICE_NAME, 'non-string falls back');
+});
+
+test('a pinned trusted-device name is used and trimmed', () => {
+  assert.equal(trustedDeviceName(settings({ trustedDeviceName: 'Homey Attic' })), 'Homey Attic');
+  assert.equal(trustedDeviceName(settings({ trustedDeviceName: '  Homey Attic  ' })), 'Homey Attic');
 });

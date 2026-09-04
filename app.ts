@@ -14,6 +14,7 @@ import { isCloud } from './lib/platform.js';
 import { FfmpegResolver } from './lib/ffmpeg.js';
 import { FaceRoster } from './lib/faces.js';
 import { memory, memorySuffix } from './lib/memory.js';
+import { trustedDeviceName } from './lib/identity.js';
 import { fetchRegions } from './lib/region.js';
 
 /**
@@ -276,12 +277,17 @@ export class EufyApp extends Homey.App {
    * Naming one that does not exist would turn a clean "no live snapshot" into a spawn error on every
    * attempt, and leaving it unset is not the same thing: unset means the SDK looks up the bare name
    * on `PATH`, which is the right fallback on a host that has a system ffmpeg.
+   *
+   * `phoneModel` is the name this install reports as its device, so the sign-in shows up as "Homey" in
+   * the user's eufy account rather than the SDK's default random phone model — see lib/identity.ts. It
+   * is applied here, at client build, so it takes effect on the login itself.
    */
   clientOptions(): Record<string, unknown> {
     const configured = this.numberSetting('pollMs');
     const pollMs = configured !== undefined && configured >= 0 ? configured : DEFAULT_POLL_MS;
     return {
       ...(this.ffmpegPath ? { ffmpegPath: this.ffmpegPath } : {}),
+      phoneModel: trustedDeviceName(this.homey.settings),
       pollMs,
       // Tie the SDK's read-through cache to the user's poll interval, so the refresh loop below
       // pushes state often without ever fetching from the cloud more often than they asked for.
