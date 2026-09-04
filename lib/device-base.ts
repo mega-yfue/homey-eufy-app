@@ -12,6 +12,7 @@ import { CapabilityNotSupportedError, unreflectedMembers, type Device as EufyDev
 import { actionArguments, capabilitiesFor, capabilityDiff, resolveAction, type Binding } from './capability-map.js';
 import { reachability, silenceReason } from './availability.js';
 import { AlarmLatch, DEFAULT_CLEAR_SECONDS, DETECTION_ALARM_IDS, clearSecondsFrom } from './detection.js';
+import { hsvToRgb } from './color.js';
 import { personClaimFrom, type PersonClaim } from './faces.js';
 import { anyDetectionIdFor, isDetection, triggerIdFor, type ClientAction } from './flow.js';
 import { lockedFromEvent } from './lock.js';
@@ -109,6 +110,7 @@ export class EufyDeviceBase extends Homey.Device {
     }
 
     this.registerWriteListeners();
+    this.registerColorListener();
   }
 
   /**
@@ -127,6 +129,9 @@ export class EufyDeviceBase extends Homey.Device {
   registerWriteListeners(): void {
     for (const [id, binding] of this.bindings) {
       if (!binding.writable || this.writeListeners?.has(id)) continue;
+      // Colour capabilities (`light_hue`/`light_saturation`) are not property writes: they are set
+      // together via `setColor`, wired once by `registerColorListener`, not one at a time here.
+      if (binding.color) continue;
       this.writeListeners ??= new Set();
       this.writeListeners.add(id);
       this.registerCapabilityListener(id, async (value: unknown) => {
@@ -150,6 +155,55 @@ export class EufyDeviceBase extends Homey.Device {
         );
       });
     }
+  }
+
+  /**
+   * Wire a light's colour: `light_hue` + `light_saturation`, set together through the SDK's `setColor`.
+   *
+   * Registered once, and only when both colour capabilities are bound (a colour-capable light). A
+   * multiple-capability listener is used because a colour is one act — Homey sets both at once — and
+   * the SDK takes RGB, not two axes. The value that changed arrives in `values`; its partner is read
+   * back from the capability. Brightness is untouched: `setColor` preserves it, so the colour is sent
+   * at full value and `dim` carries the level. There is no colour read-back, so the tile shows the last
+   * colour set.
+   */
+  private colorListener = false;
+
+  registerColorListener(): void {
+    if (this.colorListener) return;
+    if (!this.bindings.get('light_hue')?.color || !this.bindings.get('light_saturation')?.color) return;
+    this.colorListener = true;
+    this.registerMultipleCapabilityListener(
+      ['light_hue', 'light_saturation'],
+      async (values: Record<string, unknown>) => {
+        const hue = Number(values.light_hue ?? this.getCapabilityValue('light_hue') ?? 0);
+        const saturation = Number(values.light_saturation ?? this.getCapabilityValue('light_saturation') ?? 1);
+        const rgb = hsvToRgb(hue, saturation);
+        this.log(`write colour → smart_light.setColor(${rgb.red}, ${rgb.green}, ${rgb.blue})`);
+        await this.callBound('smart_light', 'setColor', [rgb]);
+      },
+      0,
+    );
+  }
+
+  /**
+   * Call an SDK method on a bound capability with RAW arguments — for a method whose argument is not a
+   * flat value `runAction` can position (an object like `setColor`'s RGB). Goes through the same time
+   * bound and "ask once" guard as every other device operation.
+   */
+  private async callBound(capability: string, method: string, args: unknown[]): Promise<void> {
+    if (!this.dev) throw new Error(this.homey.__('error.unreachable'));
+    const detail = this.dev.describe().details.find((d) => d.capability === capability);
+    const bound = detail?.accessor ? this.boundCapability(detail.accessor) : undefined;
+    const fn = bound?.[method];
+    if (typeof fn !== 'function') {
+      this.log(`action ${capability}.${method} is not available on this device`);
+      throw new Error(this.homey.__('error.action_unavailable'));
+    }
+    await this.guardOp(`${capability}.${method}`, () =>
+      this.bounded((fn as (...a: unknown[]) => Promise<void>).apply(bound, args), `${capability}.${method}`),
+    );
+    await this.refresh();
   }
 
   /**

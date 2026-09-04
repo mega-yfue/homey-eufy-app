@@ -315,6 +315,12 @@ export interface Binding {
    */
   setter?: { method: string; arg: string };
   /**
+   * This capability is one half of a light's COLOUR (`light_hue` / `light_saturation`), set together
+   * through the SDK's `setColor` verb rather than a property write. There is no colour read-back, so it
+   * shows the last value set — see the colour listener in device-base and lib/color.ts.
+   */
+  color?: true;
+  /**
    * A SECOND capability this binding also drives, computed from the same value.
    *
    * `alarm_battery` from the battery level is the case: eufy reports a percentage but usually no
@@ -870,6 +876,20 @@ export function capabilitiesFor(manifest: Pick<DeviceManifest, 'details'> | { de
       capabilities.push('locked');
       break;
     }
+  }
+
+  // Colour on a smart light is the `setColor` verb, not a property: the SDK takes RGB and reports no
+  // authoritative colour back. So install Homey's `light_hue` + `light_saturation` from the verb (only
+  // colour-capable models publish it), set together via the colour listener in device-base and shown
+  // as the last value set — see lib/color.ts. Brightness stays on `dim`; `setColor` preserves it.
+  for (const detail of (manifest.details ?? []) as readonly Detail[]) {
+    if (detail.capability !== 'smart_light' || !callableActions(detail).has('setColor')) continue;
+    for (const id of ['light_hue', 'light_saturation']) {
+      if (bindings.has(id)) continue;
+      bindings.set(id, { id, standard: true, writable: true, capability: 'smart_light', property: id, color: true });
+      capabilities.push(id);
+    }
+    break;
   }
 
   // Persistent low-battery alarm. eufy reports a battery level but, for most devices, no low-battery

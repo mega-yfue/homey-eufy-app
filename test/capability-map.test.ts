@@ -365,6 +365,30 @@ test('a lock gets `locked` from its verbs, driven by the event, not the guessed 
   assert.equal(b.property, 'locked');
 });
 
+test('a colour-capable light gets hue and saturation from its setColor verb', () => {
+  const { capabilities, bindings } = capabilitiesFor({
+    details: [
+      {
+        capability: 'smart_light',
+        reads: [{ property: 'lightPower', type: 'bool', writable: true }],
+        actions: [{ name: 'setColor', args: [] }],
+      },
+    ],
+  } as never);
+  assert.ok(capabilities.includes('light_hue'));
+  assert.ok(capabilities.includes('light_saturation'));
+  assert.equal(bindings.get('light_hue')?.color, true);
+  assert.equal(bindings.get('light_saturation')?.writable, true);
+});
+
+test('a light without setColor gets no colour capabilities', () => {
+  const { capabilities } = capabilitiesFor({
+    details: [{ capability: 'smart_light', reads: [{ property: 'lightPower', type: 'bool', writable: true }], actions: [] }],
+  } as never);
+  assert.ok(!capabilities.includes('light_hue'));
+  assert.ok(!capabilities.includes('light_saturation'));
+});
+
 test('a lock with no usable verbs gets no locked control', () => {
   const { capabilities } = capabilitiesFor({
     details: [{ capability: 'lock', reads: [], actions: [{ name: 'lock', args: [] }] }],
