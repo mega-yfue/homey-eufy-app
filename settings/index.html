@@ -41,29 +41,6 @@
   <legend class="homey-form-legend" id="legend-cameras">Cameras</legend>
 
   <div class="homey-form-group">
-    <label class="homey-form-label" for="maxSessions" id="label-sessions">Cameras streaming at once</label>
-    <input class="homey-form-input" id="maxSessions" type="number" min="1" max="6" step="1" />
-    <p class="homey-form-hint" id="hint-sessions">
-      Each live stream is a separate connection to the camera and costs memory on Homey. Raise this
-      only if you actually watch several at once.
-    </p>
-  </div>
-
-  <div class="homey-form-group">
-    <label class="homey-form-checkbox">
-      <input type="checkbox" class="homey-form-checkbox-input" id="rtspOnly" />
-      <span class="homey-form-checkbox-checkmark"></span>
-      <span class="homey-form-checkbox-text" id="label-rtsponly">Only use the camera's own RTSP stream</span>
-    </label>
-    <p class="homey-form-hint" id="hint-rtsponly">
-      With this off, a camera that cannot serve RTSP still gets live video, streamed through the app.
-      That works everywhere, but the video passes through Homey's memory and a few cameras at once can
-      reach the limit. With it on, video comes straight from the camera to Homey and costs the app
-      nothing — and a camera that cannot do it shows no live video at all.
-    </p>
-  </div>
-
-  <div class="homey-form-group">
     <label class="homey-form-label" for="ffmpegPath" id="label-ffmpeg">ffmpeg</label>
     <input class="homey-form-input" id="ffmpegPath" type="text" placeholder="" />
     <p class="homey-form-hint" id="hint-ffmpeg">
@@ -79,7 +56,7 @@
 
 <script type="text/javascript">
   // Minutes in the UI, milliseconds in storage: the SDK takes ms, but nobody wants to type 600000.
-  var DEFAULTS = { pollMinutes: 10, maxSessions: 2, country: 'US' };
+  var DEFAULTS = { pollMinutes: 10, country: 'US' };
 
   function translate(id, key) {
     try {
@@ -104,22 +81,15 @@
 
   function save() {
     var minutes = readNumber('pollMinutes', DEFAULTS.pollMinutes, 0, 120);
-    var sessions = readNumber('maxSessions', DEFAULTS.maxSessions, 1, 6);
     var country = document.getElementById('country').value;
-
     var ffmpegPath = (document.getElementById('ffmpegPath').value || '').trim();
-    var rtspOnly = document.getElementById('rtspOnly').checked;
 
     Homey.set('ffmpegPath', ffmpegPath, function () {});
-    Homey.set('rtspOnly', rtspOnly, function () {});
     Homey.set('pollMs', minutes * 60000, function (err) {
       if (err) return say(String(err), true);
-      Homey.set('maxSessions', sessions, function (err2) {
-        if (err2) return say(String(err2), true);
-        Homey.set('country', country, function (err3) {
-          if (err3) return say(String(err3), true);
-          say(Homey.__('settings.saved') || 'Saved.');
-        });
+      Homey.set('country', country, function (err3) {
+        if (err3) return say(String(err3), true);
+        say(Homey.__('settings.saved') || 'Saved.');
       });
     });
   }
@@ -132,10 +102,6 @@
     translate('hint-poll', 'settings.poll_hint');
     translate('label-country', 'settings.country');
     translate('hint-country', 'settings.country_hint');
-    translate('label-sessions', 'settings.sessions');
-    translate('hint-sessions', 'settings.sessions_hint');
-    translate('label-rtsponly', 'settings.rtsp_only');
-    translate('hint-rtsponly', 'settings.rtsp_only_hint');
     translate('label-ffmpeg', 'settings.ffmpeg');
     translate('hint-ffmpeg', 'settings.ffmpeg_hint');
     translate('save', 'settings.save');
@@ -143,12 +109,6 @@
     Homey.get('pollMs', function (err, value) {
       var ms = typeof value === 'number' ? value : DEFAULTS.pollMinutes * 60000;
       document.getElementById('pollMinutes').value = String(Math.round(ms / 60000));
-    });
-    Homey.get('maxSessions', function (err, value) {
-      document.getElementById('maxSessions').value = String(value || DEFAULTS.maxSessions);
-    });
-    Homey.get('rtspOnly', function (err, value) {
-      document.getElementById('rtspOnly').checked = Boolean(value);
     });
 
     // The country list comes from a setting the app refreshes at startup, NOT from an app API:

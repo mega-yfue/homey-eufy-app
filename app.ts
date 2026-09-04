@@ -6,22 +6,15 @@
  */
 
 import Homey from 'homey';
-import { randomBytes } from 'node:crypto';
 import path from 'node:path';
 import { reportedRtspUrl, type EufyMega } from '@mega-yfue/eufy-sdk';
 import { Session, AuthState, type SessionHost } from './lib/session.js';
 import { Registry } from './lib/registry.js';
-import { MediaServer, type CameraSource } from './lib/media-server.js';
 import { isCloud } from './lib/platform.js';
 import { FfmpegResolver } from './lib/ffmpeg.js';
 import { FaceRoster } from './lib/faces.js';
 import { memory, memorySuffix } from './lib/memory.js';
 import { fetchRegions } from './lib/region.js';
-
-/** What the media server needs of a paired device. Implemented only by the camera tiles. */
-interface CameraCapable {
-  cameraSource(): CameraSource | undefined;
-}
 
 /**
  * `homey.dashboards` is not in `homey-apps-sdk-v3-types@0.3.12` though it exists at runtime.
@@ -58,8 +51,6 @@ const MEMORY_STEP_MB = 8;
 export class EufyApp extends Homey.App {
   registry!: Registry;
   session!: Session;
-  /** One HTTP listener for every camera — see lib/media-server.ts for why it is not one per device. */
-  media?: MediaServer;
   /**
    * The `ffmpeg` this Homey can run, or `undefined` where there is none.
    *
@@ -94,7 +85,6 @@ export class EufyApp extends Homey.App {
       this.log('no credentials yet — pair a device to sign in');
     }
 
-    await this.startMedia();
     this.cacheCountryList().catch((err: unknown) => this.error('[app] country list', err));
     this.registerWidgets();
     // The zero point. Every later reading is only meaningful against what the app costs before a
@@ -204,32 +194,6 @@ export class EufyApp extends Homey.App {
   }
 
   /**
-   * Start the media listener.
-   *
-   * Failure is not fatal: everything except live video keeps working, and a camera that cannot stream
-   * is far better than an app that will not start.
-   */
-  private async startMedia(): Promise<void> {
-    this.media = new MediaServer({
-      // Only a camera device implements `cameraSource`; every other paired device resolves to
-      // undefined, which the server answers as "not a camera" rather than opening anything.
-      resolve: (sn) => (this.registry.get(sn) as Partial<CameraCapable> | undefined)?.cameraSource?.(),
-      log: (...args) => this.log(...args),
-      error: (...args) => this.error(...args),
-      maxSessions: this.streamLimit(),
-      // The listener has to answer the LAN for a phone to play a stream, so the URLs carry a secret
-      // rather than the server trusting whoever reaches it. Minted per run, held only in memory.
-      token: randomBytes(16).toString('base64url'),
-    });
-    try {
-      await this.media.listen(0);
-    } catch (err) {
-      this.error('[app] media server could not start; live video unavailable', err);
-      this.media = undefined;
-    }
-  }
-
-  /**
    * The account's enrolled faces, for naming a recognised person.
    *
    * One per app, not per device: the roster is an account-level list, and four cameras seeing the
@@ -285,12 +249,15 @@ export class EufyApp extends Homey.App {
     }
   }
 
-  /** Where the widget fetches this camera's retained thumbnail. */
-  async snapshotUrlFor(sn: string): Promise<string> {
-    if (!this.media) throw new Error('media server is not running');
-    const port = this.media.address();
-    const host = isCloud(this.homey) ? '127.0.0.1' : (await this.homey.cloud.getLocalAddress()).split(':')[0];
-    return `http://${host}:${port}${this.media.pathPrefix}/snapshot/${sn}.jpg`;
+  /**
+   * The URL of a camera's snapshot picture, for the dashboard widget.
+   *
+   * Homey serves the registered Snapshot/Event image itself (its `localUrl`), so there is no
+   * app-run HTTP server behind this any more — the same picture the device tile shows.
+   */
+  snapshotUrlFor(sn: string): string | undefined {
+    const device = this.registry.get(sn) as { snapshotImageUrl?: () => string | undefined } | undefined;
+    return device?.snapshotImageUrl?.();
   }
 
   /**
@@ -306,39 +273,6 @@ export class EufyApp extends Homey.App {
     if (raw === null || raw === undefined || raw === '') return undefined;
     const value = Number(raw);
     return Number.isFinite(value) ? value : undefined;
-  }
-
-  /**
-   * Whether live video may only come from eufy's own RTSP server.
-   *
-   * On this app's HLS path the video passes through this process — a P2P session, the SDK's muxer and
-   * a window of fragments, all inside Homey's per-app memory limit. RTSP does not: Homey's player
-   * pulls from the station directly and nothing lands here. On a Homey where that budget is the
-   * binding constraint, the honest choice is to serve only what costs nothing, and show no live video
-   * on a camera that cannot do it — rather than to serve it and risk the app.
-   */
-  get rtspOnly(): boolean {
-    return Boolean(this.homey.settings.get('rtspOnly'));
-  }
-
-  /** How many cameras may stream at once, from settings. Clamped: each session costs real memory. */
-  private streamLimit(): number {
-    const configured = this.numberSetting('maxSessions');
-    return configured === undefined ? 2 : Math.min(6, Math.max(1, Math.round(configured)));
-  }
-
-  /**
-   * The URL Homey should fetch this camera's playlist from.
-   *
-   * On Homey Pro the fetch comes from elsewhere on the network, so the URL is built from Homey's own
-   * LAN address. On Homey Cloud there is no LAN address and the fetch happens inside the same
-   * sandbox, so loopback is the honest answer — see lib/platform.ts.
-   */
-  async mediaUrlFor(sn: string): Promise<string> {
-    if (!this.media) throw new Error('media server is not running');
-    const port = this.media.address();
-    const host = isCloud(this.homey) ? '127.0.0.1' : (await this.homey.cloud.getLocalAddress()).split(':')[0];
-    return `http://${host}:${port}${this.media.pathPrefix}/live/${sn}/index.m3u8`;
   }
 
   /** The live SDK client, or `undefined` before a successful login. */

@@ -7,8 +7,8 @@
  * ENOENT for a byte-perfect static build with no interpreter to be missing, and Node spawning its
  * own `process.execPath` — which exists and is the right architecture by construction — fails the
  * same way. The platform does not exec, so no ffmpeg of any architecture will ever run there, and
- * shipping 88 MB against that fact was dead weight. Live video needs no ffmpeg at all (raw NALUs are
- * muxed in-process, lib/live-mux.ts), and in-process snapshots need none either (lib/snapshot.ts).
+ * shipping 88 MB against that fact was dead weight. Live video needs no ffmpeg at all (it is eufys own RTSP, served by the station), and in-process
+ * snapshots need none either (lib/snapshot.ts).
  *
  * What remains is the one honest case: a **self-hosted** Homey, where the user owns the box and
  * `ffmpeg` is a package away. There, a binary enables the RTSP frame-grab snapshot for streams the
