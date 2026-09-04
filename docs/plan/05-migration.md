@@ -61,9 +61,10 @@ driver ships, without waiting on mowers or lights.
   auth, device and push surface is **`eufy.com`** — `mega-<region>`, `app-passport-<region>`,
   `app-openapi-<region>`, `app-push-<region>`. Different generation, different id.
 
-  Not a perfectly clean split: the SDK still reaches `eufylife.com` for the security-app data host
-  and for WebRTC signalling. But everything that decides how a device is discovered, authenticated
-  and driven now lives on `eufy.com`, which is what the id is naming.
+  Not a perfectly clean split: the SDK still reaches the older data host
+  `security-app-*.eufylife.com`, which runs its own key exchange. But everything that decides how a
+  device is discovered, authenticated and driven now lives on `eufy.com`, which is what the id is
+  naming.
 - **Name: "Eufy"**, not "Eufy Security" or "Eufy Clean". The whole point is that it is one app.
 - **Category** is an array; `["security", "appliances"]` covers the range, with `video` a candidate
   given live streaming is a headline feature.
