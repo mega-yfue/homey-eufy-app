@@ -17,7 +17,7 @@ Setup and the dev workflow are in the [README](./README.md). The design record i
   `this.homey.app` is `unknown` to those types; go through the typed `eufyApp` getter on the bases.
 - **Node.js 24** (see `.nvmrc` — the sibling SDK requires ≥ 24.5 to build).
 - Runtime deps: **`@mega-yfue/eufy-sdk`** (a `file:../eufy-sdk` sibling checkout until it is on npm),
-  **werift, jmuxer, jpeg-js, broadway-player**. `.npmrc`'s `install-links=true` is **load-bearing** —
+  **jpeg-js, broadway-player** (the in-process snapshot decoder). `.npmrc`'s `install-links=true` is **load-bearing** —
   see the README — and the copy it makes is a snapshot: after changing the SDK, run
   **`npm run sync:sdk`** or the app keeps running the old build.
 - Tests: **Vitest** (esbuild type-strip, specs run as real ESM). Type safety is `tsc`'s job via
@@ -33,7 +33,7 @@ Setup and the dev workflow are in the [README](./README.md). The design record i
   platform, and the whole media stack. Modules here are framework-thin on purpose: they declare
   **structural subsets** of what they need (`RoutableManifest`, `PlatformHost`, `Read`, …) so a spec
   can pass a literal instead of a Homey or an SDK object. Follow that pattern: decisions in a pure
-  module, I/O at the edge (`lib/hls.ts` decides, `lib/media-server.ts` moves bytes).
+  module, I/O at the edge (`lib/rtsp.ts` proves a URL, `lib/rtsp-video.ts` decides when to publish).
 - **`drivers/<tile>/`** — nine category tiles. A `driver.ts` is **one predicate** delegating to
   `tileFor()`; a `device.ts` is **one line** extending a `lib/` base. That thinness is the point:
   the same reconciliation serves a camera, a lock and a mower because the SDK reports what each unit
@@ -103,8 +103,9 @@ do not reintroduce them by editing a generated file in place.
   pasting a real one. Grep your diff before committing. Never commit a `.env` or a session file.
 - **Homey is a constrained host — write like memory is scarce, because it is.** Video fragments are
   Buffers, Buffers are **external** memory, and `process.memoryUsage()` **throws** on Homey — use
-  `lib/memory.ts`, which reads V8 directly, and log memory on every media open/close. Everything
-  that holds bytes gets an explicit budget and an idle teardown (`lib/media-server.ts`); nothing may
+  `lib/memory.ts`, which reads V8 directly, and log memory on every media open/close. Live video is
+  eufy's own RTSP (the app never holds the bytes), and what the app does publish gets an idle teardown
+  (`lib/rtsp-video.ts`); nothing may
   assume the app can `exec` a binary — it cannot (no ffmpeg, no native tooling; that assumption has
   been removed once already).
 - **Gate nothing by platform; isolate what differs.** Homey's video API is documented on Pro **and**

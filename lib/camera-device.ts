@@ -17,7 +17,7 @@
  * station, so no video ever enters this process — the app is out of the media path entirely. It
  * exists on a camera that reports the publish switch and where there is a LAN to reach the station
  * on; a camera without it simply has no live tile. See {@link EufyCameraDevice.setupRtspVideo} and
- * lib/rtsp-video.ts. (HLS and WebRTC delivery, and the in-app media server they needed, are gone.)
+ * lib/rtsp-video.ts. There is no other live path — the app holds no media server of its own.
  *
  * A snapshot takes whichever route is cheapest for how this camera is already streaming:
  *

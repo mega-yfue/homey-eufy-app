@@ -3,12 +3,12 @@
  *
  * Homey's video API — `homey.videos.createVideo*` plus `Device#setCameraVideo` — is documented as
  * available on Homey Pro (2023–2026) and Homey Pro mini since v12.7.0, **and on Homey Cloud**. So
- * live video is not a Pro-only feature and this module does not gate it. An earlier version did, on
- * the reasoning that Homey Cloud runs the app in Athom's datacenter and therefore could not host or
- * reach the HLS endpoint; that was an inference about the platform, not a documented limit, and it
- * was wrong.
+ * live video is not a Pro-only feature and this module does not gate it.
  *
- * What genuinely differs is how the endpoint is ADDRESSED, which is what this module answers.
+ * What genuinely differs is REACHABILITY: live video is eufy's own RTSP server on the local network,
+ * and Homey Cloud runs the app in Athom's datacenter with no route to the customer's LAN — so a Cloud
+ * install has no live video, while snapshots (which go through the SDK, not the LAN) still work. That
+ * is the one media difference this module answers.
  */
 
 /** The subset of `this.homey` needed to answer these questions. */

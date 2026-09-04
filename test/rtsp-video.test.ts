@@ -111,7 +111,7 @@ test('no readable device URL means no RTSP, and a camera we enabled is withdrawn
   const cam = fakeCamera(false);
   const { publication } = build(cam, { reportedUrl: async () => undefined });
 
-  assert.equal(await publication.url(), undefined, 'nothing to serve → fall back to HLS');
+  assert.equal(await publication.url(), undefined, 'nothing to serve → no live video');
   // We enabled it to try; with no URL to build, we withdraw what we turned on.
   assert.equal(cam.calls.publish, 1);
   assert.equal(cam.calls.withdraw, 1);

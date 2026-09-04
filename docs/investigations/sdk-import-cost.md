@@ -14,6 +14,11 @@ estimated; the numbers below reproduce with one command.
 | `import 'werift'` | 98 MB | +16 MB |
 | `import 'jmuxer'` | 102 MB | +4 MB |
 
+> The `werift` and `jmuxer` rows are from when the app imported them directly for in-app streaming.
+> That design is gone: the app no longer depends on `jmuxer` at all, and `werift` reaches it only
+> transitively through the SDK barrel (already counted in the `+37 MB`). The app's own baseline is now
+> the SDK import alone.
+
 On the consumer that prompted this, the platform enforces a per-app memory limit and profiling shows
 a ~120 MB idle RSS — bare Node (45) + this barrel (37) + the host runtime and app code (~38). The
 app is most of the way to its ceiling before it has resolved a single device, and one live stream's

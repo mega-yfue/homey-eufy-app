@@ -53,9 +53,9 @@ the closest thing to a device inventory that exists.
 
 ## Phase 3 — Media
 
-- `lib/media-server.js`: one HTTP listener, HLS per camera, idle teardown.
-- `setCameraVideo` via `createVideoRTSP()` where the camera has eufy's own server, `createVideoHLS()`
-  everywhere else — see `04-media.md`.
+- `lib/rtsp-video.js`: publish eufy's own RTSP on demand, prove the URL, idle teardown.
+- `setCameraVideo` via `createVideoRTSP()` on cameras that report the publish switch and where the app
+  can reach the station on the LAN; nothing else has live video — see `04-media.md`.
 - Event image and on-demand snapshot images.
 - Detection alarms: every push detection latched into a capability, cleared on a per-device timer
   (`lib/detection.ts`), so a Flow condition and a dashboard can read what a trigger only announced.

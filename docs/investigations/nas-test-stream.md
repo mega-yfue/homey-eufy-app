@@ -25,8 +25,8 @@ So `lib/rtsp.ts` in this app assembles the URL instead:
 
 The path is the weak link. `discoverPath()` never ships one the device has not answered `200` or
 `401` on, so a wrong candidate costs a failed probe rather than a broken stream — but a camera whose
-path is not in the list gets no RTSP at all and silently falls back to HLS. A device-reported URL
-would remove the list, the probe, and that failure mode together.
+path is not in the list gets no RTSP at all, and RTSP is the only live path, so it has no live video. A
+device-reported URL would remove the list, the probe, and that failure mode together.
 
 ## The lead
 
@@ -112,6 +112,6 @@ reads the device's own, so a NAS/NVR consuming the same stream is never disturbe
 **Attached cameras on a HomeBase 3 did NOT serve**, on firmware current at the date above. This
 matches the "one attached camera at a time" caveat and a run of community reports of HB3 attached-cam
 RTSP being broken/flaky — the station's RTSP server for attached channels is the weak spot, upstream
-of anything a consumer can do. A camera whose RTSP will not serve falls back to the app's other paths
-(WebRTC, then HLS) in automatic mode; in RTSP-only mode it has no live video until the firmware is
-fixed. Re-test attached-cam RTSP after HomeBase firmware updates rather than adding workarounds.
+of anything a consumer can do. RTSP is the app's only live path, so a camera whose RTSP will not serve
+has no live video until the firmware is fixed. Re-test attached-cam RTSP after HomeBase firmware
+updates rather than adding workarounds.

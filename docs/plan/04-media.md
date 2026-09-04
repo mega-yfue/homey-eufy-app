@@ -1,7 +1,13 @@
 # 4 · Media
 
-This is where the new app is most obviously better than the old one, and where the remaining
-unsolved problem lives.
+Live video is **eufy's own RTSP server, and only that**. Snapshots are a separate, on-demand path.
+The app holds no media server, no muxer, and no video bytes of its own.
+
+> Historical note: an earlier draft of this plan served **HLS from an in-app media server**, with a
+> WebRTC preference in front and RTSP as an opt-in — muxing the SDK's fMP4 fragments in-process. All
+> of that was removed. It cost memory the platform does not have (the app was killed on the memory
+> limit when a stream started), and RTSP turned out to cover the cameras that matter without the app
+> ever touching the video. This document describes what shipped; the old design is gone.
 
 ## What the old app manages today
 
@@ -17,441 +23,147 @@ video.registerVideoUrlListener(async () => ({ url }));
 await this.setCameraVideo('main', 'Live', video);
 ```
 
-Live video only works on cameras that expose eufy's **own** RTSP server, and only when the user has
-turned it on in the eufy app. Every battery camera — most of the range — gets nothing. Snapshots come
-from piping a P2P stream through a bundled `ffmpeg` to grab a single frame, written to a file on disk.
+Live video only works on cameras that expose eufy's own RTSP server, and only when the user has
+turned it on in the eufy app. Snapshots come from piping a P2P stream through a bundled `ffmpeg` to
+grab a single frame, written to a file on disk.
 
-## What the SDK changes
+This app keeps the RTSP idea — it is the shortest path by far — but publishes on demand rather than
+requiring the user to turn it on, and reads the device's own URL instead of assuming one.
 
-The `camera` capability binds a `MediaProvider`, and its methods are the whole media story:
+## What the SDK provides
+
+The `camera` capability binds a `MediaProvider`; its methods are the whole media story:
 
 | Method | Returns | Needs `ffmpeg` |
 | --- | --- | --- |
 | `snapshotStored()` | latest validated push thumbnail | **no** — "no network, storage, P2P, live-media, or transcoding work" |
 | `snapshotLive(opts)` | `{ jpeg, width, height }` from a short live burst | yes |
 | `live(opts)` | `LiveStreamHandle` emitting Annex-B frames | no |
-| `openReadable(opts)` | a `node:stream` Readable of Annex-B | no |
-| `recordFragments(opts)` | `FragmentRecordingHandle` — an init segment then keyframe-bounded **fMP4/CMAF** fragments | no |
-| `record(seconds)` | an mp4 Buffer (opens its **own** pull) | yes |
+| `record(seconds)` | an mp4 Buffer (opens its own pull) | yes |
 | `talkback(opts)` | `TalkbackHandle` | — |
+| `rtsp()` | `publish()` / `withdraw()` — eufy's own RTSP server on the device | no |
 
-Several cameras behind one station stream simultaneously; each handle receives only the frames tagged
-for its camera, and every egress except `record()` joins one **shared pull**. Battery and solar
-cameras get a power budget with `SharedSourceHints`; wired cameras stream unbounded.
+The app uses `snapshotStored()`, `snapshotLive()`, `live()` and `rtsp()`. `record()` and `talkback()`
+are left for later (see below).
 
-That removes the RTSP precondition entirely. Every camera the SDK can open can have live video.
+## Live video — eufy's own RTSP, published on demand
 
-## Both platforms, and what is actually unknown
-
-Homey's video API — `homey.videos.createVideo*` plus `Device#setCameraVideo` — is documented as
-available on Homey Pro (2023–2026) and Homey Pro mini since v12.7.0, **and on Homey Cloud**. Live
-video is therefore not a Pro-only feature, and the app does not gate it.
-
-An earlier draft of this plan did, reasoning that Homey Cloud runs the app in Athom's datacenter and
-so could not host the HLS endpoint or be reached at it. That was an inference about the platform, not
-a documented limit, and it was wrong — worth recording because the gate it produced would have
-silently withheld the headline feature from every Cloud user.
-
-Two things are genuinely unverified, and neither is "does Cloud support video":
-
-1. **How the endpoint is addressed on Cloud.** On Pro the URL is built from
-   `homey.cloud.getLocalAddress()`. On Cloud there is no LAN address, and the fetch happens inside the
-   same sandbox, so loopback is the plausible answer. `lib/platform.ts` isolates that choice.
-2. **Whether eufy's P2P traverses from a datacenter.** It uses eufy's own lookup and relay servers, so
-   it may well — that is how the phone app streams remotely — but a multi-tenant sandbox may restrict
-   outbound UDP. If it does not traverse, more of the camera surface degrades on Cloud than media
-   alone, and that is a finding to make on a real install rather than a guess to encode here.
-
-Separately, Homey re-serves any registered video as WebRTC through its own proxy — listed for Homey
-Pro (2023–2026), Homey Pro mini and Homey Self-Hosted Server from v12.12.0 — which is what puts the
-stream in the Web App and outside the local network.
-
-## Live video — the design
-
-**The preference order is WebRTC → RTSP (proved) → HLS**, and the reasoning is overhead:
-
-| Path | Container | In-app cost per viewer | Latency |
-| --- | --- | --- | --- |
-| WebRTC | none — H.264 rides RTP natively | packetize + DTLS-SRTP encrypt; nothing retained | sub-second |
-| RTSP | none — Homey pulls from the station | zero | player-defined |
-| HLS | fMP4, muxed in-app (jmuxer) | mux + a 3-fragment window | 4–8 s |
-
-`createVideoWebRTC` inverts the usual arrangement: the PHONE sends the SDP offer when the tile
-opens, and the app answers it and streams. werift terminates the peer in pure TypeScript — which is
-the whole reason this works on a platform that will not exec a binary. A WebSocket player is not an
-option at all: `setCameraVideo` accepts only what `ManagerVideos` mints, and none of it is WS.
-
-
-Homey's `ManagerVideos` offers `createVideoHLS()`, `createVideoRTSP()`, `createVideoDASH()` and
-`createVideoRTMP()`. Each takes a URL listener; the app registers the resulting video on the device
-with `setCameraVideo(id, title, video)`. **HLS is the right one here** because the SDK already emits
-fMP4/CMAF — the exact container HLS wants — so there is no transcode and no native dependency between
-the camera and Homey.
+A eufy camera can serve plain RTSP on the local network — the station for a HomeBase-attached camera,
+the camera itself when standalone. Homey's player pulls straight from it, so **the video never enters
+this process**: no P2P session here, no muxer, no rolling window of 1080p frames in the app's heap.
+That is the whole reason the memory problem the old design fought does not exist here.
 
 ```
-SDK  ── fMP4/CMAF ──►  lib/media-server.js  ── HLS ──►  Homey  ── WebRTC ──►  app / Web App / away
-                       (one HTTP server,                (built-in
-                        all cameras)                     proxy, ≥12.12.0)
+station ──────────── RTSP ────────────► Homey player
 ```
 
-```js
-const video = await this.homey.videos.createVideoHLS();
-video.registerVideoUrlListener(async () => ({
-  url: `http://${await this.homey.cloud.getLocalAddress()}:${PORT}/live/${sn}/index.m3u8`,
-}));
-await this.setCameraVideo('main', 'Live', video);
-```
+Registered with `homey.videos.createVideoRTSP()` and a URL listener, on cameras that report the
+publish switch and where the app can reach the station on the LAN. `lib/rtsp-video.ts` and
+`lib/rtsp.ts` own it, and three things shape the design:
 
-Three consequences worth stating plainly:
+1. **It is a persistent setting, not a session.** The SDK is explicit: nothing observes consumer
+   disconnects, so nothing withdraws — left on, the camera encodes continuously and flattens a battery.
+   So the publication is wrapped in an on-demand model: asking for the URL publishes, and a minute with
+   nobody asking withdraws (`DEFAULT_IDLE_MS`, self-resetting on Homey's ~20 s URL re-requests).
 
-1. **It works away from home.** Homey Pro (2023–2026), Homey Pro mini and Homey Self-Hosted Server
-   ≥12.12.0 automatically re-serve any registered video as WebRTC through Homey's own proxy — so the
-   stream shows up in the Homey Web App and outside the local network without the app doing anything.
-2. **A starting camera is held, not refused.** A eufy camera takes five to twenty-five seconds to
-   deliver its first fragment — it wakes, negotiates P2P, and reaches a keyframe. Answering
-   `503 + Retry-After` through that window looked correct and lost every stream: Homey's player
-   stopped asking before the camera was ready, once by 0.4 seconds, and the session then streamed to
-   nobody until the idle sweep closed it. No video, no error. The playlist request is now HELD until
-   the window has something, which is what an HLS origin does for a stream that is starting.
-3. **Fetching the URL is what starts the camera.** The bridge makes this explicit and it is the right
-   model: no "is streaming" flag to drift out of sync. The playlist request opens the P2P session; an
-   idle timeout with no segment requests tears it down. Port the bridge's `stream-idle` logic rather
-   than re-deriving it.
-4. **One server, not one per device.** A single HTTP listener in `app.js`, routed by serial. Homey Pro
-   is memory-constrained and a listener per camera is the kind of thing that shows up as an app
-   restart three weeks later.
+2. **One camera at a time per station.** Enabling a second silently withdraws the first. Publishing on
+   demand rather than on connect is what stops four cameras on one HomeBase fighting — they take turns.
 
-### What the SDK says about choosing, and why both paths stay
+3. **The URL, and its credentials, come FROM the device — never imposed.** `dev.rtsp()` publishes but
+   the app does not invent an address or a credential pair. It reads the URL the device itself reports
+   (host, path, and the credentials it currently enforces, via the SDK's live P2P read provoked by the
+   publish switch) and proves it with a real `DESCRIBE` before handing it to Homey. Nothing is served
+   that the device has not answered on.
 
-`eufy-sdk/docs/rtsp.md` is explicit, and it settles a question this app got wrong for a while:
+   **The app never sets credentials.** Doing so would regenerate the device's RTSP credentials and
+   break anything else already consuming the stream — a NAS/NVR, the vendor app. This is adoption-only:
+   read the device's own pair, use it, withdraw the publication when idle if the app was the one that
+   turned it on. A publication the app found already on is left exactly as it is.
 
-| You want | Use |
-| --- | --- |
-| Frames in your own process | live media |
-| **Several cameras at once** | **live media** |
-| **A battery camera, occasionally** | **live media** |
-| A recorder (NAS/NVR) to pull the stream | RTSP |
-| Continuous recording of a wired camera | RTSP |
+If the URL cannot be read or proved, the camera simply has **no live video** — there is no fallback
+path. See `lib/rtsp-video.ts` and `docs/investigations/nas-test-stream.md`.
 
-> Live media is the general answer. RTSP earns its place when the consumer is an existing recorder
-> that speaks RTSP and you would rather not proxy frames through your own application.
+## Platforms
 
-Two hard constraints behind that, both of which a Homey hits immediately:
-
-- **One camera at a time per HomeBase.** Publishing a second silently stops the first. So "RTSP for
-  everything" on a HomeBase means at most one camera has live video at any moment, and opening
-  another kills the first — with nothing in the UI to explain it.
-- **It drains a battery camera**, because a published stream encodes continuously. The SDK's own
-  instruction is to check `has("battery")`, leave it off by default, and make the caller own
-  `withdraw()`.
-
-So RTSP cannot be the general answer here, and the memory cost of the HLS path has to be solved
-rather than side-stepped. Both paths stay, RTSP is preferred where it is genuinely free (a
-mains-powered camera whose endpoint has been proved), and an app setting lets an owner who cares more
-about the memory ceiling than about coverage take RTSP only.
-
-### RTSP is preferred where it is proved, HLS is the general path
-
-An earlier draft had this the other way round — HLS everywhere, `createVideoRTSP()` as an opt-in
-setting. That is wrong for the same reason the old app was right to use RTSP: when a camera has eufy's
-own RTSP server, it is a **strictly shorter path**. Homey's player pulls from the station directly, so
-no video enters this process at all — no P2P session here, no muxer, no rolling window of 1080p
-fragments resident on a Homey that has already hit its memory limit twice.
-
-```
-RTSP:  station ──────────── RTSP ────────────► Homey ── WebRTC ──► app / away
-HLS:   station ── P2P ──► this app ── HLS ──► Homey ── WebRTC ──► app / away
-                          (muxer + window, in our heap)
-```
-
-So: **RTSP where the camera reports the publish switch (param 1145) and there is a LAN to reach the
-station on; HLS everywhere else.** HLS is not a lesser path — it is what makes live video work on a
-battery camera with no RTSP server, and on Homey Cloud, which is the headline feature the old app
-lacked. It stays.
-
-Three things the RTSP path has to handle, all in `lib/rtsp-video.ts`:
-
-1. **It is a persistent setting, not a session.** The SDK says so plainly: nothing observes consumer
-   disconnects, so nothing withdraws. Left on, the camera encodes continuously. So the publication is
-   wrapped in the same model the HLS path uses — asking for the URL publishes, and five minutes with
-   nobody asking withdraws.
-2. **One camera at a time per station.** Enabling a second silently withdraws the first. Publishing
-   on demand rather than on connect is what stops four cameras on one HomeBase fighting: they take
-   turns instead.
-3. **The URL is not reported.** `dev.rtsp()` publishes but does not say where. The host comes from
-   `freshestLanIp()` on the station's record; the path is a candidate list, and every candidate is
-   confirmed with a real `DESCRIBE` against the real device before it is used. Nothing is handed to
-   Homey that the device has not answered on. The proper fix is a device-reported URL —
-   `docs/investigations/nas-test-stream.md`.
-
-Authentication is requested with `requireAuth(user, pass, 'basic')` using per-device credentials
-minted into the device store — Basic rather than the vendor app's Digest default, because the
-credentials reach Homey inside the URL and nothing else, and URL credentials are what an RTSP client
-authenticates with using Basic. Digest costs a challenge round-trip the player may not answer, and
-the failure mode is a tile that never loads.
-
-Basic base64-encodes the password on every request rather than hashing it, so it is readable by
-anyone on the LAN segment — for a per-device credential to a plain-RTSP stream that same watcher
-could read anyway. Enforcement is topology-dependent in either scheme: a HomeBase-attached endpoint
-has been observed storing credentials and still answering an unauthenticated `DESCRIBE`, so this is a
-request rather than a guarantee, and it is worth a `DESCRIBE` on real hardware to see which it is.
+Homey's video API is documented on Homey Pro (2023–2026), Homey Pro mini and **Homey Cloud**. But RTSP
+is a LAN path, and Homey Cloud runs the app in Athom's datacenter with no route to the customer's
+station — so a **Cloud install has live snapshots but no live video**. `lib/platform.ts` isolates that
+one difference; nothing else is gated by platform. (HomeBase-3-attached cameras also do not serve RTSP
+on current firmware — a device limitation, documented in `docs/investigations/nas-test-stream.md`.)
 
 ## Snapshots — two images, one optional binary
 
 `setCameraImage(id, title, image)` with an image from `homey.images.createImage()` is the Homey side.
-The earlier draft treated the JPEG source as an open problem. It is not:
+Two images, as separate ids so a Flow can attach either:
 
 **The Event image is free.** `camera().snapshotStored()` returns the latest validated push thumbnail
-and is documented as performing no network, storage, P2P, live-media or transcoding work. No
-`ffmpeg`, no stream, no battery cost. It is exactly the "last detection picture" the old app showed,
-and it is the default image on every camera.
+and does no network, storage, P2P, live-media or transcoding work — no `ffmpeg`, no stream, no battery
+cost. It is the "last detection picture", and it is **refreshed the moment a detection fires** so the
+tile keeps up (see `lib/camera-device.ts`).
 
-**Nothing needs `ffmpeg` on a Homey — and no Homey can run one anyway.** This section used to
-describe two bundled static builds (88 MB) and a download-and-cache pipeline behind them, all resting
-on the assumption that Homey Pro can execute a binary. That assumption is measured false, twice over:
-a byte-perfect static build with no interpreter gets ENOENT from `execve`, and Node spawning its own
-`process.execPath` — which exists and is the right architecture by construction — fails the same way.
-The platform does not exec. The binaries and the downloader are gone.
+**The Snapshot image is on demand.** Homey calls an image's producer whenever it draws the tile, so a
+producer that captured live would open a P2P stream every time a dashboard rendered — on a battery
+camera, repeatedly, for nobody. Instead the Snapshot image serves the last still taken, and a **Take a
+snapshot** Flow card is what takes a new one. Until one is taken it falls back to the push thumbnail,
+so the tile is never blank.
 
-What each media feature actually needs:
-
-- **Live video**: nothing. Raw NALUs from `live()` are muxed in-process with jmuxer
-  (`lib/live-mux.ts`).
-- **Event image**: nothing. `snapshotStored()` is already a JPEG.
-- **On-demand snapshot**: the in-process Broadway decoder — the only decoder that can exist on a
-  platform with no exec — which handles H.264 Baseline and refuses anything else by name. A High/
-  CABAC camera has no snapshot on a Homey until the camera-side JPEG
-  (`docs/investigations/cmd-snapshot.md`) exists. That is stated, not worked around.
-- **Self-hosted only**: `lib/ffmpeg.ts` still resolves an ffmpeg — the path the user set, else
-  `PATH`, each proved by running `-version` — because there the user owns the box and a binary
-  enables the RTSP frame-grab snapshot for streams Broadway refuses.
-
-- **Neither decoder means no Snapshot image**, not a Snapshot image that errors. Homey Cloud probes
-  and spawns nothing.
-
-Both images belong on the device, as the old app already had them: an **Event** image (pushed,
-`snapshotStored()`) and a **Snapshot** image, as separate image ids so a Flow can attach either.
-
-**Neither image producer opens a camera.** Homey calls a producer whenever it renders the tile, so a
-Snapshot producer that captured live would open a P2P stream every time a dashboard drew the camera —
-on a battery camera, repeatedly, for nobody. Instead the Snapshot image serves the last still taken,
-and a **Take a snapshot** Flow card is what takes a new one. That is the line the old app draws too:
-`action_CMD_SNAPSHOT` → `onCapability_START_LIVESTREAM('snapshot')`, triggered by the user, never
-pulled. Until one has been taken the image falls back to the push thumbnail, so the tile is never
-blank. The media server's `?fresh=1` still captures, because that is someone deliberately asking. `ffmpegLogLevel` forwards ffmpeg's stderr to the SDK logger when a decode
-misbehaves.
+**Never a broken image.** Both images are wrapped in a last-good cache (`lib/last-good-image.ts`): a
+render whose capture fails serves the last good JPEG, or an embedded "No image" placeholder when there
+is none. Fresh payloads are sniffed as bounded JPEGs, so an error page returned instead of a throw
+cannot poison the cache.
 
 ### What actually needs ffmpeg
 
 | | Path | ffmpeg |
 | --- | --- | --- |
-| Live video | `recordFragments()` → `Fmp4Muxer` → HLS | **no** — the SDK's muxer is dependency-free |
+| Live video | eufy's own RTSP; Homey pulls from the station | **no** — the app is out of the media path |
 | Event image | `snapshotStored()` → retained push thumbnail | **no** — it is already a JPEG |
-| Snapshot image | `snapshotLive()` → Annex-B keyframe → mjpeg | **yes** — it is a video decode |
+| Snapshot image | a keyframe decoded to JPEG | **sometimes** — see below |
 
-One of the three, and the one that degrades most gracefully: a camera with no Snapshot image still
-shows its last detection. The gap that leaves is a freshly paired camera on a Homey with no ffmpeg,
-which has no image at all until its first detection pushes a thumbnail.
+An on-demand snapshot is a video **decode**, and the app takes whichever route is cheapest:
 
-### Could the fMP4 muxer do it instead?
+- **ffmpeg off the RTSP stream** where the camera is already publishing for the live tile — one ffmpeg
+  connection, no extra P2P session, and ffmpeg reads every profile.
+- **The in-process Broadway decoder** otherwise — ~300 KB of asm.js that runs wherever Node runs,
+  including Homey Cloud where a spawned binary never will. It handles **H.264 Baseline only** and
+  refuses anything else by name (via `lib/video-profile.ts`) rather than producing a subtly wrong
+  picture; `jpeg-js` does the encode half.
+- **Self-hosted ffmpeg** (`lib/ffmpeg.ts`) — the path the owner set, else `PATH`, each proved with
+  `-version` — for streams Broadway refuses on a box where the user can `apt install ffmpeg`.
 
-No, and the reason is the same one that makes streaming free. `Fmp4Muxer` is a **container writer**:
-it takes H.264/H.265 NAL units the camera already encoded and wraps them in MP4 boxes. It holds
-`width`/`height`, but only parsed out of the SPS to fill the MP4 header — it never touches a pixel.
-Bytes in are compressed video; bytes out are the same compressed video with headers around it. Hand
-Homey an `.mp4` where it wants a JPEG and you get a broken-image icon.
+**No Homey Pro can exec a binary** — measured false twice over (`execve` answers `ENOENT` even for a
+byte-perfect static build, and for Node spawning its own `process.execPath`). So bundled and downloaded
+ffmpeg are gone; the in-process decoder is the only one that exists on Homey Pro and Cloud. A camera
+whose stream Broadway refuses, on a host with no ffmpeg, has no Snapshot image — it still shows its
+last detection on the Event image. That is stated, not worked around.
 
-A JPEG out of a keyframe is a **decode**: NAL parsing, exp-Golomb, entropy decode, intra prediction,
-inverse transform, deblocking, then YUV→RGB→JPEG. Three ways to avoid shipping ffmpeg for it:
+### The clean way out, if someone captures it: ask the camera
 
-1. **Let the camera encode it.** Two routes exist in the SDK already. `PTZ_PRESET_PIC` (6097) tells a
-   PTZ camera to capture its current frame as a preset thumbnail, and `preset().image(id)` fetches it
-   back as base64 JPEG — genuine camera-side encoding, no decode anywhere. But it is PTZ-only, it
-   **writes into a preset slot** and so clobbers a saved position, the base64-JPEG encoding is
-   *"JS-grounded, not yet wire-captured"*, and the result is a thumbnail sized for the app's preset
-   list. `CMD_DATABASE_IMAGE` (1308) — `P2PSession.requestImage(filePath)` — fetches a stored **event**
-   image from the HomeBase as plain JPEG, but it is not a live still, it is not surfaced through
-   `MediaProvider`, and the SDK marks it *"needs live-device validation"*. Neither is shippable today.
-
-2. **An in-process decoder plus a pure-JS JPEG encode — built, and tried first.** Cheaper than it
-   sounds: **`jpeg-js` was already an SDK runtime dependency** (the v2 push-thumbnail decoder uses
-   it — pure JS, zero transitive deps), so the encode half cost nothing. `lib/snapshot.ts` pairs it
-   with **Broadway**, an emscripten build of Android's H.264 decoder: ~300 KB of asm.js, one artifact
-   for every architecture, running wherever Node runs — both Homey Pro generations, a self-hosted
-   server, and Homey Cloud, where a spawned binary never will.
-
-   Measured on the reference keyframe in `test/fixtures/`: ~45 ms to construct, ~280 ms for the first
-   decode (asm.js warm-up) then 2–4 ms, ~6 ms for the colour conversion, ~70 ms for the JPEG. Around
-   400 ms cold, 80 ms warm, for 560×304.
-
-   **Broadway decodes Baseline only, and that is the whole risk.** It does not fail cleanly on a
-   Main/High stream — it produces a picture that is subtly or wildly wrong. So nothing reaches it
-   until `lib/video-profile.ts` has read the profile out of the stream's own parameter sets:
-
-   | Keyframe says | What happens |
-   | --- | --- |
-   | H.264 Baseline, CAVLC | decoded in-process; no binary, no download, works on Homey Cloud |
-   | H.264 Main/High, or CABAC | refused by name, and the camera falls back to `ffmpeg` |
-   | H.265 | refused the same way |
-
-   Which eufy's cameras encode is still unmeasured — the SDK parses parameter sets only to re-prepend
-   them, and the SPS bytes in its tests are synthetic stubs. It no longer has to be measured up front:
-   the first snapshot on each camera finds out and logs which decoder served it.
-
-   **`tools/probe-snapshot.ts` answers it in one command, without installing anything on a Homey.**
-   It runs the same `lib/snapshot.ts` the app runs, so a picture there means a picture here, and prints
-   one line per camera — what it encodes, whether the decode worked, and how long it took. `--save DIR`
-   writes the JPEGs, which is the only way to tell a correct decode from a plausible-looking wrong one;
-   nothing is written without it, because these are pictures of someone's home.
-
-   If it turns out every camera is High/CABAC, Broadway earns nothing and the next step is an
-   openh264-class WASM decoder (~1–3 MB) behind the same gate. If some are Baseline, those cameras
-   need no binary at all.
-
-3. **Keep the fetched binary** as the fallback, which is what the camera tiles do.
-
-### Measured on hardware: Broadway is out, and so is ffmpeg.wasm
-
-Two cameras on a real account both report **H.264 High, CABAC**. Broadway is Baseline-only, so it
-refuses them by name and hands over — which is the gate working, and also the end of the in-process
-route for those cameras. The `ffmpeg` fallback then downloads a byte-perfect 49,935 KB statically
-linked aarch64 build and cannot execute it: `access(X_OK)` passes, `execve` answers `ENOENT`. The old
-app runs the same kind of binary from its own `bin/` directory, so what does not work is executing
-from `/userdata`, not ffmpeg itself.
-
-`ffmpeg.wasm` was the obvious escape — one artifact, no exec, works on Homey Cloud — and it does not
-survive contact:
-
-| | |
-| --- | --- |
-| `@ffmpeg/core` 0.12 | compiled browser/worker-only (`ENVIRONMENT_IS_NODE=false`, XHR, `FileReaderSync`). **Cannot run in Node at all.** |
-| `@ffmpeg/core` 0.11 | the last Node-capable release. Instantiates in ~100 ms — and takes RSS from 42 MB to **116 MB**, before decoding a single frame. |
-
-That +74 MB is resident, in-process, and emscripten never returns it. On an app already being killed
-for memory it makes things worse, not better. Nothing smaller covers High/CABAC either: `tinyh264`
-and Broadway are the same baseline-only lineage, and there is no maintained openh264 or libde265 on
-npm.
-
-### The way out, if someone captures it: ask the camera
-
-Every route above decodes video on the host, which is why every route is expensive. The camera does
-not have that problem — it already has a JPEG encoder in it, and the SDK can already prove it:
-`PTZ_PRESET_PIC` (6097) makes a pan-tilt camera capture its CURRENT frame as a preset thumbnail, and
-`preset().image(id)` fetches it back as base64 JPEG. Camera-side encode, no decoder anywhere. It is
-unusable as the snapshot path only because it is PTZ-only, clobbers a saved preset slot, and its
-encoding is documented as *"JS-grounded, not yet wire-captured"*.
-
-But it establishes the principle, and the vendor's own command table has the general form of it:
-
-```
-CMD_RECORD_IMG: 1021    CMD_RECORD_IMG_STOP: 1022    CMD_DOWNLOAD_VIDEO: 1024
-CMD_RECORD_VIEW: 1025   CMD_DELLETE_RECORD: 1027     CMD_SNAPSHOT: 1028
-```
-
-**`CMD_SNAPSHOT` (1028) has never been sent by this SDK** — it is one of 413 catalogued commands out
-of 513 that exist only as a decompiled constant, so the ID is real and the frame shape is not. Its
-neighbours are the SD-card recording block, so it may well write a still to storage rather than reply
-with one — in which case `CMD_DATABASE_IMAGE` (1308), which the SDK already implements and which
-returns plain JPEG, is the second half.
-
-That is the only route that needs no decoder on ANY platform: Homey Pro of either generation, a
-self-hosted server on hardware nobody can predict, and Homey Cloud. It costs one capture of the
-vendor's app taking a snapshot, in `eufy-sdk`, and nothing in this repo.
-
-**Written up as a brief anyone can pick up:**
-[investigations/cmd-snapshot.md](../investigations/cmd-snapshot.md) — what is known, the two
-hypotheses, the third possibility that would close it, how to capture it, and the escape hatches
-(`routeControlRaw`, `p2pQuery`) for probing before committing to a capture.
-
-**The distinction that decides it meanwhile: a native binary costs DISK, a wasm one costs RAM.** ffmpeg spawned
-as a separate process does its 60 MB of work in its own address space and exits; the app never carries
-it. The wasm build carries it forever, in the one budget that is already exhausted. Which points back
-at what the old app does — bundle the binary in the app directory, where it is executable.
-
-And "make sure every device has ffmpeg" is not the problem it first looks like, because the platforms
-divide cleanly by who controls the machine:
-
-| | How a snapshot gets decoded |
-| --- | --- |
-| Homey Pro 2019 / 2023 | two known SKUs, two bundled binaries — nothing to predict |
-| Self-hosted, any hardware | the system `ffmpeg` on `PATH`, which `FfmpegResolver` already tries, plus the settings override. This is the platform where the user owns the box and `apt install ffmpeg` is one line — the easy case, not the hard one |
-| Homey Cloud | no exec, ever. Event image only, unless 1028 lands |
-
-The unpredictable-hardware case is the one that needs no bundle at all.
-
-**How does the eufy phone app do it, then?** It decodes too — it just gets the decoder free. Android
-hands a keyframe to `MediaCodec` and iOS to VideoToolbox, both backed by hardware in the SoC, and the
-platform encodes the JPEG on the way back out. Nothing is bundled because the codec is in the OS.
-Node has no equivalent: there is no WebCodecs in Node 22, so a Homey app has to bring its own —
-which is exactly the choice above.
+Every decode above runs on the host, which is why each is expensive; the camera already has a JPEG
+encoder. Two SDK routes hint at it — `PTZ_PRESET_PIC` (6097) captures a PTZ camera's current frame as
+a preset thumbnail (`preset().image(id)` fetches it as base64 JPEG), and `CMD_DATABASE_IMAGE` (1308)
+fetches a stored event image as plain JPEG — but neither is a shippable live-still path today.
+`CMD_SNAPSHOT` (1028) would be the general answer and has never been sent by this SDK. Written up for
+anyone to pick up: [investigations/cmd-snapshot.md](../investigations/cmd-snapshot.md).
 
 ## Recording and audio
 
-`record(seconds)` and `talkback()` both exist on `beta-0.1.0`, so neither is blocked by the SDK — but
-both stay out of v1:
+`record(seconds)` and `talkback()` both exist on the SDK, but stay out of v1:
 
-- **Recording** opens its *own* pull rather than joining the shared source, so it costs a second
-  concurrent stream on a camera that is already streaming. On Homey Pro that is a resource decision,
-  not a feature decision, and it wants the concurrency work below to land first. `recordFragments()`
-  is the shared-consumer alternative and is what the HLS path already uses.
-- **Talkback** has no Homey surface to expose it through. The capability is there when one appears.
+- **Recording** opens its own pull rather than joining a shared source, so it costs a second concurrent
+  stream on a camera that may already be streaming. A resource decision, not a feature one — and Homey
+  has no first-party "save this clip" surface to hang it on.
+- **Talkback** has no Homey surface to expose two-way audio through on a camera tile. The capability is
+  there when one appears.
 
-## The memory ceiling
+## Memory
 
-Both this app and `com.eufylife.security` have been killed by Homey's memory limit when a stream
-starts. Two independent implementations — one piping P2P through a bundled `ffmpeg` and `mediamtx`,
-one muxing CMAF in-process — hitting the same wall says the wall is the platform, not either app's
-bookkeeping.
+The old design's memory ceiling — the app killed when a stream started — is **gone by construction**.
+Live video is RTSP, so the app never holds a frame; there is no media server, no muxer, and no fragment
+window in the heap. The only in-process media is a snapshot decode, which is transient (one keyframe,
+then freed) and **coalesced** — concurrent requests for the same camera share one capture rather than
+opening two streams.
 
-What is actually RETAINED here is small. A 1080p camera at ~2 Mbps gives ~500 KB per two-second
-fragment, and the window holds three: about 1.5 MB per camera, capped at two cameras. That is not
-what kills an app.
-
-What is large is the ALLOCATION RATE. Every P2P frame becomes a Buffer, tens of times a second, and
-the muxer accumulates a fragment's worth before concatenating. Node pools those and the allocator
-does not hand pages back to the OS promptly, so RSS climbs and stays climbed — and Homey's watchdog
-reads RSS, not live heap. A leak and a high allocation rate look identical from outside the process,
-and they need opposite fixes.
-
-So the media server logs RSS on `opened` and on `closed`. Those two lines separate the cases:
-
-- **RSS returns after `closed`** → churn. The answer is to hold and allocate less: fewer fragments,
-  shorter fragments, fewer concurrent sessions. Nothing to hunt.
-- **RSS stays up after `closed`** → retention, and there is a specific object still reachable.
-
-Everything else — the high-water line in `app.ts`, the idle sweep, the session cap — supports that
-one measurement. Guessing between the two costs days; the two lines settle it.
-
-### One retention bug, found from the symptom
-
-"Opening and closing several streams in a row also crashed" is not what churn looks like — churn does
-not care how many times you did it. It is what an orphan per cycle looks like, and there was one.
-
-A session is registered in the map BEFORE `source.open()` is awaited, so that a concurrent request
-cannot open the same camera twice. Until the closer comes back, though, `Session.close` is a
-placeholder that tears nothing down — and `open` starts draining the camera before it resolves. A
-P2P session that never connects therefore calls `onError` → `stop` against the placeholder, and the
-real closer lands a tick later on a session already removed from the map. Nobody ever calls it. The
-`FragmentRecording` stays attached to the shared live source, muxing frames into a window no request
-will ever read, for as long as the app runs — and the next open leaves another one.
-
-`stop` now marks the session before it awaits anything, and `openOrTouch` checks that mark the moment
-it has a real closer: if the session went away while it was opening, it releases the camera there and
-then. Two tests pin it — one reproducing the stopped-while-opening race, one cycling five
-open/closes and asserting every camera opened was released.
-
-## Resource budget
-
-Homey Pro is not a server. Enforce this from the first camera, not after the first bug report:
-
-- A hard cap on concurrent live sessions, exposed as an app setting with a conservative default.
-- The SDK's power budget honoured via `SharedSourceHints` for battery and solar cameras — never hold a
-  battery camera open because a Homey dashboard tab was left in the background. `p2pIdleMs` (default
-  5 min) and `prewarmMs` (default 28 s) are the SDK-side knobs; both are worth exposing as app
-  settings.
-- `prewarmEvents` defaults to `doorbellPress`, `personDetected`, `petDetection`, `packageDelivered` —
-  deliberately **not** raw `motion`, which a battery camera sees constantly. Leave that default alone
-  unless a user has only wired cameras.
-- Idle teardown measured from the last segment request, not from a timer started at open.
-- Snapshot requests for the same camera coalesced, not queued — the old app tracked snapshot tasks in
-  a map for exactly this reason.
+`process.memoryUsage()` throws on Homey, so `lib/memory.ts` reads V8 directly, and `app.ts` logs a
+high-water line when heap-plus-external climbs past its last high. A snapshot decode is the one thing
+that moves it; a stable app prints a handful of lines at start-up and then goes quiet.

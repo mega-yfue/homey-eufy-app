@@ -13,7 +13,8 @@ Homey Pro (Node 22)
     │   ├── session.js ──── credentials, 2FA/captcha, reauth, persistence
     │   ├── registry.js ─── sn → Homey Device index, event fan-out
     │   ├── capability-map.js  SDK property/capability → Homey capability (single source of truth)
-    │   ├── media-server.js    one local HTTP server: /live/<sn>/*.m3u8, /snapshot/<sn>.jpg
+    │   ├── rtsp-video.js      live video: publish eufy's own RTSP on demand, idle teardown
+    │   ├── rtsp.js            find and prove the device-reported RTSP URL before use
     │   └── flows.js ─────── Flow card registration, driven by the same tables
     └── drivers/
         ├── camera/ doorbell/ station/ lock/

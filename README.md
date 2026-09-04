@@ -75,11 +75,11 @@ in the middle — the app holds the SDK client itself.
 | `.homeycompose/drivers/pair/*/index.html` | the two pair views Homey has no template for, shared by all nine drivers |
 | `tools/sync-pair-views.ts` | mirrors those into the repair tree, which Compose looks up separately |
 | `lib/region.ts` | the account's country — fetched live from eufy's region file, with an offline capture |
-| `lib/platform.ts` | Pro vs Cloud, and how the media endpoint is addressed on each |
-| `lib/hls.ts` + `lib/media-server.ts` | live video: one HTTP listener, HLS per camera, idle teardown |
+| `lib/platform.ts` | Pro vs Cloud, and why live video (LAN RTSP) is Pro-only while snapshots work on both |
+| `lib/rtsp-video.ts` + `lib/rtsp.ts` | live video: eufy's own RTSP, published on demand, proved before use, idle teardown |
 | `lib/camera-device.ts` | the event and snapshot images, and the live-stream registration |
-| `widgets/` | dashboard widgets: a camera picture, and guard mode |
-| `settings/` | app settings: refresh interval, account country, stream limit |
+| `widgets/` | dashboard widget: guard mode (camera images use Homey's native image widget) |
+| `settings/` | read-only info about the linked eufy account |
 | `tools/gen-assets.ts` | renders every store and driver image from the driver glyphs |
 | `drivers/*` | nine tiles, each a compose file and a one-line predicate |
 

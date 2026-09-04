@@ -1,5 +1,11 @@
 # The 20–30 MB RSS steps are probably malloc arenas — and only Athom holds the lever
 
+> Status: dated. This was measured while the app streamed video **in-process** (the abandoned
+> HLS/WebRTC design). Live video is now eufy's own RTSP and the app holds no stream, so the per-stream
+> arena pressure below no longer arises from live video — a snapshot decode is the only remaining
+> in-process media. The glibc finding and the `MALLOC_ARENA_MAX` tripwire in `app.ts` are kept because
+> they still apply to any native-thread allocation (the SDK's own crypto included).
+
 **Where the work lands:** Athom. The in-app experiment has been run and answered (see the verdict
 below): `env.json` never reaches the process environment, so the app cannot tune glibc itself.
 Community report of the same fingerprint:

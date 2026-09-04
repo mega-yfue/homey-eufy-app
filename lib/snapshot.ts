@@ -191,7 +191,7 @@ export interface BudgetNotice {
  * a stream: a battery camera's shared source auto-stops its pull ~45 s in unless a consumer
  * extends the budget, and a feed can stop under a consumer for other reasons too (the SDK
  * documents cameras that simply go quiet). A capture that grabs one keyframe never sees either;
- * a WebRTC session that ignores them starves mid-view.
+ * a long-lived consumer that ignores them starves mid-view.
  */
 export interface LiveSource {
   stop(): void;
