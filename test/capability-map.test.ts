@@ -224,18 +224,32 @@ test('a primitive reported where a string was declared still gets through', () =
 });
 
 test('a setting is withheld from the tile, at both the read and the write-only pass', () => {
-  // The seven the maintainer asked for by name. Pinned so a regenerate cannot quietly bring one
-  // back, and so removing one is a deliberate edit here rather than a side effect somewhere else.
+  // Every property the maintainer asked to keep off the tile: the raw settings, plus the toggle-
+  // buttons that are settings rather than room controls — leaving only camera privacy, status LED,
+  // the floodlight, the RTSP publish switch, vacuum BoostIQ and vacuum power as tile buttons. Pinned
+  // so a regenerate cannot quietly bring one back, and so removing one is a deliberate edit here
+  // rather than a side effect somewhere else.
   assert.deepEqual(
     [...WITHHELD].sort(),
     [
+      'audio.audioRecording',
+      'audio.speaker',
+      'battery.recordAutoStop',
       'battery.recordDuration',
       'battery.recordInterval',
       'battery.workingMode',
+      'camera.antiTheftDetection',
       'camera.imageFlipped',
+      'doorbell.mechanicalChimeSwitch',
+      'doorbell.wdrSwitch',
       'light.colorTemp',
       'light.spotlightEnabled',
+      'locate.locating',
       'motion.aiDetectType',
+      'motion.humanOnlyAtNight',
+      'motion.loiteringDetection',
+      'motion.motionDetection',
+      'motion.testMode',
       'person_detection.personDetected',
       'ptz.panAngle',
       'ptz.rotationSpeed',

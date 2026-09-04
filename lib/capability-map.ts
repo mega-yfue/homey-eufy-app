@@ -360,6 +360,25 @@ export const WITHHELD: ReadonlySet<string> = new Set([
   'ptz.panAngle',
   'ptz.tiltAngle',
   'ptz.rotationSpeed',
+
+  // Toggle-buttons that are settings, not room controls. A writable bool renders as a tile button
+  // (see `shapeOf`), and the device offers many: recording toggles, detection sub-switches, chime and
+  // WDR options, the locate beep. Left on the tile they read as a control panel of switches someone
+  // configures once in the eufy app and never touches from Homey. Only six on-device controls earn a
+  // button — camera privacy, status LED, the floodlight, the RTSP publish switch, vacuum BoostIQ and
+  // vacuum power — and every other custom toggle is withheld. Still in the SDK; a Flow card can expose
+  // one where a caller asks. Removing an entry is how a button comes back.
+  'audio.audioRecording',
+  'audio.speaker',
+  'battery.recordAutoStop',
+  'camera.antiTheftDetection',
+  'doorbell.mechanicalChimeSwitch',
+  'doorbell.wdrSwitch',
+  'locate.locating',
+  'motion.humanOnlyAtNight',
+  'motion.loiteringDetection',
+  'motion.motionDetection',
+  'motion.testMode',
 ]);
 
 /** Whether this property is withheld from the tile. See {@link WITHHELD}. */
