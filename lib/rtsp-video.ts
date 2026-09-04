@@ -51,8 +51,16 @@ export interface RtspPublicationOptions {
   now?: () => number;
 }
 
-/** How long a camera keeps publishing after the last request for its URL. */
-const DEFAULT_IDLE_MS = 300_000;
+/**
+ * How long a camera keeps publishing after the LAST request for its URL — then a switch this app
+ * turned on is withdrawn, cycling it off promptly once the stream is gone.
+ *
+ * Homey re-requests the URL every ~20 s while the native player is streaming (observed live), so the
+ * grace only has to outlast a couple of those to never cut an active view; a minute clears that with
+ * margin and turns the camera off about a minute after the tile closes rather than lingering for
+ * five. A publication the app did NOT turn on is never withdrawn regardless — see `release`.
+ */
+const DEFAULT_IDLE_MS = 60_000;
 
 /**
  * How long to wait for a freshly published camera to start serving.
