@@ -31,6 +31,7 @@
 import type { Device as EufyDevice } from '@mega-yfue/eufy-sdk';
 import { EufyDeviceBase } from './device-base.js';
 import { isDetection } from './flow.js';
+import { LastGoodImage } from './last-good-image.js';
 import { isCloud } from './platform.js';
 import { grabStill, redactUrl } from './rtsp.js';
 import { RtspPublication, type RtspCapability } from './rtsp-video.js';
@@ -216,11 +217,18 @@ export class EufyCameraDevice extends EufyDeviceBase {
   private eventImage?: unknown;
   private snapshotImage?: unknown;
 
-  /** Create a Homey image backed by a Buffer producer, and attach it to this device. */
+  /**
+   * Create a Homey image backed by a Buffer producer, and attach it to this device.
+   *
+   * The producer is wrapped in a {@link LastGoodImage}, so a render whose capture fails serves the last
+   * good picture — or a "No image" placeholder if none — rather than a broken image. Homey calls the
+   * stream on every render, so the wrapper's cache is shared across them.
+   */
   private async registerImage(id: string, title: string, produce: () => Promise<Buffer>): Promise<unknown> {
+    const cache = new LastGoodImage({ produce, log: (...a) => this.log(`[image ${id}]`, ...a) });
     const image = await this.homey.images.createImage();
     image.setStream(async (stream: NodeJS.WritableStream) => {
-      stream.end(await produce());
+      stream.end(await cache.get());
     });
     await this.setCameraImage(id, title, image);
     return image;
