@@ -5,6 +5,7 @@ import {
   capabilityDiff,
   customIdFor,
   isTileHidden,
+  LOW_BATTERY_PERCENT,
   resolveRead,
   shapeOf,
   STANDARD,
@@ -93,7 +94,8 @@ test('two properties mapping to one Homey capability keep the first, not both', 
       { capability: 'lock', reads: [read('battery')] },
     ],
   });
-  assert.deepEqual(out.capabilities, ['measure_battery']);
+  // `measure_battery` appears once (first-wins), with the derived low-battery alarm beside it.
+  assert.deepEqual(out.capabilities, ['measure_battery', 'alarm_battery']);
   assert.equal(out.bindings.get('measure_battery').capability, 'battery');
 });
 
@@ -305,6 +307,40 @@ test('a tile-hidden toggle keeps its capability and binding — only its tile bu
   assert.equal(r.id, 'eufy_motion_motiondetection');
   assert.equal(r.writable, true);
   assert.ok(isTileHidden('motion', 'motionDetection'));
+});
+
+test('a battery level also gives a low-battery alarm, derived and self-clearing', () => {
+  const { capabilities, bindings } = capabilitiesFor({
+    details: [{ capability: 'battery', reads: [{ property: 'battery', type: 'number', writable: false }] }],
+  } as never);
+  assert.ok(capabilities.includes('measure_battery'));
+  assert.ok(capabilities.includes('alarm_battery'), 'a battery level yields a low-battery alarm');
+
+  const derive = bindings.get('measure_battery')!.derive!;
+  assert.equal(derive.id, 'alarm_battery');
+  assert.equal(derive.from(LOW_BATTERY_PERCENT), true, 'at the threshold reads low');
+  assert.equal(derive.from(LOW_BATTERY_PERCENT - 5), true);
+  assert.equal(derive.from(80), false, 'a healthy level is not an alarm');
+});
+
+test('a device with its own low-battery flag is not given a derived one', () => {
+  // A keypad reports `batteryLow` directly → alarm_battery. That reading is authoritative, so the
+  // level beside it must not also drive the same alarm.
+  const { capabilities, bindings } = capabilitiesFor({
+    details: [
+      { capability: 'keypad', reads: [{ property: 'batteryLow', type: 'bool', writable: false }] },
+      { capability: 'battery', reads: [{ property: 'battery', type: 'number', writable: false }] },
+    ],
+  } as never);
+  assert.equal(capabilities.filter((c) => c === 'alarm_battery').length, 1, 'exactly one alarm_battery');
+  assert.equal(bindings.get('measure_battery')?.derive, undefined, 'the level does not also drive it');
+});
+
+test('a device with no battery at all gets no low-battery alarm', () => {
+  const { capabilities } = capabilitiesFor({
+    details: [{ capability: 'contact', reads: [{ property: 'contact', type: 'bool', writable: false }] }],
+  } as never);
+  assert.ok(!capabilities.includes('alarm_battery'));
 });
 
 test('a device that emits detections gets a capability for each, with no binding behind it', () => {

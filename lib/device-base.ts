@@ -179,8 +179,20 @@ export class EufyDeviceBase extends Homey.Device {
    *
    * A transform returning `undefined` means "this SDK value has no Homey representation" — the guard
    * mode enum is the live example — and leaves the capability untouched rather than clearing it.
+   *
+   * A binding may also DERIVE a second capability from the same raw value — `alarm_battery` from the
+   * battery level — which is published here too, so it tracks and self-clears on every refresh.
    */
   async publish(id: string, binding: Binding, raw: unknown): Promise<void> {
+    if (binding.derive && this.hasCapability(binding.derive.id)) {
+      const alarm = binding.derive.from(raw);
+      if (this.getCapabilityValue(binding.derive.id) !== alarm) {
+        await this.setCapabilityValue(binding.derive.id, alarm as never).catch((err: unknown) =>
+          this.error(`setCapabilityValue ${binding.derive!.id}`, err),
+        );
+      }
+    }
+
     const value = binding.read ? binding.read(raw as never) : raw;
     if (value === undefined) return;
     if (this.getCapabilityValue(id) === value) return;
@@ -335,6 +347,12 @@ export class EufyDeviceBase extends Homey.Device {
     // trigger that fires before the state it describes is a race the user sees as a flaky Flow.
     if (name) this.latch.trip(name);
     if (name) await this.fireTriggers(name);
+    // A low-battery alert is state, not a detection: set the persistent alarm at once rather than wait
+    // for the next poll. On a device that reports a level, the refresh below reconciles it from the
+    // real percentage; on one that does not, this is the only signal there is. See lib/capability-map.ts.
+    if (name === 'batteryAlert' && this.hasCapability('alarm_battery')) {
+      await this.setCapabilityValue('alarm_battery', true).catch((err: unknown) => this.error('alarm_battery', err));
+    }
     await (this.driver as { onEufyEvent?: (d: EufyDeviceBase, e: unknown) => Promise<void> }).onEufyEvent?.(this, event);
     // An event usually means a property moved too; the SDK has already applied it to the device.
     await this.refresh();

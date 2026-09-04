@@ -314,7 +314,25 @@ export interface Binding {
    * `setProperty` has no name to resolve, and the bound setter is the only way in.
    */
   setter?: { method: string; arg: string };
+  /**
+   * A SECOND capability this binding also drives, computed from the same value.
+   *
+   * `alarm_battery` from the battery level is the case: eufy reports a percentage but usually no
+   * low-battery flag, so the app synthesises one at {@link LOW_BATTERY_PERCENT}. The derived capability
+   * has no binding of its own — it is published from this one's value on every refresh, which is what
+   * makes it self-clear when the battery is charged.
+   */
+  derive?: { id: string; from: (raw: unknown) => boolean };
 }
+
+/**
+ * The level at or below which the derived {@link Binding.derive} low-battery alarm reads true.
+ *
+ * eufy reports a battery percentage for its battery devices but, for most, no discrete low-battery
+ * flag — so `alarm_battery` is synthesised from the level. 20% matches the threshold the sibling
+ * consumer on this SDK uses, and is the usual "replace/charge soon" line.
+ */
+export const LOW_BATTERY_PERCENT = 20;
 
 /**
  * Properties that are real, readable and deliberately NOT put on a tile.
@@ -817,6 +835,18 @@ export function capabilitiesFor(manifest: Pick<DeviceManifest, 'details'> | { de
     for (const id of alarmIdsForEvents(detail.events ?? [])) {
       if (bindings.has(id) || capabilities.includes(id)) continue;
       capabilities.push(id);
+    }
+  }
+
+  // Persistent low-battery alarm. eufy reports a battery level but, for most devices, no low-battery
+  // flag — so `alarm_battery` is DERIVED from the level (self-clearing when charged) and driven off the
+  // `measure_battery` binding rather than one of its own. Skipped when the device already maps
+  // `alarm_battery` directly (a keypad's `batteryLow`), which is authoritative and needs no synthesis.
+  if (!capabilities.includes('alarm_battery')) {
+    const level = bindings.get('measure_battery');
+    if (level) {
+      level.derive = { id: 'alarm_battery', from: (raw) => Number(raw) <= LOW_BATTERY_PERCENT };
+      capabilities.push('alarm_battery');
     }
   }
 
