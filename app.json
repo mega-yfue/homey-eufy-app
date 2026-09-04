@@ -642,7 +642,751 @@
         ]
       }
     ],
+    "conditions": [
+      {
+        "id": "eufy_camera_audio_audiorecording_is",
+        "title": {
+          "en": "Audio Recording is !{{on|off}}"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=camera"
+          }
+        ]
+      },
+      {
+        "id": "eufy_camera_audio_speaker_is",
+        "title": {
+          "en": "Speaker is !{{on|off}}"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=camera"
+          }
+        ]
+      },
+      {
+        "id": "eufy_camera_battery_recordautostop_is",
+        "title": {
+          "en": "Record Auto Stop is !{{on|off}}"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=camera"
+          }
+        ]
+      },
+      {
+        "id": "eufy_camera_camera_antitheftdetection_is",
+        "title": {
+          "en": "Anti Theft Detection is !{{on|off}}"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=camera"
+          }
+        ]
+      },
+      {
+        "id": "eufy_camera_camera_privacy_is",
+        "title": {
+          "en": "Privacy is !{{on|off}}"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=camera"
+          }
+        ]
+      },
+      {
+        "id": "eufy_camera_camera_statusled_is",
+        "title": {
+          "en": "Status LED is !{{on|off}}"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=camera"
+          }
+        ]
+      },
+      {
+        "id": "eufy_camera_light_light_is",
+        "title": {
+          "en": "Spotlight is !{{on|off}}"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=camera"
+          }
+        ]
+      },
+      {
+        "id": "eufy_camera_motion_humanonlyatnight_is",
+        "title": {
+          "en": "Human Only At Night is !{{on|off}}"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=camera"
+          }
+        ]
+      },
+      {
+        "id": "eufy_camera_motion_loiteringdetection_is",
+        "title": {
+          "en": "Loitering Detection is !{{on|off}}"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=camera"
+          }
+        ]
+      },
+      {
+        "id": "eufy_camera_motion_motiondetection_is",
+        "title": {
+          "en": "Motion Detection is !{{on|off}}"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=camera"
+          }
+        ]
+      },
+      {
+        "id": "eufy_camera_motion_testmode_is",
+        "title": {
+          "en": "Test Mode is !{{on|off}}"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=camera"
+          }
+        ]
+      },
+      {
+        "id": "eufy_camera_rtsp_rtspstream_is",
+        "title": {
+          "en": "Rtsp Stream is !{{on|off}}"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=camera"
+          }
+        ]
+      },
+      {
+        "id": "eufy_doorbell_audio_audiorecording_is",
+        "title": {
+          "en": "Audio Recording is !{{on|off}}"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=doorbell"
+          }
+        ]
+      },
+      {
+        "id": "eufy_doorbell_audio_speaker_is",
+        "title": {
+          "en": "Speaker is !{{on|off}}"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=doorbell"
+          }
+        ]
+      },
+      {
+        "id": "eufy_doorbell_battery_recordautostop_is",
+        "title": {
+          "en": "Record Auto Stop is !{{on|off}}"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=doorbell"
+          }
+        ]
+      },
+      {
+        "id": "eufy_doorbell_camera_antitheftdetection_is",
+        "title": {
+          "en": "Anti Theft Detection is !{{on|off}}"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=doorbell"
+          }
+        ]
+      },
+      {
+        "id": "eufy_doorbell_camera_privacy_is",
+        "title": {
+          "en": "Privacy is !{{on|off}}"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=doorbell"
+          }
+        ]
+      },
+      {
+        "id": "eufy_doorbell_camera_statusled_is",
+        "title": {
+          "en": "Status LED is !{{on|off}}"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=doorbell"
+          }
+        ]
+      },
+      {
+        "id": "eufy_doorbell_doorbell_mechanicalchimeswitch_is",
+        "title": {
+          "en": "Mechanical Chime Switch is !{{on|off}}"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=doorbell"
+          }
+        ]
+      },
+      {
+        "id": "eufy_doorbell_doorbell_wdrswitch_is",
+        "title": {
+          "en": "WDR Switch is !{{on|off}}"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=doorbell"
+          }
+        ]
+      },
+      {
+        "id": "eufy_doorbell_light_light_is",
+        "title": {
+          "en": "Spotlight is !{{on|off}}"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=doorbell"
+          }
+        ]
+      },
+      {
+        "id": "eufy_doorbell_motion_humanonlyatnight_is",
+        "title": {
+          "en": "Human Only At Night is !{{on|off}}"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=doorbell"
+          }
+        ]
+      },
+      {
+        "id": "eufy_doorbell_motion_loiteringdetection_is",
+        "title": {
+          "en": "Loitering Detection is !{{on|off}}"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=doorbell"
+          }
+        ]
+      },
+      {
+        "id": "eufy_doorbell_motion_motiondetection_is",
+        "title": {
+          "en": "Motion Detection is !{{on|off}}"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=doorbell"
+          }
+        ]
+      },
+      {
+        "id": "eufy_doorbell_motion_testmode_is",
+        "title": {
+          "en": "Test Mode is !{{on|off}}"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=doorbell"
+          }
+        ]
+      },
+      {
+        "id": "eufy_doorbell_rtsp_rtspstream_is",
+        "title": {
+          "en": "Rtsp Stream is !{{on|off}}"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=doorbell"
+          }
+        ]
+      },
+      {
+        "id": "eufy_keypad_battery_recordautostop_is",
+        "title": {
+          "en": "Record Auto Stop is !{{on|off}}"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=keypad"
+          }
+        ]
+      },
+      {
+        "id": "eufy_lock_battery_recordautostop_is",
+        "title": {
+          "en": "Record Auto Stop is !{{on|off}}"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=lock"
+          }
+        ]
+      },
+      {
+        "id": "eufy_mower_battery_recordautostop_is",
+        "title": {
+          "en": "Record Auto Stop is !{{on|off}}"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=mower"
+          }
+        ]
+      },
+      {
+        "id": "eufy_mower_vacuum_clean_power_is",
+        "title": {
+          "en": "Power is !{{on|off}}"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=mower"
+          }
+        ]
+      },
+      {
+        "id": "eufy_sensor_battery_recordautostop_is",
+        "title": {
+          "en": "Record Auto Stop is !{{on|off}}"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=sensor"
+          }
+        ]
+      },
+      {
+        "id": "eufy_sensor_motion_humanonlyatnight_is",
+        "title": {
+          "en": "Human Only At Night is !{{on|off}}"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=sensor"
+          }
+        ]
+      },
+      {
+        "id": "eufy_sensor_motion_loiteringdetection_is",
+        "title": {
+          "en": "Loitering Detection is !{{on|off}}"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=sensor"
+          }
+        ]
+      },
+      {
+        "id": "eufy_sensor_motion_motiondetection_is",
+        "title": {
+          "en": "Motion Detection is !{{on|off}}"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=sensor"
+          }
+        ]
+      },
+      {
+        "id": "eufy_sensor_motion_testmode_is",
+        "title": {
+          "en": "Test Mode is !{{on|off}}"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=sensor"
+          }
+        ]
+      },
+      {
+        "id": "eufy_station_battery_recordautostop_is",
+        "title": {
+          "en": "Record Auto Stop is !{{on|off}}"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=station"
+          }
+        ]
+      },
+      {
+        "id": "eufy_vacuum_battery_recordautostop_is",
+        "title": {
+          "en": "Record Auto Stop is !{{on|off}}"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=vacuum"
+          }
+        ]
+      },
+      {
+        "id": "eufy_vacuum_locate_locating_is",
+        "title": {
+          "en": "Locating is !{{on|off}}"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=vacuum"
+          }
+        ]
+      },
+      {
+        "id": "eufy_vacuum_suction_boostiq_is",
+        "title": {
+          "en": "Boost IQ is !{{on|off}}"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=vacuum"
+          }
+        ]
+      },
+      {
+        "id": "eufy_vacuum_vacuum_clean_power_is",
+        "title": {
+          "en": "Power is !{{on|off}}"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=vacuum"
+          }
+        ]
+      }
+    ],
     "actions": [
+      {
+        "id": "eufy_camera_audio_audiorecording_set",
+        "title": {
+          "en": "Turn Audio Recording on or off"
+        },
+        "titleFormatted": {
+          "en": "Turn Audio Recording [[state]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=camera"
+          },
+          {
+            "name": "state",
+            "type": "dropdown",
+            "title": {
+              "en": "State"
+            },
+            "values": [
+              {
+                "id": "on",
+                "label": {
+                  "en": "On"
+                }
+              },
+              {
+                "id": "off",
+                "label": {
+                  "en": "Off"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "eufy_camera_audio_speaker_set",
+        "title": {
+          "en": "Turn Speaker on or off"
+        },
+        "titleFormatted": {
+          "en": "Turn Speaker [[state]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=camera"
+          },
+          {
+            "name": "state",
+            "type": "dropdown",
+            "title": {
+              "en": "State"
+            },
+            "values": [
+              {
+                "id": "on",
+                "label": {
+                  "en": "On"
+                }
+              },
+              {
+                "id": "off",
+                "label": {
+                  "en": "Off"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "eufy_camera_battery_recordautostop_set",
+        "title": {
+          "en": "Turn Record Auto Stop on or off"
+        },
+        "titleFormatted": {
+          "en": "Turn Record Auto Stop [[state]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=camera"
+          },
+          {
+            "name": "state",
+            "type": "dropdown",
+            "title": {
+              "en": "State"
+            },
+            "values": [
+              {
+                "id": "on",
+                "label": {
+                  "en": "On"
+                }
+              },
+              {
+                "id": "off",
+                "label": {
+                  "en": "Off"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "eufy_camera_camera_antitheftdetection_set",
+        "title": {
+          "en": "Turn Anti Theft Detection on or off"
+        },
+        "titleFormatted": {
+          "en": "Turn Anti Theft Detection [[state]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=camera"
+          },
+          {
+            "name": "state",
+            "type": "dropdown",
+            "title": {
+              "en": "State"
+            },
+            "values": [
+              {
+                "id": "on",
+                "label": {
+                  "en": "On"
+                }
+              },
+              {
+                "id": "off",
+                "label": {
+                  "en": "Off"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "eufy_camera_camera_privacy_set",
+        "title": {
+          "en": "Turn Privacy on or off"
+        },
+        "titleFormatted": {
+          "en": "Turn Privacy [[state]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=camera"
+          },
+          {
+            "name": "state",
+            "type": "dropdown",
+            "title": {
+              "en": "State"
+            },
+            "values": [
+              {
+                "id": "on",
+                "label": {
+                  "en": "On"
+                }
+              },
+              {
+                "id": "off",
+                "label": {
+                  "en": "Off"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "eufy_camera_camera_statusled_set",
+        "title": {
+          "en": "Turn Status LED on or off"
+        },
+        "titleFormatted": {
+          "en": "Turn Status LED [[state]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=camera"
+          },
+          {
+            "name": "state",
+            "type": "dropdown",
+            "title": {
+              "en": "State"
+            },
+            "values": [
+              {
+                "id": "on",
+                "label": {
+                  "en": "On"
+                }
+              },
+              {
+                "id": "off",
+                "label": {
+                  "en": "Off"
+                }
+              }
+            ]
+          }
+        ]
+      },
       {
         "id": "eufy_camera_down",
         "title": {
@@ -670,6 +1414,191 @@
         ]
       },
       {
+        "id": "eufy_camera_light_light_set",
+        "title": {
+          "en": "Turn Spotlight on or off"
+        },
+        "titleFormatted": {
+          "en": "Turn Spotlight [[state]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=camera"
+          },
+          {
+            "name": "state",
+            "type": "dropdown",
+            "title": {
+              "en": "State"
+            },
+            "values": [
+              {
+                "id": "on",
+                "label": {
+                  "en": "On"
+                }
+              },
+              {
+                "id": "off",
+                "label": {
+                  "en": "Off"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "eufy_camera_motion_humanonlyatnight_set",
+        "title": {
+          "en": "Turn Human Only At Night on or off"
+        },
+        "titleFormatted": {
+          "en": "Turn Human Only At Night [[state]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=camera"
+          },
+          {
+            "name": "state",
+            "type": "dropdown",
+            "title": {
+              "en": "State"
+            },
+            "values": [
+              {
+                "id": "on",
+                "label": {
+                  "en": "On"
+                }
+              },
+              {
+                "id": "off",
+                "label": {
+                  "en": "Off"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "eufy_camera_motion_loiteringdetection_set",
+        "title": {
+          "en": "Turn Loitering Detection on or off"
+        },
+        "titleFormatted": {
+          "en": "Turn Loitering Detection [[state]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=camera"
+          },
+          {
+            "name": "state",
+            "type": "dropdown",
+            "title": {
+              "en": "State"
+            },
+            "values": [
+              {
+                "id": "on",
+                "label": {
+                  "en": "On"
+                }
+              },
+              {
+                "id": "off",
+                "label": {
+                  "en": "Off"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "eufy_camera_motion_motiondetection_set",
+        "title": {
+          "en": "Turn Motion Detection on or off"
+        },
+        "titleFormatted": {
+          "en": "Turn Motion Detection [[state]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=camera"
+          },
+          {
+            "name": "state",
+            "type": "dropdown",
+            "title": {
+              "en": "State"
+            },
+            "values": [
+              {
+                "id": "on",
+                "label": {
+                  "en": "On"
+                }
+              },
+              {
+                "id": "off",
+                "label": {
+                  "en": "Off"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "eufy_camera_motion_testmode_set",
+        "title": {
+          "en": "Turn Test Mode on or off"
+        },
+        "titleFormatted": {
+          "en": "Turn Test Mode [[state]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=camera"
+          },
+          {
+            "name": "state",
+            "type": "dropdown",
+            "title": {
+              "en": "State"
+            },
+            "values": [
+              {
+                "id": "on",
+                "label": {
+                  "en": "On"
+                }
+              },
+              {
+                "id": "off",
+                "label": {
+                  "en": "Off"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
         "id": "eufy_camera_right",
         "title": {
           "en": "Pan right"
@@ -679,6 +1608,43 @@
             "type": "device",
             "name": "device",
             "filter": "driver_id=camera"
+          }
+        ]
+      },
+      {
+        "id": "eufy_camera_rtsp_rtspstream_set",
+        "title": {
+          "en": "Turn Rtsp Stream on or off"
+        },
+        "titleFormatted": {
+          "en": "Turn Rtsp Stream [[state]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=camera"
+          },
+          {
+            "name": "state",
+            "type": "dropdown",
+            "title": {
+              "en": "State"
+            },
+            "values": [
+              {
+                "id": "on",
+                "label": {
+                  "en": "On"
+                }
+              },
+              {
+                "id": "off",
+                "label": {
+                  "en": "Off"
+                }
+              }
+            ]
           }
         ]
       },
@@ -749,6 +1715,302 @@
         ]
       },
       {
+        "id": "eufy_doorbell_audio_audiorecording_set",
+        "title": {
+          "en": "Turn Audio Recording on or off"
+        },
+        "titleFormatted": {
+          "en": "Turn Audio Recording [[state]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=doorbell"
+          },
+          {
+            "name": "state",
+            "type": "dropdown",
+            "title": {
+              "en": "State"
+            },
+            "values": [
+              {
+                "id": "on",
+                "label": {
+                  "en": "On"
+                }
+              },
+              {
+                "id": "off",
+                "label": {
+                  "en": "Off"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "eufy_doorbell_audio_speaker_set",
+        "title": {
+          "en": "Turn Speaker on or off"
+        },
+        "titleFormatted": {
+          "en": "Turn Speaker [[state]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=doorbell"
+          },
+          {
+            "name": "state",
+            "type": "dropdown",
+            "title": {
+              "en": "State"
+            },
+            "values": [
+              {
+                "id": "on",
+                "label": {
+                  "en": "On"
+                }
+              },
+              {
+                "id": "off",
+                "label": {
+                  "en": "Off"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "eufy_doorbell_battery_recordautostop_set",
+        "title": {
+          "en": "Turn Record Auto Stop on or off"
+        },
+        "titleFormatted": {
+          "en": "Turn Record Auto Stop [[state]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=doorbell"
+          },
+          {
+            "name": "state",
+            "type": "dropdown",
+            "title": {
+              "en": "State"
+            },
+            "values": [
+              {
+                "id": "on",
+                "label": {
+                  "en": "On"
+                }
+              },
+              {
+                "id": "off",
+                "label": {
+                  "en": "Off"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "eufy_doorbell_camera_antitheftdetection_set",
+        "title": {
+          "en": "Turn Anti Theft Detection on or off"
+        },
+        "titleFormatted": {
+          "en": "Turn Anti Theft Detection [[state]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=doorbell"
+          },
+          {
+            "name": "state",
+            "type": "dropdown",
+            "title": {
+              "en": "State"
+            },
+            "values": [
+              {
+                "id": "on",
+                "label": {
+                  "en": "On"
+                }
+              },
+              {
+                "id": "off",
+                "label": {
+                  "en": "Off"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "eufy_doorbell_camera_privacy_set",
+        "title": {
+          "en": "Turn Privacy on or off"
+        },
+        "titleFormatted": {
+          "en": "Turn Privacy [[state]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=doorbell"
+          },
+          {
+            "name": "state",
+            "type": "dropdown",
+            "title": {
+              "en": "State"
+            },
+            "values": [
+              {
+                "id": "on",
+                "label": {
+                  "en": "On"
+                }
+              },
+              {
+                "id": "off",
+                "label": {
+                  "en": "Off"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "eufy_doorbell_camera_statusled_set",
+        "title": {
+          "en": "Turn Status LED on or off"
+        },
+        "titleFormatted": {
+          "en": "Turn Status LED [[state]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=doorbell"
+          },
+          {
+            "name": "state",
+            "type": "dropdown",
+            "title": {
+              "en": "State"
+            },
+            "values": [
+              {
+                "id": "on",
+                "label": {
+                  "en": "On"
+                }
+              },
+              {
+                "id": "off",
+                "label": {
+                  "en": "Off"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "eufy_doorbell_doorbell_mechanicalchimeswitch_set",
+        "title": {
+          "en": "Turn Mechanical Chime Switch on or off"
+        },
+        "titleFormatted": {
+          "en": "Turn Mechanical Chime Switch [[state]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=doorbell"
+          },
+          {
+            "name": "state",
+            "type": "dropdown",
+            "title": {
+              "en": "State"
+            },
+            "values": [
+              {
+                "id": "on",
+                "label": {
+                  "en": "On"
+                }
+              },
+              {
+                "id": "off",
+                "label": {
+                  "en": "Off"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "eufy_doorbell_doorbell_wdrswitch_set",
+        "title": {
+          "en": "Turn WDR Switch on or off"
+        },
+        "titleFormatted": {
+          "en": "Turn WDR Switch [[state]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=doorbell"
+          },
+          {
+            "name": "state",
+            "type": "dropdown",
+            "title": {
+              "en": "State"
+            },
+            "values": [
+              {
+                "id": "on",
+                "label": {
+                  "en": "On"
+                }
+              },
+              {
+                "id": "off",
+                "label": {
+                  "en": "Off"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
         "id": "eufy_doorbell_down",
         "title": {
           "en": "Tilt down"
@@ -775,6 +2037,191 @@
         ]
       },
       {
+        "id": "eufy_doorbell_light_light_set",
+        "title": {
+          "en": "Turn Spotlight on or off"
+        },
+        "titleFormatted": {
+          "en": "Turn Spotlight [[state]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=doorbell"
+          },
+          {
+            "name": "state",
+            "type": "dropdown",
+            "title": {
+              "en": "State"
+            },
+            "values": [
+              {
+                "id": "on",
+                "label": {
+                  "en": "On"
+                }
+              },
+              {
+                "id": "off",
+                "label": {
+                  "en": "Off"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "eufy_doorbell_motion_humanonlyatnight_set",
+        "title": {
+          "en": "Turn Human Only At Night on or off"
+        },
+        "titleFormatted": {
+          "en": "Turn Human Only At Night [[state]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=doorbell"
+          },
+          {
+            "name": "state",
+            "type": "dropdown",
+            "title": {
+              "en": "State"
+            },
+            "values": [
+              {
+                "id": "on",
+                "label": {
+                  "en": "On"
+                }
+              },
+              {
+                "id": "off",
+                "label": {
+                  "en": "Off"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "eufy_doorbell_motion_loiteringdetection_set",
+        "title": {
+          "en": "Turn Loitering Detection on or off"
+        },
+        "titleFormatted": {
+          "en": "Turn Loitering Detection [[state]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=doorbell"
+          },
+          {
+            "name": "state",
+            "type": "dropdown",
+            "title": {
+              "en": "State"
+            },
+            "values": [
+              {
+                "id": "on",
+                "label": {
+                  "en": "On"
+                }
+              },
+              {
+                "id": "off",
+                "label": {
+                  "en": "Off"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "eufy_doorbell_motion_motiondetection_set",
+        "title": {
+          "en": "Turn Motion Detection on or off"
+        },
+        "titleFormatted": {
+          "en": "Turn Motion Detection [[state]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=doorbell"
+          },
+          {
+            "name": "state",
+            "type": "dropdown",
+            "title": {
+              "en": "State"
+            },
+            "values": [
+              {
+                "id": "on",
+                "label": {
+                  "en": "On"
+                }
+              },
+              {
+                "id": "off",
+                "label": {
+                  "en": "Off"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "eufy_doorbell_motion_testmode_set",
+        "title": {
+          "en": "Turn Test Mode on or off"
+        },
+        "titleFormatted": {
+          "en": "Turn Test Mode [[state]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=doorbell"
+          },
+          {
+            "name": "state",
+            "type": "dropdown",
+            "title": {
+              "en": "State"
+            },
+            "values": [
+              {
+                "id": "on",
+                "label": {
+                  "en": "On"
+                }
+              },
+              {
+                "id": "off",
+                "label": {
+                  "en": "Off"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
         "id": "eufy_doorbell_right",
         "title": {
           "en": "Pan right"
@@ -784,6 +2231,43 @@
             "type": "device",
             "name": "device",
             "filter": "driver_id=doorbell"
+          }
+        ]
+      },
+      {
+        "id": "eufy_doorbell_rtsp_rtspstream_set",
+        "title": {
+          "en": "Turn Rtsp Stream on or off"
+        },
+        "titleFormatted": {
+          "en": "Turn Rtsp Stream [[state]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=doorbell"
+          },
+          {
+            "name": "state",
+            "type": "dropdown",
+            "title": {
+              "en": "State"
+            },
+            "values": [
+              {
+                "id": "on",
+                "label": {
+                  "en": "On"
+                }
+              },
+              {
+                "id": "off",
+                "label": {
+                  "en": "Off"
+                }
+              }
+            ]
           }
         ]
       },
@@ -854,6 +2338,117 @@
         ]
       },
       {
+        "id": "eufy_keypad_battery_recordautostop_set",
+        "title": {
+          "en": "Turn Record Auto Stop on or off"
+        },
+        "titleFormatted": {
+          "en": "Turn Record Auto Stop [[state]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=keypad"
+          },
+          {
+            "name": "state",
+            "type": "dropdown",
+            "title": {
+              "en": "State"
+            },
+            "values": [
+              {
+                "id": "on",
+                "label": {
+                  "en": "On"
+                }
+              },
+              {
+                "id": "off",
+                "label": {
+                  "en": "Off"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "eufy_lock_battery_recordautostop_set",
+        "title": {
+          "en": "Turn Record Auto Stop on or off"
+        },
+        "titleFormatted": {
+          "en": "Turn Record Auto Stop [[state]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=lock"
+          },
+          {
+            "name": "state",
+            "type": "dropdown",
+            "title": {
+              "en": "State"
+            },
+            "values": [
+              {
+                "id": "on",
+                "label": {
+                  "en": "On"
+                }
+              },
+              {
+                "id": "off",
+                "label": {
+                  "en": "Off"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "eufy_mower_battery_recordautostop_set",
+        "title": {
+          "en": "Turn Record Auto Stop on or off"
+        },
+        "titleFormatted": {
+          "en": "Turn Record Auto Stop [[state]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=mower"
+          },
+          {
+            "name": "state",
+            "type": "dropdown",
+            "title": {
+              "en": "State"
+            },
+            "values": [
+              {
+                "id": "on",
+                "label": {
+                  "en": "On"
+                }
+              },
+              {
+                "id": "off",
+                "label": {
+                  "en": "Off"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
         "id": "eufy_mower_resume_cleaning",
         "title": {
           "en": "Resume mowing"
@@ -863,6 +2458,265 @@
             "type": "device",
             "name": "device",
             "filter": "driver_id=mower"
+          }
+        ]
+      },
+      {
+        "id": "eufy_mower_vacuum_clean_power_set",
+        "title": {
+          "en": "Turn Power on or off"
+        },
+        "titleFormatted": {
+          "en": "Turn Power [[state]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=mower"
+          },
+          {
+            "name": "state",
+            "type": "dropdown",
+            "title": {
+              "en": "State"
+            },
+            "values": [
+              {
+                "id": "on",
+                "label": {
+                  "en": "On"
+                }
+              },
+              {
+                "id": "off",
+                "label": {
+                  "en": "Off"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "eufy_sensor_battery_recordautostop_set",
+        "title": {
+          "en": "Turn Record Auto Stop on or off"
+        },
+        "titleFormatted": {
+          "en": "Turn Record Auto Stop [[state]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=sensor"
+          },
+          {
+            "name": "state",
+            "type": "dropdown",
+            "title": {
+              "en": "State"
+            },
+            "values": [
+              {
+                "id": "on",
+                "label": {
+                  "en": "On"
+                }
+              },
+              {
+                "id": "off",
+                "label": {
+                  "en": "Off"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "eufy_sensor_motion_humanonlyatnight_set",
+        "title": {
+          "en": "Turn Human Only At Night on or off"
+        },
+        "titleFormatted": {
+          "en": "Turn Human Only At Night [[state]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=sensor"
+          },
+          {
+            "name": "state",
+            "type": "dropdown",
+            "title": {
+              "en": "State"
+            },
+            "values": [
+              {
+                "id": "on",
+                "label": {
+                  "en": "On"
+                }
+              },
+              {
+                "id": "off",
+                "label": {
+                  "en": "Off"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "eufy_sensor_motion_loiteringdetection_set",
+        "title": {
+          "en": "Turn Loitering Detection on or off"
+        },
+        "titleFormatted": {
+          "en": "Turn Loitering Detection [[state]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=sensor"
+          },
+          {
+            "name": "state",
+            "type": "dropdown",
+            "title": {
+              "en": "State"
+            },
+            "values": [
+              {
+                "id": "on",
+                "label": {
+                  "en": "On"
+                }
+              },
+              {
+                "id": "off",
+                "label": {
+                  "en": "Off"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "eufy_sensor_motion_motiondetection_set",
+        "title": {
+          "en": "Turn Motion Detection on or off"
+        },
+        "titleFormatted": {
+          "en": "Turn Motion Detection [[state]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=sensor"
+          },
+          {
+            "name": "state",
+            "type": "dropdown",
+            "title": {
+              "en": "State"
+            },
+            "values": [
+              {
+                "id": "on",
+                "label": {
+                  "en": "On"
+                }
+              },
+              {
+                "id": "off",
+                "label": {
+                  "en": "Off"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "eufy_sensor_motion_testmode_set",
+        "title": {
+          "en": "Turn Test Mode on or off"
+        },
+        "titleFormatted": {
+          "en": "Turn Test Mode [[state]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=sensor"
+          },
+          {
+            "name": "state",
+            "type": "dropdown",
+            "title": {
+              "en": "State"
+            },
+            "values": [
+              {
+                "id": "on",
+                "label": {
+                  "en": "On"
+                }
+              },
+              {
+                "id": "off",
+                "label": {
+                  "en": "Off"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "eufy_station_battery_recordautostop_set",
+        "title": {
+          "en": "Turn Record Auto Stop on or off"
+        },
+        "titleFormatted": {
+          "en": "Turn Record Auto Stop [[state]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=station"
+          },
+          {
+            "name": "state",
+            "type": "dropdown",
+            "title": {
+              "en": "State"
+            },
+            "values": [
+              {
+                "id": "on",
+                "label": {
+                  "en": "On"
+                }
+              },
+              {
+                "id": "off",
+                "label": {
+                  "en": "Off"
+                }
+              }
+            ]
           }
         ]
       },
@@ -920,6 +2774,43 @@
         ]
       },
       {
+        "id": "eufy_vacuum_battery_recordautostop_set",
+        "title": {
+          "en": "Turn Record Auto Stop on or off"
+        },
+        "titleFormatted": {
+          "en": "Turn Record Auto Stop [[state]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=vacuum"
+          },
+          {
+            "name": "state",
+            "type": "dropdown",
+            "title": {
+              "en": "State"
+            },
+            "values": [
+              {
+                "id": "on",
+                "label": {
+                  "en": "On"
+                }
+              },
+              {
+                "id": "off",
+                "label": {
+                  "en": "Off"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
         "id": "eufy_vacuum_locate",
         "title": {
           "en": "Find the robot"
@@ -943,6 +2834,43 @@
         ]
       },
       {
+        "id": "eufy_vacuum_locate_locating_set",
+        "title": {
+          "en": "Turn Locating on or off"
+        },
+        "titleFormatted": {
+          "en": "Turn Locating [[state]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=vacuum"
+          },
+          {
+            "name": "state",
+            "type": "dropdown",
+            "title": {
+              "en": "State"
+            },
+            "values": [
+              {
+                "id": "on",
+                "label": {
+                  "en": "On"
+                }
+              },
+              {
+                "id": "off",
+                "label": {
+                  "en": "Off"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
         "id": "eufy_vacuum_resume_cleaning",
         "title": {
           "en": "Resume cleaning"
@@ -952,6 +2880,80 @@
             "type": "device",
             "name": "device",
             "filter": "driver_id=vacuum"
+          }
+        ]
+      },
+      {
+        "id": "eufy_vacuum_suction_boostiq_set",
+        "title": {
+          "en": "Turn Boost IQ on or off"
+        },
+        "titleFormatted": {
+          "en": "Turn Boost IQ [[state]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=vacuum"
+          },
+          {
+            "name": "state",
+            "type": "dropdown",
+            "title": {
+              "en": "State"
+            },
+            "values": [
+              {
+                "id": "on",
+                "label": {
+                  "en": "On"
+                }
+              },
+              {
+                "id": "off",
+                "label": {
+                  "en": "Off"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "eufy_vacuum_vacuum_clean_power_set",
+        "title": {
+          "en": "Turn Power on or off"
+        },
+        "titleFormatted": {
+          "en": "Turn Power [[state]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=vacuum"
+          },
+          {
+            "name": "state",
+            "type": "dropdown",
+            "title": {
+              "en": "State"
+            },
+            "values": [
+              {
+                "id": "on",
+                "label": {
+                  "en": "On"
+                }
+              },
+              {
+                "id": "off",
+                "label": {
+                  "en": "Off"
+                }
+              }
+            ]
           }
         ]
       }
@@ -2430,7 +4432,7 @@
       },
       "getable": true,
       "setable": true,
-      "uiComponent": "button",
+      "uiComponent": null,
       "insights": true
     },
     "eufy_audio_promptvolume": {
@@ -2472,7 +4474,7 @@
       },
       "getable": true,
       "setable": true,
-      "uiComponent": "button",
+      "uiComponent": null,
       "insights": true
     },
     "eufy_battery_batteryhealth": {
@@ -2542,7 +4544,7 @@
       },
       "getable": true,
       "setable": true,
-      "uiComponent": "button",
+      "uiComponent": null,
       "insights": true
     },
     "eufy_battery_recordduration": {
@@ -2608,7 +4610,7 @@
       },
       "getable": true,
       "setable": true,
-      "uiComponent": "button",
+      "uiComponent": null,
       "insights": true
     },
     "eufy_camera_imageflipped": {
@@ -2926,7 +4928,7 @@
       },
       "getable": true,
       "setable": true,
-      "uiComponent": "button",
+      "uiComponent": null,
       "insights": true
     },
     "eufy_doorbell_notificationmode": {
@@ -2962,7 +4964,7 @@
       },
       "getable": true,
       "setable": true,
-      "uiComponent": "button",
+      "uiComponent": null,
       "insights": true
     },
     "eufy_leak_lastseen": {
@@ -3028,7 +5030,7 @@
       },
       "getable": true,
       "setable": true,
-      "uiComponent": "button",
+      "uiComponent": null,
       "insights": true
     },
     "eufy_motion_aidetecttype": {
@@ -3048,7 +5050,7 @@
       },
       "getable": true,
       "setable": true,
-      "uiComponent": "button",
+      "uiComponent": null,
       "insights": true
     },
     "eufy_motion_indoorsensitivity": {
@@ -3068,7 +5070,7 @@
       },
       "getable": true,
       "setable": true,
-      "uiComponent": "button",
+      "uiComponent": null,
       "insights": true
     },
     "eufy_motion_motiondetection": {
@@ -3078,7 +5080,7 @@
       },
       "getable": true,
       "setable": true,
-      "uiComponent": "button",
+      "uiComponent": null,
       "insights": true
     },
     "eufy_motion_motionsensitivity": {
@@ -3138,7 +5140,7 @@
       },
       "getable": true,
       "setable": true,
-      "uiComponent": "button",
+      "uiComponent": null,
       "insights": true
     },
     "eufy_person_detection_persondetected": {

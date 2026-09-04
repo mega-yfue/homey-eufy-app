@@ -4,9 +4,11 @@ import {
   capabilitiesFor,
   capabilityDiff,
   customIdFor,
+  isTileHidden,
   resolveRead,
   shapeOf,
   STANDARD,
+  TILE_HIDDEN,
   WITHHELD,
 } from '../lib/capability-map.js';
 
@@ -224,32 +226,20 @@ test('a primitive reported where a string was declared still gets through', () =
 });
 
 test('a setting is withheld from the tile, at both the read and the write-only pass', () => {
-  // Every property the maintainer asked to keep off the tile: the raw settings, plus the toggle-
-  // buttons that are settings rather than room controls — leaving only camera privacy, status LED,
-  // the floodlight, the RTSP publish switch, vacuum BoostIQ and vacuum power as tile buttons. Pinned
-  // so a regenerate cannot quietly bring one back, and so removing one is a deliberate edit here
-  // rather than a side effect somewhere else.
+  // The raw settings withheld from the device entirely — no control, no Flow card. Pinned so a
+  // regenerate cannot quietly bring one back, and so removing one is a deliberate edit here rather
+  // than a side effect somewhere else. (Toggle SETTINGS kept off the tile but on the device — with
+  // their Flow cards — live in TILE_HIDDEN, asserted separately below.)
   assert.deepEqual(
     [...WITHHELD].sort(),
     [
-      'audio.audioRecording',
-      'audio.speaker',
-      'battery.recordAutoStop',
       'battery.recordDuration',
       'battery.recordInterval',
       'battery.workingMode',
-      'camera.antiTheftDetection',
       'camera.imageFlipped',
-      'doorbell.mechanicalChimeSwitch',
-      'doorbell.wdrSwitch',
       'light.colorTemp',
       'light.spotlightEnabled',
-      'locate.locating',
       'motion.aiDetectType',
-      'motion.humanOnlyAtNight',
-      'motion.loiteringDetection',
-      'motion.motionDetection',
-      'motion.testMode',
       'person_detection.personDetected',
       'ptz.panAngle',
       'ptz.rotationSpeed',
@@ -278,6 +268,42 @@ test('a setting is withheld from the tile, at both the read and the write-only p
   assert.equal(capabilities.includes('eufy_light_colortemp'), false);
   // Withholding is a decision, not a failure — it must not show up as something to go and fix.
   assert.deepEqual(skipped, []);
+});
+
+test('a tile-hidden toggle keeps its capability and binding — only its tile button goes', () => {
+  // The eleven kept off the tile but on the device, so their Flow cards still operate them. Pinned
+  // for the same reason WITHHELD is: a regenerate must not quietly move one between the two sets.
+  assert.deepEqual(
+    [...TILE_HIDDEN].sort(),
+    [
+      'audio.audioRecording',
+      'audio.speaker',
+      'battery.recordAutoStop',
+      'camera.antiTheftDetection',
+      'doorbell.mechanicalChimeSwitch',
+      'doorbell.wdrSwitch',
+      'locate.locating',
+      'motion.humanOnlyAtNight',
+      'motion.loiteringDetection',
+      'motion.motionDetection',
+      'motion.testMode',
+    ],
+  );
+
+  // The two sets are disjoint: a property is removed OR hidden, never described as both.
+  for (const key of TILE_HIDDEN) assert.ok(!WITHHELD.has(key), `${key} is in both WITHHELD and TILE_HIDDEN`);
+
+  // Unlike a withheld read, a tile-hidden one still resolves to a writable custom capability, so the
+  // device carries it and registers a write listener the Flow action rides.
+  const r = resolveRead('motion', {
+    accessor: 'motionDetection',
+    property: 'motionDetection',
+    type: 'bool',
+    writable: true,
+  })!;
+  assert.equal(r.id, 'eufy_motion_motiondetection');
+  assert.equal(r.writable, true);
+  assert.ok(isTileHidden('motion', 'motionDetection'));
 });
 
 test('a device that emits detections gets a capability for each, with no binding behind it', () => {

@@ -1,7 +1,15 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
-import { STANDARD } from '../lib/capability-map.js';
+import { STANDARD, TILE_HIDDEN, customIdFor } from '../lib/capability-map.js';
+
+/** The generated ids of the toggles kept off the tile — button becomes `null` for these. */
+const hiddenIds = new Set(
+  [...TILE_HIDDEN].map((key) => {
+    const [capability, property] = key.split('.');
+    return customIdFor(capability, property);
+  }),
+);
 
 const DIR = '.homeycompose/capabilities';
 const files = readdirSync(DIR).filter((f) => f.endsWith('.json'));
@@ -54,11 +62,13 @@ test('string capabilities are not logged to Insights', () => {
 
 test('a writable boolean is a button, and still reports its state', () => {
   // Both forms hold state — Homey's own volume_mute is a getable, setable boolean button — so
-  // choosing button over toggle costs no readback. Losing `getable` would.
+  // choosing button over toggle costs no readback. Losing `getable` would. A tile-hidden toggle is
+  // the exception: it keeps the capability (and its Flow cards) but shows no button, so `null`.
   const writableBooleans = Object.entries(defs).filter(([, d]) => d.type === 'boolean' && d.setable);
   assert.ok(writableBooleans.length > 0, 'no writable booleans generated');
   for (const [id, def] of writableBooleans) {
-    assert.equal(def.uiComponent, 'button', `${id} should render as a button`);
+    const expected = hiddenIds.has(id) ? null : 'button';
+    assert.equal(def.uiComponent, expected, `${id} should render as ${expected}`);
     assert.equal(def.getable, true, `${id} must still report its state`);
   }
 });

@@ -16,8 +16,16 @@ import { fileURLToPath } from 'node:url';
 import { CAPABILITY_MODULES } from '@mega-yfue/eufy-sdk';
 import type { Capability } from '@mega-yfue/eufy-sdk';
 import { TILE_CAPABILITIES, TILES, type Tile } from '../lib/routing.js';
-import { anyDetectionIdFor, clientActionsFor, isDetection, offeredActions, titleFor, triggerIdFor } from '../lib/flow.js';
-import type { FlowArg } from '../lib/flow.js';
+import {
+  anyDetectionIdFor,
+  clientActionsFor,
+  isDetection,
+  offeredActions,
+  titleFor,
+  toggleCapabilitiesForTile,
+  triggerIdFor,
+} from '../lib/flow.js';
+import type { FlowArg, ToggleCard } from '../lib/flow.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const check = process.argv.includes('--check');
@@ -37,9 +45,17 @@ interface ActionCard {
   args?: FlowArg[];
 }
 
+interface ConditionCard {
+  id: string;
+  title: { en: string };
+  titleFormatted?: { en: string };
+  hint?: { en: string };
+}
+
 /** A driver's whole Flow contribution. A key is omitted rather than written empty. */
 interface FlowCards {
   triggers?: TriggerCard[];
+  conditions?: ConditionCard[];
   actions?: ActionCard[];
 }
 
@@ -125,16 +141,54 @@ function actionsForTile(tile: Tile): ActionCard[] {
     ...(action.hint ? { hint: { en: action.hint } } : {}),
   }));
 
-  return [...fromCapabilities, ...fromClient].sort((a, b) => a.id.localeCompare(b.id));
+  // One SET card per writable-boolean capability, so every toggle — shown on the tile or not — can be
+  // switched from a Flow. An on/off dropdown rather than two cards keeps the surface half the size.
+  const fromToggles: ActionCard[] = toggleCapabilitiesForTile(tile).map((toggle) => toggleActionCard(toggle));
+
+  return [...fromCapabilities, ...fromClient, ...fromToggles].sort((a, b) => a.id.localeCompare(b.id));
+}
+
+/** The set-action card for one toggle capability: "Turn <name> [[on/off]]". */
+function toggleActionCard(toggle: ToggleCard): ActionCard {
+  return {
+    id: toggle.actionId,
+    title: { en: `Turn ${toggle.title} on or off` },
+    titleFormatted: { en: `Turn ${toggle.title} [[state]]` },
+    args: [
+      {
+        name: 'state',
+        type: 'dropdown',
+        title: { en: 'State' },
+        values: [
+          { id: 'on', label: { en: 'On' } },
+          { id: 'off', label: { en: 'Off' } },
+        ],
+      },
+    ],
+  };
+}
+
+/**
+ * The condition cards a tile offers — one IS card per writable-boolean capability.
+ *
+ * `!{{on|off}}` is Homey's own inversion syntax: the card reads "<name> is on" or "<name> is off" and
+ * the run listener answers the plain boolean, with Homey applying the inversion.
+ */
+function conditionsForTile(tile: Tile): ConditionCard[] {
+  return toggleCapabilitiesForTile(tile)
+    .map((toggle) => ({ id: toggle.conditionId, title: { en: `${toggle.title} is !{{on|off}}` } }))
+    .sort((a, b) => a.id.localeCompare(b.id));
 }
 
 const expected = new Map<string, string>();
 for (const tile of TILES) {
   const triggers = cardsForTile(tile);
+  const conditions = conditionsForTile(tile);
   const actions = actionsForTile(tile);
-  if (!triggers.length && !actions.length) continue;
+  if (!triggers.length && !conditions.length && !actions.length) continue;
   const cards: FlowCards = {};
   if (triggers.length) cards.triggers = triggers;
+  if (conditions.length) cards.conditions = conditions;
   if (actions.length) cards.actions = actions;
   expected.set(tile, `${JSON.stringify(cards, null, 2)}\n`);
 }
@@ -170,5 +224,8 @@ for (const tile of TILES) {
 console.log(`generated flow cards for ${expected.size} drivers`);
 for (const [tile, json] of expected) {
   const cards = JSON.parse(json) as FlowCards;
-  console.log(`  ${tile.padEnd(9)} ${cards.triggers?.length ?? 0} triggers, ${cards.actions?.length ?? 0} actions`);
+  console.log(
+    `  ${tile.padEnd(9)} ${cards.triggers?.length ?? 0} triggers, ` +
+      `${cards.conditions?.length ?? 0} conditions, ${cards.actions?.length ?? 0} actions`,
+  );
 }

@@ -5,8 +5,10 @@ import { existsSync, readFileSync } from 'node:fs';
 import { CAPABILITY_MODULES, EufyMega } from '@mega-yfue/eufy-sdk';
 import {
   ACTION_TITLES, CLIENT_ACTIONS, DETECTION_EVENTS, EVENT_TITLES, actionIdFor, anyDetectionIdFor,
-  clientActionsFor, humanise, isDetection, offeredActions, titleFor, triggerIdFor,
+  clientActionsFor, humanise, isDetection, offeredActions, titleFor, toggleCapabilitiesForTile,
+  toggleActionId, toggleConditionId, triggerIdFor,
 } from '../lib/flow.js';
+import { TILE_HIDDEN } from '../lib/capability-map.js';
 import { TILES, TILE_CAPABILITIES } from '../lib/routing.js';
 
 /** Every event any SDK capability emits. */
@@ -315,12 +317,16 @@ test('taking a snapshot is a card, on the tiles that have a camera', () => {
   }
 });
 
-test('every generated action card is one of the two tables, and nothing else', () => {
+test('every generated action card is one of the three tables, and nothing else', () => {
   for (const tile of TILES) {
     const file = `drivers/${tile}/driver.flow.compose.json`;
     if (!existsSync(file)) continue;
     const actions = (JSON.parse(readFileSync(file, 'utf8')) as { actions?: { id: string }[] }).actions ?? [];
-    const expected = [...offeredActions(tile).map((a) => a.id), ...clientActionsFor(tile).map((a) => a.id)].sort();
+    const expected = [
+      ...offeredActions(tile).map((a) => a.id),
+      ...clientActionsFor(tile).map((a) => a.id),
+      ...toggleCapabilitiesForTile(tile).map((t) => t.actionId),
+    ].sort();
     assert.deepEqual(actions.map((a) => a.id), expected, `${tile} action cards are stale`);
   }
 });
@@ -358,4 +364,80 @@ test('rotate is not offered beside them, and zoom and preset cannot be', () => {
     assert.ok(methodsIn('ptz').includes(method));
     assert.ok(!offered.has(method), `${method} cannot be offered without a stated signature`);
   }
+});
+
+// ── toggle capabilities (writable booleans) ──
+
+test('every writable-boolean toggle gets a set action and an is condition, shown or hidden alike', () => {
+  // The six shown as buttons and the settings hidden from the tile both get the same pair of cards —
+  // the whole point of the change: a hidden toggle is still fully controllable from a Flow.
+  const camera = toggleCapabilitiesForTile('camera');
+  const byId = new Map(camera.map((t) => [t.capabilityId, t]));
+  assert.ok(byId.get('eufy_camera_statusled')?.hidden === false, 'status LED is a shown button');
+  assert.ok(byId.get('eufy_camera_privacy')?.hidden === false, 'privacy is a shown button');
+  assert.ok(byId.get('eufy_motion_motiondetection')?.hidden === true, 'motion detection is hidden');
+  for (const toggle of camera) {
+    assert.equal(toggle.actionId, toggleActionId('camera', toggle.capabilityId));
+    assert.equal(toggle.conditionId, toggleConditionId('camera', toggle.capabilityId));
+  }
+});
+
+test('a withheld boolean gets no toggle card, and a standard one is left to Homey', () => {
+  const ids = new Set(toggleCapabilitiesForTile('camera').map((t) => t.capabilityId));
+  // Withheld entirely — no capability on the device, so no card.
+  assert.ok(!ids.has('eufy_camera_imageflipped'), 'a withheld boolean has no toggle card');
+  assert.ok(!ids.has('eufy_light_spotlightenabled'));
+  // `camera.enabled` maps to Homey's `onoff`, which brings its own richer cards.
+  assert.ok(!ids.has('eufy_camera_enabled'));
+});
+
+test('vacuum shows BoostIQ and power as buttons, and hides nothing else onto the tile', () => {
+  const vacuum = toggleCapabilitiesForTile('vacuum');
+  const shown = vacuum.filter((t) => !t.hidden).map((t) => t.capabilityId).sort();
+  assert.deepEqual(shown, ['eufy_suction_boostiq', 'eufy_vacuum_clean_power']);
+});
+
+test('toggle card ids are tile-namespaced, valid, and never collide with an action or trigger', () => {
+  for (const tile of TILES) {
+    const toggleIds = toggleCapabilitiesForTile(tile).flatMap((t) => [t.actionId, t.conditionId]);
+    for (const id of toggleIds) {
+      assert.match(id, /^[a-z0-9_]+$/, `${id} is not a safe id`);
+      assert.ok(id.startsWith(`eufy_${tile}_`), `${id} is not namespaced to ${tile}`);
+    }
+    assert.equal(new Set(toggleIds).size, toggleIds.length, `collision within ${tile}`);
+    const taken = new Set([
+      ...allEvents.map((e) => triggerIdFor(tile, e)),
+      anyDetectionIdFor(tile),
+      ...offeredActions(tile).map((a) => a.id),
+      ...clientActionsFor(tile).map((a) => a.id),
+    ]);
+    for (const id of toggleIds) assert.ok(!taken.has(id), `${id} collides with another card`);
+  }
+});
+
+test('the same capability on camera and doorbell gets distinct app-wide card ids', () => {
+  // Homey requires ids unique across the whole app; camera and doorbell share the audio capability.
+  const cam = toggleActionId('camera', 'eufy_audio_audiorecording');
+  const bell = toggleActionId('doorbell', 'eufy_audio_audiorecording');
+  assert.notEqual(cam, bell);
+  assert.equal(cam, 'eufy_camera_audio_audiorecording_set');
+});
+
+test('every generated condition card is a toggle condition, and nothing else', () => {
+  for (const tile of TILES) {
+    const file = `drivers/${tile}/driver.flow.compose.json`;
+    if (!existsSync(file)) continue;
+    const conditions = (JSON.parse(readFileSync(file, 'utf8')) as { conditions?: { id: string; title: { en: string } }[] })
+      .conditions ?? [];
+    const expected = toggleCapabilitiesForTile(tile).map((t) => t.conditionId).sort();
+    assert.deepEqual(conditions.map((c) => c.id).sort(), expected, `${tile} condition cards are stale`);
+    for (const card of conditions) assert.ok(card.title.en.includes('!{{on|off}}'), `${card.id} has no inversion`);
+  }
+});
+
+test('every tile-hidden toggle is reachable as a Flow card from some tile', () => {
+  // The guarantee behind hiding the button: nothing loses its only surface. Each hidden setting must
+  // still appear as a toggle card on at least one tile whose devices can carry it.
+  const reachable = new Set(TILES.flatMap((tile) => toggleCapabilitiesForTile(tile).map((t) => `${t.capability}.${t.property}`)));
+  for (const key of TILE_HIDDEN) assert.ok(reachable.has(key), `${key} is hidden but has no Flow card anywhere`);
 });

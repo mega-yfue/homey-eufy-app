@@ -278,6 +278,25 @@ export class EufyDeviceBase extends Homey.Device {
     }
   }
 
+  /**
+   * Set a writable-boolean capability from a Flow action.
+   *
+   * Goes through `triggerCapabilityListener` rather than `setCapabilityValue`, so it runs the very
+   * write listener a tile tap would (see {@link registerWriteListeners}) — one path to the device for
+   * both surfaces. A device that does not carry this capability gives the same "unavailable" sentence
+   * every other card gives, rather than a raw Homey error in the Flow editor.
+   */
+  async setToggle(capabilityId: string, on: boolean): Promise<void> {
+    if (!this.hasCapability(capabilityId)) throw new Error(this.homey.__('error.action_unavailable'));
+    await this.triggerCapabilityListener(capabilityId, on);
+  }
+
+  /** Whether a writable-boolean capability is on right now — what its Flow condition answers. */
+  isToggleOn(capabilityId: string): boolean {
+    if (!this.hasCapability(capabilityId)) throw new Error(this.homey.__('error.action_unavailable'));
+    return this.getCapabilityValue(capabilityId) === true;
+  }
+
   /** The bound capability object behind a manifest accessor (`dev.vacuumClean()`), if it is installed. */
   private boundCapability(accessor: string): Record<string, unknown> | undefined {
     const get = (this.dev as unknown as Record<string, unknown>)[accessor];

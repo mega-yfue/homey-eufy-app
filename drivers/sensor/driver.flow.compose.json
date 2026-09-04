@@ -63,5 +63,199 @@
         }
       ]
     }
+  ],
+  "conditions": [
+    {
+      "id": "eufy_sensor_battery_recordautostop_is",
+      "title": {
+        "en": "Record Auto Stop is !{{on|off}}"
+      }
+    },
+    {
+      "id": "eufy_sensor_motion_humanonlyatnight_is",
+      "title": {
+        "en": "Human Only At Night is !{{on|off}}"
+      }
+    },
+    {
+      "id": "eufy_sensor_motion_loiteringdetection_is",
+      "title": {
+        "en": "Loitering Detection is !{{on|off}}"
+      }
+    },
+    {
+      "id": "eufy_sensor_motion_motiondetection_is",
+      "title": {
+        "en": "Motion Detection is !{{on|off}}"
+      }
+    },
+    {
+      "id": "eufy_sensor_motion_testmode_is",
+      "title": {
+        "en": "Test Mode is !{{on|off}}"
+      }
+    }
+  ],
+  "actions": [
+    {
+      "id": "eufy_sensor_battery_recordautostop_set",
+      "title": {
+        "en": "Turn Record Auto Stop on or off"
+      },
+      "titleFormatted": {
+        "en": "Turn Record Auto Stop [[state]]"
+      },
+      "args": [
+        {
+          "name": "state",
+          "type": "dropdown",
+          "title": {
+            "en": "State"
+          },
+          "values": [
+            {
+              "id": "on",
+              "label": {
+                "en": "On"
+              }
+            },
+            {
+              "id": "off",
+              "label": {
+                "en": "Off"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_sensor_motion_humanonlyatnight_set",
+      "title": {
+        "en": "Turn Human Only At Night on or off"
+      },
+      "titleFormatted": {
+        "en": "Turn Human Only At Night [[state]]"
+      },
+      "args": [
+        {
+          "name": "state",
+          "type": "dropdown",
+          "title": {
+            "en": "State"
+          },
+          "values": [
+            {
+              "id": "on",
+              "label": {
+                "en": "On"
+              }
+            },
+            {
+              "id": "off",
+              "label": {
+                "en": "Off"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_sensor_motion_loiteringdetection_set",
+      "title": {
+        "en": "Turn Loitering Detection on or off"
+      },
+      "titleFormatted": {
+        "en": "Turn Loitering Detection [[state]]"
+      },
+      "args": [
+        {
+          "name": "state",
+          "type": "dropdown",
+          "title": {
+            "en": "State"
+          },
+          "values": [
+            {
+              "id": "on",
+              "label": {
+                "en": "On"
+              }
+            },
+            {
+              "id": "off",
+              "label": {
+                "en": "Off"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_sensor_motion_motiondetection_set",
+      "title": {
+        "en": "Turn Motion Detection on or off"
+      },
+      "titleFormatted": {
+        "en": "Turn Motion Detection [[state]]"
+      },
+      "args": [
+        {
+          "name": "state",
+          "type": "dropdown",
+          "title": {
+            "en": "State"
+          },
+          "values": [
+            {
+              "id": "on",
+              "label": {
+                "en": "On"
+              }
+            },
+            {
+              "id": "off",
+              "label": {
+                "en": "Off"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_sensor_motion_testmode_set",
+      "title": {
+        "en": "Turn Test Mode on or off"
+      },
+      "titleFormatted": {
+        "en": "Turn Test Mode [[state]]"
+      },
+      "args": [
+        {
+          "name": "state",
+          "type": "dropdown",
+          "title": {
+            "en": "State"
+          },
+          "values": [
+            {
+              "id": "on",
+              "label": {
+                "en": "On"
+              }
+            },
+            {
+              "id": "off",
+              "label": {
+                "en": "Off"
+              }
+            }
+          ]
+        }
+      ]
+    }
   ]
 }

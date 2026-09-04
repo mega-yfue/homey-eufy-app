@@ -7,7 +7,65 @@
       }
     }
   ],
+  "conditions": [
+    {
+      "id": "eufy_vacuum_battery_recordautostop_is",
+      "title": {
+        "en": "Record Auto Stop is !{{on|off}}"
+      }
+    },
+    {
+      "id": "eufy_vacuum_locate_locating_is",
+      "title": {
+        "en": "Locating is !{{on|off}}"
+      }
+    },
+    {
+      "id": "eufy_vacuum_suction_boostiq_is",
+      "title": {
+        "en": "Boost IQ is !{{on|off}}"
+      }
+    },
+    {
+      "id": "eufy_vacuum_vacuum_clean_power_is",
+      "title": {
+        "en": "Power is !{{on|off}}"
+      }
+    }
+  ],
   "actions": [
+    {
+      "id": "eufy_vacuum_battery_recordautostop_set",
+      "title": {
+        "en": "Turn Record Auto Stop on or off"
+      },
+      "titleFormatted": {
+        "en": "Turn Record Auto Stop [[state]]"
+      },
+      "args": [
+        {
+          "name": "state",
+          "type": "dropdown",
+          "title": {
+            "en": "State"
+          },
+          "values": [
+            {
+              "id": "on",
+              "label": {
+                "en": "On"
+              }
+            },
+            {
+              "id": "off",
+              "label": {
+                "en": "Off"
+              }
+            }
+          ]
+        }
+      ]
+    },
     {
       "id": "eufy_vacuum_locate",
       "title": {
@@ -27,10 +85,106 @@
       ]
     },
     {
+      "id": "eufy_vacuum_locate_locating_set",
+      "title": {
+        "en": "Turn Locating on or off"
+      },
+      "titleFormatted": {
+        "en": "Turn Locating [[state]]"
+      },
+      "args": [
+        {
+          "name": "state",
+          "type": "dropdown",
+          "title": {
+            "en": "State"
+          },
+          "values": [
+            {
+              "id": "on",
+              "label": {
+                "en": "On"
+              }
+            },
+            {
+              "id": "off",
+              "label": {
+                "en": "Off"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "eufy_vacuum_resume_cleaning",
       "title": {
         "en": "Resume cleaning"
       }
+    },
+    {
+      "id": "eufy_vacuum_suction_boostiq_set",
+      "title": {
+        "en": "Turn Boost IQ on or off"
+      },
+      "titleFormatted": {
+        "en": "Turn Boost IQ [[state]]"
+      },
+      "args": [
+        {
+          "name": "state",
+          "type": "dropdown",
+          "title": {
+            "en": "State"
+          },
+          "values": [
+            {
+              "id": "on",
+              "label": {
+                "en": "On"
+              }
+            },
+            {
+              "id": "off",
+              "label": {
+                "en": "Off"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_vacuum_vacuum_clean_power_set",
+      "title": {
+        "en": "Turn Power on or off"
+      },
+      "titleFormatted": {
+        "en": "Turn Power [[state]]"
+      },
+      "args": [
+        {
+          "name": "state",
+          "type": "dropdown",
+          "title": {
+            "en": "State"
+          },
+          "values": [
+            {
+              "id": "on",
+              "label": {
+                "en": "On"
+              }
+            },
+            {
+              "id": "off",
+              "label": {
+                "en": "Off"
+              }
+            }
+          ]
+        }
+      ]
     }
   ]
 }

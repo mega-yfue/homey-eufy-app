@@ -38,39 +38,17 @@ import { DETECTION_CAPABILITIES } from '../lib/detection.js';
 import {
   STANDARD,
   customIdFor,
+  isTileHidden,
   narrowsWrite,
   shapeOf,
   writeOnlyMembers,
   type Read,
 } from '../lib/capability-map.js';
+import { CAPABILITY_TITLES, titleOf } from '../lib/titles.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = join(ROOT, '.homeycompose', 'capabilities');
 const check = process.argv.includes('--check');
-
-/**
- * Titles the property's own name does not give.
- *
- * Keyed by the generated capability id, and used sparingly: the derived name is right for almost
- * everything, and the SDK's `description` must never become a title — those are protocol
- * documentation carrying wire ids and model codes. These are the cases where the derived name is
- * ambiguous ON THE TILE it appears: a camera's spotlight controls sit next to the camera's own on/off
- * and brightness means nothing without saying whose.
- */
-const TITLES: Readonly<Record<string, string>> = {
-  eufy_light_light: 'Spotlight',
-  eufy_light_brightness: 'Spotlight brightness',
-};
-
-/** `nightVision` → `Night Vision`; `rssi` → `RSSI`. */
-function titleOf(name: string): string {
-  const initialisms: Record<string, string> = { rssi: 'RSSI', ai: 'AI', led: 'LED', sd: 'SD', wdr: 'WDR', iq: 'IQ', pir: 'PIR' };
-  return name
-    .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
-    .split(/[\s_]+/)
-    .map((w) => initialisms[w.toLowerCase()] ?? w.charAt(0).toUpperCase() + w.slice(1))
-    .join(' ');
-}
 
 /** Homey `units` wants a translation object; the SDK gives a bare string. */
 function unitsOf(spec: PropertySpec): { en: string } | undefined {
@@ -128,7 +106,9 @@ function definitionFor(capability: string, spec: PropertySpec): CapabilityDefini
     title: { en: titleOf(spec.name) },
     getable: true,
     setable: writable,
-    uiComponent: shape.uiComponent,
+    // A tile-hidden toggle keeps its capability but shows no button: the control it stands for is a
+    // setting, reached from a Flow card rather than the tile. `null` is Homey's "no UI component".
+    uiComponent: isTileHidden(capability, spec.name) ? null : shape.uiComponent,
     insights: shape.insights && shape.type !== 'string',
   };
 
@@ -146,9 +126,9 @@ function definitionFor(capability: string, spec: PropertySpec): CapabilityDefini
   return def;
 }
 
-/** Apply a {@link TITLES} override, if this id has one. */
+/** Apply a {@link CAPABILITY_TITLES} override, if this id has one. */
 function titled(id: string, def: CapabilityDefinition): CapabilityDefinition {
-  const override = TITLES[id];
+  const override = CAPABILITY_TITLES[id];
   return override ? { ...def, title: { en: override } } : def;
 }
 

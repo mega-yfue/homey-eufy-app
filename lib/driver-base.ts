@@ -25,7 +25,7 @@
 import Homey from 'homey';
 import type { Device as EufyDevice, DeviceManifest } from '@mega-yfue/eufy-sdk';
 import { AuthState, nextPairView } from './session.js';
-import { clientActionsFor, offeredActions } from './flow.js';
+import { clientActionsFor, offeredActions, toggleCapabilitiesForTile } from './flow.js';
 import { fetchRegions, normaliseCountry } from './region.js';
 import type { Tile } from './routing.js';
 import type { EufyDeviceBase } from './device-base.js';
@@ -88,6 +88,21 @@ export class EufyDriverBase extends Homey.Driver {
     }
     // Operations that are not capabilities — see `CLIENT_ACTIONS`.
     for (const action of clientActionsFor(tile)) bind(action.id, (device) => device.runClientAction(action.method));
+
+    // Writable-boolean capabilities: a SET action and an IS condition each, so every toggle — the six
+    // shown as tile buttons and the settings hidden from the tile alike — is reachable from a Flow.
+    // The action rides the capability's own write listener (via `triggerCapabilityListener`), so there
+    // is no second code path to the device; the condition reads the value back.
+    for (const toggle of toggleCapabilitiesForTile(tile)) {
+      bind(toggle.actionId, (device, values) => device.setToggle(toggle.capabilityId, values.state === 'on'));
+      try {
+        this.homey.flow
+          .getConditionCard(toggle.conditionId)
+          .registerRunListener(async ({ device }: { device: EufyDeviceBase }) => device.isToggleOn(toggle.capabilityId));
+      } catch (err) {
+        this.error(`no flow condition "${toggle.conditionId}" — run \`npm run gen:flow\``, err);
+      }
+    }
   }
 
   override async onPair(session: PairSession): Promise<void> {

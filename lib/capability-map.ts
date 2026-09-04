@@ -360,14 +360,32 @@ export const WITHHELD: ReadonlySet<string> = new Set([
   'ptz.panAngle',
   'ptz.tiltAngle',
   'ptz.rotationSpeed',
+]);
 
-  // Toggle-buttons that are settings, not room controls. A writable bool renders as a tile button
-  // (see `shapeOf`), and the device offers many: recording toggles, detection sub-switches, chime and
-  // WDR options, the locate beep. Left on the tile they read as a control panel of switches someone
-  // configures once in the eufy app and never touches from Homey. Only six on-device controls earn a
-  // button — camera privacy, status LED, the floodlight, the RTSP publish switch, vacuum BoostIQ and
-  // vacuum power — and every other custom toggle is withheld. Still in the SDK; a Flow card can expose
-  // one where a caller asks. Removing an entry is how a button comes back.
+/** Whether this property is withheld from the tile. See {@link WITHHELD}. */
+export function isWithheld(capability: string, property: string): boolean {
+  return WITHHELD.has(`${capability}.${property}`);
+}
+
+/**
+ * Toggle-settings kept OFF the tile, but kept on the device.
+ *
+ * A fourth rule, between "generate a control" and "withhold entirely". A writable boolean renders as
+ * a tile button (see {@link shapeOf}), and the device offers many that are settings rather than the
+ * controls someone reaches for standing in the room: recording toggles, detection sub-switches, the
+ * doorbell chime and WDR options, the locate beep. A wall of them reads as a control panel of
+ * switches configured once in the eufy app and never touched from Homey.
+ *
+ * So they are hidden from the TILE — the generator renders them `uiComponent: null` — but the
+ * capability stays on the device, setable and readable, which is what keeps them controllable from
+ * FLOW. Six on-device controls earn a button and are deliberately NOT here (camera privacy, status
+ * LED, the floodlight, the RTSP publish switch, vacuum BoostIQ and vacuum power); every other custom
+ * toggle is.
+ *
+ * The difference from {@link WITHHELD}: a withheld property leaves the device entirely (no control,
+ * no Flow card); a tile-hidden one keeps its capability and its Flow cards, and only loses the button.
+ */
+export const TILE_HIDDEN: ReadonlySet<string> = new Set([
   'audio.audioRecording',
   'audio.speaker',
   'battery.recordAutoStop',
@@ -381,9 +399,9 @@ export const WITHHELD: ReadonlySet<string> = new Set([
   'motion.testMode',
 ]);
 
-/** Whether this property is withheld from the tile. See {@link WITHHELD}. */
-export function isWithheld(capability: string, property: string): boolean {
-  return WITHHELD.has(`${capability}.${property}`);
+/** Whether this property is kept off the tile but on the device. See {@link TILE_HIDDEN}. */
+export function isTileHidden(capability: string, property: string): boolean {
+  return TILE_HIDDEN.has(`${capability}.${property}`);
 }
 
 /** How a property with no standard equivalent is rendered as a custom capability. */

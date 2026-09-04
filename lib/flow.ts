@@ -14,6 +14,8 @@
  */
 import { CAPABILITY_MODULES } from '@mega-yfue/eufy-sdk';
 import { TILE_CAPABILITIES, type Tile } from './routing.js';
+import { STANDARD, customIdFor, isTileHidden, isWithheld, writeOnlyMembers } from './capability-map.js';
+import { titleForCapability } from './titles.js';
 
 /** `personDetected` → `person_detected` — an SDK name as a Homey identifier. */
 function snake(name: string): string {
@@ -374,4 +376,101 @@ export const CLIENT_ACTIONS: readonly ClientAction[] = [
 /** The client operations one tile offers. */
 export function clientActionsFor(tile: Tile): ClientAction[] {
   return CLIENT_ACTIONS.filter((a) => a.tiles.includes(tile));
+}
+
+// ── toggle capabilities (writable booleans) ──
+
+/**
+ * A writable-boolean custom capability, offered as Flow cards.
+ *
+ * These are the switches the device reports as settings — status LED, motion detection, the RTSP
+ * publish switch, and the rest. Whether the tile shows a button for one (`hidden === false`) or keeps
+ * it off the tile (`hidden === true`, see `TILE_HIDDEN`), the same pair of Flow cards operates it: a
+ * SET action and an IS condition. Both ride the capability itself — the action sets its value, which
+ * runs the write listener the device already registered; the condition reads it back — so there is no
+ * second SDK binding to keep in step, only the capability that is there either way.
+ */
+export interface ToggleCard {
+  /** The custom capability id this operates (`eufy_camera_statusled`). */
+  capabilityId: string;
+  /** The SDK capability and property behind it. */
+  capability: string;
+  property: string;
+  /** The human name, shared with the capability's own tile title. */
+  title: string;
+  /** Whether the tile hides the button, so the card is the control's only surface. */
+  hidden: boolean;
+  /** The set-action card's id. */
+  actionId: string;
+  /** The is-condition card's id. */
+  conditionId: string;
+}
+
+/**
+ * Toggle card ids, namespaced by tile.
+ *
+ * A capability is app-global, but a Flow card must be unique across the WHOLE app, and camera and
+ * doorbell share the same capabilities — so a card keyed by capability alone collides between them.
+ * The tile prefix is the same fix the trigger and action cards already use (`eufy_<tile>_…`); the
+ * `eufy_` on the capability id is dropped so the prefix does not double.
+ */
+export function toggleActionId(tile: Tile, capabilityId: string): string {
+  return `eufy_${tile}_${capabilityId.slice('eufy_'.length)}_set`;
+}
+
+/** {@link toggleActionId} for the condition card. */
+export function toggleConditionId(tile: Tile, capabilityId: string): string {
+  return `eufy_${tile}_${capabilityId.slice('eufy_'.length)}_is`;
+}
+
+/** A capability's writable-boolean properties, the ones a toggle card is built from. */
+function writableBooleansOf(capability: string): string[] {
+  const module = (
+    CAPABILITY_MODULES as Readonly<Record<string, { properties?: readonly { name: string; type: string; writable?: boolean }[] }>>
+  )[capability];
+  const out: string[] = [];
+  // Properties with a getter.
+  for (const spec of module?.properties ?? []) {
+    if (spec.type !== 'bool' || !spec.writable) continue;
+    if (isWithheld(capability, spec.name)) continue;
+    // A boolean that maps to a STANDARD Homey capability (`onoff`, `locked`, `volume_mute`) is left to
+    // Homey's own richer, translated cards — ours beside them would be duplicates.
+    const std = STANDARD[`${capability}.${spec.name}`];
+    if (std && !std.alsoCustom) continue;
+    out.push(spec.name);
+  }
+  // Write-only members have no getter, so they are absent from `properties` and need their own pass.
+  for (const wo of writeOnlyMembers(capability)) {
+    if (wo.read.type !== 'bool' || isWithheld(wo.capability, wo.member)) continue;
+    out.push(wo.member);
+  }
+  return out;
+}
+
+/**
+ * Every toggle card a tile offers, ordered by capability id so the generated file has a stable diff.
+ *
+ * Both the tile's shown buttons and its hidden settings are here — the card set is the same for both;
+ * only the tile button differs. Deduplicated by capability id, since a tile lists each capability once.
+ */
+export function toggleCapabilitiesForTile(tile: Tile): ToggleCard[] {
+  const out: ToggleCard[] = [];
+  const seen = new Set<string>();
+  for (const capability of TILE_CAPABILITIES[tile]) {
+    for (const property of writableBooleansOf(capability)) {
+      const capabilityId = customIdFor(capability, property);
+      if (seen.has(capabilityId)) continue;
+      seen.add(capabilityId);
+      out.push({
+        capabilityId,
+        capability,
+        property,
+        title: titleForCapability(capabilityId, property),
+        hidden: isTileHidden(capability, property),
+        actionId: toggleActionId(tile, capabilityId),
+        conditionId: toggleConditionId(tile, capabilityId),
+      });
+    }
+  }
+  return out.sort((a, b) => a.capabilityId.localeCompare(b.capabilityId));
 }
