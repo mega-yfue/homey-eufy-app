@@ -8,13 +8,14 @@
  */
 
 import Homey from 'homey';
-import type { Device as EufyDevice } from '@mega-yfue/eufy-sdk';
+import { CapabilityNotSupportedError, unreflectedMembers, type Device as EufyDevice } from '@mega-yfue/eufy-sdk';
 import { actionArguments, capabilitiesFor, capabilityDiff, resolveAction, type Binding } from './capability-map.js';
 import { reachability, silenceReason } from './availability.js';
 import { AlarmLatch, DEFAULT_CLEAR_SECONDS, DETECTION_ALARM_IDS, clearSecondsFrom } from './detection.js';
 import { personClaimFrom, type PersonClaim } from './faces.js';
 import { anyDetectionIdFor, isDetection, triggerIdFor, type ClientAction } from './flow.js';
 import { lockedFromEvent } from './lock.js';
+import { runGuarded } from './op-guard.js';
 import { withTimeout } from './with-timeout.js';
 import type { EufyApp } from '../app.js';
 
@@ -89,6 +90,7 @@ export class EufyDeviceBase extends Homey.Device {
     const manifest = this.dev.describe();
     const { capabilities, bindings, skipped } = capabilitiesFor(manifest);
     this.bindings = bindings;
+    this.markUnreflected(manifest);
 
     if (skipped.length) this.log('unrenderable properties skipped:', skipped.join(', '));
 
@@ -140,9 +142,11 @@ export class EufyDeviceBase extends Homey.Device {
         this.log(`write ${id} → ${binding.capability}.${binding.property} =`, outgoing);
         const eufy = this.eufyApp.client;
         if (!eufy) throw new Error(this.homey.__('error.not_signed_in'));
-        await this.bounded(
-          eufy.setProperty(this.sn, binding.property, outgoing as boolean | number | string),
-          `set ${binding.property}`,
+        await this.guardOp(`set:${binding.capability}.${binding.property}`, () =>
+          this.bounded(
+            eufy.setProperty(this.sn, binding.property, outgoing as boolean | number | string),
+            `set ${binding.property}`,
+          ),
         );
       });
     }
@@ -206,6 +210,11 @@ export class EufyDeviceBase extends Homey.Device {
         );
       }
     }
+
+    // A read the SDK says disagrees with its own setter is not published: acting on it would flip the
+    // control back to a value the device does not really hold. The write still works, so the displayed
+    // state stays the last write — see `markUnreflected`.
+    if (this.unreflected?.has(`${binding.capability}.${binding.property}`)) return;
 
     const value = binding.read ? binding.read(raw as never) : raw;
     if (value === undefined) return;
@@ -286,9 +295,11 @@ export class EufyDeviceBase extends Homey.Device {
 
     const repeats = Math.min(50, Math.max(1, Math.round(Number(times) || 1)));
     this.log(`action ${capability}.${method}(${args.map((a) => JSON.stringify(a)).join(', ')})${repeats > 1 ? ` ×${repeats}` : ''}`);
-    for (let i = 0; i < repeats; i++) {
-      await this.bounded((fn as (...a: unknown[]) => Promise<void>).apply(bound, args), `${capability}.${method}`);
-    }
+    await this.guardOp(`${capability}.${method}`, async () => {
+      for (let i = 0; i < repeats; i++) {
+        await this.bounded((fn as (...a: unknown[]) => Promise<void>).apply(bound, args), `${capability}.${method}`);
+      }
+    });
     // The device answers on its realtime wire, not to the command, so nothing has moved yet. Refresh
     // anyway: it costs one property read, and it is what picks up a state that landed while we waited.
     await this.refresh();
@@ -349,6 +360,51 @@ export class EufyDeviceBase extends Homey.Device {
       { setTimeout: (fn, ms) => this.homey.setTimeout(fn, ms), clearTimeout: (h) => this.homey.clearTimeout(h as never) },
       () => this.log(`operation timed out after ${OPERATION_TIMEOUT_MS}ms: ${label}`),
     );
+  }
+
+  /**
+   * Properties whose READ silently disagrees with their own setter on this device — see the SDK's
+   * `unreflectedMembers`. The write still works; the read is the thing not to trust (a camera turned
+   * off via the privacy-envelope wire still reads as on). `publish` skips these, so the control shows
+   * the last write rather than a value that contradicts it.
+   *
+   * Computed from the LIVE bound object, because whether a member reflects its setter is a per-family
+   * fact the manifest alone does not carry.
+   */
+  private unreflected?: Set<string>;
+
+  private markUnreflected(manifest: { details?: readonly { capability: string; accessor?: string }[] }): void {
+    const set = new Set<string>();
+    for (const detail of manifest.details ?? []) {
+      const bound = detail.accessor ? this.boundCapability(detail.accessor) : undefined;
+      if (!bound) continue;
+      for (const member of unreflectedMembers(bound)) set.add(`${detail.capability}.${member}`);
+    }
+    if (set.size) this.log('reads that disagree with their setter (not trusted):', [...set].join(', '));
+    this.unreflected = set;
+  }
+
+  /** Operations the device has said it does not support — asked once, then never again. */
+  private blockedOps?: Set<string>;
+
+  /**
+   * Run an SDK operation once the device has not already refused it, latching a refusal so it is not
+   * asked again.
+   *
+   * `CapabilityNotSupportedError` is the SDK saying "this unit cannot do this" — a fact, not a moment,
+   * so re-asking only produces the same throw and, on a Flow that fires often, a stream of them. The
+   * op is recorded and every later attempt fails fast with the same sentence every unavailable action
+   * gives, without touching the device.
+   */
+  private guardOp<T>(key: string, run: () => Promise<T>): Promise<T> {
+    return runGuarded({
+      key,
+      blocked: (this.blockedOps ??= new Set()),
+      run,
+      isUnsupported: (err) => err instanceof CapabilityNotSupportedError,
+      unsupportedError: () => new Error(this.homey.__('error.action_unavailable')),
+      log: (message, err) => (err === undefined ? this.log(message) : this.log(message, err)),
+    });
   }
 
   /** The bound capability object behind a manifest accessor (`dev.vacuumClean()`), if it is installed. */
