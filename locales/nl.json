@@ -12,7 +12,8 @@
     "not_signed_in": "Niet ingelogd bij eufy. Repareer dit apparaat om opnieuw in te loggen.",
     "sign_in_failed": "Inloggen bij eufy is mislukt. Controleer je e-mailadres, wachtwoord en of het land klopt met waar het account is geregistreerd.",
     "unreachable": "Dit apparaat is niet bereikbaar.",
-    "action_unavailable": "Dit apparaat ondersteunt die actie niet."
+    "action_unavailable": "Dit apparaat ondersteunt die actie niet.",
+    "device_timeout": "Het apparaat reageerde niet op tijd."
   },
   "settings": {
     "intro": "Deze instellingen gelden voor al je eufy-apparaten, omdat de app één verbinding en één mediaserver voor alles gebruikt.",

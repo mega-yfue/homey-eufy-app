@@ -12,7 +12,8 @@
     "not_signed_in": "Non hai effettuato l'accesso a eufy. Ripara questo dispositivo per accedere di nuovo.",
     "sign_in_failed": "Accesso a eufy non riuscito. Controlla e-mail, password e che il paese corrisponda all'account.",
     "unreachable": "Impossibile raggiungere questo dispositivo.",
-    "action_unavailable": "Questo dispositivo non supporta questa azione."
+    "action_unavailable": "Questo dispositivo non supporta questa azione.",
+    "device_timeout": "Il dispositivo non ha risposto in tempo."
   },
   "settings": {
     "intro": "Queste impostazioni valgono per tutti i dispositivi eufy, perché l'app usa una sola connessione e un solo server multimediale.",

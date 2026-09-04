@@ -12,7 +12,8 @@
     "not_signed_in": "Nicht bei eufy angemeldet. Repariere dieses Gerät, um dich erneut anzumelden.",
     "sign_in_failed": "Anmeldung bei eufy fehlgeschlagen. Prüfe E-Mail-Adresse, Passwort und ob das Land zum Konto passt.",
     "unreachable": "Dieses Gerät war nicht erreichbar.",
-    "action_unavailable": "Dieses Gerät unterstützt diese Aktion nicht."
+    "action_unavailable": "Dieses Gerät unterstützt diese Aktion nicht.",
+    "device_timeout": "Das Gerät hat nicht rechtzeitig geantwortet."
   },
   "settings": {
     "intro": "Diese Einstellungen gelten für alle eufy-Geräte, da die App eine Verbindung und einen Medienserver für alle nutzt.",

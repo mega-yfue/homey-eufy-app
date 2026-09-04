@@ -12,7 +12,8 @@
     "not_signed_in": "Brak logowania do eufy. Napraw to urządzenie, aby zalogować się ponownie.",
     "sign_in_failed": "Nie udało się zalogować do eufy. Sprawdź adres e-mail, hasło i czy kraj zgadza się z kontem.",
     "unreachable": "Nie można połączyć się z tym urządzeniem.",
-    "action_unavailable": "To urządzenie nie obsługuje tej akcji."
+    "action_unavailable": "To urządzenie nie obsługuje tej akcji.",
+    "device_timeout": "Urządzenie nie odpowiedziało na czas."
   },
   "settings": {
     "intro": "Te ustawienia dotyczą wszystkich urządzeń eufy, bo aplikacja używa jednego połączenia i jednego serwera multimediów.",

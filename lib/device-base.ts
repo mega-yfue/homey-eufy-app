@@ -14,8 +14,18 @@ import { reachability, silenceReason } from './availability.js';
 import { AlarmLatch, DEFAULT_CLEAR_SECONDS, DETECTION_ALARM_IDS, clearSecondsFrom } from './detection.js';
 import { personClaimFrom, type PersonClaim } from './faces.js';
 import { anyDetectionIdFor, isDetection, triggerIdFor, type ClientAction } from './flow.js';
+import { withTimeout } from './with-timeout.js';
 import type { EufyApp } from '../app.js';
 
+/**
+ * How long an SDK operation may run before the app stops waiting on it.
+ *
+ * A P2P command to an offline or slow device can sit unresolved indefinitely; a Flow action or a tile
+ * tap that awaits it would hang with it. This is the app-side bound — generous, because a battery
+ * camera has to wake before it answers, but finite, so a dead device fails fast and cleanly instead of
+ * leaving a Flow spinning.
+ */
+const OPERATION_TIMEOUT_MS = 20_000;
 
 export class EufyDeviceBase extends Homey.Device {
   sn!: string;
@@ -129,7 +139,10 @@ export class EufyDeviceBase extends Homey.Device {
         this.log(`write ${id} → ${binding.capability}.${binding.property} =`, outgoing);
         const eufy = this.eufyApp.client;
         if (!eufy) throw new Error(this.homey.__('error.not_signed_in'));
-        await eufy.setProperty(this.sn, binding.property, outgoing as boolean | number | string);
+        await this.bounded(
+          eufy.setProperty(this.sn, binding.property, outgoing as boolean | number | string),
+          `set ${binding.property}`,
+        );
       });
     }
   }
@@ -272,7 +285,9 @@ export class EufyDeviceBase extends Homey.Device {
 
     const repeats = Math.min(50, Math.max(1, Math.round(Number(times) || 1)));
     this.log(`action ${capability}.${method}(${args.map((a) => JSON.stringify(a)).join(', ')})${repeats > 1 ? ` ×${repeats}` : ''}`);
-    for (let i = 0; i < repeats; i++) await (fn as (...a: unknown[]) => Promise<void>).apply(bound, args);
+    for (let i = 0; i < repeats; i++) {
+      await this.bounded((fn as (...a: unknown[]) => Promise<void>).apply(bound, args), `${capability}.${method}`);
+    }
     // The device answers on its realtime wire, not to the command, so nothing has moved yet. Refresh
     // anyway: it costs one property read, and it is what picks up a state that landed while we waited.
     await this.refresh();
@@ -293,7 +308,7 @@ export class EufyDeviceBase extends Homey.Device {
     if (!eufy) throw new Error(this.homey.__('error.not_signed_in'));
     this.log(`client action ${method}`);
     try {
-      await eufy[method](this.sn);
+      await this.bounded(eufy[method](this.sn), `client ${method}`);
     } catch (err) {
       this.error(`${method} refused`, err);
       throw new Error(this.homey.__('error.action_unavailable'));
@@ -317,6 +332,22 @@ export class EufyDeviceBase extends Homey.Device {
   isToggleOn(capabilityId: string): boolean {
     if (!this.hasCapability(capabilityId)) throw new Error(this.homey.__('error.action_unavailable'));
     return this.getCapabilityValue(capabilityId) === true;
+  }
+
+  /**
+   * Bound an SDK operation in time, so a Flow action or a tile tap cannot hang on an offline device.
+   *
+   * The racing logic lives in {@link withTimeout}, testable on its own; this supplies Homey's clock,
+   * the localized error, and a log line. See {@link OPERATION_TIMEOUT_MS}.
+   */
+  private bounded<T>(op: Promise<T>, label: string): Promise<T> {
+    return withTimeout(
+      op,
+      OPERATION_TIMEOUT_MS,
+      () => new Error(this.homey.__('error.device_timeout')),
+      { setTimeout: (fn, ms) => this.homey.setTimeout(fn, ms), clearTimeout: (h) => this.homey.clearTimeout(h as never) },
+      () => this.log(`operation timed out after ${OPERATION_TIMEOUT_MS}ms: ${label}`),
+    );
   }
 
   /** The bound capability object behind a manifest accessor (`dev.vacuumClean()`), if it is installed. */
