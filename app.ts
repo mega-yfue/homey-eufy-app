@@ -7,7 +7,7 @@
 
 import Homey from 'homey';
 import path from 'node:path';
-import { reportedRtspUrl, type EufyMega } from '@mega-yfue/eufy-sdk';
+import { type EufyMega } from '@mega-yfue/eufy-sdk';
 import { Session, AuthState, type SessionHost } from './lib/session.js';
 import { Registry } from './lib/registry.js';
 import { isCloud } from './lib/platform.js';
@@ -231,23 +231,13 @@ export class EufyApp extends Homey.App {
     const eufy = this.client;
     if (!eufy) return undefined;
     try {
-      const servingSn = eufy.deviceState(sn).stationSn || sn;
-      const devices = await eufy.getDevices();
-      const self = devices.find((d) => d.sn === sn);
-      const serving = devices.find((d) => d.sn === servingSn) ?? self;
-      const record = (self && reportedRtspUrl(self.raw)) ?? (serving && reportedRtspUrl(serving.raw)) ?? undefined;
-
-      const fresh = await eufy.reportedRtspUrl(sn);
-      if (fresh && fresh !== record) {
-        this.log('[rtsp] live P2P read produced a fresh URL (differs from the cloud record)');
-        return fresh;
-      }
-      this.log(
-        fresh
-          ? '[rtsp] reported URL matches the cloud record'
-          : '[rtsp] no live P2P URL within the window; falling back to the cloud record',
-      );
-      return fresh ?? record;
+      // The client does the whole job: a live P2P read for the freshly-generated credentials, then a
+      // read-through per-device record fetch as the fallback. That is stricter than mining the roster
+      // here — the roster caches the previous credential pair, which authenticates nothing — so this
+      // defers to it rather than duplicating (and coupling to) the SDK's transport-level miner.
+      const url = await eufy.reportedRtspUrl(sn);
+      this.log(url ? '[rtsp] reported RTSP URL read' : '[rtsp] no reported RTSP URL (no live read, no cloud record)');
+      return url;
     } catch {
       return undefined;
     }
