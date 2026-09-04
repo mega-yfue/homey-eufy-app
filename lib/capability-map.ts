@@ -360,6 +360,13 @@ export const WITHHELD: ReadonlySet<string> = new Set([
   'ptz.panAngle',
   'ptz.tiltAngle',
   'ptz.rotationSpeed',
+  // Privacy mode is a write-only P2P burst the SDK exposes on EVERY camera-codec device — it declares
+  // no param and reports nothing back, so there is no per-device evidence to gate it on and no way to
+  // show it "only where supported". The sibling consumer on this same SDK (homebridge-eufy-security)
+  // omits it for exactly this reason and exposes only the evidence-gated camera on/off (`onoff`), which
+  // this app keeps. Withheld to match: no button and no Flow card, rather than a control that may do
+  // nothing on cameras that do not support the burst.
+  'camera.privacy',
 ]);
 
 /** Whether this property is withheld from the tile. See {@link WITHHELD}. */
@@ -378,9 +385,9 @@ export function isWithheld(capability: string, property: string): boolean {
  *
  * So they are hidden from the TILE — the generator renders them `uiComponent: null` — but the
  * capability stays on the device, setable and readable, which is what keeps them controllable from
- * FLOW. Six on-device controls earn a button and are deliberately NOT here (camera privacy, status
- * LED, the floodlight, the RTSP publish switch, vacuum BoostIQ and vacuum power); every other custom
- * toggle is.
+ * FLOW. Five on-device controls earn a button and are deliberately NOT here (status LED, the
+ * floodlight, the RTSP publish switch, vacuum BoostIQ and vacuum power); every other custom toggle is
+ * either here or, where it cannot be gated at all, {@link WITHHELD} — see `camera.privacy`.
  *
  * The difference from {@link WITHHELD}: a withheld property leaves the device entirely (no control,
  * no Flow card); a tile-hidden one keeps its capability and its Flow cards, and only loses the button.

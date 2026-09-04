@@ -696,19 +696,6 @@
         ]
       },
       {
-        "id": "eufy_camera_camera_privacy_is",
-        "title": {
-          "en": "Privacy is !{{on|off}}"
-        },
-        "args": [
-          {
-            "type": "device",
-            "name": "device",
-            "filter": "driver_id=camera"
-          }
-        ]
-      },
-      {
         "id": "eufy_camera_camera_statusled_is",
         "title": {
           "en": "Status LED is !{{on|off}}"
@@ -842,19 +829,6 @@
         "id": "eufy_doorbell_camera_antitheftdetection_is",
         "title": {
           "en": "Anti Theft Detection is !{{on|off}}"
-        },
-        "args": [
-          {
-            "type": "device",
-            "name": "device",
-            "filter": "driver_id=doorbell"
-          }
-        ]
-      },
-      {
-        "id": "eufy_doorbell_camera_privacy_is",
-        "title": {
-          "en": "Privacy is !{{on|off}}"
         },
         "args": [
           {
@@ -1283,43 +1257,6 @@
         },
         "titleFormatted": {
           "en": "Turn Anti Theft Detection [[state]]"
-        },
-        "args": [
-          {
-            "type": "device",
-            "name": "device",
-            "filter": "driver_id=camera"
-          },
-          {
-            "name": "state",
-            "type": "dropdown",
-            "title": {
-              "en": "State"
-            },
-            "values": [
-              {
-                "id": "on",
-                "label": {
-                  "en": "On"
-                }
-              },
-              {
-                "id": "off",
-                "label": {
-                  "en": "Off"
-                }
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "id": "eufy_camera_camera_privacy_set",
-        "title": {
-          "en": "Turn Privacy on or off"
-        },
-        "titleFormatted": {
-          "en": "Turn Privacy [[state]]"
         },
         "args": [
           {
@@ -1884,43 +1821,6 @@
         },
         "titleFormatted": {
           "en": "Turn Anti Theft Detection [[state]]"
-        },
-        "args": [
-          {
-            "type": "device",
-            "name": "device",
-            "filter": "driver_id=doorbell"
-          },
-          {
-            "name": "state",
-            "type": "dropdown",
-            "title": {
-              "en": "State"
-            },
-            "values": [
-              {
-                "id": "on",
-                "label": {
-                  "en": "On"
-                }
-              },
-              {
-                "id": "off",
-                "label": {
-                  "en": "Off"
-                }
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "id": "eufy_doorbell_camera_privacy_set",
-        "title": {
-          "en": "Turn Privacy on or off"
-        },
-        "titleFormatted": {
-          "en": "Turn Privacy [[state]]"
         },
         "args": [
           {

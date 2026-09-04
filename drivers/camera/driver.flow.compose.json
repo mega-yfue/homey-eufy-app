@@ -111,12 +111,6 @@
       }
     },
     {
-      "id": "eufy_camera_camera_privacy_is",
-      "title": {
-        "en": "Privacy is !{{on|off}}"
-      }
-    },
-    {
       "id": "eufy_camera_camera_statusled_is",
       "title": {
         "en": "Status LED is !{{on|off}}"
@@ -263,38 +257,6 @@
       },
       "titleFormatted": {
         "en": "Turn Anti Theft Detection [[state]]"
-      },
-      "args": [
-        {
-          "name": "state",
-          "type": "dropdown",
-          "title": {
-            "en": "State"
-          },
-          "values": [
-            {
-              "id": "on",
-              "label": {
-                "en": "On"
-              }
-            },
-            {
-              "id": "off",
-              "label": {
-                "en": "Off"
-              }
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "eufy_camera_camera_privacy_set",
-      "title": {
-        "en": "Turn Privacy on or off"
-      },
-      "titleFormatted": {
-        "en": "Turn Privacy [[state]]"
       },
       "args": [
         {

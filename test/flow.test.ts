@@ -391,7 +391,7 @@ test('every writable-boolean toggle gets a set action and an is condition, shown
   const camera = toggleCapabilitiesForTile('camera');
   const byId = new Map(camera.map((t) => [t.capabilityId, t]));
   assert.ok(byId.get('eufy_camera_statusled')?.hidden === false, 'status LED is a shown button');
-  assert.ok(byId.get('eufy_camera_privacy')?.hidden === false, 'privacy is a shown button');
+  assert.ok(byId.get('eufy_light_light')?.hidden === false, 'the floodlight is a shown button');
   assert.ok(byId.get('eufy_motion_motiondetection')?.hidden === true, 'motion detection is hidden');
   for (const toggle of camera) {
     assert.equal(toggle.actionId, toggleActionId('camera', toggle.capabilityId));
@@ -404,6 +404,8 @@ test('a withheld boolean gets no toggle card, and a standard one is left to Home
   // Withheld entirely — no capability on the device, so no card.
   assert.ok(!ids.has('eufy_camera_imageflipped'), 'a withheld boolean has no toggle card');
   assert.ok(!ids.has('eufy_light_spotlightenabled'));
+  // Privacy is a write-only burst with no per-device support signal — withheld like the sibling plugin.
+  assert.ok(!ids.has('eufy_camera_privacy'), 'privacy has no toggle card');
   // `camera.enabled` maps to Homey's `onoff`, which brings its own richer cards.
   assert.ok(!ids.has('eufy_camera_enabled'));
 });
