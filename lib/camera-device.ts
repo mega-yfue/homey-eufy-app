@@ -385,12 +385,6 @@ export class EufyCameraDevice extends EufyDeviceBase {
     await super.onUninit();
   }
 
-  /** The URL of this camera's snapshot picture, for the dashboard widget — Homey serves the image. */
-  snapshotImageUrl(): string | undefined {
-    const image = (this.snapshotImage ?? this.eventImage) as { localUrl?: string; cloudUrl?: string } | undefined;
-    return image?.localUrl ?? image?.cloudUrl;
-  }
-
 }
 
 export default EufyCameraDevice;

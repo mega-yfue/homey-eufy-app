@@ -250,17 +250,6 @@ export class EufyApp extends Homey.App {
   }
 
   /**
-   * The URL of a camera's snapshot picture, for the dashboard widget.
-   *
-   * Homey serves the registered Snapshot/Event image itself (its `localUrl`), so there is no
-   * app-run HTTP server behind this any more — the same picture the device tile shows.
-   */
-  snapshotUrlFor(sn: string): string | undefined {
-    const device = this.registry.get(sn) as { snapshotImageUrl?: () => string | undefined } | undefined;
-    return device?.snapshotImageUrl?.();
-  }
-
-  /**
    * A numeric setting, or `undefined` where the user has not set one.
    *
    * `Number(null)` is `0`, and `Number.isFinite(0)` is true — so an UNSET Homey setting, which reads

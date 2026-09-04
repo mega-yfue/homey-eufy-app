@@ -107,19 +107,15 @@ ${place(glyph, size / 2, size / 2, size * 0.52)}
  * A widget preview: simple shapes, no text, per Homey's guidance — it is meant to suggest the shape
  * of the widget in the picker, not to be a screenshot of it.
  */
-function widgetPreview(kind: 'camera' | 'guard', dark: boolean): string {
+function widgetPreview(kind: 'guard', dark: boolean): string {
   const size = 1024;
   const bg = dark ? '#15191d' : '#f3f5f7';
   const card = dark ? '#1f262d' : '#ffffff';
   const dim = dark ? '#33404b' : '#dfe5ea';
 
-  const body =
-    kind === 'camera'
-      ? `<rect x="152" y="252" width="720" height="440" rx="36" fill="${BRAND}"/>
-         <circle cx="512" cy="452" r="96" fill="${card}" opacity="0.92"/>
-         <circle cx="512" cy="452" r="42" fill="${BRAND_DEEP}"/>
-         <rect x="152" y="606" width="720" height="86" rx="0" fill="#000000" opacity="0.22"/>`
-      : `<rect x="152" y="300" width="720" height="120" rx="24" fill="${dim}"/>
+  // `kind` is a single value today, kept as a parameter so a second widget preview reads the same way.
+  void kind;
+  const body = `<rect x="152" y="300" width="720" height="120" rx="24" fill="${dim}"/>
          <rect x="152" y="470" width="224" height="180" rx="28" fill="${dim}"/>
          <rect x="400" y="470" width="224" height="180" rx="28" fill="${dim}"/>
          <rect x="648" y="470" width="224" height="180" rx="28" fill="${BRAND}"/>`;
@@ -161,7 +157,7 @@ for (const [id, glyph] of g) {
 }
 
 // Widget previews: 1024x1024, one per theme.
-for (const kind of ['camera', 'guard'] as const) {
+for (const kind of ['guard'] as const) {
   await write(widgetPreview(kind, true), join(ROOT, 'widgets', kind, 'preview-dark.png'));
   await write(widgetPreview(kind, false), join(ROOT, 'widgets', kind, 'preview-light.png'));
   count += 2;
