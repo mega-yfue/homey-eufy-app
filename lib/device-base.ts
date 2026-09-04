@@ -14,6 +14,7 @@ import { reachability, silenceReason } from './availability.js';
 import { AlarmLatch, DEFAULT_CLEAR_SECONDS, DETECTION_ALARM_IDS, clearSecondsFrom } from './detection.js';
 import { personClaimFrom, type PersonClaim } from './faces.js';
 import { anyDetectionIdFor, isDetection, triggerIdFor, type ClientAction } from './flow.js';
+import { lockedFromEvent } from './lock.js';
 import { withTimeout } from './with-timeout.js';
 import type { EufyApp } from '../app.js';
 
@@ -383,6 +384,15 @@ export class EufyDeviceBase extends Homey.Device {
     // real percentage; on one that does not, this is the only signal there is. See lib/capability-map.ts.
     if (name === 'batteryAlert' && this.hasCapability('alarm_battery')) {
       await this.setCapabilityValue('alarm_battery', true).catch((err: unknown) => this.error('alarm_battery', err));
+    }
+    // Lock state IS the event: a smart lock reports (un)locking as a push, not a param, so this is the
+    // only place `locked` is set. The event's `eventType` says which way; an alarm/status lock event
+    // carries no direction and leaves it unchanged. See lib/lock.ts and the `locked` install.
+    if (name === 'lockState' && this.hasCapability('locked')) {
+      const locked = lockedFromEvent((event as { eventType?: unknown } | undefined)?.eventType);
+      if (locked !== undefined) {
+        await this.setCapabilityValue('locked', locked).catch((err: unknown) => this.error('locked', err));
+      }
     }
     await (this.driver as { onEufyEvent?: (d: EufyDeviceBase, e: unknown) => Promise<void> }).onEufyEvent?.(this, event);
     // An event usually means a property moved too; the SDK has already applied it to the device.

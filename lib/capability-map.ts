@@ -378,6 +378,11 @@ export const WITHHELD: ReadonlySet<string> = new Set([
   'ptz.panAngle',
   'ptz.tiltAngle',
   'ptz.rotationSpeed',
+  // The lock's own `locked` read: a `guessed` placeholder (param 1200) the SDK says announces nothing
+  // — the lock reports (un)locking as a push EVENT, not a param, so this getter is normally not even
+  // installed. Withheld so it never binds or becomes a sensor; `locked` is installed from the verbs and
+  // driven by the `lockState` event instead. See `capabilitiesFor` and lib/lock.ts.
+  'lock.locked',
   // Privacy mode is a write-only P2P burst the SDK exposes on EVERY camera-codec device — it declares
   // no param and reports nothing back, so there is no per-device evidence to gate it on and no way to
   // show it "only where supported". The sibling consumer on this same SDK (homebridge-eufy-security)
@@ -533,6 +538,11 @@ export const STANDARD: Readonly<Record<string, StandardEntry>> = {
   //     pressed as one.
   //
   // Both are still offered, as generated capabilities of their own, where a name says what they do.
+  //
+  // `lock.locked` is here ONLY so the generator does not emit a custom `eufy_lock_locked` for it: the
+  // reading itself is a `guessed` placeholder the SDK normally leaves uninstalled, so it is WITHHELD
+  // (the read path never binds it) and the real `locked` capability is installed from the lock/unlock
+  // verbs and driven by the `lockState` event instead — see `capabilitiesFor` and lib/lock.ts.
   'lock.locked': { id: 'locked', writable: true },
   'camera.enabled': { id: 'onoff', writable: true },
   'smart_light.lightPower': { id: 'onoff', writable: true },
@@ -835,6 +845,30 @@ export function capabilitiesFor(manifest: Pick<DeviceManifest, 'details'> | { de
     for (const id of alarmIdsForEvents(detail.events ?? [])) {
       if (bindings.has(id) || capabilities.includes(id)) continue;
       capabilities.push(id);
+    }
+  }
+
+  // Lock state is a pushed EVENT, not a param. The SDK leaves the `locked` read uninstalled (a guessed
+  // placeholder — see WITHHELD) and names lock()/unlock() as the writes, so `locked` cannot be resolved
+  // from a read like everything else. Install it from the verbs instead: Homey's own `locked`
+  // capability is a boolean the two verbs answer (writable via the command below), and its state is
+  // published from the `lockState` event in device-base — see lib/lock.ts.
+  if (!bindings.has('locked')) {
+    for (const detail of (manifest.details ?? []) as readonly Detail[]) {
+      if (detail.capability !== 'lock') continue;
+      const verbs = callableActions(detail);
+      if (!verbs.has('lock') || !verbs.has('unlock')) continue;
+      bindings.set('locked', {
+        id: 'locked',
+        standard: true,
+        writable: true,
+        capability: 'lock',
+        property: 'locked',
+        // A write is a verb, not a property set: true → lock, false → unlock.
+        command: (value) => (value === 'true' ? 'lock' : 'unlock'),
+      });
+      capabilities.push('locked');
+      break;
     }
   }
 

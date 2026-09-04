@@ -33,10 +33,10 @@ test('custom ids are safe Homey identifiers', () => {
 });
 
 test('the SDK decides writability, not the mapping table', () => {
-  // `locked` is modelled as writable in the table, but the SDK says this unit cannot be written.
-  // A control that silently does nothing must not reach the user.
-  const r = resolveRead('lock', read('locked', { type: 'bool', writable: false }));
-  assert.equal(r.id, 'locked');
+  // `camera.enabled` is modelled as writable in the table, but the SDK says this unit cannot be
+  // written. A control that silently does nothing must not reach the user.
+  const r = resolveRead('camera', read('enabled', { type: 'bool', writable: false }));
+  assert.equal(r.id, 'onoff');
   assert.equal(r.writable, false);
 });
 
@@ -242,6 +242,7 @@ test('a setting is withheld from the tile, at both the read and the write-only p
       'camera.privacy',
       'light.colorTemp',
       'light.spotlightEnabled',
+      'lock.locked',
       'motion.aiDetectType',
       'person_detection.personDetected',
       'ptz.panAngle',
@@ -343,6 +344,34 @@ test('a device with no battery at all gets no low-battery alarm', () => {
   assert.ok(!capabilities.includes('alarm_battery'));
 });
 
+test('a lock gets `locked` from its verbs, driven by the event, not the guessed read', () => {
+  const { capabilities, bindings } = capabilitiesFor({
+    details: [
+      {
+        capability: 'lock',
+        // The guessed `locked` read may or may not be installed; either way it must not bind.
+        reads: [{ accessor: 'locked', property: 'locked', type: 'bool', writable: true }],
+        actions: [{ name: 'lock', args: [] }, { name: 'unlock', args: [] }],
+      },
+    ],
+  } as never);
+
+  assert.ok(capabilities.includes('locked'), 'the lock verbs install the locked capability');
+  const b = bindings.get('locked')!;
+  assert.equal(b.writable, true);
+  assert.equal(b.command?.('true', undefined), 'lock', 'true → lock');
+  assert.equal(b.command?.('false', undefined), 'unlock', 'false → unlock');
+  // The read is withheld, so nothing binds it as a property (no setProperty write path).
+  assert.equal(b.property, 'locked');
+});
+
+test('a lock with no usable verbs gets no locked control', () => {
+  const { capabilities } = capabilitiesFor({
+    details: [{ capability: 'lock', reads: [], actions: [{ name: 'lock', args: [] }] }],
+  } as never);
+  assert.ok(!capabilities.includes('locked'), 'both lock and unlock are required');
+});
+
 test('a device that emits detections gets a capability for each, with no binding behind it', () => {
   const manifest = {
     details: [
@@ -371,6 +400,10 @@ test('a withheld capability keeps its definition, so a device carrying one can s
   const dir = join(dirname(fileURLToPath(import.meta.url)), '..', '.homeycompose', 'capabilities');
 
   for (const key of WITHHELD) {
+    // A withheld property that maps to a STANDARD Homey capability (`lock.locked` → `locked`) has no
+    // custom definition file to keep — Homey defines it, and the generator never emits one. The
+    // migration trap is only about the app's OWN generated capabilities.
+    if (STANDARD[key]) continue;
     const [capability, property] = key.split('.');
     const file = join(dir, `${customIdFor(capability, property)}.json`);
     assert.ok(existsSync(file), `${key} must keep its definition for devices that still carry it`);
