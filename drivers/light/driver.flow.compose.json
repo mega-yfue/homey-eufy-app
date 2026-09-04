@@ -1,0 +1,24 @@
+{
+  "actions": [
+    {
+      "id": "eufy_light_set_effect",
+      "title": {
+        "en": "Play a light effect"
+      },
+      "titleFormatted": {
+        "en": "Play light effect [[effect]]"
+      },
+      "args": [
+        {
+          "name": "effect",
+          "type": "number",
+          "title": {
+            "en": "Effect id"
+          },
+          "min": 0,
+          "step": 1
+        }
+      ]
+    }
+  ]
+}

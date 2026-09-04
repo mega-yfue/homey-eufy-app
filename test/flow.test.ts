@@ -5,7 +5,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import { CAPABILITY_MODULES, EufyMega } from '@mega-yfue/eufy-sdk';
 import {
   ACTION_TITLES, CLIENT_ACTIONS, DETECTION_EVENTS, EVENT_TITLES, actionIdFor, anyDetectionIdFor,
-  clientActionsFor, humanise, isDetection, offeredActions, titleFor, toggleCapabilitiesForTile,
+  cardEventsForTile, clientActionsFor, EFFECT_ARG_NAME, eventsOf, hasAnyDetectionCard, hasTriggerCard,
+  humanise, isDetection, offeredActions, titleFor, toggleCapabilitiesForTile,
   toggleActionId, toggleConditionId, triggerIdFor,
 } from '../lib/flow.js';
 import { TILE_HIDDEN } from '../lib/capability-map.js';
@@ -82,15 +83,20 @@ test('generated cards are well-formed and match their tile', () => {
   for (const tile of TILES) {
     const file = `drivers/${tile}/driver.flow.compose.json`;
     if (!existsSync(file)) continue;
-    const { triggers } = JSON.parse(readFileSync(file, 'utf8')) as {
-      triggers: { id: string; title: { en: string }; tokens?: { name: string }[] }[];
+    const parsed = JSON.parse(readFileSync(file, 'utf8')) as {
+      triggers?: { id: string; title: { en: string }; tokens?: { name: string }[] }[];
+      conditions?: { id: string }[];
+      actions?: { id: string }[];
     };
-    assert.ok(triggers.length > 0, `${tile} has an empty card file`);
-    for (const card of triggers) {
+    // A card file is written only when a tile has SOME card — but not every tile has triggers (the
+    // light tile has only an action), so the file being non-empty is what matters, not triggers alone.
+    const total = (parsed.triggers?.length ?? 0) + (parsed.conditions?.length ?? 0) + (parsed.actions?.length ?? 0);
+    assert.ok(total > 0, `${tile} has an empty card file`);
+    for (const card of parsed.triggers ?? []) {
       assert.ok(card.id.startsWith(`eufy_${tile}_`), `${card.id} is not namespaced to ${tile}`);
       assert.ok(card.title.en, `${card.id} has no title`);
     }
-    const generic = triggers.find((c) => c.id === anyDetectionIdFor(tile));
+    const generic = (parsed.triggers ?? []).find((c) => c.id === anyDetectionIdFor(tile));
     if (generic) assert.deepEqual(generic.tokens?.map((t) => t.name), ['type']);
   }
 });
@@ -109,6 +115,48 @@ test('the doorbell tile carries the doorbell press and the camera tile does not'
       .triggers.map((c) => c.id);
   assert.ok(read('doorbell').includes(triggerIdFor('doorbell', 'doorbellPress')));
   assert.ok(!read('camera').includes(triggerIdFor('camera', 'doorbellPress')));
+});
+
+// ── which events get a card (the runtime guard) ──
+
+test('the card-event set is exactly the events the generator wrote triggers for', () => {
+  // One source of truth for both halves: the runtime fires `cardEventsForTile`, the generator writes
+  // from it, so they cannot drift. Proven against the generated files.
+  for (const tile of TILES) {
+    const file = `drivers/${tile}/driver.flow.compose.json`;
+    const generated = existsSync(file)
+      ? ((JSON.parse(readFileSync(file, 'utf8')) as { triggers?: { id: string }[] }).triggers ?? [])
+          .map((c) => c.id)
+          .filter((id) => id !== anyDetectionIdFor(tile))
+      : [];
+    const fromEvents = cardEventsForTile(tile).map((e) => triggerIdFor(tile, e)).sort();
+    assert.deepEqual([...generated].sort(), fromEvents, `${tile} card events drift from the generated file`);
+  }
+});
+
+test('the runtime guard fires only events that have a card', () => {
+  // A camera really does emit `motion`, and it has a card; the SDK also emits `propertyChanged` and a
+  // light emits whole-state `smartLightState` — neither is a card, so firing them would throw
+  // "Invalid Flow Card ID" on every property change. The guard is what keeps that off the log.
+  assert.ok(hasTriggerCard('camera', 'motion'), 'motion has a camera card');
+  assert.ok(!hasTriggerCard('camera', 'propertyChanged'), 'propertyChanged is not a trigger card');
+  assert.ok(!hasTriggerCard('light', 'smartLightState'), 'smartLightState is a state sync, not a card');
+  // A whole-state sync `emits` is deliberately not among the events that get cards.
+  assert.ok(!cardEventsForTile('light').includes('smartLightState'));
+});
+
+test('the generic detection card is guarded per tile', () => {
+  assert.ok(hasAnyDetectionCard('camera'), 'a camera detects things');
+  assert.ok(!hasAnyDetectionCard('lock'), 'a lock detects nothing, so has no generic card');
+  // A tile with no capabilities table (should not happen) must not throw — the guard fails closed.
+  assert.equal(hasTriggerCard('camera', 'someFutureEvent'), false);
+});
+
+test('eventsOf reads a capability’s own emitted events', () => {
+  // `motion` emits `motion`; `smart_light` declares only `emits`, not the `events[].emit` that make
+  // cards, so it contributes none.
+  assert.ok(eventsOf('motion').includes('motion'));
+  assert.deepEqual(eventsOf('smart_light'), []);
 });
 
 // ── actions ──
@@ -254,8 +302,9 @@ test('an argument’s name is the key its value arrives under', () => {
           action.capability
         ]?.members?.[action.method]?.args ?? []
       ).map((a) => a.name);
-      // A stepped action's repeat count is the app's own, not an SDK method argument — exclude it.
-      const rendered = action.args.map((a) => a.name).filter((n) => n !== action.repeat);
+      // A stepped action's repeat count and an effect's raw catalog id are the app's own, not SDK
+      // method arguments — exclude both.
+      const rendered = action.args.map((a) => a.name).filter((n) => n !== action.repeat && n !== action.rawArg);
       assert.deepEqual(rendered, declared, `${action.id} renders the wrong argument names`);
     }
   }
@@ -452,6 +501,34 @@ test('every generated condition card is a toggle condition, and nothing else', (
     assert.deepEqual(conditions.map((c) => c.id).sort(), expected, `${tile} condition cards are stale`);
     for (const card of conditions) assert.ok(card.title.en.includes('!{{on|off}}'), `${card.id} has no inversion`);
   }
+});
+
+// ── light effects ──
+
+test('the light tile offers a play-effect card with its own catalog-id field', () => {
+  const effect = offeredActions('light').find((a) => a.method === 'setEffect');
+  assert.ok(effect, 'the light tile should offer setEffect');
+  assert.equal(effect!.capability, 'smart_light');
+  assert.equal(effect!.id, 'eufy_light_set_effect');
+  // The SDK publishes no argument for setEffect (its catalog exists only at runtime), so the app
+  // supplies the field itself and passes it straight to the method — marked by `rawArg`, not `repeat`.
+  assert.equal(effect!.rawArg, EFFECT_ARG_NAME, 'the effect id is a raw pass-through argument');
+  assert.equal(effect!.repeat, undefined, 'an effect is not a repeated step');
+  assert.deepEqual(effect!.args.map((a) => a.name), [EFFECT_ARG_NAME]);
+  const arg = effect!.args[0]!;
+  assert.equal(arg.type, 'number', 'a catalog id is a number field');
+  assert.equal(arg.min, 0, '0 is a legal effect id (no effect running)');
+  assert.equal(arg.max, undefined, 'the catalog size is not known here, so no upper bound');
+  assert.ok(effect!.titleFormatted?.includes(`[[${EFFECT_ARG_NAME}]]`), 'the sentence places the id');
+});
+
+test('setEffect is a verified SDK method member, and setColor is left to the colour listener', () => {
+  // setEffect is offered as a card; setColor is a method too but is wired via light_hue/light_saturation
+  // (the colour listener), not a Flow card, so it must not appear here.
+  assert.ok(methodsIn('smart_light').includes('setEffect'), 'setEffect is an SDK method');
+  const offered = offeredActions('light').map((a) => a.method);
+  assert.ok(offered.includes('setEffect'));
+  assert.ok(!offered.includes('setColor'), 'setColor has no card — it rides the colour listener');
 });
 
 test('every tile-hidden toggle is reachable as a Flow card from some tile', () => {

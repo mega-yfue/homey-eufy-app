@@ -105,6 +105,69 @@ export function titleFor(event: string): string {
   return EVENT_TITLES[event] ?? humanise(event);
 }
 
+// ── which events get a card ──
+
+/**
+ * Every event a capability emits, from the module's own inbound mappings.
+ *
+ * A capability declares the events it decodes in `events[].emit`; those, and only those, get a per-tile
+ * trigger card. The `emits` list some modules also carry (`smart_light`'s `smartLightState`) is a
+ * different thing — a whole-state sync pushed on every change, not a "when …" a Flow reaches for — and
+ * is deliberately NOT a card.
+ */
+export function eventsOf(capability: string): string[] {
+  const module = (CAPABILITY_MODULES as Readonly<Record<string, { events?: readonly { emit?: string }[] }>>)[capability];
+  const emitted = (module?.events ?? []).map((e) => e.emit).filter((e): e is string => Boolean(e));
+  return [...new Set(emitted)];
+}
+
+/**
+ * The events a tile declares a per-event trigger card for — the SDK events its capabilities emit.
+ *
+ * The single source of truth for BOTH halves of the event surface: the generator writes exactly these
+ * cards, and the runtime fires exactly these events (see {@link hasTriggerCard}). Ordered for a stable
+ * generated diff.
+ */
+export function cardEventsForTile(tile: Tile): string[] {
+  const events = new Set<string>();
+  for (const capability of TILE_CAPABILITIES[tile] ?? []) for (const e of eventsOf(capability)) events.add(e);
+  return [...events].sort();
+}
+
+interface TileTriggerCards {
+  events: ReadonlySet<string>;
+  anyDetection: boolean;
+}
+
+const tileTriggerCards = new Map<Tile, TileTriggerCards>();
+
+/** The trigger cards a tile has, memoised — the module tables do not change at runtime. */
+function triggerCardsFor(tile: Tile): TileTriggerCards {
+  let cached = tileTriggerCards.get(tile);
+  if (!cached) {
+    const events = cardEventsForTile(tile);
+    cached = { events: new Set(events), anyDetection: events.some(isDetection) };
+    tileTriggerCards.set(tile, cached);
+  }
+  return cached;
+}
+
+/**
+ * Whether a per-event trigger card was generated for this event on this tile.
+ *
+ * The guard the runtime fires behind. The SDK emits generic events too — `propertyChanged`, and a
+ * light's `smartLightState` — that have no card by design; firing one throws "Invalid Flow Card ID",
+ * which on a property that moves often is a steady stream of log noise for a card nobody declared.
+ */
+export function hasTriggerCard(tile: Tile, event: string): boolean {
+  return triggerCardsFor(tile).events.has(event);
+}
+
+/** Whether the generic "any detection" card exists for this tile — see {@link anyDetectionIdFor}. */
+export function hasAnyDetectionCard(tile: Tile): boolean {
+  return triggerCardsFor(tile).anyDetection;
+}
+
 // ── actions ──
 
 /**
@@ -147,6 +210,16 @@ export interface OfferedAction {
    * is named here rather than positioned into the call. See {@link EufyDeviceBase.runAction}.
    */
   repeat?: string;
+  /**
+   * The name of a RAW-VALUE argument the app supplies, if the card has one.
+   *
+   * For a method that takes one value the SDK deliberately does not PUBLISH — so `resolveAction` cannot
+   * position it and `runAction` refuses. `smart_light.setEffect(lightId)` is the case: its id names an
+   * entry in a runtime catalog with no static domain, so the SDK offers no argument spec (which is what
+   * keeps it off any auto-generated surface), and the app renders its own number field and passes the
+   * value straight to the method. See {@link EufyDeviceBase.runRawArg}.
+   */
+  rawArg?: string;
 }
 
 /** One Homey Flow-card argument, as it is written into `driver.flow.compose.json`. */
@@ -252,6 +325,17 @@ export const ACTION_TITLES: Readonly<Record<string, ActionCopy>> = {
   'siren.stop': { title: 'Stop the alarm' },
   'locate.locate': { title: 'Find the robot', titleFormatted: 'Find the robot: [[on]]' },
   'vacuum_clean.resumeCleaning': { title: 'Resume cleaning' },
+  // Play a gallery light-effect by its catalog id. The SDK gates the write to the confirmed effect
+  // family and takes a numeric `lightId` it does not publish an argument for — so the app carries its
+  // own number field and passes the value straight through (see `effect`). Verified on T8L02; on any
+  // other model the SDK refuses rather than send that family's captured bytes, and the card fails with
+  // the SDK's own reason. There is no name domain — the catalog exists only at runtime — so the field
+  // is the raw id a person reads off the eufy app's effect gallery.
+  'smart_light.setEffect': {
+    title: 'Play a light effect',
+    titleFormatted: 'Play light effect [[effect]]',
+    effect: true,
+  },
 };
 
 /** What a card says: its name in the picker, and its sentence form once an argument is filled in. */
@@ -264,13 +348,31 @@ export interface ActionCopy {
    * action with `repeat: 'steps'`.
    */
   stepped?: boolean;
+  /**
+   * An effect action: the SDK method takes one numeric id it does not publish an argument for. Adds the
+   * synthetic `effect` number field the `titleFormatted` places, and marks the offered action with
+   * `rawArg: 'effect'` so the runtime passes the value straight to the method. See {@link EFFECT_ARG}.
+   */
+  effect?: boolean;
 }
 
 /** The repeat-count argument a {@link ACTION_TITLES} entry marked `stepped` carries. */
 const STEPS_ARG: FlowArg = { name: 'steps', type: 'number', title: { en: 'How many steps' }, min: 1, max: 10, step: 1 };
 
+/**
+ * The catalog-id argument a {@link ACTION_TITLES} entry marked `effect` carries.
+ *
+ * A whole number the user reads off the eufy app's effect gallery — there is no name set to offer, the
+ * catalog only exists at runtime. No upper bound, since the gallery's size is not known here; `min: 0`
+ * because 0 is a legal id (the SDK reports 0 as "no effect running").
+ */
+const EFFECT_ARG: FlowArg = { name: 'effect', type: 'number', title: { en: 'Effect id' }, min: 0, step: 1 };
+
 /** The name of the repeat argument, so the generator, the runtime and a test agree on it. */
 export const REPEAT_ARG = STEPS_ARG.name;
+
+/** The name of the raw-value effect argument, so the generator, the runtime and a test agree on it. */
+export const EFFECT_ARG_NAME = EFFECT_ARG.name;
 
 /**
  * Copy for a tile that shares a capability but not its vocabulary.
@@ -331,9 +433,11 @@ export function offeredActions(tile: Tile): OfferedAction[] {
         id,
         title: copy.title,
         ...(copy.titleFormatted ? { titleFormatted: copy.titleFormatted } : {}),
-        // A stepped action appends the repeat-count argument the SDK method itself does not take.
-        args: copy.stepped ? [...methodArgs, STEPS_ARG] : methodArgs,
+        // A stepped action appends the repeat-count argument the SDK method itself does not take; an
+        // effect action supplies the whole (single) argument the SDK does not publish one for.
+        args: copy.effect ? [EFFECT_ARG] : copy.stepped ? [...methodArgs, STEPS_ARG] : methodArgs,
         ...(copy.stepped ? { repeat: REPEAT_ARG } : {}),
+        ...(copy.effect ? { rawArg: EFFECT_ARG_NAME } : {}),
       });
     }
   }

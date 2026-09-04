@@ -85,8 +85,11 @@ export class EufyDriverBase extends Homey.Driver {
 
     for (const action of offeredActions(tile)) {
       bind(action.id, (device, values) =>
-        // A stepped action (pan/tilt) repeats its one-step method by the card's `steps` count.
-        device.runAction(action.capability, action.method, values, action.repeat ? Number(values[action.repeat]) : 1),
+        // An effect action (light effects) passes its one unpublished value straight to the SDK method;
+        // a stepped action (pan/tilt) repeats its one-step method by the card's `steps` count.
+        action.rawArg
+          ? device.runRawArg(action.capability, action.method, values[action.rawArg])
+          : device.runAction(action.capability, action.method, values, action.repeat ? Number(values[action.repeat]) : 1),
       );
     }
     // Operations that are not capabilities — see `CLIENT_ACTIONS`.

@@ -2379,6 +2379,31 @@
         ]
       },
       {
+        "id": "eufy_light_set_effect",
+        "title": {
+          "en": "Play a light effect"
+        },
+        "titleFormatted": {
+          "en": "Play light effect [[effect]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=light"
+          },
+          {
+            "name": "effect",
+            "type": "number",
+            "title": {
+              "en": "Effect id"
+            },
+            "min": 0,
+            "step": 1
+          }
+        ]
+      },
+      {
         "id": "eufy_lock_battery_recordautostop_set",
         "title": {
           "en": "Turn Record Auto Stop on or off"

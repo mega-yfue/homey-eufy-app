@@ -13,11 +13,10 @@
 import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { CAPABILITY_MODULES } from '@mega-yfue/eufy-sdk';
-import type { Capability } from '@mega-yfue/eufy-sdk';
-import { TILE_CAPABILITIES, TILES, type Tile } from '../lib/routing.js';
+import { TILES, type Tile } from '../lib/routing.js';
 import {
   anyDetectionIdFor,
+  cardEventsForTile,
   clientActionsFor,
   isDetection,
   offeredActions,
@@ -59,20 +58,6 @@ interface FlowCards {
   actions?: ActionCard[];
 }
 
-/** Every event a capability emits, from the module's own inbound mappings. */
-function eventsOf(capability: Capability): string[] {
-  const module = CAPABILITY_MODULES[capability];
-  const emitted = (module?.events ?? []).map((e) => e.emit).filter((e): e is string => Boolean(e));
-  return [...new Set(emitted)];
-}
-
-/** The events a tile's devices could fire, deduplicated and ordered for a stable diff. */
-function eventsForTile(tile: Tile): string[] {
-  const events = new Set<string>();
-  for (const capability of TILE_CAPABILITIES[tile]) for (const e of eventsOf(capability)) events.add(e);
-  return [...events].sort();
-}
-
 /**
  * Tokens a specific trigger carries.
  *
@@ -98,7 +83,7 @@ const EVENT_HINTS: Readonly<Record<string, { en: string }>> = {
 };
 
 function cardsForTile(tile: Tile): TriggerCard[] {
-  const events = eventsForTile(tile);
+  const events = cardEventsForTile(tile);
   const cards: TriggerCard[] = events.map((event) => ({
     id: triggerIdFor(tile, event),
     title: { en: titleFor(event) },

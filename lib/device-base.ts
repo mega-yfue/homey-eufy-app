@@ -14,10 +14,18 @@ import { reachability, silenceReason } from './availability.js';
 import { AlarmLatch, DEFAULT_CLEAR_SECONDS, DETECTION_ALARM_IDS, clearSecondsFrom } from './detection.js';
 import { hsvToRgb } from './color.js';
 import { personClaimFrom, type PersonClaim } from './faces.js';
-import { anyDetectionIdFor, isDetection, triggerIdFor, type ClientAction } from './flow.js';
+import {
+  anyDetectionIdFor,
+  hasAnyDetectionCard,
+  hasTriggerCard,
+  isDetection,
+  triggerIdFor,
+  type ClientAction,
+} from './flow.js';
 import { lockedFromEvent } from './lock.js';
 import { runGuarded } from './op-guard.js';
 import { withTimeout } from './with-timeout.js';
+import type { Tile } from './routing.js';
 import type { EufyApp } from '../app.js';
 
 /**
@@ -204,6 +212,20 @@ export class EufyDeviceBase extends Homey.Device {
       this.bounded((fn as (...a: unknown[]) => Promise<void>).apply(bound, args), `${capability}.${method}`),
     );
     await this.refresh();
+  }
+
+  /**
+   * Run an SDK method that takes ONE numeric value the SDK does not publish an argument for — so
+   * `runAction` cannot position it — passing the card's value straight through.
+   *
+   * `smart_light.setEffect(lightId)` is the case: its id names an entry in a runtime effect catalog
+   * with no static domain, so the SDK offers no argument spec (which keeps it off any auto-generated
+   * surface) and the app supplies its own number field. The value is a catalog id, so it is coerced to
+   * a number; a device outside the SDK's confirmed effect family rejects with the SDK's own reason,
+   * which the Flow surfaces. See lib/flow.ts `EFFECT_ARG`.
+   */
+  async runRawArg(capability: string, method: string, value: unknown): Promise<void> {
+    await this.callBound(capability, method, [Number(value)]);
   }
 
   /**
@@ -512,25 +534,32 @@ export class EufyDeviceBase extends Homey.Device {
   /**
    * Fire the Flow cards for one semantic event: its own, and the generic detection card.
    *
-   * A card the driver does not declare throws on lookup rather than returning undefined, so each is
-   * attempted independently — one missing card must not swallow the other, and an event a driver was
-   * not generated for is a gap in the scope table worth seeing in the log rather than a crash.
+   * Guarded by what the generator actually produced. The SDK emits generic events beside the semantic
+   * ones — `propertyChanged`, and a light's whole-state `smartLightState` — that get no trigger card by
+   * design; firing one throws "Invalid Flow Card ID", which on a property that moves often is a steady
+   * stream of log noise for a card nobody declared. So only card-backed events reach `.trigger()` — the
+   * same `cardEventsForTile` set the generator writes from, so the two cannot drift. The lookup can
+   * still throw (a stale compose file), so each is attempted independently and errors are logged.
    */
   private async fireTriggers(event: string): Promise<void> {
+    const tile = this.driver.id as Tile;
+    const specific = hasTriggerCard(tile, event);
+    const generic = isDetection(event) && hasAnyDetectionCard(tile);
+    if (!specific && !generic) return;
+
     const fire = async (id: string, tokens: Record<string, unknown>): Promise<void> => {
       try {
         await this.homey.flow.getDeviceTriggerCard(id).trigger(this, tokens, {});
       } catch (err) {
-        this.log(`no flow card "${id}" for ${event}: ${err instanceof Error ? err.message : String(err)}`);
+        this.error(`flow card "${id}" for ${event} failed — run \`npm run gen:flow\``, err);
       }
     };
 
-    const tile = this.driver.id;
     const tokens = await this.tokensFor(event);
-    await fire(triggerIdFor(tile, event), tokens);
+    if (specific) await fire(triggerIdFor(tile, event), tokens);
     // Only `type` here: the generic card declares that and nothing else, and a token a card did not
     // declare is at best ignored and at worst a rejected trigger.
-    if (isDetection(event)) await fire(anyDetectionIdFor(tile), { type: event });
+    if (generic) await fire(anyDetectionIdFor(tile), { type: event });
   }
 
   /**
