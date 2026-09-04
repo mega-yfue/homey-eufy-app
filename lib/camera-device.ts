@@ -30,6 +30,7 @@
 
 import type { Device as EufyDevice } from '@mega-yfue/eufy-sdk';
 import { EufyDeviceBase } from './device-base.js';
+import { isDetection } from './flow.js';
 import { isCloud } from './platform.js';
 import { grabStill, redactUrl } from './rtsp.js';
 import { RtspPublication, type RtspCapability } from './rtsp-video.js';
@@ -95,6 +96,39 @@ export class EufyCameraDevice extends EufyDeviceBase {
         if (camera.snapshotStored) return camera.snapshotStored();
         throw new Error(this.homey.__('error.action_unavailable'));
       });
+    }
+  }
+
+  /**
+   * Refresh the Event image when a detection arrives.
+   *
+   * The Event image serves `snapshotStored()` — the latest push thumbnail the SDK retains — and a
+   * detection push (motion, a face, a doorbell press) is exactly when that thumbnail changes. Homey
+   * only re-reads an image when told to, so without this the Event tile keeps showing the PREVIOUS
+   * event's picture until Homey happens to redraw. A detection is also the only event that carries a
+   * fresh picture: a battery reading or a guard-mode change does not, so those are left alone.
+   *
+   * `isDetection` is the same set the generic "Anything was detected" card uses, doorbell press
+   * included. The refresh reads a retained buffer — no camera is opened — so it is cheap to do on
+   * every detection.
+   */
+  override async onEufyEvent(event: unknown): Promise<void> {
+    await super.onEufyEvent(event);
+    const name = (event as { eventName?: string } | undefined)?.eventName;
+    if (name && isDetection(name)) await this.refreshEventImage();
+  }
+
+  /** Tell Homey the Event image changed, so anything showing it re-reads the new thumbnail. */
+  private async refreshEventImage(): Promise<void> {
+    const image = this.eventImage as { update?: () => Promise<void> } | undefined;
+    if (!image?.update) return;
+    try {
+      await image.update();
+      this.log('event image refreshed on detection');
+    } catch (err) {
+      // The thumbnail may not have decoded yet, or the camera may retain none — the next detection or
+      // a tile redraw picks it up. Worth a line, not a throw.
+      this.log('event image refresh failed', err);
     }
   }
 
