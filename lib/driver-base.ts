@@ -122,9 +122,11 @@ export class EufyDriverBase extends Homey.Driver {
 
     session.setHandler('showView', async (view: string) => {
       try {
-        // Already signed in: skip straight past the country and credentials views, so adding a
-        // second device costs no sign-in. `loading` then routes on to the device list.
-        if ((view === 'country' || view === 'login_credentials') && auth.state === AuthState.Ok) {
+        // When PAIRING and already signed in, skip straight past the country and credentials views so
+        // adding a second device costs no sign-in. REPAIR never skips: it is the re-authentication path
+        // — the one place, now that the settings page holds no config, to change the account country or
+        // sign in as a different account, which only works if those views are actually shown.
+        if (mode === 'pair' && (view === 'country' || view === 'login_credentials') && auth.state === AuthState.Ok) {
           return session.showView('loading');
         }
         if (view === 'loading') return session.showView(nextPairView(auth.state, mode));
