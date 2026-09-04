@@ -98,3 +98,20 @@ From `eufy-sdk/AGENTS.md`, and they are not optional:
 - **The SDK is consumer-agnostic** — no naming Homey or its stack in that repository;
   `guard:consumer-agnostic` enforces it in CI. That is why this brief lives here and the code lands
   there.
+
+## Hardware verdict (2026-09-02): the live URL read works — RTSP is proven end to end
+
+The SDK now READS the device's live RTSP URL over P2P (`readReportedRtspUrl`: the publish switch
+`CMD_NAS_SWITCH` provokes the station to push a data frame carrying `rtsp://user:pass@host/path` with
+the credentials it currently enforces), and this app adopts it verbatim — enable the switch only if
+off, verify the DESCRIBE authenticates with the embedded pair, hand the URL to the player. Confirmed
+on a **standalone camera**: switch → live URL read → authenticated DESCRIBE → picture. The credential
+mismatch that blocked earlier attempts is gone because the app no longer sets credentials at all; it
+reads the device's own, so a NAS/NVR consuming the same stream is never disturbed.
+
+**Attached cameras on a HomeBase 3 did NOT serve**, on firmware current at the date above. This
+matches the "one attached camera at a time" caveat and a run of community reports of HB3 attached-cam
+RTSP being broken/flaky — the station's RTSP server for attached channels is the weak spot, upstream
+of anything a consumer can do. A camera whose RTSP will not serve falls back to the app's other paths
+(WebRTC, then HLS) in automatic mode; in RTSP-only mode it has no live video until the firmware is
+fixed. Re-test attached-cam RTSP after HomeBase firmware updates rather than adding workarounds.
