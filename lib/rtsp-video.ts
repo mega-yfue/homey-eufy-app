@@ -11,8 +11,8 @@
  * coexist, parallel tiles simply work; if not, the second tile's publish withdraws the first and the
  * first's URL listener reports it stopped answering.
  *
- * So this wraps the setting in the same model the HLS path already uses, where asking for the URL is
- * what starts the camera and going quiet is what stops it. {@link RtspPublication.url} publishes,
+ * So this wraps the setting in an on-demand model, where asking for the URL is what starts the camera
+ * and going quiet is what stops it. {@link RtspPublication.url} publishes,
  * waits for the device to actually serve, and hands back an address that has answered a `DESCRIBE`;
  * nothing having asked for {@link idleMs} withdraws it again. Four cameras on one HomeBase then take
  * turns instead of fighting, and none of them encodes for nobody.
@@ -115,8 +115,8 @@ export class RtspPublication {
    * The URL to play, publishing the camera if it is not already.
    *
    * `undefined` means this camera cannot be served over RTSP right now — an unreachable station, a
-   * LAN address that moved, or a path this app does not know. Every one of those is a reason for the
-   * caller to fall back to the HLS path rather than hand Homey a URL that will not play.
+   * LAN address that moved, or a path this app does not know. RTSP is the only live path, so the
+   * caller leaves the tile without live video rather than hand Homey a URL that will not play.
    */
   async url(): Promise<string | undefined> {
     this.lastRequestAt = this.opts.now();
@@ -152,8 +152,10 @@ export class RtspPublication {
       if (attempt > 1) await this.opts.wait(READY_POLL_MS);
     }
 
-    // No readable URL — the app will not invent credentials, so there is nothing safe to serve.
-    this.log('could not read the device RTSP URL (no live report and no served fallback); using HLS');
+    // No readable URL — the app will not invent credentials, so there is nothing safe to serve, and
+    // RTSP is the only live path there is. The tile simply has no live video until the camera reports
+    // one.
+    this.log('could not read the device RTSP URL (no live report and no served fallback); no live video');
     await this.release();
     return undefined;
   }

@@ -2,10 +2,10 @@
  * eufy's own RTSP server — finding the URL, and PROVING it before Homey is given it.
  *
  * A eufy camera can publish its stream over plain RTSP on the local network: the station serves it
- * for a HomeBase-attached camera, the camera itself when standalone. That is a far shorter path than
- * this app's own HLS one — the fragments never enter this process, so there is no muxer, no P2P
- * session and no rolling window of 1080p video resident on a memory-constrained Homey. Homey's player
- * pulls straight from the station.
+ * for a HomeBase-attached camera, the camera itself when standalone. It is the only live path, and a
+ * short one: the fragments never enter this process, so there is no muxer, no P2P session and no
+ * rolling window of 1080p video resident on a memory-constrained Homey. Homey's player pulls straight
+ * from the station.
  *
  * **The SDK publishes the stream but does not report its URL.** `dev.rtsp()` has `publish()`,
  * `withdraw()` and `requireAuth()`, all verified on hardware; there is no read for the address the
@@ -223,8 +223,8 @@ export function isServed(status: number | undefined): boolean {
  * Find the path this device actually serves, by asking it.
  *
  * Returns `undefined` when nothing answered — an unpublished camera, a stale LAN address, or a model
- * whose path is not in the list. Every one of those is a reason to fall back to the HLS path rather
- * than to hand Homey a URL that will not play.
+ * whose path is not in the list. Every one of those is a reason to leave the tile without live video
+ * rather than to hand Homey a URL that will not play.
  */
 export async function discoverPath(
   host: string,

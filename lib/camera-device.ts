@@ -243,11 +243,11 @@ export class EufyCameraDevice extends EufyDeviceBase {
   /**
    * Register live video, preferring eufy's own RTSP server.
    *
-   * RTSP first because it is the shorter path by a long way: Homey's player pulls straight from the
+   * RTSP is the only path, and the shorter one by a long way: Homey's player pulls straight from the
    * station, so the video never enters this process — no P2P session here, no muxer, no rolling
-   * window of 1080p fragments on a memory-constrained Homey. The HLS path is what covers everything
-   * RTSP cannot: a camera that does not report the publish switch, Homey Cloud (no LAN to reach a
-   * station on), and any camera whose address or path this app cannot confirm.
+   * window of 1080p fragments on a memory-constrained Homey. Where RTSP cannot be registered — a
+   * camera that does not report the publish switch, Homey Cloud (no LAN to reach a station on), or a
+   * camera whose address or path this app cannot confirm — the tile simply has no live video.
    *
    * ONCE per device. `connect()` runs again on every re-login and on every `reconnectDevices`, and
    * without this each pass built another video handle and registered another URL listener against the
@@ -276,7 +276,8 @@ export class EufyCameraDevice extends EufyDeviceBase {
    * while: a station serves ONE attached camera at a time, so publishing all four on connect would
    * have them silently withdraw each other, and a camera left publishing encodes continuously.
    *
-   * Returns whether it registered. `false` means the caller should fall back to HLS.
+   * Returns whether it registered. `false` means this camera gets no live video (there is no other
+   * live path).
    */
   private async setupRtspVideo(videos: ManagerVideos): Promise<boolean> {
     const rtsp = this.rtsp();
@@ -287,8 +288,9 @@ export class EufyCameraDevice extends EufyDeviceBase {
     }
     if (isCloud(this.homey)) {
       // The app runs in Athom's datacenter with no route to the customer's LAN, so a station address
-      // is unreachable by construction. HLS is served from inside the same sandbox and does work.
-      this.log('Homey Cloud has no LAN route to the station; using HLS');
+      // is unreachable by construction — and RTSP is the only live path, so a Cloud camera has no live
+      // video (snapshots, which go through the SDK, still work).
+      this.log('Homey Cloud has no LAN route to the station; no live video');
       return false;
     }
     // No proof, no memory: the accessor IS the device's own evidence (a device advertises the
@@ -314,7 +316,7 @@ export class EufyCameraDevice extends EufyDeviceBase {
       this.log("live video over eufy's own RTSP");
       return true;
     } catch (err) {
-      this.error('could not register RTSP video; falling back to HLS', err);
+      this.error('could not register RTSP video; this camera has no live video', err);
       return false;
     }
   }
