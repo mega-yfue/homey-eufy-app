@@ -11,7 +11,7 @@ import { type EufyMega } from '@mega-yfue/eufy-sdk';
 import { Session, AuthState, type SessionHost } from './lib/session.js';
 import { Registry } from './lib/registry.js';
 import { isCloud } from './lib/platform.js';
-import { FfmpegResolver } from './lib/ffmpeg.js';
+import { CANNOT_EXEC, FfmpegResolver } from './lib/ffmpeg.js';
 import { FaceRoster } from './lib/faces.js';
 import { memory, memorySuffix } from './lib/memory.js';
 import { trustedDeviceName } from './lib/identity.js';
@@ -53,10 +53,11 @@ export class EufyApp extends Homey.App {
   registry!: Registry;
   session!: Session;
   /**
-   * The `ffmpeg` this Homey can run, or `undefined` where there is none.
+   * The `ffmpeg` this Homey can run, or `undefined` where there is none (yet).
    *
    * Read by `clientOptions()` and by the camera tiles, which install the Snapshot image only when
-   * there is a binary behind it. See lib/ffmpeg.ts for why it is resolved before the first login.
+   * there is a binary behind it. Resolved before the first login, and filled in later by a download
+   * that lands after start — see lib/ffmpeg.ts for which consumers see which.
    */
   ffmpegPath?: string;
   private refreshTimer?: ReturnType<typeof setInterval>;
@@ -126,20 +127,35 @@ export class EufyApp extends Homey.App {
    * Note whether this host has an ffmpeg, once, before the client is built — the SDK copies
    * `ffmpegPath` into its command router at construction, so a binary found later cannot reach it.
    *
-   * Nothing is bundled and nothing is downloaded any more. Both were built on the assumption that
-   * Homey Pro can execute a binary, and that is measured false — the platform will not start ANY
-   * child process. Live video and in-process snapshots need no binary; only the self-hosted RTSP
-   * frame-grab does, and a self-hosted owner installs ffmpeg as a package or points the setting at
-   * one.
+   * A host with nothing runnable fetches the static build published for its OS and architecture
+   * into `/userdata` — in the background, because a download of tens of megabytes must not hold up
+   * `onInit` or the login. When it lands, the app's own RTSP frame-grab uses it at once (it reads
+   * `ffmpegPath` per call); the SDK's snapshot path picks it up at the next start. Homey Cloud
+   * fetches nothing, and a host that has already proved it will not run a downloaded binary is
+   * remembered so it does not download the same bytes on every start.
    */
   private resolveFfmpeg(): void {
-    this.ffmpegPath = new FfmpegResolver({
+    const resolver = new FfmpegResolver({
       log: (...args) => this.log(...(args as [])),
       error: (...args) => this.error(...(args as [])),
       override: String(this.homey.settings.get('ffmpegPath') ?? ''),
       cloud: isCloud(this.homey),
-    }).cached();
-    if (this.ffmpegPath) this.log('[app] ffmpeg:', this.ffmpegPath);
+      cannotExec: this.homey.settings.get(CANNOT_EXEC) === true,
+      rememberCannotExec: () => this.homey.settings.set(CANNOT_EXEC, true),
+    });
+    this.ffmpegPath = resolver.cached();
+    if (this.ffmpegPath) {
+      this.log('[app] ffmpeg:', this.ffmpegPath);
+      return;
+    }
+    resolver
+      .fetch()
+      .then((fetched) => {
+        if (!fetched) return;
+        this.ffmpegPath = fetched;
+        this.log('[app] ffmpeg fetched to', fetched, '— the SDK snapshot path uses it from the next start');
+      })
+      .catch((err: unknown) => this.error('[app] ffmpeg fetch failed', err));
   }
 
   /**

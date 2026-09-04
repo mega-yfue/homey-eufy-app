@@ -128,14 +128,25 @@ An on-demand snapshot is a video **decode**, and the app takes whichever route i
   including Homey Cloud where a spawned binary never will. It handles **H.264 Baseline only** and
   refuses anything else by name (via `lib/video-profile.ts`) rather than producing a subtly wrong
   picture; `jpeg-js` does the encode half.
-- **Self-hosted ffmpeg** (`lib/ffmpeg.ts`) — the path the owner set, else `PATH`, each proved with
-  `-version` — for streams Broadway refuses on a box where the user can `apt install ffmpeg`.
+- **An ffmpeg this host runs** (`lib/ffmpeg.ts`) — the path the owner set, else a build downloaded
+  into `/userdata/bin`, else `PATH`, each proved with `-version` — for streams Broadway refuses.
 
-**No Homey Pro can exec a binary** — measured false twice over (`execve` answers `ENOENT` even for a
-byte-perfect static build, and for Node spawning its own `process.execPath`). So bundled and downloaded
-ffmpeg are gone; the in-process decoder is the only one that exists on Homey Pro and Cloud. A camera
-whose stream Broadway refuses, on a host with no ffmpeg, has no Snapshot image — it still shows its
-last detection on the Event image. That is stated, not worked around.
+**The app fetches the ffmpeg for its own OS and architecture when it has none.** When nothing
+runnable is found, `lib/ffmpeg.ts` picks the static build published for `os.platform()`/`os.arch()`
+from a pinned `eugeneware/ffmpeg-static` release, streams it gunzipped into
+`/userdata/bin/ffmpeg-<platform>-<arch>` through a `.part` file, marks it `0755`, and proves it with
+`-version` before answering the path. `/userdata` survives app updates, so this is once per host, not
+once per release. The fetch runs in the background from `onInit`: the RTSP frame-grab reads
+`ffmpegPath` per call and uses it at once, while the SDK copies the path into its command router at
+client construction, so `snapshotLive()` sees it from the next start.
+
+**A Homey Pro that will not exec is measured, not assumed** — `execve` answers `ENOENT` even for a
+byte-perfect static build, and for Node spawning its own `process.execPath`. The download is still
+made once there (it is the only way to prove it), and the host is then remembered in the
+`ffmpegCannotExec` setting so no later start pays for the same bytes again. On such a host the
+in-process decoder is the only one that exists; a camera whose stream Broadway refuses has no Snapshot
+image — it still shows its last detection on the Event image. That is stated, not worked around.
+Homey Cloud probes and fetches nothing.
 
 ### The clean way out, if someone captures it: ask the camera
 
