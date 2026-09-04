@@ -81,9 +81,11 @@ in the middle — the app holds the SDK client itself.
 | `widgets/` | dashboard widget: guard mode (camera images use Homey's native image widget) |
 | `settings/` | read-only info about the linked eufy account |
 | `tools/gen-assets.ts` | renders every store and driver image from the driver glyphs |
+| `tools/probe-device.ts` | signs in and prints, per device, what `capabilitiesFor` makes of it — capabilities, hidden/withheld reads, and anything offered we do not render (`npm run probe:device`) |
+| `tools/probe-snapshot.ts` | signs in and reports each camera's stream profile and whether the in-process decoder can make a still (`npm run probe:snapshot`) |
 | `drivers/*` | nine tiles, each a compose file and a one-line predicate |
 
-Not built yet: Flow conditions and action cards, room-selection for vacuums. Nothing has run against real hardware.
+Not built yet: room-selection for vacuums. Real-hardware validation is partial — RTSP is proven on a standalone camera; most device types still want a pass (`npm run probe:device` is the first check).
 
 ## Moving from the old apps
 

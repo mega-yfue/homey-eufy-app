@@ -19,7 +19,9 @@
     "verify": "npm run typecheck && npm run gen:capabilities -- --check && npm run gen:flow -- --check && npm run sync:views -- --check && npm test && npm run validate:verified",
     "validate:verified": "homey app validate --level=verified",
     "gen:flow": "tsx tools/gen-flow.ts",
-    "gen:assets": "tsx tools/gen-assets.ts"
+    "gen:assets": "tsx tools/gen-assets.ts",
+    "probe:device": "tsx tools/probe-device.ts",
+    "probe:snapshot": "tsx tools/probe-snapshot.ts"
   },
   "dependencies": {
     "@mega-yfue/eufy-sdk": "file:../eufy-sdk",
