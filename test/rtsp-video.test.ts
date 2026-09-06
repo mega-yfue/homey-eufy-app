@@ -1,6 +1,27 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import { RtspPublication, splitAddress, type RtspCapability } from '../lib/rtsp-video.js';
+import type { TimeoutClock } from '../lib/with-timeout.js';
+
+/** A clock whose pending timer the test can fire by hand, so an op timeout costs no wall time. */
+function fakeClock(): TimeoutClock & { fire: () => void } {
+  let pending: (() => void) | undefined;
+  return {
+    setTimeout: (fn) => {
+      pending = fn;
+      return 1;
+    },
+    clearTimeout: () => {
+      pending = undefined;
+    },
+    fire: () => pending?.(),
+  };
+}
+
+/** A promise that never settles — an SDK command to a camera that never finishes connecting. */
+function hang<T>(): Promise<T> {
+  return new Promise<T>(() => {});
+}
 
 /** A camera whose publish switch the test can watch. */
 function fakeCamera(startPublished = false) {
@@ -34,6 +55,7 @@ function build(
     served?: (host: string, path: string, creds?: { username: string; password: string }) => number | undefined;
     idleMs?: number;
     time?: ReturnType<typeof clock>;
+    clock?: TimeoutClock;
   } = {},
 ) {
   const time = opts.time ?? clock();
@@ -44,6 +66,7 @@ function build(
     idleMs: opts.idleMs,
     now: time.now,
     wait: async () => {},
+    ...(opts.clock ? { clock: opts.clock } : {}),
     probe: async (host, path, o) =>
       // The device serves only once RTSP is published, and only its own credentials authenticate.
       cam.isPublished()
@@ -115,6 +138,62 @@ test('no readable device URL means no RTSP, and a camera we enabled is withdrawn
   // We enabled it to try; with no URL to build, we withdraw what we turned on.
   assert.equal(cam.calls.publish, 1);
   assert.equal(cam.calls.withdraw, 1);
+  assert.equal(publication.isPublished, false);
+});
+
+/** Let all pending microtasks drain, so a suspended resolve() has reached its next op bound. */
+const flush = (): Promise<void> => new Promise((r) => setTimeout(r, 0));
+
+test('a publish that never returns is timed out, and the camera we turned on is withdrawn', async () => {
+  // The overnight battery-drain bug: the device turns RTSP on, but the P2P publish command never
+  // resolves. The old code set `published`/`ownsSwitch` only after that await, so nothing ever
+  // withdrew — the camera encoded all night. Now the switch is claimed up front and the op is bounded.
+  const calls = { publish: 0, withdraw: 0 };
+  let published = false;
+  const rtsp: RtspCapability = {
+    publish() {
+      calls.publish += 1;
+      published = true; // the device DID turn on…
+      return hang(); // …but the command never resolves
+    },
+    async withdraw() {
+      calls.withdraw += 1;
+      published = false;
+    },
+  };
+  const ck = fakeClock();
+  const publication = new RtspPublication({
+    rtsp,
+    reportedUrl: async () => DEVICE_URL,
+    isPublished: () => published,
+    now: () => 1000,
+    wait: async () => {},
+    clock: ck,
+    probe: async () => 200,
+  });
+
+  const urlPromise = publication.url();
+  await flush();
+  ck.fire(); // the publish bound elapses
+  assert.equal(await urlPromise, undefined, 'a hung publish yields no URL rather than hanging forever');
+  assert.equal(calls.publish, 1);
+  assert.equal(calls.withdraw, 1, 'the switch we turned on is withdrawn even though publish never returned');
+  assert.equal(publication.isPublished, false);
+});
+
+test('a device-URL read that never returns is timed out, and the camera is withdrawn', async () => {
+  // The other hang point: the switch goes on, but the live P2P URL read never comes back. Same rule —
+  // the read is bounded, and a camera we enabled to try is turned off again rather than left encoding.
+  const cam = fakeCamera(false);
+  const ck = fakeClock();
+  const { publication } = build(cam, { reportedUrl: () => hang(), clock: ck });
+
+  const urlPromise = publication.url();
+  await flush();
+  ck.fire(); // the URL-read bound elapses
+  assert.equal(await urlPromise, undefined);
+  assert.equal(cam.calls.publish, 1, 'we enabled it to try');
+  assert.equal(cam.calls.withdraw, 1, 'a read that hangs still leaves the camera off');
   assert.equal(publication.isPublished, false);
 });
 

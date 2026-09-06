@@ -19,6 +19,7 @@
  */
 
 import { RTSP_PORT, describeStatus } from './rtsp.js';
+import { withTimeout, type TimeoutClock } from './with-timeout.js';
 
 /** The `dev.rtsp()` members this needs. All are verified writes in the SDK. */
 export interface RtspCapability {
@@ -44,11 +45,19 @@ export interface RtspPublicationOptions {
   reportedUrl?: () => Promise<string | undefined>;
   /** No request for this long withdraws the publication. Default 5 minutes. */
   idleMs?: number;
+  /**
+   * How long any single SDK operation — publish, withdraw, or the device-URL read — may run before it
+   * is abandoned. An unbounded P2P command to a camera that never finishes connecting is exactly what
+   * left a switch on all night: {@link resolve} could not complete, so it never withdrew. Default 20s.
+   */
+  opTimeoutMs?: number;
   log?: (...args: unknown[]) => void;
   /** Seams for tests. */
   probe?: typeof describeStatus;
   wait?: (ms: number) => Promise<void>;
   now?: () => number;
+  /** The timer the operation bound uses. Defaults to the process clock; Homey passes its own. */
+  clock?: TimeoutClock;
 }
 
 /**
@@ -72,7 +81,20 @@ const DEFAULT_IDLE_MS = 60_000;
 const READY_TIMEOUT_MS = 15_000;
 const READY_POLL_MS = 750;
 
+/** How long any single SDK operation may run before it is abandoned. See {@link RtspPublicationOptions.opTimeoutMs}. */
+const DEFAULT_OP_TIMEOUT_MS = 20_000;
+
 const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
+
+/** The process clock, unref'd so a pending operation bound never keeps Homey alive on its own. */
+const PROCESS_CLOCK: TimeoutClock = {
+  setTimeout: (fn, ms) => {
+    const handle = setTimeout(fn, ms);
+    (handle as { unref?: () => void }).unref?.();
+    return handle;
+  },
+  clearTimeout: (handle) => clearTimeout(handle as ReturnType<typeof setTimeout>),
+};
 
 /** `10.0.0.5` or `10.0.0.5:8554` → host and port. */
 export function splitAddress(address: string, fallbackPort = RTSP_PORT): [string, number] {
@@ -98,17 +120,40 @@ export class RtspPublication {
   private resolving?: Promise<string | undefined>;
 
   constructor(options: RtspPublicationOptions) {
+    // Spread FIRST, then apply defaults with `??`. The other order let a caller passing an explicit
+    // `idleMs: undefined` clobber the default, and `Math.floor(undefined / 3)` is NaN — a `setInterval`
+    // of NaN fires in a tight loop. Defaults have to win over an absent-but-present option.
     this.opts = {
+      ...options,
       idleMs: options.idleMs ?? DEFAULT_IDLE_MS,
+      opTimeoutMs: options.opTimeoutMs ?? DEFAULT_OP_TIMEOUT_MS,
       probe: options.probe ?? describeStatus,
       wait: options.wait ?? sleep,
       now: options.now ?? Date.now,
-      ...options,
+      clock: options.clock ?? PROCESS_CLOCK,
     };
   }
 
   private log(...args: unknown[]): void {
     this.opts.log?.('[rtsp]', ...args);
+  }
+
+  /**
+   * Bound one SDK operation in time.
+   *
+   * A P2P command to a battery camera can sit unresolved indefinitely when the device is slow to wake
+   * or never connects; awaiting it unbounded is what left a publish switch on all night. On timeout the
+   * returned promise rejects (the caller then withdraws), while the operation's own handlers stay
+   * attached so a late rejection is consumed rather than surfacing as a fatal unhandled rejection.
+   */
+  private bounded<T>(op: Promise<T>, label: string): Promise<T> {
+    return withTimeout(
+      op,
+      this.opts.opTimeoutMs,
+      () => new Error(`rtsp ${label} timed out after ${this.opts.opTimeoutMs} ms`),
+      this.opts.clock,
+      () => this.log(`${label} timed out after ${this.opts.opTimeoutMs} ms`),
+    );
   }
 
   /**
@@ -130,34 +175,48 @@ export class RtspPublication {
   }
 
   private async resolve(): Promise<string | undefined> {
-    // A URL adopted earlier that still authenticates with its OWN embedded credentials is reused.
-    if (this.adoptedUrl && (await this.servesWithOwnCreds(this.adoptedUrl))) return this.adoptedUrl;
-    this.adoptedUrl = undefined;
+    try {
+      // A URL adopted earlier that still authenticates with its OWN embedded credentials is reused.
+      if (this.adoptedUrl && (await this.servesWithOwnCreds(this.adoptedUrl))) return this.adoptedUrl;
+      this.adoptedUrl = undefined;
 
-    // Enable the publish switch if it is off — a camera that is not publishing cannot be streamed,
-    // and turning the switch on is what starts it (and, on demand, what makes the station push its
-    // URL). This NEVER writes credentials: a NAS/NVR already consuming this stream keeps its pair.
-    await this.enable();
+      // Enable the publish switch if it is off — a camera that is not publishing cannot be streamed,
+      // and turning the switch on is what starts it (and, on demand, what makes the station push its
+      // URL). This NEVER writes credentials: a NAS/NVR already consuming this stream keeps its pair.
+      await this.enable();
 
-    // Read the URL the DEVICE reports — host, path, and the credentials it currently enforces. This
-    // is the only correct source: the app does not impose credentials, it reads the device's own.
-    // The read is retried across the propagation/warm-up window.
-    for (let attempt = Math.ceil(READY_TIMEOUT_MS / READY_POLL_MS); attempt > 0; attempt--) {
-      const reported = await this.opts.reportedUrl?.();
-      if (reported && (await this.servesWithOwnCreds(reported))) {
-        this.adoptedUrl = reported;
-        this.log('serving the device-reported RTSP URL, with the credentials the device enforces');
-        return reported;
+      // Read the URL the DEVICE reports — host, path, and the credentials it currently enforces. This
+      // is the only correct source: the app does not impose credentials, it reads the device's own.
+      // The read is retried across the propagation/warm-up window, and each read is time-bounded so a
+      // P2P read that never returns cannot stall the whole resolve (which would leave the switch on).
+      for (let attempt = Math.ceil(READY_TIMEOUT_MS / READY_POLL_MS); attempt > 0; attempt--) {
+        const reported = await this.bounded(
+          this.opts.reportedUrl?.() ?? Promise.resolve(undefined),
+          'read device URL',
+        );
+        if (reported && (await this.servesWithOwnCreds(reported))) {
+          this.adoptedUrl = reported;
+          this.log('serving the device-reported RTSP URL, with the credentials the device enforces');
+          return reported;
+        }
+        if (attempt > 1) await this.opts.wait(READY_POLL_MS);
       }
-      if (attempt > 1) await this.opts.wait(READY_POLL_MS);
-    }
 
-    // No readable URL — the app will not invent credentials, so there is nothing safe to serve, and
-    // RTSP is the only live path there is. The tile simply has no live video until the camera reports
-    // one.
-    this.log('could not read the device RTSP URL (no live report and no served fallback); no live video');
-    await this.release();
-    return undefined;
+      // No readable URL — the app will not invent credentials, so there is nothing safe to serve, and
+      // RTSP is the only live path there is. The tile simply has no live video until the camera reports
+      // one.
+      this.log('could not read the device RTSP URL (no live report and no served fallback); no live video');
+      await this.release();
+      return undefined;
+    } catch (err) {
+      // Any failure — a publish or URL read that ran past its bound, or a rejected command — must still
+      // turn the camera off. This is the overnight battery-drain fix: the switch may already have gone
+      // on (or the SDK reports it on) even when the command never resolved, so nothing may withdraw it
+      // unless this does. `release` only acts on a switch this app owns.
+      this.log('could not establish RTSP; withdrawing', err);
+      await this.release();
+      return undefined;
+    }
   }
 
   /** Whether a full rtsp:// URL serves a 200 with its OWN embedded credentials. */
@@ -187,11 +246,16 @@ export class RtspPublication {
    */
   private async enable(): Promise<void> {
     if (this.published) return;
-    if (this.opts.isPublished?.() !== true) {
-      await this.opts.rtsp.publish();
-      this.ownsSwitch = true;
-    }
+    const mustPublish = this.opts.isPublished?.() !== true;
+    // Claim ownership and mark published BEFORE the write. A publish that hangs or times out may still
+    // have turned the camera on — the overnight battery-drain case — so `release` has to know there is
+    // a switch of ours to withdraw. Withdrawing one that never actually went on is harmless. The old
+    // order set these only AFTER the await, so a hung publish owned nothing and was never turned off.
     this.published = true;
+    if (mustPublish) {
+      this.ownsSwitch = true;
+      await this.bounded(this.opts.rtsp.publish(), 'publish');
+    }
     this.log(this.ownsSwitch ? 'published' : 'already published on the device; reading its URL');
   }
 
@@ -203,7 +267,7 @@ export class RtspPublication {
     if (!this.ownsSwitch) return; // the switch was already on when we attached — not ours to turn off
     this.ownsSwitch = false;
     try {
-      await this.opts.rtsp.withdraw();
+      await this.bounded(this.opts.rtsp.withdraw(), 'withdraw');
       this.log('withdrawn');
     } catch (err) {
       // Worth saying, not worth throwing: the caller is usually on its way out anyway, and the

@@ -377,6 +377,12 @@ export class EufyCameraDevice extends EufyDeviceBase {
         const v = this.dev?.getProperties()['rtspStream']?.value;
         return typeof v === 'boolean' ? v : undefined;
       },
+      // Homey's own timers, so the operation bound is cleared on app teardown and a P2P publish/read
+      // that never returns cannot leave the camera encoding — see lib/rtsp-video.ts `bounded`.
+      clock: {
+        setTimeout: (fn, ms) => this.homey.setTimeout(fn, ms),
+        clearTimeout: (handle) => this.homey.clearTimeout(handle as never),
+      },
       log: (...args) => this.log(...args),
     });
   }
