@@ -7,7 +7,7 @@ test('memory is reported where the platform answers', () => {
   const mb = rssMb();
   assert.equal(typeof mb, 'number');
   assert.ok(mb! > 0);
-  assert.match(memorySuffix(), / — memory: (container [\d/]+ MB, )?rss \d+ MB, heap \d+ MB, video \d+ MB/);
+  assert.match(memorySuffix(), / — memory: rss \d+ MB, (container [\d/]+ MB, )?heap \d+ MB, video \d+ MB/);
 });
 
 test('off-heap bytes are what the reading is for — a Buffer must move `video`', () => {
@@ -40,7 +40,7 @@ test('losing libuv RSS falls back to /proc, which is the Homey case, and never t
     assert.equal(typeof reading.externalMb, 'number');
     if (reading.rssMb !== undefined) {
       assert.ok(reading.rssMb > 0, 'the /proc fallback read a real number');
-      assert.match(memorySuffix(), / — memory: (container [\d/]+ MB, )?rss \d+ MB, heap \d+ MB, video \d+ MB/);
+      assert.match(memorySuffix(), / — memory: rss \d+ MB, (container [\d/]+ MB, )?heap \d+ MB, video \d+ MB/);
     } else {
       assert.ok(memoryUnavailable());
       assert.match(memorySuffix(), / — memory: (container [\d/]+ MB, )?heap \d+ MB, video \d+ MB/);
@@ -123,7 +123,7 @@ test('the cgroup reading is what the platform limit is enforced against, with it
     const reading = memory();
     assert.equal(reading.containerMb, 85);
     assert.equal(reading.limitMb, 120);
-    assert.match(memorySuffix(), /container 85\/120 MB/);
+    assert.match(memorySuffix(), / — memory: container 85\/120 MB, heap/, 'RSS is unreadable on this host, so the proxy leads');
   } finally {
     useMemorySources();
   }

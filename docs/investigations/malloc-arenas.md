@@ -44,12 +44,38 @@ no in-app fallback either — Node exposes no `mallopt`, and re-exec'ing `node` 
 requires `exec`, which this host refuses. The `env.json` has been removed again; the init log line
 stays, so if the platform ever starts injecting a spawn environment, the log will say so.
 
-## What to tell Athom
+## What Athom said — asked and answered (2026-09-06)
 
-`MALLOC_ARENA_MAX=2` (or jemalloc) in the app-host spawn environment is a platform-wide RSS
-reduction for every app with native-thread activity, it costs one environment variable, and apps
-demonstrably cannot set it themselves. The community thread above is independent evidence this is
-not one app's problem.
+The case was put to them: `MALLOC_ARENA_MAX=2` (or jemalloc) in the app-host spawn environment is a
+platform-wide RSS reduction for every app with native-thread activity, it costs one environment
+variable, and apps demonstrably cannot set it themselves. Two answers came back, and both are load-
+bearing for this app:
+
+- **The watchdog kills on `mem.rss`.** Visible from outside with
+  `homey api apps get-app-usage --id <app> --json`, and — in their words — *"vanuit je app process kan
+  je daar niet echt makkelijk bij"*. That is the confirmation this repo was missing: the number that
+  ends the app is RSS, and an app cannot read it from inside. It also settles what the readings in
+  `lib/memory.ts` are: RSS where a host will report it, the cgroup as a stand-in where one will not,
+  and neither is the watchdog's own figure. **`get-app-usage` is the ground truth to check a log line
+  against.**
+- **The limit will not be raised, and there is no mechanism coming.** Raising it per app is refused on
+  the obvious grounds — every developer would ask. They have floated a *permission* a developer could
+  request and a user would see at install, the way Homey API access works, so the choice for a heavy
+  app sits with the user. It is **not on the roadmap**.
+
+Nothing was said about `MALLOC_ARENA_MAX` itself, so that ask is open rather than declined.
+
+### What that means here
+
+The memory ceiling is fixed and this app has to fit under it as it stands. Every megabyte is the app's
+own problem, which makes two things follow directly:
+
+- The arena pressure is worth attacking at the source — fewer native-thread allocations — because there
+  is no headroom coming to absorb it. That is what the RTSP read change below does.
+- **The snapshot decode has to be judged against that ceiling.** A 1080p H.265 capture peaks around
+  +57 MB (`in-process-decoders.md`), and if the steady-state RSS leaves less than that, the feature
+  cannot ship as it is regardless of how correct the picture is. `get-app-usage` is how to find out,
+  and it should be read on an idle app before anyone tunes the decoder further.
 
 ## The second reproduction (2026-09-06)
 
@@ -85,13 +111,13 @@ of this run:
   the `DESCRIBE` probe (one LAN round-trip) and the P2P read happens at most three times, only for a
   camera this app has just published. A camera that reports no URL is remembered and left alone for
   five minutes instead of being re-published and re-read on every ask.
-- **`lib/memory.ts` can now see the number that kills the app.** RSS was unreadable on this host — both
-  libuv and `/proc/self/statm` failed, which is why every line above has no `rss` — so a
-  `/proc/self/status` (`VmRSS`) reader was added, and beneath it the **cgroup** counters
-  (`memory.current`/`memory.max`, and the v1 layout) with the limit alongside. "Memory Warning Limit
-  Reached" is a cgroup verdict, and the cgroup counts what V8 cannot see. `app.ts` now takes its
-  high-water from the cgroup where there is one, RSS where there is not, and only then the V8 pair —
-  so the next occurrence leaves a trail rather than a silence.
+- **`lib/memory.ts` reaches for the closest thing to the watchdog's number it can get.** RSS was
+  unreadable on this host — both libuv and `/proc/self/statm` failed, which is why every line above has
+  no `rss` — so a `/proc/self/status` (`VmRSS`) reader was added, and beneath it the **cgroup** counters
+  (`memory.current`/`memory.max`, and the v1 layout) with the limit alongside. `app.ts` takes its
+  high-water from RSS first, since that is what the watchdog reads, then the cgroup as a stand-in, then
+  the V8 pair — so the next occurrence leaves a trail rather than a silence. The cgroup figure is an
+  upper bound on RSS, not a substitute for it: it counts page cache and kernel memory too.
 
 Neither change is a fix for the arenas. They reduce the rate at which arenas are created and make the
 growth visible; if the app still dies, the log will now say what it died at and how close to the limit

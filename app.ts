@@ -114,14 +114,17 @@ export class EufyApp extends Homey.App {
    * simply not in V8's accounting — see docs/investigations/malloc-arenas.md, and the
    * `MALLOC_ARENA_MAX` reading on the init line above.
    *
-   * So the high-water follows the cgroup where there is one (which is what "limit reached" is a verdict
-   * about, and which counts what V8 cannot see), RSS where there is no cgroup, and only then falls back
-   * to the V8 pair. Every number that was readable goes in the line either way, so the one that moved
-   * is visible rather than inferred.
+   * So the high-water follows **RSS**, which Athom have confirmed is what the watchdog kills on, then
+   * the cgroup as a stand-in for a host that will not report RSS from inside its own process (this one),
+   * and only then the V8 pair. Every number that was readable goes in the line either way, so the one
+   * that moved is visible rather than inferred.
+   *
+   * None of the three is the watchdog's own reading. `homey api apps get-app-usage --id com.eufy --json`
+   * is, and it is the number to compare a line here against when one of these looks wrong.
    */
   private noteMemory(): void {
     const reading = memory();
-    const total = reading.containerMb ?? reading.rssMb ?? reading.heapMb + reading.externalMb;
+    const total = reading.rssMb ?? reading.containerMb ?? reading.heapMb + reading.externalMb;
     if (total < this.memoryHighWater + MEMORY_STEP_MB) return;
     this.memoryHighWater = total;
     this.log(`[app] memory high-water ${total} MB${memorySuffix(reading)}`);

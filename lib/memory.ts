@@ -31,12 +31,16 @@ export interface Memory {
   /** Off-heap bytes V8 knows about, in MB — Buffers, so video. Always available. */
   externalMb: number;
   /**
-   * What the CGROUP charges this app, in MB — the number the platform's own limit is enforced against.
+   * What the cgroup charges this app, in MB — a PROXY for RSS, not the watchdog's own number.
    *
-   * Strictly better than RSS where both exist: "Memory Warning Limit Reached" is a cgroup verdict, and
-   * a cgroup counts page cache and kernel memory that RSS does not. Where RSS is unreadable — measured
-   * on a Homey Pro 2026, where libuv AND `/proc/self/statm` both failed and every log line came out
-   * with no `rss` at all — this is the only number left that moves with the thing that kills the app.
+   * Athom have confirmed the watchdog kills on `mem.rss` (visible from outside with
+   * `homey api apps get-app-usage --id <app> --json`), and that an app cannot easily reach it from
+   * inside its own process. This is what is left when that is true: measured on a Homey Pro 2026, libuv
+   * AND `/proc/self/statm` both failed and every line the app logged came out with no `rss` at all.
+   *
+   * Read it as an upper bound rather than as the verdict. A cgroup counts page cache and kernel memory
+   * that RSS does not, so it sits at or above the number the watchdog is reading — which is the safe
+   * direction to be wrong in for a warning, and the wrong direction for a precise one.
    */
   containerMb?: number;
   /** The cgroup's own limit in MB, where it states one — so a reading can be read as a fraction of it. */
@@ -221,21 +225,21 @@ export function rssMb(): number | undefined {
 }
 
 /**
- * `" — memory: container 82/120 MB, rss 78 MB, heap 21 MB, video 48 MB"`, for the end of a log line.
+ * `" — memory: rss 78 MB, container 82/120 MB, heap 21 MB, video 48 MB"`, for the end of a log line.
  *
- * Ordered by how close each number is to the one that ends the process. The container reading leads
- * where it exists, with its limit beside it, because "Memory Warning Limit Reached" is a cgroup verdict
- * and a fraction is what makes a log line actionable while the app is still alive. Video leads the V8
- * pair because that is the one that moves: a decoded frame is a Buffer, and a capture that failed to
- * release one shows up there and nowhere else.
+ * Ordered by how close each number is to the one that ends the process, and that is RSS: Athom have
+ * confirmed the watchdog kills on `mem.rss`. The container reading follows it as the stand-in for hosts
+ * where RSS cannot be read from inside at all, carrying its limit so a line is a fraction rather than a
+ * bare number. Video leads the V8 pair because that is the one that moves: a decoded frame is a Buffer,
+ * and a capture that failed to release one shows up there and nowhere else.
  */
 export function memorySuffix(reading: Memory = memory()): string {
   const { rssMb: rss, heapMb, externalMb, containerMb, limitMb } = reading;
   const parts: string[] = [];
+  if (rss !== undefined) parts.push(`rss ${rss} MB`);
   if (containerMb !== undefined) {
     parts.push(limitMb !== undefined ? `container ${containerMb}/${limitMb} MB` : `container ${containerMb} MB`);
   }
-  if (rss !== undefined) parts.push(`rss ${rss} MB`);
   parts.push(`heap ${heapMb} MB`, `video ${externalMb} MB`);
   return ` — memory: ${parts.join(', ')}`;
 }
