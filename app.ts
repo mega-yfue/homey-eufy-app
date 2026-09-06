@@ -263,7 +263,7 @@ export class EufyApp extends Homey.App {
     const q = query.trim().toLowerCase();
     const rows = (await this.lightEffects())
       .filter((e) => e.buildable)
-      .map((e) => ({ id: e.lightId, name: e.name ?? `Effect ${e.lightId}`, description: e.colors }))
+      .map((e) => ({ id: e.lightId, name: e.name ?? `Effect ${e.lightId}` }))
       .filter((row) => !q || row.name.toLowerCase().includes(q) || String(row.id).includes(q));
     // Homey shows a bounded list; keep it snappy and the most-relevant first (name matches, then id).
     return rows.slice(0, 50);

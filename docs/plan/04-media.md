@@ -124,10 +124,12 @@ cannot poison the cache.
 **There is no `ffmpeg` in this app.** Not bundled, not downloaded, not found on `PATH`, not
 configurable. An earlier version fetched the static build for the host's OS and architecture into
 `/userdata/bin` and proved it with `-version`; that is gone, along with the RTSP frame-grab and the
-SDK's `snapshotLive()` fallback that were its only consumers. A Homey Pro has been measured refusing
-`execve` for a byte-perfect static build, Homey Cloud never spawns anything, and a feature that only
-works on the hosts nobody runs is not a feature — it is tens of megabytes downloaded per Homey to
-paper over a limitation better stated plainly.
+SDK's `snapshotLive()` fallback that were its only consumers. A Homey Pro is measured refusing `execve` for a
+byte-perfect static build landed in `/userdata` — the only writable directory an app has — and Homey
+Cloud spawns nothing at all. A binary inside the app bundle reportedly does run on a Pro, so a working
+shape exists; it means shipping one per architecture, and that is the trade being declined here rather
+than a limit being reported. What the downloader actually bought was tens of megabytes per Homey for a
+path that could not execute.
 
 So the on-demand snapshot is one route with two decoders, chosen by what the stream says it is:
 

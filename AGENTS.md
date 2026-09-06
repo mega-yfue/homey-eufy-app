@@ -105,16 +105,19 @@ do not reintroduce them by editing a generated file in place.
   Buffers, Buffers are **external** memory, and `process.memoryUsage()` **throws** on Homey — use
   `lib/memory.ts`, which reads V8 directly, and log memory on every media open/close. Live video is
   eufy's own RTSP (the app never holds the bytes), and what the app does publish gets an idle teardown
-  (`lib/rtsp-video.ts`). **The app spawns no binary, and no feature may depend on one.** A Homey Pro
-  has been measured refusing `execve` for a byte-perfect static build and for Node's own
-  `process.execPath` alike, and Homey Cloud runs the app in Athom's sandbox where nothing is spawned
-  ever. So there is no `ffmpeg` here: not bundled, not downloaded into `/userdata`, not looked up on
-  `PATH`, not configurable. The on-demand snapshot decodes a keyframe **in this process**
-  (`lib/snapshot.ts`): H.265 through `lib/hevc.ts`, H.264 Baseline through Broadway. What that leaves
+  (`lib/rtsp-video.ts`). **The app spawns no binary, and no feature may depend on one.** What is
+  measured is narrower than "Homey cannot exec": a Homey Pro refuses `execve` for a byte-perfect static
+  build **landed in `/userdata`** — the only directory an app can write — and for Node's own
+  `process.execPath` alike, while a binary inside the app bundle reportedly does run there. Homey Cloud
+  spawns nothing, ever. So a working `ffmpeg` would mean SHIPPING one per architecture in the bundle,
+  and that is the thing this app declines to do. There is no `ffmpeg` here: not bundled, not downloaded
+  into `/userdata`, not looked up on `PATH`, not configurable. The on-demand snapshot decodes a
+  keyframe **in this process** (`lib/snapshot.ts`): H.265 through `lib/hevc.ts`, H.264 Baseline
+  through Broadway. What that leaves
   out — H.264 Main and High — is **stated to the user, never worked around**, and so is what it costs:
   a 1080p H.265 capture peaks around +57 MB, so a decoder is built per capture, closed on every exit
-  path, and the encode is bounded (`MAX_DIMENSION`). A feature that
-  seems to need a binary needs a different design or a camera-side answer
+  path, and the encode is bounded (`MAX_DIMENSION`). A feature that seems to need a binary needs a
+  different design or a camera-side answer
   (`docs/investigations/cmd-snapshot.md`); reintroducing a downloader is not one, and the download this
   repo used to do is in the history if you want to see why it was not worth its megabytes.
 - **Gate nothing by platform; isolate what differs.** Homey's video API is documented on Pro **and**

@@ -23,8 +23,9 @@
  * P2P, `lib/snapshot.ts` takes the first decodable keyframe and encodes a JPEG — H.265 through the WASM
  * decoder in lib/hevc.ts, which is the path this fleet uses, and H.264 Baseline through Broadway. No
  * binary is spawned, no binary is downloaded, and nothing here depends on one, which is what makes a
- * snapshot work identically on a Homey Pro (measured refusing `execve` for a byte-perfect static build)
- * and on Homey Cloud.
+ * snapshot work identically on a Homey Pro — where a build landed in the writable `/userdata` is
+ * measured refusing `execve`, so the only working shape would be one shipped per architecture in the
+ * bundle — and on Homey Cloud, which spawns nothing at all.
  *
  * Two costs are stated rather than worked around. **H.264 Main and High have no Snapshot image** — a
  * decoder covering them exists and was rejected on weight, since nothing here emits them; such a camera
@@ -216,8 +217,8 @@ export class EufyCameraDevice extends EufyDeviceBase {
       return still.jpeg;
     } catch (err) {
       if (!(err instanceof UnsupportedStreamError)) throw err;
-      // A property of the stream, not of the moment. Nothing follows this: no Homey can exec a binary,
-      // so there is no second decoder to hand it to — the camera has no Snapshot image, and says so.
+      // A property of the stream, not of the moment. Nothing follows this: the app ships no binary and
+      // no second decoder for these profiles — the camera has no Snapshot image, and says so.
       this.refused = true;
       this.log(`no snapshot for this camera: ${err.message}`);
       throw new Error(this.homey.__('error.action_unavailable'));

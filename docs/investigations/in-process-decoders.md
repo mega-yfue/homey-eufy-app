@@ -11,7 +11,8 @@ H.264 Baseline. What is still unmeasured is the memory headroom on real hardware
 ## Why
 
 `lib/snapshot.ts` decodes a live keyframe in-process so an on-demand snapshot needs no `ffmpeg` binary —
-the only route that works on a Homey Pro (measured refusing `execve`) and on Homey Cloud. Three things
+the only route that needs no binary at all — which matters on a Homey Pro, where a build landed in the
+writable `/userdata` is measured refusing `execve`, and on Homey Cloud, which spawns nothing. Three things
 about it were assumed rather than measured: whether the picture it produces is *correct*, what it does
 when handed a profile it does not support, and whether a smaller or faster decoder exists.
 
