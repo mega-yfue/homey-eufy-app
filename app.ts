@@ -150,11 +150,16 @@ export class EufyApp extends Homey.App {
       return out;
     };
 
-    try {
-      dashboards.getWidget('camera').registerSettingAutocompleteListener('camera', pick(['camera', 'doorbell']));
-      dashboards.getWidget('guard').registerSettingAutocompleteListener('station', pick(['station']));
-    } catch (err) {
-      this.error('[app] could not register widget pickers', err);
+    // One try per widget, not one for both. `guard` is the only widget this app ships — the camera one
+    // went with the in-app media path — and while a stale `getWidget('camera')` was still in here it
+    // threw first and took the guard picker down with it, on every start, silently apart from one error
+    // line. A widget that is not installed is not a reason to leave an installed one unwired.
+    for (const [widget, setting, drivers] of [['guard', 'station', ['station']]] as const) {
+      try {
+        dashboards.getWidget(widget).registerSettingAutocompleteListener(setting, pick([...drivers]));
+      } catch (err) {
+        this.error(`[app] could not register the ${widget} widget picker`, err);
+      }
     }
   }
 
