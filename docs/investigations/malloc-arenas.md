@@ -135,3 +135,45 @@ of this run:
 Neither change is a fix for the arenas. They reduce the rate at which arenas are created and make the
 growth visible; if the app still dies, the log will now say what it died at and how close to the limit
 it was, which is what this run could not.
+
+## The third reproduction (2026-09-06) — an arena block for a snapshot that decoded nothing
+
+The sharpest one, and it was proposed as a falsifiable test rather than found by accident.
+
+A camera reported `H264 High CABAC`. The profile gate refuses that **before any decoder is constructed**
+— no WASM allocated, no Broadway instance, not one macroblock decoded — and the app logged exactly that:
+
+```
+no snapshot for this camera: H264 High CABAC — the in-process decoders handle H.265, and H.264
+Baseline without CABAC
+```
+
+RSS nevertheless went from **125 MB to 149 MB**: +24 MB, in the 20–33 MB band this document describes,
+and permanent. Restarting the app and taking **one** snapshot on that same refusing camera reproduced
+the jump on demand.
+
+### What that establishes
+
+**The stream costs the memory, not the decode.** A capture has to open `camera().live()` — a P2P pull,
+with session setup and frame decrypt — before it can read the profile off the first keyframe and decide
+to refuse. That crypto runs on libuv's threadpool, which is where arenas come from. So a snapshot that
+produces nothing, in under a second, still ratchets the floor by an arena block.
+
+Three consequences, and the first two are the ones that change decisions:
+
+1. **Making the decoder cheaper does not help.** Every earlier line of enquiry — `MAX_DIMENSION`, asking
+   the camera for a smaller stream, a lighter wasm decoder — was aimed at the decode, and the decode is
+   not what is being paid for. `in-process-decoders.md` measured the decoder floor at 46 MB and that
+   number is real, but it sits on top of an arena step the app takes just by opening the stream.
+2. **"Try it and refuse cheaply" is not a design.** The refusal is correct, fast and remembered, and it
+   still costs 24 MB the first time per camera. The only capture that costs nothing is one that never
+   opens a stream.
+3. It is a step, not a leak. The second attempt on that camera opens nothing (the refusal is
+   remembered), and the arena set, once established, is the floor for the life of the process.
+
+### What would actually avoid it
+
+Knowing a camera's codec **without** streaming — which the SDK does not report today — or not attempting
+the capture at all on a host with a limit this tight. A camera-side JPEG
+([cmd-snapshot.md](./cmd-snapshot.md)) avoids it completely: no live pull, no decoder, no threadpool
+crypto. That brief keeps gaining reasons.

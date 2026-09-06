@@ -109,6 +109,11 @@ own `.wasm` — but it sits inside a `"type": "module"` package. So Node's ESM l
 its failure mode is loud rather than a wrong picture. The result goes on `globalThis.HEVCDecoderModule`,
 which is the hook the package's own `create()` checks first — so nothing reaches into its internals.
 
+> **Read `malloc-arenas.md` first.** Everything below measures the DECODER, and the decoder turned out
+> not to be the dominant cost on a Homey Pro: opening the live stream a capture needs in order to read
+> the profile takes a permanent ~24 MB arena block on its own, whether or not anything is decoded. The
+> numbers here are still right, and they are no longer the whole bill.
+
 ### The memory envelope — and why the feature does not fit
 
 Measured through the app's own code, in the units `lib/memory.ts` reports, for one 1080p H.265 capture:
