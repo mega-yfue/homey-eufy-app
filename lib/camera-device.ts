@@ -24,12 +24,12 @@
  * binary is downloaded, and nothing here depends on one — which is what makes a snapshot work identically
  * on a Homey Pro (measured refusing `execve` for a byte-perfect static build) and on Homey Cloud.
  *
- * The cost of that is stated rather than worked around: the in-process decoder handles **H.264 Baseline**
- * and refuses everything else by name, so a camera streaming Main, High or H.265 has NO Snapshot image.
- * It still shows its last detection on the Event image, which is a retained push thumbnail and needs no
- * decoder at all. See [investigations/in-process-decoders.md](../docs/investigations/in-process-decoders.md)
- * for what each profile was measured to do, and cmd-snapshot.md for the camera-side JPEG that would lift
- * the restriction.
+ * The cost of that is stated rather than worked around: the decoder in use handles **H.264 Baseline** and
+ * refuses everything else by name, so a camera streaming Main, High or H.265 has NO Snapshot image. It
+ * still shows its last detection on the Event image, which is a retained push thumbnail and needs no
+ * decoder at all. That ceiling is a size choice, not a limit — wasm decoders covering Main, High and
+ * H.265 exist and were measured bit-exact, at +16 MB and +7 MB resident respectively. See
+ * [investigations/in-process-decoders.md](../docs/investigations/in-process-decoders.md).
  */
 
 import type { Device as EufyDevice } from '@mega-yfue/eufy-sdk';

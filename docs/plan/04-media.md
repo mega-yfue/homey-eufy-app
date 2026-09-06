@@ -146,9 +146,18 @@ snapshot shipped 8 rows of encoder padding. See
 [investigations/in-process-decoders.md](../investigations/in-process-decoders.md).
 
 **What this costs, stated rather than hidden.** A camera whose stream is Main, High or H.265 has **no
-Snapshot image**. It still shows its last detection on the Event image, which is a retained push
-thumbnail and needs no decoder at all. How large that set is has not been measured on real hardware —
-`tools/probe-snapshot.ts` answers it against a real account, and doing so is the next step on this path.
+Snapshot image** today. It still shows its last detection on the Event image, which is a retained push
+thumbnail and needs no decoder at all.
+
+That restriction is a **choice about size, not a limit**. Wasm decoders that cover Main, High and H.265
+exist, are bit-exact against ffmpeg, and spawn nothing — they cost 1.8 MB and +16 MB resident (H.264
+all-profiles) and 261 KB and +7 MB (H.265), against Broadway's ~300 KB for Baseline alone. On a host this
+app has already been killed on for memory, that is a trade worth making deliberately rather than by
+default; the measurements are in
+[investigations/in-process-decoders.md](../investigations/in-process-decoders.md).
+
+How many cameras actually need it has not been measured on real hardware — `tools/probe-snapshot.ts`
+answers that against a real account, and doing so is what should decide the trade.
 
 ### The clean way out, if someone captures it: ask the camera
 

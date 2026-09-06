@@ -75,11 +75,37 @@ a single-maintainer package that relicenses a derivative as ISC while shipping n
 Broadway is BSD-3-Clause with the provenance intact. If the asm.js warm-up ever becomes the problem on a
 Homey's ARM core, this is the swap to make and it is a drop-in.
 
-**There is no wasm decoder on npm for Main, High or HEVC.** Not openh264, not libde265 — the searches
-are in this file's history. So the honest statement is: without a binary, the in-process route covers
-H.264 Baseline and nothing else, and no amount of dependency shopping changes that.
+**Correction — there are wasm decoders that cover Main, High and HEVC.** An earlier revision of this file
+claimed there were none. That was wrong, and it was wrong because the search was bad: `npm search` ranks
+poorly for this, and guessing package names (`openh264`, `libde265`) found nothing because nobody
+publishes them under those names. A proper registry query finds several, and two of them decode
+everything Broadway refuses:
 
-That is now the whole story, because **the `ffmpeg` fallback has been removed** — no bundled binary, no
+| | Package | Artifact | Loaded RSS | 1080p decode | Against ffmpeg |
+| --- | --- | --- | --- | --- | --- |
+| H.264 **Baseline, Main, High** | `@gfld/compositor-ffmpeg-h264` | 1.8 MB (Apache-2.0) | **+16 MB** | 21–30 ms | **bit-exact** |
+| **H.265** Main | `@hevcjs/core` | 261 KB wasm (MIT) | **+7 MB** | 91 ms | **bit-exact** |
+
+Both are ffmpeg-grade decodes, both crop correctly on their own, and both run under Node — with shims:
+the first is built for a browser worker and reaches for `self` and `location`, the second ships its
+emscripten glue as CJS inside an ESM package, so it has to be loaded through `createRequire`. Neither
+spawns anything, so both would work on Homey Cloud.
+
+Three things to weigh before adopting either:
+
+- **Memory.** +16 MB resident is not free on a host this app has already been killed on. That, not
+  availability, is the real question now.
+- **The `@gfld` wrapper is not shippable as-is.** `release()` frees three of its six allocations and
+  `closeFrame` is never called, so its own `H264Decoder` leaks per instance. The wasm module underneath
+  is fine; a thin wrapper of our own over it is the way in.
+- **Licensing.** `@gfld/compositor-ffmpeg-h264` declares Apache-2.0 while being a port of ffmpeg's H.264
+  decoder, which is LGPL at best. That needs answering before it ships, not after.
+
+What remains true is the shape of the trade: Broadway covers Baseline in ~300 KB and near-zero resident
+memory, and covering the rest costs megabytes of artifact and tens of megabytes of RSS. What is NOT true
+is that the coverage is unavailable.
+
+Until one of those lands, **the `ffmpeg` fallback has been removed** — no bundled binary, no
 download into `/userdata`, no `PATH` lookup, and the SDK's `snapshotLive()` is not called. A Homey Pro
 was already measured refusing `execve` for a byte-perfect static build and Homey Cloud never spawns
 anything, so the fallback only ever ran on a self-hosted install; it cost every Homey a multi-megabyte
