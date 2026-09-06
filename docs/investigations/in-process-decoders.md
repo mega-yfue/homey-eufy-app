@@ -3,8 +3,8 @@
 **Where the work lands:** this repo (the crop), and [`eufy-sdk`](https://github.com/mega-yfue/eufy-sdk)
 (the geometry it crops with).
 
-**Status:** answered for the decoder. **Unanswered for the fleet** — see the open question at the end,
-which is the one that decides whether any of this runs on a real camera.
+**Status:** answered. The fleet is H.265, so `@hevcjs/core` is the decoder that runs; Broadway stays for
+H.264 Baseline. What is still unmeasured is the memory headroom on real hardware.
 
 ---
 
@@ -78,49 +78,74 @@ Homey's ARM core, this is the swap to make and it is a drop-in.
 **Correction — there are wasm decoders that cover Main, High and HEVC.** An earlier revision of this file
 claimed there were none. That was wrong, and it was wrong because the search was bad: `npm search` ranks
 poorly for this, and guessing package names (`openh264`, `libde265`) found nothing because nobody
-publishes them under those names. A proper registry query finds several, and two of them decode
-everything Broadway refuses:
+publishes them under those names. A proper registry query finds several:
 
-| | Package | Artifact | Loaded RSS | 1080p decode | Against ffmpeg |
-| --- | --- | --- | --- | --- | --- |
-| H.264 **Baseline, Main, High** | `@gfld/compositor-ffmpeg-h264` | 1.8 MB (Apache-2.0) | **+16 MB** | 21–30 ms | **bit-exact** |
-| **H.265** Main | `@hevcjs/core` | 261 KB wasm (MIT) | **+7 MB** | 91 ms | **bit-exact** |
+| | Package | Artifact | 1080p decode | Against ffmpeg |
+| --- | --- | --- | --- | --- |
+| H.264 **Baseline, Main, High** | `@gfld/compositor-ffmpeg-h264` | 1.8 MB, Apache-2.0 | 21–30 ms | **bit-exact** |
+| **H.265** Main | `@hevcjs/core` | 261 KB WASM, MIT | 64–93 ms | **bit-exact** |
 
-Both are ffmpeg-grade decodes, both crop correctly on their own, and both run under Node — with shims:
-the first is built for a browser worker and reaches for `self` and `location`, the second ships its
-emscripten glue as CJS inside an ESM package, so it has to be loaded through `createRequire`. Neither
-spawns anything, so both would work on Homey Cloud.
+**`@hevcjs/core` is now what this app uses**, because the fleet is H.265 (reported by the maintainer from
+prior work with jmuxer, and consistent with the SDK's own `hvc1`/`hvcC` branch and its hardcoded
+`h265Pt: 97`). It returns tight planes at the display size — the conformance window is already applied,
+so unlike Broadway there is nothing to crop.
 
-Three things to weigh before adopting either:
+`@gfld/compositor-ffmpeg-h264` is **not** adopted. It would only add H.264 Main and High, which nothing on
+this fleet emits, and it costs more than the HEVC decoder on every axis: +16 MB resident, a wrapper that
+frees three of its six allocations and never calls `closeFrame`, and an Apache-2.0 declaration on a port
+of ffmpeg's LGPL H.264 decoder. Recorded here so the next person does not re-derive it.
 
-- **Memory.** +16 MB resident is not free on a host this app has already been killed on. That, not
-  availability, is the real question now.
-- **The `@gfld` wrapper is not shippable as-is.** `release()` frees three of its six allocations and
-  `closeFrame` is never called, so its own `H264Decoder` leaks per instance. The wasm module underneath
-  is fine; a thin wrapper of our own over it is the way in.
-- **Licensing.** `@gfld/compositor-ffmpeg-h264` declares Apache-2.0 while being a port of ffmpeg's H.264
-  decoder, which is LGPL at best. That needs answering before it ships, not after.
+### Loading `@hevcjs/core` under Node
 
-What remains true is the shape of the trade: Broadway covers Baseline in ~300 KB and near-zero resident
-memory, and covering the rest costs megabytes of artifact and tens of megabytes of RSS. What is NOT true
-is that the coverage is unavailable.
+Its `wasm/hevc-decode.js` is CommonJS — it calls `require("node:fs")` and reads `__dirname` to find its
+own `.wasm` — but it sits inside a `"type": "module"` package. So Node's ESM loader cannot run it (no
+`module.exports` to bind) and `require()` cannot either (the package type wins and it is parsed as ESM).
+`new Function` and `vm.compileFunction` both hand back the factory and then fail INSIDE it on that
+`require`, with `ERR_AMBIGUOUS_MODULE_SYNTAX`.
 
-Until one of those lands, **the `ffmpeg` fallback has been removed** — no bundled binary, no
-download into `/userdata`, no `PATH` lookup, and the SDK's `snapshotLive()` is not called. A Homey Pro
-was already measured refusing `execve` for a byte-perfect static build and Homey Cloud never spawns
-anything, so the fallback only ever ran on a self-hosted install; it cost every Homey a multi-megabyte
-download to serve the hosts nobody runs. A camera whose stream Broadway refuses now has **no Snapshot
-image**, and says so, instead of having one on some hosts and not others.
+`Module.prototype._compile` is what compiles a source string as CommonJS with a real `require`,
+`__dirname` and `__filename`. It is a Node internal, it is what every source-transform loader uses, and
+its failure mode is loud rather than a wrong picture. The result goes on `globalThis.HEVCDecoderModule`,
+which is the hook the package's own `create()` checks first — so nothing reaches into its internals.
 
-## The open question, which is the one that matters
+### The memory envelope, which is the real cost
 
-**Nobody has measured what a eufy camera actually emits.** Everything above establishes that the decoder
-is correct on Baseline and empty-handed on everything else; it says nothing about how often each case
-occurs, because the fixtures are synthetic and the repo's original one is Broadway's own demo clip.
+Measured through the app's own code, in the units `lib/memory.ts` reports on Homey (V8 heap plus
+external), for one 1080p H.265 capture:
 
-The SDK points the wrong way: `VideoCodec` is `"h264" | "h265" | "av1"`, `fmp4.ts` has an `hvc1`/`hvcC`
-branch, and `webrtc/peer.ts` hardcodes an H.265 payload type as eufy's. If the fleet is H.265, or H.264
-Main/High, the in-process path never runs and a Homey Pro has no Snapshot image at all.
+```
+before   20.5 MB
+peak     77.7 MB   (+57)   decoder create ~23, decoded planes ~3, RGBA + jpeg-js the rest
+after    22.2 MB   (+0)    on close
+```
+
+It returns to baseline on `close()`, and does so on most runs; on some it leaves ~24 MB behind, because a
+`WebAssembly.Memory` grows and is never handed back. **+57 MB transient is a lot on a host this app has
+already been killed on**, and it is why:
+
+- a decoder is built **per capture** and closed on every exit path, including timeouts and refusals;
+- `decode()` **accumulates** — called twice on one instance it answers two frames, three times three, and
+  the memory climbs with them, so reuse is a leak rather than an optimisation;
+- `lib/snapshot.ts` bounds the encode at `MAX_DIMENSION` (1280), stepping a 1080p frame to 960×540. The
+  decoder's own heap is fixed by the stream, but the RGBA buffer and `jpeg-js` are not: at full size those
+  two stages alone were +27 MB;
+- the capture logs memory before and after, like every other media path here.
+
+**This has not been measured on a Homey.** The numbers above are from x64 Node; the shape will hold, the
+headroom is the unknown, and it is the first thing to check on real hardware.
+
+## What is left
+
+**The fleet is H.265** — reported by the maintainer from earlier work with jmuxer, and consistent with
+everything in the SDK: `VideoCodec` is `"h264" | "h265" | "av1"`, `fmp4.ts` carries an `hvc1`/`hvcC`
+branch, and `webrtc/peer.ts` hardcodes an H.265 payload type as eufy's. So the HEVC path is the one that
+runs, and Broadway's is effectively dead code kept for the H.264 cameras that may exist.
+
+Two things remain, and neither is about which decoder to use:
+
+1. **Memory headroom on a real Homey.** +57 MB transient per capture is measured on x64 Node and not on
+   the device. Nothing else in this app spikes like that.
+2. **What each camera actually reports**, which the probe answers per unit rather than per fleet.
 
 `tools/probe-snapshot.ts` answers it against a real account in an afternoon: one line per camera with the
 codec, profile, entropy, both geometries and the decode result. **Run it before any further work on this

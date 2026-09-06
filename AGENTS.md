@@ -17,7 +17,7 @@ Setup and the dev workflow are in the [README](./README.md). The design record i
   `this.homey.app` is `unknown` to those types; go through the typed `eufyApp` getter on the bases.
 - **Node.js 24** (see `.nvmrc` — the sibling SDK requires ≥ 24.5 to build).
 - Runtime deps: **`@mega-yfue/eufy-sdk`** (a `file:../eufy-sdk` sibling checkout until it is on npm),
-  **jpeg-js, broadway-player** (the in-process snapshot decoder). `.npmrc`'s `install-links=true` is **load-bearing** —
+  **jpeg-js, broadway-player, @hevcjs/core** (the in-process snapshot decoders — H.264 Baseline and H.265). `.npmrc`'s `install-links=true` is **load-bearing** —
   see the README — and the copy it makes is a snapshot: after changing the SDK, run
   **`npm run sync:sdk`** or the app keeps running the old build.
 - Tests: **Vitest** (esbuild type-strip, specs run as real ESM). Type safety is `tsc`'s job via
@@ -110,8 +110,10 @@ do not reintroduce them by editing a generated file in place.
   `process.execPath` alike, and Homey Cloud runs the app in Athom's sandbox where nothing is spawned
   ever. So there is no `ffmpeg` here: not bundled, not downloaded into `/userdata`, not looked up on
   `PATH`, not configurable. The on-demand snapshot decodes a keyframe **in this process**
-  (`lib/snapshot.ts`), and the restriction that buys — H.264 Baseline only, no Snapshot image on a
-  camera that streams anything else — is **stated to the user, never worked around**. A feature that
+  (`lib/snapshot.ts`): H.265 through `lib/hevc.ts`, H.264 Baseline through Broadway. What that leaves
+  out — H.264 Main and High — is **stated to the user, never worked around**, and so is what it costs:
+  a 1080p H.265 capture peaks around +57 MB, so a decoder is built per capture, closed on every exit
+  path, and the encode is bounded (`MAX_DIMENSION`). A feature that
   seems to need a binary needs a different design or a camera-side answer
   (`docs/investigations/cmd-snapshot.md`); reintroducing a downloader is not one, and the download this
   repo used to do is in the history if you want to see why it was not worth its megabytes.

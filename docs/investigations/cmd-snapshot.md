@@ -16,7 +16,7 @@ per architecture, or a wasm build that costs +74 MB resident, and why neither wo
 
 | | Today |
 | --- | --- |
-| Homey Pro 2019 / 2023 | the in-process decoder, so **H.264 Baseline only** — a camera that streams anything else has no snapshot at all |
+| Homey Pro 2019 / 2023 | in-process decoders: **H.265** and **H.264 Baseline**. Main and High have no snapshot. ~57 MB peak per 1080p capture |
 | Self-hosted, any hardware | the same. The app spawns no binary anywhere, by design |
 | Homey Cloud | the same. No exec, ever |
 
@@ -122,10 +122,10 @@ behaviour-only, with no properties, precisely so it has somewhere to go
 - an `available` gate if it turns out to be family-specific
 - a described action, so a caller can offer it without knowing the SDK
 
-Then the chain becomes camera-side JPEG → Broadway, and the Baseline-only restriction — the one thing
-standing between a Main/High/H.265 camera and a Snapshot image — goes away on every platform at once.
-That is worth more now than when this brief was written: the `ffmpeg` fallback that used to sit behind
-Broadway has been removed, so there is nothing else left to catch those cameras.
+Then the chain becomes camera-side JPEG → the in-process decoders, and what it saves is no longer only
+coverage. H.265 is decoded here now, so the gap it would close is narrower — H.264 Main and High — but the
+cost it would delete is large and measured: a 1080p H.265 capture peaks around 57 MB of heap-plus-external
+on a host with a hard limit. A camera-side JPEG needs none of it, on any platform.
 
 ## Rules that apply to whatever you write down
 

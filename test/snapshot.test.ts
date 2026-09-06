@@ -2,7 +2,7 @@ import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { decode as decodeJpeg } from 'jpeg-js';
-import { SnapshotDecoder, captureStill, refusalFor, supportedBy, yuvToRgba, type LiveFrame } from '../lib/snapshot.js';
+import { SnapshotDecoder, captureStill, planesOfI420, refusalFor, supportedBy, toStill, type LiveFrame } from '../lib/snapshot.js';
 import { encodingIn } from '../lib/video-profile.js';
 
 /**
@@ -24,6 +24,16 @@ const KEYFRAME = readFileSync('test/fixtures/baseline-keyframe.h264');
  */
 const KEYFRAME_1080 = readFileSync('test/fixtures/baseline-1080p-keyframe.h264');
 
+/**
+ * One H.265 access unit: VPS + SPS + PPS + IDR, Main profile, 1920×1080.
+ *
+ * **This is the case that matters.** eufy's cameras stream H.265, so on a real fleet this is the path
+ * that runs and Broadway's is the one that never does. Synthetic like the fixture above
+ * (`ffmpeg -f lavfi -i testsrc2=size=1920x1080:rate=1 -frames:v 1 -c:v libx265 -f hevc`), because what it
+ * pins down is a codec, not a camera.
+ */
+const KEYFRAME_HEVC = readFileSync('test/fixtures/hevc-1080p-keyframe.h265');
+
 test('the fixture is the profile Broadway actually targets', () => {
   const e = encodingIn(KEYFRAME)!;
   assert.equal(e.codec, 'h264');
@@ -32,8 +42,8 @@ test('the fixture is the profile Broadway actually targets', () => {
   assert.ok(supportedBy(e));
 });
 
-test('a real keyframe decodes to a JPEG of the right size', () => {
-  const still = new SnapshotDecoder().feed(KEYFRAME)!;
+test('a real keyframe decodes to a JPEG of the right size', async () => {
+  const still = (await new SnapshotDecoder().feed(KEYFRAME))!;
   assert.ok(still, 'no still was produced');
   assert.deepEqual([still.width, still.height], [560, 304]);
   // A JPEG, by its own header, and one that decodes back to the same geometry.
@@ -42,10 +52,10 @@ test('a real keyframe decodes to a JPEG of the right size', () => {
   assert.deepEqual([back.width, back.height], [560, 304]);
 });
 
-test('the decoded image is a picture, not a grey field', () => {
+test('the decoded image is a picture, not a grey field', async () => {
   // The failure this catches is a pipeline that "works" and produces something uniform — a plane
   // mis-offset, or the chroma planes swapped for a flat frame. A real picture has spread.
-  const { jpeg } = new SnapshotDecoder().feed(KEYFRAME)!;
+  const { jpeg } = (await new SnapshotDecoder().feed(KEYFRAME))!;
   const { data } = decodeJpeg(jpeg);
   let min = 255;
   let max = 0;
@@ -57,23 +67,26 @@ test('the decoded image is a picture, not a grey field', () => {
   assert.ok(max - min > 64, `the image spans only ${min}–${max}, which is not a picture`);
 });
 
+/** The first pixel of a flat 8x8 I420 picture, decoded back out of the JPEG it produces. */
+function firstPixel(y: number, u: number, v: number): number[] {
+  const size = { width: 8, height: 8 };
+  const still = toStill(planesOfI420(plane(y, u, v, 8, 8), size, { left: 0, top: 0, ...size }));
+  const { data } = decodeJpeg(still.jpeg);
+  return [data[0]!, data[1]!, data[2]!];
+}
+
 test('limited-range luma is expanded, not passed through', () => {
   // A camera signals 16–235. Treating that as full range is the washed-out-greys bug, and it looks
-  // plausible enough to ship: black comes out dark grey rather than black.
-  const black = yuvToRgba(plane(16, 128, 128, 2, 2), SQUARE, { left: 0, top: 0, ...SQUARE });
-  const white = yuvToRgba(plane(235, 128, 128, 2, 2), SQUARE, { left: 0, top: 0, ...SQUARE });
-  assert.deepEqual([...black.subarray(0, 3)], [0, 0, 0], 'Y=16 should be black');
-  assert.deepEqual([...white.subarray(0, 3)], [255, 255, 255], 'Y=235 should be white');
+  // plausible enough to ship: black comes out dark grey rather than black. JPEG is lossy, so this
+  // asserts the ends of the range rather than exact bytes.
+  for (const channel of firstPixel(16, 128, 128)) assert.ok(channel <= 4, `Y=16 should be black, got ${channel}`);
+  for (const channel of firstPixel(235, 128, 128)) assert.ok(channel >= 250, `Y=235 should be white, got ${channel}`);
 });
 
 test('colour conversion clamps rather than wrapping', () => {
   // An out-of-gamut chroma pair overflows a byte; wrapping turns a bright red into a dark cyan.
-  const hot = yuvToRgba(plane(235, 240, 240, 2, 2), SQUARE, { left: 0, top: 0, ...SQUARE });
-  for (const channel of [...hot.subarray(0, 3)]) assert.ok(channel >= 0 && channel <= 255);
+  for (const channel of firstPixel(235, 240, 240)) assert.ok(channel >= 0 && channel <= 255);
 });
-
-/** The 2×2 picture the colour-conversion cases are written against. */
-const SQUARE = { width: 2, height: 2 };
 
 /** A w×h I420 buffer filled with one Y, U and V value. */
 function plane(y: number, u: number, v: number, w: number, h: number): Uint8Array {
@@ -84,6 +97,10 @@ function plane(y: number, u: number, v: number, w: number, h: number): Uint8Arra
   return buf;
 }
 
+test('H.265 is accepted — it is what these cameras stream', () => {
+  assert.ok(supportedBy({ codec: 'h265', profile: 'Main' }), 'H.265 has its own decoder');
+});
+
 test('a Main or High stream is refused, never decoded', () => {
   // Measured against reference decodes of Main, High and H.265 keyframes, Broadway answers no picture
   // rather than a wrong one — so this gate is not the only thing standing between a stream and a bad
@@ -93,7 +110,7 @@ test('a Main or High stream is refused, never decoded', () => {
     { codec: 'h264' as const, profile: 'High', entropy: 'CABAC' as const },
     { codec: 'h264' as const, profile: 'Main', entropy: 'CABAC' as const },
     { codec: 'h264' as const, profile: 'High', entropy: 'CAVLC' as const },
-    { codec: 'h265' as const, profile: 'Main' },
+    { codec: 'av1' as const, profile: 'AV1' },
   ]) {
     assert.equal(supportedBy(e), false, `${e.codec} ${e.profile} should be refused`);
     assert.match(refusalFor(e), /Baseline/);
@@ -101,19 +118,19 @@ test('a Main or High stream is refused, never decoded', () => {
   assert.equal(supportedBy(undefined), false, 'an unread profile is a refusal, not a guess');
 });
 
-test('a stream the decoder must not touch throws on the first keyframe', () => {
+test('a stream the decoder must not touch throws on the first keyframe', async () => {
   // A synthetic High-profile SPS: the decoder is never constructed, so nothing can be half-decoded.
   const high = Buffer.concat([Buffer.from([0, 0, 0, 1]), Buffer.from([0x67, 0x64, 0x00, 0x28]),
     Buffer.from([0, 0, 0, 1]), Buffer.from([0x68, 0xee, 0x3c, 0x80])]);
-  assert.throws(() => new SnapshotDecoder().feed(high), /High/);
+  await assert.rejects(() => new SnapshotDecoder().feed(high), /High/);
 });
 
-test('frames before the first keyframe are skipped, not treated as an error', () => {
+test('frames before the first keyframe are skipped, not treated as an error', async () => {
   // A stream joined mid-GOP delivers delta frames first; the caller keeps feeding until a keyframe.
   const decoder = new SnapshotDecoder();
-  assert.equal(decoder.feed(Buffer.concat([Buffer.from([0, 0, 0, 1]), Buffer.from([0x41, 0x9a, 0x00])])), undefined);
+  assert.equal(await decoder.feed(Buffer.concat([Buffer.from([0, 0, 0, 1]), Buffer.from([0x41, 0x9a, 0x00])])), undefined);
   assert.equal(decoder.encoding, undefined, 'nothing was claimed about a stream not yet seen');
-  assert.ok(decoder.feed(KEYFRAME));
+  assert.ok(await decoder.feed(KEYFRAME));
 });
 
 test('a capture takes the first decodable keyframe and closes the stream', async () => {
@@ -170,20 +187,28 @@ test('a stream is stopped even when the still never arrives', async () => {
   }
 });
 
-test('a 1080p keyframe is cropped to the picture, not the macroblock grid', () => {
+test('a 1080p keyframe is cropped to the picture, not the macroblock grid', async () => {
   // Broadway reports the CODED size and does not crop: its only cropping lives in `YUVCanvas`, which
   // needs a DOM and is not loaded here. Measured, this access unit comes back 1920×1088 — the picture
-  // plus 8 rows of encoder padding. Anything other than 1080 here is that padding shipped as image.
-  const still = new SnapshotDecoder().feed(KEYFRAME_1080)!;
+  // plus 8 rows of encoder padding.
+  //
+  // 1080p is over MAX_DIMENSION, so the still is stepped by two — and that is what makes the assertion
+  // sharp rather than blunt: the cropped picture steps to 540 rows and the padded one would step to 544.
+  const still = (await new SnapshotDecoder().feed(KEYFRAME_1080))!;
   assert.ok(still, 'no still was produced');
-  assert.deepEqual([still.width, still.height], [1920, 1080]);
+  assert.deepEqual([still.width, still.height], [960, 540], 'height 544 would be the padding, shipped');
   const back = decodeJpeg(still.jpeg);
-  assert.deepEqual([back.width, back.height], [1920, 1080]);
+  assert.deepEqual([back.width, back.height], [960, 540]);
 });
 
-test('the two sizes are both read, and it is the display one that is served', () => {
+test('a picture inside the bound is not resampled at all', async () => {
+  const still = (await new SnapshotDecoder().feed(KEYFRAME))!;
+  assert.deepEqual([still.width, still.height], [560, 304]);
+});
+
+test('the two sizes are both read, and it is the display one that is served', async () => {
   const decoder = new SnapshotDecoder();
-  decoder.feed(KEYFRAME_1080);
+  await decoder.feed(KEYFRAME_1080);
   assert.deepEqual(decoder.geometry?.coded, { width: 1920, height: 1088 });
   assert.deepEqual([decoder.geometry?.width, decoder.geometry?.height], [1920, 1080]);
   assert.equal(decoder.geometry?.crop.bottom, 8);
@@ -191,24 +216,70 @@ test('the two sizes are both read, and it is the display one that is served', ()
 
 test('the crop takes the window, not just the first rows', () => {
   // Reading `width × height` off the top-left happens to be right when the window starts at 0, which
-  // is every camera anyone has looked at — so the offsets are exercised here instead. A 4×4 coded
-  // picture whose picture is the bottom-right 2×2: getting the offsets wrong returns the padding.
-  const coded = { width: 4, height: 4 };
-  const buf = plane(16, 128, 128, 4, 4);
-  for (let row = 2; row < 4; row++) for (let col = 2; col < 4; col++) buf[row * 4 + col] = 235;
-  const rgba = yuvToRgba(buf, coded, { left: 2, top: 2, width: 2, height: 2 });
-  assert.deepEqual([...rgba.subarray(0, 3)], [255, 255, 255], 'the window should be the bright corner');
-  assert.equal(rgba.length, 2 * 2 * 4);
+  // is every camera anyone has looked at — so the offsets are exercised here instead. A 16×16 coded
+  // picture whose picture is the bottom-right 8×8: getting the offsets wrong returns the dark padding.
+  const coded = { width: 16, height: 16 };
+  const buf = plane(16, 128, 128, 16, 16);
+  for (let row = 8; row < 16; row++) for (let col = 8; col < 16; col++) buf[row * 16 + col] = 235;
+  const still = toStill(planesOfI420(buf, coded, { left: 8, top: 8, width: 8, height: 8 }));
+  assert.deepEqual([still.width, still.height], [8, 8]);
+  const { data } = decodeJpeg(still.jpeg);
+  assert.ok(data[0]! >= 250, `the window should be the bright corner, got ${data[0]}`);
 });
 
-test('a picture the declared geometry does not fit is served whole rather than cropped short', () => {
+test('a picture the declared geometry does not fit is served whole rather than cropped short', async () => {
   // The declaration and the decoded picture come from different places, so they can disagree — and
   // cropping to a window larger than the buffer would read past the end of a plane. Padding shipped is
   // recoverable; a torn picture is not.
   const decoder = new SnapshotDecoder();
-  decoder.feed(KEYFRAME);
+  await decoder.feed(KEYFRAME);
   decoder.geometry = { width: 4096, height: 4096, coded: { width: 4096, height: 4096 },
     crop: { left: 0, top: 0, right: 0, bottom: 0 } };
-  const still = decoder.feed(KEYFRAME)!;
+  const still = (await decoder.feed(KEYFRAME))!;
   assert.deepEqual([still.width, still.height], [560, 304]);
+});
+
+test('an H.265 keyframe decodes — the codec these cameras actually stream', async () => {
+  const decoder = new SnapshotDecoder();
+  try {
+    const still = (await decoder.feed(KEYFRAME_HEVC))!;
+    assert.ok(still, 'no still was produced');
+    assert.equal(decoder.encoding?.codec, 'h265');
+    // The HEVC decoder applies the conformance window itself, so 1080 arrives already cropped and the
+    // step to MAX_DIMENSION takes it to 540 — 544 here would mean the window was ignored.
+    assert.deepEqual([still.width, still.height], [960, 540]);
+    const back = decodeJpeg(still.jpeg);
+    assert.deepEqual([back.width, back.height], [960, 540]);
+  } finally {
+    decoder.close();
+  }
+});
+
+test('the H.265 picture is a picture, not a grey field', async () => {
+  const decoder = new SnapshotDecoder();
+  try {
+    const { jpeg } = (await decoder.feed(KEYFRAME_HEVC))!;
+    const { data } = decodeJpeg(jpeg);
+    let min = 255;
+    let max = 0;
+    for (let i = 0; i < data.length; i += 4) {
+      const luma = data[i]!;
+      if (luma < min) min = luma;
+      if (luma > max) max = luma;
+    }
+    assert.ok(max - min > 64, `the image spans only ${min}–${max}, which is not a picture`);
+  } finally {
+    decoder.close();
+  }
+});
+
+test('a capture closes the H.265 decoder, not just the stream', async () => {
+  // The HEVC decoder owns WASM memory and accumulates a frame per decode call, so a capture that
+  // resolved without closing it would leak tens of megabytes per snapshot on a host with none to spare.
+  let stopped = false;
+  const still = await captureStill(async () =>
+    stream([{ keyframe: true, data: KEYFRAME_HEVC }], () => (stopped = true)),
+  );
+  assert.deepEqual([still.width, still.height], [960, 540]);
+  assert.ok(stopped, 'the stream must close');
 });

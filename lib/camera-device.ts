@@ -20,15 +20,17 @@
  * lib/rtsp-video.ts. There is no other live path — the app holds no media server of its own.
  *
  * A snapshot is decoded IN-PROCESS, and only in-process: `camera().live()` delivers Annex-B frames over
- * P2P, `lib/snapshot.ts` takes the first decodable keyframe and encodes a JPEG. No binary is spawned, no
- * binary is downloaded, and nothing here depends on one — which is what makes a snapshot work identically
- * on a Homey Pro (measured refusing `execve` for a byte-perfect static build) and on Homey Cloud.
+ * P2P, `lib/snapshot.ts` takes the first decodable keyframe and encodes a JPEG — H.265 through the WASM
+ * decoder in lib/hevc.ts, which is the path this fleet uses, and H.264 Baseline through Broadway. No
+ * binary is spawned, no binary is downloaded, and nothing here depends on one, which is what makes a
+ * snapshot work identically on a Homey Pro (measured refusing `execve` for a byte-perfect static build)
+ * and on Homey Cloud.
  *
- * The cost of that is stated rather than worked around: the decoder in use handles **H.264 Baseline** and
- * refuses everything else by name, so a camera streaming Main, High or H.265 has NO Snapshot image. It
- * still shows its last detection on the Event image, which is a retained push thumbnail and needs no
- * decoder at all. That ceiling is a size choice, not a limit — wasm decoders covering Main, High and
- * H.265 exist and were measured bit-exact, at +16 MB and +7 MB resident respectively. See
+ * Two costs are stated rather than worked around. **H.264 Main and High have no Snapshot image** — a
+ * decoder covering them exists and was rejected on weight, since nothing here emits them; such a camera
+ * still shows its last detection on the Event image, which needs no decoder at all. And a 1080p H.265
+ * capture peaks around **+57 MB** of heap-plus-external, released on close, which is why the decoder is
+ * per-capture and the encode is bounded. See
  * [investigations/in-process-decoders.md](../docs/investigations/in-process-decoders.md).
  */
 
@@ -41,6 +43,7 @@ import {
   PLACEHOLDER_OFFLINE_JPEG,
   PLACEHOLDER_UNAVAILABLE_JPEG,
 } from './placeholder-image.js';
+import { memory } from './memory.js';
 import { isCloud } from './platform.js';
 import { redactUrl } from './rtsp.js';
 import { RtspPublication, type RtspCapability } from './rtsp-video.js';
@@ -198,9 +201,18 @@ export class EufyCameraDevice extends EufyDeviceBase {
     const camera = this.camera();
     if (!camera?.live || this.refused) throw new Error(this.homey.__('error.action_unavailable'));
 
+    // Memory on open and close, as every media path here does — and this one earns it. Decoding a 1080p
+    // H.265 keyframe in-process was measured peaking around 57 MB of heap-plus-external, transient and
+    // released on close. On a host with a hard limit, that number is the first thing anyone will want
+    // after an unexplained restart.
+    const before = memory();
     try {
       const still = await captureStill(() => camera.live!());
-      this.log(`snapshot decoded in-process: ${still.width}×${still.height}`);
+      const after = memory();
+      this.log(
+        `snapshot decoded in-process: ${still.width}×${still.height}, ` +
+          `memory ${before.heapMb + before.externalMb} → ${after.heapMb + after.externalMb} MB`,
+      );
       return still.jpeg;
     } catch (err) {
       if (!(err instanceof UnsupportedStreamError)) throw err;

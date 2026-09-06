@@ -129,44 +129,35 @@ SDK's `snapshotLive()` fallback that were its only consumers. A Homey Pro has be
 works on the hosts nobody runs is not a feature — it is tens of megabytes downloaded per Homey to
 paper over a limitation better stated plainly.
 
-So the on-demand snapshot is one route:
+So the on-demand snapshot is one route with two decoders, chosen by what the stream says it is:
 
-- **`camera().live()` → `lib/snapshot.ts`.** The SDK delivers Annex-B frames over P2P; the first
-  decodable keyframe is decoded by **Broadway** (~300 KB of asm.js, one artifact for every
-  architecture) and encoded by `jpeg-js`. The stream is a SHARED consumer, so a snapshot taken while
-  someone is watching costs nothing extra on the wire; on an idle camera it is the call that opens the
-  pull, which is why it closes promptly.
+- **`camera().live()` → `lib/snapshot.ts`.** The SDK delivers Annex-B frames over P2P and the first
+  decodable keyframe is decoded in this process. **H.265 → `lib/hevc.ts`** (`@hevcjs/core`, 261 KB of
+  WASM, MIT) — this is the path that runs, because eufy's cameras stream H.265. **H.264 Baseline →
+  Broadway** (~300 KB of asm.js), kept for any camera that does not. `jpeg-js` encodes either.
 
-Measured against reference decodes, Broadway is **bit-exact** on H.264 Baseline and answers **no
-picture** for Main, High and H.265 — so `lib/video-profile.ts` reads the profile off the parameter sets
-first, and a refusal is by name on the first keyframe rather than a camera reopened for every snapshot.
-It reports the **macroblock-aligned** size and does not crop, so the display window comes off the
-stream's own parameter sets (the SDK's `codedGeometry`) and is applied here — without it every 1080p
-snapshot shipped 8 rows of encoder padding. See
-[investigations/in-process-decoders.md](../investigations/in-process-decoders.md).
+Both were measured **bit-exact** against `ffmpeg`'s own decode of the same access unit. The stream is a
+SHARED consumer, so a snapshot taken while someone is watching costs nothing extra on the wire; on an
+idle camera it is the call that opens the pull, which is why it closes promptly.
 
-**What this costs, stated rather than hidden.** A camera whose stream is Main, High or H.265 has **no
-Snapshot image** today. It still shows its last detection on the Event image, which is a retained push
-thumbnail and needs no decoder at all.
+Broadway reports the **macroblock-aligned** size and does not crop, so the display window comes off the
+stream's own parameter sets (the SDK's `codedGeometry`) — without it every 1080p snapshot shipped 8 rows
+of encoder padding. The HEVC decoder applies its conformance window itself.
 
-That restriction is a **choice about size, not a limit**. Wasm decoders that cover Main, High and H.265
-exist, are bit-exact against ffmpeg, and spawn nothing — they cost 1.8 MB and +16 MB resident (H.264
-all-profiles) and 261 KB and +7 MB (H.265), against Broadway's ~300 KB for Baseline alone. On a host this
-app has already been killed on for memory, that is a trade worth making deliberately rather than by
-default; the measurements are in
-[investigations/in-process-decoders.md](../investigations/in-process-decoders.md).
+**Memory is the real cost here, not code size.** One 1080p H.265 capture peaks around **+57 MB** of
+heap-plus-external and returns to baseline on close: the decoder commits ~23 MB of WASM heap for a 1080p
+picture, the decoded planes are ~3 MB, and an RGBA buffer plus `jpeg-js` were the rest. So the decoder is
+built per capture and closed on every exit path, and `lib/snapshot.ts` bounds the encode at 1280 on the
+long edge — a 1080p frame steps to 960×540, which cuts those last two stages to a quarter. On a host this
+app has already been killed on, that bound is load-bearing rather than a quality preference. The capture
+logs memory before and after. **None of this is measured on a Homey yet, and it is the first thing to
+check on real hardware.**
 
-How many cameras actually need it has not been measured on real hardware — `tools/probe-snapshot.ts`
-answers that against a real account, and doing so is what should decide the trade.
-
-### The clean way out, if someone captures it: ask the camera
-
-Every decode above runs on the host, which is why each is expensive; the camera already has a JPEG
-encoder. Two SDK routes hint at it — `PTZ_PRESET_PIC` (6097) captures a PTZ camera's current frame as
-a preset thumbnail (`preset().image(id)` fetches it as base64 JPEG), and `CMD_DATABASE_IMAGE` (1308)
-fetches a stored event image as plain JPEG — but neither is a shippable live-still path today.
-`CMD_SNAPSHOT` (1028) would be the general answer and has never been sent by this SDK. Written up for
-anyone to pick up: [investigations/cmd-snapshot.md](../investigations/cmd-snapshot.md).
+**What is still refused.** H.264 Main and High have no Snapshot image. A wasm decoder covering them
+exists and was rejected on cost — nothing on this fleet emits them, and it is heavier on every axis. Such
+a camera still shows its last detection on the Event image, which needs no decoder at all. The numbers
+are in [investigations/in-process-decoders.md](../investigations/in-process-decoders.md), and
+`tools/probe-snapshot.ts` reports what each camera actually streams, per unit.
 
 ## Recording and audio
 
