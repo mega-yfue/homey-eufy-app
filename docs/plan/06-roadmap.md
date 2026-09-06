@@ -10,7 +10,7 @@ scaffold only) and neither survives.
 | | Item | Outcome |
 | --- | --- | --- |
 | **B1** | Node 22 | **Not a blocker.** On Node 22.22.2: `npm ci`, `tsc --noEmit` and `npm run build` all clean; `vitest run` = 138 files / **2780 tests, all passing**; no Node 24-only APIs in `src/`. |
-| **B2** | Snapshot without `ffmpeg` | **Not a blocker.** `snapshotStored()` is `ffmpeg`-free by contract, and `ffmpegPath` is the SDK's supported way to point at a bundled binary on a host with no system `ffmpeg`. |
+| **B2** | Snapshot without `ffmpeg` | **Done, and it is now the only path.** `snapshotStored()` is `ffmpeg`-free by contract, and the on-demand still is decoded in-process — H.265 via `lib/hevc.ts` (the fleet's codec), H.264 Baseline via Broadway. The SDK's `ffmpegPath` is deliberately not used: a binary in the writable `/userdata` will not exec on a Homey Pro and Homey Cloud spawns nothing, so the only working shape would be one shipped per architecture in the bundle — which this app declines to do. What is left out is H.264 Main/High, and the cost to watch is memory — see [04](./04-media.md). |
 
 Two follow-ups remain, neither gating:
 
@@ -171,7 +171,8 @@ already ruled out every lever this app holds. The briefs live here because the e
 
 | Brief | What it unlocks | State |
 | --- | --- | --- |
-| [`cmd-snapshot.md`](../investigations/cmd-snapshot.md) | A camera-side JPEG — deletes the bundled `ffmpeg` binaries, the `PATH` dependency and the Homey Cloud snapshot gap in one go | Open question; needs a capture |
+| [`cmd-snapshot.md`](../investigations/cmd-snapshot.md) | A camera-side JPEG — would delete the decode entirely, and with it the ~57 MB an H.265 capture peaks at | Open question; needs a capture |
+| [`in-process-decoders.md`](../investigations/in-process-decoders.md) | Already landed: which decoders were measured, which was chosen, and the memory envelope | Answered; the envelope is unmeasured on a Homey |
 | [`nas-test-stream.md`](../investigations/nas-test-stream.md) | A device-reported RTSP URL — deletes this app's candidate-path list and the `DESCRIBE` probe behind it | Open question; needs a capture |
 | [`scoped-p2p-warm.md`](../investigations/scoped-p2p-warm.md) | Stops dialling stations nobody paired, and stops re-dialling ones that never answer | Understood; needs a decision, not a capture |
 | [`sdk-import-cost.md`](../investigations/sdk-import-cost.md) | Takes ~37 MB of barrel-import RSS out of every consumer's baseline — the app idles at ~120 MB against a platform memory limit | Measured; needs lazy corners or a slim entry |

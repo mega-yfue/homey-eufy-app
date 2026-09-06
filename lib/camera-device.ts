@@ -19,13 +19,20 @@
  * on; a camera without it simply has no live tile. See {@link EufyCameraDevice.setupRtspVideo} and
  * lib/rtsp-video.ts. There is no other live path — the app holds no media server of its own.
  *
- * A snapshot takes whichever route is cheapest for how this camera is already streaming:
+ * A snapshot is decoded IN-PROCESS, and only in-process: `camera().live()` delivers Annex-B frames over
+ * P2P, `lib/snapshot.ts` takes the first decodable keyframe and encodes a JPEG — H.265 through the WASM
+ * decoder in lib/hevc.ts, which is the path this fleet uses, and H.264 Baseline through Broadway. No
+ * binary is spawned, no binary is downloaded, and nothing here depends on one, which is what makes a
+ * snapshot work identically on a Homey Pro — where a build landed in the writable `/userdata` is
+ * measured refusing `execve`, so the only working shape would be one shipped per architecture in the
+ * bundle — and on Homey Cloud, which spawns nothing at all.
  *
- *   1. **`ffmpeg` off the RTSP stream** — the camera is already publishing for the live tile, so this
- *      is one connection and no P2P session, and ffmpeg reads every profile.
- *   2. **The in-process Broadway decoder** — needs nothing installed and works on Homey Cloud, but
- *      handles only H.264 Baseline, and refuses by name rather than producing a wrong picture.
- *   3. **The SDK's `snapshotLive()`** — handles anything, needs an `ffmpeg` binary.
+ * Two costs are stated rather than worked around. **H.264 Main and High have no Snapshot image** — a
+ * decoder covering them exists and was rejected on weight, since nothing here emits them; such a camera
+ * still shows its last detection on the Event image, which needs no decoder at all. And a 1080p H.265
+ * capture peaks around **+57 MB** of heap-plus-external, released on close, which is why the decoder is
+ * per-capture and the encode is bounded. See
+ * [investigations/in-process-decoders.md](../docs/investigations/in-process-decoders.md).
  */
 
 import type { Device as EufyDevice } from '@mega-yfue/eufy-sdk';
@@ -37,8 +44,9 @@ import {
   PLACEHOLDER_OFFLINE_JPEG,
   PLACEHOLDER_UNAVAILABLE_JPEG,
 } from './placeholder-image.js';
+import { memory } from './memory.js';
 import { isCloud } from './platform.js';
-import { grabStill, redactUrl } from './rtsp.js';
+import { redactUrl } from './rtsp.js';
 import { RtspPublication, type RtspCapability } from './rtsp-video.js';
 import { UnsupportedStreamError, captureStill, type LiveSource } from './snapshot.js';
 
@@ -154,27 +162,27 @@ export class EufyCameraDevice extends EufyDeviceBase {
     this.log(`snapshot taken (${this.lastStill.length} bytes)`);
   }
 
-  /** Whether either decoder could produce a still for this device. */
+  /** Whether a still can be produced for this device at all. */
   private canSnapshot(camera: CameraActions): boolean {
-    if (this.publication && this.eufyApp.ffmpegPath) return true;
-    return Boolean(camera.live) || Boolean(camera.snapshotLive && this.eufyApp.ffmpegPath);
+    return Boolean(camera.live);
   }
 
   /**
-   * Which decoder this device's stream turned out to need.
+   * That this camera's stream is one the decoder must not be given.
    *
-   * Remembered, but only for the one failure that is a property of the stream rather than of the
-   * moment: an unsupported profile is the same on every keyframe, so re-opening the camera to be told
-   * again would cost a media session per snapshot. A timeout or an offline camera is not remembered.
+   * Remembered, and it is the one failure worth remembering: an unsupported profile is a property of the
+   * stream, so every keyframe after the first says the same thing and re-opening the camera to be told
+   * again would cost a media session per snapshot. A timeout or an offline camera is NOT remembered —
+   * those are properties of the moment.
    */
-  private decoder?: 'in-process' | 'ffmpeg';
+  private refused = false;
 
   /**
-   * A fresh still, from whichever decoder can produce one.
+   * A fresh still, decoded in this process.
    *
-   * Broadway first: it costs no binary, no download and no spawn, and works on Homey Cloud. It is
-   * given nothing until it has read the stream's own parameter sets, so an unsupported profile is a
-   * clean refusal rather than a wrong picture — and that refusal is what hands over to ffmpeg.
+   * The decoder is given nothing until it has read the stream's own parameter sets, so a profile it
+   * cannot handle is a refusal by name on the first keyframe rather than a camera reopened for every
+   * snapshot afterwards.
    */
   private async takeSnapshot(): Promise<Buffer> {
     // Coalesced, not queued. A snapshot OPENS A LIVE STREAM, so two overlapping requests would attach
@@ -191,32 +199,30 @@ export class EufyCameraDevice extends EufyDeviceBase {
   private capturing?: Promise<Buffer>;
 
   private async capture(): Promise<Buffer> {
-    // The camera is already publishing for the live tile on this path, so a still costs one ffmpeg
-    // connection and no P2P session at all — and ffmpeg reads every profile, which the in-process
-    // decoder does not.
-    const fromRtsp = await this.rtspStill();
-    if (fromRtsp) return fromRtsp;
-
     const camera = this.camera();
-    if (!camera) throw new Error(this.homey.__('error.unreachable'));
+    if (!camera?.live || this.refused) throw new Error(this.homey.__('error.action_unavailable'));
 
-    if (camera.live && this.decoder !== 'ffmpeg') {
-      try {
-        const still = await captureStill(() => camera.live!());
-        if (!this.decoder) this.log(`snapshot decoded in-process: ${still.width}×${still.height}`);
-        this.decoder = 'in-process';
-        return still.jpeg;
-      } catch (err) {
-        if (!(err instanceof UnsupportedStreamError)) throw err;
-        // A property of the stream, not of the moment — every keyframe after this one says the same.
-        // Nothing is fetched: no Homey can exec a binary, and a self-hosted owner installs one.
-        this.log(`in-process decoding is not possible for this camera: ${err.message}`);
-        this.decoder = 'ffmpeg';
-      }
+    // Memory on open and close, as every media path here does — and this one earns it. Decoding a 1080p
+    // H.265 keyframe in-process was measured peaking around 57 MB of heap-plus-external, transient and
+    // released on close. On a host with a hard limit, that number is the first thing anyone will want
+    // after an unexplained restart.
+    const before = memory();
+    try {
+      const still = await captureStill(() => camera.live!());
+      const after = memory();
+      this.log(
+        `snapshot decoded in-process: ${still.width}×${still.height}, ` +
+          `memory ${before.heapMb + before.externalMb} → ${after.heapMb + after.externalMb} MB`,
+      );
+      return still.jpeg;
+    } catch (err) {
+      if (!(err instanceof UnsupportedStreamError)) throw err;
+      // A property of the stream, not of the moment. Nothing follows this: the app ships no binary and
+      // no second decoder for these profiles — the camera has no Snapshot image, and says so.
+      this.refused = true;
+      this.log(`no snapshot for this camera: ${err.message}`);
+      throw new Error(this.homey.__('error.action_unavailable'));
     }
-
-    if (camera.snapshotLive && this.eufyApp.ffmpegPath) return (await camera.snapshotLive()).jpeg;
-    throw new Error(this.homey.__('error.action_unavailable'));
   }
 
   private eventImage?: unknown;
@@ -340,26 +346,6 @@ export class EufyCameraDevice extends EufyDeviceBase {
     } catch (err) {
       this.error('could not register RTSP video; this camera has no live video', err);
       return false;
-    }
-  }
-
-  /**
-   * A still off the RTSP stream, or `undefined` when this camera has no publication or this Homey has
-   * no `ffmpeg`.
-   *
-   * Never throws: every failure here has a fallback behind it, and a snapshot that took the long way
-   * round is better than one that did not happen.
-   */
-  private async rtspStill(): Promise<Buffer | undefined> {
-    const ffmpeg = this.eufyApp.ffmpegPath;
-    if (!this.publication || !ffmpeg) return undefined;
-    try {
-      const url = await this.publication.url();
-      if (!url) return undefined;
-      return await grabStill(ffmpeg, url);
-    } catch (err) {
-      this.log('snapshot over RTSP failed; trying the other decoders', err);
-      return undefined;
     }
   }
 

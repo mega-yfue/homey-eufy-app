@@ -24,6 +24,7 @@
     "probe:snapshot": "tsx tools/probe-snapshot.ts"
   },
   "dependencies": {
+    "@hevcjs/core": "^1.4.3",
     "@mega-yfue/eufy-sdk": "file:../eufy-sdk",
     "broadway-player": "^0.1.1",
     "jpeg-js": "^0.4.4"

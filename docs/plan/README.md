@@ -59,16 +59,18 @@ two blockers against it resolves both.
 The floor is conservative, not load-bearing. **Action:** ask the SDK to lower `engines` to `>=22`, or
 state why 24.5 is required — but the app is not waiting on it.
 
-**B2 — snapshots without `ffmpeg`. Not a blocker.** Two SDK affordances the earlier draft missed:
+**B2 — snapshots without `ffmpeg`. Settled: there is no `ffmpeg`.** Both images are produced without
+spawning anything:
 
 - **`camera().snapshotStored()`** — the latest validated push thumbnail, documented as performing
-  "no network, storage, P2P, live-media, or transcoding work". A free, `ffmpeg`-less snapshot.
-- **`EufyMegaOptions.ffmpegPath`** — an absolute path resolved with no `PATH` lookup, so the media
-  paths "work on a host that has no system ffmpeg at all". Bundling a static binary is a **supported,
-  first-class** configuration, not a workaround.
+  "no network, storage, P2P, live-media, or transcoding work". A free snapshot, and the Event image.
+- **`camera().live()` + an in-process decoder** — Annex-B frames over P2P, one keyframe decoded by
+  Broadway and encoded by `jpeg-js`. The on-demand Snapshot image.
 
-So: `snapshotStored()` for the event image, bundled binary + `ffmpegPath` for on-demand
-`snapshotLive()`. No SDK work required. See [04](./04-media.md).
+`EufyMegaOptions.ffmpegPath` is a real SDK affordance and is deliberately **not** used: no Homey can
+exec a binary, so a bundled or downloaded one buys nothing but megabytes. The cost is that the
+in-process decoder is H.264 Baseline only, and a camera streaming anything else has no Snapshot image.
+See [04](./04-media.md).
 
 ## What the SDK turned out to provide
 
@@ -125,8 +127,8 @@ The app follows **the SDK for everything the device is or does**. The old apps a
 - The two-image device layout: a pushed **Event** image and an on-demand **Snapshot**.
 - Per-category `deprecated: true` retirement — the Clean app already does this.
 - The 37-model driver list, used as a **coverage checklist**, not as a driver list.
-- Locales, brand colour, and `ffmpeg-binary.helper.js` as the [04](./04-media.md) fallback — the only
-  place old *code* is a candidate for reuse, and it touches no protocol.
+- Locales and brand colour. (The old app's `ffmpeg-binary.helper.js` was on this list as a [04](./04-media.md)
+  fallback; it is not reused — nothing here spawns a binary.)
 
 **From the old apps — nothing else. Specifically not:**
 

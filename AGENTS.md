@@ -17,7 +17,7 @@ Setup and the dev workflow are in the [README](./README.md). The design record i
   `this.homey.app` is `unknown` to those types; go through the typed `eufyApp` getter on the bases.
 - **Node.js 24** (see `.nvmrc` — the sibling SDK requires ≥ 24.5 to build).
 - Runtime deps: **`@mega-yfue/eufy-sdk`** (a `file:../eufy-sdk` sibling checkout until it is on npm),
-  **jpeg-js, broadway-player** (the in-process snapshot decoder). `.npmrc`'s `install-links=true` is **load-bearing** —
+  **jpeg-js, broadway-player, @hevcjs/core** (the in-process snapshot decoders — H.264 Baseline and H.265). `.npmrc`'s `install-links=true` is **load-bearing** —
   see the README — and the copy it makes is a snapshot: after changing the SDK, run
   **`npm run sync:sdk`** or the app keeps running the old build.
 - Tests: **Vitest** (esbuild type-strip, specs run as real ESM). Type safety is `tsc`'s job via
@@ -105,15 +105,21 @@ do not reintroduce them by editing a generated file in place.
   Buffers, Buffers are **external** memory, and `process.memoryUsage()` **throws** on Homey — use
   `lib/memory.ts`, which reads V8 directly, and log memory on every media open/close. Live video is
   eufy's own RTSP (the app never holds the bytes), and what the app does publish gets an idle teardown
-  (`lib/rtsp-video.ts`). **Never assume the app can `exec` a binary — prove it.** A Homey Pro has
-  been measured refusing `execve` for a byte-perfect static build and for Node's own `process.execPath`
-  alike, so nothing ships a binary in the app and no feature may depend on one. What `lib/ffmpeg.ts`
-  does instead is the only honest version, and the only source: download the static build for this OS
-  and architecture into `/userdata/bin`, mark it executable, and prove it by running `-version` —
-  once, in the background, keeping the file so a host that refuses it never fetches the same bytes
-  again. No user-set path, no `PATH` lookup, no setting that remembers a verdict. Any new code that
-  wants a binary goes through that resolver and treats `ffmpegPath` being `undefined` as the normal
-  case.
+  (`lib/rtsp-video.ts`). **The app spawns no binary, and no feature may depend on one.** What is
+  measured is narrower than "Homey cannot exec": a Homey Pro refuses `execve` for a byte-perfect static
+  build **landed in `/userdata`** — the only directory an app can write — and for Node's own
+  `process.execPath` alike, while a binary inside the app bundle reportedly does run there. Homey Cloud
+  spawns nothing, ever. So a working `ffmpeg` would mean SHIPPING one per architecture in the bundle,
+  and that is the thing this app declines to do. There is no `ffmpeg` here: not bundled, not downloaded
+  into `/userdata`, not looked up on `PATH`, not configurable. The on-demand snapshot decodes a
+  keyframe **in this process** (`lib/snapshot.ts`): H.265 through `lib/hevc.ts`, H.264 Baseline
+  through Broadway. What that leaves
+  out — H.264 Main and High — is **stated to the user, never worked around**, and so is what it costs:
+  a 1080p H.265 capture peaks around +57 MB, so a decoder is built per capture, closed on every exit
+  path, and the encode is bounded (`MAX_DIMENSION`). A feature that seems to need a binary needs a
+  different design or a camera-side answer
+  (`docs/investigations/cmd-snapshot.md`); reintroducing a downloader is not one, and the download this
+  repo used to do is in the history if you want to see why it was not worth its megabytes.
 - **Gate nothing by platform; isolate what differs.** Homey's video API is documented on Pro **and**
   Cloud. What differs is how the media endpoint is addressed, and `lib/platform.ts` is the only
   module allowed to know. A platform limit must be a **documented** limit before code branches on

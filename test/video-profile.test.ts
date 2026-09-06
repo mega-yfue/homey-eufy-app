@@ -1,6 +1,6 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { encodingOf, unescape } from '../lib/video-profile.js';
+import { encodingIn, unescape } from '../lib/video-profile.js';
 
 /** Wrap NAL bodies as an Annex-B access unit, the shape a live frame arrives in. */
 const au = (...nals: number[][]) =>
@@ -24,7 +24,7 @@ const SPS_H265_MAIN = hex('42 01 01 01 60 00 00 03 00 90 00 00 03 00 00 03 00 3C
 
 test('a High-profile CABAC stream is read as exactly that', () => {
   // This is the case that rules out the small decoders, so it is the one worth being sure of.
-  const e = encodingOf(au(SPS_HIGH, PPS_CABAC, [0x65, 0x88]))!;
+  const e = encodingIn(au(SPS_HIGH, PPS_CABAC, [0x65, 0x88]))!;
   assert.equal(e.codec, 'h264');
   assert.equal(e.profile, 'High');
   assert.equal(e.level, '4.0');
@@ -33,7 +33,7 @@ test('a High-profile CABAC stream is read as exactly that', () => {
 
 test('Baseline with constraint_set1 is named Constrained Baseline', () => {
   // The distinction matters: Broadway.js targets Constrained Baseline specifically, not "profile 66".
-  const e = encodingOf(au(SPS_CONSTRAINED_BASELINE, PPS_CAVLC, [0x65, 0x88]))!;
+  const e = encodingIn(au(SPS_CONSTRAINED_BASELINE, PPS_CAVLC, [0x65, 0x88]))!;
   assert.equal(e.profile, 'Constrained Baseline');
   assert.equal(e.level, '3.0');
   assert.equal(e.entropy, 'CAVLC');
@@ -41,31 +41,31 @@ test('Baseline with constraint_set1 is named Constrained Baseline', () => {
 
 test('the entropy mode is read off the PPS, not guessed from the profile', () => {
   // High profile permits either, so the PPS is the only honest source.
-  assert.equal(encodingOf(au(SPS_HIGH, PPS_CAVLC))!.entropy, 'CAVLC');
-  assert.equal(encodingOf(au(SPS_HIGH, PPS_CABAC))!.entropy, 'CABAC');
+  assert.equal(encodingIn(au(SPS_HIGH, PPS_CAVLC))!.entropy, 'CAVLC');
+  assert.equal(encodingIn(au(SPS_HIGH, PPS_CABAC))!.entropy, 'CABAC');
 });
 
 test('H.265 is recognised and named, and never mistaken for H.264', () => {
   // The NAL type bits differ between the two codecs, and 0x42 read as H.264 would be a non-IDR slice.
-  const e = encodingOf(au(SPS_H265_MAIN, [0x26, 0x01, 0xaf]))!;
+  const e = encodingIn(au(SPS_H265_MAIN, [0x26, 0x01, 0xaf]))!;
   assert.equal(e.codec, 'h265');
   assert.equal(e.profile, 'Main');
 });
 
 test('three-byte start codes are read as well as four', () => {
   const short = Buffer.concat([Buffer.from([0, 0, 1]), Buffer.from(SPS_HIGH), Buffer.from([0, 0, 1]), Buffer.from(PPS_CABAC)]);
-  assert.equal(encodingOf(short)?.profile, 'High');
+  assert.equal(encodingIn(short)?.profile, 'High');
 });
 
 test('a frame with no parameter sets answers nothing, rather than guessing', () => {
   // Cameras announce SPS/PPS once, with the first keyframe — every later frame lands here.
-  assert.equal(encodingOf(au([0x41, 0x9a, 0x00])), undefined);
-  assert.equal(encodingOf(Buffer.alloc(0)), undefined);
+  assert.equal(encodingIn(au([0x41, 0x9a, 0x00])), undefined);
+  assert.equal(encodingIn(Buffer.alloc(0)), undefined);
 });
 
 test('an unknown profile is reported by number instead of being dropped', () => {
   // A profile this table does not name is still a fact worth printing — Scalable Baseline (83) here.
-  assert.equal(encodingOf(au([0x67, 0x53, 0x00, 0x28], PPS_CABAC))!.profile, 'profile_idc 83');
+  assert.equal(encodingIn(au([0x67, 0x53, 0x00, 0x28], PPS_CABAC))!.profile, 'profile_idc 83');
 });
 
 test('emulation-prevention bytes are stripped, and only those', () => {
@@ -84,5 +84,5 @@ test('emulation-prevention bytes are stripped, and only those', () => {
 test('a real SPS carrying emulation bytes still reads correctly', () => {
   // SPS_HIGH contains two `00 00 03` runs, which is why it is used verbatim rather than trimmed.
   assert.ok(SPS_HIGH.join(' ').includes('0 0 3'), 'the fixture should exercise the escape path');
-  assert.equal(encodingOf(au(SPS_HIGH, PPS_CABAC))!.profile, 'High');
+  assert.equal(encodingIn(au(SPS_HIGH, PPS_CABAC))!.profile, 'High');
 });
