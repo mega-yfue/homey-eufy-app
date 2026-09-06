@@ -105,15 +105,16 @@ do not reintroduce them by editing a generated file in place.
   Buffers, Buffers are **external** memory, and `process.memoryUsage()` **throws** on Homey — use
   `lib/memory.ts`, which reads V8 directly, and log memory on every media open/close. Live video is
   eufy's own RTSP (the app never holds the bytes), and what the app does publish gets an idle teardown
-  (`lib/rtsp-video.ts`). **Never assume the app can `exec` a binary — prove it.** A Homey Pro has
-  been measured refusing `execve` for a byte-perfect static build and for Node's own `process.execPath`
-  alike, so nothing ships a binary in the app and no feature may depend on one. What `lib/ffmpeg.ts`
-  does instead is the only honest version, and the only source: download the static build for this OS
-  and architecture into `/userdata/bin`, mark it executable, and prove it by running `-version` —
-  once, in the background, keeping the file so a host that refuses it never fetches the same bytes
-  again. No user-set path, no `PATH` lookup, no setting that remembers a verdict. Any new code that
-  wants a binary goes through that resolver and treats `ffmpegPath` being `undefined` as the normal
-  case.
+  (`lib/rtsp-video.ts`). **The app spawns no binary, and no feature may depend on one.** A Homey Pro
+  has been measured refusing `execve` for a byte-perfect static build and for Node's own
+  `process.execPath` alike, and Homey Cloud runs the app in Athom's sandbox where nothing is spawned
+  ever. So there is no `ffmpeg` here: not bundled, not downloaded into `/userdata`, not looked up on
+  `PATH`, not configurable. The on-demand snapshot decodes a keyframe **in this process**
+  (`lib/snapshot.ts`), and the restriction that buys — H.264 Baseline only, no Snapshot image on a
+  camera that streams anything else — is **stated to the user, never worked around**. A feature that
+  seems to need a binary needs a different design or a camera-side answer
+  (`docs/investigations/cmd-snapshot.md`); reintroducing a downloader is not one, and the download this
+  repo used to do is in the history if you want to see why it was not worth its megabytes.
 - **Gate nothing by platform; isolate what differs.** Homey's video API is documented on Pro **and**
   Cloud. What differs is how the media endpoint is addressed, and `lib/platform.ts` is the only
   module allowed to know. A platform limit must be a **documented** limit before code branches on

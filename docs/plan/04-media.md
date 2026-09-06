@@ -43,8 +43,9 @@ The `camera` capability binds a `MediaProvider`; its methods are the whole media
 | `talkback(opts)` | `TalkbackHandle` | — |
 | `rtsp()` | `publish()` / `withdraw()` — eufy's own RTSP server on the device | no |
 
-The app uses `snapshotStored()`, `snapshotLive()`, `live()` and `rtsp()`. `record()` and `talkback()`
-are left for later (see below).
+The app uses `snapshotStored()`, `live()` and `rtsp()` — the three that need no binary. `snapshotLive()`
+and `record()` are the SDK's ffmpeg paths and are **not** called from here (see below); `talkback()` is
+left for later.
 
 ## Live video — eufy's own RTSP, published on demand
 
@@ -112,47 +113,42 @@ render whose capture fails serves the last good JPEG, or an embedded "No image" 
 is none. Fresh payloads are sniffed as bounded JPEGs, so an error page returned instead of a throw
 cannot poison the cache.
 
-### What actually needs ffmpeg
+### The snapshot decodes in this process, and nothing else
 
-| | Path | ffmpeg |
+| | Path | Spawns a binary |
 | --- | --- | --- |
 | Live video | eufy's own RTSP; Homey pulls from the station | **no** — the app is out of the media path |
 | Event image | `snapshotStored()` → retained push thumbnail | **no** — it is already a JPEG |
-| Snapshot image | a keyframe decoded to JPEG | **sometimes** — see below |
+| Snapshot image | a keyframe decoded in-process | **no** — see below |
 
-An on-demand snapshot is a video **decode**, and the app takes whichever route is cheapest:
+**There is no `ffmpeg` in this app.** Not bundled, not downloaded, not found on `PATH`, not
+configurable. An earlier version fetched the static build for the host's OS and architecture into
+`/userdata/bin` and proved it with `-version`; that is gone, along with the RTSP frame-grab and the
+SDK's `snapshotLive()` fallback that were its only consumers. A Homey Pro has been measured refusing
+`execve` for a byte-perfect static build, Homey Cloud never spawns anything, and a feature that only
+works on the hosts nobody runs is not a feature — it is tens of megabytes downloaded per Homey to
+paper over a limitation better stated plainly.
 
-- **ffmpeg off the RTSP stream** where the camera is already publishing for the live tile — one ffmpeg
-  connection, no extra P2P session, and ffmpeg reads every profile.
-- **The in-process Broadway decoder** otherwise — ~300 KB of asm.js that runs wherever Node runs,
-  including Homey Cloud where a spawned binary never will. It handles **H.264 Baseline only** and
-  refuses anything else by name (via `lib/video-profile.ts`); `jpeg-js` does the encode half. Measured
-  against reference decodes, it is **bit-exact** on Baseline and answers **no picture** for Main, High
-  and H.265 — so the profile gate is what makes a refusal happen on the first keyframe and by name,
-  not what stands between the camera and a wrong image. It reports the **macroblock-aligned** size and
-  does not crop, so the display window comes off the stream's parameter sets (the SDK's
-  `codedGeometry`) and is applied here — without it every 1080p snapshot ships 8 rows of encoder
-  padding. See [investigations/in-process-decoders.md](../investigations/in-process-decoders.md).
-- **The ffmpeg fetched for this host** (`lib/ffmpeg.ts`) — one static build per OS and architecture,
-  downloaded into `/userdata/bin` and proved with `-version` — for streams Broadway refuses.
+So the on-demand snapshot is one route:
 
-**The app fetches the ffmpeg for its own OS and architecture; there is no other source.** When the
-downloaded build is not there, `lib/ffmpeg.ts` picks the static build published for
-`os.platform()`/`os.arch()` from a pinned `eugeneware/ffmpeg-static` release, streams it gunzipped
-into `/userdata/bin/ffmpeg-<platform>-<arch>` through a `.part` file, marks it `0755`, and proves it
-with `-version` before answering the path. No user-set path and no `PATH` lookup: one pinned build per
-host is predictable, and `/userdata` survives app updates, so this is once per host, not once per
-release. The fetch runs in the background from `onInit`: the RTSP frame-grab reads `ffmpegPath` per
-call and uses it at once, while the SDK copies the path into its command router at client
-construction, so `snapshotLive()` sees it from the next start.
+- **`camera().live()` → `lib/snapshot.ts`.** The SDK delivers Annex-B frames over P2P; the first
+  decodable keyframe is decoded by **Broadway** (~300 KB of asm.js, one artifact for every
+  architecture) and encoded by `jpeg-js`. The stream is a SHARED consumer, so a snapshot taken while
+  someone is watching costs nothing extra on the wire; on an idle camera it is the call that opens the
+  pull, which is why it closes promptly.
 
-**A Homey Pro that will not exec is measured, not assumed** — `execve` answers `ENOENT` even for a
-byte-perfect static build, and for Node spawning its own `process.execPath`. The download is still
-made once there (it is the only way to prove it), and the file is kept: a full-size build already on
-disk is never fetched again, so nothing but the file itself has to remember that this host refused it.
-On such a host the in-process decoder is the only one that exists; a camera whose stream Broadway
-refuses has no Snapshot image — it still shows its last detection on the Event image. That is stated,
-not worked around. Homey Cloud probes and fetches nothing.
+Measured against reference decodes, Broadway is **bit-exact** on H.264 Baseline and answers **no
+picture** for Main, High and H.265 — so `lib/video-profile.ts` reads the profile off the parameter sets
+first, and a refusal is by name on the first keyframe rather than a camera reopened for every snapshot.
+It reports the **macroblock-aligned** size and does not crop, so the display window comes off the
+stream's own parameter sets (the SDK's `codedGeometry`) and is applied here — without it every 1080p
+snapshot shipped 8 rows of encoder padding. See
+[investigations/in-process-decoders.md](../investigations/in-process-decoders.md).
+
+**What this costs, stated rather than hidden.** A camera whose stream is Main, High or H.265 has **no
+Snapshot image**. It still shows its last detection on the Event image, which is a retained push
+thumbnail and needs no decoder at all. How large that set is has not been measured on real hardware —
+`tools/probe-snapshot.ts` answers it against a real account, and doing so is the next step on this path.
 
 ### The clean way out, if someone captures it: ask the camera
 

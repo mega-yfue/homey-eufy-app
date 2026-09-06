@@ -3,8 +3,8 @@
  * if any, may be given it.
  *
  * One thing hangs on this: whether the in-process decoder (lib/snapshot.ts) can produce the on-demand
- * Snapshot image, or whether the stream has to fall back to `ffmpeg` (lib/ffmpeg.ts, and
- * [04 · Media](../docs/plan/04-media.md)). It turns on two facts:
+ * Snapshot image — and nothing else can, so a "no" here means this camera has no Snapshot image at all
+ * (see [04 · Media](../docs/plan/04-media.md)). It turns on two facts:
  *
  *   1. **H.264, H.265 or AV1.** The small decoders are H.264-only.
  *   2. **Which profile, and CABAC or CAVLC.** Broadway is a build of Android's H.264 decoder and is

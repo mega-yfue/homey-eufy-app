@@ -175,7 +175,7 @@ function describe(r: Result): string {
     parts.push(`coded ${g.coded.width}×${g.coded.height} → shown ${g.width}×${g.height}`);
   }
   if (r.still) parts.push(`→ decoded in-process, ${r.still.width}×${r.still.height} in ${r.decodeMs}ms`);
-  else parts.push(`→ ffmpeg needed (${r.refusal ?? 'no picture'})`);
+  else parts.push(`→ NO SNAPSHOT (${r.refusal ?? 'no picture'})`);
   return parts.join('  ');
 }
 

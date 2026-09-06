@@ -16,9 +16,9 @@ per architecture, or a wasm build that costs +74 MB resident, and why neither wo
 
 | | Today |
 | --- | --- |
-| Homey Pro 2019 / 2023 | **nothing** — the platform will not exec any binary (measured), so a non-Baseline camera has no snapshot at all |
-| Self-hosted, any hardware | system `ffmpeg` on `PATH`, if the owner installed one |
-| Homey Cloud | nothing. No exec, ever. Event image only |
+| Homey Pro 2019 / 2023 | the in-process decoder, so **H.264 Baseline only** — a camera that streams anything else has no snapshot at all |
+| Self-hosted, any hardware | the same. The app spawns no binary anywhere, by design |
+| Homey Cloud | the same. No exec, ever |
 
 A camera-side JPEG needs **no decoder on any of them**. It would delete the bundled binaries, the
 `PATH` dependency, and the Homey Cloud gap in one go.
@@ -122,8 +122,10 @@ behaviour-only, with no properties, precisely so it has somewhere to go
 - an `available` gate if it turns out to be family-specific
 - a described action, so a caller can offer it without knowing the SDK
 
-Then this app drops the fallback chain to: camera-side JPEG → Broadway → bundled ffmpeg, and Homey
-Cloud gets live snapshots for the first time.
+Then the chain becomes camera-side JPEG → Broadway, and the Baseline-only restriction — the one thing
+standing between a Main/High/H.265 camera and a Snapshot image — goes away on every platform at once.
+That is worth more now than when this brief was written: the `ffmpeg` fallback that used to sit behind
+Broadway has been removed, so there is nothing else left to catch those cameras.
 
 ## Rules that apply to whatever you write down
 

@@ -10,7 +10,7 @@
  * transform, and a Main/High stream fed to it does not fail cleanly — it produces a picture that is
  * subtly or wildly wrong. So nothing reaches the decoder until {@link supportedBy} has read the
  * profile out of the stream's own parameter sets and said yes; anything else is refused by name, and
- * the caller falls back to the SDK's ffmpeg path.
+ * that camera has no Snapshot image — there is nothing behind this to fall back to, by design.
  *
  * Measured on the reference clips in `test/`: ~45 ms to construct the decoder, ~280 ms for the first
  * decode (asm.js warm-up) then 2–4 ms, ~6 ms for the colour conversion and ~70 ms for the JPEG. Around

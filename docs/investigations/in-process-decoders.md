@@ -79,6 +79,13 @@ Homey's ARM core, this is the swap to make and it is a drop-in.
 are in this file's history. So the honest statement is: without a binary, the in-process route covers
 H.264 Baseline and nothing else, and no amount of dependency shopping changes that.
 
+That is now the whole story, because **the `ffmpeg` fallback has been removed** — no bundled binary, no
+download into `/userdata`, no `PATH` lookup, and the SDK's `snapshotLive()` is not called. A Homey Pro
+was already measured refusing `execve` for a byte-perfect static build and Homey Cloud never spawns
+anything, so the fallback only ever ran on a self-hosted install; it cost every Homey a multi-megabyte
+download to serve the hosts nobody runs. A camera whose stream Broadway refuses now has **no Snapshot
+image**, and says so, instead of having one on some hosts and not others.
+
 ## The open question, which is the one that matters
 
 **Nobody has measured what a eufy camera actually emits.** Everything above establishes that the decoder
@@ -91,5 +98,6 @@ Main/High, the in-process path never runs and a Homey Pro has no Snapshot image 
 
 `tools/probe-snapshot.ts` answers it against a real account in an afternoon: one line per camera with the
 codec, profile, entropy, both geometries and the decode result. **Run it before any further work on this
-path.** If it comes back Main/High/HEVC, the only remaining ffmpeg-free route is a camera-side JPEG —
-see [cmd-snapshot.md](./cmd-snapshot.md).
+path.** It now measures how many cameras have a Snapshot image at all, not merely which decoder they
+land on — and if the answer is "few", the next move is the camera-side JPEG in
+[cmd-snapshot.md](./cmd-snapshot.md), which is the only thing left that could change it.

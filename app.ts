@@ -10,8 +10,6 @@ import path from 'node:path';
 import { listLightEffects, type EufyMega, type LightEffectSummary } from '@mega-yfue/eufy-sdk';
 import { Session, AuthState, type SessionHost } from './lib/session.js';
 import { Registry } from './lib/registry.js';
-import { isCloud } from './lib/platform.js';
-import { FfmpegResolver } from './lib/ffmpeg.js';
 import { FaceRoster } from './lib/faces.js';
 import { memory, memorySuffix } from './lib/memory.js';
 import { trustedDeviceName } from './lib/identity.js';
@@ -59,14 +57,6 @@ const MEMORY_STEP_MB = 8;
 export class EufyApp extends Homey.App {
   registry!: Registry;
   session!: Session;
-  /**
-   * The `ffmpeg` this Homey can run, or `undefined` where there is none (yet).
-   *
-   * Read by `clientOptions()` and by the camera tiles, which install the Snapshot image only when
-   * there is a binary behind it. Resolved before the first login, and filled in later by a download
-   * that lands after start — see lib/ffmpeg.ts for which consumers see which.
-   */
-  ffmpegPath?: string;
   private refreshTimer?: ReturnType<typeof setInterval>;
 
   override async onInit(): Promise<void> {
@@ -85,10 +75,6 @@ export class EufyApp extends Homey.App {
       this.registry.attach(this.session.client);
       this.onSignedIn().catch(this.error);
     });
-
-    // Before the first login, because the SDK copies `ffmpegPath` into its command router when the
-    // client is BUILT — a binary that lands later cannot reach a client that is already up.
-    this.resolveFfmpeg();
 
     if (this.session.credentials()) {
       // Fire-and-forget: a Homey app must finish onInit promptly, and login can wait on 2FA forever.
@@ -128,38 +114,6 @@ export class EufyApp extends Homey.App {
     if (total < this.memoryHighWater + MEMORY_STEP_MB) return;
     this.memoryHighWater = total;
     this.log(`[app] memory high-water ${total} MB (heap ${heapMb}, video ${externalMb}${rssMb === undefined ? '' : `, rss ${rssMb}`})`);
-  }
-
-  /**
-   * Note whether this host has an ffmpeg, once, before the client is built — the SDK copies
-   * `ffmpegPath` into its command router at construction, so a binary found later cannot reach it.
-   *
-   * The one source is the static build fetched into `/userdata` for this OS and architecture. A
-   * host with none yet fetches it in the background, because a download of tens of megabytes must
-   * not hold up `onInit` or the login. When it lands, the app's own RTSP frame-grab uses it at once
-   * (it reads `ffmpegPath` per call); the SDK's snapshot path picks it up at the next start. Homey
-   * Cloud fetches nothing, and a host that has already fetched a build it will not run keeps the
-   * file rather than fetching the same bytes again — see lib/ffmpeg.ts.
-   */
-  private resolveFfmpeg(): void {
-    const resolver = new FfmpegResolver({
-      log: (...args) => this.log(...(args as [])),
-      error: (...args) => this.error(...(args as [])),
-      cloud: isCloud(this.homey),
-    });
-    this.ffmpegPath = resolver.cached();
-    if (this.ffmpegPath) {
-      this.log('[app] ffmpeg:', this.ffmpegPath);
-      return;
-    }
-    resolver
-      .fetch()
-      .then((fetched) => {
-        if (!fetched) return;
-        this.ffmpegPath = fetched;
-        this.log('[app] ffmpeg fetched to', fetched, '— the SDK snapshot path uses it from the next start');
-      })
-      .catch((err: unknown) => this.error('[app] ffmpeg fetch failed', err));
   }
 
   /**
@@ -338,11 +292,6 @@ export class EufyApp extends Homey.App {
   /**
    * SDK options this app imposes, merged into the client the session builds.
    *
-   * `ffmpegPath` is passed only when a binary has been PROVED to run here — see lib/ffmpeg.ts.
-   * Naming one that does not exist would turn a clean "no live snapshot" into a spawn error on every
-   * attempt, and leaving it unset is not the same thing: unset means the SDK looks up the bare name
-   * on `PATH`, which is the right fallback on a host that has a system ffmpeg.
-   *
    * `phoneModel` is the name this install reports as its device, so the sign-in shows up as "Homey" in
    * the user's eufy account rather than the SDK's default random phone model — see lib/identity.ts. It
    * is applied here, at client build, so it takes effect on the login itself.
@@ -351,7 +300,6 @@ export class EufyApp extends Homey.App {
     const configured = this.numberSetting('pollMs');
     const pollMs = configured !== undefined && configured >= 0 ? configured : DEFAULT_POLL_MS;
     return {
-      ...(this.ffmpegPath ? { ffmpegPath: this.ffmpegPath } : {}),
       phoneModel: trustedDeviceName(this.homey.settings),
       pollMs,
       // Tie the SDK's read-through cache to the user's poll interval, so the refresh loop below
