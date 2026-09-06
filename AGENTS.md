@@ -105,9 +105,14 @@ do not reintroduce them by editing a generated file in place.
   Buffers, Buffers are **external** memory, and `process.memoryUsage()` **throws** on Homey — use
   `lib/memory.ts`, which reads V8 directly, and log memory on every media open/close. Live video is
   eufy's own RTSP (the app never holds the bytes), and what the app does publish gets an idle teardown
-  (`lib/rtsp-video.ts`); nothing may
-  assume the app can `exec` a binary — it cannot (no ffmpeg, no native tooling; that assumption has
-  been removed once already).
+  (`lib/rtsp-video.ts`). **Never assume the app can `exec` a binary — prove it.** A Homey Pro has
+  been measured refusing `execve` for a byte-perfect static build and for Node's own `process.execPath`
+  alike, so nothing ships a binary in the app and no feature may depend on one. What `lib/ffmpeg.ts`
+  does instead is the only honest version: probe the user's path, a build fetched into `/userdata/bin`,
+  and `PATH`, each by running `-version`; when none runs, download the static build for this OS and
+  architecture into `/userdata`, mark it executable, and prove that the same way — once, in the
+  background, and remembered (`ffmpegCannotExec`) on a host that refuses it. Any new code that wants a
+  binary goes through that resolver and treats `ffmpegPath` being `undefined` as the normal case.
 - **Gate nothing by platform; isolate what differs.** Homey's video API is documented on Pro **and**
   Cloud. What differs is how the media endpoint is addressed, and `lib/platform.ts` is the only
   module allowed to know. A platform limit must be a **documented** limit before code branches on
