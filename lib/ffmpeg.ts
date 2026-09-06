@@ -16,11 +16,14 @@
  * a Homey app has and it survives app updates, so the download happens once per host, not once per
  * release.
  *
- * A host that downloads a perfectly good binary and still cannot run it — measured on a Homey Pro,
- * where `execve` answers ENOENT for a byte-perfect static build and for Node's own `process.execPath`
- * alike — keeps the file: {@link FfmpegResolver.fetch} sees a full-size build already on disk and
- * does not fetch the same bytes again, so the cost is one download per host, ever. Homey Cloud runs
- * the app in Athom's sandbox: nothing is spawned there, so nothing is probed and nothing is fetched.
+ * A host that downloads a perfectly good binary and still cannot run it keeps the file:
+ * {@link FfmpegResolver.fetch} sees a full-size build already on disk and does not fetch the same
+ * bytes again, so the cost is one download per host, ever. This is the official Homey Pro case — the
+ * download is a byte-perfect, statically linked, correct-architecture build, and `execve` still
+ * answers ENOENT because that hardware does not run a binary from the writable `/userdata` it had to
+ * land in (the reference app sidesteps this by shipping its ffmpeg inside the read-only app bundle
+ * instead; this app does not bundle one). There, snapshots fall back to the in-process decoder. Homey
+ * Cloud runs the app in Athom's sandbox: nothing is spawned there, so nothing is probed or fetched.
  *
  * **The path is read at CLIENT CONSTRUCTION** by the SDK: `EufyMega` copies `ffmpegPath` into its
  * command router when it is built, so a download that lands after the client is up reaches the
@@ -202,8 +205,14 @@ export class FfmpegResolver {
   private proved(dest: string, bytes: number, how: string): string | undefined {
     const why = this.whyNotRunnable(dest);
     if (why) {
+      // No host-wide verdict. An earlier version tried to decide "this host runs no binary at all" by
+      // spawning `process.execPath`, and on Homey Pro that probe fails even though ffmpeg itself runs
+      // fine when it lives inside the app bundle (as the reference app ships it) — so the conclusion was
+      // both wrong and discouraging. Here the build is downloaded into `/userdata`, which official Homey
+      // Pro hardware will not exec; the reason code alone is the honest report, and the in-process
+      // decoder covers snapshots regardless.
       this.deps.error(
-        `[ffmpeg] ${dest} (${Math.round(bytes / 1024)} KB) ${how} ${why}${this.execVerdict()}.` +
+        `[ffmpeg] ${dest} (${Math.round(bytes / 1024)} KB) ${how} ${why}.` +
           ' Not fetching the same bytes again; snapshots use the in-process decoder.',
       );
       return undefined;
@@ -216,33 +225,6 @@ export class FfmpegResolver {
   private runnable(binary: string): boolean {
     return this.whyNotRunnable(binary) === undefined;
   }
-
-  /**
-   * Whether this host will run ANY child process at all, asked once and only when something failed.
-   *
-   * `ENOENT` from `execve` on a file that demonstrably exists has two causes and they need opposite
-   * answers: the kernel cannot load that binary's format (wrong architecture — the wrong build was
-   * fetched), or the platform refuses to exec anything (no binary will ever help). `process.execPath`
-   * settles it: it is the Node running this code, so it exists and is the right architecture by
-   * construction. If THAT will not start, the host does not do exec — which is what Homey Pro
-   * answered on real hardware.
-   */
-  private execVerdict(): string {
-    if (this.execWorks === undefined) {
-      try {
-        const run = spawnSync(process.execPath, ['--version'], { timeout: 5_000, stdio: 'ignore' });
-        this.execWorks = !run.error && run.status === 0;
-      } catch {
-        this.execWorks = false;
-      }
-    }
-    return this.execWorks
-      ? ' — but this host does run other binaries, so the build is wrong for it, not the sandbox'
-      : ' — and this host will not start ANY binary, so no ffmpeg of any architecture will run here';
-  }
-
-  /** Cached answer for {@link execVerdict}; a host does not change its mind. */
-  private execWorks?: boolean;
 
   /**
    * Why a binary will not run, or `undefined` if it does.
