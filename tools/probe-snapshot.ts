@@ -23,8 +23,8 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createInterface } from 'node:readline/promises';
-import { EufyMega } from '@mega-yfue/eufy-sdk';
-import { encodingOf, type Encoding } from '../lib/video-profile.js';
+import { EufyMega, type CodedGeometry } from '@mega-yfue/eufy-sdk';
+import { type Encoding } from '../lib/video-profile.js';
 import { SnapshotDecoder, UnsupportedStreamError, type Still } from '../lib/snapshot.js';
 
 /** A device identity of this probe's own, so a run never displaces the phone app or Homey. */
@@ -107,6 +107,8 @@ async function main(): Promise<void> {
 /** What one camera's stream turned out to be, and what the in-process decoder made of it. */
 interface Result {
   encoding?: Encoding;
+  /** The two sizes the stream declares — printed because their difference is what the crop exists for. */
+  geometry?: CodedGeometry;
   still?: Still;
   /** Milliseconds from the first keyframe to the JPEG. */
   decodeMs?: number;
@@ -146,7 +148,7 @@ async function probe(eufy: EufyMega, sn: string): Promise<Result> {
       const au = Buffer.from(frame.data);
       try {
         const still = decoder.feed(au);
-        if (still) done({ encoding: decoder.encoding, still, decodeMs: Date.now() - started });
+        if (still) done({ encoding: decoder.encoding, geometry: decoder.geometry, still, decodeMs: Date.now() - started });
       } catch (err) {
         // An unsupported profile is an ANSWER, not a failure — it is exactly what this run is for.
         if (err instanceof UnsupportedStreamError) done({ encoding: err.encoding, refusal: err.message });
@@ -166,6 +168,12 @@ interface LiveHandle {
 function describe(r: Result): string {
   const e = r.encoding;
   const parts = e ? [e.codec.toUpperCase(), e.profile, ...(e.level ? [`L${e.level}`] : []), ...(e.entropy ? [e.entropy] : [])] : ['unknown'];
+  const g = r.geometry;
+  // Printed side by side on purpose: a camera whose coded size differs from its display size is one
+  // where a decoder that does not crop would have shipped the padding, and this is where that shows.
+  if (g && (g.coded.width !== g.width || g.coded.height !== g.height)) {
+    parts.push(`coded ${g.coded.width}×${g.coded.height} → shown ${g.width}×${g.height}`);
+  }
   if (r.still) parts.push(`→ decoded in-process, ${r.still.width}×${r.still.height} in ${r.decodeMs}ms`);
   else parts.push(`→ ffmpeg needed (${r.refusal ?? 'no picture'})`);
   return parts.join('  ');

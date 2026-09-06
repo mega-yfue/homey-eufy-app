@@ -22,6 +22,7 @@
 
 import { createRequire } from 'node:module';
 import { encode as encodeJpeg } from 'jpeg-js';
+import { codedGeometry, extractParamSets, type CodedGeometry } from '@mega-yfue/eufy-sdk';
 import { encodingOf, type Encoding } from './video-profile.js';
 
 /** JPEG quality. 85 is the usual "no visible artefacts, half the bytes" point. */
@@ -62,25 +63,32 @@ export function refusalFor(encoding: Encoding | undefined): string {
 }
 
 /**
- * YUV 4:2:0 planar (I420) → RGBA, BT.601 limited range.
+ * YUV 4:2:0 planar (I420) → RGBA, BT.601 limited range, reading a WINDOW out of a coded picture.
  *
  * Limited range because that is what a camera signals: luma spans 16–235, not 0–255. Treating it as
  * full range is the classic washed-out-greys bug, and it looks plausible enough to ship by accident.
  * Integer coefficients, so a 640×368 frame converts in single-digit milliseconds.
+ *
+ * The window is not a feature, it is the crop: a decoder hands back the MACROBLOCK-ALIGNED picture, so
+ * a 1080p stream arrives 1088 rows tall with 8 rows of encoder padding, and the offsets that turn one
+ * into the other come off the stream's own parameter sets. Reading the window here rather than copying
+ * the planes first means the crop costs nothing — the conversion had to walk every output pixel anyway.
  */
-export function yuvToRgba(yuv: Uint8Array, width: number, height: number): Buffer {
-  const out = Buffer.allocUnsafe(width * height * 4);
-  const chromaWidth = width >> 1;
-  const uPlane = width * height;
-  const vPlane = uPlane + (width * height) / 4;
+export function yuvToRgba(yuv: Uint8Array, coded: Size, view: Rect): Buffer {
+  const out = Buffer.allocUnsafe(view.width * view.height * 4);
+  const chromaWidth = coded.width >> 1;
+  const uPlane = coded.width * coded.height;
+  const vPlane = uPlane + (coded.width * coded.height) / 4;
 
-  for (let row = 0; row < height; row++) {
-    for (let col = 0; col < width; col++) {
-      const y = yuv[row * width + col]! - 16;
-      const chroma = (row >> 1) * chromaWidth + (col >> 1);
+  for (let row = 0; row < view.height; row++) {
+    const srcRow = view.top + row;
+    for (let col = 0; col < view.width; col++) {
+      const srcCol = view.left + col;
+      const y = yuv[srcRow * coded.width + srcCol]! - 16;
+      const chroma = (srcRow >> 1) * chromaWidth + (srcCol >> 1);
       const u = yuv[uPlane + chroma]! - 128;
       const v = yuv[vPlane + chroma]! - 128;
-      const p = (row * width + col) * 4;
+      const p = (row * view.width + col) * 4;
       out[p] = clamp((298 * y + 409 * v + 128) >> 8);
       out[p + 1] = clamp((298 * y - 100 * u - 208 * v + 128) >> 8);
       out[p + 2] = clamp((298 * y + 516 * u + 128) >> 8);
@@ -88,6 +96,18 @@ export function yuvToRgba(yuv: Uint8Array, width: number, height: number): Buffe
     }
   }
   return out;
+}
+
+/** A width/height pair in luma samples. */
+export interface Size {
+  width: number;
+  height: number;
+}
+
+/** The region of a coded picture that is actually the picture. */
+export interface Rect extends Size {
+  left: number;
+  top: number;
 }
 
 const clamp = (n: number): number => (n < 0 ? 0 : n > 255 ? 255 : n);
@@ -134,6 +154,13 @@ export class SnapshotDecoder {
   private picture?: Still;
   /** The encoding read off the first keyframe that carried parameter sets. */
   encoding?: Encoding;
+  /**
+   * The two sizes the stream declares, from the same parameter sets.
+   *
+   * `undefined` when they could not be read, which is not fatal: the picture is then emitted at the size
+   * the decoder reports, padding and all, because a snapshot with eight extra rows beats no snapshot.
+   */
+  geometry?: CodedGeometry;
 
   /**
    * Feed one access unit; answer a still once one is complete.
@@ -146,9 +173,12 @@ export class SnapshotDecoder {
    */
   feed(au: Buffer): Still | undefined {
     if (!this.encoding) {
-      const found = encodingOf(au);
-      if (!found) return undefined; // no parameter sets yet — nothing to check, and nothing to decode
+      const sets = extractParamSets(au);
+      if (!sets) return undefined; // no parameter sets yet — nothing to check, and nothing to decode
+      const found = encodingOf(sets);
+      if (!found) return undefined;
       this.encoding = found;
+      this.geometry = codedGeometry(sets);
       if (!supportedBy(found)) throw new UnsupportedStreamError(found);
     }
 
@@ -165,13 +195,42 @@ export class SnapshotDecoder {
       // Guard against a decoder that answers a zero-sized or short buffer rather than not answering:
       // `jpeg-js` would encode the uninitialised tail as noise instead of failing.
       if (!width || !height || buffer.length < width * height * 1.5) return;
+      const view = this.viewOf({ width, height });
+      const rgba = yuvToRgba(buffer, { width, height }, view);
       this.picture = {
-        jpeg: Buffer.from(encodeJpeg({ data: yuvToRgba(buffer, width, height), width, height }, QUALITY).data),
-        width,
-        height,
+        jpeg: Buffer.from(encodeJpeg({ data: rgba, width: view.width, height: view.height }, QUALITY).data),
+        width: view.width,
+        height: view.height,
       };
     };
     return decoder;
+  }
+
+  /**
+   * The window of a decoded picture that is the picture.
+   *
+   * BROADWAY DOES NOT CROP. Its `Player/Decoder` hands back the macroblock-aligned buffer and reports its
+   * dimensions; the only cropping in the package is in `YUVCanvas`, which needs a DOM and is not loaded
+   * here. Measured against a reference decode of the same access unit, a 1920×1080 Baseline keyframe comes
+   * back as 1920×1088 — bit-identical to the reference over the 1080 rows that are the picture, with 8 rows
+   * of encoder padding under them. So the crop is this module's to apply, from the offsets the stream
+   * declares, and it is what makes the output bit-exact rather than merely close.
+   *
+   * The declared size is trusted only where it FITS what the decoder produced. A stream whose parameter
+   * sets and whose decoded picture disagree is one where cropping to the declaration would read past the
+   * end of a plane, so the whole decoded picture is answered instead.
+   */
+  private viewOf(decoded: Size): Rect {
+    const g = this.geometry;
+    const fits =
+      g !== undefined &&
+      g.crop.left + g.width <= decoded.width &&
+      g.crop.top + g.height <= decoded.height &&
+      g.width > 0 &&
+      g.height > 0;
+    return fits
+      ? { left: g.crop.left, top: g.crop.top, width: g.width, height: g.height }
+      : { left: 0, top: 0, ...decoded };
   }
 }
 

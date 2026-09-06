@@ -126,8 +126,13 @@ An on-demand snapshot is a video **decode**, and the app takes whichever route i
   connection, no extra P2P session, and ffmpeg reads every profile.
 - **The in-process Broadway decoder** otherwise — ~300 KB of asm.js that runs wherever Node runs,
   including Homey Cloud where a spawned binary never will. It handles **H.264 Baseline only** and
-  refuses anything else by name (via `lib/video-profile.ts`) rather than producing a subtly wrong
-  picture; `jpeg-js` does the encode half.
+  refuses anything else by name (via `lib/video-profile.ts`); `jpeg-js` does the encode half. Measured
+  against reference decodes, it is **bit-exact** on Baseline and answers **no picture** for Main, High
+  and H.265 — so the profile gate is what makes a refusal happen on the first keyframe and by name,
+  not what stands between the camera and a wrong image. It reports the **macroblock-aligned** size and
+  does not crop, so the display window comes off the stream's parameter sets (the SDK's
+  `codedGeometry`) and is applied here — without it every 1080p snapshot ships 8 rows of encoder
+  padding. See [investigations/in-process-decoders.md](../investigations/in-process-decoders.md).
 - **The ffmpeg fetched for this host** (`lib/ffmpeg.ts`) — one static build per OS and architecture,
   downloaded into `/userdata/bin` and proved with `-version` — for streams Broadway refuses.
 

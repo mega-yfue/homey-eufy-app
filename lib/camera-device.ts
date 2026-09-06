@@ -172,9 +172,16 @@ export class EufyCameraDevice extends EufyDeviceBase {
   /**
    * A fresh still, from whichever decoder can produce one.
    *
-   * Broadway first: it costs no binary, no download and no spawn, and works on Homey Cloud. It is
-   * given nothing until it has read the stream's own parameter sets, so an unsupported profile is a
-   * clean refusal rather than a wrong picture — and that refusal is what hands over to ffmpeg.
+   * **Cheapest connection first, which is not the same as fewest dependencies.** Where the camera is
+   * already publishing RTSP for the live tile, a frame-grab off it costs one ffmpeg connection and no
+   * P2P session at all, so it goes first; the in-process decoder, which needs no binary and is the only
+   * thing that works on Homey Cloud, follows it rather than preceding it. On a host with no runnable
+   * ffmpeg — every Homey measured so far — the first route is absent and the in-process one is what runs.
+   *
+   * The in-process decoder is given nothing until it has read the stream's own parameter sets, so an
+   * unsupported profile is a refusal by name on the first keyframe rather than a camera reopened for
+   * every snapshot. See [investigations/in-process-decoders.md](../docs/investigations/in-process-decoders.md)
+   * for what it was measured to do with the profiles it refuses.
    */
   private async takeSnapshot(): Promise<Buffer> {
     // Coalesced, not queued. A snapshot OPENS A LIVE STREAM, so two overlapping requests would attach
