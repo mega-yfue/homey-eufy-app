@@ -11,12 +11,10 @@
       "args": [
         {
           "name": "effect",
-          "type": "number",
+          "type": "autocomplete",
           "title": {
-            "en": "Effect id"
-          },
-          "min": 0,
-          "step": 1
+            "en": "Effect"
+          }
         }
       ]
     }

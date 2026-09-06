@@ -7,7 +7,7 @@
 
 import Homey from 'homey';
 import path from 'node:path';
-import { type EufyMega } from '@mega-yfue/eufy-sdk';
+import { listLightEffects, type EufyMega, type LightEffectSummary } from '@mega-yfue/eufy-sdk';
 import { Session, AuthState, type SessionHost } from './lib/session.js';
 import { Registry } from './lib/registry.js';
 import { isCloud } from './lib/platform.js';
@@ -34,6 +34,13 @@ interface ManagerDashboards {
 
 /** How often to re-read slow cloud state. The SDK default; exposed because it is worth tuning. */
 const DEFAULT_POLL_MS = 600_000;
+
+/**
+ * How long the light-effect catalog is cached. The gallery is per-account and effectively static, and
+ * fetching it scans eufy's whole effect-id band, so an hour is plenty and keeps a Flow autocomplete
+ * from refetching on every keystroke.
+ */
+const LIGHT_EFFECTS_TTL_MS = 3_600_000;
 
 /**
  * How often to push what the SDK holds into Homey.
@@ -254,6 +261,58 @@ export class EufyApp extends Homey.App {
     } catch {
       return undefined;
     }
+  }
+
+  /** The light-effect catalog, cached — see {@link lightEffects}. */
+  private lightEffectsCache?: { at: number; effects: LightEffectSummary[] };
+  private lightEffectsInFlight?: Promise<LightEffectSummary[]>;
+
+  /**
+   * The eufy light-effect gallery for this account — the catalog `smart_light.setEffect` selects from.
+   *
+   * Fetched from the SDK (`listLightEffects`, which scans eufy's effect-id band and resolves each over
+   * HTTP) and cached: the catalog is per-account and effectively static, while a Flow autocomplete asks
+   * on every keystroke, so refetching each time would hammer the cloud. A fetch in flight is shared, and
+   * a failure falls back to the last good list (or empty) rather than throwing into the autocomplete.
+   */
+  async lightEffects(): Promise<LightEffectSummary[]> {
+    if (this.lightEffectsCache && Date.now() - this.lightEffectsCache.at < LIGHT_EFFECTS_TTL_MS) {
+      return this.lightEffectsCache.effects;
+    }
+    const eufy = this.client;
+    if (!eufy) return this.lightEffectsCache?.effects ?? [];
+    this.lightEffectsInFlight ??= listLightEffects(eufy.api)
+      .then((effects) => {
+        this.lightEffectsCache = { at: Date.now(), effects };
+        this.log(`[light] effect catalog: ${effects.length} entries`);
+        return effects;
+      })
+      .catch((err: unknown) => {
+        this.error('[light] could not fetch the effect catalog', err);
+        return this.lightEffectsCache?.effects ?? [];
+      })
+      .finally(() => {
+        this.lightEffectsInFlight = undefined;
+      });
+    return this.lightEffectsInFlight;
+  }
+
+  /**
+   * The light-effect autocomplete rows a Flow card offers, filtered by what the user has typed.
+   *
+   * Only BUILDABLE entries: `setEffect` refuses a catalog entry whose definition it cannot turn into
+   * wire fields, so offering one would let the user pick something that then fails. Each row's `id` is
+   * the `lightId` the method takes; `name` is what the user sees, and the colour swatch (when the
+   * catalog carries one) rides along as the description.
+   */
+  async lightEffectChoices(query: string): Promise<{ id: number; name: string; description?: string }[]> {
+    const q = query.trim().toLowerCase();
+    const rows = (await this.lightEffects())
+      .filter((e) => e.buildable)
+      .map((e) => ({ id: e.lightId, name: e.name ?? `Effect ${e.lightId}`, description: e.colors }))
+      .filter((row) => !q || row.name.toLowerCase().includes(q) || String(row.id).includes(q));
+    // Homey shows a bounded list; keep it snappy and the most-relevant first (name matches, then id).
+    return rows.slice(0, 50);
   }
 
   /**

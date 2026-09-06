@@ -25,7 +25,13 @@
 import Homey from 'homey';
 import type { Device as EufyDevice, DeviceManifest } from '@mega-yfue/eufy-sdk';
 import { AuthState, nextPairView } from './session.js';
-import { clientActionsFor, offeredActions, toggleCapabilitiesForTile } from './flow.js';
+import {
+  clientActionsFor,
+  offeredActions,
+  toggleCapabilitiesForTile,
+  type AutocompleteSource,
+  type OfferedAction,
+} from './flow.js';
 import { fetchRegions, normaliseCountry } from './region.js';
 import type { Tile } from './routing.js';
 import type { EufyDeviceBase } from './device-base.js';
@@ -44,6 +50,18 @@ export interface PairListEntry {
   name: string;
   data: { sn: string };
   store: { model: string | null; modelName: string; codec: string };
+}
+
+/**
+ * The value a raw-argument card passes to the SDK method.
+ *
+ * An autocomplete hands the run listener the WHOLE selected row (`{ id, name, … }`), so its `id` is
+ * the value the method takes; a plain raw field hands back the value itself.
+ */
+function rawArgValue(action: OfferedAction, values: Record<string, unknown>): unknown {
+  const raw = action.rawArg ? values[action.rawArg] : undefined;
+  if (!action.autocomplete) return raw;
+  return raw && typeof raw === 'object' ? (raw as { id?: unknown }).id : raw;
 }
 
 export class EufyDriverBase extends Homey.Driver {
@@ -84,11 +102,14 @@ export class EufyDriverBase extends Homey.Driver {
     };
 
     for (const action of offeredActions(tile)) {
+      // A raw-value card (light effects) whose value comes from an autocomplete needs the live list
+      // wired to its argument, so the user picks an effect by name rather than typing a catalog id.
+      if (action.autocomplete && action.rawArg) this.bindAutocomplete(action.id, action.rawArg, action.autocomplete);
       bind(action.id, (device, values) =>
         // An effect action (light effects) passes its one unpublished value straight to the SDK method;
         // a stepped action (pan/tilt) repeats its one-step method by the card's `steps` count.
         action.rawArg
-          ? device.runRawArg(action.capability, action.method, values[action.rawArg])
+          ? device.runRawArg(action.capability, action.method, rawArgValue(action, values))
           : device.runAction(action.capability, action.method, values, action.repeat ? Number(values[action.repeat]) : 1),
       );
     }
@@ -108,6 +129,26 @@ export class EufyDriverBase extends Homey.Driver {
       } catch (err) {
         this.error(`no flow condition "${toggle.conditionId}" — run \`npm run gen:flow\``, err);
       }
+    }
+  }
+
+  /**
+   * Fill a card's autocomplete argument from a live catalog, so the user picks an entry by name.
+   *
+   * Separate from the run listener because Homey wires an autocomplete through its own
+   * `registerArgumentAutocompleteListener`, keyed by the argument name. A missing card is a stale
+   * compose file — logged, not thrown, so one bad card cannot stop the tile's other devices starting.
+   */
+  private bindAutocomplete(cardId: string, argName: string, source: AutocompleteSource): void {
+    if (source !== 'lightEffects') return;
+    try {
+      this.homey.flow
+        .getActionCard(cardId)
+        .registerArgumentAutocompleteListener(argName, async (query: string) =>
+          this.eufyApp.lightEffectChoices(String(query ?? '')),
+        );
+    } catch (err) {
+      this.error(`no flow card "${cardId}" for autocomplete — run \`npm run gen:flow\``, err);
     }
   }
 

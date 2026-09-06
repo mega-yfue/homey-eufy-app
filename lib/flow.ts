@@ -216,16 +216,24 @@ export interface OfferedAction {
    * For a method that takes one value the SDK deliberately does not PUBLISH — so `resolveAction` cannot
    * position it and `runAction` refuses. `smart_light.setEffect(lightId)` is the case: its id names an
    * entry in a runtime catalog with no static domain, so the SDK offers no argument spec (which is what
-   * keeps it off any auto-generated surface), and the app renders its own number field and passes the
-   * value straight to the method. See {@link EufyDeviceBase.runRawArg}.
+   * keeps it off any auto-generated surface), and the app renders its own control and passes the value
+   * straight to the method. See {@link EufyDeviceBase.runRawArg}.
    */
   rawArg?: string;
+  /**
+   * The {@link rawArg} is a Homey AUTOCOMPLETE filled from this catalog at runtime.
+   *
+   * The driver registers an autocomplete listener for it (see driver-base), so the user picks an entry
+   * by name from the live eufy catalog rather than typing an opaque id. The chosen entry arrives at the
+   * run listener as an object whose `id` is the value the method takes.
+   */
+  autocomplete?: AutocompleteSource;
 }
 
 /** One Homey Flow-card argument, as it is written into `driver.flow.compose.json`. */
 export interface FlowArg {
   name: string;
-  type: 'number' | 'dropdown' | 'checkbox' | 'text';
+  type: 'number' | 'dropdown' | 'checkbox' | 'text' | 'autocomplete';
   title: { en: string };
   min?: number;
   max?: number;
@@ -360,19 +368,24 @@ export interface ActionCopy {
 const STEPS_ARG: FlowArg = { name: 'steps', type: 'number', title: { en: 'How many steps' }, min: 1, max: 10, step: 1 };
 
 /**
- * The catalog-id argument a {@link ACTION_TITLES} entry marked `effect` carries.
+ * The gallery-effect argument a {@link ACTION_TITLES} entry marked `effect` carries.
  *
- * A whole number the user reads off the eufy app's effect gallery — there is no name set to offer, the
- * catalog only exists at runtime. No upper bound, since the gallery's size is not known here; `min: 0`
- * because 0 is a legal id (the SDK reports 0 as "no effect running").
+ * An AUTOCOMPLETE, not a number: the effect catalog exists only at runtime (fetched from eufy per
+ * account), so there is no static domain to bake into the card — but the app CAN offer the live list
+ * by name. The driver registers the autocomplete listener that queries the SDK's `listLightEffects`
+ * (see {@link OfferedAction.autocomplete}); the run listener receives the chosen entry as an object and
+ * takes its `id` (the catalog `lightId`). The user picks "Presidents Day", never a bare number.
  */
-const EFFECT_ARG: FlowArg = { name: 'effect', type: 'number', title: { en: 'Effect id' }, min: 0, step: 1 };
+const EFFECT_ARG: FlowArg = { name: 'effect', type: 'autocomplete', title: { en: 'Effect' } };
 
 /** The name of the repeat argument, so the generator, the runtime and a test agree on it. */
 export const REPEAT_ARG = STEPS_ARG.name;
 
 /** The name of the raw-value effect argument, so the generator, the runtime and a test agree on it. */
 export const EFFECT_ARG_NAME = EFFECT_ARG.name;
+
+/** The catalog an autocomplete argument is filled from — see {@link OfferedAction.autocomplete}. */
+export type AutocompleteSource = 'lightEffects';
 
 /**
  * Copy for a tile that shares a capability but not its vocabulary.
@@ -434,10 +447,11 @@ export function offeredActions(tile: Tile): OfferedAction[] {
         title: copy.title,
         ...(copy.titleFormatted ? { titleFormatted: copy.titleFormatted } : {}),
         // A stepped action appends the repeat-count argument the SDK method itself does not take; an
-        // effect action supplies the whole (single) argument the SDK does not publish one for.
+        // effect action supplies the whole (single) argument the SDK does not publish one for, as an
+        // autocomplete filled from the live eufy catalog.
         args: copy.effect ? [EFFECT_ARG] : copy.stepped ? [...methodArgs, STEPS_ARG] : methodArgs,
         ...(copy.stepped ? { repeat: REPEAT_ARG } : {}),
-        ...(copy.effect ? { rawArg: EFFECT_ARG_NAME } : {}),
+        ...(copy.effect ? { rawArg: EFFECT_ARG_NAME, autocomplete: 'lightEffects' as const } : {}),
       });
     }
   }

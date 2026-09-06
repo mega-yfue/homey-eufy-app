@@ -505,21 +505,31 @@ test('every generated condition card is a toggle condition, and nothing else', (
 
 // ── light effects ──
 
-test('the light tile offers a play-effect card with its own catalog-id field', () => {
+test('the light tile offers a play-effect card backed by a live autocomplete', () => {
   const effect = offeredActions('light').find((a) => a.method === 'setEffect');
   assert.ok(effect, 'the light tile should offer setEffect');
   assert.equal(effect!.capability, 'smart_light');
   assert.equal(effect!.id, 'eufy_light_set_effect');
   // The SDK publishes no argument for setEffect (its catalog exists only at runtime), so the app
-  // supplies the field itself and passes it straight to the method — marked by `rawArg`, not `repeat`.
+  // supplies the control itself and passes it straight to the method — marked by `rawArg`, not `repeat`.
   assert.equal(effect!.rawArg, EFFECT_ARG_NAME, 'the effect id is a raw pass-through argument');
   assert.equal(effect!.repeat, undefined, 'an effect is not a repeated step');
   assert.deepEqual(effect!.args.map((a) => a.name), [EFFECT_ARG_NAME]);
   const arg = effect!.args[0]!;
-  assert.equal(arg.type, 'number', 'a catalog id is a number field');
-  assert.equal(arg.min, 0, '0 is a legal effect id (no effect running)');
-  assert.equal(arg.max, undefined, 'the catalog size is not known here, so no upper bound');
-  assert.ok(effect!.titleFormatted?.includes(`[[${EFFECT_ARG_NAME}]]`), 'the sentence places the id');
+  // Autocomplete, not a number field: the user picks an effect by name from the live eufy catalog,
+  // never an opaque id, and the driver fills the list from the SDK's `listLightEffects`.
+  assert.equal(arg.type, 'autocomplete', 'the effect is picked from a live catalog');
+  assert.equal(effect!.autocomplete, 'lightEffects', 'the arg is filled from the light-effect catalog');
+  assert.ok(effect!.titleFormatted?.includes(`[[${EFFECT_ARG_NAME}]]`), 'the sentence places the choice');
+});
+
+test('the SDK still exposes the light-effect catalog the autocomplete is filled from', async () => {
+  // The barrel-export guard, stated as a test: `reportedRtspUrl` once compiled here but was missing
+  // from the SDK barrel and broke the build on the user's machine. The autocomplete depends on both
+  // `listLightEffects` and the client's raw `api`, so pin them here.
+  const sdk = (await import('@mega-yfue/eufy-sdk')) as { listLightEffects?: unknown };
+  assert.equal(typeof sdk.listLightEffects, 'function', 'listLightEffects must be a barrel export');
+  assert.ok('api' in EufyMega.prototype, 'the client exposes the raw HTTP api the catalog fetch uses');
 });
 
 test('setEffect is a verified SDK method member, and setColor is left to the colour listener', () => {
