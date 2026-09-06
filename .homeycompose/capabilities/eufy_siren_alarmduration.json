@@ -1,13 +1,36 @@
 {
-  "type": "number",
+  "type": "enum",
   "title": {
     "en": "Alarm Duration"
   },
   "getable": true,
   "setable": true,
-  "uiComponent": "slider",
-  "insights": true,
-  "units": {
-    "en": "s"
-  }
+  "uiComponent": "picker",
+  "insights": false,
+  "values": [
+    {
+      "id": "60",
+      "title": {
+        "en": "Min1"
+      }
+    },
+    {
+      "id": "300",
+      "title": {
+        "en": "Min5"
+      }
+    },
+    {
+      "id": "600",
+      "title": {
+        "en": "Min10"
+      }
+    },
+    {
+      "id": "900",
+      "title": {
+        "en": "Min15"
+      }
+    }
+  ]
 }

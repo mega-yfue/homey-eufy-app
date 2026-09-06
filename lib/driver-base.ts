@@ -26,9 +26,11 @@ import Homey from 'homey';
 import type { Device as EufyDevice, DeviceManifest } from '@mega-yfue/eufy-sdk';
 import { AuthState, nextPairView } from './session.js';
 import {
+  VALUE_ARG,
   clientActionsFor,
   offeredActions,
   toggleCapabilitiesForTile,
+  valueCapabilitiesForTile,
   type AutocompleteSource,
   type OfferedAction,
 } from './flow.js';
@@ -128,6 +130,38 @@ export class EufyDriverBase extends Homey.Driver {
           .registerRunListener(async ({ device }: { device: EufyDeviceBase }) => device.isToggleOn(toggle.capabilityId));
       } catch (err) {
         this.error(`no flow condition "${toggle.conditionId}" — run \`npm run gen:flow\``, err);
+      }
+    }
+
+    // Value capabilities: a SET action for a writable one, and — where the value has a named domain —
+    // an IS condition and a BECAME trigger. All three ride the capability itself, exactly as the toggle
+    // cards do: the action writes it (running the listener the device already registered), the
+    // condition reads it back, and the trigger is fired by the device when the value moves.
+    for (const value of valueCapabilitiesForTile(tile)) {
+      if (value.actionId) bind(value.actionId, (device, values) => device.setValue(value, values[VALUE_ARG]));
+      if (value.conditionId) {
+        try {
+          this.homey.flow
+            .getConditionCard(value.conditionId)
+            .registerRunListener(async ({ device, ...args }: { device: EufyDeviceBase }) =>
+              device.valueIs(value.capabilityId, (args as Record<string, unknown>)[VALUE_ARG]),
+            );
+        } catch (err) {
+          this.error(`no flow condition "${value.conditionId}" — run \`npm run gen:flow\``, err);
+        }
+      }
+      // A trigger that takes an argument needs a listener to decide whether THIS firing matches what
+      // the card was set to; the device fires it with the new value as the state.
+      if (value.triggerId) {
+        try {
+          this.homey.flow
+            .getDeviceTriggerCard(value.triggerId)
+            .registerRunListener(async (args: Record<string, unknown>, state: Record<string, unknown>) =>
+              String(args[VALUE_ARG] ?? '') === String(state[VALUE_ARG] ?? ''),
+            );
+        } catch (err) {
+          this.error(`no flow trigger "${value.triggerId}" — run \`npm run gen:flow\``, err);
+        }
       }
     }
   }

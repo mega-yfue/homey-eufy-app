@@ -25,5 +25,8 @@
     "country": "Land",
     "device": "Verschijnt in eufy als",
     "manage_hint": "Koppel of herstel een apparaat om aan te melden, van account te wisselen of af te melden."
+  },
+  "light": {
+    "no_effect": "Geen"
   }
 }

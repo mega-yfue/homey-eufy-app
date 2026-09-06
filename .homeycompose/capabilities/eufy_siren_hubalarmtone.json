@@ -1,10 +1,24 @@
 {
-  "type": "number",
+  "type": "enum",
   "title": {
     "en": "Hub Alarm Tone"
   },
   "getable": true,
   "setable": true,
-  "uiComponent": "slider",
-  "insights": true
+  "uiComponent": "picker",
+  "insights": false,
+  "values": [
+    {
+      "id": "1",
+      "title": {
+        "en": "Tone1"
+      }
+    },
+    {
+      "id": "2",
+      "title": {
+        "en": "Tone2"
+      }
+    }
+  ]
 }

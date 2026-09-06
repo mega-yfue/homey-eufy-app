@@ -12,47 +12,5 @@
         "en": "The lock changed"
       }
     }
-  ],
-  "conditions": [
-    {
-      "id": "eufy_lock_battery_recordautostop_is",
-      "title": {
-        "en": "Record Auto Stop is !{{on|off}}"
-      }
-    }
-  ],
-  "actions": [
-    {
-      "id": "eufy_lock_battery_recordautostop_set",
-      "title": {
-        "en": "Turn Record Auto Stop on or off"
-      },
-      "titleFormatted": {
-        "en": "Turn Record Auto Stop [[state]]"
-      },
-      "args": [
-        {
-          "name": "state",
-          "type": "dropdown",
-          "title": {
-            "en": "State"
-          },
-          "values": [
-            {
-              "id": "on",
-              "label": {
-                "en": "On"
-              }
-            },
-            {
-              "id": "off",
-              "label": {
-                "en": "Off"
-              }
-            }
-          ]
-        }
-      ]
-    }
   ]
 }

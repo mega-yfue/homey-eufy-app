@@ -4,8 +4,8 @@
     "en": "Recording Mode"
   },
   "getable": true,
-  "setable": true,
-  "uiComponent": "picker",
+  "setable": false,
+  "uiComponent": "sensor",
   "insights": false,
   "values": [
     {

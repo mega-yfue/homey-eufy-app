@@ -5,55 +5,677 @@
       "title": {
         "en": "The battery is low"
       }
-    }
-  ],
-  "conditions": [
-    {
-      "id": "eufy_mower_battery_recordautostop_is",
-      "title": {
-        "en": "Record Auto Stop is !{{on|off}}"
-      }
     },
     {
-      "id": "eufy_mower_vacuum_clean_power_is",
+      "id": "eufy_mower_vacuum_clean_activity_became",
       "title": {
-        "en": "Power is !{{on|off}}"
-      }
-    }
-  ],
-  "actions": [
-    {
-      "id": "eufy_mower_battery_recordautostop_set",
-      "title": {
-        "en": "Turn Record Auto Stop on or off"
+        "en": "Activity changed"
       },
       "titleFormatted": {
-        "en": "Turn Record Auto Stop [[state]]"
+        "en": "Activity became [[value]]"
       },
       "args": [
         {
-          "name": "state",
+          "name": "value",
           "type": "dropdown",
           "title": {
-            "en": "State"
+            "en": "Activity"
           },
           "values": [
             {
-              "id": "on",
+              "id": "idle",
               "label": {
-                "en": "On"
+                "en": "Idle"
               }
             },
             {
-              "id": "off",
+              "id": "error",
               "label": {
-                "en": "Off"
+                "en": "Error"
+              }
+            },
+            {
+              "id": "docked",
+              "label": {
+                "en": "Docked"
+              }
+            },
+            {
+              "id": "cleaning",
+              "label": {
+                "en": "Cleaning"
+              }
+            },
+            {
+              "id": "returning",
+              "label": {
+                "en": "Returning"
+              }
+            },
+            {
+              "id": "paused",
+              "label": {
+                "en": "Paused"
+              }
+            },
+            {
+              "id": "unknown",
+              "label": {
+                "en": "Unknown"
               }
             }
           ]
         }
       ]
     },
+    {
+      "id": "eufy_mower_vacuum_clean_cleaningstrength_became",
+      "title": {
+        "en": "Cleaning Strength changed"
+      },
+      "titleFormatted": {
+        "en": "Cleaning Strength became [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Cleaning Strength"
+          },
+          "values": [
+            {
+              "id": "Off",
+              "label": {
+                "en": "Off"
+              }
+            },
+            {
+              "id": "Quiet",
+              "label": {
+                "en": "Quiet"
+              }
+            },
+            {
+              "id": "Standard",
+              "label": {
+                "en": "Standard"
+              }
+            },
+            {
+              "id": "Turbo",
+              "label": {
+                "en": "Turbo"
+              }
+            },
+            {
+              "id": "Max",
+              "label": {
+                "en": "Max"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_mower_vacuum_clean_cleantype_became",
+      "title": {
+        "en": "Clean Type changed"
+      },
+      "titleFormatted": {
+        "en": "Clean Type became [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Clean Type"
+          },
+          "values": [
+            {
+              "id": "sweep",
+              "label": {
+                "en": "Sweep"
+              }
+            },
+            {
+              "id": "mop",
+              "label": {
+                "en": "Mop"
+              }
+            },
+            {
+              "id": "sweepAndMop",
+              "label": {
+                "en": "Sweep and mop"
+              }
+            },
+            {
+              "id": "sweepThenMop",
+              "label": {
+                "en": "Sweep then mop"
+              }
+            },
+            {
+              "id": "Sweep",
+              "label": {
+                "en": "Sweep"
+              }
+            },
+            {
+              "id": "SweepMop",
+              "label": {
+                "en": "Sweep mop"
+              }
+            },
+            {
+              "id": "Mop",
+              "label": {
+                "en": "Mop"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_mower_vacuum_clean_mopwater_became",
+      "title": {
+        "en": "Mop Water changed"
+      },
+      "titleFormatted": {
+        "en": "Mop Water became [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Mop Water"
+          },
+          "values": [
+            {
+              "id": "Dry",
+              "label": {
+                "en": "Dry"
+              }
+            },
+            {
+              "id": "Low",
+              "label": {
+                "en": "Low"
+              }
+            },
+            {
+              "id": "Mid",
+              "label": {
+                "en": "Mid"
+              }
+            },
+            {
+              "id": "High",
+              "label": {
+                "en": "High"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_mower_vacuum_clean_workmode_became",
+      "title": {
+        "en": "Work Mode changed"
+      },
+      "titleFormatted": {
+        "en": "Work Mode became [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Work Mode"
+          },
+          "values": [
+            {
+              "id": "auto",
+              "label": {
+                "en": "Auto"
+              }
+            },
+            {
+              "id": "room",
+              "label": {
+                "en": "Room"
+              }
+            },
+            {
+              "id": "zone",
+              "label": {
+                "en": "Zone"
+              }
+            },
+            {
+              "id": "spot",
+              "label": {
+                "en": "Spot"
+              }
+            },
+            {
+              "id": "fast_mapping",
+              "label": {
+                "en": "Fast_mapping"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_mower_vacuum_clean_workstatus_became",
+      "title": {
+        "en": "Work Status changed"
+      },
+      "titleFormatted": {
+        "en": "Work Status became [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Work Status"
+          },
+          "values": [
+            {
+              "id": "idle",
+              "label": {
+                "en": "Idle"
+              }
+            },
+            {
+              "id": "error",
+              "label": {
+                "en": "Error"
+              }
+            },
+            {
+              "id": "docked",
+              "label": {
+                "en": "Docked"
+              }
+            },
+            {
+              "id": "cleaning",
+              "label": {
+                "en": "Cleaning"
+              }
+            },
+            {
+              "id": "returning",
+              "label": {
+                "en": "Returning"
+              }
+            },
+            {
+              "id": "paused",
+              "label": {
+                "en": "Paused"
+              }
+            },
+            {
+              "id": "unknown",
+              "label": {
+                "en": "Unknown"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "conditions": [
+    {
+      "id": "eufy_mower_vacuum_clean_activity_equals",
+      "title": {
+        "en": "Activity !{{is|is not}}"
+      },
+      "titleFormatted": {
+        "en": "Activity !{{is|is not}} [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Activity"
+          },
+          "values": [
+            {
+              "id": "idle",
+              "label": {
+                "en": "Idle"
+              }
+            },
+            {
+              "id": "error",
+              "label": {
+                "en": "Error"
+              }
+            },
+            {
+              "id": "docked",
+              "label": {
+                "en": "Docked"
+              }
+            },
+            {
+              "id": "cleaning",
+              "label": {
+                "en": "Cleaning"
+              }
+            },
+            {
+              "id": "returning",
+              "label": {
+                "en": "Returning"
+              }
+            },
+            {
+              "id": "paused",
+              "label": {
+                "en": "Paused"
+              }
+            },
+            {
+              "id": "unknown",
+              "label": {
+                "en": "Unknown"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_mower_vacuum_clean_cleaningstrength_equals",
+      "title": {
+        "en": "Cleaning Strength !{{is|is not}}"
+      },
+      "titleFormatted": {
+        "en": "Cleaning Strength !{{is|is not}} [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Cleaning Strength"
+          },
+          "values": [
+            {
+              "id": "Off",
+              "label": {
+                "en": "Off"
+              }
+            },
+            {
+              "id": "Quiet",
+              "label": {
+                "en": "Quiet"
+              }
+            },
+            {
+              "id": "Standard",
+              "label": {
+                "en": "Standard"
+              }
+            },
+            {
+              "id": "Turbo",
+              "label": {
+                "en": "Turbo"
+              }
+            },
+            {
+              "id": "Max",
+              "label": {
+                "en": "Max"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_mower_vacuum_clean_cleantype_equals",
+      "title": {
+        "en": "Clean Type !{{is|is not}}"
+      },
+      "titleFormatted": {
+        "en": "Clean Type !{{is|is not}} [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Clean Type"
+          },
+          "values": [
+            {
+              "id": "sweep",
+              "label": {
+                "en": "Sweep"
+              }
+            },
+            {
+              "id": "mop",
+              "label": {
+                "en": "Mop"
+              }
+            },
+            {
+              "id": "sweepAndMop",
+              "label": {
+                "en": "Sweep and mop"
+              }
+            },
+            {
+              "id": "sweepThenMop",
+              "label": {
+                "en": "Sweep then mop"
+              }
+            },
+            {
+              "id": "Sweep",
+              "label": {
+                "en": "Sweep"
+              }
+            },
+            {
+              "id": "SweepMop",
+              "label": {
+                "en": "Sweep mop"
+              }
+            },
+            {
+              "id": "Mop",
+              "label": {
+                "en": "Mop"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_mower_vacuum_clean_mopwater_equals",
+      "title": {
+        "en": "Mop Water !{{is|is not}}"
+      },
+      "titleFormatted": {
+        "en": "Mop Water !{{is|is not}} [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Mop Water"
+          },
+          "values": [
+            {
+              "id": "Dry",
+              "label": {
+                "en": "Dry"
+              }
+            },
+            {
+              "id": "Low",
+              "label": {
+                "en": "Low"
+              }
+            },
+            {
+              "id": "Mid",
+              "label": {
+                "en": "Mid"
+              }
+            },
+            {
+              "id": "High",
+              "label": {
+                "en": "High"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_mower_vacuum_clean_power_is",
+      "title": {
+        "en": "Power is !{{on|off}}"
+      }
+    },
+    {
+      "id": "eufy_mower_vacuum_clean_workmode_equals",
+      "title": {
+        "en": "Work Mode !{{is|is not}}"
+      },
+      "titleFormatted": {
+        "en": "Work Mode !{{is|is not}} [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Work Mode"
+          },
+          "values": [
+            {
+              "id": "auto",
+              "label": {
+                "en": "Auto"
+              }
+            },
+            {
+              "id": "room",
+              "label": {
+                "en": "Room"
+              }
+            },
+            {
+              "id": "zone",
+              "label": {
+                "en": "Zone"
+              }
+            },
+            {
+              "id": "spot",
+              "label": {
+                "en": "Spot"
+              }
+            },
+            {
+              "id": "fast_mapping",
+              "label": {
+                "en": "Fast_mapping"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_mower_vacuum_clean_workstatus_equals",
+      "title": {
+        "en": "Work Status !{{is|is not}}"
+      },
+      "titleFormatted": {
+        "en": "Work Status !{{is|is not}} [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Work Status"
+          },
+          "values": [
+            {
+              "id": "idle",
+              "label": {
+                "en": "Idle"
+              }
+            },
+            {
+              "id": "error",
+              "label": {
+                "en": "Error"
+              }
+            },
+            {
+              "id": "docked",
+              "label": {
+                "en": "Docked"
+              }
+            },
+            {
+              "id": "cleaning",
+              "label": {
+                "en": "Cleaning"
+              }
+            },
+            {
+              "id": "returning",
+              "label": {
+                "en": "Returning"
+              }
+            },
+            {
+              "id": "paused",
+              "label": {
+                "en": "Paused"
+              }
+            },
+            {
+              "id": "unknown",
+              "label": {
+                "en": "Unknown"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "actions": [
     {
       "id": "eufy_mower_resume_cleaning",
       "title": {

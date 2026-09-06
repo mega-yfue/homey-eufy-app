@@ -25,5 +25,8 @@
     "country": "Paese",
     "device": "Appare in eufy come",
     "manage_hint": "Per accedere, cambiare account o disconnetterti, associa o ripara un dispositivo."
+  },
+  "light": {
+    "no_effect": "Nessuno"
   }
 }

@@ -25,5 +25,8 @@
     "country": "País",
     "device": "Aparece en eufy como",
     "manage_hint": "Para iniciar sesión, cambiar de cuenta o cerrar sesión, empareja o repara un dispositivo."
+  },
+  "light": {
+    "no_effect": "Ninguno"
   }
 }

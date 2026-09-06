@@ -83,6 +83,298 @@
           }
         }
       ]
+    },
+    {
+      "id": "eufy_camera_battery_powersource_became",
+      "title": {
+        "en": "Power Source changed"
+      },
+      "titleFormatted": {
+        "en": "Power Source became [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Power Source"
+          },
+          "values": [
+            {
+              "id": "0",
+              "label": {
+                "en": "Battery"
+              }
+            },
+            {
+              "id": "1",
+              "label": {
+                "en": "External Solar Panel"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_camera_camera_nightvision_became",
+      "title": {
+        "en": "Night Vision changed"
+      },
+      "titleFormatted": {
+        "en": "Night Vision became [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Night Vision"
+          },
+          "values": [
+            {
+              "id": "0",
+              "label": {
+                "en": "Off"
+              }
+            },
+            {
+              "id": "1",
+              "label": {
+                "en": "Infrared"
+              }
+            },
+            {
+              "id": "2",
+              "label": {
+                "en": "Full Color"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_camera_camera_videoquality_became",
+      "title": {
+        "en": "Video Quality changed"
+      },
+      "titleFormatted": {
+        "en": "Video Quality became [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Video Quality"
+          },
+          "values": [
+            {
+              "id": "1",
+              "label": {
+                "en": "1"
+              }
+            },
+            {
+              "id": "2",
+              "label": {
+                "en": "2"
+              }
+            },
+            {
+              "id": "3",
+              "label": {
+                "en": "3"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_camera_camera_watermark_became",
+      "title": {
+        "en": "Watermark changed"
+      },
+      "titleFormatted": {
+        "en": "Watermark became [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Watermark"
+          },
+          "values": [
+            {
+              "id": "0",
+              "label": {
+                "en": "Off"
+              }
+            },
+            {
+              "id": "1",
+              "label": {
+                "en": "Timestamp"
+              }
+            },
+            {
+              "id": "2",
+              "label": {
+                "en": "Timestamp + Logo"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_camera_rtsp_recordingmode_became",
+      "title": {
+        "en": "Recording Mode changed"
+      },
+      "titleFormatted": {
+        "en": "Recording Mode became [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Recording Mode"
+          },
+          "values": [
+            {
+              "id": "0",
+              "label": {
+                "en": "Events"
+              }
+            },
+            {
+              "id": "1",
+              "label": {
+                "en": "Continuous"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_camera_siren_alarmduration_became",
+      "title": {
+        "en": "Alarm Duration changed"
+      },
+      "titleFormatted": {
+        "en": "Alarm Duration became [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Alarm Duration"
+          },
+          "values": [
+            {
+              "id": "60",
+              "label": {
+                "en": "Min1"
+              }
+            },
+            {
+              "id": "300",
+              "label": {
+                "en": "Min5"
+              }
+            },
+            {
+              "id": "600",
+              "label": {
+                "en": "Min10"
+              }
+            },
+            {
+              "id": "900",
+              "label": {
+                "en": "Min15"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_camera_siren_hubalarmtone_became",
+      "title": {
+        "en": "Hub Alarm Tone changed"
+      },
+      "titleFormatted": {
+        "en": "Hub Alarm Tone became [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Hub Alarm Tone"
+          },
+          "values": [
+            {
+              "id": "1",
+              "label": {
+                "en": "Tone1"
+              }
+            },
+            {
+              "id": "2",
+              "label": {
+                "en": "Tone2"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_camera_siren_sirenvolume_became",
+      "title": {
+        "en": "Siren Volume changed"
+      },
+      "titleFormatted": {
+        "en": "Siren Volume became [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Siren Volume"
+          },
+          "values": [
+            {
+              "id": "1",
+              "label": {
+                "en": "Low"
+              }
+            },
+            {
+              "id": "2",
+              "label": {
+                "en": "Mid"
+              }
+            },
+            {
+              "id": "3",
+              "label": {
+                "en": "High"
+              }
+            }
+          ]
+        }
+      ]
     }
   ],
   "conditions": [
@@ -99,6 +391,38 @@
       }
     },
     {
+      "id": "eufy_camera_battery_powersource_equals",
+      "title": {
+        "en": "Power Source !{{is|is not}}"
+      },
+      "titleFormatted": {
+        "en": "Power Source !{{is|is not}} [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Power Source"
+          },
+          "values": [
+            {
+              "id": "0",
+              "label": {
+                "en": "Battery"
+              }
+            },
+            {
+              "id": "1",
+              "label": {
+                "en": "External Solar Panel"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "eufy_camera_battery_recordautostop_is",
       "title": {
         "en": "Record Auto Stop is !{{on|off}}"
@@ -111,10 +435,124 @@
       }
     },
     {
+      "id": "eufy_camera_camera_nightvision_equals",
+      "title": {
+        "en": "Night Vision !{{is|is not}}"
+      },
+      "titleFormatted": {
+        "en": "Night Vision !{{is|is not}} [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Night Vision"
+          },
+          "values": [
+            {
+              "id": "0",
+              "label": {
+                "en": "Off"
+              }
+            },
+            {
+              "id": "1",
+              "label": {
+                "en": "Infrared"
+              }
+            },
+            {
+              "id": "2",
+              "label": {
+                "en": "Full Color"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "eufy_camera_camera_statusled_is",
       "title": {
         "en": "Status LED is !{{on|off}}"
       }
+    },
+    {
+      "id": "eufy_camera_camera_videoquality_equals",
+      "title": {
+        "en": "Video Quality !{{is|is not}}"
+      },
+      "titleFormatted": {
+        "en": "Video Quality !{{is|is not}} [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Video Quality"
+          },
+          "values": [
+            {
+              "id": "1",
+              "label": {
+                "en": "1"
+              }
+            },
+            {
+              "id": "2",
+              "label": {
+                "en": "2"
+              }
+            },
+            {
+              "id": "3",
+              "label": {
+                "en": "3"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_camera_camera_watermark_equals",
+      "title": {
+        "en": "Watermark !{{is|is not}}"
+      },
+      "titleFormatted": {
+        "en": "Watermark !{{is|is not}} [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Watermark"
+          },
+          "values": [
+            {
+              "id": "0",
+              "label": {
+                "en": "Off"
+              }
+            },
+            {
+              "id": "1",
+              "label": {
+                "en": "Timestamp"
+              }
+            },
+            {
+              "id": "2",
+              "label": {
+                "en": "Timestamp + Logo"
+              }
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "eufy_camera_light_light_is",
@@ -147,10 +585,156 @@
       }
     },
     {
+      "id": "eufy_camera_rtsp_recordingmode_equals",
+      "title": {
+        "en": "Recording Mode !{{is|is not}}"
+      },
+      "titleFormatted": {
+        "en": "Recording Mode !{{is|is not}} [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Recording Mode"
+          },
+          "values": [
+            {
+              "id": "0",
+              "label": {
+                "en": "Events"
+              }
+            },
+            {
+              "id": "1",
+              "label": {
+                "en": "Continuous"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "eufy_camera_rtsp_rtspstream_is",
       "title": {
         "en": "Rtsp Stream is !{{on|off}}"
       }
+    },
+    {
+      "id": "eufy_camera_siren_alarmduration_equals",
+      "title": {
+        "en": "Alarm Duration !{{is|is not}}"
+      },
+      "titleFormatted": {
+        "en": "Alarm Duration !{{is|is not}} [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Alarm Duration"
+          },
+          "values": [
+            {
+              "id": "60",
+              "label": {
+                "en": "Min1"
+              }
+            },
+            {
+              "id": "300",
+              "label": {
+                "en": "Min5"
+              }
+            },
+            {
+              "id": "600",
+              "label": {
+                "en": "Min10"
+              }
+            },
+            {
+              "id": "900",
+              "label": {
+                "en": "Min15"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_camera_siren_hubalarmtone_equals",
+      "title": {
+        "en": "Hub Alarm Tone !{{is|is not}}"
+      },
+      "titleFormatted": {
+        "en": "Hub Alarm Tone !{{is|is not}} [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Hub Alarm Tone"
+          },
+          "values": [
+            {
+              "id": "1",
+              "label": {
+                "en": "Tone1"
+              }
+            },
+            {
+              "id": "2",
+              "label": {
+                "en": "Tone2"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_camera_siren_sirenvolume_equals",
+      "title": {
+        "en": "Siren Volume !{{is|is not}}"
+      },
+      "titleFormatted": {
+        "en": "Siren Volume !{{is|is not}} [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Siren Volume"
+          },
+          "values": [
+            {
+              "id": "1",
+              "label": {
+                "en": "Low"
+              }
+            },
+            {
+              "id": "2",
+              "label": {
+                "en": "Mid"
+              }
+            },
+            {
+              "id": "3",
+              "label": {
+                "en": "High"
+              }
+            }
+          ]
+        }
+      ]
     }
   ],
   "actions": [
@@ -212,6 +796,38 @@
               "id": "off",
               "label": {
                 "en": "Off"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_camera_battery_powersource_set_value",
+      "title": {
+        "en": "Set Power Source"
+      },
+      "titleFormatted": {
+        "en": "Set Power Source to [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Power Source"
+          },
+          "values": [
+            {
+              "id": "0",
+              "label": {
+                "en": "Battery"
+              }
+            },
+            {
+              "id": "1",
+              "label": {
+                "en": "External Solar Panel"
               }
             }
           ]
@@ -283,6 +899,44 @@
       ]
     },
     {
+      "id": "eufy_camera_camera_nightvision_set_value",
+      "title": {
+        "en": "Set Night Vision"
+      },
+      "titleFormatted": {
+        "en": "Set Night Vision to [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Night Vision"
+          },
+          "values": [
+            {
+              "id": "0",
+              "label": {
+                "en": "Off"
+              }
+            },
+            {
+              "id": "1",
+              "label": {
+                "en": "Infrared"
+              }
+            },
+            {
+              "id": "2",
+              "label": {
+                "en": "Full Color"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "eufy_camera_camera_statusled_set",
       "title": {
         "en": "Turn Status LED on or off"
@@ -308,6 +962,82 @@
               "id": "off",
               "label": {
                 "en": "Off"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_camera_camera_videoquality_set_value",
+      "title": {
+        "en": "Set Video Quality"
+      },
+      "titleFormatted": {
+        "en": "Set Video Quality to [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Video Quality"
+          },
+          "values": [
+            {
+              "id": "1",
+              "label": {
+                "en": "1"
+              }
+            },
+            {
+              "id": "2",
+              "label": {
+                "en": "2"
+              }
+            },
+            {
+              "id": "3",
+              "label": {
+                "en": "3"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_camera_camera_watermark_set_value",
+      "title": {
+        "en": "Set Watermark"
+      },
+      "titleFormatted": {
+        "en": "Set Watermark to [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Watermark"
+          },
+          "values": [
+            {
+              "id": "0",
+              "label": {
+                "en": "Off"
+              }
+            },
+            {
+              "id": "1",
+              "label": {
+                "en": "Timestamp"
+              }
+            },
+            {
+              "id": "2",
+              "label": {
+                "en": "Timestamp + Logo"
               }
             }
           ]
@@ -352,6 +1082,27 @@
           },
           "min": 1,
           "max": 10,
+          "step": 1
+        }
+      ]
+    },
+    {
+      "id": "eufy_camera_light_brightness_set_value",
+      "title": {
+        "en": "Set Spotlight brightness"
+      },
+      "titleFormatted": {
+        "en": "Set Spotlight brightness to [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "number",
+          "title": {
+            "en": "Spotlight brightness"
+          },
+          "min": 0,
+          "max": 100,
           "step": 1
         }
       ]
@@ -563,6 +1314,120 @@
               "id": "off",
               "label": {
                 "en": "Off"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_camera_siren_alarmduration_set_value",
+      "title": {
+        "en": "Set Alarm Duration"
+      },
+      "titleFormatted": {
+        "en": "Set Alarm Duration to [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Alarm Duration"
+          },
+          "values": [
+            {
+              "id": "60",
+              "label": {
+                "en": "Min1"
+              }
+            },
+            {
+              "id": "300",
+              "label": {
+                "en": "Min5"
+              }
+            },
+            {
+              "id": "600",
+              "label": {
+                "en": "Min10"
+              }
+            },
+            {
+              "id": "900",
+              "label": {
+                "en": "Min15"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_camera_siren_hubalarmtone_set_value",
+      "title": {
+        "en": "Set Hub Alarm Tone"
+      },
+      "titleFormatted": {
+        "en": "Set Hub Alarm Tone to [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Hub Alarm Tone"
+          },
+          "values": [
+            {
+              "id": "1",
+              "label": {
+                "en": "Tone1"
+              }
+            },
+            {
+              "id": "2",
+              "label": {
+                "en": "Tone2"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_camera_siren_sirenvolume_set_value",
+      "title": {
+        "en": "Set Siren Volume"
+      },
+      "titleFormatted": {
+        "en": "Set Siren Volume to [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Siren Volume"
+          },
+          "values": [
+            {
+              "id": "1",
+              "label": {
+                "en": "Low"
+              }
+            },
+            {
+              "id": "2",
+              "label": {
+                "en": "Mid"
+              }
+            },
+            {
+              "id": "3",
+              "label": {
+                "en": "High"
               }
             }
           ]

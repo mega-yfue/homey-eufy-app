@@ -1,10 +1,10 @@
 {
-  "type": "number",
+  "type": "string",
   "title": {
-    "en": "Light Cloud Effect Id"
+    "en": "Light effect"
   },
   "getable": true,
   "setable": false,
   "uiComponent": "sensor",
-  "insights": true
+  "insights": false
 }

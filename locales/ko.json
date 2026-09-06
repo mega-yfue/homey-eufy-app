@@ -25,5 +25,8 @@
     "country": "국가",
     "device": "eufy에 표시되는 이름",
     "manage_hint": "로그인, 계정 변경 또는 로그아웃하려면 기기를 페어링하거나 복구하세요."
+  },
+  "light": {
+    "no_effect": "없음"
   }
 }
