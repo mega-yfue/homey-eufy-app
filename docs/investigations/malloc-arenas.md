@@ -25,7 +25,8 @@ Three observations, none of which V8 explains and all of which glibc's allocator
   "the first hours decide the floor", verbatim.
 
 It also fits this app's own numbers: the ~27 MB retained after a stream closed cleanly, and the
-steady climb during one WebRTC stream on top of a ~120 MB baseline.
+steady climb during one WebRTC stream on top of a ~120 MB baseline (measured at 125 MB idle today,
+against a 150 MB warning and a forced stop around 160 — see the second reproduction below).
 
 ## The experiment, and its verdict
 
@@ -99,6 +100,18 @@ This is the cleanest evidence yet, for three reasons:
    whatever grew was not heap and not `external_memory` — exactly the arena fingerprint, and exactly
    what the community thread describes.
 3. **The tripwire fired.** `MALLOC_ARENA_MAX=unset` on the init line, as designed.
+
+A longer capture of the same build made the shape plainer still: the app crashed at **19:04**, again at
+**~19:23**, and the second one happened after sixteen minutes in which the log records almost nothing —
+two `event image refreshed` lines and a high-water that never moved off 36 MB. **It dies while idle**, on
+a roughly fifteen-to-twenty minute cycle, with heap flat at 32–33 MB throughout. Against a 125 MB idle
+RSS and a 150 MB warning, that is 25 MB of growth from doing very little, in the accounting V8 cannot see.
+
+That capture also caught the read storm verbatim — one doorbell, twenty `reported RTSP URL read` lines
+at 800 ms intervals from 19:04:56 to 19:05:11, ending in `could not read the device RTSP URL`, and the
+whole cycle again at 19:23:39 and 19:35:54. That is `READY_TIMEOUT_MS / READY_POLL_MS` P2P reads per
+resolve, per camera, exactly as described below, and it is the single largest source of native-thread
+work in an otherwise idle app.
 
 ### What was fixed in response, and what was not
 

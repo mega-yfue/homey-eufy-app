@@ -139,17 +139,26 @@ moving (`malloc-arenas.md`). Measured on the reference Homey Pro 2026:
 
 ```
 125 MB   idle RSS, measured with `homey api apps get-app-usage --id com.eufy --json`
-~120 MB  the limit
+150 MB   "Memory Warning Limit Reached" (Homey Pro 2023 and 2026)
+~160 MB  forced stop
 ```
 
-The app is **over budget before it takes a snapshot**, and the floor under that number is not soft:
-bare Node is 46 MB and the SDK barrel import is 37 MB (`sdk-import-cost.md`, reproduced), so 83 MB is
-committed before a line of this app's own code runs. Even at a hypothetical zero-cost app, the headroom
-against 120 MB is ~37 MB — less than the decoder's floor.
+That leaves **25 MB to the warning and 35 MB to the kill**, and the decoder's floor is 46 MB. So a
+snapshot does not fit — 125 + 46 is past the forced stop, at any resolution.
 
-**So the in-process H.265 snapshot cannot ship on a Homey Pro at any resolution.** Not "is risky": the
-arithmetic does not close. The code is correct, bit-exact and tested, and it belongs behind a decision
-about where it can run — a self-hosted install has no such limit — rather than on by default.
+The floor under the 125 is not soft either: bare Node is 46 MB and the SDK barrel import is 37 MB
+(`sdk-import-cost.md`, reproduced), so 83 MB is committed before a line of this app's own code runs.
+
+**So the in-process H.265 snapshot cannot ship as things stand.** Not "is risky": the arithmetic does not
+close. But the gap is 11 MB, not a chasm, and both sides of it can move:
+
+- **The baseline can come down.** At a 100 MB idle the sum is 146 MB and the feature fits under the
+  warning. The 37 MB barrel is where that would come from — see `sdk-import-cost.md`.
+- **The app already crashes at idle without any snapshot**, which says the 125 is not stable either. That
+  is the first problem, and it is not this feature's.
+
+Until one of those moves, the code is correct — bit-exact and tested — and belongs behind a decision
+about where it runs. A self-hosted install has no per-app limit at all.
 
 That leaves the camera-side JPEG as the only route to a snapshot on an H.265 camera on this hardware.
 It stops being a nice-to-have: see [cmd-snapshot.md](./cmd-snapshot.md).

@@ -19,10 +19,14 @@ estimated; the numbers below reproduce with one command.
 > transitively through the SDK barrel (already counted in the `+37 MB`). The app's own baseline is now
 > the SDK import alone.
 
-On the consumer that prompted this, the platform enforces a per-app memory limit and profiling shows
-a ~120 MB idle RSS — bare Node (45) + this barrel (37) + the host runtime and app code (~38). The
-app is most of the way to its ceiling before it has resolved a single device, and one live stream's
-working set on top is what kills it.
+On the consumer that prompted this, profiling shows a **125 MB idle RSS** — bare Node (46) + this
+barrel (37) + the host runtime and app code (~42) — against a platform limit that warns at **150 MB**
+and force-stops around **160 MB** (Homey Pro 2023 and 2026). So 83 MB of the 125 is committed before a
+line of consumer code runs, and the app has about 25 MB of room to do everything else in. That is not
+enough: it crashes at idle, and an in-process snapshot decode (46 MB floor) does not fit at all.
+
+**This barrel is the single largest controllable block in that budget.** Taking it from 37 MB to, say,
+12 MB would put the app at ~100 MB idle and change both of those outcomes.
 
 ## Why the barrel is that big
 

@@ -175,7 +175,7 @@ already ruled out every lever this app holds. The briefs live here because the e
 | [`in-process-decoders.md`](../investigations/in-process-decoders.md) | Already landed: which decoders were measured, which was chosen, and the memory envelope | Answered; the envelope is unmeasured on a Homey |
 | [`nas-test-stream.md`](../investigations/nas-test-stream.md) | A device-reported RTSP URL — deletes this app's candidate-path list and the `DESCRIBE` probe behind it | Open question; needs a capture |
 | [`scoped-p2p-warm.md`](../investigations/scoped-p2p-warm.md) | Stops dialling stations nobody paired, and stops re-dialling ones that never answer | Understood; needs a decision, not a capture |
-| [`sdk-import-cost.md`](../investigations/sdk-import-cost.md) | Takes ~37 MB of barrel-import RSS out of every consumer's baseline — the app idles at ~120 MB against a platform memory limit | Measured; needs lazy corners or a slim entry |
+| [`sdk-import-cost.md`](../investigations/sdk-import-cost.md) | Takes ~37 MB of barrel-import RSS out of every consumer's baseline. The app idles at 125 MB against a 150 MB warning and a ~160 MB kill, and crashes at idle — this is the largest controllable block in that budget | Measured, and now the highest-value work in either repo |
 | [`malloc-arenas.md`](../investigations/malloc-arenas.md) | If the 20–33 MB RSS steps are glibc arenas, `MALLOC_ARENA_MAX=2` in the app-host spawn environment caps them — proven unreachable from inside an app (`env.json` never touches `process.env`) | Experiment run; the ask now sits with Athom |
 
 ## Risks

@@ -23,8 +23,8 @@ test('off-heap bytes are what the reading is for — a Buffer must move `video`'
 
 test('losing libuv RSS falls back to /proc, which is the Homey case, and never throws', () => {
   // Homey Pro throws `ENOENT: uv_resident_set_memory` from process.memoryUsage(). The app crashed at
-  // a MEASURED heap+external of ~35 MB against a 120 MB platform limit, so most of what that limit
-  // counts is invisible to V8 — RSS is the only number that would show it, and giving up on the
+  // a MEASURED heap+external of ~35 MB against a 150 MB warning limit (Athom: Homey Pro 2023 and 2026
+  // warn at 150 MB RSS and force-stop around 160), so most of what that limit counts is invisible to V8 — RSS is the only number that would show it, and giving up on the
   // first failed API is what left the crash unexplained. `/proc/self/statm` is the same fact read as
   // a file.
   const real = process.memoryUsage;
