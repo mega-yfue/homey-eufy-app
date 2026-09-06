@@ -108,11 +108,12 @@ do not reintroduce them by editing a generated file in place.
   (`lib/rtsp-video.ts`). **Never assume the app can `exec` a binary — prove it.** A Homey Pro has
   been measured refusing `execve` for a byte-perfect static build and for Node's own `process.execPath`
   alike, so nothing ships a binary in the app and no feature may depend on one. What `lib/ffmpeg.ts`
-  does instead is the only honest version: probe the user's path, a build fetched into `/userdata/bin`,
-  and `PATH`, each by running `-version`; when none runs, download the static build for this OS and
-  architecture into `/userdata`, mark it executable, and prove that the same way — once, in the
-  background, and remembered (`ffmpegCannotExec`) on a host that refuses it. Any new code that wants a
-  binary goes through that resolver and treats `ffmpegPath` being `undefined` as the normal case.
+  does instead is the only honest version, and the only source: download the static build for this OS
+  and architecture into `/userdata/bin`, mark it executable, and prove it by running `-version` —
+  once, in the background, keeping the file so a host that refuses it never fetches the same bytes
+  again. No user-set path, no `PATH` lookup, no setting that remembers a verdict. Any new code that
+  wants a binary goes through that resolver and treats `ffmpegPath` being `undefined` as the normal
+  case.
 - **Gate nothing by platform; isolate what differs.** Homey's video API is documented on Pro **and**
   Cloud. What differs is how the media endpoint is addressed, and `lib/platform.ts` is the only
   module allowed to know. A platform limit must be a **documented** limit before code branches on

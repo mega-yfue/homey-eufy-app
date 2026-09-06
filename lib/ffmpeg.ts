@@ -1,5 +1,5 @@
 /**
- * Finding an `ffmpeg` this host can actually run — and fetching one into `/userdata` when it has none.
+ * The `ffmpeg` this host runs — fetched into `/userdata` for its own OS and architecture, and proved.
  *
  * Almost nothing in this app needs one. Live video is eufy's own RTSP, served by the station, and
  * the on-demand snapshot is decoded in-process (lib/snapshot.ts). What a binary adds is the RTSP
@@ -8,21 +8,19 @@
  * device, and a host with no runnable binary simply has no Snapshot image on the cameras that needed
  * one.
  *
- * Resolution, in order: the path the user set, a build already downloaded into `/userdata`, then
- * `ffmpeg` on `PATH`. Each is proved by running `-version` rather than by a `stat`, because the
- * failure that matters is not "missing" but "present and not runnable here" — a binary restored from
- * the backup of a different Homey, or one built against another libc.
- *
- * When none of those runs, {@link FfmpegResolver.fetch} downloads the static build published for
- * this OS and architecture, lands it under {@link DOWNLOAD_DIR}, marks it executable, and proves it
- * the same way. `/userdata` is the one writable directory a Homey app has and it survives app
- * updates, so the download happens once per host, not once per release.
+ * There is exactly one source: the static build published for `os.platform()`/`os.arch()`, landed
+ * under {@link DOWNLOAD_DIR}, marked executable, and proved by running `-version` rather than by a
+ * `stat` — because the failure that matters is not "missing" but "present and not runnable here".
+ * No user-set path and no `PATH` lookup: one pinned build per host is predictable, and the download
+ * is what makes it available everywhere it can run at all. `/userdata` is the one writable directory
+ * a Homey app has and it survives app updates, so the download happens once per host, not once per
+ * release.
  *
  * A host that downloads a perfectly good binary and still cannot run it — measured on a Homey Pro,
  * where `execve` answers ENOENT for a byte-perfect static build and for Node's own `process.execPath`
- * alike — is remembered through {@link CANNOT_EXEC}, so no later start pays for the same download
- * again. Homey Cloud runs the app in Athom's sandbox: nothing is spawned there, so nothing is probed
- * and nothing is fetched.
+ * alike — keeps the file: {@link FfmpegResolver.fetch} sees a full-size build already on disk and
+ * does not fetch the same bytes again, so the cost is one download per host, ever. Homey Cloud runs
+ * the app in Athom's sandbox: nothing is spawned there, so nothing is probed and nothing is fetched.
  *
  * **The path is read at CLIENT CONSTRUCTION** by the SDK: `EufyMega` copies `ffmpegPath` into its
  * command router when it is built, so a download that lands after the client is up reaches the
@@ -71,16 +69,6 @@ export const DOWNLOAD_TARGETS: Readonly<Record<string, readonly string[]>> = {
  */
 export const MIN_BINARY_BYTES = 1 << 20;
 
-/**
- * The settings key that remembers a host which downloaded a good binary and could not run it.
- *
- * Measured on a Homey Pro: the fetched file was byte-identical to upstream — 49,935 KB, a valid
- * statically-linked aarch64 ELF, no interpreter to be missing — `access(X_OK)` passed, and `execve`
- * answered ENOENT. So the bytes were never the problem and a second download cannot fix it. Without
- * this the app would re-fetch 49 MB on every single start, forever, for a binary it will never run.
- */
-export const CANNOT_EXEC = 'ffmpegCannotExec';
-
 /** The host this app is running on, as far as picking a binary needs. */
 export interface Target {
   platform: string;
@@ -109,21 +97,15 @@ export function downloadUrlFor(target: Target, release: string = FFMPEG_STATIC_R
 export interface FfmpegHost {
   log(...args: unknown[]): void;
   error(...args: unknown[]): void;
-  /** An explicit path the user set, which wins over everything. */
-  override?: string;
   /** Homey Cloud runs the app in Athom's sandbox: nothing is spawned, so nothing is probed or fetched. */
   cloud?: boolean;
-  /** Whether this host has already proved it cannot run a downloaded binary. */
-  cannotExec?: boolean;
-  /** Remember that, so no later start repeats the download. */
-  rememberCannotExec?: () => void;
   /** The host to pick a build for. Defaults to this machine; injectable for tests. */
   host?: Target;
   /** Where downloads land. Defaults to {@link DOWNLOAD_DIR}; injectable for tests. */
   dir?: string;
   /**
-   * How a candidate is proved to run. Injectable so the preference order can be tested without
-   * depending on whether the machine running the tests happens to have ffmpeg.
+   * How a candidate is proved to run. Injectable so the behaviour can be tested without depending
+   * on whether the machine running the tests happens to run the fake it is handed.
    */
   probe?: (binary: string) => boolean;
   /** How a URL is fetched and unpacked to a path. Injectable so a test never touches the network. */
@@ -142,60 +124,38 @@ export class FfmpegResolver {
   }
 
   /**
-   * A binary this host can run **right now**, without touching the network — or `undefined`, which
-   * costs nothing: every media path works without one, and only the snapshot fallbacks want one.
-   *
-   * In preference order: the path the user set, a build an earlier start fetched into `/userdata`
-   * (a pinned static build known to be right for this host), then whatever `ffmpeg` resolves to on
-   * `PATH`.
+   * The downloaded build, if this host can run it **right now** — without touching the network — or
+   * `undefined`, which costs nothing: every media path works without one, and only the snapshot
+   * fallbacks want one.
    */
   cached(): string | undefined {
     if (this.deps.cloud) return undefined;
-
-    const override = this.deps.override?.trim();
-    if (override) {
-      const why = this.whyNotRunnable(override);
-      if (!why) return override;
-      // The user pointed at it, so a silent fall-through would read as the setting being ignored.
-      this.deps.error(`[ffmpeg] the configured binary ${override}: ${why}${this.execVerdict()}`);
-    }
-
     const target = targetFor(this.host);
-    if (target) {
-      const downloaded = cachePathFor(target, this.dir);
-      if (this.runnable(downloaded)) return downloaded;
-    }
-
-    // The bare name, looked up on PATH — the self-hosted answer: unpredictable hardware, but a
-    // machine whose owner can install a package.
-    return this.runnable('ffmpeg') ? 'ffmpeg' : undefined;
+    if (!target) return undefined;
+    const downloaded = cachePathFor(target, this.dir);
+    return this.runnable(downloaded) ? downloaded : undefined;
   }
 
   /**
    * Fetch the static build published for this OS and architecture, cache it under `/userdata`,
    * make it executable, and answer its path once it has proved it runs.
    *
-   * Meant to be called only when {@link cached} found nothing. Returns `undefined` rather than
-   * throwing for every ordinary failure — no published build for this host, no network, a binary
-   * that will not run — because the caller's response to all of them is the same: carry on without
-   * the ffmpeg-backed snapshot paths.
+   * Returns `undefined` rather than throwing for every ordinary failure — no published build for
+   * this host, no network, a binary that will not run — because the caller's response to all of
+   * them is the same: carry on without the ffmpeg-backed snapshot paths.
    *
-   * The file lands beside its final name as `.part` and is renamed into place, so a start that dies
-   * mid-download never leaves a half binary where {@link cached} would find it. What arrives is then
-   * sorted into three cases. Fewer than {@link MIN_BINARY_BYTES} is a failed transfer, not a binary:
-   * it is removed so the next start tries again instead of finding it, failing its `-version`, and
-   * reading as a mystery in the log. A full-size file that will not run is the host's doing, not the
-   * bytes': it is remembered through `rememberCannotExec` rather than retried, because a second copy
-   * of the same bytes cannot be more runnable than the first and tens of megabytes per app start is
-   * a real cost on a device this size; the size is logged so a bad transfer that slipped past the
-   * floor stays distinguishable from a host that refuses a good one. A file that runs is the answer.
+   * A full-size build already on disk is not fetched again. Either it runs, and is the answer, or an
+   * earlier start fetched it and this host will not run it — the Homey Pro case — and a second copy
+   * of the same bytes cannot be more runnable than the first, while tens of megabytes per app start
+   * is a real cost on a device this size. The file is the memory of that: nothing else is persisted.
+   *
+   * A fresh download lands beside its final name as `.part` and is renamed into place, so a start
+   * that dies mid-download never leaves a half binary where {@link cached} would find it. Fewer than
+   * {@link MIN_BINARY_BYTES} is a failed transfer, not a binary: it is removed so the next start tries
+   * again instead of finding it, failing its `-version`, and reading as a mystery in the log.
    */
   async fetch(): Promise<string | undefined> {
     if (this.deps.cloud) return undefined;
-    if (this.deps.cannotExec) {
-      this.deps.log('[ffmpeg] this host has already proved it will not run a downloaded binary — not fetching again');
-      return undefined;
-    }
 
     const target = targetFor(this.host);
     if (!target) {
@@ -204,6 +164,11 @@ export class FfmpegResolver {
     }
 
     const dest = cachePathFor(target, this.dir);
+    const present = sizeOf(dest);
+    if (present !== undefined && present >= MIN_BINARY_BYTES) {
+      return this.proved(dest, present, 'was fetched by an earlier start and');
+    }
+
     const url = downloadUrlFor(target);
     this.deps.log(`[ffmpeg] fetching a build for ${target.platform}/${target.arch} from ${url}`);
 
@@ -227,17 +192,22 @@ export class FfmpegResolver {
       return undefined;
     }
 
+    return this.proved(dest, bytes, 'landed but');
+  }
+
+  /**
+   * The path if the build at it runs, else `undefined` with one log line that says why, what that
+   * means for this host, and that the file is kept so the same bytes are not fetched again.
+   */
+  private proved(dest: string, bytes: number, how: string): string | undefined {
     const why = this.whyNotRunnable(dest);
     if (why) {
-      this.deps.rememberCannotExec?.();
       this.deps.error(
-        `[ffmpeg] ${dest} (${Math.round(bytes / 1024)} KB): ${why}${this.execVerdict()}.` +
-          ' Not fetching again. Snapshots use the in-process decoder;' +
-          ' set an ffmpeg path in the app settings to override.',
+        `[ffmpeg] ${dest} (${Math.round(bytes / 1024)} KB) ${how} ${why}${this.execVerdict()}.` +
+          ' Not fetching the same bytes again; snapshots use the in-process decoder.',
       );
       return undefined;
     }
-
     this.deps.log(`[ffmpeg] ready at ${dest} (${Math.round(bytes / 1024)} KB, executable)`);
     return dest;
   }
@@ -251,8 +221,8 @@ export class FfmpegResolver {
    * Whether this host will run ANY child process at all, asked once and only when something failed.
    *
    * `ENOENT` from `execve` on a file that demonstrably exists has two causes and they need opposite
-   * answers: the kernel cannot load that binary's format (wrong architecture — point at a right
-   * one), or the platform refuses to exec anything (no binary will ever help). `process.execPath`
+   * answers: the kernel cannot load that binary's format (wrong architecture — the wrong build was
+   * fetched), or the platform refuses to exec anything (no binary will ever help). `process.execPath`
    * settles it: it is the Node running this code, so it exists and is the right architecture by
    * construction. If THAT will not start, the host does not do exec — which is what Homey Pro
    * answered on real hardware.
@@ -344,6 +314,15 @@ export function download(url: string, dest: string, redirectsLeft = MAX_REDIRECT
     request.on('error', reject);
   });
 }
+
+/** A file's size, or `undefined` where there is no file. */
+const sizeOf = (path: string): number | undefined => {
+  try {
+    return statSync(path).size;
+  } catch {
+    return undefined;
+  }
+};
 
 const codeOf = (err: unknown): string =>
   (err as { code?: string } | undefined)?.code ?? (err instanceof Error ? err.message : String(err));

@@ -11,7 +11,7 @@ import { type EufyMega } from '@mega-yfue/eufy-sdk';
 import { Session, AuthState, type SessionHost } from './lib/session.js';
 import { Registry } from './lib/registry.js';
 import { isCloud } from './lib/platform.js';
-import { CANNOT_EXEC, FfmpegResolver } from './lib/ffmpeg.js';
+import { FfmpegResolver } from './lib/ffmpeg.js';
 import { FaceRoster } from './lib/faces.js';
 import { memory, memorySuffix } from './lib/memory.js';
 import { trustedDeviceName } from './lib/identity.js';
@@ -127,21 +127,18 @@ export class EufyApp extends Homey.App {
    * Note whether this host has an ffmpeg, once, before the client is built — the SDK copies
    * `ffmpegPath` into its command router at construction, so a binary found later cannot reach it.
    *
-   * A host with nothing runnable fetches the static build published for its OS and architecture
-   * into `/userdata` — in the background, because a download of tens of megabytes must not hold up
-   * `onInit` or the login. When it lands, the app's own RTSP frame-grab uses it at once (it reads
-   * `ffmpegPath` per call); the SDK's snapshot path picks it up at the next start. Homey Cloud
-   * fetches nothing, and a host that has already proved it will not run a downloaded binary is
-   * remembered so it does not download the same bytes on every start.
+   * The one source is the static build fetched into `/userdata` for this OS and architecture. A
+   * host with none yet fetches it in the background, because a download of tens of megabytes must
+   * not hold up `onInit` or the login. When it lands, the app's own RTSP frame-grab uses it at once
+   * (it reads `ffmpegPath` per call); the SDK's snapshot path picks it up at the next start. Homey
+   * Cloud fetches nothing, and a host that has already fetched a build it will not run keeps the
+   * file rather than fetching the same bytes again — see lib/ffmpeg.ts.
    */
   private resolveFfmpeg(): void {
     const resolver = new FfmpegResolver({
       log: (...args) => this.log(...(args as [])),
       error: (...args) => this.error(...(args as [])),
-      override: String(this.homey.settings.get('ffmpegPath') ?? ''),
       cloud: isCloud(this.homey),
-      cannotExec: this.homey.settings.get(CANNOT_EXEC) === true,
-      rememberCannotExec: () => this.homey.settings.set(CANNOT_EXEC, true),
     });
     this.ffmpegPath = resolver.cached();
     if (this.ffmpegPath) {

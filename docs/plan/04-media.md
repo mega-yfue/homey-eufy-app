@@ -128,25 +128,26 @@ An on-demand snapshot is a video **decode**, and the app takes whichever route i
   including Homey Cloud where a spawned binary never will. It handles **H.264 Baseline only** and
   refuses anything else by name (via `lib/video-profile.ts`) rather than producing a subtly wrong
   picture; `jpeg-js` does the encode half.
-- **An ffmpeg this host runs** (`lib/ffmpeg.ts`) — the path the owner set, else a build downloaded
-  into `/userdata/bin`, else `PATH`, each proved with `-version` — for streams Broadway refuses.
+- **The ffmpeg fetched for this host** (`lib/ffmpeg.ts`) — one static build per OS and architecture,
+  downloaded into `/userdata/bin` and proved with `-version` — for streams Broadway refuses.
 
-**The app fetches the ffmpeg for its own OS and architecture when it has none.** When nothing
-runnable is found, `lib/ffmpeg.ts` picks the static build published for `os.platform()`/`os.arch()`
-from a pinned `eugeneware/ffmpeg-static` release, streams it gunzipped into
-`/userdata/bin/ffmpeg-<platform>-<arch>` through a `.part` file, marks it `0755`, and proves it with
-`-version` before answering the path. `/userdata` survives app updates, so this is once per host, not
-once per release. The fetch runs in the background from `onInit`: the RTSP frame-grab reads
-`ffmpegPath` per call and uses it at once, while the SDK copies the path into its command router at
-client construction, so `snapshotLive()` sees it from the next start.
+**The app fetches the ffmpeg for its own OS and architecture; there is no other source.** When the
+downloaded build is not there, `lib/ffmpeg.ts` picks the static build published for
+`os.platform()`/`os.arch()` from a pinned `eugeneware/ffmpeg-static` release, streams it gunzipped
+into `/userdata/bin/ffmpeg-<platform>-<arch>` through a `.part` file, marks it `0755`, and proves it
+with `-version` before answering the path. No user-set path and no `PATH` lookup: one pinned build per
+host is predictable, and `/userdata` survives app updates, so this is once per host, not once per
+release. The fetch runs in the background from `onInit`: the RTSP frame-grab reads `ffmpegPath` per
+call and uses it at once, while the SDK copies the path into its command router at client
+construction, so `snapshotLive()` sees it from the next start.
 
 **A Homey Pro that will not exec is measured, not assumed** — `execve` answers `ENOENT` even for a
 byte-perfect static build, and for Node spawning its own `process.execPath`. The download is still
-made once there (it is the only way to prove it), and the host is then remembered in the
-`ffmpegCannotExec` setting so no later start pays for the same bytes again. On such a host the
-in-process decoder is the only one that exists; a camera whose stream Broadway refuses has no Snapshot
-image — it still shows its last detection on the Event image. That is stated, not worked around.
-Homey Cloud probes and fetches nothing.
+made once there (it is the only way to prove it), and the file is kept: a full-size build already on
+disk is never fetched again, so nothing but the file itself has to remember that this host refused it.
+On such a host the in-process decoder is the only one that exists; a camera whose stream Broadway
+refuses has no Snapshot image — it still shows its last detection on the Event image. That is stated,
+not worked around. Homey Cloud probes and fetches nothing.
 
 ### The clean way out, if someone captures it: ask the camera
 
