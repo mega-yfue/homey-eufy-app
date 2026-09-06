@@ -109,10 +109,9 @@ own `.wasm` — but it sits inside a `"type": "module"` package. So Node's ESM l
 its failure mode is loud rather than a wrong picture. The result goes on `globalThis.HEVCDecoderModule`,
 which is the hook the package's own `create()` checks first — so nothing reaches into its internals.
 
-### The memory envelope, which is the real cost
+### The memory envelope — and why the feature does not fit
 
-Measured through the app's own code, in the units `lib/memory.ts` reports on Homey (V8 heap plus
-external), for one 1080p H.265 capture:
+Measured through the app's own code, in the units `lib/memory.ts` reports, for one 1080p H.265 capture:
 
 ```
 before   20.5 MB
@@ -120,20 +119,40 @@ peak     77.7 MB   (+57)   decoder create ~23, decoded planes ~3, RGBA + jpeg-js
 after    22.2 MB   (+0)    on close
 ```
 
-It returns to baseline on `close()`, and does so on most runs; on some it leaves ~24 MB behind, because a
-`WebAssembly.Memory` grows and is never handed back. **+57 MB transient is a lot on a host this app has
-already been killed on**, and it is why:
+**The peak is a floor, not a function of the picture.** The obvious response to +57 MB is to ask the
+camera for a smaller stream. Measured, that does almost nothing:
 
-- a decoder is built **per capture** and closed on every exit path, including timeouts and refusals;
-- `decode()` **accumulates** — called twice on one instance it answers two frames, three times three, and
-  the memory climbs with them, so reuse is a leak rather than an optimisation;
-- `lib/snapshot.ts` bounds the encode at `MAX_DIMENSION` (1280), stepping a 1080p frame to 960×540. The
-  decoder's own heap is fixed by the stream, but the RGBA buffer and `jpeg-js` are not: at full size those
-  two stages alone were +27 MB;
-- the capture logs memory before and after, like every other media path here.
+| Stream | Still | Peak |
+| --- | --- | --- |
+| 640×360 | 640×360 | **+46.2 MB** |
+| 1280×720 | 1280×720 | +55.6 MB |
+| 1920×1080 | 960×540 | +56.1 MB |
 
-**This has not been measured on a Homey.** The numbers above are from x64 Node; the shape will hold, the
-headroom is the unknown, and it is the first thing to check on real hardware.
+Cutting the picture to a ninth of the pixels saves about ten megabytes. The rest is the WASM module's
+own heap, which emscripten allocates at a fixed initial size when the decoder is created and which no
+caller can influence — so **in-process H.265 decoding costs ~46 MB on this platform before it has looked
+at a single macroblock.** `MAX_DIMENSION` still earns its place (it is most of what separates 46 from
+57, and it bounds `jpeg-js`), but it cannot bring this under a ceiling.
+
+Now put that against the ceiling. Athom confirm the watchdog kills on `mem.rss` and the limit is not
+moving (`malloc-arenas.md`). Measured on the reference Homey Pro 2026:
+
+```
+125 MB   idle RSS, measured with `homey api apps get-app-usage --id com.eufy --json`
+~120 MB  the limit
+```
+
+The app is **over budget before it takes a snapshot**, and the floor under that number is not soft:
+bare Node is 46 MB and the SDK barrel import is 37 MB (`sdk-import-cost.md`, reproduced), so 83 MB is
+committed before a line of this app's own code runs. Even at a hypothetical zero-cost app, the headroom
+against 120 MB is ~37 MB — less than the decoder's floor.
+
+**So the in-process H.265 snapshot cannot ship on a Homey Pro at any resolution.** Not "is risky": the
+arithmetic does not close. The code is correct, bit-exact and tested, and it belongs behind a decision
+about where it can run — a self-hosted install has no such limit — rather than on by default.
+
+That leaves the camera-side JPEG as the only route to a snapshot on an H.265 camera on this hardware.
+It stops being a nice-to-have: see [cmd-snapshot.md](./cmd-snapshot.md).
 
 ## What is left
 
@@ -144,9 +163,11 @@ runs, and Broadway's is effectively dead code kept for the H.264 cameras that ma
 
 Two things remain, and neither is about which decoder to use:
 
-1. **Memory headroom on a real Homey.** +57 MB transient per capture is measured on x64 Node and not on
-   the device. Nothing else in this app spikes like that.
-2. **What each camera actually reports**, which the probe answers per unit rather than per fleet.
+1. **Where this may run at all.** The arithmetic above says: not on a Homey Pro. A self-hosted install
+   has no per-app limit and is where this code is useful today.
+2. **The camera-side JPEG** ([cmd-snapshot.md](./cmd-snapshot.md)), which is now the only path to a
+   snapshot on the hardware most users have. It needs a packet capture, not more code.
+3. **What each camera actually reports**, which the probe answers per unit rather than per fleet.
 
 `tools/probe-snapshot.ts` answers it against a real account in an afternoon: one line per camera with the
 codec, profile, entropy, both geometries and the decode result. **Run it before any further work on this
