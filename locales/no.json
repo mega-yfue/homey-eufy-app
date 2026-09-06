@@ -25,5 +25,8 @@
     "country": "Land",
     "device": "Vises i eufy som",
     "manage_hint": "Legg til eller reparer en enhet for å logge på, bytte konto eller logge av."
+  },
+  "light": {
+    "no_effect": "Ingen"
   }
 }

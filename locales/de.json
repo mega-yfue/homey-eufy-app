@@ -25,5 +25,8 @@
     "country": "Land",
     "device": "Erscheint in eufy als",
     "manage_hint": "Zum Anmelden, Kontowechsel oder Abmelden ein Gerät hinzufügen oder reparieren."
+  },
+  "light": {
+    "no_effect": "Keine"
   }
 }

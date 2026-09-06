@@ -1,10 +1,72 @@
 {
-  "type": "number",
+  "type": "enum",
   "title": {
     "en": "Dingdong Ringtone"
   },
   "getable": true,
   "setable": true,
-  "uiComponent": "slider",
-  "insights": true
+  "uiComponent": "picker",
+  "insights": false,
+  "values": [
+    {
+      "id": "0",
+      "title": {
+        "en": "Default"
+      }
+    },
+    {
+      "id": "1",
+      "title": {
+        "en": "Silent"
+      }
+    },
+    {
+      "id": "2",
+      "title": {
+        "en": "Beacon"
+      }
+    },
+    {
+      "id": "3",
+      "title": {
+        "en": "Chord"
+      }
+    },
+    {
+      "id": "4",
+      "title": {
+        "en": "Christmas"
+      }
+    },
+    {
+      "id": "5",
+      "title": {
+        "en": "Circuit"
+      }
+    },
+    {
+      "id": "6",
+      "title": {
+        "en": "Clock"
+      }
+    },
+    {
+      "id": "7",
+      "title": {
+        "en": "Ding"
+      }
+    },
+    {
+      "id": "8",
+      "title": {
+        "en": "Hillside"
+      }
+    },
+    {
+      "id": "9",
+      "title": {
+        "en": "Presto"
+      }
+    }
+  ]
 }

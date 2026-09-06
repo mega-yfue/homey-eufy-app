@@ -89,10 +89,24 @@ to devices that do not have it — exactly the per-model guessing the app exists
 | --- | --- |
 | `writable` + `bool` | custom boolean, `uiComponent: "button"` |
 | read-only `bool` | custom boolean, `uiComponent: "sensor"` |
-| `enum` | custom enum, `uiComponent: "picker"`, values from `enumValues` |
+| anything with `enumValues` | custom enum, `uiComponent: "picker"` (`"sensor"` read-only), values from the labels |
 | `number` + `writable` | custom number, `uiComponent: "slider"`, `min`/`max`/`unit` from the spec |
 | `number` read-only | custom number, `uiComponent: "sensor"`, `insights: true` |
 | anything else | omitted, with a log line |
+
+**Labels decide the enum row, not the wire type.** Half the SDK's named domains are stored as numbers
+— a siren's volume is 1/2/3 for Low/Mid/High, a robot's suction 0..5 for Quiet..MaxPro — and shaping
+those from `type` alone put a raw wire integer under a slider with no hint that 4 means BoostIQ. The
+bridge already drew the line here ("a fixed set of choices is a select when writable, a labelled
+sensor otherwise, regardless of the wire `type`"), so this is the two hosts agreeing again.
+
+**`writable` also means the write is reachable by NAME.** The SDK's flag says a setter exists, and a
+`writtenElsewhere` member deliberately puts it on another member — sometimes a plain write under the
+same property name (`audio` owns a doorbell's `ringtoneVolume`), sometimes a METHOD with its own
+signature (`locate()`, `setRecordingMode()`). This app writes through `setProperty`, which resolves a
+name against the modules' `write` lambdas, so only the first kind works. `hasWriteRoute` is the check;
+without it `locate.locating` shipped as a "Turn Locating on or off" card beside "Find the robot" — the
+card that really is that wire — and every run of it threw `CapabilityNotSupportedError`.
 
 Custom capability **definitions** are static files under `.homeycompose/capabilities/`, so they cannot
 literally be generated at runtime — but they can be generated at **build time** from the SDK's own
@@ -308,9 +322,35 @@ a photo when someone is at the door" a two-card Flow.
 
 ### Conditions
 
-Every boolean and enum capability generates its condition automatically — no hand-written cards for
-those. Hand-written conditions are only for what is not a capability: *is streaming*, *guard mode
-is …*, *is a known face* (the old app had this and it is genuinely useful).
+Every boolean capability generates an `is on` / `is off` condition, and every capability with a named
+domain an `is` / `is not` condition over a dropdown of that domain — no hand-written cards for either.
+Hand-written conditions are only for what is not a capability: *is streaming*, *is a known face* (the
+old app had this and it is genuinely useful).
+
+### Value cards
+
+A capability that holds a value rather than a switch gets the third kind of generated card
+(`valueCapabilitiesForTile`), and what it gets depends on two independent facts:
+
+- a **named domain** — an enum's labels, or a decoded set like a robot's `cleaning`/`docked`/`paused`
+  — means a dropdown can be offered, so it gets the `is`/`is not` condition and a `<name> became …`
+  trigger the device fires from `publish()`;
+- being **writable** means it gets a `Set <name> to …` action: a dropdown where the domain is named, a
+  number field with the property's own range otherwise.
+
+Both ride the capability itself, exactly as the toggle cards do — the action writes it and runs the
+listener the device already registered, the condition reads it back — so there is no second path to
+the device. A plain unbounded number with no domain gets only the action: "is greater than" wants a
+comparison this app does not model, and a trigger on every change of a raw reading is noise.
+
+### Cards for another kind of device
+
+`TILE_CAPABILITIES` is deliberately over-inclusive, and that is safe for a trigger (a card that never
+fires) and not for a control. The `battery` capability owns both the universal power reads and a
+camera's recording and solar settings, because those ride the same battery params — so a robot vacuum,
+which carries `battery` for its charge level, was offered "Turn Record Auto Stop on or off". Those
+properties are named in `TILE_SCOPED` with the tiles that may present them; it is a third axis beside
+`WITHHELD` (never offered) and `TILE_HIDDEN` (offered, no tile button).
 
 ### Actions
 

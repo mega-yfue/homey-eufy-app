@@ -62,14 +62,108 @@
           }
         }
       ]
+    },
+    {
+      "id": "eufy_sensor_contact_alarmsoundtype_became",
+      "title": {
+        "en": "Alarm Sound Type changed"
+      },
+      "titleFormatted": {
+        "en": "Alarm Sound Type became [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Alarm Sound Type"
+          },
+          "values": [
+            {
+              "id": "0",
+              "label": {
+                "en": "None"
+              }
+            },
+            {
+              "id": "1",
+              "label": {
+                "en": "Water"
+              }
+            },
+            {
+              "id": "2",
+              "label": {
+                "en": "Classic"
+              }
+            },
+            {
+              "id": "3",
+              "label": {
+                "en": "Light"
+              }
+            },
+            {
+              "id": "4",
+              "label": {
+                "en": "Ding"
+              }
+            }
+          ]
+        }
+      ]
     }
   ],
   "conditions": [
     {
-      "id": "eufy_sensor_battery_recordautostop_is",
+      "id": "eufy_sensor_contact_alarmsoundtype_equals",
       "title": {
-        "en": "Record Auto Stop is !{{on|off}}"
-      }
+        "en": "Alarm Sound Type !{{is|is not}}"
+      },
+      "titleFormatted": {
+        "en": "Alarm Sound Type !{{is|is not}} [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Alarm Sound Type"
+          },
+          "values": [
+            {
+              "id": "0",
+              "label": {
+                "en": "None"
+              }
+            },
+            {
+              "id": "1",
+              "label": {
+                "en": "Water"
+              }
+            },
+            {
+              "id": "2",
+              "label": {
+                "en": "Classic"
+              }
+            },
+            {
+              "id": "3",
+              "label": {
+                "en": "Light"
+              }
+            },
+            {
+              "id": "4",
+              "label": {
+                "en": "Ding"
+              }
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "eufy_sensor_motion_humanonlyatnight_is",
@@ -98,34 +192,70 @@
   ],
   "actions": [
     {
-      "id": "eufy_sensor_battery_recordautostop_set",
+      "id": "eufy_sensor_contact_alarmsoundtype_set_value",
       "title": {
-        "en": "Turn Record Auto Stop on or off"
+        "en": "Set Alarm Sound Type"
       },
       "titleFormatted": {
-        "en": "Turn Record Auto Stop [[state]]"
+        "en": "Set Alarm Sound Type to [[value]]"
       },
       "args": [
         {
-          "name": "state",
+          "name": "value",
           "type": "dropdown",
           "title": {
-            "en": "State"
+            "en": "Alarm Sound Type"
           },
           "values": [
             {
-              "id": "on",
+              "id": "0",
               "label": {
-                "en": "On"
+                "en": "None"
               }
             },
             {
-              "id": "off",
+              "id": "1",
               "label": {
-                "en": "Off"
+                "en": "Water"
+              }
+            },
+            {
+              "id": "2",
+              "label": {
+                "en": "Classic"
+              }
+            },
+            {
+              "id": "3",
+              "label": {
+                "en": "Light"
+              }
+            },
+            {
+              "id": "4",
+              "label": {
+                "en": "Ding"
               }
             }
           ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_sensor_contact_alarmvolume_set_value",
+      "title": {
+        "en": "Set Alarm Volume"
+      },
+      "titleFormatted": {
+        "en": "Set Alarm Volume to [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "number",
+          "title": {
+            "en": "Alarm Volume"
+          }
         }
       ]
     },

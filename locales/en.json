@@ -25,5 +25,8 @@
     "country": "Country",
     "device": "Appears in eufy as",
     "manage_hint": "To sign in, switch account, or sign out, pair or repair a device."
+  },
+  "light": {
+    "no_effect": "None"
   }
 }

@@ -20,6 +20,7 @@
 import { CAPABILITY_MODULES } from '@mega-yfue/eufy-sdk';
 import type { Capability, DeviceManifest, PropertySpec } from '@mega-yfue/eufy-sdk';
 import { alarmIdsForEvents } from './detection.js';
+import type { Tile } from './routing.js';
 
 /**
  * What this app needs of a `ReadDescriptor` from `describe().details[].reads[]`.
@@ -273,7 +274,18 @@ export function writeOnlyMembers(capability: string): WriteOnlyMember[] {
       // `writeAs` where the member renames its setter, else the SDK's own `set<Member>` convention.
       setter: m.writeAs ?? `set${member[0]!.toUpperCase()}${member.slice(1)}`,
       arg: member,
-      read: { accessor: member, property: member, type: m.type, writable: true, kind: m.kind, unit: m.unit, values },
+      // `labels` as well as `values`: it is what decides an enum shape (see `shapeOf`), and a member
+      // described here without it would be generated as a picker and bound as a slider.
+      read: {
+        accessor: member,
+        property: member,
+        type: m.type,
+        writable: true,
+        kind: m.kind,
+        unit: m.unit,
+        values,
+        labels: m.enumValues && Object.fromEntries(Object.entries(m.enumValues)),
+      },
       spec: { name: member, type: m.type, writable: true, kind: m.kind, unit: m.unit, enumValues: m.enumValues },
     } as WriteOnlyMember);
   }
@@ -288,7 +300,77 @@ interface RawMember {
   writeOnly?: true;
   unverified?: true;
   writeAs?: string;
+  write?: unknown;
+  property?: string;
   enumValues?: Record<number, string>;
+}
+
+/**
+ * Property names some capability module can actually WRITE, computed once from the module tables.
+ *
+ * The SDK's `writable` flag on a read means "a setter exists" — and for a `writtenElsewhere` member it
+ * deliberately means the setter lives on ANOTHER member, which may be a plain write under the same
+ * property name (a doorbell's `ringtoneVolume` is written by `audio`'s own member of that name) or a
+ * METHOD with its own signature (`rtsp.setRecordingMode` sends two frames; `locate.locate()` takes an
+ * optional argument). This app writes through `setProperty`, which resolves a NAME against the modules'
+ * `write` lambdas — so the first kind works and the second cannot: `buildCommand` finds no recipe and
+ * the SDK throws `CapabilityNotSupportedError`.
+ *
+ * That is the difference between a control and a control-shaped error. `locate.locating` shipped as a
+ * "Turn Locating on or off" Flow card beside "Find the robot", the card the same wire really is, and
+ * every run of it failed. So a read is treated as writable only where a name-resolvable write exists.
+ */
+const WRITE_ROUTES: ReadonlySet<string> = (() => {
+  const routes = new Set<string>();
+  for (const module of Object.values(
+    CAPABILITY_MODULES as Readonly<Record<string, { members?: Record<string, RawMember> }>>,
+  )) {
+    for (const [name, member] of Object.entries(module.members ?? {})) {
+      // `unverified` is the SDK's mark for a wire it has not captured; it installs no setter for one,
+      // and the intent path throws rather than send it. Not a route.
+      if (!member?.type || !member.write || member.unverified) continue;
+      routes.add(member.property ?? name);
+    }
+  }
+  return routes;
+})();
+
+/** Whether `setProperty` can reach this property name at all. See {@link WRITE_ROUTES}. */
+export function hasWriteRoute(property: string): boolean {
+  return WRITE_ROUTES.has(property);
+}
+
+/**
+ * The member a property is published from — `property` when it names one, else the member's own key.
+ *
+ * Needed wherever the published `PropertySpec` is not enough: it states the READ domain only, while the
+ * setter's own domain, and a decoded one the schema cannot express, live on the member.
+ */
+export function memberOf(capability: string, property: string): MemberTableEntry | undefined {
+  const members = (
+    CAPABILITY_MODULES as Readonly<Record<string, { members?: Record<string, MemberTableEntry> }>>
+  )[capability]?.members;
+  return Object.entries(members ?? {}).find(([name, m]) => (m?.property ?? name) === property)?.[1];
+}
+
+/** A member as the tables above and the Flow generator read it. */
+export interface MemberTableEntry {
+  property?: string;
+  /** The domain the getter ANSWERS, where a decode makes it something the schema cannot state. */
+  decodedValues?: readonly (string | number)[];
+  /** The setter's published arguments — its first one carries the domain the WRITE accepts. */
+  args?: readonly { values?: readonly (string | number)[] }[];
+}
+
+/**
+ * Whether this property's setter accepts fewer values than its read reports. See {@link narrowsWrite}.
+ *
+ * The schema-side counterpart of {@link writeIsNarrowed}, which answers the same question from a live
+ * manifest. Both generators need it before any device exists.
+ */
+export function schemaNarrowsWrite(capability: string, spec: Pick<PropertySpec, 'name' | 'enumValues'>): boolean {
+  const readValues = Object.keys(spec.enumValues ?? {}).map(Number);
+  return narrowsWrite(readValues, memberOf(capability, spec.name)?.args?.[0]?.values);
 }
 
 /** A resolved mapping for one read — what the device binds at runtime. */
@@ -320,6 +402,14 @@ export interface Binding {
    * shows the last value set — see the colour listener in device-base and lib/color.ts.
    */
   color?: true;
+  /**
+   * The stored value is an id into a runtime catalog, and what Homey shows is the NAME it stands for.
+   *
+   * Resolved by the device rather than by a `read` transform, because the catalog is fetched from eufy
+   * and cached on the app — asynchronous, where a transform is a pure function of the value. See
+   * {@link LOOKUPS}.
+   */
+  lookup?: Lookup;
   /**
    * A SECOND capability this binding also drives, computed from the same value.
    *
@@ -396,6 +486,18 @@ export const WITHHELD: ReadonlySet<string> = new Set([
   // this app keeps. Withheld to match: no button and no Flow card, rather than a control that may do
   // nothing on cameras that do not support the burst.
   'camera.privacy',
+  // The find-robot DP read back. A MOMENTARY trigger with no durable state — the SDK says a robot
+  // that has never been asked to beep reports nothing, so the getter is usually not even installed —
+  // and its write is the `locate()` method, not this name, so `setProperty` could never reach it. It
+  // shipped as a "Turn Locating on or off" card beside "Find the robot", the card that really is this
+  // wire, and every run of it failed. The method's card is the control; this is not a readout.
+  'locate.locating',
+  // The light's SELECTED gallery effect, beside `lightCloudEffectId`, the one actually RUNNING. Two
+  // readouts of the same thing, both showing a bare catalog number, and the SDK is explicit that the
+  // running one "is the read that answers 'is an effect playing'" — so that is the one kept, and it is
+  // shown as the effect's NAME rather than its id (see LOOKUPS). The selection is what the "Play a
+  // light effect" card sets; a second number saying what was last picked adds nothing to a tile.
+  'smart_light.lightEffectId',
 ]);
 
 /** Whether this property is withheld from the tile. See {@link WITHHELD}. */
@@ -428,7 +530,6 @@ export const TILE_HIDDEN: ReadonlySet<string> = new Set([
   'camera.antiTheftDetection',
   'doorbell.mechanicalChimeSwitch',
   'doorbell.wdrSwitch',
-  'locate.locating',
   'motion.humanOnlyAtNight',
   'motion.loiteringDetection',
   'motion.motionDetection',
@@ -438,6 +539,51 @@ export const TILE_HIDDEN: ReadonlySet<string> = new Set([
 /** Whether this property is kept off the tile but on the device. See {@link TILE_HIDDEN}. */
 export function isTileHidden(capability: string, property: string): boolean {
   return TILE_HIDDEN.has(`${capability}.${property}`);
+}
+
+/** The tiles whose devices can be a camera, and so can carry the camera-only settings below. */
+const CAMERA_TILES: readonly Tile[] = ['camera', 'doorbell'];
+
+/**
+ * Properties whose meaning is confined to some tiles, though the capability they live on is not.
+ *
+ * A third axis beside {@link WITHHELD} (never offered) and {@link TILE_HIDDEN} (offered, no button):
+ * the property is a real control on ONE kind of device and nonsense on another, and the SDK groups it
+ * with the capability that carries its wire rather than with the product it belongs to.
+ *
+ * `battery` is the whole of it today. It owns the universal power reads — level, charging,
+ * temperature, health — which every battery device has, and it also owns a camera's recording and
+ * solar settings, because those ride the same battery params. `TILE_CAPABILITIES` gives a robot
+ * vacuum `battery` for its charge level, and with it came "Turn Record Auto Stop on or off" — a
+ * camera's stop-recording-when-motion-ends switch — as a Flow card on a robot.
+ *
+ * Over-inclusion is safe for a TRIGGER (a card that never fires) and not for a CONTROL: a card that
+ * commands hardware has to mean something on the device it is offered for. Keyed
+ * `<capability>.<property>` → the tiles that may offer it.
+ */
+export const TILE_SCOPED: Readonly<Record<string, readonly Tile[]>> = {
+  // Customize-Recording settings: how long a clip runs, how soon the next may start, and whether it
+  // stops when motion ends. Their siblings `recordDuration`/`recordInterval` are WITHHELD outright.
+  'battery.recordAutoStop': CAMERA_TILES,
+  // The solar accessory: which supply the unit is on, how much light the panel is getting, and
+  // whether it charged in the last day. eufy sells the panel for its cameras.
+  'battery.powerSource': CAMERA_TILES,
+  'battery.solarIntensity': CAMERA_TILES,
+  'battery.solarConnected24h': CAMERA_TILES,
+  // Camera power accounting — the vendor's own name for both says which device they describe.
+  'battery.batteryPowerStats': CAMERA_TILES,
+  'battery.cameraInfo': CAMERA_TILES,
+};
+
+/**
+ * Whether a tile may offer this property. See {@link TILE_SCOPED}.
+ *
+ * `undefined` for the tile — a caller with no tile in hand, such as a spec — answers `true`: the
+ * scoping is about which tile presents a control, and there is nothing to decide without one.
+ */
+export function isOfferedOnTile(tile: Tile | undefined, capability: string, property: string): boolean {
+  const tiles = TILE_SCOPED[`${capability}.${property}`];
+  return !tiles || tile === undefined || tiles.includes(tile);
 }
 
 /** How a property with no standard equivalent is rendered as a custom capability. */
@@ -648,14 +794,27 @@ function clamp01(n: unknown): number {
  * same way. A divergence between them should be a deliberate note, not an accident.
  *
  */
-export function shapeOf(read: Pick<Read, 'type' | 'writable'>): Shape | null {
+export function shapeOf(read: Pick<Read, 'type' | 'writable' | 'labels'>): Shape | null {
   const { type, writable } = read;
   // A writable boolean renders as a BUTTON, not a toggle. Both hold state — `volume_mute` is a
   // getable, setable boolean button in Homey's own capability set — but a wall of toggles reads as a
   // control panel, while buttons read as the settings-like switches these actually are.
   if (type === 'bool') return { type: 'boolean', uiComponent: writable ? 'button' : 'sensor', insights: true };
   // A picker the user cannot move is a control that does nothing; a read-only enum is a readout.
-  if (type === 'enum') return { type: 'enum', uiComponent: writable ? 'picker' : 'sensor', insights: false };
+  // LABELS decide this, not the stored type. Half the SDK's named domains are stored as a number and
+  // typed `number` — a siren's volume is 1/2/3 for Low/Mid/High, a robot's suction 0..5 for
+  // Quiet..MaxPro — and rendering those as sliders put a raw wire integer on the tile with no hint
+  // that 4 means BoostIQ. `labels` is the SDK's own `enumValues` for the read (its `values` alone is
+  // not enough: a decoded domain like the vacuum's activity states names its members and has nothing
+  // to translate them to). Both generators read it from the same place, so the capability file and
+  // the runtime binding cannot disagree about which shape a property has.
+  //
+  // This is also what `ha-eufy-sdk-bridge` already did — "a fixed set of choices is a select when
+  // writable, a labelled sensor otherwise, regardless of the wire type" — so the two hosts now agree
+  // again on the same devices rather than one of them showing the number behind the name.
+  if (type === 'enum' || Object.keys(read.labels ?? {}).length) {
+    return { type: 'enum', uiComponent: writable ? 'picker' : 'sensor', insights: false };
+  }
   if (type === 'number') return { type: 'number', uiComponent: writable ? 'slider' : 'sensor', insights: true };
   if (type === 'string') return { type: 'string', uiComponent: 'sensor', insights: false };
   return null; // unrenderable — omitted, with a log line at the call site
@@ -688,11 +847,12 @@ export function resolveRead(
     return {
       id: std.id,
       standard: true,
-      // The SDK's `writable` is authoritative: it is read off the bound object, so it already means
-      // "a caller can write this on THIS device". The table only says whether a write is *modelled*.
-      // A command capability is different: its value is not a property the device stores at all, so
-      // what makes it writable is having a verb to call, not a settable read.
-      writable: command ? true : Boolean(std.writable && read.writable),
+      // The SDK's `writable` is authoritative about the DEVICE: it is read off the bound object, so it
+      // already means "a caller can write this on this unit". What it does not say is whether the write
+      // is reachable by NAME — see {@link hasWriteRoute}. A command capability is different again: its
+      // value is not a property the device stores at all, so what makes it writable is having a verb to
+      // call, not a settable read.
+      writable: command ? true : Boolean(std.writable && read.writable && hasWriteRoute(read.property)),
       read: std.read,
       write: std.write,
       command,
@@ -700,13 +860,39 @@ export function resolveRead(
   }
   const shape = shapeOf(read);
   if (!shape) return null;
+  const lookup = LOOKUPS[key];
+  if (lookup) {
+    return { id: customIdFor(capability, read.property), standard: false, writable: false, lookup };
+  }
   return {
     id: customIdFor(capability, read.property),
     standard: false,
-    writable: read.writable,
+    writable: read.writable && hasWriteRoute(read.property),
     ...coercionFor(shape, read),
   };
 }
+
+/**
+ * Reads whose stored value is an ID INTO A RUNTIME CATALOG, published as the name it stands for.
+ *
+ * A light's running effect is `10451`, and the gallery that says `10451` is "Presidents Day" is
+ * fetched per account at runtime — so there is no domain to declare and no `enumValues` to render it
+ * from. A number capability showed the bare id, which is not a readout a person can use.
+ *
+ * So these bind as a STRING capability the device fills in from the same cached catalog the effect
+ * Flow card's autocomplete is drawn from (see `app.lightEffectName`), and the shape a lookup carries
+ * is fixed rather than derived: a text sensor, never writable — resolving a name is a display, and the
+ * write is the `setEffect` card beside it.
+ */
+export const LOOKUPS: Readonly<Record<string, Lookup>> = {
+  'smart_light.lightCloudEffectId': 'lightEffect',
+};
+
+/** The catalog a {@link LOOKUPS} read is named from. */
+export type Lookup = 'lightEffect';
+
+/** The Homey shape a looked-up read takes, shared by the generator and the binding. */
+export const LOOKUP_SHAPE: Shape = { type: 'string', uiComponent: 'sensor', insights: false };
 
 /**
  * Narrow a {@link CommandEntry} to the verbs THIS device installed.
@@ -776,8 +962,14 @@ function coercionFor(shape: Shape, read: Read): Pick<Binding, 'read' | 'write'> 
  * above is wrong, not that the device has two of that thing.
  *
  * @param manifest the result of `device.describe()`
+ * @param tile the pairing tile the device is paired under, for the properties whose meaning is
+ *   confined to some of them ({@link TILE_SCOPED}). Omitted keeps every property, which is what a
+ *   caller holding a bare manifest and no device wants.
  */
-export function capabilitiesFor(manifest: Pick<DeviceManifest, 'details'> | { details?: readonly Detail[] }): {
+export function capabilitiesFor(
+  manifest: Pick<DeviceManifest, 'details'> | { details?: readonly Detail[] },
+  tile?: Tile,
+): {
   capabilities: string[];
   bindings: Map<string, Binding>;
   skipped: string[];
@@ -792,6 +984,9 @@ export function capabilitiesFor(manifest: Pick<DeviceManifest, 'details'> | { de
       // Withheld on purpose, so it is not a skip to report: `skipped` is what the device offered and
       // this app could not render, and a line there is a prompt to go and fix something.
       if (isWithheld(detail.capability, read.property)) continue;
+      // Nor is a property this tile does not present a skip: it is real and readable, and belongs to
+      // another kind of device. See {@link TILE_SCOPED}.
+      if (!isOfferedOnTile(tile, detail.capability, read.property)) continue;
       const resolved = resolveRead(detail.capability, read, installed);
       if (!resolved) {
         skipped.push(`${detail.capability}.${read.property}`);
@@ -808,7 +1003,7 @@ export function capabilitiesFor(manifest: Pick<DeviceManifest, 'details'> | { de
       const customId = customIdFor(detail.capability, read.property);
       // Read-only where the setter accepts less than the read reports — the generated file is
       // generated `setable: false` for the same reason, and a listener on it would never fire.
-      const writable = read.writable && !writeIsNarrowed(detail, read);
+      const writable = read.writable && hasWriteRoute(read.property) && !writeIsNarrowed(detail, read);
       const shape = shapeOf({ type: read.type, writable });
       if (bindings.has(customId) || !shape) continue;
       bindings.set(customId, {
@@ -830,6 +1025,7 @@ export function capabilitiesFor(manifest: Pick<DeviceManifest, 'details'> | { de
     const setters = new Set((detail.actions ?? []).map((a) => a.name));
     for (const wo of writeOnlyMembers(detail.capability)) {
       if (!setters.has(wo.setter) || isWithheld(wo.capability, wo.member)) continue;
+      if (!isOfferedOnTile(tile, wo.capability, wo.member)) continue;
       const id = customIdFor(wo.capability, wo.member);
       const shape = shapeOf(wo.read);
       if (bindings.has(id) || !shape) continue;
@@ -882,8 +1078,16 @@ export function capabilitiesFor(manifest: Pick<DeviceManifest, 'details'> | { de
   // authoritative colour back. So install Homey's `light_hue` + `light_saturation` from the verb (only
   // colour-capable models publish it), set together via the colour listener in device-base and shown
   // as the last value set — see lib/color.ts. Brightness stays on `dim`; `setColor` preserves it.
+  //
+  // The test is that the verb is PUBLISHED, not that it is in `callableActions` — which it can never
+  // be, and this cost the colour wheel entirely. `callableActions` means "takes no arguments", the
+  // rule for a control that carries no value of its own; `setColor` takes one, and the SDK publishes
+  // no argument spec for it (a `method` member's arguments derive from arity, and only a nullary one
+  // derives as `[]`). So the verb is here, the device does have colour, and the app supplies the
+  // argument itself — the same shape as the effect card, and why the colour listener calls the bound
+  // method directly rather than going through `runAction`.
   for (const detail of (manifest.details ?? []) as readonly Detail[]) {
-    if (detail.capability !== 'smart_light' || !callableActions(detail).has('setColor')) continue;
+    if (detail.capability !== 'smart_light' || !(detail.actions ?? []).some((a) => a.name === 'setColor')) continue;
     for (const id of ['light_hue', 'light_saturation']) {
       if (bindings.has(id)) continue;
       bindings.set(id, { id, standard: true, writable: true, capability: 'smart_light', property: id, color: true });

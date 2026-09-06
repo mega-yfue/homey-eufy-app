@@ -4,7 +4,7 @@
     "en": "Locating"
   },
   "getable": true,
-  "setable": true,
-  "uiComponent": null,
+  "setable": false,
+  "uiComponent": "sensor",
   "insights": true
 }

@@ -21,6 +21,9 @@
 export const CAPABILITY_TITLES: Readonly<Record<string, string>> = {
   eufy_light_light: 'Spotlight',
   eufy_light_brightness: 'Spotlight brightness',
+  // The one light-effect readout — the effect the run is actually PLAYING, resolved to its gallery
+  // name. Its property name says which of the two SDK ids it is; nobody reading the tile needs that.
+  eufy_smart_light_lightcloudeffectid: 'Light effect',
 };
 
 /** `nightVision` → `Night Vision`; `rssi` → `RSSI`. */

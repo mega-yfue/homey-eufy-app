@@ -15,6 +15,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { TILES, type Tile } from '../lib/routing.js';
 import {
+  VALUE_ARG,
   anyDetectionIdFor,
   cardEventsForTile,
   clientActionsFor,
@@ -23,8 +24,9 @@ import {
   titleFor,
   toggleCapabilitiesForTile,
   triggerIdFor,
+  valueCapabilitiesForTile,
 } from '../lib/flow.js';
-import type { FlowArg, ToggleCard } from '../lib/flow.js';
+import type { FlowArg, ToggleCard, ValueCard } from '../lib/flow.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const check = process.argv.includes('--check');
@@ -32,7 +34,9 @@ const check = process.argv.includes('--check');
 interface TriggerCard {
   id: string;
   title: { en: string };
+  titleFormatted?: { en: string };
   hint?: { en: string };
+  args?: FlowArg[];
   tokens?: { name: string; type: string; title: { en: string }; example?: { en: string } }[];
 }
 
@@ -49,6 +53,7 @@ interface ConditionCard {
   title: { en: string };
   titleFormatted?: { en: string };
   hint?: { en: string };
+  args?: FlowArg[];
 }
 
 /** A driver's whole Flow contribution. A key is omitted rather than written empty. */
@@ -130,7 +135,46 @@ function actionsForTile(tile: Tile): ActionCard[] {
   // switched from a Flow. An on/off dropdown rather than two cards keeps the surface half the size.
   const fromToggles: ActionCard[] = toggleCapabilitiesForTile(tile).map((toggle) => toggleActionCard(toggle));
 
-  return [...fromCapabilities, ...fromClient, ...fromToggles].sort((a, b) => a.id.localeCompare(b.id));
+  // And one SET card per writable VALUE — a robot's suction level, a siren's volume, a camera's night
+  // vision. Homey generates cards for its own standard capabilities and none for a generated one, so
+  // without these the only way to move such a control was to open the device and drag it.
+  const fromValues: ActionCard[] = valueCapabilitiesForTile(tile)
+    .filter((value) => value.actionId)
+    .map((value) => valueActionCard(value));
+
+  return [...fromCapabilities, ...fromClient, ...fromToggles, ...fromValues].sort((a, b) =>
+    a.id.localeCompare(b.id),
+  );
+}
+
+/**
+ * The set-action card for one value capability: "Set <name> to [[value]]".
+ *
+ * A named domain renders as a dropdown of the vendor's own labels, so the card reads "Set Suction to
+ * Turbo" rather than "Set Suction to 2"; everything else is a number field carrying whatever bounds
+ * the property declares.
+ */
+function valueActionCard(value: ValueCard): ActionCard {
+  return {
+    id: value.actionId!,
+    title: { en: `Set ${value.title}` },
+    titleFormatted: { en: `Set ${value.title} to [[${VALUE_ARG}]]` },
+    args: [valueArg(value)],
+  };
+}
+
+/** One value card's argument: its domain as a dropdown, or a number field with the property's range. */
+function valueArg(value: ValueCard): FlowArg {
+  const title = { en: value.title };
+  if (value.values?.length) {
+    return {
+      name: VALUE_ARG,
+      type: 'dropdown',
+      title,
+      values: value.values.map((v) => ({ id: v.id, label: { en: v.label } })),
+    };
+  }
+  return { name: VALUE_ARG, type: 'number', title, ...value.range };
 }
 
 /** The set-action card for one toggle capability: "Turn <name> [[on/off]]". */
@@ -154,20 +198,53 @@ function toggleActionCard(toggle: ToggleCard): ActionCard {
 }
 
 /**
- * The condition cards a tile offers — one IS card per writable-boolean capability.
+ * The condition cards a tile offers — one IS card per writable-boolean capability, and one per value
+ * with a named domain.
  *
  * `!{{on|off}}` is Homey's own inversion syntax: the card reads "<name> is on" or "<name> is off" and
- * the run listener answers the plain boolean, with Homey applying the inversion.
+ * the run listener answers the plain boolean, with Homey applying the inversion. A value card inverts
+ * the verb instead — "Suction is Turbo" / "Suction is not Turbo" — so one card covers both directions
+ * around a dropdown of its own domain.
  */
 function conditionsForTile(tile: Tile): ConditionCard[] {
-  return toggleCapabilitiesForTile(tile)
-    .map((toggle) => ({ id: toggle.conditionId, title: { en: `${toggle.title} is !{{on|off}}` } }))
+  const fromToggles: ConditionCard[] = toggleCapabilitiesForTile(tile).map((toggle) => ({
+    id: toggle.conditionId,
+    title: { en: `${toggle.title} is !{{on|off}}` },
+  }));
+  const fromValues: ConditionCard[] = valueCapabilitiesForTile(tile)
+    .filter((value) => value.conditionId)
+    .map((value) => ({
+      id: value.conditionId!,
+      title: { en: `${value.title} !{{is|is not}}` },
+      titleFormatted: { en: `${value.title} !{{is|is not}} [[${VALUE_ARG}]]` },
+      args: [valueArg(value)],
+    }));
+  return [...fromToggles, ...fromValues].sort((a, b) => a.id.localeCompare(b.id));
+}
+
+/**
+ * The trigger cards a tile offers for its values — "<name> became [[value]]".
+ *
+ * Only for a value with a named domain, which is the same line the condition card draws: a Flow that
+ * waits for a robot to reach `docked` or a dock to report `washing` is asking about a STATE, and a
+ * card offering a dropdown of the states is the whole feature. A raw reading moving by one unit is
+ * not an event, and a card that fired on every such change would be noise in the timeline.
+ */
+function valueTriggersForTile(tile: Tile): TriggerCard[] {
+  return valueCapabilitiesForTile(tile)
+    .filter((value) => value.triggerId)
+    .map((value) => ({
+      id: value.triggerId!,
+      title: { en: `${value.title} changed` },
+      titleFormatted: { en: `${value.title} became [[${VALUE_ARG}]]` },
+      args: [valueArg(value)],
+    }))
     .sort((a, b) => a.id.localeCompare(b.id));
 }
 
 const expected = new Map<string, string>();
 for (const tile of TILES) {
-  const triggers = cardsForTile(tile);
+  const triggers = [...cardsForTile(tile), ...valueTriggersForTile(tile)];
   const conditions = conditionsForTile(tile);
   const actions = actionsForTile(tile);
   if (!triggers.length && !conditions.length && !actions.length) continue;

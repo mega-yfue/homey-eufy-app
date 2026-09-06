@@ -15,12 +15,15 @@ import { AlarmLatch, DEFAULT_CLEAR_SECONDS, DETECTION_ALARM_IDS, clearSecondsFro
 import { hsvToRgb } from './color.js';
 import { personClaimFrom, type PersonClaim } from './faces.js';
 import {
+  VALUE_ARG,
   anyDetectionIdFor,
   hasAnyDetectionCard,
   hasTriggerCard,
   isDetection,
   triggerIdFor,
+  valueCardFor,
   type ClientAction,
+  type ValueCard,
 } from './flow.js';
 import { lockedFromEvent } from './lock.js';
 import { runGuarded } from './op-guard.js';
@@ -97,7 +100,7 @@ export class EufyDeviceBase extends Homey.Device {
   async reconcileCapabilities(): Promise<void> {
     if (!this.dev) return;
     const manifest = this.dev.describe();
-    const { capabilities, bindings, skipped } = capabilitiesFor(manifest);
+    const { capabilities, bindings, skipped } = capabilitiesFor(manifest, this.driver.id as Tile);
     this.bindings = bindings;
     this.markUnreflected(manifest);
 
@@ -292,9 +295,12 @@ export class EufyDeviceBase extends Homey.Device {
     // state stays the last write — see `markUnreflected`.
     if (this.unreflected?.has(`${binding.capability}.${binding.property}`)) return;
 
-    const value = binding.read ? binding.read(raw as never) : raw;
+    // A looked-up read is an id into a catalog fetched from eufy, published as the NAME it stands for.
+    // Asynchronous, which is why it is not a `read` transform: those are pure functions of the value.
+    const value = binding.lookup ? await this.lookedUp(binding, raw) : binding.read ? binding.read(raw as never) : raw;
     if (value === undefined) return;
-    if (this.getCapabilityValue(id) === value) return;
+    const previous = this.getCapabilityValue(id);
+    if (previous === value) return;
     await this.setCapabilityValue(id, value as never).catch((err: unknown) => {
       // ONCE per capability. A rejection is a property of the mapping, not of the moment: the same
       // value arrives on every refresh, so logging each one buries the rest of the log — on real
@@ -312,6 +318,43 @@ export class EufyDeviceBase extends Homey.Device {
         err,
       );
     });
+
+    // A value with a named domain has a "<name> became [[value]]" card; fire it now that the change
+    // has landed. Not on the FIRST value, where `previous` is null: a device coming back after a
+    // restart fills in every capability it has, and firing then would run every such Flow at boot for
+    // states nothing actually entered.
+    if (previous !== null && previous !== undefined) await this.fireValueTrigger(id, value);
+  }
+
+  /**
+   * Fire a value capability's "became" trigger, guarded by what the generator actually produced.
+   *
+   * Same guard as {@link fireTriggers}, for the same reason: a capability with no card — most of them
+   * — reaching `.trigger()` throws "Invalid Flow Card ID", and these move on every refresh.
+   */
+  private async fireValueTrigger(capabilityId: string, value: unknown): Promise<void> {
+    const card = valueCardFor(this.driver.id as Tile, capabilityId);
+    if (!card?.triggerId) return;
+    try {
+      await this.homey.flow.getDeviceTriggerCard(card.triggerId).trigger(this, {}, { [VALUE_ARG]: String(value) });
+    } catch (err) {
+      this.error(`flow card "${card.triggerId}" failed — run \`npm run gen:flow\``, err);
+    }
+  }
+
+  /**
+   * The NAME a looked-up read stands for — see `LOOKUPS` in lib/capability-map.ts.
+   *
+   * The catalog is the one the effect Flow card's autocomplete is filled from, cached on the app, so
+   * this costs nothing per refresh once it has been fetched. Three answers, all of them honest: the
+   * light reports `0` when no effect is playing, an id the catalog does not carry is shown as itself
+   * rather than as nothing, and an id that resolves is shown by name.
+   */
+  private async lookedUp(binding: Binding, raw: unknown): Promise<string | undefined> {
+    if (binding.lookup !== 'lightEffect') return undefined;
+    const id = Number(raw);
+    if (!Number.isFinite(id)) return undefined;
+    return this.eufyApp.lightEffectName(id);
   }
 
   /** Capabilities whose rejection has already been reported — see {@link publish}. */
@@ -326,7 +369,7 @@ export class EufyDeviceBase extends Homey.Device {
    */
   private async syncCapabilities(): Promise<void> {
     if (!this.dev) return;
-    const { capabilities } = capabilitiesFor(this.dev.describe());
+    const { capabilities } = capabilitiesFor(this.dev.describe(), this.driver.id as Tile);
     // Against what the DEVICE has, not against `bindings`. Bindings used to be a fair proxy for the
     // installed set — every capability had one — and then detection alarms arrived, which have a
     // capability and deliberately NO binding, because they are fed by events rather than published
@@ -420,6 +463,40 @@ export class EufyDeviceBase extends Homey.Device {
   isToggleOn(capabilityId: string): boolean {
     if (!this.hasCapability(capabilityId)) throw new Error(this.homey.__('error.action_unavailable'));
     return this.getCapabilityValue(capabilityId) === true;
+  }
+
+  /**
+   * Set a value capability from its Flow card — the same path a tile's own picker or slider takes.
+   *
+   * The card's argument arrives as Homey rendered it: a dropdown hands back the option id as a STRING
+   * and a number field a number, while the capability wants whatever its own declared type is. An enum
+   * capability's values ARE strings (they are JSON object keys), so a dropdown needs no conversion;
+   * a number one is coerced, because a number field's value can still arrive as text.
+   *
+   * A device that does not carry the capability refuses rather than writing nothing: the card exists
+   * for the whole tile, and only some of its devices report the property behind it.
+   */
+  async setValue(card: ValueCard, raw: unknown): Promise<void> {
+    if (!this.hasCapability(card.capabilityId)) throw new Error(this.homey.__('error.action_unavailable'));
+    if (card.type === 'number') {
+      const value = Number(raw);
+      if (!Number.isFinite(value)) throw new Error(this.homey.__('error.action_unavailable'));
+      await this.triggerCapabilityListener(card.capabilityId, value);
+      return;
+    }
+    await this.triggerCapabilityListener(card.capabilityId, String(raw));
+  }
+
+  /**
+   * Whether a value capability currently holds the value a Flow condition names.
+   *
+   * Compared as text on both sides. The card's option ids are strings and the capability's value may
+   * be a string or a number depending on its type, and a condition that answered `false` because `2`
+   * is not `"2"` would be a card that silently never matches.
+   */
+  valueIs(capabilityId: string, expected: unknown): boolean {
+    if (!this.hasCapability(capabilityId)) throw new Error(this.homey.__('error.action_unavailable'));
+    return String(this.getCapabilityValue(capabilityId) ?? '') === String(expected ?? '');
   }
 
   /**

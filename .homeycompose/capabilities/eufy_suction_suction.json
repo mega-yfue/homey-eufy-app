@@ -1,10 +1,48 @@
 {
-  "type": "number",
+  "type": "enum",
   "title": {
     "en": "Suction"
   },
   "getable": true,
   "setable": true,
-  "uiComponent": "slider",
-  "insights": true
+  "uiComponent": "picker",
+  "insights": false,
+  "values": [
+    {
+      "id": "0",
+      "title": {
+        "en": "Quiet"
+      }
+    },
+    {
+      "id": "1",
+      "title": {
+        "en": "Standard"
+      }
+    },
+    {
+      "id": "2",
+      "title": {
+        "en": "Turbo"
+      }
+    },
+    {
+      "id": "3",
+      "title": {
+        "en": "Max"
+      }
+    },
+    {
+      "id": "4",
+      "title": {
+        "en": "BoostIQ"
+      }
+    },
+    {
+      "id": "5",
+      "title": {
+        "en": "MaxPro"
+      }
+    }
+  ]
 }

@@ -25,5 +25,8 @@
     "country": "Kraj",
     "device": "Widoczne w eufy jako",
     "manage_hint": "Aby się zalogować, zmienić konto lub wylogować, sparuj lub napraw urządzenie."
+  },
+  "light": {
+    "no_effect": "Brak"
   }
 }

@@ -316,6 +316,21 @@ export class EufyApp extends Homey.App {
   }
 
   /**
+   * The NAME of one light effect, from the same cached catalog the effect card is filled from.
+   *
+   * What the light's effect readout shows, so a person sees "Presidents Day" rather than `10451` —
+   * see `LOOKUPS` in lib/capability-map.ts. `0` is the light's own way of saying nothing is playing,
+   * and an id the catalog does not carry is named after itself rather than dropped: the run IS
+   * playing something, and saying so with a number beats an empty readout.
+   */
+  async lightEffectName(id: number): Promise<string | undefined> {
+    if (!Number.isFinite(id)) return undefined;
+    if (id === 0) return this.homey.__('light.no_effect');
+    const effect = (await this.lightEffects()).find((e) => e.lightId === id);
+    return effect?.name ?? `Effect ${id}`;
+  }
+
+  /**
    * A numeric setting, or `undefined` where the user has not set one.
    *
    * `Number(null)` is `0`, and `Number.isFinite(0)` is true — so an UNSET Homey setting, which reads

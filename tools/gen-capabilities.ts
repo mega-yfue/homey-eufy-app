@@ -36,10 +36,13 @@ interface CapabilityDefinition {
 }
 import { DETECTION_CAPABILITIES } from '../lib/detection.js';
 import {
+  LOOKUPS,
+  LOOKUP_SHAPE,
   STANDARD,
   customIdFor,
+  hasWriteRoute,
   isTileHidden,
-  narrowsWrite,
+  schemaNarrowsWrite,
   shapeOf,
   writeOnlyMembers,
   type Read,
@@ -64,55 +67,29 @@ function rangeOf(spec: PropertySpec): { min?: number; max?: number; step?: numbe
   return {};
 }
 
-/**
- * The member a property is published from — `property` when it names one, else the member's own key.
- *
- * Needed because a `PropertySpec` states the READ domain only, and whether the setter accepts less
- * than that is declared on the member, in the argument the SDK publishes for it.
- */
-function memberFor(capability: string, property: string): { args?: readonly ActionArg[] } | undefined {
-  const members = (CAPABILITY_MODULES as Readonly<Record<string, { members?: Record<string, Member> }>>)[capability]
-    ?.members;
-  const found = Object.entries(members ?? {}).find(([name, m]) => (m?.property ?? name) === property);
-  return found?.[1];
-}
-
-interface ActionArg {
-  values?: readonly (string | number)[];
-}
-interface Member {
-  property?: string;
-  args?: readonly ActionArg[];
-}
-
-/**
- * Whether this property's setter accepts fewer values than the read reports.
- *
- * See `narrowsWrite` — the capability is then generated read-only, because a Homey enum has one
- * domain for both directions and the read's has to win.
- */
-function narrowed(capability: string, spec: PropertySpec): boolean {
-  const readValues = Object.keys(spec.enumValues ?? {}).map(Number);
-  return narrowsWrite(readValues, memberFor(capability, spec.name)?.args?.[0]?.values);
-}
-
 function definitionFor(capability: string, spec: PropertySpec): CapabilityDefinition | null {
-  const writable = Boolean(spec.writable) && !narrowed(capability, spec);
-  const shape = shapeOf({ type: spec.type, writable } as Read);
+  // `writable` here has to mean exactly what the runtime binding will mean by it, or Homey gets a
+  // `setable` capability whose listener can only ever throw — see `hasWriteRoute`.
+  const writable = Boolean(spec.writable) && hasWriteRoute(spec.name) && !schemaNarrowsWrite(capability, spec);
+  const lookup = LOOKUPS[`${capability}.${spec.name}`];
+  const shape = lookup ? LOOKUP_SHAPE : shapeOf({ type: spec.type, writable, labels: spec.enumValues } as Read);
   if (!shape) return null;
 
   const def: CapabilityDefinition = {
     type: shape.type,
     title: { en: titleOf(spec.name) },
     getable: true,
-    setable: writable,
+    setable: writable && !lookup,
     // A tile-hidden toggle keeps its capability but shows no button: the control it stands for is a
     // setting, reached from a Flow card rather than the tile. `null` is Homey's "no UI component".
     uiComponent: isTileHidden(capability, spec.name) ? null : shape.uiComponent,
     insights: shape.insights && shape.type !== 'string',
   };
 
-  const units = unitsOf(spec);
+  // A unit belongs to a scalar reading. An enum's value is a NAME — "Low", "Quiet", "Min5" — and the
+  // wire happens to store it as a number; appending "%" or "s" to that would label the name with the
+  // unit of the number behind it.
+  const units = shape.type === 'enum' ? undefined : unitsOf(spec);
   if (units) def.units = units;
   if (shape.type === 'number') Object.assign(def, rangeOf(spec));
   if (shape.type === 'enum') {

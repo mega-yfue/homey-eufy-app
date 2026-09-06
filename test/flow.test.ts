@@ -7,9 +7,9 @@ import {
   ACTION_TITLES, CLIENT_ACTIONS, DETECTION_EVENTS, EVENT_TITLES, actionIdFor, anyDetectionIdFor,
   cardEventsForTile, clientActionsFor, EFFECT_ARG_NAME, eventsOf, hasAnyDetectionCard, hasTriggerCard,
   humanise, isDetection, offeredActions, titleFor, toggleCapabilitiesForTile,
-  toggleActionId, toggleConditionId, triggerIdFor,
+  toggleActionId, toggleConditionId, triggerIdFor, valueCapabilitiesForTile, valueCardFor,
 } from '../lib/flow.js';
-import { TILE_HIDDEN } from '../lib/capability-map.js';
+import { LOOKUPS, TILE_HIDDEN, WITHHELD } from '../lib/capability-map.js';
 import { TILES, TILE_CAPABILITIES } from '../lib/routing.js';
 
 /** Every event any SDK capability emits. */
@@ -121,13 +121,16 @@ test('the doorbell tile carries the doorbell press and the camera tile does not'
 
 test('the card-event set is exactly the events the generator wrote triggers for', () => {
   // One source of truth for both halves: the runtime fires `cardEventsForTile`, the generator writes
-  // from it, so they cannot drift. Proven against the generated files.
+  // from it, so they cannot drift. Proven against the generated files. Value triggers are the other
+  // half of the trigger surface — driven by a capability moving rather than by an SDK event — and are
+  // held against their own table below.
   for (const tile of TILES) {
     const file = `drivers/${tile}/driver.flow.compose.json`;
+    const valueTriggers = new Set(valueCapabilitiesForTile(tile).map((v) => v.triggerId));
     const generated = existsSync(file)
       ? ((JSON.parse(readFileSync(file, 'utf8')) as { triggers?: { id: string }[] }).triggers ?? [])
           .map((c) => c.id)
-          .filter((id) => id !== anyDetectionIdFor(tile))
+          .filter((id) => id !== anyDetectionIdFor(tile) && !valueTriggers.has(id))
       : [];
     const fromEvents = cardEventsForTile(tile).map((e) => triggerIdFor(tile, e)).sort();
     assert.deepEqual([...generated].sort(), fromEvents, `${tile} card events drift from the generated file`);
@@ -377,6 +380,7 @@ test('every generated action card is one of the three tables, and nothing else',
       ...offeredActions(tile).map((a) => a.id),
       ...clientActionsFor(tile).map((a) => a.id),
       ...toggleCapabilitiesForTile(tile).map((t) => t.actionId),
+      ...valueCapabilitiesForTile(tile).flatMap((v) => v.actionId ?? []),
     ].sort();
     assert.deepEqual(actions.map((a) => a.id), expected, `${tile} action cards are stale`);
   }
@@ -491,15 +495,21 @@ test('the same capability on camera and doorbell gets distinct app-wide card ids
   assert.equal(cam, 'eufy_camera_audio_audiorecording_set');
 });
 
-test('every generated condition card is a toggle condition, and nothing else', () => {
+test('every generated condition card is a toggle or a value condition, and nothing else', () => {
   for (const tile of TILES) {
     const file = `drivers/${tile}/driver.flow.compose.json`;
     if (!existsSync(file)) continue;
     const conditions = (JSON.parse(readFileSync(file, 'utf8')) as { conditions?: { id: string; title: { en: string } }[] })
       .conditions ?? [];
-    const expected = toggleCapabilitiesForTile(tile).map((t) => t.conditionId).sort();
+    const toggles = new Set(toggleCapabilitiesForTile(tile).map((t) => t.conditionId));
+    const expected = [...toggles, ...valueCapabilitiesForTile(tile).flatMap((v) => v.conditionId ?? [])].sort();
     assert.deepEqual(conditions.map((c) => c.id).sort(), expected, `${tile} condition cards are stale`);
-    for (const card of conditions) assert.ok(card.title.en.includes('!{{on|off}}'), `${card.id} has no inversion`);
+    // Both kinds read as "… is" / "… is not": a toggle inverts on/off, a value inverts the match
+    // against its own dropdown, so one card each covers both directions.
+    for (const card of conditions) {
+      const inversion = toggles.has(card.id) ? '!{{on|off}}' : '!{{is|is not}}';
+      assert.ok(card.title.en.includes(inversion), `${card.id} has no inversion`);
+    }
   }
 });
 
@@ -546,4 +556,109 @@ test('every tile-hidden toggle is reachable as a Flow card from some tile', () =
   // still appear as a toggle card on at least one tile whose devices can carry it.
   const reachable = new Set(TILES.flatMap((tile) => toggleCapabilitiesForTile(tile).map((t) => `${t.capability}.${t.property}`)));
   for (const key of TILE_HIDDEN) assert.ok(reachable.has(key), `${key} is hidden but has no Flow card anywhere`);
+});
+
+// ── value cards (a control that is not a switch) ──
+
+test('the robot gets a suction card naming the vendor levels, not a raw wire number', () => {
+  const suction = valueCapabilitiesForTile('vacuum').find((v) => v.capabilityId === 'eufy_suction_suction');
+  assert.ok(suction, 'the vacuum tile offers a suction card');
+  assert.equal(suction.type, 'enum');
+  assert.deepEqual(
+    suction.values?.map((v) => v.label),
+    ['Quiet', 'Standard', 'Turbo', 'Max', 'BoostIQ', 'MaxPro'],
+  );
+  // The option id is the value the capability holds, which is the number the SDK writes.
+  assert.deepEqual(suction.values?.map((v) => v.id), ['0', '1', '2', '3', '4', '5']);
+  assert.equal(suction.actionId, 'eufy_vacuum_suction_suction_set_value');
+  assert.equal(suction.conditionId, 'eufy_vacuum_suction_suction_equals');
+  assert.equal(suction.triggerId, 'eufy_vacuum_suction_suction_became');
+});
+
+test('a state with a decoded domain gets a condition and a trigger, and no set card', () => {
+  // A robot's activity is reported, never written: the way to change it is `vacuumcleaner_state`,
+  // which Homey owns. So it is offered as something a Flow can WAIT for and TEST, not set.
+  const activity = valueCapabilitiesForTile('vacuum').find((v) => v.capabilityId === 'eufy_vacuum_clean_activity');
+  assert.ok(activity, 'the vacuum tile offers an activity card');
+  assert.equal(activity.actionId, undefined, 'the activity is not settable');
+  assert.ok(activity.conditionId && activity.triggerId);
+  assert.ok(activity.values?.some((v) => v.id === 'cleaning'), 'the decoded states are the domain');
+});
+
+test('a camera-only battery setting reaches no card on a robot, on either half of the surface', () => {
+  const vacuum = [
+    ...toggleCapabilitiesForTile('vacuum').map((t) => t.capabilityId),
+    ...valueCapabilitiesForTile('vacuum').map((v) => v.capabilityId),
+  ];
+  assert.ok(!vacuum.includes('eufy_battery_recordautostop'), 'a robot has no recording to auto-stop');
+  assert.ok(!vacuum.includes('eufy_battery_powersource'), 'the solar panel is a camera accessory');
+  // And they are still there for the devices they belong to.
+  const camera = [
+    ...toggleCapabilitiesForTile('camera').map((t) => t.capabilityId),
+    ...valueCapabilitiesForTile('camera').map((v) => v.capabilityId),
+  ];
+  assert.ok(camera.includes('eufy_battery_recordautostop'));
+  assert.ok(camera.includes('eufy_battery_powersource'));
+});
+
+test('the broken locating toggle is gone, and the find-robot card it duplicated is not', () => {
+  // "Turn Locating on or off" sat beside "Find the robot" — the same DP — and could never run: its
+  // write is the `locate()` method, which `setProperty` cannot resolve by name.
+  const ids = toggleCapabilitiesForTile('vacuum').map((t) => t.capabilityId);
+  assert.ok(!ids.includes('eufy_locate_locating'), 'a control with no reachable write is not offered');
+  assert.ok(offeredActions('vacuum').some((a) => a.method === 'locate'), 'the beep is still a card');
+});
+
+test('a value card is offered only where the capability itself is', () => {
+  for (const tile of TILES) {
+    for (const value of valueCapabilitiesForTile(tile)) {
+      assert.ok(!TILE_HIDDEN.has(`${value.capability}.${value.property}`) || value.capabilityId, tile);
+      // Nothing withheld, nothing standard-only, nothing looked up from a runtime catalog.
+      assert.ok(!WITHHELD.has(`${value.capability}.${value.property}`), `${value.capabilityId} is withheld`);
+      assert.ok(!LOOKUPS[`${value.capability}.${value.property}`], `${value.capabilityId} is a catalog name`);
+    }
+  }
+});
+
+test('value card ids are tile-namespaced, valid, and collide with nothing else in the tile', () => {
+  for (const tile of TILES) {
+    const values = valueCapabilitiesForTile(tile);
+    const ids = values.flatMap((v) => [v.actionId, v.conditionId, v.triggerId].filter(Boolean));
+    for (const id of ids) {
+      assert.match(id, /^[a-z0-9_]+$/, `${id} is not a safe id`);
+      assert.ok(id.startsWith(`eufy_${tile}_`), `${id} is not namespaced to ${tile}`);
+    }
+    const taken = new Set([
+      ...allEvents.map((e) => triggerIdFor(tile, e)),
+      anyDetectionIdFor(tile),
+      ...offeredActions(tile).map((a) => a.id),
+      ...clientActionsFor(tile).map((a) => a.id),
+      ...toggleCapabilitiesForTile(tile).flatMap((t) => [t.actionId, t.conditionId]),
+    ]);
+    for (const id of ids) assert.ok(!taken.has(id), `${id} collides with another card`);
+    assert.equal(new Set(ids).size, ids.length, `collision within ${tile}`);
+  }
+});
+
+test('the runtime finds a value card by capability, and finds nothing for one without', () => {
+  // The guard the device fires a "became" trigger behind — the same table the generator wrote from.
+  assert.equal(valueCardFor('vacuum', 'eufy_suction_suction')?.triggerId, 'eufy_vacuum_suction_suction_became');
+  assert.equal(valueCardFor('vacuum', 'measure_battery'), undefined, 'a standard capability has no card here');
+  assert.equal(valueCardFor('camera', 'eufy_suction_suction'), undefined, 'nor one from another tile');
+});
+
+test('every generated value trigger is one this tile declares', () => {
+  for (const tile of TILES) {
+    const file = `drivers/${tile}/driver.flow.compose.json`;
+    if (!existsSync(file)) continue;
+    const triggers = (JSON.parse(readFileSync(file, 'utf8')) as { triggers?: { id: string; args?: unknown[] }[] })
+      .triggers ?? [];
+    const expected = new Set(valueCapabilitiesForTile(tile).flatMap((v) => v.triggerId ?? []));
+    for (const id of expected) {
+      const card = triggers.find((t) => t.id === id);
+      assert.ok(card, `${id} is missing from ${tile} — run \`npm run gen:flow\``);
+      // A trigger that takes an argument needs one to compare against; the driver registers the listener.
+      assert.equal(card.args?.length, 1, `${id} should carry the value it fired with`);
+    }
+  }
 });

@@ -1,15 +1,20 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
+import { CAPABILITY_MODULES } from '@mega-yfue/eufy-sdk';
 import {
   capabilitiesFor,
   capabilityDiff,
   customIdFor,
+  hasWriteRoute,
+  isOfferedOnTile,
   isTileHidden,
+  LOOKUPS,
   LOW_BATTERY_PERCENT,
   resolveRead,
   shapeOf,
   STANDARD,
   TILE_HIDDEN,
+  TILE_SCOPED,
   WITHHELD,
 } from '../lib/capability-map.js';
 
@@ -242,12 +247,14 @@ test('a setting is withheld from the tile, at both the read and the write-only p
       'camera.privacy',
       'light.colorTemp',
       'light.spotlightEnabled',
+      'locate.locating',
       'lock.locked',
       'motion.aiDetectType',
       'person_detection.personDetected',
       'ptz.panAngle',
       'ptz.rotationSpeed',
       'ptz.tiltAngle',
+      'smart_light.lightEffectId',
     ],
   );
 
@@ -275,7 +282,7 @@ test('a setting is withheld from the tile, at both the read and the write-only p
 });
 
 test('a tile-hidden toggle keeps its capability and binding — only its tile button goes', () => {
-  // The eleven kept off the tile but on the device, so their Flow cards still operate them. Pinned
+  // The ten kept off the tile but on the device, so their Flow cards still operate them. Pinned
   // for the same reason WITHHELD is: a regenerate must not quietly move one between the two sets.
   assert.deepEqual(
     [...TILE_HIDDEN].sort(),
@@ -286,7 +293,6 @@ test('a tile-hidden toggle keeps its capability and binding — only its tile bu
       'camera.antiTheftDetection',
       'doorbell.mechanicalChimeSwitch',
       'doorbell.wdrSwitch',
-      'locate.locating',
       'motion.humanOnlyAtNight',
       'motion.loiteringDetection',
       'motion.motionDetection',
@@ -366,12 +372,16 @@ test('a lock gets `locked` from its verbs, driven by the event, not the guessed 
 });
 
 test('a colour-capable light gets hue and saturation from its setColor verb', () => {
+  // `args` is UNSTATED, which is the shape the SDK really publishes: a `method` member derives an
+  // empty argument list from its arity, and `setColor` takes one (the RGB object). This test used to
+  // pass `args: []` — a shape no device can produce — and the colour wheel was never installed on a
+  // real light, because the install asked `callableActions`, which means "takes no arguments".
   const { capabilities, bindings } = capabilitiesFor({
     details: [
       {
         capability: 'smart_light',
         reads: [{ property: 'lightPower', type: 'bool', writable: true }],
-        actions: [{ name: 'setColor', args: [] }],
+        actions: [{ name: 'setColor' }],
       },
     ],
   } as never);
@@ -379,6 +389,17 @@ test('a colour-capable light gets hue and saturation from its setColor verb', ()
   assert.ok(capabilities.includes('light_saturation'));
   assert.equal(bindings.get('light_hue')?.color, true);
   assert.equal(bindings.get('light_saturation')?.writable, true);
+});
+
+test('the SDK publishes setColor with no argument spec — the shape the colour install must accept', () => {
+  // The guard behind the test above: it asserts against a literal, so it can only stay honest if the
+  // real module table is checked too. `setColor` is a method taking one argument and declaring no
+  // `args`, so `describeBound` publishes it with `args: undefined` — never `[]`.
+  const members = (CAPABILITY_MODULES as Record<string, { members?: Record<string, { args?: unknown; method?: unknown }> }>)
+    .smart_light?.members;
+  const setColor = members?.setColor;
+  assert.ok(typeof setColor?.method === 'function', 'setColor is a method member');
+  assert.equal(setColor?.args, undefined, 'setColor publishes no argument spec');
 });
 
 test('a light without setColor gets no colour capabilities', () => {
@@ -475,4 +496,132 @@ test('a latched detection capability settles, rather than looking missing on eve
     add: ['alarm_motion', 'eufy_detect_pet'],
     remove: [],
   });
+});
+
+// ── a write nothing can reach ──
+
+test('a read is writable only where some module supplies a write under its name', () => {
+  // The SDK's `writable` means "a setter exists", and for a `writtenElsewhere` member the setter can
+  // be a METHOD with its own signature rather than a named property write — which `setProperty`, the
+  // only write path this app has, cannot resolve. `locating` is that case: its setter is `locate()`.
+  assert.equal(hasWriteRoute('locating'), false, 'locate.locating has no name-resolvable write');
+  assert.equal(hasWriteRoute('recordingMode'), false, 'rtsp.recordingMode is written by setRecordingMode');
+  // The other kind of `writtenElsewhere`: a sibling capability owns a plain write under the same name.
+  assert.equal(hasWriteRoute('ringtoneVolume'), true, "audio owns the doorbell's ringtone volume");
+  assert.equal(hasWriteRoute('motionDetection'), true, 'an ordinary writable property has a route');
+});
+
+test('a schema-writable read with no write route binds read-only, not as a control that throws', () => {
+  // `locate.locating` is withheld outright (its control is the "Find the robot" card), so the live
+  // case for this rule is the NAS recording mode: a real readout whose write is a two-frame method.
+  const r = resolveRead('rtsp', {
+    accessor: 'recordingMode',
+    property: 'recordingMode',
+    type: 'enum',
+    writable: true,
+    values: [0, 1],
+    labels: { 0: 'Events', 1: 'Continuous' },
+  });
+  assert.equal(r.writable, false, 'no route means no listener and no Flow card');
+  assert.equal(shapeOf({ type: 'enum', writable: false }).uiComponent, 'sensor', 'and so a readout, not a picker');
+});
+
+// ── properties that belong to another kind of device ──
+
+test('a camera-only battery setting is offered on a camera and not on a robot', () => {
+  // The bug this table exists for: a robot vacuum carries the `battery` capability for its charge
+  // level, and with it came a camera's "Turn Record Auto Stop on or off" as a Flow card.
+  assert.ok(TILE_SCOPED['battery.recordAutoStop'], 'recordAutoStop is scoped');
+  assert.equal(isOfferedOnTile('camera', 'battery', 'recordAutoStop'), true);
+  assert.equal(isOfferedOnTile('doorbell', 'battery', 'recordAutoStop'), true);
+  assert.equal(isOfferedOnTile('vacuum', 'battery', 'recordAutoStop'), false);
+  assert.equal(isOfferedOnTile('mower', 'battery', 'recordAutoStop'), false);
+  // A property nobody scoped is offered everywhere, and so is anything when no tile is in hand.
+  assert.equal(isOfferedOnTile('vacuum', 'battery', 'battery'), true);
+  assert.equal(isOfferedOnTile(undefined, 'battery', 'recordAutoStop'), true);
+});
+
+test('a scoped property binds on its own tile and is skipped on another', () => {
+  const details = [
+    {
+      capability: 'battery',
+      accessor: 'battery',
+      reads: [{ accessor: 'recordAutoStop', property: 'recordAutoStop', type: 'bool', writable: true }],
+      actions: [],
+    },
+  ];
+  const onCamera = capabilitiesFor({ details }, 'camera');
+  assert.ok(onCamera.capabilities.includes('eufy_battery_recordautostop'));
+  const onVacuum = capabilitiesFor({ details }, 'vacuum');
+  assert.ok(!onVacuum.capabilities.includes('eufy_battery_recordautostop'));
+  // Not a skip, either: it is a real reading that belongs to another device, not one we failed to render.
+  assert.deepEqual(onVacuum.skipped, []);
+});
+
+// ── a named domain is an enum, whatever the wire stores it as ──
+
+test('labels make a value an enum picker, so a tile never shows a raw wire number', () => {
+  // A robot's suction is stored as 0..5 and typed `number`; its labels are Quiet..MaxPro.
+  const labels = { 0: 'Quiet', 1: 'Standard', 2: 'Turbo' };
+  assert.deepEqual(shapeOf({ type: 'number', writable: true, labels }), {
+    type: 'enum',
+    uiComponent: 'picker',
+    insights: false,
+  });
+  // Read-only, so a readout rather than a picker the user cannot move.
+  assert.equal(shapeOf({ type: 'number', writable: false, labels }).uiComponent, 'sensor');
+  // Without labels the same property is what it always was.
+  assert.equal(shapeOf({ type: 'number', writable: true }).type, 'number');
+});
+
+test('a labelled number binds as an enum, with the coercion Homey needs on both sides', () => {
+  const r = resolveRead('suction', {
+    accessor: 'level',
+    property: 'suction',
+    type: 'number',
+    writable: true,
+    values: [0, 1, 2],
+    labels: { 0: 'Quiet', 1: 'Standard', 2: 'Turbo' },
+  });
+  assert.equal(r.id, 'eufy_suction_suction');
+  // Homey enum option ids are strings (they are JSON keys); the SDK stores the number.
+  assert.equal(r.read?.(2), '2');
+  assert.equal(r.write?.('2'), 2);
+});
+
+// ── one light-effect readout, shown by name ──
+
+test('the light keeps one effect readout, resolved from the catalog rather than shown as an id', () => {
+  // The selected id is withheld; the RUNNING one is kept, because the SDK says that is the read that
+  // answers whether an effect is playing.
+  assert.ok(WITHHELD.has('smart_light.lightEffectId'), 'the selected-effect id is withheld');
+  assert.equal(LOOKUPS['smart_light.lightCloudEffectId'], 'lightEffect');
+
+  const { capabilities, bindings } = capabilitiesFor({
+    details: [
+      {
+        capability: 'smart_light',
+        accessor: 'smartLight',
+        reads: [
+          { accessor: 'effectId', property: 'lightEffectId', type: 'number', writable: false },
+          { accessor: 'cloudEffectId', property: 'lightCloudEffectId', type: 'number', writable: false },
+        ],
+        actions: [],
+      },
+    ],
+  }, 'light');
+  assert.ok(!capabilities.includes('eufy_smart_light_lighteffectid'), 'only one effect readout');
+  assert.ok(capabilities.includes('eufy_smart_light_lightcloudeffectid'));
+  const binding = bindings.get('eufy_smart_light_lightcloudeffectid');
+  assert.equal(binding?.lookup, 'lightEffect', 'the id is resolved to a name at publish time');
+  assert.equal(binding?.writable, false, 'a resolved name is a display; setEffect is the write');
+});
+
+test('the effect catalog the lookup reads from is the one the SDK publishes', () => {
+  // The lookup is keyed by the FLAT property name, which is not the member key — `effectId` is
+  // published as `lightEffectId`. A key spelled with the member name silently matches nothing.
+  const members = (CAPABILITY_MODULES as Record<string, { members?: Record<string, { property?: string }> }>)
+    .smart_light?.members;
+  assert.equal(members?.effectId?.property, 'lightEffectId');
+  assert.equal(members?.cloudEffectId?.property, 'lightCloudEffectId');
 });

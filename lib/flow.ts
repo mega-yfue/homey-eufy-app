@@ -14,7 +14,20 @@
  */
 import { CAPABILITY_MODULES } from '@mega-yfue/eufy-sdk';
 import { TILE_CAPABILITIES, type Tile } from './routing.js';
-import { STANDARD, customIdFor, isTileHidden, isWithheld, writeOnlyMembers } from './capability-map.js';
+import {
+  CUSTOM_PREFIX,
+  LOOKUPS,
+  STANDARD,
+  customIdFor,
+  hasWriteRoute,
+  isOfferedOnTile,
+  isTileHidden,
+  isWithheld,
+  memberOf,
+  schemaNarrowsWrite,
+  shapeOf,
+  writeOnlyMembers,
+} from './capability-map.js';
 import { titleForCapability } from './titles.js';
 
 /** `personDetected` → `person_detected` — an SDK name as a Homey identifier. */
@@ -558,12 +571,12 @@ export interface ToggleCard {
  * `eufy_` on the capability id is dropped so the prefix does not double.
  */
 export function toggleActionId(tile: Tile, capabilityId: string): string {
-  return `eufy_${tile}_${capabilityId.slice('eufy_'.length)}_set`;
+  return `eufy_${tile}_${capabilityId.slice(CUSTOM_PREFIX.length)}_set`;
 }
 
 /** {@link toggleActionId} for the condition card. */
 export function toggleConditionId(tile: Tile, capabilityId: string): string {
-  return `eufy_${tile}_${capabilityId.slice('eufy_'.length)}_is`;
+  return `eufy_${tile}_${capabilityId.slice(CUSTOM_PREFIX.length)}_is`;
 }
 
 /** A capability's writable-boolean properties, the ones a toggle card is built from. */
@@ -574,7 +587,7 @@ function writableBooleansOf(capability: string): string[] {
   const out: string[] = [];
   // Properties with a getter.
   for (const spec of module?.properties ?? []) {
-    if (spec.type !== 'bool' || !spec.writable) continue;
+    if (spec.type !== 'bool' || !spec.writable || !hasWriteRoute(spec.name)) continue;
     if (isWithheld(capability, spec.name)) continue;
     // A boolean that maps to a STANDARD Homey capability (`onoff`, `locked`, `volume_mute`) is left to
     // Homey's own richer, translated cards — ours beside them would be duplicates.
@@ -601,6 +614,7 @@ export function toggleCapabilitiesForTile(tile: Tile): ToggleCard[] {
   const seen = new Set<string>();
   for (const capability of TILE_CAPABILITIES[tile]) {
     for (const property of writableBooleansOf(capability)) {
+      if (!isOfferedOnTile(tile, capability, property)) continue;
       const capabilityId = customIdFor(capability, property);
       if (seen.has(capabilityId)) continue;
       seen.add(capabilityId);
@@ -616,4 +630,192 @@ export function toggleCapabilitiesForTile(tile: Tile): ToggleCard[] {
     }
   }
   return out.sort((a, b) => a.capabilityId.localeCompare(b.capabilityId));
+}
+
+// ── value capabilities (writable numbers, and anything with a named domain) ──
+
+/**
+ * A capability that holds a VALUE rather than a switch, offered as Flow cards.
+ *
+ * The third of the three kinds of card this file builds, and the one that was missing. A method gets
+ * an action card ({@link offeredActions}); a writable boolean gets a set/is pair
+ * ({@link toggleCapabilitiesForTile}); everything else — a robot's suction level, a siren's volume
+ * and alarm duration, a camera's night vision, a doorbell's chime — had nothing at all. Homey
+ * generates cards for its own standard capabilities and none for a custom one, so a value this app
+ * generated a capability for was reachable only by opening the device and moving the control by hand.
+ *
+ * What a value gets depends on what is known about it, and the two questions are independent:
+ *
+ *   - a NAMED DOMAIN (an enum's labels, or a decoded set like a robot's activity states) means a
+ *     dropdown can be offered, so it gets an IS condition and a BECOMES trigger;
+ *   - being WRITABLE means it gets a SET action — a dropdown where the domain is named, a number
+ *     field otherwise.
+ *
+ * A plain unbounded number with no domain gets only the SET action: "is greater than" wants a
+ * comparison this app does not model, and a trigger on every change of a raw reading is noise.
+ */
+export interface ValueCard {
+  /** The custom capability id this operates (`eufy_suction_suction`). */
+  capabilityId: string;
+  /** The SDK capability and property behind it. */
+  capability: string;
+  property: string;
+  /** The human name, shared with the capability's own tile title. */
+  title: string;
+  /** The Homey capability's own type, which decides how a card's argument is rendered and coerced. */
+  type: 'enum' | 'number' | 'string';
+  /** The option set, when the value has a named domain. The `id` is what the capability holds. */
+  values?: { id: string; label: string }[];
+  /** Numeric bounds for a number field, from the property's own kind and declared range. */
+  range?: { min?: number; max?: number; step?: number };
+  /** The set-action card's id, for a writable value. */
+  actionId?: string;
+  /** The is-condition card's id, for a value with a named domain. */
+  conditionId?: string;
+  /** The becomes-trigger card's id, for a value with a named domain. */
+  triggerId?: string;
+}
+
+/** {@link toggleActionId} for a value's set-action card. */
+export function valueActionId(tile: Tile, capabilityId: string): string {
+  return `eufy_${tile}_${capabilityId.slice(CUSTOM_PREFIX.length)}_set_value`;
+}
+
+/** {@link toggleActionId} for a value's is-condition card. */
+export function valueConditionId(tile: Tile, capabilityId: string): string {
+  return `eufy_${tile}_${capabilityId.slice(CUSTOM_PREFIX.length)}_equals`;
+}
+
+/** {@link toggleActionId} for a value's becomes-trigger card. */
+export function valueTriggerId(tile: Tile, capabilityId: string): string {
+  return `eufy_${tile}_${capabilityId.slice(CUSTOM_PREFIX.length)}_became`;
+}
+
+/**
+ * The named domain a property has, as the options of a dropdown.
+ *
+ * Two SDK declarations state one, and they are not interchangeable. `enumValues` is a raw → LABEL
+ * map: the value stored is a number and the name is the translation, so the option id is the number
+ * and its label is what the vendor calls it (`2` → `Turbo`). `decodedValues` is a set of values that
+ * ARE their own names — a robot's `cleaning`/`docked`/`paused` — where the option id is the value and
+ * the label is only that value made readable.
+ *
+ * Read off the module table, since Homey needs the cards at build time; `enumValues` reaches here
+ * through the published schema and `decodedValues` off the member, which is the only place it is
+ * stated. Both are the same declarations the capability file and the runtime binding are built from.
+ */
+function domainOf(capability: string, spec: PropertySchema): { id: string; label: string }[] | undefined {
+  const labels = spec.enumValues;
+  if (labels && Object.keys(labels).length) {
+    return Object.entries(labels).map(([id, label]) => ({ id: String(id), label: String(label) }));
+  }
+  const decoded = memberOf(capability, spec.name)?.decodedValues;
+  if (decoded?.length) return decoded.map((v) => ({ id: String(v), label: humanise(String(v)) }));
+  return undefined;
+}
+
+/** As much of a published `PropertySpec` as a value card is built from. */
+interface PropertySchema {
+  name: string;
+  type: string;
+  writable?: boolean;
+  kind?: string;
+  unit?: string;
+  enumValues?: Record<number, string>;
+  min?: number;
+  max?: number;
+}
+
+/**
+ * Every value card a tile offers, ordered by capability id so the generated file has a stable diff.
+ *
+ * The same gates the capability itself passes through, in the same order, because a card that
+ * operates a capability the device was never given is a card that cannot run: withheld properties,
+ * properties belonging to another tile, and anything Homey's own standard capabilities already cover
+ * are all out. A value whose write cannot be reached by name is offered read-only rather than as a
+ * control that throws — see `hasWriteRoute`.
+ */
+export function valueCapabilitiesForTile(tile: Tile): ValueCard[] {
+  const out: ValueCard[] = [];
+  const seen = new Set<string>();
+  for (const capability of TILE_CAPABILITIES[tile]) {
+    const module = (CAPABILITY_MODULES as Readonly<Record<string, { properties?: readonly PropertySchema[] }>>)[
+      capability
+    ];
+    for (const spec of module?.properties ?? []) {
+      if (spec.type === 'bool') continue;
+      if (isWithheld(capability, spec.name) || !isOfferedOnTile(tile, capability, spec.name)) continue;
+      // A standard Homey capability brings its own cards, translated into thirteen languages; ours
+      // beside them would be duplicates. An `alsoCustom` property has BOTH, and the generated one is
+      // where the states the standard capability cannot express live — so that one does get cards.
+      const std = STANDARD[`${capability}.${spec.name}`];
+      if (std && !std.alsoCustom) continue;
+      // A looked-up value is a name resolved from a runtime catalog: no domain to offer as a dropdown,
+      // and nothing to set. The `setEffect` card beside it is how a light effect is chosen.
+      if (LOOKUPS[`${capability}.${spec.name}`]) continue;
+
+      const values = domainOf(capability, spec);
+      const writable =
+        Boolean(spec.writable) && hasWriteRoute(spec.name) && !schemaNarrowsWrite(capability, spec);
+      const shape = shapeOf({ type: spec.type, writable, labels: spec.enumValues } as never);
+      if (!shape || shape.type === 'boolean') continue;
+      // An enum with no options renders as neither a picker nor a card — the capability generator
+      // drops it for the same reason.
+      if (shape.type === 'enum' && !values?.length) continue;
+      if (!values?.length && (!writable || shape.type !== 'number')) continue;
+
+      const capabilityId = customIdFor(capability, spec.name);
+      if (seen.has(capabilityId)) continue;
+      seen.add(capabilityId);
+      out.push({
+        capabilityId,
+        capability,
+        property: spec.name,
+        title: titleForCapability(capabilityId, spec.name),
+        type: shape.type === 'enum' ? 'enum' : shape.type === 'number' ? 'number' : 'string',
+        ...(values ? { values } : {}),
+        ...(shape.type === 'number' ? { range: rangeFor(spec) } : {}),
+        ...(writable ? { actionId: valueActionId(tile, capabilityId) } : {}),
+        ...(values ? { conditionId: valueConditionId(tile, capabilityId), triggerId: valueTriggerId(tile, capabilityId) } : {}),
+      });
+    }
+  }
+  return out.sort((a, b) => a.capabilityId.localeCompare(b.capabilityId));
+}
+
+/**
+ * The bounds a number field carries — the property's own, and 0-100 for a percentage.
+ *
+ * The same rule the capability generator applies to a slider: a percent has a known domain, and
+ * anything else is left unbounded rather than given a range the device does not honour.
+ */
+function rangeFor(spec: PropertySchema): { min?: number; max?: number; step?: number } {
+  const percent = spec.kind === 'percent' ? { min: 0, max: 100, step: 1 } : {};
+  return {
+    ...percent,
+    ...(spec.min === undefined ? {} : { min: spec.min }),
+    ...(spec.max === undefined ? {} : { max: spec.max }),
+  };
+}
+
+/** The dropdown argument a value card with a named domain carries. */
+export const VALUE_ARG = 'value';
+
+/** The value cards a tile offers, keyed by the capability they operate — memoised, per tile. */
+const tileValueCards = new Map<Tile, ReadonlyMap<string, ValueCard>>();
+
+/**
+ * The value card for one capability on one tile, or `undefined` where none was generated.
+ *
+ * The guard the runtime fires a value trigger behind, and the same table the generator wrote from —
+ * so a capability that moves on every refresh cannot reach a card that does not exist, which Homey
+ * answers with "Invalid Flow Card ID" on every single change.
+ */
+export function valueCardFor(tile: Tile, capabilityId: string): ValueCard | undefined {
+  let cards = tileValueCards.get(tile);
+  if (!cards) {
+    cards = new Map(valueCapabilitiesForTile(tile).map((card) => [card.capabilityId, card]));
+    tileValueCards.set(tile, cards);
+  }
+  return cards.get(capabilityId);
 }

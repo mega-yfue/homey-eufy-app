@@ -17,49 +17,387 @@
       "title": {
         "en": "The battery is low"
       }
-    }
-  ],
-  "conditions": [
+    },
     {
-      "id": "eufy_station_battery_recordautostop_is",
+      "id": "eufy_station_arming_armingmode_became",
       "title": {
-        "en": "Record Auto Stop is !{{on|off}}"
-      }
-    }
-  ],
-  "actions": [
-    {
-      "id": "eufy_station_battery_recordautostop_set",
-      "title": {
-        "en": "Turn Record Auto Stop on or off"
+        "en": "Arming Mode changed"
       },
       "titleFormatted": {
-        "en": "Turn Record Auto Stop [[state]]"
+        "en": "Arming Mode became [[value]]"
       },
       "args": [
         {
-          "name": "state",
+          "name": "value",
           "type": "dropdown",
           "title": {
-            "en": "State"
+            "en": "Arming Mode"
           },
           "values": [
             {
-              "id": "on",
+              "id": "0",
               "label": {
-                "en": "On"
+                "en": "away"
               }
             },
             {
-              "id": "off",
+              "id": "1",
               "label": {
-                "en": "Off"
+                "en": "home"
+              }
+            },
+            {
+              "id": "2",
+              "label": {
+                "en": "schedule"
+              }
+            },
+            {
+              "id": "3",
+              "label": {
+                "en": "custom1"
+              }
+            },
+            {
+              "id": "4",
+              "label": {
+                "en": "custom2"
+              }
+            },
+            {
+              "id": "5",
+              "label": {
+                "en": "custom3"
+              }
+            },
+            {
+              "id": "6",
+              "label": {
+                "en": "off"
+              }
+            },
+            {
+              "id": "47",
+              "label": {
+                "en": "geo"
+              }
+            },
+            {
+              "id": "63",
+              "label": {
+                "en": "disarmed"
               }
             }
           ]
         }
       ]
     },
+    {
+      "id": "eufy_station_siren_alarmduration_became",
+      "title": {
+        "en": "Alarm Duration changed"
+      },
+      "titleFormatted": {
+        "en": "Alarm Duration became [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Alarm Duration"
+          },
+          "values": [
+            {
+              "id": "60",
+              "label": {
+                "en": "Min1"
+              }
+            },
+            {
+              "id": "300",
+              "label": {
+                "en": "Min5"
+              }
+            },
+            {
+              "id": "600",
+              "label": {
+                "en": "Min10"
+              }
+            },
+            {
+              "id": "900",
+              "label": {
+                "en": "Min15"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_station_siren_hubalarmtone_became",
+      "title": {
+        "en": "Hub Alarm Tone changed"
+      },
+      "titleFormatted": {
+        "en": "Hub Alarm Tone became [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Hub Alarm Tone"
+          },
+          "values": [
+            {
+              "id": "1",
+              "label": {
+                "en": "Tone1"
+              }
+            },
+            {
+              "id": "2",
+              "label": {
+                "en": "Tone2"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_station_siren_sirenvolume_became",
+      "title": {
+        "en": "Siren Volume changed"
+      },
+      "titleFormatted": {
+        "en": "Siren Volume became [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Siren Volume"
+          },
+          "values": [
+            {
+              "id": "1",
+              "label": {
+                "en": "Low"
+              }
+            },
+            {
+              "id": "2",
+              "label": {
+                "en": "Mid"
+              }
+            },
+            {
+              "id": "3",
+              "label": {
+                "en": "High"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "conditions": [
+    {
+      "id": "eufy_station_arming_armingmode_equals",
+      "title": {
+        "en": "Arming Mode !{{is|is not}}"
+      },
+      "titleFormatted": {
+        "en": "Arming Mode !{{is|is not}} [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Arming Mode"
+          },
+          "values": [
+            {
+              "id": "0",
+              "label": {
+                "en": "away"
+              }
+            },
+            {
+              "id": "1",
+              "label": {
+                "en": "home"
+              }
+            },
+            {
+              "id": "2",
+              "label": {
+                "en": "schedule"
+              }
+            },
+            {
+              "id": "3",
+              "label": {
+                "en": "custom1"
+              }
+            },
+            {
+              "id": "4",
+              "label": {
+                "en": "custom2"
+              }
+            },
+            {
+              "id": "5",
+              "label": {
+                "en": "custom3"
+              }
+            },
+            {
+              "id": "6",
+              "label": {
+                "en": "off"
+              }
+            },
+            {
+              "id": "47",
+              "label": {
+                "en": "geo"
+              }
+            },
+            {
+              "id": "63",
+              "label": {
+                "en": "disarmed"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_station_siren_alarmduration_equals",
+      "title": {
+        "en": "Alarm Duration !{{is|is not}}"
+      },
+      "titleFormatted": {
+        "en": "Alarm Duration !{{is|is not}} [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Alarm Duration"
+          },
+          "values": [
+            {
+              "id": "60",
+              "label": {
+                "en": "Min1"
+              }
+            },
+            {
+              "id": "300",
+              "label": {
+                "en": "Min5"
+              }
+            },
+            {
+              "id": "600",
+              "label": {
+                "en": "Min10"
+              }
+            },
+            {
+              "id": "900",
+              "label": {
+                "en": "Min15"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_station_siren_hubalarmtone_equals",
+      "title": {
+        "en": "Hub Alarm Tone !{{is|is not}}"
+      },
+      "titleFormatted": {
+        "en": "Hub Alarm Tone !{{is|is not}} [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Hub Alarm Tone"
+          },
+          "values": [
+            {
+              "id": "1",
+              "label": {
+                "en": "Tone1"
+              }
+            },
+            {
+              "id": "2",
+              "label": {
+                "en": "Tone2"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_station_siren_sirenvolume_equals",
+      "title": {
+        "en": "Siren Volume !{{is|is not}}"
+      },
+      "titleFormatted": {
+        "en": "Siren Volume !{{is|is not}} [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Siren Volume"
+          },
+          "values": [
+            {
+              "id": "1",
+              "label": {
+                "en": "Low"
+              }
+            },
+            {
+              "id": "2",
+              "label": {
+                "en": "Mid"
+              }
+            },
+            {
+              "id": "3",
+              "label": {
+                "en": "High"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "actions": [
     {
       "id": "eufy_station_reboot",
       "title": {
@@ -68,6 +406,120 @@
       "hint": {
         "en": "The hub drops its connection and comes back after a minute or two. Every device behind it is offline until it does."
       }
+    },
+    {
+      "id": "eufy_station_siren_alarmduration_set_value",
+      "title": {
+        "en": "Set Alarm Duration"
+      },
+      "titleFormatted": {
+        "en": "Set Alarm Duration to [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Alarm Duration"
+          },
+          "values": [
+            {
+              "id": "60",
+              "label": {
+                "en": "Min1"
+              }
+            },
+            {
+              "id": "300",
+              "label": {
+                "en": "Min5"
+              }
+            },
+            {
+              "id": "600",
+              "label": {
+                "en": "Min10"
+              }
+            },
+            {
+              "id": "900",
+              "label": {
+                "en": "Min15"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_station_siren_hubalarmtone_set_value",
+      "title": {
+        "en": "Set Hub Alarm Tone"
+      },
+      "titleFormatted": {
+        "en": "Set Hub Alarm Tone to [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Hub Alarm Tone"
+          },
+          "values": [
+            {
+              "id": "1",
+              "label": {
+                "en": "Tone1"
+              }
+            },
+            {
+              "id": "2",
+              "label": {
+                "en": "Tone2"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_station_siren_sirenvolume_set_value",
+      "title": {
+        "en": "Set Siren Volume"
+      },
+      "titleFormatted": {
+        "en": "Set Siren Volume to [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Siren Volume"
+          },
+          "values": [
+            {
+              "id": "1",
+              "label": {
+                "en": "Low"
+              }
+            },
+            {
+              "id": "2",
+              "label": {
+                "en": "Mid"
+              }
+            },
+            {
+              "id": "3",
+              "label": {
+                "en": "High"
+              }
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "eufy_station_stop",
