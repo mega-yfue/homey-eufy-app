@@ -105,15 +105,26 @@ export class EufyApp extends Homey.App {
    */
   private memoryHighWater = 0;
 
+  /**
+   * Track whichever number the PLATFORM would kill this app on, not the one that is easiest to read.
+   *
+   * This used to watch heap-plus-off-heap alone, and that is how a crash went unexplained: a Homey Pro
+   * 2026 reached "Memory Warning Limit Reached" while the last line this printed said 37 MB, sampled
+   * five times over the intervening two and a half minutes without ever moving. The growth was real and
+   * simply not in V8's accounting — see docs/investigations/malloc-arenas.md, and the
+   * `MALLOC_ARENA_MAX` reading on the init line above.
+   *
+   * So the high-water follows the cgroup where there is one (which is what "limit reached" is a verdict
+   * about, and which counts what V8 cannot see), RSS where there is no cgroup, and only then falls back
+   * to the V8 pair. Every number that was readable goes in the line either way, so the one that moved
+   * is visible rather than inferred.
+   */
   private noteMemory(): void {
-    // Heap PLUS off-heap, because the off-heap half is the video and is the half that moves. RSS
-    // would be the better single number, but Homey's app container has no `/proc` entry for libuv to
-    // read it from — see lib/memory.ts. These two come from V8 in-process and are always available.
-    const { heapMb, externalMb, rssMb } = memory();
-    const total = heapMb + externalMb;
+    const reading = memory();
+    const total = reading.containerMb ?? reading.rssMb ?? reading.heapMb + reading.externalMb;
     if (total < this.memoryHighWater + MEMORY_STEP_MB) return;
     this.memoryHighWater = total;
-    this.log(`[app] memory high-water ${total} MB (heap ${heapMb}, video ${externalMb}${rssMb === undefined ? '' : `, rss ${rssMb}`})`);
+    this.log(`[app] memory high-water ${total} MB${memorySuffix(reading)}`);
   }
 
   /**

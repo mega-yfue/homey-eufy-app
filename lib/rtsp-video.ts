@@ -81,6 +81,34 @@ const DEFAULT_IDLE_MS = 60_000;
 const READY_TIMEOUT_MS = 15_000;
 const READY_POLL_MS = 750;
 
+/**
+ * How many times the DEVICE-REPORTED URL is read before giving up on this resolve.
+ *
+ * The readiness window above is polled with `DESCRIBE`, which is a LAN round-trip and genuinely cheap.
+ * The reported-URL read is not: it is a P2P command, and P2P crypto runs on libuv's threadpool, which
+ * is where this app's resident memory comes from (docs/investigations/malloc-arenas.md). Reading it
+ * once per readiness poll — twenty times per resolve, per camera, repeated every idle cycle — was
+ * measured as a steady stream of those on a Homey Pro 2026 that then died on the memory limit.
+ *
+ * So the read is retried only for the reason retrying could help: a camera THIS APP just published has
+ * not necessarily told the station its URL yet. A camera that was already publishing has, or does not
+ * report one at all, and asking a second time is asking the same question.
+ */
+const URL_READ_ATTEMPTS = 3;
+
+/** Spacing between reported-URL reads, when there is more than one. */
+const URL_READ_SPACING_MS = 2_000;
+
+/**
+ * How long a camera that produced no URL is left alone before the whole resolve is tried again.
+ *
+ * Homey asks for a URL far more often than a camera changes its mind about having one, and every ask
+ * that got through ran a publish plus a P2P read. Answering "still no" from memory costs nothing, and
+ * the cases that would change the answer — a camera coming back online, a station rebooting — take far
+ * longer than this to happen.
+ */
+const NO_URL_BACKOFF_MS = 5 * 60_000;
+
 /** How long any single SDK operation may run before it is abandoned. See {@link RtspPublicationOptions.opTimeoutMs}. */
 const DEFAULT_OP_TIMEOUT_MS = 20_000;
 
@@ -115,6 +143,8 @@ export class RtspPublication {
   /** The device-reported URL last confirmed serving — reused until it stops authenticating. */
   private adoptedUrl?: string;
   private lastRequestAt = 0;
+  /** When a camera that produced no URL may be asked again. See {@link NO_URL_BACKOFF_MS}. */
+  private retryNoUrlAt = 0;
   private sweeper?: ReturnType<typeof setInterval>;
   /** The resolve in flight, so two viewers opening at once publish once. */
   private resolving?: Promise<string | undefined>;
@@ -165,6 +195,9 @@ export class RtspPublication {
    */
   async url(): Promise<string | undefined> {
     this.lastRequestAt = this.opts.now();
+    // A camera that answered "no URL" recently is answered from memory, without publishing it or
+    // reading it over P2P again. Nothing is armed either: there is no publication to time out.
+    if (this.opts.now() < this.retryNoUrlAt) return undefined;
     this.arm();
     // Coalesced: Homey asks for the URL once per viewer, and two viewers opening the same camera at
     // the same moment must not both write the publish param.
@@ -187,25 +220,35 @@ export class RtspPublication {
 
       // Read the URL the DEVICE reports — host, path, and the credentials it currently enforces. This
       // is the only correct source: the app does not impose credentials, it reads the device's own.
-      // The read is retried across the propagation/warm-up window, and each read is time-bounded so a
-      // P2P read that never returns cannot stall the whole resolve (which would leave the switch on).
-      for (let attempt = Math.ceil(READY_TIMEOUT_MS / READY_POLL_MS); attempt > 0; attempt--) {
+      // Each read is time-bounded so a P2P read that never returns cannot stall the whole resolve
+      // (which would leave the switch on), and there are few of them — see URL_READ_ATTEMPTS.
+      const attempts = this.ownsSwitch ? URL_READ_ATTEMPTS : 1;
+      for (let attempt = 1; attempt <= attempts; attempt++) {
         const reported = await this.bounded(
           this.opts.reportedUrl?.() ?? Promise.resolve(undefined),
           'read device URL',
         );
-        if (reported && (await this.servesWithOwnCreds(reported))) {
-          this.adoptedUrl = reported;
-          this.log('serving the device-reported RTSP URL, with the credentials the device enforces');
-          return reported;
+        if (reported) {
+          // The server behind a freshly published camera comes up asynchronously, so the WAIT happens
+          // here, on the cheap LAN probe, rather than by asking the station over P2P again.
+          if (await this.servesWithin(reported)) {
+            this.adoptedUrl = reported;
+            this.retryNoUrlAt = 0;
+            this.log('serving the device-reported RTSP URL, with the credentials the device enforces');
+            return reported;
+          }
+          // It reported a URL and that URL never served. Reading the same answer again will not change
+          // what is at the other end of it.
+          break;
         }
-        if (attempt > 1) await this.opts.wait(READY_POLL_MS);
+        if (attempt < attempts) await this.opts.wait(URL_READ_SPACING_MS);
       }
 
       // No readable URL — the app will not invent credentials, so there is nothing safe to serve, and
       // RTSP is the only live path there is. The tile simply has no live video until the camera reports
       // one.
       this.log('could not read the device RTSP URL (no live report and no served fallback); no live video');
+      this.retryNoUrlAt = this.opts.now() + NO_URL_BACKOFF_MS;
       await this.release();
       return undefined;
     } catch (err) {
@@ -214,9 +257,25 @@ export class RtspPublication {
       // on (or the SDK reports it on) even when the command never resolved, so nothing may withdraw it
       // unless this does. `release` only acts on a switch this app owns.
       this.log('could not establish RTSP; withdrawing', err);
+      this.retryNoUrlAt = this.opts.now() + NO_URL_BACKOFF_MS;
       await this.release();
       return undefined;
     }
+  }
+
+  /**
+   * Wait for a URL to start serving, across the readiness window.
+   *
+   * Publishing is a param write the station acts on asynchronously, so `DESCRIBE` answers 404 until the
+   * server is up. This is the loop that absorbs that wait, and it is the right one to spin in: a
+   * `DESCRIBE` is one LAN round-trip to the station, where re-reading the URL is a P2P command.
+   */
+  private async servesWithin(url: string): Promise<boolean> {
+    for (let attempt = Math.ceil(READY_TIMEOUT_MS / READY_POLL_MS); attempt > 0; attempt--) {
+      if (await this.servesWithOwnCreds(url)) return true;
+      if (attempt > 1) await this.opts.wait(READY_POLL_MS);
+    }
+    return false;
   }
 
   /** Whether a full rtsp:// URL serves a 200 with its OWN embedded credentials. */

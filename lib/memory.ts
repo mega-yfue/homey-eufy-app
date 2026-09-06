@@ -22,7 +22,7 @@
 import { readFileSync } from 'node:fs';
 import { getHeapStatistics } from 'node:v8';
 
-/** A reading, and where it came from — the two sources are not the same measurement. */
+/** A reading, and where it came from — these are not the same measurement. */
 export interface Memory {
   /** Resident set size in MB, where the platform reports it. The whole process. */
   rssMb?: number;
@@ -30,10 +30,121 @@ export interface Memory {
   heapMb: number;
   /** Off-heap bytes V8 knows about, in MB — Buffers, so video. Always available. */
   externalMb: number;
+  /**
+   * What the CGROUP charges this app, in MB — the number the platform's own limit is enforced against.
+   *
+   * Strictly better than RSS where both exist: "Memory Warning Limit Reached" is a cgroup verdict, and
+   * a cgroup counts page cache and kernel memory that RSS does not. Where RSS is unreadable — measured
+   * on a Homey Pro 2026, where libuv AND `/proc/self/statm` both failed and every log line came out
+   * with no `rss` at all — this is the only number left that moves with the thing that kills the app.
+   */
+  containerMb?: number;
+  /** The cgroup's own limit in MB, where it states one — so a reading can be read as a fraction of it. */
+  limitMb?: number;
 }
 
 /** Which way RSS can be read here — settled on first use, so no path throws on every reading. */
-let rssSource: 'uv' | 'statm' | 'none' | undefined;
+let rssSource: 'uv' | 'statm' | 'status' | 'none' | undefined;
+
+/**
+ * Where the cgroup accounting lives on this host — v2, v1, or nowhere. Settled on first use.
+ *
+ * Two layouts and no way to know which without looking: cgroup v2 puts a plain byte count in
+ * `memory.current` beside a `memory.max` that reads `max` when unlimited; v1 uses
+ * `memory/memory.usage_in_bytes` and states an absurd sentinel rather than a word for "no limit".
+ */
+let cgroupSource: { usage: string; limit: string } | 'none' | undefined;
+
+const CGROUPS: readonly { usage: string; limit: string }[] = [
+  { usage: '/sys/fs/cgroup/memory.current', limit: '/sys/fs/cgroup/memory.max' },
+  { usage: '/sys/fs/cgroup/memory/memory.usage_in_bytes', limit: '/sys/fs/cgroup/memory/memory.limit_in_bytes' },
+];
+
+/**
+ * A limit past this is the kernel's way of saying "none", not a number to report.
+ *
+ * cgroup v1 states no-limit as a page-aligned near-`2^63`, which formats as millions of MB and would
+ * make a log line read as though the app had terabytes of headroom.
+ */
+const NO_LIMIT_ABOVE = 2 ** 53;
+
+/**
+ * How this module reaches the platform. Swappable, because the paths that matter only exist on Homey.
+ *
+ * Everything interesting here — the `/proc/self/status` fallback, the cgroup layouts, the v1 no-limit
+ * sentinel — runs on exactly one host and never in CI, which is how it stayed unverified in the first
+ * place. One seam makes each of those a test that can fail.
+ */
+export interface MemorySources {
+  /** `process.memoryUsage().rss`, which throws on a Homey rather than answering. */
+  rss(): number;
+  /** File contents, or a throw. */
+  read(path: string): string;
+}
+
+const PLATFORM: MemorySources = {
+  rss: () => process.memoryUsage().rss,
+  read: (path) => readFileSync(path, 'utf8'),
+};
+
+let sources: MemorySources = PLATFORM;
+
+/** Point the readings at something else. Tests only — pass nothing to restore the platform. */
+export function useMemorySources(replacement?: Partial<MemorySources>): void {
+  sources = { ...PLATFORM, ...replacement };
+  resetMemoryProbe();
+}
+
+/** Read a file of one number, or `undefined` if it is missing, empty or not a number. */
+function readNumberFile(path: string): number | undefined {
+  try {
+    const value = Number(sources.read(path).trim());
+    return Number.isFinite(value) && value >= 0 ? value : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/** Resident bytes out of `/proc/self/status`, whose `VmRSS` is stated in kB. */
+function rssFromStatus(): number | undefined {
+  try {
+    const line = /^VmRSS:\s+(\d+)\s+kB$/m.exec(sources.read('/proc/self/status'));
+    return line ? Number(line[1]) * 1024 : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/** Resident bytes out of `/proc/self/statm`, whose second field is resident pages. */
+function rssFromStatm(): number | undefined {
+  try {
+    const pages = Number(sources.read('/proc/self/statm').split(' ')[1]);
+    return Number.isFinite(pages) && pages > 0 ? pages * 4096 : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * What the cgroup charges this app, and what it caps it at.
+ *
+ * Probed once and then read from the settled paths. A host with neither layout is answered `'none'`
+ * and never probed again.
+ */
+function cgroupReading(): { containerMb?: number; limitMb?: number } {
+  if (cgroupSource === 'none') return {};
+  if (cgroupSource === undefined) {
+    cgroupSource = CGROUPS.find((c) => readNumberFile(c.usage) !== undefined) ?? 'none';
+    if (cgroupSource === 'none') return {};
+  }
+  const usage = readNumberFile(cgroupSource.usage);
+  if (usage === undefined) return {};
+  const limit = readNumberFile(cgroupSource.limit);
+  return {
+    containerMb: mb(usage),
+    ...(limit !== undefined && limit < NO_LIMIT_ABOVE ? { limitMb: mb(limit) } : {}),
+  };
+}
 
 const mb = (bytes: number): number => Math.round(bytes / 1024 / 1024);
 
@@ -45,51 +156,63 @@ export function memory(): Memory {
     // `external_memory` is absent on older V8; 0 is honest there — it is "not reported", and this
     // number is only ever read as a trend.
     externalMb: mb(heap.external_memory ?? 0),
+    ...cgroupReading(),
   };
 
-  if (rssSource === 'none') return reading;
+  const rss = residentBytes();
+  if (rss !== undefined) reading.rssMb = mb(rss);
+  return reading;
+}
 
-  if (rssSource === 'statm') {
-    try {
-      const pages = Number(readFileSync('/proc/self/statm', 'utf8').split(' ')[1]);
-      if (Number.isFinite(pages) && pages > 0) reading.rssMb = mb(pages * 4096);
-      return reading;
-    } catch {
-      rssSource = 'none';
-      return reading;
-    }
-  }
+/**
+ * Resident bytes, from whichever of three sources this host answers on.
+ *
+ * libuv first, because it is the cheap one and it works everywhere else. `/proc/self/statm` next: the
+ * same fact from the same kernel, read as a file, for a container whose libuv path is missing.
+ * `/proc/self/status` last — a different file with a different reader, added because a Homey Pro 2026
+ * was measured answering NEITHER of the first two, and every memory line it logged came out with no
+ * `rss` at all while the platform killed the app on a number nobody could see.
+ *
+ * The winning source is remembered, so a host that answers on none is not made to fail three reads
+ * every thirty seconds for the life of the process.
+ */
+function residentBytes(): number | undefined {
+  if (rssSource === 'none') return undefined;
 
   if (rssSource === undefined || rssSource === 'uv') {
     try {
-      reading.rssMb = mb(process.memoryUsage().rss);
+      const rss = sources.rss();
       rssSource = 'uv';
-      return reading;
+      return rss;
     } catch {
+      // It worked before and stopped: treat as gone rather than probing every reading. A first-use
+      // failure falls through to the file readers instead.
       if (rssSource === 'uv') {
-        // It worked before and stopped — treat as gone rather than probing on every reading.
         rssSource = 'none';
-        return reading;
+        return undefined;
       }
     }
   }
 
-  // libuv's call failed, but that only proves ITS path is missing. The platform killed this app at a
-  // measured heap+external of ~35 MB against a 120 MB limit, so most of what the limit counts is
-  // invisible to V8 — and RSS is the only number that would show it. `/proc/self/statm` is the same
-  // fact from the same kernel, read as a file: field 2 is resident pages.
-  try {
-    const pages = Number(readFileSync('/proc/self/statm', 'utf8').split(' ')[1]);
-    if (Number.isFinite(pages) && pages > 0) {
-      reading.rssMb = mb(pages * 4096);
+  if (rssSource === undefined || rssSource === 'statm') {
+    const fromStatm = rssFromStatm();
+    if (fromStatm !== undefined) {
       rssSource = 'statm';
-      return reading;
+      return fromStatm;
     }
-  } catch {
-    /* genuinely unavailable */
+    if (rssSource === 'statm') {
+      rssSource = 'none';
+      return undefined;
+    }
+  }
+
+  const fromStatus = rssFromStatus();
+  if (fromStatus !== undefined) {
+    rssSource = 'status';
+    return fromStatus;
   }
   rssSource = 'none';
-  return reading;
+  return undefined;
 }
 
 /** Resident set size in MB, or `undefined` where the platform does not report it. */
@@ -98,15 +221,22 @@ export function rssMb(): number | undefined {
 }
 
 /**
- * `" — memory: heap 21 MB, video 48 MB"`, for the end of a log line.
+ * `" — memory: container 82/120 MB, rss 78 MB, heap 21 MB, video 48 MB"`, for the end of a log line.
  *
- * Video before heap in prominence because that is the one that moves: three 1080p fragments per
- * camera are Buffers, and a stream that fails to release them shows up here and nowhere else.
+ * Ordered by how close each number is to the one that ends the process. The container reading leads
+ * where it exists, with its limit beside it, because "Memory Warning Limit Reached" is a cgroup verdict
+ * and a fraction is what makes a log line actionable while the app is still alive. Video leads the V8
+ * pair because that is the one that moves: a decoded frame is a Buffer, and a capture that failed to
+ * release one shows up there and nowhere else.
  */
-export function memorySuffix(): string {
-  const { rssMb: rss, heapMb, externalMb } = memory();
-  const parts = [`heap ${heapMb} MB`, `video ${externalMb} MB`];
-  if (rss !== undefined) parts.unshift(`rss ${rss} MB`);
+export function memorySuffix(reading: Memory = memory()): string {
+  const { rssMb: rss, heapMb, externalMb, containerMb, limitMb } = reading;
+  const parts: string[] = [];
+  if (containerMb !== undefined) {
+    parts.push(limitMb !== undefined ? `container ${containerMb}/${limitMb} MB` : `container ${containerMb} MB`);
+  }
+  if (rss !== undefined) parts.push(`rss ${rss} MB`);
+  parts.push(`heap ${heapMb} MB`, `video ${externalMb} MB`);
   return ` — memory: ${parts.join(', ')}`;
 }
 
@@ -115,7 +245,8 @@ export function memoryUnavailable(): boolean {
   return rssSource === 'none';
 }
 
-/** Reset the cached answer. Tests only. */
+/** Reset the cached answers. Tests only. */
 export function resetMemoryProbe(): void {
   rssSource = undefined;
+  cgroupSource = undefined;
 }

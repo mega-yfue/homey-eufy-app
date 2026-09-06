@@ -211,3 +211,97 @@ test('an address may carry a port, since a user pointing at one may not mean 554
   assert.deepEqual(splitAddress('10.0.0.5:'), ['10.0.0.5:', 554]);
   assert.deepEqual(splitAddress('10.0.0.5:nonsense'), ['10.0.0.5:nonsense', 554]);
 });
+
+test('a camera already publishing is asked for its URL ONCE, not once per readiness poll', async () => {
+  // The read is a P2P command and its crypto is where this app's resident memory comes from. It used to
+  // sit inside the readiness loop, so a camera that reported nothing cost twenty of them per resolve,
+  // per camera, every idle cycle — measured as a steady stream on the Homey Pro 2026 that died on the
+  // memory limit. A camera that was already publishing has already told the station, or never will.
+  const cam = fakeCamera(true);
+  let reads = 0;
+  const { publication } = build(cam, {
+    reportedUrl: async () => {
+      reads += 1;
+      return undefined;
+    },
+  });
+
+  assert.equal(await publication.url(), undefined, 'nothing to serve');
+  assert.equal(reads, 1, `read the device URL ${reads} times; once is the answer`);
+  assert.equal(cam.calls.publish, 0, 'a camera already publishing is not re-published');
+});
+
+test('a camera this app just published is asked a few times, because it may not have told the station yet', async () => {
+  const cam = fakeCamera(false);
+  let reads = 0;
+  const { publication } = build(cam, {
+    reportedUrl: async () => {
+      reads += 1;
+      return reads < 3 ? undefined : DEVICE_URL;
+    },
+  });
+
+  assert.equal(await publication.url(), DEVICE_URL, 'the URL that arrived on the third read');
+  assert.equal(reads, 3);
+});
+
+test('the readiness wait happens on the LAN probe, not by re-reading over P2P', async () => {
+  // A freshly published camera answers 404 until its server is up. Absorbing that by asking the station
+  // for the URL again is what made the wait expensive; the DESCRIBE is one LAN round-trip.
+  const cam = fakeCamera(false);
+  let reads = 0;
+  let probes = 0;
+  const { publication } = build(cam, {
+    reportedUrl: async () => {
+      reads += 1;
+      return DEVICE_URL;
+    },
+    served: () => {
+      probes += 1;
+      return probes < 5 ? 404 : 200;
+    },
+  });
+
+  assert.equal(await publication.url(), DEVICE_URL);
+  assert.equal(reads, 1, 'one read, however long the server takes to come up');
+  assert.equal(probes, 5, 'the wait was spent on the cheap probe');
+});
+
+test('a camera with no URL is not re-published on every ask — it is answered from memory', async () => {
+  // Homey asks for a URL far more often than a camera changes its mind about having one. Every ask that
+  // got through ran a publish plus a P2P read, which is the cadence the crash log showed.
+  const cam = fakeCamera(false);
+  let reads = 0;
+  const { publication, time } = build(cam, {
+    reportedUrl: async () => {
+      reads += 1;
+      return undefined;
+    },
+  });
+
+  assert.equal(await publication.url(), undefined);
+  const readsAfterFirst = reads;
+  const publishesAfterFirst = cam.calls.publish;
+
+  for (let i = 0; i < 5; i++) assert.equal(await publication.url(), undefined);
+  assert.equal(reads, readsAfterFirst, 'no further P2P reads inside the backoff');
+  assert.equal(cam.calls.publish, publishesAfterFirst, 'and no further publishes');
+
+  // Once the backoff is past, the camera is given another chance — it may have come back.
+  time.advance(5 * 60_000 + 1);
+  assert.equal(await publication.url(), undefined);
+  assert.ok(reads > readsAfterFirst, 'the camera is asked again once the backoff has passed');
+});
+
+test('a camera that starts reporting a URL clears the backoff', async () => {
+  const cam = fakeCamera(false);
+  let reported: string | undefined;
+  const { publication, time } = build(cam, { reportedUrl: async () => reported });
+
+  assert.equal(await publication.url(), undefined);
+  reported = DEVICE_URL;
+  time.advance(5 * 60_000 + 1);
+  assert.equal(await publication.url(), DEVICE_URL);
+  // And the next ask is served from the adopted URL rather than waiting out a stale backoff.
+  assert.equal(await publication.url(), DEVICE_URL);
+});

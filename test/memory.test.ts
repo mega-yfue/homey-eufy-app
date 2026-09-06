@@ -1,13 +1,13 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { memory, memorySuffix, memoryUnavailable, resetMemoryProbe, rssMb } from '../lib/memory.js';
+import { memory, memorySuffix, memoryUnavailable, resetMemoryProbe, rssMb, useMemorySources } from '../lib/memory.js';
 
 test('memory is reported where the platform answers', () => {
   resetMemoryProbe();
   const mb = rssMb();
   assert.equal(typeof mb, 'number');
   assert.ok(mb! > 0);
-  assert.match(memorySuffix(), / — memory: rss \d+ MB, heap \d+ MB, video \d+ MB/);
+  assert.match(memorySuffix(), / — memory: (container [\d/]+ MB, )?rss \d+ MB, heap \d+ MB, video \d+ MB/);
 });
 
 test('off-heap bytes are what the reading is for — a Buffer must move `video`', () => {
@@ -40,10 +40,10 @@ test('losing libuv RSS falls back to /proc, which is the Homey case, and never t
     assert.equal(typeof reading.externalMb, 'number');
     if (reading.rssMb !== undefined) {
       assert.ok(reading.rssMb > 0, 'the /proc fallback read a real number');
-      assert.match(memorySuffix(), / — memory: rss \d+ MB, heap \d+ MB, video \d+ MB/);
+      assert.match(memorySuffix(), / — memory: (container [\d/]+ MB, )?rss \d+ MB, heap \d+ MB, video \d+ MB/);
     } else {
       assert.ok(memoryUnavailable());
-      assert.match(memorySuffix(), / — memory: heap \d+ MB, video \d+ MB/);
+      assert.match(memorySuffix(), / — memory: (container [\d/]+ MB, )?heap \d+ MB, video \d+ MB/);
     }
   } finally {
     process.memoryUsage = real;
@@ -66,5 +66,92 @@ test('the platform is asked once, not on every call', () => {
   } finally {
     process.memoryUsage = real;
     resetMemoryProbe();
+  }
+});
+
+/** A host that answers only on the paths given, and throws for everything else. */
+function host(files: Record<string, string>, rss?: () => number) {
+  useMemorySources({
+    rss: rss ?? (() => {
+      throw Object.assign(new Error('ENOENT: no such file or directory, uv_resident_set_memory'), { code: 'ENOENT' });
+    }),
+    read: (path) => {
+      const body = files[path];
+      if (body === undefined) throw Object.assign(new Error(`ENOENT: ${path}`), { code: 'ENOENT' });
+      return body;
+    },
+  });
+}
+
+test('VmRSS is read when libuv and statm both fail — the measured Homey Pro 2026 case', () => {
+  // Both of the first two answered nothing on that host, so every memory line logged came out with no
+  // rss at all while the platform killed the app on a number nobody could see.
+  try {
+    host({ '/proc/self/status': 'Name:\tnode\nVmPeak:\t 900000 kB\nVmRSS:\t   81920 kB\nThreads:\t11\n' });
+    assert.equal(memory().rssMb, 80);
+    assert.equal(memoryUnavailable(), false);
+  } finally {
+    useMemorySources();
+  }
+});
+
+test('a host that answers on none of the three says so, once', () => {
+  let reads = 0;
+  try {
+    useMemorySources({
+      rss: () => {
+        throw new Error('nope');
+      },
+      read: (path) => {
+        reads++;
+        throw new Error(`ENOENT: ${path}`);
+      },
+    });
+    for (let i = 0; i < 5; i++) assert.equal(memory().rssMb, undefined);
+    assert.ok(memoryUnavailable());
+    // One probe each for statm, status and the two cgroup layouts — then never again.
+    assert.ok(reads <= 4, `probed ${reads} times; the answer does not change`);
+  } finally {
+    useMemorySources();
+  }
+});
+
+test('the cgroup reading is what the platform limit is enforced against, with its limit beside it', () => {
+  // "Memory Warning Limit Reached" is a cgroup verdict, and it counts what RSS does not.
+  try {
+    host({ '/sys/fs/cgroup/memory.current': '89128960\n', '/sys/fs/cgroup/memory.max': '125829120\n' });
+    const reading = memory();
+    assert.equal(reading.containerMb, 85);
+    assert.equal(reading.limitMb, 120);
+    assert.match(memorySuffix(), /container 85\/120 MB/);
+  } finally {
+    useMemorySources();
+  }
+});
+
+test('cgroup v1 is read too, and its no-limit sentinel is not reported as headroom', () => {
+  // v1 states "unlimited" as a page-aligned near-2^63, which would format as millions of MB and read
+  // as though the app had terabytes to spare.
+  try {
+    host({
+      '/sys/fs/cgroup/memory/memory.usage_in_bytes': '89128960\n',
+      '/sys/fs/cgroup/memory/memory.limit_in_bytes': '9223372036854771712\n',
+    });
+    const reading = memory();
+    assert.equal(reading.containerMb, 85);
+    assert.equal(reading.limitMb, undefined, 'an unlimited cgroup states no limit, not a huge one');
+    assert.match(memorySuffix(), /container 85 MB/);
+  } finally {
+    useMemorySources();
+  }
+});
+
+test('cgroup v2 with no limit set reports the usage alone', () => {
+  try {
+    host({ '/sys/fs/cgroup/memory.current': '89128960\n', '/sys/fs/cgroup/memory.max': 'max\n' });
+    assert.equal(memory().containerMb, 85);
+    assert.equal(memory().limitMb, undefined);
+  } finally {
+    useMemorySources();
   }
 });
