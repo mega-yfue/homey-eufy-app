@@ -3,11 +3,29 @@
 **Where the work lands:** [`eufy-sdk`](https://github.com/mega-yfue/eufy-sdk). Nothing in this repo
 changes until the SDK exposes something; this file is here because the context is here.
 
-**Status:** unanswered. The command id is real; its frame shape, its reply and its meaning are not.
+**Status:** unanswered, and now the highest-value question in this repo — see *Why it is worth an
+afternoon*, which has grown a second and much stronger reason since it was written.
+
+A probe exists: **`tools/probe-cmd-snapshot.ts`** sends 1028 both documented ways against a real account,
+watches the session's `image` event, and prints what came back per camera with memory either side. It
+probes 1028 only; the PTZ preset route is left out because it overwrites a user's preset slot. Run it
+first — it costs one command and tells you whether the capture below is worth an afternoon.
 
 ---
 
 ## Why it is worth an afternoon
+
+> **The reason has changed since this was written, and got stronger.** The original case was decode cost:
+> every route to a still decodes H.264 on the host, and that is expensive. It has since been measured that
+> the DECODE IS NOT THE DOMINANT COST on a Homey Pro. A capture must open a live P2P stream to read the
+> stream's profile before it can decode anything, and that open takes a **~24 MB glibc arena block that is
+> never returned** — charged even when the profile is then refused and nothing is decoded at all
+> (`malloc-arenas.md`, third reproduction). The app idles at 125 MB against a 150 MB warning, so a handful
+> of cameras' first snapshot attempts is enough to end it.
+>
+> A camera-side JPEG needs no live pull, no decoder and no threadpool crypto beyond the one command. It is
+> no longer the elegant answer to a cost problem — it is the only route to a snapshot that fits on the
+> hardware most users have.
 
 Every way of turning a camera's video into a still decodes H.264 **on the host**, and that is the
 expensive part — not the parsing, which is a hundred lines, but the entropy decode, inverse
