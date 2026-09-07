@@ -479,11 +479,11 @@ export const WITHHELD: ReadonlySet<string> = new Set([
   // installed. Withheld so it never binds or becomes a sensor; `locked` is installed from the verbs and
   // driven by the `lockState` event instead. See `capabilitiesFor` and lib/lock.ts.
   'lock.locked',
-  // The device-reported RTSP URL — a read the SDK surfaces as `rtsp.url` so a host can adopt the live
-  // stream. It embeds the camera's current credentials, so rendering it as a tile sensor would put a
-  // secret on screen and into Insights. The app reads it programmatically (lib/camera-device.ts) to
+  // The device-reported RTSP URL — a read the SDK surfaces as `rtsp.rtspUrl` so a host can adopt the
+  // live stream. It embeds the camera's current credentials, so rendering it as a tile sensor would put
+  // a secret on screen and into Insights. The app reads it programmatically (lib/camera-device.ts) to
   // feed Homey's video handle; it must never become a visible capability. Withheld to keep it off both.
-  'rtsp.url',
+  'rtsp.rtspUrl',
   // Privacy mode is a write-only P2P burst the SDK exposes on EVERY camera-codec device — it declares
   // no param and reports nothing back, so there is no per-device evidence to gate it on and no way to
   // show it "only where supported". The sibling consumer on this same SDK (homebridge-eufy-security)
