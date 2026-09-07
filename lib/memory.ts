@@ -254,3 +254,43 @@ export function resetMemoryProbe(): void {
   rssSource = undefined;
   cgroupSource = undefined;
 }
+
+/**
+ * What an operation costing `needMb` may do here — and, in words, why.
+ *
+ * **This gate fails CLOSED, on purpose.** The costs it guards are permanent: opening a live P2P stream
+ * takes a ~24 MB glibc arena block that is never returned, whether or not anything is decoded
+ * (`docs/investigations/malloc-arenas.md`), and the H.265 decoder adds a floor step on top. An
+ * operation that cannot be shown to fit is one that permanently moves an app closer to being killed, so
+ * "no reading" and "no room" get the same answer.
+ *
+ * The four cases:
+ *
+ * - **A limit is stated and there is room** — allowed, and the reason says the numbers.
+ * - **A limit is stated and there is not** — refused.
+ * - **The cgroup is readable and states NO limit** — allowed. Nothing here enforces a per-app ceiling,
+ *   which is the ordinary server case.
+ * - **Nothing readable** — refused, because room cannot be demonstrated. This is the measured Homey Pro
+ *   2026, where libuv, `/proc/self/statm` and `/proc/self/status` all failed.
+ *
+ * **It is necessary, not sufficient.** Athom's watchdog reads `mem.rss` in userspace and stops an app
+ * at 150 MB; that is not a cgroup limit and does not have to appear here at all. A host whose cgroup
+ * reports the machine's memory rather than the app's would look roomy and would still be killed. So a
+ * `true` here means "no limit this app can see forbids it", never "this is safe" — which is why the
+ * caller logs what it decided and on what numbers.
+ */
+export function headroomFor(needMb: number, reading: Memory = memory()): { ok: boolean; why: string } {
+  const { limitMb, containerMb, rssMb, heapMb, externalMb } = reading;
+  if (limitMb === undefined) {
+    // Distinguish "asked and there is no limit" from "could not ask". `containerMb` is only ever set by
+    // a cgroup that answered, so its presence is what separates them.
+    return containerMb !== undefined
+      ? { ok: true, why: 'no per-app memory limit is stated here' }
+      : { ok: false, why: 'this platform reports no memory limit and no usage, so headroom cannot be shown' };
+  }
+  const used = rssMb ?? containerMb ?? heapMb + externalMb;
+  const free = limitMb - used;
+  return free >= needMb
+    ? { ok: true, why: `${free} MB free of ${limitMb} MB, and ${needMb} MB is needed` }
+    : { ok: false, why: `${free} MB free of ${limitMb} MB, and ${needMb} MB is needed` };
+}

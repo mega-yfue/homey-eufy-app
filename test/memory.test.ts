@@ -1,6 +1,6 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { memory, memorySuffix, memoryUnavailable, resetMemoryProbe, rssMb, useMemorySources } from '../lib/memory.js';
+import { headroomFor, memory, memorySuffix, memoryUnavailable, resetMemoryProbe, rssMb, useMemorySources } from '../lib/memory.js';
 
 test('memory is reported where the platform answers', () => {
   resetMemoryProbe();
@@ -151,6 +151,78 @@ test('cgroup v2 with no limit set reports the usage alone', () => {
     host({ '/sys/fs/cgroup/memory.current': '89128960\n', '/sys/fs/cgroup/memory.max': 'max\n' });
     assert.equal(memory().containerMb, 85);
     assert.equal(memory().limitMb, undefined);
+  } finally {
+    useMemorySources();
+  }
+});
+
+test('headroom is refused when the platform reports nothing — the measured Homey Pro case', () => {
+  // The costs this gate guards are permanent: an arena block is never returned. So "cannot show room"
+  // and "no room" have to answer the same, or the failure mode is an app that ratchets itself into a
+  // forced stop on a host that could not tell it otherwise.
+  try {
+    useMemorySources({
+      rss: () => {
+        throw new Error('ENOENT: uv_resident_set_memory');
+      },
+      read: (path) => {
+        throw new Error(`ENOENT: ${path}`);
+      },
+    });
+    const budget = headroomFor(80);
+    assert.equal(budget.ok, false);
+    assert.match(budget.why, /headroom cannot be shown/);
+  } finally {
+    useMemorySources();
+  }
+});
+
+test('headroom is allowed where a cgroup answers and states no limit', () => {
+  // The ordinary server case: something is accounting, and nothing is capping.
+  try {
+    host({ '/sys/fs/cgroup/memory.current': '89128960\n', '/sys/fs/cgroup/memory.max': 'max\n' });
+    const budget = headroomFor(80);
+    assert.equal(budget.ok, true);
+    assert.match(budget.why, /no per-app memory limit/);
+  } finally {
+    useMemorySources();
+  }
+});
+
+test('a stated limit is measured against, both ways', () => {
+  try {
+    // 125 MB used of a 150 MB limit: 25 free, 80 needed.
+    host(
+      { '/sys/fs/cgroup/memory.current': `${125 * 1048576}\n`, '/sys/fs/cgroup/memory.max': `${150 * 1048576}\n` },
+      () => 125 * 1048576,
+    );
+    const tight = headroomFor(80);
+    assert.equal(tight.ok, false, 'a Homey Pro at its measured idle has nowhere near 80 MB spare');
+    assert.match(tight.why, /25 MB free of 150 MB, and 80 MB is needed/);
+  } finally {
+    useMemorySources();
+  }
+  try {
+    // The same limit on an app that has not grown into it.
+    host(
+      { '/sys/fs/cgroup/memory.current': `${40 * 1048576}\n`, '/sys/fs/cgroup/memory.max': `${150 * 1048576}\n` },
+      () => 40 * 1048576,
+    );
+    assert.equal(headroomFor(80).ok, true);
+  } finally {
+    useMemorySources();
+  }
+});
+
+test('RSS is what the headroom is measured from, since that is what the watchdog reads', () => {
+  // A cgroup counts page cache and kernel memory too, so it sits above RSS. Measuring the gap from the
+  // larger number would refuse captures a host has room for.
+  try {
+    host(
+      { '/sys/fs/cgroup/memory.current': `${140 * 1048576}\n`, '/sys/fs/cgroup/memory.max': `${250 * 1048576}\n` },
+      () => 60 * 1048576,
+    );
+    assert.match(headroomFor(80).why, /190 MB free/, 'measured from rss 60, not container 140');
   } finally {
     useMemorySources();
   }

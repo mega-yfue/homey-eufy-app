@@ -146,6 +146,16 @@ Broadway reports the **macroblock-aligned** size and does not crop, so the displ
 stream's own parameter sets (the SDK's `codedGeometry`) — without it every 1080p snapshot shipped 8 rows
 of encoder padding. The HEVC decoder applies its conformance window itself.
 
+**The Snapshot image is offered only where the host can be shown to have room for it.** A capture must
+open a live P2P stream to read the profile off the first keyframe, and on a memory-limited host that
+open costs a ~24 MB glibc arena block permanently — charged whether the frame is then decoded or refused
+(`investigations/malloc-arenas.md`). `headroomFor()` in `lib/memory.ts` checks the platform's stated
+limit against that plus the decode peak (80 MB in total), at registration and again immediately before
+the stream, and **fails closed**: a host that reports no limit and no usage gets no Snapshot image,
+because room cannot be demonstrated and the cost is permanent. The decision is logged with its numbers.
+It is necessary rather than sufficient — Athom's watchdog reads `mem.rss` in userspace and need not
+appear as a cgroup limit at all.
+
 **Memory is the real cost here, not code size.** One 1080p H.265 capture peaks around **+57 MB** of
 heap-plus-external and returns to baseline on close: the decoder commits ~23 MB of WASM heap for a 1080p
 picture, the decoded planes are ~3 MB, and an RGBA buffer plus `jpeg-js` were the rest. So the decoder is

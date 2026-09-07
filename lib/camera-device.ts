@@ -44,11 +44,25 @@ import {
   PLACEHOLDER_OFFLINE_JPEG,
   PLACEHOLDER_UNAVAILABLE_JPEG,
 } from './placeholder-image.js';
-import { memory } from './memory.js';
+import { headroomFor, memory } from './memory.js';
 import { isCloud } from './platform.js';
 import { redactUrl } from './rtsp.js';
 import { RtspPublication, type RtspCapability } from './rtsp-video.js';
 import { UnsupportedStreamError, captureStill, type LiveSource } from './snapshot.js';
+
+/**
+ * What one snapshot may cost this process, in MB — the figure the headroom gate is measured against.
+ *
+ * Two measured parts, and the first is the surprise. Opening the live P2P stream a capture needs in
+ * order to read the stream's profile takes a **~24 MB** glibc arena block that is never returned, and
+ * it is charged even when the profile is then refused and nothing is decoded. On top of that a 1080p
+ * H.265 capture peaks at about **+57 MB** while it runs. 80 covers both, which is the honest number for
+ * "may I start one of these" rather than the smaller one for "how big is the picture".
+ *
+ * See docs/investigations/malloc-arenas.md and in-process-decoders.md; every figure there is measured
+ * rather than estimated.
+ */
+const SNAPSHOT_COST_MB = 80;
 
 /**
  * `homey.videos` is not in `homey-apps-sdk-v3-types@0.3.12`, though it exists at runtime — the old
@@ -162,9 +176,22 @@ export class EufyCameraDevice extends EufyDeviceBase {
     this.log(`snapshot taken (${this.lastStill.length} bytes)`);
   }
 
-  /** Whether a still can be produced for this device at all. */
+  /**
+   * Whether a still can be produced for this device at all.
+   *
+   * Two conditions, and the second is about the HOST rather than the camera. A capture must open a live
+   * P2P stream before it can read the profile off the first keyframe, and on a memory-limited host that
+   * open costs a ~24 MB glibc arena block permanently — measured, and it is charged whether the frame
+   * is then decoded or refused (docs/investigations/malloc-arenas.md). The decoder's own floor sits on
+   * top of it. So the image is only offered where the platform's own limit can be shown to have room
+   * for that, and the decision is logged with the numbers behind it, because this gate can only see a
+   * cgroup and the limit that kills an app here is a userspace watchdog reading `mem.rss`.
+   */
   private canSnapshot(camera: CameraActions): boolean {
-    return Boolean(camera.live);
+    if (!camera.live) return false;
+    const budget = headroomFor(SNAPSHOT_COST_MB);
+    if (!budget.ok) this.log(`no Snapshot image on this host: ${budget.why}`);
+    return budget.ok;
   }
 
   /**
@@ -201,6 +228,15 @@ export class EufyCameraDevice extends EufyDeviceBase {
   private async capture(): Promise<Buffer> {
     const camera = this.camera();
     if (!camera?.live || this.refused) throw new Error(this.homey.__('error.action_unavailable'));
+
+    // Re-checked here, not just at registration: the image is registered once at start-up and the
+    // headroom that existed then is spent by everything the app has done since. This is the last point
+    // before the stream — and the stream is what costs.
+    const budget = headroomFor(SNAPSHOT_COST_MB);
+    if (!budget.ok) {
+      this.log(`refusing a snapshot to stay under the memory limit: ${budget.why}`);
+      throw new Error(this.homey.__('error.action_unavailable'));
+    }
 
     // Memory on open and close, as every media path here does — and this one earns it. Decoding a 1080p
     // H.265 keyframe in-process was measured peaking around 57 MB of heap-plus-external, transient and
