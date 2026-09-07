@@ -210,32 +210,6 @@ export class EufyApp extends Homey.App {
 
   private faceRoster?: FaceRoster;
 
-  /**
-   * The `rtsp://` URL the DEVICE reports for this camera — host, path, and the credentials it
-   * currently enforces — or `undefined`.
-   *
-   * The credentials are the point: the device regenerates them on every publish toggle, so this
-   * reads the live pair rather than imposing one, and a NAS/NVR already consuming the stream keeps
-   * working. The live P2P read (which opens the station's session on demand and is time-bounded in
-   * the SDK) is the only source of the current pair; the cloud record lags a cycle and is the
-   * fallback. Both are fetched so the log can say which one answered.
-   */
-  async reportedRtspUrlFor(sn: string): Promise<string | undefined> {
-    const eufy = this.client;
-    if (!eufy) return undefined;
-    try {
-      // The client does the whole job: a live P2P read for the freshly-generated credentials, then a
-      // read-through per-device record fetch as the fallback. That is stricter than mining the roster
-      // here — the roster caches the previous credential pair, which authenticates nothing — so this
-      // defers to it rather than duplicating (and coupling to) the SDK's transport-level miner.
-      const url = await eufy.reportedRtspUrl(sn);
-      this.log(url ? '[rtsp] reported RTSP URL read' : '[rtsp] no reported RTSP URL (no live read, no cloud record)');
-      return url;
-    } catch {
-      return undefined;
-    }
-  }
-
   /** The light-effect catalog, cached — see {@link lightEffects}. */
   private lightEffectsCache?: { at: number; effects: LightEffectSummary[] };
   private lightEffectsInFlight?: Promise<LightEffectSummary[]>;

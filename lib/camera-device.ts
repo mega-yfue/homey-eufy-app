@@ -389,9 +389,12 @@ export class EufyCameraDevice extends EufyDeviceBase {
   private async publicationFor(rtsp: RtspCapability): Promise<RtspPublication> {
     return new RtspPublication({
       rtsp,
-      // The device's own live URL — host, path, and the credentials it currently enforces. The app
-      // reads this rather than imposing a pair, so a NAS/NVR already consuming the stream is safe.
-      reportedUrl: () => this.eufyApp.reportedRtspUrlFor(this.sn),
+      // The device's own live URL — host, path, and the credentials it currently enforces — read as
+      // capability STATE. The station pushes it back on the publish wire, the SDK decodes it into
+      // `dev.rtsp()?.url`, and the app reads that rather than imposing a pair, so a NAS/NVR already
+      // consuming the stream is safe. It is absent until a push lands; `enable()` (publish) provokes it,
+      // and RtspPublication polls this across the warm-up window.
+      reportedUrl: () => Promise.resolve(this.rtsp()?.url),
       // Device truth for the publish switch (param 1145, reported back as `rtspStream`): a
       // publication the vendor app or a NAS setup already turned on keeps its switch — not
       // re-written, not withdrawn. Only a camera that was OFF is enabled, and only that one withdrawn.
@@ -416,9 +419,17 @@ export class EufyCameraDevice extends EufyDeviceBase {
     return value === '' ? undefined : value;
   }
 
-  /** `dev.rtsp()`, present only on a camera that reports the publish switch (param 1145). */
-  private rtsp(): RtspCapability | undefined {
-    return (this.dev as (EufyDevice & { rtsp?: () => RtspCapability | undefined }) | undefined)?.rtsp?.();
+  /**
+   * `dev.rtsp()`, present only on a camera that reports the publish switch (param 1145).
+   *
+   * Beyond publish/withdraw it also carries `url` — the device-reported `rtsp://` URL, populated as
+   * state once the station pushes it (see lib/rtsp-video.ts and the SDK's `rtsp` capability). Absent
+   * until then, so it is optional. Fetched fresh each call so a URL that landed after a re-bind is seen.
+   */
+  private rtsp(): (RtspCapability & { url?: string }) | undefined {
+    return (
+      this.dev as (EufyDevice & { rtsp?: () => (RtspCapability & { url?: string }) | undefined }) | undefined
+    )?.rtsp?.();
   }
 
   /**

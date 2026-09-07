@@ -9739,6 +9739,16 @@
       "uiComponent": "button",
       "insights": true
     },
+    "eufy_rtsp_url": {
+      "type": "string",
+      "title": {
+        "en": "Url"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": false
+    },
     "eufy_siren_alarmduration": {
       "type": "enum",
       "title": {
