@@ -6,10 +6,16 @@ changes until the SDK exposes something; this file is here because the context i
 **Status:** unanswered, and now the highest-value question in this repo — see *Why it is worth an
 afternoon*, which has grown a second and much stronger reason since it was written.
 
-A probe exists: **`tools/probe-cmd-snapshot.ts`** sends 1028 both documented ways against a real account,
-watches the session's `image` event, and prints what came back per camera with memory either side. It
-probes 1028 only; the PTZ preset route is left out because it overwrites a user's preset slot. Run it
-first — it costs one command and tells you whether the capture below is worth an afternoon.
+A probe exists, in the **`mega_preview`** playground rather than in this repo: `probe-cmd-snapshot.ts`
+sends 1028 both documented ways against a real account, watches the session's `image` event, and prints
+what came back per camera with memory either side. It probes 1028 only; the PTZ preset route is left out
+because it overwrites a user's preset slot. Run it first — it costs one command and tells you whether the
+capture below is worth an afternoon.
+
+It lives there and not here on purpose. It sends a command whose frame shape is unverified, which is the
+opposite of what belongs in an app that ships; `tools/` in this repo is for things that run the app's own
+code (`probe-snapshot.ts` runs `lib/snapshot.ts`, which is the point of it), and this runs nothing of the
+app's at all.
 
 ---
 
