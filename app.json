@@ -9739,10 +9739,10 @@
       "uiComponent": "button",
       "insights": true
     },
-    "eufy_rtsp_url": {
+    "eufy_rtsp_rtspurl": {
       "type": "string",
       "title": {
-        "en": "Url"
+        "en": "Rtsp Url"
       },
       "getable": true,
       "setable": false,
