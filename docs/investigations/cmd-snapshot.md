@@ -3,7 +3,9 @@
 **Where the work lands:** [`eufy-sdk`](https://github.com/mega-yfue/eufy-sdk). Nothing in this repo
 changes until the SDK exposes something; this file is here because the context is here.
 
-**Status:** unanswered, and now the highest-value question in this repo — see *Why it is worth an
+**Status:** **probed — the station answers 1028 with `-108`, reproducibly, and gives nothing else.**
+Not the end of the question; see *What the probe found* below for what that does and does not settle.
+Still the highest-value question in this repo — see *Why it is worth an
 afternoon*, which has grown a second and much stronger reason since it was written.
 
 A probe exists, in the **`mega_preview`** playground rather than in this repo: `probe-cmd-snapshot.ts`
@@ -76,6 +78,37 @@ Two pieces of existing machinery you will need:
   command just sent, and a negative value is a failure — `-104` is file-not-found. That is how you
   tell *accepted* from *rejected* without seeing an image at all.
 
+## What the probe found (2026-09-06)
+
+`mega_preview`'s `scripts/control/cmd-snapshot-probe.mjs`, against two real cameras. What came back:
+
+| Device | Path | Result |
+| --- | --- | --- |
+| standalone camera | `CONTROL_PAYLOAD` 1700 → 1028, level 1 | no reply, no frames at all |
+| standalone camera | `SET_PAYLOAD` 1350 → 1028 | never sent — `level-2 key not ready` |
+| HomeBase-attached camera | `CONTROL_PAYLOAD` 1700 → 1028 | **result `-108`** (twice) |
+| HomeBase-attached camera | `SET_PAYLOAD` 1350 → 1028 | **result `-108`** |
+
+`-108` arrives as `94ffffff` — an int32 LE in a 132-byte plaintext reply, the same shape and offset as
+the documented `-104` (`98ffffff`, file-not-found). Three sends, three rejections, both wrappers.
+
+**What that settles.** The id is not inert on a HomeBase-attached device: the station parses it far
+enough to reject it with a specific code rather than dropping it. And an empty payload (`{}`, and
+`{value: 0}`) is not what it wants. Whatever 1028 is, it is not a bare "take a picture now" trigger.
+
+**What it does not.** `-108` is undocumented — the only negative code either repo records is `-104`.
+Two readings remain and this cannot separate them: 1028 is unsupported on this firmware, or it is
+supported and rejecting the arguments. A payload has to come from the capture, not from guessing; the
+workshop's rule holds here exactly as written — a probe is exploration, never evidence.
+
+**A side finding worth keeping.** The 1700 reply carries its result the same way the 1350 one does, and
+`P2PSession` emits `commandResult` for 1350 only. So every control write over 1700 has been getting an
+answer this SDK discards. That is not this brief's problem, but it is a real gap and the probe now
+decodes the code off the frame rather than waiting for an event that never comes.
+
+**The standalone camera's total silence is a second question.** Same command, same level-1 wrapper,
+and not even a rejection — so either its firmware differs or level 1 reaches a different handler.
+
 ## Two hypotheses
 
 1. **1028 replies with the image**, the way 1308 does. Then the whole feature is one command plus the
@@ -109,6 +142,8 @@ Capture a session that includes, in this order and with pauses between so the fr
 Then look for:
 
 - **is 1028 sent at all?** If not, note what the app *did* do and stop — the question is answered.
+- **if it is: what is in its payload?** This is now the specific thing the capture is for. The station
+  rejects an empty one with `-108`, so the arguments are the missing piece rather than the id.
 - if it is: the outer wrapper (`1350` `SET_PAYLOAD` vs `1700` control vs bare), the channel, and the
   exact JSON or binary body
 - **what comes back**: an inline image, a path, a bare result code, or nothing
