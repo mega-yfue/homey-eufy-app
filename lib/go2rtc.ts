@@ -26,6 +26,16 @@
  *
  * A negative answer is worth as much as a positive one: it closes the question instead of leaving it
  * to be re-asked every time the memory arithmetic bites.
+ *
+ * **And the measured answer is negative.** `ss` on a rooted Homey Pro shows go2rtc holding two
+ * sockets — 8554 (its RTSP server, loopback) and 8555 (WebRTC over TCP) — and **no 1984**. The HTTP
+ * API is not listening, so neither `/api/streams` nor `/api/frame.jpeg` exists to be called. Homey
+ * registers a stream by writing `/run/go2rtc/go2rtc.yaml`, which is what you do when the API is off,
+ * and which is why a permissions change on that file broke registration for everyone.
+ *
+ * This stays because it costs nothing and answers instantly if a firmware turns the API on. Expect
+ * `ECONNREFUSED`, and do not read it as the sandbox blocking anything — nothing is listening on the
+ * host either. See `docs/investigations/go2rtc-frame.md`.
  */
 
 /** Where go2rtc's API listens by default. The `api.listen` key in its yaml is what actually decides. */

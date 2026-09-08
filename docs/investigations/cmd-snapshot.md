@@ -393,10 +393,11 @@ an answer. The premise of this brief — that a camera-side JPEG exists and woul
 is not supported by anything measured here, and the app's memory problem does not have a solution
 waiting at the end of it.
 
-**A different answer turned up after this closed**, and it is not on the camera at all: Homey Pro runs
-**go2rtc**, which has a still-frame endpoint. A frame fetched from a decoder Athom already runs would
-cost this app no decoder and no arena block — see [go2rtc-frame.md](./go2rtc-frame.md). Unmeasured,
-three unknowns, but it is the live lead now and this brief is not.
+**A different answer turned up after this closed and did not survive either.** Homey Pro runs
+**go2rtc**, which has a still-frame endpoint — but that endpoint lives on go2rtc's HTTP API, and on a
+Homey the API is not listening: 8554 and 8555 only, no 1984. See
+[go2rtc-frame.md](./go2rtc-frame.md). Recorded because it is the obvious next idea and it is worth
+someone finding the measurement instead of repeating it.
 
 **Where the effort should otherwise go** is the cost of the path that does work: the ~24 MB arena block
 charged by opening a live stream (`malloc-arenas.md`), the decoder floor, and the 37 MB SDK barrel

@@ -1,8 +1,9 @@
 # Homey runs go2rtc. Can an app ask it for a still?
 
-**Status:** **unmeasured, and cheap to measure.** A probe exists (`lib/go2rtc.ts`, off unless the
-`go2rtcProbe` app setting is set) and has never been run on real hardware. Everything below is either
-cited or explicitly marked as unknown.
+**Status:** **all but closed, negative — go2rtc's HTTP API is not listening on a Homey Pro.** The
+frame endpoint this brief was written around lives on that API, so there is nothing to reach. One
+confirmation remains (below). The probe stays because it costs nothing and answers instantly if a
+firmware ever turns the API on.
 
 **Where the work would land:** this repo. Nothing in the SDK is involved — this is a Homey-side path.
 
@@ -25,6 +26,49 @@ So: go2rtc runs on the device, as its own uid, configured from a file in `/run`.
 **go2rtc exposes a still-frame endpoint** — `GET /api/frame.jpeg?src=<stream>` — alongside
 `/api/streams`. That is the whole reason this brief exists.
 
+## What the ports say (2026-09-08)
+
+`ss` on a rooted Homey Pro, for the go2rtc process:
+
+```
+LISTEN 0 4096  127.0.0.1:8554  0.0.0.0:*  users:(("go2rtc",pid=1000,fd=6))
+LISTEN 0 4096          *:8555          *:*  users:(("go2rtc",pid=1000,fd=7))
+```
+
+Two sockets, and **neither is the API**:
+
+| Port | What go2rtc uses it for | Bound to |
+| --- | --- | --- |
+| 8554 | its RTSP server | loopback only |
+| 8555 | WebRTC over TCP | all interfaces |
+| **1984** | **the HTTP API, and `/api/frame.jpeg` with it** | **absent** |
+
+**`/api/frame.jpeg` is served by the HTTP API.** No API, no frame endpoint — and no `/api/streams`
+either, so the probe's first GET is the one that answers, and it will answer `ECONNREFUSED` for a
+reason that has nothing to do with the app sandbox.
+
+**This also explains the bug report that started the brief.** If Homey registered streams through the
+API, it would not need to write `/run/go2rtc/go2rtc.yaml` at all — and the failure was precisely
+`open /run/go2rtc/go2rtc.yaml: permission denied`. Homey adds a stream by **editing go2rtc's config
+file** and letting it reload, which is exactly what you do when the API is off. The API being absent
+is a configuration choice, not an oversight, and the registration path depends on it.
+
+### The one check that would close this outright
+
+`api:` in `/run/go2rtc/go2rtc.yaml`. An empty `listen` is go2rtc's way of disabling the API, and
+reading that key turns "no socket is listening right now" into "it is configured off". Anyone with
+root on a Homey can answer it in one `cat`, and it is worth asking for while someone has the shell
+open — a disabled API could be re-enabled by a firmware update without anyone announcing it, whereas
+a deliberate `listen: ""` says the door is meant to be shut.
+
+### What 8554 is not
+
+go2rtc serving RTSP on loopback is real, and it is not a way around this. Pulling
+`rtsp://127.0.0.1:8554/<stream>` would hand this app a *stream*, which is the thing it already has —
+it would still need a decoder, still pay the decoder floor, and still need the camera publishing. The
+memory arithmetic is unchanged by it. The value of the frame endpoint was never the transport; it was
+that **something else does the decoding**.
+
 ## Why it would matter more than anything else in the media plan
 
 Every route to a snapshot this app has costs memory it does not have:
@@ -42,17 +86,16 @@ module, no decoder floor, no arena block, no live pull of our own. It would make
 `in-process-decoders` chain optional rather than load-bearing, and it would work for exactly the
 cameras that have no snapshot today (H.264 Main/High).
 
-## What is unknown — all three have to be yes
+## The three unknowns, and where the ports left them
 
-1. **Is the API reachable from inside an app sandbox?** Unknown, and the thing the probe measures
-   first. `api.listen` in `/run/go2rtc/go2rtc.yaml` says where it listens; the default is `:1984`.
-   Anyone with SSH can read that file and answer half of this without running anything.
-2. **Does a stream this app registers appear under a usable name?** `createVideoRTSP()` hands Homey a
-   URL and Homey does the registering; whether the result is addressable as a go2rtc `src` is not
-   knowable from the SDK's types.
-3. **Is a stream even registered when nobody is watching?** go2rtc has the source only while the
-   camera is publishing. A eufy station serves ONE attached camera at a time, which is the constraint
-   `setupRtspVideo` already works around — so this is not free, it is just far cheaper than a decoder.
+1. **Is the API reachable from inside an app sandbox?** ~~Unknown~~ — **moot. There is no API socket
+   to reach.** The sandbox question never gets asked, because nothing is listening on the host either.
+2. **Does a stream this app registers appear under a usable name?** Unanswerable without `/api/streams`,
+   and unnecessary now.
+3. **Is a stream even registered when nobody is watching?** Same. Worth keeping on the record because
+   it would have bitten anyway: go2rtc has the source only while the camera is publishing, and a eufy
+   station serves ONE attached camera at a time — the constraint `setupRtspVideo` already works around.
+   Even a working frame endpoint would have inherited it.
 
 ## The reason to be careful, stated before anyone builds on it
 
@@ -82,17 +125,15 @@ homey app run
 lists, `/api/frame.jpeg` reads — so it cannot disturb playback a user is watching, and it is off by
 default because it reaches an internal.
 
-Three outcomes, all useful:
+**`ECONNREFUSED` is the expected result now**, and for a reason the probe cannot see: nothing is
+listening on 1984 at all. Run it anyway if a firmware changes and someone wants to re-ask — it costs
+one GET and two seconds — but do not read a refusal as "the sandbox blocks it". The port measurement
+above is the stronger evidence, and it was taken from outside the sandbox.
 
-- **`ECONNREFUSED` / a timeout** — not reachable from the sandbox. That closes this brief, and closing
-  it is worth as much as opening it: the memory arithmetic will bite again and this is the answer to
-  the obvious next idea.
-- **Reachable, no streams named** — open a camera in the web app and probe again; the stream may exist
-  only while something is watching, which is itself the answer to unknown 3.
-- **A frame comes back** — then the design question starts, and it is not "wire it up". It is which of
-  `frame.jpeg` and the existing decoder is the primary path, what happens on a Homey Cloud install
-  (which has no LAN route to the camera at all and therefore no RTSP for go2rtc to consume), and what
-  this app does on the firmware release where the path moves.
+If a future firmware ever does answer, the design question starts and it is not "wire it up": which of
+`frame.jpeg` and the existing decoder is the primary path, what happens on a Homey Cloud install
+(which has no LAN route to the camera at all, so there is no RTSP for go2rtc to consume), and what
+this app does on the release where the path moves again.
 
 ## Rules that apply
 
