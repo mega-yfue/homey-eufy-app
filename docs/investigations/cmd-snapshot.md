@@ -3,10 +3,12 @@
 **Where the work lands:** [`eufy-sdk`](https://github.com/mega-yfue/eufy-sdk). Nothing in this repo
 changes until the SDK exposes something; this file is here because the context is here.
 
-**Status:** **effectively closed, and negative.** 1028 is dead; `6249` is known to the station but
-produces nothing observable — no file on the wire, in its event table or in the cloud, and no change
-to the stream. Two single-run leads remain (`6247`, and 6249 against a camera not already at its
-maximum resolution); after those, the premise of this brief should be treated as unsupported. 1028 is answered `-108` in every
+**Status:** **the command question is closed and negative — but the goal has a different answer.**
+1028 and `6247` are refused outright; `6249` is known to the station and produces nothing observable
+anywhere. No command here makes a camera take a picture. **The station does already store one,
+though:** it writes a per-event still to a path, and `requestImage` (1308) returns it as plain JPEG —
+decoder-free, no live pull, no arena block. See *What it proves anyway*. That is the thing worth
+building. 1028 is answered `-108` in every
 configuration reachable from this SDK, and the reason turned up in the app rather than on the wire — its
 own command enum has no 1028 in it. The same enum names 6249, and the station **knows it** — `result 0`
 in tens of milliseconds, against `-108` seconds later for every id it does not know. But no file
@@ -340,16 +342,52 @@ family, the chain stays "live stream → in-process decoder", and the memory ari
 improve — the ~24 MB arena block for the stream open is still charged, and the decoder floor with it.
 That is a real answer and it should be written up as one rather than chased further.
 
+### 6247 is refused — but the run found the thing this brief was looking for
+
+`--cmd 6247 --db`, live: `routeControlRaw` drew nothing, `p2pControlQuery` `-108`, **`p2pQuery` `-108`**.
+`APP_CMD_GET_OOV_PIC` is not a command this station accepts. That closes the last id.
+
+And then a new row appeared in `history_record_info` during that same window:
+
+```
+db NEW: file:/zx/hdd_data0/Camera04/YYYYMM/…/snapshort.jpg, id:…261, id:…262
+```
+
+**It is not 6247's.** The attempt it appeared in was *rejected*, and the same window carried
+`NOTIFY_PAYLOAD {"cmd":2037, …"event_type":3102, "channel":4, "name":"Deurbel"…}` — a real doorbell
+event on **channel 4**, which is the `Camera04` in that path. The probed camera is channel 0. Real
+motion, the station's own event recording, arriving mid-probe.
+
+That is the most seductive attribution trap this investigation has produced — a file literally named
+`snapshort.jpg` landing in the window of a command called "get picture" — and it is background. The
+probe now fetches every new row's file over 1308 and prints the channel from its path, flagging one
+that is not the probed camera's.
+
+### What it proves anyway, and it is the useful finding
+
+**The station writes a per-event still to a path, and `requestImage` (1308) returns it as plain JPEG.**
+That is a decoder-free image on this hardware, arrived at from the other direction: not a command that
+makes a picture on demand, but a picture the station already made, fetchable by path with no live pull,
+no decoder, and no ~24 MB arena block.
+
+For a Homey camera image that may be the whole feature. It is what the vendor app shows in its event
+list, and the SDK already has both halves — `queryDatabase("history_record_info")` to find the newest
+row for a channel, `requestImage(path)` to fetch it. What it is *not* is a live view: the image is as
+recent as the last event, not as recent as now.
+
+**This is worth an implementation, and it is a different one from the brief's.** The next questions
+are all cheap and answerable from the tables: does a row exist per camera or only per *event* (a
+camera that never triggers has no still), how far back does the table go, and how large are the JPEGs.
+
 ### What is left, and what it is worth
 
-Two cheap shots remain, and neither is worth more than one run each:
+One shot remains on the *command* question, and it is optional:
 
-- **`6247 APP_CMD_GET_OOV_PIC`** — two ids below this one in the app's own enum, named like a
-  picture-getter, never sent. `--cmd 6247 --db`.
 - **6249 against a camera that streams below its maximum** — the only configuration where the
-  raise-the-stream hypothesis can actually fail or hold.
+  raise-the-stream hypothesis can fail or hold. Worth one run, and only for completeness: the stored-
+  still path above does not need it.
 
-Beyond that, stop. Six runs have established that the station knows 6249, answers it in tens of
+Beyond that, stop asking a camera to take a picture. Six runs have established that the station knows 6249, answers it in tens of
 milliseconds, and produces nothing observable in any of the four places a result could appear. That is
 an answer. The premise of this brief — that a camera-side JPEG exists and would delete the decoder —
 is not supported by anything measured here, and the app's memory problem does not have a solution
