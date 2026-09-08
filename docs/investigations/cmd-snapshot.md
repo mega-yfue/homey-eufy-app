@@ -180,38 +180,66 @@ Two more things the table says:
 - **6453 and 1028 are finished.** Both refused on both wrappers, in the same session, on the same
   clock. 1028 was the control and behaved as one.
 
-### Accepted is not an image, and the answer may have been missed
-
-No image arrived, nothing came back on 1308. But one frame in that window is worth chasing: one
-millisecond after the retransmit's ACK came
-
-```
-CMD_NOTIFY_PAYLOAD (1351) json {"cmd":6246,"payload":{"num":0}}
-```
-
-an id the probe never sent, and one the **app's own enum does not have** — 6245, then 6247
-`APP_CMD_GET_OOV_PIC`. `p2pQuery` resolves only on `json.cmd === subCmd`, so it timed out on an answer
-that may already have been sitting in front of it. It may equally be background telemetry; `{"num":0}`
-on its own says nothing. The way to tell is to ask for it.
-
-So `p2pQuery` grew two options in the SDK, neither changing its default behaviour: `replyCmd`, to match
-an answer under a different id than the one sent, and `payload`, because the inner payload was
-hardcoded `{}` and a GET that wants arguments refuses exactly like a GET that does not.
-
-### The three runs that follow, in order
+### The cold run: no stream needed, and the 6246 lead is dead (2026-09-08)
 
 ```
 node scripts/control/cmd-snapshot-probe.mjs <sn> --send --cmd 6249
-node scripts/control/cmd-snapshot-probe.mjs <sn> --send --live --cmd 6249 --reply-cmd 6246
-node scripts/control/cmd-snapshot-probe.mjs <sn> --send --live --cmd 6249 --payload '{"value":0}'
 ```
 
-The first is the one that matters for the app: the whole reason to want a camera-side JPEG is to avoid
-opening a live stream, and if 6249 only answers *during* one, it saves the decoder but not the ~24 MB
-arena block the open costs. Run `npm run sdk:build` first — the last two need the SDK change.
+| Attempt | Result | Frames in the window |
+| --- | --- | --- |
+| `routeControlRaw(1700/6249)` | — | none at all |
+| `p2pControlQuery(6249)` | `-108` at `+2231 ms`, `+12435 ms` | 5 |
+| `p2pQuery(6249)` | **`0` at `+50 ms`** | **1 — that ACK, and nothing else** |
 
-If the still turns out to be stored rather than pushed, `scripts/control/image-fetch.mjs` fetches one by
-path over `CMD_DATABASE_IMAGE` (1308) — hypothesis 2 below — and the missing argument is the path.
+**Acceptance is not session-scoped.** 6249 is ACKed with no stream open, no keepalive anywhere near it,
+and one frame in the entire window. That is the answer that mattered for the app: the whole reason to
+want a camera-side JPEG is to *not* open a live stream, and if 6249 had needed one it would have saved
+the decoder but not the ~24 MB arena block the open costs. It does not need one.
+
+**And it retracts the one lead the live runs produced.** Both of them showed
+`NOTIFY_PAYLOAD {"cmd":6246,"payload":{"num":0}}` about 14 s after the send — an id nobody sent, and
+one the app's own enum does not have (6245, then 6247 `APP_CMD_GET_OOV_PIC`), which looked very much
+like an answer arriving under a name `p2pQuery`'s matcher would discard. It is not: it appeared in both
+live runs and **not once cold**, while 6249 is accepted cold. It cannot be 6249's reply; it is stream
+background. The second `result 0` at ~14 s in the live runs goes the same
+way: keepalive, absent cold. Recorded rather than deleted, because a discarded hypothesis costs the next
+reader the same afternoon it cost this one.
+
+That was worth catching properly, so `p2pQuery` grew two options in the SDK — `replyCmd`, to match an
+answer under a different id than the one sent, and `payload`, because the inner payload was hardcoded
+`{}`. Neither changes its default behaviour.
+
+The `--reply-cmd 6246` run could not have worked either way: the option was in the SDK source and not in
+the built `dist`, and an older build accepts an unknown option and silently drops it — which reads
+exactly like "no reply", with the frame it was meant to catch sitting 400 ms before the timeout. The
+probe now reads the built router for the option and refuses to run rather than report a silence it
+manufactured itself.
+
+### Where it stands: acknowledged, and then nothing
+
+6249 is accepted, instantly, cold, on 1350 — and **nothing follows on the wire at all.** No image, no
+1308, no notify, no second frame. Two ways that can be true, and the probe tests both:
+
+1. **The command wants arguments the empty payload does not carry.** The inner payload was hardcoded
+   `{}` until `p2pQuery` grew `opts.payload`. A station ACKs a well-formed envelope carrying an id it
+   knows; whether it can *act* on it is a separate question, and an argument-less "GET HD SNAPSHOT" is
+   a plausible thing to acknowledge and drop.
+
+   ```
+   node scripts/control/cmd-snapshot-probe.mjs <sn> --send --cmd 6249 --payload '{"value":0}'
+   ```
+
+2. **The still goes to the cloud and never crosses P2P.** This is what an ACK-then-silence looks like
+   from the wire, and it fits the vendor app: a phone that can already decode the live stream in
+   hardware has no reason to want a JPEG pushed over P2P, but an app that shows a *thumbnail* in an
+   event list does want one uploaded. `getDevices()` re-queries the gateway on every call, so the probe
+   now diffs the device's cloud record either side of every send and prints what changed. On by default
+   with `--send`; `--no-cloud` turns it off.
+
+Run `npm run sdk:build` first — both need the SDK change. If a cloud field does move, the still is
+fetchable over HTTPS and the P2P question is finished. If neither moves anything, the remaining lead is
+`6247 APP_CMD_GET_OOV_PIC`, the id sitting two below this one in the app's own enum.
 
 ### Two things worth keeping, neither about 1028
 
