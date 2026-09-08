@@ -363,6 +363,11 @@ export class EufyCameraDevice extends EufyDeviceBase {
     // is not stored anywhere; the devices are asked again.
     try {
       const publication = await this.publicationFor(rtsp);
+      // REGISTERED, not handed out. The URL below is a LAN address, and a LAN address given straight
+      // to a client only works for a client on that LAN. Registering it means Homey's own go2rtc —
+      // which runs inside the customer's home — pulls it locally and relays it out, so the viewer can
+      // be anywhere. Turning this into "surface the URL" would remove remote viewing without touching
+      // a line that mentions it. See docs/plan/04-media.md.
       const video = await videos.createVideoRTSP();
       video.registerVideoUrlListener(async () => {
         const url = await publication.url();
