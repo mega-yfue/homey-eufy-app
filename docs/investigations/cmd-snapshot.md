@@ -226,9 +226,21 @@ manufactured itself.
    knows; whether it can *act* on it is a separate question, and an argument-less "GET HD SNAPSHOT" is
    a plausible thing to acknowledge and drop.
 
+   The shapes are not a guess. `mega_preview/scripts/data/command_schema.json` is the v6 app's own
+   write-schema, carved from its Hermes bundle, and every `SET_PAYLOAD` control in it carries its
+   arguments under `params`. Tallying those field names across the file gives `value` 13, `enable` 5,
+   `type` 3, `switch` 3, `channel` 3 — and the `channel` ones are the **per-camera** commands behind a
+   HomeBase (`dev_reboot` sends `{value:1, channel:device_channel}`, `ai_detect_type` the same). 6249
+   is a per-camera command on a HomeBase-attached device that the station ACKs and drops, which is what
+   a station that knows the command but not *which camera* would do.
+
    ```
-   node scripts/control/cmd-snapshot-probe.mjs <sn> --send --cmd 6249 --payload '{"value":0}'
+   node scripts/control/cmd-snapshot-probe.mjs <sn> --send --cmd 6249 --sweep
    ```
+
+   `--sweep` tries `{}`, `{channel}`, `{value:0}`, `{value:0,channel}`, `{quality:0,channel}` — `{}`
+   first as the control, so a run where every candidate behaves exactly like `{}` reads as "measured
+   nothing" rather than as an answer.
 
 2. **The still goes to the cloud and never crosses P2P.** This is what an ACK-then-silence looks like
    from the wire, and it fits the vendor app: a phone that can already decode the live stream in
