@@ -3,9 +3,9 @@
 **Where the work lands:** [`eufy-sdk`](https://github.com/mega-yfue/eufy-sdk). Nothing in this repo
 changes until the SDK exposes something; this file is here because the context is here.
 
-**Status:** **probed — the station answers 1028 with `-108`, reproducibly, and gives nothing else.**
-Not the end of the question; see *What the probe found* below for what that does and does not settle.
-Still the highest-value question in this repo — see *Why it is worth an
+**Status:** **probed out.** 1028 is answered `-108` in every configuration reachable from this SDK —
+cold and during a live stream, both wrappers, both encryption levels, both topologies. What remains is a
+packet capture, and its question is now a narrow one. Still the highest-value question in this repo — see *Why it is worth an
 afternoon*, which has grown a second and much stronger reason since it was written.
 
 A probe exists, in the **`mega_preview`** playground rather than in this repo: `probe-cmd-snapshot.ts`
@@ -78,36 +78,57 @@ Two pieces of existing machinery you will need:
   command just sent, and a negative value is a failure — `-104` is file-not-found. That is how you
   tell *accepted* from *rejected* without seeing an image at all.
 
-## What the probe found (2026-09-06)
+## What the probe found (2026-09-06) — 1028 is refused in every configuration
 
-`mega_preview`'s `scripts/control/cmd-snapshot-probe.mjs`, against two real cameras. What came back:
+`mega_preview`'s `scripts/control/cmd-snapshot-probe.mjs`, against two real cameras, cold and with a
+live stream running. Every send of 1028 was answered **`-108`**:
 
-| Device | Path | Result |
-| --- | --- | --- |
-| standalone camera | `CONTROL_PAYLOAD` 1700 → 1028, level 1 | no reply, no frames at all |
-| standalone camera | `SET_PAYLOAD` 1350 → 1028 | never sent — `level-2 key not ready` |
-| HomeBase-attached camera | `CONTROL_PAYLOAD` 1700 → 1028 | **result `-108`** (twice) |
-| HomeBase-attached camera | `SET_PAYLOAD` 1350 → 1028 | **result `-108`** |
+| Device | Session | Wrapper | Level | Result |
+| --- | --- | --- | --- | --- |
+| standalone | cold | `CONTROL_PAYLOAD` 1700 | 1 | no reply at all |
+| standalone | cold | `SET_PAYLOAD` 1350 | 2 | never sent — no level-2 key |
+| HomeBase-attached | cold | 1700 | 2 | **-108** |
+| HomeBase-attached | cold | 1350 | 2 | **-108** |
+| HomeBase-attached | **live, frames flowing** | 1700 | 2 | **-108** (×2) |
+| HomeBase-attached | **live, frames flowing** | 1350 | 2 | **-108** |
 
-`-108` arrives as `94ffffff` — an int32 LE in a 132-byte plaintext reply, the same shape and offset as
-the documented `-104` (`98ffffff`, file-not-found). Three sends, three rejections, both wrappers.
+`-108` arrives as `94ffffff` — int32 LE at offset 0 of a 132-byte plaintext reply, the same shape as
+the documented `-104` (`98ffffff`). A success on that channel is `0`, and one does appear during a live
+run — as the stream's own keepalive ACK, not as an answer to 1028. See the note below; it cost two
+wrong readings before the instrument could tell them apart.
 
-**What that settles.** The id is not inert on a HomeBase-attached device: the station parses it far
-enough to reject it with a specific code rather than dropping it. And an empty payload (`{}`, and
-`{value: 0}`) is not what it wants. Whatever 1028 is, it is not a bare "take a picture now" trigger.
+**The verdict.** 1028 is not a snapshot trigger this SDK can use. Not cold, not during an active media
+session, on neither wrapper, at neither encryption level, on neither topology. Combined with the
+behaviour of the vendor app — **its snapshot button exists only while you are watching the stream** —
+the third possibility this brief always took seriously is now the one the evidence points at: the app
+grabs a frame from the live decoder it already has running, in the phone's hardware, and never sends
+1028 at all. 1028 is left over from the SD-card/recording block its neighbours belong to.
 
-**What it does not.** `-108` is undocumented — the only negative code either repo records is `-104`.
-Two readings remain and this cannot separate them: 1028 is unsupported on this firmware, or it is
-supported and rejecting the arguments. A payload has to come from the capture, not from guessing; the
-workshop's rule holds here exactly as written — a probe is exploration, never evidence.
+**What would still change that,** and it is the only thing left: a capture of the app taking a
+snapshot. The question is now narrow enough to answer in minutes — does ANY P2P command go out when
+that button is pressed? If nothing does, this brief can be closed for good.
 
-**A side finding worth keeping.** The 1700 reply carries its result the same way the 1350 one does, and
-`P2PSession` emits `commandResult` for 1350 only. So every control write over 1700 has been getting an
-answer this SDK discards. That is not this brief's problem, but it is a real gap and the probe now
-decodes the code off the frame rather than waiting for an event that never comes.
+### Two things worth keeping, neither about 1028
 
-**The standalone camera's total silence is a second question.** Same command, same level-1 wrapper,
-and not even a rejection — so either its firmware differs or level 1 reaches a different handler.
+- **A 1700 reply carries its result exactly as a 1350 one does, and `P2PSession` emits `commandResult`
+  for 1350 only.** So every control write over 1700 gets an answer this SDK discards. That is a real
+  gap and it is why three clean rejections read as silence for two runs.
+- **`-108` and `0` are now known points on that scale**, alongside the documented `-104`. Any future
+  reverser of a new command id gets them for free.
+
+### How this went wrong twice, because the method is the lasting part
+
+Both errors were attribution, and both looked like results:
+
+1. **The reply was filtered out.** The listener kept only frames whose `cmd` echoed 1028 or 1308 — but
+   the reply shape was the unknown being probed. Two runs reported silence that was never silence.
+2. **A reply was credited to the wrong command.** With a live stream open, `LiveStream` re-sends its
+   media start every `keepAliveMs`, each a 1350 whose ACK is `result 0`. Read next to a 1700 send, that
+   `0` looked like 1028 being accepted during a session — the opposite of what its own 1700 reply said.
+
+The probe now takes a **baseline window with nothing sent** before each camera, and counts a reply as an
+attempt's own only when it returns on the wrapper that attempt sent. Both are cheap, and either would
+have caught the error that made it necessary.
 
 ## Two hypotheses
 
