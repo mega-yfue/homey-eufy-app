@@ -1,5 +1,5 @@
 /**
- * eufy's own RTSP server — finding the URL, and PROVING it before Homey is given it.
+ * eufy's own RTSP server — verifying a device-reported URL before Homey is given it.
  *
  * A eufy camera can publish its stream over plain RTSP on the local network: the station serves it
  * for a HomeBase-attached camera, the camera itself when standalone. It is the only live path, and a
@@ -7,19 +7,16 @@
  * rolling window of 1080p video resident on a memory-constrained Homey. Homey's player pulls straight
  * from the station.
  *
- * **The SDK publishes the stream but does not report its URL.** `dev.rtsp()` has `publish()`,
- * `withdraw()` and `requireAuth()`, all verified on hardware; there is no read for the address the
- * device ends up serving on. So the URL has to be assembled here, from the serving device's LAN
- * address and a path — and a path is exactly the kind of thing that must not be guessed and shipped.
+ * The URL — host, path, and the credentials the device enforces — comes from the device itself: the
+ * SDK's P2P device-URL read, with the cloud record as a fallback (see `app.ts reportedRtspUrlFor`).
+ * The app never assembles one or imposes its own credentials, so a stream a NAS/NVR already publishes
+ * is left untouched.
  *
- * Hence {@link discoverPath}: every candidate is confirmed with a real RTSP `DESCRIBE` against the
- * real device before it is used. A path that answers `200` (open) or `401` (challenged) is served; a
- * `404` is not. **The candidate list is a search order, not a claim** — nothing here asserts that a
- * eufy camera serves `/live0`, only that if it does, the device will say so. Nothing is handed to
- * Homey that the device has not answered on.
- *
- * The proper fix is a device-reported URL, which the vendor app appears to have; see
- * `docs/investigations/nas-test-stream.md`.
+ * What lives here is the PROOF: {@link describeStatus} sends a real RTSP `DESCRIBE` against the device
+ * and answers whether the URL actually serves — `200` (served, and these credentials authenticate),
+ * `401` (served but a different pair), `404`/silence (nothing there) — so nothing is handed to Homey
+ * that the device has not answered on. Plus {@link reportedRtspUrl}, which mines a device-reported URL
+ * out of a cloud record, and {@link redactUrl} for logging.
  */
 
 import { createHash, randomBytes } from 'node:crypto';
@@ -33,43 +30,6 @@ export interface RtspCredentials {
   username: string;
   password: string;
 }
-
-/**
- * Mint credentials for one camera.
- *
- * 16 characters each, which is what the vendor app generates — its "13 character" rule is a frontend
- * validation and the firmware accepts any length (see the SDK's `SEND_SECURITY_PASSWD` evidence).
- * Alphanumeric only: these end up in a URL, and a password needing percent-encoding is a class of bug
- * that shows up as an unplayable stream rather than an error.
- */
-export function generateCredentials(): RtspCredentials {
-  return { username: token(16), password: token(16) };
-}
-
-const ALPHABET = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
-
-function token(length: number): string {
-  // Rejection-free and unbiased enough for a LAN credential: 62 divides evenly into the 248 values
-  // kept, and the rest are redrawn.
-  const out: string[] = [];
-  while (out.length < length) {
-    for (const byte of randomBytes(length)) {
-      if (byte >= 248) continue;
-      out.push(ALPHABET[byte % 62]!);
-      if (out.length === length) break;
-    }
-  }
-  return out.join('');
-}
-
-/**
- * Paths to try, in order. **A search order, not a claim.**
- *
- * Every entry is confirmed against the device by {@link discoverPath} before it is used, so a wrong
- * guess here costs one failed `DESCRIBE` and nothing else. Ordered by how often each is reported to
- * work, so the common case usually answers on the first try.
- */
-export const CANDIDATE_PATHS: readonly string[] = ['/live0', '/live', '/ch0_0.h264'];
 
 /** How long a single `DESCRIBE` may take. A station on the LAN answers in milliseconds. */
 const DESCRIBE_TIMEOUT_MS = 4000;
@@ -212,91 +172,6 @@ export async function describeStatus(
   if (!authorization) return first.status;
   const second = await describeOnce(host, path, { port, timeoutMs, authorization, failure });
   return second.status;
-}
-
-/** A status the device gave that means "this path is served". `401` is served AND protected. */
-export function isServed(status: number | undefined): boolean {
-  return status === 200 || status === 401;
-}
-
-/**
- * Find the path this device actually serves, by asking it.
- *
- * Returns `undefined` when nothing answered — an unpublished camera, a stale LAN address, or a model
- * whose path is not in the list. Every one of those is a reason to leave the tile without live video
- * rather than to hand Homey a URL that will not play.
- */
-export async function discoverPath(
-  host: string,
-  {
-    candidates = CANDIDATE_PATHS,
-    port = RTSP_PORT,
-    timeoutMs = DESCRIBE_TIMEOUT_MS,
-    probe = describeStatus,
-  }: {
-    candidates?: readonly string[];
-    port?: number;
-    timeoutMs?: number;
-    probe?: typeof describeStatus;
-  } = {},
-): Promise<DiscoveryResult> {
-  const tried: [string, number | undefined, string?][] = [];
-  for (const path of candidates) {
-    let why: string | undefined;
-    const status = await probe(host, path, { port, timeoutMs, failure: (w) => (why = w) });
-    tried.push([path, status, why]);
-    if (isServed(status)) return { path, tried };
-  }
-  return { tried };
-}
-
-/** What discovery found, and what it asked to find it. */
-export interface DiscoveryResult {
-  /** The path the device serves, absent when none of the candidates was. */
-  path?: string;
-  /** Every candidate, what it answered, and — where nothing answered — why the probe failed. */
-  tried: readonly (readonly [string, number | undefined, string?])[];
-}
-
-/**
- * Why discovery failed, in words a log line can carry.
- *
- * The distinction that matters: **nothing answered** means no RTSP server is listening — the publish
- * did not take, or it serves on another port — and widening the path list cannot help. **Answers, but
- * not on these paths** means the server is there and the candidate list is simply wrong for this
- * model, which is a list this app can fix. "None of the known paths" said neither.
- */
-export function whyNoPath(tried: DiscoveryResult['tried'], host?: string, port: number = RTSP_PORT): string {
-  const where = host ? `${host}:${port}` : `port ${port}`;
-  const answered = tried.filter(([, status]) => status !== undefined);
-  if (answered.length === 0) {
-    // The socket's failure code is the diagnosis: ECONNREFUSED = the host is reachable and no
-    // server listens; a timeout or EHOSTUNREACH = no route from THIS host, whatever a phone on
-    // another network segment sees.
-    const reasons = [...new Set(tried.map(([, , why]) => why).filter(Boolean))].join('; ');
-    return `nothing answered RTSP at ${where} (${reasons || 'no answer'}; tried ${tried.map(([p]) => p).join(', ')})`;
-  }
-  const detail = answered.map(([path, status]) => `${path} → ${status}`).join(', ');
-  return `an RTSP server at ${where} answered, but serves none of the paths this app knows: ${detail}`;
-}
-
-/**
- * Assemble the URL Homey plays.
- *
- * Credentials go in the URL because that is the only place Homey's video handle takes them — it is
- * given a URL and nothing else. They are still a LAN secret in a LAN URL, never persisted anywhere
- * this app serves.
- */
-export function rtspUrl(
-  host: string,
-  path: string,
-  credentials?: RtspCredentials,
-  port: number = RTSP_PORT,
-): string {
-  const auth = credentials
-    ? `${encodeURIComponent(credentials.username)}:${encodeURIComponent(credentials.password)}@`
-    : '';
-  return `rtsp://${auth}${host}:${port}${path}`;
 }
 
 /** `rtsp://user:pass@…` with the secret taken out, for a log line. */
