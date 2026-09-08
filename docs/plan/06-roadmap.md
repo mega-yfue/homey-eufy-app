@@ -171,7 +171,7 @@ already ruled out every lever this app holds. The briefs live here because the e
 
 | Brief | What it unlocks | State |
 | --- | --- | --- |
-| [`cmd-snapshot.md`](../investigations/cmd-snapshot.md) | A camera-side JPEG — would delete the decode entirely, and with it the ~57 MB an H.265 capture peaks at | Open: 1028 refused (not in the app's own enum); `6249 APP_CMD_GET_HD_SNAPSHOT` drew a `result 0`, pending a cold re-run |
+| [`cmd-snapshot.md`](../investigations/cmd-snapshot.md) | A camera-side JPEG — would delete the decode entirely, and with it the ~57 MB an H.265 capture peaks at | 1028 dead (not in the app's own enum); `6249 APP_CMD_GET_HD_SNAPSHOT` is ACCEPTED (`result 0` at +14 ms) — no image yet |
 | [`in-process-decoders.md`](../investigations/in-process-decoders.md) | Already landed: which decoders were measured, which was chosen, and the memory envelope | Answered; the envelope is unmeasured on a Homey |
 | [`nas-test-stream.md`](../investigations/nas-test-stream.md) | A device-reported RTSP URL — deletes this app's candidate-path list and the `DESCRIBE` probe behind it | Open question; needs a capture |
 | [`scoped-p2p-warm.md`](../investigations/scoped-p2p-warm.md) | Stops dialling stations nobody paired, and stops re-dialling ones that never answer | Understood; needs a decision, not a capture |

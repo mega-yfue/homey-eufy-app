@@ -5,10 +5,11 @@ changes until the SDK exposes something; this file is here because the context i
 
 **Status:** **1028 is dead; `6249 APP_CMD_GET_HD_SNAPSHOT` is open.** 1028 is answered `-108` in every
 configuration reachable from this SDK, and the reason turned up in the app rather than on the wire — its
-own command enum has no 1028 in it. The same enum names 6249, which drew a `result 0` on its first run,
-under conditions that cannot yet distinguish that from the live stream's keepalive ACK. See *The id was
-wrong, and the app said so*. Still the highest-value question in this repo — see *Why it is worth an
-afternoon*, which has grown a second and much stronger reason since it was written.
+own command enum has no 1028 in it. The same enum names 6249, and the camera **accepts it** — `result 0`
+fourteen milliseconds after the send, against `-108` seconds later for every id it does not know. No
+image yet. See *The id was wrong, and the app said so*. Still the highest-value question in this repo —
+see *Why it is worth an afternoon*, which has grown a second and much stronger reason since it was
+written.
 
 A probe exists, in the **`mega_preview`** playground rather than in this repo:
 `scripts/control/cmd-snapshot-probe.mjs` sends an id every documented way against a real account, watches
@@ -131,7 +132,7 @@ SDK**:
 (`6250`), preset-pic (`6097`). So they are askable today, and the probe now defaults to
 `6249, 6453, 1028`, keeping 1028 as the control.
 
-### The first 6249 run, and why it is not yet an answer
+### The first 6249 run, read before the clock was added
 
 Against a HomeBase-attached camera with a live stream open:
 
@@ -143,34 +144,74 @@ Against a HomeBase-attached camera with a live stream open:
 | `6453` | both | `-108` |
 | `1028` | both | `-108` — the control, behaving as before |
 
-**Read this cautiously.** A `result 0` on 1350 during a live stream is precisely the reading this probe
-got wrong once already: `LiveStream` re-sends its media start every `keepAliveMs` (8 s), each a 1350
-whose ACK is `result 0`, and `p2pQuery` sends on 1350 too — so the wrapper check that catches a
-1700-vs-1350 mix-up cannot separate these two.
+**Read cautiously**, because a `result 0` on 1350 during a live stream is precisely the reading this
+probe got wrong once already: `LiveStream` re-sends its media start every `keepAliveMs` (8 s), each a
+1350 whose ACK is `result 0`, and `p2pQuery` sends on 1350 too. The wrapper check that catches a
+1700-vs-1350 mix-up is blind to this one. So the probe was given send-relative timestamps, and the
+re-run answered it.
 
-What argues the `0` is genuinely 6249's is **the asymmetry inside the same run**: `p2pQuery(6453)` and
-`p2pQuery(1028)` went out on the same wrapper, in the same live session, in windows of the same length,
-and both came back `-108` with no `0` beside them. A keepalive ACK arriving on its own 8 s cadence
-would have landed in those windows too. It did not. That is suggestive; it is not proof, and one run of
-each is a thin base for it.
+### Latency reads a result, and it says 6249 is accepted (2026-09-08)
 
-### What settles it
+Same camera, same live session, every frame now stamped with its offset from the send:
 
-Two changes, both now in the probe:
+| Attempt | Result | Offset from send |
+| --- | --- | --- |
+| `p2pQuery(6249)` | **`0`** | **`+14 ms`**, then `0` again at `+14013 ms` |
+| `p2pControlQuery(6249)` | `-108` | `+2238 ms`, `+12466 ms` |
+| `p2pQuery(6453)` | `-108` | `+11908 ms` |
+| `p2pControlQuery(6453)` | `-108` | `+4171 ms`, `+14319 ms` |
+| `p2pQuery(1028)` | `-108` | `+12112 ms` |
+| `p2pControlQuery(1028)` | `-108` | `+3414 ms`, `+13597 ms` |
 
-1. **Send-relative timestamps.** Every frame and every result code prints `@+Nms` from its send. A
-   reply lands within milliseconds of the command; a keepalive ACK lands at an arbitrary offset on its
-   own cadence. That separates them *on a shared wrapper*, which nothing before could.
-2. **A cold run.** With no stream open there is no keepalive at all, so a `0` cannot be one:
+**Fourteen milliseconds.** A keepalive on an 8 s cadence lands inside a 14 ms window about twice in a
+thousand tries, and the 8 s baseline window with nothing sent contained no 1350 frame at all — the
+keepalive is not producing ACKs the probe can see. That `0` is 6249's own.
 
-   ```
-   node scripts/control/cmd-snapshot-probe.mjs <sn> --send --cmd 6249
-   ```
+The rest of the table is a second, independent signal that was there all along and unreadable without
+the clock: **a refusal is slow and an acceptance is instant.** Every `-108` came back seconds after its
+send, which is a station dispatcher giving up on an id it does not have rather than answering. The 1700
+path also retransmits, so one send draws a *pair* of `-108`s about 10 s apart — which is why the earlier
+runs kept reporting two rejections per attempt.
 
-Note also what `result 0` would and would not mean. It is acceptance, not an image — nothing arrived on
-1308 and no `image` event fired in the window. If 6249 is accepted cold, the next question is where the
-still went: `scripts/control/image-fetch.mjs` fetches a stored image by path over `CMD_DATABASE_IMAGE`
-(1308), which is hypothesis 2 below, and the reply's path is the missing argument.
+Two more things the table says:
+
+- **6249 is a `SET_PAYLOAD` command.** Over 1700 it is refused like any unknown id; only the 1350
+  wrapper accepts it. That matches its 6xxx siblings — PTZ, privacy, preset-pic all go the same way.
+- **6453 and 1028 are finished.** Both refused on both wrappers, in the same session, on the same
+  clock. 1028 was the control and behaved as one.
+
+### Accepted is not an image, and the answer may have been missed
+
+No image arrived, nothing came back on 1308. But one frame in that window is worth chasing: one
+millisecond after the retransmit's ACK came
+
+```
+CMD_NOTIFY_PAYLOAD (1351) json {"cmd":6246,"payload":{"num":0}}
+```
+
+an id the probe never sent, and one the **app's own enum does not have** — 6245, then 6247
+`APP_CMD_GET_OOV_PIC`. `p2pQuery` resolves only on `json.cmd === subCmd`, so it timed out on an answer
+that may already have been sitting in front of it. It may equally be background telemetry; `{"num":0}`
+on its own says nothing. The way to tell is to ask for it.
+
+So `p2pQuery` grew two options in the SDK, neither changing its default behaviour: `replyCmd`, to match
+an answer under a different id than the one sent, and `payload`, because the inner payload was
+hardcoded `{}` and a GET that wants arguments refuses exactly like a GET that does not.
+
+### The three runs that follow, in order
+
+```
+node scripts/control/cmd-snapshot-probe.mjs <sn> --send --cmd 6249
+node scripts/control/cmd-snapshot-probe.mjs <sn> --send --live --cmd 6249 --reply-cmd 6246
+node scripts/control/cmd-snapshot-probe.mjs <sn> --send --live --cmd 6249 --payload '{"value":0}'
+```
+
+The first is the one that matters for the app: the whole reason to want a camera-side JPEG is to avoid
+opening a live stream, and if 6249 only answers *during* one, it saves the decoder but not the ~24 MB
+arena block the open costs. Run `npm run sdk:build` first — the last two need the SDK change.
+
+If the still turns out to be stored rather than pushed, `scripts/control/image-fetch.mjs` fetches one by
+path over `CMD_DATABASE_IMAGE` (1308) — hypothesis 2 below — and the missing argument is the path.
 
 ### Two things worth keeping, neither about 1028
 
