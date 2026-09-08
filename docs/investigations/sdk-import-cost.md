@@ -41,9 +41,14 @@ there is no smaller door.
 
 ## Measured per module (2026-09-08) — the guesses below were wrong
 
-`eufy-sdk/scripts/dev/import-cost.mjs`, **one fresh Node process per import**, RSS from
-`/proc/self/statm`. A single process importing several modules in sequence gives meaningless
-per-module deltas: the second import inherits the first's heap, interned strings and warmed allocator.
+**One fresh Node process per import**, RSS from `/proc/self/statm` — a `node -e` that reads statm
+either side of a dynamic import, run once per module. A single process importing several modules in
+sequence gives meaningless per-module deltas: the second import inherits the first's heap, interned
+strings and warmed allocator. RSS rather than `heapUsed`, because what a memory-limited host kills a
+process for is resident pages and `heapUsed` sees none of them.
+
+> The script that produced this table is not in the SDK — tooling belongs in the workshop, not the
+> library. Reproduce it with the one-liner above, or keep a copy in `mega_preview`.
 
 | Import | Delta over a 46 MB bare node |
 | --- | --- |
