@@ -1,9 +1,9 @@
 # Homey runs go2rtc. Can an app ask it for a still?
 
-**Status:** **all but closed, negative — go2rtc's HTTP API is not listening on a Homey Pro.** The
-frame endpoint this brief was written around lives on that API, so there is nothing to reach. One
-confirmation remains (below). The probe stays because it costs nothing and answers instantly if a
-firmware ever turns the API on.
+**Status:** **closed, negative, and deliberately so.** Homey's go2rtc config has been read. The API is
+reachable only on a Unix socket placed outside every app chroot, and its exposed paths are an
+allow-list that does not include the frame endpoint. An app cannot reach it, by design, and Athom's
+own comments say that is the intent. No probe ships — there is nothing left for one to measure.
 
 **Where the work would land:** this repo. Nothing in the SDK is involved — this is a Homey-side path.
 
@@ -26,40 +26,49 @@ So: go2rtc runs on the device, as its own uid, configured from a file in `/run`.
 **go2rtc exposes a still-frame endpoint** — `GET /api/frame.jpeg?src=<stream>` — alongside
 `/api/streams`. That is the whole reason this brief exists.
 
-## What the ports say (2026-09-08)
+## The config settles it (2026-09-08)
 
-`ss` on a rooted Homey Pro, for the go2rtc process:
+`ss` on a rooted Homey Pro showed go2rtc holding **8554** (its RTSP server, loopback) and **8555**
+(WebRTC over TCP) and nothing else. `/run/go2rtc/go2rtc.yaml` then explained why, in Athom's own words:
 
+```yaml
+api:
+  # No TCP listener: the management API is only exposed on a Unix socket that
+  # sits outside every app chroot, so app processes (chrooted UID/GID 2000)
+  # cannot reach it.
+  listen: ""
+  unix_listen: "/run/go2rtc/sock/go2rtc-api.sock"
+  # Only expose the handlers Homey actually uses. This drops /api/config,
+  # /api/restart, /api/exit and the exec module from the API surface.
+  allow_paths: [/api, /api/streams, /api/webrtc]
 ```
-LISTEN 0 4096  127.0.0.1:8554  0.0.0.0:*  users:(("go2rtc",pid=1000,fd=6))
-LISTEN 0 4096          *:8555          *:*  users:(("go2rtc",pid=1000,fd=7))
-```
 
-Two sockets, and **neither is the API**:
+**Three independent locks, any one of which closes this:**
 
-| Port | What go2rtc uses it for | Bound to |
-| --- | --- | --- |
-| 8554 | its RTSP server | loopback only |
-| 8555 | WebRTC over TCP | all interfaces |
-| **1984** | **the HTTP API, and `/api/frame.jpeg` with it** | **absent** |
+1. **No TCP listener.** `listen: ""` — there is no port to connect to, which is what the `ss` output
+   was showing.
+2. **The Unix socket is outside every app chroot.** So it cannot be reached as a file either, and the
+   comment says that placement is the point. Apps run chrooted as UID/GID 2000; go2rtc runs as 2001.
+3. **`allow_paths` does not include the frame endpoint.** Even with socket access, only `/api`,
+   `/api/streams` and `/api/webrtc` are served. `/api/frame.jpeg` is not among them.
 
-**`/api/frame.jpeg` is served by the HTTP API.** No API, no frame endpoint — and no `/api/streams`
-either, so the probe's first GET is the one that answers, and it will answer `ECONNREFUSED` for a
-reason that has nothing to do with the app sandbox.
+This is not an oversight anyone might reverse by accident. The neighbouring comment — that keeping
+`exec` out of `app.modules` is what stops an app-supplied `exec:` source URL running through the
+allowed `/api/streams` endpoint — shows the app boundary here has been threat-modelled deliberately.
+A firmware that opened the API to apps would be reversing a security decision, not fixing an omission.
 
-**This also explains the bug report that started the brief.** If Homey registered streams through the
-API, it would not need to write `/run/go2rtc/go2rtc.yaml` at all — and the failure was precisely
-`open /run/go2rtc/go2rtc.yaml: permission denied`. Homey adds a stream by **editing go2rtc's config
-file** and letting it reload, which is exactly what you do when the API is off. The API being absent
-is a configuration choice, not an oversight, and the registration path depends on it.
+### A correction to this brief's own earlier reading
 
-### The one check that would close this outright
+An earlier revision inferred from the bug report that **Homey registers streams by editing the yaml,
+"which is what you do when the API is off"**. That was wrong. The config says
+`# Streams are registered dynamically via API`, and the file's own header says it is auto-generated
+and must not be edited by hand.
 
-`api:` in `/run/go2rtc/go2rtc.yaml`. An empty `listen` is go2rtc's way of disabling the API, and
-reading that key turns "no socket is listening right now" into "it is configured off". Anyone with
-root on a Homey can answer it in one `cat`, and it is worth asking for while someone has the shell
-open — a disabled API could be re-enabled by a firmware update without anyone announcing it, whereas
-a deliberate `listen: ""` says the door is meant to be shut.
+What reconciles the two is that **go2rtc persists a dynamically added stream back to its config
+file.** So registration goes over the socket, and the write that failed with
+`open /run/go2rtc/go2rtc.yaml: permission denied` was go2rtc persisting the result — with the file
+owned `0:0` and go2rtc running as 2001. Changing the owner to 2001 fixed the persist, which is exactly
+what the reporter observed. The API was never off; only the write at the end of it was failing.
 
 ### What 8554 is not
 
@@ -86,54 +95,33 @@ module, no decoder floor, no arena block, no live pull of our own. It would make
 `in-process-decoders` chain optional rather than load-bearing, and it would work for exactly the
 cameras that have no snapshot today (H.264 Main/High).
 
-## The three unknowns, and where the ports left them
+## What is left of the three unknowns
 
-1. **Is the API reachable from inside an app sandbox?** ~~Unknown~~ — **moot. There is no API socket
-   to reach.** The sandbox question never gets asked, because nothing is listening on the host either.
-2. **Does a stream this app registers appear under a usable name?** Unanswerable without `/api/streams`,
-   and unnecessary now.
-3. **Is a stream even registered when nobody is watching?** Same. Worth keeping on the record because
-   it would have bitten anyway: go2rtc has the source only while the camera is publishing, and a eufy
-   station serves ONE attached camera at a time — the constraint `setupRtspVideo` already works around.
-   Even a working frame endpoint would have inherited it.
+1. **Is the API reachable from inside an app sandbox?** **No, by design** — no TCP listener, and a
+   Unix socket placed outside every app chroot.
+2. **Does a stream this app registers appear under a usable name?** Unanswerable and unnecessary;
+   `/api/streams` is allow-listed but unreachable, and the frame endpoint is not allow-listed at all.
+3. **Is a stream even registered when nobody is watching?** Moot, but worth keeping on the record: it
+   would have bitten regardless. go2rtc has the source only while the camera is publishing, and a eufy
+   station serves ONE attached camera at a time — the constraint `setupRtspVideo` already works
+   around. Even a working frame endpoint would have inherited it.
 
-## The reason to be careful, stated before anyone builds on it
+## No probe ships
 
-**This is an undocumented internal.** The Apps SDK offers `createVideo*`; it does not offer go2rtc.
-And the report that revealed the path is itself the evidence that Athom changes it without notice — a
-file-ownership change between two release candidates broke registration for every app using
-`createVideoOther()`.
+An earlier revision of this work added `lib/go2rtc.ts` — a read-only GET behind a setting — to measure
+unknown 1 from inside the app. It is deleted. The config answers the question better than the probe
+could: a refusal from inside the sandbox cannot distinguish "blocked here" from "nothing listening
+anywhere", and the yaml says both, plus a third lock the probe would never have seen.
 
-So the order matters: **measure first, then ask Athom, then build.** If the probe says yes, the
-question to put to Athom is whether a supported way to reach a frame exists or could — not whether
-they mind us reading `/run`. A feature resting on an internal that moved once will move again, and the
-failure mode is a snapshot that silently stops working on a firmware bump.
+Keeping it would have meant shipping diagnostic code in a consumer app to re-ask a question with a
+documented answer. If a firmware ever opens the API to apps, that is a deliberate reversal of a
+security boundary and will be announced; re-adding twenty lines then is cheaper than carrying them
+now.
 
 **This app is not exposed to the reported regression.** It registers with `createVideoRTSP()`
 (`lib/camera-device.ts`), not `createVideoOther()`, so `disableWebRTCProxy` is not a parameter it
 passes. If users on 13.5.1-rc.3 report web playback failing while mobile works, that is the firmware
-bug above and not this app.
-
-## How to answer it
-
-```
-homey app settings set go2rtcProbe true   # or set it from the app's settings page
-homey app run
-```
-
-`lib/go2rtc.ts` runs once at init and prints one line per GET. It is read-only throughout — `/api/streams`
-lists, `/api/frame.jpeg` reads — so it cannot disturb playback a user is watching, and it is off by
-default because it reaches an internal.
-
-**`ECONNREFUSED` is the expected result now**, and for a reason the probe cannot see: nothing is
-listening on 1984 at all. Run it anyway if a firmware changes and someone wants to re-ask — it costs
-one GET and two seconds — but do not read a refusal as "the sandbox blocks it". The port measurement
-above is the stronger evidence, and it was taken from outside the sandbox.
-
-If a future firmware ever does answer, the design question starts and it is not "wire it up": which of
-`frame.jpeg` and the existing decoder is the primary path, what happens on a Homey Cloud install
-(which has no LAN route to the camera at all, so there is no RTSP for go2rtc to consume), and what
-this app does on the release where the path moves again.
+bug and not this app.
 
 ## Rules that apply
 
