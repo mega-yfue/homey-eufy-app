@@ -46,7 +46,7 @@ import {
 } from './placeholder-image.js';
 import { headroomFor, memory } from './memory.js';
 import { isCloud } from './platform.js';
-import { redactUrl } from './rtsp.js';
+import { generateCredentials, redactUrl, type RtspCredentials } from './rtsp.js';
 import { RtspPublication, type RtspCapability } from './rtsp-video.js';
 import { UnsupportedStreamError, captureStill, type LiveSource } from './snapshot.js';
 
@@ -394,16 +394,20 @@ export class EufyCameraDevice extends EufyDeviceBase {
   private async publicationFor(rtsp: RtspCapability): Promise<RtspPublication> {
     return new RtspPublication({
       rtsp,
-      // The device's own live URL — host, path, and the credentials it currently enforces — read as
-      // capability STATE. The station pushes it back on the publish wire, the SDK decodes it into
-      // `dev.rtsp()?.url`, and the app reads that rather than imposing a pair, so a NAS/NVR already
-      // consuming the stream is safe. It is absent until a push lands; RtspPublication provokes the push
-      // with the SDK's `requestUrl()` (the publish switch alone does not elicit it) and then polls this
-      // across the warm-up window.
-      reportedUrl: () => Promise.resolve(this.rtsp()?.url),
+      // The app OWNS the credentials: the device does not report its RTSP URL on this hardware
+      // (HomeBase-attached cameras push nothing back), so the URL is ASSEMBLED from a pair this app
+      // sets with requireAuth and knows. Minted once per camera and kept in the device store.
+      credentials: await this.rtspCredentials(),
+      // The serving station's LAN address — where the stream is reached. A user-supplied host wins;
+      // otherwise it is read from the station's cloud record. `undefined` there means no live video
+      // until one is set (the record can carry no private IP for some devices).
+      lanIp: async () => this.textSetting('rtspHost') ?? (await this.eufyApp.lanIpFor(this.sn)),
+      // A path the user pinned, skipping discovery. Confirmed with a DESCRIBE before use regardless.
+      path: () => this.textSetting('rtspPath'),
       // Device truth for the publish switch (param 1145, reported back as `rtspStream`): a
       // publication the vendor app or a NAS setup already turned on keeps its switch — not
-      // re-written, not withdrawn. Only a camera that was OFF is enabled, and only that one withdrawn.
+      // re-written, not withdrawn — though its credentials are still (re)written so the app knows the
+      // pair. Only a camera that was OFF is enabled here, and only that one withdrawn.
       isPublished: () => {
         const v = this.dev?.getProperties()['rtspStream']?.value;
         return typeof v === 'boolean' ? v : undefined;
@@ -428,14 +432,29 @@ export class EufyCameraDevice extends EufyDeviceBase {
   /**
    * `dev.rtsp()`, present only on a camera that reports the publish switch (param 1145).
    *
-   * Beyond publish/withdraw it also carries `url` — the device-reported `rtsp://` URL, populated as
-   * state once the station pushes it (see lib/rtsp-video.ts and the SDK's `rtsp` capability). Absent
-   * until then, so it is optional. Fetched fresh each call so a URL that landed after a re-bind is seen.
+   * Carries `publish()`, `withdraw()` and `requireAuth()` — the app publishes and writes its own
+   * credentials, then assembles the URL (the device does not report one). Fetched fresh each call.
    */
-  private rtsp(): (RtspCapability & { url?: string }) | undefined {
-    return (
-      this.dev as (EufyDevice & { rtsp?: () => (RtspCapability & { url?: string }) | undefined }) | undefined
-    )?.rtsp?.();
+  private rtsp(): RtspCapability | undefined {
+    return (this.dev as (EufyDevice & { rtsp?: () => RtspCapability | undefined }) | undefined)?.rtsp?.();
+  }
+
+  /** The device-store key holding this camera's minted RTSP credentials. Per device, never logged. */
+  private static readonly RTSP_STORE_KEY = 'rtspCredentials';
+
+  /**
+   * This camera's RTSP credentials, minted once and kept in the device store.
+   *
+   * Per device rather than per app: they are written to the camera itself, and a shared secret would
+   * mean one camera's leaked URL opened every other. Kept in the store so a restart does not re-mint
+   * them, and so the URL Homey plays stays stable across one.
+   */
+  private async rtspCredentials(): Promise<RtspCredentials> {
+    const stored = this.getStoreValue(EufyCameraDevice.RTSP_STORE_KEY) as RtspCredentials | undefined;
+    if (stored?.username && stored.password) return stored;
+    const fresh = generateCredentials();
+    await this.setStoreValue(EufyCameraDevice.RTSP_STORE_KEY, fresh);
+    return fresh;
   }
 
   /**

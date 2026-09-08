@@ -14,6 +14,7 @@ import { FaceRoster } from './lib/faces.js';
 import { memory, memorySuffix } from './lib/memory.js';
 import { trustedDeviceName } from './lib/identity.js';
 import { fetchRegions } from './lib/region.js';
+import { freshestLanIp } from './lib/lan-ip.js';
 
 /**
  * `homey.dashboards` is not in `homey-apps-sdk-v3-types@0.3.12` though it exists at runtime.
@@ -73,7 +74,6 @@ export class EufyApp extends Homey.App {
       this.homey.settings.set('signedIn', status.state === AuthState.Ok);
       if (status.state !== AuthState.Ok || !this.session.client) return;
       this.registry.attach(this.session.client);
-      this.traceRtspFrames(this.session.client);
       this.onSignedIn().catch(this.error);
     });
 
@@ -298,36 +298,32 @@ export class EufyApp extends Homey.App {
     return this.session?.state === AuthState.Ok ? this.session.client : undefined;
   }
 
-  /** The client we already attached the RTSP frame trace to, so a re-auth does not stack listeners. */
-  private rtspTracedClient?: unknown;
-
   /**
-   * TEMPORARY DIAGNOSTIC — trace RTSP-relevant inbound P2P frames.
+   * The serving station's LAN address for a device, for assembling its RTSP URL.
    *
-   * We need to know, on real hardware, whether the station ever pushes the camera's RTSP URL, and on
-   * which command id / channel. The SDK emits every decoded frame as `p2p`; this logs only the ones
-   * that matter (the publish switch 1145, the test-stream 1146, or any frame whose payload looks like a
-   * URL), with credentials stripped. Remove once the URL provoke is confirmed.
+   * The SDK publishes the stream but does not report where it serves, so the URL is assembled from
+   * this address plus a discovered path (see lib/rtsp.ts). The covering station is resolved first —
+   * an attached camera serves through its HomeBase, whose record carries the LAN IP — then the
+   * freshest private IPv4 in that record is taken. `undefined` when the record carries none, which is
+   * the app's cue to fall back to a user-supplied address or leave the tile without live video.
    */
-  private traceRtspFrames(client: EufyMega): void {
-    if (this.rtspTracedClient === client) return;
-    this.rtspTracedClient = client;
-    (client as unknown as { on(event: 'p2p', listener: (f: unknown) => void): void }).on('p2p', (f) => {
-      try {
-        const frame = f as { commandId?: number; channel?: number; data?: Buffer };
-        const bytes = frame.data;
-        const text = bytes && bytes.length ? bytes.toString('latin1') : '';
-        const at = text.indexOf('rtsp://');
-        if (frame.commandId !== 1145 && frame.commandId !== 1146 && at < 0) return;
-        const detail =
-          at >= 0
-            ? `url=${(text.slice(at).split('\0')[0] ?? '').replace(/\/\/[^@/]*@/, '//***@')}`
-            : `head=${JSON.stringify(text.slice(0, 24))}`;
-        this.log(`[rtsp-trace] cmd=${frame.commandId} ch=${frame.channel} len=${bytes?.length ?? 0} ${detail}`);
-      } catch {
-        /* trace only — never let diagnostics throw */
-      }
-    });
+  async lanIpFor(sn: string): Promise<string | undefined> {
+    const eufy = this.client;
+    if (!eufy) return undefined;
+    try {
+      // deviceState().stationSn is the RESOLVED covering station; the record's own stationSn is often
+      // empty on an attached device, which would resolve it to itself (a battery camera with no IP).
+      const servingSn = eufy.deviceState(sn).stationSn || sn;
+      const devices = await eufy.getDevices();
+      const self = devices.find((d) => d.sn === sn);
+      const serving = devices.find((d) => d.sn === servingSn) ?? self;
+      const ip = serving ? freshestLanIp(serving.raw) : undefined;
+      if (!ip) this.log(`[app] no LAN address in the record for ${sn} (station ${servingSn}); set one in device settings for RTSP`);
+      return ip;
+    } catch (err) {
+      this.error('[app] could not resolve a LAN address for', sn, err);
+      return undefined;
+    }
   }
 
   /**
