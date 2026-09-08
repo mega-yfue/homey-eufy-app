@@ -73,6 +73,7 @@ export class EufyApp extends Homey.App {
       this.homey.settings.set('signedIn', status.state === AuthState.Ok);
       if (status.state !== AuthState.Ok || !this.session.client) return;
       this.registry.attach(this.session.client);
+      this.traceRtspFrames(this.session.client);
       this.onSignedIn().catch(this.error);
     });
 
@@ -295,6 +296,38 @@ export class EufyApp extends Homey.App {
   /** The live SDK client, or `undefined` before a successful login. */
   get client(): EufyMega | undefined {
     return this.session?.state === AuthState.Ok ? this.session.client : undefined;
+  }
+
+  /** The client we already attached the RTSP frame trace to, so a re-auth does not stack listeners. */
+  private rtspTracedClient?: unknown;
+
+  /**
+   * TEMPORARY DIAGNOSTIC — trace RTSP-relevant inbound P2P frames.
+   *
+   * We need to know, on real hardware, whether the station ever pushes the camera's RTSP URL, and on
+   * which command id / channel. The SDK emits every decoded frame as `p2p`; this logs only the ones
+   * that matter (the publish switch 1145, the test-stream 1146, or any frame whose payload looks like a
+   * URL), with credentials stripped. Remove once the URL provoke is confirmed.
+   */
+  private traceRtspFrames(client: EufyMega): void {
+    if (this.rtspTracedClient === client) return;
+    this.rtspTracedClient = client;
+    (client as unknown as { on(event: 'p2p', listener: (f: unknown) => void): void }).on('p2p', (f) => {
+      try {
+        const frame = f as { commandId?: number; channel?: number; data?: Buffer };
+        const bytes = frame.data;
+        const text = bytes && bytes.length ? bytes.toString('latin1') : '';
+        const at = text.indexOf('rtsp://');
+        if (frame.commandId !== 1145 && frame.commandId !== 1146 && at < 0) return;
+        const detail =
+          at >= 0
+            ? `url=${(text.slice(at).split('\0')[0] ?? '').replace(/\/\/[^@/]*@/, '//***@')}`
+            : `head=${JSON.stringify(text.slice(0, 24))}`;
+        this.log(`[rtsp-trace] cmd=${frame.commandId} ch=${frame.channel} len=${bytes?.length ?? 0} ${detail}`);
+      } catch {
+        /* trace only — never let diagnostics throw */
+      }
+    });
   }
 
   /**
