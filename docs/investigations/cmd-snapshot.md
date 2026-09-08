@@ -1,18 +1,20 @@
-# Does `CMD_SNAPSHOT` (1028) make a camera produce a JPEG?
+# Which command makes a camera produce a JPEG? (`CMD_SNAPSHOT` 1028 → `APP_CMD_GET_HD_SNAPSHOT` 6249)
 
 **Where the work lands:** [`eufy-sdk`](https://github.com/mega-yfue/eufy-sdk). Nothing in this repo
 changes until the SDK exposes something; this file is here because the context is here.
 
-**Status:** **probed out.** 1028 is answered `-108` in every configuration reachable from this SDK —
-cold and during a live stream, both wrappers, both encryption levels, both topologies. What remains is a
-packet capture, and its question is now a narrow one. Still the highest-value question in this repo — see *Why it is worth an
+**Status:** **1028 is dead; `6249 APP_CMD_GET_HD_SNAPSHOT` is open.** 1028 is answered `-108` in every
+configuration reachable from this SDK, and the reason turned up in the app rather than on the wire — its
+own command enum has no 1028 in it. The same enum names 6249, which drew a `result 0` on its first run,
+under conditions that cannot yet distinguish that from the live stream's keepalive ACK. See *The id was
+wrong, and the app said so*. Still the highest-value question in this repo — see *Why it is worth an
 afternoon*, which has grown a second and much stronger reason since it was written.
 
-A probe exists, in the **`mega_preview`** playground rather than in this repo: `probe-cmd-snapshot.ts`
-sends 1028 both documented ways against a real account, watches the session's `image` event, and prints
-what came back per camera with memory either side. It probes 1028 only; the PTZ preset route is left out
-because it overwrites a user's preset slot. Run it first — it costs one command and tells you whether the
-capture below is worth an afternoon.
+A probe exists, in the **`mega_preview`** playground rather than in this repo:
+`scripts/control/cmd-snapshot-probe.mjs` sends an id every documented way against a real account, watches
+the session's `image` event, and prints every control frame that came back — with send-relative timing,
+result codes, and memory either side. It defaults to `6249, 6453, 1028`; the PTZ preset route is left out
+because it overwrites a user's preset slot. It sends nothing without `--send`.
 
 It lives there and not here on purpose. It sends a command whose frame shape is unverified, which is the
 opposite of what belongs in an app that ships; `tools/` in this repo is for things that run the app's own
@@ -107,6 +109,68 @@ grabs a frame from the live decoder it already has running, in the phone's hardw
 **What would still change that,** and it is the only thing left: a capture of the app taking a
 snapshot. The question is now narrow enough to answer in minutes — does ANY P2P command go out when
 that button is pressed? If nothing does, this brief can be closed for good.
+
+## The id was wrong, and the app said so (2026-09-08)
+
+The capture above is not available — the rooted-Android work was another developer's — so the same
+question was put to the app **statically** instead, and it answered immediately.
+`mega_preview/scripts/data/app_param_names.json`, extracted from the decompiled V6 app, **has no entry
+for 1028 at all**: it runs `1027`, then `1029`. The app does not know the id. That is why every send is
+`-108`, and it retires the "what arguments does 1028 want" question — there are none, because the app
+never sends it.
+
+The same file names two ids that are exactly the thing being looked for, and **neither is known to this
+SDK**:
+
+```
+6249  APP_CMD_GET_HD_SNAPSHOT
+6453  APP_CMD_SET_SNAPSHOT
+```
+
+`6xxx` is the app-command family the SDK already reaches with these wrappers — PTZ (`6030`), privacy
+(`6250`), preset-pic (`6097`). So they are askable today, and the probe now defaults to
+`6249, 6453, 1028`, keeping 1028 as the control.
+
+### The first 6249 run, and why it is not yet an answer
+
+Against a HomeBase-attached camera with a live stream open:
+
+| Attempt | Wrapper | Result |
+| --- | --- | --- |
+| `p2pQuery(6249)` | 1350 | **`result 0`** (×2) — and **no image** |
+| `routeControlRaw(1700/6249)` | 1700 | no control frames at all (245 media frames flowing) |
+| `p2pControlQuery(6249)` | 1700 | `-108` |
+| `6453` | both | `-108` |
+| `1028` | both | `-108` — the control, behaving as before |
+
+**Read this cautiously.** A `result 0` on 1350 during a live stream is precisely the reading this probe
+got wrong once already: `LiveStream` re-sends its media start every `keepAliveMs` (8 s), each a 1350
+whose ACK is `result 0`, and `p2pQuery` sends on 1350 too — so the wrapper check that catches a
+1700-vs-1350 mix-up cannot separate these two.
+
+What argues the `0` is genuinely 6249's is **the asymmetry inside the same run**: `p2pQuery(6453)` and
+`p2pQuery(1028)` went out on the same wrapper, in the same live session, in windows of the same length,
+and both came back `-108` with no `0` beside them. A keepalive ACK arriving on its own 8 s cadence
+would have landed in those windows too. It did not. That is suggestive; it is not proof, and one run of
+each is a thin base for it.
+
+### What settles it
+
+Two changes, both now in the probe:
+
+1. **Send-relative timestamps.** Every frame and every result code prints `@+Nms` from its send. A
+   reply lands within milliseconds of the command; a keepalive ACK lands at an arbitrary offset on its
+   own cadence. That separates them *on a shared wrapper*, which nothing before could.
+2. **A cold run.** With no stream open there is no keepalive at all, so a `0` cannot be one:
+
+   ```
+   node scripts/control/cmd-snapshot-probe.mjs <sn> --send --cmd 6249
+   ```
+
+Note also what `result 0` would and would not mean. It is acceptance, not an image — nothing arrived on
+1308 and no `image` event fired in the window. If 6249 is accepted cold, the next question is where the
+still went: `scripts/control/image-fetch.mjs` fetches a stored image by path over `CMD_DATABASE_IMAGE`
+(1308), which is hypothesis 2 below, and the reply's path is the missing argument.
 
 ### Two things worth keeping, neither about 1028
 
