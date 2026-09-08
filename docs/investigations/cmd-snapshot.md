@@ -3,11 +3,13 @@
 **Where the work lands:** [`eufy-sdk`](https://github.com/mega-yfue/eufy-sdk). Nothing in this repo
 changes until the SDK exposes something; this file is here because the context is here.
 
-**Status:** **1028 is dead; `6249 APP_CMD_GET_HD_SNAPSHOT` is open.** 1028 is answered `-108` in every
+**Status:** **1028 is dead; `6249` is known to the station but produces no file.** 1028 is answered `-108` in every
 configuration reachable from this SDK, and the reason turned up in the app rather than on the wire — its
-own command enum has no 1028 in it. The same enum names 6249, and the camera **accepts it** — `result 0`
-fourteen milliseconds after the send, against `-108` seconds later for every id it does not know. No
-image yet. See *The id was wrong, and the app said so*. Still the highest-value question in this repo —
+own command enum has no 1028 in it. The same enum names 6249, and the station **knows it** — `result 0`
+in tens of milliseconds, against `-108` seconds later for every id it does not know. But no file
+follows it: not on the wire, not in the station's own event table, not in the cloud record. The
+reading that now fits best is that it asks for a high-resolution frame **in the stream** rather than
+for a stored image, which would mean a camera-side JPEG does not exist on this family. See *The id was wrong, and the app said so*. Still the highest-value question in this repo —
 see *Why it is worth an afternoon*, which has grown a second and much stronger reason since it was
 written.
 
@@ -277,6 +279,52 @@ closed: the sweep was flat. If a cloud field moves, the still is fetchable over 
 question is finished; if a station row appears, `requestImage` fetches it. If neither moves anything,
 the remaining lead is `6247 APP_CMD_GET_OOV_PIC` — a picture-getter sitting two ids below this one in
 the app's own enum, and untested.
+
+### All three places a file could be are empty (2026-09-08)
+
+`--db` reads the station's own `history_record_info` over P2P — 137 KB, 254 rows, and the row schema
+(`automation_id`, `cloud_path`, `device_sn`, `device_type`) confirms it is the event table. Read as a
+baseline and again after every send:
+
+| | `p2pQuery(6249)` |
+| --- | --- |
+| wire | `result 0` at `+79 ms`, **one frame in the window** — that ACK |
+| station DB | **unchanged** |
+| cloud record | **unchanged** |
+| image event | none |
+
+So **6249 produces no file anywhere this can look.** Hypotheses 1, 2 and 3 are all closed.
+
+Two instrument fixes were needed before that could be believed, and both are worth keeping. The table
+read is itself a 1350 send, ACKed `result 0` — so the probe was injecting the exact signal it
+measures, arriving after its window was drained and opening the next one. A reply cannot precede its
+send, so a frame earlier than `t0` is background by construction now, and the reads' own traffic is
+drained and counted. (The channel separates them too: the DB ACK is `ch 255`, 6249's is `ch 0`.) The
+probe was also printing a `CMD_DATABASE` row verbatim — account id and every serial in the table — so
+it redacts on the way out.
+
+### What 6249 probably is, now that a file is ruled out
+
+**It may never have been making a file.** A phone decodes the live stream in hardware, so the only
+thing the vendor app's snapshot button needs from the camera is a better *frame* — and
+`APP_CMD_GET_HD_SNAPSHOT` reads that way once a stored still is excluded. It also explains the shape of
+every run: an id the station knows, acknowledged in tens of milliseconds, doing nothing whatever when
+there is no stream open for it to act on.
+
+The probe now tests it. Under `--live` it records the geometry and keyframe count in every attempt
+window against the baseline the stream opened with, and flags a size that was not there before:
+
+```
+node scripts/control/cmd-snapshot-probe.mjs <sn> --send --live --cmd 6249
+```
+
+**If that is what it is, this brief's premise fails.** A camera-side JPEG does not exist on this
+family, the chain stays "live stream → in-process decoder", and the memory arithmetic does not
+improve — the ~24 MB arena block for the stream open is still charged, and the decoder floor with it.
+That is a real answer and it should be written up as one rather than chased further.
+
+The untested id remaining is **`6247 APP_CMD_GET_OOV_PIC`**, two below this one in the app's own enum
+and named like a picture-getter. It is worth one run, not an afternoon.
 
 ### Two things worth keeping, neither about 1028
 
