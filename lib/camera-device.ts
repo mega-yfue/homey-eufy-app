@@ -397,8 +397,9 @@ export class EufyCameraDevice extends EufyDeviceBase {
       // The device's own live URL — host, path, and the credentials it currently enforces — read as
       // capability STATE. The station pushes it back on the publish wire, the SDK decodes it into
       // `dev.rtsp()?.url`, and the app reads that rather than imposing a pair, so a NAS/NVR already
-      // consuming the stream is safe. It is absent until a push lands; `enable()` (publish) provokes it,
-      // and RtspPublication polls this across the warm-up window.
+      // consuming the stream is safe. It is absent until a push lands; RtspPublication provokes the push
+      // with the SDK's `requestUrl()` (the publish switch alone does not elicit it) and then polls this
+      // across the warm-up window.
       reportedUrl: () => Promise.resolve(this.rtsp()?.url),
       // Device truth for the publish switch (param 1145, reported back as `rtspStream`): a
       // publication the vendor app or a NAS setup already turned on keeps its switch — not

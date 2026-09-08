@@ -23,9 +23,9 @@ function hang<T>(): Promise<T> {
   return new Promise<T>(() => {});
 }
 
-/** A camera whose publish switch the test can watch. */
+/** A camera whose publish switch and URL provoke the test can watch. */
 function fakeCamera(startPublished = false) {
-  const calls = { publish: 0, withdraw: 0 };
+  const calls = { publish: 0, withdraw: 0, requestUrl: 0 };
   let published = startPublished;
   const rtsp: RtspCapability = {
     async publish() {
@@ -35,6 +35,11 @@ function fakeCamera(startPublished = false) {
     async withdraw() {
       calls.withdraw += 1;
       published = false;
+    },
+    // The test-stream provoke: the publish switch alone does not make the station report its URL, so
+    // resolve() sends this. It never touches the switch, so it does not change `published` here.
+    async requestUrl() {
+      calls.requestUrl += 1;
     },
   };
   return { rtsp, calls, isPublished: () => published };
@@ -82,10 +87,12 @@ test('an off camera is enabled, and the device-reported URL is served verbatim',
 
   assert.equal(await publication.url(), DEVICE_URL, 'the device URL, with the device credentials');
   assert.equal(cam.calls.publish, 1, 'a camera that was off is enabled');
+  assert.equal(cam.calls.requestUrl, 1, 'and provoked to report its URL — the switch alone does not');
 
-  // A second viewer reuses the adopted URL rather than re-enabling.
+  // A second viewer reuses the adopted URL rather than re-enabling or re-provoking.
   assert.equal(await publication.url(), DEVICE_URL);
   assert.equal(cam.calls.publish, 1);
+  assert.equal(cam.calls.requestUrl, 1);
 });
 
 test('a camera the vendor app already published keeps its switch, and is never withdrawn', async () => {
@@ -105,8 +112,9 @@ test('a camera the vendor app already published keeps its switch, and is never w
 
 test('the app never writes credentials — the capability has no requireAuth at all', () => {
   const cam = fakeCamera();
-  // A compile-and-shape check: RtspCapability is publish + withdraw only.
-  assert.deepEqual(Object.keys(cam.rtsp).sort(), ['publish', 'withdraw']);
+  // A compile-and-shape check: RtspCapability is publish + withdraw + the read-only URL provoke.
+  // No requireAuth / allowAnonymous — the app never writes credentials, it reads the device's own.
+  assert.deepEqual(Object.keys(cam.rtsp).sort(), ['publish', 'requestUrl', 'withdraw']);
 });
 
 test('a camera we enabled is withdrawn when nobody is watching', async () => {
@@ -160,6 +168,8 @@ test('a publish that never returns is timed out, and the camera we turned on is 
       calls.withdraw += 1;
       published = false;
     },
+    // Never reached: publish hangs, so the provoke that follows it never runs.
+    async requestUrl() {},
   };
   const ck = fakeClock();
   const publication = new RtspPublication({
@@ -212,11 +222,11 @@ test('an address may carry a port, since a user pointing at one may not mean 554
   assert.deepEqual(splitAddress('10.0.0.5:nonsense'), ['10.0.0.5:nonsense', 554]);
 });
 
-test('a camera already publishing is asked for its URL ONCE, not once per readiness poll', async () => {
-  // The read is a P2P command and its crypto is where this app's resident memory comes from. It used to
-  // sit inside the readiness loop, so a camera that reported nothing cost twenty of them per resolve,
-  // per camera, every idle cycle — measured as a steady stream on the Homey Pro 2026 that died on the
-  // memory limit. A camera that was already publishing has already told the station, or never will.
+test('a camera already publishing is provoked once and not re-published', async () => {
+  // A camera the vendor app or a NAS already turned on still reports its URL only when asked to start
+  // (P2P-notify only), so it is provoked like any other — but its persistent publish switch is NOT
+  // re-written, which is what would withdraw a NAS's single-camera publication. The provoke is the one
+  // P2P command; the URL read is cheap state, polled across the warm-up window.
   const cam = fakeCamera(true);
   let reads = 0;
   const { publication } = build(cam, {
@@ -227,8 +237,9 @@ test('a camera already publishing is asked for its URL ONCE, not once per readin
   });
 
   assert.equal(await publication.url(), undefined, 'nothing to serve');
-  assert.equal(reads, 1, `read the device URL ${reads} times; once is the answer`);
   assert.equal(cam.calls.publish, 0, 'a camera already publishing is not re-published');
+  assert.equal(cam.calls.requestUrl, 1, 'but it is provoked once to report its URL');
+  assert.ok(reads > 1, `the cheap state read is polled across the window (${reads}×)`);
 });
 
 test('a camera this app just published is asked a few times, because it may not have told the station yet', async () => {
@@ -283,9 +294,11 @@ test('a camera with no URL is not re-published on every ask — it is answered f
   const readsAfterFirst = reads;
   const publishesAfterFirst = cam.calls.publish;
 
+  const provokesAfterFirst = cam.calls.requestUrl;
   for (let i = 0; i < 5; i++) assert.equal(await publication.url(), undefined);
-  assert.equal(reads, readsAfterFirst, 'no further P2P reads inside the backoff');
+  assert.equal(reads, readsAfterFirst, 'no further state reads inside the backoff');
   assert.equal(cam.calls.publish, publishesAfterFirst, 'and no further publishes');
+  assert.equal(cam.calls.requestUrl, provokesAfterFirst, 'and no further URL provokes — the P2P command');
 
   // Once the backoff is past, the camera is given another chance — it may have come back.
   time.advance(5 * 60_000 + 1);

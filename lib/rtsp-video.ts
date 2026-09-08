@@ -25,6 +25,13 @@ import { withTimeout, type TimeoutClock } from './with-timeout.js';
 export interface RtspCapability {
   publish(): Promise<void>;
   withdraw(): Promise<void>;
+  /**
+   * Ask the device to report its RTSP URL. The URL is P2P-notify only and the publish switch alone
+   * does not elicit it (field-confirmed: the tile stayed dark); this sends the test-stream command,
+   * which starts the stream and makes the station push the URL back as capability state, read via
+   * {@link RtspPublicationOptions.reportedUrl}. Does not touch the publish switch or the credentials.
+   */
+  requestUrl(): Promise<void>;
 }
 
 export interface RtspPublicationOptions {
@@ -38,9 +45,11 @@ export interface RtspPublicationOptions {
   isPublished?: () => boolean | undefined;
   /**
    * The full `rtsp://` URL the device itself reports — host, path, and the credentials it CURRENTLY
-   * enforces (via the SDK's live P2P read, provoked by the publish switch). This is the only correct
-   * credential source: the app reads the device's own pair rather than imposing one, so a NAS/NVR
-   * already consuming the stream is never broken.
+   * enforces. Read as capability STATE now (`dev.rtsp()?.url`), not a P2P command: the station pushes
+   * it in response to {@link RtspCapability.requestUrl}, the SDK decodes it inbound, and this reads the
+   * decoded value. Cheap to poll — it just reads current state — so a URL that lands a moment after the
+   * request is caught by re-reading. This is the only correct credential source: the app reads the
+   * device's own pair rather than imposing one, so a NAS/NVR already consuming the stream is never broken.
    */
   reportedUrl?: () => Promise<string | undefined>;
   /** No request for this long withdraws the publication. Default 5 minutes. */
@@ -84,20 +93,18 @@ const READY_POLL_MS = 750;
 /**
  * How many times the DEVICE-REPORTED URL is read before giving up on this resolve.
  *
- * The readiness window above is polled with `DESCRIBE`, which is a LAN round-trip and genuinely cheap.
- * The reported-URL read is not: it is a P2P command, and P2P crypto runs on libuv's threadpool, which
- * is where this app's resident memory comes from (docs/investigations/malloc-arenas.md). Reading it
- * once per readiness poll — twenty times per resolve, per camera, repeated every idle cycle — was
- * measured as a steady stream of those on a Homey Pro 2026 that then died on the memory limit.
- *
- * So the read is retried only for the reason retrying could help: a camera THIS APP just published has
- * not necessarily told the station its URL yet. A camera that was already publishing has, or does not
- * report one at all, and asking a second time is asking the same question.
+ * The URL arrives ASYNCHRONOUSLY: {@link RtspPublication.provokeUrl} sends the test-stream command
+ * once (that is the one P2P command, and P2P crypto on libuv's threadpool is where this app's resident
+ * memory comes from — docs/investigations/malloc-arenas.md), and the station pushes the URL back a
+ * moment later, decoded into capability state. So the read itself is now CHEAP — it just reads
+ * `dev.rtsp()?.url` — and it is polled a few times to catch a push that lands just after the request,
+ * rather than provoking again on each poll. This applies to a camera the app just published AND one
+ * already publishing: both need the provoke and both see the URL land asynchronously.
  */
-const URL_READ_ATTEMPTS = 3;
+const URL_READ_ATTEMPTS = 4;
 
-/** Spacing between reported-URL reads, when there is more than one. */
-const URL_READ_SPACING_MS = 2_000;
+/** Spacing between reported-URL reads, catching a push that lands shortly after the request. */
+const URL_READ_SPACING_MS = 1_000;
 
 /**
  * How long a camera that produced no URL is left alone before the whole resolve is tried again.
@@ -213,17 +220,23 @@ export class RtspPublication {
       if (this.adoptedUrl && (await this.servesWithOwnCreds(this.adoptedUrl))) return this.adoptedUrl;
       this.adoptedUrl = undefined;
 
-      // Enable the publish switch if it is off — a camera that is not publishing cannot be streamed,
-      // and turning the switch on is what starts it (and, on demand, what makes the station push its
-      // URL). This NEVER writes credentials: a NAS/NVR already consuming this stream keeps its pair.
+      // Enable the publish switch if it is off — a camera that is not publishing cannot be streamed.
+      // This NEVER writes credentials: a NAS/NVR already consuming this stream keeps its pair.
       await this.enable();
 
+      // Provoke the URL. The publish switch alone does NOT make the station report its URL
+      // (field-confirmed: the tile stayed dark); the test-stream command does, and the SDK decodes the
+      // pushed URL into capability state. Sent regardless of who published — a camera the vendor app or
+      // a NAS already turned on still reports its URL only when asked to start. This does not re-write
+      // the switch or the credentials, so a NAS consuming the stream is undisturbed. Bounded like every
+      // other op, so a provoke that never returns cannot stall the resolve and leave the switch on.
+      await this.provokeUrl();
+
       // Read the URL the DEVICE reports — host, path, and the credentials it currently enforces. This
-      // is the only correct source: the app does not impose credentials, it reads the device's own.
-      // Each read is time-bounded so a P2P read that never returns cannot stall the whole resolve
-      // (which would leave the switch on), and there are few of them — see URL_READ_ATTEMPTS.
-      const attempts = this.ownsSwitch ? URL_READ_ATTEMPTS : 1;
-      for (let attempt = 1; attempt <= attempts; attempt++) {
+      // is the only correct source: the app does not impose credentials, it reads the device's own. The
+      // push arrives asynchronously after the provoke, so poll the cheap state read a few times (each is
+      // just `dev.rtsp()?.url` now, not a P2P command) — bounded so nothing can stall the resolve.
+      for (let attempt = 1; attempt <= URL_READ_ATTEMPTS; attempt++) {
         const reported = await this.bounded(
           this.opts.reportedUrl?.() ?? Promise.resolve(undefined),
           'read device URL',
@@ -241,7 +254,7 @@ export class RtspPublication {
           // what is at the other end of it.
           break;
         }
-        if (attempt < attempts) await this.opts.wait(URL_READ_SPACING_MS);
+        if (attempt < URL_READ_ATTEMPTS) await this.opts.wait(URL_READ_SPACING_MS);
       }
 
       // No readable URL — the app will not invent credentials, so there is nothing safe to serve, and
@@ -316,6 +329,23 @@ export class RtspPublication {
       await this.bounded(this.opts.rtsp.publish(), 'publish');
     }
     this.log(this.ownsSwitch ? 'published' : 'already published on the device; reading its URL');
+  }
+
+  /**
+   * Ask the device to report its URL — the provoke the publish switch does not do on its own.
+   *
+   * The URL is P2P-notify only, and a field test showed the switch alone never elicits it (the tile
+   * stayed dark). The test-stream command does: it starts the stream, and the station answers by
+   * pushing the URL, which the SDK decodes into `dev.rtsp()?.url`. Sent once per resolve, bounded like
+   * every other op so a provoke that never returns cannot leave the switch on. Best-effort: a failure
+   * here is not fatal to the resolve — the URL poll that follows simply finds nothing and withdraws.
+   */
+  private async provokeUrl(): Promise<void> {
+    try {
+      await this.bounded(this.opts.rtsp.requestUrl(), 'request URL');
+    } catch (err) {
+      this.log('URL request failed; will poll for a report anyway', err);
+    }
   }
 
   /** Withdraw now. Called on idle, and when the device goes away. */
