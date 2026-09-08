@@ -14,7 +14,7 @@ import { FaceRoster } from './lib/faces.js';
 import { memory, memorySuffix } from './lib/memory.js';
 import { trustedDeviceName } from './lib/identity.js';
 import { fetchRegions } from './lib/region.js';
-import { freshestLanIp } from './lib/lan-ip.js';
+import { reportedRtspUrl } from './lib/rtsp.js';
 
 /**
  * `homey.dashboards` is not in `homey-apps-sdk-v3-types@0.3.12` though it exists at runtime.
@@ -299,29 +299,31 @@ export class EufyApp extends Homey.App {
   }
 
   /**
-   * The serving station's LAN address for a device, for assembling its RTSP URL.
+   * The `rtsp://` URL the DEVICE reports for this camera — host, path, and the credentials it
+   * currently enforces — or `undefined`.
    *
-   * The SDK publishes the stream but does not report where it serves, so the URL is assembled from
-   * this address plus a discovered path (see lib/rtsp.ts). The covering station is resolved first —
-   * an attached camera serves through its HomeBase, whose record carries the LAN IP — then the
-   * freshest private IPv4 in that record is taken. `undefined` when the record carries none, which is
-   * the app's cue to fall back to a user-supplied address or leave the tile without live video.
+   * READ-ONLY, and that is the whole point: an NVR or the vendor app owns the credentials on a camera
+   * it published, so the app reads the pair the device already carries rather than writing its own
+   * over it. The device volunteers the URL in its cloud record; this mines the freshest one, checking
+   * the camera's own record and its covering station's. The credentials regenerate on every publish
+   * toggle, so `rtsp-video.ts` re-verifies whatever this returns before serving it.
    */
-  async lanIpFor(sn: string): Promise<string | undefined> {
+  async reportedRtspUrlFor(sn: string): Promise<string | undefined> {
     const eufy = this.client;
     if (!eufy) return undefined;
     try {
       // deviceState().stationSn is the RESOLVED covering station; the record's own stationSn is often
-      // empty on an attached device, which would resolve it to itself (a battery camera with no IP).
+      // empty on an attached device. The camera's own record is preferred (its URL, its credentials),
+      // then the covering station's as a fallback.
       const servingSn = eufy.deviceState(sn).stationSn || sn;
       const devices = await eufy.getDevices();
       const self = devices.find((d) => d.sn === sn);
-      const serving = devices.find((d) => d.sn === servingSn) ?? self;
-      const ip = serving ? freshestLanIp(serving.raw) : undefined;
-      if (!ip) this.log(`[app] no LAN address in the record for ${sn} (station ${servingSn}); set one in device settings for RTSP`);
-      return ip;
+      const serving = devices.find((d) => d.sn === servingSn);
+      const url = (self && reportedRtspUrl(self.raw)) ?? (serving && reportedRtspUrl(serving.raw)) ?? undefined;
+      this.log(url ? '[rtsp] reported RTSP URL read from the device record' : `[rtsp] no reported RTSP URL in the record for ${sn}`);
+      return url;
     } catch (err) {
-      this.error('[app] could not resolve a LAN address for', sn, err);
+      this.error('[app] could not read a reported RTSP URL for', sn, err);
       return undefined;
     }
   }

@@ -23,11 +23,10 @@ function hang<T>(): Promise<T> {
   return new Promise<T>(() => {});
 }
 
-/** A camera whose publish switch, withdraw and credential write the test can watch. */
+/** A camera whose publish switch the test can watch. */
 function fakeCamera(startPublished = false) {
-  const calls = { publish: 0, withdraw: 0, requireAuth: 0 };
+  const calls = { publish: 0, withdraw: 0 };
   let published = startPublished;
-  let scheme: string | undefined;
   const rtsp: RtspCapability = {
     async publish() {
       calls.publish += 1;
@@ -37,12 +36,8 @@ function fakeCamera(startPublished = false) {
       calls.withdraw += 1;
       published = false;
     },
-    async requireAuth(_username, _password, s) {
-      calls.requireAuth += 1;
-      scheme = s;
-    },
   };
-  return { rtsp, calls, isPublished: () => published, scheme: () => scheme };
+  return { rtsp, calls, isPublished: () => published };
 }
 
 /** A clock the test moves by hand, so an idle window costs no wall time. */
@@ -51,64 +46,54 @@ function clock() {
   return { now: () => t, advance: (ms: number) => (t += ms) };
 }
 
-const CREDS = { username: 'camuser', password: 'campass' };
-const HOST = '10.0.0.5';
-const SERVED = 'rtsp://camuser:campass@10.0.0.5:554/live0';
+const DEVICE_URL = 'rtsp://deviceuser:devicepass@10.0.0.5/live0';
 
 function build(
   cam: ReturnType<typeof fakeCamera>,
   opts: {
-    lanIp?: () => Promise<string | undefined>;
-    path?: () => string | undefined;
-    servedPath?: string | undefined;
+    reportedUrl?: () => Promise<string | undefined>;
+    served?: (host: string, path: string, creds?: { username: string; password: string }) => number | undefined;
     idleMs?: number;
     time?: ReturnType<typeof clock>;
     clock?: TimeoutClock;
-    probe?: (host: string, path: string, o?: { port?: number; credentials?: unknown }) => Promise<number | undefined>;
   } = {},
 ) {
   const time = opts.time ?? clock();
-  const servedPath = 'servedPath' in opts ? opts.servedPath : '/live0';
   const publication = new RtspPublication({
     rtsp: cam.rtsp,
-    credentials: CREDS,
-    lanIp: opts.lanIp ?? (async () => HOST),
-    path: opts.path,
+    reportedUrl: opts.reportedUrl ?? (async () => DEVICE_URL),
     isPublished: () => cam.isPublished(),
     idleMs: opts.idleMs,
     now: time.now,
     wait: async () => {},
     ...(opts.clock ? { clock: opts.clock } : {}),
-    // The camera serves only once published, and only on its one served path — a good stand-in for a
-    // DESCRIBE: 200 when it is up and the path matches, 404 otherwise.
-    probe:
-      opts.probe ??
-      (async (_host, path) => (cam.isPublished() && servedPath !== undefined && path === servedPath ? 200 : 404)),
+    probe: async (host, path, o) =>
+      // The device serves only once RTSP is published, and only its own credentials authenticate.
+      cam.isPublished()
+        ? (opts.served ?? ((_h, p, c) => (p === '/live0' && c?.username === 'deviceuser' ? 200 : 401)))(host, path, o?.credentials)
+        : 404,
   });
   return { publication, time };
 }
 
-test('an off camera is published under the app credentials, and the assembled URL is served', async () => {
+test('an off camera is enabled, and the device-reported URL is served verbatim', async () => {
   const cam = fakeCamera(false);
   const { publication } = build(cam);
 
-  assert.equal(await publication.url(), SERVED, 'rtsp://<creds>@<lan-ip>:554/<discovered path>');
+  assert.equal(await publication.url(), DEVICE_URL, 'the device URL, with the device credentials');
   assert.equal(cam.calls.publish, 1, 'a camera that was off is enabled');
-  assert.equal(cam.calls.requireAuth, 1, 'and the app writes its own credentials');
-  assert.equal(cam.scheme(), 'basic', 'Basic, so the player authenticates from the URL alone');
 
-  // A second viewer reuses the proven endpoint rather than re-publishing.
-  assert.equal(await publication.url(), SERVED);
+  // A second viewer reuses the adopted URL rather than re-enabling.
+  assert.equal(await publication.url(), DEVICE_URL);
   assert.equal(cam.calls.publish, 1);
 });
 
-test('a camera the vendor app already published keeps its switch, but still gets the app credentials', async () => {
+test('a camera the vendor app already published keeps its switch, and is never withdrawn', async () => {
   const cam = fakeCamera(true);
   const { publication, time } = build(cam, { idleMs: 3000 });
 
-  assert.equal(await publication.url(), SERVED);
+  assert.equal(await publication.url(), DEVICE_URL);
   assert.equal(cam.calls.publish, 0, 'a running switch is not re-written');
-  assert.equal(cam.calls.requireAuth, 1, 'but the app writes its own credentials so it knows the pair');
 
   // Idle: a switch we did not turn on is not ours to turn off.
   time.advance(4000);
@@ -118,11 +103,10 @@ test('a camera the vendor app already published keeps its switch, but still gets
   assert.equal(cam.calls.withdraw, 0);
 });
 
-test('the URL carries the app-owned credentials, so the player needs nothing else', async () => {
-  const cam = fakeCamera(false);
-  const { publication } = build(cam);
-  const url = await publication.url();
-  assert.ok(url?.startsWith('rtsp://camuser:campass@'), `credentials are embedded: ${url}`);
+test('the app never writes credentials — the capability has no requireAuth at all', () => {
+  const cam = fakeCamera();
+  // A compile-and-shape check: RtspCapability is publish + withdraw only.
+  assert.deepEqual(Object.keys(cam.rtsp).sort(), ['publish', 'withdraw']);
 });
 
 test('a camera we enabled is withdrawn when nobody is watching', async () => {
@@ -142,43 +126,19 @@ test('two viewers opening at once enable the camera once', async () => {
   const cam = fakeCamera(false);
   const { publication } = build(cam);
   const urls = await Promise.all([publication.url(), publication.url(), publication.url()]);
-  assert.deepEqual(new Set(urls), new Set([SERVED]));
+  assert.deepEqual(new Set(urls), new Set([DEVICE_URL]));
   assert.equal(cam.calls.publish, 1);
 });
 
-test('no LAN address means no RTSP, and a camera we enabled to try is withdrawn again', async () => {
+test('no readable device URL means no RTSP, and a camera we enabled is withdrawn again', async () => {
   const cam = fakeCamera(false);
-  const { publication } = build(cam, { lanIp: async () => undefined });
+  const { publication } = build(cam, { reportedUrl: async () => undefined });
 
-  assert.equal(await publication.url(), undefined, 'no address to build a URL from → no live video');
-  assert.equal(cam.calls.withdraw, 1, 'and the switch we turned on trying is turned back off');
+  assert.equal(await publication.url(), undefined, 'nothing to serve → no live video');
+  // We enabled it to try; with no URL to build, we withdraw what we turned on.
+  assert.equal(cam.calls.publish, 1);
+  assert.equal(cam.calls.withdraw, 1);
   assert.equal(publication.isPublished, false);
-});
-
-test('no served path means no RTSP, and the camera is withdrawn', async () => {
-  const cam = fakeCamera(false);
-  // Publishes, but nothing answers a DESCRIBE on any candidate path.
-  const { publication } = build(cam, { servedPath: undefined });
-
-  assert.equal(await publication.url(), undefined);
-  assert.equal(cam.calls.publish, 1, 'we enabled it to probe');
-  assert.equal(cam.calls.withdraw, 1, 'and turned it back off when nothing served');
-  assert.equal(publication.isPublished, false);
-});
-
-test('a user-supplied path is the only candidate tried, and is still confirmed', async () => {
-  const cam = fakeCamera(false);
-  const tried: string[] = [];
-  const { publication } = build(cam, {
-    path: () => '/custom',
-    probe: async (_host, path) => {
-      tried.push(path);
-      return cam.isPublished() && path === '/custom' ? 200 : 404;
-    },
-  });
-
-  assert.equal(await publication.url(), 'rtsp://camuser:campass@10.0.0.5:554/custom');
-  assert.ok(tried.every((p) => p === '/custom'), `only the supplied path was probed: ${[...new Set(tried)].join(', ')}`);
 });
 
 /** Let all pending microtasks drain, so a suspended resolve() has reached its next op bound. */
@@ -186,8 +146,9 @@ const flush = (): Promise<void> => new Promise((r) => setTimeout(r, 0));
 
 test('a publish that never returns is timed out, and the camera we turned on is withdrawn', async () => {
   // The overnight battery-drain bug: the device turns RTSP on, but the P2P publish command never
-  // resolves. The switch is claimed up front and the op is bounded, so it is withdrawn regardless.
-  const calls = { publish: 0, withdraw: 0, requireAuth: 0 };
+  // resolves. The old code set `published`/`ownsSwitch` only after that await, so nothing ever
+  // withdrew — the camera encoded all night. Now the switch is claimed up front and the op is bounded.
+  const calls = { publish: 0, withdraw: 0 };
   let published = false;
   const rtsp: RtspCapability = {
     publish() {
@@ -199,15 +160,11 @@ test('a publish that never returns is timed out, and the camera we turned on is 
       calls.withdraw += 1;
       published = false;
     },
-    async requireAuth() {
-      calls.requireAuth += 1;
-    },
   };
   const ck = fakeClock();
   const publication = new RtspPublication({
     rtsp,
-    credentials: CREDS,
-    lanIp: async () => HOST,
+    reportedUrl: async () => DEVICE_URL,
     isPublished: () => published,
     now: () => 1000,
     wait: async () => {},
@@ -224,22 +181,28 @@ test('a publish that never returns is timed out, and the camera we turned on is 
   assert.equal(publication.isPublished, false);
 });
 
-test('a camera with no URL is not re-published on every ask — it is answered from memory', async () => {
-  // Homey asks for a URL far more often than a camera changes its mind about having one. Every ask
-  // that got through ran a publish plus path discovery; the backoff answers "still no" for free.
+test('a device-URL read that never returns is timed out, and the camera is withdrawn', async () => {
+  // The other hang point: the switch goes on, but the live P2P URL read never comes back. Same rule —
+  // the read is bounded, and a camera we enabled to try is turned off again rather than left encoding.
   const cam = fakeCamera(false);
-  const { publication, time } = build(cam, { servedPath: undefined });
+  const ck = fakeClock();
+  const { publication } = build(cam, { reportedUrl: () => hang(), clock: ck });
 
-  assert.equal(await publication.url(), undefined);
-  const publishesAfterFirst = cam.calls.publish;
+  const urlPromise = publication.url();
+  await flush();
+  ck.fire(); // the URL-read bound elapses
+  assert.equal(await urlPromise, undefined);
+  assert.equal(cam.calls.publish, 1, 'we enabled it to try');
+  assert.equal(cam.calls.withdraw, 1, 'a read that hangs still leaves the camera off');
+  assert.equal(publication.isPublished, false);
+});
 
-  for (let i = 0; i < 5; i++) assert.equal(await publication.url(), undefined);
-  assert.equal(cam.calls.publish, publishesAfterFirst, 'no further publishes inside the backoff');
+test('a reported URL whose credentials do not authenticate is not served', async () => {
+  const cam = fakeCamera(true);
+  // The record handed a stale pair; the device enforces a different one, so the DESCRIBE 401s.
+  const { publication } = build(cam, { reportedUrl: async () => 'rtsp://stale:stale@10.0.0.5/live0' });
 
-  // Once the backoff is past, the camera is given another chance — it may have come back.
-  time.advance(5 * 60_000 + 1);
-  await publication.url();
-  assert.ok(cam.calls.publish > publishesAfterFirst, 'the camera is tried again once the backoff has passed');
+  assert.equal(await publication.url(), undefined, 'a URL that will not authenticate must not reach the player');
 });
 
 test('an address may carry a port, since a user pointing at one may not mean 554', () => {
@@ -247,4 +210,98 @@ test('an address may carry a port, since a user pointing at one may not mean 554
   assert.deepEqual(splitAddress('10.0.0.5:8554'), ['10.0.0.5', 8554]);
   assert.deepEqual(splitAddress('10.0.0.5:'), ['10.0.0.5:', 554]);
   assert.deepEqual(splitAddress('10.0.0.5:nonsense'), ['10.0.0.5:nonsense', 554]);
+});
+
+test('a camera already publishing is asked for its URL ONCE, not once per readiness poll', async () => {
+  // The read is a P2P command and its crypto is where this app's resident memory comes from. It used to
+  // sit inside the readiness loop, so a camera that reported nothing cost twenty of them per resolve,
+  // per camera, every idle cycle — measured as a steady stream on the Homey Pro 2026 that died on the
+  // memory limit. A camera that was already publishing has already told the station, or never will.
+  const cam = fakeCamera(true);
+  let reads = 0;
+  const { publication } = build(cam, {
+    reportedUrl: async () => {
+      reads += 1;
+      return undefined;
+    },
+  });
+
+  assert.equal(await publication.url(), undefined, 'nothing to serve');
+  assert.equal(reads, 1, `read the device URL ${reads} times; once is the answer`);
+  assert.equal(cam.calls.publish, 0, 'a camera already publishing is not re-published');
+});
+
+test('a camera this app just published is asked a few times, because it may not have told the station yet', async () => {
+  const cam = fakeCamera(false);
+  let reads = 0;
+  const { publication } = build(cam, {
+    reportedUrl: async () => {
+      reads += 1;
+      return reads < 3 ? undefined : DEVICE_URL;
+    },
+  });
+
+  assert.equal(await publication.url(), DEVICE_URL, 'the URL that arrived on the third read');
+  assert.equal(reads, 3);
+});
+
+test('the readiness wait happens on the LAN probe, not by re-reading over P2P', async () => {
+  // A freshly published camera answers 404 until its server is up. Absorbing that by asking the station
+  // for the URL again is what made the wait expensive; the DESCRIBE is one LAN round-trip.
+  const cam = fakeCamera(false);
+  let reads = 0;
+  let probes = 0;
+  const { publication } = build(cam, {
+    reportedUrl: async () => {
+      reads += 1;
+      return DEVICE_URL;
+    },
+    served: () => {
+      probes += 1;
+      return probes < 5 ? 404 : 200;
+    },
+  });
+
+  assert.equal(await publication.url(), DEVICE_URL);
+  assert.equal(reads, 1, 'one read, however long the server takes to come up');
+  assert.equal(probes, 5, 'the wait was spent on the cheap probe');
+});
+
+test('a camera with no URL is not re-published on every ask — it is answered from memory', async () => {
+  // Homey asks for a URL far more often than a camera changes its mind about having one. Every ask that
+  // got through ran a publish plus a P2P read, which is the cadence the crash log showed.
+  const cam = fakeCamera(false);
+  let reads = 0;
+  const { publication, time } = build(cam, {
+    reportedUrl: async () => {
+      reads += 1;
+      return undefined;
+    },
+  });
+
+  assert.equal(await publication.url(), undefined);
+  const readsAfterFirst = reads;
+  const publishesAfterFirst = cam.calls.publish;
+
+  for (let i = 0; i < 5; i++) assert.equal(await publication.url(), undefined);
+  assert.equal(reads, readsAfterFirst, 'no further P2P reads inside the backoff');
+  assert.equal(cam.calls.publish, publishesAfterFirst, 'and no further publishes');
+
+  // Once the backoff is past, the camera is given another chance — it may have come back.
+  time.advance(5 * 60_000 + 1);
+  assert.equal(await publication.url(), undefined);
+  assert.ok(reads > readsAfterFirst, 'the camera is asked again once the backoff has passed');
+});
+
+test('a camera that starts reporting a URL clears the backoff', async () => {
+  const cam = fakeCamera(false);
+  let reported: string | undefined;
+  const { publication, time } = build(cam, { reportedUrl: async () => reported });
+
+  assert.equal(await publication.url(), undefined);
+  reported = DEVICE_URL;
+  time.advance(5 * 60_000 + 1);
+  assert.equal(await publication.url(), DEVICE_URL);
+  // And the next ask is served from the adopted URL rather than waiting out a stale backoff.
+  assert.equal(await publication.url(), DEVICE_URL);
 });

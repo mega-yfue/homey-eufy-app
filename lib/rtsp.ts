@@ -303,3 +303,31 @@ export function rtspUrl(
 export function redactUrl(url: string): string {
   return url.replace(/\/\/[^@/]*@/, '//***@');
 }
+
+/**
+ * The RTSP URL a device reports in its cloud record — host, path, AND the credentials it enforces
+ * right now — or `undefined`.
+ *
+ * This is the ONLY non-destructive source for a camera someone else (an NVR, the vendor app) already
+ * publishes: the app reads the pair the device already carries rather than writing its own over it. The
+ * device volunteers the URL in a param value; the freshest one wins, since the embedded credentials
+ * regenerate whenever publication is toggled and a stale copy serves the previous pair.
+ */
+export function reportedRtspUrl(raw: unknown): string | undefined {
+  const rec = raw as
+    | {
+        params?: Array<{ param_value?: unknown; update_time?: unknown }> | Record<number | string, string>;
+        paramUpdatedAt?: Record<number | string, number>;
+      }
+    | undefined;
+  const entries: Array<{ value: unknown; ts: number }> = Array.isArray(rec?.params)
+    ? rec.params.map((p) => ({ value: p?.param_value, ts: typeof p?.update_time === 'number' ? p.update_time : 0 }))
+    : Object.entries(rec?.params ?? {}).map(([id, value]) => ({ value, ts: rec?.paramUpdatedAt?.[id] ?? 0 }));
+  let best: { url: string; ts: number } | undefined;
+  for (const { value, ts } of entries) {
+    if (typeof value !== 'string' || !value.includes('rtsp://')) continue;
+    const m = /rtsp:\/\/[^\s"'\\,}]+/.exec(value);
+    if (m && (!best || ts > best.ts)) best = { url: m[0], ts };
+  }
+  return best?.url;
+}
