@@ -28,6 +28,10 @@ enough: it crashes at idle, and an in-process snapshot decode (46 MB floor) does
 **This barrel is the single largest controllable block in that budget.** Taking it from 37 MB to, say,
 12 MB would put the app at ~100 MB idle and change both of those outcomes.
 
+> **Update (2026-09-08): it is now +25 MB, measured, and a route to +13 is costed.** See *Measured per
+> module* below. The `37` above was measured against an older SDK build and reproduces as `33` on the
+> current one; the work took that to 25.
+
 ## Why the barrel is that big
 
 `index.ts` re-exports everything: every capability module, the full param dictionary, the push
@@ -35,15 +39,82 @@ protobuf stack, the Tuya router, the WebRTC signaling primitives, the vacuum sce
 catalogues. A consumer that wants `EufyMega` and three helpers evaluates all of it at import time —
 there is no smaller door.
 
-## What would help, in order of value per effort
+## Measured per module (2026-09-08) — the guesses below were wrong
 
-1. **Lazy corners inside the SDK.** The Tuya router, the vacuum catalogues and the push protobuf
-   tables are only needed when a matching device exists on the account; `await import()` at first
-   use would take them out of every camera-only install's baseline. No API change.
-2. **A slim entry** (`@mega-yfue/eufy-sdk/client`) exporting `EufyMega` and the types, for consumers
-   that never touch the model internals. Additive; the barrel stays.
-3. **Measure per-module first** — `node --experimental-import-meta-resolve` or simply statm deltas
-   per sub-import — so effort goes at the actual heavy modules rather than the guessed ones.
+**One fresh Node process per import**, RSS from `/proc/self/statm` — a `node -e` that reads statm
+either side of a dynamic import, run once per module. A single process importing several modules in
+sequence gives meaningless per-module deltas: the second import inherits the first's heap, interned
+strings and warmed allocator. RSS rather than `heapUsed`, because what a memory-limited host kills a
+process for is resident pages and `heapUsed` sees none of them.
+
+> The script that produced this table is not in the SDK — tooling belongs in the workshop, not the
+> library. Reproduce it with the one-liner above, or keep a copy in `mega_preview`.
+
+| Import | Delta over a 46 MB bare node |
+| --- | --- |
+| `mqtt` alone | +19 MB |
+| `protobufjs` alone | +10 MB |
+| `werift` alone | +35 MB — **already lazy**, and the barrel number proves it |
+| `jpeg-js` alone | +1 MB |
+| the barrel, before this work | **+33 MB** |
+| the barrel, after | **+25 MB** |
+
+**The guesses in the previous version of this section were all cheap.** `model/param-dictionary` is
++1 MB, `capabilities/vacuum-clean` +2 MB, the Tuya router negligible. Guessing cost from source size
+does not work: 4.5 MB of emitted JS becomes ~25 MB resident, and the ratio is not uniform.
+
+### What was done
+
+**`mqtt` and `protobufjs` now load on first use** (`eufy-sdk`, `transport/mqtt/engine.ts` and
+`transport/protobuf.ts`). mqtt's two call sites already returned promises, so an `await import()` moved
+inside them and no contract changed. protobufjs needed a different mechanism and the reason is worth
+knowing: **its call sites are synchronous** — a wire parser driven by socket data, a data-point decoder
+called from a message handler — so an async loader would have meant either making those paths async or
+enforcing a load-first rule by throwing at runtime. `createRequire` defers the cost with neither. The
+push subtree was also parsing its `.proto` documents at module scope; those parse once, on first use.
+
+Barrel **+33 → +25**, transport +27 → +17, client +36 → +24.
+
+> A dependency's standalone cost is not its marginal one. mqtt measures +19 alone but removing it took
+> 5 off the barrel, because most of what it loads something else loads too. Only the barrel number is
+> the number.
+
+### Where the remaining 25 MB is
+
+| | |
+| --- | --- |
+| `model/capabilities` (32 modules, 1.3 MB) | **+12 MB** |
+| `transport/p2p/command-router` and what it pulls | **+12 MB** |
+| everything else, overlapping | the rest |
+
+Neither is a dependency — it is the SDK's own code being parsed and compiled. Capability *detection*
+needs every module (you cannot know which apply until each has been asked), so a lazy registry would
+mean splitting all 32 into a light descriptor and a heavy body: a real refactor, not a corner.
+
+### The one big lever left, measured
+
+Bundling `dist` into a single ESM file with esbuild:
+
+| Shape | Barrel cost | File size |
+| --- | --- | --- |
+| today: ~200 modules | +25 MB | 4.5 MB |
+| bundled | **+15 MB** | 1.1 MB |
+| bundled + minified | **+13 MB** | 0.5 MB |
+
+Another **10–12 MB**, which is larger than the lazy-loading win — ~200 module records, source maps and
+compilation units collapse into one. Total would be +33 → +13, and the consumer that prompted this
+would idle near 105 MB instead of 125.
+
+It is a **packaging** change rather than an internal one, which is why it is written down here rather
+than done. In its favour: the package has exactly one entry point (`exports` has no subpaths), so
+there is no way for a consumer to load two copies and get two sets of the module-level caches this
+work just introduced. Against it: bundled stack traces (source maps mitigate), and a build step
+between `tsc` and `dist`. Declarations are untouched, so `guard:seal` is unaffected.
+
+### Still open, and additive
+
+**A slim entry** (`@mega-yfue/eufy-sdk/client`) is now known to be worth ~1 MB — `client` costs +24
+against the barrel's +25. Not worth doing.
 
 ## Rules that apply
 
