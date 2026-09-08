@@ -219,7 +219,8 @@ manufactured itself.
 ### Where it stands: acknowledged, and then nothing
 
 6249 is accepted, instantly, cold, on 1350 — and **nothing follows on the wire at all.** No image, no
-1308, no notify, no second frame. Two ways that can be true, and the probe tests both:
+1308, no notify, no second frame. Three ways that can be true, and the probe tests all three — the
+first is now answered, and the answer is no:
 
 1. **The command wants arguments the empty payload does not carry.** The inner payload was hardcoded
    `{}` until `p2pQuery` grew `opts.payload`. A station ACKs a well-formed envelope carrying an id it
@@ -242,16 +243,40 @@ manufactured itself.
    first as the control, so a run where every candidate behaves exactly like `{}` reads as "measured
    nothing" rather than as an answer.
 
-2. **The still goes to the cloud and never crosses P2P.** This is what an ACK-then-silence looks like
+   **It came back flat (2026-09-08).** All five drew the same instant `result 0` — `+9`, `+17`, `+14`,
+   `+12 ms` — and the same nothing afterwards, with the cloud record unmoved every time.
+
+   That is a null result on the payload, and it narrows what the ACK means. **The station does not
+   inspect the payload before answering `0`**, so that `0` is "a well-formed 1350 carrying an id I know
+   arrived", not "I will take a picture". The id being known still stands — 6453 and 1028 on the same
+   wrapper, same session, answer `-108` — but *accepted* has to be read narrowly from here, and
+   guessing further field names is not a plan.
+
+2. **It is stored on the station, and nothing announces it.** The one place neither the wire window nor
+   the cloud record can see is the station's own database — the tables `P2PSession.queryDatabase`
+   reads over P2P, the same path the face roster uses. `history_record_info` is where a stored still
+   would appear, and a row with a file path is one `requestImage` away from a JPEG.
+
+   ```
+   node scripts/control/cmd-snapshot-probe.mjs <sn> --send --cmd 6249 --db
+   ```
+
+   Reads the table either side of every send and reports rows that were not there before. `--db-table`
+   tries another name; the table list in `p2p-session.ts` names `familiar_faces`, `person_basic_info`,
+   `event_person_list` and `history_record_info`.
+
+3. **The still goes to the cloud and never crosses P2P.** This is what an ACK-then-silence looks like
    from the wire, and it fits the vendor app: a phone that can already decode the live stream in
    hardware has no reason to want a JPEG pushed over P2P, but an app that shows a *thumbnail* in an
    event list does want one uploaded. `getDevices()` re-queries the gateway on every call, so the probe
    now diffs the device's cloud record either side of every send and prints what changed. On by default
    with `--send`; `--no-cloud` turns it off.
 
-Run `npm run sdk:build` first — both need the SDK change. If a cloud field does move, the still is
-fetchable over HTTPS and the P2P question is finished. If neither moves anything, the remaining lead is
-`6247 APP_CMD_GET_OOV_PIC`, the id sitting two below this one in the app's own enum.
+Run `npm run sdk:build` first — the payload and table options need the SDK change. Hypothesis 1 is
+closed: the sweep was flat. If a cloud field moves, the still is fetchable over HTTPS and the P2P
+question is finished; if a station row appears, `requestImage` fetches it. If neither moves anything,
+the remaining lead is `6247 APP_CMD_GET_OOV_PIC` — a picture-getter sitting two ids below this one in
+the app's own enum, and untested.
 
 ### Two things worth keeping, neither about 1028
 
