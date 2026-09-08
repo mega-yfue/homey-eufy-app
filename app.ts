@@ -312,15 +312,23 @@ export class EufyApp extends Homey.App {
     const eufy = this.client;
     if (!eufy) return undefined;
     try {
-      // deviceState().stationSn is the RESOLVED covering station; the record's own stationSn is often
-      // empty on an attached device. The camera's own record is preferred (its URL, its credentials),
-      // then the covering station's as a fallback.
+      // The live P2P read is the primary source: it provokes the station (publish switch + test-stream,
+      // never the credentials) and returns the URL the station pushes back, with the pair it enforces
+      // right now. It writes nothing a NAS/NVR cares about, so an already-published stream is undisturbed.
+      const live = await eufy.reportedRtspUrl(sn);
+      if (live) {
+        this.log('[rtsp] reported RTSP URL read over P2P');
+        return live;
+      }
+      // Fallback: mine the cloud record. deviceState().stationSn is the RESOLVED covering station; the
+      // record's own stationSn is often empty on an attached device. The camera's own record is
+      // preferred (its URL, its credentials), then the covering station's.
       const servingSn = eufy.deviceState(sn).stationSn || sn;
       const devices = await eufy.getDevices();
       const self = devices.find((d) => d.sn === sn);
       const serving = devices.find((d) => d.sn === servingSn);
       const url = (self && reportedRtspUrl(self.raw)) ?? (serving && reportedRtspUrl(serving.raw)) ?? undefined;
-      this.log(url ? '[rtsp] reported RTSP URL read from the device record' : `[rtsp] no reported RTSP URL in the record for ${sn}`);
+      this.log(url ? '[rtsp] reported RTSP URL read from the device record' : `[rtsp] no reported RTSP URL (no P2P push, no record) for ${sn}`);
       return url;
     } catch (err) {
       this.error('[app] could not read a reported RTSP URL for', sn, err);
