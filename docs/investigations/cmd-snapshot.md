@@ -394,10 +394,10 @@ is not supported by anything measured here, and the app's memory problem does no
 waiting at the end of it.
 
 **A different answer turned up after this closed and did not survive either.** Homey Pro runs
-**go2rtc**, which has a still-frame endpoint — but an app cannot reach it, deliberately: no TCP
-listener, an API socket placed outside every app chroot, and an allow-list that excludes the endpoint.
-See [go2rtc-frame.md](./go2rtc-frame.md). Recorded because it is the obvious next idea and worth
-someone finding the answer instead of repeating the work.
+**go2rtc**, whose API an app *can* reach — it lists our stream by name — but `/api/frame.jpeg` answers
+`500 exec: "ffmpeg"`: rendering a still shells out through the `exec` module Homey deliberately
+excludes. See [go2rtc-frame.md](./go2rtc-frame.md). Recorded because it is the obvious next idea and
+worth someone finding the measurement instead of repeating the work.
 
 **Where the effort should otherwise go** is the cost of the path that does work: the ~24 MB arena block
 charged by opening a live stream (`malloc-arenas.md`), the decoder floor, and the 37 MB SDK barrel

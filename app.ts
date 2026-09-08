@@ -12,6 +12,7 @@ import { Session, AuthState, type SessionHost } from './lib/session.js';
 import { Registry } from './lib/registry.js';
 import { FaceRoster } from './lib/faces.js';
 import { memory, memorySuffix } from './lib/memory.js';
+import { probeGo2rtc } from './lib/go2rtc.js';
 import { trustedDeviceName } from './lib/identity.js';
 import { fetchRegions } from './lib/region.js';
 
@@ -85,6 +86,18 @@ export class EufyApp extends Homey.App {
 
     this.cacheCountryList().catch((err: unknown) => this.error('[app] country list', err));
     this.registerWidgets();
+    // Off unless someone turns it on, because it reaches an undocumented internal — see lib/go2rtc.ts.
+    // An env var could not gate this: Homey's env.json never reaches process.env (the tripwire below
+    // has been printing "unset" since it was added), so a settings key is the only switch available.
+    if (this.homey.settings.get('go2rtcProbe')) {
+      probeGo2rtc(this).catch((err: unknown) => this.error('[go2rtc] probe', err));
+    }
+    // Off unless someone turns it on, because it reaches an undocumented internal — see lib/go2rtc.ts.
+    // An env var could not gate this: Homey's env.json never reaches process.env (the tripwire below
+    // has been printing "unset" since it was added), so a settings key is the only switch available.
+    if (this.homey.settings.get('go2rtcProbe')) {
+      probeGo2rtc(this).catch((err: unknown) => this.error('[go2rtc] probe', err));
+    }
     // The zero point. Every later reading is only meaningful against what the app costs before a
     // camera has streamed anything.
     // Tripwire for docs/investigations/malloc-arenas.md: prints "unset" today because Homey's

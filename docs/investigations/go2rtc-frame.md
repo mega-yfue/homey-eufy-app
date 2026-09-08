@@ -1,9 +1,10 @@
 # Homey runs go2rtc. Can an app ask it for a still?
 
-**Status:** **closed, negative, and deliberately so.** Homey's go2rtc config has been read. The API is
-reachable only on a Unix socket placed outside every app chroot, and its exposed paths are an
-allow-list that does not include the frame endpoint. An app cannot reach it, by design, and Athom's
-own comments say that is the intent. No probe ships — there is nothing left for one to measure.
+**Status:** **closed, negative — but not for the reason this brief first gave.** The API *is* reachable
+from inside an app on a Homey Pro, and it does name our stream. What refuses is the frame endpoint
+itself: rendering a still needs go2rtc's `exec` module to run ffmpeg, and Homey keeps `exec` out
+deliberately. Measured, not inferred. The probe ships (off by default) because it is what produced
+that answer.
 
 **Where the work would land:** this repo. Nothing in the SDK is involved — this is a Homey-side path.
 
@@ -26,7 +27,7 @@ So: go2rtc runs on the device, as its own uid, configured from a file in `/run`.
 **go2rtc exposes a still-frame endpoint** — `GET /api/frame.jpeg?src=<stream>` — alongside
 `/api/streams`. That is the whole reason this brief exists.
 
-## The config settles it (2026-09-08)
+## The config, and why it did not settle it (2026-09-08)
 
 `ss` on a rooted Homey Pro showed go2rtc holding **8554** (its RTSP server, loopback) and **8555**
 (WebRTC over TCP) and nothing else. `/run/go2rtc/go2rtc.yaml` then explained why, in Athom's own words:
@@ -43,19 +44,40 @@ api:
   allow_paths: [/api, /api/streams, /api/webrtc]
 ```
 
-**Three independent locks, any one of which closes this:**
+That config says the API has no TCP listener, sits on a Unix socket outside every app chroot, and
+exposes an allow-list of three paths that does not include the frame endpoint. **An earlier revision
+of this brief concluded from that alone that an app cannot reach the API at all. That was wrong, and
+the measurement below is what caught it** — the yaml above was reported as coming from *Homey Docker*,
+and it is evidently not the configuration a Homey Pro runs.
 
-1. **No TCP listener.** `listen: ""` — there is no port to connect to, which is what the `ss` output
-   was showing.
-2. **The Unix socket is outside every app chroot.** So it cannot be reached as a file either, and the
-   comment says that placement is the point. Apps run chrooted as UID/GID 2000; go2rtc runs as 2001.
-3. **`allow_paths` does not include the frame endpoint.** Even with socket access, only `/api`,
-   `/api/streams` and `/api/webrtc` are served. `/api/frame.jpeg` is not among them.
+## What actually happens, measured from inside an app (2026-09-08)
 
-This is not an oversight anyone might reverse by accident. The neighbouring comment — that keeping
-`exec` out of `app.modules` is what stops an app-supplied `exec:` source URL running through the
-allowed `/api/streams` endpoint — shows the app boundary here has been threat-modelled deliberately.
-A firmware that opened the API to apps would be reversing a security decision, not fixing an omission.
+`lib/go2rtc.ts` on a Homey Pro, against `http://127.0.0.1:1984`:
+
+```
+GET /api/streams                 200 application/json  147B
+  {"video_<uuid>":{"producers":[{"url":"rtsp://<redacted>@<cam-lan-ip>/live0"}],"consumers":[]}}
+GET /api/frame.jpeg?src=video_<uuid>   500 text/plain  51B
+  exec: "ffmpeg": …
+```
+
+So, one at a time:
+
+| Question | Answer |
+| --- | --- |
+| Is the API reachable from an app sandbox? | **Yes** — 200 over TCP on 1984 |
+| Does our registered stream appear under a usable name? | **Yes** — `video_<uuid>`, with our RTSP URL as its producer |
+| Does the frame endpoint work? | **No** — `500 exec: "ffmpeg"` |
+
+**The blocker is `exec`, and that part of the lock-down is real.** go2rtc renders a still by shelling
+out to ffmpeg through its `exec` module. Homey's config keeps `exec` out of `app.modules`, and the
+comment beside it says exactly why: it is what stops an app-supplied `exec:` source URL running
+commands. A reachable API does not get you past that, because the still needs the module the
+lock-down removes.
+
+Which also means **the same argument disposes of the other still-shaped endpoints**. MJPEG from an
+H.264 or H.265 source is a transcode, and a transcode is ffmpeg, and ffmpeg is `exec`. There is no
+"try `/api/stream.mjpeg` instead" hiding here.
 
 ### A correction to this brief's own earlier reading
 
@@ -95,33 +117,35 @@ module, no decoder floor, no arena block, no live pull of our own. It would make
 `in-process-decoders` chain optional rather than load-bearing, and it would work for exactly the
 cameras that have no snapshot today (H.264 Main/High).
 
-## What is left of the three unknowns
+## The probe stays
 
-1. **Is the API reachable from inside an app sandbox?** **No, by design** — no TCP listener, and a
-   Unix socket placed outside every app chroot.
-2. **Does a stream this app registers appear under a usable name?** Unanswerable and unnecessary;
-   `/api/streams` is allow-listed but unreachable, and the frame endpoint is not allow-listed at all.
-3. **Is a stream even registered when nobody is watching?** Moot, but worth keeping on the record: it
-   would have bitten regardless. go2rtc has the source only while the camera is publishing, and a eufy
-   station serves ONE attached camera at a time — the constraint `setupRtspVideo` already works
-   around. Even a working frame endpoint would have inherited it.
+An earlier revision deleted `lib/go2rtc.ts` on the reasoning that it "can never answer". It answered.
+Restored, still off unless the `go2rtcProbe` app setting is set, still read-only.
 
-## No probe ships
+It earns its place twice over now: it is what caught this brief inferring the wrong conclusion from a
+config that turned out not to be the one running, and it is what would notice if either half of the
+current answer ever changed — the API closing, or `exec` being enabled.
 
-An earlier revision of this work added `lib/go2rtc.ts` — a read-only GET behind a setting — to measure
-unknown 1 from inside the app. It is deleted. The config answers the question better than the probe
-could: a refusal from inside the sandbox cannot distinguish "blocked here" from "nothing listening
-anywhere", and the yaml says both, plus a third lock the probe would never have seen.
+## What would have to change for this to reopen
 
-Keeping it would have meant shipping diagnostic code in a consumer app to re-ask a question with a
-documented answer. If a firmware ever opens the API to apps, that is a deliberate reversal of a
-security boundary and will be announced; re-adding twenty lines then is cheaper than carrying them
-now.
+Athom enabling the `exec` module. That is not an omission to be fixed: the config comment shows it was
+excluded precisely so an app cannot cause command execution through the allowed `/api/streams`
+endpoint. Enabling it would reverse a security decision, and it would not be done for us.
+
+So this is closed, and the closing evidence is a 500 rather than an argument.
 
 **This app is not exposed to the reported regression.** It registers with `createVideoRTSP()`
 (`lib/camera-device.ts`), not `createVideoOther()`, so `disableWebRTCProxy` is not a parameter it
 passes. If users on 13.5.1-rc.3 report web playback failing while mobile works, that is the firmware
 bug and not this app.
+
+**The probe now redacts what it prints, and the first run is why.** `/api/streams` returns each
+stream's producer URL, and for a stream this app registered that is the camera's RTSP URL **with its
+username and password in it**. Truncating to 300 characters is not redaction — the credentials are at
+the front, and the first run of this printed a working set into a log that was then pasted elsewhere.
+Every `//user:pass@` in the body is stripped now, not just the first, since a listing can name several
+streams; a test asserts it. Anyone who ran the earlier version should treat those camera credentials
+as disclosed and rotate them.
 
 ## Rules that apply
 
