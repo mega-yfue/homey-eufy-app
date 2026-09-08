@@ -3,7 +3,10 @@
 **Where the work lands:** [`eufy-sdk`](https://github.com/mega-yfue/eufy-sdk). Nothing in this repo
 changes until the SDK exposes something; this file is here because the context is here.
 
-**Status:** **1028 is dead; `6249` is known to the station but produces no file.** 1028 is answered `-108` in every
+**Status:** **effectively closed, and negative.** 1028 is dead; `6249` is known to the station but
+produces nothing observable — no file on the wire, in its event table or in the cloud, and no change
+to the stream. Two single-run leads remain (`6247`, and 6249 against a camera not already at its
+maximum resolution); after those, the premise of this brief should be treated as unsupported. 1028 is answered `-108` in every
 configuration reachable from this SDK, and the reason turned up in the app rather than on the wire — its
 own command enum has no 1028 in it. The same enum names 6249, and the station **knows it** — `result 0`
 in tens of milliseconds, against `-108` seconds later for every id it does not know. But no file
@@ -318,13 +321,43 @@ window against the baseline the stream opened with, and flags a size that was no
 node scripts/control/cmd-snapshot-probe.mjs <sn> --send --live --cmd 6249
 ```
 
-**If that is what it is, this brief's premise fails.** A camera-side JPEG does not exist on this
+**It did not happen (2026-09-08).** Stream open at `1920x1080 h264`; every attempt window — 270, 420
+and 141 frames, 9/14/5 keyframes — reported the same `1920x1080 h264`, and no geometry appeared that
+was not in the baseline. 6249 does not change the stream.
+
+**That test is weaker than it looks, though, and the weakness is the camera.** This one streams
+1080p, which may already be its maximum — a command asking for a higher-resolution frame would have
+nothing to raise, and would look exactly like this. The run discriminates only on a camera streaming
+*below* its sensor's best. Until one of those is tried, "6249 raises the stream" is unproven rather
+than refuted.
+
+(The `6246` notify showed up again at `+6532 ms`, two milliseconds after a second 1350 `result 0` —
+consistent with the earlier reading that it rides the stream's keepalive, not 6249. It appears only
+with a stream open, and 6249 is ACKed identically without one.)
+
+**If 6249 is not a stored still, this brief's premise fails.** A camera-side JPEG does not exist on this
 family, the chain stays "live stream → in-process decoder", and the memory arithmetic does not
 improve — the ~24 MB arena block for the stream open is still charged, and the decoder floor with it.
 That is a real answer and it should be written up as one rather than chased further.
 
-The untested id remaining is **`6247 APP_CMD_GET_OOV_PIC`**, two below this one in the app's own enum
-and named like a picture-getter. It is worth one run, not an afternoon.
+### What is left, and what it is worth
+
+Two cheap shots remain, and neither is worth more than one run each:
+
+- **`6247 APP_CMD_GET_OOV_PIC`** — two ids below this one in the app's own enum, named like a
+  picture-getter, never sent. `--cmd 6247 --db`.
+- **6249 against a camera that streams below its maximum** — the only configuration where the
+  raise-the-stream hypothesis can actually fail or hold.
+
+Beyond that, stop. Six runs have established that the station knows 6249, answers it in tens of
+milliseconds, and produces nothing observable in any of the four places a result could appear. That is
+an answer. The premise of this brief — that a camera-side JPEG exists and would delete the decoder —
+is not supported by anything measured here, and the app's memory problem does not have a solution
+waiting at the end of it.
+
+**Where the effort should go instead** is the cost of the path that does work: the ~24 MB arena block
+charged by opening a live stream (`malloc-arenas.md`), the decoder floor, and the 37 MB SDK barrel
+(`sdk-import-cost.md`) — which is measured, reproducible, and entirely inside this repo's control.
 
 ### Two things worth keeping, neither about 1028
 
