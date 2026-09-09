@@ -400,16 +400,51 @@ the FIRST one on a cold app pays another ~24 for the live stream's glibc arena b
 So bundling does not settle it either; it buys "a capture spends its duration in the warning band"
 rather than "a capture kills the app". Whether that ships is a product call, not a measurement.
 
-### The question worth more than any of it
+### It is `rss`, and that closes the question
 
-**43% of that RSS — 49.6 MB — is `sharedClean`**: file-backed pages this process did not dirty, which
-is mostly the Node binary and the shared libraries every app on the host maps. `pss` divides them by
-the number of processes sharing them and lands at 75.5 MB.
+Confirmed by the maintainer: the watchdog charges `rss`, not `pss`. So the 49.6 MB of `sharedClean` —
+the Node binary and the shared libraries every app on the host maps, 43% of this app's budget — counts
+against it, and there is nothing an app can do about that.
 
-If the watchdog charges `rss`, half the budget is the runtime rather than the app, and the same 49.6 MB
-is charged to every app on the box. If it charges `pss`, a capture is 75 + 50 = **125 MB and this whole
-problem is already solved**.
+A second reading, with every open branch combined:
 
-`malloc-arenas.md` records Athom confirming the kill reads `mem.rss`. This reading shows the API
-carries `pss` beside it. Worth asking them directly which one the limit is actually measured against —
-the answer is worth more than any code in this document.
+```
+rss          118.9 MB      (idle, all pending work merged)
+pss           78.2 MB
+sharedClean   49.6 MB
+```
+
+| | idle | + capture | vs 150 warn / ~160 stop |
+| --- | --- | --- | --- |
+| today, warm capture | 118.9 | 169 | **past the forced stop** |
+| today, first capture cold (+24 arena) | 118.9 | 193 | **past the forced stop** |
+| with SDK bundling (−11), warm | 108 | 158 | inside the warning band |
+| with SDK bundling (−11), first cold | 108 | 182 | **past the forced stop** |
+
+**So the on-demand H.265 snapshot does not ship on a Homey Pro, and no remaining memory work closes
+it.** The gap to the first capture is ~35 MB after every lever this document knows about, and the
+capture's own floor is ~50: ~14 for the worker isolate, ~35 for the WASM heap the decoder fixes at
+creation, ~11 for the encode. There is no arithmetic that gets there.
+
+That is the same conclusion this brief reached before the worker existed. What the worker changed is
+the failure mode, and that part is not cosmetic: the feature used to be a RATCHET, adding ~25 MB
+permanently per capture until the app died regardless of headroom. It now settles at +1 MB, which is
+what makes it safe to carry in the tree behind `headroomFor` — refused on a Pro, working on a host
+with no per-app limit, rather than a landmine everywhere.
+
+### What a Homey Pro actually gets
+
+The **Event image**: the retained push thumbnail, which needs no decoder, no live stream and no P2P
+pull. It costs ~48 MB for its first reconstruction and nothing after
+(`transport/http/decodeImageV2.ts`, and the search-cost fix that made it ~48 rather than ~158). That
+is the snapshot story on this hardware, and it works today.
+
+### The one idea left, and it is a platform question
+
+A worker THREAD shares the process's `rss`. A forked CHILD PROCESS does not — it has its own. If the
+watchdog charges only the app process, moving the decode into a short-lived child would take the
+capture's cost off the books entirely rather than shaving it.
+
+Two unknowns, neither answerable from here: whether a Homey app may spawn a child process at all, and
+whether the platform charges an app for its children. Both are one question to Athom, and it is the
+only remaining path with a delta large enough to matter.
