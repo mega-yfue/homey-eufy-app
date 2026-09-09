@@ -48,6 +48,16 @@
   <legend class="homey-form-legend">Diagnostics</legend>
 
   <div class="homey-form-group">
+    <label class="homey-form-label" for="ffmpeg-probe-seconds">ffmpeg probe (seconds)</label>
+    <input class="homey-form-input" type="number" id="ffmpeg-probe-seconds" min="0" max="600" step="5" placeholder="0" />
+    <p class="homey-text-small">
+      Leave empty. Set to 120 and restart the app to download a static ffmpeg into /userdata, decode a
+      1080p H.265 keyframe with it, and hold a sustained decode open — then read the app's memory usage
+      while the log says it is holding, and clear this field again. Downloads tens of megabytes.
+    </p>
+  </div>
+
+  <div class="homey-form-group">
     <label class="homey-form-label" for="child-probe-mb">Child-process memory probe (MB)</label>
     <input class="homey-form-input" type="number" id="child-probe-mb" min="0" max="30" step="1" placeholder="0" />
     <p class="homey-text-small">
@@ -105,6 +115,15 @@
     probeField.addEventListener('change', function () {
       var entered = Number(probeField.value);
       put('childProbeMb', Number.isFinite(entered) && entered > 0 ? entered : null);
+    });
+
+    var ffmpegField = document.getElementById('ffmpeg-probe-seconds');
+    get('ffmpegProbeSeconds').then(function (value) {
+      ffmpegField.value = typeof value === 'number' && value > 0 ? String(value) : '';
+    });
+    ffmpegField.addEventListener('change', function () {
+      var entered = Number(ffmpegField.value);
+      put('ffmpegProbeSeconds', Number.isFinite(entered) && entered > 0 ? entered : null);
     });
 
     Promise.all([get('signedIn'), get('email'), get('country'), get('countryList'), get('trustedDeviceName')]).then(

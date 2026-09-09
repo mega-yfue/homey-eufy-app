@@ -17,6 +17,7 @@ import { Registry } from "./lib/registry.js";
 import { FaceRoster } from "./lib/faces.js";
 import { memory, memorySuffix } from "./lib/memory.js";
 import { probeChildAccounting } from "./lib/child-probe.js";
+import { probeFfmpeg } from "./lib/ffmpeg-probe.js";
 import { trustedDeviceName } from "./lib/identity.js";
 import { fetchRegions } from "./lib/region.js";
 import { reportedRtspUrl } from "./lib/rtsp.js";
@@ -102,6 +103,16 @@ export class EufyApp extends Homey.App {
       probeChildAccounting(childProbeMb, (message) => this.log(message)).catch(
         (err: unknown) => this.error("[child-probe]", err),
       );
+    }
+    // Off unless someone turns it on, and it downloads tens of megabytes when they do. Answers what an
+    // ffmpeg child costs this app's accounting — see lib/ffmpeg-probe.ts.
+    const ffmpegProbeSeconds = Number(
+      this.homey.settings.get("ffmpegProbeSeconds"),
+    );
+    if (Number.isFinite(ffmpegProbeSeconds) && ffmpegProbeSeconds > 0) {
+      probeFfmpeg((message) => this.log(message), {
+        holdSeconds: ffmpegProbeSeconds,
+      }).catch((err: unknown) => this.error("[ffmpeg-probe]", err));
     }
     // The zero point. Every later reading is only meaningful against what the app costs before a
     // camera has streamed anything.
