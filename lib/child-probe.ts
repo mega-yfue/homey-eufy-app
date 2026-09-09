@@ -33,8 +33,9 @@
  */
 
 import { spawn } from "node:child_process";
-import { chmodSync, existsSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { chmodSync, copyFileSync, existsSync, writeFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { dirname, join } from "node:path";
 import { memory, type Memory } from "./memory.js";
 
 /** The largest probe this will run, in MB. Above this the probe itself risks the forced stop. */
@@ -110,6 +111,45 @@ function attempt(command: string, args: string[]): Promise<string> {
 }
 
 /**
+ * The static test binaries this ships, by architecture.
+ *
+ * 129 and 132 bytes of hand-assembled ELF that do nothing but `exit(0)`. Static and interpreter-free
+ * on purpose: every scripted candidate in the survey fails with ENOENT on its shebang, because the
+ * namespace holds no shell to be one — so a script proves nothing about whether execution is permitted,
+ * and only a binary that needs no interpreter can separate "nothing to run" from "not allowed to run".
+ * The x86-64 build is exercised on the machine that generates it, so a failure on another architecture
+ * is the platform's answer rather than a malformed file.
+ */
+function execProbeBinary(): string | undefined {
+  const name = `exec-probe-${process.arch === "arm64" ? "arm64" : "x64"}`;
+  const here = dirname(fileURLToPath(import.meta.url));
+  for (const candidate of [
+    join(here, "..", "bin", name),
+    join(process.cwd(), "bin", name),
+  ]) {
+    if (existsSync(candidate)) return candidate;
+  }
+  return undefined;
+}
+
+/**
+ * Copy a file into `/userdata` and mark it executable, answering where it landed.
+ *
+ * `/userdata` is the only directory an app can write, and whether what lands there may then run is the
+ * narrower claim behind "no ffmpeg here" — distinct from whether the app's own bundle is executable.
+ */
+function intoUserdata(source: string, name: string): string | undefined {
+  try {
+    const path = join("/userdata", name);
+    copyFileSync(source, path);
+    chmodSync(path, 0o755);
+    return path;
+  } catch {
+    return undefined;
+  }
+}
+
+/**
  * Write a shell script into `/userdata` and mark it executable.
  *
  * Answers whether the app's writable volume is mounted `noexec`, which is the narrower claim behind
@@ -135,6 +175,8 @@ function userdataScript(): string | undefined {
  */
 async function survey(log: (message: string) => void): Promise<SpawnOutcome[]> {
   const script = userdataScript();
+  const binary = execProbeBinary();
+  const copied = binary ? intoUserdata(binary, "exec-probe.bin") : undefined;
   const candidates: { what: string; command: string; args: string[] }[] = [
     { what: "node (execPath)", command: process.execPath, args: ["-e", ""] },
     { what: "node (PATH)", command: "node", args: ["-e", ""] },
@@ -150,11 +192,20 @@ async function survey(log: (message: string) => void): Promise<SpawnOutcome[]> {
     ...(script
       ? [{ what: "/userdata script", command: script, args: [] }]
       : []),
+    ...(binary ? [{ what: "bundled binary", command: binary, args: [] }] : []),
+    ...(copied
+      ? [{ what: "/userdata binary", command: copied, args: [] }]
+      : []),
   ];
 
   log(
+    `[child-probe] ${process.platform}/${process.arch}, node ${process.versions.node}`,
+  );
+  log(
     `[child-probe] execPath ${process.execPath} (on disk: ${existsSync(process.execPath)})`,
   );
+  if (!binary)
+    log("[child-probe] no static test binary shipped for this architecture");
   log(`[child-probe] PATH ${process.env.PATH ?? "(unset)"}`);
   if (!script) log("[child-probe] /userdata is not writable from here");
 
@@ -199,11 +250,15 @@ export async function probeChildAccounting(
     (o) => o.what.startsWith("node") && o.result === "ok",
   );
   if (!runnableNode) {
-    const anything = outcomes.find((o) => o.result === "ok");
+    const binaryRan = outcomes.find(
+      (o) => o.what.endsWith("binary") && o.result === "ok",
+    );
     log(
-      anything
-        ? `[child-probe] no Node runs here, but ${anything.what} does — a child would have to be a bundled binary`
-        : "[child-probe] nothing runs here — children are out, and the in-process worker is the only shape there is",
+      binaryRan
+        ? `[child-probe] no Node runs here, but a static binary does (${binaryRan.what}) — a child ` +
+            "would have to be a shipped binary, which is the one case for ffmpeg docs/plan/04-media.md does not dismiss"
+        : "[child-probe] nothing runs here, not even a 129-byte static binary — children are out, and " +
+            "the in-process worker is the only shape there is",
     );
     return;
   }
