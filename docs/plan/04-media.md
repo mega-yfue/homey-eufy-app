@@ -92,6 +92,31 @@ station — so a **Cloud install has live snapshots but no live video**. `lib/pl
 one difference; nothing else is gated by platform. (HomeBase-3-attached cameras also do not serve RTSP
 on current firmware — a device limitation, documented in `docs/investigations/nas-test-stream.md`.)
 
+### Which leg the LAN constraint is on — and why `createVideoRTSP()` is not incidental
+
+"RTSP is a LAN path" constrains the **Homey → station** leg, not the **viewer → Homey** one. A Homey
+Pro runs **go2rtc**, and that is what serves a stream to someone who is not on the home network: its
+config listens for WebRTC on `:8555` across all interfaces, with STUN servers and `stun:8555`
+candidates — a NAT-traversal setup, not a LAN one (`docs/investigations/go2rtc-frame.md` quotes it).
+
+So the shape is: this app hands Homey a **LAN** RTSP URL; Homey registers it with go2rtc; go2rtc, which
+is *inside the customer's home*, pulls that RTSP over the LAN and relays it out. **The viewer can be
+anywhere.**
+
+That is the whole reason to register through `createVideoRTSP()` rather than surface a URL for a client
+to open itself. A URL handed to a client is only usable by a client on that LAN; a registration is
+usable from anywhere, and the app does not have to build or operate the relay. **Anyone tempted to
+"simplify" this into passing a URL around would be removing remote viewing without touching a line
+that mentions it** — which is why it is written down here rather than left as an implementation detail.
+
+Homey Cloud is unaffected by any of that, and for a reason worth being precise about: go2rtc runs on
+the Homey Pro. A Cloud install has no box in the home at all, so there is nothing to run the relay and
+nothing with a route to the station. The gate in `lib/camera-device.ts` stays correct.
+
+> Grounded in Athom's go2rtc config plus their stated purpose for it, not in a remote session this
+> repo has observed. If someone confirms remote playback of a eufy camera from off-LAN, that turns an
+> inference into a measurement — and it is the kind of thing a user can answer in a minute.
+
 ## Snapshots — two images, one optional binary
 
 `setCameraImage(id, title, image)` with an image from `homey.images.createImage()` is the Homey side.

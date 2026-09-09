@@ -363,6 +363,11 @@ export class EufyCameraDevice extends EufyDeviceBase {
     // is not stored anywhere; the devices are asked again.
     try {
       const publication = await this.publicationFor(rtsp);
+      // REGISTERED, not handed out. The URL below is a LAN address, and a LAN address given straight
+      // to a client only works for a client on that LAN. Registering it means Homey's own go2rtc —
+      // which runs inside the customer's home — pulls it locally and relays it out, so the viewer can
+      // be anywhere. Turning this into "surface the URL" would remove remote viewing without touching
+      // a line that mentions it. See docs/plan/04-media.md.
       const video = await videos.createVideoRTSP();
       video.registerVideoUrlListener(async () => {
         const url = await publication.url();
@@ -389,15 +394,15 @@ export class EufyCameraDevice extends EufyDeviceBase {
   private async publicationFor(rtsp: RtspCapability): Promise<RtspPublication> {
     return new RtspPublication({
       rtsp,
-      // The device's own live URL — host, path, and the credentials it currently enforces — read as
-      // capability STATE. The station pushes it back on the publish wire, the SDK decodes it into
-      // `dev.rtsp()?.url`, and the app reads that rather than imposing a pair, so a NAS/NVR already
-      // consuming the stream is safe. It is absent until a push lands; `enable()` (publish) provokes it,
-      // and RtspPublication polls this across the warm-up window.
-      reportedUrl: () => Promise.resolve(this.rtsp()?.url),
-      // Device truth for the publish switch (param 1145, reported back as `rtspStream`): a
-      // publication the vendor app or a NAS setup already turned on keeps its switch — not
-      // re-written, not withdrawn. Only a camera that was OFF is enabled, and only that one withdrawn.
+      // The device's OWN reported URL — host, path, and the credentials it currently enforces — read
+      // from its cloud record. The app READS this rather than imposing a pair, so a camera an NVR or
+      // the vendor app already publishes keeps its credentials untouched. `rtsp-video.ts` re-verifies
+      // it with a DESCRIBE before serving, since the embedded pair regenerates on every publish toggle.
+      reportedUrl: () => this.eufyApp.reportedRtspUrlFor(this.sn),
+      // Device truth for the publish switch (param 1145, reported back as `rtspStream`): a publication
+      // the vendor app or a NAS setup already turned on keeps its switch — not re-written, not
+      // withdrawn, and its credentials are read, never replaced. Only a camera that was OFF is enabled
+      // here, and only that one withdrawn.
       isPublished: () => {
         const v = this.dev?.getProperties()['rtspStream']?.value;
         return typeof v === 'boolean' ? v : undefined;
@@ -422,14 +427,12 @@ export class EufyCameraDevice extends EufyDeviceBase {
   /**
    * `dev.rtsp()`, present only on a camera that reports the publish switch (param 1145).
    *
-   * Beyond publish/withdraw it also carries `url` — the device-reported `rtsp://` URL, populated as
-   * state once the station pushes it (see lib/rtsp-video.ts and the SDK's `rtsp` capability). Absent
-   * until then, so it is optional. Fetched fresh each call so a URL that landed after a re-bind is seen.
+   * Carries `publish()` and `withdraw()` — the app turns the switch on for a camera that was off, and
+   * off again on idle. It never writes credentials: the URL (with its pair) is read from the device's
+   * record, never imposed. Fetched fresh each call.
    */
-  private rtsp(): (RtspCapability & { url?: string }) | undefined {
-    return (
-      this.dev as (EufyDevice & { rtsp?: () => (RtspCapability & { url?: string }) | undefined }) | undefined
-    )?.rtsp?.();
+  private rtsp(): RtspCapability | undefined {
+    return (this.dev as (EufyDevice & { rtsp?: () => RtspCapability | undefined }) | undefined)?.rtsp?.();
   }
 
   /**
