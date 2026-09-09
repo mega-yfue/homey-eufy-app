@@ -1,7 +1,32 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
-import { STANDARD, TILE_HIDDEN, customIdFor } from '../lib/capability-map.js';
+import { CAPABILITY_MODULES } from '@mega-yfue/eufy-sdk';
+import {
+  STANDARD, TILE_HIDDEN, capabilitiesFor, customIdFor, writeOnlyMembers, type Detail,
+} from '../lib/capability-map.js';
+
+/** A capability module as the sweep below reads it — the SDK exports no type for the raw table. */
+interface Module {
+  members?: Record<
+    string,
+    {
+      type?: string;
+      kind?: string;
+      unit?: string;
+      writeOnly?: true;
+      unexposed?: true;
+      write?: unknown;
+      writtenElsewhere?: boolean;
+      property?: string;
+      decodedKind?: string;
+      decodedValues?: readonly (string | number)[];
+      enumValues?: Record<number, string>;
+    }
+  >;
+  events?: readonly { emit: string }[];
+  emits?: readonly string[];
+}
 
 /** The generated ids of the toggles kept off the tile — button becomes `null` for these. */
 const hiddenIds = new Set(
@@ -95,4 +120,44 @@ test('a read-only boolean stays a sensor — there is nothing to press', () => {
     if (def.type !== 'boolean' || def.setable) continue;
     assert.equal(def.uiComponent, 'sensor', `${id} is read-only and should be a sensor`);
   }
+});
+
+/**
+ * Every capability the runtime can install has a definition on disk.
+ *
+ * The reconcile is all-or-nothing: Homey validates a device's whole capability array on every
+ * `addCapability` and `removeCapability`, so ONE id the app does not define answers `Invalid
+ * Capability` with a 404 for all of them — the device can then neither gain a capability nor shed
+ * one. That is what a generator reading a different source than `capabilitiesFor` costs.
+ *
+ * So the reads are rebuilt here from the SDK's member tables the way the SDK's own `readDescriptor`
+ * builds them — independently of the passes `gen-capabilities` makes — and every id the mapper
+ * returns for them must be a standard Homey capability or a file this app generated.
+ */
+test('the generated set covers every capability the mapper can install', () => {
+  const details: Detail[] = Object.entries(CAPABILITY_MODULES as Readonly<Record<string, Module>>).map(
+    ([capability, module]) => ({
+      capability,
+      reads: Object.entries(module.members ?? {})
+        .filter(([, m]) => m?.type && !m.writeOnly && !m.unexposed)
+        .map(([member, m]) => ({
+          accessor: member,
+          property: m.property ?? member,
+          type: m.type!,
+          writable: m.write !== undefined || m.writtenElsewhere === true,
+          kind: m.decodedKind ?? m.kind,
+          unit: m.unit,
+          values: m.decodedValues ?? (m.enumValues && Object.keys(m.enumValues).map(Number)),
+          labels: m.enumValues,
+        })),
+      // The write-only setters, whose members have no getter to be found among the reads, and every
+      // event, so the detection alarms are swept too.
+      actions: writeOnlyMembers(capability).map((wo) => ({ name: wo.setter, args: [{ name: wo.arg }] })),
+      events: [...new Set([...(module.events ?? []).map((e) => e.emit), ...(module.emits ?? [])])],
+    }),
+  );
+
+  const missing = capabilitiesFor({ details })
+    .capabilities.filter((id) => id.startsWith('eufy_') && !(id in defs));
+  assert.deepEqual(missing, [], `installable with no definition on disk: ${missing.join(', ')}`);
 });

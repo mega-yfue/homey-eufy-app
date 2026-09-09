@@ -1,0 +1,10 @@
+{
+  "type": "string",
+  "title": {
+    "en": "Do Not Disturb End"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "insights": false
+}

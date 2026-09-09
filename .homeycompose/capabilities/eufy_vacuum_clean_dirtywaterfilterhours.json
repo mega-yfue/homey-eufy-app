@@ -1,0 +1,13 @@
+{
+  "type": "number",
+  "title": {
+    "en": "Dirty Water Filter Hours"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "insights": true,
+  "units": {
+    "en": "h"
+  }
+}

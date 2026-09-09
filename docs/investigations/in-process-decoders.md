@@ -124,6 +124,46 @@ peak     77.7 MB   (+57)   decoder create ~23, decoded planes ~3, RGBA + jpeg-js
 after    22.2 MB   (+0)    on close
 ```
 
+### The peak was never the problem — it does not settle (2026-09-08)
+
+Everything above measures ONE capture. Measuring five changes the conclusion. Both runs below start
+from a 46 MB bare Node, load the compiled `lib/hevc.js`, and decode the same 1080p H.265 keyframe five
+times:
+
+| | in-process, a decoder per capture (today's design) | decode in a worker, terminated after each |
+| --- | --- | --- |
+| after 1 | 87 MB | 61 MB |
+| after 2 | 111 MB | 79 MB |
+| after 3 | 137 MB | 83 MB |
+| after 4 | **160 MB** | 85 MB |
+| after 5 | 119 MB *(the allocator finally gave some back)* | **85 MB, flat** |
+
+**Today's design does not settle.** It sawtooths upward — +41, +24, +26, +23 — and reached 160 MB, which
+is the Homey Pro forced-stop figure, in four captures from a bare Node. The occasional collapse is
+glibc returning arenas on its own schedule, not the app releasing anything.
+
+`destroy()` cannot help, and the module doc on `lib/hevc.ts` already says why without drawing the
+conclusion: **a WebAssembly memory grows and never shrinks.** Each capture builds a fresh instance whose
+heap climbs to ~20 MB and is then abandoned; the process keeps the high-water mark and the next capture
+starts a new one. Reusing one decoder is worse, not better — measured at +13 to +25 MB per `decode()`,
+monotonically, because it accumulates frames.
+
+**A worker settles.** `node:worker_threads` gives the decode its own isolate and its own WebAssembly
+memory, and `terminate()` returns both to the OS. Captures 3, 4 and 5 cost +4, +2 and +0 MB; the
+transient peak is ~25-30 MB above the settled figure and is gone when the worker exits.
+
+So the fix for the crash is not a smaller picture or a cheaper decoder. **It is putting the decode
+somewhere it can be reclaimed**, and `MAX_DIMENSION` was never going to reach it.
+
+### What is still open
+
+The worker bounds the growth; it does not make the feature free. On a 46 MB bare Node the settled cost
+is **+39 MB** and each capture spikes ~30 MB above that — and the app's own idle is far above a bare
+Node's, with the live stream's ~24 MB arena block (`malloc-arenas.md`) still charged on top because a
+capture needs a keyframe. Whether the steady state clears the 150 MB warning on a Homey Pro is
+**unmeasured**, and the deltas above are what transfer between hosts, not the absolute numbers.
+`headroomFor` stays.
+
 **The peak is a floor, not a function of the picture.** The obvious response to +57 MB is to ask the
 camera for a smaller stream. Measured, that does almost nothing:
 

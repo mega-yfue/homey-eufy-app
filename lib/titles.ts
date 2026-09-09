@@ -30,6 +30,7 @@ export const CAPABILITY_TITLES: Readonly<Record<string, string>> = {
 export function titleOf(name: string): string {
   const initialisms: Record<string, string> = {
     rssi: 'RSSI', ai: 'AI', led: 'LED', sd: 'SD', wdr: 'WDR', iq: 'IQ', pir: 'PIR',
+    wifi: 'WiFi', ssid: 'SSID', ip: 'IP', mac: 'MAC',
   };
   return name
     .replace(/([a-z0-9])([A-Z])/g, '$1 $2')

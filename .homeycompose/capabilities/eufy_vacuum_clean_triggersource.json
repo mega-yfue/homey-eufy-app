@@ -1,0 +1,10 @@
+{
+  "type": "string",
+  "title": {
+    "en": "Trigger Source"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "insights": false
+}

@@ -292,16 +292,59 @@ export function writeOnlyMembers(capability: string): WriteOnlyMember[] {
   return out;
 }
 
+/**
+ * The `PropertySpec`s a capability's reads have and its flat schema does not.
+ *
+ * The SDK's `properties` is one entry per STORED property, so a member that decodes a field out of
+ * ANOTHER member's payload and declares no `param` of its own publishes no spec there — the owner's
+ * spec is the stored property. `describe().details[].reads[]` publishes it regardless, because it is
+ * a getter a caller can read, and {@link capabilitiesFor} therefore installs a capability for it.
+ *
+ * So the generator needs them from here, or the id has no definition and `addCapability` answers
+ * `Invalid Capability` with a 404 — and since Homey validates a device's whole capability array on
+ * every call, one missing definition fails every add and every remove on that device.
+ *
+ * Read from the module table rather than a device, because Homey needs the capability files to exist
+ * at build time. Whether a given unit installed the getter is the SDK's decision against the OWNER's
+ * evidence at bind time, and reaches this app as a `ReadDescriptor` like any other.
+ *
+ * Projected as the SDK's own `readDescriptor` projects it: a decode IS the value handed over, so
+ * `decodedKind` wins over the stored payload's kind.
+ */
+export function borrowedProperties(capability: string): PropertySpec[] {
+  const members = (CAPABILITY_MODULES as Readonly<Record<string, { members?: Record<string, RawMember> }>>)[capability]
+    ?.members;
+  const out: PropertySpec[] = [];
+  for (const [member, m] of Object.entries(members ?? {})) {
+    if (!m?.type || m.param !== undefined || m.writeOnly || m.unexposed) continue;
+    out.push({
+      name: m.property ?? member,
+      type: m.type,
+      // A borrower carries no `write` — the SDK refuses one on a member with no wire of its own — so
+      // it is writable only where the SDK says the write lives on another member of the same name.
+      writable: m.write !== undefined || m.writtenElsewhere === true,
+      kind: m.decodedKind ?? m.kind,
+      unit: m.unit,
+      enumValues: m.enumValues,
+    } as PropertySpec);
+  }
+  return out;
+}
+
 /** A member as read off the SDK's table — only the fields this file renders from. */
 interface RawMember {
   type?: string;
   kind?: string;
   unit?: string;
   writeOnly?: true;
+  unexposed?: true;
   unverified?: true;
   writeAs?: string;
   write?: unknown;
+  writtenElsewhere?: boolean;
   property?: string;
+  param?: number;
+  decodedKind?: string;
   enumValues?: Record<number, string>;
 }
 
@@ -498,6 +541,15 @@ export const WITHHELD: ReadonlySet<string> = new Set([
   // shown as the effect's NAME rather than its id (see LOOKUPS). The selection is what the "Play a
   // light effect" card sets; a second number saying what was last picked adds nothing to a tile.
   'smart_light.lightEffectId',
+  // The robot's identity fields, decoded out of the `DeviceInfo` payload the dock capability owns.
+  // A MAC address, an SSID, an IP and a hardware revision say what the unit IS; a capability is a
+  // control or a reading someone acts on, and none of these is either — they never change while the
+  // robot stays on the same network, and there is nothing to press when they do. The first three also
+  // put the home's network identifiers on a shared dashboard and into Insights history.
+  'vacuum_clean.macAddress',
+  'vacuum_clean.wifiSsid',
+  'vacuum_clean.wifiIp',
+  'vacuum_clean.hardwareVersion',
 ]);
 
 /** Whether this property is withheld from the tile. See {@link WITHHELD}. */

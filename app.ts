@@ -5,15 +5,20 @@
  * second client would mean a second cloud session, and the cloud allows one per device identity.
  */
 
-import Homey from 'homey';
-import path from 'node:path';
-import { listLightEffects, type EufyMega, type LightEffectSummary } from '@mega-yfue/eufy-sdk';
-import { Session, AuthState, type SessionHost } from './lib/session.js';
-import { Registry } from './lib/registry.js';
-import { FaceRoster } from './lib/faces.js';
-import { memory, memorySuffix } from './lib/memory.js';
-import { trustedDeviceName } from './lib/identity.js';
-import { fetchRegions } from './lib/region.js';
+import Homey from "homey";
+import path from "node:path";
+import {
+  listLightEffects,
+  type EufyMega,
+  type LightEffectSummary,
+} from "@mega-yfue/eufy-sdk";
+import { Session, AuthState, type SessionHost } from "./lib/session.js";
+import { Registry } from "./lib/registry.js";
+import { FaceRoster } from "./lib/faces.js";
+import { memory, memorySuffix } from "./lib/memory.js";
+import { trustedDeviceName } from "./lib/identity.js";
+import { fetchRegions } from "./lib/region.js";
+import { reportedRtspUrl } from "./lib/rtsp.js";
 
 /**
  * `homey.dashboards` is not in `homey-apps-sdk-v3-types@0.3.12` though it exists at runtime.
@@ -63,14 +68,14 @@ export class EufyApp extends Homey.App {
     this.registry = new Registry(this);
     this.session = new Session({
       app: this as unknown as SessionHost,
-      sessionPath: path.join('/userdata', 'eufy-session.json'),
+      sessionPath: path.join("/userdata", "eufy-session.json"),
     });
 
     // Re-attach the event fan-out whenever a login produces a client, including after a re-auth.
     this.session.onChange((status) => {
       // Publish sign-in state on EVERY change, so the (read-only) account settings page reflects it —
       // signed out, mid-challenge, or connected — not only the moment a client appears.
-      this.homey.settings.set('signedIn', status.state === AuthState.Ok);
+      this.homey.settings.set("signedIn", status.state === AuthState.Ok);
       if (status.state !== AuthState.Ok || !this.session.client) return;
       this.registry.attach(this.session.client);
       this.onSignedIn().catch(this.error);
@@ -78,19 +83,23 @@ export class EufyApp extends Homey.App {
 
     if (this.session.credentials()) {
       // Fire-and-forget: a Homey app must finish onInit promptly, and login can wait on 2FA forever.
-      this.session.login().catch((err: unknown) => this.error('[app] initial login failed', err));
+      this.session
+        .login()
+        .catch((err: unknown) => this.error("[app] initial login failed", err));
     } else {
-      this.log('no credentials yet — pair a device to sign in');
+      this.log("no credentials yet — pair a device to sign in");
     }
 
-    this.cacheCountryList().catch((err: unknown) => this.error('[app] country list', err));
+    this.cacheCountryList().catch((err: unknown) =>
+      this.error("[app] country list", err),
+    );
     this.registerWidgets();
     // The zero point. Every later reading is only meaningful against what the app costs before a
     // camera has streamed anything.
     // Tripwire for docs/investigations/malloc-arenas.md: prints "unset" today because Homey's
     // env.json never reaches process.env — a value here means the platform started injecting one.
     this.log(
-      `Eufy app initialised${memorySuffix()} — MALLOC_ARENA_MAX=${process.env.MALLOC_ARENA_MAX ?? 'unset'}`,
+      `Eufy app initialised${memorySuffix()} — MALLOC_ARENA_MAX=${process.env.MALLOC_ARENA_MAX ?? "unset"}`,
     );
   }
 
@@ -124,7 +133,10 @@ export class EufyApp extends Homey.App {
    */
   private noteMemory(): void {
     const reading = memory();
-    const total = reading.rssMb ?? reading.containerMb ?? reading.heapMb + reading.externalMb;
+    const total =
+      reading.rssMb ??
+      reading.containerMb ??
+      reading.heapMb + reading.externalMb;
     if (total < this.memoryHighWater + MEMORY_STEP_MB) return;
     this.memoryHighWater = total;
     this.log(`[app] memory high-water ${total} MB${memorySuffix(reading)}`);
@@ -138,9 +150,11 @@ export class EufyApp extends Homey.App {
    * id BE the serial, which the registry is already keyed by, so nothing has to translate.
    */
   private registerWidgets(): void {
-    const dashboards = (this.homey as unknown as { dashboards?: ManagerDashboards }).dashboards;
+    const dashboards = (
+      this.homey as unknown as { dashboards?: ManagerDashboards }
+    ).dashboards;
     if (!dashboards) {
-      this.log('this Homey has no dashboards manager; widgets not registered');
+      this.log("this Homey has no dashboards manager; widgets not registered");
       return;
     }
 
@@ -158,7 +172,8 @@ export class EufyApp extends Homey.App {
           const sn = (device.getData() as { sn?: string }).sn;
           const name = device.getName();
           if (!sn) continue;
-          if (!wanted || name.toLowerCase().includes(wanted)) out.push({ id: sn, name });
+          if (!wanted || name.toLowerCase().includes(wanted))
+            out.push({ id: sn, name });
         }
       }
       return out;
@@ -168,9 +183,13 @@ export class EufyApp extends Homey.App {
     // went with the in-app media path — and while a stale `getWidget('camera')` was still in here it
     // threw first and took the guard picker down with it, on every start, silently apart from one error
     // line. A widget that is not installed is not a reason to leave an installed one unwired.
-    for (const [widget, setting, drivers] of [['guard', 'station', ['station']]] as const) {
+    for (const [widget, setting, drivers] of [
+      ["guard", "station", ["station"]],
+    ] as const) {
       try {
-        dashboards.getWidget(widget).registerSettingAutocompleteListener(setting, pick([...drivers]));
+        dashboards
+          .getWidget(widget)
+          .registerSettingAutocompleteListener(setting, pick([...drivers]));
       } catch (err) {
         this.error(`[app] could not register the ${widget} widget picker`, err);
       }
@@ -186,8 +205,9 @@ export class EufyApp extends Homey.App {
    */
   private async cacheCountryList(): Promise<void> {
     const { countries, source } = await fetchRegions();
-    this.homey.settings.set('countryList', countries);
-    if (source === 'fallback') this.log('[app] eufy region list unavailable — cached the built-in one');
+    this.homey.settings.set("countryList", countries);
+    if (source === "fallback")
+      this.log("[app] eufy region list unavailable — cached the built-in one");
   }
 
   /**
@@ -201,10 +221,10 @@ export class EufyApp extends Homey.App {
     return (this.faceRoster ??= new FaceRoster({
       fetch: async () => {
         const eufy = this.client;
-        if (!eufy) throw new Error('not signed in');
+        if (!eufy) throw new Error("not signed in");
         return await eufy.api.getFaces();
       },
-      log: (...args) => this.log('[faces]', ...args),
+      log: (...args) => this.log("[faces]", ...args),
     }));
   }
 
@@ -223,7 +243,10 @@ export class EufyApp extends Homey.App {
    * a failure falls back to the last good list (or empty) rather than throwing into the autocomplete.
    */
   async lightEffects(): Promise<LightEffectSummary[]> {
-    if (this.lightEffectsCache && Date.now() - this.lightEffectsCache.at < LIGHT_EFFECTS_TTL_MS) {
+    if (
+      this.lightEffectsCache &&
+      Date.now() - this.lightEffectsCache.at < LIGHT_EFFECTS_TTL_MS
+    ) {
       return this.lightEffectsCache.effects;
     }
     const eufy = this.client;
@@ -235,7 +258,7 @@ export class EufyApp extends Homey.App {
         return effects;
       })
       .catch((err: unknown) => {
-        this.error('[light] could not fetch the effect catalog', err);
+        this.error("[light] could not fetch the effect catalog", err);
         return this.lightEffectsCache?.effects ?? [];
       })
       .finally(() => {
@@ -252,12 +275,19 @@ export class EufyApp extends Homey.App {
    * the `lightId` the method takes; `name` is what the user sees, and the colour swatch (when the
    * catalog carries one) rides along as the description.
    */
-  async lightEffectChoices(query: string): Promise<{ id: number; name: string; description?: string }[]> {
+  async lightEffectChoices(
+    query: string,
+  ): Promise<{ id: number; name: string; description?: string }[]> {
     const q = query.trim().toLowerCase();
     const rows = (await this.lightEffects())
       .filter((e) => e.buildable)
       .map((e) => ({ id: e.lightId, name: e.name ?? `Effect ${e.lightId}` }))
-      .filter((row) => !q || row.name.toLowerCase().includes(q) || String(row.id).includes(q));
+      .filter(
+        (row) =>
+          !q ||
+          row.name.toLowerCase().includes(q) ||
+          String(row.id).includes(q),
+      );
     // Homey shows a bounded list; keep it snappy and the most-relevant first (name matches, then id).
     return rows.slice(0, 50);
   }
@@ -272,7 +302,7 @@ export class EufyApp extends Homey.App {
    */
   async lightEffectName(id: number): Promise<string | undefined> {
     if (!Number.isFinite(id)) return undefined;
-    if (id === 0) return this.homey.__('light.no_effect');
+    if (id === 0) return this.homey.__("light.no_effect");
     const effect = (await this.lightEffects()).find((e) => e.lightId === id);
     return effect?.name ?? `Effect ${id}`;
   }
@@ -287,14 +317,61 @@ export class EufyApp extends Homey.App {
    */
   private numberSetting(key: string): number | undefined {
     const raw = this.homey.settings.get(key);
-    if (raw === null || raw === undefined || raw === '') return undefined;
+    if (raw === null || raw === undefined || raw === "") return undefined;
     const value = Number(raw);
     return Number.isFinite(value) ? value : undefined;
   }
 
   /** The live SDK client, or `undefined` before a successful login. */
   get client(): EufyMega | undefined {
-    return this.session?.state === AuthState.Ok ? this.session.client : undefined;
+    return this.session?.state === AuthState.Ok
+      ? this.session.client
+      : undefined;
+  }
+
+  /**
+   * The `rtsp://` URL the DEVICE reports for this camera — host, path, and the credentials it
+   * currently enforces — or `undefined`.
+   *
+   * READ-ONLY, and that is the whole point: an NVR or the vendor app owns the credentials on a camera
+   * it published, so the app reads the pair the device already carries rather than writing its own
+   * over it. The device volunteers the URL in its cloud record; this mines the freshest one, checking
+   * the camera's own record and its covering station's. The credentials regenerate on every publish
+   * toggle, so `rtsp-video.ts` re-verifies whatever this returns before serving it.
+   */
+  async reportedRtspUrlFor(sn: string): Promise<string | undefined> {
+    const eufy = this.client;
+    if (!eufy) return undefined;
+    try {
+      // The live P2P read is the primary source: it provokes the station (publish switch + test-stream,
+      // never the credentials) and returns the URL the station pushes back, with the pair it enforces
+      // right now. It writes nothing a NAS/NVR cares about, so an already-published stream is undisturbed.
+      const live = await eufy.reportedRtspUrl(sn);
+      if (live) {
+        this.log("[rtsp] reported RTSP URL read over P2P");
+        return live;
+      }
+      // Fallback: mine the cloud record. deviceState().stationSn is the RESOLVED covering station; the
+      // record's own stationSn is often empty on an attached device. The camera's own record is
+      // preferred (its URL, its credentials), then the covering station's.
+      const servingSn = eufy.deviceState(sn).stationSn || sn;
+      const devices = await eufy.getDevices();
+      const self = devices.find((d) => d.sn === sn);
+      const serving = devices.find((d) => d.sn === servingSn);
+      const url =
+        (self && reportedRtspUrl(self.raw)) ??
+        (serving && reportedRtspUrl(serving.raw)) ??
+        undefined;
+      this.log(
+        url
+          ? "[rtsp] reported RTSP URL read from the device record"
+          : `[rtsp] no reported RTSP URL (no P2P push, no record) for ${sn}`,
+      );
+      return url;
+    } catch (err) {
+      this.error("[app] could not read a reported RTSP URL for", sn, err);
+      return undefined;
+    }
   }
 
   /**
@@ -305,8 +382,11 @@ export class EufyApp extends Homey.App {
    * is applied here, at client build, so it takes effect on the login itself.
    */
   clientOptions(): Record<string, unknown> {
-    const configured = this.numberSetting('pollMs');
-    const pollMs = configured !== undefined && configured >= 0 ? configured : DEFAULT_POLL_MS;
+    const configured = this.numberSetting("pollMs");
+    const pollMs =
+      configured !== undefined && configured >= 0
+        ? configured
+        : DEFAULT_POLL_MS;
     return {
       phoneModel: trustedDeviceName(this.homey.settings),
       pollMs,
@@ -330,10 +410,12 @@ export class EufyApp extends Homey.App {
   private async onSignedIn(): Promise<void> {
     const eufy = this.session.client;
     try {
-      const readiness = await eufy?.waitForRealtime({ timeoutMs: REALTIME_WAIT_MS });
-      this.log('[app] realtime', readiness?.state ?? 'unavailable');
+      const readiness = await eufy?.waitForRealtime({
+        timeoutMs: REALTIME_WAIT_MS,
+      });
+      this.log("[app] realtime", readiness?.state ?? "unavailable");
     } catch (err) {
-      this.error('[app] waiting for realtime failed; continuing', err);
+      this.error("[app] waiting for realtime failed; continuing", err);
     }
     await this.reconnectDevices();
     await this.reportWarmScope();
@@ -361,15 +443,17 @@ export class EufyApp extends Homey.App {
 
       const devices = await eufy.getDevices();
       const wanted = new Set(
-        devices.filter((d) => this.registry.get(d.sn)).map((d) => d.stationSn ?? d.sn),
+        devices
+          .filter((d) => this.registry.get(d.sn))
+          .map((d) => d.stationSn ?? d.sn),
       );
       const spare = warmed.filter((sn) => !wanted.has(sn)).length;
       this.log(
         `[app] P2P warmed ${warmed.length} station(s)` +
-          (spare ? `; ${spare} of them own no device paired here` : ''),
+          (spare ? `; ${spare} of them own no device paired here` : ""),
       );
     } catch (err) {
-      this.error('[app] could not report the P2P warm scope', err);
+      this.error("[app] could not report the P2P warm scope", err);
     }
   }
 
@@ -388,7 +472,9 @@ export class EufyApp extends Homey.App {
     if (this.refreshTimer) return;
     this.refreshTimer = this.homey.setInterval(() => {
       this.noteMemory();
-      this.refreshDevices().catch((err: unknown) => this.error('[app] refresh', err));
+      this.refreshDevices().catch((err: unknown) =>
+        this.error("[app] refresh", err),
+      );
     }, REFRESH_MS);
   }
 
@@ -396,7 +482,8 @@ export class EufyApp extends Homey.App {
     for (const driver of Object.values(this.homey.drivers.getDrivers())) {
       for (const device of driver.getDevices()) {
         const refresh = (device as { refresh?: () => Promise<void> }).refresh;
-        if (typeof refresh === 'function') await refresh.call(device).catch(this.error);
+        if (typeof refresh === "function")
+          await refresh.call(device).catch(this.error);
       }
     }
   }
@@ -406,7 +493,8 @@ export class EufyApp extends Homey.App {
     for (const driver of Object.values(this.homey.drivers.getDrivers())) {
       for (const device of driver.getDevices()) {
         const connect = (device as { connect?: () => Promise<void> }).connect;
-        if (typeof connect === 'function') await connect.call(device).catch(this.error);
+        if (typeof connect === "function")
+          await connect.call(device).catch(this.error);
       }
     }
   }

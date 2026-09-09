@@ -9,6 +9,11 @@
  * and Homey Cloud runs the app in Athom's datacenter with no route to the customer's LAN — so a Cloud
  * install has no live video, while snapshots (which go through the SDK, not the LAN) still work. That
  * is the one media difference this module answers.
+ *
+ * **That LAN constraint is on the Homey-to-station leg only.** A Homey Pro runs go2rtc, which relays a
+ * registered stream out to a viewer who is not on the home network — so a Pro install is not
+ * LAN-only for the person watching. A Cloud install has no box in the home to run that relay, which
+ * is why the platform difference survives it. See `docs/plan/04-media.md`.
  */
 
 /** The subset of `this.homey` needed to answer these questions. */
