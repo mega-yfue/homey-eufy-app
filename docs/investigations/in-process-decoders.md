@@ -439,12 +439,27 @@ pull. It costs ~48 MB for its first reconstruction and nothing after
 (`transport/http/decodeImageV2.ts`, and the search-cost fix that made it ~48 rather than ~158). That
 is the snapshot story on this hardware, and it works today.
 
-### The one idea left, and it is a platform question
+### The one idea left, and half of it is now answered
 
 A worker THREAD shares the process's `rss`. A forked CHILD PROCESS does not — it has its own. If the
-watchdog charges only the app process, moving the decode into a short-lived child would take the
-capture's cost off the books entirely rather than shaving it.
+watchdog charges only the app process, moving the decode into a short-lived child takes the capture's
+cost off the books entirely rather than shaving it.
 
-Two unknowns, neither answerable from here: whether a Homey app may spawn a child process at all, and
-whether the platform charges an app for its children. Both are one question to Athom, and it is the
-only remaining path with a delta large enough to matter.
+**A Homey app may spawn a child process** — reported by the maintainer, and the vendor's own
+`com.eufylife.security` does it. So the idea is not blocked at the platform door.
+
+What is still unknown is whether an app is CHARGED for its children, and that is measurable rather
+than a question for anyone. `lib/child-probe.ts` measures it: a child dirties a known number of
+megabytes and holds them while the app logs its own accounting before, during and after. It runs only
+when the `childProbeMb` setting is set — the same switch `probeGo2rtc` uses, because Homey's
+`env.json` never reaches `process.env` — and clamps to 30 MB, small enough to stay under the warning
+threshold at the app's measured 118.9 MB idle.
+
+Run it, then read `homey api apps get-app-usage --id com.eufy --json` while the child is alive:
+
+- **`rss` rises by about the probe's size** → children are charged, the idea is dead, and the
+  conclusion above stands unchanged.
+- **`rss` does not move** → the ~50 MB capture peak leaves the app's books entirely, and the snapshot
+  fits on a Homey Pro with room to spare.
+
+Nothing else in this document has a delta that large. Measure it before building anything else.

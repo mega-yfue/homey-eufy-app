@@ -16,6 +16,7 @@ import { Session, AuthState, type SessionHost } from "./lib/session.js";
 import { Registry } from "./lib/registry.js";
 import { FaceRoster } from "./lib/faces.js";
 import { memory, memorySuffix } from "./lib/memory.js";
+import { probeChildAccounting } from "./lib/child-probe.js";
 import { trustedDeviceName } from "./lib/identity.js";
 import { fetchRegions } from "./lib/region.js";
 import { reportedRtspUrl } from "./lib/rtsp.js";
@@ -94,6 +95,14 @@ export class EufyApp extends Homey.App {
       this.error("[app] country list", err),
     );
     this.registerWidgets();
+    // Off unless someone turns it on. Answers whether this platform charges an app for a child
+    // process's memory, which is what decides whether a snapshot can ever fit — see lib/child-probe.ts.
+    const childProbeMb = Number(this.homey.settings.get("childProbeMb"));
+    if (Number.isFinite(childProbeMb) && childProbeMb > 0) {
+      probeChildAccounting(childProbeMb, (message) => this.log(message)).catch(
+        (err: unknown) => this.error("[child-probe]", err),
+      );
+    }
     // The zero point. Every later reading is only meaningful against what the app costs before a
     // camera has streamed anything.
     // Tripwire for docs/investigations/malloc-arenas.md: prints "unset" today because Homey's
