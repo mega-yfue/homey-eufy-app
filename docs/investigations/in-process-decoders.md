@@ -500,8 +500,47 @@ in the same run, which is as clean as this gets.
   the filesystem, so `lib/hevc.ts` cannot move into a child. Only a self-contained binary can.
 - **A shell script is out**, whatever the stdio: its shebang has no interpreter to resolve.
 
-**Still open, and still the question that decides everything:** whether the watchdog charges an app for
-its children. The hold in `lib/child-probe.ts` did not run — its verdict path requires a Node, and the
-129-byte test binary exits immediately rather than holding anything. Measuring it needs a child that
-allocates: either a purpose-built static binary, or a real `ffmpeg` run, which is the workload the
-answer is wanted for anyway.
+### A child's memory is NOT charged to the app (2026-09-09)
+
+Measured with a real `ffmpeg`, downloaded to `/userdata` and run on the reference Homey Pro. A 1080p
+x264 pipeline held open for two minutes, while the app logged itself every ten seconds:
+
+```
+BEFORE                     heap 14, external 4 MB
+after download+version     heap 27, external 22 MB
+decoded a 1080p H.265 keyframe to 29 KB in 201 ms
+after one decode           heap 28, external 5 MB
+DURING (x12, over 120s)    heap 29-43, external 4-6 MB
+sustained run ended: code 0 after 119635 ms
+AFTER                      heap 29, external 4 MB
+```
+
+`get-app-usage` read **~140 MB RSS** during the hold, against a **118.9 MB** idle. A 1080p x264 encoder
+running for two minutes has a working set well over 100 MB; had it been charged, the reading would have
+been 250 MB or more.
+
+Most of the +21 is this probe's own doing, not the child's: the parent streamed 56.7 MB through
+`node:zlib` and a tar reader, which is exactly the `heap 14 → 27` and `external 4 → 22` in the log
+above. A snapshot path spawning a binary already on disk pays none of it.
+
+**So the cost of a decode can be moved off this app's books entirely** — by a binary, since
+`process.execPath` is unusable and no Node exists to fork.
+
+### The snapshot was already off for a different reason
+
+The same run says, once per camera:
+
+```
+no Snapshot image on this host: this platform reports no memory limit and no usage,
+so headroom cannot be shown
+```
+
+That is `headroomFor` taking its fail-closed branch, and it is not the ~50 MB arithmetic this document
+has spent pages on. **On this Homey Pro `lib/memory.ts` can read nothing at all** — the `DURING` lines
+carry `heap` and `external` and no `rss` or `container`, because libuv, `/proc/self/statm`,
+`/proc/self/status` and both cgroup layouts all fail there. The gate refuses because it cannot
+demonstrate room, not because it has measured that there is none.
+
+So the Snapshot image has been absent on this hardware for every camera regardless of what a capture
+costs. Whatever replaces the decode has to reckon with that gate too: a cost of ~0 still fails a gate
+that fails closed on no reading.
