@@ -439,27 +439,56 @@ pull. It costs ~48 MB for its first reconstruction and nothing after
 (`transport/http/decodeImageV2.ts`, and the search-cost fix that made it ~48 rather than ~158). That
 is the snapshot story on this hardware, and it works today.
 
-### The one idea left, and half of it is now answered
+### The one idea left — measured, and closed (2026-09-09)
 
-A worker THREAD shares the process's `rss`. A forked CHILD PROCESS does not — it has its own. If the
-watchdog charges only the app process, moving the decode into a short-lived child takes the capture's
-cost off the books entirely rather than shaving it.
+A worker THREAD shares the process's `rss`. A forked CHILD PROCESS does not. If the watchdog charged
+only the app process, moving the decode into a short-lived child would have taken the capture's cost
+off the books entirely rather than shaving it.
 
-**A Homey app may spawn a child process** — reported by the maintainer, and the vendor's own
-`com.eufylife.security` does it. So the idea is not blocked at the platform door.
+**An app cannot spawn a child on a Homey Pro, so the accounting question never arises.**
+`lib/child-probe.ts` surveyed every shape and every one answered `ENOENT`:
 
-What is still unknown is whether an app is CHARGED for its children, and that is measurable rather
-than a question for anyone. `lib/child-probe.ts` measures it: a child dirties a known number of
-megabytes and holds them while the app logs its own accounting before, during and after. It runs only
-when the `childProbeMb` setting is set — the same switch `probeGo2rtc` uses, because Homey's
-`env.json` never reaches `process.env` — and clamps to 30 MB, small enough to stay under the warning
-threshold at the app's measured 118.9 MB idle.
+```
+linux/arm64, node 22.23.2
+execPath /app-process-node/node (on disk: false)
+PATH (unset)
+  node (execPath)        ENOENT   (not on disk)
+  node (PATH)            ENOENT   (not on disk)
+  node (/usr/bin)        ENOENT   (not on disk)
+  node (/usr/local/bin)  ENOENT   (not on disk)
+  sh                     ENOENT   (/bin/sh, not on disk)
+  busybox                ENOENT   (not on disk)
+  /userdata script       ENOENT   (/userdata/exec-probe.sh)          ← existed
+  bundled binary         ENOENT   (/app/bin/exec-probe-arm64)        ← existed
+  /userdata binary       ENOENT   (/userdata/exec-probe.bin)         ← existed
+```
 
-Run it, then read `homey api apps get-app-usage --id com.eufy --json` while the child is alive:
+The last three are what make this conclusive rather than suggestive. Those files were **present at the
+paths given** — written, copied, `chmod 755` — and the final two are static, interpreter-free aarch64
+ELFs matching the reported architecture, so no missing shell or dynamic loader explains them. A kernel
+refusing a malformed binary answers `ENOEXEC`; a uniform `ENOENT` for paths that exist is what a
+stubbed or seccomp-filtered `child_process` answers about everything.
 
-- **`rss` rises by about the probe's size** → children are charged, the idea is dead, and the
-  conclusion above stands unchanged.
-- **`rss` does not move** → the ~50 MB capture peak leaves the app's books entirely, and the snapshot
-  fits on a Homey Pro with room to spare.
+The generator was validated by running its x86-64 output on the machine that produced it, so an
+aarch64 failure is the platform's answer and not a bad file.
 
-Nothing else in this document has a delta that large. Measure it before building anything else.
+### The one thing this does not explain
+
+The vendor's own `com.eufylife.security` is reported to spawn a child process. If that is so, it is
+doing something this measurement says an app cannot, and the mechanism is not visible from here — the
+app is closed source and its bundle was not inspected.
+
+The measurement's scope is exact: **this app, on this Homey Pro, on this firmware, through
+`node:child_process`.** That is the only door the Apps SDK documents, and it is shut. Anything that
+gets through is using something else, and until someone names it, it is not a design this app can
+build on. Worth resolving if it matters, by looking at what that app actually ships and calls; not
+worth assuming in the meantime.
+
+This closes three things at once:
+
+- **The snapshot cannot be moved off the app's books.** The in-process worker is the only shape there
+  is, and its ~50 MB peak against a 118.9 MB idle is the final arithmetic.
+- **`ffmpeg` is unavailable at any price** — bundled, downloaded, or otherwise. It is not a trade being
+  declined on size or per-architecture grounds; it cannot run.
+- **The live-video fallback in `docs/plan/04-media.md` is closed too.** A child holding the P2P pull
+  and re-serving on loopback needed the same thing nothing here can do.

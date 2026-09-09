@@ -106,11 +106,19 @@ do not reintroduce them by editing a generated file in place.
   `lib/memory.ts`, which reads V8 directly, and log memory on every media open/close. Live video is
   eufy's own RTSP (the app never holds the bytes), and what the app does publish gets an idle teardown
   (`lib/rtsp-video.ts`). **The app spawns no binary, and no feature may depend on one.** What is
-  measured is narrower than "Homey cannot exec": a Homey Pro refuses `execve` for a byte-perfect static
-  build **landed in `/userdata`** — the only directory an app can write — and for Node's own
-  `process.execPath` alike, while a binary inside the app bundle reportedly does run there. Homey Cloud
-  spawns nothing, ever. So a working `ffmpeg` would mean SHIPPING one per architecture in the bundle,
-  and that is the thing this app declines to do. There is no `ffmpeg` here: not bundled, not downloaded
+  measured is now the wide claim: **a Homey Pro app cannot execute anything.** Every candidate answers
+  `ENOENT` — Node via `process.execPath` (which names a path not on disk), via `PATH` (unset), and at
+  the usual prefixes; `/bin/sh`; `/bin/busybox`; a script written to `/userdata` and `chmod +x`; and a
+  129-byte static interpreter-free ELF for the right architecture, tried both from the app bundle and
+  copied into `/userdata`. The last two are the ones that settle it: both files EXISTED at the paths
+  given, and `execve` answered ENOENT anyway, which is not what a kernel says about a malformed binary
+  (`ENOEXEC`) but is what a stubbed or filtered `child_process` says about everything. An earlier note
+  here recorded that a binary inside the bundle "reportedly does run"; through `node:child_process`,
+  on this firmware, that is measured false. (The vendor's own app is reported to spawn something; the
+  mechanism is unknown and not visible through the documented SDK, so it is not a design to build on
+  until someone names it.)
+  Homey Cloud spawns nothing either. So `ffmpeg` is not a trade this app declines — it is unavailable
+  at any price, along with worker-in-a-child and every other subprocess design. There is no `ffmpeg` here: not bundled, not downloaded
   into `/userdata`, not looked up on `PATH`, not configurable. The on-demand snapshot decodes a
   keyframe **in this process** (`lib/snapshot.ts`): H.265 through `lib/hevc.ts`, H.264 Baseline
   through Broadway. What that leaves
