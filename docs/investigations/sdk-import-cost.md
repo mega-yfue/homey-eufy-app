@@ -31,6 +31,9 @@ enough: it crashes at idle, and an in-process snapshot decode (46 MB floor) does
 > **Update (2026-09-08): it is now +25 MB, measured, and a route to +13 is costed.** See *Measured per
 > module* below. The `37` above was measured against an older SDK build and reproduces as `33` on the
 > current one; the work took that to 25.
+>
+> **Update (2026-09-09): the bundle is taken, and the barrel is down another 10 MB.** See *The one big
+> lever, taken* below.
 
 ## Why the barrel is that big
 
@@ -91,25 +94,36 @@ Neither is a dependency — it is the SDK's own code being parsed and compiled. 
 needs every module (you cannot know which apply until each has been asked), so a lazy registry would
 mean splitting all 32 into a light descriptor and a heavy body: a real refactor, not a corner.
 
-### The one big lever left, measured
+### The one big lever, taken
 
-Bundling `dist` into a single ESM file with esbuild:
+`npm run build` is `tsc` followed by `scripts/bundle.mjs`, which collapses the emitted tree into the
+single ESM file `dist/index.js`. Runtime dependencies stay external, so the `mqtt` and `protobufjs`
+lazy loads above survive the bundle rather than being inlined and evaluated at import.
 
-| Shape | Barrel cost | File size |
-| --- | --- | --- |
-| today: ~200 modules | +25 MB | 4.5 MB |
-| bundled | **+15 MB** | 1.1 MB |
-| bundled + minified | **+13 MB** | 0.5 MB |
+Measured on this workstation — Node 22.22.2 x86-64, one fresh process per import, RSS from
+`/proc/self/statm`, three runs each and stable to 0.5 MB:
 
-Another **10–12 MB**, which is larger than the lazy-loading win — ~200 module records, source maps and
-compilation units collapse into one. Total would be +33 → +13, and the consumer that prompted this
-would idle near 105 MB instead of 125.
+| Shape | Barrel cost | `dist` JS | Files |
+| --- | --- | --- | --- |
+| the tree | +28.4 MB | 4.3 MB | 131 |
+| bundled | **+18.3 MB** | 0.96 MB | 1 |
 
-It is a **packaging** change rather than an internal one, which is why it is written down here rather
-than done. In its favour: the package has exactly one entry point (`exports` has no subpaths), so
-there is no way for a consumer to load two copies and get two sets of the module-level caches this
-work just introduced. Against it: bundled stack traces (source maps mitigate), and a build step
-between `tsc` and `dist`. Declarations are untouched, so `guard:seal` is unaffected.
+**−10.1 MB**, larger than the lazy-loading win: ~200 module records, per-file source maps and
+compilation units collapse into one. The absolute numbers run ~3 MB above the table further up
+because that one was taken on a different machine; the delta is what transfers, and it is the number
+the estimate got right.
+
+All 266 exports survive (`check:esm`), the 3364-test suite passes, and the consumer this brief was
+written for validates at `verified` against the bundled package with no source change.
+
+Minifying was costed at another ~2 MB and **not taken**: three consumers debug against this package,
+and readable frames are worth more than the smaller half of the remaining win. The lever is still
+there if the budget gets tight.
+
+In its favour, unchanged: the package has exactly one entry point (`exports` has no subpaths), so no
+consumer can load two copies and get two sets of the module-level caches the lazy loading introduced.
+Declarations are untouched — `tsc` still emits the whole `.d.ts` tree, `exports.types` still points
+into it, and only `.js` and `.js.map` are replaced — so `guard:seal` is unaffected.
 
 ### Still open, and additive
 
