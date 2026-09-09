@@ -129,7 +129,14 @@ do not reintroduce them by editing a generated file in place.
   lines. State what is verified, not the iteration history of how you got there. Where behaviour was
   established empirically (a Homey quirk, a player's tolerance), the JSDoc says what was measured.
 - **No backward-compat below 1.0.** Remove speculative and dead code rather than keeping old shapes
-  beside new ones. Nothing has run against real hardware yet; do not preserve code out of caution.
+  beside new ones. The only paired devices are the maintainers' own, so re-pairing is an acceptable
+  cost and code is not preserved out of caution.
+- **A capability id may be retired below 1.0, and not above it.** Homey validates a device's WHOLE
+  capability array on every add and every remove, so an id the app no longer defines fails all of
+  them — including the `removeCapability` that would clear it, which strands every paired device
+  carrying one. Below 1.0 a capability the SDK stops declaring is dropped and the device re-paired.
+  From 1.0 a retired id must keep a tombstone definition the generator still emits;
+  `test/generated-capabilities.test.ts` fails at the version bump so the mechanism gets built.
 
 ## Recording what you learn
 

@@ -460,11 +460,6 @@ export const WITHHELD: ReadonlySet<string> = new Set([
   'camera.imageFlipped',
   'light.spotlightEnabled',
   'light.colorTemp',
-  // A placeholder, not a reading. The SDK keeps param 1016 "so the flag has a home if a param turns
-  // out to mirror it" and states the device announces a person as a push EVENT instead. Without this
-  // line it falls out of the standard table and becomes a generated sensor that can never fill in.
-  // The event drives `alarm_motion` and `eufy_detect_person` — see lib/detection.ts.
-  'person_detection.personDetected',
   // PTZ readouts on a camera that cannot pan or tilt. All three are `guessed` placeholders that the
   // SDK says no probed device reports — and `tiltAngle` claims param 1207, which the dictionary has
   // as `rotateImage` ("Image rotate 180°", write verified live) on ten-plus models, most of them not
@@ -666,11 +661,8 @@ export const STANDARD: Readonly<Record<string, StandardEntry>> = {
   'vacuum_clean.rssi': { id: 'measure_signal_strength' },
 
   // --- detection ---------------------------------------------------------
-  // `person_detection.personDetected` used to map here, and it never worked: the SDK is explicit that
-  // the device "does not actually hold [it] as state — it announces a person as a push event", and
-  // param 1016 is a `guessed` placeholder "kept so the flag has a home if a param turns out to mirror
-  // it". So the one detection sensor this app had was fed by an id no device has been seen to report.
-  // The events own `alarm_motion` now — see lib/detection.ts.
+  // `person_detection` contributes no state property: the device announces a person as a push event,
+  // and the events own `alarm_motion` and `eufy_detect_person` — see lib/detection.ts.
   'contact.contact': { id: 'alarm_contact' },
   'leak.leakDetected': { id: 'alarm_water' },
   'smoke.smokeDetected': { id: 'alarm_smoke' },

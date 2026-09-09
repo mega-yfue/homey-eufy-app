@@ -250,7 +250,6 @@ test('a setting is withheld from the tile, at both the read and the write-only p
       'locate.locating',
       'lock.locked',
       'motion.aiDetectType',
-      'person_detection.personDetected',
       'ptz.panAngle',
       'ptz.rotationSpeed',
       'ptz.tiltAngle',
@@ -445,11 +444,21 @@ test('a withheld capability keeps its definition, so a device carrying one can s
   const { fileURLToPath } = await import('node:url');
   const dir = join(dirname(fileURLToPath(import.meta.url)), '..', '.homeycompose', 'capabilities');
 
+  // A property the SDK has stopped declaring has no definition for the generator to emit, and below
+  // 1.0 dropping it is allowed — see `retiring a capability id is a pre-1.0 liberty` in
+  // test/generated-capabilities.test.ts, which fails as soon as that stops being true.
+  const declared = new Set(
+    Object.entries(CAPABILITY_MODULES).flatMap(([capability, module]) =>
+      (module.properties ?? []).map((spec) => `${capability}.${spec.name}`),
+    ),
+  );
+
   for (const key of WITHHELD) {
     // A withheld property that maps to a STANDARD Homey capability (`lock.locked` → `locked`) has no
     // custom definition file to keep — Homey defines it, and the generator never emits one. The
     // migration trap is only about the app's OWN generated capabilities.
     if (STANDARD[key]) continue;
+    if (!declared.has(key)) continue;
     const [capability, property] = key.split('.');
     const file = join(dir, `${customIdFor(capability, property)}.json`);
     assert.ok(existsSync(file), `${key} must keep its definition for devices that still carry it`);
