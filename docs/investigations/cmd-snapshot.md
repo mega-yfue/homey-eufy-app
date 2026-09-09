@@ -406,8 +406,8 @@ SDK holds:
 Both would be answered by one observation-only run against a real station, and neither can be
 answered from a checkout. An adapter derived from a guessed row schema would fail on the first device
 and look like a device fault rather than an invention, so nothing is written ahead of that run. The
-`commandResult` fix above is what would make it readable, and it landed anyway — it is not specific
-to this path.
+`commandResult` fix above is what would make it readable, and it was written anyway — it is not
+specific to this path.
 
 ### What is left, and what it is worth
 
@@ -431,9 +431,11 @@ charged by opening a live stream (`malloc-arenas.md`), the decoder floor, and th
 
 - **A 1700 reply carries its result exactly as a 1350 one does, and `P2PSession` emitted
   `commandResult` for 1350 only.** So every control write over 1700 got an answer the SDK decoded and
-  dropped, which is why three clean rejections read as silence for two runs. **Fixed** in
-  `eufy-sdk` — both wrappers now surface the result. That is the prerequisite for validating 1308
-  below: without it a `requestImage` that the station refuses is indistinguishable from one it never
+  dropped, which is why three clean rejections read as silence for two runs. **Fix written, in review
+  as [eufy-sdk#130](https://github.com/mega-yfue/eufy-sdk/pull/130)** — both wrappers surface the
+  result there, and the body must be exactly four bytes, since a frame the decrypt could not open is
+  otherwise read as a code the station never sent. That is the prerequisite for validating 1308
+  below: without it a `requestImage` the station refuses is indistinguishable from one it never
   answered.
 - **`-108` and `0` are now known points on that scale**, alongside the documented `-104`. Any future
   reverser of a new command id gets them for free.

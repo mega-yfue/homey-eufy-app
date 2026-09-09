@@ -32,8 +32,9 @@ enough: it crashes at idle, and an in-process snapshot decode (46 MB floor) does
 > module* below. The `37` above was measured against an older SDK build and reproduces as `33` on the
 > current one; the work took that to 25.
 >
-> **Update (2026-09-09): the bundle is taken, and the barrel is down another 10 MB.** See *The one big
-> lever, taken* below.
+> **Update (2026-09-09): the bundle is written and measured at another 10 MB, and is in review as
+> [eufy-sdk#130](https://github.com/mega-yfue/eufy-sdk/pull/130) rather than merged.** See *The one
+> big lever, measured on a branch* below.
 
 ## Why the barrel is that big
 
@@ -94,9 +95,13 @@ Neither is a dependency — it is the SDK's own code being parsed and compiled. 
 needs every module (you cannot know which apply until each has been asked), so a lazy registry would
 mean splitting all 32 into a light descriptor and a heavy body: a real refactor, not a corner.
 
-### The one big lever, taken
+### The one big lever, measured on a branch
 
-`npm run build` is `tsc` followed by `scripts/bundle.mjs`, which collapses the emitted tree into the
+Written and measured, **not yet merged** — it is [eufy-sdk#130](https://github.com/mega-yfue/eufy-sdk/pull/130),
+open against `beta-0.1.0`. Nothing below reaches this app until it lands, and the numbers are from
+that branch rather than from the pinned SDK.
+
+There, `npm run build` is `tsc` followed by `scripts/bundle.mjs`, which collapses the emitted tree into the
 single ESM file `dist/index.js`. Runtime dependencies stay external, so the `mqtt` and `protobufjs`
 lazy loads above survive the bundle rather than being inlined and evaluated at import.
 
