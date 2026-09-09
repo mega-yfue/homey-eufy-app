@@ -379,6 +379,24 @@ recent as the last event, not as recent as now.
 are all cheap and answerable from the tables: does a row exist per camera or only per *event* (a
 camera that never triggers has no still), how far back does the table go, and how large are the JPEGs.
 
+**What blocks it, precisely (2026-09-09).** The implementation is a typed SDK operation — query the
+table, take the newest row for the channel, fetch its path, hand back the bytes — and two of its four
+steps rest on facts nothing in the SDK holds:
+
+1. **The `history_record_info` row schema is unknown here.** The SDK names the table and nothing
+   else: no row type, no field carrying the path. `cover_path` exists in the push types, which is a
+   different payload. Picking a field name would be guessing a protocol fact, which is the one thing
+   the SDK's rules forbid outright.
+2. **1308 has never been observed returning bytes.** `requestImage`'s own JSDoc still says the send
+   path needs live-device validation, and this brief lists "how large are the JPEGs" as open — so the
+   headline above rests on a path *appearing in a row*, not on an image arriving. The `image` event
+   that would carry it is implemented and unexercised.
+
+Both are answered by one observation-only run against a real station, and neither can be answered
+from here. Until then the capability is not written: an adapter derived from a guessed row schema
+would fail on the first device and look like a device fault rather than an invention. The
+`commandResult` fix above is what makes that run readable.
+
 ### What is left, and what it is worth
 
 One shot remains on the *command* question, and it is optional:
@@ -399,9 +417,12 @@ charged by opening a live stream (`malloc-arenas.md`), the decoder floor, and th
 
 ### Two things worth keeping, neither about 1028
 
-- **A 1700 reply carries its result exactly as a 1350 one does, and `P2PSession` emits `commandResult`
-  for 1350 only.** So every control write over 1700 gets an answer this SDK discards. That is a real
-  gap and it is why three clean rejections read as silence for two runs.
+- **A 1700 reply carries its result exactly as a 1350 one does, and `P2PSession` emitted
+  `commandResult` for 1350 only.** So every control write over 1700 got an answer the SDK decoded and
+  dropped, which is why three clean rejections read as silence for two runs. **Fixed** in
+  `eufy-sdk` — both wrappers now surface the result. That is the prerequisite for validating 1308
+  below: without it a `requestImage` that the station refuses is indistinguishable from one it never
+  answered.
 - **`-108` and `0` are now known points on that scale**, alongside the documented `-104`. Any future
   reverser of a new command id gets them for free.
 
