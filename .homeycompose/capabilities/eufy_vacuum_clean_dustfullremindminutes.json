@@ -1,0 +1,13 @@
+{
+  "type": "number",
+  "title": {
+    "en": "Dust Full Remind Minutes"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "insights": true,
+  "units": {
+    "en": "min"
+  }
+}

@@ -292,16 +292,59 @@ export function writeOnlyMembers(capability: string): WriteOnlyMember[] {
   return out;
 }
 
+/**
+ * The `PropertySpec`s a capability's reads have and its flat schema does not.
+ *
+ * The SDK's `properties` is one entry per STORED property, so a member that decodes a field out of
+ * ANOTHER member's payload and declares no `param` of its own publishes no spec there — the owner's
+ * spec is the stored property. `describe().details[].reads[]` publishes it regardless, because it is
+ * a getter a caller can read, and {@link capabilitiesFor} therefore installs a capability for it.
+ *
+ * So the generator needs them from here, or the id has no definition and `addCapability` answers
+ * `Invalid Capability` with a 404 — and since Homey validates a device's whole capability array on
+ * every call, one missing definition fails every add and every remove on that device.
+ *
+ * Read from the module table rather than a device, because Homey needs the capability files to exist
+ * at build time. Whether a given unit installed the getter is the SDK's decision against the OWNER's
+ * evidence at bind time, and reaches this app as a `ReadDescriptor` like any other.
+ *
+ * Projected as the SDK's own `readDescriptor` projects it: a decode IS the value handed over, so
+ * `decodedKind` wins over the stored payload's kind.
+ */
+export function borrowedProperties(capability: string): PropertySpec[] {
+  const members = (CAPABILITY_MODULES as Readonly<Record<string, { members?: Record<string, RawMember> }>>)[capability]
+    ?.members;
+  const out: PropertySpec[] = [];
+  for (const [member, m] of Object.entries(members ?? {})) {
+    if (!m?.type || m.param !== undefined || m.writeOnly || m.unexposed) continue;
+    out.push({
+      name: m.property ?? member,
+      type: m.type,
+      // A borrower carries no `write` — the SDK refuses one on a member with no wire of its own — so
+      // it is writable only where the SDK says the write lives on another member of the same name.
+      writable: m.write !== undefined || m.writtenElsewhere === true,
+      kind: m.decodedKind ?? m.kind,
+      unit: m.unit,
+      enumValues: m.enumValues,
+    } as PropertySpec);
+  }
+  return out;
+}
+
 /** A member as read off the SDK's table — only the fields this file renders from. */
 interface RawMember {
   type?: string;
   kind?: string;
   unit?: string;
   writeOnly?: true;
+  unexposed?: true;
   unverified?: true;
   writeAs?: string;
   write?: unknown;
+  writtenElsewhere?: boolean;
   property?: string;
+  param?: number;
+  decodedKind?: string;
   enumValues?: Record<number, string>;
 }
 
@@ -460,11 +503,6 @@ export const WITHHELD: ReadonlySet<string> = new Set([
   'camera.imageFlipped',
   'light.spotlightEnabled',
   'light.colorTemp',
-  // A placeholder, not a reading. The SDK keeps param 1016 "so the flag has a home if a param turns
-  // out to mirror it" and states the device announces a person as a push EVENT instead. Without this
-  // line it falls out of the standard table and becomes a generated sensor that can never fill in.
-  // The event drives `alarm_motion` and `eufy_detect_person` — see lib/detection.ts.
-  'person_detection.personDetected',
   // PTZ readouts on a camera that cannot pan or tilt. All three are `guessed` placeholders that the
   // SDK says no probed device reports — and `tiltAngle` claims param 1207, which the dictionary has
   // as `rotateImage` ("Image rotate 180°", write verified live) on ten-plus models, most of them not

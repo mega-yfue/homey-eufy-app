@@ -250,7 +250,6 @@ test('a setting is withheld from the tile, at both the read and the write-only p
       'locate.locating',
       'lock.locked',
       'motion.aiDetectType',
-      'person_detection.personDetected',
       'ptz.panAngle',
       'ptz.rotationSpeed',
       'ptz.tiltAngle',
