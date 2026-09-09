@@ -439,56 +439,39 @@ pull. It costs ~48 MB for its first reconstruction and nothing after
 (`transport/http/decodeImageV2.ts`, and the search-cost fix that made it ~48 rather than ~158). That
 is the snapshot story on this hardware, and it works today.
 
-### The one idea left — measured, and closed (2026-09-09)
+### The one idea left — and the probe that got it wrong twice (2026-09-09)
 
-A worker THREAD shares the process's `rss`. A forked CHILD PROCESS does not. If the watchdog charged
-only the app process, moving the decode into a short-lived child would have taken the capture's cost
-off the books entirely rather than shaving it.
+A worker THREAD shares the process's `rss`. A forked CHILD PROCESS does not. If the watchdog charges
+only the app process, moving the decode into a short-lived child takes the capture's cost off the books
+entirely rather than shaving it.
 
-**An app cannot spawn a child on a Homey Pro, so the accounting question never arises.**
-`lib/child-probe.ts` surveyed every shape and every one answered `ENOENT`:
+`lib/child-probe.ts` was written to measure that, and answered `ENOENT` for everything — Node at every
+path, `/bin/sh`, `busybox`, and a 129-byte static interpreter-free aarch64 ELF tried from both the app
+bundle and `/userdata`, **including the three whose files demonstrably existed at the path given.** That
+was read here as "an app cannot execute anything on a Homey Pro". It is not true.
 
-```
-linux/arm64, node 22.23.2
-execPath /app-process-node/node (on disk: false)
-PATH (unset)
-  node (execPath)        ENOENT   (not on disk)
-  node (PATH)            ENOENT   (not on disk)
-  node (/usr/bin)        ENOENT   (not on disk)
-  node (/usr/local/bin)  ENOENT   (not on disk)
-  sh                     ENOENT   (/bin/sh, not on disk)
-  busybox                ENOENT   (not on disk)
-  /userdata script       ENOENT   (/userdata/exec-probe.sh)          ← existed
-  bundled binary         ENOENT   (/app/bin/exec-probe-arm64)        ← existed
-  /userdata binary       ENOENT   (/userdata/exec-probe.bin)         ← existed
+`martijnpoppen/com.eufylife.security` ships `bin/ffmpeg-arm64` (59 MB), `bin/ffmpeg-arm32` (29 MB) and
+`bin/mediamtx` (43 MB) inside the app bundle, resolves them relative to `__dirname`, and runs them in
+production. So execution works. The difference is one option:
+
+```js
+spawnSync(binPath, ['-version'], { timeout: 5000 })   // that app — default pipes
+spawn(command, args, { stdio: 'ignore' })             // this probe — every attempt
 ```
 
-The last three are what make this conclusive rather than suggestive. Those files were **present at the
-paths given** — written, copied, `chmod 755` — and the final two are static, interpreter-free aarch64
-ELFs matching the reported architecture, so no missing shell or dynamic loader explains them. A kernel
-refusing a malformed binary answers `ENOEXEC`; a uniform `ENOENT` for paths that exist is what a
-stubbed or seccomp-filtered `child_process` answers about everything.
+`stdio: "ignore"` makes libuv open `/dev/null` for each ignored descriptor. That namespace has no
+`/dev/null` — no `/bin/sh`, no `PATH`, and `process.execPath` names a path not on disk — so the spawn
+fails before it ever looks at the target, and reports the failure as `ENOENT` against the command. A
+uniform ENOENT across files that exist was the clue, and it was read as a platform verdict instead of
+as a defect in the measurement.
 
-The generator was validated by running its x86-64 output on the machine that produced it, so an
-aarch64 failure is the platform's answer and not a bad file.
+The probe now defaults to pipes, sets an explicit `cwd`, logs whether `/dev/null` and the inherited
+`cwd` exist, and re-runs every candidate that is on disk under each stdio/cwd combination — so a future
+ENOENT can be attributed rather than assumed.
 
-### The one thing this does not explain
+**What is settled:** a bundled binary runs. A Node child does not, because `process.execPath` is not a
+usable path. Homey Cloud spawns nothing regardless, and this app targets it, so the in-process decoder
+stays either way.
 
-The vendor's own `com.eufylife.security` is reported to spawn a child process. If that is so, it is
-doing something this measurement says an app cannot, and the mechanism is not visible from here — the
-app is closed source and its bundle was not inspected.
-
-The measurement's scope is exact: **this app, on this Homey Pro, on this firmware, through
-`node:child_process`.** That is the only door the Apps SDK documents, and it is shut. Anything that
-gets through is using something else, and until someone names it, it is not a design this app can
-build on. Worth resolving if it matters, by looking at what that app actually ships and calls; not
-worth assuming in the meantime.
-
-This closes three things at once:
-
-- **The snapshot cannot be moved off the app's books.** The in-process worker is the only shape there
-  is, and its ~50 MB peak against a 118.9 MB idle is the final arithmetic.
-- **`ffmpeg` is unavailable at any price** — bundled, downloaded, or otherwise. It is not a trade being
-  declined on size or per-architecture grounds; it cannot run.
-- **The live-video fallback in `docs/plan/04-media.md` is closed too.** A child holding the P2P pull
-  and re-serving on loopback needed the same thing nothing here can do.
+**What is still open, and is now the live question again:** whether the watchdog charges an app for its
+children. That is what the hold in `lib/child-probe.ts` measures, and it has never actually run.

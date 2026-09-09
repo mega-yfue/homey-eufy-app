@@ -223,33 +223,31 @@ Pro today, and `headroomFor()` refuses it there rather than risking the app.
 high-water line when heap-plus-external climbs past its last high. A snapshot decode is the one thing
 that moves it; a stable app prints a handful of lines at start-up and then goes quiet.
 
-## The child process — measured, and closed
+## The child process — open again, and ffmpeg with it
 
 A worker thread shares its parent's RSS, which is the number the watchdog kills on; a child process
-does not. If the platform charged an app only for its own process, the snapshot's ~50 MB peak would
-have left the app's books entirely, and a child holding the P2P pull could have re-served video on
-loopback where a HomeBase 3 refuses RTSP (`homey-eufy-app#5`).
+does not. If the platform charges an app only for its own process, the snapshot's ~50 MB peak leaves
+the app's books entirely, and a child holding the P2P pull could re-serve video on loopback where a
+HomeBase 3 refuses RTSP (`homey-eufy-app#5`).
 
-**Neither is possible. A Homey Pro app cannot execute anything.** Measured with `lib/child-probe.ts`:
-Node at every plausible path, `/bin/sh`, `busybox`, a `chmod +x` script in `/userdata`, and a
-129-byte static interpreter-free ELF built for the reported architecture — tried from the app bundle
-AND copied into `/userdata`. Every one answered `ENOENT`, including the three whose files demonstrably
-existed at the path given. `investigations/in-process-decoders.md` carries the full log and why
-`ENOENT` rather than `ENOEXEC` is what makes it conclusive.
+A first pass at measuring this concluded that a Homey Pro app cannot execute anything at all. **That
+was wrong, and the error was in the probe.** `martijnpoppen/com.eufylife.security` ships
+`bin/ffmpeg-arm64` (59 MB), `bin/ffmpeg-arm32` (29 MB) and `bin/mediamtx` (43 MB) inside its bundle and
+runs them in production; the probe had used `spawn(..., { stdio: "ignore" })`, which needs a
+`/dev/null` this namespace does not have, so every attempt failed before reaching its target.
+`investigations/in-process-decoders.md` has the full account.
 
-So:
+So the shape is:
 
-- **The snapshot stays in this process**, in a worker thread, and its peak stays on the app's books.
-  That peak is ~50 MB against a measured 118.9 MB idle, which does not fit under the ~160 MB forced
-  stop; `headroomFor()` refuses it on a Pro. The decoder is correct, bit-exact and tested, and it
-  serves hosts without a per-app limit.
-- **There is no live-video fallback for a HomeBase 3.** Station-published RTSP is the only path, and
-  where the station refuses TCP 554 there is no video until that changes.
-- **`ffmpeg` is not declined here, it is unavailable.** The earlier note in this document weighing a
-  per-architecture binary against its bundle size described a trade that does not exist: no binary of
-  any size can be executed. The same goes for `go2rtc`'s `/api/frame.jpeg`, which answers
-  `500 exec: "ffmpeg"` for the same underlying reason.
+- **A bundled binary runs.** ffmpeg is therefore available, at roughly 88 MB of bundle for the two
+  Homey Pro architectures — a real cost, and a real option. `mediamtx` in that same app is proof the
+  loopback re-serve for a HomeBase 3 is buildable too.
+- **A Node child does not**, because `process.execPath` names a path that is not on disk. Moving
+  `lib/hevc.ts` into a child is out; a bundled binary is the only child shape.
+- **Homey Cloud spawns nothing, ever,** and this app targets `["local", "cloud"]`. The in-process
+  decoder has to exist regardless, so anything bundled is an addition for Pro, never a replacement.
+- **Whether a child's memory is charged to the app is still unmeasured.** It decides whether any of
+  this helps: if children are charged, an ffmpeg decoding 1080p costs more than the WASM decoder it
+  would replace, and the snapshot is no closer to fitting.
 
-What a Homey Pro gets is the **Event image**: the retained push thumbnail, no decoder, no live stream,
-no P2P pull. It costs ~48 MB for its first reconstruction per camera and nothing after, and it works
-today.
+That measurement is the next thing worth doing, and nothing above it is worth building first.

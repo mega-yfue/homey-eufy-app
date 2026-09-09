@@ -79,7 +79,13 @@ function line(reading: Memory): string {
  * never as a boolean, because the distinction between "no such path" and "there, and refused" is the
  * entire point of running a survey rather than a single attempt.
  */
-function attempt(command: string, args: string[]): Promise<string> {
+function attempt(
+  command: string,
+  args: string[],
+  options: { stdio: "ignore" | "pipe" | "inherit"; cwd?: string } = {
+    stdio: "pipe",
+  },
+): Promise<string> {
   return new Promise((resolve) => {
     let done = false;
     const settle = (result: string): void => {
@@ -89,7 +95,10 @@ function attempt(command: string, args: string[]): Promise<string> {
     };
     let child;
     try {
-      child = spawn(command, args, { stdio: "ignore" });
+      child = spawn(command, args, {
+        stdio: options.stdio,
+        ...(options.cwd ? { cwd: options.cwd } : {}),
+      });
     } catch (err) {
       return settle(
         `threw ${err instanceof Error ? err.message : String(err)}`,
@@ -201,6 +210,13 @@ async function survey(log: (message: string) => void): Promise<SpawnOutcome[]> {
   log(
     `[child-probe] ${process.platform}/${process.arch}, node ${process.versions.node}`,
   );
+  // libuv opens /dev/null for every `stdio: "ignore"` descriptor, and answers ENOENT when `cwd` does
+  // not exist. Either makes EVERY spawn fail with ENOENT no matter what is being run, so these three
+  // decide whether an ENOENT is about the target at all.
+  log(
+    `[child-probe] cwd ${process.cwd()} (on disk: ${existsSync(process.cwd())}), ` +
+      `/dev/null ${existsSync("/dev/null")}, / ${existsSync("/")}`,
+  );
   log(
     `[child-probe] execPath ${process.execPath} (on disk: ${existsSync(process.execPath)})`,
   );
@@ -223,6 +239,41 @@ async function survey(log: (message: string) => void): Promise<SpawnOutcome[]> {
       `[child-probe]   ${outcome.what.padEnd(22)} ${outcome.result.padEnd(12)} ` +
         `(${outcome.command}${outcome.onDisk ? "" : ", not on disk"})`,
     );
+  }
+
+  // A file that exists and still answers ENOENT is either a platform refusing to execute it, or a
+  // spawn whose ENOENT was never about the target: `stdio: "ignore"` needs /dev/null and an inherited
+  // cwd needs to exist. Re-run what is on disk under each combination rather than guess which.
+  const onDisk = candidates.filter((c) => existsSync(c.command));
+  if (onDisk.length) {
+    log(
+      "[child-probe] re-trying what is on disk under each stdio/cwd combination:",
+    );
+    for (const candidate of onDisk) {
+      for (const variant of [
+        {
+          label: 'stdio "pipe", cwd /',
+          options: { stdio: "pipe" as const, cwd: "/" },
+        },
+        { label: 'stdio "inherit"', options: { stdio: "inherit" as const } },
+        { label: 'stdio "ignore"', options: { stdio: "ignore" as const } },
+      ]) {
+        const result = await attempt(
+          candidate.command,
+          candidate.args,
+          variant.options,
+        );
+        outcomes.push({
+          what: `${candidate.what} [${variant.label}]`,
+          command: candidate.command,
+          onDisk: true,
+          result,
+        });
+        log(
+          `[child-probe]   ${candidate.what.padEnd(18)} ${variant.label.padEnd(20)} ${result}`,
+        );
+      }
+    }
   }
   return outcomes;
 }
@@ -271,7 +322,7 @@ export async function probeChildAccounting(
       "-e",
       `const b=Buffer.alloc(${size}*1024*1024,1);setTimeout(()=>{console.log(b.length);},${holdMs});`,
     ],
-    { stdio: "ignore" },
+    { stdio: "pipe", cwd: "/" },
   );
 
   await new Promise<void>((resolve) => {

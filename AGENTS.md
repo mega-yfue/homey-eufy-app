@@ -106,19 +106,20 @@ do not reintroduce them by editing a generated file in place.
   `lib/memory.ts`, which reads V8 directly, and log memory on every media open/close. Live video is
   eufy's own RTSP (the app never holds the bytes), and what the app does publish gets an idle teardown
   (`lib/rtsp-video.ts`). **The app spawns no binary, and no feature may depend on one.** What is
-  measured is now the wide claim: **a Homey Pro app cannot execute anything.** Every candidate answers
-  `ENOENT` — Node via `process.execPath` (which names a path not on disk), via `PATH` (unset), and at
-  the usual prefixes; `/bin/sh`; `/bin/busybox`; a script written to `/userdata` and `chmod +x`; and a
-  129-byte static interpreter-free ELF for the right architecture, tried both from the app bundle and
-  copied into `/userdata`. The last two are the ones that settle it: both files EXISTED at the paths
-  given, and `execve` answered ENOENT anyway, which is not what a kernel says about a malformed binary
-  (`ENOEXEC`) but is what a stubbed or filtered `child_process` says about everything. An earlier note
-  here recorded that a binary inside the bundle "reportedly does run"; through `node:child_process`,
-  on this firmware, that is measured false. (The vendor's own app is reported to spawn something; the
-  mechanism is unknown and not visible through the documented SDK, so it is not a design to build on
-  until someone names it.)
-  Homey Cloud spawns nothing either. So `ffmpeg` is not a trade this app declines — it is unavailable
-  at any price, along with worker-in-a-child and every other subprocess design. There is no `ffmpeg` here: not bundled, not downloaded
+  measured is narrow, and an earlier revision of this note got it backwards. **An app CAN execute a
+  binary shipped inside its own bundle on a Homey Pro.** `martijnpoppen/com.eufylife.security` does
+  exactly that in production: `bin/ffmpeg-arm64` (59 MB), `bin/ffmpeg-arm32` (29 MB) and `bin/mediamtx`
+  (43 MB), resolved relative to `__dirname`, checked with `fs.accessSync(X_OK)` and then run.
+
+  What does NOT work is `spawn(..., { stdio: "ignore" })`: libuv opens `/dev/null` for each ignored
+  descriptor, and the app's namespace has no `/dev/null` — nor `/bin/sh`, nor `PATH`, nor the path
+  `process.execPath` names. So an `"ignore"` spawn answers `ENOENT` for every target including files
+  that demonstrably exist, which reads as "the platform refuses to execute" and is not that. The
+  working shape uses default pipes, which is what that app does. `process.execPath` genuinely is
+  unusable, so a Node child is out; a bundled binary is not.
+
+  Homey Cloud still spawns nothing, ever, and this app targets `["local", "cloud"]`, so an in-process
+  decoder has to exist regardless. There is no `ffmpeg` here: not bundled, not downloaded
   into `/userdata`, not looked up on `PATH`, not configurable. The on-demand snapshot decodes a
   keyframe **in this process** (`lib/snapshot.ts`): H.265 through `lib/hevc.ts`, H.264 Baseline
   through Broadway. What that leaves
