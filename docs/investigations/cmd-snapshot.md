@@ -3,12 +3,20 @@
 **Where the work lands:** [`eufy-sdk`](https://github.com/mega-yfue/eufy-sdk). Nothing in this repo
 changes until the SDK exposes something; this file is here because the context is here.
 
-**Status:** **the command question is closed and negative — but the goal has a different answer.**
+**Status: closed. The command question is negative, and the stored-still alternative is superseded by
+the in-process HEVC decode, which is where the effort goes.** Nothing below is refuted — the station
+does write a per-event still, and the two facts blocking a fetch of it are still just one run away —
+but a decoder-free image was only ever worth having because decoding was expensive, and that is the
+problem HEVC is being taken back to. A second path to the same picture is not worth carrying while
+the first is live; reopen this if that changes.
+
+The findings stay because the wire facts are durable and were expensive to get: what 1028, 6247 and
+6249 do, how a result code reads, and how the two attribution traps below were sprung.
+
 1028 and `6247` are refused outright; `6249` is known to the station and produces nothing observable
 anywhere. No command here makes a camera take a picture. **The station does already store one,
 though:** it writes a per-event still to a path, and `requestImage` (1308) returns it as plain JPEG —
-decoder-free, no live pull, no arena block. See *What it proves anyway*. That is the thing worth
-building. 1028 is answered `-108` in every
+decoder-free, no live pull, no arena block. See *What it proves anyway*. 1028 is answered `-108` in every
 configuration reachable from this SDK, and the reason turned up in the app rather than on the wire — its
 own command enum has no 1028 in it. The same enum names 6249, and the station **knows it** — `result 0`
 in tens of milliseconds, against `-108` seconds later for every id it does not know. But no file
@@ -379,9 +387,12 @@ recent as the last event, not as recent as now.
 are all cheap and answerable from the tables: does a row exist per camera or only per *event* (a
 camera that never triggers has no still), how far back does the table go, and how large are the JPEGs.
 
-**What blocks it, precisely (2026-09-09).** The implementation is a typed SDK operation — query the
-table, take the newest row for the channel, fetch its path, hand back the bytes — and two of its four
-steps rest on facts nothing in the SDK holds:
+**Superseded (2026-09-09), and not attempted.** The effort goes to the in-process HEVC decode instead.
+What follows is what a later attempt would have to answer first, kept so reopening this costs nothing.
+
+The implementation would be a typed SDK operation — query the table, take the newest row for the
+channel, fetch its path, hand back the bytes — and two of its four steps rest on facts nothing in the
+SDK holds:
 
 1. **The `history_record_info` row schema is unknown here.** The SDK names the table and nothing
    else: no row type, no field carrying the path. `cover_path` exists in the push types, which is a
@@ -392,10 +403,11 @@ steps rest on facts nothing in the SDK holds:
    headline above rests on a path *appearing in a row*, not on an image arriving. The `image` event
    that would carry it is implemented and unexercised.
 
-Both are answered by one observation-only run against a real station, and neither can be answered
-from here. Until then the capability is not written: an adapter derived from a guessed row schema
-would fail on the first device and look like a device fault rather than an invention. The
-`commandResult` fix above is what makes that run readable.
+Both would be answered by one observation-only run against a real station, and neither can be
+answered from a checkout. An adapter derived from a guessed row schema would fail on the first device
+and look like a device fault rather than an invention, so nothing is written ahead of that run. The
+`commandResult` fix above is what would make it readable, and it landed anyway — it is not specific
+to this path.
 
 ### What is left, and what it is worth
 
