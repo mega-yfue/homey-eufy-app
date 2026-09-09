@@ -138,62 +138,48 @@ render whose capture fails serves the last good JPEG, or an embedded "No image" 
 is none. Fresh payloads are sniffed as bounded JPEGs, so an error page returned instead of a throw
 cannot poison the cache.
 
-### The snapshot decodes in this process, and nothing else
+### Only one of the three paths spawns anything
 
 | | Path | Spawns a binary |
 | --- | --- | --- |
 | Live video | eufy's own RTSP; Homey pulls from the station | **no** — the app is out of the media path |
 | Event image | `snapshotStored()` → retained push thumbnail | **no** — it is already a JPEG |
-| Snapshot image | a keyframe decoded in-process | **no** — see below |
+| Snapshot image | a keyframe piped through `ffmpeg` | **yes** — a child, and it is the only decoder |
 
-**There is no `ffmpeg` in this app.** Not bundled, not downloaded, not found on `PATH`, not
-configurable. An earlier version fetched the static build for the host's OS and architecture into
-`/userdata/bin` and proved it with `-version`; that is gone, along with the RTSP frame-grab and the
-SDK's `snapshotLive()` fallback that were its only consumers. A Homey Pro is measured refusing `execve` for a
-byte-perfect static build landed in `/userdata` — the only writable directory an app has — and Homey
-Cloud spawns nothing at all. A binary inside the app bundle reportedly does run on a Pro, so a working
-shape exists; it means shipping one per architecture, and that is the trade being declined here rather
-than a limit being reported. What the downloader actually bought was tens of megabytes per Homey for a
-path that could not execute.
+**There is an `ffmpeg`, and it is downloaded rather than bundled.** An earlier version of this document
+said the opposite at length — that no Homey can exec a binary, so the only working shape would be one
+shipped per architecture, a trade this app declined. That was measured wrong twice over, and
+[investigations/in-process-decoders.md](../investigations/in-process-decoders.md) records how: an app
+CAN exec a binary, from its own bundle or from `/userdata`, and the platform does not charge it for the
+child's memory.
 
-So the on-demand snapshot is one route with two decoders, chosen by what the stream says it is:
+So the on-demand snapshot is one route with one decoder:
 
-- **`camera().live()` → `lib/snapshot.ts`.** The SDK delivers Annex-B frames over P2P and the first
-  decodable keyframe is decoded in this process. **H.265 → `lib/hevc.ts`** (`@hevcjs/core`, 261 KB of
-  WASM, MIT) — this is the path that runs, because eufy's cameras stream H.265. **H.264 Baseline →
-  Broadway** (~300 KB of asm.js), kept for any camera that does not. `jpeg-js` encodes either.
+- **`camera().live()` → `lib/snapshot.ts` → `lib/ffmpeg.ts`.** The SDK delivers Annex-B frames over
+  P2P; the first keyframe carrying parameter sets is piped to a musl static `ffmpeg` fetched once into
+  `/userdata/bin`, and a JPEG comes back on its stdout. Nothing touches the disk and this process holds
+  kilobytes at each end.
 
-Both were measured **bit-exact** against `ffmpeg`'s own decode of the same access unit. The stream is a
-SHARED consumer, so a snapshot taken while someone is watching costs nothing extra on the wire; on an
-idle camera it is the call that opens the pull, which is why it closes promptly.
+The stream is a SHARED consumer, so a snapshot taken while someone is watching costs nothing extra on
+the wire; on an idle camera it is the call that opens the pull, which is why it closes promptly.
 
-Broadway reports the **macroblock-aligned** size and does not crop, so the display window comes off the
-stream's own parameter sets (the SDK's `codedGeometry`) — without it every 1080p snapshot shipped 8 rows
-of encoder padding. The HEVC decoder applies its conformance window itself.
+**Memory stopped being the interesting number.** A capture costs this process about **1 MB**, measured
+end to end over five captures, because a child's working set is not charged to the app. What remains is
+the live stream's ~24 MB glibc arena block, charged once per process by the STREAM rather than by the
+decode (`investigations/malloc-arenas.md`) — and it is charged whether the frame is then decoded or
+refused. There was a `headroomFor()` gate here that refused a capture unless the host could be shown to
+have room; it is gone. What it could read was a cgroup, on a host whose kill is a userspace watchdog
+reading `mem.rss`, and on the reference Homey Pro it could read nothing at all — so it refused every
+camera rather than measuring anything.
 
-**The Snapshot image is offered only where the host can be shown to have room for it.** A capture must
-open a live P2P stream to read the profile off the first keyframe, and on a memory-limited host that
-open costs a ~24 MB glibc arena block permanently — charged whether the frame is then decoded or refused
-(`investigations/malloc-arenas.md`). `headroomFor()` in `lib/memory.ts` checks the platform's stated
-limit against that plus the decode peak (80 MB in total), at registration and again immediately before
-the stream, and **fails closed**: a host that reports no limit and no usage gets no Snapshot image,
-because room cannot be demonstrated and the cost is permanent. The decision is logged with its numbers.
-It is necessary rather than sufficient — Athom's watchdog reads `mem.rss` in userspace and need not
-appear as a cgroup limit at all.
-
-**Memory is the real cost here, not code size.** One 1080p H.265 capture peaks around **+57 MB** of
-heap-plus-external and returns to baseline on close: the decoder commits ~23 MB of WASM heap for a 1080p
-picture, the decoded planes are ~3 MB, and an RGBA buffer plus `jpeg-js` were the rest. So the decoder is
-built per capture and closed on every exit path, and `lib/snapshot.ts` bounds the encode at 1280 on the
-long edge — a 1080p frame steps to 960×540, which cuts those last two stages to a quarter. On a host this
-app has already been killed on, that bound is load-bearing rather than a quality preference. The capture
-logs memory before and after. **None of this is measured on a Homey yet, and it is the first thing to
-check on real hardware.**
-
-**What is still refused.** H.264 Main and High have no Snapshot image. A wasm decoder covering them
-exists and was rejected on cost — nothing on this fleet emits them, and it is heavier on every axis. Such
-a camera still shows its last detection on the Event image, which needs no decoder at all. The numbers
-are in [investigations/in-process-decoders.md](../investigations/in-process-decoders.md), and
+**What has no Snapshot image is a host that cannot spawn a binary**: Homey Cloud spawns nothing, ever.
+Those cameras still show the Event image, which needs no decoder. The first capture on any other host
+fetches ~57 MB and takes a few seconds longer than the rest.
+**What is still refused.** AV1, which `ffmpeg` could decode but this app does not pipe to it — no
+eufy camera is known to emit it, and `lib/snapshot.ts` raises `UnsupportedStreamError` rather than
+guessing at a demuxer. Every H.264 profile is covered, CABAC included; so is H.265. The profiles an
+in-process decoder used to refuse are the reason that decoder left — the numbers are in
+[investigations/in-process-decoders.md](../investigations/in-process-decoders.md), and
 `tools/probe-snapshot.ts` reports what each camera actually streams, per unit.
 
 ## Recording and audio
@@ -208,50 +194,70 @@ are in [investigations/in-process-decoders.md](../investigations/in-process-deco
 
 ## Memory
 
-The old design's ceiling — the app killed when a stream started — is gone **for live video**, by
-construction: video is RTSP, so the app never holds a frame; there is no media server, no muxer, and no
-fragment window in the heap.
+The old design's ceiling — the app killed when a stream started — is gone **for live video over RTSP**,
+by construction: the app never holds a frame; there is no media server, no muxer, and no fragment
+window in the heap.
 
-The snapshot is the exception, and it has since been measured rather than reasoned about. A capture is
-transient (one keyframe, then freed) and **coalesced** — concurrent requests for the same camera share
-one capture rather than opening two streams — but transient is not free. It peaks at **~50 MB** while
-it runs, against a measured idle of **118.9 MB** and a forced stop near 160. It does not fit on a Homey
-Pro today, and `headroomFor()` refuses it there rather than risking the app.
-`investigations/in-process-decoders.md` carries every figure and how it was taken.
+The snapshot has since been measured rather than reasoned about. A capture is transient (one keyframe,
+then freed) and **coalesced** — concurrent requests for the same camera share one capture rather than
+opening two streams — and it now costs about **1 MB** of this process, because the decode happens in a
+child and the platform does not charge an app for its children. Against a measured idle of **118.9 MB**
+and a forced stop near 160, that is no longer a number worth gating on, which is why nothing gates on
+it. An earlier `headroomFor()` did, on figures from an in-process decoder that peaked near 50 MB a
+capture; both are gone. `investigations/in-process-decoders.md` carries every figure and how it was
+taken.
+
+What is still charged is the **live pull**: roughly 24 MB of glibc arena per process the first time a
+stream opens, held by the STREAM rather than by anything downstream of it, and never returned
+(`investigations/malloc-arenas.md`). `lib/live-egress.ts` pays it once and shares the pull; RTSP does
+not pay it at all.
 
 `process.memoryUsage()` throws on Homey, so `lib/memory.ts` reads V8 directly, and `app.ts` logs a
 high-water line when heap-plus-external climbs past its last high. A snapshot decode is the one thing
 that moves it; a stable app prints a handful of lines at start-up and then goes quiet.
 
-## The child process — open again, and ffmpeg with it
+## The child process — measured, and it is what ships
 
-A worker thread shares its parent's RSS, which is the number the watchdog kills on; a child process
-does not. If the platform charges an app only for its own process, the snapshot's ~50 MB peak leaves
-the app's books entirely, and a child holding the P2P pull could re-serve video on loopback where a
-HomeBase 3 refuses RTSP (`homey-eufy-app#5`).
+A worker thread shares its parent's RSS, which is the number the watchdog kills on; a child process does
+not. Measured on the reference Homey Pro: **a child's memory is not charged to the app.** A 1080p
+pipeline held open for two minutes left this app's heap flat at 29 MB and its RSS within noise of idle;
+charged, the reading would have been 250+.
 
-A first pass at measuring this concluded that a Homey Pro app cannot execute anything at all. **That
-was wrong, and the error was in the probe.** `martijnpoppen/com.eufylife.security` ships
-`bin/ffmpeg-arm64` (59 MB), `bin/ffmpeg-arm32` (29 MB) and `bin/mediamtx` (43 MB) inside its bundle and
-runs them in production; the probe had used `spawn(..., { stdio: "ignore" })`, which needs a
-`/dev/null` this namespace does not have, so every attempt failed before reaching its target.
-`investigations/in-process-decoders.md` has the full account.
+Getting there took two wrong conclusions, both kept in
+[investigations/in-process-decoders.md](../investigations/in-process-decoders.md) rather than tidied
+away, because each was a probe defect that read as a platform verdict:
 
-So the shape is:
+- **`stdio: "ignore"` fails every spawn.** libuv opens `/dev/null` per ignored descriptor and this
+  namespace has none, so `ENOENT` comes back against the command — for files that demonstrably exist.
+  Default pipes are the working shape.
+- **A glibc build dies before printing its version.** `std::random_device` cannot open `/dev/urandom`,
+  absent for the same reason. The build must be musl.
 
-- **A binary runs — from the bundle, and from `/userdata`.** Both measured. So ffmpeg does not have to
-  be shipped: it can be downloaded once into `/userdata` and cached, which is what
-  `com.eufylife.security` already does for architectures it carries no bundled build for. That turns
-  ~88 MB of bundle from the price of entry into a choice. `mediamtx` in that same app is proof the
-  loopback re-serve for a HomeBase 3 is buildable too.
+What is settled:
+
+- **A binary runs — from the bundle, and from `/userdata`.** Both measured, which is why `ffmpeg` is
+  downloaded once into `/userdata/bin` rather than shipped: a Homey Pro needs one build and a
+  self-hosted install may need another, so ~88 MB of bundle is a choice rather than the price of entry.
+  `martijnpoppen/com.eufylife.security` does the same in production, and the `mediamtx` it bundles is
+  proof a loopback re-serve is buildable.
 - **A Node child does not**, because `process.execPath` names a path that is not on disk and no `node`
-  exists anywhere on the filesystem. Moving `lib/hevc.ts` into a child is out; a self-contained binary
-  is the only child shape. Nor a shell script — its shebang has no interpreter. And `stdio: "ignore"`
-  must never be used: there is no `/dev/null`, so it fails every spawn regardless of target.
-- **Homey Cloud spawns nothing, ever,** and this app targets `["local", "cloud"]`. The in-process
-  decoder has to exist regardless, so anything bundled is an addition for Pro, never a replacement.
-- **Whether a child's memory is charged to the app is still unmeasured.** It decides whether any of
-  this helps: if children are charged, an ffmpeg decoding 1080p costs more than the WASM decoder it
-  would replace, and the snapshot is no closer to fitting.
+  exists anywhere on the filesystem. A self-contained binary is the only child shape — not a shell
+  script either, whose shebang has no interpreter to resolve.
+- **Homey Cloud spawns nothing, ever**, and this app targets `["local", "cloud"]`. A Cloud install has
+  no Snapshot image at all; its cameras still show the Event image, which needs no decoder.
 
-That measurement is the next thing worth doing, and nothing above it is worth building first.
+## Live video where the station will not serve it
+
+A HomeBase 3 refuses TCP 554 outright, so cameras behind one have no live tile and `camera().live()` is
+the only other source of frames. `lib/live-egress.ts` serves them over loopback HTTP and registers the
+URL with `createVideoOther`, whose documented `demuxer` option — `'h264' | 'h265' | 'mpegts' | 'ts'`,
+"only used for raw streams" — says the frontend reads raw Annex-B, which is what the camera already
+sends. `lib/fmp4.ts` wraps the same frames in fragmented MP4 if that turns out not to be true.
+
+Reached only after the RTSP path declines, so a camera whose station serves RTSP is untouched. Three
+rules keep video out of this app's memory, which is what an in-process media server gets wrong: the
+pull is **lazy** (an unwatched camera is never woken), **shared** (one pull, every viewer), and
+**lossy** (a viewer that falls behind loses frames to the next keyframe rather than buffering).
+
+**Unverified on a Homey**, and the failures are ordered: whether an app may listen on a port, whether
+`createVideoOther` accepts a loopback URL, and whether the frontend really demuxes raw Annex-B.

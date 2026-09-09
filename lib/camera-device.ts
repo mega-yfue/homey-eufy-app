@@ -326,7 +326,10 @@ export class EufyCameraDevice extends EufyDeviceBase {
    */
   private async setupLocalVideo(videos: ManagerVideos): Promise<boolean> {
     const camera = this.camera();
-    if (!camera?.live) return false;
+    if (!camera?.live) {
+      this.log('no live stream on this camera; no live video');
+      return false;
+    }
     if (!videos.createVideoOther) {
       this.log('this Homey offers no non-RTSP video registration; no live video');
       return false;
@@ -339,7 +342,10 @@ export class EufyCameraDevice extends EufyDeviceBase {
     }
     try {
       const egress = (this.homey.app as unknown as { liveEgress?: LiveEgress }).liveEgress;
-      if (!egress) return false;
+      if (!egress) {
+        this.log('the app holds no live egress; no live video');
+        return false;
+      }
       const url = await egress.publish(() => camera.live!() as Promise<LiveSource>);
       const video = await videos.createVideoOther({ demuxer: 'h264' });
       video.registerVideoUrlListener(async () => ({ url }));

@@ -10,7 +10,7 @@ scaffold only) and neither survives.
 | | Item | Outcome |
 | --- | --- | --- |
 | **B1** | Node 22 | **Not a blocker.** On Node 22.22.2: `npm ci`, `tsc --noEmit` and `npm run build` all clean; `vitest run` = 138 files / **2780 tests, all passing**; no Node 24-only APIs in `src/`. |
-| **B2** | Snapshot without `ffmpeg` | **Done, and it is now the only path.** `snapshotStored()` is `ffmpeg`-free by contract, and the on-demand still is decoded in-process — H.265 via `lib/hevc.ts` (the fleet's codec), H.264 Baseline via Broadway. The SDK's `ffmpegPath` is deliberately not used: a binary in the writable `/userdata` will not exec on a Homey Pro and Homey Cloud spawns nothing, so the only working shape would be one shipped per architecture in the bundle — which this app declines to do. What is left out is H.264 Main/High, and the cost to watch is memory — see [04](./04-media.md). |
+| **B2** | Snapshot without `ffmpeg` | **Superseded — there IS an `ffmpeg`, and it is the only decoder.** `snapshotStored()` is decoder-free by contract. The on-demand still is decoded in a CHILD PROCESS: a musl static build fetched once into `/userdata/bin`, one access unit piped in, a JPEG piped back. Measured, that costs this app ~1 MB a capture where the in-process decoders cost ~50 and did not fit under a Homey Pro's forced stop — and it decodes every profile of both codecs, including the H.264 High/CABAC this fleet streams and neither of them could touch. The cost: Homey Cloud spawns nothing, so a Cloud install has no Snapshot image. See [04](./04-media.md) and [in-process-decoders.md](../investigations/in-process-decoders.md). |
 
 Two follow-ups remain, neither gating:
 
@@ -53,9 +53,12 @@ the closest thing to a device inventory that exists.
 
 ## Phase 3 — Media
 
-- `lib/rtsp-video.js`: publish eufy's own RTSP on demand, prove the URL, idle teardown.
+- `lib/rtsp-video.ts`: publish eufy's own RTSP on demand, prove the URL, idle teardown.
 - `setCameraVideo` via `createVideoRTSP()` on cameras that report the publish switch and where the app
-  can reach the station on the LAN; nothing else has live video — see `04-media.md`.
+  can reach the station on the LAN — see `04-media.md`.
+- `lib/live-egress.ts` + `createVideoOther()` where that fails (a HomeBase 3 refuses TCP 554): the
+  SDK's `camera().live()` frames re-served over loopback HTTP, lazy, shared and lossy so no video
+  accumulates in the heap. Unverified on a Homey.
 - Event image and on-demand snapshot images.
 - Detection alarms: every push detection latched into a capability, cleared on a per-device timer
   (`lib/detection.ts`), so a Flow condition and a dashboard can read what a trigger only announced.
@@ -171,7 +174,7 @@ already ruled out every lever this app holds. The briefs live here because the e
 
 | Brief | What it unlocks | State |
 | --- | --- | --- |
-| [`cmd-snapshot.md`](../investigations/cmd-snapshot.md) | A camera-side JPEG — would have deleted the decode entirely, and with it the ~57 MB an H.265 capture peaks at | **Closed.** No command makes a camera capture on demand (1028/6247 refused, 6249 known but inert). The station's stored per-event still is real and reachable in principle, but **superseded** by the in-process decode below: a decoder-free image is only worth having while decoding is the problem. Not refuted — the two facts blocking it are one run away, and the brief keeps them |
+| [`cmd-snapshot.md`](../investigations/cmd-snapshot.md) | A camera-side JPEG — would have deleted the decode entirely, and with it the ~57 MB an H.265 capture peaks at | **Closed.** No command makes a camera capture on demand (1028/6247 refused, 6249 known but inert). The station's stored per-event still is real and reachable in principle, but **superseded** by the child-process decode: a decoder-free image is only worth having while decoding is the problem, and it stopped being one. Not refuted — the two facts blocking it are one run away, and the brief keeps them |
 | [`in-process-decoders.md`](../investigations/in-process-decoders.md) | Snapshots that fit — the decode is what kills the app | **Cause found.** A decoder per capture never settles: 46 → 160 MB in four captures, which is the forced-stop figure. A worker that is terminated settles flat. Fix is to move the decode, not to shrink the picture |
 | [`go2rtc-frame.md`](../investigations/go2rtc-frame.md) | A still from the go2rtc Homey already runs — no decoder, no arena block | **Closed, negative — measured.** The API IS reachable and names our stream, but `/api/frame.jpeg` answers `500 exec: "ffmpeg"`: rendering a still needs the `exec` module Homey deliberately excludes |
 | [`in-process-decoders.md`](../investigations/in-process-decoders.md) | Already landed: which decoders were measured, which was chosen, and the memory envelope | Answered; the envelope is unmeasured on a Homey |

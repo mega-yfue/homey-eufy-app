@@ -102,14 +102,11 @@ export class EufyApp extends Homey.App {
     // and one is enough. Nothing is opened until a viewer arrives; see lib/live-egress.ts.
     this.liveEgress = new LiveEgress("raw", (message) => this.log(message));
 
-    // What this Homey's video API actually offers, since the types ship none of it and the docs are a
-    // version behind the runtime. One line, and it is the difference between designing against the
-    // platform and designing against a guess.
-    this.log(
-      `[video] this Homey offers: ${Object.keys(
-        (this.homey as unknown as { videos?: object }).videos ?? {},
-      ).join(", ") || "(nothing enumerable)"}`,
-    );
+    // What this Homey's video API actually offers. The types ship none of it and the docs host is
+    // unreachable from CI, so the runtime is the only source of truth — and the first attempt at this
+    // line used `Object.keys`, which lists own enumerable properties and reported `_events, homey,
+    // __client`. The methods are on the prototype.
+    this.log(`[video] this Homey offers: ${methodsOf((this.homey as unknown as { videos?: object }).videos)}`);
 
     // The zero point. Every later reading is only meaningful against what the app costs before a
     // camera has streamed anything.
@@ -523,6 +520,27 @@ export class EufyApp extends Homey.App {
     this.registry?.detach();
     await this.session?.destroy();
   }
+}
+
+/**
+ * Every function-valued name reachable on an object, own and inherited.
+ *
+ * Stops at `Object.prototype`, whose members are noise rather than API.
+ */
+function methodsOf(subject: object | undefined): string {
+  if (!subject) return "(no such manager)";
+  const names = new Set<string>();
+  for (let at: object | null = subject; at && at !== Object.prototype; at = Object.getPrototypeOf(at)) {
+    for (const name of Object.getOwnPropertyNames(at)) {
+      if (name === "constructor") continue;
+      try {
+        if (typeof (subject as Record<string, unknown>)[name] === "function") names.add(name);
+      } catch {
+        /* a getter that throws is not a method worth naming */
+      }
+    }
+  }
+  return [...names].sort().join(", ") || "(no methods)";
 }
 
 // Homey instantiates the default export.

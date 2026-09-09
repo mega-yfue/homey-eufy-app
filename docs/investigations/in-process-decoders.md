@@ -3,8 +3,12 @@
 **Where the work lands:** this repo (the crop), and [`eufy-sdk`](https://github.com/mega-yfue/eufy-sdk)
 (the geometry it crops with).
 
-**Status:** answered. The fleet is H.265, so `@hevcjs/core` is the decoder that runs; Broadway stays for
-H.264 Baseline. What is still unmeasured is the memory headroom on real hardware.
+**Status:** closed, and the answer was to stop decoding in this process. The document is kept as the
+record of how that was reached, so read it forward: the early sections argue for `@hevcjs/core` and
+Broadway, and the dated sections at the end are where hardware overturned them. Nothing described here
+ships — `lib/hevc.ts`, `lib/hevc-worker.ts`, Broadway and the vendored JPEG encoder are deleted, and a
+child `ffmpeg` (`lib/ffmpeg.ts`) is the only decoder. See [../plan/04-media.md](../plan/04-media.md)
+for what the app does today.
 
 ---
 

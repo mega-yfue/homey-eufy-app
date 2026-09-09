@@ -4,11 +4,12 @@
 changes until the SDK exposes something; this file is here because the context is here.
 
 **Status: closed. The command question is negative, and the stored-still alternative is superseded by
-the in-process HEVC decode, which is where the effort goes.** Nothing below is refuted — the station
+the child-process decode, which is where the effort went.** Nothing below is refuted — the station
 does write a per-event still, and the two facts blocking a fetch of it are still just one run away —
-but a decoder-free image was only ever worth having because decoding was expensive, and that is the
-problem HEVC is being taken back to. A second path to the same picture is not worth carrying while
-the first is live; reopen this if that changes.
+but a decoder-free image was only ever worth having because decoding was expensive, and a child
+`ffmpeg` costs this process about a megabyte. A second path to the same picture is not worth carrying
+while the first is live; reopen this if that changes — a camera-side JPEG would still be the only
+route on a host that can spawn nothing.
 
 The findings stay because the wire facts are durable and were expensive to get: what 1028, 6247 and
 6249 do, how a result code reads, and how the two attribution traps below were sprung.
@@ -60,7 +61,7 @@ per architecture, or a wasm build that costs +74 MB resident, and why neither wo
 
 | | Today |
 | --- | --- |
-| Homey Pro 2019 / 2023 | in-process decoders: **H.265** and **H.264 Baseline**. Main and High have no snapshot. ~57 MB peak per 1080p capture |
+| Homey Pro 2019 / 2023 | an `ffmpeg` child: every profile of **H.264 and H.265**. ~1 MB per capture, because a child's memory is not charged to the app |
 | Self-hosted, any hardware | the same. The app spawns no binary anywhere, by design |
 | Homey Cloud | the same. No exec, ever |
 
@@ -346,7 +347,7 @@ consistent with the earlier reading that it rides the stream's keepalive, not 62
 with a stream open, and 6249 is ACKed identically without one.)
 
 **If 6249 is not a stored still, this brief's premise fails.** A camera-side JPEG does not exist on this
-family, the chain stays "live stream → in-process decoder", and the memory arithmetic does not
+family, the chain stays "live stream → decoder", and the memory arithmetic does not
 improve — the ~24 MB arena block for the stream open is still charged, and the decoder floor with it.
 That is a real answer and it should be written up as one rather than chased further.
 
@@ -387,7 +388,7 @@ recent as the last event, not as recent as now.
 are all cheap and answerable from the tables: does a row exist per camera or only per *event* (a
 camera that never triggers has no still), how far back does the table go, and how large are the JPEGs.
 
-**Superseded (2026-09-09), and not attempted.** The effort goes to the in-process HEVC decode instead.
+**Superseded (2026-09-09), and not attempted.** The effort went to the child-process decode instead.
 What follows is what a later attempt would have to answer first, kept so reopening this costs nothing.
 
 The implementation would be a typed SDK operation — query the table, take the newest row for the
@@ -532,10 +533,10 @@ behaviour-only, with no properties, precisely so it has somewhere to go
 - an `available` gate if it turns out to be family-specific
 - a described action, so a caller can offer it without knowing the SDK
 
-Then the chain becomes camera-side JPEG → the in-process decoders, and what it saves is no longer only
-coverage. H.265 is decoded here now, so the gap it would close is narrower — H.264 Main and High — but the
-cost it would delete is large and measured: a 1080p H.265 capture peaks around 57 MB of heap-plus-external
-on a host with a hard limit. A camera-side JPEG needs none of it, on any platform.
+Then the chain skips the decoder entirely. What that saves is smaller than it was when this was
+written: the in-process decoder it would have replaced peaked around 57 MB of heap-plus-external on a
+host with a hard limit, and the child `ffmpeg` that replaced *it* costs about 1 MB. What is left is
+coverage on hosts that spawn nothing — Homey Cloud — and a picture without opening a stream at all.
 
 ## Rules that apply to whatever you write down
 

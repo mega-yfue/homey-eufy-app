@@ -140,13 +140,17 @@ it was, which is what this run could not.
 
 The sharpest one, and it was proposed as a falsifiable test rather than found by accident.
 
-A camera reported `H264 High CABAC`. The profile gate refuses that **before any decoder is constructed**
-— no WASM allocated, no Broadway instance, not one macroblock decoded — and the app logged exactly that:
+A camera reported `H264 High CABAC`. At the time the profile gate refused that **before any decoder was
+constructed** — no decoder reached, not one macroblock decoded — and the app logged exactly that:
 
 ```
 no snapshot for this camera: H264 High CABAC — the in-process decoders handle H.265, and H.264
 Baseline without CABAC
 ```
+
+That refusal is gone since — an `ffmpeg` child decodes every profile of both codecs — but nothing here
+depends on it: the point is what was charged with the decoder never reached, and the arena block belongs
+to the STREAM rather than to anything downstream of it.
 
 RSS nevertheless went from **125 MB to 149 MB**: +24 MB, in the 20–33 MB band this document describes,
 and permanent. Restarting the app and taking **one** snapshot on that same refusing camera reproduced

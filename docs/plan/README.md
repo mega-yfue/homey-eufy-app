@@ -59,18 +59,21 @@ two blockers against it resolves both.
 The floor is conservative, not load-bearing. **Action:** ask the SDK to lower `engines` to `>=22`, or
 state why 24.5 is required — but the app is not waiting on it.
 
-**B2 — snapshots without `ffmpeg`. Settled: there is no `ffmpeg`.** Both images are produced without
-spawning anything:
+**B2 — snapshots. Settled: `ffmpeg` decodes them, in a child process.** Two images, and only one of
+them spawns anything:
 
 - **`camera().snapshotStored()`** — the latest validated push thumbnail, documented as performing
   "no network, storage, P2P, live-media, or transcoding work". A free snapshot, and the Event image.
-- **`camera().live()` + an in-process decoder** — Annex-B frames over P2P, one keyframe decoded by
-  Broadway and encoded by `jpeg-js`. The on-demand Snapshot image.
+- **`camera().live()` + an `ffmpeg` child** — Annex-B frames over P2P, one keyframe piped to a binary
+  fetched once into `/userdata`, a JPEG piped back. The on-demand Snapshot image. It costs this app
+  about a megabyte a capture, because the platform does not charge an app for its children.
 
-`EufyMegaOptions.ffmpegPath` is a real SDK affordance and is deliberately **not** used: no Homey can
-exec a binary, so a bundled or downloaded one buys nothing but megabytes. The cost is that the
-in-process decoder is H.264 Baseline only, and a camera streaming anything else has no Snapshot image.
-See [04](./04-media.md).
+A Homey Pro app CAN exec a binary — from its bundle or from `/userdata`, both measured — and is not
+charged for the child's memory. The earlier note here said the opposite; it was wrong, and
+[in-process-decoders.md](../investigations/in-process-decoders.md) records how. `EufyMegaOptions.ffmpegPath`
+is still not used: this app resolves and pipes to its own binary rather than hand the SDK a path, so the
+decode stays where the memory measurements were taken. The cost is that Homey Cloud spawns nothing at
+all and therefore has no Snapshot image. See [04](./04-media.md).
 
 ## What the SDK turned out to provide
 
@@ -128,7 +131,8 @@ The app follows **the SDK for everything the device is or does**. The old apps a
 - Per-category `deprecated: true` retirement — the Clean app already does this.
 - The 37-model driver list, used as a **coverage checklist**, not as a driver list.
 - Locales and brand colour. (The old app's `ffmpeg-binary.helper.js` was on this list as a [04](./04-media.md)
-  fallback; it is not reused — nothing here spawns a binary.)
+  fallback; the conclusion it reached — a Homey app can run a static `ffmpeg` — is confirmed and
+  independently reimplemented in `lib/ffmpeg.ts`, but none of its code is reused.)
 
 **From the old apps — nothing else. Specifically not:**
 

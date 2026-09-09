@@ -8,14 +8,18 @@ Inside the app. Homey Pro runs apps as Node processes on the hub itself, so `euf
 ```
 Homey Pro (Node 22)
 └── com.eufy  (this app)
-    ├── app.js ──────────── owns the ONE EufyClient instance + login state machine
+    ├── app.ts ──────────── owns the ONE EufyClient instance + login state machine
     ├── lib/
-    │   ├── session.js ──── credentials, 2FA/captcha, reauth, persistence
-    │   ├── registry.js ─── sn → Homey Device index, event fan-out
-    │   ├── capability-map.js  SDK property/capability → Homey capability (single source of truth)
-    │   ├── rtsp-video.js      live video: publish eufy's own RTSP on demand, idle teardown
-    │   ├── rtsp.js            find and prove the device-reported RTSP URL before use
-    │   └── flows.js ─────── Flow card registration, driven by the same tables
+    │   ├── session.ts ──── credentials, 2FA/captcha, reauth, persistence
+    │   ├── registry.ts ─── sn → Homey Device index, event fan-out
+    │   ├── capability-map.ts  SDK property/capability → Homey capability (single source of truth)
+    │   ├── rtsp-video.ts      live video: publish eufy's own RTSP on demand, idle teardown
+    │   ├── rtsp.ts            find and prove the device-reported RTSP URL before use
+    │   ├── live-egress.ts     live video where the station refuses RTSP: SDK frames over loopback
+    │   ├── fmp4.ts            Annex-B → fragmented MP4, if the frontend will not take raw frames
+    │   ├── snapshot.ts ─── one keyframe → one JPEG, via a child
+    │   ├── ffmpeg.ts ───── resolve/fetch the musl static binary, run it, read the JPEG back
+    │   └── flow.ts ─────── Flow card registration, driven by the same tables
     └── drivers/
         ├── camera/ doorbell/ station/ lock/
         └── sensor/ vacuum/ mower/ light/
