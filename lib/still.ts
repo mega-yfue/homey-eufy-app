@@ -31,7 +31,7 @@ const QUALITY = 85;
  *
  * 720p and below pass through untouched.
  */
-const MAX_DIMENSION = 1280;
+export const MAX_DIMENSION = 1280;
 
 /**
  * A planar 4:2:0 picture as a decoder hands it over, plus the window of it that is the picture.

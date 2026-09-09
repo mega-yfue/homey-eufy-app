@@ -30,7 +30,8 @@ import {
   type HevcDecoder,
 } from './hevc.js';
 import { encodingOf, type Encoding } from './video-profile.js';
-import { planesOfI420, toStill, type Rect, type Size, type Still } from './still.js';
+import { MAX_DIMENSION, planesOfI420, toStill, type Rect, type Size, type Still } from './still.js';
+import { decodeStill, resolveFfmpeg, type Log } from './ffmpeg.js';
 
 export { planesOfI420, toStill } from './still.js';
 export type { Planes, Rect, Size, Still } from './still.js';
@@ -119,6 +120,38 @@ let hevcFactory: HevcDecoderFactory = () => openHevcDecoderInWorker();
 /** Swap the decoder source. Call with no argument to put the shipping one back. */
 export function useHevcDecoder(replacement?: HevcDecoderFactory): void {
   hevcFactory = replacement ?? (() => openHevcDecoderInWorker());
+}
+
+/**
+ * Decode in an `ffmpeg` child where one can be had, and in a worker where one cannot.
+ *
+ * The two paths produce the same kind of answer for very different money. A worker's decode is charged
+ * to this app — ~50 MB while it runs, which does not fit under a Homey Pro's forced stop. A child
+ * process's is not charged at all, measured: the app's own heap stayed flat through two minutes of
+ * 1080p decoding in a child. So `ffmpeg` is preferred wherever it exists.
+ *
+ * Which one applies is not knowable in advance — it depends on the architecture, the network, and
+ * whether the host permits a child at all — so it is settled on the first decode and then remembered.
+ * A host that cannot have `ffmpeg` (Homey Cloud spawns nothing, ever) silently uses the worker, which
+ * is why this is a fallback rather than a platform check.
+ */
+export function ffmpegFirstDecoder(log: Log = () => {}): HevcDecoderFactory {
+  return () => {
+    let fallback: AsyncStillDecoder | undefined;
+    let binary: Promise<string | undefined> | undefined;
+    return {
+      async decode(au: Buffer) {
+        binary ??= resolveFfmpeg(log);
+        const path = await binary;
+        if (path) return decodeStill(path, au, MAX_DIMENSION);
+        fallback ??= openHevcDecoderInWorker();
+        return fallback.decode(au);
+      },
+      async destroy() {
+        await fallback?.destroy();
+      },
+    };
+  };
 }
 
 /**

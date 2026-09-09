@@ -18,6 +18,7 @@ import { FaceRoster } from "./lib/faces.js";
 import { memory, memorySuffix } from "./lib/memory.js";
 import { probeChildAccounting } from "./lib/child-probe.js";
 import { probeFfmpeg } from "./lib/ffmpeg-probe.js";
+import { ffmpegFirstDecoder, useHevcDecoder } from "./lib/snapshot.js";
 import { trustedDeviceName } from "./lib/identity.js";
 import { fetchRegions } from "./lib/region.js";
 import { reportedRtspUrl } from "./lib/rtsp.js";
@@ -104,6 +105,12 @@ export class EufyApp extends Homey.App {
         (err: unknown) => this.error("[child-probe]", err),
       );
     }
+    // Prefer an ffmpeg child over the in-process worker for snapshot decodes: the platform does not
+    // charge an app for a child's memory, and the worker's ~50 MB peak is what kept the Snapshot image
+    // off a Homey Pro. Installed here rather than defaulted in lib/snapshot.ts so the decode has
+    // somewhere to log, and so a host that cannot spawn (Homey Cloud) simply falls back.
+    useHevcDecoder(ffmpegFirstDecoder((message) => this.log(message)));
+
     // Off unless someone turns it on, and it downloads tens of megabytes when they do. Answers what an
     // ffmpeg child costs this app's accounting — see lib/ffmpeg-probe.ts.
     const ffmpegProbeSeconds = Number(

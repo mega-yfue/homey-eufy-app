@@ -1,0 +1,362 @@
+/**
+ * `ffmpeg`, downloaded on demand, for decoding a keyframe in a process that is not this one.
+ *
+ * A snapshot decoded in-process costs this app ~50 MB while it runs and does not fit under a Homey
+ * Pro's forced stop (`docs/investigations/in-process-decoders.md`). Measured on that hardware, **a
+ * child process's memory is not charged to the app at all**: a 1080p pipeline held open for two
+ * minutes left the app's own heap flat at 29 MB and its RSS within noise of idle. So the decode moves
+ * out of the app entirely, and what crosses back is a ~29 KB JPEG.
+ *
+ * A binary is the only child shape available. `process.execPath` names a path that is not on disk and
+ * no `node` exists anywhere on the filesystem, so nothing can be forked; a self-contained binary runs,
+ * from the app bundle or from `/userdata`, both measured.
+ *
+ * **Downloaded rather than bundled.** A Homey Pro needs one build and a self-hosted install may need
+ * another, and shipping every architecture to every install costs tens of megabytes for a file most of
+ * them will not run. `/userdata` is writable and — measured, against an older claim in this repo that
+ * said otherwise — executable, so the binary is fetched once and cached there.
+ *
+ * **The build must be musl.** A glibc-linked static `ffmpeg` dies here before printing its version:
+ * `std::random_device` cannot open its entropy source, because this namespace has no `/dev/urandom`.
+ * A musl-linked build uses the `getrandom` syscall instead. `homebridge/ffmpeg-for-homebridge`
+ * publishes Alpine builds and is what the vendor's own Homey app runs.
+ *
+ * **Never `stdio: "ignore"`.** There is no `/dev/null` either, so libuv fails such a spawn with
+ * `ENOENT` against the command — indistinguishable from a missing binary, and the thing that sent two
+ * earlier investigations to the wrong conclusion.
+ *
+ * Everything here answers `undefined` rather than throwing when `ffmpeg` cannot be had: a host with no
+ * network, no published build for its architecture, or no permission to spawn is a host that falls
+ * back to the in-process decoder, not one that fails a snapshot.
+ */
+
+import { spawn } from "node:child_process";
+import { chmodSync, createWriteStream, existsSync, mkdirSync } from "node:fs";
+import { get } from "node:https";
+import { join } from "node:path";
+import { createGunzip } from "node:zlib";
+import type { Still } from "./still.js";
+
+/** Where the Alpine builds live. `latest` rather than a pin: a fetch that 404s is a fallback, not a fault. */
+const ASSET_BASE =
+  "https://github.com/homebridge/ffmpeg-for-homebridge/releases/latest/download";
+
+/** `process.arch` as that project names it in its asset files. */
+const ASSET_ARCH: Record<string, string> = {
+  arm64: "aarch64",
+  x64: "x86_64",
+  arm: "armv7l",
+};
+
+/** The member of the release tarball that is the binary. */
+const TAR_MEMBER = "usr/local/bin/ffmpeg";
+
+/** The only directory an app can write, and — measured — one it can execute from. */
+const CACHE_DIR = "/userdata/bin";
+
+/** How long one decode may take before it is abandoned. A 1080p keyframe measured 201 ms on a Pro. */
+const DECODE_TIMEOUT_MS = 20_000;
+
+/** How long the download may take before it is abandoned. 57 MB measured 6.7 s on a Pro. */
+const DOWNLOAD_TIMEOUT_MS = 180_000;
+
+/** Somewhere to send progress. Defaults to silence, since this module has no opinion about logging. */
+export type Log = (message: string) => void;
+
+/** What one invocation answered. */
+interface Run {
+  code: number | null;
+  stdout: Buffer;
+  stderr: string;
+}
+
+/**
+ * Run the binary, writing `input` to its stdin and collecting stdout.
+ *
+ * Pipes, always — see the module note on `/dev/null`. `cwd` is set explicitly because libuv answers
+ * `ENOENT` for a cwd that does not resolve, which is indistinguishable from a missing command.
+ */
+function run(
+  command: string,
+  args: string[],
+  input: Buffer | undefined,
+  timeoutMs: number,
+): Promise<Run> {
+  return new Promise((resolve) => {
+    const chunks: Buffer[] = [];
+    let stderr = "";
+    let child;
+    try {
+      child = spawn(command, args, { stdio: "pipe", cwd: "/" });
+    } catch (err) {
+      return resolve({
+        code: null,
+        stdout: Buffer.alloc(0),
+        stderr: String(err),
+      });
+    }
+    const timer = setTimeout(() => child.kill("SIGKILL"), timeoutMs);
+    timer.unref();
+    child.stdout?.on("data", (chunk: Buffer) => chunks.push(chunk));
+    child.stderr?.on("data", (chunk: Buffer) => {
+      if (stderr.length < 4096) stderr += chunk.toString("utf8");
+    });
+    // A binary that exits before reading its input makes stdin error rather than the process fail;
+    // that is the exit code's story to tell, not an exception's.
+    child.stdin?.on("error", () => {});
+    child.once("error", (err) => {
+      clearTimeout(timer);
+      resolve({ code: null, stdout: Buffer.alloc(0), stderr: String(err) });
+    });
+    child.once("close", (code) => {
+      clearTimeout(timer);
+      resolve({ code, stdout: Buffer.concat(chunks), stderr });
+    });
+    if (input) child.stdin?.end(input);
+    else child.stdin?.end();
+  });
+}
+
+/**
+ * Stream a `.tar.gz` and write the member whose path ends with `member` to `destination`.
+ *
+ * A tar reader rather than a dependency: the release is a tarball, `node:zlib` gunzips it, and the
+ * format is 512-byte headers carrying a name and an octal size — enough to find one file and copy it
+ * without holding the archive in memory.
+ */
+export function extractTarMember(
+  url: string,
+  member: string,
+  destination: string,
+  redirectsLeft = 5,
+): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const request = get(
+      url,
+      { headers: { "User-Agent": "homey-eufy" } },
+      (response) => {
+        const location = response.headers.location;
+        if (
+          location &&
+          [301, 302, 303, 307, 308].includes(response.statusCode ?? 0)
+        ) {
+          response.resume();
+          if (redirectsLeft <= 0)
+            return reject(new Error("too many redirects"));
+          return resolve(
+            extractTarMember(location, member, destination, redirectsLeft - 1),
+          );
+        }
+        if (response.statusCode !== 200) {
+          response.resume();
+          return reject(new Error(`HTTP ${response.statusCode}`));
+        }
+
+        const file = createWriteStream(destination);
+        const gunzip = createGunzip();
+        let pending: Buffer = Buffer.alloc(0);
+        let copying = 0;
+        let skipping = 0;
+        let done = false;
+
+        const fail = (err: Error): void => {
+          if (done) return;
+          done = true;
+          file.destroy();
+          gunzip.destroy();
+          response.destroy();
+          reject(err);
+        };
+
+        gunzip.on("data", (chunk: Buffer) => {
+          if (done) return;
+          pending = pending.length
+            ? Buffer.concat([pending, chunk])
+            : Buffer.from(chunk);
+          for (;;) {
+            if (copying > 0) {
+              const take = Math.min(copying, pending.length);
+              if (!take) return;
+              file.write(pending.subarray(0, take));
+              pending = pending.subarray(take);
+              copying -= take;
+              if (copying === 0) {
+                done = true;
+                gunzip.destroy();
+                response.destroy();
+                file.end(() => resolve());
+                return;
+              }
+              continue;
+            }
+            if (skipping > 0) {
+              const drop = Math.min(skipping, pending.length);
+              if (!drop) return;
+              pending = pending.subarray(drop);
+              skipping -= drop;
+              continue;
+            }
+            if (pending.length < 512) return;
+            const header = pending.subarray(0, 512);
+            pending = pending.subarray(512);
+            const name = header
+              .subarray(0, 100)
+              .toString("ascii")
+              .replace(/\0.*$/, "");
+            if (!name) continue; // the zero blocks that end an archive
+            const size = parseInt(
+              header
+                .subarray(124, 136)
+                .toString("ascii")
+                .replace(/\0.*$/, "")
+                .trim() || "0",
+              8,
+            );
+            const padded = size + ((512 - (size % 512)) % 512);
+            if (name.endsWith(member)) {
+              copying = size;
+              skipping = padded - size;
+            } else {
+              skipping = padded;
+            }
+          }
+        });
+        gunzip.on("end", () => {
+          if (!done) fail(new Error(`${member} not found in the archive`));
+        });
+        response.on("error", fail);
+        gunzip.on("error", fail);
+        file.on("error", fail);
+        response.pipe(gunzip);
+      },
+    );
+    request.setTimeout(DOWNLOAD_TIMEOUT_MS, () =>
+      request.destroy(new Error("download timed out")),
+    );
+    request.on("error", reject);
+  });
+}
+
+/** Settled once per process: the resolution is the same every time, and downloading twice is not free. */
+let resolved: Promise<string | undefined> | undefined;
+
+/**
+ * The path to a working `ffmpeg`, fetching one if this host has none yet.
+ *
+ * Answers `undefined` on any host that cannot have it — an architecture with no published build, no
+ * network, or a binary that will not run — which the caller reads as "use the in-process decoder".
+ * Proven by running it, not by its presence on disk: a half-written download and a build for the wrong
+ * libc both leave a file that exists and cannot execute.
+ */
+export function resolveFfmpeg(
+  log: Log = () => {},
+): Promise<string | undefined> {
+  return (resolved ??= (async () => {
+    const arch = ASSET_ARCH[process.arch];
+    if (!arch) {
+      log(`[ffmpeg] no published build for ${process.arch}`);
+      return undefined;
+    }
+    const binary = join(CACHE_DIR, `ffmpeg-alpine-${arch}`);
+
+    if (!existsSync(binary)) {
+      const url = `${ASSET_BASE}/ffmpeg-alpine-${arch}.tar.gz`;
+      try {
+        mkdirSync(CACHE_DIR, { recursive: true });
+        const started = Date.now();
+        await extractTarMember(url, TAR_MEMBER, binary);
+        chmodSync(binary, 0o755);
+        log(
+          `[ffmpeg] downloaded in ${((Date.now() - started) / 1000).toFixed(1)}s to ${binary}`,
+        );
+      } catch (err) {
+        log(
+          `[ffmpeg] download failed: ${err instanceof Error ? err.message : String(err)}`,
+        );
+        return undefined;
+      }
+    }
+
+    const version = await run(binary, ["-version"], undefined, 15_000);
+    if (version.code !== 0) {
+      log(
+        `[ffmpeg] ${binary} will not run here: ${version.stderr.split("\n")[0] ?? version.code}`,
+      );
+      return undefined;
+    }
+    log(`[ffmpeg] ${version.stdout.toString("utf8").split("\n")[0] ?? ""}`);
+    return binary;
+  })());
+}
+
+/** Forget the resolution. Tests only. */
+export function resetFfmpeg(): void {
+  resolved = undefined;
+}
+
+/**
+ * The geometry a JPEG declares, read from its own SOF marker.
+ *
+ * The encoder is told a width and left to derive the height, so the answer is not known until the
+ * bytes come back. Reading it from the file is exact, where recomputing it here would be a second
+ * implementation of `ffmpeg`'s rounding.
+ */
+function jpegSize(jpeg: Buffer): { width: number; height: number } | undefined {
+  for (let at = 2; at + 9 < jpeg.length; ) {
+    if (jpeg[at] !== 0xff) return undefined;
+    const marker = jpeg[at + 1]!;
+    const length = (jpeg[at + 2]! << 8) | jpeg[at + 3]!;
+    // SOF0/1/2/3 — the baseline and progressive frame headers, which carry the geometry.
+    if (marker >= 0xc0 && marker <= 0xc3) {
+      return {
+        height: (jpeg[at + 5]! << 8) | jpeg[at + 6]!,
+        width: (jpeg[at + 7]! << 8) | jpeg[at + 8]!,
+      };
+    }
+    at += 2 + length;
+  }
+  return undefined;
+}
+
+/**
+ * Decode one Annex-B access unit to a JPEG, in a child process.
+ *
+ * Both directions are pipes, so nothing touches the disk and the app holds kilobytes at each end. The
+ * access unit goes in on stdin; a JPEG comes back on stdout, or `undefined` when the unit completed no
+ * picture — which is a normal answer on a cold stream, not a failure.
+ */
+export async function decodeStill(
+  binary: string,
+  accessUnit: Buffer,
+  maxWidth: number,
+): Promise<Still | undefined> {
+  const result = await run(
+    binary,
+    [
+      "-loglevel",
+      "error",
+      "-f",
+      "hevc",
+      "-i",
+      "pipe:0",
+      "-frames:v",
+      "1",
+      // `-2` keeps the aspect ratio and rounds the height to an even number, which the encoder needs;
+      // `min(iw,N)` leaves anything already smaller alone rather than scaling it up.
+      "-vf",
+      `scale='min(iw,${maxWidth})':-2`,
+      "-q:v",
+      "3",
+      "-f",
+      "mjpeg",
+      "pipe:1",
+    ],
+    accessUnit,
+    DECODE_TIMEOUT_MS,
+  );
+
+  if (result.code !== 0 || result.stdout.length < 4) return undefined;
+  if (result.stdout[0] !== 0xff || result.stdout[1] !== 0xd8) return undefined;
+  const size = jpegSize(result.stdout);
+  return size ? { jpeg: result.stdout, ...size } : undefined;
+}

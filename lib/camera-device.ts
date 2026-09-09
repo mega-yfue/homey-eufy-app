@@ -45,6 +45,7 @@ import {
   PLACEHOLDER_UNAVAILABLE_JPEG,
 } from './placeholder-image.js';
 import { headroomFor, memory, reserve } from './memory.js';
+import { resolveFfmpeg } from './ffmpeg.js';
 import { isCloud } from './platform.js';
 import { redactUrl } from './rtsp.js';
 import { RtspPublication, type RtspCapability } from './rtsp-video.js';
@@ -70,6 +71,17 @@ import { UnsupportedStreamError, captureStill, type LiveSource } from './snapsho
  * rather than estimated.
  */
 const SNAPSHOT_COST_MB = 75;
+
+/**
+ * What a snapshot costs THIS PROCESS when the decode happens in an `ffmpeg` child, in MB.
+ *
+ * Measured on a Homey Pro: a 1080p pipeline held open for two minutes in a child left this app's own
+ * heap flat and its RSS within noise of idle, because the platform does not charge an app for its
+ * children (docs/investigations/in-process-decoders.md). What remains is the live stream's ~24 MB
+ * arena block, which any snapshot on any path pays once, plus the kilobytes of the access unit going
+ * out and the JPEG coming back.
+ */
+const SNAPSHOT_COST_CHILD_MB = 25;
 
 /**
  * `homey.videos` is not in `homey-apps-sdk-v3-types@0.3.12`, though it exists at runtime — the old
@@ -186,17 +198,16 @@ export class EufyCameraDevice extends EufyDeviceBase {
   /**
    * Whether a still can be produced for this device at all.
    *
-   * Two conditions, and the second is about the HOST rather than the camera. A capture must open a live
-   * P2P stream before it can read the profile off the first keyframe, and on a memory-limited host that
-   * open costs a ~24 MB glibc arena block permanently — measured, and it is charged whether the frame
-   * is then decoded or refused (docs/investigations/malloc-arenas.md). The decoder's own floor sits on
-   * top of it. So the image is only offered where the platform's own limit can be shown to have room
-   * for that, and the decision is logged with the numbers behind it, because this gate can only see a
-   * cgroup and the limit that kills an app here is a userspace watchdog reading `mem.rss`.
+   * A capture must open a live P2P stream to read the profile off the first keyframe, and that open
+   * costs a ~24 MB glibc arena block permanently — charged whether the frame is then decoded or refused
+   * (docs/investigations/malloc-arenas.md). What sits on top of it depends on where the decode runs,
+   * and that is not known until one is attempted: an `ffmpeg` child costs this app nothing measurable,
+   * while the in-process worker costs ~50 MB. So the offer is made against the CHEAPER figure and
+   * {@link capture} re-checks against the real one once it knows which path it is on.
    */
   private canSnapshot(camera: CameraActions): boolean {
     if (!camera.live) return false;
-    const budget = headroomFor(SNAPSHOT_COST_MB);
+    const budget = headroomFor(SNAPSHOT_COST_CHILD_MB);
     if (!budget.ok) this.log(`no Snapshot image on this host: ${budget.why}`);
     return budget.ok;
   }
@@ -236,10 +247,15 @@ export class EufyCameraDevice extends EufyDeviceBase {
     const camera = this.camera();
     if (!camera?.live || this.refused) throw new Error(this.homey.__('error.action_unavailable'));
 
+    // Which decoder will run decides what this costs, so resolve that first. The answer is settled once
+    // per process; the first call is what downloads `ffmpeg`, and every later one is free.
+    const viaChild = await resolveFfmpeg((message) => this.log(message));
+    const cost = viaChild ? SNAPSHOT_COST_CHILD_MB : SNAPSHOT_COST_MB;
+
     // Re-checked here, not just at registration: the image is registered once at start-up and the
     // headroom that existed then is spent by everything the app has done since. This is the last point
     // before the stream — and the stream is what costs.
-    const budget = headroomFor(SNAPSHOT_COST_MB);
+    const budget = headroomFor(cost);
     if (!budget.ok) {
       this.log(`refusing a snapshot to stay under the memory limit: ${budget.why}`);
       throw new Error(this.homey.__('error.action_unavailable'));
@@ -247,7 +263,7 @@ export class EufyCameraDevice extends EufyDeviceBase {
 
     // Held for the whole capture, so a second camera asked in the same tick is told the truth rather
     // than being offered the same memory twice. Released on every exit path, including the failing ones.
-    const release = reserve(SNAPSHOT_COST_MB);
+    const release = reserve(cost);
 
     // Memory on open and close, as every media path here does — and this one earns it: on a host with a
     // hard limit, this is the first thing anyone will want after an unexplained restart. Read it as the

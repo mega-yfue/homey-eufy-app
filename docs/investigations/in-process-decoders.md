@@ -544,3 +544,33 @@ demonstrate room, not because it has measured that there is none.
 So the Snapshot image has been absent on this hardware for every camera regardless of what a capture
 costs. Whatever replaces the decode has to reckon with that gate too: a cost of ~0 still fails a gate
 that fails closed on no reading.
+
+## The snapshot, decoded in a child (2026-09-09)
+
+`lib/ffmpeg.ts` fetches a musl static `ffmpeg` into `/userdata/bin` on first use and decodes one
+access unit per capture: Annex-B in on stdin, JPEG out on stdout, nothing on disk. `snapshot.ts`'s
+`ffmpegFirstDecoder` prefers it and falls back to the worker where it cannot be had — Homey Cloud
+spawns nothing, and an architecture with no published build has none either — so the platform never
+has to be named.
+
+End to end through `SnapshotDecoder`, five captures, against the same harness that measured the
+worker path:
+
+| | worker (in-process) | `ffmpeg` child |
+| --- | --- | --- |
+| peak per capture | +50 MB | **+1 MB** |
+| settled per capture | +1 MB | **+0 MB** |
+| wall clock | ~150 ms | ~400 ms (incl. spawn) |
+| output | 960x540, 55 KB | 1280x720, 51 KB |
+
+The decode is slower per capture and costs the app nothing, which is the trade the whole document has
+been looking for. `SNAPSHOT_COST_CHILD_MB` is 25 — the live stream's arena block, which any snapshot on
+any path pays once, plus kilobytes each way — against 75 for the in-process path, and `capture()`
+resolves which one applies before it gates.
+
+### Downloaded, not bundled
+
+A Homey Pro needs one build and a self-hosted install may need another; shipping every architecture to
+every install costs tens of megabytes for a file most will not run. `/userdata` is writable and
+executable, so the binary is fetched once (57 MB, 6.7 s measured on a Pro) and cached. The cost is a
+first snapshot that needs network and takes a few seconds longer; every later one is free.
