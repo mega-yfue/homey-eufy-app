@@ -255,6 +255,10 @@ test('a setting is withheld from the tile, at both the read and the write-only p
       'ptz.tiltAngle',
       'rtsp.rtspUrl',
       'smart_light.lightEffectId',
+      'vacuum_clean.hardwareVersion',
+      'vacuum_clean.macAddress',
+      'vacuum_clean.wifiIp',
+      'vacuum_clean.wifiSsid',
     ],
   );
 

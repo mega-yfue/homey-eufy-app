@@ -541,6 +541,15 @@ export const WITHHELD: ReadonlySet<string> = new Set([
   // shown as the effect's NAME rather than its id (see LOOKUPS). The selection is what the "Play a
   // light effect" card sets; a second number saying what was last picked adds nothing to a tile.
   'smart_light.lightEffectId',
+  // The robot's identity fields, decoded out of the `DeviceInfo` payload the dock capability owns.
+  // A MAC address, an SSID, an IP and a hardware revision say what the unit IS; a capability is a
+  // control or a reading someone acts on, and none of these is either — they never change while the
+  // robot stays on the same network, and there is nothing to press when they do. The first three also
+  // put the home's network identifiers on a shared dashboard and into Insights history.
+  'vacuum_clean.macAddress',
+  'vacuum_clean.wifiSsid',
+  'vacuum_clean.wifiIp',
+  'vacuum_clean.hardwareVersion',
 ]);
 
 /** Whether this property is withheld from the tile. See {@link WITHHELD}. */
