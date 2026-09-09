@@ -189,9 +189,6 @@ export class SnapshotDecoder {
       this.geometry = codedGeometry(sets);
       // Refused only when the in-process decoders are what will run. `ffmpeg` takes every profile of
       // both codecs, so a High-with-CABAC stream is a capture on a host that has one and a refusal on
-      // a host that does not — a property of the host, which is why it is not decided here alone.
-      // Refused only when the in-process decoders are what will run. `ffmpeg` takes every profile of
-      // both codecs, so a High-with-CABAC stream is a capture on a host that has one and a refusal on
       // a host that does not. AV1 is left out deliberately: `ffmpeg` can decode it, but raw AV1 is a
       // stream of OBUs rather than Annex-B and the demuxer differs, and nothing here has ever seen one
       // of these cameras send it.
