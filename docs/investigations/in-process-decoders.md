@@ -372,3 +372,44 @@ Two things this does NOT do, against what was expected of it:
 
 What is left in the peak: ~14 MB for the worker isolate, ~35 MB for the HEVC decoder's WASM heap (fixed
 at creation, and no caller can influence it), ~11 MB encode. Nothing cheap remains in it.
+
+## The idle reading, measured (2026-09-09)
+
+`homey api apps get-app-usage --id com.eufy --json`, at idle, on the reference Homey Pro:
+
+```
+rss          116.2 MB
+pss           75.5 MB
+sharedClean   49.6 MB   (43% of rss)
+```
+
+**116 MB, not the 125 this document has carried.** That earlier figure was taken when the SDK barrel
+cost ~36 MB on import; it is ~24 since `sdk-import-cost.md`'s lazy-load change merged, and the idle
+moved with it.
+
+It is still not enough. A capture peaks at ~50 MB above whatever the app is using when it starts, and
+the FIRST one on a cold app pays another ~24 for the live stream's glibc arena block
+(`malloc-arenas.md`), which is never returned:
+
+| | idle | + capture peak | vs 150 warn / ~160 stop |
+| --- | --- | --- | --- |
+| today | 116 | 166 | past the forced stop |
+| with SDK bundling (−11) | 105 | 155 | under the stop, inside the warning band |
+| first capture, cold (+24 arena) | 116 | 190 | past the forced stop |
+
+So bundling does not settle it either; it buys "a capture spends its duration in the warning band"
+rather than "a capture kills the app". Whether that ships is a product call, not a measurement.
+
+### The question worth more than any of it
+
+**43% of that RSS — 49.6 MB — is `sharedClean`**: file-backed pages this process did not dirty, which
+is mostly the Node binary and the shared libraries every app on the host maps. `pss` divides them by
+the number of processes sharing them and lands at 75.5 MB.
+
+If the watchdog charges `rss`, half the budget is the runtime rather than the app, and the same 49.6 MB
+is charged to every app on the box. If it charges `pss`, a capture is 75 + 50 = **125 MB and this whole
+problem is already solved**.
+
+`malloc-arenas.md` records Athom confirming the kill reads `mem.rss`. This reading shows the API
+carries `pss` beside it. Worth asking them directly which one the limit is actually measured against —
+the answer is worth more than any code in this document.
