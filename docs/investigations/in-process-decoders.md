@@ -324,8 +324,51 @@ app permanently closer to being killed, and the gate refuses the one that does n
 
 Two levers remain, in order of size:
 
-1. **The 40 MB encode.** It is a fixed cost in a third-party encoder that allocates per call. A
-   vendored encoder with typed-array tables, or any encoder that separates construction from encoding,
-   would take the peak from ~90 to ~50.
+1. **The 40 MB encode.** It is a fixed cost in a third-party encoder that allocates per call.
+   **Done — see the next section.**
 2. **The baseline**, unchanged from above: the SDK barrel import is now +24 MB rather than +36
    (`sdk-import-cost.md`), and bundling would take it to ~13.
+
+## The 40 MB was one table (2026-09-09)
+
+`jpeg-js@0.4.4`'s exported `encode()` constructs a `new JPEGEncoder(quality)` on **every call**, and
+that constructor runs `initCategoryNumber()`, which fills a 65535-slot array with ~32k freshly
+allocated two-element arrays. Measured on its own, in a fresh process, building that one table:
+
+| | RSS |
+| --- | --- |
+| as upstream writes it (`Array` of `Array`) | **+24.9 MB** |
+| the same values as `Uint16Array`/`Uint8Array` | **+2.4 MB** |
+
+That is the whole of the flat cost. It is charged before a pixel is read, which is why a 480×270 encode
+was measured costing as much as a 1080p one.
+
+`lib/vendor/jpeg-encoder.ts` is upstream's encoder with that table typed — six hunks, three of them the
+table, two the `writeBits` call sites that read it, one the ESM export. A diff against
+`node_modules/jpeg-js/lib/encoder.js` shows nothing else.
+
+| | stock | vendored |
+| --- | --- | --- |
+| one 960×540 encode | +41.0 MB | **+8.5 MB** |
+| encode stage inside the worker | +41 | **+11** |
+| capture peak, end to end | +90 (abs 182) | **+50 (abs 150)** |
+| settled over 5 captures | 106 MB | 105 MB |
+| encode time, real 1080p keyframe | 80.3 ms | **59.8 ms** |
+
+**The bytes are identical.** Verified over 120 cases — 6 sizes × 4 content kinds × 5 qualities — plus
+the real 1080p keyframe through `toStill`: same 55,980 bytes, same SHA-256. `test/jpeg-encoder.test.ts`
+keeps it that way, and was checked by mutation: an off-by-one in one `bitcodeVal` entry, and a
+one-bit-short `writeBitsVL`, each fail all five cases.
+
+Two things this does NOT do, against what was expected of it:
+
+- **It does not remove `jpeg-js` from the bundle.** It leaves the app's `dependencies` (the encode was
+  the only use; `decode` is test-only), but the SDK depends on `jpeg-js` for its **decoder** —
+  `transport/http/decodeImageV2.ts`, where throwing on an under-filled frame is load-bearing. The
+  package still ships. Whether that decoder has the same per-call allocation shape is unexamined.
+- **It does not make a snapshot fit on a Homey Pro at today's idle.** 125 + 50 is still past the forced
+  stop. It moves the gate from "needs 90 MB free" to "needs 50" — an app idling under ~110 rather than
+  under ~70 — and `SNAPSHOT_COST_MB` moved 115 → 75 to match. The baseline is the blocker.
+
+What is left in the peak: ~14 MB for the worker isolate, ~35 MB for the HEVC decoder's WASM heap (fixed
+at creation, and no caller can influence it), ~11 MB encode. Nothing cheap remains in it.

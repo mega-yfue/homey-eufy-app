@@ -62,7 +62,7 @@ export interface HevcPicture {
  * The unit of work is the whole pipeline, decode AND encode, because the whole pipeline is what has to
  * happen somewhere disposable. A seam that handed back planes would put the encode in the caller's
  * thread, and the encode is not cheap: a 1080p picture is ~6 MB of planes, the RGBA buffer another 2,
- * and `jpeg-js` allocates over that again. Measured end to end, keeping it in the parent left five
+ * and the encoder allocates over that again. Measured end to end, keeping it in the parent left five
  * captures climbing 80 → 175 MB even with the decode already in a worker. Moving it across put ~55 KB
  * on the wire instead, and that is what settles.
  */

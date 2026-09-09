@@ -1,5 +1,5 @@
 /**
- * Planar 4:2:0 → JPEG. No decoder, no SDK, no native binary — a pixel loop and `jpeg-js`.
+ * Planar 4:2:0 → JPEG. No decoder, no SDK, no native binary — a pixel loop and a vendored encoder.
  *
  * Split out of `lib/snapshot.ts` so the HEVC worker can import it WITHOUT dragging the rest of that
  * module in. The worker's whole point is that its address space is thrown away after each capture
@@ -9,7 +9,7 @@
  * the difference between memory that settles and memory that climbs.
  */
 
-import { encode as encodeJpeg } from 'jpeg-js';
+import { encodeJpeg } from './vendor/jpeg-encoder.js';
 
 /** JPEG quality. 85 is the usual "no visible artefacts, half the bytes" point. */
 const QUALITY = 85;
@@ -21,12 +21,13 @@ const QUALITY = 85;
  * 1080p, 2 MB once a 1080p frame is stepped to 960x540 — and that buffer is live at the same moment as
  * the decoder's planes and the encoder's tables.
  *
- * It buys LESS than it looks like it should, and the earlier version of this note claimed otherwise.
- * Measured across 480x270 → 1080p in fresh processes, `jpeg-js`'s encode costs a flat ~40 MB of RSS at
- * every size: `encode()` constructs a new `JPEGEncoder` per call, and building its Huffman and bitcode
- * tables — not touching the pixels — is nearly all of the cost. So the downscale bounds the RGBA
- * buffer and nothing else. What actually keeps a capture from killing the app is running the whole
- * pipeline in a disposable thread (`lib/hevc.ts`); this is the cheap part on top.
+ * It buys LESS than it looks like it should, and the first version of this note claimed otherwise.
+ * Measured across 480x270 → 1080p in fresh processes, the JPEG encode costs the SAME at every size —
+ * it was a flat ~40 MB with stock `jpeg-js`, and is a flat ~8.5 with the vendored encoder — because
+ * nearly all of it is table-building that never looks at a pixel (`lib/vendor/jpeg-encoder.ts`). So
+ * the downscale bounds the RGBA buffer and nothing else. What actually keeps a capture from killing
+ * the app is running the whole pipeline in a disposable thread (`lib/hevc.ts`); this is the cheap part
+ * on top.
  *
  * 720p and below pass through untouched.
  */

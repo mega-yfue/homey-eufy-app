@@ -56,9 +56,10 @@ import { UnsupportedStreamError, captureStill, type LiveSource } from './snapsho
  * Two measured parts, and the first is the surprise. Opening the live P2P stream a capture needs in
  * order to read the stream's profile takes a **~24 MB** glibc arena block that is never returned, and
  * it is charged even when the profile is then refused and nothing is decoded. On top of that a 1080p
- * H.265 capture peaks at about **+90 MB**: ~14 for the worker's isolate, ~35 for the HEVC decoder's
- * WASM heap, and ~40 for the JPEG encode — `jpeg-js` builds fresh Huffman and bitcode tables on every
- * call, and that cost is FLAT in the picture's size (measured: 480x270 costs the same as 1080p).
+ * H.265 capture peaks at about **+50 MB**: ~14 for the worker's isolate, ~35 for the HEVC decoder's
+ * WASM heap, and ~11 for the JPEG encode. That last figure was ~40 until the encoder was vendored —
+ * stock `jpeg-js` rebuilds its Huffman and bitcode tables on every call, at a cost FLAT in the
+ * picture's size (measured: 480x270 costs the same as 1080p). See `lib/vendor/jpeg-encoder.ts`.
  *
  * Nearly all of it comes back: the decode and the encode run in a worker thread, and terminating it
  * returns the lot. Five captures settle at +1 MB each rather than the +25 the in-process path added
@@ -68,7 +69,7 @@ import { UnsupportedStreamError, captureStill, type LiveSource } from './snapsho
  * See docs/investigations/malloc-arenas.md and in-process-decoders.md; every figure there is measured
  * rather than estimated.
  */
-const SNAPSHOT_COST_MB = 115;
+const SNAPSHOT_COST_MB = 75;
 
 /**
  * `homey.videos` is not in `homey-apps-sdk-v3-types@0.3.12`, though it exists at runtime — the old

@@ -239,7 +239,8 @@ test('RSS is what the headroom is measured from, since that is what the watchdog
 
 test('work in flight is counted against the next caller, not offered to it twice', () => {
   try {
-    // 60 MB used of 250: 190 free, which fits one 115 MB capture and not two.
+    // 60 MB used of 250: 190 free, which fits one 115 MB capture and not two. The figure is the
+    // test's own, not SNAPSHOT_COST_MB — this is about the arithmetic, not about today's cost.
     host(
       { '/sys/fs/cgroup/memory.current': `${60 * 1048576}\n`, '/sys/fs/cgroup/memory.max': `${250 * 1048576}\n` },
       () => 60 * 1048576,

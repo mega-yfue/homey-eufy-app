@@ -10,8 +10,9 @@
  * back when the thread ends. `Worker.terminate()` in `lib/hevc.ts` is what ends it, on every exit path
  * of a capture.
  *
- * The module graph is kept to `./hevc.js` and `jpeg-js` on purpose: every module this file reaches is
- * loaded a second time, in a second isolate, and the SDK and the Homey runtime have no business here.
+ * The module graph is kept to `./hevc.js` and the vendored encoder on purpose: every module this file
+ * reaches is loaded a second time, in a second isolate, and the SDK and the Homey runtime have no
+ * business here.
  */
 
 import { parentPort } from 'node:worker_threads';
