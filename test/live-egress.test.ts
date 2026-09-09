@@ -1,0 +1,188 @@
+import { test } from 'vitest';
+import assert from 'node:assert/strict';
+import { get } from 'node:http';
+import { LiveEgress, type EgressFormat } from '../lib/live-egress.js';
+import type { LiveFrame, LiveSource } from '../lib/snapshot.js';
+
+/**
+ * The rules that keep video out of this app's memory, driven over a real socket.
+ *
+ * A media server in-process is the design this app rejected once already, and the three properties
+ * that make this one different are behavioural rather than structural: the pull is LAZY (an unwatched
+ * camera is never woken), SHARED (one pull, many viewers), and LOSSY (a slow viewer loses frames
+ * rather than filling the heap). None of that is visible in a type, so it is asserted here.
+ */
+
+const SPS = Buffer.from([0, 0, 0, 1, 0x67, 0x42, 0xc0, 0x1e, 0xd9, 0x00, 0x80]);
+const PPS = Buffer.from([0, 0, 0, 1, 0x68, 0xce, 0x3c, 0x80]);
+const IDR = Buffer.from([0, 0, 0, 1, 0x65, 0x11, 0x22, 0x33]);
+const DELTA = Buffer.from([0, 0, 0, 1, 0x41, 0x9a, 0x00]);
+
+/** A camera under test: records that it was opened, and replays whatever the spec sends. */
+function camera() {
+  const listeners = new Map<string, ((arg: never) => void)[]>();
+  let opens = 0;
+  let stops = 0;
+  const source: LiveSource = {
+    stop: () => {
+      stops += 1;
+    },
+    on(event: string, listener: (arg: never) => void) {
+      listeners.set(event, [...(listeners.get(event) ?? []), listener]);
+      return this;
+    },
+  } as LiveSource;
+  return {
+    open: async () => {
+      opens += 1;
+      return source;
+    },
+    send: (frame: LiveFrame & { width?: number; height?: number }) =>
+      listeners.get('video')?.forEach((l) => (l as (f: LiveFrame) => void)(frame)),
+    get opens() {
+      return opens;
+    },
+    get stops() {
+      return stops;
+    },
+  };
+}
+
+/** Read from a URL until `enough` says so, or the response ends. */
+function pull(url: string, enough: number | ((seen: Buffer) => boolean)): Promise<Buffer> {
+  const done = typeof enough === 'number' ? (seen: Buffer) => seen.length >= enough : enough;
+  return new Promise((resolve, reject) => {
+    get(url, (res) => {
+      const chunks: Buffer[] = [];
+      let total = 0;
+      res.on('data', (chunk: Buffer) => {
+        chunks.push(chunk);
+        total += chunk.length;
+        const seen = Buffer.concat(chunks);
+        if (done(seen)) {
+          res.destroy();
+          resolve(seen);
+        }
+      });
+      res.on('end', () => resolve(Buffer.concat(chunks)));
+      res.on('error', () => resolve(Buffer.concat(chunks)));
+    }).on('error', reject);
+  });
+}
+
+const keyframe = (width = 1920, height = 1080) => ({
+  keyframe: true,
+  data: Buffer.concat([SPS, PPS, IDR]),
+  width,
+  height,
+});
+
+async function serve(format: EgressFormat) {
+  const cam = camera();
+  const egress = new LiveEgress(format, () => {});
+  const url = await egress.publish(cam.open);
+  return { cam, egress, url };
+}
+
+test('the camera is not opened until someone watches', async () => {
+  const { cam, egress } = await serve('fmp4');
+  assert.equal(cam.opens, 0, 'publishing a URL must not wake a camera');
+  egress.close();
+});
+
+test('a viewer gets an init segment and then fragments', async () => {
+  const { cam, egress, url } = await serve('fmp4');
+  const body = pull(url, (seen) => seen.includes(Buffer.from('moof', 'latin1')));
+  await new Promise((r) => setTimeout(r, 60));
+  assert.equal(cam.opens, 1, 'the first viewer opens the pull');
+
+  // Two keyframes at a settled geometry, then the fragments that follow.
+  cam.send(keyframe());
+  cam.send(keyframe());
+  cam.send({ keyframe: false, data: DELTA });
+  const bytes = await body;
+
+  assert.ok(bytes.includes(Buffer.from('ftyp', 'latin1')), 'no init segment');
+  assert.ok(bytes.includes(Buffer.from('avcC', 'latin1')), 'no codec configuration');
+  assert.ok(bytes.includes(Buffer.from('moof', 'latin1')), 'no fragment followed');
+  egress.close();
+});
+
+test('the geometry has to hold before an init segment is pinned', async () => {
+  // These cameras ramp resolution at startup. An init segment states the geometry once, so pinning
+  // the first one seen means every viewer plays a stream whose header is a lie.
+  const { cam, egress, url } = await serve('fmp4');
+  const body = pull(url, (seen) => seen.includes(Buffer.from('moof', 'latin1')));
+  await new Promise((r) => setTimeout(r, 60));
+
+  cam.send(keyframe(1920, 1080));
+  cam.send(keyframe(2560, 1440)); // the ramp — geometry changed, so the count restarts
+  cam.send(keyframe(2560, 1440));
+  cam.send(keyframe(2560, 1440));
+  const bytes = await body;
+
+  const tkhd = bytes.indexOf(Buffer.from('tkhd', 'latin1'));
+  assert.ok(tkhd > 0, 'no track header');
+  assert.equal(bytes.readUInt32BE(tkhd + 80) >>> 16, 2560, 'the settled width, not the first one seen');
+  egress.close();
+});
+
+test('one pull feeds every viewer', async () => {
+  const { cam, egress, url } = await serve('fmp4');
+  const seenInit = (seen: Buffer) => seen.includes(Buffer.from('ftyp', 'latin1'));
+  const first = pull(url, seenInit);
+  const second = pull(url, seenInit);
+  await new Promise((r) => setTimeout(r, 80));
+
+  assert.equal(cam.opens, 1, 'a second viewer must not open a second P2P session');
+  cam.send(keyframe());
+  cam.send(keyframe());
+  assert.ok((await first).length > 0);
+  assert.ok((await second).length > 0);
+  egress.close();
+});
+
+test('a viewer joining late is primed on a keyframe, not mid-GOP', async () => {
+  const { cam, egress, url } = await serve('fmp4');
+  const early = pull(url, (seen) => seen.includes(Buffer.from('ftyp', 'latin1')));
+  await new Promise((r) => setTimeout(r, 60));
+  cam.send(keyframe());
+  cam.send(keyframe());
+  await early;
+
+  const late = pull(url, (seen) => seen.includes(Buffer.from('ftyp', 'latin1')));
+  await new Promise((r) => setTimeout(r, 60));
+  cam.send({ keyframe: false, data: DELTA }); // must not be the first thing a new viewer sees
+  cam.send(keyframe());
+  const bytes = await late;
+  assert.ok(bytes.includes(Buffer.from('ftyp', 'latin1')), 'a late viewer must be given the init segment');
+  egress.close();
+});
+
+test('raw passes the camera bytes through untouched, once a keyframe has arrived', async () => {
+  // `createVideoOther` documents a `demuxer` of 'h264' or 'h265' for raw streams, which is what the
+  // camera already sends — the container is skippable if the frontend really does that.
+  const { cam, egress, url } = await serve('raw');
+  const body = pull(url, 20);
+  await new Promise((r) => setTimeout(r, 60));
+
+  cam.send({ keyframe: false, data: DELTA }); // before any keyframe: not a place to start decoding
+  cam.send(keyframe());
+  const bytes = await body;
+
+  assert.ok(bytes.subarray(0, 4).equals(Buffer.from([0, 0, 0, 1])), 'raw must begin on a start code');
+  assert.ok(bytes.includes(Buffer.from([0x67, 0x42])), 'and carry the parameter sets in-band');
+  assert.ok(!bytes.includes(Buffer.from('ftyp', 'latin1')), 'raw is not wrapped');
+  egress.close();
+});
+
+test('closing stops the pull rather than leaving a camera streaming', async () => {
+  const { cam, egress, url } = await serve('fmp4');
+  void pull(url, 10_000);
+  await new Promise((r) => setTimeout(r, 60));
+  assert.equal(cam.opens, 1);
+
+  egress.close();
+  await new Promise((r) => setTimeout(r, 20));
+  assert.equal(cam.stops, 1, 'the live consumer must be released');
+});

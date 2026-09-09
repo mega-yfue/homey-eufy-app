@@ -16,6 +16,7 @@ import { Session, AuthState, type SessionHost } from "./lib/session.js";
 import { Registry } from "./lib/registry.js";
 import { FaceRoster } from "./lib/faces.js";
 import { memory, memorySuffix } from "./lib/memory.js";
+import { LiveEgress } from "./lib/live-egress.js";
 import { trustedDeviceName } from "./lib/identity.js";
 import { fetchRegions } from "./lib/region.js";
 import { reportedRtspUrl } from "./lib/rtsp.js";
@@ -64,6 +65,9 @@ export class EufyApp extends Homey.App {
   session!: Session;
   private refreshTimer?: ReturnType<typeof setInterval>;
 
+  /** Serves live video for cameras whose station will not. See lib/live-egress.ts. */
+  liveEgress?: LiveEgress;
+
   override async onInit(): Promise<void> {
     this.registry = new Registry(this);
     this.session = new Session({
@@ -94,6 +98,19 @@ export class EufyApp extends Homey.App {
       this.error("[app] country list", err),
     );
     this.registerWidgets();
+    // One egress for every camera that has no station-served RTSP — a port is a visible, shared thing
+    // and one is enough. Nothing is opened until a viewer arrives; see lib/live-egress.ts.
+    this.liveEgress = new LiveEgress("raw", (message) => this.log(message));
+
+    // What this Homey's video API actually offers, since the types ship none of it and the docs are a
+    // version behind the runtime. One line, and it is the difference between designing against the
+    // platform and designing against a guess.
+    this.log(
+      `[video] this Homey offers: ${Object.keys(
+        (this.homey as unknown as { videos?: object }).videos ?? {},
+      ).join(", ") || "(nothing enumerable)"}`,
+    );
+
     // The zero point. Every later reading is only meaningful against what the app costs before a
     // camera has streamed anything.
     // Tripwire for docs/investigations/malloc-arenas.md: prints "unset" today because Homey's
@@ -500,6 +517,9 @@ export class EufyApp extends Homey.App {
   }
 
   override async onUninit(): Promise<void> {
+    // The egress owns a listening socket and however many P2P pulls are live; an app that goes away
+    // without closing them leaves cameras streaming to nobody.
+    this.liveEgress?.close();
     this.registry?.detach();
     await this.session?.destroy();
   }

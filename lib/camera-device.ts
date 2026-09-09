@@ -46,6 +46,7 @@ import { isCloud } from './platform.js';
 import { redactUrl } from './rtsp.js';
 import { RtspPublication, type RtspCapability } from './rtsp-video.js';
 import { UnsupportedStreamError, captureStill, type LiveSource } from './snapshot.js';
+import type { LiveEgress } from './live-egress.js';
 
 /**
  * `homey.videos` is not in `homey-apps-sdk-v3-types@0.3.12`, though it exists at runtime — the old
@@ -57,6 +58,12 @@ interface VideoHandle {
 }
 interface ManagerVideos {
   createVideoRTSP?(): Promise<VideoHandle>;
+  /**
+   * "Any VLC-supported URL, and the front-end will try to play it." The `demuxer` option is
+   * documented as taking `'h264' | 'h265' | 'mpegts' | 'ts'` for RAW streams — which is what a camera
+   * sends before anything wraps it.
+   */
+  createVideoOther?(options?: { demuxer?: string; disableWebRTCProxy?: boolean }): Promise<VideoHandle>;
 }
 
 
@@ -300,7 +307,49 @@ export class EufyCameraDevice extends EufyDeviceBase {
     // path entirely — no P2P pull, no muxer, no per-viewer peer, nothing held in the app's memory.
     // A camera whose RTSP cannot be registered simply has no live tile (snapshots are separate).
     if (await this.setupRtspVideo(videos)) return;
+    if (await this.setupLocalVideo(videos)) return;
     this.log('RTSP video could not be registered on this camera; no live video');
+  }
+
+  /**
+   * Serve the P2P stream ourselves, for a camera whose station will not.
+   *
+   * The fallback, and only ever the fallback: a HomeBase 3 refuses TCP 554 outright, so those cameras
+   * have no live tile at all and `camera().live()` is the only other source of frames. `lib/live-egress.ts`
+   * turns them into a loopback URL — raw Annex-B, which `createVideoOther`'s `demuxer` option says the
+   * frontend can read, or fMP4 if it cannot.
+   *
+   * Unlike the RTSP path this one puts the app IN the media path, which is why the egress is lazy,
+   * shared and lossy rather than a buffer. It is also **unverified on a Homey**: whether an app may
+   * listen on a port, and whether the frontend will pull from loopback, are both open. Every failure
+   * mode logs, and a camera that cannot get this simply keeps the no-live-video it already had.
+   */
+  private async setupLocalVideo(videos: ManagerVideos): Promise<boolean> {
+    const camera = this.camera();
+    if (!camera?.live) return false;
+    if (!videos.createVideoOther) {
+      this.log('this Homey offers no non-RTSP video registration; no live video');
+      return false;
+    }
+    if (isCloud(this.homey)) {
+      // The stream would have to cross from the customer's LAN into Athom's datacenter to reach the
+      // app, which is the same wall the RTSP path meets.
+      this.log('Homey Cloud has no P2P route to the camera; no live video');
+      return false;
+    }
+    try {
+      const egress = (this.homey.app as unknown as { liveEgress?: LiveEgress }).liveEgress;
+      if (!egress) return false;
+      const url = await egress.publish(() => camera.live!() as Promise<LiveSource>);
+      const video = await videos.createVideoOther({ demuxer: 'h264' });
+      video.registerVideoUrlListener(async () => ({ url }));
+      await this.registerVideo(video);
+      this.log(`live video served locally (${url.replace(/[^/]+$/, '…')})`);
+      return true;
+    } catch (err) {
+      this.error('[live] local video registration failed', err);
+      return false;
+    }
   }
 
   /**

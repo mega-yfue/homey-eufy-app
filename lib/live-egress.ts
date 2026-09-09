@@ -1,0 +1,352 @@
+/**
+ * Serve a camera's live P2P stream over loopback HTTP, so Homey's player can pull it.
+ *
+ * Homey plays live video from a URL. Where the station serves RTSP itself the app is out of the media
+ * path entirely (`lib/rtsp-video.ts`), and that is the good case. A HomeBase 3 refuses TCP 554
+ * outright, so those cameras have no live tile at all — and `camera().live()` is the only other source
+ * of frames there.
+ *
+ * This is the smallest thing that turns those frames into a URL: an HTTP server bound to loopback,
+ * one path per camera, handing out either the raw Annex-B the camera already sends or the same frames
+ * wrapped in fragmented MP4 (`lib/fmp4.ts`). No transcode, no subprocess, no media server.
+ *
+ * **Three rules keep video out of this app's memory**, which is what a media server in-process gets
+ * wrong and why one was rejected before:
+ *
+ *   - **Lazy.** The P2P pull starts on the first viewer and stops `idleMs` after the last leaves. An
+ *     unwatched camera costs nothing and is not woken.
+ *   - **Shared.** One pull feeds every viewer. Each gets its own fMP4 timeline — a late joiner starts
+ *     at zero rather than being told to seek — but the sample bytes are the same buffer.
+ *   - **Lossy.** A viewer that cannot keep up has frames dropped until the next keyframe rather than
+ *     buffered. A slow socket must not become this app's memory problem, which is the whole reason the
+ *     old design was killed.
+ *
+ * Nothing here is verified on a Homey. What is unknown, in the order it would fail: whether an app may
+ * listen on a port at all, whether `createVideoOther` accepts a loopback URL, and whether the frontend
+ * demuxes raw Annex-B when told the codec. Each has a log line.
+ */
+
+import { createServer, type Server } from "node:http";
+import { randomUUID } from "node:crypto";
+import type { AddressInfo } from "node:net";
+import {
+  Fmp4Session,
+  buildInit,
+  collectParameterSets,
+  detectCodec,
+  isKeyframe,
+  parseAnnexB,
+  toLengthPrefixed,
+  type Codec,
+  type ParameterSets,
+} from "./fmp4.js";
+import type { LiveFrame, LiveSource } from "./snapshot.js";
+
+/** How the frames reach the player. */
+export type EgressFormat = "fmp4" | "raw";
+
+/** How long the pull is kept open after the last viewer leaves. */
+const IDLE_MS = 10_000;
+
+/** How much a single viewer may have queued before its frames are dropped to the next keyframe. */
+const MAX_BACKLOG = 4 * 1024 * 1024;
+
+/**
+ * How many keyframes the geometry must hold before it is pinned into the init segment.
+ *
+ * These cameras ramp resolution at startup — 1080p then 2K on some models — and an init segment
+ * states the geometry once. Waiting costs a keyframe of latency; not waiting costs a permanent
+ * re-encode, which is the thing this exists to avoid.
+ */
+const SETTLE_KEYFRAMES = 2;
+
+/** Milliseconds per frame, used for the fragment duration when the stream states no cadence. */
+const FRAME_MS = 40;
+
+/** One attached viewer. */
+interface Viewer {
+  write(chunk: Buffer): boolean;
+  queued(): number;
+  end(): void;
+  session: Fmp4Session;
+  primed: boolean;
+  dropping: boolean;
+}
+
+/** One camera's pull, and everyone watching it. */
+class Feed {
+  private source?: LiveSource;
+  private starting?: Promise<void>;
+  private idle?: NodeJS.Timeout;
+  private readonly viewers = new Set<Viewer>();
+
+  private codec?: Codec;
+  private sets: ParameterSets = {};
+  private geometry?: { width: number; height: number };
+  private held = 0;
+  private init?: Buffer;
+
+  constructor(
+    private readonly open: () => Promise<LiveSource>,
+    private readonly format: EgressFormat,
+    private readonly log: (message: string) => void,
+  ) {}
+
+  async attach(viewer: Viewer): Promise<void> {
+    if (this.idle) {
+      clearTimeout(this.idle);
+      this.idle = undefined;
+    }
+    this.viewers.add(viewer);
+    // One start attempt, shared by everyone who arrives during it: a browser that retries must not
+    // open a P2P session per retry.
+    this.starting ??= this.start();
+    try {
+      await this.starting;
+    } catch (err) {
+      this.viewers.delete(viewer);
+      throw err;
+    }
+    if (this.format === "fmp4" && this.init) {
+      viewer.write(this.init);
+      viewer.primed = true;
+    }
+  }
+
+  detach(viewer: Viewer): void {
+    this.viewers.delete(viewer);
+    if (this.viewers.size) return;
+    this.idle = setTimeout(() => this.stop("idle"), IDLE_MS);
+    this.idle.unref();
+  }
+
+  private async start(): Promise<void> {
+    const source = await this.open();
+    this.source = source;
+    source.on("video", (frame) => this.onFrame(frame));
+    source.on("error", (err) => this.stop(`stream error: ${err.message}`));
+    source.on("stop", () => this.stop("the camera stopped"));
+  }
+
+  stop(why: string): void {
+    if (this.idle) clearTimeout(this.idle);
+    this.idle = undefined;
+    this.starting = undefined;
+    this.init = undefined;
+    this.sets = {};
+    this.geometry = undefined;
+    this.held = 0;
+    this.codec = undefined;
+    try {
+      this.source?.stop();
+    } catch {
+      /* a pull that will not close is not worth failing a teardown for */
+    }
+    this.source = undefined;
+    if (this.viewers.size)
+      this.log(`[live] ${why} — dropping ${this.viewers.size} viewer(s)`);
+    for (const viewer of this.viewers) viewer.end();
+    this.viewers.clear();
+  }
+
+  /**
+   * One access unit from the camera.
+   *
+   * The keyframe flag the stream carries is not trusted: a viewer primed on a delta frame decodes
+   * garbage, so the NAL types decide (`lib/fmp4.ts`).
+   */
+  private onFrame(frame: LiveFrame): void {
+    if (!this.viewers.size) return;
+    const nals = parseAnnexB(frame.data);
+    const keyframe = isKeyframe(nals, this.codec);
+
+    if (this.format === "raw") {
+      // Annex-B straight through, start codes and parameter sets included: a raw demuxer is handed the
+      // bytes the camera sent. A viewer still has to begin on a keyframe, or it decodes garbage.
+      for (const viewer of [...this.viewers]) {
+        if (!viewer.primed) {
+          if (!keyframe) continue;
+          viewer.primed = true;
+        }
+        this.push(viewer, frame.data, keyframe);
+      }
+      return;
+    }
+
+    this.codec ??= detectCodec(nals);
+    if (!this.codec) return; // nothing identifiable yet — a P-frame before any parameter set
+
+    if (!this.init) {
+      if (!keyframe) return;
+      this.buildInitFrom(nals, frame);
+      if (!this.init) return;
+    }
+
+    const sample = toLengthPrefixed(nals, this.codec);
+    if (!sample.length) return; // a frame that was nothing but parameter sets
+    for (const viewer of [...this.viewers]) {
+      if (!viewer.primed) {
+        if (!keyframe) continue;
+        viewer.write(this.init);
+        viewer.primed = true;
+      }
+      this.push(
+        viewer,
+        viewer.session.fragment(sample, FRAME_MS, keyframe),
+        keyframe,
+      );
+    }
+  }
+
+  /** Collect parameter sets and wait for the geometry to hold before pinning an init segment. */
+  private buildInitFrom(nals: Buffer[], frame: LiveFrame): void {
+    const found = collectParameterSets(nals, this.codec!);
+    this.sets = { ...this.sets, ...found };
+    const size = geometryOf(frame);
+    if (!size) return;
+    if (
+      this.geometry &&
+      this.geometry.width === size.width &&
+      this.geometry.height === size.height
+    ) {
+      this.held += 1;
+    } else {
+      this.geometry = size;
+      this.held = 1;
+    }
+    if (this.held < SETTLE_KEYFRAMES) return;
+    if (!this.sets.sps || !this.sets.pps) return;
+    if (this.codec === "hevc" && !this.sets.vps) return;
+    try {
+      this.init = buildInit({
+        codec: this.codec!,
+        ...this.geometry,
+        ...this.sets,
+      });
+      this.log(
+        `[live] ${this.codec} ${this.geometry.width}x${this.geometry.height} — init segment pinned`,
+      );
+    } catch (err) {
+      this.log(
+        `[live] cannot describe this stream: ${err instanceof Error ? err.message : String(err)}`,
+      );
+      this.stop("undescribable stream");
+    }
+  }
+
+  /** Write, or start dropping to the next keyframe when the socket cannot keep up. */
+  private push(viewer: Viewer, chunk: Buffer, keyframe: boolean): void {
+    if (viewer.dropping) {
+      if (!keyframe) return;
+      viewer.dropping = false;
+    }
+    viewer.write(chunk);
+    if (viewer.queued() > MAX_BACKLOG) {
+      viewer.dropping = true;
+      this.log(
+        `[live] a viewer is behind (${viewer.queued()} B queued) — dropping to the next keyframe`,
+      );
+    }
+  }
+}
+
+/**
+ * The geometry a frame declares.
+ *
+ * The P2P video header carries width and height, which is why the init segment does not have to
+ * decode an SPS to find them. A frame that states neither is not usable as the settling point.
+ */
+function geometryOf(
+  frame: LiveFrame,
+): { width: number; height: number } | undefined {
+  const { width, height } = frame as LiveFrame & {
+    width?: number;
+    height?: number;
+  };
+  return width && height ? { width, height } : undefined;
+}
+
+/**
+ * A loopback HTTP server that turns live P2P streams into URLs.
+ *
+ * One server for every camera: a port is a scarce, visible thing on a shared host, and one is enough.
+ * Paths are unguessable rather than named after a device, because anything on the host's loopback can
+ * reach them and a camera stream is not something to hand out on a predictable URL.
+ */
+export class LiveEgress {
+  private server?: Server;
+  private readonly feeds = new Map<string, Feed>();
+
+  constructor(
+    private readonly format: EgressFormat,
+    private readonly log: (message: string) => void = () => {},
+  ) {}
+
+  /** Start listening, and answer the base URL. Idempotent. */
+  async listen(): Promise<string> {
+    if (this.server) return this.base();
+    const server = createServer((req, res) => {
+      const feed = this.feeds.get(
+        (req.url ?? "").replace(/^\//, "").split("?")[0] ?? "",
+      );
+      if (!feed) {
+        res.writeHead(404).end();
+        return;
+      }
+      res.writeHead(200, {
+        "content-type": this.format === "fmp4" ? "video/mp4" : "video/H264",
+        "cache-control": "no-store",
+        connection: "close",
+      });
+      const viewer: Viewer = {
+        write: (chunk) => res.write(chunk),
+        queued: () => res.writableLength,
+        end: () => res.end(),
+        session: new Fmp4Session(),
+        primed: false,
+        dropping: false,
+      };
+      const detach = (): void => feed.detach(viewer);
+      res.on("close", detach);
+      res.on("error", detach);
+      feed.attach(viewer).catch((err: unknown) => {
+        this.log(
+          `[live] could not start the stream: ${err instanceof Error ? err.message : String(err)}`,
+        );
+        res.end();
+      });
+    });
+
+    await new Promise<void>((resolve, reject) => {
+      server.once("error", reject);
+      // Loopback only. Nothing outside this Homey has any business reaching a camera stream, and
+      // Homey's own proxy runs on the same host.
+      server.listen(0, "127.0.0.1", () => resolve());
+    });
+    server.unref();
+    this.server = server;
+    this.log(`[live] serving ${this.format} on ${this.base()}`);
+    return this.base();
+  }
+
+  /** Offer one camera at an unguessable path, and answer the URL to play it from. */
+  async publish(open: () => Promise<LiveSource>): Promise<string> {
+    const base = await this.listen();
+    const path = randomUUID();
+    this.feeds.set(path, new Feed(open, this.format, this.log));
+    return `${base}/${path}`;
+  }
+
+  /** Stop serving, and close every pull. */
+  close(): void {
+    for (const feed of this.feeds.values()) feed.stop("the app is closing");
+    this.feeds.clear();
+    this.server?.close();
+    this.server = undefined;
+  }
+
+  private base(): string {
+    const address = this.server?.address() as AddressInfo | null;
+    return `http://127.0.0.1:${address?.port ?? 0}`;
+  }
+}
