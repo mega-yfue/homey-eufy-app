@@ -621,3 +621,25 @@ both directions.
 `captureStill` also resolves the binary BEFORE it opens a stream. Resolving it can mean a 57 MB
 download, and doing that from inside `feed()` would hold a live camera open — a battery and a media
 session spent on waiting.
+
+## Both in-process decoders are gone (2026-09-09)
+
+`lib/hevc.ts`, `lib/hevc-worker.ts`, Broadway, and the vendored `jpeg-encoder.ts` that existed to turn
+their planes into JPEGs are deleted, along with `@hevcjs/core`, `broadway-player` and `jpeg-js` as
+runtime dependencies. The app has **one** runtime dependency now, the SDK, and one decoder.
+
+Everything above is the record of why they were worth keeping while they were the only option. Two
+facts ended that:
+
+- **`ffmpeg` in a child costs ~1 MB a capture; they cost ~50.** That gap is the whole of this document.
+- **They covered less than it does.** Between them: H.265 anything, and H.264 Constrained Baseline
+  without CABAC. `ffmpeg` decodes every profile of both — and a camera on the reference fleet streams
+  H.264 High with CABAC, which neither could touch.
+
+Keeping them as a fallback was the obvious move and is not what was done. A fallback that is slower to
+reach for, costs fifty times as much, decodes fewer streams, and runs on no host that the primary
+cannot serve is not insurance — it is a second implementation to keep correct, and three decoders were
+what made the snapshot path hard to reason about in the first place.
+
+**The cost, stated:** Homey Cloud spawns nothing, so a Cloud install has no Snapshot image at all. Its
+cameras still show the Event image, which needs no decoder. That is the trade, taken deliberately.

@@ -17,7 +17,8 @@ Setup and the dev workflow are in the [README](./README.md). The design record i
   `this.homey.app` is `unknown` to those types; go through the typed `eufyApp` getter on the bases.
 - **Node.js 24** (see `.nvmrc` — the sibling SDK requires ≥ 24.5 to build).
 - Runtime deps: **`@mega-yfue/eufy-sdk`** (a `file:../eufy-sdk` sibling checkout until it is on npm),
-  **jpeg-js, broadway-player, @hevcjs/core** (the in-process snapshot decoders — H.264 Baseline and H.265). `.npmrc`'s `install-links=true` is **load-bearing** —
+  and nothing else. The snapshot decoder is an `ffmpeg` binary fetched at runtime, not a package.
+  `.npmrc`'s `install-links=true` is **load-bearing** —
   see the README — and the copy it makes is a snapshot: after changing the SDK, run
   **`npm run sync:sdk`** or the app keeps running the old build.
 - Tests: **Vitest** (esbuild type-strip, specs run as real ESM). Type safety is `tsc`'s job via
@@ -131,17 +132,24 @@ do not reintroduce them by editing a generated file in place.
   the stdio, because its `#!/bin/sh` has no interpreter to resolve; and `process.execPath` is genuinely
   unusable, so a Node child is out. A binary — bundled or downloaded — is not.
 
-  Homey Cloud still spawns nothing, ever, and this app targets `["local", "cloud"]`, so an in-process
-  decoder has to exist regardless. There is no `ffmpeg` here: not bundled, not downloaded
-  into `/userdata`, not looked up on `PATH`, not configurable. The on-demand snapshot decodes a
-  keyframe **in this process** (`lib/snapshot.ts`): H.265 through `lib/hevc.ts`, H.264 Baseline
-  through Broadway. What that leaves
-  out — H.264 Main and High — is **stated to the user, never worked around**, and so is what it costs:
-  a 1080p H.265 capture peaks around +57 MB, so a decoder is built per capture, closed on every exit
-  path, and the encode is bounded (`MAX_DIMENSION`). A feature that seems to need a binary needs a
-  different design or a camera-side answer
-  (`docs/investigations/cmd-snapshot.md`); reintroducing a downloader is not one, and the download this
-  repo used to do is in the history if you want to see why it was not worth its megabytes.
+  Homey Cloud still spawns nothing, ever, and this app targets `["local", "cloud"]`, so a Cloud install
+  has **no Snapshot image at all** — stated to the user, never worked around, and the Event image needs
+  no decoder. The on-demand snapshot decodes a keyframe in a CHILD: `lib/ffmpeg.ts` fetches a musl
+  static build into `/userdata/bin` on first use and `lib/snapshot.ts` pipes one access unit through it,
+  Annex-B in on stdin, JPEG out on stdout. A capture costs this process about a megabyte, because the
+  platform does not charge an app for its children.
+
+  Three platform facts are load-bearing there, and each cost a wrong conclusion before it was found:
+  the build must be **musl** (a glibc one dies on `std::random_device`, for want of `/dev/urandom`);
+  **never `stdio: "ignore"`** (no `/dev/null`, so libuv fails the spawn with `ENOENT` against the
+  command); and set `cwd` explicitly (libuv answers `ENOENT` for one that does not resolve).
+
+  There were in-process decoders — a WASM H.265 decoder in a worker and Broadway for H.264 Baseline —
+  and they are gone. They cost ~50 MB a capture, which did not fit under a Homey Pro's forced stop, and
+  between them covered less than `ffmpeg` does alone: H.264 High with CABAC is on this fleet and neither
+  could touch it. `docs/investigations/in-process-decoders.md` has the measurements; do not reintroduce
+  one without reading why it left.
+
 - **Gate nothing by platform; isolate what differs.** Homey's video API is documented on Pro **and**
   Cloud. What differs is how the media endpoint is addressed, and `lib/platform.ts` is the only
   module allowed to know. A platform limit must be a **documented** limit before code branches on

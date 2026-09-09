@@ -19,19 +19,16 @@
  * on; a camera without it simply has no live tile. See {@link EufyCameraDevice.setupRtspVideo} and
  * lib/rtsp-video.ts. There is no other live path — the app holds no media server of its own.
  *
- * A snapshot is decoded IN-PROCESS, and only in-process: `camera().live()` delivers Annex-B frames over
- * P2P, `lib/snapshot.ts` takes the first decodable keyframe and encodes a JPEG — H.265 through the WASM
- * decoder in lib/hevc.ts, which is the path this fleet uses, and H.264 Baseline through Broadway. No
- * binary is spawned, no binary is downloaded, and nothing here depends on one, which is what makes a
- * snapshot work identically on a Homey Pro — where a build landed in the writable `/userdata` is
- * measured refusing `execve`, so the only working shape would be one shipped per architecture in the
- * bundle — and on Homey Cloud, which spawns nothing at all.
+ * A snapshot is decoded in a CHILD PROCESS: `camera().live()` delivers Annex-B frames over P2P,
+ * `lib/snapshot.ts` takes the first keyframe that carries parameter sets, and `ffmpeg` turns it into a
+ * JPEG — access unit in on stdin, picture out on stdout. The platform does not charge an app for a
+ * child's memory, so a capture costs this process about a megabyte; the in-process decoders that used
+ * to do this cost ~50 MB and did not fit under a Homey Pro's forced stop.
  *
- * Two costs are stated rather than worked around. **H.264 Main and High have no Snapshot image** — a
- * decoder covering them exists and was rejected on weight, since nothing here emits them; such a camera
- * still shows its last detection on the Event image, which needs no decoder at all. And a 1080p H.265
- * capture peaks around **+57 MB** of heap-plus-external, released on close, which is why the decoder is
- * per-capture and the encode is bounded. See
+ * Two costs are stated rather than worked around. **A host that cannot run a binary has no Snapshot
+ * image at all** — Homey Cloud spawns nothing, ever — and such a camera still shows its last detection
+ * on the Event image, which needs no decoder. And the binary is fetched once per host (~57 MB into
+ * `/userdata`), so the first capture on a fresh install takes a few seconds longer than the rest. See
  * [investigations/in-process-decoders.md](../docs/investigations/in-process-decoders.md).
  */
 

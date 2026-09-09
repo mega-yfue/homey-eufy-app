@@ -1,14 +1,14 @@
 /**
  * Take a snapshot off every camera on an account, the way the app does, and say what happened.
  *
- * This is how the in-process decoder is tested without installing anything on a Homey. It runs the
- * SAME code the app runs — `lib/snapshot.ts`, over `lib/video-profile.ts` — so a picture here means
- * a picture there, and a refusal here is the refusal the app would log.
+ * This is how the decode is tested without installing anything on a Homey. It runs the SAME code the
+ * app runs — `lib/snapshot.ts` over `lib/video-profile.ts`, decoding in an `ffmpeg` child from
+ * `lib/ffmpeg.ts` — so a picture here means a picture there, and a refusal here is the refusal the app
+ * would log.
  *
  *   EUFY_EMAIL=… EUFY_PASSWORD=… EUFY_COUNTRY=NL npx tsx tools/probe-snapshot.ts [serial] [--save DIR]
  *
- * Each camera prints one line: what it encodes, and whether Broadway could decode it and how long it
- * took. Nothing is written unless `--save` is given, because these are pictures of someone's home —
+ * Each camera prints one line: what it encodes, whether it decoded, and how long it took. Nothing is written unless `--save` is given, because these are pictures of someone's home —
  * with it, a JPEG per camera lands in DIR so the result can actually be LOOKED at, which is the only
  * way to tell a correct decode from a plausible-looking wrong one.
  *
@@ -23,9 +23,10 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createInterface } from 'node:readline/promises';
-import { EufyMega, type CodedGeometry } from '@mega-yfue/eufy-sdk';
+import { EufyMega } from '@mega-yfue/eufy-sdk';
 import { type Encoding } from '../lib/video-profile.js';
 import { SnapshotDecoder, UnsupportedStreamError, type Still } from '../lib/snapshot.js';
+import { resolveFfmpeg } from '../lib/ffmpeg.js';
 
 /** A device identity of this probe's own, so a run never displaces the phone app or Homey. */
 const OPENUDID = process.env.EUFY_OPENUDID ?? 'homey-eufy-profile-probe';
@@ -104,11 +105,9 @@ async function main(): Promise<void> {
   }
 }
 
-/** What one camera's stream turned out to be, and what the in-process decoder made of it. */
+/** What one camera's stream turned out to be, and what the decoder made of it. */
 interface Result {
   encoding?: Encoding;
-  /** The two sizes the stream declares — printed because their difference is what the crop exists for. */
-  geometry?: CodedGeometry;
   still?: Still;
   /** Milliseconds from the first keyframe to the JPEG. */
   decodeMs?: number;
@@ -126,7 +125,10 @@ async function probe(eufy: EufyMega, sn: string): Promise<Result> {
   const camera = (dev as unknown as { camera?: () => { live?: () => Promise<LiveHandle> } }).camera?.();
   if (!camera?.live) throw new Error('no live stream on this device');
 
-  const decoder = new SnapshotDecoder();
+  // The same resolution the app does, before the stream is opened — on a host with no cached binary
+  // the first call downloads one, and a camera held open while that happens is a camera held open for
+  // nothing.
+  const decoder = new SnapshotDecoder(await resolveFfmpeg((m) => console.log(m)));
   const stream = await camera.live();
   const started = Date.now();
 
@@ -148,7 +150,7 @@ async function probe(eufy: EufyMega, sn: string): Promise<Result> {
       const au = Buffer.from(frame.data);
       try {
         const still = decoder.feed(au);
-        if (still) done({ encoding: decoder.encoding, geometry: decoder.geometry, still, decodeMs: Date.now() - started });
+        if (still) done({ encoding: decoder.encoding, still, decodeMs: Date.now() - started });
       } catch (err) {
         // An unsupported profile is an ANSWER, not a failure — it is exactly what this run is for.
         if (err instanceof UnsupportedStreamError) done({ encoding: err.encoding, refusal: err.message });
@@ -164,17 +166,11 @@ interface LiveHandle {
   on(event: 'error', listener: (err: Error) => void): unknown;
 }
 
-/** One line per camera: what it encodes, and what the app's own decoder made of it. */
+/** One line per camera: what it encodes, and what the app's own decode made of it. */
 function describe(r: Result): string {
   const e = r.encoding;
   const parts = e ? [e.codec.toUpperCase(), e.profile, ...(e.level ? [`L${e.level}`] : []), ...(e.entropy ? [e.entropy] : [])] : ['unknown'];
-  const g = r.geometry;
-  // Printed side by side on purpose: a camera whose coded size differs from its display size is one
-  // where a decoder that does not crop would have shipped the padding, and this is where that shows.
-  if (g && (g.coded.width !== g.width || g.coded.height !== g.height)) {
-    parts.push(`coded ${g.coded.width}×${g.coded.height} → shown ${g.width}×${g.height}`);
-  }
-  if (r.still) parts.push(`→ decoded in-process, ${r.still.width}×${r.still.height} in ${r.decodeMs}ms`);
+  if (r.still) parts.push(`→ decoded, ${r.still.width}×${r.still.height} in ${r.decodeMs}ms`);
   else parts.push(`→ NO SNAPSHOT (${r.refusal ?? 'no picture'})`);
   return parts.join('  ');
 }
