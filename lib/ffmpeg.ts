@@ -289,9 +289,15 @@ export function resolveFfmpeg(
   })());
 }
 
-/** Forget the resolution. Tests only. */
-export function resetFfmpeg(): void {
-  resolved = undefined;
+/**
+ * Pin the resolution instead of discovering it. Tests only.
+ *
+ * `undefined` asserts that this host has no `ffmpeg`, which is what a spec wants when it is exercising
+ * the in-process fallback; a path drives the real binary. Call with no argument to let the next caller
+ * resolve normally again.
+ */
+export function useFfmpeg(...pinned: [] | [string | undefined]): void {
+  resolved = pinned.length ? Promise.resolve(pinned[0]) : undefined;
 }
 
 /**
@@ -329,14 +335,17 @@ export async function decodeStill(
   binary: string,
   accessUnit: Buffer,
   maxWidth: number,
+  codec: "h264" | "h265",
 ): Promise<Still | undefined> {
   const result = await run(
     binary,
     [
       "-loglevel",
       "error",
+      // The raw Annex-B demuxer for the codec in hand. `ffmpeg` decodes every profile of both — the
+      // High-with-CABAC streams the in-process decoders refuse included — so nothing is gated here.
       "-f",
-      "hevc",
+      codec === "h265" ? "hevc" : "h264",
       "-i",
       "pipe:0",
       "-frames:v",

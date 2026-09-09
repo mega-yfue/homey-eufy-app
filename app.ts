@@ -16,7 +16,6 @@ import { Session, AuthState, type SessionHost } from "./lib/session.js";
 import { Registry } from "./lib/registry.js";
 import { FaceRoster } from "./lib/faces.js";
 import { memory, memorySuffix } from "./lib/memory.js";
-import { ffmpegFirstDecoder, useHevcDecoder } from "./lib/snapshot.js";
 import { trustedDeviceName } from "./lib/identity.js";
 import { fetchRegions } from "./lib/region.js";
 import { reportedRtspUrl } from "./lib/rtsp.js";

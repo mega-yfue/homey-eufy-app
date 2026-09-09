@@ -217,7 +217,7 @@ export class EufyCameraDevice extends EufyDeviceBase {
     // heap, and `rssMb` is the only field here that covers both.
     const before = memory();
     try {
-      const still = await captureStill(() => camera.live!());
+      const still = await captureStill(() => camera.live!(), undefined, (message) => this.log(message));
       const after = memory();
       this.log(
         `snapshot decoded in-process: ${still.width}×${still.height}, ` +

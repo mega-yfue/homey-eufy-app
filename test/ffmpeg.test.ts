@@ -14,10 +14,21 @@ import { decodeStill } from '../lib/ffmpeg.js';
  * downscale bound is respected.
  */
 const binary = process.env.FFMPEG_PATH;
+
+/**
+ * `fixtures/high-cabac-keyframe.h264` is FULLY SYNTHETIC — one frame of `ffmpeg`'s own `testsrc2`
+ * pattern, encoded `-profile:v high -coder 1`. No camera, no capture, nothing from anyone's account.
+ * Regenerate with:
+ *
+ * ```
+ * ffmpeg -f lavfi -i testsrc2=size=640x360:rate=1 -frames:v 1 \
+ *   -c:v libx264 -profile:v high -coder 1 -f h264 test/fixtures/high-cabac-keyframe.h264
+ * ```
+ */
 const keyframe = readFileSync(join(new URL('.', import.meta.url).pathname, 'fixtures/hevc-1080p-keyframe.h265'));
 
 test.skipIf(!binary)('decodes a 1080p H.265 access unit to a bounded JPEG', async () => {
-  const still = await decodeStill(binary!, keyframe, 1280);
+  const still = await decodeStill(binary!, keyframe, 1280, 'h265');
 
   assert.ok(still, 'the keyframe decoded to nothing');
   assert.deepEqual([...still.jpeg.subarray(0, 2)], [0xff, 0xd8], 'not a JPEG');
@@ -27,5 +38,19 @@ test.skipIf(!binary)('decodes a 1080p H.265 access unit to a bounded JPEG', asyn
 });
 
 test.skipIf(!binary)('answers undefined for bytes that are not a picture', async () => {
-  assert.equal(await decodeStill(binary!, Buffer.alloc(64), 1280), undefined);
+  assert.equal(await decodeStill(binary!, Buffer.alloc(64), 1280, 'h265'), undefined);
+});
+
+test.skipIf(!binary)('decodes the H.264 profiles the in-process decoders refuse', async () => {
+  // Broadway is Constrained Baseline only, so a High-with-CABAC stream was a refusal — and this fleet
+  // has cameras sending exactly that. The demuxer follows the codec, which is the whole of what makes
+  // it work: fed to the H.265 demuxer the same bytes decode to nothing at all, silently.
+  const high = readFileSync(join(new URL('.', import.meta.url).pathname, 'fixtures/high-cabac-keyframe.h264'));
+
+  const still = await decodeStill(binary!, high, 1280, 'h264');
+  assert.ok(still, 'a High/CABAC keyframe decoded to nothing');
+  assert.equal(still.width, 640);
+  assert.equal(still.height, 360);
+
+  assert.equal(await decodeStill(binary!, high, 1280, 'h265'), undefined, 'the wrong demuxer answers nothing');
 });

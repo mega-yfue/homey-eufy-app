@@ -593,3 +593,31 @@ fields are deleted. Each answered its question — an app can execute a binary f
 `/userdata` but cannot fork Node; `stdio: "ignore"` fails every spawn for want of `/dev/null`; a
 glibc build dies for want of `/dev/urandom`; a child's memory is not charged — and those answers live
 here and in `AGENTS.md` rather than in code nobody runs twice.
+
+### The refusal was Broadway's, not the app's (2026-09-09)
+
+A camera on the reference fleet reports:
+
+```
+no snapshot for this camera: H264 High CABAC — the in-process decoders handle H.265,
+and H.264 Baseline without CABAC
+```
+
+`supportedBy()` is Broadway's capability — Constrained Baseline, no CABAC — and it was standing in for
+the app's. `ffmpeg` decodes every profile of both codecs, so on a host that has one, that camera was
+being refused a snapshot it could perfectly well have had. Verified end to end, through
+`SnapshotDecoder`, on a synthetic `-profile:v high -coder 1` keyframe: **640x360, 18 KB**.
+
+So the refusal is now a property of the HOST rather than the stream: it fires only where the
+in-process decoders are what will run. AV1 stays refused everywhere — `ffmpeg` can decode it, but raw
+AV1 is a stream of OBUs rather than Annex-B and the demuxer differs, and nothing here has seen one of
+these cameras send it.
+
+The demuxer follows the codec, and that is the whole of what makes it work. Fed to the H.265 demuxer
+the same H.264 bytes decode to **nothing at all, silently** — no error, no picture — which is exactly
+the failure that ships as "snapshots don't work on that camera" and is why there is a spec asserting
+both directions.
+
+`captureStill` also resolves the binary BEFORE it opens a stream. Resolving it can mean a 57 MB
+download, and doing that from inside `feed()` would hold a live camera open — a battery and a media
+session spent on waiting.

@@ -37,7 +37,10 @@ export { planesOfI420, toStill } from './still.js';
 export type { Planes, Rect, Size, Still } from './still.js';
 
 /**
- * Whether a decoder here can handle what this stream says it is.
+ * Whether the IN-PROCESS decoders can handle what this stream says it is.
+ *
+ * Not the app's answer any more, only the fallback's: an `ffmpeg` child decodes every profile of both
+ * codecs, so a stream this refuses is still captured wherever one can be had. See {@link SnapshotDecoder}.
  *
  * H.265 is unconditional: the HEVC decoder covers the Main profile these cameras use, and reads the
  * conformance window itself. H.264 is Broadway's, and Broadway targets Constrained Baseline — plain
@@ -123,38 +126,6 @@ export function useHevcDecoder(replacement?: HevcDecoderFactory): void {
 }
 
 /**
- * Decode in an `ffmpeg` child where one can be had, and in a worker where one cannot.
- *
- * The two paths produce the same kind of answer for very different money. A worker's decode is charged
- * to this app — ~50 MB while it runs, which does not fit under a Homey Pro's forced stop. A child
- * process's is not charged at all, measured: the app's own heap stayed flat through two minutes of
- * 1080p decoding in a child. So `ffmpeg` is preferred wherever it exists.
- *
- * Which one applies is not knowable in advance — it depends on the architecture, the network, and
- * whether the host permits a child at all — so it is settled on the first decode and then remembered.
- * A host that cannot have `ffmpeg` (Homey Cloud spawns nothing, ever) silently uses the worker, which
- * is why this is a fallback rather than a platform check.
- */
-export function ffmpegFirstDecoder(log: Log = () => {}): HevcDecoderFactory {
-  return () => {
-    let fallback: AsyncStillDecoder | undefined;
-    let binary: Promise<string | undefined> | undefined;
-    return {
-      async decode(au: Buffer) {
-        binary ??= resolveFfmpeg(log);
-        const path = await binary;
-        if (path) return decodeStill(path, au, MAX_DIMENSION);
-        fallback ??= openHevcDecoderInWorker();
-        return fallback.decode(au);
-      },
-      async destroy() {
-        await fallback?.destroy();
-      },
-    };
-  };
-}
-
-/**
  * The in-process decoder, for a caller that has no thread to spare — tests, and `tools/probe-snapshot.ts`.
  *
  * Same pipeline, same output, all of it in the calling thread. **Not for the app**: the WASM heap it
@@ -176,6 +147,14 @@ export const inProcessHevcDecoder: HevcDecoderFactory = () => {
 };
 
 export class SnapshotDecoder {
+  /**
+   * @param ffmpeg the binary to decode with, from {@link resolveFfmpeg}, or nothing to decode in this
+   * process. Passed in rather than resolved here on purpose: resolving it can mean a 57 MB download,
+   * and doing that from inside {@link feed} would hold a live camera stream open for the duration.
+   * {@link captureStill} settles it before it opens anything.
+   */
+  constructor(private readonly ffmpeg?: string) {}
+
   private broadway?: Broadway;
   private hevc?: AsyncStillDecoder;
   private picture?: Still;
@@ -208,9 +187,22 @@ export class SnapshotDecoder {
       if (!found) return undefined;
       this.encoding = found;
       this.geometry = codedGeometry(sets);
-      if (!supportedBy(found)) throw new UnsupportedStreamError(found);
+      // Refused only when the in-process decoders are what will run. `ffmpeg` takes every profile of
+      // both codecs, so a High-with-CABAC stream is a capture on a host that has one and a refusal on
+      // a host that does not — a property of the host, which is why it is not decided here alone.
+      // Refused only when the in-process decoders are what will run. `ffmpeg` takes every profile of
+      // both codecs, so a High-with-CABAC stream is a capture on a host that has one and a refusal on
+      // a host that does not. AV1 is left out deliberately: `ffmpeg` can decode it, but raw AV1 is a
+      // stream of OBUs rather than Annex-B and the demuxer differs, and nothing here has ever seen one
+      // of these cameras send it.
+      if (!this.decodesExternally(found) && !supportedBy(found)) {
+        throw new UnsupportedStreamError(found);
+      }
     }
 
+    if (this.decodesExternally(this.encoding)) {
+      return decodeStill(this.ffmpeg!, au, MAX_DIMENSION, this.encoding.codec as 'h264' | 'h265');
+    }
     return this.encoding.codec === 'h265' ? await this.decodeHevc(au) : this.decodeH264(au);
   }
 
@@ -227,6 +219,11 @@ export class SnapshotDecoder {
     }
     this.hevc = undefined;
     this.broadway = undefined;
+  }
+
+  /** Whether this stream goes to the child rather than to a decoder in this process. */
+  private decodesExternally(encoding: Encoding): boolean {
+    return Boolean(this.ffmpeg) && encoding.codec !== 'av1';
   }
 
   private async decodeHevc(au: Buffer): Promise<Still | undefined> {
@@ -316,8 +313,14 @@ export interface LiveSource {
  * nothing extra on the wire; taken on an idle camera it is the call that opens the pull, which is why
  * it must close promptly rather than linger.
  */
-export async function captureStill(open: () => Promise<LiveSource>, timeoutMs = 20_000): Promise<Still> {
-  const decoder = new SnapshotDecoder();
+export async function captureStill(
+  open: () => Promise<LiveSource>,
+  timeoutMs = 20_000,
+  log: Log = () => {},
+): Promise<Still> {
+  // Before the stream, not during it. The first call on a host fetches ~57 MB, and a camera held open
+  // while that happens is a battery and a media session spent on waiting.
+  const decoder = new SnapshotDecoder(await resolveFfmpeg(log));
   const stream = await open();
 
   return await new Promise<Still>((resolve, reject) => {

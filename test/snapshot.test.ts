@@ -15,6 +15,7 @@ import {
 } from '../lib/snapshot.js';
 
 import { encodingIn } from '../lib/video-profile.js';
+import { useFfmpeg } from '../lib/ffmpeg.js';
 
 /**
  * Decode in this thread for the whole file.
@@ -26,6 +27,15 @@ import { encodingIn } from '../lib/video-profile.js';
  * `test/hevc-worker.test.ts` covers the part this skips.
  */
 useHevcDecoder(inProcessHevcDecoder);
+
+/**
+ * And assert this host has no `ffmpeg`, rather than letting it find out.
+ *
+ * `captureStill` resolves one before it opens a stream, which on a host without a cached binary means
+ * a 57 MB download. These specs are about what the decoders do with bytes, so they pin the answer to
+ * "none" and exercise the in-process path; `test/ffmpeg.test.ts` drives the other one.
+ */
+useFfmpeg(undefined);
 
 /**
  * One Annex-B access unit: SPS + PPS + IDR, H.264 Constrained Baseline L2.1, 560×304.
@@ -140,11 +150,24 @@ test('a Main or High stream is refused, never decoded', () => {
   assert.equal(supportedBy(undefined), false, 'an unread profile is a refusal, not a guess');
 });
 
-test('a stream the decoder must not touch throws on the first keyframe', async () => {
-  // A synthetic High-profile SPS: the decoder is never constructed, so nothing can be half-decoded.
-  const high = Buffer.concat([Buffer.from([0, 0, 0, 1]), Buffer.from([0x67, 0x64, 0x00, 0x28]),
-    Buffer.from([0, 0, 0, 1]), Buffer.from([0x68, 0xee, 0x3c, 0x80])]);
-  await assert.rejects(() => new SnapshotDecoder().feed(high), /High/);
+/** A synthetic High-profile SPS. No decoder is ever constructed for it, so nothing can be half-decoded. */
+const HIGH_PROFILE = Buffer.concat([
+  Buffer.from([0, 0, 0, 1]), Buffer.from([0x67, 0x64, 0x00, 0x28]),
+  Buffer.from([0, 0, 0, 1]), Buffer.from([0x68, 0xee, 0x3c, 0x80]),
+]);
+
+test('a stream the in-process decoders must not touch throws on the first keyframe', async () => {
+  await assert.rejects(() => new SnapshotDecoder().feed(HIGH_PROFILE), /High/);
+});
+
+test('but the same stream is decoded, not refused, where there is an ffmpeg to decode it', async () => {
+  // The refusal is Broadway's limit, not the app's: `ffmpeg` takes every profile of both codecs, and
+  // this fleet has cameras streaming exactly this one. Refusing it on a host that could capture it was
+  // a rule outliving its reason. A path is enough to change the decision — reaching the binary is
+  // test/ffmpeg.test.ts's job, and this one asserts only that the gate no longer closes.
+  const decoder = new SnapshotDecoder('/nonexistent/ffmpeg');
+  assert.equal(await decoder.feed(HIGH_PROFILE), undefined, 'no picture, but no refusal either');
+  assert.equal(decoder.encoding?.profile, 'High', 'and the stream was still read for what it is');
 });
 
 test('frames before the first keyframe are skipped, not treated as an error', async () => {
