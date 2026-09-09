@@ -39,6 +39,25 @@
   To sign in, switch account, or sign out, pair or repair a device.
 </p>
 
+<!--
+  A diagnostic control, and the only writable thing on this page. English only, with no `settings.*`
+  keys behind it: every locale must carry exactly the keys `en` does, and twelve copies of an English
+  string is a worse lie than one honest one. It comes out when the measurement it exists for is done.
+-->
+<fieldset class="homey-form-fieldset">
+  <legend class="homey-form-legend">Diagnostics</legend>
+
+  <div class="homey-form-group">
+    <label class="homey-form-label" for="child-probe-mb">Child-process memory probe (MB)</label>
+    <input class="homey-form-input" type="number" id="child-probe-mb" min="0" max="30" step="1" placeholder="0" />
+    <p class="homey-text-small">
+      Leave empty. Set to 25 and restart the app to measure whether this Homey charges the app for a
+      child process's memory — then read the app's memory usage while the log says a child is holding,
+      and clear this field again.
+    </p>
+  </div>
+</fieldset>
+
 <script type="text/javascript">
   function translate(id, key) {
     try {
@@ -51,6 +70,14 @@
 
   function set(id, text) {
     document.getElementById(id).textContent = text || '—';
+  }
+
+  function put(key, value) {
+    return new Promise(function (resolve) {
+      Homey.set(key, value, function () {
+        resolve();
+      });
+    });
   }
 
   function get(key) {
@@ -69,6 +96,16 @@
     translate('label-country', 'settings.country');
     translate('label-device', 'settings.device');
     translate('manage-hint', 'settings.manage_hint');
+    // A diagnostic, so it writes what it is given and validates nothing beyond emptying the key: the
+    // probe clamps its own size, and a field that argued with the number would only hide what ran.
+    var probeField = document.getElementById('child-probe-mb');
+    get('childProbeMb').then(function (value) {
+      probeField.value = typeof value === 'number' && value > 0 ? String(value) : '';
+    });
+    probeField.addEventListener('change', function () {
+      var entered = Number(probeField.value);
+      put('childProbeMb', Number.isFinite(entered) && entered > 0 ? entered : null);
+    });
 
     Promise.all([get('signedIn'), get('email'), get('country'), get('countryList'), get('trustedDeviceName')]).then(
       function (values) {

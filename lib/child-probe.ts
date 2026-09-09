@@ -18,11 +18,12 @@
  *     watchdog acts on.
  * If either rises by roughly the probe's size, children are charged.
  *
- * **Diagnostic, not a feature.** It runs only when the `childProbeMb` setting is set, which nothing
- * sets by default — the same switch `probeGo2rtc` uses, and for the same reason: Homey's `env.json`
- * never reaches `process.env`, so a settings key is the only gate available. The size is clamped small
- * enough to stay under the warning threshold at the app's measured idle, because a probe that answers
- * the question by getting the app killed has answered it expensively.
+ * **Diagnostic, not a feature.** It runs only when the `childProbeMb` app setting holds a positive
+ * number, which nothing sets by default; the Diagnostics field on the settings page is how it is set,
+ * because Homey's `env.json` never reaches `process.env` and a settings key is therefore the only gate
+ * available. The size is clamped small enough to stay under the warning threshold at the app's
+ * measured idle, because a probe that answers the question by getting the app killed has answered it
+ * expensively.
  */
 
 import { spawn } from "node:child_process";
