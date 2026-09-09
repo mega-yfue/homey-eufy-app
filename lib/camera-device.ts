@@ -44,44 +44,11 @@ import {
   PLACEHOLDER_OFFLINE_JPEG,
   PLACEHOLDER_UNAVAILABLE_JPEG,
 } from './placeholder-image.js';
-import { headroomFor, memory, reserve } from './memory.js';
-import { resolveFfmpeg } from './ffmpeg.js';
+import { memory } from './memory.js';
 import { isCloud } from './platform.js';
 import { redactUrl } from './rtsp.js';
 import { RtspPublication, type RtspCapability } from './rtsp-video.js';
 import { UnsupportedStreamError, captureStill, type LiveSource } from './snapshot.js';
-
-/**
- * What one snapshot may cost this process at its PEAK, in MB — what the headroom gate is measured against.
- *
- * Two measured parts, and the first is the surprise. Opening the live P2P stream a capture needs in
- * order to read the stream's profile takes a **~24 MB** glibc arena block that is never returned, and
- * it is charged even when the profile is then refused and nothing is decoded. On top of that a 1080p
- * H.265 capture peaks at about **+50 MB**: ~14 for the worker's isolate, ~35 for the HEVC decoder's
- * WASM heap, and ~11 for the JPEG encode. That last figure was ~40 until the encoder was vendored —
- * stock `jpeg-js` rebuilds its Huffman and bitcode tables on every call, at a cost FLAT in the
- * picture's size (measured: 480x270 costs the same as 1080p). See `lib/vendor/jpeg-encoder.ts`.
- *
- * Nearly all of it comes back: the decode and the encode run in a worker thread, and terminating it
- * returns the lot. Five captures settle at +1 MB each rather than the +25 the in-process path added
- * permanently. But the peak is real while it lasts, a worker thread shares the process's RSS, and the
- * watchdog reads RSS — so this is the number for "may I start one of these", not the settled one.
- *
- * See docs/investigations/malloc-arenas.md and in-process-decoders.md; every figure there is measured
- * rather than estimated.
- */
-const SNAPSHOT_COST_MB = 75;
-
-/**
- * What a snapshot costs THIS PROCESS when the decode happens in an `ffmpeg` child, in MB.
- *
- * Measured on a Homey Pro: a 1080p pipeline held open for two minutes in a child left this app's own
- * heap flat and its RSS within noise of idle, because the platform does not charge an app for its
- * children (docs/investigations/in-process-decoders.md). What remains is the live stream's ~24 MB
- * arena block, which any snapshot on any path pays once, plus the kilobytes of the access unit going
- * out and the JPEG coming back.
- */
-const SNAPSHOT_COST_CHILD_MB = 25;
 
 /**
  * `homey.videos` is not in `homey-apps-sdk-v3-types@0.3.12`, though it exists at runtime — the old
@@ -198,18 +165,15 @@ export class EufyCameraDevice extends EufyDeviceBase {
   /**
    * Whether a still can be produced for this device at all.
    *
-   * A capture must open a live P2P stream to read the profile off the first keyframe, and that open
-   * costs a ~24 MB glibc arena block permanently — charged whether the frame is then decoded or refused
-   * (docs/investigations/malloc-arenas.md). What sits on top of it depends on where the decode runs,
-   * and that is not known until one is attempted: an `ffmpeg` child costs this app nothing measurable,
-   * while the in-process worker costs ~50 MB. So the offer is made against the CHEAPER figure and
-   * {@link capture} re-checks against the real one once it knows which path it is on.
+   * Only whether the camera can deliver frames. A memory gate stood here and is gone: the decode now
+   * happens in an `ffmpeg` child the platform does not charge this app for, so a capture costs about a
+   * megabyte of this process (docs/investigations/in-process-decoders.md). What the gate could actually
+   * read was a cgroup, on a host whose kill is a userspace watchdog reading `mem.rss` — and on the
+   * reference Homey Pro it could read nothing at all, so it refused every camera rather than measuring
+   * anything.
    */
   private canSnapshot(camera: CameraActions): boolean {
-    if (!camera.live) return false;
-    const budget = headroomFor(SNAPSHOT_COST_CHILD_MB);
-    if (!budget.ok) this.log(`no Snapshot image on this host: ${budget.why}`);
-    return budget.ok;
+    return Boolean(camera.live);
   }
 
   /**
@@ -247,24 +211,6 @@ export class EufyCameraDevice extends EufyDeviceBase {
     const camera = this.camera();
     if (!camera?.live || this.refused) throw new Error(this.homey.__('error.action_unavailable'));
 
-    // Which decoder will run decides what this costs, so resolve that first. The answer is settled once
-    // per process; the first call is what downloads `ffmpeg`, and every later one is free.
-    const viaChild = await resolveFfmpeg((message) => this.log(message));
-    const cost = viaChild ? SNAPSHOT_COST_CHILD_MB : SNAPSHOT_COST_MB;
-
-    // Re-checked here, not just at registration: the image is registered once at start-up and the
-    // headroom that existed then is spent by everything the app has done since. This is the last point
-    // before the stream — and the stream is what costs.
-    const budget = headroomFor(cost);
-    if (!budget.ok) {
-      this.log(`refusing a snapshot to stay under the memory limit: ${budget.why}`);
-      throw new Error(this.homey.__('error.action_unavailable'));
-    }
-
-    // Held for the whole capture, so a second camera asked in the same tick is told the truth rather
-    // than being offered the same memory twice. Released on every exit path, including the failing ones.
-    const release = reserve(cost);
-
     // Memory on open and close, as every media path here does — and this one earns it: on a host with a
     // hard limit, this is the first thing anyone will want after an unexplained restart. Read it as the
     // MAIN THREAD's share, not the capture's: the decode and the encode happen in a worker with its own
@@ -286,8 +232,6 @@ export class EufyCameraDevice extends EufyDeviceBase {
       this.refused = true;
       this.log(`no snapshot for this camera: ${err.message}`);
       throw new Error(this.homey.__('error.action_unavailable'));
-    } finally {
-      release();
     }
   }
 

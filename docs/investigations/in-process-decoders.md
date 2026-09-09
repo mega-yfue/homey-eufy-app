@@ -574,3 +574,22 @@ A Homey Pro needs one build and a self-hosted install may need another; shipping
 every install costs tens of megabytes for a file most will not run. `/userdata` is writable and
 executable, so the binary is fetched once (57 MB, 6.7 s measured on a Pro) and cached. The cost is a
 first snapshot that needs network and takes a few seconds longer; every later one is free.
+
+### The gate is gone, and the probes with it
+
+`headroomFor` and its reservation are removed. What it could read was a cgroup, on a host whose kill is
+a userspace watchdog reading `mem.rss`; on the reference Homey Pro it could read **nothing** — no
+`rss`, no `container` — so it took its fail-closed branch and refused every camera on that hardware,
+which is why there was no Snapshot image there at all. With the decode in a child costing this process
+about a megabyte, there is no longer a cost worth gating, and a gate that refuses everything it cannot
+measure is worse than none.
+
+The trade, stated plainly: on a host where `ffmpeg` cannot be had, the worker fallback still peaks
+~50 MB and nothing now stops it. That path is Homey Cloud and unsupported architectures, and it was
+already refused on any host where the gate could read anything.
+
+`lib/child-probe.ts`, `lib/ffmpeg-probe.ts`, the static test binaries and the Diagnostics settings
+fields are deleted. Each answered its question — an app can execute a binary from the bundle or
+`/userdata` but cannot fork Node; `stdio: "ignore"` fails every spawn for want of `/dev/null`; a
+glibc build dies for want of `/dev/urandom`; a child's memory is not charged — and those answers live
+here and in `AGENTS.md` rather than in code nobody runs twice.

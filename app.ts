@@ -16,8 +16,6 @@ import { Session, AuthState, type SessionHost } from "./lib/session.js";
 import { Registry } from "./lib/registry.js";
 import { FaceRoster } from "./lib/faces.js";
 import { memory, memorySuffix } from "./lib/memory.js";
-import { probeChildAccounting } from "./lib/child-probe.js";
-import { probeFfmpeg } from "./lib/ffmpeg-probe.js";
 import { ffmpegFirstDecoder, useHevcDecoder } from "./lib/snapshot.js";
 import { trustedDeviceName } from "./lib/identity.js";
 import { fetchRegions } from "./lib/region.js";
@@ -97,30 +95,6 @@ export class EufyApp extends Homey.App {
       this.error("[app] country list", err),
     );
     this.registerWidgets();
-    // Off unless someone turns it on. Answers whether this platform charges an app for a child
-    // process's memory, which is what decides whether a snapshot can ever fit — see lib/child-probe.ts.
-    const childProbeMb = Number(this.homey.settings.get("childProbeMb"));
-    if (Number.isFinite(childProbeMb) && childProbeMb > 0) {
-      probeChildAccounting(childProbeMb, (message) => this.log(message)).catch(
-        (err: unknown) => this.error("[child-probe]", err),
-      );
-    }
-    // Prefer an ffmpeg child over the in-process worker for snapshot decodes: the platform does not
-    // charge an app for a child's memory, and the worker's ~50 MB peak is what kept the Snapshot image
-    // off a Homey Pro. Installed here rather than defaulted in lib/snapshot.ts so the decode has
-    // somewhere to log, and so a host that cannot spawn (Homey Cloud) simply falls back.
-    useHevcDecoder(ffmpegFirstDecoder((message) => this.log(message)));
-
-    // Off unless someone turns it on, and it downloads tens of megabytes when they do. Answers what an
-    // ffmpeg child costs this app's accounting — see lib/ffmpeg-probe.ts.
-    const ffmpegProbeSeconds = Number(
-      this.homey.settings.get("ffmpegProbeSeconds"),
-    );
-    if (Number.isFinite(ffmpegProbeSeconds) && ffmpegProbeSeconds > 0) {
-      probeFfmpeg((message) => this.log(message), {
-        holdSeconds: ffmpegProbeSeconds,
-      }).catch((err: unknown) => this.error("[ffmpeg-probe]", err));
-    }
     // The zero point. Every later reading is only meaningful against what the app costs before a
     // camera has streamed anything.
     // Tripwire for docs/investigations/malloc-arenas.md: prints "unset" today because Homey's
