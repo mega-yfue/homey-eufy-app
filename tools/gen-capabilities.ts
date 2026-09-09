@@ -39,6 +39,7 @@ import {
   LOOKUPS,
   LOOKUP_SHAPE,
   STANDARD,
+  borrowedProperties,
   customIdFor,
   hasWriteRoute,
   isTileHidden,
@@ -124,6 +125,22 @@ for (const [capability, module] of Object.entries(CAPABILITY_MODULES)) {
     const def = definitionFor(capability, spec);
     if (!def) {
       skipped.push(`${capability}.${spec.name} (${spec.type})`);
+      continue;
+    }
+    generated.set(id, titled(id, def));
+  }
+
+  // Borrowing members are absent from `properties` too — no wire of their own means no PropertySpec —
+  // while the manifest publishes them as ordinary reads and `capabilitiesFor` installs them. Without
+  // this pass every one of them is a 404 on `addCapability`, which fails the whole reconcile.
+  for (const spec of borrowedProperties(capability)) {
+    const standard = STANDARD[`${capability}.${spec.name}`];
+    if (standard && !standard.alsoCustom) continue;
+    const id = customIdFor(capability, spec.name);
+    if (generated.has(id)) continue;
+    const def = definitionFor(capability, spec);
+    if (!def) {
+      skipped.push(`${capability}.${spec.name} (${spec.type}, borrowed)`);
       continue;
     }
     generated.set(id, titled(id, def));

@@ -1,13 +1,10 @@
 {
   "type": "number",
   "title": {
-    "en": "Storage Total"
+    "en": "Voice Pack Version"
   },
   "getable": true,
   "setable": false,
   "uiComponent": "sensor",
-  "insights": true,
-  "units": {
-    "en": "MB"
-  }
+  "insights": true
 }

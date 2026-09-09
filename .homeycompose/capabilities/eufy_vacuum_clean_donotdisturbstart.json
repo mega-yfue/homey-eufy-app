@@ -1,10 +1,10 @@
 {
-  "type": "boolean",
+  "type": "string",
   "title": {
-    "en": "Person Detected"
+    "en": "Do Not Disturb Start"
   },
   "getable": true,
   "setable": false,
   "uiComponent": "sensor",
-  "insights": true
+  "insights": false
 }

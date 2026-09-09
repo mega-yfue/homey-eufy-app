@@ -9649,26 +9649,6 @@
       "uiComponent": null,
       "insights": true
     },
-    "eufy_person_detection_persondetected": {
-      "type": "boolean",
-      "title": {
-        "en": "Person Detected"
-      },
-      "getable": true,
-      "setable": false,
-      "uiComponent": "sensor",
-      "insights": true
-    },
-    "eufy_person_detection_persondetection": {
-      "type": "boolean",
-      "title": {
-        "en": "Person Detection"
-      },
-      "getable": true,
-      "setable": false,
-      "uiComponent": "sensor",
-      "insights": true
-    },
     "eufy_ptz_panangle": {
       "type": "number",
       "title": {
@@ -9925,42 +9905,6 @@
       "uiComponent": "sensor",
       "insights": true
     },
-    "eufy_storage_sdcard": {
-      "type": "number",
-      "title": {
-        "en": "SD Card"
-      },
-      "getable": true,
-      "setable": false,
-      "uiComponent": "sensor",
-      "insights": true
-    },
-    "eufy_storage_storagefree": {
-      "type": "number",
-      "title": {
-        "en": "Storage Free"
-      },
-      "getable": true,
-      "setable": false,
-      "uiComponent": "sensor",
-      "insights": true,
-      "units": {
-        "en": "MB"
-      }
-    },
-    "eufy_storage_storagetotal": {
-      "type": "number",
-      "title": {
-        "en": "Storage Total"
-      },
-      "getable": true,
-      "setable": false,
-      "uiComponent": "sensor",
-      "insights": true,
-      "units": {
-        "en": "MB"
-      }
-    },
     "eufy_suction_boostiq": {
       "type": "boolean",
       "title": {
@@ -10019,10 +9963,50 @@
         }
       ]
     },
+    "eufy_vacuum_clean_activeschedulecount": {
+      "type": "number",
+      "title": {
+        "en": "Active Schedule Count"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true
+    },
     "eufy_vacuum_clean_activity": {
       "type": "string",
       "title": {
         "en": "Activity"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": false
+    },
+    "eufy_vacuum_clean_aisee": {
+      "type": "boolean",
+      "title": {
+        "en": "AI See"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true
+    },
+    "eufy_vacuum_clean_carpetstrategy": {
+      "type": "string",
+      "title": {
+        "en": "Carpet Strategy"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": false
+    },
+    "eufy_vacuum_clean_chargestate": {
+      "type": "string",
+      "title": {
+        "en": "Charge State"
       },
       "getable": true,
       "setable": false,
@@ -10039,6 +10023,16 @@
       "uiComponent": "sensor",
       "insights": true
     },
+    "eufy_vacuum_clean_cleanextent": {
+      "type": "string",
+      "title": {
+        "en": "Clean Extent"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": false
+    },
     "eufy_vacuum_clean_cleaningstrength": {
       "type": "string",
       "title": {
@@ -10048,6 +10042,26 @@
       "setable": false,
       "uiComponent": "sensor",
       "insights": false
+    },
+    "eufy_vacuum_clean_cleanstrategyversion": {
+      "type": "number",
+      "title": {
+        "en": "Clean Strategy Version"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true
+    },
+    "eufy_vacuum_clean_cleantimes": {
+      "type": "number",
+      "title": {
+        "en": "Clean Times"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true
     },
     "eufy_vacuum_clean_cleantype": {
       "type": "string",
@@ -10082,6 +10096,62 @@
         "en": "s"
       }
     },
+    "eufy_vacuum_clean_cruisecontinue": {
+      "type": "boolean",
+      "title": {
+        "en": "Cruise Continue"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true
+    },
+    "eufy_vacuum_clean_deepmopcorner": {
+      "type": "boolean",
+      "title": {
+        "en": "Deep Mop Corner"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true
+    },
+    "eufy_vacuum_clean_defaultvoicepack": {
+      "type": "number",
+      "title": {
+        "en": "Default Voice Pack"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true
+    },
+    "eufy_vacuum_clean_dirtywaterfilterhours": {
+      "type": "number",
+      "title": {
+        "en": "Dirty Water Filter Hours"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "units": {
+        "en": "h"
+      }
+    },
+    "eufy_vacuum_clean_dirtywatertankhours": {
+      "type": "number",
+      "title": {
+        "en": "Dirty Water Tank Hours"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "units": {
+        "en": "h"
+      }
+    },
     "eufy_vacuum_clean_donotdisturb": {
       "type": "boolean",
       "title": {
@@ -10091,6 +10161,62 @@
       "setable": false,
       "uiComponent": "sensor",
       "insights": true
+    },
+    "eufy_vacuum_clean_donotdisturbactive": {
+      "type": "boolean",
+      "title": {
+        "en": "Do Not Disturb Active"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true
+    },
+    "eufy_vacuum_clean_donotdisturbend": {
+      "type": "string",
+      "title": {
+        "en": "Do Not Disturb End"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": false
+    },
+    "eufy_vacuum_clean_donotdisturbstart": {
+      "type": "string",
+      "title": {
+        "en": "Do Not Disturb Start"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": false
+    },
+    "eufy_vacuum_clean_dustbaghours": {
+      "type": "number",
+      "title": {
+        "en": "Dust Bag Hours"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "units": {
+        "en": "h"
+      }
+    },
+    "eufy_vacuum_clean_dustfullremindminutes": {
+      "type": "number",
+      "title": {
+        "en": "Dust Full Remind Minutes"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "units": {
+        "en": "min"
+      }
     },
     "eufy_vacuum_clean_errorcode": {
       "type": "number",
@@ -10102,10 +10228,53 @@
       "uiComponent": "sensor",
       "insights": true
     },
+    "eufy_vacuum_clean_filterhours": {
+      "type": "number",
+      "title": {
+        "en": "Filter Hours"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "units": {
+        "en": "h"
+      }
+    },
+    "eufy_vacuum_clean_hardwareversion": {
+      "type": "number",
+      "title": {
+        "en": "Hardware Version"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true
+    },
+    "eufy_vacuum_clean_hasvalidmap": {
+      "type": "boolean",
+      "title": {
+        "en": "Has Valid Map"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true
+    },
     "eufy_vacuum_clean_lifetimecleanarea": {
       "type": "number",
       "title": {
         "en": "Lifetime Clean Area"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true
+    },
+    "eufy_vacuum_clean_lifetimecleancount": {
+      "type": "number",
+      "title": {
+        "en": "Lifetime Clean Count"
       },
       "getable": true,
       "setable": false,
@@ -10125,6 +10294,16 @@
         "en": "s"
       }
     },
+    "eufy_vacuum_clean_livephoto": {
+      "type": "boolean",
+      "title": {
+        "en": "Live Photo"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true
+    },
     "eufy_vacuum_clean_loudness": {
       "type": "number",
       "title": {
@@ -10141,6 +10320,59 @@
       "max": 100,
       "step": 1
     },
+    "eufy_vacuum_clean_macaddress": {
+      "type": "string",
+      "title": {
+        "en": "MAC Address"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": false
+    },
+    "eufy_vacuum_clean_maplayers": {
+      "type": "number",
+      "title": {
+        "en": "Map Layers"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true
+    },
+    "eufy_vacuum_clean_mopcornerclean": {
+      "type": "boolean",
+      "title": {
+        "en": "Mop Corner Clean"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true
+    },
+    "eufy_vacuum_clean_mophours": {
+      "type": "number",
+      "title": {
+        "en": "Mop Hours"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "units": {
+        "en": "h"
+      }
+    },
+    "eufy_vacuum_clean_moplevel": {
+      "type": "string",
+      "title": {
+        "en": "Mop Level"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": false
+    },
     "eufy_vacuum_clean_mopwater": {
       "type": "string",
       "title": {
@@ -10150,6 +10382,36 @@
       "setable": false,
       "uiComponent": "sensor",
       "insights": false
+    },
+    "eufy_vacuum_clean_multimap": {
+      "type": "boolean",
+      "title": {
+        "en": "Multi Map"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true
+    },
+    "eufy_vacuum_clean_petmode": {
+      "type": "boolean",
+      "title": {
+        "en": "Pet Mode"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true
+    },
+    "eufy_vacuum_clean_poopavoidance": {
+      "type": "boolean",
+      "title": {
+        "en": "Poop Avoidance"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true
     },
     "eufy_vacuum_clean_power": {
       "type": "boolean",
@@ -10171,6 +10433,19 @@
       "uiComponent": "sensor",
       "insights": true
     },
+    "eufy_vacuum_clean_rollingbrushhours": {
+      "type": "number",
+      "title": {
+        "en": "Rolling Brush Hours"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "units": {
+        "en": "h"
+      }
+    },
     "eufy_vacuum_clean_scenecount": {
       "type": "number",
       "title": {
@@ -10191,6 +10466,32 @@
       "uiComponent": "sensor",
       "insights": true
     },
+    "eufy_vacuum_clean_scraperhours": {
+      "type": "number",
+      "title": {
+        "en": "Scraper Hours"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "units": {
+        "en": "h"
+      }
+    },
+    "eufy_vacuum_clean_sensorhours": {
+      "type": "number",
+      "title": {
+        "en": "Sensor Hours"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "units": {
+        "en": "h"
+      }
+    },
     "eufy_vacuum_clean_sidebrushhours": {
       "type": "number",
       "title": {
@@ -10204,10 +10505,80 @@
         "en": "h"
       }
     },
+    "eufy_vacuum_clean_smartfollow": {
+      "type": "boolean",
+      "title": {
+        "en": "Smart Follow"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true
+    },
+    "eufy_vacuum_clean_smartmode": {
+      "type": "boolean",
+      "title": {
+        "en": "Smart Mode"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true
+    },
+    "eufy_vacuum_clean_suggestrestricted": {
+      "type": "boolean",
+      "title": {
+        "en": "Suggest Restricted"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true
+    },
+    "eufy_vacuum_clean_triggersource": {
+      "type": "string",
+      "title": {
+        "en": "Trigger Source"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": false
+    },
+    "eufy_vacuum_clean_usablescenecount": {
+      "type": "number",
+      "title": {
+        "en": "Usable Scene Count"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true
+    },
     "eufy_vacuum_clean_voicepack": {
       "type": "number",
       "title": {
         "en": "Voice Pack"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true
+    },
+    "eufy_vacuum_clean_voicepackstate": {
+      "type": "string",
+      "title": {
+        "en": "Voice Pack State"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": false
+    },
+    "eufy_vacuum_clean_voicepackversion": {
+      "type": "number",
+      "title": {
+        "en": "Voice Pack Version"
       },
       "getable": true,
       "setable": false,
@@ -10229,6 +10600,52 @@
       "min": 0,
       "max": 100,
       "step": 1
+    },
+    "eufy_vacuum_clean_waterlevelswitch": {
+      "type": "boolean",
+      "title": {
+        "en": "Water Level Switch"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true
+    },
+    "eufy_vacuum_clean_wifiip": {
+      "type": "string",
+      "title": {
+        "en": "WiFi IP"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": false
+    },
+    "eufy_vacuum_clean_wifisignal": {
+      "type": "number",
+      "title": {
+        "en": "WiFi Signal"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "units": {
+        "en": "%"
+      },
+      "min": 0,
+      "max": 100,
+      "step": 1
+    },
+    "eufy_vacuum_clean_wifissid": {
+      "type": "string",
+      "title": {
+        "en": "WiFi SSID"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": false
     },
     "eufy_vacuum_clean_workmode": {
       "type": "string",

@@ -1,10 +1,13 @@
 {
   "type": "number",
   "title": {
-    "en": "SD Card"
+    "en": "Dirty Water Filter Hours"
   },
   "getable": true,
   "setable": false,
   "uiComponent": "sensor",
-  "insights": true
+  "insights": true,
+  "units": {
+    "en": "h"
+  }
 }
