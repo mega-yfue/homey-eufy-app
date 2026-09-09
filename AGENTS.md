@@ -111,12 +111,25 @@ do not reintroduce them by editing a generated file in place.
   exactly that in production: `bin/ffmpeg-arm64` (59 MB), `bin/ffmpeg-arm32` (29 MB) and `bin/mediamtx`
   (43 MB), resolved relative to `__dirname`, checked with `fs.accessSync(X_OK)` and then run.
 
-  What does NOT work is `spawn(..., { stdio: "ignore" })`: libuv opens `/dev/null` for each ignored
-  descriptor, and the app's namespace has no `/dev/null` — nor `/bin/sh`, nor `PATH`, nor the path
-  `process.execPath` names. So an `"ignore"` spawn answers `ENOENT` for every target including files
-  that demonstrably exist, which reads as "the platform refuses to execute" and is not that. The
-  working shape uses default pipes, which is what that app does. `process.execPath` genuinely is
-  unusable, so a Node child is out; a bundled binary is not.
+  **`/userdata` is executable too** — a binary copied there and `chmod +x`'d runs. The older note that a
+  Homey Pro "refuses `execve` for a byte-perfect static build landed in `/userdata`" is measured false;
+  whatever that observation was, it was not the volume.
+
+  **Never `spawn(..., { stdio: "ignore" })`.** libuv opens `/dev/null` for each ignored descriptor, and
+  this namespace has no `/dev/null` — confirmed by direct measurement, alongside no `/bin/sh`, no
+  `PATH`, and a `process.execPath` naming a path not on disk. An `"ignore"` spawn therefore answers
+  `ENOENT` for EVERY target, including files that demonstrably exist, which reads as "the platform
+  refuses to execute" and is not that. Isolated on the same binary in one run:
+
+  ```
+  bundled binary   stdio "pipe", cwd /   ok
+  bundled binary   stdio "inherit"       ok
+  bundled binary   stdio "ignore"        ENOENT
+  ```
+
+  Default pipes are the working shape, which is what that app uses. A shell script still fails whatever
+  the stdio, because its `#!/bin/sh` has no interpreter to resolve; and `process.execPath` is genuinely
+  unusable, so a Node child is out. A binary — bundled or downloaded — is not.
 
   Homey Cloud still spawns nothing, ever, and this app targets `["local", "cloud"]`, so an in-process
   decoder has to exist regardless. There is no `ffmpeg` here: not bundled, not downloaded

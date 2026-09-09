@@ -469,9 +469,39 @@ The probe now defaults to pipes, sets an explicit `cwd`, logs whether `/dev/null
 `cwd` exist, and re-runs every candidate that is on disk under each stdio/cwd combination — so a future
 ENOENT can be attributed rather than assumed.
 
-**What is settled:** a bundled binary runs. A Node child does not, because `process.execPath` is not a
-usable path. Homey Cloud spawns nothing regardless, and this app targets it, so the in-process decoder
-stays either way.
+### What the corrected probe measured
 
-**What is still open, and is now the live question again:** whether the watchdog charges an app for its
-children. That is what the hold in `lib/child-probe.ts` measures, and it has never actually run.
+```
+linux/arm64, node 22.23.2
+cwd /app (on disk: true), /dev/null false, / true
+execPath /app-process-node/node (on disk: false)
+PATH (unset)
+  bundled binary     stdio "pipe", cwd /   ok
+  bundled binary     stdio "inherit"       ok
+  bundled binary     stdio "ignore"        ENOENT
+  /userdata binary   stdio "pipe", cwd /   ok
+  /userdata binary   stdio "inherit"       ok
+  /userdata binary   stdio "ignore"        ENOENT
+  /userdata script   (every combination)   ENOENT
+```
+
+`/dev/null false` is the confirmation: the hypothesis and the isolated result agree on the same binary
+in the same run, which is as clean as this gets.
+
+**Settled:**
+
+- **A binary runs — from the app bundle AND from `/userdata`.** The older claim that a Homey Pro
+  refuses `execve` for a static build landed in `/userdata` is measured false. That matters: a binary
+  can be DOWNLOADED once rather than shipped, which is what `com.eufylife.security` does for
+  architectures it has no bundled build for, and it makes ~88 MB of bundle optional rather than the
+  price of entry.
+- **`stdio: "ignore"` is poison here** and must never appear in this app.
+- **A Node child is out.** `process.execPath` names a path not on disk and no `node` exists anywhere on
+  the filesystem, so `lib/hevc.ts` cannot move into a child. Only a self-contained binary can.
+- **A shell script is out**, whatever the stdio: its shebang has no interpreter to resolve.
+
+**Still open, and still the question that decides everything:** whether the watchdog charges an app for
+its children. The hold in `lib/child-probe.ts` did not run — its verdict path requires a Node, and the
+129-byte test binary exits immediately rather than holding anything. Measuring it needs a child that
+allocates: either a purpose-built static binary, or a real `ffmpeg` run, which is the workload the
+answer is wanted for anyway.

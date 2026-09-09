@@ -239,11 +239,15 @@ runs them in production; the probe had used `spawn(..., { stdio: "ignore" })`, w
 
 So the shape is:
 
-- **A bundled binary runs.** ffmpeg is therefore available, at roughly 88 MB of bundle for the two
-  Homey Pro architectures — a real cost, and a real option. `mediamtx` in that same app is proof the
+- **A binary runs — from the bundle, and from `/userdata`.** Both measured. So ffmpeg does not have to
+  be shipped: it can be downloaded once into `/userdata` and cached, which is what
+  `com.eufylife.security` already does for architectures it carries no bundled build for. That turns
+  ~88 MB of bundle from the price of entry into a choice. `mediamtx` in that same app is proof the
   loopback re-serve for a HomeBase 3 is buildable too.
-- **A Node child does not**, because `process.execPath` names a path that is not on disk. Moving
-  `lib/hevc.ts` into a child is out; a bundled binary is the only child shape.
+- **A Node child does not**, because `process.execPath` names a path that is not on disk and no `node`
+  exists anywhere on the filesystem. Moving `lib/hevc.ts` into a child is out; a self-contained binary
+  is the only child shape. Nor a shell script — its shebang has no interpreter. And `stdio: "ignore"`
+  must never be used: there is no `/dev/null`, so it fails every spawn regardless of target.
 - **Homey Cloud spawns nothing, ever,** and this app targets `["local", "cloud"]`. The in-process
   decoder has to exist regardless, so anything bundled is an addition for Pro, never a replacement.
 - **Whether a child's memory is charged to the app is still unmeasured.** It decides whether any of
