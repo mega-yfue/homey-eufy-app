@@ -1,10 +1,10 @@
 {
-  "type": "boolean",
+  "type": "string",
   "title": {
-    "en": "Person Detection"
+    "en": "WiFi IP"
   },
   "getable": true,
   "setable": false,
   "uiComponent": "sensor",
-  "insights": true
+  "insights": false
 }
