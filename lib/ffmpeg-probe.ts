@@ -33,13 +33,37 @@ import { createGunzip } from "node:zlib";
 import { memory, type Memory } from "./memory.js";
 
 /**
- * Where a static `ffmpeg` for this machine comes from.
+ * Where a static `ffmpeg` for this machine comes from, and why this build and not another.
  *
- * `ffmpeg-static`'s releases publish one raw gzip per platform and architecture, so a download is a
- * GET and a gunzip with no archive format in between. Pinned, because a diagnostic that silently
- * follows a moving target measures something different on every run.
+ * **It must be a musl/Alpine build.** The glibc-static builds `ffmpeg-static` publishes die on a Homey
+ * before printing a version:
+ *
+ * ```
+ * terminate called after throwing an instance of 'std::runtime_error'
+ *   what():  random_device::random_device(const std::string&)
+ * ```
+ *
+ * That is libstdc++'s `std::random_device` failing to open its entropy source. This namespace has no
+ * `/dev/urandom` — the same absence as `/dev/null`, measured by `lib/child-probe.ts` — and a
+ * glibc-linked binary opens the device where a musl-linked one uses the `getrandom` syscall. The
+ * process execs fine and then throws in a static initializer, so this is a property of the BUILD, not
+ * of whether the platform permits execution.
+ *
+ * `homebridge/ffmpeg-for-homebridge` publishes exactly such builds, and it is the one running in
+ * production in the vendor's own Homey app (`--extra-version=homebridge-alpine-aarch64-static`).
  */
-const FFMPEG_STATIC_RELEASE = "b6.1.1";
+const FFMPEG_ASSET_BASE =
+  "https://github.com/homebridge/ffmpeg-for-homebridge/releases/latest/download";
+
+/** `process.arch` as that project names it in its asset files. */
+const ASSET_ARCH: Record<string, string> = {
+  arm64: "aarch64",
+  x64: "x86_64",
+  arm: "armv7l",
+};
+
+/** The member of the release tarball that is the binary. */
+const TAR_MEMBER = "usr/local/bin/ffmpeg";
 
 /** How long the sustained decode runs, if the setting does not say. Long enough to read the API twice. */
 const DEFAULT_HOLD_SECONDS = 120;
@@ -102,9 +126,17 @@ function run(command: string, args: string[], timeoutMs: number): Promise<Run> {
   });
 }
 
-/** Fetch a gzip stream and write it out decompressed, following redirects. */
-function download(
+/**
+ * Stream a `.tar.gz` from `url` and write the single member whose path ends with `member` to `destination`.
+ *
+ * A tar reader rather than a dependency: the release is a tarball, `node:zlib` gunzips it, and the
+ * format is 512-byte headers carrying a name and an octal size — enough to find one file and copy it
+ * without holding the archive in memory. Members are skipped by their size, so the wanted one is
+ * written and the stream torn down as soon as it is complete.
+ */
+function extractTarMember(
   url: string,
+  member: string,
   destination: string,
   redirectsLeft = 5,
 ): Promise<void> {
@@ -121,19 +153,91 @@ function download(
           response.resume();
           if (redirectsLeft <= 0)
             return reject(new Error("too many redirects"));
-          return resolve(download(location, destination, redirectsLeft - 1));
+          return resolve(
+            extractTarMember(location, member, destination, redirectsLeft - 1),
+          );
         }
         if (response.statusCode !== 200) {
           response.resume();
           return reject(new Error(`HTTP ${response.statusCode}`));
         }
+
         const file = createWriteStream(destination);
         const gunzip = createGunzip();
-        response.on("error", reject);
-        gunzip.on("error", reject);
-        file.on("error", reject);
-        file.on("finish", () => resolve());
-        response.pipe(gunzip).pipe(file);
+        let pending: Buffer = Buffer.alloc(0);
+        let copying = 0;
+        let skipping = 0;
+        let done = false;
+
+        const fail = (err: Error): void => {
+          if (done) return;
+          done = true;
+          file.destroy();
+          gunzip.destroy();
+          response.destroy();
+          reject(err);
+        };
+
+        gunzip.on("data", (chunk: Buffer) => {
+          if (done) return;
+          pending = pending.length
+            ? Buffer.concat([pending, chunk])
+            : Buffer.from(chunk);
+          for (;;) {
+            if (copying > 0) {
+              const take = Math.min(copying, pending.length);
+              if (!take) return;
+              file.write(pending.subarray(0, take));
+              pending = pending.subarray(take);
+              copying -= take;
+              if (copying === 0) {
+                done = true;
+                gunzip.destroy();
+                response.destroy();
+                file.end(() => resolve());
+                return;
+              }
+              continue;
+            }
+            if (skipping > 0) {
+              const drop = Math.min(skipping, pending.length);
+              if (!drop) return;
+              pending = pending.subarray(drop);
+              skipping -= drop;
+              continue;
+            }
+            if (pending.length < 512) return;
+            const header = pending.subarray(0, 512);
+            pending = pending.subarray(512);
+            const name = header
+              .subarray(0, 100)
+              .toString("ascii")
+              .replace(/\0.*$/, "");
+            if (!name) continue; // the two zero blocks that end an archive
+            const size = parseInt(
+              header
+                .subarray(124, 136)
+                .toString("ascii")
+                .replace(/\0.*$/, "")
+                .trim() || "0",
+              8,
+            );
+            const padded = size + ((512 - (size % 512)) % 512);
+            if (name.endsWith(member)) {
+              copying = size;
+              skipping = padded - size;
+            } else {
+              skipping = padded;
+            }
+          }
+        });
+        gunzip.on("end", () => {
+          if (!done) fail(new Error(`${member} not found in the archive`));
+        });
+        response.on("error", fail);
+        gunzip.on("error", fail);
+        file.on("error", fail);
+        response.pipe(gunzip);
       },
     );
     request.on("error", reject);
@@ -164,23 +268,27 @@ export async function probeFfmpeg(
     5,
     Math.min(600, options.holdSeconds ?? DEFAULT_HOLD_SECONDS),
   );
-  const target = `${process.platform}-${process.arch}`;
+  const arch = ASSET_ARCH[process.arch];
   // `/userdata` is the only directory an app can write, and — measured — one it can also execute from.
   // Injectable so a spec can drive the whole path somewhere else; nothing else overrides it.
   const directory = options.directory ?? "/userdata/bin";
-  const binary = join(directory, `ffmpeg-${target}`);
+  // Named for the BUILD, not just the architecture: a glibc build downloaded by an earlier revision
+  // sits at the old name and cannot run here, and `existsSync` would happily reuse it forever.
+  const binary = join(directory, `ffmpeg-alpine-${arch ?? process.arch}`);
 
   log(`[ffmpeg-probe] BEFORE  ${line(memory())}`);
 
   try {
     if (!existsSync(binary)) {
       mkdirSync(directory, { recursive: true });
-      const url =
-        `https://github.com/eugeneware/ffmpeg-static/releases/download/` +
-        `${FFMPEG_STATIC_RELEASE}/ffmpeg-${target}.gz`;
+      if (!arch) {
+        log(`[ffmpeg-probe] no published build for ${process.arch}`);
+        return;
+      }
+      const url = `${FFMPEG_ASSET_BASE}/ffmpeg-alpine-${arch}.tar.gz`;
       log(`[ffmpeg-probe] downloading ${url}`);
       const started = Date.now();
-      await download(url, binary);
+      await extractTarMember(url, TAR_MEMBER, binary);
       const { chmodSync } = await import("node:fs");
       chmodSync(binary, 0o755);
       log(
