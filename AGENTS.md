@@ -131,12 +131,13 @@ do not reintroduce them by editing a generated file in place.
 - **No backward-compat below 1.0.** Remove speculative and dead code rather than keeping old shapes
   beside new ones. The only paired devices are the maintainers' own, so re-pairing is an acceptable
   cost and code is not preserved out of caution.
-- **A capability id may be retired below 1.0, and not above it.** Homey validates a device's WHOLE
-  capability array on every add and every remove, so an id the app no longer defines fails all of
-  them — including the `removeCapability` that would clear it, which strands every paired device
-  carrying one. Below 1.0 a capability the SDK stops declaring is dropped and the device re-paired.
-  From 1.0 a retired id must keep a tombstone definition the generator still emits;
-  `test/generated-capabilities.test.ts` fails at the version bump so the mechanism gets built.
+- **A shipped capability id is never deleted.** Homey validates a device's WHOLE capability array on
+  every add and every remove, so an id the app no longer defines fails all of them — including the
+  `removeCapability` that would clear it, which strands every paired device carrying one. A
+  definition outlives its property: while the property exists the withheld pass keeps it, and once
+  the SDK stops declaring the property it moves verbatim into `RETIRED` in
+  `tools/gen-capabilities.ts`. An id leaves that table when no install can still carry it — a release
+  decision, never a consequence of the SDK moving.
 
 ## Recording what you learn
 

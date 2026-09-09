@@ -161,6 +161,69 @@ for (const [capability, module] of Object.entries(CAPABILITY_MODULES)) {
  * Until then a definition with nothing assigned to it costs a few hundred bytes of app.json.
  */
 
+/**
+ * Ids this app has shipped a definition for and no pass above can produce any more, because the SDK
+ * stopped declaring the property behind them.
+ *
+ * The withheld pass keeps a definition alive while its property still exists. This keeps one alive
+ * after the property is gone, which is the same migration trap arriving by a different route: an id
+ * a paired device carries must stay defined for that device to shed it, and the SDK dropping a
+ * property says nothing about what is already installed on a hub.
+ *
+ * A definition therefore outlives its property. Entries are verbatim what was last generated —
+ * changing one changes what an installed device is validated against. An entry leaves this table
+ * when no install can still carry it, which is a release decision and not a consequence of the SDK
+ * moving again.
+ */
+const RETIRED: Record<string, CapabilityDefinition> = {
+  // eufy-sdk #123: `person_detection` declares no state properties. A person arrives as a push event,
+  // and the events own `alarm_motion` and `eufy_detect_person` — see lib/detection.ts.
+  eufy_person_detection_persondetected: {
+    type: 'boolean',
+    title: { en: 'Person Detected' },
+    getable: true,
+    setable: false,
+    uiComponent: 'sensor',
+    insights: true,
+  },
+  eufy_person_detection_persondetection: {
+    type: 'boolean',
+    title: { en: 'Person Detection' },
+    getable: true,
+    setable: false,
+    uiComponent: 'sensor',
+    insights: true,
+  },
+  // eufy-sdk #123: `storage` declares no state properties. No owned station reports a capacity or
+  // SD-card param, and the one id a table could point at (1131) is `deviceStatus` on ten devices.
+  eufy_storage_sdcard: {
+    type: 'number',
+    title: { en: 'SD Card' },
+    getable: true,
+    setable: false,
+    uiComponent: 'sensor',
+    insights: true,
+  },
+  eufy_storage_storagefree: {
+    type: 'number',
+    title: { en: 'Storage Free' },
+    getable: true,
+    setable: false,
+    uiComponent: 'sensor',
+    insights: true,
+    units: { en: 'MB' },
+  },
+  eufy_storage_storagetotal: {
+    type: 'number',
+    title: { en: 'Storage Total' },
+    getable: true,
+    setable: false,
+    uiComponent: 'sensor',
+    insights: true,
+    units: { en: 'MB' },
+  },
+};
+
 // Detection alarms. These come from push EVENTS rather than from any property, so no pass over
 // `CAPABILITY_MODULES` can find them — Homey still needs a capability file for each, and only
 // `alarm_motion` exists as a standard one. Read-only booleans: the device reports a detection, and
@@ -174,6 +237,17 @@ for (const [id, title] of Object.entries(DETECTION_CAPABILITIES)) {
     uiComponent: 'sensor',
     insights: true,
   });
+}
+
+// A retired id the SDK declares again is not retired, and the frozen copy must not shadow the live
+// one: it would pin an installed device to a definition the property has moved on from. Reinstating
+// is a decision, so it fails here rather than resolving itself silently.
+for (const [id, def] of Object.entries(RETIRED)) {
+  if (generated.has(id)) {
+    console.error(`${id} is generated again — the SDK declares its property, so drop it from RETIRED.`);
+    process.exit(1);
+  }
+  generated.set(id, def);
 }
 
 const serialise = (def: CapabilityDefinition): string => `${JSON.stringify(def, null, 2)}\n`;

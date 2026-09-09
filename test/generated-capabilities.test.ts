@@ -19,23 +19,21 @@ test('generated capabilities exist', () => {
   assert.ok(files.length > 0);
 });
 
-test('retiring a capability id is a pre-1.0 liberty', () => {
+test('a retired id keeps its definition, so a device carrying one can shed it', () => {
   // Homey validates a device's WHOLE capability array on every add and every remove, so an id the app
-  // no longer defines fails all of them — including the removeCapability that would clear it. A device
-  // carrying a retired id is stranded until the definition comes back.
-  //
-  // Below 1.0 the only paired devices are the maintainers' own, so when the SDK stops declaring a
-  // property its definition is simply dropped and the device re-paired. From 1.0 there are users who
-  // cannot be asked to re-pair, and a retired id has to keep a tombstone definition the generator
-  // still emits. This assertion fails the moment the version crosses that line, so the mechanism gets
-  // built rather than remembered.
-  const { version } = JSON.parse(readFileSync('package.json', 'utf8')) as { version: string };
-  assert.ok(
-    Number(version.split('.')[0]) < 1,
-    `version ${version} is 1.0 or later: a capability id the SDK stops declaring may no longer just ` +
-      `disappear from .homeycompose/capabilities. Give tools/gen-capabilities.ts a retired-id list it ` +
-      `keeps emitting definitions for, or every paired device still carrying one is stranded.`,
-  );
+  // no longer defines fails all of them — including the removeCapability that would clear it. The
+  // withheld pass keeps a definition alive while its property exists; RETIRED keeps one alive after
+  // the SDK drops the property, which is the same trap by a different route. These five were shipped
+  // and are no longer declared anywhere, so nothing but that table can produce them.
+  for (const id of [
+    'eufy_person_detection_persondetected',
+    'eufy_person_detection_persondetection',
+    'eufy_storage_sdcard',
+    'eufy_storage_storagefree',
+    'eufy_storage_storagetotal',
+  ]) {
+    assert.ok(defs[id], `${id} was shipped and must keep its definition — see RETIRED in tools/gen-capabilities.ts`);
+  }
 });
 
 test('no generated capability duplicates a standard mapping', () => {
