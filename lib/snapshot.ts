@@ -21,25 +21,19 @@
  */
 
 import { createRequire } from 'node:module';
-import { encode as encodeJpeg } from 'jpeg-js';
 import { codedGeometry, extractParamSets, type CodedGeometry } from '@mega-yfue/eufy-sdk';
-import { openHevcDecoder, type HevcDecoder } from './hevc.js';
+import {
+  openHevcDecoder,
+  openHevcDecoderInWorker,
+  stillOfHevcPicture,
+  type AsyncStillDecoder,
+  type HevcDecoder,
+} from './hevc.js';
 import { encodingOf, type Encoding } from './video-profile.js';
+import { planesOfI420, toStill, type Rect, type Size, type Still } from './still.js';
 
-/** JPEG quality. 85 is the usual "no visible artefacts, half the bytes" point. */
-const QUALITY = 85;
-
-/**
- * The longest edge a still is encoded at. Larger pictures are sampled down by a whole-number step.
- *
- * This is a MEMORY bound, not a quality preference. Measured on a 1080p H.265 keyframe, the pipeline
- * peaks at about +60 MB of heap-plus-external, and two thirds of that is the last two stages: an RGBA
- * buffer is four bytes a pixel (8.3 MB at 1080p) and `jpeg-js` allocates several times over on top. At
- * 1280 a 1080p frame is stepped to 960x540 and those stages cost a quarter as much, which is the
- * difference between a snapshot and an app killed on the memory limit — something this app has already
- * been measured doing. 720p and below pass through untouched.
- */
-const MAX_DIMENSION = 1280;
+export { planesOfI420, toStill } from './still.js';
+export type { Planes, Rect, Size, Still } from './still.js';
 
 /**
  * Whether a decoder here can handle what this stream says it is.
@@ -78,108 +72,6 @@ export function refusalFor(encoding: Encoding | undefined): string {
   return `${what} — the in-process decoders handle H.265, and H.264 Baseline without CABAC`;
 }
 
-/**
- * A planar 4:2:0 picture as a decoder hands it over, plus the window of it that is the picture.
- *
- * The two decoders answer differently and this is what reconciles them. Broadway returns ONE
- * macroblock-aligned I420 buffer and reports its padded size, so its planes are views into that buffer
- * at the coded stride and the window carries the crop. The HEVC decoder returns three tight planes
- * already at the display size, so its strides are the picture's own and the window starts at 0.
- */
-export interface Planes {
-  y: Uint8Array;
-  u: Uint8Array;
-  v: Uint8Array;
-  /** Bytes per luma row, and per chroma row — NOT necessarily the picture's width. */
-  strideY: number;
-  strideC: number;
-  /** The region of those planes that is the picture. */
-  left: number;
-  top: number;
-  width: number;
-  height: number;
-}
-
-/**
- * Planar 4:2:0 → JPEG, BT.601 limited range, sampled down to {@link MAX_DIMENSION}.
- *
- * Limited range because that is what a camera signals: luma spans 16–235, not 0–255. Treating it as
- * full range is the classic washed-out-greys bug, and it looks plausible enough to ship by accident.
- * Integer coefficients throughout.
- *
- * The crop and the downscale are both folded into this one pass rather than done as buffer copies
- * before it: the conversion has to visit every output pixel anyway, so reading the source at an offset
- * and a stride costs nothing, and never materialising the full-size RGBA is most of what keeps the
- * memory bound (see {@link MAX_DIMENSION}).
- *
- * The step is a whole number, so this is point sampling rather than an area average — visibly harsher on
- * fine detail than a proper resample, and chosen for it: an averaging filter needs a second buffer and a
- * multiply per source pixel, which is the cost this exists to avoid.
- */
-export function toStill(planes: Planes, maxDimension = MAX_DIMENSION): Still {
-  const step = Math.max(1, Math.ceil(Math.max(planes.width, planes.height) / maxDimension));
-  const width = Math.max(1, Math.floor(planes.width / step));
-  const height = Math.max(1, Math.floor(planes.height / step));
-  const rgba = Buffer.allocUnsafe(width * height * 4);
-
-  for (let row = 0; row < height; row++) {
-    const srcRow = planes.top + row * step;
-    const lumaRow = srcRow * planes.strideY;
-    const chromaRow = (srcRow >> 1) * planes.strideC;
-    for (let col = 0; col < width; col++) {
-      const srcCol = planes.left + col * step;
-      const y = planes.y[lumaRow + srcCol]! - 16;
-      const chroma = chromaRow + (srcCol >> 1);
-      const u = planes.u[chroma]! - 128;
-      const v = planes.v[chroma]! - 128;
-      const p = (row * width + col) * 4;
-      rgba[p] = clamp((298 * y + 409 * v + 128) >> 8);
-      rgba[p + 1] = clamp((298 * y - 100 * u - 208 * v + 128) >> 8);
-      rgba[p + 2] = clamp((298 * y + 516 * u + 128) >> 8);
-      rgba[p + 3] = 255;
-    }
-  }
-  return { jpeg: Buffer.from(encodeJpeg({ data: rgba, width, height }, QUALITY).data), width, height };
-}
-
-/**
- * Split one macroblock-aligned I420 buffer into planes, with the crop as the window.
- *
- * This is Broadway's layout: the three planes are consecutive in a single buffer sized by the CODED
- * geometry, which is why the chroma offsets are computed from the coded size and not from the picture's.
- */
-export function planesOfI420(buffer: Uint8Array, coded: Size, view: Rect): Planes {
-  const luma = coded.width * coded.height;
-  return {
-    y: buffer,
-    u: buffer.subarray(luma, luma + luma / 4),
-    v: buffer.subarray(luma + luma / 4),
-    strideY: coded.width,
-    strideC: coded.width >> 1,
-    ...view,
-  };
-}
-
-const clamp = (n: number): number => (n < 0 ? 0 : n > 255 ? 255 : n);
-
-/** A width/height pair in luma samples. */
-export interface Size {
-  width: number;
-  height: number;
-}
-
-/** The region of a coded picture that is actually the picture. */
-export interface Rect extends Size {
-  left: number;
-  top: number;
-}
-
-/** A decoded still. */
-export interface Still {
-  jpeg: Buffer;
-  width: number;
-  height: number;
-}
 
 /** The Broadway decoder's shape, which ships no types of its own. */
 interface Broadway {
@@ -213,9 +105,46 @@ function loadBroadway(): new (opts: { rgb: boolean }) => Broadway {
  * accumulates a frame per call, so a reused instance grows without bound. Broadway's asm.js warm-up is
  * likewise paid once per instance rather than once per frame.
  */
+/**
+ * How an H.265 decoder is obtained. Injectable, and the default is the one that must ship.
+ *
+ * The worker is not an optimisation: decoding in the app's own thread does not settle, because a
+ * WebAssembly heap grows and is never returned (`lib/hevc.ts`). The seam exists so a test can decode
+ * without a thread — a worker resolves a sibling `.js` that only exists in a build — and so
+ * `tools/probe-snapshot.ts` can measure one path against the other. Nothing else should use it.
+ */
+export type HevcDecoderFactory = () => AsyncStillDecoder;
+let hevcFactory: HevcDecoderFactory = () => openHevcDecoderInWorker();
+
+/** Swap the decoder source. Call with no argument to put the shipping one back. */
+export function useHevcDecoder(replacement?: HevcDecoderFactory): void {
+  hevcFactory = replacement ?? (() => openHevcDecoderInWorker());
+}
+
+/**
+ * The in-process decoder, for a caller that has no thread to spare — tests, and `tools/probe-snapshot.ts`.
+ *
+ * Same pipeline, same output, all of it in the calling thread. **Not for the app**: the WASM heap it
+ * grows is never returned, and five captures on it were measured taking a bare Node from 46 MB to the
+ * Homey Pro's forced-stop threshold.
+ */
+export const inProcessHevcDecoder: HevcDecoderFactory = () => {
+  let opened: Promise<HevcDecoder> | undefined;
+  return {
+    async decode(au: Buffer) {
+      opened ??= openHevcDecoder();
+      const picture = (await opened).decode(au);
+      return picture && stillOfHevcPicture(picture);
+    },
+    async destroy() {
+      (await opened)?.destroy();
+    },
+  };
+};
+
 export class SnapshotDecoder {
   private broadway?: Broadway;
-  private hevc?: HevcDecoder;
+  private hevc?: AsyncStillDecoder;
   private picture?: Still;
   /** The encoding read off the first keyframe that carried parameter sets. */
   encoding?: Encoding;
@@ -255,7 +184,11 @@ export class SnapshotDecoder {
   /** Release whatever the decoder holds. Safe to call twice, and required on every exit path. */
   close(): void {
     try {
-      this.hevc?.destroy();
+      // Terminating the worker is what releases the memory, and it is asynchronous — deliberately not
+      // awaited. `close()` is called on paths that are already failing and from callers that cannot
+      // become async; the termination completes on its own, and a caller waiting for it would gain
+      // nothing but a reason to hang.
+      void this.hevc?.destroy();
     } catch {
       /* the still is what matters; a decoder that will not close is not worth failing a snapshot for */
     }
@@ -264,21 +197,10 @@ export class SnapshotDecoder {
   }
 
   private async decodeHevc(au: Buffer): Promise<Still | undefined> {
-    this.hevc ??= await openHevcDecoder();
-    const picture = this.hevc.decode(au);
-    if (!picture) return undefined;
-    // Tight planes, already at the display size: the window is the whole picture.
-    return toStill({
-      y: picture.y,
-      u: picture.cb,
-      v: picture.cr,
-      strideY: picture.width,
-      strideC: picture.chromaWidth,
-      left: 0,
-      top: 0,
-      width: picture.width,
-      height: picture.height,
-    });
+    // In a worker, because the decode is what kills the app otherwise: a WebAssembly heap grows and is
+    // never returned, so in-process captures climb until the platform stops the app. See lib/hevc.ts.
+    this.hevc ??= hevcFactory();
+    return await this.hevc.decode(au);
   }
 
   private decodeH264(au: Buffer): Still | undefined {

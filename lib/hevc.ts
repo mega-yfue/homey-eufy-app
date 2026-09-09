@@ -21,19 +21,81 @@
  */
 
 import { readFileSync } from 'node:fs';
+import { Worker } from 'node:worker_threads';
 import { Module } from 'node:module';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { toStill, type Still } from './still.js';
 
-/** One decoded picture: tight I420 planes at the display size. */
+/**
+ * How long one access unit may take in the worker before the capture gives up on it.
+ *
+ * Generous: a 1080p H.265 keyframe measures 64-93 ms, and the first decode of a capture also pays for
+ * the module load. This is a deadlock guard, not a performance budget — a capture holds a live P2P
+ * stream open while it waits, so the one thing it must never do is wait forever.
+ */
+const WORKER_DECODE_TIMEOUT_MS = 10_000;
+
+/**
+ * One decoded picture: tight I420 planes at the display size.
+ *
+ * The planes come back as **`Uint16Array`** — verified at runtime, 1920×1080 elements in a 4 MB buffer —
+ * even though this fleet's streams are 8-bit and every sample is 0–255. That is the package's own
+ * choice, presumably so 10-bit content needs no second shape. It was declared `Uint8Array` here and
+ * nothing caught it, because the declaration is this app's, not the package's: `@hevcjs/core` ships no
+ * types, so TypeScript checked the claim against the claim. Widened rather than corrected to one of
+ * them, since a consumer must not assume either.
+ */
 export interface HevcPicture {
-  y: Uint8Array;
-  cb: Uint8Array;
-  cr: Uint8Array;
+  y: Uint8Array | Uint16Array;
+  cb: Uint8Array | Uint16Array;
+  cr: Uint8Array | Uint16Array;
   width: number;
   height: number;
   chromaWidth: number;
   chromaHeight: number;
+}
+
+/**
+ * Access unit in, JPEG out — the seam `lib/snapshot.ts` holds, and deliberately NOT "picture out".
+ *
+ * The unit of work is the whole pipeline, decode AND encode, because the whole pipeline is what has to
+ * happen somewhere disposable. A seam that handed back planes would put the encode in the caller's
+ * thread, and the encode is not cheap: a 1080p picture is ~6 MB of planes, the RGBA buffer another 2,
+ * and `jpeg-js` allocates over that again. Measured end to end, keeping it in the parent left five
+ * captures climbing 80 → 175 MB even with the decode already in a worker. Moving it across put ~55 KB
+ * on the wire instead, and that is what settles.
+ */
+export interface AsyncStillDecoder {
+  decode(au: Buffer): Promise<Still | undefined>;
+  destroy(): void | Promise<void>;
+}
+
+/**
+ * A decoded picture as a JPEG, sampled down.
+ *
+ * The HEVC decoder returns TIGHT planes already at the display size — it applies the conformance window
+ * itself — so the window here is the whole picture and there is nothing to crop.
+ */
+export function stillOfHevcPicture(picture: HevcPicture): Still {
+  return toStill({
+    y: picture.y,
+    u: picture.cb,
+    v: picture.cr,
+    strideY: picture.width,
+    strideC: picture.chromaWidth,
+    left: 0,
+    top: 0,
+    width: picture.width,
+    height: picture.height,
+  });
+}
+
+/** What crosses back from the worker. `Buffer` is not structured-cloneable, so the JPEG travels raw. */
+export interface WireStill {
+  jpeg: Uint8Array;
+  width: number;
+  height: number;
 }
 
 /** A decoder instance, which owns WASM memory until {@link HevcDecoder.destroy} is called. */
@@ -116,6 +178,96 @@ export async function openHevcDecoder(): Promise<HevcDecoder> {
     },
     destroy(): void {
       decoder.destroy();
+    },
+  };
+}
+
+/**
+ * A decoder that runs in its own thread, and gives its memory back when it is destroyed.
+ *
+ * **Use this one.** {@link openHevcDecoder} decodes in the caller's thread, where the WebAssembly heap it
+ * grows is never returned: measured, five captures took a bare Node from 46 MB to 160 — the Homey Pro
+ * forced stop — and reusing one decoder is worse, not better. `Worker.terminate()` returns the isolate
+ * and its WASM memory to the OS, which is the only thing measured to settle. The in-process door stays
+ * open because the tests and `tools/probe-snapshot.ts` want a decoder without a thread, and because a
+ * caller that already runs in a worker should not start another.
+ *
+ * The worker is built on the first decode, not here: a capture that fails before feeding an access unit
+ * should not have paid for a thread.
+ */
+export function openHevcDecoderInWorker(opts: { timeoutMs?: number } = {}): AsyncStillDecoder {
+  const timeoutMs = opts.timeoutMs ?? WORKER_DECODE_TIMEOUT_MS;
+  let worker: Worker | undefined;
+  let seq = 0;
+  /** Replies are matched by sequence, never assumed to arrive in order or at all. */
+  const pending = new Map<number, { resolve: (s: Still | undefined) => void; reject: (e: Error) => void }>();
+
+  const fail = (error: Error): void => {
+    for (const { reject } of pending.values()) reject(error);
+    pending.clear();
+  };
+
+  const start = (): Worker => {
+    // `new URL(..., import.meta.url)` rather than a path: this file is loaded from `.homeybuild` in the
+    // app bundle and from `lib/` in a test, and the worker sits beside it in both.
+    const w = new Worker(new URL('./hevc-worker.js', import.meta.url));
+    w.on('message', (reply: { seq: number; still?: WireStill; error?: string }) => {
+      const waiter = pending.get(reply.seq);
+      if (!waiter) return;
+      pending.delete(reply.seq);
+      if (reply.error) waiter.reject(new Error(reply.error));
+      else if (!reply.still) waiter.resolve(undefined);
+      else waiter.resolve({ ...reply.still, jpeg: Buffer.from(reply.still.jpeg) });
+    });
+    // A worker that dies mid-capture must fail the callers waiting on it rather than hang them: the
+    // capture has a live P2P stream open, and a promise that never settles holds it forever.
+    w.on('error', (e) => fail(e instanceof Error ? e : new Error(String(e))));
+    w.on('exit', (code) => fail(new Error(`hevc worker exited (${code}) before answering`)));
+    return w;
+  };
+
+  return {
+    async decode(au: Buffer): Promise<Still | undefined> {
+      worker ??= start();
+      const id = ++seq;
+      return await new Promise<Still | undefined>((resolve, reject) => {
+        const timer = setTimeout(() => {
+          pending.delete(id);
+          reject(new Error(`hevc worker did not answer within ${timeoutMs}ms`));
+        }, timeoutMs);
+        pending.set(id, {
+          resolve: (p) => {
+            clearTimeout(timer);
+            resolve(p);
+          },
+          reject: (e) => {
+            clearTimeout(timer);
+            reject(e);
+          },
+        });
+        // The access unit is copied rather than transferred: the caller owns it and may still be
+        // parsing parameter sets out of it. Both directions are kilobytes now — the pictures never
+        // leave the worker — so neither crossing is worth a transfer list.
+        worker!.postMessage({ seq: id, au: new Uint8Array(au) });
+      });
+    },
+
+    /**
+     * Terminate the thread. This is the whole point of the class — it is what returns the memory.
+     *
+     * Idempotent and never throws: it is called on every exit path of a capture, including ones that
+     * are already failing, and a decoder that will not close is not worth failing a snapshot for.
+     */
+    async destroy(): Promise<void> {
+      const w = worker;
+      worker = undefined;
+      fail(new Error('hevc worker destroyed'));
+      if (!w) return;
+      try {
+        await w.terminate();
+      } catch {
+        /* already gone */
+      }
     },
   };
 }

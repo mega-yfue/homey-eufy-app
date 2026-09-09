@@ -2,8 +2,30 @@ import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { decode as decodeJpeg } from 'jpeg-js';
-import { SnapshotDecoder, captureStill, planesOfI420, refusalFor, supportedBy, toStill, type LiveFrame } from '../lib/snapshot.js';
+import {
+  SnapshotDecoder,
+  captureStill,
+  inProcessHevcDecoder,
+  planesOfI420,
+  refusalFor,
+  supportedBy,
+  toStill,
+  useHevcDecoder,
+  type LiveFrame,
+} from '../lib/snapshot.js';
+
 import { encodingIn } from '../lib/video-profile.js';
+
+/**
+ * Decode in this thread for the whole file.
+ *
+ * What ships decodes in a worker, because that is the only shape measured to give its memory back
+ * (`docs/investigations/in-process-decoders.md`). A worker resolves `./hevc-worker.js` beside itself,
+ * which exists in a build and not in a source tree, so these tests would be testing the resolver.
+ * They are about whether a keyframe becomes a picture, so they take the thread out of it — and
+ * `test/hevc-worker.test.ts` covers the part this skips.
+ */
+useHevcDecoder(inProcessHevcDecoder);
 
 /**
  * One Annex-B access unit: SPS + PPS + IDR, H.264 Constrained Baseline L2.1, 560×304.

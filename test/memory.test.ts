@@ -1,6 +1,15 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { headroomFor, memory, memorySuffix, memoryUnavailable, resetMemoryProbe, rssMb, useMemorySources } from '../lib/memory.js';
+import {
+  headroomFor,
+  memory,
+  memorySuffix,
+  memoryUnavailable,
+  reserve,
+  resetMemoryProbe,
+  rssMb,
+  useMemorySources,
+} from '../lib/memory.js';
 
 test('memory is reported where the platform answers', () => {
   resetMemoryProbe();
@@ -223,6 +232,29 @@ test('RSS is what the headroom is measured from, since that is what the watchdog
       () => 60 * 1048576,
     );
     assert.match(headroomFor(80).why, /190 MB free/, 'measured from rss 60, not container 140');
+  } finally {
+    useMemorySources();
+  }
+});
+
+test('work in flight is counted against the next caller, not offered to it twice', () => {
+  try {
+    // 60 MB used of 250: 190 free, which fits one 115 MB capture and not two.
+    host(
+      { '/sys/fs/cgroup/memory.current': `${60 * 1048576}\n`, '/sys/fs/cgroup/memory.max': `${250 * 1048576}\n` },
+      () => 60 * 1048576,
+    );
+    assert.equal(headroomFor(115).ok, true, 'one capture fits');
+
+    const release = reserve(115);
+    const second = headroomFor(115);
+    assert.equal(second.ok, false, 'the second camera must not be offered the memory the first is spending');
+    assert.match(second.why, /115 MB already promised to work in flight/);
+
+    release();
+    assert.equal(headroomFor(115).ok, true, 'and it comes back when the capture ends');
+    release();
+    assert.match(headroomFor(115).why, /190 MB free/, 'releasing twice must not credit the app twice');
   } finally {
     useMemorySources();
   }

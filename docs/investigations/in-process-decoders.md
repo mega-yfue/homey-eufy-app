@@ -157,6 +157,8 @@ somewhere it can be reclaimed**, and `MAX_DIMENSION` was never going to reach it
 
 ### What is still open
 
+> Answered on 2026-09-09— see [Building it: the encode was the other half](#building-it-the-encode-was-the-other-half-2026-09-09) at the end of this document. The worker alone did **not** settle end to end.
+
 The worker bounds the growth; it does not make the feature free. On a 46 MB bare Node the settled cost
 is **+39 MB** and each capture spikes ~30 MB above that — and the app's own idle is far above a bare
 Node's, with the live stream's ~24 MB arena block (`malloc-arenas.md`) still charged on top because a
@@ -228,3 +230,102 @@ codec, profile, entropy, both geometries and the decode result. **Run it before 
 path.** It now measures how many cameras have a Snapshot image at all, not merely which decoder they
 land on — and if the answer is "few", the next move is the camera-side JPEG in
 [cmd-snapshot.md](./cmd-snapshot.md), which is the only thing left that could change it.
+
+## Building it: the encode was the other half (2026-09-09)
+
+The worker landed, and the first end-to-end measurement through `SnapshotDecoder` did not settle:
+
+```
+baseline 80 MB
+capture 1   peak 167   settled 138
+capture 2   peak 193   settled 144
+capture 3   peak 192   settled 162
+capture 4   peak 204   settled 175
+capture 5   peak 218   settled 171
+```
+
+Still climbing, and past the forced stop. The section above measured the decode in isolation; the real
+path also runs `toStill` — the YUV→RGBA conversion and the JPEG encode — and that ran **in the parent**,
+on planes the worker had just handed back. Moving the decode out and leaving the encode in moved half
+the problem.
+
+So the worker's unit of work became the whole pipeline: access unit in, JPEG out. `lib/still.ts` exists
+for exactly that — it is the encode, split out of `lib/snapshot.ts` with no dependency on the SDK or the
+decoder, so `lib/hevc-worker.ts` can import it without dragging a second copy of the app into the second
+isolate. What crosses the thread boundary now is ~55 KB, not ~6 MB of planes.
+
+Re-measured, same script, same fixture:
+
+```
+baseline 83 MB
+capture 1: 960x540 jpeg 55KB   peak 165   settled  90  (+7)
+capture 2: 960x540 jpeg 55KB   peak 173   settled  98  (+8)
+capture 3: 960x540 jpeg 55KB   peak 180   settled 105  (+7)
+capture 4: 960x540 jpeg 55KB   peak 181   settled 106  (+1)
+capture 5: 960x540 jpeg 55KB   peak 182   settled 107  (+1)
+```
+
+**It settles.** +7 MB a capture while the allocator warms, then +1. The in-process path added ~25 MB a
+capture and never stopped.
+
+### Where the peak actually goes
+
+RSS sampled inside the worker, one capture, on a 46 MB bare Node:
+
+| Stage | RSS | Δ |
+| --- | --- | --- |
+| parent, before the worker | 46 | |
+| worker isolate booted | 60 | +14 |
+| `lib/hevc.js` loaded | 61 | +1 |
+| decoder created | 66 | +5 |
+| **decode** (1080p H.265) | 97 | **+31** |
+| **encode** (960×540 JPEG) | 138 | **+41** |
+| parent, after `terminate()` | 65 | −73 |
+
+The encode is the single biggest term — larger than the WASM decode — and it is **flat in the picture's
+size**. Measured in fresh processes, one `jpeg-js` encode costs:
+
+| Size | JPEG | RSS cost |
+| --- | --- | --- |
+| 480×270 | 4 KB | +41 MB |
+| 640×360 | 6 KB | +38 MB |
+| 960×540 | 14 KB | +40 MB |
+| 1280×720 | 25 KB | +44 MB |
+| 1920×1080 | 55 KB | +44 MB |
+
+A 480×270 encode costs as much as a 1080p one. The reason is in `jpeg-js/lib/encoder.js`: the exported
+`encode()` does `new JPEGEncoder(quality)` on **every call**, and that constructor runs
+`initHuffmanTbl()` and `initCategoryNumber()`, which build ~32k small arrays in a 65535-slot table
+before a pixel is read. Constructing one encoder and reusing it costs +25 MB once and ~+13 per encode
+after — but the class is not exported, and a worker that lives for one capture has nothing to amortise
+it over anyway.
+
+This corrects a claim the section above makes: `MAX_DIMENSION` does **not** bound `jpeg-js`. It bounds
+the RGBA buffer (8.3 MB at 1080p, 2 MB at 960×540) and nothing else.
+
+### What this changes for the ceiling
+
+The numbers to carry are the peak and the settled step, not the absolutes:
+
+- **Peak: ~+90 MB** above whatever the app is using when a capture starts, for a few hundred ms —
+  ~14 isolate, ~35 decode, ~40 encode. A worker thread shares the process's RSS, so the watchdog sees
+  all of it.
+- **Settled: ~+1 MB** per capture once warm, plus the live stream's ~24 MB arena block on the first
+  open (`malloc-arenas.md`).
+
+`SNAPSHOT_COST_MB` in `lib/camera-device.ts` moved 80 → 115 to match, and `headroomFor` now counts work
+in flight: without that, two cameras asked in the same tick both read the same free memory, both pass,
+and both spend ~90 MB. Four cameras on one dashboard makes that ordinary rather than rare.
+
+**The remaining exposure is the peak, not growth.** An app idling at 125 MB still cannot take a snapshot
+— 125 + 90 is past the forced stop — so the conclusion of the section above stands on a Homey Pro at
+today's idle. What changed is that it is no longer a ratchet: a capture that fits no longer leaves the
+app permanently closer to being killed, and the gate refuses the one that does not.
+
+Two levers remain, in order of size:
+
+1. **The 40 MB encode.** It is a fixed cost in a third-party encoder that allocates per call. A
+   vendored encoder with typed-array tables, or any encoder that separates construction from encoding,
+   would take the peak from ~90 to ~50.
+2. **The baseline**, unchanged from above: the SDK barrel import is now +24 MB rather than +36
+   (`sdk-import-cost.md`), and bundling would take it to ~13.

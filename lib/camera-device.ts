@@ -44,25 +44,31 @@ import {
   PLACEHOLDER_OFFLINE_JPEG,
   PLACEHOLDER_UNAVAILABLE_JPEG,
 } from './placeholder-image.js';
-import { headroomFor, memory } from './memory.js';
+import { headroomFor, memory, reserve } from './memory.js';
 import { isCloud } from './platform.js';
 import { redactUrl } from './rtsp.js';
 import { RtspPublication, type RtspCapability } from './rtsp-video.js';
 import { UnsupportedStreamError, captureStill, type LiveSource } from './snapshot.js';
 
 /**
- * What one snapshot may cost this process, in MB — the figure the headroom gate is measured against.
+ * What one snapshot may cost this process at its PEAK, in MB — what the headroom gate is measured against.
  *
  * Two measured parts, and the first is the surprise. Opening the live P2P stream a capture needs in
  * order to read the stream's profile takes a **~24 MB** glibc arena block that is never returned, and
  * it is charged even when the profile is then refused and nothing is decoded. On top of that a 1080p
- * H.265 capture peaks at about **+57 MB** while it runs. 80 covers both, which is the honest number for
- * "may I start one of these" rather than the smaller one for "how big is the picture".
+ * H.265 capture peaks at about **+90 MB**: ~14 for the worker's isolate, ~35 for the HEVC decoder's
+ * WASM heap, and ~40 for the JPEG encode — `jpeg-js` builds fresh Huffman and bitcode tables on every
+ * call, and that cost is FLAT in the picture's size (measured: 480x270 costs the same as 1080p).
+ *
+ * Nearly all of it comes back: the decode and the encode run in a worker thread, and terminating it
+ * returns the lot. Five captures settle at +1 MB each rather than the +25 the in-process path added
+ * permanently. But the peak is real while it lasts, a worker thread shares the process's RSS, and the
+ * watchdog reads RSS — so this is the number for "may I start one of these", not the settled one.
  *
  * See docs/investigations/malloc-arenas.md and in-process-decoders.md; every figure there is measured
  * rather than estimated.
  */
-const SNAPSHOT_COST_MB = 80;
+const SNAPSHOT_COST_MB = 115;
 
 /**
  * `homey.videos` is not in `homey-apps-sdk-v3-types@0.3.12`, though it exists at runtime — the old
@@ -238,17 +244,22 @@ export class EufyCameraDevice extends EufyDeviceBase {
       throw new Error(this.homey.__('error.action_unavailable'));
     }
 
-    // Memory on open and close, as every media path here does — and this one earns it. Decoding a 1080p
-    // H.265 keyframe in-process was measured peaking around 57 MB of heap-plus-external, transient and
-    // released on close. On a host with a hard limit, that number is the first thing anyone will want
-    // after an unexplained restart.
+    // Held for the whole capture, so a second camera asked in the same tick is told the truth rather
+    // than being offered the same memory twice. Released on every exit path, including the failing ones.
+    const release = reserve(SNAPSHOT_COST_MB);
+
+    // Memory on open and close, as every media path here does — and this one earns it: on a host with a
+    // hard limit, this is the first thing anyone will want after an unexplained restart. Read it as the
+    // MAIN THREAD's share, not the capture's: the decode and the encode happen in a worker with its own
+    // heap, and `rssMb` is the only field here that covers both.
     const before = memory();
     try {
       const still = await captureStill(() => camera.live!());
       const after = memory();
       this.log(
         `snapshot decoded in-process: ${still.width}×${still.height}, ` +
-          `memory ${before.heapMb + before.externalMb} → ${after.heapMb + after.externalMb} MB`,
+          `memory ${before.heapMb + before.externalMb} → ${after.heapMb + after.externalMb} MB` +
+          (after.rssMb === undefined ? '' : ` (rss ${before.rssMb ?? '?'} → ${after.rssMb} MB)`),
       );
       return still.jpeg;
     } catch (err) {
@@ -258,6 +269,8 @@ export class EufyCameraDevice extends EufyDeviceBase {
       this.refused = true;
       this.log(`no snapshot for this camera: ${err.message}`);
       throw new Error(this.homey.__('error.action_unavailable'));
+    } finally {
+      release();
     }
   }
 

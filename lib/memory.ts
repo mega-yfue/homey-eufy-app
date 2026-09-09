@@ -253,6 +253,31 @@ export function memoryUnavailable(): boolean {
 export function resetMemoryProbe(): void {
   rssSource = undefined;
   cgroupSource = undefined;
+  reservedMb = 0;
+}
+
+/** MB promised to work that is in flight and not yet visible in any reading. See {@link reserve}. */
+let reservedMb = 0;
+
+/**
+ * Claim `mb` for work about to start, so a second caller asking {@link headroomFor} is told the truth.
+ *
+ * Without this the gate is blind to concurrency: a snapshot's cost appears in a reading only once it
+ * has been paid, so two devices asked to snapshot in the same tick both see the same free memory, both
+ * pass, and both spend. Four cameras on one dashboard makes that the normal case rather than the rare
+ * one — and the peak is per capture, so four of them is four times the peak.
+ *
+ * The returned release is idempotent, and must be called on every exit path including the failing ones:
+ * a reservation never given back is memory this app believes it has spent forever.
+ */
+export function reserve(mb: number): () => void {
+  reservedMb += mb;
+  let released = false;
+  return () => {
+    if (released) return;
+    released = true;
+    reservedMb -= mb;
+  };
 }
 
 /**
@@ -278,6 +303,10 @@ export function resetMemoryProbe(): void {
  * reports the machine's memory rather than the app's would look roomy and would still be killed. So a
  * `true` here means "no limit this app can see forbids it", never "this is safe" — which is why the
  * caller logs what it decided and on what numbers.
+ *
+ * Concurrency is accounted for through {@link reserve}: a caller that passes this gate and then starts
+ * the work should hold a reservation for it, or the next caller in the same tick is told about memory
+ * that is already spoken for.
  */
 export function headroomFor(needMb: number, reading: Memory = memory()): { ok: boolean; why: string } {
   const { limitMb, containerMb, rssMb, heapMb, externalMb } = reading;
@@ -289,8 +318,10 @@ export function headroomFor(needMb: number, reading: Memory = memory()): { ok: b
       : { ok: false, why: 'this platform reports no memory limit and no usage, so headroom cannot be shown' };
   }
   const used = rssMb ?? containerMb ?? heapMb + externalMb;
-  const free = limitMb - used;
-  return free >= needMb
-    ? { ok: true, why: `${free} MB free of ${limitMb} MB, and ${needMb} MB is needed` }
-    : { ok: false, why: `${free} MB free of ${limitMb} MB, and ${needMb} MB is needed` };
+  // Work already promised is subtracted as though it were spent: it is about to be, and a reading taken
+  // before it lands would otherwise offer the same memory to two callers.
+  const free = limitMb - used - reservedMb;
+  const promised = reservedMb > 0 ? `, ${reservedMb} MB already promised to work in flight` : '';
+  const why = `${free} MB free of ${limitMb} MB${promised}, and ${needMb} MB is needed`;
+  return free >= needMb ? { ok: true, why } : { ok: false, why };
 }
