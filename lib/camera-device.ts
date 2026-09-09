@@ -285,11 +285,16 @@ export class EufyCameraDevice extends EufyDeviceBase {
   /**
    * Register live video, preferring eufy's own RTSP server.
    *
-   * RTSP is the only path, and the shorter one by a long way: Homey's player pulls straight from the
-   * station, so the video never enters this process — no P2P session here, no muxer, no rolling
-   * window of 1080p fragments on a memory-constrained Homey. Where RTSP cannot be registered — a
-   * camera that does not report the publish switch, Homey Cloud (no LAN to reach a station on), or a
-   * camera whose address or path this app cannot confirm — the tile simply has no live video.
+   * RTSP first, and by a long way: Homey's player pulls straight from the station, so the video never
+   * enters this process — no P2P session here, no muxer, no rolling window of 1080p fragments on a
+   * memory-constrained Homey. Where it cannot be registered — a camera that does not report the
+   * publish switch, a station that refuses TCP 554, or an address this app cannot confirm — the local
+   * egress is tried instead, and a camera that gets neither has no live tile.
+   *
+   * **Registering is not streaming, on either path.** What is registered is a URL listener; the
+   * station is asked to publish, or the P2P pull is opened, when a viewer actually opens the tile.
+   * The log lines below say what was OFFERED to Homey, and are silent afterwards — a camera nobody
+   * watches costs nothing and prints nothing.
    *
    * ONCE per device. `connect()` runs again on every re-login and on every `reconnectDevices`, and
    * without this each pass built another video handle and registered another URL listener against the
@@ -303,12 +308,9 @@ export class EufyCameraDevice extends EufyDeviceBase {
       return;
     }
 
-    // Live video is RTSP, and only RTSP: the station serves it and this app stays out of the media
-    // path entirely — no P2P pull, no muxer, no per-viewer peer, nothing held in the app's memory.
-    // A camera whose RTSP cannot be registered simply has no live tile (snapshots are separate).
     if (await this.setupRtspVideo(videos)) return;
     if (await this.setupLocalVideo(videos)) return;
-    this.log('RTSP video could not be registered on this camera; no live video');
+    this.log('neither RTSP nor a local URL could be registered on this camera; no live video');
   }
 
   /**
@@ -323,34 +325,38 @@ export class EufyCameraDevice extends EufyDeviceBase {
    * shared and lossy rather than a buffer. It is also **unverified on a Homey**: whether an app may
    * listen on a port, and whether the frontend will pull from loopback, are both open. Every failure
    * mode logs, and a camera that cannot get this simply keeps the no-live-video it already had.
+   *
+   * Registering costs a loopback socket and nothing else: `publish()` stores the thunk that opens the
+   * camera and hands back a URL, and `lib/live-egress.ts` calls it on the first HTTP request, not
+   * here.
    */
   private async setupLocalVideo(videos: ManagerVideos): Promise<boolean> {
     const camera = this.camera();
     if (!camera?.live) {
-      this.log('no live stream on this camera; no live video');
+      this.log('this camera has no live source; no live video registered');
       return false;
     }
     if (!videos.createVideoOther) {
-      this.log('this Homey offers no non-RTSP video registration; no live video');
+      this.log('this Homey offers no non-RTSP video registration; no live video registered');
       return false;
     }
     if (isCloud(this.homey)) {
       // The stream would have to cross from the customer's LAN into Athom's datacenter to reach the
       // app, which is the same wall the RTSP path meets.
-      this.log('Homey Cloud has no P2P route to the camera; no live video');
+      this.log('Homey Cloud has no P2P route to the camera; no live video registered');
       return false;
     }
     try {
       const egress = (this.homey.app as unknown as { liveEgress?: LiveEgress }).liveEgress;
       if (!egress) {
-        this.log('the app holds no live egress; no live video');
+        this.log('the app holds no live egress; no live video registered');
         return false;
       }
       const url = await egress.publish(() => camera.live!() as Promise<LiveSource>);
       const video = await videos.createVideoOther({ demuxer: 'h264' });
       video.registerVideoUrlListener(async () => ({ url }));
       await this.registerVideo(video);
-      this.log(`live video served locally (${url.replace(/[^/]+$/, '…')})`);
+      this.log(`live video registered on a local URL (${url.replace(/[^/]+$/, '…')}); the P2P pull opens when a viewer does`);
       return true;
     } catch (err) {
       this.error('[live] local video registration failed', err);
