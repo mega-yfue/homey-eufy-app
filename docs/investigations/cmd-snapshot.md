@@ -3,12 +3,20 @@
 **Where the work lands:** [`eufy-sdk`](https://github.com/mega-yfue/eufy-sdk). Nothing in this repo
 changes until the SDK exposes something; this file is here because the context is here.
 
-**Status:** **the command question is closed and negative — but the goal has a different answer.**
+**Status: closed. The command question is negative, and the stored-still alternative is superseded by
+the in-process HEVC decode, which is where the effort goes.** Nothing below is refuted — the station
+does write a per-event still, and the two facts blocking a fetch of it are still just one run away —
+but a decoder-free image was only ever worth having because decoding was expensive, and that is the
+problem HEVC is being taken back to. A second path to the same picture is not worth carrying while
+the first is live; reopen this if that changes.
+
+The findings stay because the wire facts are durable and were expensive to get: what 1028, 6247 and
+6249 do, how a result code reads, and how the two attribution traps below were sprung.
+
 1028 and `6247` are refused outright; `6249` is known to the station and produces nothing observable
 anywhere. No command here makes a camera take a picture. **The station does already store one,
 though:** it writes a per-event still to a path, and `requestImage` (1308) returns it as plain JPEG —
-decoder-free, no live pull, no arena block. See *What it proves anyway*. That is the thing worth
-building. 1028 is answered `-108` in every
+decoder-free, no live pull, no arena block. See *What it proves anyway*. 1028 is answered `-108` in every
 configuration reachable from this SDK, and the reason turned up in the app rather than on the wire — its
 own command enum has no 1028 in it. The same enum names 6249, and the station **knows it** — `result 0`
 in tens of milliseconds, against `-108` seconds later for every id it does not know. But no file
@@ -379,6 +387,28 @@ recent as the last event, not as recent as now.
 are all cheap and answerable from the tables: does a row exist per camera or only per *event* (a
 camera that never triggers has no still), how far back does the table go, and how large are the JPEGs.
 
+**Superseded (2026-09-09), and not attempted.** The effort goes to the in-process HEVC decode instead.
+What follows is what a later attempt would have to answer first, kept so reopening this costs nothing.
+
+The implementation would be a typed SDK operation — query the table, take the newest row for the
+channel, fetch its path, hand back the bytes — and two of its four steps rest on facts nothing in the
+SDK holds:
+
+1. **The `history_record_info` row schema is unknown here.** The SDK names the table and nothing
+   else: no row type, no field carrying the path. `cover_path` exists in the push types, which is a
+   different payload. Picking a field name would be guessing a protocol fact, which is the one thing
+   the SDK's rules forbid outright.
+2. **1308 has never been observed returning bytes.** `requestImage`'s own JSDoc still says the send
+   path needs live-device validation, and this brief lists "how large are the JPEGs" as open — so the
+   headline above rests on a path *appearing in a row*, not on an image arriving. The `image` event
+   that would carry it is implemented and unexercised.
+
+Both would be answered by one observation-only run against a real station, and neither can be
+answered from a checkout. An adapter derived from a guessed row schema would fail on the first device
+and look like a device fault rather than an invention, so nothing is written ahead of that run. The
+`commandResult` fix above is what would make it readable, and it was written anyway — it is not
+specific to this path.
+
 ### What is left, and what it is worth
 
 One shot remains on the *command* question, and it is optional:
@@ -405,9 +435,14 @@ charged by opening a live stream (`malloc-arenas.md`), the decoder floor, and th
 
 ### Two things worth keeping, neither about 1028
 
-- **A 1700 reply carries its result exactly as a 1350 one does, and `P2PSession` emits `commandResult`
-  for 1350 only.** So every control write over 1700 gets an answer this SDK discards. That is a real
-  gap and it is why three clean rejections read as silence for two runs.
+- **A 1700 reply carries its result exactly as a 1350 one does, and `P2PSession` emitted
+  `commandResult` for 1350 only.** So every control write over 1700 got an answer the SDK decoded and
+  dropped, which is why three clean rejections read as silence for two runs. **Fix written, in review
+  as [eufy-sdk#130](https://github.com/mega-yfue/eufy-sdk/pull/130)** — both wrappers surface the
+  result there, and the body must be exactly four bytes, since a frame the decrypt could not open is
+  otherwise read as a code the station never sent. That is the prerequisite for validating 1308
+  below: without it a `requestImage` the station refuses is indistinguishable from one it never
+  answered.
 - **`-108` and `0` are now known points on that scale**, alongside the documented `-104`. Any future
   reverser of a new command id gets them for free.
 

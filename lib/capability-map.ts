@@ -713,11 +713,8 @@ export const STANDARD: Readonly<Record<string, StandardEntry>> = {
   'vacuum_clean.rssi': { id: 'measure_signal_strength' },
 
   // --- detection ---------------------------------------------------------
-  // `person_detection.personDetected` used to map here, and it never worked: the SDK is explicit that
-  // the device "does not actually hold [it] as state — it announces a person as a push event", and
-  // param 1016 is a `guessed` placeholder "kept so the flag has a home if a param turns out to mirror
-  // it". So the one detection sensor this app had was fed by an id no device has been seen to report.
-  // The events own `alarm_motion` now — see lib/detection.ts.
+  // `person_detection` contributes no state property: the device announces a person as a push event,
+  // and the events own `alarm_motion` and `eufy_detect_person` — see lib/detection.ts.
   'contact.contact': { id: 'alarm_contact' },
   'leak.leakDetected': { id: 'alarm_water' },
   'smoke.smokeDetected': { id: 'alarm_smoke' },

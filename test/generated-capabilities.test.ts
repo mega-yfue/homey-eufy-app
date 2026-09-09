@@ -44,6 +44,23 @@ test('generated capabilities exist', () => {
   assert.ok(files.length > 0);
 });
 
+test('a retired id keeps its definition, so a device carrying one can shed it', () => {
+  // Homey validates a device's WHOLE capability array on every add and every remove, so an id the app
+  // no longer defines fails all of them — including the removeCapability that would clear it. The
+  // withheld pass keeps a definition alive while its property exists; RETIRED keeps one alive after
+  // the SDK drops the property, which is the same trap by a different route. These five were shipped
+  // and are no longer declared anywhere, so nothing but that table can produce them.
+  for (const id of [
+    'eufy_person_detection_persondetected',
+    'eufy_person_detection_persondetection',
+    'eufy_storage_sdcard',
+    'eufy_storage_storagefree',
+    'eufy_storage_storagetotal',
+  ]) {
+    assert.ok(defs[id], `${id} was shipped and must keep its definition — see RETIRED in tools/gen-capabilities.ts`);
+  }
+});
+
 test('no generated capability duplicates a standard mapping', () => {
   const standardIds = new Set(Object.values(STANDARD).map((s) => s.id));
   for (const id of Object.keys(defs)) {

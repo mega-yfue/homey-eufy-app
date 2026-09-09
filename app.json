@@ -9649,6 +9649,26 @@
       "uiComponent": null,
       "insights": true
     },
+    "eufy_person_detection_persondetected": {
+      "type": "boolean",
+      "title": {
+        "en": "Person Detected"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true
+    },
+    "eufy_person_detection_persondetection": {
+      "type": "boolean",
+      "title": {
+        "en": "Person Detection"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true
+    },
     "eufy_ptz_panangle": {
       "type": "number",
       "title": {
@@ -9904,6 +9924,42 @@
       "setable": false,
       "uiComponent": "sensor",
       "insights": true
+    },
+    "eufy_storage_sdcard": {
+      "type": "number",
+      "title": {
+        "en": "SD Card"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true
+    },
+    "eufy_storage_storagefree": {
+      "type": "number",
+      "title": {
+        "en": "Storage Free"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "units": {
+        "en": "MB"
+      }
+    },
+    "eufy_storage_storagetotal": {
+      "type": "number",
+      "title": {
+        "en": "Storage Total"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "units": {
+        "en": "MB"
+      }
     },
     "eufy_suction_boostiq": {
       "type": "boolean",
