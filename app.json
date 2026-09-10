@@ -287,12 +287,12 @@
         ]
       },
       {
-        "id": "eufy_camera_camera_videoquality_became",
+        "id": "eufy_camera_camera_notificationstyle_became",
         "title": {
-          "en": "Video Quality changed"
+          "en": "Notification Style changed"
         },
         "titleFormatted": {
-          "en": "Video Quality became [[value]]"
+          "en": "Notification Style became [[value]]"
         },
         "args": [
           {
@@ -304,7 +304,50 @@
             "name": "value",
             "type": "dropdown",
             "title": {
-              "en": "Video Quality"
+              "en": "Notification Style"
+            },
+            "values": [
+              {
+                "id": "1",
+                "label": {
+                  "en": "Text Only"
+                }
+              },
+              {
+                "id": "2",
+                "label": {
+                  "en": "Included Thumbnail"
+                }
+              },
+              {
+                "id": "3",
+                "label": {
+                  "en": "Text First, Then Thumbnail"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "eufy_camera_camera_recordingquality_became",
+        "title": {
+          "en": "Recording Quality changed"
+        },
+        "titleFormatted": {
+          "en": "Recording Quality became [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=camera"
+          },
+          {
+            "name": "value",
+            "type": "dropdown",
+            "title": {
+              "en": "Recording Quality"
             },
             "values": [
               {
@@ -323,6 +366,92 @@
                 "id": "3",
                 "label": {
                   "en": "3"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "eufy_camera_camera_sounddetectiontype_became",
+        "title": {
+          "en": "Sound Detection Type changed"
+        },
+        "titleFormatted": {
+          "en": "Sound Detection Type became [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=camera"
+          },
+          {
+            "name": "value",
+            "type": "dropdown",
+            "title": {
+              "en": "Sound Detection Type"
+            },
+            "values": [
+              {
+                "id": "1",
+                "label": {
+                  "en": "Crying"
+                }
+              },
+              {
+                "id": "2",
+                "label": {
+                  "en": "All Sound"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "eufy_camera_camera_streamingquality_became",
+        "title": {
+          "en": "Streaming Quality changed"
+        },
+        "titleFormatted": {
+          "en": "Streaming Quality became [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=camera"
+          },
+          {
+            "name": "value",
+            "type": "dropdown",
+            "title": {
+              "en": "Streaming Quality"
+            },
+            "values": [
+              {
+                "id": "0",
+                "label": {
+                  "en": "Auto"
+                }
+              },
+              {
+                "id": "1",
+                "label": {
+                  "en": "HD (720P)"
+                }
+              },
+              {
+                "id": "2",
+                "label": {
+                  "en": "Full HD (1080P)"
+                }
+              },
+              {
+                "id": "3",
+                "label": {
+                  "en": "Max"
                 }
               }
             ]
@@ -831,12 +960,12 @@
         ]
       },
       {
-        "id": "eufy_doorbell_camera_videoquality_became",
+        "id": "eufy_doorbell_camera_notificationstyle_became",
         "title": {
-          "en": "Video Quality changed"
+          "en": "Notification Style changed"
         },
         "titleFormatted": {
-          "en": "Video Quality became [[value]]"
+          "en": "Notification Style became [[value]]"
         },
         "args": [
           {
@@ -848,7 +977,50 @@
             "name": "value",
             "type": "dropdown",
             "title": {
-              "en": "Video Quality"
+              "en": "Notification Style"
+            },
+            "values": [
+              {
+                "id": "1",
+                "label": {
+                  "en": "Text Only"
+                }
+              },
+              {
+                "id": "2",
+                "label": {
+                  "en": "Included Thumbnail"
+                }
+              },
+              {
+                "id": "3",
+                "label": {
+                  "en": "Text First, Then Thumbnail"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "eufy_doorbell_camera_recordingquality_became",
+        "title": {
+          "en": "Recording Quality changed"
+        },
+        "titleFormatted": {
+          "en": "Recording Quality became [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=doorbell"
+          },
+          {
+            "name": "value",
+            "type": "dropdown",
+            "title": {
+              "en": "Recording Quality"
             },
             "values": [
               {
@@ -867,6 +1039,92 @@
                 "id": "3",
                 "label": {
                   "en": "3"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "eufy_doorbell_camera_sounddetectiontype_became",
+        "title": {
+          "en": "Sound Detection Type changed"
+        },
+        "titleFormatted": {
+          "en": "Sound Detection Type became [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=doorbell"
+          },
+          {
+            "name": "value",
+            "type": "dropdown",
+            "title": {
+              "en": "Sound Detection Type"
+            },
+            "values": [
+              {
+                "id": "1",
+                "label": {
+                  "en": "Crying"
+                }
+              },
+              {
+                "id": "2",
+                "label": {
+                  "en": "All Sound"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "eufy_doorbell_camera_streamingquality_became",
+        "title": {
+          "en": "Streaming Quality changed"
+        },
+        "titleFormatted": {
+          "en": "Streaming Quality became [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=doorbell"
+          },
+          {
+            "name": "value",
+            "type": "dropdown",
+            "title": {
+              "en": "Streaming Quality"
+            },
+            "values": [
+              {
+                "id": "0",
+                "label": {
+                  "en": "Auto"
+                }
+              },
+              {
+                "id": "1",
+                "label": {
+                  "en": "HD (720P)"
+                }
+              },
+              {
+                "id": "2",
+                "label": {
+                  "en": "Full HD (1080P)"
+                }
+              },
+              {
+                "id": "3",
+                "label": {
+                  "en": "Max"
                 }
               }
             ]
@@ -995,6 +1253,55 @@
                 "id": "9",
                 "label": {
                   "en": "Presto"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "eufy_doorbell_doorbell_videoquality_became",
+        "title": {
+          "en": "Video Quality changed"
+        },
+        "titleFormatted": {
+          "en": "Video Quality became [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=doorbell"
+          },
+          {
+            "name": "value",
+            "type": "dropdown",
+            "title": {
+              "en": "Video Quality"
+            },
+            "values": [
+              {
+                "id": "0",
+                "label": {
+                  "en": "Auto"
+                }
+              },
+              {
+                "id": "1",
+                "label": {
+                  "en": "Low"
+                }
+              },
+              {
+                "id": "2",
+                "label": {
+                  "en": "Medium"
+                }
+              },
+              {
+                "id": "3",
+                "label": {
+                  "en": "High"
                 }
               }
             ]
@@ -2654,25 +2961,12 @@
         ]
       },
       {
-        "id": "eufy_camera_camera_statusled_is",
+        "id": "eufy_camera_camera_notificationstyle_equals",
         "title": {
-          "en": "Status LED is !{{on|off}}"
-        },
-        "args": [
-          {
-            "type": "device",
-            "name": "device",
-            "filter": "driver_id=camera"
-          }
-        ]
-      },
-      {
-        "id": "eufy_camera_camera_videoquality_equals",
-        "title": {
-          "en": "Video Quality !{{is|is not}}"
+          "en": "Notification Style !{{is|is not}}"
         },
         "titleFormatted": {
-          "en": "Video Quality !{{is|is not}} [[value]]"
+          "en": "Notification Style !{{is|is not}} [[value]]"
         },
         "args": [
           {
@@ -2684,7 +2978,50 @@
             "name": "value",
             "type": "dropdown",
             "title": {
-              "en": "Video Quality"
+              "en": "Notification Style"
+            },
+            "values": [
+              {
+                "id": "1",
+                "label": {
+                  "en": "Text Only"
+                }
+              },
+              {
+                "id": "2",
+                "label": {
+                  "en": "Included Thumbnail"
+                }
+              },
+              {
+                "id": "3",
+                "label": {
+                  "en": "Text First, Then Thumbnail"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "eufy_camera_camera_recordingquality_equals",
+        "title": {
+          "en": "Recording Quality !{{is|is not}}"
+        },
+        "titleFormatted": {
+          "en": "Recording Quality !{{is|is not}} [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=camera"
+          },
+          {
+            "name": "value",
+            "type": "dropdown",
+            "title": {
+              "en": "Recording Quality"
             },
             "values": [
               {
@@ -2703,6 +3040,118 @@
                 "id": "3",
                 "label": {
                   "en": "3"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "eufy_camera_camera_sounddetection_is",
+        "title": {
+          "en": "Sound Detection is !{{on|off}}"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=camera"
+          }
+        ]
+      },
+      {
+        "id": "eufy_camera_camera_sounddetectiontype_equals",
+        "title": {
+          "en": "Sound Detection Type !{{is|is not}}"
+        },
+        "titleFormatted": {
+          "en": "Sound Detection Type !{{is|is not}} [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=camera"
+          },
+          {
+            "name": "value",
+            "type": "dropdown",
+            "title": {
+              "en": "Sound Detection Type"
+            },
+            "values": [
+              {
+                "id": "1",
+                "label": {
+                  "en": "Crying"
+                }
+              },
+              {
+                "id": "2",
+                "label": {
+                  "en": "All Sound"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "eufy_camera_camera_statusled_is",
+        "title": {
+          "en": "Status LED is !{{on|off}}"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=camera"
+          }
+        ]
+      },
+      {
+        "id": "eufy_camera_camera_streamingquality_equals",
+        "title": {
+          "en": "Streaming Quality !{{is|is not}}"
+        },
+        "titleFormatted": {
+          "en": "Streaming Quality !{{is|is not}} [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=camera"
+          },
+          {
+            "name": "value",
+            "type": "dropdown",
+            "title": {
+              "en": "Streaming Quality"
+            },
+            "values": [
+              {
+                "id": "0",
+                "label": {
+                  "en": "Auto"
+                }
+              },
+              {
+                "id": "1",
+                "label": {
+                  "en": "HD (720P)"
+                }
+              },
+              {
+                "id": "2",
+                "label": {
+                  "en": "Full HD (1080P)"
+                }
+              },
+              {
+                "id": "3",
+                "label": {
+                  "en": "Max"
                 }
               }
             ]
@@ -3129,25 +3578,12 @@
         ]
       },
       {
-        "id": "eufy_doorbell_camera_statusled_is",
+        "id": "eufy_doorbell_camera_notificationstyle_equals",
         "title": {
-          "en": "Status LED is !{{on|off}}"
-        },
-        "args": [
-          {
-            "type": "device",
-            "name": "device",
-            "filter": "driver_id=doorbell"
-          }
-        ]
-      },
-      {
-        "id": "eufy_doorbell_camera_videoquality_equals",
-        "title": {
-          "en": "Video Quality !{{is|is not}}"
+          "en": "Notification Style !{{is|is not}}"
         },
         "titleFormatted": {
-          "en": "Video Quality !{{is|is not}} [[value]]"
+          "en": "Notification Style !{{is|is not}} [[value]]"
         },
         "args": [
           {
@@ -3159,7 +3595,50 @@
             "name": "value",
             "type": "dropdown",
             "title": {
-              "en": "Video Quality"
+              "en": "Notification Style"
+            },
+            "values": [
+              {
+                "id": "1",
+                "label": {
+                  "en": "Text Only"
+                }
+              },
+              {
+                "id": "2",
+                "label": {
+                  "en": "Included Thumbnail"
+                }
+              },
+              {
+                "id": "3",
+                "label": {
+                  "en": "Text First, Then Thumbnail"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "eufy_doorbell_camera_recordingquality_equals",
+        "title": {
+          "en": "Recording Quality !{{is|is not}}"
+        },
+        "titleFormatted": {
+          "en": "Recording Quality !{{is|is not}} [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=doorbell"
+          },
+          {
+            "name": "value",
+            "type": "dropdown",
+            "title": {
+              "en": "Recording Quality"
             },
             "values": [
               {
@@ -3178,6 +3657,118 @@
                 "id": "3",
                 "label": {
                   "en": "3"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "eufy_doorbell_camera_sounddetection_is",
+        "title": {
+          "en": "Sound Detection is !{{on|off}}"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=doorbell"
+          }
+        ]
+      },
+      {
+        "id": "eufy_doorbell_camera_sounddetectiontype_equals",
+        "title": {
+          "en": "Sound Detection Type !{{is|is not}}"
+        },
+        "titleFormatted": {
+          "en": "Sound Detection Type !{{is|is not}} [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=doorbell"
+          },
+          {
+            "name": "value",
+            "type": "dropdown",
+            "title": {
+              "en": "Sound Detection Type"
+            },
+            "values": [
+              {
+                "id": "1",
+                "label": {
+                  "en": "Crying"
+                }
+              },
+              {
+                "id": "2",
+                "label": {
+                  "en": "All Sound"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "eufy_doorbell_camera_statusled_is",
+        "title": {
+          "en": "Status LED is !{{on|off}}"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=doorbell"
+          }
+        ]
+      },
+      {
+        "id": "eufy_doorbell_camera_streamingquality_equals",
+        "title": {
+          "en": "Streaming Quality !{{is|is not}}"
+        },
+        "titleFormatted": {
+          "en": "Streaming Quality !{{is|is not}} [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=doorbell"
+          },
+          {
+            "name": "value",
+            "type": "dropdown",
+            "title": {
+              "en": "Streaming Quality"
+            },
+            "values": [
+              {
+                "id": "0",
+                "label": {
+                  "en": "Auto"
+                }
+              },
+              {
+                "id": "1",
+                "label": {
+                  "en": "HD (720P)"
+                }
+              },
+              {
+                "id": "2",
+                "label": {
+                  "en": "Full HD (1080P)"
+                }
+              },
+              {
+                "id": "3",
+                "label": {
+                  "en": "Max"
                 }
               }
             ]
@@ -3322,6 +3913,55 @@
             "type": "device",
             "name": "device",
             "filter": "driver_id=doorbell"
+          }
+        ]
+      },
+      {
+        "id": "eufy_doorbell_doorbell_videoquality_equals",
+        "title": {
+          "en": "Video Quality !{{is|is not}}"
+        },
+        "titleFormatted": {
+          "en": "Video Quality !{{is|is not}} [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=doorbell"
+          },
+          {
+            "name": "value",
+            "type": "dropdown",
+            "title": {
+              "en": "Video Quality"
+            },
+            "values": [
+              {
+                "id": "0",
+                "label": {
+                  "en": "Auto"
+                }
+              },
+              {
+                "id": "1",
+                "label": {
+                  "en": "Low"
+                }
+              },
+              {
+                "id": "2",
+                "label": {
+                  "en": "Medium"
+                }
+              },
+              {
+                "id": "3",
+                "label": {
+                  "en": "High"
+                }
+              }
+            ]
           }
         ]
       },
@@ -5033,12 +5673,98 @@
         ]
       },
       {
-        "id": "eufy_camera_camera_statusled_set",
+        "id": "eufy_camera_camera_notificationstyle_set_value",
         "title": {
-          "en": "Turn Status LED on or off"
+          "en": "Set Notification Style"
         },
         "titleFormatted": {
-          "en": "Turn Status LED [[state]]"
+          "en": "Set Notification Style to [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=camera"
+          },
+          {
+            "name": "value",
+            "type": "dropdown",
+            "title": {
+              "en": "Notification Style"
+            },
+            "values": [
+              {
+                "id": "1",
+                "label": {
+                  "en": "Text Only"
+                }
+              },
+              {
+                "id": "2",
+                "label": {
+                  "en": "Included Thumbnail"
+                }
+              },
+              {
+                "id": "3",
+                "label": {
+                  "en": "Text First, Then Thumbnail"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "eufy_camera_camera_recordingquality_set_value",
+        "title": {
+          "en": "Set Recording Quality"
+        },
+        "titleFormatted": {
+          "en": "Set Recording Quality to [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=camera"
+          },
+          {
+            "name": "value",
+            "type": "dropdown",
+            "title": {
+              "en": "Recording Quality"
+            },
+            "values": [
+              {
+                "id": "1",
+                "label": {
+                  "en": "1"
+                }
+              },
+              {
+                "id": "2",
+                "label": {
+                  "en": "2"
+                }
+              },
+              {
+                "id": "3",
+                "label": {
+                  "en": "3"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "eufy_camera_camera_sounddetection_set",
+        "title": {
+          "en": "Turn Sound Detection on or off"
+        },
+        "titleFormatted": {
+          "en": "Turn Sound Detection [[state]]"
         },
         "args": [
           {
@@ -5070,12 +5796,35 @@
         ]
       },
       {
-        "id": "eufy_camera_camera_videoquality_set_value",
+        "id": "eufy_camera_camera_sounddetectionsensitivity_set_value",
         "title": {
-          "en": "Set Video Quality"
+          "en": "Set Sound Detection Sensitivity"
         },
         "titleFormatted": {
-          "en": "Set Video Quality to [[value]]"
+          "en": "Set Sound Detection Sensitivity to [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=camera"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Sound Detection Sensitivity"
+            }
+          }
+        ]
+      },
+      {
+        "id": "eufy_camera_camera_sounddetectiontype_set_value",
+        "title": {
+          "en": "Set Sound Detection Type"
+        },
+        "titleFormatted": {
+          "en": "Set Sound Detection Type to [[value]]"
         },
         "args": [
           {
@@ -5087,25 +5836,56 @@
             "name": "value",
             "type": "dropdown",
             "title": {
-              "en": "Video Quality"
+              "en": "Sound Detection Type"
             },
             "values": [
               {
                 "id": "1",
                 "label": {
-                  "en": "1"
+                  "en": "Crying"
                 }
               },
               {
                 "id": "2",
                 "label": {
-                  "en": "2"
+                  "en": "All Sound"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "eufy_camera_camera_statusled_set",
+        "title": {
+          "en": "Turn Status LED on or off"
+        },
+        "titleFormatted": {
+          "en": "Turn Status LED [[state]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=camera"
+          },
+          {
+            "name": "state",
+            "type": "dropdown",
+            "title": {
+              "en": "State"
+            },
+            "values": [
+              {
+                "id": "on",
+                "label": {
+                  "en": "On"
                 }
               },
               {
-                "id": "3",
+                "id": "off",
                 "label": {
-                  "en": "3"
+                  "en": "Off"
                 }
               }
             ]
@@ -5918,12 +6698,98 @@
         ]
       },
       {
-        "id": "eufy_doorbell_camera_statusled_set",
+        "id": "eufy_doorbell_camera_notificationstyle_set_value",
         "title": {
-          "en": "Turn Status LED on or off"
+          "en": "Set Notification Style"
         },
         "titleFormatted": {
-          "en": "Turn Status LED [[state]]"
+          "en": "Set Notification Style to [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=doorbell"
+          },
+          {
+            "name": "value",
+            "type": "dropdown",
+            "title": {
+              "en": "Notification Style"
+            },
+            "values": [
+              {
+                "id": "1",
+                "label": {
+                  "en": "Text Only"
+                }
+              },
+              {
+                "id": "2",
+                "label": {
+                  "en": "Included Thumbnail"
+                }
+              },
+              {
+                "id": "3",
+                "label": {
+                  "en": "Text First, Then Thumbnail"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "eufy_doorbell_camera_recordingquality_set_value",
+        "title": {
+          "en": "Set Recording Quality"
+        },
+        "titleFormatted": {
+          "en": "Set Recording Quality to [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=doorbell"
+          },
+          {
+            "name": "value",
+            "type": "dropdown",
+            "title": {
+              "en": "Recording Quality"
+            },
+            "values": [
+              {
+                "id": "1",
+                "label": {
+                  "en": "1"
+                }
+              },
+              {
+                "id": "2",
+                "label": {
+                  "en": "2"
+                }
+              },
+              {
+                "id": "3",
+                "label": {
+                  "en": "3"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "eufy_doorbell_camera_sounddetection_set",
+        "title": {
+          "en": "Turn Sound Detection on or off"
+        },
+        "titleFormatted": {
+          "en": "Turn Sound Detection [[state]]"
         },
         "args": [
           {
@@ -5955,12 +6821,35 @@
         ]
       },
       {
-        "id": "eufy_doorbell_camera_videoquality_set_value",
+        "id": "eufy_doorbell_camera_sounddetectionsensitivity_set_value",
         "title": {
-          "en": "Set Video Quality"
+          "en": "Set Sound Detection Sensitivity"
         },
         "titleFormatted": {
-          "en": "Set Video Quality to [[value]]"
+          "en": "Set Sound Detection Sensitivity to [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=doorbell"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Sound Detection Sensitivity"
+            }
+          }
+        ]
+      },
+      {
+        "id": "eufy_doorbell_camera_sounddetectiontype_set_value",
+        "title": {
+          "en": "Set Sound Detection Type"
+        },
+        "titleFormatted": {
+          "en": "Set Sound Detection Type to [[value]]"
         },
         "args": [
           {
@@ -5972,25 +6861,56 @@
             "name": "value",
             "type": "dropdown",
             "title": {
-              "en": "Video Quality"
+              "en": "Sound Detection Type"
             },
             "values": [
               {
                 "id": "1",
                 "label": {
-                  "en": "1"
+                  "en": "Crying"
                 }
               },
               {
                 "id": "2",
                 "label": {
-                  "en": "2"
+                  "en": "All Sound"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "eufy_doorbell_camera_statusled_set",
+        "title": {
+          "en": "Turn Status LED on or off"
+        },
+        "titleFormatted": {
+          "en": "Turn Status LED [[state]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=doorbell"
+          },
+          {
+            "name": "state",
+            "type": "dropdown",
+            "title": {
+              "en": "State"
+            },
+            "values": [
+              {
+                "id": "on",
+                "label": {
+                  "en": "On"
                 }
               },
               {
-                "id": "3",
+                "id": "off",
                 "label": {
-                  "en": "3"
+                  "en": "Off"
                 }
               }
             ]
@@ -9097,6 +10017,36 @@
         }
       ]
     },
+    "eufy_camera_notificationstyle": {
+      "type": "enum",
+      "title": {
+        "en": "Notification Style"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "picker",
+      "insights": false,
+      "values": [
+        {
+          "id": "1",
+          "title": {
+            "en": "Text Only"
+          }
+        },
+        {
+          "id": "2",
+          "title": {
+            "en": "Included Thumbnail"
+          }
+        },
+        {
+          "id": "3",
+          "title": {
+            "en": "Text First, Then Thumbnail"
+          }
+        }
+      ]
+    },
     "eufy_camera_privacy": {
       "type": "boolean",
       "title": {
@@ -9107,6 +10057,60 @@
       "uiComponent": "button",
       "insights": false
     },
+    "eufy_camera_recordingquality": {
+      "type": "string",
+      "title": {
+        "en": "Recording Quality"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "sensor",
+      "insights": false
+    },
+    "eufy_camera_sounddetection": {
+      "type": "boolean",
+      "title": {
+        "en": "Sound Detection"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "button",
+      "insights": true
+    },
+    "eufy_camera_sounddetectionsensitivity": {
+      "type": "number",
+      "title": {
+        "en": "Sound Detection Sensitivity"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "slider",
+      "insights": true
+    },
+    "eufy_camera_sounddetectiontype": {
+      "type": "enum",
+      "title": {
+        "en": "Sound Detection Type"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "picker",
+      "insights": false,
+      "values": [
+        {
+          "id": "1",
+          "title": {
+            "en": "Crying"
+          }
+        },
+        {
+          "id": "2",
+          "title": {
+            "en": "All Sound"
+          }
+        }
+      ]
+    },
     "eufy_camera_statusled": {
       "type": "boolean",
       "title": {
@@ -9116,6 +10120,42 @@
       "setable": true,
       "uiComponent": "button",
       "insights": true
+    },
+    "eufy_camera_streamingquality": {
+      "type": "enum",
+      "title": {
+        "en": "Streaming Quality"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": false,
+      "values": [
+        {
+          "id": "0",
+          "title": {
+            "en": "Auto"
+          }
+        },
+        {
+          "id": "1",
+          "title": {
+            "en": "HD (720P)"
+          }
+        },
+        {
+          "id": "2",
+          "title": {
+            "en": "Full HD (1080P)"
+          }
+        },
+        {
+          "id": "3",
+          "title": {
+            "en": "Max"
+          }
+        }
+      ]
     },
     "eufy_camera_videoquality": {
       "type": "string",
@@ -9427,6 +10467,16 @@
       "max": 100,
       "step": 1
     },
+    "eufy_doorbell_highcompressionencoding": {
+      "type": "boolean",
+      "title": {
+        "en": "High Compression Encoding"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true
+    },
     "eufy_doorbell_mechanicalchimeswitch": {
       "type": "boolean",
       "title": {
@@ -9462,6 +10512,42 @@
       "min": 0,
       "max": 100,
       "step": 1
+    },
+    "eufy_doorbell_videoquality": {
+      "type": "enum",
+      "title": {
+        "en": "Video Quality"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": false,
+      "values": [
+        {
+          "id": "0",
+          "title": {
+            "en": "Auto"
+          }
+        },
+        {
+          "id": "1",
+          "title": {
+            "en": "Low"
+          }
+        },
+        {
+          "id": "2",
+          "title": {
+            "en": "Medium"
+          }
+        },
+        {
+          "id": "3",
+          "title": {
+            "en": "High"
+          }
+        }
+      ]
     },
     "eufy_doorbell_wdrswitch": {
       "type": "boolean",
@@ -9688,8 +10774,8 @@
         "en": "Rotation Speed"
       },
       "getable": true,
-      "setable": false,
-      "uiComponent": "sensor",
+      "setable": true,
+      "uiComponent": "slider",
       "insights": true
     },
     "eufy_ptz_tiltangle": {

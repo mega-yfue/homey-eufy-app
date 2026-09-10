@@ -193,6 +193,37 @@ for (const [capability, module] of Object.entries(CAPABILITY_MODULES)) {
  * moving again.
  */
 const RETIRED: Record<string, CapabilityDefinition> = {
+  // eufy-sdk #136: `camera.videoQuality` was one property standing for two different settings on two
+  // different wires. It is now `streamingQuality` (the live view) and `recordingQuality` (what gets
+  // stored), so the id that conflated them has no property left behind it.
+  eufy_camera_videoquality: {
+    type: 'string',
+    title: { en: 'Video Quality' },
+    getable: true,
+    setable: true,
+    uiComponent: 'sensor',
+    insights: false,
+  },
+  // eufy-sdk #139: 1017 and 1019 are not a pan and a tilt reading — the corrected `ptz` table drops
+  // both. (`rotationSpeed` survives that commit: it moved to 6015, so it is still generated.)
+  eufy_ptz_panangle: {
+    type: 'number',
+    title: { en: 'Pan Angle' },
+    getable: true,
+    setable: false,
+    uiComponent: 'sensor',
+    insights: true,
+    units: { en: '°' },
+  },
+  eufy_ptz_tiltangle: {
+    type: 'number',
+    title: { en: 'Tilt Angle' },
+    getable: true,
+    setable: false,
+    uiComponent: 'sensor',
+    insights: true,
+    units: { en: '°' },
+  },
   // eufy-sdk #123: `person_detection` declares no state properties. A person arrives as a push event,
   // and the events own `alarm_motion` and `eufy_detect_person` — see lib/detection.ts.
   eufy_person_detection_persondetected: {

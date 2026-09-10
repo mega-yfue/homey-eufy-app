@@ -155,19 +155,57 @@
       ]
     },
     {
-      "id": "eufy_camera_camera_videoquality_became",
+      "id": "eufy_camera_camera_notificationstyle_became",
       "title": {
-        "en": "Video Quality changed"
+        "en": "Notification Style changed"
       },
       "titleFormatted": {
-        "en": "Video Quality became [[value]]"
+        "en": "Notification Style became [[value]]"
       },
       "args": [
         {
           "name": "value",
           "type": "dropdown",
           "title": {
-            "en": "Video Quality"
+            "en": "Notification Style"
+          },
+          "values": [
+            {
+              "id": "1",
+              "label": {
+                "en": "Text Only"
+              }
+            },
+            {
+              "id": "2",
+              "label": {
+                "en": "Included Thumbnail"
+              }
+            },
+            {
+              "id": "3",
+              "label": {
+                "en": "Text First, Then Thumbnail"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_camera_camera_recordingquality_became",
+      "title": {
+        "en": "Recording Quality changed"
+      },
+      "titleFormatted": {
+        "en": "Recording Quality became [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Recording Quality"
           },
           "values": [
             {
@@ -186,6 +224,82 @@
               "id": "3",
               "label": {
                 "en": "3"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_camera_camera_sounddetectiontype_became",
+      "title": {
+        "en": "Sound Detection Type changed"
+      },
+      "titleFormatted": {
+        "en": "Sound Detection Type became [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Sound Detection Type"
+          },
+          "values": [
+            {
+              "id": "1",
+              "label": {
+                "en": "Crying"
+              }
+            },
+            {
+              "id": "2",
+              "label": {
+                "en": "All Sound"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_camera_camera_streamingquality_became",
+      "title": {
+        "en": "Streaming Quality changed"
+      },
+      "titleFormatted": {
+        "en": "Streaming Quality became [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Streaming Quality"
+          },
+          "values": [
+            {
+              "id": "0",
+              "label": {
+                "en": "Auto"
+              }
+            },
+            {
+              "id": "1",
+              "label": {
+                "en": "HD (720P)"
+              }
+            },
+            {
+              "id": "2",
+              "label": {
+                "en": "Full HD (1080P)"
+              }
+            },
+            {
+              "id": "3",
+              "label": {
+                "en": "Max"
               }
             }
           ]
@@ -473,25 +587,57 @@
       ]
     },
     {
-      "id": "eufy_camera_camera_statusled_is",
+      "id": "eufy_camera_camera_notificationstyle_equals",
       "title": {
-        "en": "Status LED is !{{on|off}}"
-      }
-    },
-    {
-      "id": "eufy_camera_camera_videoquality_equals",
-      "title": {
-        "en": "Video Quality !{{is|is not}}"
+        "en": "Notification Style !{{is|is not}}"
       },
       "titleFormatted": {
-        "en": "Video Quality !{{is|is not}} [[value]]"
+        "en": "Notification Style !{{is|is not}} [[value]]"
       },
       "args": [
         {
           "name": "value",
           "type": "dropdown",
           "title": {
-            "en": "Video Quality"
+            "en": "Notification Style"
+          },
+          "values": [
+            {
+              "id": "1",
+              "label": {
+                "en": "Text Only"
+              }
+            },
+            {
+              "id": "2",
+              "label": {
+                "en": "Included Thumbnail"
+              }
+            },
+            {
+              "id": "3",
+              "label": {
+                "en": "Text First, Then Thumbnail"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_camera_camera_recordingquality_equals",
+      "title": {
+        "en": "Recording Quality !{{is|is not}}"
+      },
+      "titleFormatted": {
+        "en": "Recording Quality !{{is|is not}} [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Recording Quality"
           },
           "values": [
             {
@@ -510,6 +656,94 @@
               "id": "3",
               "label": {
                 "en": "3"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_camera_camera_sounddetection_is",
+      "title": {
+        "en": "Sound Detection is !{{on|off}}"
+      }
+    },
+    {
+      "id": "eufy_camera_camera_sounddetectiontype_equals",
+      "title": {
+        "en": "Sound Detection Type !{{is|is not}}"
+      },
+      "titleFormatted": {
+        "en": "Sound Detection Type !{{is|is not}} [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Sound Detection Type"
+          },
+          "values": [
+            {
+              "id": "1",
+              "label": {
+                "en": "Crying"
+              }
+            },
+            {
+              "id": "2",
+              "label": {
+                "en": "All Sound"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_camera_camera_statusled_is",
+      "title": {
+        "en": "Status LED is !{{on|off}}"
+      }
+    },
+    {
+      "id": "eufy_camera_camera_streamingquality_equals",
+      "title": {
+        "en": "Streaming Quality !{{is|is not}}"
+      },
+      "titleFormatted": {
+        "en": "Streaming Quality !{{is|is not}} [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Streaming Quality"
+          },
+          "values": [
+            {
+              "id": "0",
+              "label": {
+                "en": "Auto"
+              }
+            },
+            {
+              "id": "1",
+              "label": {
+                "en": "HD (720P)"
+              }
+            },
+            {
+              "id": "2",
+              "label": {
+                "en": "Full HD (1080P)"
+              }
+            },
+            {
+              "id": "3",
+              "label": {
+                "en": "Max"
               }
             }
           ]
@@ -937,12 +1171,88 @@
       ]
     },
     {
-      "id": "eufy_camera_camera_statusled_set",
+      "id": "eufy_camera_camera_notificationstyle_set_value",
       "title": {
-        "en": "Turn Status LED on or off"
+        "en": "Set Notification Style"
       },
       "titleFormatted": {
-        "en": "Turn Status LED [[state]]"
+        "en": "Set Notification Style to [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Notification Style"
+          },
+          "values": [
+            {
+              "id": "1",
+              "label": {
+                "en": "Text Only"
+              }
+            },
+            {
+              "id": "2",
+              "label": {
+                "en": "Included Thumbnail"
+              }
+            },
+            {
+              "id": "3",
+              "label": {
+                "en": "Text First, Then Thumbnail"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_camera_camera_recordingquality_set_value",
+      "title": {
+        "en": "Set Recording Quality"
+      },
+      "titleFormatted": {
+        "en": "Set Recording Quality to [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Recording Quality"
+          },
+          "values": [
+            {
+              "id": "1",
+              "label": {
+                "en": "1"
+              }
+            },
+            {
+              "id": "2",
+              "label": {
+                "en": "2"
+              }
+            },
+            {
+              "id": "3",
+              "label": {
+                "en": "3"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_camera_camera_sounddetection_set",
+      "title": {
+        "en": "Turn Sound Detection on or off"
+      },
+      "titleFormatted": {
+        "en": "Turn Sound Detection [[state]]"
       },
       "args": [
         {
@@ -969,37 +1279,81 @@
       ]
     },
     {
-      "id": "eufy_camera_camera_videoquality_set_value",
+      "id": "eufy_camera_camera_sounddetectionsensitivity_set_value",
       "title": {
-        "en": "Set Video Quality"
+        "en": "Set Sound Detection Sensitivity"
       },
       "titleFormatted": {
-        "en": "Set Video Quality to [[value]]"
+        "en": "Set Sound Detection Sensitivity to [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "number",
+          "title": {
+            "en": "Sound Detection Sensitivity"
+          }
+        }
+      ]
+    },
+    {
+      "id": "eufy_camera_camera_sounddetectiontype_set_value",
+      "title": {
+        "en": "Set Sound Detection Type"
+      },
+      "titleFormatted": {
+        "en": "Set Sound Detection Type to [[value]]"
       },
       "args": [
         {
           "name": "value",
           "type": "dropdown",
           "title": {
-            "en": "Video Quality"
+            "en": "Sound Detection Type"
           },
           "values": [
             {
               "id": "1",
               "label": {
-                "en": "1"
+                "en": "Crying"
               }
             },
             {
               "id": "2",
               "label": {
-                "en": "2"
+                "en": "All Sound"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_camera_camera_statusled_set",
+      "title": {
+        "en": "Turn Status LED on or off"
+      },
+      "titleFormatted": {
+        "en": "Turn Status LED [[state]]"
+      },
+      "args": [
+        {
+          "name": "state",
+          "type": "dropdown",
+          "title": {
+            "en": "State"
+          },
+          "values": [
+            {
+              "id": "on",
+              "label": {
+                "en": "On"
               }
             },
             {
-              "id": "3",
+              "id": "off",
               "label": {
-                "en": "3"
+                "en": "Off"
               }
             }
           ]
