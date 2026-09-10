@@ -1,6 +1,6 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { get } from 'node:http';
+import { get, type IncomingMessage } from 'node:http';
 import { LiveEgress, type EgressFormat } from '../lib/live-egress.js';
 import type { LiveFrame, LiveSource } from '../lib/snapshot.js';
 
@@ -244,5 +244,37 @@ test('a battery budget is extended while someone is watching, and not when nobod
   // The viewer leaves; the same notice must now go unanswered so the pull stops on its own.
   await new Promise((r) => setTimeout(r, 80));
   assert.equal(cam.budget(), 0, 'a battery must not be spent on a stream nobody is watching');
+  egress.close();
+});
+
+test('a player that stops reading is bounded, not buffered', async () => {
+  // A slow socket must not become this app's memory problem — the rule the whole egress exists to keep.
+  // This covers a reader that stops entirely; a reader that is merely SLOWER than the camera stalls in
+  // the socket's own write queue instead, which is why `queued()` reads both buffers.
+  const { cam, egress, url, lines } = await serve('raw');
+
+  // Not awaited: headers do not flush until the first frame, so waiting for the response here would
+  // deadlock against the frames below. The server has the viewer as soon as the request lands.
+  let stalled: IncomingMessage | undefined;
+  const req = get(url, (res) => {
+    stalled = res;
+    res.pause(); // connected, and never reads a byte
+  });
+  req.on('error', () => {});
+  await new Promise((r) => setTimeout(r, 60));
+
+  cam.send(keyframe());
+  const megabyte = Buffer.concat([DELTA, Buffer.alloc(1024 * 1024)]);
+  for (let i = 0; i < 12; i++) {
+    cam.send({ keyframe: false, data: megabyte });
+    await new Promise((r) => setTimeout(r, 5));
+  }
+
+  assert.ok(
+    lines.some((l) => l.includes('is behind')),
+    `a stalled player was never bounded:\n${lines.join('\n')}`,
+  );
+  stalled?.destroy();
+  req.destroy();
   egress.close();
 });

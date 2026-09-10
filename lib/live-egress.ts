@@ -42,6 +42,7 @@ import {
   type Codec,
   type ParameterSets,
 } from "./fmp4.js";
+import { memory } from "./memory.js";
 import type { LiveFrame, LiveSource } from "./snapshot.js";
 
 /** How the frames reach the player. */
@@ -49,6 +50,9 @@ export type EgressFormat = "fmp4" | "raw";
 
 /** How long the pull is kept open after the last viewer leaves. */
 const IDLE_MS = 10_000;
+
+/** How often a running stream reports what it has actually done, while anyone is watching. */
+const STATS_MS = 30_000;
 
 /** How much a single viewer may have queued before its frames are dropped to the next keyframe. */
 const MAX_BACKLOG = 4 * 1024 * 1024;
@@ -85,6 +89,8 @@ class Feed {
   private starting?: Promise<void>;
   private idle?: NodeJS.Timeout;
   private readonly viewers = new Set<Viewer>();
+
+  private stats?: NodeJS.Timeout;
 
   private codec?: Codec;
   private sets: ParameterSets = {};
@@ -144,6 +150,8 @@ class Feed {
     // that knows: extend while a viewer is attached, and stay silent when none is, which is the same
     // answer the idle teardown gives. Unanswered, a watched stream dies every ~55 s and the player
     // reconnects into a fresh pull — which is what a Homey Pro showed before this was wired.
+    this.stats ??= setInterval(() => this.report(), STATS_MS);
+    this.stats.unref?.();
     source.on("budget", (notice) => {
       if (!this.viewers.size) return;
       this.log(
@@ -153,9 +161,35 @@ class Feed {
     });
   }
 
+  /**
+   * What this stream has actually moved, while it is moving it.
+   *
+   * A Homey Pro ended the app with the off-heap number climbing ~10 MB a minute through a stream that
+   * played correctly the whole time. Nothing in the log separated the two things that produce that: a
+   * backlog this app is holding, or allocation churn it is only passing through. `queued` is the first,
+   * `external` the second, and one line carrying both settles it rather than reasoning about it.
+   */
+  private report(): void {
+    if (!this.viewers.size) return;
+    let frames = 0;
+    let bytes = 0;
+    let queued = 0;
+    for (const viewer of this.viewers) {
+      frames += viewer.frames;
+      bytes += viewer.bytes;
+      queued += viewer.queued();
+    }
+    this.log(
+      `[live] ${this.viewers.size} viewer(s): ${frames} frame(s), ${Math.round(bytes / 1024 / 1024)} MB sent, ` +
+        `${Math.round(queued / 1024)} KiB queued, ${memory().externalMb} MB off-heap`,
+    );
+  }
+
   stop(why: string): void {
     if (this.idle) clearTimeout(this.idle);
     this.idle = undefined;
+    if (this.stats) clearInterval(this.stats);
+    this.stats = undefined;
     this.starting = undefined;
     this.init = undefined;
     this.sets = {};
@@ -334,7 +368,12 @@ export class LiveEgress {
       });
       const viewer: Viewer = {
         write: (chunk) => res.write(chunk),
-        queued: () => res.writableLength,
+        // BOTH buffers, because the backlog moves between them. `res.writableLength` drains to zero as
+        // soon as a chunk is handed to the socket, and a player that reads slower than the camera sends
+        // piles up in the SOCKET's write queue instead — unbounded, invisible to the response object,
+        // and made of retained Buffers. Reading only the response is how a stream that plays perfectly
+        // well climbed ~10 MB a minute until the watchdog ended the app.
+        queued: () => res.writableLength + (res.socket?.writableLength ?? 0),
         end: () => res.end(),
         session: new Fmp4Session(),
         primed: false,
