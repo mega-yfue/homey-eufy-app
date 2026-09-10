@@ -1,6 +1,11 @@
 # The 20–30 MB RSS steps are probably malloc arenas — and only Athom holds the lever
 
-> Status: **live, and reproduced again on 2026-09-06 with no in-process video at all** — see
+> Status: **live, but its stated MECHANISM is refuted** — the SDK's stream decrypt is synchronous and
+> reaches no threadpool. See [the correction](#correction-2026-09-10-the-decrypt-is-synchronous-so-it-is-not-threadpool-work)
+> at the end before acting on anything above it, including the ask standing with Athom. The pressure
+> is real and reproduced; what causes it is open again. Originally recorded as:
+>
+> **live, and reproduced again on 2026-09-06 with no in-process video at all** — see
 > [the second reproduction](#the-second-reproduction-2026-09-06) at the end. An earlier revision marked
 > this dated on the grounds that the per-stream pressure went away with the abandoned HLS/WebRTC design.
 > The pressure did not go away; only one of its sources did. The remaining one is the SDK's own P2P
@@ -181,3 +186,43 @@ Knowing a camera's codec **without** streaming — which the SDK does not report
 the capture at all on a host with a limit this tight. A camera-side JPEG
 ([cmd-snapshot.md](./cmd-snapshot.md)) avoids it completely: no live pull, no decoder, no threadpool
 crypto. That brief keeps gaining reasons.
+
+
+## Correction (2026-09-10): the decrypt is synchronous, so it is not threadpool work
+
+Everything above blames libuv's threadpool, and the SDK half of that blame is **wrong**. Read the
+source rather than inferring from the fingerprint:
+
+- `transport/p2p/video.ts` decrypts a media frame with `createDecipheriv("aes-256-gcm", …)`,
+  `setAAD`, `setAuthTag`, `update`, `final`, `Buffer.concat` — every one of them the SYNCHRONOUS form.
+- `transport/p2p/p2p-session.ts` is the same throughout: `generateKeyPairSync`, the sync
+  `privateDecrypt`, `randomBytes(12)` used for its return value.
+- Nothing in `transport/p2p/` calls a crypto callback, `zlib`, or async `fs`.
+
+Node dispatches to the threadpool for the CALLBACK forms. None are used, so the stream decrypt runs on
+the main thread and contributes no thread contention at all. The werift half of the original claim was
+real, but WebRTC is gone with the abandoned HLS design — which leaves the document's stated mechanism
+with no source in this app.
+
+**What the fingerprint fits instead**, and this is a hypothesis rather than a measurement: main-arena
+FRAGMENTATION, not per-thread arenas. The decrypt allocates two or three frame-sized Buffers per frame
+(`Buffer.concat([dec.update(body), dec.final()])`), at frame rate, for as long as a stream runs, and
+access-unit assembly concatenates again. glibc grows the arena to the high-water mark of live chunks
+and `free()` returns nothing to the OS unless the free block sits at the top of the heap, which after
+thousands of interleaved frame allocations it generally does not.
+
+**This changes the ask.** `MALLOC_ARENA_MAX=2` caps the NUMBER of arenas; it does nothing about
+fragmentation inside one. If the mechanism is fragmentation, the request standing with Athom would not
+have fixed this even if granted — jemalloc (which trims) would.
+
+### The measurement that decides it, and it costs one stream
+
+Per-thread arenas and single-arena fragmentation ratchet differently:
+
+- **Fragmentation**: the floor rises to the high-water mark of one stream and then STOPS. A second
+  stream reuses the same freed chunks and adds little or nothing.
+- **Per-thread arenas**: each fresh burst adds another 20–30 MB block.
+
+Measured on a Homey Pro 2026: cold idle **119 MB**, and a single watched stream settles the floor at
+**149 MB**. Stream a second time and read the floor again. Unchanged at ~149 says fragmentation, and
+the app is viable with a high floor; ~180 says arenas, and it is not viable without a platform fix.
