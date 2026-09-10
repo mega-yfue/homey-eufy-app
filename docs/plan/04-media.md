@@ -182,6 +182,26 @@ in-process decoder used to refuse are the reason that decoder left — the numbe
 [investigations/in-process-decoders.md](../investigations/in-process-decoders.md), and
 `tools/probe-snapshot.ts` reports what each camera actually streams, per unit.
 
+### The publish switch outlives the app, so ownership has to as well
+
+RTSP publication is a persistent DEVICE setting, not a session — the SDK says so, and it means the app
+can be killed (a crash, an update, the memory watchdog) with a switch it turned on still on. On the
+next run the device reports itself published, so an app that decides ownership from that reading alone
+adopts nothing, withdraws nothing, and leaves the camera publishing for good. On a battery model that
+is the drain that ends the day, and it is self-perpetuating: every restart re-reads the same leftover
+as somebody else's.
+
+Two rules, both in `lib/rtsp-video.ts` and `lib/camera-device.ts`:
+
+- **Ownership is persisted**, in the device store, the moment the switch is written — and cleared only
+  when a withdrawal has gone through. A camera whose store says "ours" is withdrawn on connect.
+- **A stale reading is not evidence.** `getProperties()` answers a cache that refreshes from the cloud
+  record at connect and from realtime after that; with P2P down it simply stops moving. A reading
+  older than two minutes reads as `undefined` — nothing to go on — which publishes and OWNS, rather
+  than deferring to a value that may be this app's own leftover.
+
+A publication that really was somebody else's (a NAS, the vendor app) is still never touched.
+
 ## Recording and audio
 
 `record(seconds)` and `talkback()` both exist on the SDK, but stay out of v1:

@@ -69,6 +69,18 @@ interface ManagerVideos {
 }
 
 
+/**
+ * How old a `rtspStream` reading may be before it stops meaning anything.
+ *
+ * The SDK caches properties and refreshes them from realtime; this app sets no freshness policy, so
+ * with P2P down the value simply stops moving. Long enough that a publish or withdraw echo has had
+ * every chance to land, short enough that yesterday's reading is not evidence about today.
+ */
+const PUBLISH_READING_STALE_MS = 120_000;
+
+/** Device store key: whether this app turned this camera's RTSP publish switch on. */
+const RTSP_OWNED = 'rtspOwned';
+
 /** Where this camera's live video comes from, once one has been registered. */
 type VideoPath = 'rtsp' | 'local';
 
@@ -84,6 +96,7 @@ export class EufyCameraDevice extends EufyDeviceBase {
   override async connect(): Promise<void> {
     await super.connect();
     if (!this.dev) return;
+    await this.reclaimPublication();
     // Video first: whether this camera publishes over RTSP decides how a still is taken, and
     // `setupImages` only registers an image when something can produce one.
     await this.setupVideo();
@@ -483,6 +496,34 @@ export class EufyCameraDevice extends EufyDeviceBase {
     return this.switching;
   }
 
+  /**
+   * Turn off a publish switch this app left on before it restarted.
+   *
+   * The switch is a persistent device setting and the app is killed routinely — by a crash, an update,
+   * or the memory watchdog. Whatever this app turned on just before that stays on, and on the next run
+   * the device REPORTS itself published, so the app reads its own leftover publication as a NAS's and
+   * refuses to touch it. That is how a camera ends up publishing for good, and on a battery model it
+   * is the drain that ends the day.
+   *
+   * The store is the only thing that survives to say whose it was. Cleared even when the withdraw
+   * cannot be confirmed: re-withdrawing next time costs nothing, and looping on it forever helps
+   * nobody.
+   */
+  private async reclaimPublication(): Promise<void> {
+    if (this.getStoreValue(RTSP_OWNED) !== true) return;
+    const rtsp = this.rtsp();
+    if (!rtsp) {
+      await this.setStoreValue(RTSP_OWNED, false).catch(() => undefined);
+      return;
+    }
+    try {
+      await (await this.publicationFor(rtsp)).reclaim();
+    } catch (err) {
+      this.error('could not withdraw the publication left on by a restart', err);
+    }
+    await this.setStoreValue(RTSP_OWNED, false).catch(() => undefined);
+  }
+
   /** One publication per device, built the same way whether it is being proved or used. */
   private async publicationFor(rtsp: RtspCapability): Promise<RtspPublication> {
     return new RtspPublication({
@@ -496,9 +537,23 @@ export class EufyCameraDevice extends EufyDeviceBase {
       // the vendor app or a NAS setup already turned on keeps its switch — not re-written, not
       // withdrawn, and its credentials are read, never replaced. Only a camera that was OFF is enabled
       // here, and only that one withdrawn.
+      //
+      // `getProperties()` answers a CACHE. It refreshes from the cloud record at connect and from P2P
+      // notifications after that, and this app sets no freshness policy, so with realtime down the
+      // reading can be arbitrarily old. An old reading is `undefined` — "nothing to go on" — never a
+      // claim about the device, because reading a stale `true` as somebody else's publication is what
+      // leaves a switch on forever.
       isPublished: () => {
-        const v = this.dev?.getProperties()['rtspStream']?.value;
-        return typeof v === 'boolean' ? v : undefined;
+        const reading = this.dev?.getProperties()['rtspStream'];
+        if (!reading || typeof reading.value !== 'boolean') return undefined;
+        return Date.now() - reading.ts > PUBLISH_READING_STALE_MS ? undefined : reading.value;
+      },
+      // Ownership has to outlive this process: the app is restarted routinely, and a switch turned on
+      // just before that would otherwise be read as foreign next time and never withdrawn.
+      onOwnership: (owned) => {
+        void this.setStoreValue(RTSP_OWNED, owned).catch((err: unknown) =>
+          this.error('could not record who owns the RTSP publication', err),
+        );
       },
       // Homey's own timers, so the operation bound is cleared on app teardown and a P2P publish/read
       // that never returns cannot leave the camera encoding — see lib/rtsp-video.ts `bounded`.

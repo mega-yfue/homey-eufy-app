@@ -37,6 +37,15 @@ export interface RtspPublicationOptions {
    */
   isPublished?: () => boolean | undefined;
   /**
+   * Told whenever this app's ownership of the publish switch changes, so the caller can persist it.
+   *
+   * Ownership decides who withdraws, and it cannot live only in this object: the app is killed and
+   * restarted routinely, and a switch turned on just before that is left on with nobody believing it
+   * is theirs. Worse, the device then REPORTS itself published, so the next run reads its own leftover
+   * publication as somebody else's and refuses to touch it — on for good, draining a battery.
+   */
+  onOwnership?: (owned: boolean) => void;
+  /**
    * The full `rtsp://` URL the device itself reports — host, path, and the credentials it CURRENTLY
    * enforces (via the SDK's live P2P read, provoked by the publish switch). This is the only correct
    * credential source: the app reads the device's own pair rather than imposing one, so a NAS/NVR
@@ -146,8 +155,10 @@ export function splitAddress(address: string, fallbackPort = RTSP_PORT): [string
 }
 
 export class RtspPublication {
-  private readonly opts: Required<Omit<RtspPublicationOptions, 'log' | 'isPublished' | 'reportedUrl'>> &
-    Pick<RtspPublicationOptions, 'log' | 'isPublished' | 'reportedUrl'>;
+  private readonly opts: Required<
+    Omit<RtspPublicationOptions, 'log' | 'isPublished' | 'reportedUrl' | 'onOwnership'>
+  > &
+    Pick<RtspPublicationOptions, 'log' | 'isPublished' | 'reportedUrl' | 'onOwnership'>;
   private published = false;
   /** Whether THIS app turned the switch on — so release() withdraws only what it published. */
   private ownsSwitch = false;
@@ -327,6 +338,7 @@ export class RtspPublication {
     this.published = true;
     if (mustPublish) {
       this.ownsSwitch = true;
+      this.opts.onOwnership?.(true);
       await this.bounded(this.opts.rtsp.publish(), 'publish');
     } else {
       this.foreign = true;
@@ -361,16 +373,34 @@ export class RtspPublication {
    */
   private async confirmWithdrawn(): Promise<void> {
     for (let attempt = 1; attempt <= WITHDRAW_CONFIRMATIONS; attempt++) {
-      if (this.opts.isPublished?.() !== true) {
-        this.log('withdrawn');
+      const reading = this.opts.isPublished?.();
+      if (reading !== true) {
+        // `undefined` is "nothing fresh to read", not "off" — the caller answers that when its cached
+        // property is too old to mean anything. Ownership is cleared either way: the withdraw was sent
+        // and accepted, and re-withdrawing on the next run costs a battery nothing.
+        this.opts.onOwnership?.(false);
+        this.log(reading === false ? 'withdrawn' : 'withdraw sent; no fresh reading to confirm it');
         return;
       }
       if (attempt < WITHDRAW_CONFIRMATIONS) await this.opts.wait(WITHDRAW_CONFIRM_SPACING_MS);
     }
     this.log(
-      'withdraw sent, but the device still reports its publication ON — a station serves one camera ' +
-        'at a time, so this may block every other stream on it',
+      'withdraw sent, but the device still reports its publication ON — it stays owned here, so the ' +
+        'next attach withdraws it again rather than reading it as somebody else\'s',
     );
+  }
+
+  /**
+   * Withdraw a publication this app turned on in a previous life and never confirmed off.
+   *
+   * The switch survives a restart; the object that knew whose it was does not. Without this the app
+   * reads its own leftover publication as foreign on the next run and leaves it on for good.
+   */
+  async reclaim(): Promise<void> {
+    this.log('this app left a publication on before it restarted; withdrawing it');
+    this.published = true;
+    this.ownsSwitch = true;
+    await this.release();
   }
 
   /** Whether this camera is publishing right now. */

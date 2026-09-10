@@ -349,3 +349,54 @@ test('a publication the app found already on is marked foreign and never withdra
   assert.equal(cam.calls.withdraw, 0, 'a foreign publication is not this app\'s to end');
   assert.equal(cam.isPublished(), true);
 });
+
+test('a publication left on by a restart is reclaimed, not read as somebody else\'s', async () => {
+  // The switch is a persistent device setting and the app is killed routinely. Whatever it turned on
+  // just before that stays on — and the device then reports itself published, so the next run reads
+  // its own leftover publication as a NAS's and refuses to touch it. On a battery model that is the
+  // drain that ends the day. Ownership has to be told to the caller so it can outlive the process.
+  const cam = fakeCamera(false);
+  const owned: boolean[] = [];
+  const { publication } = build(cam);
+  assert.equal(await publication.url(), DEVICE_URL);
+  assert.equal(cam.isPublished(), true);
+
+  // A second life: the switch is on, and nothing in memory remembers it was ours.
+  const reborn = new RtspPublication({
+    rtsp: cam.rtsp,
+    reportedUrl: async () => DEVICE_URL,
+    isPublished: () => cam.isPublished(),
+    now: () => 1_000,
+    wait: async () => {},
+    probe: async () => 200,
+    onOwnership: (v) => owned.push(v),
+  });
+  await reborn.reclaim();
+
+  assert.equal(cam.isPublished(), false, 'the leftover publication was left on');
+  assert.equal(cam.calls.withdraw, 1);
+  assert.deepEqual(owned, [false], 'ownership was not released after the withdraw');
+});
+
+test('a stale reading is not evidence that somebody else published', async () => {
+  // `isPublished` answers undefined when the caller has nothing fresh — the SDK's property cache stops
+  // moving when realtime is down. Undefined must mean "publish it and own it", never "leave it alone",
+  // or a switch this app set is adopted by nobody and stays on.
+  const cam = fakeCamera(true); // the device says published, but the caller cannot vouch for it
+  const owned: boolean[] = [];
+  const publication = new RtspPublication({
+    rtsp: cam.rtsp,
+    reportedUrl: async () => DEVICE_URL,
+    isPublished: () => undefined,
+    now: () => 1_000,
+    wait: async () => {},
+    probe: async () => 200,
+    onOwnership: (v) => owned.push(v),
+  });
+
+  assert.equal(await publication.url(), DEVICE_URL);
+  assert.equal(publication.isForeign, false, 'an unreadable switch was treated as somebody else\'s');
+  assert.deepEqual(owned, [true], 'the app did not take ownership of a switch it wrote');
+  await publication.release();
+  assert.equal(cam.calls.withdraw, 1, 'a switch this app set was left on');
+});
