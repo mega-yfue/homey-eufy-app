@@ -305,3 +305,47 @@ test('a camera that starts reporting a URL clears the backoff', async () => {
   // And the next ask is served from the adopted URL rather than waiting out a stale backoff.
   assert.equal(await publication.url(), DEVICE_URL);
 });
+
+test('a withdrawal is reported against the device, not against the command', async () => {
+  // A station serves ONE camera at a time, so a publication that outlives its withdrawal holds that
+  // slot against every other stream on the station — including the local pull the app falls back to.
+  // "withdraw resolved" is not "the switch is off", and only the second one is worth logging as done.
+  const cam = fakeCamera(false);
+  const lines: string[] = [];
+  let reported = false;
+  const publication = new RtspPublication({
+    rtsp: {
+      publish: async () => {
+        reported = true;
+      },
+      // Accepted by the device, and ignored by it: the switch stays on.
+      withdraw: async () => {},
+    },
+    reportedUrl: async () => DEVICE_URL,
+    isPublished: () => reported,
+    now: () => 1_000,
+    wait: async () => {},
+    probe: async () => 200,
+    log: (...args) => lines.push(args.join(' ')),
+  });
+
+  await publication.url();
+  await publication.release();
+
+  assert.ok(
+    lines.some((l) => l.includes('still reports its publication ON')),
+    lines.join('\n'),
+  );
+  assert.ok(!lines.some((l) => l.includes('[rtsp] withdrawn')), 'a withdrawal that did not take was called done');
+  assert.equal(cam.calls.withdraw, 0);
+});
+
+test('a publication the app found already on is marked foreign and never withdrawn', async () => {
+  const cam = fakeCamera(true);
+  const { publication } = build(cam);
+  assert.equal(await publication.url(), DEVICE_URL);
+  assert.equal(publication.isForeign, true, 'a switch that was already on is not the app\'s');
+  await publication.release();
+  assert.equal(cam.calls.withdraw, 0, 'a foreign publication is not this app\'s to end');
+  assert.equal(cam.isPublished(), true);
+});

@@ -454,6 +454,15 @@ export class EufyCameraDevice extends EufyDeviceBase {
       const videos = (this.homey as unknown as { videos?: ManagerVideos }).videos;
       if (!videos) return false;
       this.log('RTSP registered but does not answer; trying a local URL instead');
+      if (this.publication?.isForeign) {
+        // The one case the app cannot clear itself: a switch it did not set is not its to unset (a NAS
+        // recording is not this app's to end), and a station serves ONE camera at a time — so this
+        // publication holds the slot the local pull is about to ask for.
+        this.log(
+          "this camera's RTSP publication was already on when the app attached, so the app will not " +
+            'turn it off; if the local stream is refused with "already serving", that publication is why',
+        );
+      }
       const previous = this.video;
       this.videoPath = undefined;
       if (!(await this.setupLocalVideo(videos))) {

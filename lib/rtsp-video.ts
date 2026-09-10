@@ -72,6 +72,17 @@ export interface RtspPublicationOptions {
 const DEFAULT_IDLE_MS = 60_000;
 
 /**
+ * How many times a withdrawal is checked against the device's own reported state, and how long apart.
+ *
+ * A withdraw that the SDK accepts is not a switch that went off: the write is a P2P command and the
+ * property comes back on the device's own schedule. Since a station serves ONE camera at a time, a
+ * publication that survives its withdrawal holds that slot against every other path — including the
+ * local pull the app falls back to. Reading it back turns "we sent it" into "it is off".
+ */
+const WITHDRAW_CONFIRMATIONS = 3;
+const WITHDRAW_CONFIRM_SPACING_MS = 1_500;
+
+/**
  * How long to wait for a freshly published camera to start serving.
  *
  * Publishing is a param write the station acts on asynchronously — `DESCRIBE` answers 404 until the
@@ -140,6 +151,9 @@ export class RtspPublication {
   private published = false;
   /** Whether THIS app turned the switch on — so release() withdraws only what it published. */
   private ownsSwitch = false;
+
+  /** Set when a publication was found already on. See {@link RtspPublication.isForeign}. */
+  private foreign = false;
   /** The device-reported URL last confirmed serving — reused until it stops authenticating. */
   private adoptedUrl?: string;
   private lastRequestAt = 0;
@@ -314,6 +328,8 @@ export class RtspPublication {
     if (mustPublish) {
       this.ownsSwitch = true;
       await this.bounded(this.opts.rtsp.publish(), 'publish');
+    } else {
+      this.foreign = true;
     }
     this.log(this.ownsSwitch ? 'published' : 'already published on the device; reading its URL');
   }
@@ -327,7 +343,7 @@ export class RtspPublication {
     this.ownsSwitch = false;
     try {
       await this.bounded(this.opts.rtsp.withdraw(), 'withdraw');
-      this.log('withdrawn');
+      await this.confirmWithdrawn();
     } catch (err) {
       // Worth saying, not worth throwing: the caller is usually on its way out anyway, and the
       // station drops the publication when the camera next reports in.
@@ -335,9 +351,42 @@ export class RtspPublication {
     }
   }
 
+  /**
+   * Say whether the switch actually went off, rather than that a withdrawal was sent.
+   *
+   * The device's own reported state is the only authority — and it lags the write, so it is read a
+   * few times before the answer is believed. A publication that outlives its withdrawal is worth a
+   * loud line: it holds the station's single serving slot, and the next thing to want that slot is
+   * usually the local pull this app falls back to.
+   */
+  private async confirmWithdrawn(): Promise<void> {
+    for (let attempt = 1; attempt <= WITHDRAW_CONFIRMATIONS; attempt++) {
+      if (this.opts.isPublished?.() !== true) {
+        this.log('withdrawn');
+        return;
+      }
+      if (attempt < WITHDRAW_CONFIRMATIONS) await this.opts.wait(WITHDRAW_CONFIRM_SPACING_MS);
+    }
+    this.log(
+      'withdraw sent, but the device still reports its publication ON — a station serves one camera ' +
+        'at a time, so this may block every other stream on it',
+    );
+  }
+
   /** Whether this camera is publishing right now. */
   get isPublished(): boolean {
     return this.published;
+  }
+
+  /**
+   * Whether the publication in force was turned on by something other than this app.
+   *
+   * Sticky, because it explains a symptom long after the fact: this app never withdraws a switch it
+   * did not set (a NAS recording is not its to end), so a foreign publication holds the station's one
+   * slot indefinitely — and that is what a local pull refused with "already serving" runs into.
+   */
+  get isForeign(): boolean {
+    return this.foreign;
   }
 
   private arm(): void {
