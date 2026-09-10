@@ -106,9 +106,22 @@ do not reintroduce them by editing a generated file in place.
   Buffers, Buffers are **external** memory, and `process.memoryUsage()` **throws** on Homey — use
   `lib/memory.ts`, which reads V8 directly, and log memory on every media open/close. Live video is
   eufy's own RTSP (the app never holds the bytes), and what the app does publish gets an idle teardown
-  (`lib/rtsp-video.ts`). **The app spawns no binary, and no feature may depend on one.** What is
-  measured is narrow, and an earlier revision of this note got it backwards. **An app CAN execute a
-  binary shipped inside its own bundle on a Homey Pro.** `martijnpoppen/com.eufylife.security` does
+  (`lib/rtsp-video.ts`).
+
+  **The budget, from Athom (2026-09-10), and it is smaller than this repo assumed.** An app is limited
+  to **150 MB RSS** — a hard figure, not a warning with a ~160 MB stop behind it, which is what every
+  table written before this date reasons against; read those ~10 MB optimistic. Node also runs with
+  `--max-old-space-size=64`, so the JS heap is capped well below the RSS limit and RSS is dominated by
+  what is NOT the heap: shared library pages (~50 MB, and they count), and external Buffers, which
+  V8's GC has little pressure to collect while the heap sits at 28 of its 64.
+
+  Measured on a Homey Pro 2026: **119 MB cold idle**, so the whole discretionary budget is ~31 MB —
+  and one watched live stream takes ~30 of it, permanently (the floor settles at 149 and does not
+  return; see `investigations/malloc-arenas.md`, whose stated mechanism is refuted and whose
+  replacement is a hypothesis). Treat idle RSS as the number to reduce: it is the only one that buys
+  room for everything else.
+
+  **An app CAN execute a binary shipped inside its own bundle on a Homey Pro.** `martijnpoppen/com.eufylife.security` does
   exactly that in production: `bin/ffmpeg-arm64` (59 MB), `bin/ffmpeg-arm32` (29 MB) and `bin/mediamtx`
   (43 MB), resolved relative to `__dirname`, checked with `fs.accessSync(X_OK)` and then run.
 

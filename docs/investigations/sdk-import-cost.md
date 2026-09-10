@@ -21,7 +21,14 @@ estimated; the numbers below reproduce with one command.
 
 On the consumer that prompted this, profiling shows a **125 MB idle RSS** — bare Node (46) + this
 barrel (37) + the host runtime and app code (~42) — against a platform limit that warns at **150 MB**
-and force-stops around **160 MB** (Homey Pro 2023 and 2026). So 83 MB of the 125 is committed before a
+and force-stops around **160 MB** (Homey Pro 2023 and 2026).
+
+> **Corrected 2026-09-10.** Athom state the limit is **150 MB RSS**, flat — no warning-then-stop pair.
+> Read every figure below against 150, not 160. It makes this document's case stronger, not weaker:
+> the barrel import is the largest block an app controls, and there is ~31 MB of discretionary budget
+> in total.
+
+So 83 MB of the 125 is committed before a
 line of consumer code runs, and the app has about 25 MB of room to do everything else in. That is not
 enough: it crashes at idle, and an in-process snapshot decode (46 MB floor) does not fit at all.
 

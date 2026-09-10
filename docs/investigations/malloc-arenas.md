@@ -188,6 +188,16 @@ the capture at all on a host with a limit this tight. A camera-side JPEG
 crypto. That brief keeps gaining reasons.
 
 
+## Correction (2026-09-10): the ceiling is 150 MB, flat
+
+Athom, asked directly: an app is limited to **150 MB RSS**, and Node runs with
+`--max-old-space-size=64`. There is no separate warning-then-stop pair — every table in this repo
+written before this date reasons against "150 warn / ~160 stop" and is ~10 MB optimistic.
+
+The heap cap matters on its own. At 28 MB of a 64 MB old space, V8 has little reason to collect, and
+external Buffers — which is what video is — are not in old space at all. Nothing in the runtime
+applies pressure to release them just because RSS is near its limit.
+
 ## Correction (2026-09-10): the decrypt is synchronous, so it is not threadpool work
 
 Everything above blames libuv's threadpool, and the SDK half of that blame is **wrong**. Read the

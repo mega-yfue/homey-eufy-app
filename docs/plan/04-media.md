@@ -201,9 +201,10 @@ window in the heap.
 The snapshot has since been measured rather than reasoned about. A capture is transient (one keyframe,
 then freed) and **coalesced** — concurrent requests for the same camera share one capture rather than
 opening two streams — and it now costs about **1 MB** of this process, because the decode happens in a
-child and the platform does not charge an app for its children. Against a measured idle of **118.9 MB**
-and a forced stop near 160, that is no longer a number worth gating on, which is why nothing gates on
-it. An earlier `headroomFor()` did, on figures from an in-process decoder that peaked near 50 MB a
+child and the platform does not charge an app for its children. Against a measured idle of **119 MB**
+and Athom's stated limit of **150 MB RSS** (2026-09-10 — a hard figure; the ~160 MB forced stop this
+repo reasoned against before that date does not exist), that is no longer a number worth gating on,
+which is why nothing gates on it. An earlier `headroomFor()` did, on figures from an in-process decoder that peaked near 50 MB a
 capture; both are gone. `investigations/in-process-decoders.md` carries every figure and how it was
 taken.
 
