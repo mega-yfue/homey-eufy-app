@@ -69,6 +69,29 @@ export class EufyDeviceBase extends Homey.Device {
   }
 
   /**
+   * Put this device's identity where a person can read it, on the device's own settings page.
+   *
+   * Serial numbers are what every eufy support thread, wire capture and bug report is keyed on, and
+   * Homey shows a device's own id rather than the vendor's. The station serial answers the question
+   * behind most of the odd behaviour here — which HomeBase a camera is attached to, and therefore
+   * whether it can serve RTSP at all.
+   *
+   * Written only when it changes: `connect()` runs on every re-login and every reconnect, and a
+   * settings write per pass is churn for a value that moves once in a device's life.
+   */
+  private async publishIdentity(): Promise<void> {
+    const stationSn = (this.dev as (EufyDevice & { stationSn?: string }) | undefined)?.stationSn;
+    const wanted: Record<string, string> = { deviceSn: this.sn, stationSn: stationSn ?? this.sn };
+    const changed = Object.fromEntries(
+      Object.entries(wanted).filter(([key, value]) => this.getSetting(key) !== value),
+    );
+    if (!Object.keys(changed).length) return;
+    await this.setSettings(changed).catch((err: unknown) =>
+      this.error('could not record this device\'s identity in its settings', err),
+    );
+  }
+
+  /**
    * Resolve the SDK device, reconcile capabilities and seed values.
    *
    * Kept separate from `onInit` because it also runs after a re-login, when the SDK object the app
@@ -89,6 +112,7 @@ export class EufyDeviceBase extends Homey.Device {
       return;
     }
 
+    await this.publishIdentity();
     await this.reconcileCapabilities();
     // After reconcile, so a capability added on this pass is included; before refresh, so nothing
     // reads a detection this app is about to admit it cannot vouch for.

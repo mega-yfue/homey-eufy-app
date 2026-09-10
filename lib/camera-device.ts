@@ -81,6 +81,12 @@ const PUBLISH_READING_STALE_MS = 120_000;
 /** Device store key: whether this app turned this camera's RTSP publish switch on. */
 const RTSP_OWNED = 'rtspOwned';
 
+/** Device setting: whether this app may relay live video for a camera whose station refuses RTSP. */
+const LOCAL_FALLBACK = 'localVideoFallback';
+
+/** Device setting: the address this camera last published on, shown for a NAS or a player. */
+const RTSP_URL = 'rtspUrl';
+
 /** Where this camera's live video comes from, once one has been registered. */
 type VideoPath = 'rtsp' | 'local';
 
@@ -335,6 +341,38 @@ export class EufyCameraDevice extends EufyDeviceBase {
   }
 
   /**
+   * Re-decide live video when the fallback toggle moves, rather than at the next restart.
+   *
+   * A setting that only takes effect after a reinstall reads as a setting that does nothing. Homey
+   * calls this BEFORE the new values are stored, so the rework is scheduled for the next tick — by
+   * then `getSetting` answers what the person just chose, and `setupVideo` can be driven the normal
+   * way rather than handed the new value down a second path.
+   */
+  override async onSettings(event: { changedKeys: string[] }): Promise<void> {
+    if (!event.changedKeys.includes(LOCAL_FALLBACK)) return;
+    this.homey.setTimeout(() => {
+      void this.reworkVideo();
+    }, 0);
+  }
+
+  /** Drop whatever live video is registered and choose again from scratch. */
+  private async reworkVideo(): Promise<void> {
+    const videos = (this.homey as unknown as { videos?: ManagerVideos }).videos;
+    const previous = this.video;
+    this.video = undefined;
+    this.videoPath = undefined;
+    this.switching = undefined;
+    await this.publication?.release().catch(() => undefined);
+    this.publication = undefined;
+    if (previous && videos?.unregisterVideo) {
+      await videos.unregisterVideo(previous).catch((err: unknown) =>
+        this.error('could not free the previous video handle', err),
+      );
+    }
+    await this.setupVideo();
+  }
+
+  /**
    * Serve the P2P stream ourselves, for a camera whose station will not.
    *
    * The fallback, and only ever the fallback: a HomeBase 3 refuses TCP 554 outright, so those cameras
@@ -352,6 +390,12 @@ export class EufyCameraDevice extends EufyDeviceBase {
    * here.
    */
   private async setupLocalVideo(videos: ManagerVideos): Promise<boolean> {
+    if (this.getSetting(LOCAL_FALLBACK) !== true) {
+      this.log(
+        'this camera has no RTSP; serving live video from the app is off in its settings (Advanced)',
+      );
+      return false;
+    }
     const camera = this.camera();
     if (!camera?.live) {
       this.log('this camera has no live source; no live video registered');
@@ -432,6 +476,7 @@ export class EufyCameraDevice extends EufyDeviceBase {
           throw new Error(this.homey.__('error.unreachable'));
         }
         this.log(`live: ${redactUrl(url)}`);
+        void this.publishRtspUrl(url);
         return { url };
       });
       await this.registerVideo(video);
@@ -563,6 +608,23 @@ export class EufyCameraDevice extends EufyDeviceBase {
       },
       log: (...args) => this.log(...args),
     });
+  }
+
+  /**
+   * Show the address this camera actually published on, on its own settings page.
+   *
+   * Written when one is SERVED rather than looked up on demand: reading it means publishing the
+   * camera and asking the station over P2P, and a settings screen must not wake a camera to fill a
+   * field in. So it is empty until live video has been opened once, and then holds the real thing.
+   *
+   * Credentials included, deliberately — pasting it into a NAS or VLC is the whole point of showing
+   * it, and the device enforces its own pair. The hint says so.
+   */
+  private async publishRtspUrl(url: string): Promise<void> {
+    if (this.getSetting(RTSP_URL) === url) return;
+    await this.setSettings({ [RTSP_URL]: url }).catch((err: unknown) =>
+      this.error('could not record the RTSP address in this device\'s settings', err),
+    );
   }
 
   /** A text device setting, or `undefined` when it is empty — which is how Homey stores "unset". */

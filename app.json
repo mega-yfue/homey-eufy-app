@@ -8495,11 +8495,6 @@
           "template": "done"
         }
       ],
-      "name": {
-        "en": "Cameras"
-      },
-      "class": "camera",
-      "capabilities": [],
       "settings": [
         {
           "id": "detectionClearSeconds",
@@ -8516,8 +8511,73 @@
           "units": {
             "en": "seconds"
           }
+        },
+        {
+          "type": "group",
+          "label": {
+            "en": "Advanced"
+          },
+          "children": [
+            {
+              "id": "localVideoFallback",
+              "type": "checkbox",
+              "value": false,
+              "label": {
+                "en": "Serve live video from this app when the camera's own RTSP will not"
+              },
+              "hint": {
+                "en": "For cameras behind a HomeBase 3, which refuses RTSP outright. The app then relays the stream itself, which costs memory it does not otherwise use and can push Homey past its limit — leave it off unless a camera has no live picture. RTSP is always tried first and is unaffected."
+              }
+            }
+          ]
+        },
+        {
+          "type": "group",
+          "label": {
+            "en": "Device information"
+          },
+          "children": [
+            {
+              "id": "deviceSn",
+              "type": "label",
+              "label": {
+                "en": "Device serial number"
+              },
+              "value": "",
+              "hint": {
+                "en": "This device's serial number, as eufy knows it. Quote it when reporting a problem — it identifies the exact model and firmware behaviour."
+              }
+            },
+            {
+              "id": "stationSn",
+              "type": "label",
+              "label": {
+                "en": "Station serial number"
+              },
+              "value": "",
+              "hint": {
+                "en": "The HomeBase or station this device is attached to. A standalone device is its own station, so this matches the serial above."
+              }
+            },
+            {
+              "id": "rtspUrl",
+              "type": "label",
+              "value": "",
+              "label": {
+                "en": "RTSP address"
+              },
+              "hint": {
+                "en": "The address this camera last published on its own network, credentials included — paste it into VLC or a NAS recorder. Empty until live video has been opened at least once, because the address is read from the camera rather than guessed. It contains a password, so treat a screenshot of it as you would the password itself."
+              }
+            }
+          ]
         }
       ],
+      "name": {
+        "en": "Cameras"
+      },
+      "class": "camera",
+      "capabilities": [],
       "id": "camera"
     },
     {
@@ -8655,11 +8715,6 @@
           "template": "done"
         }
       ],
-      "name": {
-        "en": "Doorbells"
-      },
-      "class": "doorbell",
-      "capabilities": [],
       "settings": [
         {
           "id": "detectionClearSeconds",
@@ -8676,8 +8731,73 @@
           "units": {
             "en": "seconds"
           }
+        },
+        {
+          "type": "group",
+          "label": {
+            "en": "Advanced"
+          },
+          "children": [
+            {
+              "id": "localVideoFallback",
+              "type": "checkbox",
+              "value": false,
+              "label": {
+                "en": "Serve live video from this app when the camera's own RTSP will not"
+              },
+              "hint": {
+                "en": "For cameras behind a HomeBase 3, which refuses RTSP outright. The app then relays the stream itself, which costs memory it does not otherwise use and can push Homey past its limit — leave it off unless a camera has no live picture. RTSP is always tried first and is unaffected."
+              }
+            }
+          ]
+        },
+        {
+          "type": "group",
+          "label": {
+            "en": "Device information"
+          },
+          "children": [
+            {
+              "id": "deviceSn",
+              "type": "label",
+              "label": {
+                "en": "Device serial number"
+              },
+              "value": "",
+              "hint": {
+                "en": "This device's serial number, as eufy knows it. Quote it when reporting a problem — it identifies the exact model and firmware behaviour."
+              }
+            },
+            {
+              "id": "stationSn",
+              "type": "label",
+              "label": {
+                "en": "Station serial number"
+              },
+              "value": "",
+              "hint": {
+                "en": "The HomeBase or station this device is attached to. A standalone device is its own station, so this matches the serial above."
+              }
+            },
+            {
+              "id": "rtspUrl",
+              "type": "label",
+              "value": "",
+              "label": {
+                "en": "RTSP address"
+              },
+              "hint": {
+                "en": "The address this camera last published on its own network, credentials included — paste it into VLC or a NAS recorder. Empty until live video has been opened at least once, because the address is read from the camera rather than guessed. It contains a password, so treat a screenshot of it as you would the password itself."
+              }
+            }
+          ]
         }
       ],
+      "name": {
+        "en": "Doorbells"
+      },
+      "class": "doorbell",
+      "capabilities": [],
       "id": "doorbell"
     },
     {
@@ -8813,6 +8933,38 @@
         {
           "id": "done",
           "template": "done"
+        }
+      ],
+      "settings": [
+        {
+          "type": "group",
+          "label": {
+            "en": "Device information"
+          },
+          "children": [
+            {
+              "id": "deviceSn",
+              "type": "label",
+              "label": {
+                "en": "Device serial number"
+              },
+              "value": "",
+              "hint": {
+                "en": "This device's serial number, as eufy knows it. Quote it when reporting a problem — it identifies the exact model and firmware behaviour."
+              }
+            },
+            {
+              "id": "stationSn",
+              "type": "label",
+              "label": {
+                "en": "Station serial number"
+              },
+              "value": "",
+              "hint": {
+                "en": "The HomeBase or station this device is attached to. A standalone device is its own station, so this matches the serial above."
+              }
+            }
+          ]
         }
       ],
       "name": {
@@ -8957,6 +9109,38 @@
           "template": "done"
         }
       ],
+      "settings": [
+        {
+          "type": "group",
+          "label": {
+            "en": "Device information"
+          },
+          "children": [
+            {
+              "id": "deviceSn",
+              "type": "label",
+              "label": {
+                "en": "Device serial number"
+              },
+              "value": "",
+              "hint": {
+                "en": "This device's serial number, as eufy knows it. Quote it when reporting a problem — it identifies the exact model and firmware behaviour."
+              }
+            },
+            {
+              "id": "stationSn",
+              "type": "label",
+              "label": {
+                "en": "Station serial number"
+              },
+              "value": "",
+              "hint": {
+                "en": "The HomeBase or station this device is attached to. A standalone device is its own station, so this matches the serial above."
+              }
+            }
+          ]
+        }
+      ],
       "name": {
         "en": "Lights"
       },
@@ -9097,6 +9281,38 @@
         {
           "id": "done",
           "template": "done"
+        }
+      ],
+      "settings": [
+        {
+          "type": "group",
+          "label": {
+            "en": "Device information"
+          },
+          "children": [
+            {
+              "id": "deviceSn",
+              "type": "label",
+              "label": {
+                "en": "Device serial number"
+              },
+              "value": "",
+              "hint": {
+                "en": "This device's serial number, as eufy knows it. Quote it when reporting a problem — it identifies the exact model and firmware behaviour."
+              }
+            },
+            {
+              "id": "stationSn",
+              "type": "label",
+              "label": {
+                "en": "Station serial number"
+              },
+              "value": "",
+              "hint": {
+                "en": "The HomeBase or station this device is attached to. A standalone device is its own station, so this matches the serial above."
+              }
+            }
+          ]
         }
       ],
       "name": {
@@ -9241,6 +9457,38 @@
           "template": "done"
         }
       ],
+      "settings": [
+        {
+          "type": "group",
+          "label": {
+            "en": "Device information"
+          },
+          "children": [
+            {
+              "id": "deviceSn",
+              "type": "label",
+              "label": {
+                "en": "Device serial number"
+              },
+              "value": "",
+              "hint": {
+                "en": "This device's serial number, as eufy knows it. Quote it when reporting a problem — it identifies the exact model and firmware behaviour."
+              }
+            },
+            {
+              "id": "stationSn",
+              "type": "label",
+              "label": {
+                "en": "Station serial number"
+              },
+              "value": "",
+              "hint": {
+                "en": "The HomeBase or station this device is attached to. A standalone device is its own station, so this matches the serial above."
+              }
+            }
+          ]
+        }
+      ],
       "name": {
         "en": "Lawn mowers"
       },
@@ -9383,11 +9631,6 @@
           "template": "done"
         }
       ],
-      "name": {
-        "en": "Sensors"
-      },
-      "class": "sensor",
-      "capabilities": [],
       "settings": [
         {
           "id": "detectionClearSeconds",
@@ -9404,8 +9647,43 @@
           "units": {
             "en": "seconds"
           }
+        },
+        {
+          "type": "group",
+          "label": {
+            "en": "Device information"
+          },
+          "children": [
+            {
+              "id": "deviceSn",
+              "type": "label",
+              "label": {
+                "en": "Device serial number"
+              },
+              "value": "",
+              "hint": {
+                "en": "This device's serial number, as eufy knows it. Quote it when reporting a problem — it identifies the exact model and firmware behaviour."
+              }
+            },
+            {
+              "id": "stationSn",
+              "type": "label",
+              "label": {
+                "en": "Station serial number"
+              },
+              "value": "",
+              "hint": {
+                "en": "The HomeBase or station this device is attached to. A standalone device is its own station, so this matches the serial above."
+              }
+            }
+          ]
         }
       ],
+      "name": {
+        "en": "Sensors"
+      },
+      "class": "sensor",
+      "capabilities": [],
       "id": "sensor"
     },
     {
@@ -9541,6 +9819,38 @@
         {
           "id": "done",
           "template": "done"
+        }
+      ],
+      "settings": [
+        {
+          "type": "group",
+          "label": {
+            "en": "Device information"
+          },
+          "children": [
+            {
+              "id": "deviceSn",
+              "type": "label",
+              "label": {
+                "en": "Device serial number"
+              },
+              "value": "",
+              "hint": {
+                "en": "This device's serial number, as eufy knows it. Quote it when reporting a problem — it identifies the exact model and firmware behaviour."
+              }
+            },
+            {
+              "id": "stationSn",
+              "type": "label",
+              "label": {
+                "en": "Station serial number"
+              },
+              "value": "",
+              "hint": {
+                "en": "The HomeBase or station this device is attached to. A standalone device is its own station, so this matches the serial above."
+              }
+            }
+          ]
         }
       ],
       "name": {
@@ -9683,6 +9993,38 @@
         {
           "id": "done",
           "template": "done"
+        }
+      ],
+      "settings": [
+        {
+          "type": "group",
+          "label": {
+            "en": "Device information"
+          },
+          "children": [
+            {
+              "id": "deviceSn",
+              "type": "label",
+              "label": {
+                "en": "Device serial number"
+              },
+              "value": "",
+              "hint": {
+                "en": "This device's serial number, as eufy knows it. Quote it when reporting a problem — it identifies the exact model and firmware behaviour."
+              }
+            },
+            {
+              "id": "stationSn",
+              "type": "label",
+              "label": {
+                "en": "Station serial number"
+              },
+              "value": "",
+              "hint": {
+                "en": "The HomeBase or station this device is attached to. A standalone device is its own station, so this matches the serial above."
+              }
+            }
+          ]
         }
       ],
       "name": {

@@ -23,6 +23,36 @@
       "units": {
         "en": "seconds"
       }
+    },
+    {
+      "type": "group",
+      "label": {
+        "en": "Device information"
+      },
+      "children": [
+        {
+          "id": "deviceSn",
+          "type": "label",
+          "label": {
+            "en": "Device serial number"
+          },
+          "value": "",
+          "hint": {
+            "en": "This device's serial number, as eufy knows it. Quote it when reporting a problem — it identifies the exact model and firmware behaviour."
+          }
+        },
+        {
+          "id": "stationSn",
+          "type": "label",
+          "label": {
+            "en": "Station serial number"
+          },
+          "value": "",
+          "hint": {
+            "en": "The HomeBase or station this device is attached to. A standalone device is its own station, so this matches the serial above."
+          }
+        }
+      ]
     }
   ]
 }
