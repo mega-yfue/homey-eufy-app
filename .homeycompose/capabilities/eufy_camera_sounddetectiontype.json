@@ -1,0 +1,24 @@
+{
+  "type": "enum",
+  "title": {
+    "en": "Sound Detection Type"
+  },
+  "getable": true,
+  "setable": true,
+  "uiComponent": "picker",
+  "insights": false,
+  "values": [
+    {
+      "id": "1",
+      "title": {
+        "en": "Crying"
+      }
+    },
+    {
+      "id": "2",
+      "title": {
+        "en": "All Sound"
+      }
+    }
+  ]
+}

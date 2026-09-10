@@ -1,0 +1,36 @@
+{
+  "type": "enum",
+  "title": {
+    "en": "Streaming Quality"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "insights": false,
+  "values": [
+    {
+      "id": "0",
+      "title": {
+        "en": "Auto"
+      }
+    },
+    {
+      "id": "1",
+      "title": {
+        "en": "HD (720P)"
+      }
+    },
+    {
+      "id": "2",
+      "title": {
+        "en": "Full HD (1080P)"
+      }
+    },
+    {
+      "id": "3",
+      "title": {
+        "en": "Max"
+      }
+    }
+  ]
+}

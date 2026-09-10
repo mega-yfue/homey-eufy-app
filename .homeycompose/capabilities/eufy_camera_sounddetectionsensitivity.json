@@ -1,0 +1,10 @@
+{
+  "type": "number",
+  "title": {
+    "en": "Sound Detection Sensitivity"
+  },
+  "getable": true,
+  "setable": true,
+  "uiComponent": "slider",
+  "insights": true
+}
