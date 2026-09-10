@@ -19,7 +19,7 @@ const IDR = Buffer.from([0, 0, 0, 1, 0x65, 0x11, 0x22, 0x33]);
 const DELTA = Buffer.from([0, 0, 0, 1, 0x41, 0x9a, 0x00]);
 
 /** A camera under test: records that it was opened, and replays whatever the spec sends. */
-function camera() {
+function camera(failWhile?: () => boolean) {
   const listeners = new Map<string, ((arg: never) => void)[]>();
   let opens = 0;
   let stops = 0;
@@ -35,6 +35,11 @@ function camera() {
   return {
     open: async () => {
       opens += 1;
+      // Stands in for the station: refused while a sibling holds it, exactly as the SDK words it.
+      if (failWhile?.())
+        throw new Error(
+          "the station is already serving channel 4 to a viewer, and serves one camera at a time",
+        );
       return source;
     },
     send: (frame: LiveFrame & { width?: number; height?: number }) =>
@@ -293,5 +298,63 @@ test('the pull is released the moment the last viewer goes, not lingered on', as
   // No timers advanced, no grace waited out: by the time the socket is gone the pull must be too.
   await new Promise((r) => setTimeout(r, 80));
   assert.equal(cam.stops, 1, 'the pull outlived its last viewer and would block a sibling camera');
+  egress.close();
+});
+
+test('a refused camera can be opened again once the station frees up', async () => {
+  // The first failure used to be cached: `starting` kept the rejected promise, so every later viewer
+  // awaited the same rejection and the retry never reached the SDK — no "opening the camera pull"
+  // line, just the identical error forever. Hardware showed four refusals in 20s after one failure.
+  let busy = true;
+  const cam = camera(() => busy);
+  const egress = new LiveEgress('raw', () => {});
+  const url = await egress.publish(cam.open);
+
+  await pull(url, () => false); // refused: the station is busy
+  assert.equal(cam.opens, 1);
+
+  busy = false;
+  const body = pull(url, (seen) => seen.length > 0);
+  await new Promise((r) => setTimeout(r, 60));
+  cam.send(keyframe());
+  assert.ok((await body).length > 0, 'a camera refused once could never be opened again');
+  assert.equal(cam.opens, 2, 'the retry never reached the camera');
+  egress.close();
+});
+
+test('opening a second camera stops the first, which is holding the station', async () => {
+  // A station serves one camera at a time and the SDK leaves the arbitration to its owner, because
+  // only the owner can see who is attached to each pull. The newest request wins: the tile someone
+  // just opened is the one being looked at, and the one they left is not.
+  const first = camera();
+  const lines: string[] = [];
+  const egress = new LiveEgress('raw', (message) => lines.push(message));
+  const firstUrl = await egress.publish(first.open);
+
+  // The second camera is refused for as long as the first still holds its pull.
+  const second = camera(() => first.stops === 0);
+  const secondUrl = await egress.publish(second.open);
+
+  // Held open, not read-then-destroyed: a viewer that has already left releases the pull, and then
+  // there is no contention left for this spec to be about.
+  const watcher = get(firstUrl, (res) => res.resume());
+  await new Promise((r) => setTimeout(r, 80));
+  first.send(keyframe());
+  await new Promise((r) => setTimeout(r, 40));
+  assert.equal(first.stops, 0, 'the first camera must still hold the station');
+
+  // The refusal, the sibling being stopped and the retry all have to land before the keyframe, or the
+  // frame arrives at a feed that has not opened yet and the read below waits for bytes never sent.
+  const body = pull(secondUrl, (seen) => seen.length > 0);
+  await new Promise((r) => setTimeout(r, 150));
+  second.send(keyframe());
+  assert.ok((await body).length > 0, 'the second camera never got the station');
+  assert.equal(second.opens, 2, 'the retry after yielding the station never happened');
+  watcher.destroy();
+  assert.equal(first.stops, 1, 'the first camera kept holding the station');
+  assert.ok(
+    lines.some((l) => l.includes('another camera was opened')),
+    lines.join('\n'),
+  );
   egress.close();
 });

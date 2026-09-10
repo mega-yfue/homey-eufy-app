@@ -267,6 +267,15 @@ Holding a consumer here to make that reopen cheap duplicates the SDK's grace and
 arbitration: an unwatched camera counts as watched, and the next camera opened is refused with *"the
 station is already serving channel N to a viewer"*. Measured 3.6 s after a player left.
 
+**Two cameras genuinely watched at once is a real conflict, and the newest request wins.** The SDK
+refuses rather than deciding, on purpose — whether taking the channel from a sibling is wanted depends
+on who is attached to each pull, which one stream cannot see and the egress can. So a start refused
+for that reason stops this app's other pulls and retries once. Reactive rather than pre-emptive: this
+layer cannot tell which cameras share a station, so a camera on a different one is never stopped for
+nothing. A failed start is also forgotten as it fails — the cached rejection meant a camera refused
+once could never be opened again, which on hardware was four identical refusals in twenty seconds with
+the retry never reaching the SDK.
+
 **All three unknowns are closed on hardware: the stream plays in Homey.** `createVideoOther` exists on a Homey Pro
 (the manager offers `createVideoDASH/HLS/Other/RTMP/RTSP/WebRTC`, `getVideo`, `unregisterVideo`,
 `reviveVideo`), **an app may listen on a loopback port**, and **Homey's frontend pulls that URL and

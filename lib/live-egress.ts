@@ -47,6 +47,16 @@ import {
 import { memory } from "./memory.js";
 import type { LiveFrame, LiveSource } from "./snapshot.js";
 
+/**
+ * Whether a start failed because a sibling camera holds the station.
+ *
+ * Matched on the SDK's own wording rather than a type, since it throws a plain Error. A miss costs
+ * only the retry that would have cleared it — the failure is still reported either way.
+ */
+function isStationBusy(err: unknown): boolean {
+  return err instanceof Error && err.message.includes("already serving");
+}
+
 /** How the frames reach the player. */
 export type EgressFormat = "fmp4" | "raw";
 
@@ -105,8 +115,13 @@ class Feed {
   async attach(viewer: Viewer): Promise<void> {
     this.viewers.add(viewer);
     // One start attempt, shared by everyone who arrives during it: a browser that retries must not
-    // open a P2P session per retry.
-    this.starting ??= this.start();
+    // open a P2P session per retry. A FAILED one is forgotten as it fails, or the cached rejection is
+    // what every later viewer gets — a camera refused once could never be opened again, and the retry
+    // did not even reach the SDK (no "opening the camera pull" line, just the same error, forever).
+    this.starting ??= this.start().catch((err: unknown) => {
+      this.starting = undefined;
+      throw err;
+    });
     try {
       await this.starting;
     } catch (err) {
@@ -122,6 +137,11 @@ class Feed {
   /** Whether this viewer is still attached — `res` fires both `close` and `error` on a bad exit. */
   has(viewer: Viewer): boolean {
     return this.viewers.has(viewer);
+  }
+
+  /** Whether this feed is holding a pull — so the station's one slot may be its. */
+  get running(): boolean {
+    return Boolean(this.source ?? this.starting);
   }
 
   /**
@@ -398,12 +418,21 @@ export class LiveEgress {
       };
       res.on("close", detach);
       res.on("error", detach);
-      feed.attach(viewer).catch((err: unknown) => {
-        this.log(
-          `[live] could not start the stream: ${err instanceof Error ? err.message : String(err)}`,
-        );
-        res.end();
-      });
+      // One retry, and only for the one failure this app can clear itself: another camera of ours
+      // still holding the station. Reactive rather than pre-emptive, so a camera on a DIFFERENT
+      // station — which this layer cannot tell apart — is never stopped for nothing.
+      feed
+        .attach(viewer)
+        .catch(async (err: unknown) => {
+          if (!isStationBusy(err) || !this.yieldStation(feed)) throw err;
+          return feed.attach(viewer);
+        })
+        .catch((err: unknown) => {
+          this.log(
+            `[live] could not start the stream: ${err instanceof Error ? err.message : String(err)}`,
+          );
+          res.end();
+        });
     });
 
     await new Promise<void>((resolve, reject) => {
@@ -416,6 +445,27 @@ export class LiveEgress {
     this.server = server;
     this.log(`[live] serving ${this.format} on ${this.base()}`);
     return this.base();
+  }
+
+  /**
+   * Stop every OTHER camera this app is streaming, so the one just asked for can take the station.
+   *
+   * A station serves one camera at a time, and the SDK deliberately leaves this call to its owner:
+   * whether taking the channel from a sibling is wanted depends on who is attached to each pull,
+   * which a single stream cannot see and this can. The newest request wins — someone opening a tile
+   * is asking for that camera now, and the tile they left is no longer being looked at.
+   *
+   * Answers whether anything was actually stopped, so a failure with nothing to free is reported
+   * rather than retried into the same wall.
+   */
+  private yieldStation(to: Feed): boolean {
+    let freed = false;
+    for (const feed of this.feeds.values()) {
+      if (feed === to || !feed.running) continue;
+      feed.stop("another camera was opened, and a station serves one at a time");
+      freed = true;
+    }
+    return freed;
   }
 
   /** Offer one camera at an unguessable path, and answer the URL to play it from. */
