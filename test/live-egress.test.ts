@@ -278,3 +278,20 @@ test('a player that stops reading is bounded, not buffered', async () => {
   req.destroy();
   egress.close();
 });
+
+test('the pull is released the moment the last viewer goes, not lingered on', async () => {
+  // A station serves ONE camera at a time and the SDK decides by consumer count: a sibling pull with
+  // no consumers is dropped so the camera somebody just asked for can start. Holding the consumer
+  // through a local grace period made an unwatched camera look watched, and the next camera opened was
+  // refused — "the station is already serving channel N to a viewer", 3.6s after the player left.
+  const { cam, egress, url } = await serve('raw');
+  const body = pull(url, (seen) => seen.length > 0);
+  await new Promise((r) => setTimeout(r, 60));
+  cam.send(keyframe());
+  await body;
+
+  // No timers advanced, no grace waited out: by the time the socket is gone the pull must be too.
+  await new Promise((r) => setTimeout(r, 80));
+  assert.equal(cam.stops, 1, 'the pull outlived its last viewer and would block a sibling camera');
+  egress.close();
+});

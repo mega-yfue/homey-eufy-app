@@ -260,6 +260,13 @@ rules keep video out of this app's memory, which is what an in-process media ser
 pull is **lazy** (an unwatched camera is never woken), **shared** (one pull, every viewer), and
 **lossy** (a viewer that falls behind loses frames to the next keyframe rather than buffering).
 
+**Lazy means released, not lingered on.** A station serves ONE camera at a time and the SDK arbitrates
+by consumer count — a sibling pull nobody is attached to is dropped so the camera somebody just asked
+for can start, and it keeps a stopped source ~8 s of its own so reopening the same camera stays cheap.
+Holding a consumer here to make that reopen cheap duplicates the SDK's grace and defeats its
+arbitration: an unwatched camera counts as watched, and the next camera opened is refused with *"the
+station is already serving channel N to a viewer"*. Measured 3.6 s after a player left.
+
 **All three unknowns are closed on hardware: the stream plays in Homey.** `createVideoOther` exists on a Homey Pro
 (the manager offers `createVideoDASH/HLS/Other/RTMP/RTSP/WebRTC`, `getVideo`, `unregisterVideo`,
 `reviveVideo`), **an app may listen on a loopback port**, and **Homey's frontend pulls that URL and

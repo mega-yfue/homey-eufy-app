@@ -13,8 +13,10 @@
  * **Three rules keep video out of this app's memory**, which is what a media server in-process gets
  * wrong and why one was rejected before:
  *
- *   - **Lazy.** The P2P pull starts on the first viewer and stops `idleMs` after the last leaves. An
- *     unwatched camera costs nothing and is not woken.
+ *   - **Lazy.** The P2P pull starts on the first viewer and is released the moment the last one goes.
+ *     An unwatched camera costs nothing, is not woken, and does not hold its station's single serving
+ *     slot against a sibling — the SDK arbitrates that by consumer count, so lingering here would
+ *     look like watching.
  *   - **Shared.** One pull feeds every viewer. Each gets its own fMP4 timeline — a late joiner starts
  *     at zero rather than being told to seek — but the sample bytes are the same buffer.
  *   - **Lossy.** A viewer that cannot keep up has frames dropped until the next keyframe rather than
@@ -47,9 +49,6 @@ import type { LiveFrame, LiveSource } from "./snapshot.js";
 
 /** How the frames reach the player. */
 export type EgressFormat = "fmp4" | "raw";
-
-/** How long the pull is kept open after the last viewer leaves. */
-const IDLE_MS = 10_000;
 
 /** How often a running stream reports what it has actually done, while anyone is watching. */
 const STATS_MS = 30_000;
@@ -87,7 +86,6 @@ interface Viewer {
 class Feed {
   private source?: LiveSource;
   private starting?: Promise<void>;
-  private idle?: NodeJS.Timeout;
   private readonly viewers = new Set<Viewer>();
 
   private stats?: NodeJS.Timeout;
@@ -105,10 +103,6 @@ class Feed {
   ) {}
 
   async attach(viewer: Viewer): Promise<void> {
-    if (this.idle) {
-      clearTimeout(this.idle);
-      this.idle = undefined;
-    }
     this.viewers.add(viewer);
     // One start attempt, shared by everyone who arrives during it: a browser that retries must not
     // open a P2P session per retry.
@@ -130,11 +124,23 @@ class Feed {
     return this.viewers.has(viewer);
   }
 
+  /**
+   * Release the pull the moment the last viewer goes, rather than lingering on it.
+   *
+   * A station serves ONE camera at a time, and the SDK arbitrates that by consumer count: a sibling
+   * pull with no consumers is dropped so the camera somebody just asked for can start, while one that
+   * is genuinely being watched is left alone. It also keeps a stopped source around for ~8 s of its
+   * own, so reopening the SAME camera stays cheap.
+   *
+   * This used to hold the consumer for 10 s after the last viewer left, to make exactly that reopen
+   * cheap — duplicating the grace the SDK already provides, and defeating its arbitration in the
+   * process: an unwatched camera still counted as watched, so the next camera opened was refused with
+   * "the station is already serving channel N to a viewer". Measured 3.6 s after a player left.
+   */
   detach(viewer: Viewer): void {
     this.viewers.delete(viewer);
     if (this.viewers.size) return;
-    this.idle = setTimeout(() => this.stop("idle"), IDLE_MS);
-    this.idle.unref();
+    this.stop("the last viewer left");
   }
 
   private async start(): Promise<void> {
@@ -148,7 +154,7 @@ class Feed {
     // A battery camera's pull is budgeted — ~45 s, then a short grace, then the SDK stops it to protect
     // the cell. The question it is asking is "is anyone still watching", and this is the only place
     // that knows: extend while a viewer is attached, and stay silent when none is, which is the same
-    // answer the idle teardown gives. Unanswered, a watched stream dies every ~55 s and the player
+    // answer detaching gives. Unanswered, a watched stream dies every ~55 s and the player
     // reconnects into a fresh pull — which is what a Homey Pro showed before this was wired.
     this.stats ??= setInterval(() => this.report(), STATS_MS);
     this.stats.unref?.();
@@ -186,8 +192,6 @@ class Feed {
   }
 
   stop(why: string): void {
-    if (this.idle) clearTimeout(this.idle);
-    this.idle = undefined;
     if (this.stats) clearInterval(this.stats);
     this.stats = undefined;
     this.starting = undefined;
