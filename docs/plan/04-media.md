@@ -259,5 +259,15 @@ rules keep video out of this app's memory, which is what an in-process media ser
 pull is **lazy** (an unwatched camera is never woken), **shared** (one pull, every viewer), and
 **lossy** (a viewer that falls behind loses frames to the next keyframe rather than buffering).
 
-**Unverified on a Homey**, and the failures are ordered: whether an app may listen on a port, whether
-`createVideoOther` accepts a loopback URL, and whether the frontend really demuxes raw Annex-B.
+**Two of the three unknowns are now closed on hardware.** `createVideoOther` exists on a Homey Pro
+(the manager offers `createVideoDASH/HLS/Other/RTMP/RTSP/WebRTC`, `getVideo`, `unregisterVideo`,
+`reviveVideo`), and **an app may listen on a loopback port** — the egress binds one and logs it. What
+is left is whether Homey's frontend pulls that URL and demuxes raw Annex-B; if it connects, takes
+bytes and gives up, `lib/fmp4.ts` is the answer and the format is a one-word change in `app.ts`.
+
+**RTSP is chosen at registration and can only be disproved at play time.** A HomeBase 3 refuses TCP
+554, but its cameras report the publish switch like any other, so registration succeeds and the first
+viewer is what discovers nothing is listening. The device switches itself to the local URL there,
+once, and keeps it for the session — see `switchToLocalVideo()` in `lib/camera-device.ts`. Choosing up
+front would mean publishing every camera on connect to probe it, which wakes four cameras to answer a
+question nobody asked.

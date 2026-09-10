@@ -79,9 +79,10 @@ const keyframe = (width = 1920, height = 1080) => ({
 
 async function serve(format: EgressFormat) {
   const cam = camera();
-  const egress = new LiveEgress(format, () => {});
+  const lines: string[] = [];
+  const egress = new LiveEgress(format, (message) => lines.push(message));
   const url = await egress.publish(cam.open);
-  return { cam, egress, url };
+  return { cam, egress, url, lines };
 }
 
 test('the camera is not opened until someone watches', async () => {
@@ -185,4 +186,37 @@ test('closing stops the pull rather than leaving a camera streaming', async () =
   egress.close();
   await new Promise((r) => setTimeout(r, 20));
   assert.equal(cam.stops, 1, 'the live consumer must be released');
+});
+
+test('a player that connects and leaves says so once, with what it was sent', async () => {
+  // The three unknowns on a Homey fail identically in a silent log: never pulled, pulled the wrong
+  // path, or pulled and refused to demux. Each has to be one distinguishable line — and `res` fires
+  // both `close` and `error` on a bad exit, so the leave must not print twice.
+  const { cam, egress, url, lines } = await serve('raw');
+  const body = pull(url, (seen) => seen.length > 0);
+  await new Promise((r) => setTimeout(r, 60));
+  cam.send(keyframe());
+  await body;
+  await new Promise((r) => setTimeout(r, 60));
+
+  const connected = lines.filter((l) => l.includes('a player connected'));
+  const left = lines.filter((l) => l.includes('the player left'));
+  assert.equal(connected.length, 1, lines.join('\n'));
+  assert.equal(left.length, 1, lines.join('\n'));
+  assert.match(left[0]!, /1 frame\(s\)/);
+  assert.ok(
+    lines.some((l) => l.includes('first raw bytes written')),
+    lines.join('\n'),
+  );
+  egress.close();
+});
+
+test('a pull for a path that was never published is not silent', async () => {
+  const { egress, url, lines } = await serve('raw');
+  await pull(`${url.replace(/[^/]+$/, '')}not-a-real-path`, () => false);
+  assert.ok(
+    lines.some((l) => l.includes('404')),
+    lines.join('\n'),
+  );
+  egress.close();
 });

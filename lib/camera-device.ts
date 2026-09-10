@@ -330,9 +330,9 @@ export class EufyCameraDevice extends EufyDeviceBase {
    * frontend can read, or fMP4 if it cannot.
    *
    * Unlike the RTSP path this one puts the app IN the media path, which is why the egress is lazy,
-   * shared and lossy rather than a buffer. It is also **unverified on a Homey**: whether an app may
-   * listen on a port, and whether the frontend will pull from loopback, are both open. Every failure
-   * mode logs, and a camera that cannot get this simply keeps the no-live-video it already had.
+   * shared and lossy rather than a buffer. An app MAY listen on a loopback port — measured — but
+   * whether Homey's frontend pulls one is still open. Every failure mode logs, and a camera that
+   * cannot get this simply keeps the no-live-video it already had.
    *
    * Registering costs a loopback socket and nothing else: `publish()` stores the thunk that opens the
    * camera and hands back a URL, and `lib/live-egress.ts` calls it on the first HTTP request, not

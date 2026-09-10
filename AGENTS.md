@@ -139,6 +139,11 @@ do not reintroduce them by editing a generated file in place.
   Annex-B in on stdin, JPEG out on stdout. A capture costs this process about a megabyte, because the
   platform does not charge an app for its children.
 
+  **An app may also listen on a loopback port** — measured on a Homey Pro, where `lib/live-egress.ts`
+  binds one and serves the P2P stream to Homey's own player. That is the live-video fallback for a
+  camera whose station refuses RTSP (a HomeBase 3 refuses TCP 554 outright). Whether the frontend
+  actually pulls a `createVideoOther` loopback URL is the one media question still open on hardware.
+
   Three platform facts are load-bearing there, and each cost a wrong conclusion before it was found:
   the build must be **musl** (a glibc one dies on `std::random_device`, for want of `/dev/urandom`);
   **never `stdio: "ignore"`** (no `/dev/null`, so libuv fails the spawn with `ENOENT` against the

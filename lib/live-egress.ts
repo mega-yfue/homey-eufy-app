@@ -21,9 +21,11 @@
  *     buffered. A slow socket must not become this app's memory problem, which is the whole reason the
  *     old design was killed.
  *
- * Nothing here is verified on a Homey. What is unknown, in the order it would fail: whether an app may
- * listen on a port at all, whether `createVideoOther` accepts a loopback URL, and whether the frontend
- * demuxes raw Annex-B when told the codec. Each has a log line.
+ * **An app may listen** — measured on a Homey Pro, which binds and logs its port. What is still
+ * unknown, in the order it would fail: whether Homey's frontend pulls a loopback URL registered with
+ * `createVideoOther` at all, and whether it demuxes raw Annex-B when told the codec. Each has a log
+ * line, and how a player LEAVES separates them: never connected, connected to a path nothing was
+ * published at, or connected, took bytes and gave up.
  */
 
 import { createServer, type Server } from "node:http";
@@ -71,6 +73,10 @@ interface Viewer {
   session: Fmp4Session;
   primed: boolean;
   dropping: boolean;
+  /** What this viewer was actually sent, so a player that connects and gives up is distinguishable. */
+  since: number;
+  frames: number;
+  bytes: number;
 }
 
 /** One camera's pull, and everyone watching it. */
@@ -113,6 +119,11 @@ class Feed {
     }
   }
 
+  /** Whether this viewer is still attached — `res` fires both `close` and `error` on a bad exit. */
+  has(viewer: Viewer): boolean {
+    return this.viewers.has(viewer);
+  }
+
   detach(viewer: Viewer): void {
     this.viewers.delete(viewer);
     if (this.viewers.size) return;
@@ -121,7 +132,9 @@ class Feed {
   }
 
   private async start(): Promise<void> {
+    this.log("[live] a viewer arrived; opening the camera pull");
     const source = await this.open();
+    this.log("[live] pull open; waiting for a keyframe");
     this.source = source;
     source.on("video", (frame) => this.onFrame(frame));
     source.on("error", (err) => this.stop(`stream error: ${err.message}`));
@@ -241,6 +254,11 @@ class Feed {
       viewer.dropping = false;
     }
     viewer.write(chunk);
+    viewer.frames++;
+    viewer.bytes += chunk.length;
+    // The first write is the answer to "does Homey pull this at all"; everything after is noise.
+    if (viewer.frames === 1)
+      this.log(`[live] first ${this.format} bytes written to a viewer`);
     if (viewer.queued() > MAX_BACKLOG) {
       viewer.dropping = true;
       this.log(
@@ -290,9 +308,13 @@ export class LiveEgress {
         (req.url ?? "").replace(/^\//, "").split("?")[0] ?? "",
       );
       if (!feed) {
+        // Worth a line: a pull for a path this app never published is Homey reaching a stale
+        // registration, which reads exactly like "Homey never pulled" if it is swallowed.
+        this.log(`[live] 404 — nothing published at ${req.url ?? "/"}`);
         res.writeHead(404).end();
         return;
       }
+      this.log(`[live] a player connected (${this.format})`);
       res.writeHead(200, {
         "content-type": this.format === "fmp4" ? "video/mp4" : "video/H264",
         "cache-control": "no-store",
@@ -305,8 +327,20 @@ export class LiveEgress {
         session: new Fmp4Session(),
         primed: false,
         dropping: false,
+        since: Date.now(),
+        frames: 0,
+        bytes: 0,
       };
-      const detach = (): void => feed.detach(viewer);
+      // How the player LEFT is the useful signal. Connected and gone in a second having taken
+      // megabytes means the frontend would not demux what it was handed — try the other format.
+      const detach = (): void => {
+        if (!feed.has(viewer)) return;
+        this.log(
+          `[live] the player left after ${Math.round((Date.now() - viewer.since) / 100) / 10}s — ` +
+            `${viewer.frames} frame(s), ${Math.round(viewer.bytes / 1024)} KiB`,
+        );
+        feed.detach(viewer);
+      };
       res.on("close", detach);
       res.on("error", detach);
       feed.attach(viewer).catch((err: unknown) => {
