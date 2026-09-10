@@ -39,6 +39,14 @@ function camera() {
     },
     send: (frame: LiveFrame & { width?: number; height?: number }) =>
       listeners.get('video')?.forEach((l) => (l as (f: LiveFrame) => void)(frame)),
+    /** Fire the SDK's battery-budget notice, and report whether anyone extended it. */
+    budget: () => {
+      let extended = 0;
+      listeners
+        .get('budget')
+        ?.forEach((l) => (l as (n: { extend(): void }) => void)({ extend: () => (extended += 1) }));
+      return extended;
+    },
     get opens() {
       return opens;
     },
@@ -218,5 +226,23 @@ test('a pull for a path that was never published is not silent', async () => {
     lines.some((l) => l.includes('404')),
     lines.join('\n'),
   );
+  egress.close();
+});
+
+test('a battery budget is extended while someone is watching, and not when nobody is', async () => {
+  // A battery camera's pull is bounded: ~45s, a short grace, then the SDK stops it to save the cell.
+  // Unanswered, a watched stream dies every ~55s and the player reconnects into a fresh pull — which
+  // is exactly what a Homey Pro logged. The question is "is anyone watching", and only the feed knows.
+  const { cam, egress, url } = await serve('raw');
+  const body = pull(url, (seen) => seen.length > 0);
+  await new Promise((r) => setTimeout(r, 60));
+  cam.send(keyframe());
+  await body;
+
+  assert.equal(cam.budget(), 1, 'a watched stream must be kept alive');
+
+  // The viewer leaves; the same notice must now go unanswered so the pull stops on its own.
+  await new Promise((r) => setTimeout(r, 80));
+  assert.equal(cam.budget(), 0, 'a battery must not be spent on a stream nobody is watching');
   egress.close();
 });

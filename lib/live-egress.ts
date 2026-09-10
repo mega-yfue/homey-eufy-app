@@ -139,6 +139,18 @@ class Feed {
     source.on("video", (frame) => this.onFrame(frame));
     source.on("error", (err) => this.stop(`stream error: ${err.message}`));
     source.on("stop", () => this.stop("the camera stopped"));
+    // A battery camera's pull is budgeted — ~45 s, then a short grace, then the SDK stops it to protect
+    // the cell. The question it is asking is "is anyone still watching", and this is the only place
+    // that knows: extend while a viewer is attached, and stay silent when none is, which is the same
+    // answer the idle teardown gives. Unanswered, a watched stream dies every ~55 s and the player
+    // reconnects into a fresh pull — which is what a Homey Pro showed before this was wired.
+    source.on("budget", (notice) => {
+      if (!this.viewers.size) return;
+      this.log(
+        `[live] battery budget elapsed with ${this.viewers.size} viewer(s) watching — extending`,
+      );
+      notice.extend();
+    });
   }
 
   stop(why: string): void {

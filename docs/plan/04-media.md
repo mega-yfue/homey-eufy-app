@@ -259,11 +259,18 @@ rules keep video out of this app's memory, which is what an in-process media ser
 pull is **lazy** (an unwatched camera is never woken), **shared** (one pull, every viewer), and
 **lossy** (a viewer that falls behind loses frames to the next keyframe rather than buffering).
 
-**Two of the three unknowns are now closed on hardware.** `createVideoOther` exists on a Homey Pro
+**All three unknowns are closed on hardware: the stream plays in Homey.** `createVideoOther` exists on a Homey Pro
 (the manager offers `createVideoDASH/HLS/Other/RTMP/RTSP/WebRTC`, `getVideo`, `unregisterVideo`,
-`reviveVideo`), and **an app may listen on a loopback port** — the egress binds one and logs it. What
-is left is whether Homey's frontend pulls that URL and demuxes raw Annex-B; if it connects, takes
-bytes and gives up, `lib/fmp4.ts` is the answer and the format is a one-word change in `app.ts`.
+`reviveVideo`), **an app may listen on a loopback port**, and **Homey's frontend pulls that URL and
+demuxes raw Annex-B** — `demuxer: 'h264'`, no wrapper. `lib/fmp4.ts` is therefore not on the shipping
+path; it stays for a stream raw turns out not to carry, and the format is a one-word change in
+`app.ts`.
+
+**A battery camera's pull is budgeted, and the budget is a question.** The SDK bounds a continuous
+stream to ~45 s, then fires `budget` with an `extend()` handle and ~10 s of grace before stopping the
+pull to protect the cell. Only the egress knows whether anyone is still watching, so it answers:
+extend while a viewer is attached, stay silent when none is. Unanswered, a watched stream died every
+~55 s and Homey's player reconnected into a fresh pull — measured, before it was wired.
 
 **RTSP is chosen at registration and can only be disproved at play time.** A HomeBase 3 refuses TCP
 554, but its cameras report the publish switch like any other, so registration succeeds and the first
