@@ -64,11 +64,13 @@ interface ManagerVideos {
    * sends before anything wraps it.
    */
   createVideoOther?(options?: { demuxer?: string; disableWebRTCProxy?: boolean }): Promise<VideoHandle>;
+  /** Frees a handle this app registered. Best-effort: it is only used to drop a path being replaced. */
+  unregisterVideo?(video: VideoHandle): Promise<void>;
 }
 
 
 /** Where this camera's live video comes from, once one has been registered. */
-type VideoPath = 'rtsp';
+type VideoPath = 'rtsp' | 'local';
 
 /** The camera methods the SDK binds, when it binds them. All are optional by contract. */
 interface CameraActions {
@@ -282,6 +284,12 @@ export class EufyCameraDevice extends EufyDeviceBase {
   /** This camera's RTSP publication, while one is registered. See lib/rtsp-video.ts. */
   private publication?: RtspPublication;
 
+  /** The registered handle, kept so a path being replaced can be freed. */
+  private video?: VideoHandle;
+
+  /** The one RTSP→local switch attempt, shared by every viewer that arrives during it. */
+  private switching?: Promise<boolean>;
+
   /**
    * Register live video, preferring eufy's own RTSP server.
    *
@@ -356,6 +364,8 @@ export class EufyCameraDevice extends EufyDeviceBase {
       const video = await videos.createVideoOther({ demuxer: 'h264' });
       video.registerVideoUrlListener(async () => ({ url }));
       await this.registerVideo(video);
+      this.video = video;
+      this.videoPath = 'local';
       this.log(`live video registered on a local URL (${url.replace(/[^/]+$/, '…')}); the P2P pull opens when a viewer does`);
       return true;
     } catch (err) {
@@ -405,6 +415,7 @@ export class EufyCameraDevice extends EufyDeviceBase {
         const url = await publication.url();
         if (!url) {
           this.error('RTSP is not answering on this camera (no station address, no served path, or nothing listening)');
+          await this.switchToLocalVideo();
           throw new Error(this.homey.__('error.unreachable'));
         }
         this.log(`live: ${redactUrl(url)}`);
@@ -412,6 +423,7 @@ export class EufyCameraDevice extends EufyDeviceBase {
       });
       await this.registerVideo(video);
 
+      this.video = video;
       this.publication = publication;
       this.videoPath = 'rtsp';
       this.log("live video over eufy's own RTSP");
@@ -420,6 +432,46 @@ export class EufyCameraDevice extends EufyDeviceBase {
       this.error('could not register RTSP video; this camera has no live video', err);
       return false;
     }
+  }
+
+  /**
+   * Move this camera from RTSP to the local egress, after RTSP proved dead at play time.
+   *
+   * A HomeBase 3 refuses TCP 554, and there is no way to know that at registration: the camera
+   * reports the publish switch like any other, so `setupRtspVideo` registers, and only the first
+   * viewer discovers that nothing is listening. Choosing the path up front would mean publishing
+   * every camera on connect to probe it — waking four cameras to answer a question nobody asked.
+   *
+   * So the discovery happens once, here, and sticks for the session: the RTSP handle is dropped, the
+   * publication withdrawn, and `createVideoOther` registered in its place. THIS viewer still gets an
+   * error — the URL it is waiting on does not exist — and the next one opens the local stream.
+   *
+   * Once per device. A camera that has no local path either (no live source, no egress) keeps the
+   * RTSP registration it had, so a station that starts answering later is not locked out.
+   */
+  private async switchToLocalVideo(): Promise<boolean> {
+    this.switching ??= (async (): Promise<boolean> => {
+      const videos = (this.homey as unknown as { videos?: ManagerVideos }).videos;
+      if (!videos) return false;
+      this.log('RTSP registered but does not answer; trying a local URL instead');
+      const previous = this.video;
+      this.videoPath = undefined;
+      if (!(await this.setupLocalVideo(videos))) {
+        this.videoPath = 'rtsp';
+        this.log('no local URL either; this camera keeps its RTSP registration');
+        return false;
+      }
+      await this.publication?.release();
+      this.publication = undefined;
+      // Best-effort, and after the replacement is in: a handle this app can no longer reach is a leak,
+      // but failing to free it must not undo a switch that already succeeded.
+      if (previous && videos.unregisterVideo) {
+        await videos.unregisterVideo(previous).catch((err: unknown) => this.error('could not free the RTSP video handle', err));
+      }
+      this.log('live video switched to a local URL; reopen the camera to start it');
+      return true;
+    })();
+    return this.switching;
   }
 
   /** One publication per device, built the same way whether it is being proved or used. */
