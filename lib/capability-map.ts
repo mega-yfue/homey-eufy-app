@@ -416,6 +416,47 @@ export function schemaNarrowsWrite(capability: string, spec: Pick<PropertySpec, 
   return narrowsWrite(readValues, memberOf(capability, spec.name)?.args?.[0]?.values);
 }
 
+/**
+ * The getter a binding's value is read through, where the manifest names one.
+ *
+ * Both halves or neither: a getter reached on nothing is not a getter, and a binding holding only
+ * one of them would read as "there is a getter" while {@link readValue} could not call it.
+ */
+function boundRead(detail: Detail, read: Read): { boundAs: string; accessor: string } | undefined {
+  return detail.accessor && read.accessor ? { boundAs: detail.accessor, accessor: read.accessor } : undefined;
+}
+
+/**
+ * One binding's current value, read the way the SDK hands that value over.
+ *
+ * Through the BOUND GETTER wherever the manifest names one. The flat property namespace
+ * (`getProperties()`) is the SDK's own untyped escape hatch and answers the value as STORED, while
+ * the getter is where a member's `decode` runs — and for a decoding member those are two different
+ * values. A doorbell keeps the live-view quality and the encoding flag in ONE integer, so a stored 5
+ * means "Auto, and high compression": published flat it reached an enum capability whose domain is
+ * 0–3 and Homey rejected it, while the encoding half — a borrowed read, with no entry of its own in
+ * the flat namespace — never published at all. Both are the same getter, read correctly.
+ *
+ * The flat read stays as the fallback, for a binding with no getter behind it: a write-only member
+ * has none by definition.
+ *
+ * `bound` is a function rather than the map of bound objects, because reaching one is the device's
+ * own `dev[accessor]()` call and this module stays framework-thin.
+ */
+export function readValue(
+  binding: Pick<Binding, 'boundAs' | 'accessor' | 'property'>,
+  bound: (accessor: string) => Readonly<Record<string, unknown>> | undefined,
+  values: Readonly<Record<string, { value: unknown } | undefined>>,
+): unknown {
+  if (binding.boundAs && binding.accessor) {
+    // A capability that is not bound has no value to answer, and the flat namespace cannot stand in:
+    // the getter is the only thing that decodes, so falling through would publish the payload again.
+    const object = bound(binding.boundAs);
+    if (object) return object[binding.accessor];
+  }
+  return values[binding.property]?.value;
+}
+
 /** A resolved mapping for one read — what the device binds at runtime. */
 export interface Binding {
   id: string;
@@ -425,6 +466,21 @@ export interface Binding {
   write?: (value: never) => unknown;
   capability: string;
   property: string;
+  /**
+   * Where the value is READ: `dev[boundAs]()?.[accessor]`, the SDK's own typed getter.
+   *
+   * Both halves, because both are needed to reach it and neither is derivable from `property` —
+   * `boundAs` is the capability object's fluent accessor (`camera`, `smart_light` → `smartLight`)
+   * and `accessor` is the getter's name on it, which differs from the property name whenever a
+   * member renames or borrows one.
+   *
+   * The getter is where a member's `decode` runs, and the flat property namespace it is read from
+   * otherwise holds the value as STORED — for a decoding member those are different values. Absent
+   * on a binding with no getter behind it (a write-only member), which falls back to the flat read.
+   * See `readValue` in lib/device-base.ts.
+   */
+  boundAs?: string;
+  accessor?: string;
   /**
    * A write on this capability runs an SDK METHOD rather than setting a property.
    *
@@ -1042,7 +1098,12 @@ export function capabilitiesFor(
         continue;
       }
       if (!bindings.has(resolved.id)) {
-        bindings.set(resolved.id, { ...resolved, capability: detail.capability, property: read.property });
+        bindings.set(resolved.id, {
+          ...resolved,
+          capability: detail.capability,
+          property: read.property,
+          ...boundRead(detail, read),
+        });
         capabilities.push(resolved.id);
       }
 
@@ -1065,6 +1126,7 @@ export function capabilitiesFor(
         ...coercionFor(shape, read),
         capability: detail.capability,
         property: read.property,
+        ...boundRead(detail, read),
       });
       capabilities.push(customId);
     }

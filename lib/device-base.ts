@@ -9,7 +9,14 @@
 
 import Homey from 'homey';
 import { CapabilityNotSupportedError, unreflectedMembers, type Device as EufyDevice } from '@mega-yfue/eufy-sdk';
-import { actionArguments, capabilitiesFor, capabilityDiff, resolveAction, type Binding } from './capability-map.js';
+import {
+  actionArguments,
+  capabilitiesFor,
+  capabilityDiff,
+  readValue,
+  resolveAction,
+  type Binding,
+} from './capability-map.js';
 import { reachability, silenceReason } from './availability.js';
 import { AlarmLatch, DEFAULT_CLEAR_SECONDS, DETECTION_ALARM_IDS, clearSecondsFrom } from './detection.js';
 import { hsvToRgb } from './color.js';
@@ -264,9 +271,9 @@ export class EufyDeviceBase extends Homey.Device {
     await this.syncCapabilities();
     const values = this.dev.getProperties();
     for (const [id, binding] of this.bindings) {
-      const entry = values[binding.property];
-      if (entry === undefined) continue;
-      await this.publish(id, binding, entry.value);
+      const value = readValue(binding, (accessor) => this.boundCapability(accessor), values);
+      if (value === undefined) continue;
+      await this.publish(id, binding, value);
     }
     await this.updateAvailability();
   }

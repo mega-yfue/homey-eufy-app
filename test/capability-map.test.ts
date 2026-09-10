@@ -10,6 +10,7 @@ import {
   isTileHidden,
   LOOKUPS,
   LOW_BATTERY_PERCENT,
+  readValue,
   resolveRead,
   shapeOf,
   STANDARD,
@@ -628,4 +629,70 @@ test('the effect catalog the lookup reads from is the one the SDK publishes', ()
     .smart_light?.members;
   assert.equal(members?.effectId?.property, 'lightEffectId');
   assert.equal(members?.cloudEffectId?.property, 'lightCloudEffectId');
+});
+
+test('a binding names the getter its value is read through', () => {
+  const { bindings } = capabilitiesFor({
+    details: [
+      {
+        capability: 'doorbell',
+        accessor: 'doorbell',
+        reads: [
+          { accessor: 'videoQuality', property: 'videoQuality', type: 'number', writable: false, labels: { 0: 'Auto' } },
+          { accessor: 'highCompressionEncoding', property: 'highCompressionEncoding', type: 'bool', writable: false },
+        ],
+        actions: [],
+      },
+    ],
+  });
+  const quality = bindings.get('eufy_doorbell_videoquality');
+  assert.equal(quality?.boundAs, 'doorbell');
+  assert.equal(quality?.accessor, 'videoQuality');
+  assert.equal(bindings.get('eufy_doorbell_highcompressionencoding')?.accessor, 'highCompressionEncoding');
+});
+
+test('a manifest naming no accessor leaves the binding on the flat read', () => {
+  const { bindings } = capabilitiesFor({
+    details: [{ capability: 'camera', reads: [{ property: 'statusLed', type: 'bool', writable: false }] }],
+  });
+  const binding = bindings.get('eufy_camera_statusled');
+  assert.equal(binding?.boundAs, undefined);
+  assert.equal(binding?.accessor, undefined);
+});
+
+test('a bound value is read from the getter, not from the stored payload', () => {
+  // The doorbell's 1705 holds the live-view quality AND the encoding flag in one integer: 5 is
+  // Auto (5 % 5) plus high compression (>= 5). The getters decode it; the flat namespace does not,
+  // and publishing the 5 straight through put it against an enum whose domain is 0-3.
+  const bound = { doorbell: { videoQuality: 0, highCompressionEncoding: true } };
+  const values = { videoQuality: { value: 5 } };
+  const get = (accessor) => bound[accessor];
+
+  assert.equal(readValue({ boundAs: 'doorbell', accessor: 'videoQuality', property: 'videoQuality' }, get, values), 0);
+  assert.equal(
+    readValue(
+      // A borrowed read has no entry of its own in the flat namespace — the getter is the only way in.
+      { boundAs: 'doorbell', accessor: 'highCompressionEncoding', property: 'highCompressionEncoding' },
+      get,
+      values,
+    ),
+    true,
+  );
+});
+
+test('a binding with no getter still reads the flat property', () => {
+  const values = { statusLed: { value: true } };
+  assert.equal(readValue({ property: 'statusLed' }, () => undefined, values), true);
+});
+
+test('an unbound capability answers nothing rather than falling back to the payload', () => {
+  // Falling through would publish the stored payload, which is the bug the getter exists to avoid.
+  const values = { videoQuality: { value: 5 } };
+  const binding = { boundAs: 'doorbell', accessor: 'videoQuality', property: 'videoQuality' };
+  assert.equal(readValue(binding, () => undefined, values), 5, 'no bound object at all is the flat read');
+  assert.equal(readValue(binding, () => ({}), values), undefined, 'a bound object without the getter is silent');
+});
+
+test('a value the device has never reported publishes nothing', () => {
+  assert.equal(readValue({ property: 'statusLed' }, () => undefined, {}), undefined);
 });
