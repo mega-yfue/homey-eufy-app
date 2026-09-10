@@ -15,17 +15,6 @@
     "action_unavailable": "This device does not support that action.",
     "device_timeout": "The device did not respond in time."
   },
-  "settings": {
-    "intro": "The eufy account this app is linked to.",
-    "account": "Linked account",
-    "status": "Status",
-    "signed_in": "Signed in",
-    "signed_out": "Not signed in",
-    "email": "Account",
-    "country": "Country",
-    "device": "Appears in eufy as",
-    "manage_hint": "To sign in, switch account, or sign out, pair or repair a device."
-  },
   "light": {
     "no_effect": "None"
   }

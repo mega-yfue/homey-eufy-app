@@ -15,17 +15,6 @@
     "action_unavailable": "Den här enheten stöder inte den åtgärden.",
     "device_timeout": "Enheten svarade inte i tid."
   },
-  "settings": {
-    "intro": "eufy-kontot som den här appen är kopplad till.",
-    "account": "Kopplat konto",
-    "status": "Status",
-    "signed_in": "Inloggad",
-    "signed_out": "Inte inloggad",
-    "email": "Konto",
-    "country": "Land",
-    "device": "Visas i eufy som",
-    "manage_hint": "Lägg till eller reparera en enhet för att logga in, byta konto eller logga ut."
-  },
   "light": {
     "no_effect": "Ingen"
   }

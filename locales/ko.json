@@ -15,17 +15,6 @@
     "action_unavailable": "이 기기는 해당 동작을 지원하지 않습니다.",
     "device_timeout": "기기가 제시간에 응답하지 않았습니다."
   },
-  "settings": {
-    "intro": "이 앱이 연결된 eufy 계정입니다.",
-    "account": "연결된 계정",
-    "status": "상태",
-    "signed_in": "로그인됨",
-    "signed_out": "로그인되지 않음",
-    "email": "계정",
-    "country": "국가",
-    "device": "eufy에 표시되는 이름",
-    "manage_hint": "로그인, 계정 변경 또는 로그아웃하려면 기기를 페어링하거나 복구하세요."
-  },
   "light": {
     "no_effect": "없음"
   }

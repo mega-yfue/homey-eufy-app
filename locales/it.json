@@ -15,17 +15,6 @@
     "action_unavailable": "Questo dispositivo non supporta questa azione.",
     "device_timeout": "Il dispositivo non ha risposto in tempo."
   },
-  "settings": {
-    "intro": "L’account eufy a cui è collegata questa app.",
-    "account": "Account collegato",
-    "status": "Stato",
-    "signed_in": "Accesso eseguito",
-    "signed_out": "Accesso non eseguito",
-    "email": "Account",
-    "country": "Paese",
-    "device": "Appare in eufy come",
-    "manage_hint": "Per accedere, cambiare account o disconnetterti, associa o ripara un dispositivo."
-  },
   "light": {
     "no_effect": "Nessuno"
   }

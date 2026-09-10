@@ -41,7 +41,6 @@ test('every key a view or the code asks for exists in English', () => {
   const sources = [
     '.homeycompose/drivers/pair/country/index.html',
     '.homeycompose/drivers/pair/captcha/index.html',
-    'settings/index.html',
     'lib/device-base.ts',
     'lib/driver-base.ts',
   ];

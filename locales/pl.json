@@ -15,17 +15,6 @@
     "action_unavailable": "To urządzenie nie obsługuje tej akcji.",
     "device_timeout": "Urządzenie nie odpowiedziało na czas."
   },
-  "settings": {
-    "intro": "Konto eufy, z którym połączona jest ta aplikacja.",
-    "account": "Połączone konto",
-    "status": "Status",
-    "signed_in": "Zalogowano",
-    "signed_out": "Niezalogowano",
-    "email": "Konto",
-    "country": "Kraj",
-    "device": "Widoczne w eufy jako",
-    "manage_hint": "Aby się zalogować, zmienić konto lub wylogować, sparuj lub napraw urządzenie."
-  },
   "light": {
     "no_effect": "Brak"
   }

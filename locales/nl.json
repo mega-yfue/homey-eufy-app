@@ -15,17 +15,6 @@
     "action_unavailable": "Dit apparaat ondersteunt die actie niet.",
     "device_timeout": "Het apparaat reageerde niet op tijd."
   },
-  "settings": {
-    "intro": "Het eufy-account waaraan deze app is gekoppeld.",
-    "account": "Gekoppeld account",
-    "status": "Status",
-    "signed_in": "Aangemeld",
-    "signed_out": "Niet aangemeld",
-    "email": "Account",
-    "country": "Land",
-    "device": "Verschijnt in eufy als",
-    "manage_hint": "Koppel of herstel een apparaat om aan te melden, van account te wisselen of af te melden."
-  },
   "light": {
     "no_effect": "Geen"
   }

@@ -18,7 +18,6 @@ import { FaceRoster } from "./lib/faces.js";
 import { memory, memorySuffix } from "./lib/memory.js";
 import { LiveEgress } from "./lib/live-egress.js";
 import { trustedDeviceName } from "./lib/identity.js";
-import { fetchRegions } from "./lib/region.js";
 import { reportedRtspUrl } from "./lib/rtsp.js";
 
 /**
@@ -77,9 +76,6 @@ export class EufyApp extends Homey.App {
 
     // Re-attach the event fan-out whenever a login produces a client, including after a re-auth.
     this.session.onChange((status) => {
-      // Publish sign-in state on EVERY change, so the (read-only) account settings page reflects it —
-      // signed out, mid-challenge, or connected — not only the moment a client appears.
-      this.homey.settings.set("signedIn", status.state === AuthState.Ok);
       if (status.state !== AuthState.Ok || !this.session.client) return;
       this.registry.attach(this.session.client);
       this.onSignedIn().catch(this.error);
@@ -94,9 +90,6 @@ export class EufyApp extends Homey.App {
       this.log("no credentials yet — pair a device to sign in");
     }
 
-    this.cacheCountryList().catch((err: unknown) =>
-      this.error("[app] country list", err),
-    );
     this.registerWidgets();
     // One egress for every camera that has no station-served RTSP — a port is a visible, shared thing
     // and one is enough. Nothing is opened until a viewer arrives; see lib/live-egress.ts.
@@ -208,20 +201,6 @@ export class EufyApp extends Homey.App {
         this.error(`[app] could not register the ${widget} widget picker`, err);
       }
     }
-  }
-
-  /**
-   * Cache eufy's country list into settings for the settings page to read.
-   *
-   * Not an app API: Homey Cloud does not allow `api.js`, and this app ships for both platforms. The
-   * settings page therefore reads a setting rather than calling the app, and this keeps that setting
-   * fresh from the same source the pair view uses.
-   */
-  private async cacheCountryList(): Promise<void> {
-    const { countries, source } = await fetchRegions();
-    this.homey.settings.set("countryList", countries);
-    if (source === "fallback")
-      this.log("[app] eufy region list unavailable — cached the built-in one");
   }
 
   /**

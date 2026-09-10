@@ -15,17 +15,6 @@
     "action_unavailable": "Dieses Gerät unterstützt diese Aktion nicht.",
     "device_timeout": "Das Gerät hat nicht rechtzeitig geantwortet."
   },
-  "settings": {
-    "intro": "Das eufy-Konto, mit dem diese App verknüpft ist.",
-    "account": "Verknüpftes Konto",
-    "status": "Status",
-    "signed_in": "Angemeldet",
-    "signed_out": "Nicht angemeldet",
-    "email": "Konto",
-    "country": "Land",
-    "device": "Erscheint in eufy als",
-    "manage_hint": "Zum Anmelden, Kontowechsel oder Abmelden ein Gerät hinzufügen oder reparieren."
-  },
   "light": {
     "no_effect": "Keine"
   }
