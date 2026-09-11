@@ -275,7 +275,12 @@ URL with `createVideoOther`, whose documented `demuxer` option — `'h264' | 'h2
 "only used for raw streams" — says the frontend reads raw Annex-B, which is what the camera already
 sends. `lib/fmp4.ts` wraps the same frames in fragmented MP4 if that turns out not to be true.
 
-Reached only after the RTSP path declines, so a camera whose station serves RTSP is untouched. Three
+Opt-in per camera, and reached only after the RTSP path declines, so a camera whose station serves
+RTSP is untouched. One device setting carries all three answers — off, RTSP only (the default), or
+RTSP with the relay behind it — because a station that refuses RTSP is not a reason to spend memory
+on a camera nobody watches. **Off is a real choice**: RTSP costs this app nothing, but registering it
+still publishes the camera at play time, which wakes it, spends its battery and takes the station's
+one serving slot. Three
 rules keep video out of this app's memory, which is what an in-process media server gets wrong: the
 pull is **lazy** (an unwatched camera is never woken), **shared** (one pull, every viewer), and
 **lossy** (a viewer that falls behind loses frames to the next keyframe rather than buffering).

@@ -8519,15 +8519,35 @@
           },
           "children": [
             {
-              "id": "localVideoFallback",
-              "type": "checkbox",
-              "value": false,
+              "id": "liveVideo",
+              "type": "dropdown",
+              "value": "rtsp",
               "label": {
-                "en": "Serve live video from this app when the camera's own RTSP will not"
+                "en": "Live video"
               },
               "hint": {
-                "en": "For cameras behind a HomeBase 3, which refuses RTSP outright. The app then relays the stream itself, which costs memory it does not otherwise use and can push Homey past its limit — leave it off unless a camera has no live picture. RTSP is always tried first and is unaffected."
-              }
+                "en": "Where the live picture on this camera's tile comes from. The camera's own RTSP costs this app nothing — Homey pulls straight from the station and no video passes through the app. Relaying is the fallback for a station that refuses RTSP (a HomeBase 3 does), and it is the only option that uses memory this app does not otherwise need, enough to matter on a Homey Pro. Off registers no live video at all, so the camera is never published or woken for it; snapshots and detections are unaffected either way."
+              },
+              "values": [
+                {
+                  "id": "off",
+                  "label": {
+                    "en": "Off"
+                  }
+                },
+                {
+                  "id": "rtsp",
+                  "label": {
+                    "en": "The camera's own RTSP only"
+                  }
+                },
+                {
+                  "id": "local",
+                  "label": {
+                    "en": "RTSP, or relay through this app if it fails"
+                  }
+                }
+              ]
             }
           ]
         },
@@ -8739,15 +8759,35 @@
           },
           "children": [
             {
-              "id": "localVideoFallback",
-              "type": "checkbox",
-              "value": false,
+              "id": "liveVideo",
+              "type": "dropdown",
+              "value": "rtsp",
               "label": {
-                "en": "Serve live video from this app when the camera's own RTSP will not"
+                "en": "Live video"
               },
               "hint": {
-                "en": "For cameras behind a HomeBase 3, which refuses RTSP outright. The app then relays the stream itself, which costs memory it does not otherwise use and can push Homey past its limit — leave it off unless a camera has no live picture. RTSP is always tried first and is unaffected."
-              }
+                "en": "Where the live picture on this camera's tile comes from. The camera's own RTSP costs this app nothing — Homey pulls straight from the station and no video passes through the app. Relaying is the fallback for a station that refuses RTSP (a HomeBase 3 does), and it is the only option that uses memory this app does not otherwise need, enough to matter on a Homey Pro. Off registers no live video at all, so the camera is never published or woken for it; snapshots and detections are unaffected either way."
+              },
+              "values": [
+                {
+                  "id": "off",
+                  "label": {
+                    "en": "Off"
+                  }
+                },
+                {
+                  "id": "rtsp",
+                  "label": {
+                    "en": "The camera's own RTSP only"
+                  }
+                },
+                {
+                  "id": "local",
+                  "label": {
+                    "en": "RTSP, or relay through this app if it fails"
+                  }
+                }
+              ]
             }
           ]
         },
