@@ -662,13 +662,6 @@ export class EufyCameraDevice extends EufyDeviceBase {
     );
   }
 
-  /** A text device setting, or `undefined` when it is empty — which is how Homey stores "unset". */
-  private textSetting(key: string): string | undefined {
-    const raw = this.getSetting(key) as unknown;
-    const value = typeof raw === 'string' ? raw.trim() : '';
-    return value === '' ? undefined : value;
-  }
-
   /**
    * `dev.rtsp()`, present only on a camera that reports the publish switch (param 1145).
    *

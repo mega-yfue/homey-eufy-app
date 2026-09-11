@@ -47,7 +47,8 @@ One driver per model means every new eufy product is a code change, a new folder
 `eufy-sdk` classifies devices dynamically and reports a property manifest per device, so this app
 inverts it: **one driver per user-facing category**, with each device's capabilities derived from what
 the account actually reports. A device released after this app ships pairs the same way a known one
-does.
+does. A tenth driver takes any of them, so a mixed household can be added in one pass instead of nine
+— each device is still given its own Homey class and capabilities at runtime.
 
 It also fixes the thing the old app openly cannot do — **live video on battery cameras**, by two
 routes: the camera's own RTSP where the station serves it, and a loopback relay where it will not (a
@@ -76,9 +77,10 @@ in the middle — the app holds the SDK client itself.
 | `lib/device-icon.ts` | the placeholder glyph a device is drawn with, from its capabilities — so a leak sensor does not look like an entry sensor |
 | `lib/model-icon.ts` | the per-model artwork in `assets/icons/`, staged into `/userdata` so a pairing entry can reach it |
 | `lib/capability-map.ts` | `describe()` → Homey capabilities, standard-first |
+| `lib/preferences.ts` | the app's own per-device controls — capabilities, not driver settings, because Homey's settings schema is static per driver |
 | `lib/device-base.ts` | capability reconciliation, writes, availability |
 | `lib/driver-base.ts` | shared pairing and device listing |
-| `tools/gen-capabilities.ts` | generates the 82 custom capabilities from the SDK's own tables |
+| `tools/gen-capabilities.ts` | generates every custom capability from the SDK's own tables |
 | `lib/flow.ts` + `tools/gen-flow.ts` | Flow triggers, one per SDK semantic event, plus a generic detection card |
 | `.homeycompose/drivers/pair/*/index.html` | the two pair views Homey has no template for, shared by every driver |
 | `tools/sync-pair-views.ts` | mirrors those into the repair tree, which Compose looks up separately |

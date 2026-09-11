@@ -10,7 +10,6 @@ import type { EufyApp } from '../../app.js';
 interface Station {
   getName?(): string;
   getCapabilityValue?(id: string): unknown;
-  setCapabilityValue?(id: string, value: unknown): Promise<unknown>;
   triggerCapabilityListener?(id: string, value: unknown): Promise<unknown>;
 }
 
