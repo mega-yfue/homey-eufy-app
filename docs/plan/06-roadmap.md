@@ -10,7 +10,7 @@ scaffold only) and neither survives.
 | | Item | Outcome |
 | --- | --- | --- |
 | **B1** | Node 22 | **Not a blocker.** On Node 22.22.2: `npm ci`, `tsc --noEmit` and `npm run build` all clean; `vitest run` = 138 files / **2780 tests, all passing**; no Node 24-only APIs in `src/`. |
-| **B2** | Snapshot without `ffmpeg` | **Superseded — there IS an `ffmpeg`, and it is the only decoder.** `snapshotStored()` is decoder-free by contract. The on-demand still is decoded in a CHILD PROCESS: a musl static build fetched once into `/userdata/bin`, one access unit piped in, a JPEG piped back. Measured, that costs this app ~1 MB a capture where the in-process decoders cost ~50 and did not fit under a Homey Pro's forced stop — and it decodes every profile of both codecs, including the H.264 High/CABAC this fleet streams and neither of them could touch. The cost: Homey Cloud spawns nothing, so a Cloud install has no Snapshot image. See [04](./04-media.md) and [in-process-decoders.md](../investigations/in-process-decoders.md). |
+| **B2** | Snapshot without `ffmpeg` | **Superseded — there IS an `ffmpeg`, and it is the only decoder.** `snapshotStored()` is decoder-free by contract. The on-demand still is decoded in a CHILD PROCESS: a musl static build fetched once into `/userdata/bin`, one access unit piped in, a JPEG piped back. Measured, that costs this app ~1 MB a capture where the in-process decoders cost ~50 and did not fit under a Homey Pro's 150 MB cap — and it decodes every profile of both codecs, including the H.264 High/CABAC this fleet streams and neither of them could touch. The cost: Homey Cloud spawns nothing, so a Cloud install has no Snapshot image. See [04](./04-media.md) and [in-process-decoders.md](../investigations/in-process-decoders.md). |
 
 Two follow-ups remain, neither gating:
 
@@ -58,14 +58,24 @@ the closest thing to a device inventory that exists.
   can reach the station on the LAN — see `04-media.md`.
 - `lib/live-egress.ts` + `createVideoOther()` where that fails (a HomeBase 3 refuses TCP 554): the
   SDK's `camera().live()` frames re-served over loopback HTTP, lazy, shared and lossy so no video
-  accumulates in the heap. Unverified on a Homey.
+  accumulates in the heap. **Verified on hardware** — an app may listen on a loopback port, and the
+  frontend demuxes raw Annex-B with `demuxer: 'h264'` and no wrapper. Opt-in per camera, because it is
+  the only media path that costs this app memory.
 - Event image and on-demand snapshot images.
 - Detection alarms: every push detection latched into a capability, cleared on a per-device timer
   (`lib/detection.ts`), so a Flow condition and a dashboard can read what a trigger only announced.
 - Concurrency cap and battery-camera stream budget.
 
-**Exit:** live video on a battery camera — the thing the old app cannot do at all — plus a snapshot
-Flow action returning an image token, and no runaway P2P session after a viewer closes the tab.
+**Exit: met on hardware.** Live video on a battery camera by both routes, a snapshot Flow action
+returning an image token, and no runaway P2P session after a viewer closes the tab — the pull is
+released the moment the last viewer goes, which is also what lets a sibling camera take the station's
+one serving slot.
+
+What the pass found, and is worth carrying forward: a battery camera's pull is budgeted (~45 s, then a
+grace, then the SDK stops it) and the consumer must answer that question or a watched stream dies every
+~55 s; a station serves ONE camera at a time, so the newest request has to take the channel; and the
+RTSP publish switch outlives the app, so ownership of it has to be persisted or a camera publishes for
+good. All three are in [04](./04-media.md).
 
 ## Phase 4 — The rest of the ecosystem
 
@@ -77,15 +87,15 @@ derived from their reported properties.
 
 ## Phase 5 — Finish
 
-**Built:** two widgets (camera and guard mode), an app settings page, and all twelve locales the old
+**Built:** two widgets (camera and guard mode), per-device settings, and all twelve locales the old
 security app shipped. Store assets and `README.txt` were already in place, and validation runs at
 `verified` — a level above the `publish` this phase originally asked for.
 
 Three constraints shaped the widgets, all of them Homey Cloud:
 
-- **No `api.js`.** The settings page cannot call the app, so the country list is cached into a
-  setting at startup and read from there. Same list as the pair view, so the two places a country is
-  chosen cannot disagree.
+- **No `api.js`.** A settings page cannot call the app at all. The app settings page has since been
+  removed — Homey Cloud has none, and it was information-only — which also retired the country-list
+  cache that existed to feed it. What it showed now lives per device, where it is per device anyway.
 - **No Web API, so a Homey device id cannot be resolved.** Homey's `devices` picker hands back a
   device id and resolving one needs `homey:manager:api`. The widgets use an **autocomplete** whose id
   *is* the serial the registry is already keyed by, so nothing has to translate.
@@ -180,7 +190,7 @@ already ruled out every lever this app holds. The briefs live here because the e
 | [`in-process-decoders.md`](../investigations/in-process-decoders.md) | Already landed: which decoders were measured, which was chosen, and the memory envelope | Answered; the envelope is unmeasured on a Homey |
 | [`nas-test-stream.md`](../investigations/nas-test-stream.md) | A device-reported RTSP URL — deletes this app's candidate-path list and the `DESCRIBE` probe behind it | Open question; needs a capture |
 | [`scoped-p2p-warm.md`](../investigations/scoped-p2p-warm.md) | Stops dialling stations nobody paired, and stops re-dialling ones that never answer | Understood; needs a decision, not a capture |
-| [`sdk-import-cost.md`](../investigations/sdk-import-cost.md) | Takes ~37 MB of barrel-import RSS out of every consumer's baseline. The app idles at 125 MB against a 150 MB warning and a ~160 MB kill, and crashes at idle — this is the largest controllable block in that budget | **Half landed.** Lazy `mqtt`/`protobufjs` is in `beta-0.1.0`; the bundle taking it to +18 MB is open as [eufy-sdk#130](https://github.com/mega-yfue/eufy-sdk/pull/130), not merged. Unmeasured on a Homey either way |
+| [`sdk-import-cost.md`](../investigations/sdk-import-cost.md) | Takes barrel-import RSS out of every consumer's baseline. Measured on a Homey Pro 2026 the app idles at **119 MB against a hard 150 MB cap** — ~31 MB of discretionary budget in total — so this is the largest controllable block there is, and **the highest-value work left on memory** | **Landed, unmeasured on a Homey.** Lazy `mqtt`/`protobufjs` and the single-file bundle ([eufy-sdk#130](https://github.com/mega-yfue/eufy-sdk/pull/130)) are both in `beta-0.1.0` now. What that bought the app's idle figure is the number to take next |
 | [`malloc-arenas.md`](../investigations/malloc-arenas.md) | If the 20–33 MB RSS steps are glibc arenas, `MALLOC_ARENA_MAX=2` in the app-host spawn environment caps them — proven unreachable from inside an app (`env.json` never touches `process.env`) | Experiment run; the ask now sits with Athom |
 
 ## Risks

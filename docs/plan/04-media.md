@@ -86,11 +86,21 @@ path. See `lib/rtsp-video.ts` and `docs/investigations/nas-test-stream.md`.
 
 ## Platforms
 
-Homey's video API is documented on Homey Pro (2023–2026), Homey Pro mini and **Homey Cloud**. But RTSP
-is a LAN path, and Homey Cloud runs the app in Athom's datacenter with no route to the customer's
-station — so a **Cloud install has live snapshots but no live video**. `lib/platform.ts` isolates that
-one difference; nothing else is gated by platform. (HomeBase-3-attached cameras also do not serve RTSP
-on current firmware — a device limitation, documented in `docs/investigations/nas-test-stream.md`.)
+Homey's video API is documented on Homey Pro (2023–2026), Homey Pro mini and **Homey Cloud**. Every
+media path this app has still needs something Cloud does not have:
+
+| | Needs | On Homey Cloud |
+| --- | --- | --- |
+| Live video over RTSP | a LAN route to the station | no — the app runs in Athom's datacenter |
+| Live video over the loopback relay | a P2P route to the camera, from the same place | no, for the same reason |
+| Snapshot image | a child `ffmpeg` | no — Cloud spawns nothing, ever |
+| Event image | nothing but a pushed thumbnail | **yes** |
+
+So a **Cloud install has the Event image and nothing else**, and that is stated to the user rather
+than worked around. `lib/platform.ts` isolates the difference; nothing else is gated by platform.
+
+A HomeBase 3 does not serve RTSP either, on current firmware — a device limitation, not a platform one
+(`docs/investigations/nas-test-stream.md`), and the reason the loopback relay exists at all.
 
 ### Which leg the LAN constraint is on — and why `createVideoRTSP()` is not incidental
 
@@ -201,6 +211,19 @@ Two rules, both in `lib/rtsp-video.ts` and `lib/camera-device.ts`:
   than deferring to a value that may be this app's own leftover.
 
 A publication that really was somebody else's (a NAS, the vendor app) is still never touched.
+
+## What a person can change, and what they can read
+
+Per camera, under **Advanced** and **Device information**:
+
+| Setting | |
+| --- | --- |
+| **Live video** | `off` · `rtsp` (default) · `local`. Off registers nothing, so the camera is never published or woken for a tile; `local` is the only value that spends this app's memory. Moving it re-decides on the spot — `onSettings` runs before Homey stores the value, so the rework is scheduled for the next tick — and turning it off withdraws any publication this app holds. |
+| **Device / station serial** | Every driver, not just cameras. The station serial answers the question behind most odd behaviour here: which HomeBase a camera is attached to, and therefore whether it can serve RTSP at all. |
+| **RTSP address** | Cameras and doorbells. Written when one is actually SERVED, never looked up on demand — reading it means publishing the camera and asking the station over P2P, and a settings screen must not wake a camera to fill in a field. Credentials included, deliberately: pasting it into a NAS or VLC is the point of showing it. |
+
+There is no app-level settings page. It was information-only, and Homey Cloud has none — so the
+identifiers moved onto the devices themselves, where they are per-device anyway.
 
 ## Recording and audio
 

@@ -44,8 +44,11 @@ Setup and the dev workflow are in the [README](./README.md). The design record i
 - **`lib/routing.ts`** holds the app's single classification decision: one ordered, total table from
   SDK codec to pairing tile, provably total and mutually exclusive in its spec. Do not add a second
   place that decides what a device is.
-- **`widgets/`** (dashboard widgets), **`settings/`** (app settings page), **`locales/`**
-  (translations), **`.homeycompose/`** (the Compose sources the manifest is built from).
+- **`widgets/`** (dashboard widgets), **`locales/`** (translations), **`.homeycompose/`** (the Compose
+  sources the manifest is built from). There is deliberately no `settings/`: Homey Cloud has no app
+  settings page, and what one showed belongs per device — see `drivers/*/driver.compose.json`.
+  `homey.settings` the KEY-VALUE STORE is unrelated and load-bearing (credentials, country,
+  `openudid`); do not confuse the two.
 
 ### Generated surfaces — regenerate, never hand-edit
 
@@ -163,7 +166,7 @@ do not reintroduce them by editing a generated file in place.
   command); and set `cwd` explicitly (libuv answers `ENOENT` for one that does not resolve).
 
   There were in-process decoders — a WASM H.265 decoder in a worker and Broadway for H.264 Baseline —
-  and they are gone. They cost ~50 MB a capture, which did not fit under a Homey Pro's forced stop, and
+  and they are gone. They cost ~50 MB a capture, which did not fit under a Homey Pro's 150 MB cap, and
   between them covered less than `ffmpeg` does alone: H.264 High with CABAC is on this fleet and neither
   could touch it. `docs/investigations/in-process-decoders.md` has the measurements; do not reintroduce
   one without reading why it left.
