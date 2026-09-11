@@ -353,19 +353,19 @@
               {
                 "id": "1",
                 "label": {
-                  "en": "1"
+                  "en": "HD (720P)"
                 }
               },
               {
                 "id": "2",
                 "label": {
-                  "en": "2"
+                  "en": "Full HD (1080P)"
                 }
               },
               {
                 "id": "3",
                 "label": {
-                  "en": "3"
+                  "en": "Max"
                 }
               }
             ]
@@ -1026,19 +1026,19 @@
               {
                 "id": "1",
                 "label": {
-                  "en": "1"
+                  "en": "HD (720P)"
                 }
               },
               {
                 "id": "2",
                 "label": {
-                  "en": "2"
+                  "en": "Full HD (1080P)"
                 }
               },
               {
                 "id": "3",
                 "label": {
-                  "en": "3"
+                  "en": "Max"
                 }
               }
             ]
@@ -3027,19 +3027,19 @@
               {
                 "id": "1",
                 "label": {
-                  "en": "1"
+                  "en": "HD (720P)"
                 }
               },
               {
                 "id": "2",
                 "label": {
-                  "en": "2"
+                  "en": "Full HD (1080P)"
                 }
               },
               {
                 "id": "3",
                 "label": {
-                  "en": "3"
+                  "en": "Max"
                 }
               }
             ]
@@ -3644,19 +3644,19 @@
               {
                 "id": "1",
                 "label": {
-                  "en": "1"
+                  "en": "HD (720P)"
                 }
               },
               {
                 "id": "2",
                 "label": {
-                  "en": "2"
+                  "en": "Full HD (1080P)"
                 }
               },
               {
                 "id": "3",
                 "label": {
-                  "en": "3"
+                  "en": "Max"
                 }
               }
             ]
@@ -5739,19 +5739,19 @@
               {
                 "id": "1",
                 "label": {
-                  "en": "1"
+                  "en": "HD (720P)"
                 }
               },
               {
                 "id": "2",
                 "label": {
-                  "en": "2"
+                  "en": "Full HD (1080P)"
                 }
               },
               {
                 "id": "3",
                 "label": {
-                  "en": "3"
+                  "en": "Max"
                 }
               }
             ]
@@ -6764,19 +6764,19 @@
               {
                 "id": "1",
                 "label": {
-                  "en": "1"
+                  "en": "HD (720P)"
                 }
               },
               {
                 "id": "2",
                 "label": {
-                  "en": "2"
+                  "en": "Full HD (1080P)"
                 }
               },
               {
                 "id": "3",
                 "label": {
-                  "en": "3"
+                  "en": "Max"
                 }
               }
             ]
@@ -10440,14 +10440,34 @@
       "insights": false
     },
     "eufy_camera_recordingquality": {
-      "type": "string",
+      "type": "enum",
       "title": {
         "en": "Recording Quality"
       },
       "getable": true,
       "setable": true,
-      "uiComponent": "sensor",
-      "insights": false
+      "uiComponent": "picker",
+      "insights": false,
+      "values": [
+        {
+          "id": "1",
+          "title": {
+            "en": "HD (720P)"
+          }
+        },
+        {
+          "id": "2",
+          "title": {
+            "en": "Full HD (1080P)"
+          }
+        },
+        {
+          "id": "3",
+          "title": {
+            "en": "Max"
+          }
+        }
+      ]
     },
     "eufy_camera_sounddetection": {
       "type": "boolean",
