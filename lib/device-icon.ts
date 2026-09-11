@@ -1,16 +1,16 @@
 /**
- * Which icon a paired device shows, chosen from what the SDK reports about THAT unit.
+ * The glyph a device is drawn with when there is no artwork of the model itself.
  *
- * Homey draws a device with its DRIVER's icon unless the pairing entry names one of its own, so
- * without this every device in a tile looks identical — a leak sensor, a smoke alarm and an entry
- * sensor all show the same generic sensor glyph, and a nine-tile app has nine icons for a house full
- * of hardware. A pairing entry may carry an `icon` path relative to `/drivers/<id>/assets/`, which is
- * the only place a per-device icon can be set.
+ * The second of the two tiers a pairing entry's `icon` is answered from: `lib/model-icon.ts` draws
+ * the product where this app has a picture of it, and this draws everything else. Without it every
+ * device in a tile looks identical — a leak sensor, a smoke alarm and an entry sensor all showing the
+ * same generic sensor glyph, a nine-tile app with nine icons for a house full of hardware.
  *
- * The variant is derived from capabilities, never from a model: a device released after this app
- * ships gets the right glyph because it reports `leak` or `ptz`, not because its model code is in a
- * table. That is the same rule `lib/routing.ts` follows one level up — the tile comes from the codec,
- * the glyph from the capabilities — and it is why there is no per-model asset list here.
+ * The variant is derived from capabilities, never from a model, and that is the point of the tier:
+ * model artwork can only draw a model someone has already drawn, while a device released after this
+ * app ships still gets the right glyph because it reports `leak` or `ptz`. It is the same rule
+ * `lib/routing.ts` follows one level up — the tile comes from the codec, the glyph from the
+ * capabilities.
  *
  * Only distinctions the SDK actually evidences get a variant. `TILE_CAPABILITIES` is the list of
  * capabilities a tile's devices can report, so a rule may only test one of its own tile's entries; a
@@ -79,17 +79,15 @@ const FALLBACK: Readonly<Record<Tile, string>> = {
 };
 
 /**
- * Every glyph this app must ship, per tile — the fallback included.
+ * Every glyph a tile must ship, in rule order with the fallback last.
  *
- * Exported so a spec can assert each one exists on disk: a pairing entry naming a missing file is a
- * device with no icon at all, and nothing at build time would otherwise catch it.
+ * Derived from the two tables rather than listed as a third, which could disagree with them. Exported
+ * so a spec can assert each one exists on disk: a pairing entry naming a missing file is a device with
+ * no icon at all, and nothing at build time would otherwise catch it.
  */
-export const ICON_VARIANTS: Readonly<Record<Tile, readonly string[]>> = Object.fromEntries(
-  (Object.keys(FALLBACK) as Tile[]).map((tile) => [
-    tile,
-    [...RULES[tile].map((rule) => rule.variant), FALLBACK[tile]],
-  ]),
-) as Record<Tile, readonly string[]>;
+export function variantsFor(tile: Tile): readonly string[] {
+  return [...RULES[tile].map((rule) => rule.variant), FALLBACK[tile]];
+}
 
 /**
  * The icon for a device being offered in a pairing list.

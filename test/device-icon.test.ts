@@ -1,7 +1,7 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
-import { ICON_VARIANTS, iconFor } from '../lib/device-icon.js';
+import { iconFor, variantsFor } from '../lib/device-icon.js';
 import { TILES, TILE_CAPABILITIES } from '../lib/routing.js';
 
 const dev = (capabilities = []) => ({ has: (c) => capabilities.includes(c) });
@@ -18,7 +18,7 @@ test('every tile resolves an icon, with or without a device to ask', () => {
 
 test('every variant the table can produce exists on disk', () => {
   for (const tile of TILES) {
-    for (const variant of ICON_VARIANTS[tile]) {
+    for (const variant of variantsFor(tile)) {
       const path = `drivers/${tile}/assets/icons/${variant}.svg`;
       assert.ok(existsSync(path), `${path} is named by the icon table but not shipped`);
     }
@@ -27,7 +27,7 @@ test('every variant the table can produce exists on disk', () => {
 
 test('every shipped icon is one the table can produce — no orphans left behind', () => {
   for (const tile of TILES) {
-    const named = new Set(ICON_VARIANTS[tile]);
+    const named = new Set(variantsFor(tile));
     for (const file of readdirSync(`drivers/${tile}/assets/icons`)) {
       const variant = file.replace(/\.svg$/, '');
       assert.ok(named.has(variant), `drivers/${tile}/assets/icons/${file} is shipped but unreachable`);
@@ -37,7 +37,7 @@ test('every shipped icon is one the table can produce — no orphans left behind
 
 test('every icon paints with currentColor, so Homey can theme it', () => {
   for (const tile of TILES) {
-    for (const variant of ICON_VARIANTS[tile]) {
+    for (const variant of variantsFor(tile)) {
       const svg = readFileSync(`drivers/${tile}/assets/icons/${variant}.svg`, 'utf8');
       assert.match(svg, /<svg[^>]*viewBox="0 0 64 64"/, `${tile}/${variant} is not on the 64 grid`);
       assert.ok(svg.includes('fill="currentColor"'), `${tile}/${variant} hard-codes a colour`);
@@ -51,9 +51,10 @@ test('a rule only tests a capability its own tile can report', () => {
   // app's statement of what a tile's devices can report at all.
   for (const tile of TILES) {
     const reportable = TILE_CAPABILITIES[tile];
-    for (const variant of ICON_VARIANTS[tile]) {
+    const variants = variantsFor(tile);
+    for (const variant of variants) {
       const reachable = reportable.some((c) => iconFor(tile, dev([c])) === `/icons/${variant}.svg`);
-      const isFallback = variant === ICON_VARIANTS[tile][ICON_VARIANTS[tile].length - 1];
+      const isFallback = variant === variants[variants.length - 1];
       assert.ok(reachable || isFallback, `${tile}/${variant} cannot be reached by any capability the tile reports`);
     }
   }
