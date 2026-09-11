@@ -67,6 +67,7 @@ in the middle — the app holds the SDK client itself.
 | `lib/session.ts` | login state machine — credentials, captcha, 2FA, silent re-auth |
 | `lib/identity.ts` | the app's own `openudid`, so it does not sign your phone out of eufy |
 | `lib/routing.ts` | one total, testable table: SDK codec → pairing tile |
+| `lib/device-icon.ts` | the glyph a device is drawn with, from its capabilities — so a leak sensor does not look like an entry sensor |
 | `lib/capability-map.ts` | `describe()` → Homey capabilities, standard-first |
 | `lib/device-base.ts` | capability reconciliation, writes, availability |
 | `lib/driver-base.ts` | shared pairing and device listing |

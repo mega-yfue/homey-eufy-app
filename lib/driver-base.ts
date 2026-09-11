@@ -35,6 +35,7 @@ import {
   type OfferedAction,
 } from './flow.js';
 import { fetchRegions, normaliseCountry } from './region.js';
+import { iconFor } from './device-icon.js';
 import type { Tile } from './routing.js';
 import type { EufyDeviceBase } from './device-base.js';
 import type { EufyApp } from '../app.js';
@@ -47,11 +48,18 @@ import type { EufyApp } from '../app.js';
  */
 type PairSession = Parameters<Homey.Driver['onPair']>[0];
 
-/** A device offered in the pairing list. */
+/**
+ * A device offered in the pairing list.
+ *
+ * `icon` is the only chance to give a device a glyph of its own: Homey draws a paired device with its
+ * DRIVER's icon unless the entry that created it named one, and it reads the path once, at add time.
+ * It resolves relative to `/drivers/<driver_id>/assets/`.
+ */
 export interface PairListEntry {
   name: string;
   data: { sn: string };
   store: { model: string | null; modelName: string; codec: string };
+  icon: string;
 }
 
 /**
@@ -294,6 +302,7 @@ export class EufyDriverBase extends Homey.Driver {
           name: manifest.name,
           data: { sn },
           store: { model: manifest.model ?? null, modelName: manifest.modelName, codec: manifest.codec },
+          icon: iconFor(this.id as Tile, dev),
         });
       } catch (err) {
         // One unresolvable device must not empty the whole list.

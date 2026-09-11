@@ -43,13 +43,13 @@ export const UNSUPPORTED: Partial<Record<Codec, string>> = {
  * ambiguous — a doorbell IS a camera by codec, and only the order says which tile claims it.
  */
 const RULES: readonly { tile: Tile; when: (m: RoutableManifest, dev: CapabilityProbe | undefined) => boolean }[] = [
-  { tile: 'doorbell', when: (m, dev) => m.codec === 'camera' && has(dev, 'doorbell') },
+  { tile: 'doorbell', when: (m, dev) => m.codec === 'camera' && hasCapability(dev, 'doorbell') },
   {
     tile: 'camera',
     // NOT `codec === 'camera'` alone. The SDK's classifier always returns a concrete codec and
     // defaults to `camera` when it recognises nothing, so an unknown device would land here and be
     // presented as a camera it is not. Requiring the capability keeps the default out.
-    when: (m, dev) => m.codec === 'camera' && (has(dev, 'camera') || has(dev, 'video')),
+    when: (m, dev) => m.codec === 'camera' && (hasCapability(dev, 'camera') || hasCapability(dev, 'video')),
   },
   { tile: 'station', when: (m) => m.codec === 'station' },
   { tile: 'lock', when: (m) => m.codec === 'lock' },
@@ -60,8 +60,14 @@ const RULES: readonly { tile: Tile; when: (m: RoutableManifest, dev: CapabilityP
   { tile: 'light', when: (m) => m.codec === 'light' },
 ];
 
-/** Capability test that tolerates a bare manifest (no live `Device` to ask). */
-function has(dev: CapabilityProbe | undefined, capability: Capability): boolean {
+/**
+ * Capability test that tolerates a bare manifest (no live `Device` to ask).
+ *
+ * Exported because `lib/device-icon.ts` asks the same question of the same shapes — a pairing entry
+ * decides its tile and its glyph from one probe, and two spellings of "does this unit report x"
+ * would be two things to keep in step.
+ */
+export function hasCapability(dev: CapabilityProbe | undefined, capability: Capability): boolean {
   if (dev && typeof dev.has === 'function') return dev.has(capability);
   return Array.isArray(dev?.capabilities) && (dev.capabilities as readonly string[]).includes(capability);
 }

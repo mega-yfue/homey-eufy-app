@@ -180,3 +180,51 @@ finding to make, not an assumption to ship.
 `data.sn` is the serial number: unique, immutable, and the key the SDK is addressed by. Everything
 mutable — model, station serial, derived flags — goes in the device **store**, and anything the user
 should be able to change goes in **settings**. An IP address is never device data.
+
+## The icon a device is drawn with
+
+Homey draws a paired device with its **driver's** icon. With nine tiles standing in for the whole
+catalogue, that means a leak sensor, a smoke alarm and an entry sensor all show the same generic
+sensor glyph — the cost of category tiles, paid on the one screen a person looks at most.
+
+A pairing entry may carry an `icon` of its own, resolved relative to `/drivers/<driver_id>/assets/`,
+and that is the only place a per-device icon can be set. So `listDevices()` names one for every
+device it offers, and `lib/device-icon.ts` decides which.
+
+The decision is the same shape as the routing table one level up, and follows the same rule: **the
+tile comes from the codec, the glyph from the capabilities.** Ordered rules per tile, first match
+wins, and a fallback that makes the map total.
+
+| Tile | Drawn as | From |
+| --- | --- | --- |
+| Cameras | pan-tilt / spotlight / battery / wired | `ptz`, then `light`, then `battery` |
+| Doorbells | battery / wired | `battery` |
+| HomeBase & hubs | hub / chime | neither `arming` nor `storage` → chime |
+| Sensors | smoke / CO / leak / contact / motion / generic | the capability it senses |
+| Robot vacuums | dock / robot | `vacuum_dock` |
+| Locks, keypads, mowers, lights | one glyph each | nothing distinguishes them |
+
+Three constraints shaped it, and each rules out an easier-looking design:
+
+1. **No model table.** A device released after this app ships gets the right glyph because it reports
+   `leak` or `ptz`, not because its model code was known at build time. That is the whole premise of
+   the app, and an asset list keyed by model would reintroduce exactly the drift the nine tiles
+   replaced.
+2. **Only distinctions the SDK evidences.** A rule may only test a capability in its own tile's row
+   of `TILE_CAPABILITIES`, which `test/device-icon.test.ts` enforces. A lock and a mower get one
+   glyph each because nothing either reports separates one unit from another — a guess dressed up as
+   a distinction is worse than a generic icon.
+3. **Positive evidence, not omission.** A Chime is drawn as a chime because it reports neither guard
+   mode nor storage, so a HomeBase that has not answered yet is still drawn as a hub. Stating it the
+   other way round would demote a real hub on a slow pass.
+
+**Homey reads the path once, at add time**, and does not re-read it. A device that starts reporting a
+capability later keeps the glyph it paired with; re-pairing is the fix, and below 1.0 that is an
+acceptable cost (`AGENTS.md`). There is no SDK call to change a paired device's icon.
+
+The glyphs live in `drivers/<tile>/assets/icons/<variant>.svg`, on the same 64 grid and painted with
+`currentColor` like the tile icons, so Homey themes them. They are **placeholder artwork**: geometric
+silhouettes in the house style, deliberately no product photography and no eufy wordmark, and every
+one is a single file to replace when final art arrives. The spec proves the table and the folder
+agree in both directions — a variant with no file is a device with no icon, and a file no rule can
+reach is dead weight.

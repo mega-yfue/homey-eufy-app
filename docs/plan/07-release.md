@@ -36,6 +36,12 @@ placeholder — `npm run gen:assets` renders all 25 files from the same glyphs t
 the store listing, the device picker and the app icon cannot drift apart, and a colour change is one
 line rather than twenty files.
 
+Beyond those 25 there are the **per-device glyphs** in `drivers/<tile>/assets/icons/`, which a
+pairing entry names so a device is drawn as the thing it is rather than as its tile (see
+[02 · Pairing & drivers](./02-pairing-and-drivers.md)). Those are placeholder artwork and the one
+piece of imagery still waiting on a designer; they are not rendered by `gen:assets`, and replacing
+one is replacing one file.
+
 Deliberately no product photography and no eufy wordmark: the app is independent and unofficial, and
 imagery that looked like eufy's own would imply otherwise. What is there is geometric device
 silhouettes on the brand gradient.
