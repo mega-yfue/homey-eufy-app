@@ -79,7 +79,7 @@ test('the custom views render readable text even if no translation resolves', ()
 });
 
 test('each custom view exists once, as a shared template', () => {
-  // Homey Compose materialises `$template` into drivers/<id>/pair/<view>.html for all nine drivers.
+  // Homey Compose materialises `$template` into drivers/<id>/pair/<view>.html for every driver.
   // Those are build output; a copy committed under a driver means the duplication came back.
   const app = JSON.parse(readFileSync('app.json', 'utf8'));
   const custom = new Set();

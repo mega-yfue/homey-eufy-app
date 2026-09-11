@@ -17,6 +17,8 @@ are the same list — there is no separate grouping mechanism to reach for. Eigh
 | Lawn mowers | `mower` | `lawnmower` | `mower` | eufy robot mowers |
 | Lights | `light` | `light` | `light` | eufy smart lighting (`smart_light`) |
 
+…plus a tenth driver that is not a category at all — see [the catch-all](#the-catch-all-tile) below.
+
 `Codec` is a closed union in the SDK:
 `station | camera | sensor | lock | keypad | vacuum | mower | light | printer`. Every codec above gets
 a tile except **`printer`**, which is deferred — eufy's label printers have no sensible Homey class and
@@ -30,6 +32,42 @@ which is why it takes Homey's `remote` class.
 The mower class question is **resolved**: Homey ships `lawnmower` (confirmed against `homey-lib`'s
 class registry, which the CLI itself reads), so no `other` fallback is needed. `keypad` takes
 `remote`, the closest standard class for a device whose job is arming and disarming.
+
+## The catch-all tile
+
+Nine category tiles mean **nine trips through pairing** to add a mixed household: sign in, pick the
+tile, wait for the list, add, repeat. Homey offers no way to shorten that from inside a pair session —
+a session belongs to the driver that started it and `add_devices` can only add to that driver, so
+"one list, many tiles" is not a thing a driver can do.
+
+So there is a tenth driver, **`device` — "All eufy devices"**, that takes any of them. It accepts
+exactly what the nine accept between them (`tileFor()` is the same table either way), and everything
+a category tile gets from its manifest, this one gives each device at runtime:
+
+| | The nine | The catch-all |
+| --- | --- | --- |
+| Homey `class` | static, from `driver.compose.json` | per device, `setClass()` from `HOMEY_CLASS` |
+| Device class | the driver's `device.ts` | per device, `onMapDeviceClass()` |
+| Capabilities | from `describe().details` | **the same** — mapped against the device's own category |
+| Icon | model artwork, else the tile's glyph | **the same**, with the glyph staged through `/userdata` |
+| Flow cards | the tile's row of `TILE_CAPABILITIES` | the **union** of all nine rows |
+
+The last row is the one real cost, and it is structural rather than an oversight: Homey declares a
+driver's Flow cards at build time and this driver's devices are not known until pairing, so its card
+set has to cover every category. A card offered for a device that lacks the capability behind it
+fails that device's own capability check when it runs — it does not do something unintended. What is
+*not* over-inclusive is the device itself: its capabilities come from its own category, so a robot
+vacuum paired here never grows a camera's controls. Two specs pin the surface to the union in both
+directions, and a third proves no card id is shipped by two drivers — a shared id would install into
+two compose files and fail validation.
+
+The per-device settings page is the smaller cost: Homey's settings are static per driver too, so a
+lock paired here shows a "Detection reset time" it does not use. The copy says so.
+
+**A category tile is still the better choice for a household of one kind of device**, and both ways
+stay available. `device` is a driver id and deliberately **not** a `Tile`: nothing classifies *into*
+it, and a device paired there still has a category — the routing table answers it on every pass, with
+the tile recorded in the store at pair time as the fallback for a unit the SDK cannot classify today.
 
 ### Why doorbells are their own tile
 
@@ -138,7 +176,7 @@ failure, and CI cannot always reach the vendor.
 
 Both custom views are **shared templates**, not per-driver files. Homey Compose resolves a view's
 `$template` against `.homeycompose/drivers/pair/<id>/index.html` and materialises a copy into every
-driver at build time, so nine drivers cost one file rather than nine. Compose looks pair and repair
+driver at build time, so ten drivers cost one file rather than ten. Compose looks pair and repair
 templates up in separate trees with no way to point one at the other, so the repair copies are
 generated from the pair ones by `tools/sync-pair-views.mjs`, with a `--check` mode in CI — two hand-kept
 copies would drift, which is the whole failure this arrangement removes.
@@ -199,8 +237,14 @@ Homey resolves an entry's `icon` relative to `/drivers/<driver_id>/assets/`, so 
 not reachable from a driver — except through **`/userdata`, the one documented exception**, which
 exists so an app can place an icon at runtime and reference it while pairing (Homey ≥ 12.3.0; this
 app's floor is 12.9.0). `lib/model-icon.ts` copies the model's file to `/userdata/icons/<T-code>.svg`
-on first use and hands back that path. The alternative was copying 65 files into nine driver folders
+on first use and hands back that path. The alternative was copying 65 files into ten driver folders
 at build time, because the bundle is read-only and a driver cannot reach outside its own assets.
+
+The same exception carries **tier 2** for the catch-all driver, which owns no glyph set of its own:
+`stageTileGlyph()` copies the category's file to `/userdata/icons/<tile>-<variant>.svg`. The staged
+name carries the tile because the variant names collide on purpose — a camera's `battery` and a
+doorbell's are different drawings of different products. A tenth copy of all twenty files would have
+needed a generator and a CI check to stay honest; this needed neither.
 
 Two things about this artwork are worth knowing before adding more:
 
