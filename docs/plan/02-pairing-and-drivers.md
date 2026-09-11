@@ -248,11 +248,35 @@ weight.
 
 ### Where the artwork still has holes
 
-Against the SDK's model registry, tier 1 covers the security line and nothing else. **Every vacuum
-(`T2xxx`), every mower (`T28xx`), every light (`T8Lxx`) and the Smart Display have no artwork** and
-fall through to tier 2, which for vacuums and mowers means one glyph for the whole family. That is
-the gap to fill first, and filling it is adding files to `assets/icons/` — no code changes, and
-nothing to regenerate.
+Against the SDK's model registry, every model this app can pair now has artwork. The security line is
+drawn per product; **vacuums, mowers and lights are drawn per family**, because that is the level at
+which they differ to look at — a RoboVac G30 and a G40 are the same disc, while a string light and a
+path light are not. Ten drawings cover sixty model codes:
+
+| Drawing | Covers |
+| --- | --- |
+| `vacuum` | the round RoboVacs with no LiDAR turret — the C, E, G and numbered series |
+| `vacuum-lidar` | a turret on top: the L, LR and X series |
+| `vacuum-dock` | a plain robot beside its self-empty station — `G30+ SES`, `G35+`, `G40 Hybrid+` |
+| `vacuum-lidar-dock` | turret and station — `LR30/35 Hybrid+`, `X8 Pro SES`, `L60 (Hybrid) SES`, `Clean X10 Pro Omni` |
+| `mower` | all three mowers, which share a silhouette |
+| `light-permanent` | Permanent Outdoor Light E120, and Permanent Outdoor Lights E22 and S4 |
+| `light-string` | Outdoor String Lights E10 |
+| `light-spotlight` | Outdoor Spotlights E10 |
+| `light-pathway` | Outdoor Pathway Lights E10 |
+| `light-floorlamp` | Indoor Floor Lamp E10 |
+
+Each model code gets its **own file** even where two share a drawing, which is how the security
+artwork is already organised — eight doorbell codes share one file there. The lookup keys off the
+model code, so a file is the unit of replacement: better art for one model is one file, and it does
+not disturb its siblings.
+
+These ten are stroke-based line art rather than the solid 64-grid glyphs of the fallback tier, because
+that is the language of the artwork they sit beside and it is what survives Homey's single-colour
+mask. They are still placeholders — geometry, not product likeness.
+
+One registry model has no artwork and needs none: **`T87A0`, the Smart Display E10**. Its codec is
+`display`, which no tile claims, so it cannot be paired at all.
 
 Fifty artwork files have no row in the SDK's registry, which is fine and needs no action: the
 registry is a curated seed set, while the icon lookup keys off the model code the cloud reports, so

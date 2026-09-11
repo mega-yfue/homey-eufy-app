@@ -41,8 +41,8 @@ in `assets/icons/`, and a capability-derived placeholder glyph in `drivers/<tile
 where a model has none (see [02 · Pairing & drivers](./02-pairing-and-drivers.md)). Neither tree is
 rendered by `gen:assets`; both are hand artwork, and adding a model is adding one file.
 
-The gap to close before submission is **vacuums, mowers and lights**, which have no model artwork at
-all and so fall back to one glyph per family.
+Every model in the SDK's registry that can be paired now has artwork — the security line per product,
+vacuums, mowers and lights per family.
 
 Deliberately no product photography and no eufy wordmark: the app is independent and unofficial, and
 imagery that looked like eufy's own would imply otherwise. What is there is geometric device
