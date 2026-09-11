@@ -3,9 +3,13 @@
 **One Homey app for the whole eufy ecosystem** — cameras, doorbells, HomeBases, locks, sensors, robot
 vacuums, lawn mowers and lights — built on [`eufy-sdk`](https://github.com/mega-yfue/eufy-sdk).
 
-> **Status: early build.** The app scaffold, the shared core and all nine drivers exist and validate
-> against the Homey App Store's strictest `verified` level. Nothing has been run against real hardware yet.
-> The plan lives in [`docs/plan/`](./docs/plan/).
+> **Status: early build, now running on real hardware.** All nine drivers exist and validate against
+> the Homey App Store's strictest `verified` level. On a Homey Pro 2026 with six cameras, a doorbell
+> and two HomeBases: pairing, capabilities, Flows, detections, both images and live video all work.
+> What is not settled is **memory** — an app is capped at 150 MB RSS and this one idles at 119, so the
+> discretionary budget is ~31 MB and relaying a stream through the app spends most of it. See
+> [docs/investigations/malloc-arenas.md](./docs/investigations/malloc-arenas.md). The plan lives in
+> [`docs/plan/`](./docs/plan/).
 
 ### Running it
 
@@ -45,7 +49,9 @@ inverts it: **one driver per user-facing category**, with each device's capabili
 the account actually reports. A device released after this app ships pairs the same way a known one
 does.
 
-It also fixes the thing the old app openly cannot do — **live video on battery cameras**. See
+It also fixes the thing the old app openly cannot do — **live video on battery cameras**, by two
+routes: the camera's own RTSP where the station serves it, and a loopback relay where it will not (a
+HomeBase 3 refuses RTSP outright). Both are verified on hardware. See
 [docs/plan/04-media.md](./docs/plan/04-media.md).
 
 ## Where it fits
@@ -77,17 +83,22 @@ in the middle — the app holds the SDK client itself.
 | `.homeycompose/drivers/pair/*/index.html` | the two pair views Homey has no template for, shared by all nine drivers |
 | `tools/sync-pair-views.ts` | mirrors those into the repair tree, which Compose looks up separately |
 | `lib/region.ts` | the account's country — fetched live from eufy's region file, with an offline capture |
-| `lib/platform.ts` | Pro vs Cloud, and why live video (LAN RTSP) is Pro-only while snapshots work on both |
-| `lib/rtsp-video.ts` + `lib/rtsp.ts` | live video: eufy's own RTSP, published on demand, proved before use, idle teardown |
-| `lib/camera-device.ts` | the event and snapshot images, and the live-stream registration |
+| `lib/platform.ts` | Pro vs Cloud, and the one place allowed to branch on it |
+| `lib/rtsp-video.ts` + `lib/rtsp.ts` | live video: eufy's own RTSP, published on demand, proved before use, idle teardown, and ownership of the publish switch remembered across a restart |
+| `lib/live-egress.ts` + `lib/fmp4.ts` | the fallback live path: the P2P stream re-served over loopback HTTP — lazy, shared and lossy, so no video accumulates. Opt-in per camera |
+| `lib/snapshot.ts` + `lib/ffmpeg.ts` | one keyframe to one JPEG, decoded in a child `ffmpeg` fetched once into `/userdata` |
+| `lib/last-good-image.ts` | neither image is ever broken: a failed render serves the last good JPEG, or a placeholder |
+| `lib/memory.ts` | what this process is using, on a host where `process.memoryUsage()` throws |
+| `lib/camera-device.ts` | the event and snapshot images, and which of the three live paths a camera gets |
 | `widgets/` | dashboard widget: guard mode (camera images use Homey's native image widget) |
-| `settings/` | read-only info about the linked eufy account |
 | `tools/gen-assets.ts` | renders every store and driver image from the driver glyphs |
 | `tools/probe-device.ts` | signs in and prints, per device, what `capabilitiesFor` makes of it — capabilities, hidden/withheld reads, and anything offered we do not render (`npm run probe:device`) |
 | `tools/probe-snapshot.ts` | signs in and reports each camera's stream profile and whether a still can be decoded from it (`npm run probe:snapshot`) |
 | `drivers/*` | nine tiles, each a compose file and a one-line predicate |
 
-Not built yet: room-selection for vacuums. Real-hardware validation is partial — RTSP is proven on a standalone camera; most device types still want a pass (`npm run probe:device` is the first check).
+Not built yet: room-selection for vacuums, recording, and talkback. Hardware validation is partial:
+cameras, doorbells and stations have had a real pass; locks, sensors, vacuums, mowers and lights still
+want one (`npm run probe:device` is the first check).
 
 ## Moving from the old apps
 

@@ -35,12 +35,13 @@ deprecated its five series drivers in favour of a single `Robovac`.
 | **D2** | **One driver per category**, capabilities derived at runtime | Kills the per-model driver explosion. See [02](./02-pairing-and-drivers.md). |
 | **D3** | **Nine** pairing tiles — the eight codecs that map to a Homey class, plus Doorbells split out of Cameras | Doorbells split because Homey's device `class` is a static manifest field and `doorbell` unlocks native handling; `keypad` is its own SDK codec; `printer` is deferred. See [02](./02-pairing-and-drivers.md). |
 | **D4** | **One app-level login**, shared by every driver, under the app's **own `openudid`** | Hue-style: authenticate once, then every category tile lists devices immediately. The app's own device identity keeps its session from displacing the phone app's — see F1 below. |
-| **D5** | Live video is **eufy's own RTSP server**, registered with `homey.videos.createVideoRTSP()` | Homey's player pulls straight from the station, so no video enters the app — no media server, no muxer, no fragments in memory. An earlier draft served HLS from an in-app media server; it was removed. See [04](./04-media.md). |
-| **D5b** | Ship for **both** platforms, but live video is Pro-only in practice | Homey's video API is documented on Homey Cloud too, but RTSP is a LAN path and Cloud runs in Athom's datacenter with no route to the station — so a Cloud install has live snapshots but no live video. `lib/platform.ts` isolates the difference. See [04](./04-media.md). |
+| **D5** | Live video is **eufy's own RTSP server** where the station serves it, registered with `homey.videos.createVideoRTSP()` | Homey's player pulls straight from the station, so no video enters the app — no media server, no muxer, no fragments in memory. An earlier draft served HLS from an in-app media server; it was removed. See [04](./04-media.md). |
+| **D5b** | Where it will not, the app **relays the P2P stream over loopback** (`createVideoOther`, raw Annex-B) — **opt-in per camera** | A HomeBase 3 refuses TCP 554 outright, and its cameras have no other source of frames. Verified on hardware, down to the frontend demuxing raw Annex-B with no wrapper. It is the one path where video passes through this process and the only one that costs memory the app does not otherwise need, so it is a choice rather than a default. See [04](./04-media.md). |
+| **D5c** | Ship for **both** platforms; on Cloud a camera has the Event image and nothing else | Cloud runs in Athom's datacenter with no LAN route to the station (no RTSP) and no P2P route to the camera (no relay), and it spawns no binary, so there is no Snapshot image either — the pushed Event image needs no decoder and still works. Stated to the user, never worked around. `lib/platform.ts` isolates the difference. See [04](./04-media.md). |
 | **D6** | App id `com.eufylife` | Consistent with `com.eufylife.security` / `com.eufylife.home`, and the umbrella both collapse into. |
 | **D7** | Standard Homey capabilities wherever one fits; custom capabilities generated from `describe().details` for what has no standard equivalent | The old app invented `CMD_*` / `NTFY_*` capabilities for things Homey already models (`alarm_motion`, `measure_battery`, `homealarm_state`). Standard capabilities get native UI, Insights, and voice for free. |
 
-## Blockers — both dissolved against `beta-0.1.0`
+## Blockers — both dissolved against `beta-0.1.0`, and one new one from hardware
 
 The plan was first written against `main`, where `src/` is scaffold stubs and npm carries an empty
 `0.0.1`. The real SDK lives on the **`beta-0.1.0`** branch — 264 files, ~38k lines — and checking the
@@ -74,6 +75,15 @@ charged for the child's memory. The earlier note here said the opposite; it was 
 is still not used: this app resolves and pipes to its own binary rather than hand the SDK a path, so the
 decode stays where the memory measurements were taken. The cost is that Homey Cloud spawns nothing at
 all and therefore has no Snapshot image. See [04](./04-media.md).
+
+**B3 — memory, and this one is open.** Athom state the cap is **150 MB RSS**, flat, with Node run at
+`--max-old-space-size=64`. Measured on a Homey Pro 2026 this app idles at **119 MB**, so the whole
+discretionary budget is ~31 MB — and one watched stream through the loopback relay takes most of it,
+with RSS growing roughly in step with the bytes streamed and not coming back. The egress itself holds
+nothing (measured: a zero-byte backlog and a flat off-heap figure across 24 MB of video), so this is
+allocator behaviour rather than retention; `malloc-arenas.md` carries the evidence and the correction
+to its own earlier explanation. **Action:** reduce idle RSS — the SDK barrel import is the largest
+block the app controls — rather than tune the media paths, which are already close to free.
 
 ## What the SDK turned out to provide
 
