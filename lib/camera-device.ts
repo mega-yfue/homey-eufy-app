@@ -21,8 +21,9 @@
  * over loopback (lib/live-egress.ts). That is the one path where video passes through this process,
  * and the only one that costs memory this app does not otherwise need, so it is opt-in per camera.
  *
- * All three answers live in one device setting, `liveVideo`: off, RTSP only (the default), or RTSP
- * with the relay behind it. **Off is a real choice.** RTSP costs no memory, but registering it still
+ * All three answers live in one per-device control, the `eufy_live_video` capability: off, RTSP only
+ * (the default), or RTSP with the relay behind it. A capability rather than a driver setting because
+ * Homey's settings schema is static per driver — see lib/preferences.ts. **Off is a real choice.** RTSP costs no memory, but registering it still
  * publishes the camera at play time — which wakes it, spends its battery, and takes the station's one
  * serving slot from a sibling. A camera nobody watches should be asked for none of that.
  *
@@ -49,6 +50,7 @@ import {
   PLACEHOLDER_UNAVAILABLE_JPEG,
 } from './placeholder-image.js';
 import { memory } from './memory.js';
+import { LIVE_VIDEO, liveVideoFrom, type LiveVideo } from './preferences.js';
 import { isCloud } from './platform.js';
 import { redactUrl } from './rtsp.js';
 import { RtspPublication, type RtspCapability } from './rtsp-video.js';
@@ -87,18 +89,6 @@ const PUBLISH_READING_STALE_MS = 120_000;
 
 /** Device store key: whether this app turned this camera's RTSP publish switch on. */
 const RTSP_OWNED = 'rtspOwned';
-
-/** Device setting: where this camera's live picture comes from, or that it has none. */
-const LIVE_VIDEO = 'liveVideo';
-
-/**
- * What the {@link LIVE_VIDEO} setting can say.
- *
- * `off` is a real answer, not an absence: RTSP costs this app no memory, but registering it still
- * publishes the camera at play time, which wakes it, spends its battery and takes the station's one
- * serving slot. A camera nobody watches should be asked for none of that.
- */
-type LiveVideo = 'off' | 'rtsp' | 'local';
 
 /** Device setting: the address this camera last published on, shown for a NAS or a player. */
 const RTSP_URL = 'rtspUrl';
@@ -346,7 +336,7 @@ export class EufyCameraDevice extends EufyDeviceBase {
   private async setupVideo(): Promise<void> {
     if (this.videoPath) return;
     if (this.liveVideo() === 'off') {
-      this.log('live video is off for this camera (Advanced → Live video); nothing registered');
+      this.log('live video is off for this camera (its Live video control); nothing registered');
       return;
     }
     const videos = (this.homey as unknown as { videos?: ManagerVideos }).videos;
@@ -363,28 +353,30 @@ export class EufyCameraDevice extends EufyDeviceBase {
   /**
    * What this camera's owner asked live video to do.
    *
-   * An unset or unrecognised value reads as `rtsp`: that is the shipped default, it costs this app no
-   * memory, and a camera silently losing its live tile because a setting could not be parsed would be
-   * a worse failure than one that streams when it was asked not to.
+   * `off` is a real answer, not an absence: RTSP costs this app no memory, but registering it still
+   * publishes the camera at play time, which wakes it, spends its battery and takes the station's one
+   * serving slot. A camera nobody watches should be asked for none of that.
+   *
+   * A camera with no preference installed — nothing gates it on but `rtsp()` or `camera()`, so this
+   * is a device that has neither — reads as the default, which registers nothing anyway.
    */
   private liveVideo(): LiveVideo {
-    const raw = this.getSetting(LIVE_VIDEO) as unknown;
-    return raw === 'off' || raw === 'local' ? raw : 'rtsp';
+    return liveVideoFrom(this.getCapabilityValue(LIVE_VIDEO));
   }
 
   /**
-   * Re-decide live video when the setting moves, rather than at the next restart.
+   * Re-decide live video when the preference moves, rather than at the next restart.
    *
-   * A setting that only takes effect after a reinstall reads as a setting that does nothing. Homey
-   * calls this BEFORE the new values are stored, so the rework is scheduled for the next tick — by
-   * then `getSetting` answers what the person just chose, and `setupVideo` can be driven the normal
-   * way rather than handed the new value down a second path.
+   * A control that only takes effect after a reinstall reads as one that does nothing. Turning live
+   * video OFF also withdraws whatever publication this app holds, so the choice takes effect on the
+   * camera and not just on the tile.
    *
-   * Turning live video OFF also withdraws whatever publication this app holds, so the choice takes
-   * effect on the camera and not just on the tile.
+   * Scheduled for the next tick rather than awaited: Homey is waiting on this listener to decide
+   * whether to keep the value the person just set, and tearing a stream down and rebuilding it can
+   * take as long as a camera takes to wake. The choice is recorded either way.
    */
-  override async onSettings(event: { changedKeys: string[] }): Promise<void> {
-    if (!event.changedKeys.includes(LIVE_VIDEO)) return;
+  protected override async onPreferenceChanged(id: string, _value: unknown): Promise<void> {
+    if (id !== LIVE_VIDEO) return;
     this.homey.setTimeout(() => {
       void this.reworkVideo();
     }, 0);
@@ -427,7 +419,7 @@ export class EufyCameraDevice extends EufyDeviceBase {
   private async setupLocalVideo(videos: ManagerVideos): Promise<boolean> {
     if (this.liveVideo() !== 'local') {
       this.log(
-        'this camera has no RTSP, and relaying through the app is not enabled for it (Advanced → Live video)',
+        'this camera has no RTSP, and relaying through the app is not enabled for it (its Live video control)',
       );
       return false;
     }
@@ -654,8 +646,16 @@ export class EufyCameraDevice extends EufyDeviceBase {
    *
    * Credentials included, deliberately — pasting it into a NAS or VLC is the whole point of showing
    * it, and the device enforces its own pair. The hint says so.
+   *
+   * A SETTING rather than a capability, and the one control here that could not move: `WITHHELD` in
+   * lib/capability-map.ts states that this value must never become a visible capability, because a
+   * tile sensor would put a credential on screen and a permanent time-series of it into Insights. A
+   * settings label is the deliberate exception. The consequence is that the catch-all driver does not
+   * carry it — its settings are only what every eufy device has — so a camera paired there skips this
+   * rather than failing on a row its driver never declared.
    */
   private async publishRtspUrl(url: string): Promise<void> {
+    if (!(RTSP_URL in (this.getSettings() as Record<string, unknown>))) return;
     if (this.getSetting(RTSP_URL) === url) return;
     await this.setSettings({ [RTSP_URL]: url }).catch((err: unknown) =>
       this.error('could not record the RTSP address in this device\'s settings', err),

@@ -51,6 +51,7 @@ a category tile gets from its manifest, this one gives each device at runtime:
 | Capabilities | from `describe().details` | **the same** — mapped against the device's own category |
 | Icon | model artwork, else the tile's glyph | **the same**, with the glyph staged through `/userdata` |
 | Flow cards | the tile's row of `TILE_CAPABILITIES` | the **union** of all nine rows |
+| Settings | the tile's own rows | only what EVERY eufy device has |
 
 The last row is the one real cost, and it is structural rather than an oversight: Homey declares a
 driver's Flow cards at build time and this driver's devices are not known until pairing, so its card
@@ -61,8 +62,42 @@ vacuum paired here never grows a camera's controls. Two specs pin the surface to
 directions, and a third proves no card id is shipped by two drivers — a shared id would install into
 two compose files and fail validation.
 
-The per-device settings page is the smaller cost: Homey's settings are static per driver too, so a
-lock paired here shows a "Detection reset time" it does not use. The copy says so.
+### Why the settings row moved
+
+Homey's **settings schema is static per driver and its capabilities are not**, and that one asymmetry
+decides where every per-device control has to live. A `driverSettings` row accepts exactly `attr
+children highlight hint id label max min pattern step type units value values zwave` — no `visible`,
+no `hidden`, no `condition` — so every device in a driver shows every row its manifest declares, and
+nothing at runtime can trim one. `Device` offers `getSettings`/`setSettings`, which move values, not
+the schema.
+
+On the nine category tiles that was bearable. On the catch-all it was wrong: a robot vacuum was being
+shown a live-video source and a detection reset time. So the two controls that varied became
+**capabilities**, which are reconciled per device from `describe().details` like everything else here:
+
+| Was a driver setting | Is now | Installed when |
+| --- | --- | --- |
+| `liveVideo` | `eufy_live_video`, an enum picker | the unit reports `camera` or `rtsp` — the two accessors `setupVideo` tries |
+| `detectionClearSeconds` | `eufy_detection_clear`, a slider | the unit latches a detection |
+| `rtspUrl` | **stays a setting** | camera and doorbell tiles only |
+| `deviceSn`, `stationSn` | stay settings | every device has them |
+
+They are app-owned: no SDK property describes them, because they are choices about how this app
+treats a unit rather than state it reports. `lib/preferences.ts` holds them and the same generator
+emits them, exactly as `DETECTION_CAPABILITIES` in `lib/detection.ts` already worked. Homey's `desc`
+field carries the copy the settings hint used to, which matters most for live video — the choice has
+a real memory cost a person cannot be expected to guess at.
+
+**`rtspUrl` could not move, and that is not an oversight.** It embeds the camera's current
+credentials, and `WITHHELD` states that it must never become a visible capability: a tile sensor
+would put a secret on screen and a permanent time-series of it into Insights. A settings label is the
+deliberate exception. The consequence is that the catch-all does not carry it — so a camera paired
+there has live video, snapshots and detections, and no copy-paste RTSP address. Pairing that one
+camera through the Cameras tile is what gets it.
+
+This is the same answer `Drenso/cloud.shelly` reached for the same reason: its one generic driver
+carries three settings, all universal (`address`, `username`, `password`), and everything
+device-specific is a capability added at runtime.
 
 **A category tile is still the better choice for a household of one kind of device**, and both ways
 stay available. `device` is a driver id and deliberately **not** a `Tile`: nothing classifies *into*

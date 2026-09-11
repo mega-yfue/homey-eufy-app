@@ -123,6 +123,14 @@ The one structural cost is the Flow surface: Homey declares a driver's cards at 
 driver's are the union of all nine tiles' rows. Specs pin it to the union in both directions and prove
 no card id is shipped by two drivers. See [02 · Pairing & drivers](./02-pairing-and-drivers.md#the-catch-all-tile).
 
+Two controls moved off the settings page to make that honest. Homey's settings schema is static per
+driver while capabilities are resolved per device, so `liveVideo` and `detectionClearSeconds` became
+app-owned capabilities (`lib/preferences.ts`) installed from the same evidence that makes each mean
+anything — a vacuum now has neither, rather than having them and ignoring them. `rtspUrl` stayed a
+setting because `WITHHELD` forbids it ever becoming a visible capability (it carries credentials), so
+the catch-all does not offer it at all. The same split `Drenso/cloud.shelly` uses: a generic driver
+whose settings are only what every device has, with everything else a runtime capability.
+
 **Not verified on hardware.** `setClass()` and `onMapDeviceClass()` are both documented Homey APIs and
 neither has been watched on a real pairing. `onMapDeviceClass` is used as a downgrade from the camera
 device class rather than an upgrade to it, so a host that ignored it would leave every device on the

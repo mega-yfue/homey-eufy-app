@@ -12963,61 +12963,6 @@
       ],
       "settings": [
         {
-          "id": "detectionClearSeconds",
-          "type": "number",
-          "label": {
-            "en": "Detection reset time"
-          },
-          "hint": {
-            "en": "How long a detection stays on after it is reported. eufy announces a detection but never announces that it has ended, so the app clears it on a timer. Longer gives a Flow condition more time to read it; shorter reacts sooner to the next detection."
-          },
-          "value": 30,
-          "min": 1,
-          "max": 3600,
-          "units": {
-            "en": "seconds"
-          }
-        },
-        {
-          "type": "group",
-          "label": {
-            "en": "Advanced"
-          },
-          "children": [
-            {
-              "id": "liveVideo",
-              "type": "dropdown",
-              "value": "rtsp",
-              "label": {
-                "en": "Live video"
-              },
-              "hint": {
-                "en": "Where the live picture on this camera's tile comes from. The camera's own RTSP costs this app nothing — Homey pulls straight from the station and no video passes through the app. Relaying is the fallback for a station that refuses RTSP (a HomeBase 3 does), and it is the only option that uses memory this app does not otherwise need, enough to matter on a Homey Pro. Off registers no live video at all, so the camera is never published or woken for it; snapshots and detections are unaffected either way."
-              },
-              "values": [
-                {
-                  "id": "off",
-                  "label": {
-                    "en": "Off"
-                  }
-                },
-                {
-                  "id": "rtsp",
-                  "label": {
-                    "en": "The camera's own RTSP only"
-                  }
-                },
-                {
-                  "id": "local",
-                  "label": {
-                    "en": "RTSP, or relay through this app if it fails"
-                  }
-                }
-              ]
-            }
-          ]
-        },
-        {
           "type": "group",
           "label": {
             "en": "Device information"
@@ -13203,61 +13148,6 @@
       ],
       "settings": [
         {
-          "id": "detectionClearSeconds",
-          "type": "number",
-          "label": {
-            "en": "Detection reset time"
-          },
-          "hint": {
-            "en": "How long a detection stays on after it is reported, on a device that detects anything. eufy announces a detection but never announces that it has ended, so the app clears it on a timer. Longer gives a Flow condition more time to read it; shorter reacts sooner to the next detection."
-          },
-          "value": 30,
-          "min": 1,
-          "max": 3600,
-          "units": {
-            "en": "seconds"
-          }
-        },
-        {
-          "type": "group",
-          "label": {
-            "en": "Advanced"
-          },
-          "children": [
-            {
-              "id": "liveVideo",
-              "type": "dropdown",
-              "value": "rtsp",
-              "label": {
-                "en": "Live video"
-              },
-              "hint": {
-                "en": "Where the live picture comes from, on a device that has one. It is ignored on everything else. The camera's own RTSP costs this app nothing — Homey pulls straight from the station and no video passes through the app. Relaying is the fallback for a station that refuses RTSP (a HomeBase 3 does), and it is the only option that uses memory this app does not otherwise need, enough to matter on a Homey Pro. Off registers no live video at all, so the camera is never published or woken for it; snapshots and detections are unaffected either way."
-              },
-              "values": [
-                {
-                  "id": "off",
-                  "label": {
-                    "en": "Off"
-                  }
-                },
-                {
-                  "id": "rtsp",
-                  "label": {
-                    "en": "The camera's own RTSP only"
-                  }
-                },
-                {
-                  "id": "local",
-                  "label": {
-                    "en": "RTSP, or relay through this app if it fails"
-                  }
-                }
-              ]
-            }
-          ]
-        },
-        {
           "type": "group",
           "label": {
             "en": "Device information"
@@ -13283,17 +13173,6 @@
               "value": "",
               "hint": {
                 "en": "The HomeBase or station this device is attached to. A standalone device is its own station, so this matches the serial above."
-              }
-            },
-            {
-              "id": "rtspUrl",
-              "type": "label",
-              "value": "",
-              "label": {
-                "en": "RTSP address"
-              },
-              "hint": {
-                "en": "The address a camera last published on its own network, credentials included — paste it into VLC or a NAS recorder. Empty until live video has been opened at least once, because the address is read from the camera rather than guessed, and empty on any device that is not a camera. It contains a password, so treat a screenshot of it as you would the password itself."
               }
             }
           ]
@@ -13442,61 +13321,6 @@
         }
       ],
       "settings": [
-        {
-          "id": "detectionClearSeconds",
-          "type": "number",
-          "label": {
-            "en": "Detection reset time"
-          },
-          "hint": {
-            "en": "How long a detection stays on after it is reported. eufy announces a detection but never announces that it has ended, so the app clears it on a timer. Longer gives a Flow condition more time to read it; shorter reacts sooner to the next detection."
-          },
-          "value": 30,
-          "min": 1,
-          "max": 3600,
-          "units": {
-            "en": "seconds"
-          }
-        },
-        {
-          "type": "group",
-          "label": {
-            "en": "Advanced"
-          },
-          "children": [
-            {
-              "id": "liveVideo",
-              "type": "dropdown",
-              "value": "rtsp",
-              "label": {
-                "en": "Live video"
-              },
-              "hint": {
-                "en": "Where the live picture on this camera's tile comes from. The camera's own RTSP costs this app nothing — Homey pulls straight from the station and no video passes through the app. Relaying is the fallback for a station that refuses RTSP (a HomeBase 3 does), and it is the only option that uses memory this app does not otherwise need, enough to matter on a Homey Pro. Off registers no live video at all, so the camera is never published or woken for it; snapshots and detections are unaffected either way."
-              },
-              "values": [
-                {
-                  "id": "off",
-                  "label": {
-                    "en": "Off"
-                  }
-                },
-                {
-                  "id": "rtsp",
-                  "label": {
-                    "en": "The camera's own RTSP only"
-                  }
-                },
-                {
-                  "id": "local",
-                  "label": {
-                    "en": "RTSP, or relay through this app if it fails"
-                  }
-                }
-              ]
-            }
-          ]
-        },
         {
           "type": "group",
           "label": {
@@ -14378,22 +14202,6 @@
         }
       ],
       "settings": [
-        {
-          "id": "detectionClearSeconds",
-          "type": "number",
-          "label": {
-            "en": "Detection reset time"
-          },
-          "hint": {
-            "en": "How long a detection stays on after it is reported. eufy announces a detection but never announces that it has ended, so the app clears it on a timer. Longer gives a Flow condition more time to read it; shorter reacts sooner to the next detection."
-          },
-          "value": 30,
-          "min": 1,
-          "max": 3600,
-          "units": {
-            "en": "seconds"
-          }
-        },
         {
           "type": "group",
           "label": {
@@ -15477,6 +15285,25 @@
       "uiComponent": "sensor",
       "insights": true
     },
+    "eufy_detection_clear": {
+      "type": "number",
+      "title": {
+        "en": "Detection reset time"
+      },
+      "desc": {
+        "en": "How long a detection stays on after it is reported. eufy announces a detection but never announces that it has ended, so the app clears it on a timer. Longer gives a Flow condition more time to read it; shorter reacts sooner to the next detection."
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "slider",
+      "insights": false,
+      "units": {
+        "en": "seconds"
+      },
+      "min": 5,
+      "max": 300,
+      "step": 5
+    },
     "eufy_doorbell_chimeswitch": {
       "type": "boolean",
       "title": {
@@ -15722,6 +15549,39 @@
       "setable": true,
       "uiComponent": "button",
       "insights": true
+    },
+    "eufy_live_video": {
+      "type": "enum",
+      "title": {
+        "en": "Live video"
+      },
+      "desc": {
+        "en": "Where the live picture on this camera's tile comes from. The camera's own RTSP costs this app nothing — Homey pulls straight from the station and no video passes through the app. Relaying is the fallback for a station that refuses RTSP (a HomeBase 3 does), and it is the only option that uses memory this app does not otherwise need, enough to matter on a Homey Pro. Off registers no live video at all, so the camera is never published or woken for it; snapshots and detections are unaffected either way."
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "picker",
+      "insights": false,
+      "values": [
+        {
+          "id": "off",
+          "title": {
+            "en": "Off"
+          }
+        },
+        {
+          "id": "rtsp",
+          "title": {
+            "en": "The camera's own RTSP only"
+          }
+        },
+        {
+          "id": "local",
+          "title": {
+            "en": "RTSP, or relay through this app if it fails"
+          }
+        }
+      ]
     },
     "eufy_locate_locating": {
       "type": "boolean",

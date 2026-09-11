@@ -40,6 +40,7 @@ import {
 import { lockedFromEvent } from './lock.js';
 import { runGuarded } from './op-guard.js';
 import { withTimeout } from './with-timeout.js';
+import { DETECTION_CLEAR, PREFERENCE_DEFAULTS, PREFERENCE_IDS } from './preferences.js';
 import { TILES, tileFor, type DriverTile, type Tile } from './routing.js';
 import type { EufyDriverBase } from './driver-base.js';
 import type { EufyApp } from '../app.js';
@@ -53,6 +54,15 @@ import type { EufyApp } from '../app.js';
  * leaving a Flow spinning.
  */
 const OPERATION_TIMEOUT_MS = 20_000;
+
+/**
+ * Device store key: this device's Homey class was chosen by a person, not by its category.
+ *
+ * Nothing in this app sets it today — there is no re-class control — but {@link applyHomeyClass} runs
+ * on every connect, so the guard has to exist before the control does or the control would be
+ * undone by the next re-login.
+ */
+const CUSTOM_CLASS = 'customClass';
 
 export class EufyDeviceBase extends Homey.Device {
   sn!: string;
@@ -175,9 +185,14 @@ export class EufyDeviceBase extends Homey.Device {
    * Written only when it differs. Homey's own note on `setClass` is that any Flow depending on the
    * class breaks when it changes, so this must settle on the first pass after pairing and then stay
    * put — which it does, because the category comes from the device's own report.
+   *
+   * A class someone set by hand is never overwritten. This runs on every connect, so without the
+   * store flag a person who re-classed a device would find it back where this put it at the next
+   * re-login. The same guard, and for the same reason, as `customclass` in Drenso/cloud.shelly, the
+   * app that already ships one generic driver over a whole catalogue.
    */
   private async applyHomeyClass(): Promise<void> {
-    if (!this.dev) return;
+    if (!this.dev || this.getStoreValue(CUSTOM_CLASS) === true) return;
     const wanted = (this.driver as EufyDriverBase).homeyClassFor(this.categoryTile(this.dev.describe()));
     if (!wanted || this.getClass() === wanted) return;
     this.log(`Homey device class: ${this.getClass()} → ${wanted}`);
@@ -214,6 +229,9 @@ export class EufyDeviceBase extends Homey.Device {
       await this.addCapability(id).catch((err: unknown) => this.error(`addCapability ${id}`, err));
     }
 
+    // After the adds, so a preference installed on this pass gets its value, and before the listeners,
+    // so nothing can be set on one that is still null.
+    await this.seedPreferences();
     this.registerWriteListeners();
     this.registerColorListener();
   }
@@ -232,6 +250,7 @@ export class EufyDeviceBase extends Homey.Device {
    * work, since those set the capability and land here.
    */
   registerWriteListeners(): void {
+    this.registerPreferenceListeners();
     for (const [id, binding] of this.bindings) {
       if (!binding.writable || this.writeListeners?.has(id)) continue;
       // Colour capabilities (`light_hue`/`light_saturation`) are not property writes: they are set
@@ -259,6 +278,53 @@ export class EufyDeviceBase extends Homey.Device {
           ),
         );
       });
+    }
+  }
+
+  /**
+   * Wire the app's own per-device preferences — see lib/preferences.ts.
+   *
+   * They have no binding, because there is nothing on the device to write: they say how THIS APP
+   * treats the unit. So a listener here is not a route to the hardware, it is the acknowledgement
+   * Homey needs before it will keep a value a person just set, plus the chance to act on it — live
+   * video has to be re-decided now rather than at the next restart, or the control reads as one that
+   * does nothing.
+   *
+   * The detection latch needs no such reaction: it reads its duration through a thunk on every
+   * detection, so the next one already uses the new value.
+   */
+  private registerPreferenceListeners(): void {
+    for (const id of PREFERENCE_IDS) {
+      if (!this.hasCapability(id) || this.writeListeners?.has(id)) continue;
+      this.writeListeners ??= new Set();
+      this.writeListeners.add(id);
+      this.registerCapabilityListener(id, async (value: unknown) => {
+        this.log(`preference ${id} =`, value);
+        await this.onPreferenceChanged(id, value);
+      });
+    }
+  }
+
+  /**
+   * React to a preference a person just changed. Nothing to do by default.
+   *
+   * Overridden where a preference has a consequence that cannot wait — see `EufyCameraDevice`.
+   */
+  protected async onPreferenceChanged(_id: string, _value: unknown): Promise<void> {}
+
+  /**
+   * Give a freshly installed preference its shipped value.
+   *
+   * A capability Homey has just added reads `null`, and every consumer would otherwise have to carry
+   * its own fallback for a value that is supposed to have one. Written once, on the pass that adds
+   * it: a person who later chooses the default explicitly must not have that choice overwritten on
+   * the next reconcile, so an existing value — including one they set back to the default — is left
+   * alone.
+   */
+  private async seedPreferences(): Promise<void> {
+    for (const [id, value] of Object.entries(PREFERENCE_DEFAULTS)) {
+      if (!this.hasCapability(id) || this.getCapabilityValue(id) !== null) continue;
+      await this.setCapabilityValue(id, value).catch((err: unknown) => this.error(`could not seed ${id}`, err));
     }
   }
 
@@ -801,7 +867,7 @@ export class EufyDeviceBase extends Homey.Device {
         await this.setCapabilityValue(id, value);
       },
       has: (id) => this.hasCapability(id),
-      clearSeconds: () => clearSecondsFrom(this.getSetting('detectionClearSeconds') ?? DEFAULT_CLEAR_SECONDS),
+      clearSeconds: () => clearSecondsFrom(this.getCapabilityValue(DETECTION_CLEAR) ?? DEFAULT_CLEAR_SECONDS),
       error: (...args) => this.error(...args),
     }));
   }
