@@ -3,7 +3,7 @@
 **One Homey app for the whole eufy ecosystem** — cameras, doorbells, HomeBases, locks, sensors, robot
 vacuums, lawn mowers and lights — built on [`eufy-sdk`](https://github.com/mega-yfue/eufy-sdk).
 
-> **Status: early build, now running on real hardware.** All nine drivers exist and validate against
+> **Status: early build, now running on real hardware.** All ten drivers exist and validate against
 > the Homey App Store's strictest `verified` level. On a Homey Pro 2026 with six cameras, a doorbell
 > and two HomeBases: pairing, capabilities, Flows, detections, both images and live video all work.
 > What is not settled is **memory** — an app is capped at 150 MB RSS and this one idles at 119, so the
@@ -80,7 +80,7 @@ in the middle — the app holds the SDK client itself.
 | `lib/driver-base.ts` | shared pairing and device listing |
 | `tools/gen-capabilities.ts` | generates the 82 custom capabilities from the SDK's own tables |
 | `lib/flow.ts` + `tools/gen-flow.ts` | Flow triggers, one per SDK semantic event, plus a generic detection card |
-| `.homeycompose/drivers/pair/*/index.html` | the two pair views Homey has no template for, shared by all nine drivers |
+| `.homeycompose/drivers/pair/*/index.html` | the two pair views Homey has no template for, shared by every driver |
 | `tools/sync-pair-views.ts` | mirrors those into the repair tree, which Compose looks up separately |
 | `lib/region.ts` | the account's country — fetched live from eufy's region file, with an offline capture |
 | `lib/platform.ts` | Pro vs Cloud, and the one place allowed to branch on it |
@@ -94,7 +94,7 @@ in the middle — the app holds the SDK client itself.
 | `tools/gen-assets.ts` | renders every store and driver image from the driver glyphs |
 | `tools/probe-device.ts` | signs in and prints, per device, what `capabilitiesFor` makes of it — capabilities, hidden/withheld reads, and anything offered we do not render (`npm run probe:device`) |
 | `tools/probe-snapshot.ts` | signs in and reports each camera's stream profile and whether a still can be decoded from it (`npm run probe:snapshot`) |
-| `drivers/*` | nine tiles, each a compose file and a one-line predicate |
+| `drivers/*` | nine category tiles plus the catch-all, each a compose file and a one-line predicate |
 
 Not built yet: room-selection for vacuums, recording, and talkback. Hardware validation is partial:
 cameras, doorbells and stations have had a real pass; locks, sensors, vacuums, mowers and lights still

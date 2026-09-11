@@ -8,7 +8,12 @@
  */
 
 import Homey from 'homey';
-import { CapabilityNotSupportedError, unreflectedMembers, type Device as EufyDevice } from '@mega-yfue/eufy-sdk';
+import {
+  CapabilityNotSupportedError,
+  unreflectedMembers,
+  type Device as EufyDevice,
+  type DeviceManifest,
+} from '@mega-yfue/eufy-sdk';
 import {
   actionArguments,
   capabilitiesFor,
@@ -35,7 +40,8 @@ import {
 import { lockedFromEvent } from './lock.js';
 import { runGuarded } from './op-guard.js';
 import { withTimeout } from './with-timeout.js';
-import type { Tile } from './routing.js';
+import { TILES, tileFor, type DriverTile, type Tile } from './routing.js';
+import type { EufyDriverBase } from './driver-base.js';
 import type { EufyApp } from '../app.js';
 
 /**
@@ -58,6 +64,42 @@ export class EufyDeviceBase extends Homey.Device {
   /** The app, typed — `this.homey.app` is `unknown` to the Homey types. */
   protected get eufyApp(): EufyApp {
     return this.homey.app as unknown as EufyApp;
+  }
+
+  /**
+   * The DRIVER this device is paired into — the namespace its Flow cards were generated under.
+   *
+   * Homey declares Flow cards per driver, so a card id is the driver's, never the device's category.
+   * On the nine category tiles the two coincide; on the catch-all they do not, and using the category
+   * here would name cards no driver declares.
+   */
+  protected get flowTile(): DriverTile {
+    return this.driver.id as DriverTile;
+  }
+
+  /**
+   * What this unit IS — the category that decides which capabilities it gets.
+   *
+   * The counterpart to {@link flowTile}, and the one to use for anything about the device rather than
+   * about the Flow surface. Re-derived from the live manifest on every pass rather than read from the
+   * store, so a unit the SDK reclassifies (a firmware update that starts reporting `doorbell`, say)
+   * is mapped as what it now reports; the driver has the last word, which is what keeps a category
+   * tile pinned to its own tile whatever a slow pass reports.
+   */
+  protected categoryTile(manifest: DeviceManifest): Tile {
+    return (this.driver as EufyDriverBase).categoryOf(tileFor(manifest, this.dev) ?? this.storedTile());
+  }
+
+  /**
+   * What the routing table made of this unit when it was paired.
+   *
+   * The fallback for a pass where the table claims nothing — a device whose properties have not come
+   * back yet must not be re-mapped as something else, and on the catch-all a wrong answer here would
+   * hand a lock a camera's Homey class. `null` on a device paired before the store carried a tile.
+   */
+  private storedTile(): Tile | null {
+    const stored = this.getStoreValue('tile') as unknown;
+    return TILES.includes(stored as Tile) ? (stored as Tile) : null;
   }
 
   override async onInit(): Promise<void> {
@@ -113,12 +155,33 @@ export class EufyDeviceBase extends Homey.Device {
     }
 
     await this.publishIdentity();
+    await this.applyHomeyClass();
     await this.reconcileCapabilities();
     // After reconcile, so a capability added on this pass is included; before refresh, so nothing
     // reads a detection this app is about to admit it cannot vouch for.
     await this.resetDetections();
     await this.refresh();
     await this.setAvailable().catch(this.error);
+  }
+
+  /**
+   * Give this unit the Homey device class its category calls for.
+   *
+   * A driver's `class` is a static manifest field, one value for every device in the tile, which is
+   * why the nine category tiles exist at all — a doorbell needs Homey's `doorbell` class and a lock
+   * its `lock`. The catch-all driver takes every category, so it has no honest static answer and
+   * names one per device here instead; the nine answer `null` and keep what their manifest declares.
+   *
+   * Written only when it differs. Homey's own note on `setClass` is that any Flow depending on the
+   * class breaks when it changes, so this must settle on the first pass after pairing and then stay
+   * put — which it does, because the category comes from the device's own report.
+   */
+  private async applyHomeyClass(): Promise<void> {
+    if (!this.dev) return;
+    const wanted = (this.driver as EufyDriverBase).homeyClassFor(this.categoryTile(this.dev.describe()));
+    if (!wanted || this.getClass() === wanted) return;
+    this.log(`Homey device class: ${this.getClass()} → ${wanted}`);
+    await this.setClass(wanted).catch((err: unknown) => this.error('could not set the device class', err));
   }
 
   /**
@@ -131,7 +194,7 @@ export class EufyDeviceBase extends Homey.Device {
   async reconcileCapabilities(): Promise<void> {
     if (!this.dev) return;
     const manifest = this.dev.describe();
-    const { capabilities, bindings, skipped } = capabilitiesFor(manifest, this.driver.id as Tile);
+    const { capabilities, bindings, skipped } = capabilitiesFor(manifest, this.categoryTile(manifest));
     this.bindings = bindings;
     this.markUnreflected(manifest);
 
@@ -364,7 +427,7 @@ export class EufyDeviceBase extends Homey.Device {
    * — reaching `.trigger()` throws "Invalid Flow Card ID", and these move on every refresh.
    */
   private async fireValueTrigger(capabilityId: string, value: unknown): Promise<void> {
-    const card = valueCardFor(this.driver.id as Tile, capabilityId);
+    const card = valueCardFor(this.flowTile, capabilityId);
     if (!card?.triggerId) return;
     try {
       await this.homey.flow.getDeviceTriggerCard(card.triggerId).trigger(this, {}, { [VALUE_ARG]: String(value) });
@@ -400,7 +463,8 @@ export class EufyDeviceBase extends Homey.Device {
    */
   private async syncCapabilities(): Promise<void> {
     if (!this.dev) return;
-    const { capabilities } = capabilitiesFor(this.dev.describe(), this.driver.id as Tile);
+    const manifest = this.dev.describe();
+    const { capabilities } = capabilitiesFor(manifest, this.categoryTile(manifest));
     // Against what the DEVICE has, not against `bindings`. Bindings used to be a fair proxy for the
     // installed set — every capability had one — and then detection alarms arrived, which have a
     // capability and deliberately NO binding, because they are fed by events rather than published
@@ -650,7 +714,7 @@ export class EufyDeviceBase extends Homey.Device {
    * still throw (a stale compose file), so each is attempted independently and errors are logged.
    */
   private async fireTriggers(event: string): Promise<void> {
-    const tile = this.driver.id as Tile;
+    const tile = this.flowTile;
     const specific = hasTriggerCard(tile, event);
     const generic = isDetection(event) && hasAnyDetectionCard(tile);
     if (!specific && !generic) return;

@@ -1,10 +1,30 @@
 {
-  "type": "string",
+  "type": "enum",
   "title": {
     "en": "Recording Quality"
   },
   "getable": true,
   "setable": true,
-  "uiComponent": "sensor",
-  "insights": false
+  "uiComponent": "picker",
+  "insights": false,
+  "values": [
+    {
+      "id": "1",
+      "title": {
+        "en": "HD (720P)"
+      }
+    },
+    {
+      "id": "2",
+      "title": {
+        "en": "Full HD (1080P)"
+      }
+    },
+    {
+      "id": "3",
+      "title": {
+        "en": "Max"
+      }
+    }
+  ]
 }

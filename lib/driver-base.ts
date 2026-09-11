@@ -2,7 +2,7 @@
  * The base every eufy Homey driver extends.
  *
  * A driver contributes one thing: which SDK devices belong in its tile (`accepts`). Pairing, login
- * and the device list are identical across all nine tiles and live here.
+ * and the device list are identical across every driver and live here.
  *
  * Pairing uses Homey's own view templates — `login_credentials`, `loading`, `pincode`,
  * `list_devices`, `add_devices`, `done` — rather than hand-written HTML. Only the captcha has no
@@ -37,7 +37,7 @@ import {
 import { fetchRegions, normaliseCountry } from './region.js';
 import { iconFor } from './device-icon.js';
 import { stageModelIcon } from './model-icon.js';
-import type { Tile } from './routing.js';
+import { tileFor, type DriverTile, type Tile } from './routing.js';
 import type { EufyDeviceBase } from './device-base.js';
 import type { EufyApp } from '../app.js';
 
@@ -60,8 +60,15 @@ type PairSession = Parameters<Homey.Driver['onPair']>[0];
 export interface PairListEntry {
   name: string;
   data: { sn: string };
-  store: { model: string | null; modelName: string; codec: string };
-  icon: string;
+  /**
+   * `tile` is the device's CATEGORY, not the driver it is being paired into. On the nine category
+   * tiles the two are the same and it is a record of what the routing table decided; on the catch-all
+   * it is the only thing that says what the device is, and it picks the unit's Homey class and the
+   * device class Homey instantiates.
+   */
+  store: { model: string | null; modelName: string; codec: string; tile: Tile };
+  /** Omitted when no artwork and no glyph resolved, which leaves Homey drawing the driver's own. */
+  icon?: string;
 }
 
 /**
@@ -93,6 +100,40 @@ export class EufyDriverBase extends Homey.Driver {
   }
 
   /**
+   * The category a device of this driver belongs to.
+   *
+   * On the nine category tiles this is the driver itself — `accepts()` is exactly the test that the
+   * routing table names this tile, so the two cannot disagree. The catch-all overrides it, because
+   * its devices are every category at once and the answer has to come from the device.
+   *
+   * @param _tile what the routing table makes of this unit, or `null` when it claims nothing
+   */
+  categoryOf(_tile: Tile | null): Tile {
+    return this.id as Tile;
+  }
+
+  /**
+   * The Homey device class a unit of this driver should carry, or `null` to leave the manifest's.
+   *
+   * `null` for the nine, whose class is a static manifest field chosen at build time and correct for
+   * every device in the tile. The catch-all has no such answer to give at build time, so it names one
+   * per device at runtime.
+   */
+  homeyClassFor(_tile: Tile): string | null {
+    return null;
+  }
+
+  /**
+   * The icon a pairing entry carries for a device with no artwork of its own.
+   *
+   * A path relative to THIS driver's `assets/`, which is how Homey resolves it — so a driver that
+   * does not ship the category's glyph set has to answer differently. See the catch-all's override.
+   */
+  protected glyphFor(tile: Tile, dev: EufyDevice): string | null {
+    return iconFor(tile, dev);
+  }
+
+  /**
    * Bind this tile's Flow action cards to the SDK methods they stand for.
    *
    * Here rather than in the app because the cards are generated per tile from the same table
@@ -102,7 +143,7 @@ export class EufyDriverBase extends Homey.Driver {
    * cannot stop the driver — and with it every device in the tile — from starting.
    */
   override async onInit(): Promise<void> {
-    const tile = this.id as Tile;
+    const tile = this.id as DriverTile;
     const bind = (id: string, run: (device: EufyDeviceBase, values: Record<string, unknown>) => Promise<void>): void => {
       try {
         this.homey.flow
@@ -300,11 +341,19 @@ export class EufyDriverBase extends Homey.Driver {
         const dev = await eufy.getDevice(sn);
         const manifest = dev.describe();
         if (!this.accepts(manifest, dev)) continue;
+        const tile = this.categoryOf(tileFor(manifest, dev));
+        const icon = stageModelIcon(manifest.model) ?? this.glyphFor(tile, dev);
+        if (!icon) {
+          // Every path to a glyph failed — a missing file, or a host that would not take the staged
+          // copy. Homey falls back to the driver's own icon, which is a device drawn generically
+          // rather than a device that cannot be added.
+          this.log(`no icon resolved for ${sn}; it will be drawn with this driver's own`);
+        }
         out.push({
           name: manifest.name,
           data: { sn },
-          store: { model: manifest.model ?? null, modelName: manifest.modelName, codec: manifest.codec },
-          icon: stageModelIcon(manifest.model) ?? iconFor(this.id as Tile, dev),
+          store: { model: manifest.model ?? null, modelName: manifest.modelName, codec: manifest.codec, tile },
+          ...(icon ? { icon } : {}),
         });
       } catch (err) {
         // One unresolvable device must not empty the whole list.

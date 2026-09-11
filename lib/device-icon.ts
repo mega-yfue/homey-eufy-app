@@ -97,6 +97,19 @@ export function variantsFor(tile: Tile): readonly string[] {
  * @returns a path relative to `/drivers/<tile>/assets/`, which is how Homey resolves a pair entry's icon
  */
 export function iconFor(tile: Tile, dev: CapabilityProbe | undefined): string {
-  const match = RULES[tile].find((rule) => rule.when(dev));
-  return `/icons/${match?.variant ?? FALLBACK[tile]}.svg`;
+  return `/icons/${glyphVariant(tile, dev)}.svg`;
+}
+
+/**
+ * Which of a tile's glyphs THIS device is drawn with, named rather than pathed.
+ *
+ * Split out of {@link iconFor} for the catch-all driver, which cannot use the path: `iconFor`'s
+ * answer is relative to the driver's OWN assets folder, and the catch-all ships no copy of the
+ * category tiles' glyph sets. It needs the name so it can stage the category's file through
+ * `/userdata` — see `lib/model-icon.ts`.
+ *
+ * @param tile the device's CATEGORY, which is what decides the glyph, never the driver it is paired into
+ */
+export function glyphVariant(tile: Tile, dev: CapabilityProbe | undefined): string {
+  return RULES[tile].find((rule) => rule.when(dev))?.variant ?? FALLBACK[tile];
 }

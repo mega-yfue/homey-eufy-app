@@ -110,6 +110,25 @@ and takes a fresh one only for `?fresh=1`.
 **Not built:** a logging setting — the SDK's logger is wired to the app's own log already, and a level
 control is not worth a setting nobody will find.
 
+## Phase 8 — One pass through pairing · **done**
+
+Nine category tiles meant nine trips through the pair flow to add a mixed household, and Homey gives
+a pair session no way to add to a driver other than its own. A tenth driver — `device`, "All eufy
+devices" — takes any of them in one list, giving each unit at runtime what a category tile takes from
+its manifest: its Homey class (`setClass()`), its device class (`onMapDeviceClass()`), its
+capabilities and its icon. The category tiles stay, and stay the narrower choice for a household of
+one kind of device.
+
+The one structural cost is the Flow surface: Homey declares a driver's cards at build time, so this
+driver's are the union of all nine tiles' rows. Specs pin it to the union in both directions and prove
+no card id is shipped by two drivers. See [02 · Pairing & drivers](./02-pairing-and-drivers.md#the-catch-all-tile).
+
+**Not verified on hardware.** `setClass()` and `onMapDeviceClass()` are both documented Homey APIs and
+neither has been watched on a real pairing. `onMapDeviceClass` is used as a downgrade from the camera
+device class rather than an upgrade to it, so a host that ignored it would leave every device on the
+camera class — whose media paths are each guarded by the device's own evidence — rather than costing
+cameras their media.
+
 ## Phase 6 — Publish and deprecate
 
 **Prepared:** the changelog, the version and publish workflows (Athom's own actions), the user-facing

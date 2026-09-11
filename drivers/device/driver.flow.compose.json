@@ -1,0 +1,3778 @@
+{
+  "triggers": [
+    {
+      "id": "eufy_device_alarm",
+      "title": {
+        "en": "The alarm went off"
+      }
+    },
+    {
+      "id": "eufy_device_arming_mode_changed",
+      "title": {
+        "en": "The guard mode changed"
+      }
+    },
+    {
+      "id": "eufy_device_battery_alert",
+      "title": {
+        "en": "The battery is low"
+      }
+    },
+    {
+      "id": "eufy_device_contact_state",
+      "title": {
+        "en": "The contact opened or closed"
+      }
+    },
+    {
+      "id": "eufy_device_crying_detected",
+      "title": {
+        "en": "Crying was detected"
+      }
+    },
+    {
+      "id": "eufy_device_dog_detected",
+      "title": {
+        "en": "A dog was detected"
+      }
+    },
+    {
+      "id": "eufy_device_doorbell_press",
+      "title": {
+        "en": "The doorbell was pressed"
+      }
+    },
+    {
+      "id": "eufy_device_lock_state",
+      "title": {
+        "en": "The lock changed"
+      }
+    },
+    {
+      "id": "eufy_device_motion",
+      "title": {
+        "en": "Motion was detected"
+      }
+    },
+    {
+      "id": "eufy_device_package_delivered",
+      "title": {
+        "en": "A package was delivered"
+      }
+    },
+    {
+      "id": "eufy_device_package_stranded",
+      "title": {
+        "en": "A package is still waiting"
+      }
+    },
+    {
+      "id": "eufy_device_package_taken",
+      "title": {
+        "en": "A package was taken"
+      }
+    },
+    {
+      "id": "eufy_device_person_detected",
+      "title": {
+        "en": "A person was detected"
+      },
+      "tokens": [
+        {
+          "name": "person",
+          "type": "string",
+          "title": {
+            "en": "Person"
+          },
+          "example": {
+            "en": "Alex"
+          }
+        }
+      ],
+      "hint": {
+        "en": "The Person token is the name of the recognised face, when the camera reports one and the account has it enrolled. It is empty for a person the camera did not recognise — use \"An unrecognised person was detected\" for that case."
+      }
+    },
+    {
+      "id": "eufy_device_pet_detection",
+      "title": {
+        "en": "A pet was detected"
+      }
+    },
+    {
+      "id": "eufy_device_sound_detected",
+      "title": {
+        "en": "A sound was detected"
+      }
+    },
+    {
+      "id": "eufy_device_stranger_detected",
+      "title": {
+        "en": "An unrecognised person was detected"
+      }
+    },
+    {
+      "id": "eufy_device_vehicle_detected",
+      "title": {
+        "en": "A vehicle was detected"
+      }
+    },
+    {
+      "id": "eufy_device_any_detection",
+      "title": {
+        "en": "Anything was detected"
+      },
+      "hint": {
+        "en": "Fires for every detection this device reports. The token says which kind."
+      },
+      "tokens": [
+        {
+          "name": "type",
+          "type": "string",
+          "title": {
+            "en": "Detection"
+          },
+          "example": {
+            "en": "personDetected"
+          }
+        }
+      ]
+    },
+    {
+      "id": "eufy_device_arming_armingmode_became",
+      "title": {
+        "en": "Arming Mode changed"
+      },
+      "titleFormatted": {
+        "en": "Arming Mode became [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Arming Mode"
+          },
+          "values": [
+            {
+              "id": "0",
+              "label": {
+                "en": "away"
+              }
+            },
+            {
+              "id": "1",
+              "label": {
+                "en": "home"
+              }
+            },
+            {
+              "id": "2",
+              "label": {
+                "en": "schedule"
+              }
+            },
+            {
+              "id": "3",
+              "label": {
+                "en": "custom1"
+              }
+            },
+            {
+              "id": "4",
+              "label": {
+                "en": "custom2"
+              }
+            },
+            {
+              "id": "5",
+              "label": {
+                "en": "custom3"
+              }
+            },
+            {
+              "id": "6",
+              "label": {
+                "en": "off"
+              }
+            },
+            {
+              "id": "47",
+              "label": {
+                "en": "geo"
+              }
+            },
+            {
+              "id": "63",
+              "label": {
+                "en": "disarmed"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_device_battery_powersource_became",
+      "title": {
+        "en": "Power Source changed"
+      },
+      "titleFormatted": {
+        "en": "Power Source became [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Power Source"
+          },
+          "values": [
+            {
+              "id": "0",
+              "label": {
+                "en": "Battery"
+              }
+            },
+            {
+              "id": "1",
+              "label": {
+                "en": "External Solar Panel"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_device_camera_nightvision_became",
+      "title": {
+        "en": "Night Vision changed"
+      },
+      "titleFormatted": {
+        "en": "Night Vision became [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Night Vision"
+          },
+          "values": [
+            {
+              "id": "0",
+              "label": {
+                "en": "Off"
+              }
+            },
+            {
+              "id": "1",
+              "label": {
+                "en": "Infrared"
+              }
+            },
+            {
+              "id": "2",
+              "label": {
+                "en": "Full Color"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_device_camera_notificationstyle_became",
+      "title": {
+        "en": "Notification Style changed"
+      },
+      "titleFormatted": {
+        "en": "Notification Style became [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Notification Style"
+          },
+          "values": [
+            {
+              "id": "1",
+              "label": {
+                "en": "Text Only"
+              }
+            },
+            {
+              "id": "2",
+              "label": {
+                "en": "Included Thumbnail"
+              }
+            },
+            {
+              "id": "3",
+              "label": {
+                "en": "Text First, Then Thumbnail"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_device_camera_recordingquality_became",
+      "title": {
+        "en": "Recording Quality changed"
+      },
+      "titleFormatted": {
+        "en": "Recording Quality became [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Recording Quality"
+          },
+          "values": [
+            {
+              "id": "1",
+              "label": {
+                "en": "HD (720P)"
+              }
+            },
+            {
+              "id": "2",
+              "label": {
+                "en": "Full HD (1080P)"
+              }
+            },
+            {
+              "id": "3",
+              "label": {
+                "en": "Max"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_device_camera_sounddetectiontype_became",
+      "title": {
+        "en": "Sound Detection Type changed"
+      },
+      "titleFormatted": {
+        "en": "Sound Detection Type became [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Sound Detection Type"
+          },
+          "values": [
+            {
+              "id": "1",
+              "label": {
+                "en": "Crying"
+              }
+            },
+            {
+              "id": "2",
+              "label": {
+                "en": "All Sound"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_device_camera_streamingquality_became",
+      "title": {
+        "en": "Streaming Quality changed"
+      },
+      "titleFormatted": {
+        "en": "Streaming Quality became [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Streaming Quality"
+          },
+          "values": [
+            {
+              "id": "0",
+              "label": {
+                "en": "Auto"
+              }
+            },
+            {
+              "id": "1",
+              "label": {
+                "en": "HD (720P)"
+              }
+            },
+            {
+              "id": "2",
+              "label": {
+                "en": "Full HD (1080P)"
+              }
+            },
+            {
+              "id": "3",
+              "label": {
+                "en": "Max"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_device_camera_watermark_became",
+      "title": {
+        "en": "Watermark changed"
+      },
+      "titleFormatted": {
+        "en": "Watermark became [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Watermark"
+          },
+          "values": [
+            {
+              "id": "0",
+              "label": {
+                "en": "Off"
+              }
+            },
+            {
+              "id": "1",
+              "label": {
+                "en": "Timestamp"
+              }
+            },
+            {
+              "id": "2",
+              "label": {
+                "en": "Timestamp + Logo"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_device_contact_alarmsoundtype_became",
+      "title": {
+        "en": "Alarm Sound Type changed"
+      },
+      "titleFormatted": {
+        "en": "Alarm Sound Type became [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Alarm Sound Type"
+          },
+          "values": [
+            {
+              "id": "0",
+              "label": {
+                "en": "None"
+              }
+            },
+            {
+              "id": "1",
+              "label": {
+                "en": "Water"
+              }
+            },
+            {
+              "id": "2",
+              "label": {
+                "en": "Classic"
+              }
+            },
+            {
+              "id": "3",
+              "label": {
+                "en": "Light"
+              }
+            },
+            {
+              "id": "4",
+              "label": {
+                "en": "Ding"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_device_doorbell_dingdongringtone_became",
+      "title": {
+        "en": "Dingdong Ringtone changed"
+      },
+      "titleFormatted": {
+        "en": "Dingdong Ringtone became [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Dingdong Ringtone"
+          },
+          "values": [
+            {
+              "id": "0",
+              "label": {
+                "en": "Default"
+              }
+            },
+            {
+              "id": "1",
+              "label": {
+                "en": "Silent"
+              }
+            },
+            {
+              "id": "2",
+              "label": {
+                "en": "Beacon"
+              }
+            },
+            {
+              "id": "3",
+              "label": {
+                "en": "Chord"
+              }
+            },
+            {
+              "id": "4",
+              "label": {
+                "en": "Christmas"
+              }
+            },
+            {
+              "id": "5",
+              "label": {
+                "en": "Circuit"
+              }
+            },
+            {
+              "id": "6",
+              "label": {
+                "en": "Clock"
+              }
+            },
+            {
+              "id": "7",
+              "label": {
+                "en": "Ding"
+              }
+            },
+            {
+              "id": "8",
+              "label": {
+                "en": "Hillside"
+              }
+            },
+            {
+              "id": "9",
+              "label": {
+                "en": "Presto"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_device_doorbell_videoquality_became",
+      "title": {
+        "en": "Video Quality changed"
+      },
+      "titleFormatted": {
+        "en": "Video Quality became [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Video Quality"
+          },
+          "values": [
+            {
+              "id": "0",
+              "label": {
+                "en": "Auto"
+              }
+            },
+            {
+              "id": "1",
+              "label": {
+                "en": "Low"
+              }
+            },
+            {
+              "id": "2",
+              "label": {
+                "en": "Medium"
+              }
+            },
+            {
+              "id": "3",
+              "label": {
+                "en": "High"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_device_rtsp_recordingmode_became",
+      "title": {
+        "en": "Recording Mode changed"
+      },
+      "titleFormatted": {
+        "en": "Recording Mode became [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Recording Mode"
+          },
+          "values": [
+            {
+              "id": "0",
+              "label": {
+                "en": "Events"
+              }
+            },
+            {
+              "id": "1",
+              "label": {
+                "en": "Continuous"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_device_siren_alarmduration_became",
+      "title": {
+        "en": "Alarm Duration changed"
+      },
+      "titleFormatted": {
+        "en": "Alarm Duration became [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Alarm Duration"
+          },
+          "values": [
+            {
+              "id": "60",
+              "label": {
+                "en": "Min1"
+              }
+            },
+            {
+              "id": "300",
+              "label": {
+                "en": "Min5"
+              }
+            },
+            {
+              "id": "600",
+              "label": {
+                "en": "Min10"
+              }
+            },
+            {
+              "id": "900",
+              "label": {
+                "en": "Min15"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_device_siren_hubalarmtone_became",
+      "title": {
+        "en": "Hub Alarm Tone changed"
+      },
+      "titleFormatted": {
+        "en": "Hub Alarm Tone became [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Hub Alarm Tone"
+          },
+          "values": [
+            {
+              "id": "1",
+              "label": {
+                "en": "Tone1"
+              }
+            },
+            {
+              "id": "2",
+              "label": {
+                "en": "Tone2"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_device_siren_sirenvolume_became",
+      "title": {
+        "en": "Siren Volume changed"
+      },
+      "titleFormatted": {
+        "en": "Siren Volume became [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Siren Volume"
+          },
+          "values": [
+            {
+              "id": "1",
+              "label": {
+                "en": "Low"
+              }
+            },
+            {
+              "id": "2",
+              "label": {
+                "en": "Mid"
+              }
+            },
+            {
+              "id": "3",
+              "label": {
+                "en": "High"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_device_suction_suction_became",
+      "title": {
+        "en": "Suction changed"
+      },
+      "titleFormatted": {
+        "en": "Suction became [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Suction"
+          },
+          "values": [
+            {
+              "id": "0",
+              "label": {
+                "en": "Quiet"
+              }
+            },
+            {
+              "id": "1",
+              "label": {
+                "en": "Standard"
+              }
+            },
+            {
+              "id": "2",
+              "label": {
+                "en": "Turbo"
+              }
+            },
+            {
+              "id": "3",
+              "label": {
+                "en": "Max"
+              }
+            },
+            {
+              "id": "4",
+              "label": {
+                "en": "BoostIQ"
+              }
+            },
+            {
+              "id": "5",
+              "label": {
+                "en": "MaxPro"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_device_vacuum_clean_activity_became",
+      "title": {
+        "en": "Activity changed"
+      },
+      "titleFormatted": {
+        "en": "Activity became [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Activity"
+          },
+          "values": [
+            {
+              "id": "idle",
+              "label": {
+                "en": "Idle"
+              }
+            },
+            {
+              "id": "error",
+              "label": {
+                "en": "Error"
+              }
+            },
+            {
+              "id": "docked",
+              "label": {
+                "en": "Docked"
+              }
+            },
+            {
+              "id": "cleaning",
+              "label": {
+                "en": "Cleaning"
+              }
+            },
+            {
+              "id": "returning",
+              "label": {
+                "en": "Returning"
+              }
+            },
+            {
+              "id": "paused",
+              "label": {
+                "en": "Paused"
+              }
+            },
+            {
+              "id": "unknown",
+              "label": {
+                "en": "Unknown"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_device_vacuum_clean_cleaningstrength_became",
+      "title": {
+        "en": "Cleaning Strength changed"
+      },
+      "titleFormatted": {
+        "en": "Cleaning Strength became [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Cleaning Strength"
+          },
+          "values": [
+            {
+              "id": "Off",
+              "label": {
+                "en": "Off"
+              }
+            },
+            {
+              "id": "Quiet",
+              "label": {
+                "en": "Quiet"
+              }
+            },
+            {
+              "id": "Standard",
+              "label": {
+                "en": "Standard"
+              }
+            },
+            {
+              "id": "Turbo",
+              "label": {
+                "en": "Turbo"
+              }
+            },
+            {
+              "id": "Max",
+              "label": {
+                "en": "Max"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_device_vacuum_clean_cleantype_became",
+      "title": {
+        "en": "Clean Type changed"
+      },
+      "titleFormatted": {
+        "en": "Clean Type became [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Clean Type"
+          },
+          "values": [
+            {
+              "id": "sweep",
+              "label": {
+                "en": "Sweep"
+              }
+            },
+            {
+              "id": "mop",
+              "label": {
+                "en": "Mop"
+              }
+            },
+            {
+              "id": "sweepAndMop",
+              "label": {
+                "en": "Sweep and mop"
+              }
+            },
+            {
+              "id": "sweepThenMop",
+              "label": {
+                "en": "Sweep then mop"
+              }
+            },
+            {
+              "id": "Sweep",
+              "label": {
+                "en": "Sweep"
+              }
+            },
+            {
+              "id": "SweepMop",
+              "label": {
+                "en": "Sweep mop"
+              }
+            },
+            {
+              "id": "Mop",
+              "label": {
+                "en": "Mop"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_device_vacuum_clean_mopwater_became",
+      "title": {
+        "en": "Mop Water changed"
+      },
+      "titleFormatted": {
+        "en": "Mop Water became [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Mop Water"
+          },
+          "values": [
+            {
+              "id": "Dry",
+              "label": {
+                "en": "Dry"
+              }
+            },
+            {
+              "id": "Low",
+              "label": {
+                "en": "Low"
+              }
+            },
+            {
+              "id": "Mid",
+              "label": {
+                "en": "Mid"
+              }
+            },
+            {
+              "id": "High",
+              "label": {
+                "en": "High"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_device_vacuum_clean_workmode_became",
+      "title": {
+        "en": "Work Mode changed"
+      },
+      "titleFormatted": {
+        "en": "Work Mode became [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Work Mode"
+          },
+          "values": [
+            {
+              "id": "auto",
+              "label": {
+                "en": "Auto"
+              }
+            },
+            {
+              "id": "room",
+              "label": {
+                "en": "Room"
+              }
+            },
+            {
+              "id": "zone",
+              "label": {
+                "en": "Zone"
+              }
+            },
+            {
+              "id": "spot",
+              "label": {
+                "en": "Spot"
+              }
+            },
+            {
+              "id": "fast_mapping",
+              "label": {
+                "en": "Fast_mapping"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_device_vacuum_clean_workstatus_became",
+      "title": {
+        "en": "Work Status changed"
+      },
+      "titleFormatted": {
+        "en": "Work Status became [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Work Status"
+          },
+          "values": [
+            {
+              "id": "idle",
+              "label": {
+                "en": "Idle"
+              }
+            },
+            {
+              "id": "error",
+              "label": {
+                "en": "Error"
+              }
+            },
+            {
+              "id": "docked",
+              "label": {
+                "en": "Docked"
+              }
+            },
+            {
+              "id": "cleaning",
+              "label": {
+                "en": "Cleaning"
+              }
+            },
+            {
+              "id": "returning",
+              "label": {
+                "en": "Returning"
+              }
+            },
+            {
+              "id": "paused",
+              "label": {
+                "en": "Paused"
+              }
+            },
+            {
+              "id": "unknown",
+              "label": {
+                "en": "Unknown"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_device_vacuum_dock_dockstate_became",
+      "title": {
+        "en": "Dock State changed"
+      },
+      "titleFormatted": {
+        "en": "Dock State became [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Dock State"
+          },
+          "values": [
+            {
+              "id": "idle",
+              "label": {
+                "en": "Idle"
+              }
+            },
+            {
+              "id": "washing",
+              "label": {
+                "en": "Washing"
+              }
+            },
+            {
+              "id": "drying",
+              "label": {
+                "en": "Drying"
+              }
+            },
+            {
+              "id": "descaling",
+              "label": {
+                "en": "Descaling"
+              }
+            },
+            {
+              "id": "emptyingDust",
+              "label": {
+                "en": "Emptying dust"
+              }
+            },
+            {
+              "id": "addingWater",
+              "label": {
+                "en": "Adding water"
+              }
+            },
+            {
+              "id": "recyclingWater",
+              "label": {
+                "en": "Recycling water"
+              }
+            },
+            {
+              "id": "makingDisinfectant",
+              "label": {
+                "en": "Making disinfectant"
+              }
+            },
+            {
+              "id": "cuttingHair",
+              "label": {
+                "en": "Cutting hair"
+              }
+            },
+            {
+              "id": "unknown",
+              "label": {
+                "en": "Unknown"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "conditions": [
+    {
+      "id": "eufy_device_arming_armingmode_equals",
+      "title": {
+        "en": "Arming Mode !{{is|is not}}"
+      },
+      "titleFormatted": {
+        "en": "Arming Mode !{{is|is not}} [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Arming Mode"
+          },
+          "values": [
+            {
+              "id": "0",
+              "label": {
+                "en": "away"
+              }
+            },
+            {
+              "id": "1",
+              "label": {
+                "en": "home"
+              }
+            },
+            {
+              "id": "2",
+              "label": {
+                "en": "schedule"
+              }
+            },
+            {
+              "id": "3",
+              "label": {
+                "en": "custom1"
+              }
+            },
+            {
+              "id": "4",
+              "label": {
+                "en": "custom2"
+              }
+            },
+            {
+              "id": "5",
+              "label": {
+                "en": "custom3"
+              }
+            },
+            {
+              "id": "6",
+              "label": {
+                "en": "off"
+              }
+            },
+            {
+              "id": "47",
+              "label": {
+                "en": "geo"
+              }
+            },
+            {
+              "id": "63",
+              "label": {
+                "en": "disarmed"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_device_audio_audiorecording_is",
+      "title": {
+        "en": "Audio Recording is !{{on|off}}"
+      }
+    },
+    {
+      "id": "eufy_device_audio_speaker_is",
+      "title": {
+        "en": "Speaker is !{{on|off}}"
+      }
+    },
+    {
+      "id": "eufy_device_battery_powersource_equals",
+      "title": {
+        "en": "Power Source !{{is|is not}}"
+      },
+      "titleFormatted": {
+        "en": "Power Source !{{is|is not}} [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Power Source"
+          },
+          "values": [
+            {
+              "id": "0",
+              "label": {
+                "en": "Battery"
+              }
+            },
+            {
+              "id": "1",
+              "label": {
+                "en": "External Solar Panel"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_device_battery_recordautostop_is",
+      "title": {
+        "en": "Record Auto Stop is !{{on|off}}"
+      }
+    },
+    {
+      "id": "eufy_device_camera_antitheftdetection_is",
+      "title": {
+        "en": "Anti Theft Detection is !{{on|off}}"
+      }
+    },
+    {
+      "id": "eufy_device_camera_nightvision_equals",
+      "title": {
+        "en": "Night Vision !{{is|is not}}"
+      },
+      "titleFormatted": {
+        "en": "Night Vision !{{is|is not}} [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Night Vision"
+          },
+          "values": [
+            {
+              "id": "0",
+              "label": {
+                "en": "Off"
+              }
+            },
+            {
+              "id": "1",
+              "label": {
+                "en": "Infrared"
+              }
+            },
+            {
+              "id": "2",
+              "label": {
+                "en": "Full Color"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_device_camera_notificationstyle_equals",
+      "title": {
+        "en": "Notification Style !{{is|is not}}"
+      },
+      "titleFormatted": {
+        "en": "Notification Style !{{is|is not}} [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Notification Style"
+          },
+          "values": [
+            {
+              "id": "1",
+              "label": {
+                "en": "Text Only"
+              }
+            },
+            {
+              "id": "2",
+              "label": {
+                "en": "Included Thumbnail"
+              }
+            },
+            {
+              "id": "3",
+              "label": {
+                "en": "Text First, Then Thumbnail"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_device_camera_recordingquality_equals",
+      "title": {
+        "en": "Recording Quality !{{is|is not}}"
+      },
+      "titleFormatted": {
+        "en": "Recording Quality !{{is|is not}} [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Recording Quality"
+          },
+          "values": [
+            {
+              "id": "1",
+              "label": {
+                "en": "HD (720P)"
+              }
+            },
+            {
+              "id": "2",
+              "label": {
+                "en": "Full HD (1080P)"
+              }
+            },
+            {
+              "id": "3",
+              "label": {
+                "en": "Max"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_device_camera_sounddetection_is",
+      "title": {
+        "en": "Sound Detection is !{{on|off}}"
+      }
+    },
+    {
+      "id": "eufy_device_camera_sounddetectiontype_equals",
+      "title": {
+        "en": "Sound Detection Type !{{is|is not}}"
+      },
+      "titleFormatted": {
+        "en": "Sound Detection Type !{{is|is not}} [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Sound Detection Type"
+          },
+          "values": [
+            {
+              "id": "1",
+              "label": {
+                "en": "Crying"
+              }
+            },
+            {
+              "id": "2",
+              "label": {
+                "en": "All Sound"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_device_camera_statusled_is",
+      "title": {
+        "en": "Status LED is !{{on|off}}"
+      }
+    },
+    {
+      "id": "eufy_device_camera_streamingquality_equals",
+      "title": {
+        "en": "Streaming Quality !{{is|is not}}"
+      },
+      "titleFormatted": {
+        "en": "Streaming Quality !{{is|is not}} [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Streaming Quality"
+          },
+          "values": [
+            {
+              "id": "0",
+              "label": {
+                "en": "Auto"
+              }
+            },
+            {
+              "id": "1",
+              "label": {
+                "en": "HD (720P)"
+              }
+            },
+            {
+              "id": "2",
+              "label": {
+                "en": "Full HD (1080P)"
+              }
+            },
+            {
+              "id": "3",
+              "label": {
+                "en": "Max"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_device_camera_watermark_equals",
+      "title": {
+        "en": "Watermark !{{is|is not}}"
+      },
+      "titleFormatted": {
+        "en": "Watermark !{{is|is not}} [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Watermark"
+          },
+          "values": [
+            {
+              "id": "0",
+              "label": {
+                "en": "Off"
+              }
+            },
+            {
+              "id": "1",
+              "label": {
+                "en": "Timestamp"
+              }
+            },
+            {
+              "id": "2",
+              "label": {
+                "en": "Timestamp + Logo"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_device_contact_alarmsoundtype_equals",
+      "title": {
+        "en": "Alarm Sound Type !{{is|is not}}"
+      },
+      "titleFormatted": {
+        "en": "Alarm Sound Type !{{is|is not}} [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Alarm Sound Type"
+          },
+          "values": [
+            {
+              "id": "0",
+              "label": {
+                "en": "None"
+              }
+            },
+            {
+              "id": "1",
+              "label": {
+                "en": "Water"
+              }
+            },
+            {
+              "id": "2",
+              "label": {
+                "en": "Classic"
+              }
+            },
+            {
+              "id": "3",
+              "label": {
+                "en": "Light"
+              }
+            },
+            {
+              "id": "4",
+              "label": {
+                "en": "Ding"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_device_doorbell_dingdongringtone_equals",
+      "title": {
+        "en": "Dingdong Ringtone !{{is|is not}}"
+      },
+      "titleFormatted": {
+        "en": "Dingdong Ringtone !{{is|is not}} [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Dingdong Ringtone"
+          },
+          "values": [
+            {
+              "id": "0",
+              "label": {
+                "en": "Default"
+              }
+            },
+            {
+              "id": "1",
+              "label": {
+                "en": "Silent"
+              }
+            },
+            {
+              "id": "2",
+              "label": {
+                "en": "Beacon"
+              }
+            },
+            {
+              "id": "3",
+              "label": {
+                "en": "Chord"
+              }
+            },
+            {
+              "id": "4",
+              "label": {
+                "en": "Christmas"
+              }
+            },
+            {
+              "id": "5",
+              "label": {
+                "en": "Circuit"
+              }
+            },
+            {
+              "id": "6",
+              "label": {
+                "en": "Clock"
+              }
+            },
+            {
+              "id": "7",
+              "label": {
+                "en": "Ding"
+              }
+            },
+            {
+              "id": "8",
+              "label": {
+                "en": "Hillside"
+              }
+            },
+            {
+              "id": "9",
+              "label": {
+                "en": "Presto"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_device_doorbell_mechanicalchimeswitch_is",
+      "title": {
+        "en": "Mechanical Chime Switch is !{{on|off}}"
+      }
+    },
+    {
+      "id": "eufy_device_doorbell_videoquality_equals",
+      "title": {
+        "en": "Video Quality !{{is|is not}}"
+      },
+      "titleFormatted": {
+        "en": "Video Quality !{{is|is not}} [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Video Quality"
+          },
+          "values": [
+            {
+              "id": "0",
+              "label": {
+                "en": "Auto"
+              }
+            },
+            {
+              "id": "1",
+              "label": {
+                "en": "Low"
+              }
+            },
+            {
+              "id": "2",
+              "label": {
+                "en": "Medium"
+              }
+            },
+            {
+              "id": "3",
+              "label": {
+                "en": "High"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_device_doorbell_wdrswitch_is",
+      "title": {
+        "en": "WDR Switch is !{{on|off}}"
+      }
+    },
+    {
+      "id": "eufy_device_light_light_is",
+      "title": {
+        "en": "Spotlight is !{{on|off}}"
+      }
+    },
+    {
+      "id": "eufy_device_motion_humanonlyatnight_is",
+      "title": {
+        "en": "Human Only At Night is !{{on|off}}"
+      }
+    },
+    {
+      "id": "eufy_device_motion_loiteringdetection_is",
+      "title": {
+        "en": "Loitering Detection is !{{on|off}}"
+      }
+    },
+    {
+      "id": "eufy_device_motion_motiondetection_is",
+      "title": {
+        "en": "Motion Detection is !{{on|off}}"
+      }
+    },
+    {
+      "id": "eufy_device_motion_testmode_is",
+      "title": {
+        "en": "Test Mode is !{{on|off}}"
+      }
+    },
+    {
+      "id": "eufy_device_rtsp_recordingmode_equals",
+      "title": {
+        "en": "Recording Mode !{{is|is not}}"
+      },
+      "titleFormatted": {
+        "en": "Recording Mode !{{is|is not}} [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Recording Mode"
+          },
+          "values": [
+            {
+              "id": "0",
+              "label": {
+                "en": "Events"
+              }
+            },
+            {
+              "id": "1",
+              "label": {
+                "en": "Continuous"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_device_rtsp_rtspstream_is",
+      "title": {
+        "en": "Rtsp Stream is !{{on|off}}"
+      }
+    },
+    {
+      "id": "eufy_device_siren_alarmduration_equals",
+      "title": {
+        "en": "Alarm Duration !{{is|is not}}"
+      },
+      "titleFormatted": {
+        "en": "Alarm Duration !{{is|is not}} [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Alarm Duration"
+          },
+          "values": [
+            {
+              "id": "60",
+              "label": {
+                "en": "Min1"
+              }
+            },
+            {
+              "id": "300",
+              "label": {
+                "en": "Min5"
+              }
+            },
+            {
+              "id": "600",
+              "label": {
+                "en": "Min10"
+              }
+            },
+            {
+              "id": "900",
+              "label": {
+                "en": "Min15"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_device_siren_hubalarmtone_equals",
+      "title": {
+        "en": "Hub Alarm Tone !{{is|is not}}"
+      },
+      "titleFormatted": {
+        "en": "Hub Alarm Tone !{{is|is not}} [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Hub Alarm Tone"
+          },
+          "values": [
+            {
+              "id": "1",
+              "label": {
+                "en": "Tone1"
+              }
+            },
+            {
+              "id": "2",
+              "label": {
+                "en": "Tone2"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_device_siren_sirenvolume_equals",
+      "title": {
+        "en": "Siren Volume !{{is|is not}}"
+      },
+      "titleFormatted": {
+        "en": "Siren Volume !{{is|is not}} [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Siren Volume"
+          },
+          "values": [
+            {
+              "id": "1",
+              "label": {
+                "en": "Low"
+              }
+            },
+            {
+              "id": "2",
+              "label": {
+                "en": "Mid"
+              }
+            },
+            {
+              "id": "3",
+              "label": {
+                "en": "High"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_device_suction_boostiq_is",
+      "title": {
+        "en": "Boost IQ is !{{on|off}}"
+      }
+    },
+    {
+      "id": "eufy_device_suction_suction_equals",
+      "title": {
+        "en": "Suction !{{is|is not}}"
+      },
+      "titleFormatted": {
+        "en": "Suction !{{is|is not}} [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Suction"
+          },
+          "values": [
+            {
+              "id": "0",
+              "label": {
+                "en": "Quiet"
+              }
+            },
+            {
+              "id": "1",
+              "label": {
+                "en": "Standard"
+              }
+            },
+            {
+              "id": "2",
+              "label": {
+                "en": "Turbo"
+              }
+            },
+            {
+              "id": "3",
+              "label": {
+                "en": "Max"
+              }
+            },
+            {
+              "id": "4",
+              "label": {
+                "en": "BoostIQ"
+              }
+            },
+            {
+              "id": "5",
+              "label": {
+                "en": "MaxPro"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_device_vacuum_clean_activity_equals",
+      "title": {
+        "en": "Activity !{{is|is not}}"
+      },
+      "titleFormatted": {
+        "en": "Activity !{{is|is not}} [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Activity"
+          },
+          "values": [
+            {
+              "id": "idle",
+              "label": {
+                "en": "Idle"
+              }
+            },
+            {
+              "id": "error",
+              "label": {
+                "en": "Error"
+              }
+            },
+            {
+              "id": "docked",
+              "label": {
+                "en": "Docked"
+              }
+            },
+            {
+              "id": "cleaning",
+              "label": {
+                "en": "Cleaning"
+              }
+            },
+            {
+              "id": "returning",
+              "label": {
+                "en": "Returning"
+              }
+            },
+            {
+              "id": "paused",
+              "label": {
+                "en": "Paused"
+              }
+            },
+            {
+              "id": "unknown",
+              "label": {
+                "en": "Unknown"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_device_vacuum_clean_cleaningstrength_equals",
+      "title": {
+        "en": "Cleaning Strength !{{is|is not}}"
+      },
+      "titleFormatted": {
+        "en": "Cleaning Strength !{{is|is not}} [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Cleaning Strength"
+          },
+          "values": [
+            {
+              "id": "Off",
+              "label": {
+                "en": "Off"
+              }
+            },
+            {
+              "id": "Quiet",
+              "label": {
+                "en": "Quiet"
+              }
+            },
+            {
+              "id": "Standard",
+              "label": {
+                "en": "Standard"
+              }
+            },
+            {
+              "id": "Turbo",
+              "label": {
+                "en": "Turbo"
+              }
+            },
+            {
+              "id": "Max",
+              "label": {
+                "en": "Max"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_device_vacuum_clean_cleantype_equals",
+      "title": {
+        "en": "Clean Type !{{is|is not}}"
+      },
+      "titleFormatted": {
+        "en": "Clean Type !{{is|is not}} [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Clean Type"
+          },
+          "values": [
+            {
+              "id": "sweep",
+              "label": {
+                "en": "Sweep"
+              }
+            },
+            {
+              "id": "mop",
+              "label": {
+                "en": "Mop"
+              }
+            },
+            {
+              "id": "sweepAndMop",
+              "label": {
+                "en": "Sweep and mop"
+              }
+            },
+            {
+              "id": "sweepThenMop",
+              "label": {
+                "en": "Sweep then mop"
+              }
+            },
+            {
+              "id": "Sweep",
+              "label": {
+                "en": "Sweep"
+              }
+            },
+            {
+              "id": "SweepMop",
+              "label": {
+                "en": "Sweep mop"
+              }
+            },
+            {
+              "id": "Mop",
+              "label": {
+                "en": "Mop"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_device_vacuum_clean_mopwater_equals",
+      "title": {
+        "en": "Mop Water !{{is|is not}}"
+      },
+      "titleFormatted": {
+        "en": "Mop Water !{{is|is not}} [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Mop Water"
+          },
+          "values": [
+            {
+              "id": "Dry",
+              "label": {
+                "en": "Dry"
+              }
+            },
+            {
+              "id": "Low",
+              "label": {
+                "en": "Low"
+              }
+            },
+            {
+              "id": "Mid",
+              "label": {
+                "en": "Mid"
+              }
+            },
+            {
+              "id": "High",
+              "label": {
+                "en": "High"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_device_vacuum_clean_power_is",
+      "title": {
+        "en": "Power is !{{on|off}}"
+      }
+    },
+    {
+      "id": "eufy_device_vacuum_clean_workmode_equals",
+      "title": {
+        "en": "Work Mode !{{is|is not}}"
+      },
+      "titleFormatted": {
+        "en": "Work Mode !{{is|is not}} [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Work Mode"
+          },
+          "values": [
+            {
+              "id": "auto",
+              "label": {
+                "en": "Auto"
+              }
+            },
+            {
+              "id": "room",
+              "label": {
+                "en": "Room"
+              }
+            },
+            {
+              "id": "zone",
+              "label": {
+                "en": "Zone"
+              }
+            },
+            {
+              "id": "spot",
+              "label": {
+                "en": "Spot"
+              }
+            },
+            {
+              "id": "fast_mapping",
+              "label": {
+                "en": "Fast_mapping"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_device_vacuum_clean_workstatus_equals",
+      "title": {
+        "en": "Work Status !{{is|is not}}"
+      },
+      "titleFormatted": {
+        "en": "Work Status !{{is|is not}} [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Work Status"
+          },
+          "values": [
+            {
+              "id": "idle",
+              "label": {
+                "en": "Idle"
+              }
+            },
+            {
+              "id": "error",
+              "label": {
+                "en": "Error"
+              }
+            },
+            {
+              "id": "docked",
+              "label": {
+                "en": "Docked"
+              }
+            },
+            {
+              "id": "cleaning",
+              "label": {
+                "en": "Cleaning"
+              }
+            },
+            {
+              "id": "returning",
+              "label": {
+                "en": "Returning"
+              }
+            },
+            {
+              "id": "paused",
+              "label": {
+                "en": "Paused"
+              }
+            },
+            {
+              "id": "unknown",
+              "label": {
+                "en": "Unknown"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_device_vacuum_dock_dockstate_equals",
+      "title": {
+        "en": "Dock State !{{is|is not}}"
+      },
+      "titleFormatted": {
+        "en": "Dock State !{{is|is not}} [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Dock State"
+          },
+          "values": [
+            {
+              "id": "idle",
+              "label": {
+                "en": "Idle"
+              }
+            },
+            {
+              "id": "washing",
+              "label": {
+                "en": "Washing"
+              }
+            },
+            {
+              "id": "drying",
+              "label": {
+                "en": "Drying"
+              }
+            },
+            {
+              "id": "descaling",
+              "label": {
+                "en": "Descaling"
+              }
+            },
+            {
+              "id": "emptyingDust",
+              "label": {
+                "en": "Emptying dust"
+              }
+            },
+            {
+              "id": "addingWater",
+              "label": {
+                "en": "Adding water"
+              }
+            },
+            {
+              "id": "recyclingWater",
+              "label": {
+                "en": "Recycling water"
+              }
+            },
+            {
+              "id": "makingDisinfectant",
+              "label": {
+                "en": "Making disinfectant"
+              }
+            },
+            {
+              "id": "cuttingHair",
+              "label": {
+                "en": "Cutting hair"
+              }
+            },
+            {
+              "id": "unknown",
+              "label": {
+                "en": "Unknown"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "actions": [
+    {
+      "id": "eufy_device_audio_audiorecording_set",
+      "title": {
+        "en": "Turn Audio Recording on or off"
+      },
+      "titleFormatted": {
+        "en": "Turn Audio Recording [[state]]"
+      },
+      "args": [
+        {
+          "name": "state",
+          "type": "dropdown",
+          "title": {
+            "en": "State"
+          },
+          "values": [
+            {
+              "id": "on",
+              "label": {
+                "en": "On"
+              }
+            },
+            {
+              "id": "off",
+              "label": {
+                "en": "Off"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_device_audio_speaker_set",
+      "title": {
+        "en": "Turn Speaker on or off"
+      },
+      "titleFormatted": {
+        "en": "Turn Speaker [[state]]"
+      },
+      "args": [
+        {
+          "name": "state",
+          "type": "dropdown",
+          "title": {
+            "en": "State"
+          },
+          "values": [
+            {
+              "id": "on",
+              "label": {
+                "en": "On"
+              }
+            },
+            {
+              "id": "off",
+              "label": {
+                "en": "Off"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_device_battery_powersource_set_value",
+      "title": {
+        "en": "Set Power Source"
+      },
+      "titleFormatted": {
+        "en": "Set Power Source to [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Power Source"
+          },
+          "values": [
+            {
+              "id": "0",
+              "label": {
+                "en": "Battery"
+              }
+            },
+            {
+              "id": "1",
+              "label": {
+                "en": "External Solar Panel"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_device_battery_recordautostop_set",
+      "title": {
+        "en": "Turn Record Auto Stop on or off"
+      },
+      "titleFormatted": {
+        "en": "Turn Record Auto Stop [[state]]"
+      },
+      "args": [
+        {
+          "name": "state",
+          "type": "dropdown",
+          "title": {
+            "en": "State"
+          },
+          "values": [
+            {
+              "id": "on",
+              "label": {
+                "en": "On"
+              }
+            },
+            {
+              "id": "off",
+              "label": {
+                "en": "Off"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_device_camera_antitheftdetection_set",
+      "title": {
+        "en": "Turn Anti Theft Detection on or off"
+      },
+      "titleFormatted": {
+        "en": "Turn Anti Theft Detection [[state]]"
+      },
+      "args": [
+        {
+          "name": "state",
+          "type": "dropdown",
+          "title": {
+            "en": "State"
+          },
+          "values": [
+            {
+              "id": "on",
+              "label": {
+                "en": "On"
+              }
+            },
+            {
+              "id": "off",
+              "label": {
+                "en": "Off"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_device_camera_nightvision_set_value",
+      "title": {
+        "en": "Set Night Vision"
+      },
+      "titleFormatted": {
+        "en": "Set Night Vision to [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Night Vision"
+          },
+          "values": [
+            {
+              "id": "0",
+              "label": {
+                "en": "Off"
+              }
+            },
+            {
+              "id": "1",
+              "label": {
+                "en": "Infrared"
+              }
+            },
+            {
+              "id": "2",
+              "label": {
+                "en": "Full Color"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_device_camera_notificationstyle_set_value",
+      "title": {
+        "en": "Set Notification Style"
+      },
+      "titleFormatted": {
+        "en": "Set Notification Style to [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Notification Style"
+          },
+          "values": [
+            {
+              "id": "1",
+              "label": {
+                "en": "Text Only"
+              }
+            },
+            {
+              "id": "2",
+              "label": {
+                "en": "Included Thumbnail"
+              }
+            },
+            {
+              "id": "3",
+              "label": {
+                "en": "Text First, Then Thumbnail"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_device_camera_recordingquality_set_value",
+      "title": {
+        "en": "Set Recording Quality"
+      },
+      "titleFormatted": {
+        "en": "Set Recording Quality to [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Recording Quality"
+          },
+          "values": [
+            {
+              "id": "1",
+              "label": {
+                "en": "HD (720P)"
+              }
+            },
+            {
+              "id": "2",
+              "label": {
+                "en": "Full HD (1080P)"
+              }
+            },
+            {
+              "id": "3",
+              "label": {
+                "en": "Max"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_device_camera_sounddetection_set",
+      "title": {
+        "en": "Turn Sound Detection on or off"
+      },
+      "titleFormatted": {
+        "en": "Turn Sound Detection [[state]]"
+      },
+      "args": [
+        {
+          "name": "state",
+          "type": "dropdown",
+          "title": {
+            "en": "State"
+          },
+          "values": [
+            {
+              "id": "on",
+              "label": {
+                "en": "On"
+              }
+            },
+            {
+              "id": "off",
+              "label": {
+                "en": "Off"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_device_camera_sounddetectionsensitivity_set_value",
+      "title": {
+        "en": "Set Sound Detection Sensitivity"
+      },
+      "titleFormatted": {
+        "en": "Set Sound Detection Sensitivity to [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "number",
+          "title": {
+            "en": "Sound Detection Sensitivity"
+          }
+        }
+      ]
+    },
+    {
+      "id": "eufy_device_camera_sounddetectiontype_set_value",
+      "title": {
+        "en": "Set Sound Detection Type"
+      },
+      "titleFormatted": {
+        "en": "Set Sound Detection Type to [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Sound Detection Type"
+          },
+          "values": [
+            {
+              "id": "1",
+              "label": {
+                "en": "Crying"
+              }
+            },
+            {
+              "id": "2",
+              "label": {
+                "en": "All Sound"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_device_camera_statusled_set",
+      "title": {
+        "en": "Turn Status LED on or off"
+      },
+      "titleFormatted": {
+        "en": "Turn Status LED [[state]]"
+      },
+      "args": [
+        {
+          "name": "state",
+          "type": "dropdown",
+          "title": {
+            "en": "State"
+          },
+          "values": [
+            {
+              "id": "on",
+              "label": {
+                "en": "On"
+              }
+            },
+            {
+              "id": "off",
+              "label": {
+                "en": "Off"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_device_camera_watermark_set_value",
+      "title": {
+        "en": "Set Watermark"
+      },
+      "titleFormatted": {
+        "en": "Set Watermark to [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Watermark"
+          },
+          "values": [
+            {
+              "id": "0",
+              "label": {
+                "en": "Off"
+              }
+            },
+            {
+              "id": "1",
+              "label": {
+                "en": "Timestamp"
+              }
+            },
+            {
+              "id": "2",
+              "label": {
+                "en": "Timestamp + Logo"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_device_contact_alarmsoundtype_set_value",
+      "title": {
+        "en": "Set Alarm Sound Type"
+      },
+      "titleFormatted": {
+        "en": "Set Alarm Sound Type to [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Alarm Sound Type"
+          },
+          "values": [
+            {
+              "id": "0",
+              "label": {
+                "en": "None"
+              }
+            },
+            {
+              "id": "1",
+              "label": {
+                "en": "Water"
+              }
+            },
+            {
+              "id": "2",
+              "label": {
+                "en": "Classic"
+              }
+            },
+            {
+              "id": "3",
+              "label": {
+                "en": "Light"
+              }
+            },
+            {
+              "id": "4",
+              "label": {
+                "en": "Ding"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_device_contact_alarmvolume_set_value",
+      "title": {
+        "en": "Set Alarm Volume"
+      },
+      "titleFormatted": {
+        "en": "Set Alarm Volume to [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "number",
+          "title": {
+            "en": "Alarm Volume"
+          }
+        }
+      ]
+    },
+    {
+      "id": "eufy_device_doorbell_dingdongringtone_set_value",
+      "title": {
+        "en": "Set Dingdong Ringtone"
+      },
+      "titleFormatted": {
+        "en": "Set Dingdong Ringtone to [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Dingdong Ringtone"
+          },
+          "values": [
+            {
+              "id": "0",
+              "label": {
+                "en": "Default"
+              }
+            },
+            {
+              "id": "1",
+              "label": {
+                "en": "Silent"
+              }
+            },
+            {
+              "id": "2",
+              "label": {
+                "en": "Beacon"
+              }
+            },
+            {
+              "id": "3",
+              "label": {
+                "en": "Chord"
+              }
+            },
+            {
+              "id": "4",
+              "label": {
+                "en": "Christmas"
+              }
+            },
+            {
+              "id": "5",
+              "label": {
+                "en": "Circuit"
+              }
+            },
+            {
+              "id": "6",
+              "label": {
+                "en": "Clock"
+              }
+            },
+            {
+              "id": "7",
+              "label": {
+                "en": "Ding"
+              }
+            },
+            {
+              "id": "8",
+              "label": {
+                "en": "Hillside"
+              }
+            },
+            {
+              "id": "9",
+              "label": {
+                "en": "Presto"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_device_doorbell_dingdongvolume_set_value",
+      "title": {
+        "en": "Set Dingdong Volume"
+      },
+      "titleFormatted": {
+        "en": "Set Dingdong Volume to [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "number",
+          "title": {
+            "en": "Dingdong Volume"
+          },
+          "min": 0,
+          "max": 100,
+          "step": 1
+        }
+      ]
+    },
+    {
+      "id": "eufy_device_doorbell_mechanicalchimeswitch_set",
+      "title": {
+        "en": "Turn Mechanical Chime Switch on or off"
+      },
+      "titleFormatted": {
+        "en": "Turn Mechanical Chime Switch [[state]]"
+      },
+      "args": [
+        {
+          "name": "state",
+          "type": "dropdown",
+          "title": {
+            "en": "State"
+          },
+          "values": [
+            {
+              "id": "on",
+              "label": {
+                "en": "On"
+              }
+            },
+            {
+              "id": "off",
+              "label": {
+                "en": "Off"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_device_doorbell_ringtonevolume_set_value",
+      "title": {
+        "en": "Set Ringtone Volume"
+      },
+      "titleFormatted": {
+        "en": "Set Ringtone Volume to [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "number",
+          "title": {
+            "en": "Ringtone Volume"
+          },
+          "min": 0,
+          "max": 100,
+          "step": 1
+        }
+      ]
+    },
+    {
+      "id": "eufy_device_doorbell_wdrswitch_set",
+      "title": {
+        "en": "Turn WDR Switch on or off"
+      },
+      "titleFormatted": {
+        "en": "Turn WDR Switch [[state]]"
+      },
+      "args": [
+        {
+          "name": "state",
+          "type": "dropdown",
+          "title": {
+            "en": "State"
+          },
+          "values": [
+            {
+              "id": "on",
+              "label": {
+                "en": "On"
+              }
+            },
+            {
+              "id": "off",
+              "label": {
+                "en": "Off"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_device_down",
+      "title": {
+        "en": "Tilt down"
+      },
+      "titleFormatted": {
+        "en": "Tilt down [[steps]] step(s)"
+      },
+      "args": [
+        {
+          "name": "steps",
+          "type": "number",
+          "title": {
+            "en": "How many steps"
+          },
+          "min": 1,
+          "max": 10,
+          "step": 1
+        }
+      ]
+    },
+    {
+      "id": "eufy_device_left",
+      "title": {
+        "en": "Pan left"
+      },
+      "titleFormatted": {
+        "en": "Pan left [[steps]] step(s)"
+      },
+      "args": [
+        {
+          "name": "steps",
+          "type": "number",
+          "title": {
+            "en": "How many steps"
+          },
+          "min": 1,
+          "max": 10,
+          "step": 1
+        }
+      ]
+    },
+    {
+      "id": "eufy_device_light_brightness_set_value",
+      "title": {
+        "en": "Set Spotlight brightness"
+      },
+      "titleFormatted": {
+        "en": "Set Spotlight brightness to [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "number",
+          "title": {
+            "en": "Spotlight brightness"
+          },
+          "min": 0,
+          "max": 100,
+          "step": 1
+        }
+      ]
+    },
+    {
+      "id": "eufy_device_light_light_set",
+      "title": {
+        "en": "Turn Spotlight on or off"
+      },
+      "titleFormatted": {
+        "en": "Turn Spotlight [[state]]"
+      },
+      "args": [
+        {
+          "name": "state",
+          "type": "dropdown",
+          "title": {
+            "en": "State"
+          },
+          "values": [
+            {
+              "id": "on",
+              "label": {
+                "en": "On"
+              }
+            },
+            {
+              "id": "off",
+              "label": {
+                "en": "Off"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_device_locate",
+      "title": {
+        "en": "Find the robot"
+      },
+      "titleFormatted": {
+        "en": "Find the robot: [[on]]"
+      },
+      "args": [
+        {
+          "name": "on",
+          "type": "checkbox",
+          "title": {
+            "en": "Beep (uncheck to stop)"
+          }
+        }
+      ]
+    },
+    {
+      "id": "eufy_device_motion_humanonlyatnight_set",
+      "title": {
+        "en": "Turn Human Only At Night on or off"
+      },
+      "titleFormatted": {
+        "en": "Turn Human Only At Night [[state]]"
+      },
+      "args": [
+        {
+          "name": "state",
+          "type": "dropdown",
+          "title": {
+            "en": "State"
+          },
+          "values": [
+            {
+              "id": "on",
+              "label": {
+                "en": "On"
+              }
+            },
+            {
+              "id": "off",
+              "label": {
+                "en": "Off"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_device_motion_loiteringdetection_set",
+      "title": {
+        "en": "Turn Loitering Detection on or off"
+      },
+      "titleFormatted": {
+        "en": "Turn Loitering Detection [[state]]"
+      },
+      "args": [
+        {
+          "name": "state",
+          "type": "dropdown",
+          "title": {
+            "en": "State"
+          },
+          "values": [
+            {
+              "id": "on",
+              "label": {
+                "en": "On"
+              }
+            },
+            {
+              "id": "off",
+              "label": {
+                "en": "Off"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_device_motion_motiondetection_set",
+      "title": {
+        "en": "Turn Motion Detection on or off"
+      },
+      "titleFormatted": {
+        "en": "Turn Motion Detection [[state]]"
+      },
+      "args": [
+        {
+          "name": "state",
+          "type": "dropdown",
+          "title": {
+            "en": "State"
+          },
+          "values": [
+            {
+              "id": "on",
+              "label": {
+                "en": "On"
+              }
+            },
+            {
+              "id": "off",
+              "label": {
+                "en": "Off"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_device_motion_testmode_set",
+      "title": {
+        "en": "Turn Test Mode on or off"
+      },
+      "titleFormatted": {
+        "en": "Turn Test Mode [[state]]"
+      },
+      "args": [
+        {
+          "name": "state",
+          "type": "dropdown",
+          "title": {
+            "en": "State"
+          },
+          "values": [
+            {
+              "id": "on",
+              "label": {
+                "en": "On"
+              }
+            },
+            {
+              "id": "off",
+              "label": {
+                "en": "Off"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_device_reboot",
+      "title": {
+        "en": "Restart the HomeBase"
+      },
+      "hint": {
+        "en": "The hub drops its connection and comes back after a minute or two. Every device behind it is offline until it does."
+      }
+    },
+    {
+      "id": "eufy_device_resume_cleaning",
+      "title": {
+        "en": "Resume cleaning"
+      }
+    },
+    {
+      "id": "eufy_device_right",
+      "title": {
+        "en": "Pan right"
+      },
+      "titleFormatted": {
+        "en": "Pan right [[steps]] step(s)"
+      },
+      "args": [
+        {
+          "name": "steps",
+          "type": "number",
+          "title": {
+            "en": "How many steps"
+          },
+          "min": 1,
+          "max": 10,
+          "step": 1
+        }
+      ]
+    },
+    {
+      "id": "eufy_device_rtsp_rtspstream_set",
+      "title": {
+        "en": "Turn Rtsp Stream on or off"
+      },
+      "titleFormatted": {
+        "en": "Turn Rtsp Stream [[state]]"
+      },
+      "args": [
+        {
+          "name": "state",
+          "type": "dropdown",
+          "title": {
+            "en": "State"
+          },
+          "values": [
+            {
+              "id": "on",
+              "label": {
+                "en": "On"
+              }
+            },
+            {
+              "id": "off",
+              "label": {
+                "en": "Off"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_device_set_effect",
+      "title": {
+        "en": "Play a light effect"
+      },
+      "titleFormatted": {
+        "en": "Play light effect [[effect]]"
+      },
+      "args": [
+        {
+          "name": "effect",
+          "type": "autocomplete",
+          "title": {
+            "en": "Effect"
+          }
+        }
+      ]
+    },
+    {
+      "id": "eufy_device_siren_alarmduration_set_value",
+      "title": {
+        "en": "Set Alarm Duration"
+      },
+      "titleFormatted": {
+        "en": "Set Alarm Duration to [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Alarm Duration"
+          },
+          "values": [
+            {
+              "id": "60",
+              "label": {
+                "en": "Min1"
+              }
+            },
+            {
+              "id": "300",
+              "label": {
+                "en": "Min5"
+              }
+            },
+            {
+              "id": "600",
+              "label": {
+                "en": "Min10"
+              }
+            },
+            {
+              "id": "900",
+              "label": {
+                "en": "Min15"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_device_siren_hubalarmtone_set_value",
+      "title": {
+        "en": "Set Hub Alarm Tone"
+      },
+      "titleFormatted": {
+        "en": "Set Hub Alarm Tone to [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Hub Alarm Tone"
+          },
+          "values": [
+            {
+              "id": "1",
+              "label": {
+                "en": "Tone1"
+              }
+            },
+            {
+              "id": "2",
+              "label": {
+                "en": "Tone2"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_device_siren_sirenvolume_set_value",
+      "title": {
+        "en": "Set Siren Volume"
+      },
+      "titleFormatted": {
+        "en": "Set Siren Volume to [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Siren Volume"
+          },
+          "values": [
+            {
+              "id": "1",
+              "label": {
+                "en": "Low"
+              }
+            },
+            {
+              "id": "2",
+              "label": {
+                "en": "Mid"
+              }
+            },
+            {
+              "id": "3",
+              "label": {
+                "en": "High"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_device_snapshot",
+      "title": {
+        "en": "Take a snapshot"
+      },
+      "hint": {
+        "en": "Opens the camera briefly, takes a still, and updates its Snapshot image."
+      }
+    },
+    {
+      "id": "eufy_device_stop",
+      "title": {
+        "en": "Stop the alarm"
+      }
+    },
+    {
+      "id": "eufy_device_suction_boostiq_set",
+      "title": {
+        "en": "Turn Boost IQ on or off"
+      },
+      "titleFormatted": {
+        "en": "Turn Boost IQ [[state]]"
+      },
+      "args": [
+        {
+          "name": "state",
+          "type": "dropdown",
+          "title": {
+            "en": "State"
+          },
+          "values": [
+            {
+              "id": "on",
+              "label": {
+                "en": "On"
+              }
+            },
+            {
+              "id": "off",
+              "label": {
+                "en": "Off"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_device_suction_suction_set_value",
+      "title": {
+        "en": "Set Suction"
+      },
+      "titleFormatted": {
+        "en": "Set Suction to [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Suction"
+          },
+          "values": [
+            {
+              "id": "0",
+              "label": {
+                "en": "Quiet"
+              }
+            },
+            {
+              "id": "1",
+              "label": {
+                "en": "Standard"
+              }
+            },
+            {
+              "id": "2",
+              "label": {
+                "en": "Turbo"
+              }
+            },
+            {
+              "id": "3",
+              "label": {
+                "en": "Max"
+              }
+            },
+            {
+              "id": "4",
+              "label": {
+                "en": "BoostIQ"
+              }
+            },
+            {
+              "id": "5",
+              "label": {
+                "en": "MaxPro"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_device_trigger",
+      "title": {
+        "en": "Sound the alarm"
+      },
+      "titleFormatted": {
+        "en": "Sound the alarm for [[seconds]] seconds"
+      },
+      "args": [
+        {
+          "name": "seconds",
+          "type": "number",
+          "title": {
+            "en": "For how long (seconds)"
+          },
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "eufy_device_up",
+      "title": {
+        "en": "Tilt up"
+      },
+      "titleFormatted": {
+        "en": "Tilt up [[steps]] step(s)"
+      },
+      "args": [
+        {
+          "name": "steps",
+          "type": "number",
+          "title": {
+            "en": "How many steps"
+          },
+          "min": 1,
+          "max": 10,
+          "step": 1
+        }
+      ]
+    },
+    {
+      "id": "eufy_device_vacuum_clean_power_set",
+      "title": {
+        "en": "Turn Power on or off"
+      },
+      "titleFormatted": {
+        "en": "Turn Power [[state]]"
+      },
+      "args": [
+        {
+          "name": "state",
+          "type": "dropdown",
+          "title": {
+            "en": "State"
+          },
+          "values": [
+            {
+              "id": "on",
+              "label": {
+                "en": "On"
+              }
+            },
+            {
+              "id": "off",
+              "label": {
+                "en": "Off"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

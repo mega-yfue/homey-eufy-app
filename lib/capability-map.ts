@@ -20,7 +20,7 @@
 import { CAPABILITY_MODULES } from '@mega-yfue/eufy-sdk';
 import type { Capability, DeviceManifest, PropertySpec } from '@mega-yfue/eufy-sdk';
 import { alarmIdsForEvents } from './detection.js';
-import type { Tile } from './routing.js';
+import { CATCH_ALL, type DriverTile, type Tile } from './routing.js';
 
 /**
  * What this app needs of a `ReadDescriptor` from `describe().details[].reads[]`.
@@ -649,8 +649,15 @@ export function isTileHidden(capability: string, property: string): boolean {
   return TILE_HIDDEN.has(`${capability}.${property}`);
 }
 
-/** The tiles whose devices can be a camera, and so can carry the camera-only settings below. */
-const CAMERA_TILES: readonly Tile[] = ['camera', 'doorbell'];
+/**
+ * The drivers whose devices can be a camera, and so can carry the camera-only settings below.
+ *
+ * The catch-all is in the list because a camera paired through it is still a camera. It is the one
+ * entry that does not narrow anything: its Flow surface offers these controls to every device in it,
+ * and the per-device mapping below is what keeps them off a lock — a catch-all device is mapped
+ * against its own category, never against `device`.
+ */
+const CAMERA_TILES: readonly DriverTile[] = ['camera', 'doorbell', CATCH_ALL];
 
 /**
  * Properties whose meaning is confined to some tiles, though the capability they live on is not.
@@ -669,7 +676,7 @@ const CAMERA_TILES: readonly Tile[] = ['camera', 'doorbell'];
  * commands hardware has to mean something on the device it is offered for. Keyed
  * `<capability>.<property>` → the tiles that may offer it.
  */
-export const TILE_SCOPED: Readonly<Record<string, readonly Tile[]>> = {
+export const TILE_SCOPED: Readonly<Record<string, readonly DriverTile[]>> = {
   // Customize-Recording settings: how long a clip runs, how soon the next may start, and whether it
   // stops when motion ends. Their siblings `recordDuration`/`recordInterval` are WITHHELD outright.
   'battery.recordAutoStop': CAMERA_TILES,
@@ -689,7 +696,7 @@ export const TILE_SCOPED: Readonly<Record<string, readonly Tile[]>> = {
  * `undefined` for the tile — a caller with no tile in hand, such as a spec — answers `true`: the
  * scoping is about which tile presents a control, and there is nothing to decide without one.
  */
-export function isOfferedOnTile(tile: Tile | undefined, capability: string, property: string): boolean {
+export function isOfferedOnTile(tile: DriverTile | undefined, capability: string, property: string): boolean {
   const tiles = TILE_SCOPED[`${capability}.${property}`];
   return !tiles || tile === undefined || tiles.includes(tile);
 }
