@@ -13,9 +13,6 @@
   "pair": [
     {
       "id": "country",
-      "navigation": {
-        "next": "login_credentials"
-      },
       "$template": "country"
     },
     {
@@ -80,9 +77,6 @@
   "repair": [
     {
       "id": "country",
-      "navigation": {
-        "next": "login_credentials"
-      },
       "$template": "country"
     },
     {

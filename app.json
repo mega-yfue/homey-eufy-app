@@ -10,7 +10,7 @@
     "cloud"
   ],
   "name": {
-    "en": "Eufy"
+    "en": "Anker Eufy"
   },
   "description": {
     "en": "Cameras, doorbells, HomeBases, locks, sensors, robot vacuums, mowers and lights."
@@ -12840,10 +12840,7 @@
       ],
       "pair": [
         {
-          "id": "country",
-          "navigation": {
-            "next": "login_credentials"
-          }
+          "id": "country"
         },
         {
           "id": "login_credentials",
@@ -12905,10 +12902,7 @@
       ],
       "repair": [
         {
-          "id": "country",
-          "navigation": {
-            "next": "login_credentials"
-          }
+          "id": "country"
         },
         {
           "id": "login_credentials",
@@ -13025,10 +13019,7 @@
       ],
       "pair": [
         {
-          "id": "country",
-          "navigation": {
-            "next": "login_credentials"
-          }
+          "id": "country"
         },
         {
           "id": "login_credentials",
@@ -13090,10 +13081,7 @@
       ],
       "repair": [
         {
-          "id": "country",
-          "navigation": {
-            "next": "login_credentials"
-          }
+          "id": "country"
         },
         {
           "id": "login_credentials",
@@ -13199,10 +13187,7 @@
       ],
       "pair": [
         {
-          "id": "country",
-          "navigation": {
-            "next": "login_credentials"
-          }
+          "id": "country"
         },
         {
           "id": "login_credentials",
@@ -13264,10 +13249,7 @@
       ],
       "repair": [
         {
-          "id": "country",
-          "navigation": {
-            "next": "login_credentials"
-          }
+          "id": "country"
         },
         {
           "id": "login_credentials",
@@ -13384,10 +13366,7 @@
       ],
       "pair": [
         {
-          "id": "country",
-          "navigation": {
-            "next": "login_credentials"
-          }
+          "id": "country"
         },
         {
           "id": "login_credentials",
@@ -13449,10 +13428,7 @@
       ],
       "repair": [
         {
-          "id": "country",
-          "navigation": {
-            "next": "login_credentials"
-          }
+          "id": "country"
         },
         {
           "id": "login_credentials",
@@ -13558,10 +13534,7 @@
       ],
       "pair": [
         {
-          "id": "country",
-          "navigation": {
-            "next": "login_credentials"
-          }
+          "id": "country"
         },
         {
           "id": "login_credentials",
@@ -13623,10 +13596,7 @@
       ],
       "repair": [
         {
-          "id": "country",
-          "navigation": {
-            "next": "login_credentials"
-          }
+          "id": "country"
         },
         {
           "id": "login_credentials",
@@ -13732,10 +13702,7 @@
       ],
       "pair": [
         {
-          "id": "country",
-          "navigation": {
-            "next": "login_credentials"
-          }
+          "id": "country"
         },
         {
           "id": "login_credentials",
@@ -13797,10 +13764,7 @@
       ],
       "repair": [
         {
-          "id": "country",
-          "navigation": {
-            "next": "login_credentials"
-          }
+          "id": "country"
         },
         {
           "id": "login_credentials",
@@ -13906,10 +13870,7 @@
       ],
       "pair": [
         {
-          "id": "country",
-          "navigation": {
-            "next": "login_credentials"
-          }
+          "id": "country"
         },
         {
           "id": "login_credentials",
@@ -13971,10 +13932,7 @@
       ],
       "repair": [
         {
-          "id": "country",
-          "navigation": {
-            "next": "login_credentials"
-          }
+          "id": "country"
         },
         {
           "id": "login_credentials",
@@ -14080,10 +14038,7 @@
       ],
       "pair": [
         {
-          "id": "country",
-          "navigation": {
-            "next": "login_credentials"
-          }
+          "id": "country"
         },
         {
           "id": "login_credentials",
@@ -14145,10 +14100,7 @@
       ],
       "repair": [
         {
-          "id": "country",
-          "navigation": {
-            "next": "login_credentials"
-          }
+          "id": "country"
         },
         {
           "id": "login_credentials",
@@ -14254,10 +14206,7 @@
       ],
       "pair": [
         {
-          "id": "country",
-          "navigation": {
-            "next": "login_credentials"
-          }
+          "id": "country"
         },
         {
           "id": "login_credentials",
@@ -14319,10 +14268,7 @@
       ],
       "repair": [
         {
-          "id": "country",
-          "navigation": {
-            "next": "login_credentials"
-          }
+          "id": "country"
         },
         {
           "id": "login_credentials",
@@ -14428,10 +14374,7 @@
       ],
       "pair": [
         {
-          "id": "country",
-          "navigation": {
-            "next": "login_credentials"
-          }
+          "id": "country"
         },
         {
           "id": "login_credentials",
@@ -14493,10 +14436,7 @@
       ],
       "repair": [
         {
-          "id": "country",
-          "navigation": {
-            "next": "login_credentials"
-          }
+          "id": "country"
         },
         {
           "id": "login_credentials",

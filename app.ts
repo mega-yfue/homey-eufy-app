@@ -1,5 +1,5 @@
 /**
- * The Eufy app.
+ * The Anker Eufy app.
  *
  * Owns exactly one SDK client for the whole app. Drivers and devices never construct their own — a
  * second client would mean a second cloud session, and the cloud allows one per device identity.
@@ -101,7 +101,7 @@ export class EufyApp extends Homey.App {
     // Tripwire for docs/investigations/malloc-arenas.md: prints "unset" today because Homey's
     // env.json never reaches process.env — a value here means the platform started injecting one.
     this.log(
-      `Eufy app initialised${memorySuffix()} — MALLOC_ARENA_MAX=${process.env.MALLOC_ARENA_MAX ?? "unset"}`,
+      `Anker Eufy app initialised${memorySuffix()} — MALLOC_ARENA_MAX=${process.env.MALLOC_ARENA_MAX ?? "unset"}`,
     );
   }
 

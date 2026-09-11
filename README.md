@@ -1,6 +1,6 @@
 # homey-eufy-app
 
-**One Homey app for the whole eufy ecosystem** — cameras, doorbells, HomeBases, locks, sensors, robot
+**One Homey app for the whole Anker eufy ecosystem** — cameras, doorbells, HomeBases, locks, sensors, robot
 vacuums, lawn mowers and lights — built on [`eufy-sdk`](https://github.com/mega-yfue/eufy-sdk).
 
 > **Status: early build, now running on real hardware.** All ten drivers exist and validate against

@@ -51,6 +51,36 @@ test('every driver ships the same pair flow, with only the two views Homey has n
   }
 });
 
+test('a custom view never declares navigation, so Homey draws no second Continue', () => {
+  // A view with `navigation.next` gets Homey's OWN footer button. Our two custom views draw their
+  // own Continue — the country one has to, because it must record the choice before moving on — so a
+  // navigation entry beside it renders two buttons, one of which walks straight past the question.
+  // Templated views are the opposite case: Homey's button is the only one they have.
+  const app = JSON.parse(readFileSync('app.json', 'utf8'));
+  for (const driver of app.drivers) {
+    for (const flow of ['pair', 'repair']) {
+      for (const view of driver[flow]) {
+        if (view.template) continue;
+        assert.ok(!view.navigation, `${driver.id} ${flow}/${view.id} is custom and declares navigation`);
+      }
+    }
+  }
+});
+
+test('a custom view calls Homey.ready() plainly, never as a promise', () => {
+  // `Homey.ready()` answers undefined in a pair view — Athom's own scaffold writes it as a bare
+  // statement — so `Homey.ready().then(...)` threw a TypeError before the view could populate
+  // anything, and the throw sat outside the try that would have shown it. The country dropdown came
+  // up empty with no error on it.
+  for (const view of ['captcha', 'country']) {
+    const html = readFileSync(`.homeycompose/drivers/pair/${view}/index.html`, 'utf8');
+    // Comments stripped first: the one above each call quotes the broken form to say what it was.
+    const code = html.replace(/^\s*\/\/.*$/gm, '');
+    assert.ok(code.includes('Homey.ready();'), `${view} does not call Homey.ready()`);
+    assert.ok(!/Homey\.ready\(\)\s*\./.test(code), `${view} chains off Homey.ready()`);
+  }
+});
+
 test('the country view comes before the credentials view in both flows', () => {
   // The cloud resolves the account's server from the country BEFORE credentials are sent, so asking
   // afterwards would be too late.

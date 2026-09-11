@@ -60,20 +60,17 @@
 
   document.getElementById('submit').addEventListener('click', submit);
 
-  Homey.ready().then(async function () {
-    translate('title', 'pair.country_title');
-    translate('intro', 'pair.country_intro');
-    translate('label', 'pair.country_label');
-    translate('submit', 'pair.submit');
-
+  async function fillCountries() {
     const $select = document.getElementById('country');
     try {
-      const { countries, selected } = await Homey.emit('country_options');
+      const result = await Homey.emit('country_options');
+      const countries = (result && result.countries) || [];
+      if (!countries.length) throw new Error('The country list came back empty.');
       for (const country of countries) {
         const option = document.createElement('option');
         option.value = country.id;
         option.textContent = country.label;
-        if (country.id === selected) option.selected = true;
+        if (country.id === (result && result.selected)) option.selected = true;
         $select.appendChild(option);
       }
     } catch (err) {
@@ -85,5 +82,18 @@
       $select.appendChild(option);
       fail(String((err && err.message) || err));
     }
-  });
+  }
+
+  // `Homey.ready()` is a PLAIN CALL, never chained. Athom's own scaffold
+  // (node_modules/homey/assets/templates/.../index.html) writes it as a bare statement, and in a pair
+  // view it answers undefined — so `Homey.ready().then(...)` threw a TypeError before a single line of
+  // the block below ran. Nothing surfaced it: the throw is outside the try, so the view rendered with
+  // an empty dropdown and no error on it. Call it, then do the work.
+  Homey.ready();
+
+  translate('title', 'pair.country_title');
+  translate('intro', 'pair.country_intro');
+  translate('label', 'pair.country_label');
+  translate('submit', 'pair.submit');
+  fillCountries();
 </script>

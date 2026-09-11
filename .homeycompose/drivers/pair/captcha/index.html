@@ -81,18 +81,26 @@
     if (e.key === 'Enter') submit();
   });
 
-  Homey.ready().then(async function () {
-    translate('title', 'pair.captcha_title');
-    translate('intro', 'pair.captcha_intro');
-    translate('label', 'pair.captcha_label');
-    translate('submit', 'pair.submit');
-
-    // Ask for the image once this view is listening. Pulling avoids the race a pushed event has
-    // against this script having run at all.
+  // Ask for the image once this view is listening. Pulling avoids the race a pushed event has
+  // against this script having run at all.
+  async function fillImage() {
     try {
       showImage(await Homey.emit('captcha_image'));
     } catch (err) {
       showImage(null);
     }
-  });
+  }
+
+  // `Homey.ready()` is a PLAIN CALL, never chained. Athom's own scaffold
+  // (node_modules/homey/assets/templates/.../index.html) writes it as a bare statement, and in a pair
+  // view it answers undefined — so `Homey.ready().then(...)` threw a TypeError before a single line of
+  // the block below ran. Nothing surfaced it: the throw is outside the try, so the view rendered with
+  // an empty dropdown and no error on it. Call it, then do the work.
+  Homey.ready();
+
+  translate('title', 'pair.captcha_title');
+  translate('intro', 'pair.captcha_intro');
+  translate('label', 'pair.captcha_label');
+  translate('submit', 'pair.submit');
+  fillImage();
 </script>
