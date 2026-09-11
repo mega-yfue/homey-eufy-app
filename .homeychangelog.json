@@ -2,5 +2,8 @@
   "0.1.0": {
     "en": "First release. One app for every eufy device: cameras, video doorbells, HomeBase hubs, smart locks, keypads, sensors, robot vacuums, lawn mowers and lights. Sign in once and every category is available. Live video works on battery cameras, not only ones with RTSP enabled.",
     "nl": "Eerste versie. Eén app voor al je eufy-apparaten: camera's, video-deurbellen, HomeBase-hubs, sloten, keypads, sensoren, robotstofzuigers, grasmaaiers en verlichting. Eén keer inloggen en alle categorieën werken. Livebeeld werkt ook op accucamera's, niet alleen op camera's met RTSP."
+  },
+  "0.2.0": {
+    "en": "NEW: add devices, icons, auto discovery, streaming, streaming fallback"
   }
 }
