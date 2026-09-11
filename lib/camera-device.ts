@@ -13,11 +13,18 @@
  *     on a battery camera, repeatedly, for nobody. The card is the trigger and the image is the
  *     result, which is the line the old app draws too.
  *
- * Live video is **eufy's own RTSP server** and only that: Homey's player pulls straight from the
- * station, so no video ever enters this process — the app is out of the media path entirely. It
- * exists on a camera that reports the publish switch and where there is a LAN to reach the station
- * on; a camera without it simply has no live tile. See {@link EufyCameraDevice.setupRtspVideo} and
- * lib/rtsp-video.ts. There is no other live path — the app holds no media server of its own.
+ * Live video is **eufy's own RTSP server** wherever the station will serve it: Homey's player pulls
+ * straight from the station, so no video enters this process and the app is out of the media path
+ * entirely. See {@link EufyCameraDevice.setupRtspVideo} and lib/rtsp-video.ts.
+ *
+ * Where it will not — a HomeBase 3 refuses TCP 554 outright — the app can relay the P2P stream itself
+ * over loopback (lib/live-egress.ts). That is the one path where video passes through this process,
+ * and the only one that costs memory this app does not otherwise need, so it is opt-in per camera.
+ *
+ * All three answers live in one device setting, `liveVideo`: off, RTSP only (the default), or RTSP
+ * with the relay behind it. **Off is a real choice.** RTSP costs no memory, but registering it still
+ * publishes the camera at play time — which wakes it, spends its battery, and takes the station's one
+ * serving slot from a sibling. A camera nobody watches should be asked for none of that.
  *
  * A snapshot is decoded in a CHILD PROCESS: `camera().live()` delivers Annex-B frames over P2P,
  * `lib/snapshot.ts` takes the first keyframe that carries parameter sets, and `ffmpeg` turns it into a
@@ -81,8 +88,17 @@ const PUBLISH_READING_STALE_MS = 120_000;
 /** Device store key: whether this app turned this camera's RTSP publish switch on. */
 const RTSP_OWNED = 'rtspOwned';
 
-/** Device setting: whether this app may relay live video for a camera whose station refuses RTSP. */
-const LOCAL_FALLBACK = 'localVideoFallback';
+/** Device setting: where this camera's live picture comes from, or that it has none. */
+const LIVE_VIDEO = 'liveVideo';
+
+/**
+ * What the {@link LIVE_VIDEO} setting can say.
+ *
+ * `off` is a real answer, not an absence: RTSP costs this app no memory, but registering it still
+ * publishes the camera at play time, which wakes it, spends its battery and takes the station's one
+ * serving slot. A camera nobody watches should be asked for none of that.
+ */
+type LiveVideo = 'off' | 'rtsp' | 'local';
 
 /** Device setting: the address this camera last published on, shown for a NAS or a player. */
 const RTSP_URL = 'rtspUrl';
@@ -329,6 +345,10 @@ export class EufyCameraDevice extends EufyDeviceBase {
    */
   private async setupVideo(): Promise<void> {
     if (this.videoPath) return;
+    if (this.liveVideo() === 'off') {
+      this.log('live video is off for this camera (Advanced → Live video); nothing registered');
+      return;
+    }
     const videos = (this.homey as unknown as { videos?: ManagerVideos }).videos;
     if (!videos) {
       this.log('this Homey has no video support; live stream not registered');
@@ -341,15 +361,30 @@ export class EufyCameraDevice extends EufyDeviceBase {
   }
 
   /**
-   * Re-decide live video when the fallback toggle moves, rather than at the next restart.
+   * What this camera's owner asked live video to do.
+   *
+   * An unset or unrecognised value reads as `rtsp`: that is the shipped default, it costs this app no
+   * memory, and a camera silently losing its live tile because a setting could not be parsed would be
+   * a worse failure than one that streams when it was asked not to.
+   */
+  private liveVideo(): LiveVideo {
+    const raw = this.getSetting(LIVE_VIDEO) as unknown;
+    return raw === 'off' || raw === 'local' ? raw : 'rtsp';
+  }
+
+  /**
+   * Re-decide live video when the setting moves, rather than at the next restart.
    *
    * A setting that only takes effect after a reinstall reads as a setting that does nothing. Homey
    * calls this BEFORE the new values are stored, so the rework is scheduled for the next tick — by
    * then `getSetting` answers what the person just chose, and `setupVideo` can be driven the normal
    * way rather than handed the new value down a second path.
+   *
+   * Turning live video OFF also withdraws whatever publication this app holds, so the choice takes
+   * effect on the camera and not just on the tile.
    */
   override async onSettings(event: { changedKeys: string[] }): Promise<void> {
-    if (!event.changedKeys.includes(LOCAL_FALLBACK)) return;
+    if (!event.changedKeys.includes(LIVE_VIDEO)) return;
     this.homey.setTimeout(() => {
       void this.reworkVideo();
     }, 0);
@@ -390,9 +425,9 @@ export class EufyCameraDevice extends EufyDeviceBase {
    * here.
    */
   private async setupLocalVideo(videos: ManagerVideos): Promise<boolean> {
-    if (this.getSetting(LOCAL_FALLBACK) !== true) {
+    if (this.liveVideo() !== 'local') {
       this.log(
-        'this camera has no RTSP; serving live video from the app is off in its settings (Advanced)',
+        'this camera has no RTSP, and relaying through the app is not enabled for it (Advanced → Live video)',
       );
       return false;
     }

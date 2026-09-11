@@ -79,7 +79,8 @@ agreeing; a divergence should be a deliberate note, not an accident.
 ```
 
 - **Persist the session, not the password**, wherever the SDK's session store allows it. Credentials
-  that must be kept go in app settings, never in `env.json` (that file is for the developer's secrets,
+  that must be kept go in the app's settings STORE (`homey.settings`, not a settings page — there is
+  none), never in `env.json` (that file is for the developer's secrets,
   is baked into the published bundle, and is not user data).
 - **`reauth` is not an error.** Devices stay available; the app retries. Only escalate to
   `setUnavailable()` once retries have genuinely failed, with a message that says *why*.
