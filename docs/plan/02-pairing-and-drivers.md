@@ -187,13 +187,37 @@ Homey draws a paired device with its **driver's** icon. With nine tiles standing
 catalogue, that means a leak sensor, a smoke alarm and an entry sensor all show the same generic
 sensor glyph — the cost of category tiles, paid on the one screen a person looks at most.
 
-A pairing entry may carry an `icon` of its own, resolved relative to `/drivers/<driver_id>/assets/`,
-and that is the only place a per-device icon can be set. So `listDevices()` names one for every
-device it offers, and `lib/device-icon.ts` decides which.
+A pairing entry may carry an `icon` of its own, and that is the only place a per-device icon can be
+set. So `listDevices()` names one for every device it offers, from two tiers.
 
-The decision is the same shape as the routing table one level up, and follows the same rule: **the
-tile comes from the codec, the glyph from the capabilities.** Ordered rules per tile, first match
-wins, and a fallback that makes the map total.
+### Tier 1 — the model's own artwork
+
+`assets/icons/<T-code>.svg` is line art of the actual product, keyed by the model code the cloud
+reports. When a device's `describe().model` has a file, that file is its icon.
+
+Homey resolves an entry's `icon` relative to `/drivers/<driver_id>/assets/`, so an app-level tree is
+not reachable from a driver — except through **`/userdata`, the one documented exception**, which
+exists so an app can place an icon at runtime and reference it while pairing (Homey ≥ 12.3.0; this
+app's floor is 12.9.0). `lib/model-icon.ts` copies the model's file to `/userdata/icons/<T-code>.svg`
+on first use and hands back that path. The alternative was copying 65 files into nine driver folders
+at build time, because the bundle is read-only and a driver cannot reach outside its own assets.
+
+Two things about this artwork are worth knowing before adding more:
+
+- **Homey renders a device icon as a single-colour mask** — everything not transparent becomes one
+  colour. Line art survives that and reads as the product; filled panels flatten to a silhouette.
+  Rendered at the sizes Homey uses, all of the current set survive except **`T8030`**, which is drawn
+  as solid panels.
+- **Homey reads the path once, when the device is added.** New artwork reaches devices paired after
+  the update, never the ones already on the tile, and there is no SDK call to change a paired
+  device's icon. Re-pairing is the fix, which below 1.0 is an acceptable cost (`AGENTS.md`).
+
+### Tier 2 — the placeholder glyph
+
+A model with no artwork still gets a glyph rather than the tile's, and `lib/device-icon.ts` chooses
+it the same way the routing table one level up chooses a tile: **the tile comes from the codec, the
+glyph from the capabilities.** Ordered rules per tile, first match wins, a fallback that makes the
+map total.
 
 | Tile | Drawn as | From |
 | --- | --- | --- |
@@ -206,25 +230,30 @@ wins, and a fallback that makes the map total.
 
 Three constraints shaped it, and each rules out an easier-looking design:
 
-1. **No model table.** A device released after this app ships gets the right glyph because it reports
-   `leak` or `ptz`, not because its model code was known at build time. That is the whole premise of
-   the app, and an asset list keyed by model would reintroduce exactly the drift the nine tiles
-   replaced.
+1. **No model table.** Tier 1 is keyed by model because it is artwork of a specific product; tier 2
+   must not be, or a device released after this app ships has no glyph at all. It gets the right one
+   because it reports `leak` or `ptz`, not because its model code was known at build time.
 2. **Only distinctions the SDK evidences.** A rule may only test a capability in its own tile's row
-   of `TILE_CAPABILITIES`, which `test/device-icon.test.ts` enforces. A lock and a mower get one
-   glyph each because nothing either reports separates one unit from another — a guess dressed up as
-   a distinction is worse than a generic icon.
+   of `TILE_CAPABILITIES`, which `test/device-icon.test.ts` enforces. Locks, keypads, mowers and
+   lights get one glyph each because nothing any of them reports separates one unit from another — a
+   guess dressed up as a distinction is worse than a generic icon.
 3. **Positive evidence, not omission.** A Chime is drawn as a chime because it reports neither guard
    mode nor storage, so a HomeBase that has not answered yet is still drawn as a hub. Stating it the
    other way round would demote a real hub on a slow pass.
 
-**Homey reads the path once, at add time**, and does not re-read it. A device that starts reporting a
-capability later keeps the glyph it paired with; re-pairing is the fix, and below 1.0 that is an
-acceptable cost (`AGENTS.md`). There is no SDK call to change a paired device's icon.
+These 20 glyphs are placeholder artwork, on the same 64 grid as the tile icons and painted with
+`currentColor` so Homey themes them. The spec proves the table and the folder agree in both
+directions — a variant with no file is a device with no icon, and a file no rule can reach is dead
+weight.
 
-The glyphs live in `drivers/<tile>/assets/icons/<variant>.svg`, on the same 64 grid and painted with
-`currentColor` like the tile icons, so Homey themes them. They are **placeholder artwork**: geometric
-silhouettes in the house style, deliberately no product photography and no eufy wordmark, and every
-one is a single file to replace when final art arrives. The spec proves the table and the folder
-agree in both directions — a variant with no file is a device with no icon, and a file no rule can
-reach is dead weight.
+### Where the artwork still has holes
+
+Against the SDK's model registry, tier 1 covers the security line and nothing else. **Every vacuum
+(`T2xxx`), every mower (`T28xx`), every light (`T8Lxx`) and the Smart Display have no artwork** and
+fall through to tier 2, which for vacuums and mowers means one glyph for the whole family. That is
+the gap to fill first, and filling it is adding files to `assets/icons/` — no code changes, and
+nothing to regenerate.
+
+Fifty artwork files have no row in the SDK's registry, which is fine and needs no action: the
+registry is a curated seed set, while the icon lookup keys off the model code the cloud reports, so
+those files are used whether or not the SDK has anything else to say about the model.

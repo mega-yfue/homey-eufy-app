@@ -148,3 +148,6 @@ vite.config.ts.timestamp-*
 # Materialised by Homey Compose from .homeycompose/drivers/pair|repair/<id>/index.html
 drivers/*/pair/
 drivers/*/repair/
+
+# macOS folder metadata — never part of what ships.
+.DS_Store
