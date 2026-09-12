@@ -83,7 +83,7 @@ in the middle — the app holds the SDK client itself.
 | `lib/capability-icon.ts` + `tools/gen-capability-icons.ts` | the glyph each custom capability is drawn with on a tile, vendored from Bootstrap Icons |
 | `lib/flow.ts` + `tools/gen-flow.ts` | Flow triggers, one per SDK semantic event, plus a generic detection card |
 | `.homeycompose/drivers/pair/*/index.html` | the two pair views Homey has no template for, shared by every driver |
-| `tools/sync-pair-views.ts` | mirrors those into the repair tree, which Compose looks up separately |
+| `tools/sync-pair-views.ts` | mirrors those into the repair tree, which Compose looks up separately, and clears up after a removed driver |
 | `lib/region.ts` | the account's country — fetched live from eufy's region file, with an offline capture |
 | `lib/platform.ts` | Pro vs Cloud, and the one place allowed to branch on it |
 | `lib/rtsp-video.ts` + `lib/rtsp.ts` | live video: eufy's own RTSP, published on demand, proved before use, idle teardown, and ownership of the publish switch remembered across a restart |

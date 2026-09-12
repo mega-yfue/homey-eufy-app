@@ -15,6 +15,7 @@
 
 import { EufyMega, FileSessionStore, LoginStatus } from '@mega-yfue/eufy-sdk';
 import { openudid } from './identity.js';
+import { RepeatFilter } from './log-repeat.js';
 import { createHash } from 'node:crypto';
 import { normaliseCountry } from './region.js';
 
@@ -320,6 +321,26 @@ export class Session {
     });
 
     this.eufy.on('error', (err: Error) => this.app.error('[sdk]', err?.message ?? err));
+
+    // Whether the realtime channels are actually UP, which nothing else in the log says. The SDK
+    // retries a dropped broker connection forever and warns on every attempt; what those warnings
+    // cannot distinguish is a connection that never establishes from one that establishes and is
+    // dropped seconds later, over and over. The two mean opposite things — the second says the
+    // broker is ending a session it accepted, which is what another client connecting under the same
+    // account credential does — and only a "connected" line tells them apart. Collapsed like the
+    // SDK's own lines (lib/log-repeat.ts), so a flapping channel reads as two lines with counts.
+    this.eufy.on('connect', () => this.noteRealtime('[realtime] broker connected'));
+    this.eufy.on('disconnect', (reason?: unknown) =>
+      this.noteRealtime(`[realtime] broker connection dropped${reason === undefined ? '' : ` (${String(reason)})`}`),
+    );
+  }
+
+  /** Collapses the realtime lifecycle lines — one filter per client, as the client is per login. */
+  private readonly realtimeLines = new RepeatFilter();
+
+  private noteRealtime(line: string): void {
+    const admitted = this.realtimeLines.admit(line);
+    if (admitted !== undefined) this.app.log(admitted);
   }
 
   private apply(result: LoginResult | undefined): AuthStatus {

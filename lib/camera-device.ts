@@ -51,7 +51,7 @@ import {
 } from './placeholder-image.js';
 import { memory } from './memory.js';
 import { LIVE_VIDEO, liveVideoFrom, type LiveVideo } from './preferences.js';
-import { isCloud } from './platform.js';
+import { isCloud, isVideoUnsupported } from './platform.js';
 import { describeStatus, redactUrl } from './rtsp.js';
 import { RtspPublication, type RtspCapability } from './rtsp-video.js';
 import { UnsupportedStreamError, captureStill, type LiveSource } from './snapshot.js';
@@ -362,15 +362,27 @@ export class EufyCameraDevice extends EufyDeviceBase {
       return;
     }
     const videos = (this.homey as unknown as { videos?: ManagerVideos }).videos;
-    if (!videos) {
+    if (!videos || EufyCameraDevice.videoUnsupported) {
       this.log('this Homey has no video support; live stream not registered');
       return;
     }
 
     if (await this.setupRtspVideo(videos)) return;
+    // Both paths go through the same `createVideo*`, so a host that refused one refuses the other:
+    // trying the local egress here would register nothing and blame the camera for it.
+    if (EufyCameraDevice.videoUnsupported) return;
     if (await this.setupLocalVideo(videos)) return;
     this.log('neither RTSP nor a local URL could be registered on this camera; no live video');
   }
+
+  /**
+   * Whether this HOMEY refuses to register video at all — see {@link isVideoUnsupported}.
+   *
+   * Per host, not per camera, so it is held for the process and shared by every camera in it: the
+   * refusal is the same for all of them, and a four-camera install that asked separately answered
+   * with four stack traces and then told each camera, wrongly, that its own RTSP was the problem.
+   */
+  private static videoUnsupported = false;
 
   /**
    * What this camera's owner asked live video to do.
@@ -475,6 +487,7 @@ export class EufyCameraDevice extends EufyDeviceBase {
       this.log(`live video registered on a local URL (${url.replace(/[^/]+$/, '…')}); the P2P pull opens when a viewer does`);
       return true;
     } catch (err) {
+      if (this.noteVideoUnsupported(err)) return false;
       this.error('[live] local video registration failed', err);
       return false;
     }
@@ -536,9 +549,25 @@ export class EufyCameraDevice extends EufyDeviceBase {
       this.log("live video over eufy's own RTSP");
       return true;
     } catch (err) {
+      if (this.noteVideoUnsupported(err)) return false;
       this.error('could not register RTSP video; this camera has no live video', err);
       return false;
     }
+  }
+
+  /**
+   * Record a refusal that belongs to the HOST, and say so once.
+   *
+   * Returns whether the error was that refusal, so the caller can stop rather than report a
+   * camera-shaped failure for something no camera can do anything about.
+   */
+  private noteVideoUnsupported(err: unknown): boolean {
+    if (!isVideoUnsupported(err)) return false;
+    if (!EufyCameraDevice.videoUnsupported) {
+      EufyCameraDevice.videoUnsupported = true;
+      this.log('this Homey does not support video; no camera gets a live stream on it');
+    }
+    return true;
   }
 
   /**
