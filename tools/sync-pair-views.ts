@@ -9,8 +9,15 @@
  * `.homeycompose/drivers/pair/<id>/index.html` is the source of truth. The repair copies are
  * generated and should not be edited.
  *
- *   node tools/sync-pair-views.mjs           write the copies
- *   node tools/sync-pair-views.mjs --check   fail if they are stale (CI)
+ * It also clears up after a REMOVED driver. Compose materialises its own copy of every view into
+ * `drivers/<id>/pair|repair/`, and those copies are gitignored — so deleting a driver removes its
+ * tracked files and leaves the folder standing in every existing checkout, holding nothing but
+ * generated HTML. Compose then finds a driver directory with no `driver.compose.json` and stops with
+ * `ENOENT ... /drivers/<id>/driver.compose.json`, which names the file rather than the reason. Git
+ * cannot clean it (the contents are ignored) and neither can a pull.
+ *
+ *   node tools/sync-pair-views.mjs           write the copies, and remove a removed driver's leftovers
+ *   node tools/sync-pair-views.mjs --check   fail if either is out of date (CI)
  */
 
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync } from 'node:fs';
@@ -22,6 +29,25 @@ const PAIR = join(ROOT, '.homeycompose', 'drivers', 'pair');
 const REPAIR = join(ROOT, '.homeycompose', 'drivers', 'repair');
 const BANNER = '<!-- GENERATED from .homeycompose/drivers/pair/%s/ — edit that, then run npm run sync:views -->\n';
 const check = process.argv.includes('--check');
+const DRIVERS = join(ROOT, 'drivers');
+
+/**
+ * Driver folders Compose would choke on: present on disk, with no `driver.compose.json` in them.
+ *
+ * A driver being written by hand and not yet composed would look the same, which is why this only
+ * ever reports folders that hold NOTHING but the generated view trees. A half-built driver has
+ * something else in it.
+ */
+function orphanedDrivers(): string[] {
+  if (!existsSync(DRIVERS)) return [];
+  return readdirSync(DRIVERS, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .filter((entry) => !existsSync(join(DRIVERS, entry.name, 'driver.compose.json')))
+    .filter((entry) =>
+      readdirSync(join(DRIVERS, entry.name)).every((child) => child === 'pair' || child === 'repair'),
+    )
+    .map((entry) => entry.name);
+}
 
 const views = existsSync(PAIR)
   ? readdirSync(PAIR, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name)
@@ -38,6 +64,7 @@ if (check) {
     : [];
 
   for (const id of onDisk) if (!expected.has(id)) problems.push(`stale: repair/${id}`);
+  for (const id of orphanedDrivers()) problems.push(`removed driver left behind: drivers/${id}`);
   for (const [id, html] of expected) {
     const file = join(REPAIR, id, 'index.html');
     if (!existsSync(file)) problems.push(`missing: repair/${id}`);
@@ -51,6 +78,11 @@ if (check) {
   }
   console.log(`repair views up to date (${expected.size})`);
   process.exit(0);
+}
+
+for (const id of orphanedDrivers()) {
+  rmSync(join(DRIVERS, id), { recursive: true, force: true });
+  console.log(`removed drivers/${id} — a removed driver's generated views, which git cannot clean`);
 }
 
 rmSync(REPAIR, { recursive: true, force: true });
