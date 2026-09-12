@@ -9,5 +9,6 @@
   "insights": true,
   "units": {
     "en": "h"
-  }
+  },
+  "icon": "/assets/capabilities/droplet.svg"
 }

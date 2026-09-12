@@ -9,5 +9,6 @@
   "insights": true,
   "units": {
     "en": "min"
-  }
+  },
+  "icon": "/assets/capabilities/trash.svg"
 }

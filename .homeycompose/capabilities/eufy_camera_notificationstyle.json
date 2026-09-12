@@ -26,5 +26,6 @@
         "en": "Text First, Then Thumbnail"
       }
     }
-  ]
+  ],
+  "icon": "/assets/capabilities/bell.svg"
 }

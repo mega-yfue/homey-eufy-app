@@ -32,5 +32,6 @@
         "en": "High"
       }
     }
-  ]
+  ],
+  "icon": "/assets/capabilities/badge-hd.svg"
 }

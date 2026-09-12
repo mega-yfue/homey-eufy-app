@@ -62,5 +62,6 @@
         "en": "disarmed"
       }
     }
-  ]
+  ],
+  "icon": "/assets/capabilities/shield-lock.svg"
 }

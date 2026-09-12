@@ -49,6 +49,10 @@ jobs:
         working-directory: homey-eufy-app
         run: npx tsx tools/gen-capabilities.ts --check
 
+      - name: Vendored capability icons are in sync
+        working-directory: homey-eufy-app
+        run: npx tsx tools/gen-capability-icons.ts --check
+
       - name: Generated Flow cards are in sync
         working-directory: homey-eufy-app
         run: npx tsx tools/gen-flow.ts --check

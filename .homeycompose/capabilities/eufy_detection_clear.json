@@ -15,5 +15,6 @@
   },
   "min": 5,
   "max": 300,
-  "step": 5
+  "step": 5,
+  "icon": "/assets/capabilities/hourglass-split.svg"
 }
