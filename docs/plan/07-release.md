@@ -47,14 +47,13 @@ vacuums, mowers and lights per family.
 No product photography anywhere, and the 25 generated files plus both artwork trees are original
 geometric silhouettes on the brand gradient — nothing lifted from the vendor.
 
-**The app icon and the app name are the exception, and it is a deliberate one.** `assets/icon.svg` is
-Anker's own eufy mark redrawn as a path, and the app is listed as **Anker Eufy**. Both were asked for
-after the rest of the imagery was settled, which is why this section used to say the opposite.
+The app icon and the app name are the exception, and a deliberate one. `assets/icon.svg` is the eufy
+mark redrawn as a path, and the app is listed as **Anker Eufy**.
 
-It is a real risk to check before submitting rather than after: the mark and the name are Anker's
-trademarks, this app is independent and unofficial, and Athom reviews first submissions for exactly
-the impression of an official integration. If review pushes back, the smallest change that answers it
-is a name that reads as third-party and the original shield icon, which is still in the history.
+**The maintainer holds the rights to the name.** Recorded here because this section used to say the
+opposite — there would be no eufy wordmark, the app being independent and unofficial — and because a
+contributor or a reviewer who has not seen that settled would otherwise read the icon and the name as
+something to undo. They are not. The rest of the imagery is unchanged and stays original work.
 
 ## Deprecating the old apps
 
