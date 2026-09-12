@@ -79,6 +79,72 @@ test('credentials are persisted so a restart signs in on its own', async () => {
   assert.deepEqual(session(app, client([{ status: 'ok' }])).credentials()?.email, CREDS.email);
 });
 
+test('a different account rebuilds the client, rather than signing in as the old one', async () => {
+  // The failure this pins, and it reads as a wrong password on a correct one: the SDK client captures
+  // e-mail, password and country at construction and never re-reads them, and `login()` used to build
+  // one only when there was none. So typing a second account into the pair view stored its credentials
+  // and then signed in with the FIRST account's — the cloud's "Email address or password incorrect"
+  // being true of what it was sent and silent about what was typed. Nothing recovered short of an app
+  // restart.
+  const app = host();
+  const built: Record<string, unknown>[] = [];
+  const c = client([{ status: 'ok' }]);
+  const s = new Session({ app, createClient: (o) => { built.push(o); return c.impl as never; } });
+
+  await s.login({ email: 'first@example.test', password: 'one' });
+  await s.login({ email: 'second@example.test', password: 'two' });
+
+  assert.equal(built.length, 2, 'the client was not rebuilt for the second account');
+  assert.equal(built[0]?.email, 'first@example.test');
+  assert.equal(built[1]?.email, 'second@example.test', 'the second login used the first account');
+  assert.equal(built[1]?.password, 'two');
+  assert.ok(c.calls.includes('disconnect'), 'the replaced client was left open');
+});
+
+test('the same credentials reuse the client, so an ordinary retry costs nothing', async () => {
+  const app = host();
+  const built: Record<string, unknown>[] = [];
+  const c = client([{ status: 'ok' }]);
+  const s = new Session({ app, createClient: (o) => { built.push(o); return c.impl as never; } });
+
+  await s.login(CREDS);
+  await s.login(CREDS);
+  await s.login();
+
+  assert.equal(built.length, 1, 'an unchanged account rebuilt the client');
+  assert.ok(!c.calls.includes('disconnect'), 'a live client was closed for no reason');
+});
+
+test('changing only the country rebuilds too, because the client captured that as well', async () => {
+  // The country picks the regional server the account is looked up on, before any credential is sent.
+  // A choice that never reaches the client is a choice that does nothing.
+  const app = host();
+  const built: Record<string, unknown>[] = [];
+  const c = client([{ status: 'ok' }]);
+  const s = new Session({ app, createClient: (o) => { built.push(o); return c.impl as never; } });
+
+  await s.login({ ...CREDS, country: 'US' });
+  await s.login({ ...CREDS, country: 'NL' });
+
+  assert.equal(built.length, 2, 'the client kept the country it was built with');
+  assert.equal(built[0]?.countryCode, 'US');
+  assert.equal(built[1]?.countryCode, 'NL');
+});
+
+test('a changed account is recorded, so a restart does not restore the previous one', async () => {
+  // The digest is persisted rather than held in memory: the SDK restores a saved token in preference
+  // to logging in, so an app restarted between changing the credentials and using them would sign in
+  // as whoever the stored session belonged to.
+  const app = host();
+  const c = client([{ status: 'ok' }]);
+  await new Session({ app, createClient: () => c.impl as never }).login({ email: 'first@example.test', password: 'one' });
+  const first = app.store.credentialDigest;
+  assert.match(String(first), /^[0-9a-f]{64}$/, 'no digest was recorded');
+
+  await new Session({ app, createClient: () => c.impl as never }).login({ email: 'second@example.test', password: 'two' });
+  assert.notEqual(app.store.credentialDigest, first, 'a different account was not noticed across a restart');
+});
+
 test('an openudid is generated and reused, so the token stays bound to it', async () => {
   const app = host();
   await session(app, client([{ status: 'ok' }])).login(CREDS);

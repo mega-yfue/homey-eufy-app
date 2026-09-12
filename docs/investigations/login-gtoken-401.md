@@ -13,19 +13,28 @@ the logging defect below was fixed.
 
 Everything below still stands, but it was not the whole story and not the first thing to fix. With the
 SDK's logger finally connected, the next run failed differently: `26108 Email address or password
-incorrect` on credentials that were correct, with `region: us-pr` for a European account.
+incorrect` on credentials that were correct.
 
-That one is **this repo's bug, not the SDK's**. The country picker preselected nothing, so the browser
-showed the first option of a list sorted by name — **Afghanistan** — and the Netherlands is 136 rows
-below it. Pressing Continue without scrolling silently chose Afghanistan, `estimate_domain` answered
-`us-pr`, and a European account does not exist there. The cloud's wording for "no such account on this
-server" and for "wrong password" is identical, which is what made it look like a credential problem.
+That one is **this repo's bug, not the SDK's, and it is not about the country.** The first reading
+here blamed the country picker, because the log showed `region: us-pr` and the account looked
+European. It was not — the account is a US one, and `us-pr` was right. The picker was fixed anyway
+(it preselected nothing, so the browser offered the first name in a sorted list, Afghanistan, to
+anyone who pressed Continue without scrolling) but that was robustness, not this failure.
 
-[02 · Pairing & drivers](../plan/02-pairing-and-drivers.md) predicted this exactly — *"the sign-in
-fails with nothing in the error to explain why"* — and the picker still shipped able to answer the
-question on the user's behalf. Fixed: an unselectable placeholder holds the empty selection, Continue
-starts disabled, the submit refuses an empty code, and a rejected sign-in now names the country beside
-the vendor's message.
+**The cause is that the SDK client captures e-mail, password and country at construction and never
+re-reads them, and `login()` built one only when there was none.** Typing a second account into the
+pair view stored its credentials, skipped the build, and signed in with whatever the live client
+already held — so the cloud's "Email address or password incorrect" was true of the credentials it
+was sent and silent about the ones that were typed. Nothing recovered short of an app restart, which
+is why it looked like the account itself was broken. The country had the same fault: choosing one
+never reached a client that already existed.
+
+`Session.bindTo` now rebuilds the client whenever the credentials it was built against change, closes
+the one it replaces, and clears the persisted session — which holds a token for the OLD account, and
+which the SDK restores in preference to logging in, so leaving it would answer a sign-in as the wrong
+account rather than failing. The digest that detects the change is persisted, because a restart
+between changing the credentials and using them would otherwise restore the previous account
+silently.
 
 **The defects below are not refuted, but they are no longer known to be reachable.** They were
 diagnosed from a log where the sign-in DID succeed and then failed on its first authenticated call;
