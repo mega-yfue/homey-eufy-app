@@ -47,19 +47,23 @@ export const DEVICE_DIR = 'assets/source/devices';
  */
 export const APP_IMAGE: Box = { left: 1936, top: 0, width: 1600, height: 1120 };
 
-/** One driver's device image: the render that stands for it, and how much of it to keep. */
+/** One driver's device image: the render that stands for it, and which part of it to keep. */
 export interface DevicePhoto {
   /** File name inside {@link DEVICE_DIR}. Carries the model code, which is what identifies a render. */
   file: string;
   /**
-   * Keep this fraction of the render's WIDTH, from the left, before trimming to what is left.
+   * Keep only this rectangle of the render, in its own pixels, before trimming to what is left.
    *
-   * For the renders that photograph the product beside a phone showing its app. The phone is always
-   * to the right, and at the 75 px Homey draws a device image at it is not a phone, it is a grey
-   * rectangle stealing half the frame from the product. Omitted — the normal case — keeps the whole
-   * render.
+   * For the renders that photograph the product alongside something else — a phone showing its app,
+   * or the retail box. At the 75 px Homey draws a device image at, a phone is not a phone, it is a
+   * grey rectangle taking half the frame from the product. Omitted — the normal case — keeps the
+   * whole render, which is what an isolated one needs.
+   *
+   * Measured off a coordinate grid rendered over the source, so a box is tied to THAT file: replacing
+   * a render means re-measuring its box. Nothing here can detect a stale one, which is why the
+   * renders are committed beside the boxes that index into them.
    */
-  keepWidth?: number;
+  crop?: Box;
 }
 
 /**
@@ -68,14 +72,20 @@ export interface DevicePhoto {
  * One model per driver, chosen for what it says at 75 px rather than for being the newest: a driver
  * image is a category label with a photograph's resolution, not a claim about which model you own.
  *
- * Two drivers are deliberately absent and keep their generated glyph:
+ * Every driver has one. Most renders are already isolated on transparency and need no crop at all —
+ * which is the reason this file exists, and why `sensor` uses the entry sensor's own render rather
+ * than the banner's sensors, which are a white puck on a white ground and vanish at 75 px.
  *
- *  - **`light`** — every render in the eufy_life line is a RETAIL PACKAGING shot (the box, the
- *    marketing art, a phone), not an isolated product. There is nothing to cut a device image from.
- *  - **`sensor`** is present, but note what it is NOT: the banner's own sensors are a white puck on a
- *    white ground and vanish at 75 px, which is why the entry sensor's own render is used here
- *    instead. That is the general reason this file exists — the gallery renders are isolated on
- *    transparency, so they survive being drawn small in a way a crop out of a scene does not.
+ * Two need a {@link DevicePhoto.crop}, and for the same reason in different degrees:
+ *
+ *  - **`mower`** — the line photographs every model beside a phone showing its app. The left 360 px
+ *    is the mower and its dock, which is the product; the rest is the phone.
+ *  - **`light`** — the eufy_life line has no isolated render at all. Every one of the eight is a
+ *    retail shot: the box, the marketing art, a phone, and the product arranged around them. The
+ *    string lights are the one where the product is cleanly clear of both — the bulbs hang below the
+ *    box and to the right of the phone — so the bottom strip is the only crop in this table that had
+ *    to dodge two things at once. It is also, at 75 px, the most obviously a LIGHT of anything in the
+ *    line: four lit bulbs read as light where a floor lamp's bar reads as a sliver.
  */
 export const DEVICE_PHOTOS: Readonly<Record<string, DevicePhoto>> = {
   camera: { file: 'security-T8161.webp' },
@@ -85,9 +95,8 @@ export const DEVICE_PHOTOS: Readonly<Record<string, DevicePhoto>> = {
   keypad: { file: 'security-T8960.webp' },
   sensor: { file: 'security-T8900.webp' },
   vacuum: { file: 'clean-T2266.webp' },
-  // The only render in the mower line without a phone beside it is none of them; this one has the
-  // smallest, and 72% of the width clears it with room to spare.
-  mower: { file: 'mower-T2880.webp', keepWidth: 0.72 },
+  mower: { file: 'mower-T2880.webp', crop: { left: 0, top: 0, width: 360, height: 500 } },
+  light: { file: 'life-T8L10.webp', crop: { left: 0, top: 315, width: 485, height: 185 } },
 };
 
 /** Whether this driver's device image is a photograph rather than its glyph drawn on white. */

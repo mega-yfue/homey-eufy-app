@@ -64,16 +64,8 @@ async function trimmed(image: sharp.Sharp): Promise<Buffer> {
  */
 async function devicePhoto(photo: DevicePhoto, size: number): Promise<Buffer> {
   const source = sharp(join(ROOT, DEVICE_DIR, photo.file));
-  let image = source;
-  if (photo.keepWidth !== undefined) {
-    const { width, height } = await source.metadata();
-    image = sharp(await source.png().toBuffer()).extract({
-      left: 0,
-      top: 0,
-      width: Math.round(width! * photo.keepWidth),
-      height: height!,
-    });
-  }
+  // Re-encoded before the extract: libvips will not take a crop window straight off the WebP decoder.
+  const image = photo.crop ? sharp(await source.png().toBuffer()).extract(photo.crop) : source;
   const subject = await sharp(await trimmed(image))
     .resize(Math.round(size * SUBJECT_SCALE), Math.round(size * SUBJECT_SCALE), { fit: 'inside' })
     .toBuffer();

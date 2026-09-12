@@ -75,8 +75,8 @@ driver ships, without waiting on mowers or lights.
   with `tools/artwork.ts` saying what comes from where. The store image is a crop of the range shot
   (`assets/source/app-banner.png`); the device images are per-model renders from the SDK's device
   gallery, isolated on transparency and composited onto white. The maintainer holds the rights to
-  both. Only `light` keeps a brand-blue glyph on the same white ground — every render in that line is
-  a retail packaging shot, with nothing isolated to cut.
+  both. Every driver has a photograph; the glyph path in `gen-assets.ts` stays as the fallback a
+  tenth driver would land on.
 - The **disclaimer** the SDK carries applies verbatim to the app and belongs in `README.txt`:
   independent and unofficial, not affiliated with, endorsed by, or sponsored by Anker Innovations or
   eufy.
