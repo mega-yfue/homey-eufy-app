@@ -51,19 +51,46 @@ test('every driver ships the same pair flow, with only the two views Homey has n
   }
 });
 
-test('a custom view never declares navigation, so Homey draws no second Continue', () => {
-  // A view with `navigation.next` gets Homey's OWN footer button. Our two custom views draw their
-  // own Continue — the country one has to, because it must record the choice before moving on — so a
-  // navigation entry beside it renders two buttons, one of which walks straight past the question.
-  // Templated views are the opposite case: Homey's button is the only one they have.
+test('only list_devices declares navigation, so no view shows two buttons', () => {
+  // A view with `navigation.next` gets Homey's OWN footer button. Every view in this flow but
+  // `list_devices` already has a control of its own — the custom views draw a Continue, and the
+  // `login_credentials` and `pincode` templates bring their own submit — so navigation beside one of
+  // those renders a SECOND button that walks straight past the thing the view exists to do. The
+  // credentials screen showed *Log in* and *Continue*, and Continue went to `loading` without signing
+  // in. Those views are moved on by their handler instead; see `advance` in lib/driver-base.ts.
+  //
+  // `list_devices` is the exception and keeps it: there Homey's button is the only one, which is the
+  // pattern the template is built for.
   const app = JSON.parse(readFileSync('app.json', 'utf8'));
   for (const driver of app.drivers) {
     for (const flow of ['pair', 'repair']) {
       for (const view of driver[flow]) {
-        if (view.template) continue;
-        assert.ok(!view.navigation, `${driver.id} ${flow}/${view.id} is custom and declares navigation`);
+        if (view.id === 'list_devices') {
+          assert.equal(view.navigation?.next, 'add_devices', `${driver.id} ${flow}/list_devices cannot move on`);
+          continue;
+        }
+        assert.ok(!view.navigation, `${driver.id} ${flow}/${view.id} declares navigation and will show two buttons`);
       }
     }
+  }
+});
+
+test('every view that declares no navigation is moved on by something', () => {
+  // The other half of the rule above: taking `navigation` off a view means the app now owns the move,
+  // so each one has to have a route out. The custom views call `Homey.showView` themselves; the two
+  // templates are moved by their handler.
+  const driven = readFileSync('lib/driver-base.ts', 'utf8');
+  for (const handler of ['login', 'pincode']) {
+    const at = driven.indexOf(`session.setHandler('${handler}'`);
+    assert.notEqual(at, -1, `there is no ${handler} handler`);
+    // A window rather than a brace match: the handler bodies contain object literals, so the first
+    // `});` is not the end of one.
+    const body = driven.slice(at, at + 800);
+    assert.ok(body.includes('this.advance(session'), `the ${handler} handler does not move the session on`);
+  }
+  for (const view of ['captcha', 'country']) {
+    const html = readFileSync(`.homeycompose/drivers/pair/${view}/index.html`, 'utf8');
+    assert.ok(/Homey\.showView\(/.test(html), `${view} has no way out`);
   }
 });
 

@@ -299,6 +299,7 @@ export class EufyDriverBase extends Homey.Driver {
       if (status.state === AuthState.Fresh) {
         throw new Error(status.error || this.homey.__('error.sign_in_failed'));
       }
+      await this.advance(session, 'loading');
       return true;
     });
 
@@ -314,10 +315,36 @@ export class EufyDriverBase extends Homey.Driver {
     // The pincode template hands over an array of digits, one per box.
     session.setHandler('pincode', async (code: unknown) => {
       await auth.submitCode(Array.isArray(code) ? code.join('') : String(code ?? ''));
+      await this.advance(session, 'loading');
       return true;
     });
 
     session.setHandler('list_devices', async () => this.listDevices());
+  }
+
+  /**
+   * Move the session on, because no view here declares `navigation`.
+   *
+   * A view with `navigation.next` gets Homey's OWN footer button, and every view in this flow but
+   * `list_devices` already has a control of its own — the templates' *Log in* and pincode boxes, and
+   * the custom views' *Continue*. Declaring navigation beside one of those renders a SECOND button
+   * that walks straight past the thing the view exists to do: the credentials screen showed *Log in*
+   * and *Continue*, and Continue went to `loading` without signing in.
+   *
+   * So navigation is the app's job here, not the manifest's. `list_devices` is the exception and
+   * keeps its own: there Homey's button is the only one, which is the pattern the template is built
+   * for.
+   *
+   * Failure is logged rather than thrown: the sign-in or the code has already been accepted by the
+   * time this runs, and losing the navigation is a stuck view, not a lost credential — whereas
+   * throwing would tell the user their correct password was rejected.
+   */
+  private async advance(session: PairSession, view: string): Promise<void> {
+    try {
+      await session.showView(view);
+    } catch (err) {
+      this.error(`[pair] could not move on to "${view}"`, err);
+    }
   }
 
   /**

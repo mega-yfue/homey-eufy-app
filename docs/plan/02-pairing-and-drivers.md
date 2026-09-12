@@ -165,6 +165,15 @@ mistake twice over: it rendered blank when its `data-i18n` lookups did not resol
 with a `navigation.next` gets Homey's own Continue button, so the flow could be walked straight past
 an empty page. Templates bring their own layout, translations and validation.
 
+**`navigation` belongs to exactly one view here, and that is `list_devices`.** The rule is not about
+custom versus templated, which is what a first pass at this assumed: it is about whether the view
+already has a control of its own. The custom views draw a Continue, and the `login_credentials` and
+`pincode` templates bring their own submit — so a `navigation.next` beside any of them renders a
+SECOND button that skips the thing the view exists to do. The credentials screen shipped showing
+*Log in* and *Continue*, where Continue went to `loading` without signing in. Those four are moved on
+by their handler (`advance`) or by their own script instead. `list_devices` keeps it, because there
+Homey's button is the only one and that is the pattern the template is built for.
+
 The flow is a **router**, not a straight line, because a sign-in can demand a captcha, a 2FA code,
 both, or neither:
 
