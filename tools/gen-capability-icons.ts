@@ -1,5 +1,5 @@
 /**
- * Vendor the capability glyphs out of Bootstrap Icons.
+ * Vendor the capability glyphs out of Bootstrap Icons, and copy in the few it does not draw.
  *
  * Homey resolves a capability's `icon` from a file inside the app bundle, so the glyphs
  * `lib/capability-icon.ts` names have to be on disk — `homey app validate` fails the build on one
@@ -14,6 +14,13 @@
  * unmodified MIT file is auditable against its upstream, and the art already paints with
  * `fill="currentColor"`, which is exactly what this app's own driver glyphs do.
  *
+ * TWO sources, in that order. Bootstrap Icons is a set of interface symbols and genuinely has no
+ * animal in it, which is how "Pet detected" and "Dog detected" came to be drawn as a heart. So a name
+ * it does not cover falls through to `assets/capability-glyphs/`, this app's own, drawn on the same
+ * 16 grid with the same `currentColor`. Bootstrap FIRST, always: the app-owned directory is for what
+ * the set cannot draw, not a second place to pick a glyph, and that order makes adding a competing
+ * copy of an existing symbol a no-op rather than an override.
+ *
  * The directory is rebuilt rather than added to, so a glyph that stops being named stops shipping.
  */
 
@@ -24,23 +31,40 @@ import { ICON_NAMES } from '../lib/capability-icon.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SOURCE = join(ROOT, 'node_modules', 'bootstrap-icons');
+/** This app's own glyphs, for the names Bootstrap Icons does not draw. See the module doc. */
+const OWN = join(ROOT, 'assets', 'capability-glyphs');
 const OUT = join(ROOT, 'assets', 'capabilities');
 const check = process.argv.includes('--check');
 
 /** The licence ships beside the art: Bootstrap Icons is MIT, this app is Apache-2.0. */
 const LICENCE = 'LICENSE';
 
-/** Every file this directory should contain, mapped to where it is copied from. */
-const wanted = new Map<string, string>([
-  [LICENCE, join(SOURCE, 'LICENSE')],
-  ...ICON_NAMES.map((name): [string, string] => [`${name}.svg`, join(SOURCE, 'icons', `${name}.svg`)]),
-]);
+/** Where a named glyph comes from: the vendored set, or this app's own where that has none. */
+function sourceOf(name: string): string | undefined {
+  for (const candidate of [join(SOURCE, 'icons', `${name}.svg`), join(OWN, `${name}.svg`)]) {
+    if (existsSync(candidate)) return candidate;
+  }
+  return undefined;
+}
 
-for (const [file, from] of wanted) {
-  if (!existsSync(from)) {
-    console.error(`${file}: bootstrap-icons has no ${from}. Is it installed, and does the glyph exist?`);
+/** Every file this directory should contain, mapped to where it is copied from. */
+const wanted = new Map<string, string>([[LICENCE, join(SOURCE, 'LICENSE')]]);
+
+for (const name of ICON_NAMES) {
+  const from = sourceOf(name);
+  if (!from) {
+    console.error(
+      `${name}.svg: neither bootstrap-icons nor ${OWN} has it. Is bootstrap-icons installed, ` +
+        'and does the glyph exist under that name in one of the two?',
+    );
     process.exit(1);
   }
+  wanted.set(`${name}.svg`, from);
+}
+
+if (!existsSync(join(SOURCE, 'LICENSE'))) {
+  console.error(`${LICENCE}: bootstrap-icons is not installed. Run \`npm install\`.`);
+  process.exit(1);
 }
 
 if (check) {

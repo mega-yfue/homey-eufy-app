@@ -20,5 +20,8 @@
   },
   "light": {
     "no_effect": "Geen"
+  },
+  "status": {
+    "preparing": "Dit apparaat wordt ingesteld…"
   }
 }

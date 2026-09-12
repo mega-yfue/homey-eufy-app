@@ -4,7 +4,7 @@
   "version": "0.3.1",
   "compatibility": ">=12.9.0",
   "sdk": 3,
-  "brandColor": "#2a6185",
+  "brandColor": "#005d8e",
   "platforms": [
     "local",
     "cloud"
@@ -8507,6 +8507,17 @@
               }
             },
             {
+              "id": "linkedAccount",
+              "type": "label",
+              "label": {
+                "en": "Linked eufy account"
+              },
+              "value": "",
+              "hint": {
+                "en": "The eufy account this app is signed in to, and the country its devices are served from. This device belongs to that account: sign in as somebody else and it is a different set of devices. Read-only here — repair the device to sign in again."
+              }
+            },
+            {
               "id": "rtspUrl",
               "type": "label",
               "value": "",
@@ -8671,6 +8682,17 @@
               "value": "",
               "hint": {
                 "en": "The HomeBase or station this device is attached to. A standalone device is its own station, so this matches the serial above."
+              }
+            },
+            {
+              "id": "linkedAccount",
+              "type": "label",
+              "label": {
+                "en": "Linked eufy account"
+              },
+              "value": "",
+              "hint": {
+                "en": "The eufy account this app is signed in to, and the country its devices are served from. This device belongs to that account: sign in as somebody else and it is a different set of devices. Read-only here — repair the device to sign in again."
               }
             },
             {
@@ -8839,6 +8861,17 @@
               "hint": {
                 "en": "The HomeBase or station this device is attached to. A standalone device is its own station, so this matches the serial above."
               }
+            },
+            {
+              "id": "linkedAccount",
+              "type": "label",
+              "label": {
+                "en": "Linked eufy account"
+              },
+              "value": "",
+              "hint": {
+                "en": "The eufy account this app is signed in to, and the country its devices are served from. This device belongs to that account: sign in as somebody else and it is a different set of devices. Read-only here — repair the device to sign in again."
+              }
             }
           ]
         }
@@ -8994,6 +9027,17 @@
               "value": "",
               "hint": {
                 "en": "The HomeBase or station this device is attached to. A standalone device is its own station, so this matches the serial above."
+              }
+            },
+            {
+              "id": "linkedAccount",
+              "type": "label",
+              "label": {
+                "en": "Linked eufy account"
+              },
+              "value": "",
+              "hint": {
+                "en": "The eufy account this app is signed in to, and the country its devices are served from. This device belongs to that account: sign in as somebody else and it is a different set of devices. Read-only here — repair the device to sign in again."
               }
             }
           ]
@@ -9151,6 +9195,17 @@
               "hint": {
                 "en": "The HomeBase or station this device is attached to. A standalone device is its own station, so this matches the serial above."
               }
+            },
+            {
+              "id": "linkedAccount",
+              "type": "label",
+              "label": {
+                "en": "Linked eufy account"
+              },
+              "value": "",
+              "hint": {
+                "en": "The eufy account this app is signed in to, and the country its devices are served from. This device belongs to that account: sign in as somebody else and it is a different set of devices. Read-only here — repair the device to sign in again."
+              }
             }
           ]
         }
@@ -9306,6 +9361,17 @@
               "value": "",
               "hint": {
                 "en": "The HomeBase or station this device is attached to. A standalone device is its own station, so this matches the serial above."
+              }
+            },
+            {
+              "id": "linkedAccount",
+              "type": "label",
+              "label": {
+                "en": "Linked eufy account"
+              },
+              "value": "",
+              "hint": {
+                "en": "The eufy account this app is signed in to, and the country its devices are served from. This device belongs to that account: sign in as somebody else and it is a different set of devices. Read-only here — repair the device to sign in again."
               }
             }
           ]
@@ -9463,6 +9529,17 @@
               "hint": {
                 "en": "The HomeBase or station this device is attached to. A standalone device is its own station, so this matches the serial above."
               }
+            },
+            {
+              "id": "linkedAccount",
+              "type": "label",
+              "label": {
+                "en": "Linked eufy account"
+              },
+              "value": "",
+              "hint": {
+                "en": "The eufy account this app is signed in to, and the country its devices are served from. This device belongs to that account: sign in as somebody else and it is a different set of devices. Read-only here — repair the device to sign in again."
+              }
             }
           ]
         }
@@ -9619,6 +9696,17 @@
               "hint": {
                 "en": "The HomeBase or station this device is attached to. A standalone device is its own station, so this matches the serial above."
               }
+            },
+            {
+              "id": "linkedAccount",
+              "type": "label",
+              "label": {
+                "en": "Linked eufy account"
+              },
+              "value": "",
+              "hint": {
+                "en": "The eufy account this app is signed in to, and the country its devices are served from. This device belongs to that account: sign in as somebody else and it is a different set of devices. Read-only here — repair the device to sign in again."
+              }
             }
           ]
         }
@@ -9774,6 +9862,17 @@
               "value": "",
               "hint": {
                 "en": "The HomeBase or station this device is attached to. A standalone device is its own station, so this matches the serial above."
+              }
+            },
+            {
+              "id": "linkedAccount",
+              "type": "label",
+              "label": {
+                "en": "Linked eufy account"
+              },
+              "value": "",
+              "hint": {
+                "en": "The eufy account this app is signed in to, and the country its devices are served from. This device belongs to that account: sign in as somebody else and it is a different set of devices. Read-only here — repair the device to sign in again."
               }
             }
           ]
@@ -10434,7 +10533,7 @@
       "setable": false,
       "uiComponent": "sensor",
       "insights": true,
-      "icon": "/assets/capabilities/heart.svg"
+      "icon": "/assets/capabilities/paw.svg"
     },
     "eufy_detect_package_delivered": {
       "type": "boolean",
@@ -10489,7 +10588,7 @@
       "setable": false,
       "uiComponent": "sensor",
       "insights": true,
-      "icon": "/assets/capabilities/heart.svg"
+      "icon": "/assets/capabilities/paw.svg"
     },
     "eufy_detect_sound": {
       "type": "boolean",
@@ -11844,7 +11943,7 @@
       "setable": false,
       "uiComponent": "sensor",
       "insights": true,
-      "icon": "/assets/capabilities/heart.svg"
+      "icon": "/assets/capabilities/paw.svg"
     },
     "eufy_vacuum_clean_poopavoidance": {
       "type": "boolean",

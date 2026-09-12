@@ -23,19 +23,41 @@ export interface CapabilityProbe {
  * Nine predicates scattered across nine driver files could not be checked for either.
  *
  * The SDK's `Codec` union is closed:
- *   station | camera | sensor | lock | keypad | vacuum | mower | light | printer
+ *   station | camera | sensor | lock | keypad | vacuum | mower | light | printer | display
  */
 
 /** Codecs the SDK can report. Kept here so a test can prove the table covers all of them. */
 export const CODECS = [
-  'station', 'camera', 'sensor', 'lock', 'keypad', 'vacuum', 'mower', 'light', 'printer',
+  'station', 'camera', 'sensor', 'lock', 'keypad', 'vacuum', 'mower', 'light', 'printer', 'display',
 ] as const satisfies readonly Codec[];
+
+/**
+ * Compile-time proof that {@link CODECS} names EVERY codec, not merely valid ones.
+ *
+ * `satisfies readonly Codec[]` only checks the entries it has, so the list silently went stale when
+ * the SDK added `display`: a Smart Display resolved to a codec no rule and no `UNSUPPORTED` entry
+ * mentioned, `tileFor` answered `null`, and the device was dropped from every pairing list with
+ * nothing saying why — including the totality spec, which iterates this same list and so could not
+ * see what was missing from it. This makes the omission a build error instead.
+ *
+ * A `never` assignment is used rather than a runtime list because the SDK publishes the union as a
+ * TYPE and nothing at runtime enumerates it.
+ */
+type UncoveredCodec = Exclude<Codec, (typeof CODECS)[number]>;
+const _everyCodecIsListed: UncoveredCodec extends never ? true : never = true;
+void _everyCodecIsListed;
 
 /** Tiles that are deliberately not offered, and why. */
 export const UNSUPPORTED: Partial<Record<Codec, string>> = {
   // eufy's label printers have no sensible Homey device class and no demand. Named rather than
-  // omitted so the codec → tile mapping stays total: nine codecs in, every one accounted for.
+  // omitted so the codec → tile mapping stays total: every codec in, every one accounted for.
   printer: 'no suitable Homey device class',
+  // The Smart Display (T87A0) — a screen the SDK can name and nothing else. It reports no screen,
+  // audio or assistant parameter, so `resolveDevice` gives it `info` alone: a tile for it would be a
+  // device with no controls, no readings and no Flow cards, which is worse than not offering it.
+  // Listed rather than omitted so the omission is a decision with a reason, and so a driver becomes
+  // one line here the day the SDK models something the display actually does.
+  display: 'the SDK models nothing this device does yet — it reports no screen, audio or assistant parameter',
 };
 
 /**

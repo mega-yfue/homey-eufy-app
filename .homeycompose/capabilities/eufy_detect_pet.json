@@ -7,5 +7,5 @@
   "setable": false,
   "uiComponent": "sensor",
   "insights": true,
-  "icon": "/assets/capabilities/heart.svg"
+  "icon": "/assets/capabilities/paw.svg"
 }

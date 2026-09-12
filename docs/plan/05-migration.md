@@ -68,7 +68,9 @@ driver ships, without waiting on mowers or lights.
 - **Name: "Eufy"**, not "Eufy Security" or "Eufy Clean". The whole point is that it is one app.
 - **Category** is an array; `["security", "appliances"]` covers the range, with `video` a candidate
   given live streaming is a headline feature.
-- **Brand color** carries over from the security app (`#2a6185`) unless a fresh mark is drawn.
+- **Brand color** is `#005d8e` (rgb(0, 93, 142)) — the app's own mark, replacing the `#2a6185`
+  carried over from the security app. `tools/gen-assets.ts` derives the store artwork's shade pair
+  (`BRAND_DEEP`, `BRAND_LIFT`) from it, so the manifest and the imagery change together.
 - The **disclaimer** the SDK carries applies verbatim to the app and belongs in `README.txt`:
   independent and unofficial, not affiliated with, endorsed by, or sponsored by Anker Innovations or
   eufy.

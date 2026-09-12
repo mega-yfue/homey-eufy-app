@@ -147,6 +147,17 @@
           "hint": {
             "en": "The HomeBase or station this device is attached to. A standalone device is its own station, so this matches the serial above."
           }
+        },
+        {
+          "id": "linkedAccount",
+          "type": "label",
+          "label": {
+            "en": "Linked eufy account"
+          },
+          "value": "",
+          "hint": {
+            "en": "The eufy account this app is signed in to, and the country its devices are served from. This device belongs to that account: sign in as somebody else and it is a different set of devices. Read-only here — repair the device to sign in again."
+          }
         }
       ]
     }

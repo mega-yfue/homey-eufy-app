@@ -20,5 +20,8 @@
   },
   "light": {
     "no_effect": "Ingen"
+  },
+  "status": {
+    "preparing": "Den här enheten konfigureras…"
   }
 }

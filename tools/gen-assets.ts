@@ -18,9 +18,9 @@ import sharp from 'sharp';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
-const BRAND = '#2a6185';
-const BRAND_DEEP = '#16344a';
-const BRAND_LIFT = '#3d7ea6';
+const BRAND = '#005d8e';
+const BRAND_DEEP = '#00293f';
+const BRAND_LIFT = '#007fc2';
 
 /** Pull each driver's glyph out of its own icon, so there is one source for the shape. */
 function glyphs(): Map<string, string> {

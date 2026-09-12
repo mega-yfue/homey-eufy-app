@@ -349,13 +349,11 @@ export class EufyDriverBase extends Homey.Driver {
         const manifest = dev.describe();
         if (!this.accepts(manifest, dev)) continue;
         const tile = this.id as Tile;
+        // Three tiers, most specific first: the model's own artwork, then the capability glyph, then
+        // NOTHING — an entry with no `icon` is the way to ask Homey for the driver's own `icon.svg`,
+        // so the last tier is an omitted field rather than a path. It is also the common case (every
+        // device whose shape matches its tile's), so it is not logged.
         const icon = stageModelIcon(manifest.model) ?? iconFor(tile, dev);
-        if (!icon) {
-          // Every path to a glyph failed — a missing file, or a host that would not take the staged
-          // copy. Homey falls back to the driver's own icon, which is a device drawn generically
-          // rather than a device that cannot be added.
-          this.log(`no icon resolved for ${sn}; it will be drawn with this driver's own`);
-        }
         out.push({
           name: manifest.name,
           data: { sn },
