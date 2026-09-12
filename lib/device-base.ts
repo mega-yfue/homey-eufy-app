@@ -263,6 +263,25 @@ export class EufyDeviceBase extends Homey.Device {
   async reconcileCapabilities(): Promise<void> {
     if (!this.dev) return;
     const manifest = this.dev.describe();
+
+    // A manifest that describes NOTHING is not evidence that the device lost everything.
+    //
+    // `describe()` reads the capability objects the SDK has BOUND, and a device can be between
+    // bindings: the client was just rebuilt by a re-login, or `rebindReads` is replacing the action
+    // map after a report widened the evidence. Taken at face value, an empty `details` reconciles to
+    // an empty capability set and this strips the tile bare — every reading, every control and the
+    // live-video preference with them — and the next pass has to put them all back. That is a device
+    // that empties itself for no reason the user can see, and `syncCapabilities` runs this on every
+    // refresh, so it is not a one-off.
+    //
+    // A device that genuinely has nothing is unaffected: it has nothing to keep. The bindings are left
+    // alone too — they describe what is installed, and half-updating them against a set this refused
+    // to apply would be worse than either.
+    if (!manifest.details.length && this.getCapabilities().length) {
+      this.log('the SDK described no capabilities on this pass; keeping the ones already installed');
+      return;
+    }
+
     const { capabilities, bindings, skipped } = capabilitiesFor(manifest, this.tile);
     this.bindings = bindings;
     this.markUnreflected(manifest);
@@ -282,6 +301,12 @@ export class EufyDeviceBase extends Homey.Device {
       this.log('adding capability', id);
       await this.addCapability(id).catch((err: unknown) => this.error(`addCapability ${id}`, err));
     }
+
+    // What the device ended up with, once per pass that changed something. The capability set is
+    // derived from evidence that arrives over time, so "which controls does this unit have, and when
+    // did it get them" is the first question behind every report of a missing row — and answering it
+    // from a log beats asking someone to describe a tile.
+    if (add.length || remove.length) this.log('capabilities now:', this.getCapabilities().join(', '));
 
     // After the adds, so a preference installed on this pass gets its value, and before the listeners,
     // so nothing can be set on one that is still null.
