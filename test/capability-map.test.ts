@@ -723,3 +723,24 @@ test('an unbound capability answers nothing rather than falling back to the payl
 test('a value the device has never reported publishes nothing', () => {
   assert.equal(readValue({ property: 'statusLed' }, () => undefined, {}), undefined);
 });
+
+test('an empty manifest reconciles to nothing, so the caller must not apply it blindly', () => {
+  // The hazard `reconcileCapabilities` guards: `describe()` answers empty `details` while the SDK is
+  // between bindings (a re-login, or `rebindReads` after a report widened the evidence), and taking
+  // that at face value strips a device of every control it had — the live-video preference with them.
+  // This pins the mapping's own answer; lib/device-base.ts is what declines to act on it.
+  assert.deepEqual(capabilitiesFor({ details: [] }).capabilities, []);
+});
+
+test('the live-video preference is installed off either accessor setupVideo tries', () => {
+  // Gated on `rtsp()` (the camera's own publish) or `camera()` (the relay). A camera-codec device
+  // always has `camera`, so every camera gets the control — including one that has reported nothing
+  // yet, which is the case a missing picker would otherwise be blamed on.
+  for (const capability of ['camera', 'rtsp']) {
+    const caps = capabilitiesFor({ details: [{ capability, reads: [], actions: [] }] }, 'camera').capabilities;
+    assert.ok(caps.includes('eufy_live_video'), `a device reporting only ${capability} got no live-video control`);
+  }
+  // And nothing else installs it: a HomeBase has no live picture to choose a source for.
+  const station = capabilitiesFor({ details: [{ capability: 'arming', reads: [], actions: [] }] }, 'station');
+  assert.ok(!station.capabilities.includes('eufy_live_video'));
+});

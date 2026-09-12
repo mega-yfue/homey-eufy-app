@@ -20,5 +20,8 @@
   },
   "light": {
     "no_effect": "없음"
+  },
+  "status": {
+    "preparing": "이 기기를 설정하는 중…"
   }
 }

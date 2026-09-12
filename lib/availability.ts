@@ -32,6 +32,7 @@ const SILENCE_BUDGET_MS: Readonly<Record<string, number>> = {
   mower: 2 * DAY,
   light: 12 * HOUR,
   printer: 7 * DAY,
+  display: 6 * HOUR, // a mains screen that is always on, like a station
 };
 
 /** Fallback for a codec not listed above — deliberately the most forgiving value in the table. */

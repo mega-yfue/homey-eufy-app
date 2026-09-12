@@ -17,6 +17,28 @@ test('every SDK codec is either routed to a tile or explicitly unsupported', () 
   }
 });
 
+test('a codec with no tile says why, in UNSUPPORTED', () => {
+  // The half the totality test above cannot check: it accepts "routed OR unsupported", so a codec
+  // could satisfy it with an empty reason. Every one that routes nowhere has to say what it is.
+  for (const codec of CODECS) {
+    // Same convention as the totality test above: give the device the capability its codec implies,
+    // so a bare `camera` probe is not counted as unroutable when it is only unidentified.
+    const caps = codec === 'camera' ? ['camera'] : [];
+    if (tileFor({ codec, capabilities: caps }, dev(caps)) !== null) continue;
+    const reason = UNSUPPORTED[codec];
+    assert.ok(reason && reason.trim().length > 10, `codec "${codec}" is unsupported without a reason`);
+  }
+});
+
+test('the Smart Display is a codec this app knows about and does not offer', () => {
+  // The regression: the SDK added `display` (T87A0), CODECS did not, and the device fell out of every
+  // pairing list with nothing recording the decision. The type-level check in lib/routing.ts catches
+  // the list going stale; this catches the decision going missing.
+  assert.ok(CODECS.includes('display'), 'the SDK reports a `display` codec');
+  assert.equal(tileFor({ codec: 'display', capabilities: ['info'] }, dev(['info'])), null);
+  assert.ok(UNSUPPORTED.display, 'a display routes nowhere and must say why');
+});
+
 test('every tile the table can produce has a driver on disk', () => {
   const onDisk = new Set(readdirSync('drivers', { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name));
   for (const tile of TILES) assert.ok(onDisk.has(tile), `tile "${tile}" has no drivers/${tile}`);

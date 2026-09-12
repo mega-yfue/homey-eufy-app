@@ -164,6 +164,23 @@ export class Session {
     return this.eufy;
   }
 
+  /**
+   * Who this app is signed in as, WITHOUT the password.
+   *
+   * Beside {@link credentials} rather than folded into it, because the two have different blast
+   * radii: `credentials()` hands out the password, so it exists for the sign-in path alone, while
+   * this is what the rest of the app may show a user. A device puts it on its settings page — see
+   * `publishIdentity` in lib/device-base.ts — and every account-scoped oddity (a device that
+   * disappeared, a second household, a shared home) is answered by knowing which account a device
+   * came from.
+   *
+   * `undefined` when the app has never been configured, the same as `credentials()`.
+   */
+  account(): { email: string; country: string } | undefined {
+    const creds = this.credentials();
+    return creds && { email: creds.email, country: creds.country };
+  }
+
   /** Credentials as stored, or `undefined` when the app has never been configured. */
   credentials(): Credentials | undefined {
     const email = this.homey.settings.get(SETTINGS.email);

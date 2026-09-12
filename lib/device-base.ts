@@ -52,6 +52,32 @@ import type { EufyApp } from '../app.js';
  */
 const OPERATION_TIMEOUT_MS = 20_000;
 
+/**
+ * How long a device is held back while its capability set settles, before it is offered to the user.
+ *
+ * A device's capabilities are reconciled from `describe().details`, and those are EVIDENCE-GATED: the
+ * SDK installs a read only once the device has actually reported the parameter behind it. A unit
+ * whose state arrives over its realtime wire therefore resolves thin and fills in over the following
+ * seconds — which, without this, the user watches happen: the tile appears, then rows arrive one pass
+ * at a time and the layout jumps under whatever they were reaching for.
+ *
+ * So `connect()` holds the device unavailable until the set stops moving. The bound is generous
+ * enough to cover a realtime report that lands just after the bind and short enough that a device
+ * which is genuinely bare — a Smart Display, a camera with nothing installed — is not held back for
+ * long over a set that was never going to grow.
+ */
+const SETTLE_TIMEOUT_MS = 8_000;
+
+/**
+ * How long the capability set must stay unchanged to count as settled.
+ *
+ * One quiet pass is the signal, not a fixed wait: a device that is already complete — every one that
+ * has been paired a while — costs exactly this much and is then available, while one still filling in
+ * keeps looping until it stops. Short enough to read as "a moment", long enough that two reports
+ * arriving back to back do not each count as a settled set.
+ */
+const SETTLE_QUIET_MS = 750;
+
 export class EufyDeviceBase extends Homey.Device {
   sn!: string;
   /** Homey capability id → where its value comes from. */
@@ -109,6 +135,12 @@ export class EufyDeviceBase extends Homey.Device {
     this.sn = (this.getData() as { sn: string }).sn;
     this.bindings = new Map();
 
+    // Unavailable until `connect()` says otherwise. Homey starts a device available, so without this
+    // a freshly paired unit is offered the instant it is added — capabilities still arriving, values
+    // still null — and the first thing its owner sees is a tile rearranging itself. See
+    // {@link settleCapabilities}.
+    await this.setUnavailable(this.homey.__('status.preparing')).catch((err: unknown) => this.error(err));
+
     this.eufyApp.registry.register(this.sn, this);
     await this.connect();
   }
@@ -121,14 +153,35 @@ export class EufyDeviceBase extends Homey.Device {
    * behind most of the odd behaviour here — which HomeBase a camera is attached to, and therefore
    * whether it can serve RTSP at all.
    *
+   * The account answers the other half. This app holds ONE cloud session for the whole install
+   * (`app.ts`), so every device here came from whichever account is signed in — and when that is not
+   * the one someone expected, the symptom is a device that vanished, appeared twice, or will not
+   * respond, none of which says "wrong account" on its face. It is a LABEL row: the sign-in lives in
+   * the pair and repair flows, and a second place to edit it would be a second source of truth for
+   * the one credential the whole app runs on.
+   *
+   * The password is never read, let alone written here — `session.account()` exists so this path
+   * cannot reach one. The country rides along because it is not cosmetic: eufy serves an account from
+   * a regional server, so it is half of what identifies the session.
+   *
    * Written only when it changes: `connect()` runs on every re-login and every reconnect, and a
-   * settings write per pass is churn for a value that moves once in a device's life.
+   * settings write per pass is churn for a value that moves once in a device's life. A row a driver
+   * does not declare is skipped rather than written blind — `setSettings` on an undeclared key is an
+   * error, and the settings schema is per driver.
    */
   private async publishIdentity(): Promise<void> {
     const stationSn = (this.dev as (EufyDevice & { stationSn?: string }) | undefined)?.stationSn;
-    const wanted: Record<string, string> = { deviceSn: this.sn, stationSn: stationSn ?? this.sn };
+    const account = this.eufyApp.session?.account();
+    const wanted: Record<string, string> = {
+      deviceSn: this.sn,
+      stationSn: stationSn ?? this.sn,
+      // Signed out leaves the row alone: the last known account is a better answer than a blank one,
+      // and `connect()` has already returned before this on that path anyway.
+      ...(account ? { linkedAccount: `${account.email} (${account.country})` } : {}),
+    };
+    const present = this.getSettings() as Record<string, unknown>;
     const changed = Object.fromEntries(
-      Object.entries(wanted).filter(([key, value]) => this.getSetting(key) !== value),
+      Object.entries(wanted).filter(([key, value]) => key in present && present[key] !== value),
     );
     if (!Object.keys(changed).length) return;
     await this.setSettings(changed).catch((err: unknown) =>
@@ -159,11 +212,50 @@ export class EufyDeviceBase extends Homey.Device {
 
     await this.publishIdentity();
     await this.reconcileCapabilities();
+    // Everything a person can see is decided before the device is offered to them: the capability set
+    // is given time to stop moving, the detections are reset, and every bound value is published.
+    // `setAvailable` is the last line for that reason.
+    await this.settleCapabilities();
     // After reconcile, so a capability added on this pass is included; before refresh, so nothing
     // reads a detection this app is about to admit it cannot vouch for.
     await this.resetDetections();
     await this.refresh();
     await this.setAvailable().catch((err: unknown) => this.error(err));
+  }
+
+  /**
+   * Hold on until this device's capability set stops changing.
+   *
+   * The set is reconciled from evidence the device has ALREADY reported, so one that is still
+   * reporting grows between passes — and the growth is what the user would otherwise watch. Rather
+   * than guess a fixed delay, this reconciles on a quiet interval and returns on the first pass that
+   * changes nothing, so a device that was complete on arrival costs one interval and one that is
+   * filling in is held exactly as long as it keeps filling.
+   *
+   * An EMPTY set is never settled, which is the case worth spending the whole budget on: a robot
+   * vacuum's data points arrive only over secure MQTT, so it resolves with no reads at all and every
+   * quiet pass agrees with the last one. Waiting out the deadline there is the difference between a
+   * tile that opens complete and one that is blank until the refresh loop comes round.
+   *
+   * Bounded either way, and a timeout is not a failure: whatever has not arrived by then is picked up
+   * by `syncCapabilities` on the next refresh, exactly as it was before.
+   *
+   * The reconcile it calls is single-flighted, so a pass that arrives while one is still installing
+   * joins it rather than starting another — which is what keeps this loop from competing with the
+   * event and refresh traffic that lands on the same device while it is coming up.
+   */
+  private async settleCapabilities(): Promise<void> {
+    const deadline = Date.now() + SETTLE_TIMEOUT_MS;
+    let previous = this.getCapabilities().join();
+    while (Date.now() < deadline) {
+      await new Promise((resolve) => this.homey.setTimeout(resolve, SETTLE_QUIET_MS));
+      await this.reconcileCapabilities();
+      const current = this.getCapabilities().join();
+      const quiet = current === previous;
+      previous = current;
+      if (quiet && current !== '') return;
+    }
+    this.log('capabilities had not settled within the wait; the refresh loop will pick up the rest');
   }
 
   /**
@@ -203,6 +295,25 @@ export class EufyDeviceBase extends Homey.Device {
   private async applyCapabilities(): Promise<void> {
     if (!this.dev) return;
     const manifest = this.dev.describe();
+
+    // A manifest that describes NOTHING is not evidence that the device lost everything.
+    //
+    // `describe()` reads the capability objects the SDK has BOUND, and a device can be between
+    // bindings: the client was just rebuilt by a re-login, or `rebindReads` is replacing the action
+    // map after a report widened the evidence. Taken at face value, an empty `details` reconciles to
+    // an empty capability set and this strips the tile bare — every reading, every control and the
+    // live-video preference with them — and the next pass has to put them all back. That is a device
+    // that empties itself for no reason the user can see, and `syncCapabilities` runs this on every
+    // refresh, so it is not a one-off.
+    //
+    // A device that genuinely has nothing is unaffected: it has nothing to keep. The bindings are left
+    // alone too — they describe what is installed, and half-updating them against a set this refused
+    // to apply would be worse than either.
+    if (!manifest.details.length && this.getCapabilities().length) {
+      this.log('the SDK described no capabilities on this pass; keeping the ones already installed');
+      return;
+    }
+
     const { capabilities, bindings, skipped } = capabilitiesFor(manifest, this.tile);
     this.bindings = bindings;
     this.markUnreflected(manifest);
@@ -222,6 +333,12 @@ export class EufyDeviceBase extends Homey.Device {
       this.log('adding capability', id);
       await this.addCapability(id).catch((err: unknown) => this.error(`addCapability ${id}`, err));
     }
+
+    // What the device ended up with, once per pass that changed something. The capability set is
+    // derived from evidence that arrives over time, so "which controls does this unit have, and when
+    // did it get them" is the first question behind every report of a missing row — and answering it
+    // from a log beats asking someone to describe a tile.
+    if (add.length || remove.length) this.log('capabilities now:', this.getCapabilities().join(', '));
 
     // After the adds, so a preference installed on this pass gets its value, and before the listeners,
     // so nothing can be set on one that is still null.

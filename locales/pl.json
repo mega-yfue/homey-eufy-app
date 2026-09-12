@@ -20,5 +20,8 @@
   },
   "light": {
     "no_effect": "Brak"
+  },
+  "status": {
+    "preparing": "Konfigurowanie tego urządzenia…"
   }
 }

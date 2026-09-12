@@ -68,7 +68,15 @@ driver ships, without waiting on mowers or lights.
 - **Name: "Eufy"**, not "Eufy Security" or "Eufy Clean". The whole point is that it is one app.
 - **Category** is an array; `["security", "appliances"]` covers the range, with `video` a candidate
   given live streaming is a headline feature.
-- **Brand color** carries over from the security app (`#2a6185`) unless a fresh mark is drawn.
+- **Brand color** is `#005d8e` (rgb(0, 93, 142)) — the app's own mark, replacing the `#2a6185`
+  carried over from the security app. It is what Homey tints the app with, and what
+  `tools/gen-assets.ts` draws a category glyph in.
+- **Imagery is the product photography**, not a drawn mark, and `npm run gen:photo` cuts all of it
+  with `tools/artwork.ts` saying what comes from where. The store image is a crop of the range shot
+  (`assets/source/app-banner.png`); the device images are per-model renders from the SDK's device
+  gallery, isolated on transparency and composited onto white. The maintainer holds the rights to
+  both. Every driver has a photograph; the glyph path in `gen-assets.ts` stays as the fallback a
+  tenth driver would land on.
 - The **disclaimer** the SDK carries applies verbatim to the app and belongs in `README.txt`:
   independent and unofficial, not affiliated with, endorsed by, or sponsored by Anker Innovations or
   eufy.

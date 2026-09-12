@@ -9,10 +9,32 @@ const dev = (capabilities = []) => ({ has: (c) => capabilities.includes(c) });
 /** The path `iconFor` returns is relative to the driver's assets folder; this is where it lands. */
 const onDisk = (tile, icon) => `drivers/${tile}/assets${icon}`;
 
-test('every tile resolves an icon, with or without a device to ask', () => {
+test('a device no rule claims gets no icon, so Homey draws the driver’s own', () => {
+  // The third tier is Homey's: a pairing entry with no `icon` is drawn with
+  // `drivers/<tile>/assets/icon.svg`. Every glyph a tile used to carry for "none of the above" was a
+  // copy of exactly that file, so naming one added a file and said nothing.
+  //
+  // `station` is the one tile excluded, and deliberately: its only rule tests for the ABSENCE of
+  // `arming` and `storage`, so a probe reporting nothing satisfies it and is drawn as a chime. That
+  // is the rule's own subject — see lib/device-icon.ts — not a fallback reached by accident.
+  for (const tile of TILES.filter((t) => t !== 'station')) {
+    assert.equal(iconFor(tile, dev()), null, `${tile} with no capabilities`);
+    assert.equal(iconFor(tile, undefined), null, `${tile} with no device`);
+  }
+});
+
+test('every icon a rule does produce is a path Homey can resolve', () => {
   for (const tile of TILES) {
-    assert.match(iconFor(tile, dev()), /^\/icons\/[a-z-]+\.svg$/, `${tile} with no capabilities`);
-    assert.match(iconFor(tile, undefined), /^\/icons\/[a-z-]+\.svg$/, `${tile} with no device`);
+    for (const variant of variantsFor(tile)) {
+      assert.match(`/icons/${variant}.svg`, /^\/icons\/[a-z-]+\.svg$/, `${tile}/${variant}`);
+    }
+  }
+});
+
+test('every tile has a driver icon for the devices no rule claims', () => {
+  for (const tile of TILES) {
+    const path = `drivers/${tile}/assets/icon.svg`;
+    assert.ok(existsSync(path), `${path} is the fallback for the whole tile and is not shipped`);
   }
 });
 
@@ -28,6 +50,11 @@ test('every variant the table can produce exists on disk', () => {
 test('every shipped icon is one the table can produce — no orphans left behind', () => {
   for (const tile of TILES) {
     const named = new Set(variantsFor(tile));
+    // A tile with no rules ships no `icons/` folder at all: its devices are all drawn by the driver.
+    if (!existsSync(`drivers/${tile}/assets/icons`)) {
+      assert.equal(named.size, 0, `${tile} names variants but ships no icons folder`);
+      continue;
+    }
     for (const file of readdirSync(`drivers/${tile}/assets/icons`)) {
       const variant = file.replace(/\.svg$/, '');
       assert.ok(named.has(variant), `drivers/${tile}/assets/icons/${file} is shipped but unreachable`);
@@ -51,11 +78,9 @@ test('a rule only tests a capability its own tile can report', () => {
   // app's statement of what a tile's devices can report at all.
   for (const tile of TILES) {
     const reportable = TILE_CAPABILITIES[tile];
-    const variants = variantsFor(tile);
-    for (const variant of variants) {
+    for (const variant of variantsFor(tile)) {
       const reachable = reportable.some((c) => iconFor(tile, dev([c])) === `/icons/${variant}.svg`);
-      const isFallback = variant === variants[variants.length - 1];
-      assert.ok(reachable || isFallback, `${tile}/${variant} cannot be reached by any capability the tile reports`);
+      assert.ok(reachable, `${tile}/${variant} cannot be reached by any capability the tile reports`);
     }
   }
 });
@@ -66,8 +91,8 @@ test('a sensor is drawn as what it senses', () => {
   assert.equal(iconFor('sensor', dev(['co'])), '/icons/co.svg');
   assert.equal(iconFor('sensor', dev(['contact'])), '/icons/contact.svg');
   assert.equal(iconFor('sensor', dev(['motion'])), '/icons/motion.svg');
-  // Neither of the five: a sensor reporting only its battery still gets a glyph.
-  assert.equal(iconFor('sensor', dev(['battery'])), '/icons/sensor.svg');
+  // Neither of the five: a sensor reporting only its battery is drawn with the sensor driver's icon.
+  assert.equal(iconFor('sensor', dev(['battery'])), null);
 });
 
 test('a combined smoke and CO alarm is drawn as a smoke alarm', () => {
@@ -78,27 +103,30 @@ test('a camera is drawn by its shape, and the moving head wins over the lamp', (
   assert.equal(iconFor('camera', dev(['camera', 'ptz', 'light', 'battery'])), '/icons/pan-tilt.svg');
   assert.equal(iconFor('camera', dev(['camera', 'light', 'battery'])), '/icons/spotlight.svg');
   assert.equal(iconFor('camera', dev(['camera', 'battery'])), '/icons/battery.svg');
-  assert.equal(iconFor('camera', dev(['camera', 'video'])), '/icons/wired.svg');
+  // A mains camera is the shape the camera driver already draws, so it carries no icon of its own.
+  assert.equal(iconFor('camera', dev(['camera', 'video'])), null);
 });
 
 test('a doorbell is drawn by how it is powered', () => {
   assert.equal(iconFor('doorbell', dev(['doorbell', 'battery'])), '/icons/battery.svg');
-  assert.equal(iconFor('doorbell', dev(['doorbell'])), '/icons/wired.svg');
+  assert.equal(iconFor('doorbell', dev(['doorbell'])), null);
 });
 
 test('a station that arms is a hub; one that does nothing but chime is a chime', () => {
-  assert.equal(iconFor('station', dev(['arming', 'storage'])), '/icons/hub.svg');
+  // The hub IS the station driver's own icon, so a HomeBase carries none of its own.
+  assert.equal(iconFor('station', dev(['arming', 'storage'])), null);
   // A HomeBase that has not reported arming yet must not be demoted to a chime by omission.
-  assert.equal(iconFor('station', dev(['storage'])), '/icons/hub.svg');
+  assert.equal(iconFor('station', dev(['storage'])), null);
   assert.equal(iconFor('station', dev(['siren'])), '/icons/chime.svg');
 });
 
 test('a vacuum with a dock is drawn with its dock', () => {
   assert.equal(iconFor('vacuum', dev(['vacuum_clean', 'vacuum_dock'])), '/icons/dock.svg');
-  assert.equal(iconFor('vacuum', dev(['vacuum_clean'])), '/icons/robot.svg');
+  assert.equal(iconFor('vacuum', dev(['vacuum_clean'])), null);
 });
 
 test('the path a pair entry carries resolves to a file Homey can read', () => {
   const icon = iconFor('sensor', dev(['leak']));
+  assert.ok(icon);
   assert.ok(existsSync(onDisk('sensor', icon)), `${onDisk('sensor', icon)} does not exist`);
 });
