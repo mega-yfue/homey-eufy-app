@@ -25,7 +25,7 @@
     <p class="homey-text-small" id="error" style="display:none;color:#c0392b"></p>
   </div>
 
-  <button class="homey-button-primary-full" id="submit" type="button">Continue</button>
+  <button class="homey-button-primary-full" id="submit" type="button" disabled>Continue</button>
 </div>
 
 <script type="text/javascript">
@@ -46,10 +46,17 @@
 
   async function submit() {
     const button = document.getElementById('submit');
+    const code = document.getElementById('country').value;
+    // The placeholder carries no code. Nothing here may guess one: a country picked by accident sends
+    // the sign-in to the wrong regional server, where the account does not exist and the cloud answers
+    // "Email address or password incorrect" — which sends the user off checking a password that was
+    // always right.
+    if (!code) return fail('Pick the country your eufy account is registered in first.');
+
     button.disabled = true;
     fail('');
     try {
-      await Homey.emit('country', document.getElementById('country').value);
+      await Homey.emit('country', code);
       await Homey.showView('login_credentials');
     } catch (err) {
       button.disabled = false;
@@ -58,9 +65,38 @@
   }
 
   document.getElementById('submit').addEventListener('click', submit);
+  document.getElementById('country').addEventListener('change', function () {
+    document.getElementById('submit').disabled = !this.value;
+    fail('');
+  });
+
+  /**
+   * A placeholder with no value, selected and unselectable.
+   *
+   * Without one the browser shows the FIRST option of a sorted list — Afghanistan — and a person who
+   * presses Continue without scrolling 136 rows to their own country has silently chosen it. That is
+   * not a cosmetic default: the cloud resolves the account's regional server from this before any
+   * credentials are sent, so the wrong one means the account is looked for on a server it is not on,
+   * and the answer is "Email address or password incorrect" on a password that is perfectly correct.
+   */
+  function placeholder($select) {
+    const option = document.createElement('option');
+    option.value = '';
+    option.textContent = 'Choose a country…';
+    option.disabled = true;
+    option.selected = true;
+    $select.appendChild(option);
+    try {
+      const translated = Homey.__('pair.country_placeholder');
+      if (translated && translated !== 'pair.country_placeholder') option.textContent = translated;
+    } catch (err) {
+      // Keep the literal text.
+    }
+  }
 
   async function fillCountries() {
     const $select = document.getElementById('country');
+    placeholder($select);
     try {
       const result = await Homey.emit('country_options');
       const countries = (result && result.countries) || [];
@@ -69,16 +105,18 @@
         const option = document.createElement('option');
         option.value = country.id;
         option.textContent = country.label;
-        if (country.id === (result && result.selected)) option.selected = true;
+        // Only a country already chosen once — a repair, or a second device — preselects, and only
+        // then may Continue start out enabled. A fresh install has none, and must not be given one.
+        if (country.id === (result && result.selected)) {
+          option.selected = true;
+          document.getElementById('submit').disabled = false;
+        }
         $select.appendChild(option);
       }
     } catch (err) {
-      // Without the list there is nothing to choose from, so offer the SDK's own default rather
-      // than an empty dropdown the user cannot get past.
-      const option = document.createElement('option');
-      option.value = 'US';
-      option.textContent = 'United States';
-      $select.appendChild(option);
+      // The list could not be read. Every country is still a real answer, so the placeholder stays
+      // and Continue stays disabled: there is nothing to pick from, and picking FOR the user is what
+      // this whole view exists to avoid.
       fail(String((err && err.message) || err));
     }
   }

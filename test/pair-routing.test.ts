@@ -120,6 +120,38 @@ test('the country view comes before the credentials view in both flows', () => {
   }
 });
 
+test('the country view never preselects a country', () => {
+  // The failure this pins, and it cost an afternoon of checking a correct password: with nothing
+  // selected the browser shows the FIRST option of a list sorted by name — Afghanistan — and the
+  // Netherlands is 136 rows further down. Pressing Continue without scrolling silently chose
+  // Afghanistan, which resolved the account to the us-pr server, where a European account does not
+  // exist, and the cloud answered "Email address or password incorrect".
+  const html = readFileSync('.homeycompose/drivers/pair/country/index.html', 'utf8');
+  // A placeholder with no value, selected, and unselectable.
+  assert.match(html, /option\.value = ''/, 'no empty-valued placeholder');
+  assert.match(html, /option\.disabled = true/, 'the placeholder can be chosen');
+  // Continue starts disabled and the submit refuses an empty code, so neither the button nor the
+  // handler can act on a country nobody picked.
+  assert.match(html, /id="submit"[^>]*\bdisabled\b/, 'Continue does not start disabled');
+  assert.match(html, /if \(!code\) return fail/, 'submit does not refuse an unpicked country');
+  // And the app must not fill one in either: `selected` is whatever was chosen before, or null.
+  const driver = readFileSync('lib/driver-base.ts', 'utf8');
+  assert.ok(
+    driver.includes("selected: this.homey.settings.get('country') ?? null"),
+    'the country handler invents a default',
+  );
+});
+
+test('a rejected sign-in names the country, not just the password', () => {
+  // The cloud words a wrong-server lookup and a wrong password identically, so its own message sends
+  // the user to check the one thing that was never wrong.
+  const driver = readFileSync('lib/driver-base.ts', 'utf8');
+  assert.ok(driver.includes("this.homey.__('error.check_country')"), 'the sign-in failure carries no country hint');
+  const en = JSON.parse(readFileSync('locales/en.json', 'utf8'));
+  assert.ok(en.error.check_country, 'error.check_country is not defined');
+  assert.ok(en.pair.country_placeholder, 'pair.country_placeholder is not defined');
+});
+
 test('the custom views render readable text even if no translation resolves', () => {
   // The bug this replaces: a view whose every string came from data-i18n rendered blank when the
   // lookups did not resolve, leaving only Homey's own Continue button.

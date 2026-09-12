@@ -290,6 +290,12 @@ export class EufyDriverBase extends Homey.Driver {
      * outcome for a bad password. Returning `true` navigates to `loading`, which is also correct for
      * a captcha or 2FA challenge — those are progress, not failure.
      *
+     * A rejected credential carries the country with it, because the cloud's own wording for the two
+     * is identical and actively misleading. The account's regional server is resolved from the
+     * country BEFORE the password is sent, so an account looked for on the wrong server is answered
+     * "Email address or password incorrect" — on a password that is right. Someone reading only the
+     * vendor's message checks the password, which is the one thing that was never wrong.
+     *
      * The country was chosen on the previous view and is read from settings by the session — the
      * credentials template has no room for a third field, and the choice has to be made before the
      * sign-in rather than alongside it.
@@ -297,7 +303,7 @@ export class EufyDriverBase extends Homey.Driver {
     session.setHandler('login', async ({ username, password }: { username: string; password: string }) => {
       const status = await auth.login({ email: username, password });
       if (status.state === AuthState.Fresh) {
-        throw new Error(status.error || this.homey.__('error.sign_in_failed'));
+        throw new Error([status.error, this.homey.__('error.check_country')].filter(Boolean).join(' '));
       }
       await this.advance(session, 'loading');
       return true;

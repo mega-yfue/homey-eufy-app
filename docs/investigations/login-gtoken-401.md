@@ -9,6 +9,31 @@ account. Defect 1 is identified from the server's own error string and the SDK's
 still wants a capture of the login response to confirm — which the app could not have produced until
 the logging defect below was fixed.
 
+## Correction (2026-09-12): a second, unrelated failure was hiding behind the first
+
+Everything below still stands, but it was not the whole story and not the first thing to fix. With the
+SDK's logger finally connected, the next run failed differently: `26108 Email address or password
+incorrect` on credentials that were correct, with `region: us-pr` for a European account.
+
+That one is **this repo's bug, not the SDK's**. The country picker preselected nothing, so the browser
+showed the first option of a list sorted by name — **Afghanistan** — and the Netherlands is 136 rows
+below it. Pressing Continue without scrolling silently chose Afghanistan, `estimate_domain` answered
+`us-pr`, and a European account does not exist there. The cloud's wording for "no such account on this
+server" and for "wrong password" is identical, which is what made it look like a credential problem.
+
+[02 · Pairing & drivers](../plan/02-pairing-and-drivers.md) predicted this exactly — *"the sign-in
+fails with nothing in the error to explain why"* — and the picker still shipped able to answer the
+question on the user's behalf. Fixed: an unselectable placeholder holds the empty selection, Continue
+starts disabled, the submit refuses an empty code, and a rejected sign-in now names the country beside
+the vendor's message.
+
+**The defects below are not refuted, but they are no longer known to be reachable.** They were
+diagnosed from a log where the sign-in DID succeed and then failed on its first authenticated call;
+that account may have been on `us-pr` legitimately, or the country may have been right that time. Both
+defects are real reads of the code either way — defect 2 still reproduces with no account at all — but
+whether the gtoken 401 is what a correctly-routed login hits is now unconfirmed. Re-check it once a
+sign-in gets past the country.
+
 ## What happens
 
 A sign-in succeeds, and three seconds later the first authenticated call fails. The SDK reads that

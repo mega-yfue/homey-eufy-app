@@ -6,14 +6,16 @@
     "captcha_title": "Obraz weryfikacyjny",
     "captcha_intro": "eufy prosi o obraz weryfikacyjny. Wpisz widoczne znaki.",
     "captcha_label": "Znaki",
-    "submit": "Dalej"
+    "submit": "Dalej",
+    "country_placeholder": "Wybierz kraj…"
   },
   "error": {
     "not_signed_in": "Brak logowania do eufy. Napraw to urządzenie, aby zalogować się ponownie.",
     "sign_in_failed": "Nie udało się zalogować do eufy. Sprawdź adres e-mail, hasło i czy kraj zgadza się z kontem.",
     "unreachable": "Nie można połączyć się z tym urządzeniem.",
     "action_unavailable": "To urządzenie nie obsługuje tej akcji.",
-    "device_timeout": "Urządzenie nie odpowiedziało na czas."
+    "device_timeout": "Urządzenie nie odpowiedziało na czas.",
+    "check_country": "Jeśli adres e-mail i hasło na pewno są poprawne, wróć i sprawdź kraj: konto jest wyszukiwane na serwerze regionalnym wybranym na jego podstawie, a niewłaściwy daje dokładnie ten komunikat."
   },
   "light": {
     "no_effect": "Brak"
