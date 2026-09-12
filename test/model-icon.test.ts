@@ -85,3 +85,52 @@ test('a staging directory that cannot be written answers null rather than throwi
 test('the default staging directory is the one place an app may write', () => {
   assert.ok(STAGED_DIR.startsWith('/userdata/'), 'a Homey app can only write under /userdata');
 });
+
+/**
+ * A synthetic serial: a real model code plus a zeroed unit suffix of the right shape and length.
+ * Never a real one — a device's serial is PII, and the P2P id derived from it is key material.
+ */
+const serialOf = (model) => `${model}N00000000AA`;
+
+test('a serial resolves to the artwork of the model it starts with', () => {
+  // The SDK hands `model` the cloud's `device_model` verbatim, and for some units that is the whole
+  // serial rather than the T-code the manifest documents.
+  assert.ok(hasModelIcon('T8113'), 'T8113 has no artwork — pick another model for this test');
+  assert.ok(hasModelIcon(serialOf('T8113')));
+  const dir = into();
+  try {
+    assert.equal(stageModelIcon(serialOf('T8113'), dir), stageModelIcon('T8113', dir));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('the staged file is named for the drawing, so no serial is ever written to disk', () => {
+  const dir = into();
+  try {
+    const path = stageModelIcon(serialOf('T8113'), dir);
+    assert.equal(path, join(dir, 'T8113.svg'));
+    assert.deepEqual(readdirSync(dir), ['T8113.svg']);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('an exact model code never resolves to a shorter code it happens to start with', () => {
+  // Exact match runs before any prefix match, so this holds however the tree grows.
+  for (const model of modelsWithIcons()) {
+    const dir = into();
+    try {
+      assert.equal(stageModelIcon(model, dir), join(dir, `${model}.svg`), `${model} resolved elsewhere`);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  }
+});
+
+test('only a serial-shaped identifier is matched by its prefix', () => {
+  // A short tail is a model code this app does not ship, not a unit of one it does.
+  assert.equal(hasModelIcon('T8113N'), false);
+  assert.equal(hasModelIcon('T8113-XL'), false, 'punctuation means a model code, not a serial');
+  assert.equal(hasModelIcon('T'), false);
+});

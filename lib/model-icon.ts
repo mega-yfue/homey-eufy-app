@@ -16,6 +16,17 @@
  * The artwork is line art at arbitrary viewBoxes rather than glyphs on the 64 grid, because Homey
  * renders a device icon as a single-colour mask: what survives is the outline. One measured
  * exception — `T8030` is drawn as filled panels and flattens to a solid silhouette.
+ *
+ * **The identifier this is asked about is not always a model code.** `DeviceManifest.model` is
+ * documented as the T-code, but the SDK assigns the cloud's `device_model` field verbatim, and for
+ * some units that field carries the whole 16-character serial (`T8113` followed by the unit's own
+ * suffix). So the lookup resolves a serial to the model it starts with — see {@link artworkFor}.
+ *
+ * That is compensating for a defect rather than owning a device fact, and it is deliberately the only
+ * thing here that does so. The defect is the SDK's and is still open: the same passthrough means the
+ * unit misses its `MODEL_REGISTRY` row, falls through `codecFromModel` to the classifier's default,
+ * and shows its serial as its `modelName`. None of those can be fixed from this repo, and this
+ * function must go when the SDK stops handing out serials.
  */
 
 import { copyFileSync, existsSync, mkdirSync, readdirSync, statSync } from 'node:fs';
@@ -55,9 +66,42 @@ const ARTWORK: ReadonlyMap<string, string> = (() => {
   return out;
 })();
 
+/**
+ * How much of an identifier past the model code makes it a serial rather than a longer model code.
+ *
+ * A eufy serial is sixteen characters, of which the model code is four or five, so a real serial
+ * always leaves a long tail. Requiring one keeps `T8B0` from claiming a model code that merely starts
+ * the same way, while still resolving a serial to the product it names.
+ */
+const SERIAL_TAIL = 6;
+
+/** A serial carries no punctuation, which is what separates it from a model code like `T8142-Z`. */
+const SERIAL = /^[A-Z0-9]+$/;
+
+/**
+ * The file that draws an identifier, which may be a model code or a serial beginning with one.
+ *
+ * Exact match first, so a model code always resolves to its own artwork and never to a shorter code's.
+ * Only then the longest artwork key the identifier starts with — longest, because `T8L00` and a
+ * hypothetical `T8L0` must not race, and the more specific answer is the right one.
+ */
+function artworkFor(identifier: string): string | undefined {
+  const exact = ARTWORK.get(identifier);
+  if (exact) return exact;
+  if (!SERIAL.test(identifier)) return undefined;
+
+  let best: string | undefined;
+  for (const key of ARTWORK.keys()) {
+    if (!identifier.startsWith(key)) continue;
+    if (identifier.length - key.length < SERIAL_TAIL) continue;
+    if (!best || key.length > best.length) best = key;
+  }
+  return best === undefined ? undefined : ARTWORK.get(best);
+}
+
 /** Whether this app ships artwork for a model. `null`, blank and unknown models all answer `false`. */
 export function hasModelIcon(model: string | null | undefined): boolean {
-  return ARTWORK.has((model ?? '').trim().toUpperCase());
+  return artworkFor((model ?? '').trim().toUpperCase()) !== undefined;
 }
 
 /** Every model this app draws individually — exported so a spec can check the tree against itself. */
@@ -70,15 +114,16 @@ export function modelsWithIcons(): readonly string[] {
  *
  * Copied on first use rather than at startup, so an install only stages the models it actually owns.
  *
- * @param model `describe().model`
+ * @param model `describe().model` — a T-code, or a serial that starts with one
  * @param into the staging directory; overridable so a spec need not write to `/userdata`
  * @returns the icon path, or `null` when there is no artwork for the model or the copy failed
  */
 export function stageModelIcon(model: string | null | undefined, into: string = STAGED_DIR): string | null {
-  const key = (model ?? '').trim().toUpperCase();
-  const file = ARTWORK.get(key);
+  const file = artworkFor((model ?? '').trim().toUpperCase());
   if (!file) return null;
-  return stage(join(BUNDLED, file), join(into, `${key}.svg`), into);
+  // Named for the FILE, not for what was asked about: every unit of a model shares one drawing, so
+  // staging per serial would copy the same bytes once per device.
+  return stage(join(BUNDLED, file), join(into, file), into);
 }
 
 /**

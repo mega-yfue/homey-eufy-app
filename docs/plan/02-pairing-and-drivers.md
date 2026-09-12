@@ -246,6 +246,21 @@ name carries the tile because the variant names collide on purpose — a camera'
 doorbell's are different drawings of different products. A tenth copy of all twenty files would have
 needed a generator and a CI check to stay honest; this needed neither.
 
+**The identifier is not always a model code, and that is an SDK defect this repo works around.**
+`DeviceManifest.model` is documented as the T-code, but the SDK assigns the cloud's `device_model`
+field verbatim (`adoptIdentity`), and for some units that field carries the whole sixteen-character
+serial — the T-code followed by the unit's own suffix. So the lookup resolves a serial to the longest
+model code it starts with, requiring a long tail so a model code is never mistaken for a longer one's
+prefix, and stages the file under the DRAWING's name so no serial is written to disk.
+
+That is the one place in this repo that compensates for a device fact rather than trusting it, and it
+goes when the SDK stops handing out serials. **The SDK defect is still open and the icon is the least
+of it**: the same passthrough means such a unit misses its `MODEL_REGISTRY` row, falls through
+`codecFromModel` to the classifier's `camera` default, and shows its serial where its product name
+should be. The SDK's own `inferName` cannot be the fix as it stands — measured against the codes this
+app ships artwork for, it returns nothing for `T8L00`, `T81A0`, `T8W11C` and `T8B0`, and truncates
+`T8142-Z` to `T8142`.
+
 Two things about this artwork are worth knowing before adding more:
 
 - **Homey renders a device icon as a single-colour mask** — everything not transparent becomes one
