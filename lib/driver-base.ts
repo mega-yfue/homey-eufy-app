@@ -231,7 +231,7 @@ export class EufyDriverBase extends Homey.Driver {
       this.homey.flow
         .getActionCard(cardId)
         .registerArgumentAutocompleteListener(argName, async (query: string) =>
-          this.eufyApp.lightEffectChoices(String(query ?? '')),
+          this.eufyApp.lightSceneChoices(String(query ?? '')),
         );
     } catch (err) {
       this.error(`no flow card "${cardId}" for autocomplete — run \`npm run gen:flow\``, err);

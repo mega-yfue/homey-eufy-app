@@ -15,9 +15,10 @@
     "unreachable": "Denne enhed kunne ikke nås.",
     "action_unavailable": "Denne enhed understøtter ikke den handling.",
     "device_timeout": "Enheden svarede ikke i tide.",
-    "check_country": "Hvis e-mailadressen og adgangskoden helt sikkert er rigtige, så gå tilbage og tjek landet: kontoen søges på en regional server valgt ud fra det, og det forkerte giver netop denne besked."
+    "check_country": "Hvis e-mailadressen og adgangskoden helt sikkert er rigtige, så gå tilbage og tjek landet: kontoen søges på en regional server valgt ud fra det, og det forkerte giver netop denne besked.",
+    "no_scene_write": "Det er ikke muligt at slå en scene fra. Vælg en anden scene, eller sluk lyset."
   },
   "light": {
-    "no_effect": "Ingen"
+    "no_scene": "Ingen"
   }
 }

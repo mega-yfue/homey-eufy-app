@@ -15,9 +15,10 @@
     "unreachable": "Enheten kunde inte nås.",
     "action_unavailable": "Den här enheten stöder inte den åtgärden.",
     "device_timeout": "Enheten svarade inte i tid.",
-    "check_country": "Om e-postadressen och lösenordet definitivt är rätt, gå tillbaka och kontrollera landet: kontot söks på en regional server som väljs utifrån det, och fel land ger precis detta meddelande."
+    "check_country": "Om e-postadressen och lösenordet definitivt är rätt, gå tillbaka och kontrollera landet: kontot söks på en regional server som väljs utifrån det, och fel land ger precis detta meddelande.",
+    "no_scene_write": "Att stänga av en scen stöds inte. Välj en annan scen, eller släck lampan."
   },
   "light": {
-    "no_effect": "Ingen"
+    "no_scene": "Ingen"
   }
 }

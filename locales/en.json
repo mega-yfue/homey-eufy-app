@@ -15,9 +15,10 @@
     "unreachable": "This device could not be reached.",
     "action_unavailable": "This device does not support that action.",
     "device_timeout": "The device did not respond in time.",
-    "check_country": "If the e-mail address and password are definitely right, go back and check the country: the account is looked up on a regional server chosen from it, and the wrong one gives this same message."
+    "check_country": "If the e-mail address and password are definitely right, go back and check the country: the account is looked up on a regional server chosen from it, and the wrong one gives this same message.",
+    "no_scene_write": "Turning a scene off is not supported. Pick another scene, or switch the light off."
   },
   "light": {
-    "no_effect": "None"
+    "no_scene": "None"
   }
 }

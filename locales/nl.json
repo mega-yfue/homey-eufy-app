@@ -15,9 +15,10 @@
     "unreachable": "Dit apparaat is niet bereikbaar.",
     "action_unavailable": "Dit apparaat ondersteunt die actie niet.",
     "device_timeout": "Het apparaat reageerde niet op tijd.",
-    "check_country": "Kloppen het e-mailadres en wachtwoord zeker? Ga dan terug en controleer het land: het account wordt gezocht op een regionale server die daaruit volgt, en de verkeerde geeft precies deze melding."
+    "check_country": "Kloppen het e-mailadres en wachtwoord zeker? Ga dan terug en controleer het land: het account wordt gezocht op een regionale server die daaruit volgt, en de verkeerde geeft precies deze melding.",
+    "no_scene_write": "Een scène uitzetten wordt niet ondersteund. Kies een andere scène of zet het licht uit."
   },
   "light": {
-    "no_effect": "Geen"
+    "no_scene": "Geen"
   }
 }

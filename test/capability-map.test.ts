@@ -8,7 +8,10 @@ import {
   hasWriteRoute,
   isOfferedOnTile,
   isTileHidden,
+  CATALOG_SEED,
   LOOKUPS,
+  LOOKUP_SHAPE,
+  NO_CATALOG_ENTRY,
   LOW_BATTERY_PERCENT,
   readValue,
   resolveRead,
@@ -596,32 +599,54 @@ test('a labelled number binds as an enum, with the coercion Homey needs on both 
   assert.equal(r.write?.('2'), 2);
 });
 
-// ── one light-effect readout, shown by name ──
+// ── one scene picker, over the runtime catalog ──
 
-test('the light keeps one effect readout, resolved from the catalog rather than shown as an id', () => {
+/** The light's two scene reads, as `describe().details` reports them. */
+const sceneReads = [
+  { accessor: 'effectId', property: 'lightEffectId', type: 'number', writable: false },
+  { accessor: 'cloudEffectId', property: 'lightCloudEffectId', type: 'number', writable: false },
+];
+
+const sceneDetail = (actions: { name: string }[]) => ({
+  details: [{ capability: 'smart_light', accessor: 'smartLight', reads: sceneReads, actions }],
+});
+
+test('the light keeps one scene control, a picker over the runtime catalog', () => {
   // The selected id is withheld; the RUNNING one is kept, because the SDK says that is the read that
-  // answers whether an effect is playing.
-  assert.ok(WITHHELD.has('smart_light.lightEffectId'), 'the selected-effect id is withheld');
-  assert.equal(LOOKUPS['smart_light.lightCloudEffectId'], 'lightEffect');
+  // answers whether a scene is playing.
+  assert.ok(WITHHELD.has('smart_light.lightEffectId'), 'the selected-scene id is withheld');
+  assert.deepEqual(LOOKUPS['smart_light.lightCloudEffectId'], { catalog: 'lightEffect', select: 'setEffect' });
 
-  const { capabilities, bindings } = capabilitiesFor({
-    details: [
-      {
-        capability: 'smart_light',
-        accessor: 'smartLight',
-        reads: [
-          { accessor: 'effectId', property: 'lightEffectId', type: 'number', writable: false },
-          { accessor: 'cloudEffectId', property: 'lightCloudEffectId', type: 'number', writable: false },
-        ],
-        actions: [],
-      },
-    ],
-  }, 'light');
-  assert.ok(!capabilities.includes('eufy_smart_light_lighteffectid'), 'only one effect readout');
+  const { capabilities, bindings } = capabilitiesFor(sceneDetail([{ name: 'setEffect' }]), 'light');
+  assert.ok(!capabilities.includes('eufy_smart_light_lighteffectid'), 'only one scene control');
   assert.ok(capabilities.includes('eufy_smart_light_lightcloudeffectid'));
   const binding = bindings.get('eufy_smart_light_lightcloudeffectid');
-  assert.equal(binding?.lookup, 'lightEffect', 'the id is resolved to a name at publish time');
-  assert.equal(binding?.writable, false, 'a resolved name is a display; setEffect is the write');
+  assert.equal(binding?.lookup, 'lightEffect', 'the domain comes from the runtime catalog');
+  assert.equal(binding?.select, 'setEffect', 'the picker writes through the SDK selector');
+  assert.equal(binding?.writable, true, 'the picker is a control, not a readout');
+});
+
+test('a light that installed no selector keeps the picker, and the write is what refuses', () => {
+  // Writable like a command capability: the app accepts the write so the REFUSAL can name a reason,
+  // rather than the control silently going read-only. `select` absent is what `select()` refuses on.
+  const { bindings } = capabilitiesFor(sceneDetail([]), 'light');
+  const binding = bindings.get('eufy_smart_light_lightcloudeffectid');
+  assert.equal(binding?.lookup, 'lightEffect');
+  assert.equal(binding?.select, undefined, 'no selector was installed on this unit');
+  assert.equal(binding?.writable, true, 'the write reports what the device cannot do');
+});
+
+test('the scene capability ships a seeded domain, because the real one is per account', () => {
+  // Homey renders an enum from its `values` and the generator refuses an empty domain, so the
+  // definition carries the one id that is always meaningful: `0`, which the light reports when no
+  // scene is playing. The device widens it — see `syncCatalogOptions`.
+  assert.equal(LOOKUP_SHAPE.type, 'enum');
+  assert.equal(LOOKUP_SHAPE.uiComponent, 'picker');
+  assert.equal(LOOKUP_SHAPE.insights, false, 'a scene selection is not a reading');
+  assert.deepEqual(
+    CATALOG_SEED.map((v) => v.id),
+    [NO_CATALOG_ENTRY],
+  );
 });
 
 test('the effect catalog the lookup reads from is the one the SDK publishes', () => {

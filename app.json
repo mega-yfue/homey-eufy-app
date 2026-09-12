@@ -10572,10 +10572,10 @@
       {
         "id": "eufy_device_set_effect",
         "title": {
-          "en": "Play a light effect"
+          "en": "Play a scene"
         },
         "titleFormatted": {
-          "en": "Play light effect [[effect]]"
+          "en": "Play scene [[effect]]"
         },
         "args": [
           {
@@ -10587,7 +10587,7 @@
             "name": "effect",
             "type": "autocomplete",
             "title": {
-              "en": "Effect"
+              "en": "Scene"
             }
           }
         ]
@@ -12174,10 +12174,10 @@
       {
         "id": "eufy_light_set_effect",
         "title": {
-          "en": "Play a light effect"
+          "en": "Play a scene"
         },
         "titleFormatted": {
-          "en": "Play light effect [[effect]]"
+          "en": "Play scene [[effect]]"
         },
         "args": [
           {
@@ -12189,7 +12189,7 @@
             "name": "effect",
             "type": "autocomplete",
             "title": {
-              "en": "Effect"
+              "en": "Scene"
             }
           }
         ]
@@ -15740,14 +15740,22 @@
       ]
     },
     "eufy_smart_light_lightcloudeffectid": {
-      "type": "string",
+      "type": "enum",
       "title": {
-        "en": "Light effect"
+        "en": "Scene"
       },
       "getable": true,
-      "setable": false,
-      "uiComponent": "sensor",
-      "insights": false
+      "setable": true,
+      "uiComponent": "picker",
+      "insights": false,
+      "values": [
+        {
+          "id": "0",
+          "title": {
+            "en": "None"
+          }
+        }
+      ]
     },
     "eufy_smart_light_lightcolorgradient": {
       "type": "boolean",

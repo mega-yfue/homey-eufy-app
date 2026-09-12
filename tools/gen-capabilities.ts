@@ -39,6 +39,7 @@ interface CapabilityDefinition {
 import { DETECTION_CAPABILITIES } from '../lib/detection.js';
 import { PREFERENCE_CAPABILITIES } from '../lib/preferences.js';
 import {
+  CATALOG_SEED,
   LOOKUPS,
   LOOKUP_SHAPE,
   STANDARD,
@@ -83,7 +84,11 @@ function definitionFor(capability: string, spec: PropertySpec): CapabilityDefini
     type: shape.type,
     title: { en: titleOf(spec.name) },
     getable: true,
-    setable: writable && !lookup,
+    // A runtime-catalog read is setable when its SELECTING VERB exists, which is a per-device fact the
+    // static definition cannot see — so the definition is setable and the BINDING decides, exactly as
+    // it does for a command capability. A device that did not install the verb gets no write listener,
+    // so the picker is read-only there.
+    setable: lookup ? true : writable,
     // A tile-hidden toggle keeps its capability but shows no button: the control it stands for is a
     // setting, reached from a Flow card rather than the tile. `null` is Homey's "no UI component".
     uiComponent: isTileHidden(capability, spec.name) ? null : shape.uiComponent,
@@ -97,10 +102,14 @@ function definitionFor(capability: string, spec: PropertySpec): CapabilityDefini
   if (units) def.units = units;
   if (shape.type === 'number') Object.assign(def, rangeOf(spec));
   if (shape.type === 'enum') {
-    def.values = Object.entries(spec.enumValues ?? {}).map(([value, label]) => ({
-      id: String(value),
-      title: { en: String(label) },
-    }));
+    // A runtime-catalog read has no static domain by construction — it ships the seed and the device
+    // widens it per install. See CATALOG_SEED in lib/capability-map.ts.
+    def.values = lookup
+      ? CATALOG_SEED.map((v) => ({ ...v, title: { ...v.title } }))
+      : Object.entries(spec.enumValues ?? {}).map(([value, label]) => ({
+          id: String(value),
+          title: { en: String(label) },
+        }));
     // An enum with no declared domain cannot be rendered as a picker.
     if (!def.values.length) return null;
   }

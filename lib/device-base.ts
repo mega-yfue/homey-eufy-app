@@ -15,6 +15,8 @@ import {
   type DeviceManifest,
 } from '@mega-yfue/eufy-sdk';
 import {
+  CATALOG_SEED,
+  NO_CATALOG_ENTRY,
   actionArguments,
   capabilitiesFor,
   capabilityDiff,
@@ -290,6 +292,7 @@ export class EufyDeviceBase extends Homey.Device {
       this.writeListeners.add(id);
       this.registerCapabilityListener(id, async (value: unknown) => {
         if (binding.command) return this.command(id, binding, value);
+        if (binding.lookup) return this.select(id, binding, value);
 
         const outgoing = binding.write ? binding.write(value as never) : value;
         // A write-only member has no name in the flat property namespace for `setProperty` to
@@ -441,6 +444,29 @@ export class EufyDeviceBase extends Homey.Device {
   }
 
   /**
+   * Select a runtime-catalog entry — what moving the scene picker lands on.
+   *
+   * The picked value IS the catalog id, passed straight to the SDK verb by {@link runRawArg}; there is
+   * no property to write, which is why this is not a `setProperty` route. Two refusals, both before
+   * anything reaches the wire: a device that did not install the verb says so, and the seed entry says
+   * that stopping a scene is not something the SDK can do — the light reports `0`, but no frame for
+   * writing it has been reversed, so the honest answer is that this value cannot be selected rather
+   * than a command that quietly does nothing.
+   */
+  private async select(id: string, binding: Binding, value: unknown): Promise<void> {
+    if (!binding.select) {
+      this.log(`write ${id} = ${String(value)}: this device installed no ${binding.capability} selector`);
+      throw new Error(this.homey.__('error.action_unavailable'));
+    }
+    if (String(value) === NO_CATALOG_ENTRY) {
+      this.log(`write ${id} = ${String(value)}: clearing a scene has no confirmed wire`);
+      throw new Error(this.homey.__('error.no_scene_write'));
+    }
+    this.log(`write ${id} = ${String(value)} → ${binding.capability}.${binding.select}()`);
+    await this.runRawArg(binding.capability, binding.select, value);
+  }
+
+  /**
    * Pull every bound property's current value and push it into Homey.
    *
    * Also re-checks the capability set, because a device's reads are evidence-gated: they are
@@ -533,18 +559,50 @@ export class EufyDeviceBase extends Homey.Device {
   }
 
   /**
-   * The NAME a looked-up read stands for — see `LOOKUPS` in lib/capability-map.ts.
+   * Install the option domain for a runtime-catalog capability, then answer the id to publish.
    *
-   * The catalog is the one the effect Flow card's autocomplete is filled from, cached on the app, so
-   * this costs nothing per refresh once it has been fetched. Three answers, all of them honest: the
-   * light reports `0` when no effect is playing, an id the catalog does not carry is shown as itself
-   * rather than as nothing, and an id that resolves is shown by name.
+   * See `LOOKUPS` in lib/capability-map.ts. The value is a catalog id and the domain is the catalog,
+   * fetched per account and cached on the app — so this costs nothing per refresh once it has arrived.
+   * The domain has to be installed BEFORE the value: Homey rejects an enum value outside it, and the
+   * only symptom of that is a picker that never fills in.
+   *
+   * `setCapabilityOptions` is documented as expensive, so it runs only when the domain actually
+   * differs from the one already installed — which, with an hour-long catalog cache, is once per
+   * start plus whenever a scene appears or disappears from the account gallery.
    */
   private async lookedUp(binding: Binding, raw: unknown): Promise<string | undefined> {
     if (binding.lookup !== 'lightEffect') return undefined;
     const id = Number(raw);
     if (!Number.isFinite(id)) return undefined;
-    return this.eufyApp.lightEffectName(id);
+    await this.syncCatalogOptions(binding.id, id);
+    return String(id);
+  }
+
+  /**
+   * Widen a runtime-catalog capability's enum domain to the account's gallery.
+   *
+   * Homey renders an enum capability from its `values`, which the manifest can only seed
+   * ({@link CATALOG_SEED}) because the gallery exists only at runtime. `values` is a documented enum
+   * capability option and `setCapabilityOptions` is what sets a device's options, so the domain is
+   * installed here, per device, once the catalog is known.
+   *
+   * A fetch that fails answers the last good list or an empty one, and an empty gallery leaves the
+   * seeded domain alone rather than replacing it with nothing: the reported id still has to be
+   * publishable. Failure is logged and swallowed — a picker that is merely narrow beats a refresh
+   * that stops.
+   */
+  private async syncCatalogOptions(id: string, running: number): Promise<void> {
+    try {
+      const values = await this.eufyApp.lightSceneDomain(running);
+      if (values.length <= CATALOG_SEED.length) return;
+      const current = (this.getCapabilityOptions(id) ?? {}) as { values?: { id?: string }[] };
+      const installed = (current.values ?? []).map((v) => v.id).join('\u0000');
+      if (installed === values.map((v) => v.id).join('\u0000')) return;
+      this.log(`scene domain for ${id}: ${values.length} entries`);
+      await this.setCapabilityOptions(id, { values });
+    } catch (err) {
+      this.error(`could not install the scene domain for ${id}`, err);
+    }
   }
 
   /** Capabilities whose rejection has already been reported — see {@link publish}. */

@@ -15,9 +15,10 @@
     "unreachable": "Dieses Gerät war nicht erreichbar.",
     "action_unavailable": "Dieses Gerät unterstützt diese Aktion nicht.",
     "device_timeout": "Das Gerät hat nicht rechtzeitig geantwortet.",
-    "check_country": "Wenn E-Mail-Adresse und Passwort sicher stimmen, gehen Sie zurück und prüfen Sie das Land: Das Konto wird auf einem daraus gewählten regionalen Server gesucht, und das falsche Land ergibt genau diese Meldung."
+    "check_country": "Wenn E-Mail-Adresse und Passwort sicher stimmen, gehen Sie zurück und prüfen Sie das Land: Das Konto wird auf einem daraus gewählten regionalen Server gesucht, und das falsche Land ergibt genau diese Meldung.",
+    "no_scene_write": "Eine Szene auszuschalten wird nicht unterstützt. Wähle eine andere Szene oder schalte das Licht aus."
   },
   "light": {
-    "no_effect": "Keine"
+    "no_scene": "Keine"
   }
 }
