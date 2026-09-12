@@ -240,14 +240,13 @@ A publication that really was somebody else's (a NAS, the vendor app) is still n
 Live video is a **capability** and not a setting for the reason [03](./03-capabilities-and-flows.md)
 already gives for configuration generally: Homey declares settings statically per driver while this
 app resolves everything per device, so a setting has to be shown to devices that do not have it. It
-was an exception to that rule until the catch-all driver made the cost obvious — a robot vacuum being
-offered a live-video source — and `lib/preferences.ts` is where it went.
+was an exception to that rule until the cost was plain — every camera offered the choice, including
+ones with nothing able to serve it — and `lib/preferences.ts` is where it went.
 
 The **RTSP address** is the one control that could not follow it, and deliberately: it embeds the
 camera's credentials, and `WITHHELD` states it must never become a visible capability, because a tile
 sensor would put a secret on screen and a permanent time-series of it into Insights. A settings label
-is the exception, so it stays a setting — and the catch-all, whose settings are only what every eufy
-device has, does not carry it at all.
+is the exception, so it stays a setting, on the two tiles whose devices can have one.
 
 There is no app-level settings page. It was information-only, and Homey Cloud has none — so the
 identifiers moved onto the devices themselves, where they are per-device anyway.

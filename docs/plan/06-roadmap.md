@@ -115,33 +115,6 @@ always, `debug` only while no session is established, because 42 of its 59 call 
 P2P paths that cannot fire before there is a stream. A level control is still not worth a setting
 nobody will find.
 
-## Phase 8 — One pass through pairing · **done**
-
-Nine category tiles meant nine trips through the pair flow to add a mixed household, and Homey gives
-a pair session no way to add to a driver other than its own. A tenth driver — `device`, "All eufy
-devices" — takes any of them in one list, giving each unit at runtime what a category tile takes from
-its manifest: its Homey class (`setClass()`), its device class (`onMapDeviceClass()`), its
-capabilities and its icon. The category tiles stay, and stay the narrower choice for a household of
-one kind of device.
-
-The one structural cost is the Flow surface: Homey declares a driver's cards at build time, so this
-driver's are the union of all nine tiles' rows. Specs pin it to the union in both directions and prove
-no card id is shipped by two drivers. See [02 · Pairing & drivers](./02-pairing-and-drivers.md#the-catch-all-tile).
-
-Two controls moved off the settings page to make that honest. Homey's settings schema is static per
-driver while capabilities are resolved per device, so `liveVideo` and `detectionClearSeconds` became
-app-owned capabilities (`lib/preferences.ts`) installed from the same evidence that makes each mean
-anything — a vacuum now has neither, rather than having them and ignoring them. `rtspUrl` stayed a
-setting because `WITHHELD` forbids it ever becoming a visible capability (it carries credentials), so
-the catch-all does not offer it at all. The same split `Drenso/cloud.shelly` uses: a generic driver
-whose settings are only what every device has, with everything else a runtime capability.
-
-**Not verified on hardware.** `setClass()` and `onMapDeviceClass()` are both documented Homey APIs and
-neither has been watched on a real pairing. `onMapDeviceClass` is used as a downgrade from the camera
-device class rather than an upgrade to it, so a host that ignored it would leave every device on the
-camera class — whose media paths are each guarded by the device's own evidence — rather than costing
-cameras their media.
-
 ## Blocking, and not in this repo
 
 **Sign-in does not complete against a real account.** A login succeeds, the first authenticated call

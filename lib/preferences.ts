@@ -12,10 +12,11 @@
  * one. Capabilities are reconciled per device from `describe().details`, which is how the rest of
  * this app already decides what a unit exposes.
  *
- * That difference is the whole reason these moved. As driver settings they were bearable on the nine
- * category tiles and wrong on the catch-all, where a robot vacuum showed a live-video source it has
- * no use for. As capabilities they are installed only where the device gives evidence for them —
- * see `capabilitiesFor` — so the vacuum does not have them at all.
+ * That difference is the whole reason these moved. As driver settings they were shown to every device
+ * in a tile: a sensor that detects nothing carried a detection reset time, and every camera a
+ * live-video source whether or not anything could serve it. As capabilities they are installed only
+ * where the device gives evidence for them — see `capabilitiesFor` — so a unit that cannot use one
+ * does not have it at all.
  *
  * The same reasoning is why `rtspUrl` did NOT move and is still a driver setting: it embeds the
  * camera's credentials, and `WITHHELD` in lib/capability-map.ts states that it must never become a

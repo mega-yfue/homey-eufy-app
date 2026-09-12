@@ -86,8 +86,8 @@ settings form would have to list the union of everything any device might expose
 to devices that do not have it — exactly the per-model guessing the app exists to avoid.
 
 That applies to the app's OWN configuration too, not just to properties the SDK reports, and the two
-places it did not were fixed when the catch-all driver made the cost plain: a robot vacuum showing a
-live-video source. `lib/preferences.ts` holds those — app-owned capabilities, emitted by the same
+places it did not were fixed once the cost was plain: a sensor that detects nothing was shown a
+detection reset time, and every camera a live-video source whether or not anything could serve it. `lib/preferences.ts` holds those — app-owned capabilities, emitted by the same
 generator as `DETECTION_CAPABILITIES` and installed from the same per-device evidence as everything
 else. What is left in driver settings is what every eufy device genuinely has (its serials) plus the
 one value that may not become a capability at all (the RTSP address, which carries credentials).

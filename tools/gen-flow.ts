@@ -13,7 +13,7 @@
 import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { DRIVER_TILES, type DriverTile } from '../lib/routing.js';
+import { TILES, type Tile } from '../lib/routing.js';
 import {
   VALUE_ARG,
   anyDetectionIdFor,
@@ -87,7 +87,7 @@ const EVENT_HINTS: Readonly<Record<string, { en: string }>> = {
   },
 };
 
-function cardsForTile(tile: DriverTile): TriggerCard[] {
+function cardsForTile(tile: Tile): TriggerCard[] {
   const events = cardEventsForTile(tile);
   const cards: TriggerCard[] = events.map((event) => ({
     id: triggerIdFor(tile, event),
@@ -116,7 +116,7 @@ function cardsForTile(tile: DriverTile): TriggerCard[] {
  * A card's `args` are the SDK's own published arguments for the method, rendered as Homey controls.
  * Homey Compose adds the `device` argument itself, so the list here is the method's arguments only.
  */
-function actionsForTile(tile: DriverTile): ActionCard[] {
+function actionsForTile(tile: Tile): ActionCard[] {
   const fromCapabilities: ActionCard[] = offeredActions(tile).map((action) => ({
     id: action.id,
     title: { en: action.title },
@@ -206,7 +206,7 @@ function toggleActionCard(toggle: ToggleCard): ActionCard {
  * the verb instead — "Suction is Turbo" / "Suction is not Turbo" — so one card covers both directions
  * around a dropdown of its own domain.
  */
-function conditionsForTile(tile: DriverTile): ConditionCard[] {
+function conditionsForTile(tile: Tile): ConditionCard[] {
   const fromToggles: ConditionCard[] = toggleCapabilitiesForTile(tile).map((toggle) => ({
     id: toggle.conditionId,
     title: { en: `${toggle.title} is !{{on|off}}` },
@@ -230,7 +230,7 @@ function conditionsForTile(tile: DriverTile): ConditionCard[] {
  * card offering a dropdown of the states is the whole feature. A raw reading moving by one unit is
  * not an event, and a card that fired on every such change would be noise in the timeline.
  */
-function valueTriggersForTile(tile: DriverTile): TriggerCard[] {
+function valueTriggersForTile(tile: Tile): TriggerCard[] {
   return valueCapabilitiesForTile(tile)
     .filter((value) => value.triggerId)
     .map((value) => ({
@@ -243,7 +243,7 @@ function valueTriggersForTile(tile: DriverTile): TriggerCard[] {
 }
 
 const expected = new Map<string, string>();
-for (const tile of DRIVER_TILES) {
+for (const tile of TILES) {
   const triggers = [...cardsForTile(tile), ...valueTriggersForTile(tile)];
   const conditions = conditionsForTile(tile);
   const actions = actionsForTile(tile);
@@ -259,7 +259,7 @@ const fileFor = (tile: string) => join(ROOT, 'drivers', tile, 'driver.flow.compo
 
 if (check) {
   const problems: string[] = [];
-  for (const tile of DRIVER_TILES) {
+  for (const tile of TILES) {
     const file = fileFor(tile);
     const want = expected.get(tile);
     if (!want) {
@@ -278,7 +278,7 @@ if (check) {
   process.exit(0);
 }
 
-for (const tile of DRIVER_TILES) {
+for (const tile of TILES) {
   const want = expected.get(tile);
   if (want) writeFileSync(fileFor(tile), want);
   else rmSync(fileFor(tile), { force: true });

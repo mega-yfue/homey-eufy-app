@@ -1,11 +1,11 @@
 /**
- * Bundled artwork, put where Homey can use it as a device icon.
+ * The per-model artwork in `assets/icons/`, put where Homey can use it as a device icon.
  *
  * Homey resolves a pairing entry's `icon` relative to `/drivers/<driver_id>/assets/`, and
  * **`/userdata` is the one documented exception** — it exists so an app can place an icon at runtime
  * and reference it while pairing (Homey ≥ 12.3.0; this app's floor is 12.9.0). That exception is what
- * makes one app-level `assets/icons/` tree reachable from every driver. The alternative was
- * copying 65 files into ten driver folders at build time, because the bundle is read-only and a
+ * makes one app-level `assets/icons/` tree reachable from all nine drivers. The alternative was
+ * copying 65 files into nine driver folders at build time, because the bundle is read-only and a
  * driver cannot reach outside its own assets folder.
  *
  * `/userdata` is already this app's scratch space — `lib/ffmpeg.ts` caches a binary there — so the
@@ -41,9 +41,6 @@ import { fileURLToPath } from 'node:url';
  * a test runs against.
  */
 const BUNDLED = fileURLToPath(new URL('../assets/icons/', import.meta.url));
-
-/** The nine category tiles' glyph sets, resolved the same way and for the same reason. */
-const GLYPHS = fileURLToPath(new URL('../drivers/', import.meta.url));
 
 /** Where a staged copy goes. The only directory an app may write. */
 export const STAGED_DIR = '/userdata/icons';
@@ -113,6 +110,9 @@ export function modelsWithIcons(): readonly string[] {
  * Put a model's artwork where Homey can read it, and answer the path a pairing entry should carry.
  *
  * Copied on first use rather than at startup, so an install only stages the models it actually owns.
+ * Re-copied when the bundled file's size no longer matches the staged one, which is how new artwork
+ * from an app update reaches devices paired after it — Homey reads a device's icon once, when the
+ * device is added, so a copy already in place is only ever read by a FUTURE pairing.
  *
  * @param model `describe().model` — a T-code, or a serial that starts with one
  * @param into the staging directory; overridable so a spec need not write to `/userdata`
@@ -123,40 +123,9 @@ export function stageModelIcon(model: string | null | undefined, into: string = 
   if (!file) return null;
   // Named for the FILE, not for what was asked about: every unit of a model shares one drawing, so
   // staging per serial would copy the same bytes once per device.
-  return stage(join(BUNDLED, file), join(into, file), into);
-}
-
-/**
- * Put a CATEGORY tile's glyph where a driver that does not own it can read it.
- *
- * The catch-all driver pairs every kind of device, and a device's glyph belongs to its category —
- * a leak sensor's drop, a robot's dock — but the files live in the nine category drivers' own asset
- * folders, which the catch-all cannot reach. Rather than shipping a tenth copy of all twenty (and a
- * generator plus a CI check to keep it honest), the same `/userdata` exception that carries the model
- * artwork carries the glyph.
- *
- * The staged name carries the tile because the variant names collide across tiles on purpose:
- * `camera/battery.svg` and `doorbell/battery.svg` are different drawings of different products.
- *
- * @param tile the device's category, from `tileFor()`
- * @param variant the glyph name, from `variantFor()`
- * @param into the staging directory; overridable so a spec need not write to `/userdata`
- * @returns the icon path, or `null` when the file is missing or the copy failed
- */
-export function stageTileGlyph(tile: string, variant: string, into: string = STAGED_DIR): string | null {
-  return stage(join(GLYPHS, tile, 'assets', 'icons', `${variant}.svg`), join(into, `${tile}-${variant}.svg`), into);
-}
-
-/**
- * Copy a bundled SVG to the staging directory, once.
- *
- * Re-copied when the bundled file's size no longer matches the staged one, which is how new artwork
- * from an app update reaches devices paired after it — Homey reads a device's icon once, when the
- * device is added, so a copy already in place is only ever read by a FUTURE pairing.
- */
-function stage(source: string, target: string, into: string): string | null {
+  const source = join(BUNDLED, file);
+  const target = join(into, file);
   try {
-    if (!existsSync(source)) return null;
     if (!existsSync(target) || statSync(target).size !== statSync(source).size) {
       mkdirSync(into, { recursive: true });
       copyFileSync(source, target);

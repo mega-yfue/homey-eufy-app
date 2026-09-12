@@ -13,7 +13,7 @@ import {
   PREFERENCE_IDS,
   liveVideoFrom,
 } from '../lib/preferences.js';
-import { DRIVER_TILES } from '../lib/routing.js';
+import { TILES } from '../lib/routing.js';
 
 /** A manifest with one detail per capability named, and the events given to the first. */
 const manifest = (capabilities, events = []) => ({
@@ -115,7 +115,7 @@ test('no driver still declares a setting a preference replaced', () => {
     walk(settings);
     return out;
   };
-  for (const driver of DRIVER_TILES) {
+  for (const driver of TILES) {
     const manifest = JSON.parse(readFileSync(`drivers/${driver}/driver.compose.json`, 'utf8'));
     const rows = ids(manifest.settings);
     for (const gone of ['liveVideo', 'detectionClearSeconds']) {
@@ -124,20 +124,6 @@ test('no driver still declares a setting a preference replaced', () => {
   }
 });
 
-test('the catch-all carries only the settings every eufy device has', () => {
-  // Nothing device-specific can live in a driver setting here, because the driver holds every kind of
-  // device and Homey's settings schema is static per driver.
-  const app = JSON.parse(readFileSync('app.json', 'utf8'));
-  const rows = [];
-  const walk = (settings) => {
-    for (const row of settings ?? []) {
-      if (row.type === 'group') walk(row.children);
-      else rows.push(row.id);
-    }
-  };
-  walk(app.drivers.find((d) => d.id === 'device').settings);
-  assert.deepEqual(rows.sort(), ['deviceSn', 'stationSn']);
-});
 
 test('the RTSP address stays a setting and never becomes a capability', () => {
   // It embeds the camera's credentials. A tile sensor would put a secret on screen and a permanent

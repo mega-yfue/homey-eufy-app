@@ -13,7 +13,7 @@
  * real hardware is worse than no button.
  */
 import { CAPABILITY_MODULES } from '@mega-yfue/eufy-sdk';
-import { CATCH_ALL, TILE_CAPABILITIES, type DriverTile } from './routing.js';
+import { TILE_CAPABILITIES, type Tile } from './routing.js';
 import {
   CUSTOM_PREFIX,
   LOOKUPS,
@@ -141,7 +141,7 @@ export function eventsOf(capability: string): string[] {
  * cards, and the runtime fires exactly these events (see {@link hasTriggerCard}). Ordered for a stable
  * generated diff.
  */
-export function cardEventsForTile(tile: DriverTile): string[] {
+export function cardEventsForTile(tile: Tile): string[] {
   const events = new Set<string>();
   for (const capability of TILE_CAPABILITIES[tile] ?? []) for (const e of eventsOf(capability)) events.add(e);
   return [...events].sort();
@@ -152,10 +152,10 @@ interface TileTriggerCards {
   anyDetection: boolean;
 }
 
-const tileTriggerCards = new Map<DriverTile, TileTriggerCards>();
+const tileTriggerCards = new Map<Tile, TileTriggerCards>();
 
 /** The trigger cards a tile has, memoised — the module tables do not change at runtime. */
-function triggerCardsFor(tile: DriverTile): TileTriggerCards {
+function triggerCardsFor(tile: Tile): TileTriggerCards {
   let cached = tileTriggerCards.get(tile);
   if (!cached) {
     const events = cardEventsForTile(tile);
@@ -172,12 +172,12 @@ function triggerCardsFor(tile: DriverTile): TileTriggerCards {
  * light's `smartLightState` — that have no card by design; firing one throws "Invalid Flow Card ID",
  * which on a property that moves often is a steady stream of log noise for a card nobody declared.
  */
-export function hasTriggerCard(tile: DriverTile, event: string): boolean {
+export function hasTriggerCard(tile: Tile, event: string): boolean {
   return triggerCardsFor(tile).events.has(event);
 }
 
 /** Whether the generic "any detection" card exists for this tile — see {@link anyDetectionIdFor}. */
-export function hasAnyDetectionCard(tile: DriverTile): boolean {
+export function hasAnyDetectionCard(tile: Tile): boolean {
   return triggerCardsFor(tile).anyDetection;
 }
 
@@ -441,7 +441,7 @@ interface MethodMember {
 }
 
 /** Every action card a tile offers, ordered by id so the generated file has a stable diff. */
-export function offeredActions(tile: DriverTile): OfferedAction[] {
+export function offeredActions(tile: Tile): OfferedAction[] {
   const out: OfferedAction[] = [];
   const claimed = new Map<string, string>();
   for (const capability of TILE_CAPABILITIES[tile]) {
@@ -495,7 +495,7 @@ export interface ClientAction {
    */
   target: 'client' | 'device';
   /** The tiles that offer it. */
-  tiles: readonly DriverTile[];
+  tiles: readonly Tile[];
   title: string;
   hint?: string;
 }
@@ -509,7 +509,7 @@ export const CLIENT_ACTIONS: readonly ClientAction[] = [
    * stream every time a dashboard drew the camera — on a battery camera, repeatedly, for nobody. The
    * old app draws the same line and for the same reason: a Flow action the user triggers.
    */
-  ...(['camera', 'doorbell', CATCH_ALL] as const).map((tile) => ({
+  ...(['camera', 'doorbell'] as const).map((tile) => ({
     id: actionIdFor(tile, 'snapshot'),
     method: 'snapshot' as const,
     target: 'device' as const,
@@ -517,24 +517,20 @@ export const CLIENT_ACTIONS: readonly ClientAction[] = [
     title: 'Take a snapshot',
     hint: 'Opens the camera briefly, takes a still, and updates its Snapshot image.',
   })),
-  /**
-   * Restart the HomeBase.
-   *
-   * HomeBases only — the SDK refuses a non-HomeBase serial rather than doing nothing — so the card
-   * goes to the two drivers whose devices can be one: the station tile, and the catch-all.
-   */
-  ...(['station', CATCH_ALL] as const).map((tile) => ({
-    id: actionIdFor(tile, 'reboot'),
-    method: 'reboot' as const,
-    target: 'client' as const,
-    tiles: [tile],
+  {
+    id: actionIdFor('station', 'reboot'),
+    method: 'reboot',
+    target: 'client',
+    // HomeBases only — the SDK refuses a non-HomeBase serial rather than doing nothing, and the
+    // station tile is the only one whose devices can be one.
+    tiles: ['station'],
     title: 'Restart the HomeBase',
     hint: 'The hub drops its connection and comes back after a minute or two. Every device behind it is offline until it does.',
-  })),
+  },
 ];
 
 /** The client operations one tile offers. */
-export function clientActionsFor(tile: DriverTile): ClientAction[] {
+export function clientActionsFor(tile: Tile): ClientAction[] {
   return CLIENT_ACTIONS.filter((a) => a.tiles.includes(tile));
 }
 
@@ -574,12 +570,12 @@ export interface ToggleCard {
  * The tile prefix is the same fix the trigger and action cards already use (`eufy_<tile>_…`); the
  * `eufy_` on the capability id is dropped so the prefix does not double.
  */
-export function toggleActionId(tile: DriverTile, capabilityId: string): string {
+export function toggleActionId(tile: Tile, capabilityId: string): string {
   return `eufy_${tile}_${capabilityId.slice(CUSTOM_PREFIX.length)}_set`;
 }
 
 /** {@link toggleActionId} for the condition card. */
-export function toggleConditionId(tile: DriverTile, capabilityId: string): string {
+export function toggleConditionId(tile: Tile, capabilityId: string): string {
   return `eufy_${tile}_${capabilityId.slice(CUSTOM_PREFIX.length)}_is`;
 }
 
@@ -613,7 +609,7 @@ function writableBooleansOf(capability: string): string[] {
  * Both the tile's shown buttons and its hidden settings are here — the card set is the same for both;
  * only the tile button differs. Deduplicated by capability id, since a tile lists each capability once.
  */
-export function toggleCapabilitiesForTile(tile: DriverTile): ToggleCard[] {
+export function toggleCapabilitiesForTile(tile: Tile): ToggleCard[] {
   const out: ToggleCard[] = [];
   const seen = new Set<string>();
   for (const capability of TILE_CAPABILITIES[tile]) {
@@ -681,17 +677,17 @@ export interface ValueCard {
 }
 
 /** {@link toggleActionId} for a value's set-action card. */
-export function valueActionId(tile: DriverTile, capabilityId: string): string {
+export function valueActionId(tile: Tile, capabilityId: string): string {
   return `eufy_${tile}_${capabilityId.slice(CUSTOM_PREFIX.length)}_set_value`;
 }
 
 /** {@link toggleActionId} for a value's is-condition card. */
-export function valueConditionId(tile: DriverTile, capabilityId: string): string {
+export function valueConditionId(tile: Tile, capabilityId: string): string {
   return `eufy_${tile}_${capabilityId.slice(CUSTOM_PREFIX.length)}_equals`;
 }
 
 /** {@link toggleActionId} for a value's becomes-trigger card. */
-export function valueTriggerId(tile: DriverTile, capabilityId: string): string {
+export function valueTriggerId(tile: Tile, capabilityId: string): string {
   return `eufy_${tile}_${capabilityId.slice(CUSTOM_PREFIX.length)}_became`;
 }
 
@@ -739,7 +735,7 @@ interface PropertySchema {
  * are all out. A value whose write cannot be reached by name is offered read-only rather than as a
  * control that throws — see `hasWriteRoute`.
  */
-export function valueCapabilitiesForTile(tile: DriverTile): ValueCard[] {
+export function valueCapabilitiesForTile(tile: Tile): ValueCard[] {
   const out: ValueCard[] = [];
   const seen = new Set<string>();
   for (const capability of TILE_CAPABILITIES[tile]) {
@@ -806,7 +802,7 @@ function rangeFor(spec: PropertySchema): { min?: number; max?: number; step?: nu
 export const VALUE_ARG = 'value';
 
 /** The value cards a tile offers, keyed by the capability they operate — memoised, per tile. */
-const tileValueCards = new Map<DriverTile, ReadonlyMap<string, ValueCard>>();
+const tileValueCards = new Map<Tile, ReadonlyMap<string, ValueCard>>();
 
 /**
  * The value card for one capability on one tile, or `undefined` where none was generated.
@@ -815,7 +811,7 @@ const tileValueCards = new Map<DriverTile, ReadonlyMap<string, ValueCard>>();
  * so a capability that moves on every refresh cannot reach a card that does not exist, which Homey
  * answers with "Invalid Flow Card ID" on every single change.
  */
-export function valueCardFor(tile: DriverTile, capabilityId: string): ValueCard | undefined {
+export function valueCardFor(tile: Tile, capabilityId: string): ValueCard | undefined {
   let cards = tileValueCards.get(tile);
   if (!cards) {
     cards = new Map(valueCapabilitiesForTile(tile).map((card) => [card.capabilityId, card]));
