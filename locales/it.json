@@ -16,9 +16,9 @@
     "action_unavailable": "Questo dispositivo non supporta questa azione.",
     "device_timeout": "Il dispositivo non ha risposto in tempo.",
     "check_country": "Se l'indirizzo e-mail e la password sono sicuramente corretti, torna indietro e controlla il paese: l'account viene cercato su un server regionale scelto in base a esso, e quello sbagliato dà questo stesso messaggio.",
-    "no_scene_write": "Disattivare una scena non è supportato. Scegli un'altra scena o spegni la luce."
+    "no_effect_write": "Disattivare un effetto non è supportato. Scegli un altro effetto o spegni la luce."
   },
   "light": {
-    "no_scene": "Nessuno"
+    "no_effect": "Nessuno"
   }
 }

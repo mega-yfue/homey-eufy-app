@@ -1,23 +1,23 @@
-# A picker whose options only exist at runtime (the light's scene gallery)
+# A picker whose options only exist at runtime (the light's effect gallery)
 
 **Where the work lands:** this repo for the picker, [`eufy-sdk`](https://github.com/mega-yfue/eufy-sdk)
 for the model gate underneath it. Both are written up below.
 
-**Status: built, and resting on one platform fact that has not been seen on hardware.** The scene
-picker ships; the load-bearing question is whether Homey's frontend honours an enum capability domain
+**Status: built, and resting on one platform fact that has not been seen on hardware.** The
+light-effect picker ships; the load-bearing question is whether Homey's frontend honours an enum capability domain
 installed at runtime with `setCapabilityOptions`, rather than only the one in `app.json`. The
 documentation says the option exists and the SDK says the setter exists; nobody here has watched the
 two meet. **One run on a T8L02 settles it** — see *What to check on hardware*.
 
 ## The problem
 
-A light's running scene is an id — `10474` — and the gallery that says `10474` is "Presidents Day" is
+A light's running effect is an id — `10474` — and the gallery that says `10474` is "Presidents Day" is
 fetched per account at runtime (`listLightEffects`, which scans eufy's whole effect-id band). There is
 no domain to declare in a capability definition and no `enumValues` to generate one from, which is
 why this read shipped as a **text sensor** showing the resolved name, with the write living in a Flow
 card whose autocomplete is filled from the same catalog.
 
-A readout is not a control. Selecting a scene meant opening the Flow editor, which is not what a
+A readout is not a control. Selecting an effect meant opening the Flow editor, which is not what a
 person does to change the lights.
 
 ## What the platform actually offers
@@ -32,7 +32,7 @@ Three facts, all documented, and they compose:
 
 `setCapabilityOptions` is documented as *"an expensive method so use it only when needed"*, which is
 why `syncCatalogOptions` compares the installed domain against the new one and writes only on a real
-change. With an hour-long catalog cache that is once per app start, plus whenever a scene appears in
+change. With an hour-long catalog cache that is once per app start, plus whenever an effect appears in
 or disappears from the account gallery.
 
 ## What was NOT establishable from here
@@ -55,23 +55,23 @@ here branches on an inference, but the picker's usefulness does depend on the li
 
 ### What to check on hardware
 
-On a T8L02, with the app running and the light reporting a scene:
+On a T8L02, with the app running and the light reporting an effect:
 
-1. **Does the picker list the gallery?** Open the device. The log line `scene domain for
+1. **Does the picker list the gallery?** Open the device. The log line `effect domain for
    eufy_smart_light_lightcloudeffectid: N entries` says the app installed a domain of `N`; the
    picker should offer the same `N`. If it offers only **None**, the runtime `values` are ignored and
    the frontend renders the manifest domain — the picker is then not viable and the honest fallback is
    the text readout plus the Flow card, i.e. revert to the shape before this change.
-2. **Is the running scene shown by name?** If the domain took but `setCapabilityValue` validates
+2. **Is the running effect shown by name?** If the domain took but `setCapabilityValue` validates
    against the manifest instead, the value is rejected and the picker stays blank. That failure is
    already logged once per capability by `publish` — `setCapabilityValue … rejected string "10474"`
    is the signature.
-3. **Does selecting a scene apply it?** The write goes `select` → `runRawArg` →
+3. **Does selecting an effect apply it?** The write goes `select` → `runRawArg` →
    `smartLight().setEffect(10474)`. This half needs no new platform behaviour: it is the same call the
    Flow card already makes.
 
 Record the answer here, and the buildable count from the log line, which is the first real
-measurement of how long an account gallery is (the `MAX_SCENE_OPTIONS` ceiling in `app.ts` is a guess
+measurement of how long an account gallery is (the `MAX_EFFECT_OPTIONS` ceiling in `app.ts` is a guess
 until then).
 
 ## The SDK gate this needs — a brief
@@ -138,14 +138,14 @@ Governed by the sibling repo's own `AGENTS.md`. After it lands: `npm run sync:sd
   the test that matters is whether the verb is installed at all.
 - `syncCatalogOptions` and `select` in `lib/device-base.ts`: install the domain before publishing the
   value, and dispatch the picked id through the existing `runRawArg`.
-- Copy moved to **scene**, which is what eufy's own app calls these and what a person asks for. The
-  SDK's "effect" vocabulary stays wherever the code names the SDK's catalog.
+- User-facing copy stays **light effect**, matching the SDK's own vocabulary for this gallery and the
+  Flow card that has always used it.
 
 ### Two deliberate refusals in the write path
 
-- **Picking "None" is refused**, with `error.no_scene_write`. `0` has to be in the domain so the
+- **Picking "None" is refused**, with `error.no_effect_write`. `0` has to be in the domain so the
   reported state can be published, but no frame for *writing* it has been reversed — the SDK has no
-  "stop the scene" verb. A refusal that says so beats a control that silently does nothing.
+  "stop the effect" verb. A refusal that says so beats a control that silently does nothing.
 - **A device with no selector is refused**, with `error.action_unavailable`. The capability stays
   writable so the refusal can carry a reason, which is the same shape a command capability uses when
   its resolver reaches no verb for the value asked for.

@@ -200,14 +200,14 @@ publish, which is the drift the whole derivation exists to prevent. Worth doing,
 SDK first: [ci.yml](../../.github/workflows/ci.yml) pins the SDK to `beta-0.1.0`, so a change on
 another branch turns this repo's CI red until it merges.
 
-6. **The light's scene picker**, which turned the one scene control from a readout into a control.
-   The running-scene id used to bind as a text sensor showing the gallery name, with the only write
+6. **The light's effect picker**, which turned the one effect control from a readout into a control.
+   The running-effect id used to bind as a text sensor showing the gallery name, with the only write
    in a Flow card — so changing the lights meant opening the Flow editor. It is now an enum picker
    whose option domain is the account's gallery, installed per device at runtime with
    `setCapabilityOptions`; the picked id goes straight to `smart_light.setEffect` through the
-   `runRawArg` path the Flow card already used. User-facing copy moved to **scene**, which is what
-   eufy's own app calls these. See [`scene-picker-domain.md`](../investigations/scene-picker-domain.md)
-   for the platform basis, the one link still unverified on hardware, and the SDK gate underneath it.
+   `runRawArg` path the Flow card already used. See
+   [`effect-picker-domain.md`](../investigations/effect-picker-domain.md) for the platform basis, the
+   one link still unverified on hardware, and the SDK gate underneath it.
 
 **Left for a following pass:** copy for the other nullary verbs that already work
 (`rtsp.publish`/`withdraw`, `doorbell.playQuickResponse`), and Flow **conditions**.
@@ -241,7 +241,7 @@ already ruled out every lever this app holds. The briefs live here because the e
 | [`scoped-p2p-warm.md`](../investigations/scoped-p2p-warm.md) | Stops dialling stations nobody paired, and stops re-dialling ones that never answer | Understood; needs a decision, not a capture |
 | [`sdk-import-cost.md`](../investigations/sdk-import-cost.md) | Takes barrel-import RSS out of every consumer's baseline. Measured on a Homey Pro 2026 the app idles at **119 MB against a hard 150 MB cap** — ~31 MB of discretionary budget in total — so this is the largest controllable block there is, and **the highest-value work left on memory** | **Landed, unmeasured on a Homey.** Lazy `mqtt`/`protobufjs` and the single-file bundle ([eufy-sdk#130](https://github.com/mega-yfue/eufy-sdk/pull/130)) are both in `beta-0.1.0` now. What that bought the app's idle figure is the number to take next |
 | [`malloc-arenas.md`](../investigations/malloc-arenas.md) | If the 20–33 MB RSS steps are glibc arenas, `MALLOC_ARENA_MAX=2` in the app-host spawn environment caps them — proven unreachable from inside an app (`env.json` never touches `process.env`) | Experiment run; the ask now sits with Athom |
-| [`scene-picker-domain.md`](../investigations/scene-picker-domain.md) | A scene picker **inside the light**, over the account's whole gallery, instead of a text readout plus a Flow card. Also the `setEffect` model gate, which is what makes the picker honest on the family members whose effect frame is not reversed | **Built; one platform fact unseen on hardware.** Enum `values` (Homey ≥ 12.0.1) and per-device `setCapabilityOptions` are both documented, but nobody here has watched a runtime-installed domain render — three checks in the brief settle it. The SDK gate is a one-line `available` argument and the app is already written for it |
+| [`effect-picker-domain.md`](../investigations/effect-picker-domain.md) | A light-effect picker **inside the light**, over the account's whole gallery, instead of a text readout plus a Flow card. Also the `setEffect` model gate, which is what makes the picker honest on the family members whose effect frame is not reversed | **Built; one platform fact unseen on hardware.** Enum `values` (Homey ≥ 12.0.1) and per-device `setCapabilityOptions` are both documented, but nobody here has watched a runtime-installed domain render — three checks in the brief settle it. The SDK gate is a one-line `available` argument and the app is already written for it |
 
 ## Risks
 

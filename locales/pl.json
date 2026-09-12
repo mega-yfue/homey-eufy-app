@@ -16,9 +16,9 @@
     "action_unavailable": "To urządzenie nie obsługuje tej akcji.",
     "device_timeout": "Urządzenie nie odpowiedziało na czas.",
     "check_country": "Jeśli adres e-mail i hasło na pewno są poprawne, wróć i sprawdź kraj: konto jest wyszukiwane na serwerze regionalnym wybranym na jego podstawie, a niewłaściwy daje dokładnie ten komunikat.",
-    "no_scene_write": "Wyłączenie sceny nie jest obsługiwane. Wybierz inną scenę lub zgaś światło."
+    "no_effect_write": "Wyłączenie efektu nie jest obsługiwane. Wybierz inny efekt lub zgaś światło."
   },
   "light": {
-    "no_scene": "Brak"
+    "no_effect": "Brak"
   }
 }

@@ -444,12 +444,12 @@ export class EufyDeviceBase extends Homey.Device {
   }
 
   /**
-   * Select a runtime-catalog entry — what moving the scene picker lands on.
+   * Select a runtime-catalog entry — what moving the light-effect picker lands on.
    *
    * The picked value IS the catalog id, passed straight to the SDK verb by {@link runRawArg}; there is
    * no property to write, which is why this is not a `setProperty` route. Two refusals, both before
    * anything reaches the wire: a device that did not install the verb says so, and the seed entry says
-   * that stopping a scene is not something the SDK can do — the light reports `0`, but no frame for
+   * that stopping an effect is not something the SDK can do — the light reports `0`, but no frame for
    * writing it has been reversed, so the honest answer is that this value cannot be selected rather
    * than a command that quietly does nothing.
    */
@@ -459,8 +459,8 @@ export class EufyDeviceBase extends Homey.Device {
       throw new Error(this.homey.__('error.action_unavailable'));
     }
     if (String(value) === NO_CATALOG_ENTRY) {
-      this.log(`write ${id} = ${String(value)}: clearing a scene has no confirmed wire`);
-      throw new Error(this.homey.__('error.no_scene_write'));
+      this.log(`write ${id} = ${String(value)}: clearing an effect has no confirmed wire`);
+      throw new Error(this.homey.__('error.no_effect_write'));
     }
     this.log(`write ${id} = ${String(value)} → ${binding.capability}.${binding.select}()`);
     await this.runRawArg(binding.capability, binding.select, value);
@@ -568,7 +568,7 @@ export class EufyDeviceBase extends Homey.Device {
    *
    * `setCapabilityOptions` is documented as expensive, so it runs only when the domain actually
    * differs from the one already installed — which, with an hour-long catalog cache, is once per
-   * start plus whenever a scene appears or disappears from the account gallery.
+   * start plus whenever an effect appears or disappears from the account gallery.
    */
   private async lookedUp(binding: Binding, raw: unknown): Promise<string | undefined> {
     if (binding.lookup !== 'lightEffect') return undefined;
@@ -593,15 +593,15 @@ export class EufyDeviceBase extends Homey.Device {
    */
   private async syncCatalogOptions(id: string, running: number): Promise<void> {
     try {
-      const values = await this.eufyApp.lightSceneDomain(running);
+      const values = await this.eufyApp.lightEffectDomain(running);
       if (values.length <= CATALOG_SEED.length) return;
       const current = (this.getCapabilityOptions(id) ?? {}) as { values?: { id?: string }[] };
       const installed = (current.values ?? []).map((v) => v.id).join('\u0000');
       if (installed === values.map((v) => v.id).join('\u0000')) return;
-      this.log(`scene domain for ${id}: ${values.length} entries`);
+      this.log(`effect domain for ${id}: ${values.length} entries`);
       await this.setCapabilityOptions(id, { values });
     } catch (err) {
-      this.error(`could not install the scene domain for ${id}`, err);
+      this.error(`could not install the effect domain for ${id}`, err);
     }
   }
 

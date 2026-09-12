@@ -1025,19 +1025,19 @@ export function resolveRead(
 /**
  * Reads whose stored value is an ID INTO A RUNTIME CATALOG, rendered as a PICKER over that catalog.
  *
- * A light's running scene is `10451`, and the gallery that says `10451` is "Presidents Day" is
+ * A light's running effect is `10451`, and the gallery that says `10451` is "Presidents Day" is
  * fetched per account at runtime — so there is no domain to declare in the manifest and no
  * `enumValues` to render one from. A number capability showed the bare id, which is neither a readout
  * a person can use nor a control they can move.
  *
  * So these bind as an ENUM capability whose option domain is installed per device at runtime, from
- * the same cached catalog the scene Flow card's autocomplete is drawn from — see
- * `app.lightSceneDomain` and `syncCatalogOptions` in lib/device-base.ts. Homey's manifest still needs
+ * the same cached catalog the effect Flow card's autocomplete is drawn from — see
+ * `app.lightEffectDomain` and `syncCatalogOptions` in lib/device-base.ts. Homey's manifest still needs
  * a non-empty domain for the capability to render at all, so the definition ships {@link CATALOG_SEED}
  * and the device widens it; `values` is a documented enum capability option and per-device capability
  * options are what `setCapabilityOptions` sets.
  *
- * The picker both SHOWS the running scene by name and selects a new one, which is why it replaced the
+ * The picker both SHOWS the running effect by name and selects a new one, which is why it replaced the
  * text readout that used to sit here: the write is `select`, dispatched through `runRawArg`, and a
  * device that did not install that verb keeps the same control read-only rather than losing it.
  */
@@ -1063,12 +1063,12 @@ export const LOOKUP_SHAPE: Shape = { type: 'enum', uiComponent: 'picker', insigh
  *
  * Homey renders an enum capability from the `values` in its definition, and the generator refuses one
  * with an empty domain — but this domain only exists once the account's gallery has been fetched. The
- * seed is the one entry that is always true: the light reports `0` when no scene is playing, so `"0"`
+ * seed is the one entry that is always true: the light reports `0` when no effect is playing, so `"0"`
  * has to be in the domain for that state to be publishable at all, and it is the honest value for a
  * device whose catalog has not arrived yet.
  *
  * `title` is English-only, like every other generated capability label in this app. The runtime domain
- * localises this entry — see `app.lightSceneDomain`.
+ * localises this entry — see `app.lightEffectDomain`.
  */
 export const CATALOG_SEED: readonly CapabilityOption[] = [{ id: '0', title: { en: 'None' } }];
 
@@ -1084,7 +1084,7 @@ export interface CapabilityOption {
   title: { en: string };
 }
 
-/** The catalog id a light reports when no scene is playing — the {@link CATALOG_SEED} entry's id. */
+/** The catalog id a light reports when no effect is playing — the {@link CATALOG_SEED} entry's id. */
 export const NO_CATALOG_ENTRY = '0';
 
 /**

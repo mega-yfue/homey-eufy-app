@@ -599,26 +599,26 @@ test('a labelled number binds as an enum, with the coercion Homey needs on both 
   assert.equal(r.write?.('2'), 2);
 });
 
-// ── one scene picker, over the runtime catalog ──
+// ── one light-effect picker, over the runtime catalog ──
 
-/** The light's two scene reads, as `describe().details` reports them. */
-const sceneReads = [
+/** The light's two effect reads, as `describe().details` reports them. */
+const effectReads = [
   { accessor: 'effectId', property: 'lightEffectId', type: 'number', writable: false },
   { accessor: 'cloudEffectId', property: 'lightCloudEffectId', type: 'number', writable: false },
 ];
 
-const sceneDetail = (actions: { name: string }[]) => ({
-  details: [{ capability: 'smart_light', accessor: 'smartLight', reads: sceneReads, actions }],
+const effectDetail = (actions: { name: string }[]) => ({
+  details: [{ capability: 'smart_light', accessor: 'smartLight', reads: effectReads, actions }],
 });
 
-test('the light keeps one scene control, a picker over the runtime catalog', () => {
+test('the light keeps one effect control, a picker over the runtime catalog', () => {
   // The selected id is withheld; the RUNNING one is kept, because the SDK says that is the read that
-  // answers whether a scene is playing.
-  assert.ok(WITHHELD.has('smart_light.lightEffectId'), 'the selected-scene id is withheld');
+  // answers whether an effect is playing.
+  assert.ok(WITHHELD.has('smart_light.lightEffectId'), 'the selected-effect id is withheld');
   assert.deepEqual(LOOKUPS['smart_light.lightCloudEffectId'], { catalog: 'lightEffect', select: 'setEffect' });
 
-  const { capabilities, bindings } = capabilitiesFor(sceneDetail([{ name: 'setEffect' }]), 'light');
-  assert.ok(!capabilities.includes('eufy_smart_light_lighteffectid'), 'only one scene control');
+  const { capabilities, bindings } = capabilitiesFor(effectDetail([{ name: 'setEffect' }]), 'light');
+  assert.ok(!capabilities.includes('eufy_smart_light_lighteffectid'), 'only one effect control');
   assert.ok(capabilities.includes('eufy_smart_light_lightcloudeffectid'));
   const binding = bindings.get('eufy_smart_light_lightcloudeffectid');
   assert.equal(binding?.lookup, 'lightEffect', 'the domain comes from the runtime catalog');
@@ -629,20 +629,20 @@ test('the light keeps one scene control, a picker over the runtime catalog', () 
 test('a light that installed no selector keeps the picker, and the write is what refuses', () => {
   // Writable like a command capability: the app accepts the write so the REFUSAL can name a reason,
   // rather than the control silently going read-only. `select` absent is what `select()` refuses on.
-  const { bindings } = capabilitiesFor(sceneDetail([]), 'light');
+  const { bindings } = capabilitiesFor(effectDetail([]), 'light');
   const binding = bindings.get('eufy_smart_light_lightcloudeffectid');
   assert.equal(binding?.lookup, 'lightEffect');
   assert.equal(binding?.select, undefined, 'no selector was installed on this unit');
   assert.equal(binding?.writable, true, 'the write reports what the device cannot do');
 });
 
-test('the scene capability ships a seeded domain, because the real one is per account', () => {
+test('the effect capability ships a seeded domain, because the real one is per account', () => {
   // Homey renders an enum from its `values` and the generator refuses an empty domain, so the
   // definition carries the one id that is always meaningful: `0`, which the light reports when no
-  // scene is playing. The device widens it — see `syncCatalogOptions`.
+  // effect is playing. The device widens it — see `syncCatalogOptions`.
   assert.equal(LOOKUP_SHAPE.type, 'enum');
   assert.equal(LOOKUP_SHAPE.uiComponent, 'picker');
-  assert.equal(LOOKUP_SHAPE.insights, false, 'a scene selection is not a reading');
+  assert.equal(LOOKUP_SHAPE.insights, false, 'an effect selection is not a reading');
   assert.deepEqual(
     CATALOG_SEED.map((v) => v.id),
     [NO_CATALOG_ENTRY],

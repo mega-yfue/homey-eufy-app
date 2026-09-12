@@ -3,17 +3,17 @@
     {
       "id": "eufy_light_set_effect",
       "title": {
-        "en": "Play a scene"
+        "en": "Play a light effect"
       },
       "titleFormatted": {
-        "en": "Play scene [[effect]]"
+        "en": "Play light effect [[effect]]"
       },
       "args": [
         {
           "name": "effect",
           "type": "autocomplete",
           "title": {
-            "en": "Scene"
+            "en": "Effect"
           }
         }
       ]

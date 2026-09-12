@@ -21,11 +21,10 @@
 export const CAPABILITY_TITLES: Readonly<Record<string, string>> = {
   eufy_light_light: 'Spotlight',
   eufy_light_brightness: 'Spotlight brightness',
-  // The scene PICKER — the gallery entry the run is actually playing, and the control that selects
-  // the next one. Its property name says which of the two SDK ids it is; nobody using the tile needs
-  // that. "Scene" rather than the SDK's "effect": it is what eufy's own app calls these, and the
-  // internal vocabulary stays `effect` where it names the SDK's catalog.
-  eufy_smart_light_lightcloudeffectid: 'Scene',
+  // The light-effect PICKER — the gallery entry the run is actually playing, and the control that
+  // selects the next one. Its property name says which of the two SDK ids it is; nobody using the
+  // tile needs that.
+  eufy_smart_light_lightcloudeffectid: 'Light effect',
 };
 
 /** `nightVision` → `Night Vision`; `rssi` → `RSSI`. */

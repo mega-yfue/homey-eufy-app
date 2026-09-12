@@ -16,9 +16,9 @@
     "action_unavailable": "Denne enhed understøtter ikke den handling.",
     "device_timeout": "Enheden svarede ikke i tide.",
     "check_country": "Hvis e-mailadressen og adgangskoden helt sikkert er rigtige, så gå tilbage og tjek landet: kontoen søges på en regional server valgt ud fra det, og det forkerte giver netop denne besked.",
-    "no_scene_write": "Det er ikke muligt at slå en scene fra. Vælg en anden scene, eller sluk lyset."
+    "no_effect_write": "Det er ikke muligt at slå en effekt fra. Vælg en anden effekt, eller sluk lyset."
   },
   "light": {
-    "no_scene": "Ingen"
+    "no_effect": "Ingen"
   }
 }
