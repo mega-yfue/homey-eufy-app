@@ -37,6 +37,7 @@ import {
 import { fetchRegions, normaliseCountry } from './region.js';
 import { iconFor } from './device-icon.js';
 import { stageModelIcon } from './model-icon.js';
+import { pairedSerials } from './paired.js';
 import { tileFor, type DriverTile, type Tile } from './routing.js';
 import type { EufyDeviceBase } from './device-base.js';
 import type { EufyApp } from '../app.js';
@@ -354,16 +355,29 @@ export class EufyDriverBase extends Homey.Driver {
   }
 
   /**
-   * Devices for this tile, excluding ones already paired.
+   * Devices for this tile, excluding ones already paired ANYWHERE in this app.
    *
    * The exclusion is what the old app lacked, and it is the source of a steady trickle of
    * duplicate-device reports: without it every pair session re-offers everything you already have.
+   *
+   * App-wide rather than per-driver, which is the half the catch-all broke. Homey gives a pair
+   * session no way to add a device to a driver other than its own — `ManagerDrivers` offers
+   * `getDriver` and `getDrivers` and nothing that creates one, and a pairing entry has no field
+   * naming a driver — so a camera can genuinely exist under Cameras AND under All eufy devices, as
+   * two Homey devices on one serial, each with its own Flows. Asking only `this.getDevices()` made
+   * that the default outcome: whichever tile you opened second still offered what the first had
+   * taken.
+   *
+   * So the serial is the identity, and it is looked up across every driver the app ships. A device
+   * already paired is not offered again, whichever tile it landed in and whichever tile is asking.
    */
   async listDevices(): Promise<PairListEntry[]> {
     const eufy = this.eufyApp.client;
     if (!eufy) throw new Error(this.homey.__('error.not_signed_in'));
 
-    const paired = new Set(this.getDevices().map((d) => (d.getData() as { sn: string }).sn));
+    const paired = pairedSerials(Object.values(this.homey.drivers.getDrivers()), (id, err) =>
+      this.error(`could not read the devices of "${id}"`, err),
+    );
     const records = await eufy.getDevices();
     const out: PairListEntry[] = [];
 

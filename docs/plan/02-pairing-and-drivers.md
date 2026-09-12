@@ -99,6 +99,13 @@ This is the same answer `Drenso/cloud.shelly` reached for the same reason: its o
 carries three settings, all universal (`address`, `username`, `password`), and everything
 device-specific is a capability added at runtime.
 
+**No device can be added twice.** A serial is the identity, and the pair list leaves out anything this
+app already has a device for **in any driver** (`lib/paired.ts`) — so a camera paired under Cameras is
+not offered under All eufy devices, and the reverse. That has to be app-wide rather than per-driver,
+because Homey gives a pair session no way to hand a device to another driver: the catch-all cannot
+route a camera to the Cameras tile, it can only make its own. One serial as two Homey devices, with
+separate Flows and settings and nothing saying they are the same camera, is the failure this prevents.
+
 **A category tile is still the better choice for a household of one kind of device**, and both ways
 stay available. `device` is a driver id and deliberately **not** a `Tile`: nothing classifies *into*
 it, and a device paired there still has a category — the routing table answers it on every pass, with
