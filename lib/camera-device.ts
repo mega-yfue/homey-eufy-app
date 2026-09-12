@@ -52,9 +52,11 @@ import {
 import { memory } from './memory.js';
 import { LIVE_VIDEO, liveVideoFrom, type LiveVideo } from './preferences.js';
 import { isCloud } from './platform.js';
-import { redactUrl } from './rtsp.js';
+import { describeStatus, redactUrl } from './rtsp.js';
 import { RtspPublication, type RtspCapability } from './rtsp-video.js';
 import { UnsupportedStreamError, captureStill, type LiveSource } from './snapshot.js';
+import { grabStill, resolveFfmpeg } from './ffmpeg.js';
+import { MAX_DIMENSION } from './still.js';
 import type { LiveEgress } from './live-egress.js';
 
 /**
@@ -92,6 +94,15 @@ const RTSP_OWNED = 'rtspOwned';
 
 /** Device setting: the address this camera last published on, shown for a NAS or a player. */
 const RTSP_URL = 'rtspUrl';
+
+/**
+ * How long a snapshot waits to learn whether the published stream is alive.
+ *
+ * Tight on purpose: this sits in front of the P2P capture, so every millisecond it spends is added to
+ * the answer when it decides P2P is the route. A serving station replies in well under this, and a
+ * HomeBase 3 refuses the connection outright, which costs nothing at all.
+ */
+const RTSP_PROBE_MS = 1_000;
 
 /** Where this camera's live video comes from, once one has been registered. */
 type VideoPath = 'rtsp' | 'local';
@@ -204,7 +215,10 @@ export class EufyCameraDevice extends EufyDeviceBase {
    * anything.
    */
   private canSnapshot(camera: CameraActions): boolean {
-    return Boolean(camera.live);
+    // Either route will do. A camera with a published RTSP stream can be captured off it without the
+    // SDK binding `live` at all, so gating the image on `live` alone would hide a picture this app
+    // can produce.
+    return Boolean(camera.live) || this.publishedRtspUrl() !== undefined;
   }
 
   /**
@@ -239,13 +253,21 @@ export class EufyCameraDevice extends EufyDeviceBase {
   private capturing?: Promise<Buffer>;
 
   private async capture(): Promise<Buffer> {
+    // The cheap route FIRST, and before any gate on the P2P one. It costs this process nothing — the
+    // frames go station → child, never through here — wakes nothing, and is the only capture that does
+    // not move the memory figure at all. It is also the answer for a camera the SDK gave no `live` at
+    // all, and for one whose codec the P2P path refused: neither is a reason to have no picture when
+    // the station is already serving one.
+    const viaRtsp = await this.captureOverRtsp();
+    if (viaRtsp) return viaRtsp;
+
     const camera = this.camera();
     if (!camera?.live || this.refused) throw new Error(this.homey.__('error.action_unavailable'));
 
     // Memory on open and close, as every media path here does — and this one earns it: on a host with a
     // hard limit, this is the first thing anyone will want after an unexplained restart. Read it as the
-    // MAIN THREAD's share, not the capture's: the decode and the encode happen in a worker with its own
-    // heap, and `rssMb` is the only field here that covers both.
+    // MAIN THREAD's share, not the capture's: the decode happens in a child with its own memory, and
+    // `rssMb` is the only field here that covers both.
     const before = memory();
     try {
       const still = await captureStill(() => camera.live!(), undefined, (message) => this.log(message));
@@ -638,6 +660,57 @@ export class EufyCameraDevice extends EufyDeviceBase {
   }
 
   /**
+   * Take the still off RTSP, when this camera has a stream that is already serving.
+   *
+   * A P2P capture opens a live pull, and a live pull is the single most expensive thing this app does
+   * to its own memory. A camera whose station is already publishing needs none of it: `ffmpeg` connects
+   * to the LAN address, takes a frame, and hands back a JPEG, with nothing crossing this process.
+   *
+   * **A stored address is not proof it serves.** It is written when one was served, but a publication
+   * is withdrawn on idle and its embedded credentials regenerate on every publish toggle — so what was
+   * true an hour ago says nothing about now. A `DESCRIBE` answers for the present, and answers fast:
+   * a station serving this stream replies in milliseconds, and one that is not refuses the connection
+   * just as quickly. Anything else — a silent drop, a 401 from rotated credentials — falls through to
+   * P2P rather than being waited on.
+   *
+   * Never publishes. If this camera is not already serving, that is the answer, not a thing to fix:
+   * publishing for a snapshot would wake the camera and take the station's one slot, which is the cost
+   * this exists to avoid.
+   */
+  private async captureOverRtsp(): Promise<Buffer | undefined> {
+    const url = this.publishedRtspUrl();
+    if (!url) return undefined;
+    const binary = await resolveFfmpeg((message) => this.log(message));
+    if (!binary) return undefined;
+    try {
+      const parsed = new URL(url);
+      const credentials =
+        parsed.username && parsed.password
+          ? { username: decodeURIComponent(parsed.username), password: decodeURIComponent(parsed.password) }
+          : undefined;
+      const status = await describeStatus(parsed.hostname, `${parsed.pathname}${parsed.search}`, {
+        port: parsed.port ? Number(parsed.port) : undefined,
+        timeoutMs: RTSP_PROBE_MS,
+        credentials,
+      });
+      if (status !== 200) {
+        this.log(`[snapshot] the published RTSP stream is not answering right now (${status ?? 'silent'}); using P2P`);
+        return undefined;
+      }
+      const still = await grabStill(binary, url, MAX_DIMENSION, (message) => this.log(message));
+      if (!still) {
+        this.log('[snapshot] RTSP answered but produced no picture; using P2P');
+        return undefined;
+      }
+      this.log(`[snapshot] taken over RTSP: ${still.width}×${still.height}, no stream opened here`);
+      return still.jpeg;
+    } catch (err) {
+      this.error('[snapshot] could not take the still over RTSP; using P2P', err);
+      return undefined;
+    }
+  }
+
+  /**
    * Show the address this camera actually published on, on its own settings page.
    *
    * Written when one is SERVED rather than looked up on demand: reading it means publishing the
@@ -654,6 +727,21 @@ export class EufyCameraDevice extends EufyDeviceBase {
    * carry it — its settings are only what every eufy device has — so a camera paired there skips this
    * rather than failing on a row its driver never declared.
    */
+  /**
+   * The address this camera was last seen serving on, or `undefined`.
+   *
+   * Guarded on the row EXISTING, not just on its value: the catch-all driver does not declare it — its
+   * settings are only what every eufy device has — so a camera paired there has no such setting and
+   * reading one Homey never stored would be asking a question about a field that is not there. Empty
+   * is how Homey stores "unset", and is the same answer as absent.
+   */
+  private publishedRtspUrl(): string | undefined {
+    if (!(RTSP_URL in (this.getSettings() as Record<string, unknown>))) return undefined;
+    const raw = this.getSetting(RTSP_URL) as unknown;
+    const value = typeof raw === 'string' ? raw.trim() : '';
+    return value === '' ? undefined : value;
+  }
+
   private async publishRtspUrl(url: string): Promise<void> {
     if (!(RTSP_URL in (this.getSettings() as Record<string, unknown>))) return;
     if (this.getSetting(RTSP_URL) === url) return;
