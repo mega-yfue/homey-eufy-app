@@ -27,7 +27,7 @@ none has met. The order below is roughly the order things are most likely to be 
 
 ## Publishing
 
-1. `npm run verify` — typecheck, both codegen checks, 162 tests, `homey app validate --level=verified`.
+1. `npm run verify` — typecheck, the codegen checks, the tests, `homey app validate --level=verified`.
 2. **Update Homey App Version** (Actions tab) — bumps the version and writes the changelog entry.
 3. **Publish Homey App** (Actions tab) — needs `HOMEY_PAT` in repository secrets.
 
@@ -44,9 +44,16 @@ rendered by `gen:assets`; both are hand artwork, and adding a model is adding on
 Every model in the SDK's registry that can be paired now has artwork — the security line per product,
 vacuums, mowers and lights per family.
 
-Deliberately no product photography and no eufy wordmark: the app is independent and unofficial, and
-imagery that looked like eufy's own would imply otherwise. What is there is geometric device
-silhouettes on the brand gradient.
+No product photography anywhere, and the 25 generated files plus both artwork trees are original
+geometric silhouettes on the brand gradient — nothing lifted from the vendor.
+
+The app icon and the app name are the exception, and a deliberate one. `assets/icon.svg` is the eufy
+mark redrawn as a path, and the app is listed as **Anker Eufy**.
+
+**The maintainer holds the rights to the name.** Recorded here because this section used to say the
+opposite — there would be no eufy wordmark, the app being independent and unofficial — and because a
+contributor or a reviewer who has not seen that settled would otherwise read the icon and the name as
+something to undo. They are not. The rest of the imagery is unchanged and stays original work.
 
 ## Deprecating the old apps
 

@@ -6,53 +6,5 @@
   "capabilities": [],
   "$extends": [
     "eufy"
-  ],
-  "settings": [
-    {
-      "id": "detectionClearSeconds",
-      "type": "number",
-      "label": {
-        "en": "Detection reset time"
-      },
-      "hint": {
-        "en": "How long a detection stays on after it is reported. eufy announces a detection but never announces that it has ended, so the app clears it on a timer. Longer gives a Flow condition more time to read it; shorter reacts sooner to the next detection."
-      },
-      "value": 30,
-      "min": 1,
-      "max": 3600,
-      "units": {
-        "en": "seconds"
-      }
-    },
-    {
-      "type": "group",
-      "label": {
-        "en": "Device information"
-      },
-      "children": [
-        {
-          "id": "deviceSn",
-          "type": "label",
-          "label": {
-            "en": "Device serial number"
-          },
-          "value": "",
-          "hint": {
-            "en": "This device's serial number, as eufy knows it. Quote it when reporting a problem — it identifies the exact model and firmware behaviour."
-          }
-        },
-        {
-          "id": "stationSn",
-          "type": "label",
-          "label": {
-            "en": "Station serial number"
-          },
-          "value": "",
-          "hint": {
-            "en": "The HomeBase or station this device is attached to. A standalone device is its own station, so this matches the serial above."
-          }
-        }
-      ]
-    }
   ]
 }

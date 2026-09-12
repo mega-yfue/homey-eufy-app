@@ -6,14 +6,16 @@
     "captcha_title": "Bekreftelsesbilde",
     "captcha_intro": "eufy ber om et bekreftelsesbilde. Skriv tegnene du ser.",
     "captcha_label": "Tegn",
-    "submit": "Fortsett"
+    "submit": "Fortsett",
+    "country_placeholder": "Velg et land…"
   },
   "error": {
     "not_signed_in": "Ikke logget inn på eufy. Reparer denne enheten for å logge inn igjen.",
     "sign_in_failed": "Kunne ikke logge inn på eufy. Sjekk e-postadresse, passord og at landet stemmer med kontoen.",
     "unreachable": "Denne enheten kunne ikke nås.",
     "action_unavailable": "Denne enheten støtter ikke den handlingen.",
-    "device_timeout": "Enheten svarte ikke i tide."
+    "device_timeout": "Enheten svarte ikke i tide.",
+    "check_country": "Hvis e-postadressen og passordet helt sikkert er riktige, gå tilbake og sjekk landet: kontoen søkes på en regional server valgt ut fra det, og feil land gir akkurat denne meldingen."
   },
   "light": {
     "no_effect": "Ingen"

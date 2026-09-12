@@ -19,7 +19,8 @@
 
 import { CAPABILITY_MODULES } from '@mega-yfue/eufy-sdk';
 import type { Capability, DeviceManifest, PropertySpec } from '@mega-yfue/eufy-sdk';
-import { alarmIdsForEvents } from './detection.js';
+import { DETECTION_ALARM_IDS, alarmIdsForEvents } from './detection.js';
+import { DETECTION_CLEAR, LIVE_VIDEO } from './preferences.js';
 import { CATCH_ALL, type DriverTile, type Tile } from './routing.js';
 
 /**
@@ -1089,8 +1090,9 @@ export function capabilitiesFor(
   const capabilities: string[] = [];
   const bindings = new Map<string, Binding>();
   const skipped: string[] = [];
+  const details = (manifest.details ?? []) as readonly Detail[];
 
-  for (const detail of (manifest.details ?? []) as readonly Detail[]) {
+  for (const detail of details) {
     const installed = callableActions(detail);
     for (const read of detail.reads ?? []) {
       // Withheld on purpose, so it is not a skip to report: `skipped` is what the device offered and
@@ -1174,7 +1176,7 @@ export function capabilitiesFor(
   // capability is a boolean the two verbs answer (writable via the command below), and its state is
   // published from the `lockState` event in device-base — see lib/lock.ts.
   if (!bindings.has('locked')) {
-    for (const detail of (manifest.details ?? []) as readonly Detail[]) {
+    for (const detail of details) {
       if (detail.capability !== 'lock') continue;
       const verbs = callableActions(detail);
       if (!verbs.has('lock') || !verbs.has('unlock')) continue;
@@ -1204,7 +1206,7 @@ export function capabilitiesFor(
   // derives as `[]`). So the verb is here, the device does have colour, and the app supplies the
   // argument itself — the same shape as the effect card, and why the colour listener calls the bound
   // method directly rather than going through `runAction`.
-  for (const detail of (manifest.details ?? []) as readonly Detail[]) {
+  for (const detail of details) {
     if (detail.capability !== 'smart_light' || !(detail.actions ?? []).some((a) => a.name === 'setColor')) continue;
     for (const id of ['light_hue', 'light_saturation']) {
       if (bindings.has(id)) continue;
@@ -1213,6 +1215,21 @@ export function capabilitiesFor(
     }
     break;
   }
+
+  // The app's own per-device preferences, which no property describes — see lib/preferences.ts. Each
+  // is installed from the same evidence that makes it mean anything, which is what a driver setting
+  // could not do: Homey's settings schema is static per driver, so every device in a tile carries
+  // every row it declares, and a robot vacuum was being offered a live-video source.
+  //
+  // Last, after everything a property or an event contributes, so the preference sits at the end of
+  // the list rather than interleaved among the alarms that decided it.
+  //
+  // Live video is gated on the two accessors `setupVideo` actually tries: `rtsp()` for the camera's
+  // own publish and `camera()` for the relay. A unit with neither has nothing for the choice to
+  // choose between.
+  if (details.some((d) => d.capability === 'rtsp' || d.capability === 'camera')) capabilities.push(LIVE_VIDEO);
+  // And the latch duration is gated on the device actually latching something.
+  if (capabilities.some((id) => DETECTION_ALARM_IDS.includes(id))) capabilities.push(DETECTION_CLEAR);
 
   // Persistent low-battery alarm. eufy reports a battery level but, for most devices, no low-battery
   // flag — so `alarm_battery` is DERIVED from the level (self-clearing when charged) and driven off the

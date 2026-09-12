@@ -51,6 +51,63 @@ test('every driver ships the same pair flow, with only the two views Homey has n
   }
 });
 
+test('only list_devices declares navigation, so no view shows two buttons', () => {
+  // A view with `navigation.next` gets Homey's OWN footer button. Every view in this flow but
+  // `list_devices` already has a control of its own — the custom views draw a Continue, and the
+  // `login_credentials` and `pincode` templates bring their own submit — so navigation beside one of
+  // those renders a SECOND button that walks straight past the thing the view exists to do. The
+  // credentials screen showed *Log in* and *Continue*, and Continue went to `loading` without signing
+  // in. Those views are moved on by their handler instead; see `advance` in lib/driver-base.ts.
+  //
+  // `list_devices` is the exception and keeps it: there Homey's button is the only one, which is the
+  // pattern the template is built for.
+  const app = JSON.parse(readFileSync('app.json', 'utf8'));
+  for (const driver of app.drivers) {
+    for (const flow of ['pair', 'repair']) {
+      for (const view of driver[flow]) {
+        if (view.id === 'list_devices') {
+          assert.equal(view.navigation?.next, 'add_devices', `${driver.id} ${flow}/list_devices cannot move on`);
+          continue;
+        }
+        assert.ok(!view.navigation, `${driver.id} ${flow}/${view.id} declares navigation and will show two buttons`);
+      }
+    }
+  }
+});
+
+test('every view that declares no navigation is moved on by something', () => {
+  // The other half of the rule above: taking `navigation` off a view means the app now owns the move,
+  // so each one has to have a route out. The custom views call `Homey.showView` themselves; the two
+  // templates are moved by their handler.
+  const driven = readFileSync('lib/driver-base.ts', 'utf8');
+  for (const handler of ['login', 'pincode']) {
+    const at = driven.indexOf(`session.setHandler('${handler}'`);
+    assert.notEqual(at, -1, `there is no ${handler} handler`);
+    // A window rather than a brace match: the handler bodies contain object literals, so the first
+    // `});` is not the end of one.
+    const body = driven.slice(at, at + 800);
+    assert.ok(body.includes('this.advance(session'), `the ${handler} handler does not move the session on`);
+  }
+  for (const view of ['captcha', 'country']) {
+    const html = readFileSync(`.homeycompose/drivers/pair/${view}/index.html`, 'utf8');
+    assert.ok(/Homey\.showView\(/.test(html), `${view} has no way out`);
+  }
+});
+
+test('a custom view calls Homey.ready() plainly, never as a promise', () => {
+  // `Homey.ready()` answers undefined in a pair view — Athom's own scaffold writes it as a bare
+  // statement — so `Homey.ready().then(...)` threw a TypeError before the view could populate
+  // anything, and the throw sat outside the try that would have shown it. The country dropdown came
+  // up empty with no error on it.
+  for (const view of ['captcha', 'country']) {
+    const html = readFileSync(`.homeycompose/drivers/pair/${view}/index.html`, 'utf8');
+    // Comments stripped first: the one above each call quotes the broken form to say what it was.
+    const code = html.replace(/^\s*\/\/.*$/gm, '');
+    assert.ok(code.includes('Homey.ready();'), `${view} does not call Homey.ready()`);
+    assert.ok(!/Homey\.ready\(\)\s*\./.test(code), `${view} chains off Homey.ready()`);
+  }
+});
+
 test('the country view comes before the credentials view in both flows', () => {
   // The cloud resolves the account's server from the country BEFORE credentials are sent, so asking
   // afterwards would be too late.
@@ -61,6 +118,38 @@ test('the country view comes before the credentials view in both flows', () => {
       assert.ok(ids.indexOf('country') < ids.indexOf('login_credentials'), `${driver.id} ${flow}`);
     }
   }
+});
+
+test('the country view never preselects a country', () => {
+  // The failure this pins, and it cost an afternoon of checking a correct password: with nothing
+  // selected the browser shows the FIRST option of a list sorted by name — Afghanistan — and the
+  // Netherlands is 136 rows further down. Pressing Continue without scrolling silently chose
+  // Afghanistan, which resolved the account to the us-pr server, where a European account does not
+  // exist, and the cloud answered "Email address or password incorrect".
+  const html = readFileSync('.homeycompose/drivers/pair/country/index.html', 'utf8');
+  // A placeholder with no value, selected, and unselectable.
+  assert.match(html, /option\.value = ''/, 'no empty-valued placeholder');
+  assert.match(html, /option\.disabled = true/, 'the placeholder can be chosen');
+  // Continue starts disabled and the submit refuses an empty code, so neither the button nor the
+  // handler can act on a country nobody picked.
+  assert.match(html, /id="submit"[^>]*\bdisabled\b/, 'Continue does not start disabled');
+  assert.match(html, /if \(!code\) return fail/, 'submit does not refuse an unpicked country');
+  // And the app must not fill one in either: `selected` is whatever was chosen before, or null.
+  const driver = readFileSync('lib/driver-base.ts', 'utf8');
+  assert.ok(
+    driver.includes("selected: this.homey.settings.get('country') ?? null"),
+    'the country handler invents a default',
+  );
+});
+
+test('a rejected sign-in names the country, not just the password', () => {
+  // The cloud words a wrong-server lookup and a wrong password identically, so its own message sends
+  // the user to check the one thing that was never wrong.
+  const driver = readFileSync('lib/driver-base.ts', 'utf8');
+  assert.ok(driver.includes("this.homey.__('error.check_country')"), 'the sign-in failure carries no country hint');
+  const en = JSON.parse(readFileSync('locales/en.json', 'utf8'));
+  assert.ok(en.error.check_country, 'error.check_country is not defined');
+  assert.ok(en.pair.country_placeholder, 'pair.country_placeholder is not defined');
 });
 
 test('the custom views render readable text even if no translation resolves', () => {

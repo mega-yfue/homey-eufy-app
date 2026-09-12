@@ -15,6 +15,7 @@
 
 import { EufyMega, FileSessionStore, LoginStatus } from '@mega-yfue/eufy-sdk';
 import { openudid } from './identity.js';
+import { createHash } from 'node:crypto';
 import { normaliseCountry } from './region.js';
 
 import type { EufyMega as EufyMegaClient, LoginResult } from '@mega-yfue/eufy-sdk';
@@ -90,7 +91,7 @@ export function nextPairView(state: AuthStateValue | string | undefined, mode: '
 }
 
 /** Credentials live in app settings, never in `env.json` — that file ships inside the bundle. */
-const SETTINGS = { email: 'email', password: 'password', country: 'country' };
+const SETTINGS = { email: 'email', password: 'password', country: 'country', bound: 'credentialDigest' };
 
 /** Backoff after a failed login. The cloud answers rapid retries with a captcha or a cooldown. */
 const BACKOFF_MS = [5_000, 15_000, 60_000, 300_000] as const;
@@ -191,7 +192,7 @@ export class Session {
       return this.status();
     }
 
-    if (!this.eufy) this.build(creds);
+    await this.bindTo(creds);
     const eufy = this.eufy;
     if (!eufy) return this.status();
     this.set(AuthState.Pending);
@@ -222,6 +223,59 @@ export class Session {
       return this.failed(err);
     }
   }
+
+  /**
+   * A digest of the credentials a client is bound to.
+   *
+   * Hashed rather than kept: only CHANGE has to be detectable, and the password is already held in
+   * one place too many without a second plaintext copy to compare against. The digest itself is not a
+   * secret, which is what lets it be persisted.
+   */
+  private static fingerprint(creds: Credentials): string {
+    return createHash('sha256').update(`${creds.email}\u0000${creds.password}\u0000${creds.country}`).digest('hex');
+  }
+
+  /**
+   * Make sure the live client is the one these credentials describe, building or replacing it.
+   *
+   * **The SDK client captures e-mail, password and country at construction and never re-reads them.**
+   * Before this, `login()` built one only when there was none — so typing a different account into the
+   * pair view updated the settings, skipped the build, and signed in with whatever the client already
+   * held. The cloud answered "Email address or password incorrect", which is true of the credentials
+   * it was sent and says nothing about the ones that were typed. It could not recover without an app
+   * restart, and the country had the same fault: choosing one never reached a client already built.
+   *
+   * The persisted session goes with it. It holds a token for the OLD account, and the SDK restores one
+   * in preference to logging in — so leaving it would answer a sign-in as a different account than the
+   * one asked for, which is worse than failing. The digest is persisted rather than kept in memory for
+   * the same reason: settings survive a restart and a field does not, and a restart between changing
+   * the credentials and using them would otherwise restore the wrong account silently.
+   */
+  private async bindTo(creds: Credentials): Promise<void> {
+    const wanted = Session.fingerprint(creds);
+    if (this.homey.settings.get(SETTINGS.bound) !== wanted) {
+      if (this.sessionPath) {
+        this.app.log('[session] credentials changed — dropping the session held for the previous one');
+        new FileSessionStore(this.sessionPath).clear();
+      }
+      this.homey.settings.set(SETTINGS.bound, wanted);
+    }
+    if (this.eufy && this.builtWith === wanted) return;
+
+    if (this.eufy) {
+      try {
+        await this.eufy.disconnect();
+      } catch (err) {
+        this.app.error('[session] could not close the previous client', err);
+      }
+      this.eufy = undefined;
+    }
+    this.build(creds);
+    this.builtWith = wanted;
+  }
+
+  /** The digest the live client was built against. See {@link bindTo}. */
+  private builtWith?: string;
 
   /**
    * Construct the SDK client.
@@ -300,5 +354,6 @@ export class Session {
     }
     this.listeners.clear();
     this.eufy = undefined;
+    this.builtWith = undefined;
   }
 }

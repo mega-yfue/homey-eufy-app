@@ -1,0 +1,19 @@
+{
+  "type": "number",
+  "title": {
+    "en": "Detection reset time"
+  },
+  "desc": {
+    "en": "How long a detection stays on after it is reported. eufy announces a detection but never announces that it has ended, so the app clears it on a timer. Longer gives a Flow condition more time to read it; shorter reacts sooner to the next detection."
+  },
+  "getable": true,
+  "setable": true,
+  "uiComponent": "slider",
+  "insights": false,
+  "units": {
+    "en": "seconds"
+  },
+  "min": 5,
+  "max": 300,
+  "step": 5
+}

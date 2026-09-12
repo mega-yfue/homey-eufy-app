@@ -1,5 +1,5 @@
 /**
- * The Eufy app.
+ * The Anker Eufy app.
  *
  * Owns exactly one SDK client for the whole app. Drivers and devices never construct their own — a
  * second client would mean a second cloud session, and the cloud allows one per device identity.
@@ -79,7 +79,7 @@ export class EufyApp extends Homey.App {
     this.session.onChange((status) => {
       if (status.state !== AuthState.Ok || !this.session.client) return;
       this.registry.attach(this.session.client);
-      this.onSignedIn().catch(this.error);
+      this.onSignedIn().catch((err: unknown) => this.error(err));
     });
 
     if (this.session.credentials()) {
@@ -96,18 +96,12 @@ export class EufyApp extends Homey.App {
     // and one is enough. Nothing is opened until a viewer arrives; see lib/live-egress.ts.
     this.liveEgress = new LiveEgress("raw", (message) => this.log(message));
 
-    // What this Homey's video API actually offers. The types ship none of it and the docs host is
-    // unreachable from CI, so the runtime is the only source of truth — and the first attempt at this
-    // line used `Object.keys`, which lists own enumerable properties and reported `_events, homey,
-    // __client`. The methods are on the prototype.
-    this.log(`[video] this Homey offers: ${methodsOf((this.homey as unknown as { videos?: object }).videos)}`);
-
     // The zero point. Every later reading is only meaningful against what the app costs before a
     // camera has streamed anything.
     // Tripwire for docs/investigations/malloc-arenas.md: prints "unset" today because Homey's
     // env.json never reaches process.env — a value here means the platform started injecting one.
     this.log(
-      `Eufy app initialised${memorySuffix()} — MALLOC_ARENA_MAX=${process.env.MALLOC_ARENA_MAX ?? "unset"}`,
+      `Anker Eufy app initialised${memorySuffix()} — MALLOC_ARENA_MAX=${process.env.MALLOC_ARENA_MAX ?? "unset"}`,
     );
   }
 
@@ -377,6 +371,31 @@ export class EufyApp extends Homey.App {
    * the user's eufy account rather than the SDK's default random phone model — see lib/identity.ts. It
    * is applied here, at client build, so it takes effect on the login itself.
    */
+  /**
+   * Carry the SDK's own log into Homey's.
+   *
+   * Without this the SDK falls back to its `noopLogger` and says NOTHING — which is how a sign-in
+   * that fails on a header the app never sees looked like a mystery. `warn` and `error` are 14 call
+   * sites between them across the whole SDK, so they are always carried.
+   *
+   * `debug` is 59 sites and **42 of them are in the P2P transport**, on paths that run per frame. It
+   * is carried only while no session has been established — the window where a login is decided, and
+   * the window in which none of those 42 can fire, because there is no stream to frame. Once the
+   * session is `ok` it is dropped, so a watched camera cannot bury the log. That is a deliberate
+   * trade: the levels that never flood are unconditional, and the one that would is bounded by the
+   * state that makes flooding possible.
+   */
+  private sdkLogger(): { debug: (m: string, ...a: unknown[]) => void; info: (m: string, ...a: unknown[]) => void; warn: (m: string, ...a: unknown[]) => void; error: (m: string, ...a: unknown[]) => void } {
+    return {
+      debug: (message, ...args) => {
+        if (this.session?.state !== AuthState.Ok) this.log("[sdk]", message, ...args);
+      },
+      info: (message, ...args) => this.log("[sdk]", message, ...args),
+      warn: (message, ...args) => this.log("[sdk] warn:", message, ...args),
+      error: (message, ...args) => this.error("[sdk]", message, ...args),
+    };
+  }
+
   clientOptions(): Record<string, unknown> {
     const configured = this.numberSetting("pollMs");
     const pollMs =
@@ -384,6 +403,7 @@ export class EufyApp extends Homey.App {
         ? configured
         : DEFAULT_POLL_MS;
     return {
+      logger: this.sdkLogger(),
       phoneModel: trustedDeviceName(this.homey.settings),
       pollMs,
       // Tie the SDK's read-through cache to the user's poll interval, so the refresh loop below
@@ -479,7 +499,7 @@ export class EufyApp extends Homey.App {
       for (const device of driver.getDevices()) {
         const refresh = (device as { refresh?: () => Promise<void> }).refresh;
         if (typeof refresh === "function")
-          await refresh.call(device).catch(this.error);
+          await refresh.call(device).catch((err: unknown) => this.error(err));
       }
     }
   }
@@ -490,7 +510,7 @@ export class EufyApp extends Homey.App {
       for (const device of driver.getDevices()) {
         const connect = (device as { connect?: () => Promise<void> }).connect;
         if (typeof connect === "function")
-          await connect.call(device).catch(this.error);
+          await connect.call(device).catch((err: unknown) => this.error(err));
       }
     }
   }
@@ -502,27 +522,6 @@ export class EufyApp extends Homey.App {
     this.registry?.detach();
     await this.session?.destroy();
   }
-}
-
-/**
- * Every function-valued name reachable on an object, own and inherited.
- *
- * Stops at `Object.prototype`, whose members are noise rather than API.
- */
-function methodsOf(subject: object | undefined): string {
-  if (!subject) return "(no such manager)";
-  const names = new Set<string>();
-  for (let at: object | null = subject; at && at !== Object.prototype; at = Object.getPrototypeOf(at)) {
-    for (const name of Object.getOwnPropertyNames(at)) {
-      if (name === "constructor") continue;
-      try {
-        if (typeof (subject as Record<string, unknown>)[name] === "function") names.add(name);
-      } catch {
-        /* a getter that throws is not a method worth naming */
-      }
-    }
-  }
-  return [...names].sort().join(", ") || "(no methods)";
 }
 
 // Homey instantiates the default export.

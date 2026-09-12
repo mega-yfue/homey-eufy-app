@@ -173,6 +173,23 @@ So the on-demand snapshot is one route with one decoder:
 The stream is a SHARED consumer, so a snapshot taken while someone is watching costs nothing extra on
 the wire; on an idle camera it is the call that opens the pull, which is why it closes promptly.
 
+**A camera already publishing over RTSP is captured off that instead, and it is strictly cheaper.**
+`ffmpeg` connects to the LAN address, takes a frame and hands back a JPEG: no live pull, nothing
+crossing this process, no camera woken — the one capture that does not move the memory figure at all,
+which on a host with ~31 MB of discretionary budget is the whole argument. It also covers two cameras
+the P2P route cannot: one the SDK bound no `live` on, and one whose profile the decoder refused.
+
+**A stored address is not proof it serves.** It is written when one WAS served, but a publication is
+withdrawn on idle and its embedded credentials regenerate on every publish toggle, so an hour-old
+value says nothing about now. A `DESCRIBE` answers for the present and answers fast — a serving
+station replies in milliseconds, a HomeBase 3 refuses the connection just as quickly — and anything
+else (silence, a 401 from rotated credentials) falls through to P2P rather than being waited on. The
+probe is bounded at a second, because it sits in front of the route it might not take.
+
+It never publishes to make this work. A camera that is not already serving is answered by P2P:
+publishing for a snapshot would wake the camera and take the station's one slot, which is the cost
+this exists to avoid.
+
 **Memory stopped being the interesting number.** A capture costs this process about **1 MB**, measured
 end to end over five captures, because a child's working set is not charged to the app. What remains is
 the live stream's ~24 MB glibc arena block, charged once per process by the STREAM rather than by the
@@ -214,13 +231,23 @@ A publication that really was somebody else's (a NAS, the vendor app) is still n
 
 ## What a person can change, and what they can read
 
-Per camera, under **Advanced** and **Device information**:
+| | Where | |
+| --- | --- | --- |
+| **Live video** | a capability, `eufy_live_video` | `off` · `rtsp` (default) · `local`. Off registers nothing, so the camera is never published or woken for a tile; `local` is the only value that spends this app's memory. Moving it re-decides on the spot — the listener schedules the rework for the next tick rather than making Homey wait on a camera waking — and turning it off withdraws any publication this app holds. |
+| **Device / station serial** | driver settings | Every driver, not just cameras. The station serial answers the question behind most odd behaviour here: which HomeBase a camera is attached to, and therefore whether it can serve RTSP at all. |
+| **RTSP address** | a driver setting, cameras and doorbells | Written when one is actually SERVED, never looked up on demand — reading it means publishing the camera and asking the station over P2P, and a settings screen must not wake a camera to fill in a field. Credentials included, deliberately: pasting it into a NAS or VLC is the point of showing it. |
 
-| Setting | |
-| --- | --- |
-| **Live video** | `off` · `rtsp` (default) · `local`. Off registers nothing, so the camera is never published or woken for a tile; `local` is the only value that spends this app's memory. Moving it re-decides on the spot — `onSettings` runs before Homey stores the value, so the rework is scheduled for the next tick — and turning it off withdraws any publication this app holds. |
-| **Device / station serial** | Every driver, not just cameras. The station serial answers the question behind most odd behaviour here: which HomeBase a camera is attached to, and therefore whether it can serve RTSP at all. |
-| **RTSP address** | Cameras and doorbells. Written when one is actually SERVED, never looked up on demand — reading it means publishing the camera and asking the station over P2P, and a settings screen must not wake a camera to fill in a field. Credentials included, deliberately: pasting it into a NAS or VLC is the point of showing it. |
+Live video is a **capability** and not a setting for the reason [03](./03-capabilities-and-flows.md)
+already gives for configuration generally: Homey declares settings statically per driver while this
+app resolves everything per device, so a setting has to be shown to devices that do not have it. It
+was an exception to that rule until the catch-all driver made the cost obvious — a robot vacuum being
+offered a live-video source — and `lib/preferences.ts` is where it went.
+
+The **RTSP address** is the one control that could not follow it, and deliberately: it embeds the
+camera's credentials, and `WITHHELD` states it must never become a visible capability, because a tile
+sensor would put a secret on screen and a permanent time-series of it into Insights. A settings label
+is the exception, so it stays a setting — and the catch-all, whose settings are only what every eufy
+device has, does not carry it at all.
 
 There is no app-level settings page. It was information-only, and Homey Cloud has none — so the
 identifiers moved onto the devices themselves, where they are per-device anyway.

@@ -6,14 +6,16 @@
     "captcha_title": "Image de vérification",
     "captcha_intro": "eufy demande une image de vérification. Saisissez les caractères affichés.",
     "captcha_label": "Caractères",
-    "submit": "Continuer"
+    "submit": "Continuer",
+    "country_placeholder": "Choisissez un pays…"
   },
   "error": {
     "not_signed_in": "Non connecté à eufy. Réparez cet appareil pour vous reconnecter.",
     "sign_in_failed": "Connexion à eufy impossible. Vérifiez l'adresse e-mail, le mot de passe et le pays du compte.",
     "unreachable": "Cet appareil est injoignable.",
     "action_unavailable": "Cet appareil ne prend pas en charge cette action.",
-    "device_timeout": "L’appareil n’a pas répondu à temps."
+    "device_timeout": "L’appareil n’a pas répondu à temps.",
+    "check_country": "Si l'adresse e-mail et le mot de passe sont certainement corrects, revenez vérifier le pays : le compte est recherché sur un serveur régional choisi à partir de celui-ci, et le mauvais donne ce même message."
   },
   "light": {
     "no_effect": "Aucun"

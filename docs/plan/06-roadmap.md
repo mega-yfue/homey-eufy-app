@@ -107,8 +107,13 @@ and waking a battery camera every minute would flatten it in a day. Working that
 bug: `/snapshot/<sn>.jpg` preferred the live burst, so it now serves the free stored image by default
 and takes a fresh one only for `?fresh=1`.
 
-**Not built:** a logging setting — the SDK's logger is wired to the app's own log already, and a level
-control is not worth a setting nobody will find.
+**Not built:** a logging setting, and for most of this app's life the reason given for that was false.
+It said the SDK's logger was already wired to the app's log. It was not — no `logger` was ever passed,
+so the SDK used its `noopLogger` and said nothing at all, which is why a sign-in failing on a header
+the app never saw read as a mystery. It is wired now (`sdkLogger` in `app.ts`): `warn` and `error`
+always, `debug` only while no session is established, because 42 of its 59 call sites are per-frame
+P2P paths that cannot fire before there is a stream. A level control is still not worth a setting
+nobody will find.
 
 ## Phase 8 — One pass through pairing · **done**
 
@@ -123,11 +128,27 @@ The one structural cost is the Flow surface: Homey declares a driver's cards at 
 driver's are the union of all nine tiles' rows. Specs pin it to the union in both directions and prove
 no card id is shipped by two drivers. See [02 · Pairing & drivers](./02-pairing-and-drivers.md#the-catch-all-tile).
 
+Two controls moved off the settings page to make that honest. Homey's settings schema is static per
+driver while capabilities are resolved per device, so `liveVideo` and `detectionClearSeconds` became
+app-owned capabilities (`lib/preferences.ts`) installed from the same evidence that makes each mean
+anything — a vacuum now has neither, rather than having them and ignoring them. `rtspUrl` stayed a
+setting because `WITHHELD` forbids it ever becoming a visible capability (it carries credentials), so
+the catch-all does not offer it at all. The same split `Drenso/cloud.shelly` uses: a generic driver
+whose settings are only what every device has, with everything else a runtime capability.
+
 **Not verified on hardware.** `setClass()` and `onMapDeviceClass()` are both documented Homey APIs and
 neither has been watched on a real pairing. `onMapDeviceClass` is used as a downgrade from the camera
 device class rather than an upgrade to it, so a host that ignored it would leave every device on the
 camera class — whose media paths are each guarded by the device's own evidence — rather than costing
 cameras their media.
+
+## Blocking, and not in this repo
+
+**Sign-in does not complete against a real account.** A login succeeds, the first authenticated call
+is refused with `gtoken not equal userid error`, the SDK reads that as an expired token and re-logs
+in — which spends a new verification code while the person is typing the last one. Two defects, both
+in the SDK, one of which reproduces with no account at all:
+[login-gtoken-401.md](../investigations/login-gtoken-401.md). Nothing ships until this is fixed.
 
 ## Phase 6 — Publish and deprecate
 

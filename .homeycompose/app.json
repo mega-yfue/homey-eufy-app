@@ -1,6 +1,6 @@
 {
   "id": "com.eufy",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "compatibility": ">=12.9.0",
   "sdk": 3,
   "brandColor": "#2a6185",
@@ -9,7 +9,7 @@
     "cloud"
   ],
   "name": {
-    "en": "Eufy"
+    "en": "Anker Eufy"
   },
   "description": {
     "en": "Cameras, doorbells, HomeBases, locks, sensors, robot vacuums, mowers and lights."

@@ -24,6 +24,8 @@ import type { PropertySpec } from '@mega-yfue/eufy-sdk';
 interface CapabilityDefinition {
   type: 'boolean' | 'number' | 'string' | 'enum';
   title: { en: string };
+  /** Homey's own hint for a capability. Only the app-owned preferences carry one. */
+  desc?: { en: string };
   getable: boolean;
   setable: boolean;
   uiComponent: string | null;
@@ -35,6 +37,7 @@ interface CapabilityDefinition {
   values?: { id: string; title: { en: string } }[];
 }
 import { DETECTION_CAPABILITIES } from '../lib/detection.js';
+import { PREFERENCE_CAPABILITIES } from '../lib/preferences.js';
 import {
   LOOKUPS,
   LOOKUP_SHAPE,
@@ -286,6 +289,12 @@ for (const [id, title] of Object.entries(DETECTION_CAPABILITIES)) {
     insights: true,
   });
 }
+
+// The app's own per-device preferences. No SDK property describes them — they are choices about how
+// this app treats a device, and they are capabilities rather than driver settings because Homey's
+// settings schema is static per driver while capabilities are resolved per device. See
+// lib/preferences.ts.
+for (const [id, def] of Object.entries(PREFERENCE_CAPABILITIES)) generated.set(id, def);
 
 // A retired id the SDK declares again is not retired, and the frozen copy must not shadow the live
 // one: it would pin an installed device to a definition the property has moved on from. Reinstating
