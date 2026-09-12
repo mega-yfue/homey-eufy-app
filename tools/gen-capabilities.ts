@@ -26,6 +26,8 @@ interface CapabilityDefinition {
   title: { en: string };
   /** Homey's own hint for a capability. Only the app-owned preferences carry one. */
   desc?: { en: string };
+  /** A vendored glyph, added by the pass below rather than by any of the builders. */
+  icon?: string;
   getable: boolean;
   setable: boolean;
   uiComponent: string | null;
@@ -36,6 +38,7 @@ interface CapabilityDefinition {
   step?: number;
   values?: { id: string; title: { en: string } }[];
 }
+import { capabilityIconFor } from '../lib/capability-icon.js';
 import { DETECTION_CAPABILITIES } from '../lib/detection.js';
 import { PREFERENCE_CAPABILITIES } from '../lib/preferences.js';
 import {
@@ -304,6 +307,19 @@ for (const [id, title] of Object.entries(DETECTION_CAPABILITIES)) {
 // settings schema is static per driver while capabilities are resolved per device. See
 // lib/preferences.ts.
 for (const [id, def] of Object.entries(PREFERENCE_CAPABILITIES)) generated.set(id, def);
+
+/*
+ * The glyph each definition is drawn with.
+ *
+ * A pass over the finished map rather than a field on the builders: the detection alarms and the
+ * app's own preferences are written straight into it and never see `definitionFor`, and a capability
+ * that reached a tile without one would be the single blank row among its neighbours. Spreading puts
+ * `icon` last in every file, so the key order is the same whichever pass produced the definition.
+ *
+ * Deliberately BEFORE the RETIRED merge: those entries are frozen at what was last generated (see
+ * the note above the table), and nothing is assigned one to draw.
+ */
+for (const [id, def] of generated) generated.set(id, { ...def, icon: capabilityIconFor(id) });
 
 // A retired id the SDK declares again is not retired, and the frozen copy must not shadow the live
 // one: it would pin an installed device to a definition the property has moved on from. Reinstating

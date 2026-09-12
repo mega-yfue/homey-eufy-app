@@ -1,24 +1,7 @@
 import type { Capability, Codec } from '@mega-yfue/eufy-sdk';
 
-/** The category tiles — the nine kinds of thing this app knows how to present. */
+/** The pairing tiles this app ships — one per driver folder. */
 export type Tile = 'doorbell' | 'camera' | 'station' | 'lock' | 'keypad' | 'sensor' | 'vacuum' | 'mower' | 'light';
-
-/**
- * The driver that takes any eufy device, whatever its category.
- *
- * Homey's "Add device" screen is a list of DRIVERS and a pair session can only add devices to the
- * driver that started it, so nine category tiles mean nine trips through the account to add a
- * household. This tenth driver is the one trip: it accepts everything the nine do, and gives each
- * unit its real Homey class at runtime with `setClass()` rather than at build time.
- *
- * It is a driver id, deliberately NOT a {@link Tile}: nothing classifies INTO it. A device paired
- * here still has a category — {@link tileFor} answers it, and that is what picks the unit's
- * capabilities, its glyph and its Homey class.
- */
-export const CATCH_ALL = 'device';
-
-/** A driver this app ships: the nine category tiles, plus the catch-all. */
-export type DriverTile = Tile | typeof CATCH_ALL;
 
 /** What `tileFor` needs of a device manifest — a subset, so a test can pass a literal. */
 export interface RoutableManifest {
@@ -108,31 +91,8 @@ export function tileFor(
   return null;
 }
 
-/** Every tile the table can produce. */
+/** Every tile the table can produce — the driver ids this app must ship. */
 export const TILES: readonly Tile[] = RULES.map((r) => r.tile);
-
-/** Every driver this app must ship — the nine category tiles, then the catch-all. */
-export const DRIVER_TILES: readonly DriverTile[] = [...TILES, CATCH_ALL];
-
-/**
- * The Homey device class each category takes.
- *
- * The nine category drivers declare their class in their own `driver.compose.json`, and a spec pins
- * this table to those files so the two cannot disagree. It exists as a table because the catch-all
- * has no build-time class to declare: its devices are every category at once, so each one is given
- * its class at runtime by `setClass()` — see {@link CATCH_ALL}.
- */
-export const HOMEY_CLASS: Readonly<Record<Tile, string>> = {
-  camera: 'camera',
-  doorbell: 'doorbell',
-  station: 'homealarm',
-  lock: 'lock',
-  keypad: 'remote',
-  sensor: 'sensor',
-  vacuum: 'vacuumcleaner',
-  mower: 'lawnmower',
-  light: 'light',
-};
 
 /**
  * Which SDK capabilities each tile's devices can plausibly have.
@@ -147,7 +107,7 @@ export const HOMEY_CLASS: Readonly<Record<Tile, string>> = {
  * alone is too narrow — it gives a camera `video`/`motion` but not `battery`, `light` or `ptz`, which
  * every battery camera has.
  */
-const CATEGORY_CAPABILITIES: Readonly<Record<Tile, readonly Capability[]>> = {
+export const TILE_CAPABILITIES: Readonly<Record<Tile, readonly Capability[]>> = {
   camera: ['camera', 'video', 'snapshot', 'motion', 'person_detection', 'battery', 'light', 'ptz', 'siren', 'audio', 'rtsp', 'storage', 'info'],
   doorbell: ['camera', 'video', 'snapshot', 'motion', 'person_detection', 'doorbell', 'battery', 'light', 'ptz', 'siren', 'audio', 'rtsp', 'storage', 'info'],
   station: ['arming', 'storage', 'siren', 'battery', 'info'],
@@ -158,21 +118,3 @@ const CATEGORY_CAPABILITIES: Readonly<Record<Tile, readonly Capability[]>> = {
   mower: ['vacuum_clean', 'battery', 'info'],
   light: ['smart_light', 'info'],
 } as const;
-
-/**
- * The same table, plus the catch-all's row.
- *
- * The catch-all's devices are every category at once, so its row is the UNION of the nine — derived,
- * not written out, because a capability added to a category row has to reach it or a device paired
- * through the catch-all would be missing a Flow card the category tile offers.
- *
- * The static Flow surface this produces is over-inclusive by construction, and there is no narrower
- * honest answer: Homey declares a driver's cards at build time, and the catch-all's devices are not
- * known until pairing. What is NOT over-inclusive is the device itself — its capabilities are mapped
- * from its own category ({@link tileFor}), so a robot vacuum paired here is never given a camera's
- * controls, only offered a card that its own capability check refuses.
- */
-export const TILE_CAPABILITIES: Readonly<Record<DriverTile, readonly Capability[]>> = {
-  ...CATEGORY_CAPABILITIES,
-  [CATCH_ALL]: [...new Set(TILES.flatMap((tile) => CATEGORY_CAPABILITIES[tile]))],
-};

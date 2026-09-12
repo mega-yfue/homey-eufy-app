@@ -32,5 +32,6 @@
         "en": "Min15"
       }
     }
-  ]
+  ],
+  "icon": "/assets/capabilities/stopwatch.svg"
 }

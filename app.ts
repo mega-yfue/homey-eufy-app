@@ -19,7 +19,6 @@ import { memory, memorySuffix } from "./lib/memory.js";
 import { LiveEgress } from "./lib/live-egress.js";
 import { trustedDeviceName } from "./lib/identity.js";
 import { reportedRtspUrl } from "./lib/rtsp.js";
-import { CATCH_ALL } from "./lib/routing.js";
 import { NO_CATALOG_ENTRY, type CapabilityOption } from "./lib/capability-map.js";
 
 /**
@@ -198,10 +197,8 @@ export class EufyApp extends Homey.App {
     // went with the in-app media path — and while a stale `getWidget('camera')` was still in here it
     // threw first and took the guard picker down with it, on every start, silently apart from one error
     // line. A widget that is not installed is not a reason to leave an installed one unwired.
-    // The catch-all driver takes HomeBases too, so a guard-mode widget has to look in both places or
-    // a station paired through it is not pickable.
     for (const [widget, setting, drivers] of [
-      ["guard", "station", ["station", CATCH_ALL]],
+      ["guard", "station", ["station"]],
     ] as const) {
       try {
         dashboards

@@ -17,8 +17,6 @@ are the same list — there is no separate grouping mechanism to reach for. Eigh
 | Lawn mowers | `mower` | `lawnmower` | `mower` | eufy robot mowers |
 | Lights | `light` | `light` | `light` | eufy smart lighting (`smart_light`) |
 
-…plus a tenth driver that is not a category at all — see [the catch-all](#the-catch-all-tile) below.
-
 `Codec` is a closed union in the SDK:
 `station | camera | sensor | lock | keypad | vacuum | mower | light | printer`. Every codec above gets
 a tile except **`printer`**, which is deferred — eufy's label printers have no sensible Homey class and
@@ -33,83 +31,20 @@ The mower class question is **resolved**: Homey ships `lawnmower` (confirmed aga
 class registry, which the CLI itself reads), so no `other` fallback is needed. `keypad` takes
 `remote`, the closest standard class for a device whose job is arming and disarming.
 
-## The catch-all tile
+### One device, one driver
 
-Nine category tiles mean **nine trips through pairing** to add a mixed household: sign in, pick the
-tile, wait for the list, add, repeat. Homey offers no way to shorten that from inside a pair session —
-a session belongs to the driver that started it and `add_devices` can only add to that driver, so
-"one list, many tiles" is not a thing a driver can do.
+There is no "all devices" tile, and there was one briefly. It could not do what it looked like it did:
+Homey gives a pair session no way to add a device to a driver other than its own — `ManagerDrivers`
+offers `getDriver` and `getDrivers` and nothing that creates a device, and a pairing entry has no
+field naming one — so a tile accepting everything cannot route a camera to Cameras. It can only make
+its own device. One serial then exists as two Homey devices, with separate Flows, separate settings,
+and nothing on either saying they are the same camera.
 
-So there is a tenth driver, **`device` — "All eufy devices"**, that takes any of them. It accepts
-exactly what the nine accept between them (`tileFor()` is the same table either way), and everything
-a category tile gets from its manifest, this one gives each device at runtime:
-
-| | The nine | The catch-all |
-| --- | --- | --- |
-| Homey `class` | static, from `driver.compose.json` | per device, `setClass()` from `HOMEY_CLASS` |
-| Device class | the driver's `device.ts` | per device, `onMapDeviceClass()` |
-| Capabilities | from `describe().details` | **the same** — mapped against the device's own category |
-| Icon | model artwork, else the tile's glyph | **the same**, with the glyph staged through `/userdata` |
-| Flow cards | the tile's row of `TILE_CAPABILITIES` | the **union** of all nine rows |
-| Settings | the tile's own rows | only what EVERY eufy device has |
-
-The last row is the one real cost, and it is structural rather than an oversight: Homey declares a
-driver's Flow cards at build time and this driver's devices are not known until pairing, so its card
-set has to cover every category. A card offered for a device that lacks the capability behind it
-fails that device's own capability check when it runs — it does not do something unintended. What is
-*not* over-inclusive is the device itself: its capabilities come from its own category, so a robot
-vacuum paired here never grows a camera's controls. Two specs pin the surface to the union in both
-directions, and a third proves no card id is shipped by two drivers — a shared id would install into
-two compose files and fail validation.
-
-### Why the settings row moved
-
-Homey's **settings schema is static per driver and its capabilities are not**, and that one asymmetry
-decides where every per-device control has to live. A `driverSettings` row accepts exactly `attr
-children highlight hint id label max min pattern step type units value values zwave` — no `visible`,
-no `hidden`, no `condition` — so every device in a driver shows every row its manifest declares, and
-nothing at runtime can trim one. `Device` offers `getSettings`/`setSettings`, which move values, not
-the schema.
-
-On the nine category tiles that was bearable. On the catch-all it was wrong: a robot vacuum was being
-shown a live-video source and a detection reset time. So the two controls that varied became
-**capabilities**, which are reconciled per device from `describe().details` like everything else here:
-
-| Was a driver setting | Is now | Installed when |
-| --- | --- | --- |
-| `liveVideo` | `eufy_live_video`, an enum picker | the unit reports `camera` or `rtsp` — the two accessors `setupVideo` tries |
-| `detectionClearSeconds` | `eufy_detection_clear`, a slider | the unit latches a detection |
-| `rtspUrl` | **stays a setting** | camera and doorbell tiles only |
-| `deviceSn`, `stationSn` | stay settings | every device has them |
-
-They are app-owned: no SDK property describes them, because they are choices about how this app
-treats a unit rather than state it reports. `lib/preferences.ts` holds them and the same generator
-emits them, exactly as `DETECTION_CAPABILITIES` in `lib/detection.ts` already worked. Homey's `desc`
-field carries the copy the settings hint used to, which matters most for live video — the choice has
-a real memory cost a person cannot be expected to guess at.
-
-**`rtspUrl` could not move, and that is not an oversight.** It embeds the camera's current
-credentials, and `WITHHELD` states that it must never become a visible capability: a tile sensor
-would put a secret on screen and a permanent time-series of it into Insights. A settings label is the
-deliberate exception. The consequence is that the catch-all does not carry it — so a camera paired
-there has live video, snapshots and detections, and no copy-paste RTSP address. Pairing that one
-camera through the Cameras tile is what gets it.
-
-This is the same answer `Drenso/cloud.shelly` reached for the same reason: its one generic driver
-carries three settings, all universal (`address`, `username`, `password`), and everything
-device-specific is a capability added at runtime.
-
-**No device can be added twice.** A serial is the identity, and the pair list leaves out anything this
-app already has a device for **in any driver** (`lib/paired.ts`) — so a camera paired under Cameras is
-not offered under All eufy devices, and the reverse. That has to be app-wide rather than per-driver,
-because Homey gives a pair session no way to hand a device to another driver: the catch-all cannot
-route a camera to the Cameras tile, it can only make its own. One serial as two Homey devices, with
-separate Flows and settings and nothing saying they are the same camera, is the failure this prevents.
-
-**A category tile is still the better choice for a household of one kind of device**, and both ways
-stay available. `device` is a driver id and deliberately **not** a `Tile`: nothing classifies *into*
-it, and a device paired there still has a category — the routing table answers it on every pass, with
-the tile recorded in the store at pair time as the fallback for a unit the SDK cannot classify today.
+What survives from it is the rule that prevents that in general: the pair list leaves out any serial
+this app already has a device for **in any driver** (`lib/paired.ts`), not just in the asking one. The
+nine tiles are mutually exclusive so they cannot collide today, but a device the SDK reclassifies
+between pairings — a camera that starts reporting `doorbell` — would otherwise be offered a second
+time under its new tile.
 
 ### Why doorbells are their own tile
 
@@ -227,7 +162,7 @@ failure, and CI cannot always reach the vendor.
 
 Both custom views are **shared templates**, not per-driver files. Homey Compose resolves a view's
 `$template` against `.homeycompose/drivers/pair/<id>/index.html` and materialises a copy into every
-driver at build time, so ten drivers cost one file rather than ten. Compose looks pair and repair
+driver at build time, so nine drivers cost one file rather than nine. Compose looks pair and repair
 templates up in separate trees with no way to point one at the other, so the repair copies are
 generated from the pair ones by `tools/sync-pair-views.mjs`, with a `--check` mode in CI — two hand-kept
 copies would drift, which is the whole failure this arrangement removes.
@@ -288,14 +223,8 @@ Homey resolves an entry's `icon` relative to `/drivers/<driver_id>/assets/`, so 
 not reachable from a driver — except through **`/userdata`, the one documented exception**, which
 exists so an app can place an icon at runtime and reference it while pairing (Homey ≥ 12.3.0; this
 app's floor is 12.9.0). `lib/model-icon.ts` copies the model's file to `/userdata/icons/<T-code>.svg`
-on first use and hands back that path. The alternative was copying 65 files into ten driver folders
+on first use and hands back that path. The alternative was copying 65 files into nine driver folders
 at build time, because the bundle is read-only and a driver cannot reach outside its own assets.
-
-The same exception carries **tier 2** for the catch-all driver, which owns no glyph set of its own:
-`stageTileGlyph()` copies the category's file to `/userdata/icons/<tile>-<variant>.svg`. The staged
-name carries the tile because the variant names collide on purpose — a camera's `battery` and a
-doorbell's are different drawings of different products. A tenth copy of all twenty files would have
-needed a generator and a CI check to stay honest; this needed neither.
 
 **The identifier is not always a model code, and that is an SDK defect this repo works around.**
 `DeviceManifest.model` is documented as the T-code, but the SDK assigns the cloud's `device_model`

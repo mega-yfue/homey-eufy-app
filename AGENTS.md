@@ -23,7 +23,7 @@ Setup and the dev workflow are in the [README](./README.md). The design record i
   **`npm run sync:sdk`** or the app keeps running the old build.
 - Tests: **Vitest** (esbuild type-strip, specs run as real ESM). Type safety is `tsc`'s job via
   `npm run typecheck`, not the test runner's. Same split as the SDK repo. No linter.
-- **`npm run verify` is the gate** — typecheck, the three codegen `--check`s, the tests, and
+- **`npm run verify` is the gate** — typecheck, the four codegen `--check`s, the tests, and
   `homey app validate --level=verified`, the strictest level the CLI offers. CI runs exactly this.
 
 ## Architecture — thin edges, one testable core
@@ -60,6 +60,7 @@ drift. Change the **source**, rerun the tool, commit both:
 | `app.json` (root) | `homey app …` (Compose) | `.homeycompose/` and `drivers/*/driver.compose.json` |
 | `.homeycompose/capabilities/*.json` | `npm run gen:capabilities` | the SDK's `CAPABILITY_MODULES` |
 | `drivers/*/driver.flow.compose.json` | `npm run gen:flow` | `CAPABILITY_MODULES` + `lib/flow.ts` copy |
+| `assets/capabilities/*.svg` | `npm run gen:icons` | `lib/capability-icon.ts`, vendored from `bootstrap-icons` |
 | `.homeycompose/drivers/repair/*` | `npm run sync:views` | the `pair/` views (the source of truth) |
 | store + driver images | `npm run gen:assets` | the driver glyphs |
 

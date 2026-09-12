@@ -3,7 +3,7 @@
 **One Homey app for the whole Anker eufy ecosystem** — cameras, doorbells, HomeBases, locks, sensors, robot
 vacuums, lawn mowers and lights — built on [`eufy-sdk`](https://github.com/mega-yfue/eufy-sdk).
 
-> **Status: early build, now running on real hardware.** All ten drivers exist and validate against
+> **Status: early build, now running on real hardware.** All nine drivers exist and validate against
 > the Homey App Store's strictest `verified` level. On a Homey Pro 2026 with six cameras, a doorbell
 > and two HomeBases: pairing, capabilities, Flows, detections, both images and live video all work.
 > What is not settled is **memory** — an app is capped at 150 MB RSS and this one idles at 119, so the
@@ -47,8 +47,7 @@ One driver per model means every new eufy product is a code change, a new folder
 `eufy-sdk` classifies devices dynamically and reports a property manifest per device, so this app
 inverts it: **one driver per user-facing category**, with each device's capabilities derived from what
 the account actually reports. A device released after this app ships pairs the same way a known one
-does. A tenth driver takes any of them, so a mixed household can be added in one pass instead of nine
-— each device is still given its own Homey class and capabilities at runtime.
+does.
 
 It also fixes the thing the old app openly cannot do — **live video on battery cameras**, by two
 routes: the camera's own RTSP where the station serves it, and a loopback relay where it will not (a
@@ -81,6 +80,7 @@ in the middle — the app holds the SDK client itself.
 | `lib/device-base.ts` | capability reconciliation, writes, availability |
 | `lib/driver-base.ts` | shared pairing and device listing |
 | `tools/gen-capabilities.ts` | generates every custom capability from the SDK's own tables |
+| `lib/capability-icon.ts` + `tools/gen-capability-icons.ts` | the glyph each custom capability is drawn with on a tile, vendored from Bootstrap Icons |
 | `lib/flow.ts` + `tools/gen-flow.ts` | Flow triggers, one per SDK semantic event, plus a generic detection card |
 | `.homeycompose/drivers/pair/*/index.html` | the two pair views Homey has no template for, shared by every driver |
 | `tools/sync-pair-views.ts` | mirrors those into the repair tree, which Compose looks up separately |
@@ -96,7 +96,7 @@ in the middle — the app holds the SDK client itself.
 | `tools/gen-assets.ts` | renders every store and driver image from the driver glyphs |
 | `tools/probe-device.ts` | signs in and prints, per device, what `capabilitiesFor` makes of it — capabilities, hidden/withheld reads, and anything offered we do not render (`npm run probe:device`) |
 | `tools/probe-snapshot.ts` | signs in and reports each camera's stream profile and whether a still can be decoded from it (`npm run probe:snapshot`) |
-| `drivers/*` | nine category tiles plus the catch-all, each a compose file and a one-line predicate |
+| `drivers/*` | nine tiles, each a compose file and a one-line predicate |
 
 Not built yet: room-selection for vacuums, recording, and talkback. Hardware validation is partial:
 cameras, doorbells and stations have had a real pass; locks, sensors, vacuums, mowers and lights still
@@ -118,6 +118,12 @@ open blockers. From there:
 4. [Media](./docs/plan/04-media.md)
 5. [Migration](./docs/plan/05-migration.md)
 6. [Roadmap](./docs/plan/06-roadmap.md)
+
+## Third-party artwork
+
+The glyphs in `assets/capabilities/` are [Bootstrap Icons](https://icons.getbootstrap.com/), used
+unmodified under the MIT licence, which ships beside them in `assets/capabilities/LICENSE`. Every
+other image in this repository is drawn here.
 
 ## Disclaimer
 

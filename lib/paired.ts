@@ -1,12 +1,13 @@
 /**
  * Which eufy serials this app already has a Homey device for.
  *
- * Pairing asks this so it can leave them out of the list, and it has to be asked of the WHOLE app
- * rather than of one driver. Homey gives a pair session no way to add a device to a driver other than
- * its own — `ManagerDrivers` offers `getDriver` and `getDrivers` and nothing that creates one, and a
- * pairing entry has no field naming a driver — so the catch-all cannot hand a camera to the Cameras
- * tile. It makes its own device instead, and one serial can end up as two Homey devices with separate
- * Flows, separate settings, and no sign that they are the same camera.
+ * Pairing asks this so it can leave them out of the list, and it is asked of the WHOLE app rather than
+ * of one driver. The nine tiles are mutually exclusive, so today they cannot offer the same device
+ * twice — but a unit the SDK reclassifies between pairings, a camera that starts reporting
+ * `doorbell`, would be offered again under its new tile while its old device still exists. One serial
+ * as two Homey devices, with separate Flows and settings and nothing saying they are the same camera,
+ * is a state Homey gives no way to repair: `ManagerDrivers` offers `getDriver` and `getDrivers` and
+ * nothing that moves or creates a device, so neither the app nor the user can merge them.
  *
  * The serial is the identity. `data.sn` is immutable and is what the SDK is addressed by, so it is the
  * one field that means the same thing in every driver.

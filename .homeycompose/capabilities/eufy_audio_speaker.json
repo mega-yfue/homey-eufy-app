@@ -6,5 +6,6 @@
   "getable": true,
   "setable": true,
   "uiComponent": null,
-  "insights": true
+  "insights": true,
+  "icon": "/assets/capabilities/speaker.svg"
 }

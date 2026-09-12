@@ -26,5 +26,6 @@
         "en": "High"
       }
     }
-  ]
+  ],
+  "icon": "/assets/capabilities/volume-up.svg"
 }

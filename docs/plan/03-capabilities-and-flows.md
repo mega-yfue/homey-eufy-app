@@ -86,8 +86,8 @@ settings form would have to list the union of everything any device might expose
 to devices that do not have it — exactly the per-model guessing the app exists to avoid.
 
 That applies to the app's OWN configuration too, not just to properties the SDK reports, and the two
-places it did not were fixed when the catch-all driver made the cost plain: a robot vacuum showing a
-live-video source. `lib/preferences.ts` holds those — app-owned capabilities, emitted by the same
+places it did not were fixed once the cost was plain: a sensor that detects nothing was shown a
+detection reset time, and every camera a live-video source whether or not anything could serve it. `lib/preferences.ts` holds those — app-owned capabilities, emitted by the same
 generator as `DETECTION_CAPABILITIES` and installed from the same per-device evidence as everything
 else. What is left in driver settings is what every eufy device genuinely has (its serials) plus the
 one value that may not become a capability at all (the RTSP address, which carries credentials).
@@ -119,6 +119,29 @@ Custom capability **definitions** are static files under `.homeycompose/capabili
 literally be generated at runtime — but they can be generated at **build time** from the SDK's own
 property catalogue by a script in `tools/`, which keeps the hand-maintenance at zero. This is the one
 place the app needs a codegen step, and it is worth it.
+
+### Every custom capability carries a glyph
+
+Homey draws a standard capability with artwork it ships itself. A custom one gets nothing, and a
+camera carrying thirty of them is thirty identical rows separated only by their titles — the cost of
+deriving the surface rather than hand-listing it, paid in legibility. A capability definition takes an
+`icon`, so each one names a glyph in `assets/capabilities/`.
+
+The choice is **presentation**, so it is made here and not in the SDK, and it is made by RULES over
+the capability id rather than by a table with one row per capability — for the same reason
+`lib/device-icon.ts` derives a device's glyph from its capabilities rather than from its model. A rule
+names a concept, not a property: every volume is a speaker whether it belongs to a siren, a doorbell
+or a vacuum, and an SDK release that adds a property gets a sensible glyph with no edit here. Where no
+rule claims an id, the SDK capability it came from supplies one; `lib/capability-icon.ts` holds both
+tables and `test/capability-icon.test.ts` proves the mapping is total.
+
+The art is [Bootstrap Icons](https://icons.getbootstrap.com/), MIT, vendored verbatim by
+`tools/gen-capability-icons.ts` because an app bundle resolves no `node_modules` on a Homey. It paints
+with `fill="currentColor"`, exactly as this app's own driver glyphs do, so Homey themes it for free.
+Two limits are worth stating rather than working around: the set ships no animal, so "Pet detected"
+and "Dog detected" share a glyph and are told apart by their titles; and a **retired** definition is
+left without one, because those entries are frozen at what was last generated and nothing is assigned
+one to draw.
 
 ### Rule 3 — evidence gates the capability, not a null value
 

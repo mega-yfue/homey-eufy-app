@@ -1,7 +1,7 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { CATCH_ALL, CODECS, DRIVER_TILES, HOMEY_CLASS, TILES, TILE_CAPABILITIES, UNSUPPORTED, tileFor } from '../lib/routing.js';
-import { readFileSync, readdirSync } from 'node:fs';
+import { CODECS, TILES, UNSUPPORTED, tileFor } from '../lib/routing.js';
+import { readdirSync } from 'node:fs';
 
 const dev = (capabilities = []) => ({ has: (c) => capabilities.includes(c) });
 
@@ -17,52 +17,17 @@ test('every SDK codec is either routed to a tile or explicitly unsupported', () 
   }
 });
 
-test('every driver the app declares has a folder on disk', () => {
+test('every tile the table can produce has a driver on disk', () => {
   const onDisk = new Set(readdirSync('drivers', { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name));
-  for (const tile of DRIVER_TILES) assert.ok(onDisk.has(tile), `driver "${tile}" has no drivers/${tile}`);
+  for (const tile of TILES) assert.ok(onDisk.has(tile), `tile "${tile}" has no drivers/${tile}`);
 });
 
-test('every driver on disk is one the app declares', () => {
+test('every driver on disk is a tile the table can produce', () => {
+  // The catch-all driver was the one exception to this and it is gone: Homey gives a pair session no
+  // way to add a device to another driver, so a tile that accepted everything could only make its own
+  // devices, and a serial could end up paired twice. Every driver is a category again.
   const onDisk = readdirSync('drivers', { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name);
-  for (const d of onDisk) assert.ok(DRIVER_TILES.includes(d), `drivers/${d} is not a driver the app declares`);
-});
-
-test('the catch-all is a driver, never something the table routes a device into', () => {
-  // It takes every category; nothing IS one. A device paired there keeps the category the table
-  // gives it, which is what picks its capabilities, its glyph and its Homey class.
-  assert.ok(!TILES.includes(CATCH_ALL), 'the catch-all leaked into the category tiles');
-  assert.ok(DRIVER_TILES.includes(CATCH_ALL));
-  for (const codec of CODECS) {
-    for (const caps of [[], ['camera'], ['doorbell'], ['lock'], ['video']]) {
-      assert.notEqual(tileFor({ codec }, dev(caps)), CATCH_ALL);
-    }
-  }
-});
-
-test("the catch-all's capability row is exactly the union of the nine", () => {
-  // Its Flow cards are generated from this row, so a capability added to a category and not reaching
-  // here is a card the category tile offers and the catch-all silently does not.
-  const union = new Set(TILES.flatMap((tile) => TILE_CAPABILITIES[tile]));
-  assert.deepEqual([...TILE_CAPABILITIES[CATCH_ALL]].sort(), [...union].sort());
-});
-
-test('every category names the Homey class its own driver declares', () => {
-  // The catch-all sets these at runtime because it has no static class of its own. If this table and
-  // the manifests disagreed, a device paired through the catch-all would present differently from the
-  // same device paired through its category tile.
-  for (const tile of TILES) {
-    const manifest = JSON.parse(readFileSync(`drivers/${tile}/driver.compose.json`, 'utf8'));
-    assert.equal(HOMEY_CLASS[tile], manifest.class, `HOMEY_CLASS.${tile} does not match drivers/${tile}`);
-  }
-});
-
-test('every Homey class named is one Homey actually has', () => {
-  const known = new Set(
-    readdirSync('node_modules/homey-lib/assets/device/classes').map((f) => f.replace(/\.json$/, '')),
-  );
-  for (const tile of TILES) assert.ok(known.has(HOMEY_CLASS[tile]), `"${HOMEY_CLASS[tile]}" is not a Homey class`);
-  const catchAll = JSON.parse(readFileSync(`drivers/${CATCH_ALL}/driver.compose.json`, 'utf8'));
-  assert.ok(known.has(catchAll.class), `the catch-all declares "${catchAll.class}", which is not a Homey class`);
+  for (const d of onDisk) assert.ok(TILES.includes(d), `drivers/${d} is not produced by the routing table`);
 });
 
 test('a doorbell is claimed by the doorbell tile, not the camera tile', () => {

@@ -9,5 +9,6 @@
   "insights": true,
   "units": {
     "en": "s"
-  }
+  },
+  "icon": "/assets/capabilities/hourglass-split.svg"
 }
