@@ -37,3 +37,14 @@ test('a device names itself in its own log lines', () => {
   const labelled = base.slice(base.indexOf('private labelled('));
   assert.ok(labelled.slice(0, 300).includes('catch'), 'getName() is not guarded');
 });
+
+test('a capability sync stands aside while a reconcile is installing', () => {
+  // `addCapability` is an awaited round trip per id, and none of them is visible in
+  // `getCapabilities()` until it lands — so a sync taken during a reconcile finds every capability
+  // still missing and starts a reconcile of its own. On real hardware a doorbell coming up logged
+  // "capability set changed" nine times in a fifth of a second and added the same capability eleven
+  // times. The guard is what keeps that storm out; deleting it brings the storm back.
+  const base = readFileSync('lib/device-base.ts', 'utf8');
+  const sync = base.slice(base.indexOf('private async syncCapabilities('));
+  assert.ok(sync.slice(0, 600).includes('this.reconciler.busy'), 'syncCapabilities runs during a reconcile');
+});

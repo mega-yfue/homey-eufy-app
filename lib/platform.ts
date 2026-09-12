@@ -5,6 +5,11 @@
  * available on Homey Pro (2023–2026) and Homey Pro mini since v12.7.0, **and on Homey Cloud**. So
  * live video is not a Pro-only feature and this module does not gate it.
  *
+ * It is not, however, on every Homey this app runs on, and a host that lacks it says so only when
+ * asked: `homey.videos` is handed out regardless and `createVideo*` throws "Videos are not supported
+ * on this Homey". {@link isVideoUnsupported} reads that refusal, which is what lets the media stack
+ * discover the answer once instead of stack-tracing it per camera.
+ *
  * What genuinely differs is REACHABILITY: live video is eufy's own RTSP server on the local network,
  * and Homey Cloud runs the app in Athom's datacenter with no route to the customer's LAN — so a Cloud
  * install has no live video, while snapshots (which go through the SDK, not the LAN) still work. That
@@ -30,6 +35,21 @@ export interface PlatformHost {
  */
 export function isCloud(homey: PlatformHost | undefined): boolean {
   return homey?.platform === 'cloud';
+}
+
+/**
+ * Whether an error means THIS HOMEY cannot register video at all.
+ *
+ * `homey.videos` exists on every firmware this app runs on, so its presence is not evidence: a Homey
+ * that does not support video still hands out the manager and refuses inside `createVideo*` with
+ * "Videos are not supported on this Homey". There is no flag to read beforehand — the refusal IS the
+ * answer — so this reads it off the error, and the caller latches it rather than asking once per
+ * camera. Matched loosely because the only thing this app controls is which of its own log lines the
+ * refusal produces: missing the match costs a stack trace per camera, never a lost feature.
+ */
+export function isVideoUnsupported(err: unknown): boolean {
+  const message = err instanceof Error ? err.message : typeof err === 'string' ? err : '';
+  return /videos?\s+(?:are|is)\s+not\s+supported/i.test(message);
 }
 
 /**

@@ -77,13 +77,33 @@ export class LastGoodImage {
       const fresh = await this.produce();
       if (isBoundedJpeg(fresh)) {
         this.lastGood = fresh;
+        // A picture arrived, so the next failure is news again.
+        this.reported = undefined;
         return fresh;
       }
-      this.log?.('image producer returned no usable JPEG; serving the last good image');
+      this.report('unusable', 'image producer returned no usable JPEG; serving the last good image');
     } catch (err) {
-      this.log?.('image producer failed; serving the last good image', err);
+      this.report(reasonOf(err), 'image producer failed; serving the last good image', err);
     }
     return this.lastGood ?? this.placeholder();
+  }
+
+  /** Why the last render did not produce a picture, while it keeps being the same why. */
+  private reported?: string;
+
+  /**
+   * Say why there is no fresh picture — ONCE, while the reason does not change.
+   *
+   * Homey calls an image's producer on every render of the tile, and a camera that simply has not
+   * been triggered yet fails every one of them the same way: "No stored snapshot is available" is a
+   * camera with nothing to show, not a fault, and an eight-line stack per render, per dashboard
+   * buries the log it is printed in. The first one says everything the hundredth would; a DIFFERENT
+   * reason, or a failure after a good picture, is reported again.
+   */
+  private report(reason: string, message: string, ...args: unknown[]): void {
+    if (this.reported === reason) return;
+    this.reported = reason;
+    this.log?.(`${message} (while this keeps happening it is not logged again)`, ...args);
   }
 
   /** Whether a real picture has been served and cached — the tile is not on the placeholder. */
@@ -91,3 +111,9 @@ export class LastGoodImage {
     return this.lastGood !== undefined;
   }
 }
+
+/** What makes two failures the same failure: the error's kind and what it said. */
+function reasonOf(err: unknown): string {
+  return err instanceof Error ? `${err.name}: ${err.message}` : String(err);
+}
+

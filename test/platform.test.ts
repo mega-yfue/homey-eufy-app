@@ -1,6 +1,6 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { isCloud, usesLocalAddress } from '../lib/platform.js';
+import { isCloud, isVideoUnsupported, usesLocalAddress } from '../lib/platform.js';
 
 test('Homey Cloud is recognised', () => {
   assert.equal(isCloud({ platform: 'cloud' }), true);
@@ -27,4 +27,21 @@ test('nothing here gates live video — it is supported on both platforms', () =
   // on Homey Cloud, so a `supportsLiveVideo`-style gate would be wrong, not merely cautious.
   const exports = Object.keys({ isCloud, usesLocalAddress });
   for (const name of exports) assert.ok(!/^supports/.test(name), `${name} looks like a feature gate`);
+});
+
+test('a Homey that refuses to create a video handle is recognised by its refusal', () => {
+  // The real message, from `ManagerVideos._checkSupported` on a Homey without video support. There
+  // is nothing to read beforehand — `homey.videos` is handed out either way — so this refusal is the
+  // only evidence the app gets, and reading it is what keeps a per-camera stack trace out of the log.
+  assert.equal(isVideoUnsupported(new Error('Videos are not supported on this Homey')), true);
+  assert.equal(isVideoUnsupported(new Error('Video is not supported on this Homey')), true);
+});
+
+test('a camera-shaped failure is not mistaken for a host that has no video at all', () => {
+  // The latch this feeds is process-wide: reading one camera's bad luck as "this Homey cannot do
+  // video" would silently cost every other camera its live stream.
+  assert.equal(isVideoUnsupported(new Error('station is not reachable')), false);
+  assert.equal(isVideoUnsupported(new Error('RTSP is not answering on this camera')), false);
+  assert.equal(isVideoUnsupported(undefined), false);
+  assert.equal(isVideoUnsupported({ message: 'Videos are not supported' }), false, 'not an Error, not evidence');
 });

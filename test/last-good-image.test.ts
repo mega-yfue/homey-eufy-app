@@ -69,3 +69,48 @@ test('the placeholder resolver is consulted at serve time, so it can vary by sta
   state = 'offline';
   assert.equal(await img.get(), PLACEHOLDER_OFFLINE_JPEG, 'resolved fresh each time, not fixed at construction');
 });
+
+test('a producer that keeps failing the same way is logged once, not per render', async () => {
+  // Homey calls the producer on every render of the tile. A camera that has simply not been
+  // triggered yet fails every one of them identically — on real hardware that was an eight-line
+  // stack per render, per dashboard, for cameras that were working exactly as intended.
+  const lines: string[] = [];
+  const failure = Object.assign(new Error('No stored snapshot is available'), {
+    name: 'StoredSnapshotUnavailableError',
+  });
+  let fail: Error | undefined = failure;
+  const img = new LastGoodImage({
+    produce: async () => {
+      if (fail) throw fail;
+      return jpeg(0xdd);
+    },
+    log: (...args: unknown[]) => lines.push(String(args[0])),
+  });
+
+  for (let i = 0; i < 5; i++) await img.get();
+  assert.equal(lines.length, 1, 'the first one says everything the fifth would');
+  assert.match(lines[0] ?? '', /not logged again/);
+
+  // A different reason is news.
+  fail = new Error('camera is offline');
+  await img.get();
+  assert.equal(lines.length, 2);
+
+  // And so is a failure that follows a picture: the condition changed, twice.
+  fail = undefined;
+  await img.get();
+  fail = failure;
+  await img.get();
+  assert.equal(lines.length, 3);
+});
+
+test('a producer returning junk is also only reported once', async () => {
+  const lines: string[] = [];
+  const img = new LastGoodImage({
+    produce: async () => Buffer.from('an error page, not an image'),
+    log: (...args: unknown[]) => lines.push(String(args[0])),
+  });
+  await img.get();
+  await img.get();
+  assert.equal(lines.length, 1);
+});
