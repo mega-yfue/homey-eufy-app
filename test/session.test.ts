@@ -7,16 +7,23 @@ function host() {
   const store: Record<string, unknown> = {};
   const timers: (() => void)[] = [];
   const errors: unknown[][] = [];
-  const app: SessionHost & { timers: typeof timers; errors: typeof errors; store: typeof store } = {
+  const logs: unknown[][] = [];
+  const app: SessionHost & {
+    timers: typeof timers;
+    errors: typeof errors;
+    logs: typeof logs;
+    store: typeof store;
+  } = {
     store,
     timers,
     errors,
+    logs,
     homey: {
       settings: { get: (k) => store[k], set: (k, v) => { store[k] = v; } },
       // Captured rather than run, so a backoff can be inspected without waiting for it.
       setTimeout: (fn: () => void) => { timers.push(fn); return timers.length; },
     },
-    log: () => {},
+    log: (...a) => void logs.push(a),
     error: (...a) => void errors.push(a),
     clientOptions: () => ({}),
   };
@@ -273,4 +280,32 @@ test('destroying disconnects the client and drops it', async () => {
   await s.destroy();
   assert.ok(c.calls.includes('disconnect'));
   assert.equal(s.client, undefined);
+});
+
+test('the realtime channels say whether they are up, not only that they are retrying', async () => {
+  // The SDK warns on every reconnect attempt and says nothing when one succeeds, so a broker that
+  // accepts the connection and drops it seconds later — another client taking the account's
+  // credential over, say — is indistinguishable in the log from one that never answers at all.
+  const app = host();
+  const c = client([{ status: 'ok' }]);
+  await session(app, c).login(CREDS);
+
+  c.fire('connect', undefined);
+  c.fire('disconnect', 'close');
+  const lines = app.logs.map((l) => String(l[0]));
+  assert.ok(lines.some((l) => l.includes('[realtime] broker connected')), lines.join('\n'));
+  assert.ok(lines.some((l) => l.includes('broker connection dropped (close)')), lines.join('\n'));
+});
+
+test('a flapping broker is counted, not repeated line by line', async () => {
+  const app = host();
+  const c = client([{ status: 'ok' }]);
+  await session(app, c).login(CREDS);
+
+  for (let i = 0; i < 20; i++) {
+    c.fire('connect', undefined);
+    c.fire('disconnect', 'close');
+  }
+  const flapping = app.logs.map((l) => String(l[0])).filter((l) => l.startsWith('[realtime]'));
+  assert.equal(flapping.length, 2, `twenty cycles must not be twenty pairs of lines:\n${flapping.join('\n')}`);
 });
