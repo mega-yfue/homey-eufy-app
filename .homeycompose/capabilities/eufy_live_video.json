@@ -29,6 +29,5 @@
         "en": "RTSP, or relay through this app if it fails"
       }
     }
-  ],
-  "icon": "/assets/capabilities/camera-video.svg"
+  ]
 }

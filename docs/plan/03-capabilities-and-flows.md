@@ -85,12 +85,26 @@ declares settings statically per driver, while this app's properties are resolve
 settings form would have to list the union of everything any device might expose and show most of it
 to devices that do not have it — exactly the per-model guessing the app exists to avoid.
 
-That applies to the app's OWN configuration too, not just to properties the SDK reports, and the two
-places it did not were fixed once the cost was plain: a sensor that detects nothing was shown a
-detection reset time, and every camera a live-video source whether or not anything could serve it. `lib/preferences.ts` holds those — app-owned capabilities, emitted by the same
-generator as `DETECTION_CAPABILITIES` and installed from the same per-device evidence as everything
-else. What is left in driver settings is what every eufy device genuinely has (its serials) plus the
-one value that may not become a capability at all (the RTSP address, which carries credentials).
+That applies to the app's OWN configuration too, not just to properties the SDK reports — but only
+where a device genuinely might not have the thing. The detection reset time is the case that does:
+it spans sensors and cameras alike and plenty of both latch nothing, so it is an app-owned capability
+in `lib/preferences.ts`, emitted by the same generator as `DETECTION_CAPABILITIES` and installed from
+the same per-device evidence as everything else.
+
+**Live video is the case that does not, and it went back to being a driver setting.** The rule above
+asks whether a control would reach a device that cannot use it; live video never would. `camera` is a
+codec BASELINE, so every device on the camera and doorbell tiles reports it and every one of them was
+installed the capability — a unit that has reported nothing at all still got it. The per-device
+question was never actually being asked, so a settings row on those two drivers reaches exactly the
+same devices. It also reaches them *reliably*: a manifest row is static, where a runtime
+`addCapability` can fail or arrive late and leave the control simply missing, which is how this came
+back (it was reported missing from both the tile and the settings page). A value chosen while it was
+a capability is carried across by `adoptLiveVideo` before the capability is removed.
+
+What is in driver settings is therefore what every eufy device genuinely has (its serials, and which
+account it came from), plus two things the camera and doorbell tiles own outright: the live-video
+source, and the RTSP address — the one value that may not become a capability at all, because it
+carries credentials.
 
 | Property shape | Homey capability |
 | --- | --- |

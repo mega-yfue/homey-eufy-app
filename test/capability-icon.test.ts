@@ -19,6 +19,9 @@ const defs = Object.fromEntries(
  * device is given.
  */
 const RETIRED = new Set([
+  // This app's own control, not an SDK change: a driver setting again, with the definition frozen so
+  // `adoptLiveVideo` can still remove it from a device that carries one. See lib/preferences.ts.
+  'eufy_live_video',
   'eufy_camera_videoquality',
   'eufy_person_detection_persondetected',
   'eufy_person_detection_persondetection',

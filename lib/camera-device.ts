@@ -50,7 +50,7 @@ import {
   PLACEHOLDER_UNAVAILABLE_JPEG,
 } from './placeholder-image.js';
 import { memory } from './memory.js';
-import { LIVE_VIDEO, liveVideoFrom, type LiveVideo } from './preferences.js';
+import { LIVE_VIDEO, LIVE_VIDEO_SETTING, liveVideoFrom, type LiveVideo } from './preferences.js';
 import { isCloud, isVideoUnsupported } from './platform.js';
 import { describeStatus, redactUrl } from './rtsp.js';
 import { RtspPublication, type RtspCapability } from './rtsp-video.js';
@@ -119,6 +119,7 @@ export class EufyCameraDevice extends EufyDeviceBase {
   override async connect(): Promise<void> {
     await super.connect();
     if (!this.dev) return;
+    await this.adoptLiveVideo();
     await this.reclaimPublication();
     // Video first: whether this camera publishes over RTSP decides how a still is taken, and
     // `setupImages` only registers an image when something can produce one.
@@ -395,22 +396,53 @@ export class EufyCameraDevice extends EufyDeviceBase {
    * is a device that has neither — reads as the default, which registers nothing anyway.
    */
   private liveVideo(): LiveVideo {
-    return liveVideoFrom(this.getCapabilityValue(LIVE_VIDEO));
+    return liveVideoFrom(this.getSetting(LIVE_VIDEO_SETTING));
   }
 
   /**
-   * Re-decide live video when the preference moves, rather than at the next restart.
+   * Carry a choice made while this was a capability into the setting, then take the capability off.
+   *
+   * The control lived on the tile for two releases and is a driver setting again — see
+   * lib/preferences.ts for why. Somebody who chose `off` or the relay in that window must not be
+   * silently put back on `rtsp`, and the relay especially: it is the one path whose bytes cross this
+   * process, so reverting it changes what the app costs a Homey Pro without saying so.
+   *
+   * Runs before `setupVideo`, so the very first pass after the update already registers what the
+   * person asked for rather than the default. Idempotent by construction: the capability is gone
+   * afterwards, so the next connect finds nothing to adopt.
+   *
+   * The capability's own value wins over the setting, which on a migrating device is the shipped
+   * default nobody touched. A device that never had the capability — paired before it, or after it
+   * went — is left entirely alone.
+   */
+  private async adoptLiveVideo(): Promise<void> {
+    if (!this.hasCapability(LIVE_VIDEO)) return;
+    const chosen = liveVideoFrom(this.getCapabilityValue(LIVE_VIDEO));
+    this.log(`adopting the live-video choice off the retired capability: ${chosen}`);
+    if (LIVE_VIDEO_SETTING in (this.getSettings() as Record<string, unknown>)) {
+      await this.setSettings({ [LIVE_VIDEO_SETTING]: chosen }).catch((err: unknown) =>
+        this.error('could not carry the live-video choice into settings', err),
+      );
+    }
+    await this.removeCapability(LIVE_VIDEO).catch((err: unknown) => this.error(`removeCapability ${LIVE_VIDEO}`, err));
+  }
+
+  /**
+   * Re-decide live video when the setting moves, rather than at the next restart.
    *
    * A control that only takes effect after a reinstall reads as one that does nothing. Turning live
    * video OFF also withdraws whatever publication this app holds, so the choice takes effect on the
    * camera and not just on the tile.
    *
-   * Scheduled for the next tick rather than awaited: Homey is waiting on this listener to decide
+   * Scheduled for the next tick rather than awaited: Homey is waiting on this handler to decide
    * whether to keep the value the person just set, and tearing a stream down and rebuilding it can
    * take as long as a camera takes to wake. The choice is recorded either way.
+   *
+   * `changedKeys` is what Homey says actually moved, so a save that only touched another row — or
+   * one that re-saved this row at the value it already had — does not tear a live stream down.
    */
-  protected override async onPreferenceChanged(id: string, _value: unknown): Promise<void> {
-    if (id !== LIVE_VIDEO) return;
+  override async onSettings({ changedKeys }: { changedKeys: readonly string[] }): Promise<void> {
+    if (!changedKeys.includes(LIVE_VIDEO_SETTING)) return;
     this.homey.setTimeout(() => {
       void this.reworkVideo();
     }, 0);

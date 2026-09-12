@@ -8,6 +8,7 @@ import {
   DETECTION_CLEAR,
   LIVE_VIDEO,
   LIVE_VIDEO_DEFAULT,
+  LIVE_VIDEO_SETTING,
   PREFERENCE_CAPABILITIES,
   PREFERENCE_DEFAULTS,
   PREFERENCE_IDS,
@@ -27,14 +28,33 @@ const manifest = (capabilities, events = []) => ({
 
 const capsOf = (...args) => capabilitiesFor(manifest(...args)).capabilities;
 
-test('live video is installed only where something could serve it', () => {
-  // The two accessors setupVideo actually tries: rtsp() for the camera's own publish, camera() for
-  // the relay. This is the whole point of the move — a driver setting could not ask this question.
-  assert.ok(capsOf(['camera']).includes(LIVE_VIDEO), 'a camera has no live-video choice');
-  assert.ok(capsOf(['rtsp']).includes(LIVE_VIDEO), 'an RTSP publisher has no live-video choice');
-  for (const other of [['vacuum_clean'], ['lock'], ['smart_light'], ['keypad'], ['arming'], ['battery']]) {
-    assert.ok(!capsOf(other).includes(LIVE_VIDEO), `${other} was offered a live-video source`);
+test('live video is a driver setting again, and nothing installs the capability', () => {
+  // It reached every camera-codec device as a capability, because `camera` is a codec baseline — so
+  // the per-device gating it was moved for was never actually selecting anything. A settings row on
+  // the two camera tiles is shown to the same devices and, being static, cannot fail to appear.
+  for (const caps of [['camera'], ['rtsp'], ['vacuum_clean'], ['lock'], ['arming']]) {
+    assert.ok(!capsOf(caps).includes(LIVE_VIDEO), `${caps} was still installed the retired capability`);
   }
+  assert.ok(!PREFERENCE_IDS.includes(LIVE_VIDEO), 'the retired capability is still being installed');
+});
+
+test('the live-video row is on the two camera tiles and no others', () => {
+  for (const tile of TILES) {
+    const manifest = JSON.parse(readFileSync(`drivers/${tile}/driver.compose.json`, 'utf8'));
+    const declared = JSON.stringify(manifest.settings ?? []).includes(`"${LIVE_VIDEO_SETTING}"`);
+    const wanted = tile === 'camera' || tile === 'doorbell';
+    assert.equal(declared, wanted, `drivers/${tile} ${declared ? 'declares' : 'is missing'} the live-video row`);
+  }
+});
+
+test('the retired capability keeps its definition, so it can be removed from a device', () => {
+  // Homey validates a device's WHOLE capability array on every remove, so an id with no definition
+  // fails the very `removeCapability` that would clear it — see `adoptLiveVideo`. The file stays
+  // until no install can still be carrying one.
+  const file = `.homeycompose/capabilities/${LIVE_VIDEO}.json`;
+  assert.ok(existsSync(file), `${file} is gone — every device still carrying it is now stranded`);
+  const def = JSON.parse(readFileSync(file, 'utf8'));
+  assert.deepEqual(def.values.map((v) => v.id), ['off', 'rtsp', 'local'], 'the frozen definition changed');
 });
 
 test('the detection reset time is installed only where something latches', () => {
@@ -61,7 +81,6 @@ test('every preference has a default, and it is one the capability can hold', ()
       assert.ok(typeof value === 'number' && value >= def.min && value <= def.max, `${id} defaults outside its range`);
     }
   }
-  assert.equal(PREFERENCE_DEFAULTS[LIVE_VIDEO], LIVE_VIDEO_DEFAULT);
   assert.equal(PREFERENCE_DEFAULTS[DETECTION_CLEAR], DEFAULT_CLEAR_SECONDS);
 });
 
@@ -103,7 +122,8 @@ test('every preference is generated as a capability file Homey can read', () => 
 
 test('no driver still declares a setting a preference replaced', () => {
   // The failure this pins: leaving the row behind means two controls for one thing, and the settings
-  // one would silently do nothing.
+  // one would silently do nothing. Live video is NOT in this list — it went the other way, and the
+  // test above is what holds it to the two tiles that should have it.
   const ids = (settings) => {
     const out = [];
     const walk = (rows) => {
@@ -118,7 +138,7 @@ test('no driver still declares a setting a preference replaced', () => {
   for (const driver of TILES) {
     const manifest = JSON.parse(readFileSync(`drivers/${driver}/driver.compose.json`, 'utf8'));
     const rows = ids(manifest.settings);
-    for (const gone of ['liveVideo', 'detectionClearSeconds']) {
+    for (const gone of ['detectionClearSeconds']) {
       assert.ok(!rows.includes(gone), `drivers/${driver} still declares the "${gone}" setting`);
     }
   }

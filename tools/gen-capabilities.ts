@@ -208,6 +208,34 @@ for (const [capability, module] of Object.entries(CAPABILITY_MODULES)) {
  * moving again.
  */
 const RETIRED: Record<string, CapabilityDefinition> = {
+  // Not an SDK change: this app's own control, which spent two releases as a tile picker and is a
+  // driver setting on the camera and doorbell tiles again (see lib/preferences.ts for the argument).
+  // Frozen verbatim at what was last generated, because `EufyCameraDevice.adoptLiveVideo` has to
+  // `removeCapability` it off every device that still carries one — and Homey validates the whole
+  // capability array on a remove, so an id with no definition fails the very call that would clear
+  // it. It leaves this table when no install can still be carrying it.
+  eufy_live_video: {
+    type: 'enum',
+    title: { en: 'Live video' },
+    desc: {
+      en:
+        "Where the live picture on this camera's tile comes from. The camera's own RTSP costs this app " +
+        'nothing — Homey pulls straight from the station and no video passes through the app. Relaying ' +
+        'is the fallback for a station that refuses RTSP (a HomeBase 3 does), and it is the only option ' +
+        'that uses memory this app does not otherwise need, enough to matter on a Homey Pro. Off ' +
+        'registers no live video at all, so the camera is never published or woken for it; snapshots ' +
+        'and detections are unaffected either way.',
+    },
+    getable: true,
+    setable: true,
+    uiComponent: 'picker',
+    insights: false,
+    values: [
+      { id: 'off', title: { en: 'Off' } },
+      { id: 'rtsp', title: { en: "The camera's own RTSP only" } },
+      { id: 'local', title: { en: 'RTSP, or relay through this app if it fails' } },
+    ],
+  },
   // eufy-sdk #136: `camera.videoQuality` was one property standing for two different settings on two
   // different wires. It is now `streamingQuality` (the live view) and `recordingQuality` (what gets
   // stored), so the id that conflated them has no property left behind it.

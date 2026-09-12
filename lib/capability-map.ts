@@ -20,7 +20,7 @@
 import { CAPABILITY_MODULES } from '@mega-yfue/eufy-sdk';
 import type { Capability, DeviceManifest, PropertySpec } from '@mega-yfue/eufy-sdk';
 import { DETECTION_ALARM_IDS, alarmIdsForEvents } from './detection.js';
-import { DETECTION_CLEAR, LIVE_VIDEO } from './preferences.js';
+import { DETECTION_CLEAR } from './preferences.js';
 import type { Tile } from './routing.js';
 
 /**
@@ -1299,11 +1299,12 @@ export function capabilitiesFor(
   // Last, after everything a property or an event contributes, so the preference sits at the end of
   // the list rather than interleaved among the alarms that decided it.
   //
-  // Live video is gated on the two accessors `setupVideo` actually tries: `rtsp()` for the camera's
-  // own publish and `camera()` for the relay. A unit with neither has nothing for the choice to
-  // choose between.
-  if (details.some((d) => d.capability === 'rtsp' || d.capability === 'camera')) capabilities.push(LIVE_VIDEO);
-  // And the latch duration is gated on the device actually latching something.
+  // Live video is NOT here any more: it is a driver setting on the camera and doorbell tiles again.
+  // The gate it used to carry (`rtsp` or `camera` in the details) selected every camera-codec device
+  // there is — `camera` is a codec baseline — so a static settings row reaches exactly the same
+  // devices and cannot fail to appear the way a runtime add can. See lib/preferences.ts.
+  //
+  // The latch duration stays, gated on the device actually latching something.
   if (capabilities.some((id) => DETECTION_ALARM_IDS.includes(id))) capabilities.push(DETECTION_CLEAR);
 
   // Persistent low-battery alarm. eufy reports a battery level but, for most devices, no low-battery

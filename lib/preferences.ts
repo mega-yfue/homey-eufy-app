@@ -22,19 +22,47 @@
  * camera's credentials, and `WITHHELD` in lib/capability-map.ts states that it must never become a
  * visible capability, on a tile or in Insights. A settings label is the one place it may be shown.
  *
+ * **Live video went BACK, and the argument above is why rather than an exception to it.** That
+ * argument is about a control reaching a device that cannot use it, and live video never had that
+ * problem once the catch-all driver was gone: `camera` is a CODEC BASELINE, so every device on the
+ * camera and doorbell tiles reports it and every one of them was installed the capability — a unit
+ * that has reported nothing at all still gets it. A settings row on those two drivers is therefore
+ * shown to exactly the same devices, and it is shown RELIABLY: a manifest row is static, where a
+ * runtime `addCapability` can fail or arrive late and leave the control simply absent. See
+ * {@link LIVE_VIDEO_SETTING}. The detection latch stays a capability, where the argument does bite —
+ * it spans sensors and cameras alike, and plenty of both latch nothing.
+ *
  * `@mega-yfue/eufy-sdk` has no say in any of this, which is what makes them app-owned. The precedent
  * is `DETECTION_CAPABILITIES` in lib/detection.ts, declared here and emitted by the same generator.
  */
 
 import { DEFAULT_CLEAR_SECONDS } from './detection.js';
 
-/** Where a camera's live picture comes from, or that it has none. */
+/**
+ * Where a camera's live picture comes from, as a DRIVER SETTING on the camera and doorbell tiles.
+ *
+ * The live control. `liveVideo` is the same id the row had before it was briefly a capability, so a
+ * device that never lost it keeps its value across the move.
+ */
+export const LIVE_VIDEO_SETTING = 'liveVideo';
+
+/**
+ * The capability the choice was briefly held in — RETIRED, and kept named for the one thing left to
+ * do with it.
+ *
+ * A shipped capability id is never deleted (see `AGENTS.md`): Homey validates a device's whole
+ * capability array on every add and remove, so an id the app no longer defines fails the very
+ * `removeCapability` that would clear it. The definition therefore stays on disk, frozen in
+ * `RETIRED` in `tools/gen-capabilities.ts`, and `EufyCameraDevice` reads any value a device still
+ * carries into {@link LIVE_VIDEO_SETTING} before taking the capability off — see `adoptLiveVideo`.
+ * Nothing installs it.
+ */
 export const LIVE_VIDEO = 'eufy_live_video';
 
 /** How long a detection stays latched after it is reported. */
 export const DETECTION_CLEAR = 'eufy_detection_clear';
 
-/** What {@link LIVE_VIDEO} can say. */
+/** What {@link LIVE_VIDEO_SETTING} can say. */
 export type LiveVideo = 'off' | 'rtsp' | 'local';
 
 /**
@@ -83,28 +111,6 @@ export interface PreferenceCapability {
  * nothing, and Insights is for readings.
  */
 export const PREFERENCE_CAPABILITIES: Readonly<Record<string, PreferenceCapability>> = {
-  [LIVE_VIDEO]: {
-    type: 'enum',
-    title: { en: 'Live video' },
-    desc: {
-      en:
-        "Where the live picture on this camera's tile comes from. The camera's own RTSP costs this app " +
-        'nothing — Homey pulls straight from the station and no video passes through the app. Relaying ' +
-        'is the fallback for a station that refuses RTSP (a HomeBase 3 does), and it is the only option ' +
-        'that uses memory this app does not otherwise need, enough to matter on a Homey Pro. Off ' +
-        'registers no live video at all, so the camera is never published or woken for it; snapshots ' +
-        'and detections are unaffected either way.',
-    },
-    getable: true,
-    setable: true,
-    uiComponent: 'picker',
-    insights: false,
-    values: [
-      { id: 'off', title: { en: 'Off' } },
-      { id: 'rtsp', title: { en: "The camera's own RTSP only" } },
-      { id: 'local', title: { en: 'RTSP, or relay through this app if it fails' } },
-    ],
-  },
   [DETECTION_CLEAR]: {
     type: 'number',
     title: { en: 'Detection reset time' },
@@ -140,6 +146,5 @@ export const PREFERENCE_IDS: readonly string[] = Object.keys(PREFERENCE_CAPABILI
  * stripped on the way out. A spec proves every preference has one.
  */
 export const PREFERENCE_DEFAULTS: Readonly<Record<string, string | number>> = {
-  [LIVE_VIDEO]: LIVE_VIDEO_DEFAULT,
   [DETECTION_CLEAR]: DEFAULT_CLEAR_SECONDS,
 };

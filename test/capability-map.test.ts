@@ -732,15 +732,12 @@ test('an empty manifest reconciles to nothing, so the caller must not apply it b
   assert.deepEqual(capabilitiesFor({ details: [] }).capabilities, []);
 });
 
-test('the live-video preference is installed off either accessor setupVideo tries', () => {
-  // Gated on `rtsp()` (the camera's own publish) or `camera()` (the relay). A camera-codec device
-  // always has `camera`, so every camera gets the control — including one that has reported nothing
-  // yet, which is the case a missing picker would otherwise be blamed on.
-  for (const capability of ['camera', 'rtsp']) {
+test('nothing installs the retired live-video capability any more', () => {
+  // It is a driver setting on the camera and doorbell tiles again. The gate it used to carry picked
+  // out every camera-codec device there is, because `camera` is a codec baseline — so the per-device
+  // question it was moved for was never actually being asked. test/preferences.test.ts holds the row.
+  for (const capability of ['camera', 'rtsp', 'arming']) {
     const caps = capabilitiesFor({ details: [{ capability, reads: [], actions: [] }] }, 'camera').capabilities;
-    assert.ok(caps.includes('eufy_live_video'), `a device reporting only ${capability} got no live-video control`);
+    assert.ok(!caps.includes('eufy_live_video'), `a device reporting ${capability} was installed it`);
   }
-  // And nothing else installs it: a HomeBase has no live picture to choose a source for.
-  const station = capabilitiesFor({ details: [{ capability: 'arming', reads: [], actions: [] }] }, 'station');
-  assert.ok(!station.capabilities.includes('eufy_live_video'));
 });
