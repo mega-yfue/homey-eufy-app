@@ -77,6 +77,36 @@ export class EufyDeviceBase extends Homey.Device {
   }
 
   /**
+   * Put this device's NAME on every line it logs.
+   *
+   * Homey prefixes a device's log with `[Device:<uuid>]`, and that uuid is not settable — `SimpleClass`
+   * exposes `log` and `error` and nothing that composes the prefix. So a line reading "adding
+   * capability volume_mute" identifies the device only by a uuid nobody can match to a camera. The
+   * name cannot replace the uuid; it can sit beside it, which is the difference between a log someone
+   * can read and one they cannot.
+   *
+   * `getName()` is guarded because a logger that throws turns an error being reported into an error
+   * being raised, and several of these run inside catch blocks.
+   */
+  override log(...args: unknown[]): void {
+    super.log(...this.labelled(args));
+  }
+
+  override error(...args: unknown[]): void {
+    super.error(...this.labelled(args));
+  }
+
+  /** `args` with the device's name in front, or unchanged when there is no name to be had. */
+  private labelled(args: unknown[]): unknown[] {
+    try {
+      const name = this.getName();
+      return name ? [`[${name}]`, ...args] : args;
+    } catch {
+      return args;
+    }
+  }
+
+  /**
    * The DRIVER this device is paired into — the namespace its Flow cards were generated under.
    *
    * Homey declares Flow cards per driver, so a card id is the driver's, never the device's category.
@@ -152,7 +182,7 @@ export class EufyDeviceBase extends Homey.Device {
   async connect(): Promise<void> {
     const eufy = this.eufyApp.client;
     if (!eufy) {
-      await this.setUnavailable(this.homey.__('error.not_signed_in')).catch(this.error);
+      await this.setUnavailable(this.homey.__('error.not_signed_in')).catch((err: unknown) => this.error(err));
       return;
     }
 
@@ -160,7 +190,7 @@ export class EufyDeviceBase extends Homey.Device {
       this.dev = await eufy.getDevice(this.sn);
     } catch (err) {
       this.error('could not resolve device', err);
-      await this.setUnavailable(this.homey.__('error.unreachable')).catch(this.error);
+      await this.setUnavailable(this.homey.__('error.unreachable')).catch((err: unknown) => this.error(err));
       return;
     }
 
@@ -171,7 +201,7 @@ export class EufyDeviceBase extends Homey.Device {
     // reads a detection this app is about to admit it cannot vouch for.
     await this.resetDetections();
     await this.refresh();
-    await this.setAvailable().catch(this.error);
+    await this.setAvailable().catch((err: unknown) => this.error(err));
   }
 
   /**
@@ -848,10 +878,10 @@ export class EufyDeviceBase extends Homey.Device {
 
     const { reachable, silentMs } = reachability(this.dev.codec, lastSeenMs);
     if (reachable) {
-      if (!this.getAvailable()) await this.setAvailable().catch(this.error);
+      if (!this.getAvailable()) await this.setAvailable().catch((err: unknown) => this.error(err));
       return;
     }
-    if (this.getAvailable()) await this.setUnavailable(silenceReason(silentMs ?? 0)).catch(this.error);
+    if (this.getAvailable()) await this.setUnavailable(silenceReason(silentMs ?? 0)).catch((err: unknown) => this.error(err));
   }
 
   /**

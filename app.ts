@@ -79,7 +79,7 @@ export class EufyApp extends Homey.App {
     this.session.onChange((status) => {
       if (status.state !== AuthState.Ok || !this.session.client) return;
       this.registry.attach(this.session.client);
-      this.onSignedIn().catch(this.error);
+      this.onSignedIn().catch((err: unknown) => this.error(err));
     });
 
     if (this.session.credentials()) {
@@ -499,7 +499,7 @@ export class EufyApp extends Homey.App {
       for (const device of driver.getDevices()) {
         const refresh = (device as { refresh?: () => Promise<void> }).refresh;
         if (typeof refresh === "function")
-          await refresh.call(device).catch(this.error);
+          await refresh.call(device).catch((err: unknown) => this.error(err));
       }
     }
   }
@@ -510,7 +510,7 @@ export class EufyApp extends Homey.App {
       for (const device of driver.getDevices()) {
         const connect = (device as { connect?: () => Promise<void> }).connect;
         if (typeof connect === "function")
-          await connect.call(device).catch(this.error);
+          await connect.call(device).catch((err: unknown) => this.error(err));
       }
     }
   }
