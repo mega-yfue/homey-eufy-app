@@ -20,5 +20,6 @@
         "en": "Continuous"
       }
     }
-  ]
+  ],
+  "icon": "/assets/capabilities/record-circle.svg"
 }

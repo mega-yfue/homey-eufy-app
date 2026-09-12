@@ -81,6 +81,7 @@ in the middle — the app holds the SDK client itself.
 | `lib/device-base.ts` | capability reconciliation, writes, availability |
 | `lib/driver-base.ts` | shared pairing and device listing |
 | `tools/gen-capabilities.ts` | generates every custom capability from the SDK's own tables |
+| `lib/capability-icon.ts` + `tools/gen-capability-icons.ts` | the glyph each custom capability is drawn with on a tile, vendored from Bootstrap Icons |
 | `lib/flow.ts` + `tools/gen-flow.ts` | Flow triggers, one per SDK semantic event, plus a generic detection card |
 | `.homeycompose/drivers/pair/*/index.html` | the two pair views Homey has no template for, shared by every driver |
 | `tools/sync-pair-views.ts` | mirrors those into the repair tree, which Compose looks up separately |
@@ -118,6 +119,12 @@ open blockers. From there:
 4. [Media](./docs/plan/04-media.md)
 5. [Migration](./docs/plan/05-migration.md)
 6. [Roadmap](./docs/plan/06-roadmap.md)
+
+## Third-party artwork
+
+The glyphs in `assets/capabilities/` are [Bootstrap Icons](https://icons.getbootstrap.com/), used
+unmodified under the MIT licence, which ships beside them in `assets/capabilities/LICENSE`. Every
+other image in this repository is drawn here.
 
 ## Disclaimer
 

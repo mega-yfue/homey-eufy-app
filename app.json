@@ -14503,7 +14503,8 @@
             "en": "disarmed"
           }
         }
-      ]
+      ],
+      "icon": "/assets/capabilities/shield-lock.svg"
     },
     "eufy_audio_audiorecording": {
       "type": "boolean",
@@ -14513,7 +14514,8 @@
       "getable": true,
       "setable": true,
       "uiComponent": null,
-      "insights": true
+      "insights": true,
+      "icon": "/assets/capabilities/mic.svg"
     },
     "eufy_audio_promptvolume": {
       "type": "number",
@@ -14529,7 +14531,8 @@
       },
       "min": 0,
       "max": 100,
-      "step": 1
+      "step": 1,
+      "icon": "/assets/capabilities/volume-up.svg"
     },
     "eufy_audio_ringtonevolume": {
       "type": "number",
@@ -14545,7 +14548,8 @@
       },
       "min": 0,
       "max": 100,
-      "step": 1
+      "step": 1,
+      "icon": "/assets/capabilities/volume-up.svg"
     },
     "eufy_audio_speaker": {
       "type": "boolean",
@@ -14555,7 +14559,8 @@
       "getable": true,
       "setable": true,
       "uiComponent": null,
-      "insights": true
+      "insights": true,
+      "icon": "/assets/capabilities/speaker.svg"
     },
     "eufy_battery_batteryhealth": {
       "type": "number",
@@ -14571,7 +14576,8 @@
       },
       "min": 0,
       "max": 100,
-      "step": 1
+      "step": 1,
+      "icon": "/assets/capabilities/battery-half.svg"
     },
     "eufy_battery_batterypowerstats": {
       "type": "string",
@@ -14581,7 +14587,8 @@
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
-      "insights": false
+      "insights": false,
+      "icon": "/assets/capabilities/bar-chart.svg"
     },
     "eufy_battery_camerainfo": {
       "type": "number",
@@ -14591,7 +14598,8 @@
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
-      "insights": true
+      "insights": true,
+      "icon": "/assets/capabilities/info-circle.svg"
     },
     "eufy_battery_powersource": {
       "type": "enum",
@@ -14615,7 +14623,8 @@
             "en": "External Solar Panel"
           }
         }
-      ]
+      ],
+      "icon": "/assets/capabilities/plug.svg"
     },
     "eufy_battery_recordautostop": {
       "type": "boolean",
@@ -14625,7 +14634,8 @@
       "getable": true,
       "setable": true,
       "uiComponent": null,
-      "insights": true
+      "insights": true,
+      "icon": "/assets/capabilities/stop-circle.svg"
     },
     "eufy_battery_recordduration": {
       "type": "number",
@@ -14638,7 +14648,8 @@
       "insights": true,
       "units": {
         "en": "s"
-      }
+      },
+      "icon": "/assets/capabilities/stopwatch.svg"
     },
     "eufy_battery_recordinterval": {
       "type": "number",
@@ -14651,7 +14662,8 @@
       "insights": true,
       "units": {
         "en": "s"
-      }
+      },
+      "icon": "/assets/capabilities/hourglass-split.svg"
     },
     "eufy_battery_solarconnected24h": {
       "type": "boolean",
@@ -14661,7 +14673,8 @@
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
-      "insights": true
+      "insights": true,
+      "icon": "/assets/capabilities/sun.svg"
     },
     "eufy_battery_solarintensity": {
       "type": "number",
@@ -14671,7 +14684,8 @@
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
-      "insights": true
+      "insights": true,
+      "icon": "/assets/capabilities/brightness-high.svg"
     },
     "eufy_battery_workingmode": {
       "type": "number",
@@ -14681,7 +14695,8 @@
       "getable": true,
       "setable": true,
       "uiComponent": "slider",
-      "insights": true
+      "insights": true,
+      "icon": "/assets/capabilities/gear.svg"
     },
     "eufy_camera_antitheftdetection": {
       "type": "boolean",
@@ -14691,7 +14706,8 @@
       "getable": true,
       "setable": true,
       "uiComponent": null,
-      "insights": true
+      "insights": true,
+      "icon": "/assets/capabilities/shield-exclamation.svg"
     },
     "eufy_camera_imageflipped": {
       "type": "boolean",
@@ -14701,7 +14717,8 @@
       "getable": true,
       "setable": true,
       "uiComponent": "button",
-      "insights": true
+      "insights": true,
+      "icon": "/assets/capabilities/symmetry-vertical.svg"
     },
     "eufy_camera_nightvision": {
       "type": "enum",
@@ -14731,7 +14748,8 @@
             "en": "Full Color"
           }
         }
-      ]
+      ],
+      "icon": "/assets/capabilities/moon-stars.svg"
     },
     "eufy_camera_notificationstyle": {
       "type": "enum",
@@ -14761,7 +14779,8 @@
             "en": "Text First, Then Thumbnail"
           }
         }
-      ]
+      ],
+      "icon": "/assets/capabilities/bell.svg"
     },
     "eufy_camera_privacy": {
       "type": "boolean",
@@ -14771,7 +14790,8 @@
       "getable": true,
       "setable": true,
       "uiComponent": "button",
-      "insights": false
+      "insights": false,
+      "icon": "/assets/capabilities/eye-slash.svg"
     },
     "eufy_camera_recordingquality": {
       "type": "enum",
@@ -14801,7 +14821,8 @@
             "en": "Max"
           }
         }
-      ]
+      ],
+      "icon": "/assets/capabilities/badge-hd.svg"
     },
     "eufy_camera_sounddetection": {
       "type": "boolean",
@@ -14811,7 +14832,8 @@
       "getable": true,
       "setable": true,
       "uiComponent": "button",
-      "insights": true
+      "insights": true,
+      "icon": "/assets/capabilities/soundwave.svg"
     },
     "eufy_camera_sounddetectionsensitivity": {
       "type": "number",
@@ -14821,7 +14843,8 @@
       "getable": true,
       "setable": true,
       "uiComponent": "slider",
-      "insights": true
+      "insights": true,
+      "icon": "/assets/capabilities/sliders.svg"
     },
     "eufy_camera_sounddetectiontype": {
       "type": "enum",
@@ -14845,7 +14868,8 @@
             "en": "All Sound"
           }
         }
-      ]
+      ],
+      "icon": "/assets/capabilities/tags.svg"
     },
     "eufy_camera_statusled": {
       "type": "boolean",
@@ -14855,7 +14879,8 @@
       "getable": true,
       "setable": true,
       "uiComponent": "button",
-      "insights": true
+      "insights": true,
+      "icon": "/assets/capabilities/lightbulb.svg"
     },
     "eufy_camera_streamingquality": {
       "type": "enum",
@@ -14891,7 +14916,8 @@
             "en": "Max"
           }
         }
-      ]
+      ],
+      "icon": "/assets/capabilities/badge-hd.svg"
     },
     "eufy_camera_videoquality": {
       "type": "string",
@@ -14931,7 +14957,8 @@
             "en": "Timestamp + Logo"
           }
         }
-      ]
+      ],
+      "icon": "/assets/capabilities/textarea-t.svg"
     },
     "eufy_co_lastseen": {
       "type": "number",
@@ -14941,7 +14968,8 @@
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
-      "insights": true
+      "insights": true,
+      "icon": "/assets/capabilities/clock-history.svg"
     },
     "eufy_contact_alarmsoundtype": {
       "type": "enum",
@@ -14983,7 +15011,8 @@
             "en": "Ding"
           }
         }
-      ]
+      ],
+      "icon": "/assets/capabilities/music-note-beamed.svg"
     },
     "eufy_contact_alarmvolume": {
       "type": "number",
@@ -14993,7 +15022,8 @@
       "getable": true,
       "setable": true,
       "uiComponent": "slider",
-      "insights": true
+      "insights": true,
+      "icon": "/assets/capabilities/volume-up.svg"
     },
     "eufy_contact_lastseen": {
       "type": "number",
@@ -15003,7 +15033,8 @@
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
-      "insights": true
+      "insights": true,
+      "icon": "/assets/capabilities/clock-history.svg"
     },
     "eufy_detect_crying": {
       "type": "boolean",
@@ -15013,7 +15044,8 @@
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
-      "insights": true
+      "insights": true,
+      "icon": "/assets/capabilities/emoji-frown.svg"
     },
     "eufy_detect_dog": {
       "type": "boolean",
@@ -15023,7 +15055,8 @@
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
-      "insights": true
+      "insights": true,
+      "icon": "/assets/capabilities/heart.svg"
     },
     "eufy_detect_package_delivered": {
       "type": "boolean",
@@ -15033,7 +15066,8 @@
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
-      "insights": true
+      "insights": true,
+      "icon": "/assets/capabilities/box-seam.svg"
     },
     "eufy_detect_package_stranded": {
       "type": "boolean",
@@ -15043,7 +15077,8 @@
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
-      "insights": true
+      "insights": true,
+      "icon": "/assets/capabilities/box.svg"
     },
     "eufy_detect_package_taken": {
       "type": "boolean",
@@ -15053,7 +15088,8 @@
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
-      "insights": true
+      "insights": true,
+      "icon": "/assets/capabilities/box-arrow-up.svg"
     },
     "eufy_detect_person": {
       "type": "boolean",
@@ -15063,7 +15099,8 @@
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
-      "insights": true
+      "insights": true,
+      "icon": "/assets/capabilities/person.svg"
     },
     "eufy_detect_pet": {
       "type": "boolean",
@@ -15073,7 +15110,8 @@
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
-      "insights": true
+      "insights": true,
+      "icon": "/assets/capabilities/heart.svg"
     },
     "eufy_detect_sound": {
       "type": "boolean",
@@ -15083,7 +15121,8 @@
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
-      "insights": true
+      "insights": true,
+      "icon": "/assets/capabilities/soundwave.svg"
     },
     "eufy_detect_stranger": {
       "type": "boolean",
@@ -15093,7 +15132,8 @@
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
-      "insights": true
+      "insights": true,
+      "icon": "/assets/capabilities/person-exclamation.svg"
     },
     "eufy_detect_vehicle": {
       "type": "boolean",
@@ -15103,7 +15143,8 @@
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
-      "insights": true
+      "insights": true,
+      "icon": "/assets/capabilities/car-front.svg"
     },
     "eufy_detection_clear": {
       "type": "number",
@@ -15122,7 +15163,8 @@
       },
       "min": 5,
       "max": 300,
-      "step": 5
+      "step": 5,
+      "icon": "/assets/capabilities/hourglass-split.svg"
     },
     "eufy_doorbell_chimeswitch": {
       "type": "boolean",
@@ -15132,7 +15174,8 @@
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
-      "insights": true
+      "insights": true,
+      "icon": "/assets/capabilities/bell.svg"
     },
     "eufy_doorbell_dingdongringtone": {
       "type": "enum",
@@ -15204,7 +15247,8 @@
             "en": "Presto"
           }
         }
-      ]
+      ],
+      "icon": "/assets/capabilities/music-note-beamed.svg"
     },
     "eufy_doorbell_dingdongvolume": {
       "type": "number",
@@ -15220,7 +15264,8 @@
       },
       "min": 0,
       "max": 100,
-      "step": 1
+      "step": 1,
+      "icon": "/assets/capabilities/volume-up.svg"
     },
     "eufy_doorbell_highcompressionencoding": {
       "type": "boolean",
@@ -15230,7 +15275,8 @@
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
-      "insights": true
+      "insights": true,
+      "icon": "/assets/capabilities/file-zip.svg"
     },
     "eufy_doorbell_mechanicalchimeswitch": {
       "type": "boolean",
@@ -15240,7 +15286,8 @@
       "getable": true,
       "setable": true,
       "uiComponent": null,
-      "insights": true
+      "insights": true,
+      "icon": "/assets/capabilities/bell.svg"
     },
     "eufy_doorbell_notificationmode": {
       "type": "string",
@@ -15250,7 +15297,8 @@
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
-      "insights": false
+      "insights": false,
+      "icon": "/assets/capabilities/bell.svg"
     },
     "eufy_doorbell_ringtonevolume": {
       "type": "number",
@@ -15266,7 +15314,8 @@
       },
       "min": 0,
       "max": 100,
-      "step": 1
+      "step": 1,
+      "icon": "/assets/capabilities/volume-up.svg"
     },
     "eufy_doorbell_videoquality": {
       "type": "enum",
@@ -15302,7 +15351,8 @@
             "en": "High"
           }
         }
-      ]
+      ],
+      "icon": "/assets/capabilities/badge-hd.svg"
     },
     "eufy_doorbell_wdrswitch": {
       "type": "boolean",
@@ -15312,7 +15362,8 @@
       "getable": true,
       "setable": true,
       "uiComponent": null,
-      "insights": true
+      "insights": true,
+      "icon": "/assets/capabilities/brightness-high.svg"
     },
     "eufy_leak_lastseen": {
       "type": "number",
@@ -15322,7 +15373,8 @@
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
-      "insights": true
+      "insights": true,
+      "icon": "/assets/capabilities/clock-history.svg"
     },
     "eufy_light_brightness": {
       "type": "number",
@@ -15338,7 +15390,8 @@
       },
       "min": 0,
       "max": 100,
-      "step": 1
+      "step": 1,
+      "icon": "/assets/capabilities/brightness-high.svg"
     },
     "eufy_light_colortemp": {
       "type": "number",
@@ -15348,7 +15401,8 @@
       "getable": true,
       "setable": true,
       "uiComponent": "slider",
-      "insights": false
+      "insights": false,
+      "icon": "/assets/capabilities/palette.svg"
     },
     "eufy_light_light": {
       "type": "boolean",
@@ -15358,7 +15412,8 @@
       "getable": true,
       "setable": true,
       "uiComponent": "button",
-      "insights": true
+      "insights": true,
+      "icon": "/assets/capabilities/lightbulb.svg"
     },
     "eufy_light_spotlightenabled": {
       "type": "boolean",
@@ -15368,7 +15423,8 @@
       "getable": true,
       "setable": true,
       "uiComponent": "button",
-      "insights": true
+      "insights": true,
+      "icon": "/assets/capabilities/lightbulb.svg"
     },
     "eufy_live_video": {
       "type": "enum",
@@ -15401,7 +15457,8 @@
             "en": "RTSP, or relay through this app if it fails"
           }
         }
-      ]
+      ],
+      "icon": "/assets/capabilities/camera-video.svg"
     },
     "eufy_locate_locating": {
       "type": "boolean",
@@ -15411,7 +15468,8 @@
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
-      "insights": true
+      "insights": true,
+      "icon": "/assets/capabilities/geo-alt.svg"
     },
     "eufy_motion_aidetecttype": {
       "type": "number",
@@ -15421,7 +15479,8 @@
       "getable": true,
       "setable": true,
       "uiComponent": "slider",
-      "insights": true
+      "insights": true,
+      "icon": "/assets/capabilities/cpu.svg"
     },
     "eufy_motion_humanonlyatnight": {
       "type": "boolean",
@@ -15431,7 +15490,8 @@
       "getable": true,
       "setable": true,
       "uiComponent": null,
-      "insights": true
+      "insights": true,
+      "icon": "/assets/capabilities/person.svg"
     },
     "eufy_motion_indoorsensitivity": {
       "type": "number",
@@ -15441,7 +15501,8 @@
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
-      "insights": true
+      "insights": true,
+      "icon": "/assets/capabilities/sliders.svg"
     },
     "eufy_motion_loiteringdetection": {
       "type": "boolean",
@@ -15451,7 +15512,8 @@
       "getable": true,
       "setable": true,
       "uiComponent": null,
-      "insights": true
+      "insights": true,
+      "icon": "/assets/capabilities/person-standing.svg"
     },
     "eufy_motion_motiondetection": {
       "type": "boolean",
@@ -15461,7 +15523,8 @@
       "getable": true,
       "setable": true,
       "uiComponent": null,
-      "insights": true
+      "insights": true,
+      "icon": "/assets/capabilities/activity.svg"
     },
     "eufy_motion_motionsensitivity": {
       "type": "number",
@@ -15471,7 +15534,8 @@
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
-      "insights": true
+      "insights": true,
+      "icon": "/assets/capabilities/sliders.svg"
     },
     "eufy_motion_pirsensitivityraw": {
       "type": "number",
@@ -15481,7 +15545,8 @@
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
-      "insights": true
+      "insights": true,
+      "icon": "/assets/capabilities/sliders.svg"
     },
     "eufy_motion_sensorpirsensitivity": {
       "type": "number",
@@ -15491,7 +15556,8 @@
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
-      "insights": true
+      "insights": true,
+      "icon": "/assets/capabilities/sliders.svg"
     },
     "eufy_motion_snoozetime": {
       "type": "string",
@@ -15501,7 +15567,8 @@
       "getable": true,
       "setable": true,
       "uiComponent": "sensor",
-      "insights": false
+      "insights": false,
+      "icon": "/assets/capabilities/alarm.svg"
     },
     "eufy_motion_solosensitivity": {
       "type": "number",
@@ -15511,7 +15578,8 @@
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
-      "insights": true
+      "insights": true,
+      "icon": "/assets/capabilities/sliders.svg"
     },
     "eufy_motion_testmode": {
       "type": "boolean",
@@ -15521,7 +15589,8 @@
       "getable": true,
       "setable": true,
       "uiComponent": null,
-      "insights": true
+      "insights": true,
+      "icon": "/assets/capabilities/tools.svg"
     },
     "eufy_person_detection_persondetected": {
       "type": "boolean",
@@ -15564,7 +15633,8 @@
       "getable": true,
       "setable": true,
       "uiComponent": "slider",
-      "insights": true
+      "insights": true,
+      "icon": "/assets/capabilities/arrow-clockwise.svg"
     },
     "eufy_ptz_tiltangle": {
       "type": "number",
@@ -15601,7 +15671,8 @@
             "en": "Continuous"
           }
         }
-      ]
+      ],
+      "icon": "/assets/capabilities/record-circle.svg"
     },
     "eufy_rtsp_rtspstream": {
       "type": "boolean",
@@ -15611,7 +15682,8 @@
       "getable": true,
       "setable": true,
       "uiComponent": "button",
-      "insights": true
+      "insights": true,
+      "icon": "/assets/capabilities/broadcast.svg"
     },
     "eufy_rtsp_rtspurl": {
       "type": "string",
@@ -15621,7 +15693,8 @@
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
-      "insights": false
+      "insights": false,
+      "icon": "/assets/capabilities/link-45deg.svg"
     },
     "eufy_siren_alarmduration": {
       "type": "enum",
@@ -15657,7 +15730,8 @@
             "en": "Min15"
           }
         }
-      ]
+      ],
+      "icon": "/assets/capabilities/stopwatch.svg"
     },
     "eufy_siren_alarmvolume": {
       "type": "number",
@@ -15673,7 +15747,8 @@
       },
       "min": 0,
       "max": 100,
-      "step": 1
+      "step": 1,
+      "icon": "/assets/capabilities/volume-up.svg"
     },
     "eufy_siren_donotdisturb": {
       "type": "boolean",
@@ -15683,7 +15758,8 @@
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
-      "insights": true
+      "insights": true,
+      "icon": "/assets/capabilities/moon.svg"
     },
     "eufy_siren_hubalarmtone": {
       "type": "enum",
@@ -15707,7 +15783,8 @@
             "en": "Tone2"
           }
         }
-      ]
+      ],
+      "icon": "/assets/capabilities/music-note-beamed.svg"
     },
     "eufy_siren_sirenvolume": {
       "type": "enum",
@@ -15737,7 +15814,8 @@
             "en": "High"
           }
         }
-      ]
+      ],
+      "icon": "/assets/capabilities/volume-up.svg"
     },
     "eufy_smart_light_lightcloudeffectid": {
       "type": "string",
@@ -15747,7 +15825,8 @@
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
-      "insights": false
+      "insights": false,
+      "icon": "/assets/capabilities/stars.svg"
     },
     "eufy_smart_light_lightcolorgradient": {
       "type": "boolean",
@@ -15757,7 +15836,8 @@
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
-      "insights": true
+      "insights": true,
+      "icon": "/assets/capabilities/palette.svg"
     },
     "eufy_smart_light_lighteffectid": {
       "type": "number",
@@ -15767,7 +15847,8 @@
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
-      "insights": true
+      "insights": true,
+      "icon": "/assets/capabilities/magic.svg"
     },
     "eufy_smart_light_lighteffectmode": {
       "type": "number",
@@ -15777,7 +15858,8 @@
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
-      "insights": true
+      "insights": true,
+      "icon": "/assets/capabilities/magic.svg"
     },
     "eufy_smart_light_lightlength": {
       "type": "number",
@@ -15787,7 +15869,8 @@
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
-      "insights": true
+      "insights": true,
+      "icon": "/assets/capabilities/rulers.svg"
     },
     "eufy_smoke_lastseen": {
       "type": "number",
@@ -15797,7 +15880,8 @@
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
-      "insights": true
+      "insights": true,
+      "icon": "/assets/capabilities/clock-history.svg"
     },
     "eufy_storage_sdcard": {
       "type": "number",
@@ -15843,7 +15927,8 @@
       "getable": true,
       "setable": true,
       "uiComponent": "button",
-      "insights": true
+      "insights": true,
+      "icon": "/assets/capabilities/lightning-charge.svg"
     },
     "eufy_suction_suction": {
       "type": "enum",
@@ -15891,7 +15976,8 @@
             "en": "MaxPro"
           }
         }
-      ]
+      ],
+      "icon": "/assets/capabilities/wind.svg"
     },
     "eufy_vacuum_clean_activeschedulecount": {
       "type": "number",
@@ -15901,7 +15987,8 @@
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
-      "insights": true
+      "insights": true,
+      "icon": "/assets/capabilities/calendar-check.svg"
     },
     "eufy_vacuum_clean_activity": {
       "type": "string",
@@ -15911,7 +15998,8 @@
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
-      "insights": false
+      "insights": false,
+      "icon": "/assets/capabilities/activity.svg"
     },
     "eufy_vacuum_clean_aisee": {
       "type": "boolean",
@@ -15921,7 +16009,8 @@
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
-      "insights": true
+      "insights": true,
+      "icon": "/assets/capabilities/eye.svg"
     },
     "eufy_vacuum_clean_carpetstrategy": {
       "type": "string",
@@ -15931,7 +16020,8 @@
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
-      "insights": false
+      "insights": false,
+      "icon": "/assets/capabilities/grid.svg"
     },
     "eufy_vacuum_clean_chargestate": {
       "type": "string",
@@ -15941,7 +16031,8 @@
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
-      "insights": false
+      "insights": false,
+      "icon": "/assets/capabilities/battery-charging.svg"
     },
     "eufy_vacuum_clean_childlock": {
       "type": "boolean",
@@ -15951,7 +16042,8 @@
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
-      "insights": true
+      "insights": true,
+      "icon": "/assets/capabilities/lock.svg"
     },
     "eufy_vacuum_clean_cleanextent": {
       "type": "string",
@@ -15961,7 +16053,8 @@
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
-      "insights": false
+      "insights": false,
+      "icon": "/assets/capabilities/bounding-box.svg"
     },
     "eufy_vacuum_clean_cleaningstrength": {
       "type": "string",
@@ -15971,7 +16064,8 @@
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
-      "insights": false
+      "insights": false,
+      "icon": "/assets/capabilities/speedometer2.svg"
     },
     "eufy_vacuum_clean_cleanstrategyversion": {
       "type": "number",
@@ -15981,7 +16075,8 @@
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
-      "insights": true
+      "insights": true,
+      "icon": "/assets/capabilities/tag.svg"
     },
     "eufy_vacuum_clean_cleantimes": {
       "type": "number",
@@ -15991,7 +16086,8 @@
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
-      "insights": true
+      "insights": true,
+      "icon": "/assets/capabilities/hash.svg"
     },
     "eufy_vacuum_clean_cleantype": {
       "type": "string",
@@ -16001,7 +16097,8 @@
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
-      "insights": false
+      "insights": false,
+      "icon": "/assets/capabilities/list-ul.svg"
     },
     "eufy_vacuum_clean_cleararea": {
       "type": "number",
@@ -16011,7 +16108,8 @@
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
-      "insights": true
+      "insights": true,
+      "icon": "/assets/capabilities/rulers.svg"
     },
     "eufy_vacuum_clean_cleartime": {
       "type": "number",
@@ -16024,7 +16122,8 @@
       "insights": true,
       "units": {
         "en": "s"
-      }
+      },
+      "icon": "/assets/capabilities/stopwatch.svg"
     },
     "eufy_vacuum_clean_cruisecontinue": {
       "type": "boolean",
@@ -16034,7 +16133,8 @@
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
-      "insights": true
+      "insights": true,
+      "icon": "/assets/capabilities/arrow-repeat.svg"
     },
     "eufy_vacuum_clean_deepmopcorner": {
       "type": "boolean",
@@ -16044,7 +16144,8 @@
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
-      "insights": true
+      "insights": true,
+      "icon": "/assets/capabilities/droplet.svg"
     },
     "eufy_vacuum_clean_defaultvoicepack": {
       "type": "number",
@@ -16054,7 +16155,8 @@
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
-      "insights": true
+      "insights": true,
+      "icon": "/assets/capabilities/translate.svg"
     },
     "eufy_vacuum_clean_dirtywaterfilterhours": {
       "type": "number",
@@ -16067,7 +16169,8 @@
       "insights": true,
       "units": {
         "en": "h"
-      }
+      },
+      "icon": "/assets/capabilities/funnel.svg"
     },
     "eufy_vacuum_clean_dirtywatertankhours": {
       "type": "number",
@@ -16080,7 +16183,8 @@
       "insights": true,
       "units": {
         "en": "h"
-      }
+      },
+      "icon": "/assets/capabilities/droplet-half.svg"
     },
     "eufy_vacuum_clean_donotdisturb": {
       "type": "boolean",
@@ -16090,7 +16194,8 @@
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
-      "insights": true
+      "insights": true,
+      "icon": "/assets/capabilities/moon.svg"
     },
     "eufy_vacuum_clean_donotdisturbactive": {
       "type": "boolean",
@@ -16100,7 +16205,8 @@
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
-      "insights": true
+      "insights": true,
+      "icon": "/assets/capabilities/moon.svg"
     },
     "eufy_vacuum_clean_donotdisturbend": {
       "type": "string",
@@ -16110,7 +16216,8 @@
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
-      "insights": false
+      "insights": false,
+      "icon": "/assets/capabilities/moon.svg"
     },
     "eufy_vacuum_clean_donotdisturbstart": {
       "type": "string",
@@ -16120,7 +16227,8 @@
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
-      "insights": false
+      "insights": false,
+      "icon": "/assets/capabilities/moon.svg"
     },
     "eufy_vacuum_clean_dustbaghours": {
       "type": "number",
@@ -16133,7 +16241,8 @@
       "insights": true,
       "units": {
         "en": "h"
-      }
+      },
+      "icon": "/assets/capabilities/trash.svg"
     },
     "eufy_vacuum_clean_dustfullremindminutes": {
       "type": "number",
@@ -16146,7 +16255,8 @@
       "insights": true,
       "units": {
         "en": "min"
-      }
+      },
+      "icon": "/assets/capabilities/trash.svg"
     },
     "eufy_vacuum_clean_errorcode": {
       "type": "number",
@@ -16156,7 +16266,8 @@
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
-      "insights": true
+      "insights": true,
+      "icon": "/assets/capabilities/exclamation-triangle.svg"
     },
     "eufy_vacuum_clean_filterhours": {
       "type": "number",
@@ -16169,7 +16280,8 @@
       "insights": true,
       "units": {
         "en": "h"
-      }
+      },
+      "icon": "/assets/capabilities/funnel.svg"
     },
     "eufy_vacuum_clean_hardwareversion": {
       "type": "number",
@@ -16179,7 +16291,8 @@
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
-      "insights": true
+      "insights": true,
+      "icon": "/assets/capabilities/cpu.svg"
     },
     "eufy_vacuum_clean_hasvalidmap": {
       "type": "boolean",
@@ -16189,7 +16302,8 @@
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
-      "insights": true
+      "insights": true,
+      "icon": "/assets/capabilities/map.svg"
     },
     "eufy_vacuum_clean_lifetimecleanarea": {
       "type": "number",
@@ -16199,7 +16313,8 @@
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
-      "insights": true
+      "insights": true,
+      "icon": "/assets/capabilities/rulers.svg"
     },
     "eufy_vacuum_clean_lifetimecleancount": {
       "type": "number",
@@ -16209,7 +16324,8 @@
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
-      "insights": true
+      "insights": true,
+      "icon": "/assets/capabilities/hash.svg"
     },
     "eufy_vacuum_clean_lifetimecleantime": {
       "type": "number",
@@ -16222,7 +16338,8 @@
       "insights": true,
       "units": {
         "en": "s"
-      }
+      },
+      "icon": "/assets/capabilities/stopwatch.svg"
     },
     "eufy_vacuum_clean_livephoto": {
       "type": "boolean",
@@ -16232,7 +16349,8 @@
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
-      "insights": true
+      "insights": true,
+      "icon": "/assets/capabilities/camera.svg"
     },
     "eufy_vacuum_clean_loudness": {
       "type": "number",
@@ -16248,7 +16366,8 @@
       },
       "min": 0,
       "max": 100,
-      "step": 1
+      "step": 1,
+      "icon": "/assets/capabilities/volume-up.svg"
     },
     "eufy_vacuum_clean_macaddress": {
       "type": "string",
@@ -16258,7 +16377,8 @@
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
-      "insights": false
+      "insights": false,
+      "icon": "/assets/capabilities/ethernet.svg"
     },
     "eufy_vacuum_clean_maplayers": {
       "type": "number",
@@ -16268,7 +16388,8 @@
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
-      "insights": true
+      "insights": true,
+      "icon": "/assets/capabilities/layers.svg"
     },
     "eufy_vacuum_clean_mopcornerclean": {
       "type": "boolean",
@@ -16278,7 +16399,8 @@
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
-      "insights": true
+      "insights": true,
+      "icon": "/assets/capabilities/droplet.svg"
     },
     "eufy_vacuum_clean_mophours": {
       "type": "number",
@@ -16291,7 +16413,8 @@
       "insights": true,
       "units": {
         "en": "h"
-      }
+      },
+      "icon": "/assets/capabilities/droplet.svg"
     },
     "eufy_vacuum_clean_moplevel": {
       "type": "string",
@@ -16301,7 +16424,8 @@
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
-      "insights": false
+      "insights": false,
+      "icon": "/assets/capabilities/droplet-half.svg"
     },
     "eufy_vacuum_clean_mopwater": {
       "type": "string",
@@ -16311,7 +16435,8 @@
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
-      "insights": false
+      "insights": false,
+      "icon": "/assets/capabilities/droplet.svg"
     },
     "eufy_vacuum_clean_multimap": {
       "type": "boolean",
@@ -16321,7 +16446,8 @@
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
-      "insights": true
+      "insights": true,
+      "icon": "/assets/capabilities/map.svg"
     },
     "eufy_vacuum_clean_petmode": {
       "type": "boolean",
@@ -16331,7 +16457,8 @@
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
-      "insights": true
+      "insights": true,
+      "icon": "/assets/capabilities/heart.svg"
     },
     "eufy_vacuum_clean_poopavoidance": {
       "type": "boolean",
@@ -16341,7 +16468,8 @@
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
-      "insights": true
+      "insights": true,
+      "icon": "/assets/capabilities/exclamation-octagon.svg"
     },
     "eufy_vacuum_clean_power": {
       "type": "boolean",
@@ -16351,7 +16479,8 @@
       "getable": true,
       "setable": true,
       "uiComponent": "button",
-      "insights": true
+      "insights": true,
+      "icon": "/assets/capabilities/power.svg"
     },
     "eufy_vacuum_clean_resumeclean": {
       "type": "boolean",
@@ -16361,7 +16490,8 @@
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
-      "insights": true
+      "insights": true,
+      "icon": "/assets/capabilities/play-circle.svg"
     },
     "eufy_vacuum_clean_rollingbrushhours": {
       "type": "number",
@@ -16374,7 +16504,8 @@
       "insights": true,
       "units": {
         "en": "h"
-      }
+      },
+      "icon": "/assets/capabilities/brush.svg"
     },
     "eufy_vacuum_clean_scenecount": {
       "type": "number",
@@ -16384,7 +16515,8 @@
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
-      "insights": true
+      "insights": true,
+      "icon": "/assets/capabilities/collection.svg"
     },
     "eufy_vacuum_clean_schedulecount": {
       "type": "number",
@@ -16394,7 +16526,8 @@
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
-      "insights": true
+      "insights": true,
+      "icon": "/assets/capabilities/calendar-check.svg"
     },
     "eufy_vacuum_clean_scraperhours": {
       "type": "number",
@@ -16407,7 +16540,8 @@
       "insights": true,
       "units": {
         "en": "h"
-      }
+      },
+      "icon": "/assets/capabilities/brush.svg"
     },
     "eufy_vacuum_clean_sensorhours": {
       "type": "number",
@@ -16420,7 +16554,8 @@
       "insights": true,
       "units": {
         "en": "h"
-      }
+      },
+      "icon": "/assets/capabilities/cpu.svg"
     },
     "eufy_vacuum_clean_sidebrushhours": {
       "type": "number",
@@ -16433,7 +16568,8 @@
       "insights": true,
       "units": {
         "en": "h"
-      }
+      },
+      "icon": "/assets/capabilities/brush.svg"
     },
     "eufy_vacuum_clean_smartfollow": {
       "type": "boolean",
@@ -16443,7 +16579,8 @@
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
-      "insights": true
+      "insights": true,
+      "icon": "/assets/capabilities/magic.svg"
     },
     "eufy_vacuum_clean_smartmode": {
       "type": "boolean",
@@ -16453,7 +16590,8 @@
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
-      "insights": true
+      "insights": true,
+      "icon": "/assets/capabilities/magic.svg"
     },
     "eufy_vacuum_clean_suggestrestricted": {
       "type": "boolean",
@@ -16463,7 +16601,8 @@
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
-      "insights": true
+      "insights": true,
+      "icon": "/assets/capabilities/slash-circle.svg"
     },
     "eufy_vacuum_clean_triggersource": {
       "type": "string",
@@ -16473,7 +16612,8 @@
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
-      "insights": false
+      "insights": false,
+      "icon": "/assets/capabilities/lightning.svg"
     },
     "eufy_vacuum_clean_usablescenecount": {
       "type": "number",
@@ -16483,7 +16623,8 @@
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
-      "insights": true
+      "insights": true,
+      "icon": "/assets/capabilities/collection.svg"
     },
     "eufy_vacuum_clean_voicepack": {
       "type": "number",
@@ -16493,7 +16634,8 @@
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
-      "insights": true
+      "insights": true,
+      "icon": "/assets/capabilities/translate.svg"
     },
     "eufy_vacuum_clean_voicepackstate": {
       "type": "string",
@@ -16503,7 +16645,8 @@
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
-      "insights": false
+      "insights": false,
+      "icon": "/assets/capabilities/translate.svg"
     },
     "eufy_vacuum_clean_voicepackversion": {
       "type": "number",
@@ -16513,7 +16656,8 @@
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
-      "insights": true
+      "insights": true,
+      "icon": "/assets/capabilities/translate.svg"
     },
     "eufy_vacuum_clean_volume": {
       "type": "number",
@@ -16529,7 +16673,8 @@
       },
       "min": 0,
       "max": 100,
-      "step": 1
+      "step": 1,
+      "icon": "/assets/capabilities/volume-up.svg"
     },
     "eufy_vacuum_clean_waterlevelswitch": {
       "type": "boolean",
@@ -16539,7 +16684,8 @@
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
-      "insights": true
+      "insights": true,
+      "icon": "/assets/capabilities/droplet-half.svg"
     },
     "eufy_vacuum_clean_wifiip": {
       "type": "string",
@@ -16549,7 +16695,8 @@
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
-      "insights": false
+      "insights": false,
+      "icon": "/assets/capabilities/ethernet.svg"
     },
     "eufy_vacuum_clean_wifisignal": {
       "type": "number",
@@ -16565,7 +16712,8 @@
       },
       "min": 0,
       "max": 100,
-      "step": 1
+      "step": 1,
+      "icon": "/assets/capabilities/reception-4.svg"
     },
     "eufy_vacuum_clean_wifissid": {
       "type": "string",
@@ -16575,7 +16723,8 @@
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
-      "insights": false
+      "insights": false,
+      "icon": "/assets/capabilities/wifi.svg"
     },
     "eufy_vacuum_clean_workmode": {
       "type": "string",
@@ -16585,7 +16734,8 @@
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
-      "insights": false
+      "insights": false,
+      "icon": "/assets/capabilities/gear.svg"
     },
     "eufy_vacuum_clean_workstatus": {
       "type": "string",
@@ -16595,7 +16745,8 @@
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
-      "insights": false
+      "insights": false,
+      "icon": "/assets/capabilities/activity.svg"
     },
     "eufy_vacuum_dock_dockfirmwareversion": {
       "type": "string",
@@ -16605,7 +16756,8 @@
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
-      "insights": false
+      "insights": false,
+      "icon": "/assets/capabilities/tag.svg"
     },
     "eufy_vacuum_dock_dockstate": {
       "type": "string",
@@ -16615,7 +16767,8 @@
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
-      "insights": false
+      "insights": false,
+      "icon": "/assets/capabilities/house-door.svg"
     }
   }
 }

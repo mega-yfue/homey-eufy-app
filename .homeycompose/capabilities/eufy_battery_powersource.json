@@ -20,5 +20,6 @@
         "en": "External Solar Panel"
       }
     }
-  ]
+  ],
+  "icon": "/assets/capabilities/plug.svg"
 }

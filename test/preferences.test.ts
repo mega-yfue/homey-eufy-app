@@ -1,6 +1,7 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
+import { capabilityIconFor } from '../lib/capability-icon.js';
 import { capabilitiesFor, WITHHELD } from '../lib/capability-map.js';
 import { DEFAULT_CLEAR_SECONDS, clearSecondsFrom } from '../lib/detection.js';
 import {
@@ -88,8 +89,11 @@ test('every preference is generated as a capability file Homey can read', () => 
   for (const id of PREFERENCE_IDS) {
     const file = `.homeycompose/capabilities/${id}.json`;
     assert.ok(existsSync(file), `${file} is missing — run \`npm run gen:capabilities\``);
-    const json = JSON.parse(readFileSync(file, 'utf8'));
+    // `icon` is added by a pass in the generator rather than declared here, so it is compared
+    // against the mapping that produced it and the rest against the source table.
+    const { icon, ...json } = JSON.parse(readFileSync(file, 'utf8'));
     assert.deepEqual(json, PREFERENCE_CAPABILITIES[id], `${file} has drifted from lib/preferences.ts`);
+    assert.equal(icon, capabilityIconFor(id), `${id} has the wrong glyph`);
     // The explanation the driver setting used to carry has to survive the move, or the choice with a
     // real memory cost behind it becomes one a person has to guess at.
     assert.ok(json.desc?.en, `${id} lost its description`);
