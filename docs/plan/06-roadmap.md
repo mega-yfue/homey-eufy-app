@@ -137,6 +137,14 @@ device class rather than an upgrade to it, so a host that ignored it would leave
 camera class — whose media paths are each guarded by the device's own evidence — rather than costing
 cameras their media.
 
+## Blocking, and not in this repo
+
+**Sign-in does not complete against a real account.** A login succeeds, the first authenticated call
+is refused with `gtoken not equal userid error`, the SDK reads that as an expired token and re-logs
+in — which spends a new verification code while the person is typing the last one. Two defects, both
+in the SDK, one of which reproduces with no account at all:
+[login-gtoken-401.md](../investigations/login-gtoken-401.md). Nothing ships until this is fixed.
+
 ## Phase 6 — Publish and deprecate
 
 **Prepared:** the changelog, the version and publish workflows (Athom's own actions), the user-facing
