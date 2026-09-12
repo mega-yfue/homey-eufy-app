@@ -57,6 +57,13 @@ const CACHE_DIR = "/userdata/bin";
 /** How long one decode may take before it is abandoned. A 1080p keyframe measured 201 ms on a Pro. */
 const DECODE_TIMEOUT_MS = 20_000;
 
+/**
+ * Bounds on an RTSP grab. It runs on the path a person is waiting on, so it fails fast rather than
+ * trying hard: a station that is serving answers in well under a second, and one that is not is not
+ * worth waiting for when a P2P capture is the fallback.
+ */
+const GRAB_TIMEOUT_MS = 8_000;
+
 /** How long the download may take before it is abandoned. 57 MB measured 6.7 s on a Pro. */
 const DOWNLOAD_TIMEOUT_MS = 180_000;
 
@@ -325,6 +332,60 @@ function jpegSize(jpeg: Buffer): { width: number; height: number } | undefined {
 }
 
 /**
+ * Pull one frame from an RTSP URL and answer it as a JPEG, in a child process.
+ *
+ * The cheap capture, and cheap in the way that matters here: the frames never enter this process at
+ * all, so unlike a P2P capture it opens no live pull and moves this app's memory by nothing. It also
+ * wakes no camera — a station already serving the stream serves this too.
+ *
+ * Only worth calling against a URL something has just confirmed is serving. `ffmpeg` connecting to a
+ * dead endpoint sits in its own retry logic until the timeout, which is the one way this path is
+ * SLOWER than the P2P one it exists to avoid.
+ *
+ * TCP interleaving rather than UDP: the default RTP-over-UDP negotiation adds a round trip and can
+ * lose the keyframe on a busy LAN, and the whole point of this is to be quick. Nothing else is passed
+ * — no socket-timeout option, since the binary is fetched at runtime rather than pinned to a build and
+ * the spelling of that one has moved between versions; {@link GRAB_TIMEOUT_MS} bounds the child
+ * itself, which works whatever `ffmpeg` this host ended up with.
+ */
+export async function grabStill(
+  binary: string,
+  url: string,
+  maxWidth: number,
+  log: Log = () => {},
+): Promise<Still | undefined> {
+  const result = await run(
+    binary,
+    [
+      "-loglevel",
+      "error",
+      "-rtsp_transport",
+      "tcp",
+      "-i",
+      url,
+      "-frames:v",
+      "1",
+      "-vf",
+      `scale='min(iw,${maxWidth})':-2`,
+      "-q:v",
+      "3",
+      "-f",
+      "mjpeg",
+      "pipe:1",
+    ],
+    undefined,
+    GRAB_TIMEOUT_MS,
+  );
+  const still = stillFrom(result.stdout, result.code);
+  // Say WHY, or this path fails into the P2P fallback and looks like it simply was not taken. The
+  // binary is fetched at runtime and not pinned to a build, so an option this version does not accept
+  // is a real way for the whole route to go quietly missing.
+  if (!still && result.stderr.trim())
+    log(`[ffmpeg] the RTSP grab failed: ${result.stderr.trim().split("\n")[0]}`);
+  return still;
+}
+
+/**
  * Decode one Annex-B access unit to a JPEG, in a child process.
  *
  * Both directions are pipes, so nothing touches the disk and the app holds kilobytes at each end. The
@@ -364,8 +425,18 @@ export async function decodeStill(
     DECODE_TIMEOUT_MS,
   );
 
-  if (result.code !== 0 || result.stdout.length < 4) return undefined;
-  if (result.stdout[0] !== 0xff || result.stdout[1] !== 0xd8) return undefined;
-  const size = jpegSize(result.stdout);
-  return size ? { jpeg: result.stdout, ...size } : undefined;
+  return stillFrom(result.stdout, result.code);
+}
+
+/**
+ * A JPEG and its geometry, or `undefined` — which is a normal answer, not a failure.
+ *
+ * The SOI marker is checked rather than trusted: a non-zero exit can still have written something,
+ * and an `ffmpeg` that printed an error onto stdout must not be cached as a picture.
+ */
+function stillFrom(stdout: Buffer, code: number | null): Still | undefined {
+  if (code !== 0 || stdout.length < 4) return undefined;
+  if (stdout[0] !== 0xff || stdout[1] !== 0xd8) return undefined;
+  const size = jpegSize(stdout);
+  return size ? { jpeg: stdout, ...size } : undefined;
 }
