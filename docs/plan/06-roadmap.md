@@ -107,8 +107,13 @@ and waking a battery camera every minute would flatten it in a day. Working that
 bug: `/snapshot/<sn>.jpg` preferred the live burst, so it now serves the free stored image by default
 and takes a fresh one only for `?fresh=1`.
 
-**Not built:** a logging setting — the SDK's logger is wired to the app's own log already, and a level
-control is not worth a setting nobody will find.
+**Not built:** a logging setting, and for most of this app's life the reason given for that was false.
+It said the SDK's logger was already wired to the app's log. It was not — no `logger` was ever passed,
+so the SDK used its `noopLogger` and said nothing at all, which is why a sign-in failing on a header
+the app never saw read as a mystery. It is wired now (`sdkLogger` in `app.ts`): `warn` and `error`
+always, `debug` only while no session is established, because 42 of its 59 call sites are per-frame
+P2P paths that cannot fire before there is a stream. A level control is still not worth a setting
+nobody will find.
 
 ## Phase 8 — One pass through pairing · **done**
 

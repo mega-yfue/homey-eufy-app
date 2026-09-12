@@ -5,8 +5,9 @@ in this repo changes — the app's behaviour is correct given what the SDK tells
 here is the "patched around" that [`AGENTS.md`](../../AGENTS.md) forbids.
 
 **Status: diagnosed from a hardware log, not yet fixed.** Defect 2 reproduces with one command and no
-account. Defect 1 is identified from the server's own error string and the SDK's field preference; the
-one thing still to confirm is what the login response actually carries, which is one debug line away.
+account. Defect 1 is identified from the server's own error string and the SDK's field preference, and
+still wants a capture of the login response to confirm — which the app could not have produced until
+the logging defect below was fixed.
 
 ## What happens
 
@@ -56,10 +57,26 @@ preferred. (`getCiphers` also takes a `userId`, but it is a parameter — the st
 
 **The fix** is to stop conflating the two: hash `gtoken` from `user_id`, and keep
 `ap_cloud_user_id` separately if something else turns out to need it. **Confirm first**, because
-`ap_cloud_user_id` was preferred deliberately enough that someone wrote it: the SDK already logs
-`[mega] login resp keys:` at debug on every login, so one run with debug logging says whether both
-fields are present and whether they differ. If they are always equal, defect 1 is not the cause and
-the 401 needs a different explanation — but the error string is hard to read any other way.
+`ap_cloud_user_id` was preferred deliberately enough that someone wrote it.
+
+Structurally there is not much room for another answer. `auth_.userId` is set in exactly one place
+from the login response, and `gtoken` is `md5` of it; for the gateway to say the two disagree,
+`auth_.userId` has to be something other than the user the token is bound to, and the `??` chain is
+the only thing that can make it so. But "not much room" is not a capture, so confirm it.
+
+### Getting the confirmation — and why the first attempt at this was wrong
+
+This originally said the evidence was one debug run away, because the SDK logs `[mega] login resp
+keys:` on every login. **That was wrong, and the reason is a defect of its own, in this repo.** The
+app passed no `logger` to the SDK at all, so the SDK used its `noopLogger` and swallowed everything —
+that line could never have appeared in a Homey log, no matter what anyone set. The roadmap had
+claimed for months that the logger was already wired.
+
+It is wired now (`sdkLogger` in `app.ts`): `warn` and `error` unconditionally, `debug` while no
+session is established. A login runs entirely inside that window, so the next failed sign-in prints
+the response keys, and with them whether `ap_cloud_user_id` is present and whether it differs from
+`user_id`. If they are always equal, defect 1 is not the cause and the 401 needs another
+explanation.
 
 ## Defect 2 — that 401 is then classified as an expired token
 

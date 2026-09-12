@@ -371,6 +371,31 @@ export class EufyApp extends Homey.App {
    * the user's eufy account rather than the SDK's default random phone model — see lib/identity.ts. It
    * is applied here, at client build, so it takes effect on the login itself.
    */
+  /**
+   * Carry the SDK's own log into Homey's.
+   *
+   * Without this the SDK falls back to its `noopLogger` and says NOTHING — which is how a sign-in
+   * that fails on a header the app never sees looked like a mystery. `warn` and `error` are 14 call
+   * sites between them across the whole SDK, so they are always carried.
+   *
+   * `debug` is 59 sites and **42 of them are in the P2P transport**, on paths that run per frame. It
+   * is carried only while no session has been established — the window where a login is decided, and
+   * the window in which none of those 42 can fire, because there is no stream to frame. Once the
+   * session is `ok` it is dropped, so a watched camera cannot bury the log. That is a deliberate
+   * trade: the levels that never flood are unconditional, and the one that would is bounded by the
+   * state that makes flooding possible.
+   */
+  private sdkLogger(): { debug: (m: string, ...a: unknown[]) => void; info: (m: string, ...a: unknown[]) => void; warn: (m: string, ...a: unknown[]) => void; error: (m: string, ...a: unknown[]) => void } {
+    return {
+      debug: (message, ...args) => {
+        if (this.session?.state !== AuthState.Ok) this.log("[sdk]", message, ...args);
+      },
+      info: (message, ...args) => this.log("[sdk]", message, ...args),
+      warn: (message, ...args) => this.log("[sdk] warn:", message, ...args),
+      error: (message, ...args) => this.error("[sdk]", message, ...args),
+    };
+  }
+
   clientOptions(): Record<string, unknown> {
     const configured = this.numberSetting("pollMs");
     const pollMs =
@@ -378,6 +403,7 @@ export class EufyApp extends Homey.App {
         ? configured
         : DEFAULT_POLL_MS;
     return {
+      logger: this.sdkLogger(),
       phoneModel: trustedDeviceName(this.homey.settings),
       pollMs,
       // Tie the SDK's read-through cache to the user's poll interval, so the refresh loop below
