@@ -1,29 +1,25 @@
 /**
- * Cut the App Store images and the photographed device images out of the product render.
+ * Cut the App Store images and the photographed device images out of the source artwork.
  *
  *   npx tsx tools/gen-photo-assets.ts           write the files
  *   npx tsx tools/gen-photo-assets.ts --check   fail if they are out of date (CI)
  *
- * Beside `gen-assets.ts` rather than inside it, because the two draw from different sources and
- * neither should be able to overwrite the other's output: this one reads one photograph and
- * `tools/banner.ts` says which rectangles of it belong where, while that one renders the driver
- * glyphs. It skips every driver named there, so each file on disk has exactly one generator.
+ * Beside `gen-assets.ts` rather than inside it, because the two draw from different places and
+ * neither should be able to overwrite the other's output: this one reads the photography that
+ * `tools/artwork.ts` describes, that one renders the driver glyphs, and it skips every driver named
+ * there. So each file on disk has exactly one generator.
  *
- * **The white ground is measured, not assumed.** A crop keeps a margin of studio background, the
- * median of that border ring is taken as what the ground IS, and a per-channel gain maps it to
- * {@link GROUND_TARGET}. Per channel because the ground is faintly blue and a single gain would keep
- * the cast; measured per crop because the render's ground is a gradient, flat across one product but
- * not across the frame. Cutting the background out instead was tried and does not work here: a
- * region-grow from the border follows that same gradient straight into the white products — the
- * HomeBase, the floodlight's lamps and the sensors are only a few levels above the ground they stand
- * on — and takes their bodies with it.
+ * The device renders arrive isolated on transparency, which is the whole reason they are used: a
+ * product cut out of a scene carries that scene's ground and its shadows with it, and the two cannot
+ * be separated by any threshold when the product is white and the ground is too. Compositing a
+ * transparent render onto white asks nothing of the image at all.
  */
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
-import { APP_IMAGE, DEVICE_PHOTOS, GROUND_TARGET, MARGIN, SOURCE, SUBJECT_SCALE, type Box } from './banner.js';
+import { APP_IMAGE, BANNER, DEVICE_DIR, DEVICE_PHOTOS, SUBJECT_SCALE, type DevicePhoto } from './artwork.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const check = process.argv.includes('--check');
@@ -42,43 +38,43 @@ const DEVICE_SIZES = [
 ] as const;
 
 /**
- * The crop's own ground, as the median of its border ring.
+ * The render with its transparent margin removed, or unchanged where there is none to remove.
  *
- * A median rather than a mean: a box can clip the corner of a neighbouring product or a ring edge,
- * and one dark intruder moves a mean enough to tint the whole result. Half the border would have to
- * be wrong before a median follows it.
+ * libvips answers a zero-size box when a trim would take nothing — a render whose product already
+ * touches all four edges — and the extract behind it then throws `bad extract area`. That is the
+ * no-op case, not a failure, so it falls back to the image as it stands.
  */
-async function groundColour(crop: Buffer): Promise<[number, number, number]> {
-  const { data, info } = await sharp(crop).raw().toBuffer({ resolveWithObject: true });
-  const { width, height, channels } = info;
-  const samples: number[][] = [[], [], []];
-  const take = (i: number) => {
-    for (let c = 0; c < 3; c++) samples[c]!.push(data[i * channels + c]!);
-  };
-  for (let x = 0; x < width; x++) {
-    take(x);
-    take((height - 1) * width + x);
+async function trimmed(image: sharp.Sharp): Promise<Buffer> {
+  const original = await image.png().toBuffer();
+  try {
+    return await sharp(original).trim().png().toBuffer();
+  } catch {
+    return original;
   }
-  for (let y = 0; y < height; y++) {
-    take(y * width);
-    take(y * width + width - 1);
-  }
-  return samples.map((v) => v.sort((a, b) => a - b)[v.length >> 1]!) as [number, number, number];
 }
 
-/** One product, lifted onto white and centred in a square. */
-async function devicePhoto(box: Box, size: number): Promise<Buffer> {
-  const crop = await sharp(join(ROOT, SOURCE))
-    .extract({
-      left: box.left - MARGIN,
-      top: box.top - MARGIN,
-      width: box.width + MARGIN * 2,
-      height: box.height + MARGIN * 2,
-    })
-    .toBuffer();
-  const gain = (await groundColour(crop)).map((v) => GROUND_TARGET / v);
-  const subject = await sharp(crop)
-    .linear(gain, [0, 0, 0])
+/**
+ * One product render, centred on white.
+ *
+ * `trim` after the optional width crop, not before: cutting a companion object away leaves the
+ * product off-centre in a frame that was composed around both, and trimming to the remaining alpha is
+ * what re-centres it. Trimming a render that was already isolated is a no-op beyond removing whatever
+ * transparent margin it shipped with, which is what makes {@link SUBJECT_SCALE} mean the same thing
+ * for every tile.
+ */
+async function devicePhoto(photo: DevicePhoto, size: number): Promise<Buffer> {
+  const source = sharp(join(ROOT, DEVICE_DIR, photo.file));
+  let image = source;
+  if (photo.keepWidth !== undefined) {
+    const { width, height } = await source.metadata();
+    image = sharp(await source.png().toBuffer()).extract({
+      left: 0,
+      top: 0,
+      width: Math.round(width! * photo.keepWidth),
+      height: height!,
+    });
+  }
+  const subject = await sharp(await trimmed(image))
     .resize(Math.round(size * SUBJECT_SCALE), Math.round(size * SUBJECT_SCALE), { fit: 'inside' })
     .toBuffer();
   return sharp({ create: { width: size, height: size, channels: 3, background: '#ffffff' } })
@@ -87,9 +83,9 @@ async function devicePhoto(box: Box, size: number): Promise<Buffer> {
     .toBuffer();
 }
 
-/** The store image: the cluster as photographed, only reframed. Its ground is the art, not a defect. */
+/** The store image: the range as photographed, only reframed. Its ground is the art, not a defect. */
 async function appPhoto(width: number, height: number): Promise<Buffer> {
-  return sharp(join(ROOT, SOURCE))
+  return sharp(join(ROOT, BANNER))
     .extract(APP_IMAGE)
     .resize(width, height)
     .png({ compressionLevel: 9 })
@@ -101,9 +97,9 @@ const wanted = new Map<string, Buffer>();
 for (const [name, w, h] of APP_SIZES) {
   wanted.set(join(ROOT, 'assets', 'images', `${name}.png`), await appPhoto(w, h));
 }
-for (const [driver, box] of Object.entries(DEVICE_PHOTOS)) {
+for (const [driver, photo] of Object.entries(DEVICE_PHOTOS)) {
   for (const [name, size] of DEVICE_SIZES) {
-    wanted.set(join(ROOT, 'drivers', driver, 'assets', 'images', `${name}.png`), await devicePhoto(box, size));
+    wanted.set(join(ROOT, 'drivers', driver, 'assets', 'images', `${name}.png`), await devicePhoto(photo, size));
   }
 }
 
@@ -126,4 +122,4 @@ for (const [path, bytes] of wanted) {
   mkdirSync(dirname(path), { recursive: true });
   writeFileSync(path, bytes);
 }
-console.log(`cut ${wanted.size} images from ${SOURCE}`);
+console.log(`cut ${wanted.size} images from the source artwork`);
