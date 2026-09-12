@@ -85,26 +85,28 @@ declares settings statically per driver, while this app's properties are resolve
 settings form would have to list the union of everything any device might expose and show most of it
 to devices that do not have it — exactly the per-model guessing the app exists to avoid.
 
-That applies to the app's OWN configuration too, not just to properties the SDK reports — but only
-where a device genuinely might not have the thing. The detection reset time is the case that does:
-it spans sensors and cameras alike and plenty of both latch nothing, so it is an app-owned capability
-in `lib/preferences.ts`, emitted by the same generator as `DETECTION_CAPABILITIES` and installed from
-the same per-device evidence as everything else.
+That applies to the app's OWN configuration too — but only where a device genuinely might not have
+the thing, and **neither of this app's two preferences is such a case**. They are driver settings.
 
-**Live video is the case that does not, and it went back to being a driver setting.** The rule above
-asks whether a control would reach a device that cannot use it; live video never would. `camera` is a
-codec BASELINE, so every device on the camera and doorbell tiles reports it and every one of them was
-installed the capability — a unit that has reported nothing at all still got it. The per-device
-question was never actually being asked, so a settings row on those two drivers reaches exactly the
-same devices. It also reaches them *reliably*: a manifest row is static, where a runtime
-`addCapability` can fail or arrive late and leave the control simply missing, which is how this came
-back (it was reported missing from both the tile and the settings page). A value chosen while it was
-a capability is carried across by `adoptLiveVideo` before the capability is removed.
+The rule asks whether a control would reach a device that cannot use it. Live video is gated on the
+`camera` or `rtsp` accessor, and `camera` is a codec BASELINE: every device on the camera and doorbell
+tiles reports it, including one that has reported nothing else at all. The detection reset time is
+gated on the device carrying a detection alarm, which every device on those two tiles and the sensor
+tile does. Both gates select a whole tile, so a row on those drivers is shown to exactly the same
+devices the capability was — and it is shown *reliably*, where a runtime `addCapability` can fail or
+arrive late and leave the control simply missing. That is how live video came back: reported absent
+from the tile AND the settings page.
 
-What is in driver settings is therefore what every eufy device genuinely has (its serials, and which
-account it came from), plus two things the camera and doorbell tiles own outright: the live-video
-source, and the RTSP address — the one value that may not become a capability at all, because it
-carries credentials.
+The driver that made the original cost visible was the catch-all, which accepted everything and so
+showed a robot vacuum a live-video source. It is gone. The nine tiles are categories again and each
+declares only its own: `station`, `lock`, `keypad`, `vacuum`, `mower` and `light` declare neither.
+
+A value chosen while these were capabilities is carried into its setting by `adoptPreferences` before
+the capability is removed; the definitions stay frozen in `RETIRED` so that removal is legal.
+
+So driver settings hold what every eufy device has (its serials, and which account it came from), the
+two app-owned choices on the tiles that have them, and the RTSP address — the one value that may not
+become a capability at all, because it carries credentials.
 
 | Property shape | Homey capability |
 | --- | --- |

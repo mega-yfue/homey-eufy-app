@@ -40,7 +40,6 @@ interface CapabilityDefinition {
 }
 import { capabilityIconFor } from '../lib/capability-icon.js';
 import { DETECTION_CAPABILITIES } from '../lib/detection.js';
-import { PREFERENCE_CAPABILITIES } from '../lib/preferences.js';
 import {
   CATALOG_SEED,
   LOOKUPS,
@@ -214,6 +213,27 @@ const RETIRED: Record<string, CapabilityDefinition> = {
   // `removeCapability` it off every device that still carries one — and Homey validates the whole
   // capability array on a remove, so an id with no definition fails the very call that would clear
   // it. It leaves this table when no install can still be carrying it.
+  // The same story as `eufy_live_video` below, and the same table entry for the same reason: this
+  // app's own control, a driver setting again on the camera, doorbell and sensor tiles, frozen here
+  // so `adoptPreferences` can still take it off a device that carries one.
+  eufy_detection_clear: {
+    type: 'number',
+    title: { en: 'Detection reset time' },
+    desc: {
+      en:
+        'How long a detection stays on after it is reported. eufy announces a detection but never ' +
+        'announces that it has ended, so the app clears it on a timer. Longer gives a Flow condition ' +
+        'more time to read it; shorter reacts sooner to the next detection.',
+    },
+    getable: true,
+    setable: true,
+    uiComponent: 'slider',
+    insights: false,
+    units: { en: 'seconds' },
+    min: 5,
+    max: 300,
+    step: 5,
+  },
   eufy_live_video: {
     type: 'enum',
     title: { en: 'Live video' },
@@ -330,11 +350,6 @@ for (const [id, title] of Object.entries(DETECTION_CAPABILITIES)) {
   });
 }
 
-// The app's own per-device preferences. No SDK property describes them — they are choices about how
-// this app treats a device, and they are capabilities rather than driver settings because Homey's
-// settings schema is static per driver while capabilities are resolved per device. See
-// lib/preferences.ts.
-for (const [id, def] of Object.entries(PREFERENCE_CAPABILITIES)) generated.set(id, def);
 
 /*
  * The glyph each definition is drawn with.

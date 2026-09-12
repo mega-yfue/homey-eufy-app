@@ -20,7 +20,6 @@
 import { CAPABILITY_MODULES } from '@mega-yfue/eufy-sdk';
 import type { Capability, DeviceManifest, PropertySpec } from '@mega-yfue/eufy-sdk';
 import { DETECTION_ALARM_IDS, alarmIdsForEvents } from './detection.js';
-import { DETECTION_CLEAR } from './preferences.js';
 import type { Tile } from './routing.js';
 
 /**
@@ -1299,13 +1298,11 @@ export function capabilitiesFor(
   // Last, after everything a property or an event contributes, so the preference sits at the end of
   // the list rather than interleaved among the alarms that decided it.
   //
-  // Live video is NOT here any more: it is a driver setting on the camera and doorbell tiles again.
-  // The gate it used to carry (`rtsp` or `camera` in the details) selected every camera-codec device
-  // there is — `camera` is a codec baseline — so a static settings row reaches exactly the same
-  // devices and cannot fail to appear the way a runtime add can. See lib/preferences.ts.
-  //
-  // The latch duration stays, gated on the device actually latching something.
-  if (capabilities.some((id) => DETECTION_ALARM_IDS.includes(id))) capabilities.push(DETECTION_CLEAR);
+  // Neither of the app's own preferences is here any more: live video and the detection latch are
+  // driver settings again, on the tiles whose devices have them. Both gates selected a WHOLE tile —
+  // `camera` is a codec baseline, and every device on the camera, doorbell and sensor tiles carries a
+  // detection alarm — so a static row reaches exactly the same devices and, unlike a runtime add,
+  // cannot fail to appear. See lib/preferences.ts.
 
   // Persistent low-battery alarm. eufy reports a battery level but, for most devices, no low-battery
   // flag — so `alarm_battery` is DERIVED from the level (self-clearing when charged) and driven off the

@@ -437,9 +437,9 @@ test('a device that emits detections gets a capability for each, with no binding
     ],
   };
   const { capabilities, bindings } = capabilitiesFor(manifest as never);
-  // `eufy_detection_clear` rides along because the device latches something: it is the app's own
-  // per-device preference for how long, installed from the same evidence. See lib/preferences.ts.
-  assert.deepEqual(capabilities, ['alarm_motion', 'eufy_detect_pet', 'eufy_detection_clear']);
+  // The detections and nothing else. How LONG each stays latched is a driver setting, not a
+  // capability riding along beside them — see lib/preferences.ts.
+  assert.deepEqual(capabilities, ['alarm_motion', 'eufy_detect_pet']);
   // No binding: there is no property to publish from, and `refresh()` must not clear what the latch
   // is holding. See lib/detection.ts.
   assert.equal(bindings.size, 0);
@@ -496,14 +496,14 @@ test('a latched detection capability settles, rather than looking missing on eve
     ],
   };
   const { capabilities, bindings } = capabilitiesFor(manifest as never);
-  assert.deepEqual(capabilities, ['alarm_motion', 'eufy_detect_pet', 'eufy_detection_clear']);
+  assert.deepEqual(capabilities, ['alarm_motion', 'eufy_detect_pet']);
   assert.equal(bindings.size, 0);
 
   // What the device carries once the adds have landed — this is what must compare equal.
   assert.deepEqual(capabilityDiff(capabilities, capabilities), { add: [], remove: [] });
   // And what the old comparison did: bindings vs wanted, which never converges.
   assert.deepEqual(capabilityDiff(bindings.keys(), capabilities), {
-    add: ['alarm_motion', 'eufy_detect_pet', 'eufy_detection_clear'],
+    add: ['alarm_motion', 'eufy_detect_pet'],
     remove: [],
   });
 });

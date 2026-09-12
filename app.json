@@ -8479,9 +8479,25 @@
       ],
       "settings": [
         {
+          "id": "detectionClearSeconds",
+          "type": "number",
+          "label": {
+            "en": "Detection reset time"
+          },
+          "hint": {
+            "en": "How long a detection stays on after it is reported. eufy announces a detection but never announces that it has ended, so the app clears it on a timer. Longer gives a Flow condition more time to read it; shorter reacts sooner to the next detection."
+          },
+          "value": 30,
+          "min": 1,
+          "max": 3600,
+          "units": {
+            "en": "seconds"
+          }
+        },
+        {
           "type": "group",
           "label": {
-            "en": "Live video"
+            "en": "Advanced"
           },
           "children": [
             {
@@ -8696,9 +8712,25 @@
       ],
       "settings": [
         {
+          "id": "detectionClearSeconds",
+          "type": "number",
+          "label": {
+            "en": "Detection reset time"
+          },
+          "hint": {
+            "en": "How long a detection stays on after it is reported. eufy announces a detection but never announces that it has ended, so the app clears it on a timer. Longer gives a Flow condition more time to read it; shorter reacts sooner to the next detection."
+          },
+          "value": 30,
+          "min": 1,
+          "max": 3600,
+          "units": {
+            "en": "seconds"
+          }
+        },
+        {
           "type": "group",
           "label": {
-            "en": "Live video"
+            "en": "Advanced"
           },
           "children": [
             {
@@ -9580,6 +9612,22 @@
         }
       ],
       "settings": [
+        {
+          "id": "detectionClearSeconds",
+          "type": "number",
+          "label": {
+            "en": "Detection reset time"
+          },
+          "hint": {
+            "en": "How long a detection stays on after it is reported. eufy announces a detection but never announces that it has ended, so the app clears it on a timer. Longer gives a Flow condition more time to read it; shorter reacts sooner to the next detection."
+          },
+          "value": 30,
+          "min": 1,
+          "max": 3600,
+          "units": {
+            "en": "seconds"
+          }
+        },
         {
           "type": "group",
           "label": {
@@ -10718,8 +10766,7 @@
       },
       "min": 5,
       "max": 300,
-      "step": 5,
-      "icon": "/assets/capabilities/hourglass-split.svg"
+      "step": 5
     },
     "eufy_doorbell_chimeswitch": {
       "type": "boolean",
