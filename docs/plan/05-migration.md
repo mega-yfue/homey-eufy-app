@@ -69,8 +69,13 @@ driver ships, without waiting on mowers or lights.
 - **Category** is an array; `["security", "appliances"]` covers the range, with `video` a candidate
   given live streaming is a headline feature.
 - **Brand color** is `#005d8e` (rgb(0, 93, 142)) — the app's own mark, replacing the `#2a6185`
-  carried over from the security app. `tools/gen-assets.ts` derives the store artwork's shade pair
-  (`BRAND_DEEP`, `BRAND_LIFT`) from it, so the manifest and the imagery change together.
+  carried over from the security app. It is what Homey tints the app with, and what
+  `tools/gen-assets.ts` draws a category glyph in.
+- **Imagery is the product photography**, not a drawn mark: the store images and four drivers' device
+  images are cut from `assets/source/app-banner.png` by `npm run gen:photo`, with `tools/banner.ts`
+  saying which rectangle is which. The maintainer holds the rights to it. The five drivers with no
+  product in the render keep a brand-blue glyph on the same white ground, so the device picker reads
+  as one set rather than two.
 - The **disclaimer** the SDK carries applies verbatim to the app and belongs in `README.txt`:
   independent and unofficial, not affiliated with, endorsed by, or sponsored by Anker Innovations or
   eufy.

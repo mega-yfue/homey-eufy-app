@@ -1,26 +1,32 @@
 /**
- * Render the App Store and driver imagery.
+ * Render the driver imagery this app draws itself, and the widget previews.
  *
  * Committed as a generator rather than as binaries nobody can edit: the images are derived from the
- * same glyphs the driver icons use, so the store listing, the device picker and the app icon cannot
- * drift apart, and a colour change is one line rather than twenty files.
+ * same glyphs the driver icons use, so the device picker and the app icon cannot drift apart, and a
+ * colour change is one line rather than twenty files.
  *
  *   npx tsx tools/gen-assets.ts
  *
- * Deliberately no product photography and no eufy wordmark. The app is independent and unofficial;
- * imagery that looked like eufy's own would imply otherwise. These are geometric device silhouettes.
+ * **It no longer owns every image.** The App Store images and five drivers' device images are cut
+ * from the product photograph in `assets/source/app-banner.png` by `gen-photo-assets.ts`; this draws
+ * the rest. The split is `DEVICE_PHOTOS` in `tools/banner.ts`, read by both, so no file on disk has
+ * two generators racing to write it.
+ *
+ * What is drawn here is geometric: a device silhouette on the brand ground, no photography and no
+ * eufy wordmark. That was once a rule for the whole app and is now a rule for this half of it — the
+ * photograph is licensed artwork the maintainer holds the rights to, which a generated glyph does not
+ * need to be.
  */
 
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
+import { isPhotographed } from './banner.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 const BRAND = '#005d8e';
-const BRAND_DEEP = '#00293f';
-const BRAND_LIFT = '#007fc2';
 
 /** Pull each driver's glyph out of its own icon, so there is one source for the shape. */
 function glyphs(): Map<string, string> {
@@ -34,72 +40,31 @@ function glyphs(): Map<string, string> {
   return out;
 }
 
-/** The shared background: a soft diagonal wash so the flat glyph has something to sit on. */
-function ground(w: number, h: number, id: string): string {
-  return `
-  <defs>
-    <linearGradient id="bg-${id}" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="${BRAND_LIFT}"/>
-      <stop offset="0.55" stop-color="${BRAND}"/>
-      <stop offset="1" stop-color="${BRAND_DEEP}"/>
-    </linearGradient>
-    <radialGradient id="glow-${id}" cx="0.5" cy="0.42" r="0.62">
-      <stop offset="0" stop-color="#ffffff" stop-opacity="0.16"/>
-      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
-    </radialGradient>
-  </defs>
-  <rect width="${w}" height="${h}" fill="url(#bg-${id})"/>
-  <rect width="${w}" height="${h}" fill="url(#glow-${id})"/>`;
-}
-
 /**
  * Place a 64-grid glyph at a given centre and size.
  *
  * `color`, not `fill`: the driver icons paint with `fill="currentColor"` so they adapt to wherever
  * they are used, and `currentColor` resolves against the CSS `color` property. Setting `fill` on the
- * group does nothing — the glyphs come out black on a blue ground, which reads as a bug.
+ * group does nothing — the glyphs come out black, which reads as a bug.
  */
-function place(glyph: string, cx: number, cy: number, size: number, opacity = 1): string {
+function place(glyph: string, cx: number, cy: number, size: number, color: string): string {
   const s = size / 64;
-  return `<g transform="translate(${cx - size / 2} ${cy - size / 2}) scale(${s})" color="#ffffff" opacity="${opacity}">${glyph}</g>`;
+  return `<g transform="translate(${cx - size / 2} ${cy - size / 2}) scale(${s})" color="${color}">${glyph}</g>`;
 }
 
 /**
- * The app image: the camera front and centre, the rest of the ecosystem arranged around it.
+ * A driver image: its own glyph in brand colour, centred on white.
  *
- * The whole pitch of the app is that it is one app for everything, so the image is a family rather
- * than a single device — and the camera leads because it is what most people install this for.
+ * White because the photographed drivers beside it are products on a white studio ground, and the
+ * device picker shows all nine in one list. A brand-blue gradient tile next to a product shot does not
+ * read as a different category, it reads as a missing image — so the ground is shared and the glyph
+ * carries the difference. Which is also why the glyph is drawn at full strength rather than reversed
+ * out of a wash: on white it is the only thing in the frame.
  */
-function appImage(w: number, h: number, g: Map<string, string>): string {
-  const hero = h * 0.40;
-  const heroY = h * 0.36;
-
-  // A single evenly-spaced row rather than an arc. An arc scattered the glyphs and pushed the
-  // outermost ones off the edge at 250x175, which is the size most people actually see.
-  const row = ['doorbell', 'station', 'lock', 'sensor', 'vacuum', 'light'];
-  const inset = w * 0.10;
-  const step = (w - inset * 2) / (row.length - 1);
-  const rowY = h * 0.76;
-  const small = h * 0.155;
-
-  const supporting = row
-    .map((name, i) => place(g.get(name) ?? '', inset + step * i, rowY, small, 0.72))
-    .join('\n');
-
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">
-${ground(w, h, 'app')}
-<line x1="${inset}" y1="${h * 0.605}" x2="${w - inset}" y2="${h * 0.605}"
-      stroke="#ffffff" stroke-opacity="0.16" stroke-width="${Math.max(1, h * 0.004)}"/>
-${place(g.get('camera') ?? '', w / 2, heroY, hero)}
-${supporting}
-</svg>`;
-}
-
-/** A driver image: its own glyph, centred, nothing else. */
-function driverImage(size: number, glyph: string, id: string): string {
+function driverImage(size: number, glyph: string): string {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
-${ground(size, size, `d-${id}`)}
-${place(glyph, size / 2, size / 2, size * 0.52)}
+  <rect width="${size}" height="${size}" fill="#ffffff"/>
+${place(glyph, size / 2, size / 2, size * 0.52, BRAND)}
 </svg>`;
 }
 
@@ -134,24 +99,21 @@ async function write(svg: string, path: string): Promise<void> {
 
 const g = glyphs();
 let count = 0;
+let skipped = 0;
 
-// App Store images. Homey requires exactly these dimensions.
-for (const [name, w, h] of [
-  ['small', 250, 175],
-  ['large', 500, 350],
-  ['xlarge', 1000, 700],
-] as const) {
-  await write(appImage(w, h, g), join(ROOT, 'assets', 'images', `${name}.png`));
-  count += 1;
-}
-
-// Driver images: 75x75 in the picker list, 500x500 on the detail page.
+// Driver images: 75x75 in the picker list, 500x500 on the detail page. A driver the photograph shows
+// gets its own product instead — `gen-photo-assets.ts` writes those, and drawing a glyph over one
+// here would make the last generator to run the winner.
 for (const [id, glyph] of g) {
+  if (isPhotographed(id)) {
+    skipped += 1;
+    continue;
+  }
   for (const [name, size] of [
     ['small', 75],
     ['large', 500],
   ] as const) {
-    await write(driverImage(size, glyph, id), join(ROOT, 'drivers', id, 'assets', 'images', `${name}.png`));
+    await write(driverImage(size, glyph), join(ROOT, 'drivers', id, 'assets', 'images', `${name}.png`));
     count += 1;
   }
 }
@@ -163,4 +125,4 @@ for (const kind of ['guard'] as const) {
   count += 2;
 }
 
-console.log(`rendered ${count} images from ${g.size} driver glyphs`);
+console.log(`rendered ${count} images from ${g.size - skipped} driver glyphs (${skipped} drivers are photographed)`);
