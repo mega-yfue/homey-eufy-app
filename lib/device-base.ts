@@ -36,6 +36,7 @@ import {
 } from './flow.js';
 import { lockedFromEvent } from './lock.js';
 import { runGuarded } from './op-guard.js';
+import { SingleFlight } from './single-flight.js';
 import { withTimeout } from './with-timeout.js';
 import { DETECTION_CLEAR, PREFERENCE_DEFAULTS, PREFERENCE_IDS } from './preferences.js';
 import type { Tile } from './routing.js';
@@ -166,13 +167,40 @@ export class EufyDeviceBase extends Homey.Device {
   }
 
   /**
+   * The reconcile, held to one run at a time. See {@link reconcileCapabilities} and lib/single-flight.ts.
+   */
+  private readonly reconciler = new SingleFlight(() => this.applyCapabilities());
+
+  /**
    * Bring Homey's capability list in line with what this unit actually exposes.
+   *
+   * ONE AT A TIME, and this is the whole reason the method is split in two. `addCapability` is a
+   * round trip per id and every one is awaited, so a device installing ten of them is busy for
+   * seconds — and during those seconds `refresh()` keeps arriving (an event, the app's loop, a Flow
+   * action), each pass asking `syncCapabilities` for a diff that is taken against
+   * `getCapabilities()`, which cannot see an add that has not landed yet. Every pass therefore finds
+   * the same ten missing and starts a reconcile of its own. On real hardware a doorbell coming up
+   * logged "capability set changed" nine times in a fifth of a second and added
+   * `eufy_doorbell_videoquality` eleven times.
+   *
+   * So a caller that arrives during a run JOINS it rather than starting another, and lib/single-flight.ts
+   * runs one more pass at the end for the caller whose reason for asking — a widening the SDK just
+   * reported — arrived after this pass had already read the manifest.
+   */
+  async reconcileCapabilities(): Promise<void> {
+    await this.reconciler.run();
+  }
+
+  /**
+   * Install the difference between what Homey has and what this unit exposes.
    *
    * Only the difference is applied: `addCapability`/`removeCapability` are expensive and a no-op init
    * is the common case. Capabilities only ever widen in the SDK, so a removal here means the mapping
    * table changed between app versions, not that the device lost a feature — worth a log line.
+   *
+   * Never called directly — {@link reconcileCapabilities} owns when this runs and how often.
    */
-  async reconcileCapabilities(): Promise<void> {
+  private async applyCapabilities(): Promise<void> {
     if (!this.dev) return;
     const manifest = this.dev.describe();
     const { capabilities, bindings, skipped } = capabilitiesFor(manifest, this.tile);
@@ -551,6 +579,10 @@ export class EufyDeviceBase extends Homey.Device {
    */
   private async syncCapabilities(): Promise<void> {
     if (!this.dev) return;
+    // A reconcile in flight is already installing what this pass would ask for, and its adds are not
+    // visible in `getCapabilities()` until they land — so diffing now reports every one of them as
+    // missing and reports it again on the next refresh, for as long as the run takes.
+    if (this.reconciler.busy) return;
     const manifest = this.dev.describe();
     const { capabilities } = capabilitiesFor(manifest, this.tile);
     // Against what the DEVICE has, not against `bindings`. Bindings used to be a fair proxy for the

@@ -18,6 +18,7 @@ import { FaceRoster } from "./lib/faces.js";
 import { memory, memorySuffix } from "./lib/memory.js";
 import { LiveEgress } from "./lib/live-egress.js";
 import { trustedDeviceName } from "./lib/identity.js";
+import { RepeatFilter } from "./lib/log-repeat.js";
 import { reportedRtspUrl } from "./lib/rtsp.js";
 import { NO_CATALOG_ENTRY, type CapabilityOption } from "./lib/capability-map.js";
 
@@ -418,15 +419,35 @@ export class EufyApp extends Homey.App {
    * state that makes flooding possible.
    */
   private sdkLogger(): { debug: (m: string, ...a: unknown[]) => void; info: (m: string, ...a: unknown[]) => void; warn: (m: string, ...a: unknown[]) => void; error: (m: string, ...a: unknown[]) => void } {
+    // Every level lands in Homey's log the same way; what differs is the prefix, and whether a line
+    // that has been said already is said again — see lib/log-repeat.ts.
+    const relay =
+      (prefix: string) =>
+      (message: string, ...args: unknown[]): void => {
+        const line = this.sdkRepeats.admit(`${prefix} ${message}`, args);
+        if (line !== undefined) this.log(line, ...args);
+      };
+    const debug = relay("[sdk]");
     return {
       debug: (message, ...args) => {
-        if (this.session?.state !== AuthState.Ok) this.log("[sdk]", message, ...args);
+        if (this.session?.state !== AuthState.Ok) debug(message, ...args);
       },
-      info: (message, ...args) => this.log("[sdk]", message, ...args),
-      warn: (message, ...args) => this.log("[sdk] warn:", message, ...args),
+      info: relay("[sdk]"),
+      warn: relay("[sdk] warn:"),
+      // NOT collapsed. A repeated warning is a condition; a repeated error is the app telling
+      // someone what broke, and the second one may carry the detail the first did not.
       error: (message, ...args) => this.error("[sdk]", message, ...args),
     };
   }
+
+  /**
+   * Holds the SDK's repeating lines down to one every few minutes — see lib/log-repeat.ts.
+   *
+   * One filter for the whole app, and it outlives the client: `clientOptions()` builds a fresh logger
+   * for every client the session constructs, and a re-login is exactly when a channel that has been
+   * failing all along starts over.
+   */
+  private readonly sdkRepeats = new RepeatFilter();
 
   clientOptions(): Record<string, unknown> {
     const configured = this.numberSetting("pollMs");
