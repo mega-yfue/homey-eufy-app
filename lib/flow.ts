@@ -346,12 +346,11 @@ export const ACTION_TITLES: Readonly<Record<string, ActionCopy>> = {
   'siren.stop': { title: 'Stop the alarm' },
   'locate.locate': { title: 'Find the robot', titleFormatted: 'Find the robot: [[on]]' },
   'vacuum_clean.resumeCleaning': { title: 'Resume cleaning' },
-  // Play a gallery light-effect by its catalog id. The SDK gates the write to the confirmed effect
-  // family and takes a numeric `lightId` it does not publish an argument for — so the app carries its
-  // own number field and passes the value straight through (see `effect`). Verified on T8L02; on any
-  // other model the SDK refuses rather than send that family's captured bytes, and the card fails with
-  // the SDK's own reason. There is no name domain — the catalog exists only at runtime — so the field
-  // is the raw id a person reads off the eufy app's effect gallery.
+  // Play a gallery light-effect by its catalog id. The SDK takes a numeric `lightId` it publishes no
+  // argument for, so the app carries its own field and passes the value straight through (see
+  // `effect`), filled from the live gallery by name. Verified on T8L02; on any other model the SDK
+  // refuses rather than send that family's captured bytes, and the card fails with the SDK's own
+  // reason. The card is the Flow path to the same write the device's effect picker makes.
   'smart_light.setEffect': {
     title: 'Play a light effect',
     titleFormatted: 'Play light effect [[effect]]',

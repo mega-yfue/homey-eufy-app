@@ -98,6 +98,19 @@ export function callableActions(detail: Pick<Detail, 'actions'>): Set<string> {
 }
 
 /**
+ * Every action name the capability INSTALLED on this device, whatever its arity.
+ *
+ * Wider than {@link callableActions} on purpose, and used only where the app supplies the argument
+ * itself: a runtime-catalog selector takes the catalog id, which the SDK publishes no argument spec
+ * for (`args` is `undefined`, not `[]`, so a nullary test correctly excludes it) because the domain
+ * exists only at runtime. The app has the value — it is what the picker was moved to — so the test
+ * that matters is whether the verb is installed at all. See {@link LOOKUPS} and `runRawArg`.
+ */
+export function declaredActions(detail: Pick<Detail, 'actions'>): Set<string> {
+  return new Set((detail.actions ?? []).map((a) => a.name));
+}
+
+/**
  * Whether a setter accepts FEWER values than its read reports.
  *
  * The SDK states both domains, and for one member they differ: a station REPORTS nine guard modes and
@@ -503,13 +516,21 @@ export interface Binding {
    */
   color?: true;
   /**
-   * The stored value is an id into a runtime catalog, and what Homey shows is the NAME it stands for.
+   * The stored value is an id into a runtime catalog, and the capability's option domain is that
+   * catalog — fetched from eufy and installed per device with `setCapabilityOptions`.
    *
-   * Resolved by the device rather than by a `read` transform, because the catalog is fetched from eufy
-   * and cached on the app — asynchronous, where a transform is a pure function of the value. See
-   * {@link LOOKUPS}.
+   * Carried by the device rather than applied as a `read` transform because the catalog fetch is
+   * asynchronous, where a transform is a pure function of the value. See {@link LOOKUPS}.
    */
   lookup?: Lookup;
+  /**
+   * The SDK method that selects a {@link lookup} catalog entry, taking the catalog id as its only
+   * argument — dispatched through `runRawArg`, not a property write.
+   *
+   * Present only where THIS device installed it, so a picker is offered exactly where the selection
+   * can actually be made.
+   */
+  select?: string;
   /**
    * A SECOND capability this binding also drives, computed from the same value.
    *
@@ -939,11 +960,16 @@ export function customIdFor(capability: string, property: string): string {
  * @param installed the callable actions on the same capability ({@link callableActions}), which is
  *   what decides whether a COMMAND capability is writable on this device. Omitted means none, so a
  *   caller that does not pass them gets the read-only surface rather than a control that cannot act.
+ * @param declared every action the capability installed regardless of arity
+ *   ({@link declaredActions}), which is what decides whether a runtime-catalog SELECTOR is reachable —
+ *   it takes the catalog id, so it is not nullary and `installed` deliberately excludes it. Defaults
+ *   to `installed`, which is the conservative answer for a caller that has only the nullary set.
  */
 export function resolveRead(
   capability: string,
   read: Read,
   installed: ReadonlySet<string> = new Set(),
+  declared: ReadonlySet<string> = installed,
 ): Omit<Binding, 'capability' | 'property'> | null {
   const key = `${capability}.${read.property}`;
   if (WITHHELD.has(key)) return null;
@@ -968,7 +994,18 @@ export function resolveRead(
   if (!shape) return null;
   const lookup = LOOKUPS[key];
   if (lookup) {
-    return { id: customIdFor(capability, read.property), standard: false, writable: false, lookup };
+    // Writable like a COMMAND capability is writable: the app accepts the write and the WRITE reports
+    // what this device cannot do, rather than the capability going silently read-only. `select` is
+    // present only where the device installed the verb, and its absence is what the write refuses on —
+    // the same shape as a command whose resolver reaches no verb for the value asked for.
+    const select = declared.has(lookup.select) ? lookup.select : undefined;
+    return {
+      id: customIdFor(capability, read.property),
+      standard: false,
+      writable: true,
+      lookup: lookup.catalog,
+      ...(select ? { select } : {}),
+    };
   }
   return {
     id: customIdFor(capability, read.property),
@@ -979,26 +1016,69 @@ export function resolveRead(
 }
 
 /**
- * Reads whose stored value is an ID INTO A RUNTIME CATALOG, published as the name it stands for.
+ * Reads whose stored value is an ID INTO A RUNTIME CATALOG, rendered as a PICKER over that catalog.
  *
  * A light's running effect is `10451`, and the gallery that says `10451` is "Presidents Day" is
- * fetched per account at runtime — so there is no domain to declare and no `enumValues` to render it
- * from. A number capability showed the bare id, which is not a readout a person can use.
+ * fetched per account at runtime — so there is no domain to declare in the manifest and no
+ * `enumValues` to render one from. A number capability showed the bare id, which is neither a readout
+ * a person can use nor a control they can move.
  *
- * So these bind as a STRING capability the device fills in from the same cached catalog the effect
- * Flow card's autocomplete is drawn from (see `app.lightEffectName`), and the shape a lookup carries
- * is fixed rather than derived: a text sensor, never writable — resolving a name is a display, and the
- * write is the `setEffect` card beside it.
+ * So these bind as an ENUM capability whose option domain is installed per device at runtime, from
+ * the same cached catalog the effect Flow card's autocomplete is drawn from — see
+ * `app.lightEffectDomain` and `syncCatalogOptions` in lib/device-base.ts. Homey's manifest still needs
+ * a non-empty domain for the capability to render at all, so the definition ships {@link CATALOG_SEED}
+ * and the device widens it; `values` is a documented enum capability option and per-device capability
+ * options are what `setCapabilityOptions` sets.
+ *
+ * The picker both SHOWS the running effect by name and selects a new one, which is why it replaced the
+ * text readout that used to sit here: the write is `select`, dispatched through `runRawArg`, and a
+ * device that did not install that verb keeps the same control read-only rather than losing it.
  */
-export const LOOKUPS: Readonly<Record<string, Lookup>> = {
-  'smart_light.lightCloudEffectId': 'lightEffect',
+export const LOOKUPS: Readonly<Record<string, CatalogRead>> = {
+  'smart_light.lightCloudEffectId': { catalog: 'lightEffect', select: 'setEffect' },
 };
 
-/** The catalog a {@link LOOKUPS} read is named from. */
+/** The catalog a {@link LOOKUPS} read draws its option domain from. */
 export type Lookup = 'lightEffect';
 
+/** One {@link LOOKUPS} entry: which catalog names the value, and the verb that selects an entry. */
+export interface CatalogRead {
+  catalog: Lookup;
+  /** The SDK method that selects an entry, taking the catalog id as its only argument. */
+  select: string;
+}
+
 /** The Homey shape a looked-up read takes, shared by the generator and the binding. */
-export const LOOKUP_SHAPE: Shape = { type: 'string', uiComponent: 'sensor', insights: false };
+export const LOOKUP_SHAPE: Shape = { type: 'enum', uiComponent: 'picker', insights: false };
+
+/**
+ * The option domain a runtime-catalog capability SHIPS with, before a device widens it.
+ *
+ * Homey renders an enum capability from the `values` in its definition, and the generator refuses one
+ * with an empty domain — but this domain only exists once the account's gallery has been fetched. The
+ * seed is the one entry that is always true: the light reports `0` when no effect is playing, so `"0"`
+ * has to be in the domain for that state to be publishable at all, and it is the honest value for a
+ * device whose catalog has not arrived yet.
+ *
+ * `title` is English-only, like every other generated capability label in this app. The runtime domain
+ * localises this entry — see `app.lightEffectDomain`.
+ */
+export const CATALOG_SEED: readonly CapabilityOption[] = [{ id: '0', title: { en: 'None' } }];
+
+/**
+ * One entry in an enum capability's option domain, in the shape Homey's `values` takes.
+ *
+ * The same shape in the manifest and at runtime: `title` is a translation object Homey resolves
+ * against the viewer's language, falling back to `en`. A vendor-supplied catalog name has exactly one
+ * form, so it goes under `en` and shows in every language.
+ */
+export interface CapabilityOption {
+  id: string;
+  title: { en: string };
+}
+
+/** The catalog id a light reports when no effect is playing — the {@link CATALOG_SEED} entry's id. */
+export const NO_CATALOG_ENTRY = '0';
 
 /**
  * Narrow a {@link CommandEntry} to the verbs THIS device installed.
@@ -1087,6 +1167,7 @@ export function capabilitiesFor(
 
   for (const detail of details) {
     const installed = callableActions(detail);
+    const declared = declaredActions(detail);
     for (const read of detail.reads ?? []) {
       // Withheld on purpose, so it is not a skip to report: `skipped` is what the device offered and
       // this app could not render, and a line there is a prompt to go and fix something.
@@ -1094,7 +1175,7 @@ export function capabilitiesFor(
       // Nor is a property this tile does not present a skip: it is real and readable, and belongs to
       // another kind of device. See {@link TILE_SCOPED}.
       if (!isOfferedOnTile(tile, detail.capability, read.property)) continue;
-      const resolved = resolveRead(detail.capability, read, installed);
+      const resolved = resolveRead(detail.capability, read, installed, declared);
       if (!resolved) {
         skipped.push(`${detail.capability}.${read.property}`);
         continue;

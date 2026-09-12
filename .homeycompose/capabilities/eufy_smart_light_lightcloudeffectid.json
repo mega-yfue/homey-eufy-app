@@ -1,11 +1,19 @@
 {
-  "type": "string",
+  "type": "enum",
   "title": {
     "en": "Light effect"
   },
   "getable": true,
-  "setable": false,
-  "uiComponent": "sensor",
+  "setable": true,
+  "uiComponent": "picker",
   "insights": false,
+  "values": [
+    {
+      "id": "0",
+      "title": {
+        "en": "None"
+      }
+    }
+  ],
   "icon": "/assets/capabilities/stars.svg"
 }

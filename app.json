@@ -11196,14 +11196,22 @@
       "icon": "/assets/capabilities/volume-up.svg"
     },
     "eufy_smart_light_lightcloudeffectid": {
-      "type": "string",
+      "type": "enum",
       "title": {
         "en": "Light effect"
       },
       "getable": true,
-      "setable": false,
-      "uiComponent": "sensor",
+      "setable": true,
+      "uiComponent": "picker",
       "insights": false,
+      "values": [
+        {
+          "id": "0",
+          "title": {
+            "en": "None"
+          }
+        }
+      ],
       "icon": "/assets/capabilities/stars.svg"
     },
     "eufy_smart_light_lightcolorgradient": {

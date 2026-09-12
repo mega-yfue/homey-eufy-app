@@ -19,6 +19,7 @@ import { memory, memorySuffix } from "./lib/memory.js";
 import { LiveEgress } from "./lib/live-egress.js";
 import { trustedDeviceName } from "./lib/identity.js";
 import { reportedRtspUrl } from "./lib/rtsp.js";
+import { NO_CATALOG_ENTRY, type CapabilityOption } from "./lib/capability-map.js";
 
 /**
  * `homey.dashboards` is not in `homey-apps-sdk-v3-types@0.3.12` though it exists at runtime.
@@ -44,6 +45,18 @@ const DEFAULT_POLL_MS = 600_000;
  * from refetching on every keystroke.
  */
 const LIGHT_EFFECTS_TTL_MS = 3_600_000;
+
+/**
+ * How many gallery effects the device picker offers.
+ *
+ * The domain is installed into per-device capability options, so it is resident memory on a host with
+ * ~31 MB of discretionary budget, and eufy's id band (10001-10999) admits up to ~1000 entries — no
+ * account gallery has been counted yet, so this is a ceiling, not a measurement. A picker longer than
+ * this is not one a person scrolls anyway, and the Flow autocomplete stays the path for a gallery
+ * bigger than it, since that filters by what the user types instead of offering everything at once.
+ * The app logs the buildable count on every sync, which is how the real number gets known.
+ */
+const MAX_EFFECT_OPTIONS = 250;
 
 /**
  * How often to push what the SDK holds into Homey.
@@ -280,18 +293,40 @@ export class EufyApp extends Homey.App {
   }
 
   /**
-   * The NAME of one light effect, from the same cached catalog the effect card is filled from.
+   * The option domain for a light's EFFECT PICKER — the whole account gallery, as Homey `values`.
    *
-   * What the light's effect readout shows, so a person sees "Presidents Day" rather than `10451` —
-   * see `LOOKUPS` in lib/capability-map.ts. `0` is the light's own way of saying nothing is playing,
-   * and an id the catalog does not carry is named after itself rather than dropped: the run IS
-   * playing something, and saying so with a number beats an empty readout.
+   * The picker both shows the running effect by name and selects the next one, so the domain has to
+   * carry every id the capability can hold as well as every one a person may choose:
+   *
+   *   - The seed entry (`"0"`) first, because the light reports `0` when nothing is playing and an
+   *     enum value outside the domain is rejected. Localised here, where the manifest's copy of it
+   *     cannot be — see `CATALOG_SEED`.
+   *   - Every BUILDABLE gallery entry. `setEffect` refuses one whose definition it cannot turn into
+   *     wire fields, so offering it would let a person pick something that then fails — the same
+   *     filter `lightEffectChoices` applies to the Flow autocomplete.
+   *   - `running`, when the gallery does not carry it: the run IS playing something, and naming it
+   *     after itself beats a picker that cannot show the state the device reports.
+   *
+   * Bounded by {@link MAX_EFFECT_OPTIONS}: the domain is written into per-device capability options on
+   * a host with ~31 MB of discretionary memory, and a picker longer than that is not one a person
+   * scrolls anyway. Sorted by name so the list reads alphabetically rather than by catalog id.
    */
-  async lightEffectName(id: number): Promise<string | undefined> {
-    if (!Number.isFinite(id)) return undefined;
-    if (id === 0) return this.homey.__("light.no_effect");
-    const effect = (await this.lightEffects()).find((e) => e.lightId === id);
-    return effect?.name ?? `Effect ${id}`;
+  async lightEffectDomain(running?: number): Promise<CapabilityOption[]> {
+    const seed = [{ id: NO_CATALOG_ENTRY, title: { en: this.homey.__("light.no_effect") } }];
+    const entries = (await this.lightEffects())
+      .filter((e) => e.buildable)
+      .map((e) => ({ id: String(e.lightId), title: { en: e.name ?? `Effect ${e.lightId}` } }))
+      .sort((a, b) => a.title.en.localeCompare(b.title.en));
+    const offered = [...seed, ...entries.slice(0, MAX_EFFECT_OPTIONS)];
+    if (entries.length > MAX_EFFECT_OPTIONS) {
+      this.log(`[light] effect catalog has ${entries.length} buildable entries; offering ${MAX_EFFECT_OPTIONS}`);
+    }
+    // The reported effect last, and only when nothing above already names it.
+    if (running !== undefined && Number.isFinite(running)) {
+      const id = String(running);
+      if (!offered.some((o) => o.id === id)) offered.push({ id, title: { en: `Effect ${id}` } });
+    }
+    return offered;
   }
 
   /**
