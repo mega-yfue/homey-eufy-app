@@ -627,6 +627,16 @@ export const WITHHELD: ReadonlySet<string> = new Set([
   'vacuum_clean.wifiSsid',
   'vacuum_clean.wifiIp',
   'vacuum_clean.hardwareVersion',
+  // The display's own model name and code. Both are real reads and both are already on the tile by
+  // another route: Homey shows the device's NAME in the header, and the model came off the pairing
+  // record into the device store. Two text rows restating the title is not a reading anyone wants —
+  // and `modelCode` in particular is the same string the tile was named from.
+  //
+  // `softwareVersion` is deliberately NOT here. A firmware readout is the one identity field a person
+  // actually looks for, and nothing else on this device surfaces it: the display's cloud record carries
+  // no `main_sw_version`, so `info.firmwareVersion` is empty on it.
+  'display.modelName',
+  'display.modelCode',
 ]);
 
 /** Whether this property is withheld from the tile. See {@link WITHHELD}. */
@@ -772,6 +782,11 @@ export const STANDARD: Readonly<Record<string, StandardEntry>> = {
   'battery.battery': { id: 'measure_battery' },
   'lock.battery': { id: 'measure_battery' },
   'vacuum_clean.battery': { id: 'measure_battery' },
+  // A Smart Display's charge is param 8001 in its OWN id space, not the security line's 1101, so the
+  // SDK reports it on `display` rather than on `battery` — see the display line's namespace split. From
+  // Homey's side that distinction does not exist: a charge is a charge, and it belongs in the standard
+  // capability that draws the battery indicator and keeps Insights history.
+  'display.battery': { id: 'measure_battery' },
   'keypad.batteryLow': { id: 'alarm_battery' },
   'battery.charging': {
     id: 'battery_charging_state',

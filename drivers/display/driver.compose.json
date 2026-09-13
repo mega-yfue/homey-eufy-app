@@ -1,0 +1,6 @@
+{
+  "name": { "en": "Smart Displays" },
+  "class": "other",
+  "capabilities": [],
+  "$extends": ["eufy"]
+}

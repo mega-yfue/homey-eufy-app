@@ -12614,6 +12614,176 @@
     },
     {
       "images": {
+        "small": "/drivers/display/assets/images/small.png",
+        "large": "/drivers/display/assets/images/large.png"
+      },
+      "connectivity": [
+        "cloud"
+      ],
+      "platforms": [
+        "local",
+        "cloud"
+      ],
+      "pair": [
+        {
+          "id": "welcome"
+        },
+        {
+          "id": "country"
+        },
+        {
+          "id": "login_credentials",
+          "template": "login_credentials",
+          "options": {
+            "logo": "../../../assets/icon.svg",
+            "title": {
+              "en": "Sign in with your eufy account"
+            },
+            "usernameLabel": {
+              "en": "E-mail address"
+            },
+            "usernamePlaceholder": {
+              "en": "you@example.com"
+            },
+            "passwordLabel": {
+              "en": "Password"
+            }
+          }
+        },
+        {
+          "id": "loading",
+          "template": "loading"
+        },
+        {
+          "id": "captcha"
+        },
+        {
+          "id": "pincode",
+          "template": "pincode",
+          "options": {
+            "title": {
+              "en": "Two-factor verification"
+            },
+            "hint": {
+              "en": "Enter the verification code eufy sent you."
+            },
+            "type": "number",
+            "length": 6
+          }
+        },
+        {
+          "id": "list_devices",
+          "template": "list_devices",
+          "navigation": {
+            "next": "add_devices"
+          }
+        },
+        {
+          "id": "add_devices",
+          "template": "add_devices"
+        }
+      ],
+      "repair": [
+        {
+          "id": "country"
+        },
+        {
+          "id": "login_credentials",
+          "template": "login_credentials",
+          "options": {
+            "logo": "../../../assets/icon.svg",
+            "title": {
+              "en": "Sign in with your eufy account"
+            },
+            "usernameLabel": {
+              "en": "E-mail address"
+            },
+            "usernamePlaceholder": {
+              "en": "you@example.com"
+            },
+            "passwordLabel": {
+              "en": "Password"
+            }
+          }
+        },
+        {
+          "id": "loading",
+          "template": "loading"
+        },
+        {
+          "id": "captcha"
+        },
+        {
+          "id": "pincode",
+          "template": "pincode",
+          "options": {
+            "title": {
+              "en": "Two-factor verification"
+            },
+            "hint": {
+              "en": "Enter the verification code eufy sent you."
+            },
+            "type": "number",
+            "length": 6
+          }
+        },
+        {
+          "id": "done",
+          "template": "done"
+        }
+      ],
+      "settings": [
+        {
+          "type": "group",
+          "label": {
+            "en": "Device information"
+          },
+          "children": [
+            {
+              "id": "deviceSn",
+              "type": "label",
+              "label": {
+                "en": "Device serial number"
+              },
+              "value": "",
+              "hint": {
+                "en": "This device's serial number, as eufy knows it. Quote it when reporting a problem — it identifies the exact model and firmware behaviour."
+              }
+            },
+            {
+              "id": "stationSn",
+              "type": "label",
+              "label": {
+                "en": "Station serial number"
+              },
+              "value": "",
+              "hint": {
+                "en": "The HomeBase or station this device is attached to. A standalone device is its own station, so this matches the serial above."
+              }
+            },
+            {
+              "id": "linkedAccount",
+              "type": "label",
+              "label": {
+                "en": "Linked eufy account"
+              },
+              "value": "",
+              "hint": {
+                "en": "The eufy account this app is signed in to, and the country its devices are served from. This device belongs to that account: sign in as somebody else and it is a different set of devices. Read-only here — repair the device to sign in again."
+              }
+            }
+          ]
+        }
+      ],
+      "name": {
+        "en": "Smart Displays"
+      },
+      "class": "other",
+      "capabilities": [],
+      "id": "display"
+    },
+    {
+      "images": {
         "small": "/drivers/doorbell/assets/images/small.png",
         "large": "/drivers/doorbell/assets/images/large.png"
       },
@@ -14821,6 +14991,39 @@
       "min": 5,
       "max": 300,
       "step": 5
+    },
+    "eufy_display_modelcode": {
+      "type": "string",
+      "title": {
+        "en": "Model Code"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": false,
+      "icon": "/assets/capabilities/sliders.svg"
+    },
+    "eufy_display_modelname": {
+      "type": "string",
+      "title": {
+        "en": "Model Name"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": false,
+      "icon": "/assets/capabilities/sliders.svg"
+    },
+    "eufy_display_softwareversion": {
+      "type": "string",
+      "title": {
+        "en": "Reported version"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": false,
+      "icon": "/assets/capabilities/tag.svg"
     },
     "eufy_doorbell_chimeswitch": {
       "type": "boolean",

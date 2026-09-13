@@ -1,0 +1,11 @@
+{
+  "type": "string",
+  "title": {
+    "en": "Model Code"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "insights": false,
+  "icon": "/assets/capabilities/sliders.svg"
+}
