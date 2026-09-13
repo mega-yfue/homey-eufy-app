@@ -7,25 +7,32 @@
 
   It matters more than it looks. The cloud picks the account's server from this country BEFORE login,
   and there is no recovery: get it wrong and the sign-in fails with nothing to say why.
+
+  Every element id here is prefixed with this view's name, and that is load-bearing rather than
+  tidiness. A pair flow's views share one document, so a bare `id="submit"` in more than one of them
+  makes `getElementById` return whichever comes FIRST in the pair array — not the one belonging to the
+  running view's script. That is exactly what happened when the greeting was added ahead of the country
+  picker: the country view renamed, enabled and bound its click to the GREETING's button, and its own
+  Continue sat there disabled with no listener, doing nothing.
 -->
 <div class="homey-form" style="display:flex;flex-direction:column;height:100%">
   <div style="flex:1">
-    <h1 class="homey-title homey-text-align-center" id="title">Where is your eufy account?</h1>
-    <p class="homey-text-regular" id="intro">
+    <h1 class="homey-title homey-text-align-center" id="country-title">Where is your eufy account?</h1>
+    <p class="homey-text-regular" id="country-intro">
       Pick the country your eufy account was registered in. eufy keeps European and non-European
       accounts on separate servers, so this has to match or the sign-in will fail.
     </p>
 
     <fieldset class="homey-form-fieldset">
       <div class="homey-form-group">
-        <label class="homey-form-label" for="country" id="label">Country</label>
-        <select class="homey-form-select" id="country"></select>
+        <label class="homey-form-label" for="country-select" id="country-label">Country</label>
+        <select class="homey-form-select" id="country-select"></select>
       </div>
     </fieldset>
-    <p class="homey-text-small" id="error" style="display:none;color:#c0392b"></p>
+    <p class="homey-text-small" id="country-error" style="display:none;color:#c0392b"></p>
   </div>
 
-  <button class="homey-button-primary-full" id="submit" type="button" disabled>Continue</button>
+  <button class="homey-button-primary-full" id="country-submit" type="button" disabled>Continue</button>
 </div>
 
 <script type="text/javascript">
@@ -39,7 +46,7 @@
   }
 
   function fail(message) {
-    const el = document.getElementById('error');
+    const el = document.getElementById('country-error');
     el.textContent = message || '';
     el.style.display = message ? 'block' : 'none';
   }
@@ -61,8 +68,8 @@
   }
 
   async function submit() {
-    const button = document.getElementById('submit');
-    const code = document.getElementById('country').value;
+    const button = document.getElementById('country-submit');
+    const code = document.getElementById('country-select').value;
     // The placeholder carries no code. Nothing here may guess one: a country picked by accident sends
     // the sign-in to the wrong regional server, where the account does not exist and the cloud answers
     // "Email address or password incorrect" — which sends the user off checking a password that was
@@ -83,9 +90,9 @@
     }
   }
 
-  document.getElementById('submit').addEventListener('click', submit);
-  document.getElementById('country').addEventListener('change', function () {
-    document.getElementById('submit').disabled = !this.value;
+  document.getElementById('country-submit').addEventListener('click', submit);
+  document.getElementById('country-select').addEventListener('change', function () {
+    document.getElementById('country-submit').disabled = !this.value;
     fail('');
   });
 
@@ -114,7 +121,7 @@
   }
 
   async function fillCountries() {
-    const $select = document.getElementById('country');
+    const $select = document.getElementById('country-select');
     placeholder($select);
     try {
       const result = await Homey.emit('country_options');
@@ -128,7 +135,7 @@
         // then may Continue start out enabled. A fresh install has none, and must not be given one.
         if (country.id === (result && result.selected)) {
           option.selected = true;
-          document.getElementById('submit').disabled = false;
+          document.getElementById('country-submit').disabled = false;
         }
         $select.appendChild(option);
       }
@@ -147,9 +154,9 @@
   // an empty dropdown and no error on it. Call it, then do the work.
   Homey.ready();
 
-  translate('title', 'pair.country_title');
-  translate('intro', 'pair.country_intro');
-  translate('label', 'pair.country_label');
-  translate('submit', 'pair.submit');
+  translate('country-title', 'pair.country_title');
+  translate('country-intro', 'pair.country_intro');
+  translate('country-label', 'pair.country_label');
+  translate('country-submit', 'pair.submit');
   fillCountries();
 </script>

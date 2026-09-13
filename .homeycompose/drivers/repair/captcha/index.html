@@ -6,31 +6,38 @@
   The previous hand-rolled login view relied on `data-i18n` alone and rendered as an empty page with
   nothing but Homey's own Continue button when the lookup did not resolve — a blank view is the worst
   possible failure for a screen the user has to act on.
+
+  Every element id here is prefixed with this view's name, and that is load-bearing rather than
+  tidiness. A pair flow's views share one document, so a bare `id="submit"` in more than one of them
+  makes `getElementById` return whichever comes FIRST in the pair array — not the one belonging to the
+  running view's script. That is exactly what happened when the greeting was added ahead of the country
+  picker: the country view renamed, enabled and bound its click to the GREETING's button, and its own
+  Continue sat there disabled with no listener, doing nothing.
 -->
 <div class="homey-form" style="display:flex;flex-direction:column;height:100%">
   <div style="flex:1">
-    <h1 class="homey-title homey-text-align-center" id="title">Verification image</h1>
-    <p class="homey-text-regular" id="intro">eufy asked for a verification image. Type the characters you see.</p>
+    <h1 class="homey-title homey-text-align-center" id="captcha-title">Verification image</h1>
+    <p class="homey-text-regular" id="captcha-intro">eufy asked for a verification image. Type the characters you see.</p>
 
     <img
-      id="image"
+      id="captcha-image"
       alt="Verification image"
       style="display:block;max-width:100%;margin:16px auto;border-radius:8px"
     />
-    <p class="homey-text-small" id="missing" style="display:none;color:#c0392b">
+    <p class="homey-text-small" id="captcha-missing" style="display:none;color:#c0392b">
       The verification image could not be loaded. Go back and try signing in again.
     </p>
 
     <fieldset class="homey-form-fieldset">
       <div class="homey-form-group">
-        <label class="homey-form-label" for="answer" id="label">Characters</label>
-        <input class="homey-form-input" id="answer" type="text" autocomplete="off" autocapitalize="characters" />
+        <label class="homey-form-label" for="captcha-answer" id="captcha-label">Characters</label>
+        <input class="homey-form-input" id="captcha-answer" type="text" autocomplete="off" autocapitalize="characters" />
       </div>
     </fieldset>
-    <p class="homey-text-small" id="error" style="display:none;color:#c0392b"></p>
+    <p class="homey-text-small" id="captcha-error" style="display:none;color:#c0392b"></p>
   </div>
 
-  <button class="homey-button-primary-full" id="submit" type="button">Continue</button>
+  <button class="homey-button-primary-full" id="captcha-submit" type="button">Continue</button>
 </div>
 
 <script type="text/javascript">
@@ -46,14 +53,14 @@
   }
 
   function fail(message) {
-    const el = document.getElementById('error');
+    const el = document.getElementById('captcha-error');
     el.textContent = message || '';
     el.style.display = message ? 'block' : 'none';
   }
 
   async function submit() {
-    const button = document.getElementById('submit');
-    const answer = document.getElementById('answer').value.trim();
+    const button = document.getElementById('captcha-submit');
+    const answer = document.getElementById('captcha-answer').value.trim();
     if (!answer) return fail('Type the characters from the image first.');
 
     button.disabled = true;
@@ -70,15 +77,15 @@
 
   function showImage(image) {
     if (image) {
-      document.getElementById('image').src = image;
+      document.getElementById('captcha-image').src = image;
       return;
     }
-    document.getElementById('image').style.display = 'none';
-    document.getElementById('missing').style.display = 'block';
+    document.getElementById('captcha-image').style.display = 'none';
+    document.getElementById('captcha-missing').style.display = 'block';
   }
 
-  document.getElementById('submit').addEventListener('click', submit);
-  document.getElementById('answer').addEventListener('keydown', function (e) {
+  document.getElementById('captcha-submit').addEventListener('click', submit);
+  document.getElementById('captcha-answer').addEventListener('keydown', function (e) {
     if (e.key === 'Enter') submit();
   });
 
@@ -99,9 +106,9 @@
   // an empty dropdown and no error on it. Call it, then do the work.
   Homey.ready();
 
-  translate('title', 'pair.captcha_title');
-  translate('intro', 'pair.captcha_intro');
-  translate('label', 'pair.captcha_label');
-  translate('submit', 'pair.submit');
+  translate('captcha-title', 'pair.captcha_title');
+  translate('captcha-intro', 'pair.captcha_intro');
+  translate('captcha-label', 'pair.captcha_label');
+  translate('captcha-submit', 'pair.submit');
   fillImage();
 </script>
