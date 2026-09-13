@@ -14992,39 +14992,6 @@
       "max": 300,
       "step": 5
     },
-    "eufy_display_modelcode": {
-      "type": "string",
-      "title": {
-        "en": "Model Code"
-      },
-      "getable": true,
-      "setable": false,
-      "uiComponent": "sensor",
-      "insights": false,
-      "icon": "/assets/capabilities/sliders.svg"
-    },
-    "eufy_display_modelname": {
-      "type": "string",
-      "title": {
-        "en": "Model Name"
-      },
-      "getable": true,
-      "setable": false,
-      "uiComponent": "sensor",
-      "insights": false,
-      "icon": "/assets/capabilities/sliders.svg"
-    },
-    "eufy_display_softwareversion": {
-      "type": "string",
-      "title": {
-        "en": "Reported version"
-      },
-      "getable": true,
-      "setable": false,
-      "uiComponent": "sensor",
-      "insights": false,
-      "icon": "/assets/capabilities/tag.svg"
-    },
     "eufy_doorbell_chimeswitch": {
       "type": "boolean",
       "title": {

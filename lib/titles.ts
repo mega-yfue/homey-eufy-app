@@ -25,12 +25,6 @@ export const CAPABILITY_TITLES: Readonly<Record<string, string>> = {
   // selects the next one. Its property name says which of the two SDK ids it is; nobody using the
   // tile needs that.
   eufy_smart_light_lightcloudeffectid: 'Light effect',
-  // "Software Version" would read as a fact, and the SDK marks this id `guessed`: the Smart Display sent
-  // a dotted, version-shaped string and nothing confirms what the parameter means. Named for what it is
-  // rather than for what it probably is, so a row that turns out to be something else was never a lie.
-  // It is still worth showing: this device's cloud record carries no firmware version at all, so there
-  // is nothing else on the tile that answers the question.
-  eufy_display_softwareversion: 'Reported version',
 };
 
 /** `nightVision` → `Night Vision`; `rssi` → `RSSI`. */

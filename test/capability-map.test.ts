@@ -249,8 +249,6 @@ test('a setting is withheld from the tile, at both the read and the write-only p
       'battery.workingMode',
       'camera.imageFlipped',
       'camera.privacy',
-    'display.modelCode',
-    'display.modelName',
       'light.colorTemp',
       'light.spotlightEnabled',
       'locate.locating',

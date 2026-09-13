@@ -805,10 +805,6 @@ test('every capability a tile installs can be asked about in a Flow, except a ba
   // Pinned so the exemption cannot quietly grow into a hiding place for the next gap.
   assert.deepEqual([...exempt].sort(), [
     'eufy_battery_batterypowerstats',
-    // The Smart Display's version-shaped string. Named "Reported version" rather than "Software version"
-    // because the SDK marks that id `guessed`, and equality against a firmware string is the same card
-    // that never matches as the rest of this list.
-    'eufy_display_softwareversion',
     'eufy_doorbell_notificationmode',
     'eufy_motion_snoozetime',
     'eufy_vacuum_clean_donotdisturbend',

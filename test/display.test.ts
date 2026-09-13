@@ -1,8 +1,8 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import { CAPABILITY_MODULES } from '@mega-yfue/eufy-sdk';
-import { capabilitiesFor, isWithheld, type Detail } from '../lib/capability-map.js';
+import { capabilitiesFor, type Detail } from '../lib/capability-map.js';
 import { TILE_CAPABILITIES, tileFor } from '../lib/routing.js';
 
 /** A Smart Display reporting everything the SDK models for it. */
@@ -30,28 +30,20 @@ test("a display's charge is Homey's own battery capability, not a bespoke one", 
   assert.ok(caps.includes('alarm_battery'));
 });
 
-test('the identity strings that repeat the tile are kept off it', () => {
-  // Homey already shows the device's name in the header, and the model came off the pairing record into
-  // the store. Two text rows restating the title is not a reading anyone wants.
-  for (const property of ['modelName', 'modelCode']) {
-    assert.ok(isWithheld('display', property), `display.${property} should be withheld`);
-  }
+test('the charge is the whole tile, because it is the whole capability', () => {
+  // The SDK names three more of this device's params — its model code, its retail name and something
+  // version-shaped — and gives none of them a typed getter, so none reaches `describe()` as a read and
+  // none becomes a capability here. Nothing in this app withholds them; there is nothing to withhold.
+  //
+  // Its own reasons, worth knowing from this side: the first two restate what `info` already answers from
+  // the registry and the cloud record, and the third is a `guessed` id — which must not reach a surface
+  // where nobody can see the label, and a Homey tile row is exactly such a surface.
   const caps = displayCapabilities();
-  assert.ok(!caps.includes('eufy_display_modelname'));
-  assert.ok(!caps.includes('eufy_display_modelcode'));
-});
-
-test('the reported version is kept, because nothing else on this device answers for it', () => {
-  // Deliberately NOT withheld: a firmware readout is the one identity field someone looks for, and this
-  // display's cloud record carries no `main_sw_version`, so `info.firmwareVersion` is empty on it.
-  assert.ok(displayCapabilities().includes('eufy_display_softwareversion'));
-  // Its label does not promise more than the SDK claims — that id's provenance is `guessed`.
-  const def = JSON.parse(readFileSync('.homeycompose/capabilities/eufy_display_softwareversion.json', 'utf8')) as {
-    title: { en: string };
-    setable: boolean;
-  };
-  assert.equal(def.title.en, 'Reported version');
-  assert.equal(def.setable, false, 'nothing on a display is writable — no display write is captured');
+  assert.deepEqual(caps.filter((c) => c.startsWith('eufy_display_')), []);
+  assert.deepEqual(caps.sort(), ['alarm_battery', 'measure_battery']);
+  for (const id of ['eufy_display_modelname', 'eufy_display_modelcode', 'eufy_display_softwareversion']) {
+    assert.ok(!existsSync(`.homeycompose/capabilities/${id}.json`), `${id} is still defined`);
+  }
 });
 
 test('nothing on the display tile is writable', () => {
