@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { execSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { CAPABILITY_MODULES } from '@mega-yfue/eufy-sdk';
-import { valueCapabilitiesForTile } from '../lib/flow.js';
+import { QUALIFY_MODE_ACTION_ID, QUALIFY_MODE_ARG, offeredActions, valueCapabilitiesForTile } from '../lib/flow.js';
 import {
   STANDARD, capabilitiesFor, narrowsWrite, writeIsNarrowed, writeOnlyMembers, type Detail,
 } from '../lib/capability-map.js';
@@ -121,6 +121,71 @@ test('every settable guard mode is reachable, including the one Homey has no slo
   // The condition and the trigger keep all nine, because they ask what the capability HOLDS.
   assert.equal(card!.values?.length, 9);
   assert.ok(card!.conditionId && card!.triggerId);
+});
+
+test('the qualification card offers exactly the modes the setter refuses', () => {
+  // The instrument, not a control. `Set Arming Mode` offers the four whose write the SDK captured; this
+  // offers the other five, so that between them the two cards name all nine and neither names a mode
+  // twice. Both domains come off `ARMING_MODE_WIRE`, so promoting one of the five moves it from this card
+  // to that one in a single SDK bump — which is what this pair of assertions is holding.
+  const card = offeredActions('station').find((a) => a.id === QUALIFY_MODE_ACTION_ID);
+  assert.ok(card, 'a HomeBase should offer the guard-mode qualification card');
+  assert.equal(card!.capability, 'arming');
+  assert.equal(card!.method, 'qualifyMode');
+
+  const arg = card!.args.find((a) => a.name === QUALIFY_MODE_ARG);
+  assert.ok(arg, 'the card takes the mode as its one argument');
+  assert.equal(arg!.type, 'dropdown', 'a known domain is picked, not typed');
+  assert.deepEqual(arg!.values?.map((v) => v.id), ['2', '4', '5', '6', '47']);
+  // Labelled from the read's own nine-mode domain, for the same reason the setter's four are: a dropdown
+  // of bare integers beside a picker that says "schedule" would be two names for one thing.
+  assert.deepEqual(arg!.values?.map((v) => v.label.en), ['schedule', 'custom2', 'custom3', 'off', 'geo']);
+
+  // Disjoint from, and together exhaustive of, what the tile's SET card offers.
+  const settable = valueCapabilitiesForTile('station')
+    .find((v) => v.capabilityId === 'eufy_arming_armingmode')!
+    .setValues!.map((v) => v.id);
+  assert.deepEqual(settable.filter((id) => arg!.values!.some((v) => v.id === id)), [], 'no mode on both cards');
+  assert.deepEqual(
+    [...settable, ...arg!.values!.map((v) => v.id)].map(Number).sort((a, b) => a - b),
+    [0, 1, 2, 3, 4, 5, 6, 47, 63],
+    'between them the two cards name every mode the station can report',
+  );
+});
+
+test('the qualification is a raw-arg call that only succeeds on the confirming event', () => {
+  // Two things make this card an experiment rather than a control, and both are what the driver reads to
+  // decide how to run it. `rawArg` because the SDK publishes no argument for `qualifyMode` — stating one
+  // would auto-offer an unconfirmed wire on every consumer's surface — so the app supplies the domain and
+  // passes the chosen integer straight through. And `confirm`, because the dispatch resolves when the
+  // frame is on the wire, which for a mode nobody has a capture of proves nothing: a hub that silently
+  // drops it looks exactly like one that applied it. `armingModeChanged` is the evidence, since the SDK
+  // emits it only once its own readback converged on the mode that was asked for.
+  const card = offeredActions('station').find((a) => a.id === QUALIFY_MODE_ACTION_ID)!;
+  assert.equal(card.rawArg, QUALIFY_MODE_ARG);
+  assert.equal(card.autocomplete, undefined, 'the domain is fixed, so there is no catalog to fill it from');
+  assert.equal(card.repeat, undefined, 'one send per run — repeating a probe would muddle the answer');
+  assert.equal(card.confirm?.event, 'armingModeChanged');
+  // Longer than the SDK's own 20s convergence budget, or a mode that DID work would be reported dead.
+  assert.ok((card.confirm?.withinMs ?? 0) > 20_000, 'the wait must outlast the SDK convergence window');
+
+  // No other card on the tile claims an event as its evidence: a control that reports its effect on the
+  // wire is finished when the wire takes it, and holding one open for 22s would be a Flow that stalls.
+  const confirmed = offeredActions('station').filter((a) => a.confirm);
+  assert.deepEqual(confirmed.map((a) => a.id), [QUALIFY_MODE_ACTION_ID]);
+});
+
+test('the qualification card reached the generated compose file, with a sentence Homey will accept', () => {
+  // `verified` validation requires a `titleFormatted` on any card that takes an argument, and this one's
+  // sentence has to say what the card does rather than what it sets — it is the one action whose value is
+  // the answer. Read off the generated file rather than the table, because the file is what Homey loads.
+  const actions = (JSON.parse(readFileSync('drivers/station/driver.flow.compose.json', 'utf8')) as {
+    actions: { id: string; titleFormatted?: { en: string }; args?: { name: string; values?: { id: string }[] }[] }[];
+  }).actions;
+  const card = actions.find((a) => a.id === QUALIFY_MODE_ACTION_ID);
+  assert.ok(card, 'run `npm run gen:flow`');
+  assert.match(card!.titleFormatted!.en, new RegExp(`\\[\\[${QUALIFY_MODE_ARG}\\]\\]`));
+  assert.deepEqual(card!.args?.[0]?.values?.map((v) => v.id), ['2', '4', '5', '6', '47']);
 });
 
 test('the guard-mode picker on the tile stays a readout', () => {

@@ -3445,29 +3445,6 @@
         ]
       },
       {
-        "id": "eufy_camera_battery_camerainfo_equals",
-        "title": {
-          "en": "Camera Info is !{{above|below}}"
-        },
-        "titleFormatted": {
-          "en": "Camera Info is !{{above|below}} [[value]]"
-        },
-        "args": [
-          {
-            "type": "device",
-            "name": "device",
-            "filter": "driver_id=camera"
-          },
-          {
-            "name": "value",
-            "type": "number",
-            "title": {
-              "en": "Camera Info"
-            }
-          }
-        ]
-      },
-      {
         "id": "eufy_camera_battery_powersource_equals",
         "title": {
           "en": "Power Source !{{is|is not}}"
@@ -3926,29 +3903,6 @@
         ]
       },
       {
-        "id": "eufy_camera_motion_indoorsensitivity_equals",
-        "title": {
-          "en": "Indoor Sensitivity is !{{above|below}}"
-        },
-        "titleFormatted": {
-          "en": "Indoor Sensitivity is !{{above|below}} [[value]]"
-        },
-        "args": [
-          {
-            "type": "device",
-            "name": "device",
-            "filter": "driver_id=camera"
-          },
-          {
-            "name": "value",
-            "type": "number",
-            "title": {
-              "en": "Indoor Sensitivity"
-            }
-          }
-        ]
-      },
-      {
         "id": "eufy_camera_motion_loiteringdetection_is",
         "title": {
           "en": "Loitering Detection is !{{on|off}}"
@@ -3971,98 +3925,6 @@
             "type": "device",
             "name": "device",
             "filter": "driver_id=camera"
-          }
-        ]
-      },
-      {
-        "id": "eufy_camera_motion_motionsensitivity_equals",
-        "title": {
-          "en": "Motion Sensitivity is !{{above|below}}"
-        },
-        "titleFormatted": {
-          "en": "Motion Sensitivity is !{{above|below}} [[value]]"
-        },
-        "args": [
-          {
-            "type": "device",
-            "name": "device",
-            "filter": "driver_id=camera"
-          },
-          {
-            "name": "value",
-            "type": "number",
-            "title": {
-              "en": "Motion Sensitivity"
-            }
-          }
-        ]
-      },
-      {
-        "id": "eufy_camera_motion_pirsensitivityraw_equals",
-        "title": {
-          "en": "PIR Sensitivity Raw is !{{above|below}}"
-        },
-        "titleFormatted": {
-          "en": "PIR Sensitivity Raw is !{{above|below}} [[value]]"
-        },
-        "args": [
-          {
-            "type": "device",
-            "name": "device",
-            "filter": "driver_id=camera"
-          },
-          {
-            "name": "value",
-            "type": "number",
-            "title": {
-              "en": "PIR Sensitivity Raw"
-            }
-          }
-        ]
-      },
-      {
-        "id": "eufy_camera_motion_sensorpirsensitivity_equals",
-        "title": {
-          "en": "Sensor PIR Sensitivity is !{{above|below}}"
-        },
-        "titleFormatted": {
-          "en": "Sensor PIR Sensitivity is !{{above|below}} [[value]]"
-        },
-        "args": [
-          {
-            "type": "device",
-            "name": "device",
-            "filter": "driver_id=camera"
-          },
-          {
-            "name": "value",
-            "type": "number",
-            "title": {
-              "en": "Sensor PIR Sensitivity"
-            }
-          }
-        ]
-      },
-      {
-        "id": "eufy_camera_motion_solosensitivity_equals",
-        "title": {
-          "en": "Solo Sensitivity is !{{above|below}}"
-        },
-        "titleFormatted": {
-          "en": "Solo Sensitivity is !{{above|below}} [[value]]"
-        },
-        "args": [
-          {
-            "type": "device",
-            "name": "device",
-            "filter": "driver_id=camera"
-          },
-          {
-            "name": "value",
-            "type": "number",
-            "title": {
-              "en": "Solo Sensitivity"
-            }
           }
         ]
       },
@@ -4320,29 +4182,6 @@
             "min": 0,
             "max": 100,
             "step": 1
-          }
-        ]
-      },
-      {
-        "id": "eufy_doorbell_battery_camerainfo_equals",
-        "title": {
-          "en": "Camera Info is !{{above|below}}"
-        },
-        "titleFormatted": {
-          "en": "Camera Info is !{{above|below}} [[value]]"
-        },
-        "args": [
-          {
-            "type": "device",
-            "name": "device",
-            "filter": "driver_id=doorbell"
-          },
-          {
-            "name": "value",
-            "type": "number",
-            "title": {
-              "en": "Camera Info"
-            }
           }
         ]
       },
@@ -5043,29 +4882,6 @@
         ]
       },
       {
-        "id": "eufy_doorbell_motion_indoorsensitivity_equals",
-        "title": {
-          "en": "Indoor Sensitivity is !{{above|below}}"
-        },
-        "titleFormatted": {
-          "en": "Indoor Sensitivity is !{{above|below}} [[value]]"
-        },
-        "args": [
-          {
-            "type": "device",
-            "name": "device",
-            "filter": "driver_id=doorbell"
-          },
-          {
-            "name": "value",
-            "type": "number",
-            "title": {
-              "en": "Indoor Sensitivity"
-            }
-          }
-        ]
-      },
-      {
         "id": "eufy_doorbell_motion_loiteringdetection_is",
         "title": {
           "en": "Loitering Detection is !{{on|off}}"
@@ -5088,98 +4904,6 @@
             "type": "device",
             "name": "device",
             "filter": "driver_id=doorbell"
-          }
-        ]
-      },
-      {
-        "id": "eufy_doorbell_motion_motionsensitivity_equals",
-        "title": {
-          "en": "Motion Sensitivity is !{{above|below}}"
-        },
-        "titleFormatted": {
-          "en": "Motion Sensitivity is !{{above|below}} [[value]]"
-        },
-        "args": [
-          {
-            "type": "device",
-            "name": "device",
-            "filter": "driver_id=doorbell"
-          },
-          {
-            "name": "value",
-            "type": "number",
-            "title": {
-              "en": "Motion Sensitivity"
-            }
-          }
-        ]
-      },
-      {
-        "id": "eufy_doorbell_motion_pirsensitivityraw_equals",
-        "title": {
-          "en": "PIR Sensitivity Raw is !{{above|below}}"
-        },
-        "titleFormatted": {
-          "en": "PIR Sensitivity Raw is !{{above|below}} [[value]]"
-        },
-        "args": [
-          {
-            "type": "device",
-            "name": "device",
-            "filter": "driver_id=doorbell"
-          },
-          {
-            "name": "value",
-            "type": "number",
-            "title": {
-              "en": "PIR Sensitivity Raw"
-            }
-          }
-        ]
-      },
-      {
-        "id": "eufy_doorbell_motion_sensorpirsensitivity_equals",
-        "title": {
-          "en": "Sensor PIR Sensitivity is !{{above|below}}"
-        },
-        "titleFormatted": {
-          "en": "Sensor PIR Sensitivity is !{{above|below}} [[value]]"
-        },
-        "args": [
-          {
-            "type": "device",
-            "name": "device",
-            "filter": "driver_id=doorbell"
-          },
-          {
-            "name": "value",
-            "type": "number",
-            "title": {
-              "en": "Sensor PIR Sensitivity"
-            }
-          }
-        ]
-      },
-      {
-        "id": "eufy_doorbell_motion_solosensitivity_equals",
-        "title": {
-          "en": "Solo Sensitivity is !{{above|below}}"
-        },
-        "titleFormatted": {
-          "en": "Solo Sensitivity is !{{above|below}} [[value]]"
-        },
-        "args": [
-          {
-            "type": "device",
-            "name": "device",
-            "filter": "driver_id=doorbell"
-          },
-          {
-            "name": "value",
-            "type": "number",
-            "title": {
-              "en": "Solo Sensitivity"
-            }
           }
         ]
       },
@@ -5424,29 +5148,6 @@
             "type": "device",
             "name": "device",
             "filter": "driver_id=light"
-          }
-        ]
-      },
-      {
-        "id": "eufy_light_smart_light_lighteffectmode_equals",
-        "title": {
-          "en": "Light Effect Mode is !{{above|below}}"
-        },
-        "titleFormatted": {
-          "en": "Light Effect Mode is !{{above|below}} [[value]]"
-        },
-        "args": [
-          {
-            "type": "device",
-            "name": "device",
-            "filter": "driver_id=light"
-          },
-          {
-            "name": "value",
-            "type": "number",
-            "title": {
-              "en": "Light Effect Mode"
-            }
           }
         ]
       },
@@ -7264,29 +6965,6 @@
         ]
       },
       {
-        "id": "eufy_sensor_motion_indoorsensitivity_equals",
-        "title": {
-          "en": "Indoor Sensitivity is !{{above|below}}"
-        },
-        "titleFormatted": {
-          "en": "Indoor Sensitivity is !{{above|below}} [[value]]"
-        },
-        "args": [
-          {
-            "type": "device",
-            "name": "device",
-            "filter": "driver_id=sensor"
-          },
-          {
-            "name": "value",
-            "type": "number",
-            "title": {
-              "en": "Indoor Sensitivity"
-            }
-          }
-        ]
-      },
-      {
         "id": "eufy_sensor_motion_loiteringdetection_is",
         "title": {
           "en": "Loitering Detection is !{{on|off}}"
@@ -7309,98 +6987,6 @@
             "type": "device",
             "name": "device",
             "filter": "driver_id=sensor"
-          }
-        ]
-      },
-      {
-        "id": "eufy_sensor_motion_motionsensitivity_equals",
-        "title": {
-          "en": "Motion Sensitivity is !{{above|below}}"
-        },
-        "titleFormatted": {
-          "en": "Motion Sensitivity is !{{above|below}} [[value]]"
-        },
-        "args": [
-          {
-            "type": "device",
-            "name": "device",
-            "filter": "driver_id=sensor"
-          },
-          {
-            "name": "value",
-            "type": "number",
-            "title": {
-              "en": "Motion Sensitivity"
-            }
-          }
-        ]
-      },
-      {
-        "id": "eufy_sensor_motion_pirsensitivityraw_equals",
-        "title": {
-          "en": "PIR Sensitivity Raw is !{{above|below}}"
-        },
-        "titleFormatted": {
-          "en": "PIR Sensitivity Raw is !{{above|below}} [[value]]"
-        },
-        "args": [
-          {
-            "type": "device",
-            "name": "device",
-            "filter": "driver_id=sensor"
-          },
-          {
-            "name": "value",
-            "type": "number",
-            "title": {
-              "en": "PIR Sensitivity Raw"
-            }
-          }
-        ]
-      },
-      {
-        "id": "eufy_sensor_motion_sensorpirsensitivity_equals",
-        "title": {
-          "en": "Sensor PIR Sensitivity is !{{above|below}}"
-        },
-        "titleFormatted": {
-          "en": "Sensor PIR Sensitivity is !{{above|below}} [[value]]"
-        },
-        "args": [
-          {
-            "type": "device",
-            "name": "device",
-            "filter": "driver_id=sensor"
-          },
-          {
-            "name": "value",
-            "type": "number",
-            "title": {
-              "en": "Sensor PIR Sensitivity"
-            }
-          }
-        ]
-      },
-      {
-        "id": "eufy_sensor_motion_solosensitivity_equals",
-        "title": {
-          "en": "Solo Sensitivity is !{{above|below}}"
-        },
-        "titleFormatted": {
-          "en": "Solo Sensitivity is !{{above|below}} [[value]]"
-        },
-        "args": [
-          {
-            "type": "device",
-            "name": "device",
-            "filter": "driver_id=sensor"
-          },
-          {
-            "name": "value",
-            "type": "number",
-            "title": {
-              "en": "Solo Sensitivity"
-            }
           }
         ]
       },
@@ -12036,6 +11622,61 @@
         ]
       },
       {
+        "id": "eufy_station_qualify_mode",
+        "title": {
+          "en": "Qualify a guard mode (diagnostic)"
+        },
+        "titleFormatted": {
+          "en": "Qualify guard mode [[mode]] — succeeds only if the HomeBase confirms it"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=station"
+          },
+          {
+            "name": "mode",
+            "type": "dropdown",
+            "title": {
+              "en": "Guard mode"
+            },
+            "values": [
+              {
+                "id": "2",
+                "label": {
+                  "en": "schedule"
+                }
+              },
+              {
+                "id": "4",
+                "label": {
+                  "en": "custom2"
+                }
+              },
+              {
+                "id": "5",
+                "label": {
+                  "en": "custom3"
+                }
+              },
+              {
+                "id": "6",
+                "label": {
+                  "en": "off"
+                }
+              },
+              {
+                "id": "47",
+                "label": {
+                  "en": "geo"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
         "id": "eufy_station_reboot",
         "title": {
           "en": "Restart the HomeBase"
@@ -15040,6 +14681,17 @@
       "min": 5,
       "max": 300,
       "step": 5
+    },
+    "eufy_display_softwareversion": {
+      "type": "string",
+      "title": {
+        "en": "Software Version"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": false,
+      "icon": "/assets/capabilities/tag.svg"
     },
     "eufy_doorbell_chimeswitch": {
       "type": "boolean",

@@ -480,6 +480,24 @@ export interface MemberTableEntry {
   decodedValues?: readonly (string | number)[];
   /** The setter's published arguments — its first one carries the domain the WRITE accepts. */
   args?: readonly { values?: readonly (string | number)[] }[];
+  /** No typed getter: the schema names the param, the bound device never answers it. See {@link isUnexposed}. */
+  unexposed?: true;
+}
+
+/**
+ * Whether the SDK names this property in its schema but installs NO getter for it.
+ *
+ * An `unexposed` member is a param the device does report and the SDK will not put a name to: its value
+ * space is not evidenced, so it stays reachable through `getProperty` and out of the typed surface. The
+ * app's generators read the flat `properties` schema, which is the wider of the two lists — so without
+ * this they build a capability and Flow cards for a read that `describe()` will never report and
+ * `capabilitiesFor` will never install: a row no device fills in and a question no Flow can answer.
+ *
+ * The SDK's own gate, not a judgement of ours — {@link isWithheld} is where this app's judgements live.
+ * A member the SDK later evidences enough to expose arrives here on its own.
+ */
+export function isUnexposed(capability: string, property: string): boolean {
+  return memberOf(capability, property)?.unexposed === true;
 }
 
 /**

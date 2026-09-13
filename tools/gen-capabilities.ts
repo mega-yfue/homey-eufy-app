@@ -129,6 +129,9 @@ const skipped: string[] = [];
 
 for (const [capability, module] of Object.entries(CAPABILITY_MODULES)) {
   for (const spec of module.properties ?? []) {
+    // NOT gated on `isUnexposed`, though such a read reaches no device: four already-shipped ids come from
+    // unexposed members, and a shipped capability id is never deleted. So the definition stays — inert,
+    // installed on nothing — and the gate is applied where it changes what a person sees, in lib/flow.ts.
     // Rule 1 covers it — unless the property's domain is wider than the Homey capability,
     // in which case both are installed (see StandardEntry.alsoCustom).
     const standard = STANDARD[`${capability}.${spec.name}`];
