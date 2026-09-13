@@ -41,6 +41,7 @@ test('every key a view or the code asks for exists in English', () => {
   const sources = [
     '.homeycompose/drivers/pair/country/index.html',
     '.homeycompose/drivers/pair/captcha/index.html',
+    '.homeycompose/drivers/pair/welcome/index.html',
     'lib/device-base.ts',
     'lib/driver-base.ts',
   ];
@@ -49,6 +50,25 @@ test('every key a view or the code asks for exists in English', () => {
     const text = readFileSync(file, 'utf8');
     for (const m of text.matchAll(/(?:Homey\.__|homey\.__)\(\s*'([a-z0-9_.]+)'/gi)) {
       assert.ok(english.has(m[1]!), `${file} asks for "${m[1]}", which en.json does not have`);
+    }
+  }
+});
+
+test('every key a pair view reaches through its own helpers exists in English', () => {
+  // The custom views do not call `Homey.__` with a literal: each wraps it in a `translate(id, key)` or
+  // `text(key, fallback)` helper so a lookup that fails leaves the English markup standing. That
+  // indirection also hides the key from the check above, which is how a renamed one would slip
+  // through — every string in those views is reached this way.
+  const english = new Set(flatten(bundles.get('en')!));
+  for (const view of ['country', 'captcha', 'welcome']) {
+    const html = readFileSync(`.homeycompose/drivers/pair/${view}/index.html`, 'utf8');
+    const keys = [
+      ...html.matchAll(/\btranslate\(\s*'[^']+'\s*,\s*'([a-z0-9_.]+)'/gi),
+      ...html.matchAll(/\btext\(\s*'([a-z0-9_.]+)'/gi),
+    ].map((m) => m[1]!);
+    assert.ok(keys.length, `${view} resolves no translations at all — has the helper been renamed?`);
+    for (const key of keys) {
+      assert.ok(english.has(key), `${view} asks for "${key}", which en.json does not have`);
     }
   }
 });

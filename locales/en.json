@@ -7,7 +7,11 @@
     "captcha_intro": "eufy asked for a verification image. Type the characters you see.",
     "captcha_label": "Characters",
     "submit": "Continue",
-    "country_placeholder": "Choose a country…"
+    "country_placeholder": "Choose a country…",
+    "welcome_title": "Welcome back",
+    "welcome_intro": "You already have eufy on this Homey. This app replaces the older ones: they are no longer being developed, and every new device, fix and Flow card lands here from now on.",
+    "welcome_steps": "Nothing is taken away while you move across. Add your devices here, check they do what you expect, and remove the old app when you are happy — Flows that used its devices need pointing at the new ones.",
+    "welcome_devices": "Devices"
   },
   "error": {
     "not_signed_in": "Not signed in to eufy. Repair this device to sign in again.",

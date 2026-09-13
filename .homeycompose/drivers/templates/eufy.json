@@ -12,6 +12,10 @@
   ],
   "pair": [
     {
+      "id": "welcome",
+      "$template": "welcome"
+    },
+    {
       "id": "country",
       "$template": "country"
     },

@@ -7,7 +7,11 @@
     "captcha_intro": "eufy prosi o obraz weryfikacyjny. Wpisz widoczne znaki.",
     "captcha_label": "Znaki",
     "submit": "Dalej",
-    "country_placeholder": "Wybierz kraj…"
+    "country_placeholder": "Wybierz kraj…",
+    "welcome_title": "Witamy ponownie",
+    "welcome_intro": "Masz już eufy na tym Homey. Ta aplikacja zastępuje starsze: nie są już rozwijane, a każde nowe urządzenie, poprawka i karta Flow trafia od teraz tutaj.",
+    "welcome_steps": "Podczas przenosin nic nie znika. Dodaj tutaj swoje urządzenia, sprawdź, czy działają zgodnie z oczekiwaniami, i usuń starą aplikację, gdy będziesz zadowolony — Flows korzystające z jej urządzeń trzeba przestawić na nowe.",
+    "welcome_devices": "Urządzenia"
   },
   "error": {
     "not_signed_in": "Brak logowania do eufy. Napraw to urządzenie, aby zalogować się ponownie.",
