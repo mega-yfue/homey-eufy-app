@@ -1,0 +1,11 @@
+{
+  "type": "string",
+  "title": {
+    "en": "Software Version"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "insights": false,
+  "icon": "/assets/capabilities/tag.svg"
+}

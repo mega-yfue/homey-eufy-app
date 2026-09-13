@@ -23,6 +23,7 @@ import {
   hasWriteRoute,
   isOfferedOnTile,
   isTileHidden,
+  isUnexposed,
   isWithheld,
   memberOf,
   schemaNarrowsWrite,
@@ -667,6 +668,8 @@ function booleansOf(capability: string): { property: string; writable: boolean }
   const out: { property: string; writable: boolean }[] = [];
   for (const spec of [...(module?.properties ?? []), ...borrowedProperties(capability)]) {
     if (spec.type !== 'bool' || isWithheld(capability, spec.name)) continue;
+    // A param with no typed getter never reaches a device, so a card asking about it cannot be answered.
+    if (isUnexposed(capability, spec.name)) continue;
     // A boolean that maps to a STANDARD Homey capability (`onoff`, `locked`, `volume_mute`) is left to
     // Homey's own richer, translated cards — ours beside them would be duplicates.
     const std = STANDARD[`${capability}.${spec.name}`];
@@ -863,6 +866,8 @@ export function valueCapabilitiesForTile(tile: Tile): ValueCard[] {
     for (const spec of [...(module?.properties ?? []), ...borrowedProperties(capability)]) {
       if (spec.type === 'bool') continue;
       if (isWithheld(capability, spec.name) || !isOfferedOnTile(tile, capability, spec.name)) continue;
+      // A param with no typed getter never reaches a device, so a card asking about it cannot be answered.
+      if (isUnexposed(capability, spec.name)) continue;
       // A standard Homey capability brings its own cards, translated into thirteen languages; ours
       // beside them would be duplicates. An `alsoCustom` property has BOTH, and the generated one is
       // where the states the standard capability cannot express live — so that one does get cards.

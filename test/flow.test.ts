@@ -17,6 +17,7 @@ import {
   borrowedProperties,
   customIdFor,
   isOfferedOnTile,
+  isUnexposed,
   isWithheld,
 } from '../lib/capability-map.js';
 import { TILES, TILE_CAPABILITIES } from '../lib/routing.js';
@@ -763,6 +764,12 @@ test('a named domain keeps equality, not a threshold', () => {
  *
  * Both `tools/gen-capabilities.ts` and `lib/flow.ts` walk `properties` plus `borrowedProperties`; this
  * repeats that walk so the spec below compares the same population both of them see.
+ *
+ * INSTALLS, which is why `isUnexposed` is skipped here as it is in `lib/flow.ts`. An unexposed member is
+ * a param the SDK names and installs no getter for, so `describe()` never reports it and no device ever
+ * carries the capability — there is nothing on a tile to ask about. The capability generator still emits
+ * a definition for one (four such ids have shipped, and a shipped id is never deleted); that file being
+ * inert is exactly why it is not this test's business.
  */
 function installableIds(tile) {
   const out = [];
@@ -770,6 +777,7 @@ function installableIds(tile) {
     const module = CAPABILITY_MODULES[capability];
     for (const spec of [...(module?.properties ?? []), ...borrowedProperties(capability)]) {
       if (isWithheld(capability, spec.name) || !isOfferedOnTile(tile, capability, spec.name)) continue;
+      if (isUnexposed(capability, spec.name)) continue;
       // A standard Homey capability brings its own translated cards; a looked-up value is a name from
       // a runtime catalog with nothing to compare against. Neither is this generator's to card.
       const std = STANDARD[`${capability}.${spec.name}`];
@@ -780,6 +788,51 @@ function installableIds(tile) {
   }
   return out;
 }
+
+test('a param the SDK installs no getter for gets no Flow card', () => {
+  // `unexposed` members are in the flat `properties` schema and out of the typed surface: the SDK names
+  // the param and will not name its value space, so there is no getter and `describe()` never reports one.
+  // Both card generators read `properties`, so without the gate each unexposed member became a condition
+  // card — "Motion Sensitivity is above [[value]]" on every camera and doorbell — asking about a
+  // capability no device ever installs, which `valueIs` can only answer by throwing.
+  //
+  // Pinned by ID rather than by walking the modules, so an SDK that starts exposing one of these fails
+  // here and gets looked at, instead of quietly gaining six cards.
+  const dead = [
+    'eufy_motion_motionsensitivity',
+    'eufy_motion_solosensitivity',
+    'eufy_motion_indoorsensitivity',
+    'eufy_motion_pirsensitivityraw',
+    'eufy_motion_sensorpirsensitivity',
+    'eufy_battery_batterypowerstats',
+    'eufy_battery_camerainfo',
+    'eufy_smart_light_lighteffectmode',
+    'eufy_keypad_batterylow',
+    'eufy_keypad_charging',
+    'eufy_display_softwareversion',
+  ];
+  for (const tile of TILES) {
+    const carded = [
+      ...toggleCapabilitiesForTile(tile).map((t) => t.capabilityId),
+      ...valueCapabilitiesForTile(tile).map((v) => v.capabilityId),
+    ];
+    for (const id of dead) assert.ok(!carded.includes(id), `${tile} offers a card for ${id}`);
+  }
+  // And the gate is the SDK's own mark, so every id above is still one. A member the SDK promotes drops
+  // out of this list and earns its cards in the same edit.
+  for (const [capability, property] of [
+    ['motion', 'motionSensitivity'],
+    ['battery', 'batteryPowerStats'],
+    ['smart_light', 'lightEffectMode'],
+    ['keypad', 'charging'],
+    ['display', 'softwareVersion'],
+  ] as const) {
+    assert.ok(isUnexposed(capability, property), `${capability}.${property} is exposed now`);
+  }
+  // A member that IS exposed must not be caught by it, or the gate would be hiding live reads.
+  assert.equal(isUnexposed('arming', 'armingMode'), false);
+  assert.equal(isUnexposed('battery', 'batteryLevel'), false);
+});
 
 test('every capability a tile installs can be asked about in a Flow, except a bare string', () => {
   // The regression this exists for, found twice in one sitting and both times only from a user
@@ -804,7 +857,6 @@ test('every capability a tile installs can be asked about in a Flow, except a ba
   }
   // Pinned so the exemption cannot quietly grow into a hiding place for the next gap.
   assert.deepEqual([...exempt].sort(), [
-    'eufy_battery_batterypowerstats',
     'eufy_doorbell_notificationmode',
     'eufy_motion_snoozetime',
     'eufy_vacuum_clean_donotdisturbend',

@@ -2,18 +2,27 @@ import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { CAPABILITY_MODULES } from '@mega-yfue/eufy-sdk';
-import { capabilitiesFor, type Detail } from '../lib/capability-map.js';
+import { capabilitiesFor, isUnexposed, type Detail } from '../lib/capability-map.js';
 import { TILE_CAPABILITIES, tileFor } from '../lib/routing.js';
 
-/** A Smart Display reporting everything the SDK models for it. */
+/**
+ * A Smart Display reporting everything the SDK models for it.
+ *
+ * `properties` is the flat SCHEMA, which is wider than what a device answers: it names `unexposed`
+ * members too — params the SDK will not put a typed getter on. `describe().details` is built from the
+ * getters, so a real display reports no read for one, and a fixture that hands `capabilitiesFor` every
+ * property would be a display no account can produce.
+ */
 function displayCapabilities(): string[] {
   const details: Detail[] = [...TILE_CAPABILITIES.display].map((cap) => ({
     capability: cap,
-    reads: (CAPABILITY_MODULES[cap as never]?.properties ?? []).map((p) => ({
-      property: p.name,
-      type: p.type,
-      writable: Boolean(p.writable),
-    })),
+    reads: (CAPABILITY_MODULES[cap as never]?.properties ?? [])
+      .filter((p) => !isUnexposed(cap, p.name))
+      .map((p) => ({
+        property: p.name,
+        type: p.type,
+        writable: Boolean(p.writable),
+      })),
   }));
   return capabilitiesFor({ details } as never, 'display').capabilities;
 }
@@ -41,9 +50,18 @@ test('the charge is the whole tile, because it is the whole capability', () => {
   const caps = displayCapabilities();
   assert.deepEqual(caps.filter((c) => c.startsWith('eufy_display_')), []);
   assert.deepEqual(caps.sort(), ['alarm_battery', 'measure_battery']);
-  for (const id of ['eufy_display_modelname', 'eufy_display_modelcode', 'eufy_display_softwareversion']) {
+  // The model code and retail name are absent from the schema entirely — no param on a member here at
+  // all — so no generator can see them and no definition exists.
+  for (const id of ['eufy_display_modelname', 'eufy_display_modelcode']) {
     assert.ok(!existsSync(`.homeycompose/capabilities/${id}.json`), `${id} is still defined`);
   }
+  // The version-shaped one is the different case: `unexposed`, so it IS in the flat schema and the
+  // capability generator writes a definition for it — four such ids have shipped and a shipped id is
+  // never deleted, so that generator is not gated on it. What matters is the two lines above: no device
+  // installs it, so it is a definition nothing references rather than a blank row on a tile. The Flow
+  // surface IS gated, so there is no card asking a question that cannot be answered either.
+  assert.ok(existsSync('.homeycompose/capabilities/eufy_display_softwareversion.json'));
+  assert.ok(isUnexposed('display', 'softwareVersion'), 'if the SDK exposes it, this tile needs revisiting');
 });
 
 test('nothing on the display tile is writable', () => {
