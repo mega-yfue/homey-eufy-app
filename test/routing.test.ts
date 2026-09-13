@@ -30,13 +30,17 @@ test('a codec with no tile says why, in UNSUPPORTED', () => {
   }
 });
 
-test('the Smart Display is a codec this app knows about and does not offer', () => {
-  // The regression: the SDK added `display` (T87A0), CODECS did not, and the device fell out of every
-  // pairing list with nothing recording the decision. The type-level check in lib/routing.ts catches
-  // the list going stale; this catches the decision going missing.
+test('a Smart Display has a tile of its own, on its codec alone', () => {
+  // It did not, and the reason it now does is that the SDK models something: while a display resolved to
+  // `info` and nothing else, a tile for it would have been a device with no readings, no controls and no
+  // Flow cards. It reports its charge, so there is something to show.
   assert.ok(CODECS.includes('display'), 'the SDK reports a `display` codec');
-  assert.equal(tileFor({ codec: 'display', capabilities: ['info'] }, dev(['info'])), null);
-  assert.ok(UNSUPPORTED.display, 'a display routes nowhere and must say why');
+  assert.equal(tileFor({ codec: 'display', capabilities: ['display', 'info'] }, dev(['display', 'info'])), 'display');
+  assert.equal(UNSUPPORTED.display, undefined, 'the display is offered now, so it must not also be excused');
+  // No capability test, unlike `camera`: `display` is never the classifier's default for something it
+  // failed to recognise — it is reached only from the T87Ax model prefix — so the codec alone is enough,
+  // and a display that has not reported its params yet still pairs.
+  assert.equal(tileFor({ codec: 'display', capabilities: [] }, dev([])), 'display');
 });
 
 test('every tile the table can produce has a driver on disk', () => {

@@ -4,7 +4,7 @@ import { execSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { CAPABILITY_MODULES } from '@mega-yfue/eufy-sdk';
 import {
-  capabilitiesFor, narrowsWrite, writeIsNarrowed, writeOnlyMembers, type Detail,
+  STANDARD, capabilitiesFor, narrowsWrite, writeIsNarrowed, writeOnlyMembers, type Detail,
 } from '../lib/capability-map.js';
 
 /**
@@ -85,12 +85,26 @@ test('narrowing needs both domains stated, and a real difference', () => {
   assert.ok(narrowsWrite([0, 1, 63], [0, 63]));
 });
 
-test('the SDK still narrows guard mode, and still sends exactly three modes', () => {
-  // If a capture lands and the SDK widens ArmingMode, this fails and the picker becomes writable
-  // again — which is the change we want to notice rather than discover from a user.
+test('the SDK accepts four guard modes, and this app still offers three', () => {
+  // This test fired, which is what it is for: the SDK widened `ArmingMode` from away/home/disarmed to
+  // include CUSTOM1 (mode 3). Recorded rather than silenced, because the widening is real and the app has
+  // not acted on it — `homealarm_state` has exactly three slots and all three are taken (armed,
+  // partially_armed, disarmed), so a fourth settable mode has nowhere standard to go and would need the
+  // generated `eufy_arming_armingmode` picker to become writable for the accepted subset only. That is a
+  // decision about the guard-mode surface, not a mapping, so it is not made here.
+  //
+  // Pinned as the CURRENT set so the next widening fails this again.
   const mode = (CAPABILITY_MODULES.arming as unknown as { members: Record<string, { args?: { values?: number[] }[] }> })
     .members.mode!;
-  assert.deepEqual(mode.args?.[0]?.values, [0, 1, 63]);
+  assert.deepEqual(mode.args?.[0]?.values, [0, 1, 3, 63]);
+  // And the app's own surface is unchanged: three modes mapped, the picker still a readout.
+  const write = STANDARD['arming.armingMode']?.write;
+  assert.deepEqual(
+    ['armed', 'partially_armed', 'disarmed'].map((v) => write?.(v)),
+    [0, 1, 63],
+    'the three Homey alarm states still map to away/home/disarmed',
+  );
+  assert.equal(write?.('custom1'), undefined, 'nothing in Homey asks for mode 3 yet');
 });
 
 test('the generated capability file matches: nine values, not setable', () => {

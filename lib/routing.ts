@@ -1,7 +1,17 @@
 import type { Capability, Codec } from '@mega-yfue/eufy-sdk';
 
 /** The pairing tiles this app ships — one per driver folder. */
-export type Tile = 'doorbell' | 'camera' | 'station' | 'lock' | 'keypad' | 'sensor' | 'vacuum' | 'mower' | 'light';
+export type Tile =
+  | 'doorbell'
+  | 'camera'
+  | 'station'
+  | 'lock'
+  | 'keypad'
+  | 'sensor'
+  | 'vacuum'
+  | 'mower'
+  | 'light'
+  | 'display';
 
 /** What `tileFor` needs of a device manifest — a subset, so a test can pass a literal. */
 export interface RoutableManifest {
@@ -52,12 +62,6 @@ export const UNSUPPORTED: Partial<Record<Codec, string>> = {
   // eufy's label printers have no sensible Homey device class and no demand. Named rather than
   // omitted so the codec → tile mapping stays total: every codec in, every one accounted for.
   printer: 'no suitable Homey device class',
-  // The Smart Display (T87A0) — a screen the SDK can name and nothing else. It reports no screen,
-  // audio or assistant parameter, so `resolveDevice` gives it `info` alone: a tile for it would be a
-  // device with no controls, no readings and no Flow cards, which is worse than not offering it.
-  // Listed rather than omitted so the omission is a decision with a reason, and so a driver becomes
-  // one line here the day the SDK models something the display actually does.
-  display: 'the SDK models nothing this device does yet — it reports no screen, audio or assistant parameter',
 };
 
 /**
@@ -80,6 +84,10 @@ const RULES: readonly { tile: Tile; when: (m: RoutableManifest, dev: CapabilityP
   { tile: 'vacuum', when: (m) => m.codec === 'vacuum' },
   { tile: 'mower', when: (m) => m.codec === 'mower' },
   { tile: 'light', when: (m) => m.codec === 'light' },
+  // The Smart Display, on its codec alone. Unlike `camera` this needs no capability test: `display` is
+  // never the classifier's default for something it failed to recognise — it is reached only from the
+  // T87Ax model prefix — so a device with this codec really is one.
+  { tile: 'display', when: (m) => m.codec === 'display' },
 ];
 
 /**
@@ -138,4 +146,8 @@ export const TILE_CAPABILITIES: Readonly<Record<Tile, readonly Capability[]>> = 
   vacuum: ['vacuum_clean', 'vacuum_dock', 'suction', 'locate', 'battery', 'info'],
   mower: ['vacuum_clean', 'battery', 'info'],
   light: ['smart_light', 'info'],
+  // A screen, and what it will tell us about itself: its charge, and three identity strings. Narrow on
+  // purpose — the display reports no screen, audio or assistant parameter on any capture, so nothing
+  // here pretends to control it. `measure_battery` is the whole of what a person gets from the tile.
+  display: ['display', 'info'],
 } as const;

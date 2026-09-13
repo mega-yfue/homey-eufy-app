@@ -772,6 +772,16 @@ export const STANDARD: Readonly<Record<string, StandardEntry>> = {
   'battery.battery': { id: 'measure_battery' },
   'lock.battery': { id: 'measure_battery' },
   'vacuum_clean.battery': { id: 'measure_battery' },
+  // A Smart Display's charge is param 8001 in its OWN id space, not the security line's 1101, so the
+  // SDK reports it on `display` rather than on `battery` — see the display line's namespace split. From
+  // Homey's side that distinction does not exist: a charge is a charge, and it belongs in the standard
+  // capability that draws the battery indicator and keeps Insights history.
+  //
+  // It is also the WHOLE of what a display offers. The SDK names three more of its params — its model
+  // code, its retail name and something version-shaped — and deliberately gives none of them a typed
+  // getter: the first two restate what `info` already answers, and the third is a `guessed` id, which
+  // must not reach a surface where nobody can see the label. So nothing here maps them.
+  'display.battery': { id: 'measure_battery' },
   'keypad.batteryLow': { id: 'alarm_battery' },
   'battery.charging': {
     id: 'battery_charging_state',
