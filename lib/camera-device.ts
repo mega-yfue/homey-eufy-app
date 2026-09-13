@@ -95,6 +95,9 @@ const RTSP_OWNED = 'rtspOwned';
 /** Device setting: the address this camera last published on, shown for a NAS or a player. */
 const RTSP_URL = 'rtspUrl';
 
+/** Device setting: what live video this app actually registered, and why. See `recordVideoStatus`. */
+const LIVE_VIDEO_STATUS = 'liveVideoStatus';
+
 /**
  * How long a snapshot waits to learn whether the published stream is alive.
  *
@@ -359,20 +362,76 @@ export class EufyCameraDevice extends EufyDeviceBase {
     if (this.videoPath) return;
     if (this.liveVideo() === 'off') {
       this.log('live video is off for this camera (its Live video control); nothing registered');
+      await this.recordVideoStatus('Off — no live video is registered for this camera.');
       return;
     }
     const videos = (this.homey as unknown as { videos?: ManagerVideos }).videos;
-    if (!videos || EufyCameraDevice.videoUnsupported) {
-      this.log('this Homey has no video support; live stream not registered');
+    // TWO different facts, and they used to share one sentence — which is why a report of "no live
+    // stream" could not be answered from a log. `homey.videos` missing means this firmware has no video
+    // API at all; the latch means the API is here and THIS HOMEY refused to use it. The first is a
+    // version problem, the second a model one, and only one of them has a remedy.
+    if (!videos) {
+      this.log(`this firmware has no video API at all (${this.hostDescription()}); live stream not registered`);
+      await this.recordVideoStatus(this.unsupportedHostStatus());
+      return;
+    }
+    if (EufyCameraDevice.videoUnsupported) {
+      this.log(`this Homey refused to register video (${this.hostDescription()}); live stream not registered`);
+      await this.recordVideoStatus(this.unsupportedHostStatus());
       return;
     }
 
-    if (await this.setupRtspVideo(videos)) return;
+    if (await this.setupRtspVideo(videos)) {
+      await this.recordVideoStatus("Registered: the camera's own RTSP. Homey pulls straight from the station.");
+      return;
+    }
     // Both paths go through the same `createVideo*`, so a host that refused one refuses the other:
     // trying the local egress here would register nothing and blame the camera for it.
-    if (EufyCameraDevice.videoUnsupported) return;
-    if (await this.setupLocalVideo(videos)) return;
+    if (EufyCameraDevice.videoUnsupported) {
+      await this.recordVideoStatus(this.unsupportedHostStatus());
+      return;
+    }
+    if (await this.setupLocalVideo(videos)) {
+      await this.recordVideoStatus('Registered: relayed through this app, because RTSP could not be used.');
+      return;
+    }
     this.log('neither RTSP nor a local URL could be registered on this camera; no live video');
+    await this.recordVideoStatus(
+      'Not registered: this camera has no usable RTSP, and relaying through the app is not enabled for it.',
+    );
+  }
+
+  /**
+   * What to show when the HOST is the reason there is no live picture.
+   *
+   * Worth its own sentence in the settings rather than only in the log, because a control that cannot
+   * work is a control someone will keep trying. Homey exposes no way to HIDE a driver setting — the
+   * manifest has no `hidden` key and `Device` has no runtime visibility method — so the honest
+   * alternative is to leave the control where it is and say, next to it, that this Homey cannot use it.
+   */
+  private unsupportedHostStatus(): string {
+    return (
+      'Not available on this Homey. Live video needs a Homey Pro 2023 or newer, a Homey Pro mini, or' +
+      ` Homey Cloud; this one reports ${this.hostDescription()}. Snapshots and detections are unaffected.`
+    );
+  }
+
+  /**
+   * Put the live-video outcome on the device's own settings page.
+   *
+   * The one place someone looks when a tile has no picture, and until now the answer was only in the
+   * app log. Written on every `connect()` but only when it CHANGES, like the identity rows: a settings
+   * write per reconnect is churn for a value that moves when the host or the camera does.
+   *
+   * A driver that declares no such row is skipped rather than written blind — `setSettings` on an
+   * undeclared key throws, and only the camera and doorbell tiles have live video at all.
+   */
+  private async recordVideoStatus(status: string): Promise<void> {
+    const present = this.getSettings() as Record<string, unknown>;
+    if (!(LIVE_VIDEO_STATUS in present) || present[LIVE_VIDEO_STATUS] === status) return;
+    await this.setSettings({ [LIVE_VIDEO_STATUS]: status }).catch((err: unknown) =>
+      this.error('could not record the live video status in this camera\'s settings', err),
+    );
   }
 
   /**
@@ -383,6 +442,23 @@ export class EufyCameraDevice extends EufyDeviceBase {
    * with four stack traces and then told each camera, wrongly, that its own RTSP was the problem.
    */
   private static videoUnsupported = false;
+
+  /**
+   * This Homey, as far as a log line needs it.
+   *
+   * Both no-video paths print it, because the host is the answer in most cases and asking someone which
+   * Homey they own is a round trip that the log can spend one clause on instead. `platformVersion` is
+   * the generation (a Homey Pro 2023 answers 2), not the firmware, which is the distinction that
+   * decides whether the video API exists at all.
+   */
+  private hostDescription(): string {
+    const host = this.homey as unknown as { platform?: string; platformVersion?: number; version?: string };
+    return [
+      `platform ${host.platform ?? 'local (unreported)'}`,
+      `generation ${host.platformVersion ?? 'unreported'}`,
+      `firmware ${host.version ?? 'unreported'}`,
+    ].join(', ');
+  }
 
   /**
    * What this camera's owner asked live video to do.
@@ -568,7 +644,14 @@ export class EufyCameraDevice extends EufyDeviceBase {
     if (!isVideoUnsupported(err)) return false;
     if (!EufyCameraDevice.videoUnsupported) {
       EufyCameraDevice.videoUnsupported = true;
-      this.log('this Homey does not support video; no camera gets a live stream on it');
+      // Names the host, because the answer to "why has my camera no live stream" is usually the host
+      // and not the camera. Homey's video API is documented for Homey Pro (2023-2026), Homey Pro mini
+      // and Homey Cloud from firmware 12.7.0 — so a Homey Pro from 2019 runs a firmware new enough to
+      // install this app and still has no video, and this refusal is the only place that shows.
+      this.log(
+        `this Homey refuses to register video (${this.hostDescription()}); no camera gets a live stream on it —` +
+          " Homey's video API needs a Homey Pro 2023 or newer, a Homey Pro mini, or Homey Cloud",
+      );
     }
     return true;
   }

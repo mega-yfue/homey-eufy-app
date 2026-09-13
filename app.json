@@ -12516,7 +12516,7 @@
                 "en": "Live video"
               },
               "hint": {
-                "en": "Where the live picture on this camera's tile comes from. The camera's own RTSP costs this app nothing — Homey pulls straight from the station and no video passes through the app. Relaying is the fallback for a station that refuses RTSP (a HomeBase 3 does), and it is the only option that uses memory this app does not otherwise need, enough to matter on a Homey Pro. Off registers no live video at all, so the camera is never published or woken for it; snapshots and detections are unaffected either way."
+                "en": "Where the live picture on this camera's tile comes from. The camera's own RTSP costs this app nothing — Homey pulls straight from the station and no video passes through the app. Relaying is the fallback for a station that refuses RTSP (a HomeBase 3 does), and it is the only option that uses memory this app does not otherwise need, enough to matter on a Homey Pro. Off registers no live video at all, so the camera is never published or woken for it; snapshots and detections are unaffected either way. Live video needs a Homey that supports video at all — a Homey Pro 2023 or newer, a Homey Pro mini, or Homey Cloud; on an older Homey Pro none of these options can register a stream, and the row below says which case this Homey is."
               },
               "values": [
                 {
@@ -12538,6 +12538,17 @@
                   }
                 }
               ]
+            },
+            {
+              "id": "liveVideoStatus",
+              "type": "label",
+              "label": {
+                "en": "Live video status"
+              },
+              "value": "",
+              "hint": {
+                "en": "What this app was actually able to register for this camera, and why. Written by the app; not editable."
+              }
             }
           ]
         },
@@ -12752,7 +12763,7 @@
                 "en": "Live video"
               },
               "hint": {
-                "en": "Where the live picture on this camera's tile comes from. The camera's own RTSP costs this app nothing — Homey pulls straight from the station and no video passes through the app. Relaying is the fallback for a station that refuses RTSP (a HomeBase 3 does), and it is the only option that uses memory this app does not otherwise need, enough to matter on a Homey Pro. Off registers no live video at all, so the camera is never published or woken for it; snapshots and detections are unaffected either way."
+                "en": "Where the live picture on this camera's tile comes from. The camera's own RTSP costs this app nothing — Homey pulls straight from the station and no video passes through the app. Relaying is the fallback for a station that refuses RTSP (a HomeBase 3 does), and it is the only option that uses memory this app does not otherwise need, enough to matter on a Homey Pro. Off registers no live video at all, so the camera is never published or woken for it; snapshots and detections are unaffected either way. Live video needs a Homey that supports video at all — a Homey Pro 2023 or newer, a Homey Pro mini, or Homey Cloud; on an older Homey Pro none of these options can register a stream, and the row below says which case this Homey is."
               },
               "values": [
                 {
@@ -12774,6 +12785,17 @@
                   }
                 }
               ]
+            },
+            {
+              "id": "liveVideoStatus",
+              "type": "label",
+              "label": {
+                "en": "Live video status"
+              },
+              "value": "",
+              "hint": {
+                "en": "What this app was actually able to register for this camera, and why. Written by the app; not editable."
+              }
             }
           ]
         },

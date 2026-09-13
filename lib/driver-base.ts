@@ -38,7 +38,6 @@ import {
   type OfferedAction,
 } from './flow.js';
 import { fetchRegions, normaliseCountry } from './region.js';
-import { iconFor } from './device-icon.js';
 import { stageModelIcon } from './model-icon.js';
 import { pairedSerials } from './paired.js';
 import type { LegacyAppStatus } from './legacy-apps.js';
@@ -403,12 +402,17 @@ export class EufyDriverBase extends Homey.Driver {
         const dev = await eufy.getDevice(sn);
         const manifest = dev.describe();
         if (!this.accepts(manifest, dev)) continue;
-        const tile = this.id as Tile;
-        // Three tiers, most specific first: the model's own artwork, then the capability glyph, then
-        // NOTHING — an entry with no `icon` is the way to ask Homey for the driver's own `icon.svg`,
-        // so the last tier is an omitted field rather than a path. It is also the common case (every
-        // device whose shape matches its tile's), so it is not logged.
-        const icon = stageModelIcon(manifest.model) ?? iconFor(tile, dev);
+        // TWO tiers: a drawing of this actual model, or nothing — and an entry with no `icon` is how
+        // Homey is asked for the driver's own `icon.svg`, so the second tier is an omitted field
+        // rather than a path.
+        //
+        // There used to be a capability-derived tier between them, and it was wrong in the way a
+        // plausible guess is wrong: it read a unit's capabilities and picked a glyph for the shape they
+        // suggested, so a T8113 — which has its own artwork — could be drawn as a spotlight because it
+        // reports `light`. A picture that is nearly right about a device is worse than the driver's
+        // own, which is honestly generic; and where this app does know the model, the model's drawing
+        // is already the better answer. So the middle tier is gone rather than corrected.
+        const icon = stageModelIcon(manifest.model);
         out.push({
           name: manifest.name,
           data: { sn },

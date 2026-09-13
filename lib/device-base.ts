@@ -62,12 +62,34 @@ const OPERATION_TIMEOUT_MS = 20_000;
  * seconds — which, without this, the user watches happen: the tile appears, then rows arrive one pass
  * at a time and the layout jumps under whatever they were reaching for.
  *
- * So `connect()` holds the device unavailable until the set stops moving. The bound is generous
- * enough to cover a realtime report that lands just after the bind and short enough that a device
- * which is genuinely bare — a Smart Display, a camera with nothing installed — is not held back for
- * long over a set that was never going to grow.
+ * So `connect()` holds the device unavailable until the set stops moving. Two bounds rather than one,
+ * because a single deadline cannot serve both devices it has to serve.
+ *
+ * {@link SETTLE_QUIET_BUDGET_MS} is how long to keep waiting after the LAST change — the bound that
+ * decides when a device has plainly finished. {@link SETTLE_CEILING_MS} is the hard stop, for a device
+ * that never stops reporting at all.
+ *
+ * A single 8-second deadline was too short in practice and could not be lengthened safely. Six cameras
+ * coming up together were still installing capabilities SIXTEEN seconds in — the machine was under
+ * enough load to warn about CPU, and every `addCapability` is a round trip — so the wait expired while
+ * the set was still growing and the rest landed on a tile the user could already touch, which is the
+ * whole thing this was built to prevent. Raising the single number instead would have held back the
+ * bare devices too: one with nothing to report agrees with itself on every pass and would have waited
+ * out the full new deadline for a set that was never going to change.
+ *
+ * Extending on CHANGE separates the two. A device that is done leaves after one quiet budget; one that
+ * keeps widening is held for as long as it keeps widening; and the ceiling means neither can hang.
  */
-const SETTLE_TIMEOUT_MS = 8_000;
+const SETTLE_CEILING_MS = 45_000;
+
+/**
+ * How long to keep waiting after the last change to the capability set.
+ *
+ * Long enough that a realtime report landing just after a quiet pass still counts as "still filling
+ * in" rather than starting the device's visible life over. Several quiet intervals, so a device whose
+ * reports arrive in bursts is not released between two of them.
+ */
+const SETTLE_QUIET_BUDGET_MS = 4_000;
 
 /**
  * How long the capability set must stay unchanged to count as settled.
@@ -197,8 +219,16 @@ export class EufyDeviceBase extends Homey.Device {
    * held has been replaced.
    */
   async connect(): Promise<void> {
+    // Re-entering the gate. `connect` also runs on a re-login and on every `reconnectDevices`, where
+    // the capability set is rebuilt against a freshly bound SDK device and moves just as much as it
+    // does on a cold start.
+    this.preparing = true;
     const eufy = this.eufyApp.client;
     if (!eufy) {
+      // Gate down on the way out. Neither of these two exits leaves a half-built surface to protect,
+      // and holding the gate up would strand the device: `refresh` would refuse it for the life of the
+      // process, where before it kept working against whatever was already bound.
+      this.preparing = false;
       await this.setUnavailable(this.homey.__('error.not_signed_in')).catch((err: unknown) => this.error(err));
       return;
     }
@@ -206,6 +236,7 @@ export class EufyDeviceBase extends Homey.Device {
     try {
       this.dev = await eufy.getDevice(this.sn);
     } catch (err) {
+      this.preparing = false;
       this.error('could not resolve device', err);
       await this.setUnavailable(this.homey.__('error.unreachable')).catch((err: unknown) => this.error(err));
       return;
@@ -221,7 +252,10 @@ export class EufyDeviceBase extends Homey.Device {
     // After reconcile, so a capability added on this pass is included; before refresh, so nothing
     // reads a detection this app is about to admit it cannot vouch for.
     await this.resetDetections();
-    await this.refresh();
+    await this.pull();
+    // The gate comes down here and not a line earlier: `setAvailable` is the announcement that the
+    // surface is finished, so everything that could still change it has to have run first.
+    this.preparing = false;
     await this.setAvailable().catch((err: unknown) => this.error(err));
   }
 
@@ -230,32 +264,37 @@ export class EufyDeviceBase extends Homey.Device {
    *
    * The set is reconciled from evidence the device has ALREADY reported, so one that is still
    * reporting grows between passes — and the growth is what the user would otherwise watch. Rather
-   * than guess a fixed delay, this reconciles on a quiet interval and returns on the first pass that
-   * changes nothing, so a device that was complete on arrival costs one interval and one that is
-   * filling in is held exactly as long as it keeps filling.
+   * than guess a fixed delay, this reconciles on a quiet interval and returns once the set has held
+   * still for a budget, restarting that budget on every pass that changes something. So a device
+   * complete on arrival leaves quickly, and one filling in is held for as long as it keeps filling.
    *
-   * An EMPTY set is never settled, which is the case worth spending the whole budget on: a robot
-   * vacuum's data points arrive only over secure MQTT, so it resolves with no reads at all and every
-   * quiet pass agrees with the last one. Waiting out the deadline there is the difference between a
-   * tile that opens complete and one that is blank until the refresh loop comes round.
-   *
-   * Bounded either way, and a timeout is not a failure: whatever has not arrived by then is picked up
-   * by `syncCapabilities` on the next refresh, exactly as it was before.
+   * Bounded by {@link SETTLE_CEILING_MS} either way, and a timeout is not a failure: whatever has not
+   * arrived by then is picked up by `syncCapabilities` on the next refresh, exactly as it was before.
    *
    * The reconcile it calls is single-flighted, so a pass that arrives while one is still installing
    * joins it rather than starting another — which is what keeps this loop from competing with the
    * event and refresh traffic that lands on the same device while it is coming up.
    */
   private async settleCapabilities(): Promise<void> {
-    const deadline = Date.now() + SETTLE_TIMEOUT_MS;
+    const ceiling = Date.now() + SETTLE_CEILING_MS;
     let previous = this.getCapabilities().join();
-    while (Date.now() < deadline) {
+    let quietUntil = Date.now() + SETTLE_QUIET_BUDGET_MS;
+    while (Date.now() < ceiling) {
       await new Promise((resolve) => this.homey.setTimeout(resolve, SETTLE_QUIET_MS));
       await this.reconcileCapabilities();
       const current = this.getCapabilities().join();
-      const quiet = current === previous;
-      previous = current;
-      if (quiet && current !== '') return;
+      if (current !== previous) {
+        // Still arriving, so the clock restarts. This is the line the single deadline was missing: a
+        // device under load installs its set across many passes, and each one is evidence that it has
+        // not finished rather than time already spent.
+        previous = current;
+        quietUntil = Date.now() + SETTLE_QUIET_BUDGET_MS;
+        continue;
+      }
+      // An EMPTY set never settles, which is the case worth spending the ceiling on: a robot vacuum's
+      // data points arrive only over secure MQTT, so it resolves with no reads at all and every quiet
+      // pass agrees with the last. Leaving early there gives the user a blank tile.
+      if (current !== '' && Date.now() >= quietUntil) return;
     }
     this.log('capabilities had not settled within the wait; the refresh loop will pick up the rest');
   }
@@ -577,6 +616,29 @@ export class EufyDeviceBase extends Homey.Device {
    * which such a device never appears in. Without this it would stay empty forever.
    */
   async refresh(): Promise<void> {
+    if (this.preparing) return;
+    await this.pull();
+  }
+
+  /**
+   * Whether `connect()` is still deciding what this device looks like.
+   *
+   * True from construction until the first `connect()` finishes, and again for the length of every
+   * later one (a re-login, a `reconnectDevices`). While it is set, nothing OUTSIDE `connect` may
+   * refresh this device or move its availability — which is the difference between a tile that
+   * appears finished and one the user watches assemble itself.
+   *
+   * The gate is needed because coming up is not a private matter: `app.ts` refreshes every device on
+   * a timer, and the SDK pushes state and availability events the whole time. Each of those used to
+   * reach {@link updateAvailability}, which calls `setAvailable()` as soon as the device looks
+   * reachable — so the `setUnavailable` that `onInit` opens with was being undone seconds into a
+   * capability set that was still arriving, and the rows then landed on a tile the user could already
+   * touch. Holding the device unavailable is pointless if anything else is free to publish it.
+   */
+  private preparing = true;
+
+  /** {@link refresh}, without the {@link preparing} gate — for `connect()`, which owns that state. */
+  private async pull(): Promise<void> {
     if (!this.dev) return;
     await this.syncCapabilities();
     const values = this.dev.getProperties();
@@ -598,6 +660,21 @@ export class EufyDeviceBase extends Homey.Device {
    * battery level — which is published here too, so it tracks and self-clears on every refresh.
    */
   async publish(id: string, binding: Binding, raw: unknown): Promise<void> {
+    // NOT INSTALLED IS NOT A FAILURE, and this guard is what keeps the log honest.
+    //
+    // `this.bindings` is everything the manifest says this unit exposes, written before the matching
+    // `addCapability` calls have landed — they are a round trip each. So a refresh arriving in that
+    // window (the app's loop, an event, a Flow) walks bindings whose capability Homey does not have
+    // yet, and `setCapabilityValue` answers `Invalid Capability`, which reads exactly like a mistyped
+    // mapping. On real hardware six cameras coming up produced pages of those, one per reading, for
+    // capabilities that were installed correctly moments later.
+    //
+    // Skipped silently rather than logged once, because the next refresh publishes the same value to
+    // the capability that has by then arrived: nothing is lost and nothing was wrong. `rejected` is
+    // deliberately not touched — marking it here would suppress the log for a genuine type mismatch
+    // on the same id forever.
+    if (!this.hasCapability(id)) return;
+
     if (binding.derive && this.hasCapability(binding.derive.id)) {
       const alarm = binding.derive.from(raw);
       if (this.getCapabilityValue(binding.derive.id) !== alarm) {
@@ -1049,6 +1126,10 @@ export class EufyDeviceBase extends Homey.Device {
    * lib/availability.js owns that opinion; this only applies it.
    */
   async updateAvailability(): Promise<void> {
+    // Availability is `connect()`'s to announce while it is still building the surface. Without this
+    // the SDK's own state and availability pushes — which arrive throughout startup — publish a device
+    // whose capabilities are still landing. See {@link preparing}.
+    if (this.preparing) return;
     const eufy = this.eufyApp.client;
     if (!eufy || !this.dev) return;
 
