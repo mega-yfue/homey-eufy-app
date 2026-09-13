@@ -1,6 +1,6 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { hsvToRgb } from '../lib/color.js';
+import { colorWrite, hsvToRgb } from '../lib/color.js';
 
 test('the primaries convert to full RGB channels', () => {
   assert.deepEqual(hsvToRgb(0, 1), { red: 255, green: 0, blue: 0 }, 'red');
@@ -28,4 +28,40 @@ test('channels are always integers in 0..255', () => {
       assert.ok(Number.isInteger(c) && c >= 0 && c <= 255, `${c} out of range at hue ${h}`);
     }
   }
+});
+
+test('both axes arriving together are the colour that is sent', () => {
+  // The picker's whole act: neither axis is completed from a capability, so neither can be stale.
+  const held = { hue: 0, saturation: 1 };
+  assert.deepEqual(colorWrite({ hue: 0.31, saturation: 1 }, held), hsvToRgb(0.31, 1));
+});
+
+test('an axis the user did not touch is completed from what the light holds', () => {
+  assert.deepEqual(colorWrite({ saturation: 0.5 }, { hue: 0.31, saturation: 1 }), hsvToRgb(0.31, 0.5));
+  assert.deepEqual(colorWrite({ hue: 0.6 }, { hue: 0.31, saturation: 0.4 }), hsvToRgb(0.6, 0.4));
+});
+
+test('a saturation-only write does not drag the hue back to red', () => {
+  // The bug from the log, as it reached the light: picking green sent (36,255,0) and then, 11ms
+  // later, (255,0,0) — a second call carrying only saturation, completing the hue from a capability
+  // Homey had not committed yet. Whatever the sent axes say wins over the held ones.
+  const green = colorWrite({ hue: 0.31, saturation: 1 }, { hue: 0, saturation: 1 });
+  assert.deepEqual(green, { red: 36, green: 255, blue: 0 });
+  assert.notDeepEqual(green, { red: 255, green: 0, blue: 0 });
+});
+
+test('a sent axis of zero is a value, not a missing one', () => {
+  assert.deepEqual(colorWrite({ hue: 0, saturation: 1 }, { hue: 0.31, saturation: 1 }), hsvToRgb(0, 1));
+  assert.deepEqual(colorWrite({ hue: 0.31, saturation: 0 }, { hue: 0.31, saturation: 1 }), hsvToRgb(0.31, 0));
+});
+
+test('an axis nothing has ever set falls back rather than throwing', () => {
+  // A light that has never had a colour set reads both capabilities back as null.
+  assert.deepEqual(colorWrite({ saturation: 1 }, { hue: null, saturation: null }), hsvToRgb(0, 1));
+  assert.deepEqual(colorWrite({}, {}), hsvToRgb(0, 1), 'saturation falls back full, not to white');
+});
+
+test('a non-numeric axis is ignored instead of indexing the colour table with NaN', () => {
+  assert.deepEqual(colorWrite({ hue: 'green' }, { hue: 0.31, saturation: 1 }), hsvToRgb(0.31, 1));
+  assert.deepEqual(hsvToRgb(Number.NaN, 1), hsvToRgb(0, 1));
 });
