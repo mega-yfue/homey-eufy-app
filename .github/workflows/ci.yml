@@ -13,14 +13,18 @@ jobs:
         with:
           path: homey-eufy-app
 
-      # The app depends on the SDK by path while 0.1.0 is unpublished. Once it is on npm this whole
-      # step goes away and the dependency resolves normally.
+      # The app depends on the SDK by path while it is unpublished. Once it is on npm this whole step
+      # goes away and the dependency resolves normally.
+      #
+      # No `token`: the SDK repository is public, so the workflow's own GITHUB_TOKEN is enough. It used
+      # to pass `secrets.SDK_READ_TOKEN`, which is not set on this repository — and checkout treats a
+      # token that is supplied-but-empty as missing, so EVERY run failed here with "Input required and
+      # not supplied: token" before reaching a single check.
       - uses: actions/checkout@v4
         with:
           repository: mega-yfue/eufy-sdk
-          ref: beta-0.1.0
+          ref: beta-0.2.0
           path: eufy-sdk
-          token: ${{ secrets.SDK_READ_TOKEN }}
 
       - uses: actions/setup-node@v4
         with:
