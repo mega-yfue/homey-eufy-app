@@ -58,6 +58,7 @@ import { UnsupportedStreamError, captureStill, type LiveSource } from './snapsho
 import { grabStill, resolveFfmpeg } from './ffmpeg.js';
 import { MAX_DIMENSION } from './still.js';
 import type { LiveEgress } from './live-egress.js';
+import type { Binding } from './capability-map.js';
 
 /**
  * `homey.videos` is not in `homey-apps-sdk-v3-types@0.3.12`, though it exists at runtime — the old
@@ -316,6 +317,28 @@ export class EufyCameraDevice extends EufyDeviceBase {
   }
 
   /**
+   * Publish a value, and stop serving a camera that has just been switched off.
+   *
+   * Refusing to START a publication (see {@link switchedOff}) leaves the other half: a camera switched
+   * off WHILE it is being watched keeps encoding until the idle window closes it, which is a minute of
+   * a battery camera doing the one thing the person just said to stop. The switch this app turned on
+   * is its to turn off, so it does.
+   *
+   * On the TRANSITION only. `publish` runs for every reported value, so acting on the level would
+   * withdraw again on each refresh and fill the log with it; `release()` is idempotent, but silence is
+   * the point. A publication the app did NOT turn on is still never withdrawn — `release` decides that,
+   * not this.
+   */
+  override async publish(id: string, binding: Binding, raw: unknown): Promise<void> {
+    const before = this.getCapabilityValue(id);
+    await super.publish(id, binding, raw);
+    if (id !== 'onoff' || before === false || this.getCapabilityValue('onoff') !== false) return;
+    if (!this.publication) return;
+    this.log('the camera was switched off; withdrawing its RTSP publication');
+    await this.publication.release().catch((err: unknown) => this.error('could not withdraw on switch-off', err));
+  }
+
+  /**
    * Which placeholder a camera image should fall back to, by WHY there is nothing to show.
    *
    * Camera switched off → "camera off"; device unreachable → "camera offline"; otherwise → "no image".
@@ -323,9 +346,24 @@ export class EufyCameraDevice extends EufyDeviceBase {
    * (`onoff` and Homey availability) rather than a snapshot mode.
    */
   private placeholderFor(): Buffer {
-    if (this.hasCapability('onoff') && this.getCapabilityValue('onoff') === false) return PLACEHOLDER_DISABLED_JPEG;
+    if (this.switchedOff()) return PLACEHOLDER_DISABLED_JPEG;
     if (!this.getAvailable()) return PLACEHOLDER_OFFLINE_JPEG;
     return PLACEHOLDER_UNAVAILABLE_JPEG;
+  }
+
+  /**
+   * Whether the person has switched this camera OFF (`onoff`, the camera's own power).
+   *
+   * The one question every path that would otherwise reach for the device has to ask first. A camera
+   * that is off has no picture to give, so opening it produces nothing a viewer can watch and — on a
+   * battery camera — wakes it over P2P to find that out. Homey's own answer to "what does the tile
+   * show" already worked this way for the still image; live video did not, and published the camera
+   * anyway.
+   *
+   * `false` only. A camera with no power switch has no `onoff`, and is treated as on.
+   */
+  private switchedOff(): boolean {
+    return this.hasCapability('onoff') && this.getCapabilityValue('onoff') === false;
   }
 
   /** Which path the registered live video uses, or `undefined` before one is registered. */
@@ -557,7 +595,12 @@ export class EufyCameraDevice extends EufyDeviceBase {
         this.log('the app holds no live egress; no live video registered');
         return false;
       }
-      const url = await egress.publish(() => camera.live!() as Promise<LiveSource>);
+      const url = await egress.publish(() => {
+        // The relay's thunk runs when a viewer arrives, not here, so this is the moment the camera
+        // would be opened — and the same rule applies as on the RTSP path: an off camera is not opened.
+        if (this.switchedOff()) throw new Error(this.homey.__('error.camera_off'));
+        return camera.live!() as Promise<LiveSource>;
+      });
       const video = await videos.createVideoOther({ demuxer: 'h264' });
       video.registerVideoUrlListener(async () => ({ url }));
       await this.registerVideo(video);
@@ -610,6 +653,15 @@ export class EufyCameraDevice extends EufyDeviceBase {
       // a line that mentions it. See docs/plan/04-media.md.
       const video = await videos.createVideoRTSP();
       video.registerVideoUrlListener(async () => {
+        // Before `url()`, not inside it, because "off" and "RTSP is dead here" need different answers.
+        // `url()` answering nothing means this camera cannot serve RTSP at all, which retires the path
+        // for the session (`switchToLocalVideo`). Being switched off is neither permanent nor a fact
+        // about the transport, so it must not be read as one — the viewer is told why, and the next
+        // viewer after the camera is switched on again gets the ordinary RTSP path.
+        if (this.switchedOff()) {
+          this.log('live: the camera is switched off; not publishing it');
+          throw new Error(this.homey.__('error.camera_off'));
+        }
         const url = await publication.url();
         if (!url) {
           this.error('RTSP is not answering on this camera (no station address, no served path, or nothing listening)');
@@ -742,6 +794,10 @@ export class EufyCameraDevice extends EufyDeviceBase {
       // the vendor app already publishes keeps its credentials untouched. `rtsp-video.ts` re-verifies
       // it with a DESCRIBE before serving, since the embedded pair regenerates on every publish toggle.
       reportedUrl: () => this.eufyApp.reportedRtspUrlFor(this.sn),
+      // The same question the URL listener asks, asked again where the publish write actually happens.
+      // The listener is what produces the right MESSAGE for a viewer; this is what makes "an off camera
+      // is never published" true of the object rather than of one call site.
+      isPowered: () => (this.hasCapability('onoff') ? this.getCapabilityValue('onoff') !== false : undefined),
       // Device truth for the publish switch (param 1145, reported back as `rtspStream`): a publication
       // the vendor app or a NAS setup already turned on keeps its switch — not re-written, not
       // withdrawn, and its credentials are read, never replaced. Only a camera that was OFF is enabled

@@ -37,6 +37,15 @@ export interface RtspPublicationOptions {
    */
   isPublished?: () => boolean | undefined;
   /**
+   * Whether the CAMERA is switched on, or `undefined` where this device has no such switch.
+   *
+   * Distinct from the publish switch above: that one says whether the stream is being served, this one
+   * says whether there is anything to serve. A camera whose power is off has no picture, so publishing
+   * it starts an encoder over nothing — and on a battery camera the publish write is a P2P wake to do
+   * it. `false` refuses before any of that.
+   */
+  isPowered?: () => boolean | undefined;
+  /**
    * Told whenever this app's ownership of the publish switch changes, so the caller can persist it.
    *
    * Ownership decides who withdraws, and it cannot live only in this object: the app is killed and
@@ -156,9 +165,9 @@ export function splitAddress(address: string, fallbackPort = RTSP_PORT): [string
 
 export class RtspPublication {
   private readonly opts: Required<
-    Omit<RtspPublicationOptions, 'log' | 'isPublished' | 'reportedUrl' | 'onOwnership'>
+    Omit<RtspPublicationOptions, 'log' | 'isPublished' | 'isPowered' | 'reportedUrl' | 'onOwnership'>
   > &
-    Pick<RtspPublicationOptions, 'log' | 'isPublished' | 'reportedUrl' | 'onOwnership'>;
+    Pick<RtspPublicationOptions, 'log' | 'isPublished' | 'isPowered' | 'reportedUrl' | 'onOwnership'>;
   private published = false;
   /** Whether THIS app turned the switch on — so release() withdraws only what it published. */
   private ownsSwitch = false;
@@ -219,6 +228,15 @@ export class RtspPublication {
    * caller leaves the tile without live video rather than hand Homey a URL that will not play.
    */
   async url(): Promise<string | undefined> {
+    // A camera that is switched OFF is not published, and this is deliberately the FIRST thing here.
+    // Nothing is armed, so no sweeper runs for a publication that was never made; and `lastRequestAt`
+    // does not move, so being asked while off never reads as interest that could hold a publication
+    // open. Only an explicit `false` refuses — a device with no power switch reports `undefined` and
+    // is served as before.
+    if (this.opts.isPowered?.() === false) {
+      this.log('the camera is switched off; not publishing');
+      return undefined;
+    }
     this.lastRequestAt = this.opts.now();
     // A camera that answered "no URL" recently is answered from memory, without publishing it or
     // reading it over P2P again. Nothing is armed either: there is no publication to time out.
