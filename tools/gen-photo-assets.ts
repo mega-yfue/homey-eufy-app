@@ -37,6 +37,9 @@ const DEVICE_SIZES = [
   ['large', 500],
 ] as const;
 
+/** Homey's App Store sizes are one frame; a device image is two, and they are not cropped alike. */
+type DeviceSizeName = (typeof DEVICE_SIZES)[number][0];
+
 /**
  * The render with its transparent margin removed, or unchanged where there is none to remove.
  *
@@ -59,15 +62,18 @@ async function trimmed(image: sharp.Sharp): Promise<Buffer> {
  * `trim` after the optional width crop, not before: cutting a companion object away leaves the
  * product off-centre in a frame that was composed around both, and trimming to the remaining alpha is
  * what re-centres it. Trimming a render that was already isolated is a no-op beyond removing whatever
- * transparent margin it shipped with, which is what makes {@link SUBJECT_SCALE} mean the same thing
- * for every tile.
+ * transparent margin it shipped with, which is what makes the subject scale mean the same thing for
+ * every tile.
+ *
+ * `scale` is passed in rather than read here, because it differs per OUTPUT SIZE and not per product —
+ * the device page crops what it is given and the list thumbnail does not. See {@link SUBJECT_SCALE}.
  */
-async function devicePhoto(photo: DevicePhoto, size: number): Promise<Buffer> {
+async function devicePhoto(photo: DevicePhoto, size: number, scale: number): Promise<Buffer> {
   const source = sharp(join(ROOT, DEVICE_DIR, photo.file));
   // Re-encoded before the extract: libvips will not take a crop window straight off the WebP decoder.
   const image = photo.crop ? sharp(await source.png().toBuffer()).extract(photo.crop) : source;
   const subject = await sharp(await trimmed(image))
-    .resize(Math.round(size * SUBJECT_SCALE), Math.round(size * SUBJECT_SCALE), { fit: 'inside' })
+    .resize(Math.round(size * scale), Math.round(size * scale), { fit: 'inside' })
     .toBuffer();
   return sharp({ create: { width: size, height: size, channels: 3, background: '#ffffff' } })
     .composite([{ input: subject, gravity: 'centre' }])
@@ -91,7 +97,10 @@ for (const [name, w, h] of APP_SIZES) {
 }
 for (const [driver, photo] of Object.entries(DEVICE_PHOTOS)) {
   for (const [name, size] of DEVICE_SIZES) {
-    wanted.set(join(ROOT, 'drivers', driver, 'assets', 'images', `${name}.png`), await devicePhoto(photo, size));
+    wanted.set(
+      join(ROOT, 'drivers', driver, 'assets', 'images', `${name}.png`),
+      await devicePhoto(photo, size, SUBJECT_SCALE[name as DeviceSizeName]),
+    );
   }
 }
 

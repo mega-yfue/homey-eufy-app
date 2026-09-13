@@ -29,6 +29,8 @@
  * own.
  */
 
+import { withTimeout } from './with-timeout.js';
+
 import { isCloud, type PlatformHost } from './platform.js';
 
 /** An app this one replaces, and the name to show a user who recognises it from their Homey. */
@@ -67,6 +69,27 @@ const LOOPBACK_BASE = 'http://127.0.0.1';
  * is an address that is not going to work.
  */
 const REQUEST_TIMEOUT_MS = 1500;
+
+/**
+ * How long to wait for this Homey to say where it answers.
+ *
+ * Loopback is tried regardless, so this address only ever ADDS a second place to look — which makes a
+ * slow answer worth abandoning rather than waiting on. Same order as the probe's own timeout: a call
+ * that has not come back by then is not going to change the outcome.
+ */
+const LOCAL_ADDRESS_TIMEOUT_MS = 1500;
+
+/**
+ * The plain timers, for the one bound wait in this module.
+ *
+ * This module is reachable before any Homey instance is in hand (it takes an optional host), so it
+ * cannot use Homey's own clock the way a device does. Node's timers are fine for a 1.5-second bound
+ * that always clears itself.
+ */
+const NODE_CLOCK = {
+  setTimeout: (fn: () => void, ms: number): unknown => setTimeout(fn, ms),
+  clearTimeout: (handle: unknown): void => clearTimeout(handle as ReturnType<typeof setTimeout>),
+};
 
 /**
  * How long a detection result is trusted.
@@ -147,7 +170,22 @@ async function probe(base: string, app: LegacyApp, fetchImpl: typeof fetch): Pro
 async function baseUrls(homey: LegacyHost | undefined): Promise<string[]> {
   const bases = [LOOPBACK_BASE];
   try {
-    const address = await homey?.cloud?.getLocalAddress();
+    // BOUNDED, and this is the bug it fixes rather than a precaution. `getLocalAddress()` carries no
+    // timeout of its own, and this await sat on the path a pair session navigates through: the greeting
+    // asks whether an older app is installed, that probe asks for this address, and a call that never
+    // settles left the whole question unanswered. The probe's own answer is cached as an in-flight
+    // promise, so every later caller joined the same hung one — for the life of the process.
+    //
+    // What that looked like was nothing at all. The pair view's own handlers still worked (a different
+    // handler each), so the country list filled and a country could be chosen; but `showView` had not
+    // returned from the greeting, so the next navigation queued behind it and Continue did nothing, with
+    // no error anywhere. An optional greeting must not be able to do that.
+    const address = await withTimeout(
+      Promise.resolve(homey?.cloud?.getLocalAddress()),
+      LOCAL_ADDRESS_TIMEOUT_MS,
+      () => new Error('getLocalAddress did not answer'),
+      NODE_CLOCK,
+    );
     if (typeof address === 'string' && address.trim()) {
       const url = /^https?:\/\//i.test(address) ? address.trim() : `http://${address.trim()}`;
       if (!bases.includes(url)) bases.push(url);
