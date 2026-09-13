@@ -8,7 +8,7 @@
  */
 
 import Homey from 'homey';
-import { CapabilityNotSupportedError, unreflectedMembers, type Device as EufyDevice } from '@mega-yfue/eufy-sdk';
+import { CapabilityNotSupportedError, unreflectedMembers, type Device as EufyDevice, type VacuumScene } from '@mega-yfue/eufy-sdk';
 import {
   CATALOG_SEED,
   NO_CATALOG_ENTRY,
@@ -36,6 +36,7 @@ import {
 } from './flow.js';
 import { lockedFromEvent } from './lock.js';
 import { runGuarded } from './op-guard.js';
+import { sceneChoices, type SceneChoice } from './scenes.js';
 import { SingleFlight } from './single-flight.js';
 import { withTimeout } from './with-timeout.js';
 import { DETECTION_CLEAR_SETTING, RETIRED_PREFERENCES } from './preferences.js';
@@ -486,6 +487,42 @@ export class EufyDeviceBase extends Homey.Device {
    */
   async runRawArg(capability: string, method: string, value: unknown): Promise<void> {
     await this.callBound(capability, method, [Number(value)]);
+  }
+
+  /**
+   * Call a READING member on a bound capability — one that answers from state already received.
+   *
+   * Not {@link callBound}: that one guards, time-bounds and then refreshes, all of which exist because
+   * a write goes to the device. A member marked `answers` sends nothing — it decodes the last report the
+   * SDK already holds — so there is nothing to bound and nothing to re-read afterwards. An absent member
+   * is an ordinary answer here rather than an error: a robot that has not reported yet has no reading,
+   * which is the same "nothing to offer" as a robot with no scenes.
+   */
+  private readBound(capability: string, member: string): unknown {
+    if (!this.dev) return undefined;
+    const detail = this.dev.describe().details.find((d) => d.capability === capability);
+    const bound = detail?.accessor ? this.boundCapability(detail.accessor) : undefined;
+    const fn = bound?.[member];
+    if (typeof fn !== 'function') return undefined;
+    try {
+      return (fn as () => unknown).call(bound);
+    } catch (err) {
+      this.log(`read ${capability}.${member} failed`, err);
+      return undefined;
+    }
+  }
+
+  /**
+   * The cleaning-scene rows this robot's Flow card offers, filtered by what the user has typed.
+   *
+   * Per DEVICE, unlike the light-effect catalog: a robot reports its own scenes with its own ids, so the
+   * list is read off this device rather than off the account. Nothing is fetched — `scenes()` decodes the
+   * last scene report the SDK already holds — so an empty answer means this robot has not reported one,
+   * not that a call failed. Which scenes are worth offering and what to call them is `lib/scenes.ts`.
+   */
+  async sceneChoices(query: string): Promise<SceneChoice[]> {
+    const scenes = this.readBound('vacuum_clean', 'scenes') as readonly VacuumScene[] | undefined;
+    return sceneChoices(scenes, query);
   }
 
   /**

@@ -92,12 +92,16 @@ Homey's own `vacuumcleaner_state`), and the app-side half of the exit is done: t
 were rendering on a tile with no Flow card at all — numbers, borrowed reads, read-only booleans — and
 all three now have one, taking the vacuum tile from 9 triggers / 10 conditions to 15 / 63.
 
-What is left of this phase is not this repo's. `action_clean_params` needs writes the SDK declares
-read-only, and `action_scenes` — like the room-selection line above it — needs a verb the SDK builds
-(`encodeSceneClean`, `encodeSelectRoomsClean`) and does not publish. The room-selection blocker in
-particular is gone on the SDK side: `SceneInfo.mapid` puts a real map id on DP 180, which is what that
-frame wants. Each of the three is independently useful; the investigation lists them in the order the
-app could act on them.
+`action_scenes` is now matched, and beaten: eufy-sdk#164 published `startScene`, so this app offers
+*Run a cleaning scene* with an autocomplete of the robot's OWN scene names read off its scene report,
+where the Clean app fires ids 1–10 blind. It is withdrawn on the mower tile, which shares the clean-line
+module but has no floor map to hold a scene.
+
+So three of the Clean app's four action cards are matched and the exit line's "room selection as an
+autocomplete Flow argument" is the last one open. `cleanRooms` exists in the SDK now and the map id is
+on DP 180, but the ROOM list is not: a scene names the map its rooms belong to, not the rooms, so the
+thing a person would pick from still has nowhere to come from. `action_clean_params` is unchanged and
+needs writes the SDK declares read-only. See the investigation for both.
 
 ## Phase 5 — Finish
 

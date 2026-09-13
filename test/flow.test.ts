@@ -5,7 +5,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { CAPABILITY_MODULES, EufyMega } from '@mega-yfue/eufy-sdk';
 import {
   ACTION_TITLES, CLIENT_ACTIONS, DETECTION_EVENTS, EVENT_TITLES, actionIdFor, anyDetectionIdFor,
-  cardEventsForTile, clientActionsFor, EFFECT_ARG_NAME, eventsOf, hasAnyDetectionCard, hasTriggerCard,
+  cardEventsForTile, clientActionsFor, EFFECT_ARG_NAME, SCENE_ARG_NAME, eventsOf, hasAnyDetectionCard, hasTriggerCard,
   humanise, isDetection, offeredActions, titleFor, toggleCapabilitiesForTile,
   toggleActionId, toggleConditionId, triggerIdFor, valueCapabilitiesForTile, valueCardFor,
 } from '../lib/flow.js';
@@ -553,6 +553,52 @@ test('the light tile offers a play-effect card backed by a live autocomplete', (
   assert.equal(arg.type, 'autocomplete', 'the effect is picked from a live catalog');
   assert.equal(effect!.autocomplete, 'lightEffects', 'the arg is filled from the light-effect catalog');
   assert.ok(effect!.titleFormatted?.includes(`[[${EFFECT_ARG_NAME}]]`), 'the sentence places the choice');
+});
+
+// ── cleaning scenes ──
+
+test('the vacuum tile offers a run-scene card backed by the robot\'s own scene list', () => {
+  const scene = offeredActions('vacuum').find((a) => a.method === 'startScene');
+  assert.ok(scene, 'the vacuum tile should offer startScene');
+  assert.equal(scene!.capability, 'vacuum_clean');
+  assert.equal(scene!.id, 'eufy_vacuum_start_scene');
+  // Same shape as the light effect: the SDK takes a bare id and publishes no argument for it, so the
+  // app renders the control and passes the choice straight through.
+  assert.equal(scene!.rawArg, SCENE_ARG_NAME, 'the scene id is a raw pass-through argument');
+  assert.equal(scene!.repeat, undefined, 'a scene is not a repeated step');
+  assert.deepEqual(scene!.args.map((a) => a.name), [SCENE_ARG_NAME]);
+  assert.equal(scene!.args[0]!.type, 'autocomplete', 'the scene is picked from the robot\'s own list');
+  // A DIFFERENT catalog from the light gallery, and that distinction is the point: this one is read off
+  // the device, so the driver has to ask the card's device rather than the app.
+  assert.equal(scene!.autocomplete, 'vacuumScenes', 'the arg is filled from the robot, not the account');
+  assert.notEqual(scene!.autocomplete, offeredActions('light').find((a) => a.method === 'setEffect')?.autocomplete);
+  assert.ok(scene!.titleFormatted?.includes(`[[${SCENE_ARG_NAME}]]`), 'the sentence places the choice');
+});
+
+test('the mower is not offered a cleaning scene it could never pick', () => {
+  // A scene is a set of rooms on a saved floor map. The SDK gates `scenes()` on the robot's scene data
+  // point and a mower never reports it, so the autocomplete would open empty and the card could never
+  // be completed — worse than no card at all. Withdrawn per tile, which is what a `null` override means.
+  assert.equal(offeredActions('mower').find((a) => a.method === 'startScene'), undefined);
+  // The withdrawal is specific: the mower keeps every other clean-line verb, renamed where it reads oddly.
+  const resume = offeredActions('mower').find((a) => a.method === 'resumeCleaning');
+  assert.equal(resume?.title, 'Resume mowing', 'a shared verb is re-worded, not withdrawn');
+});
+
+test('the SDK still exposes the scene reader and the verb the card pairs it with', async () => {
+  // The barrel-export guard again, and here it carries the whole card: the autocomplete is filled from
+  // `scenes()` and the run listener calls `startScene`, both on the bound `vacuum_clean` object, so a
+  // member missing from the SDK's table means a card that builds and then does nothing.
+  const sdk = (await import('@mega-yfue/eufy-sdk')) as {
+    CAPABILITY_MODULES?: Record<string, { members?: Record<string, unknown> }>;
+    SCENE_TYPES?: readonly string[];
+  };
+  const members = sdk.CAPABILITY_MODULES?.vacuum_clean?.members ?? {};
+  assert.ok('scenes' in members, 'vacuum_clean must publish the scenes reader');
+  assert.ok('startScene' in members, 'vacuum_clean must publish startScene');
+  // The built-in scenes carry no name and are labelled off `type`, so the app's label table is only
+  // correct while these are the vendor's four.
+  assert.deepEqual([...(sdk.SCENE_TYPES ?? [])], ['custom', 'wholeHouseDaily', 'wholeHouseDeep', 'afterDinner', 'petArea']);
 });
 
 test('the SDK still exposes the light-effect catalog the autocomplete is filled from', async () => {

@@ -120,12 +120,12 @@ export class EufyDriverBase extends Homey.Driver {
     };
 
     for (const action of offeredActions(tile)) {
-      // A raw-value card (light effects) whose value comes from an autocomplete needs the live list
-      // wired to its argument, so the user picks an effect by name rather than typing a catalog id.
+      // A raw-value card (a light effect, a cleaning scene) whose value comes from an autocomplete needs
+      // the live list wired to its argument, so the user picks by name rather than typing an opaque id.
       if (action.autocomplete && action.rawArg) this.bindAutocomplete(action.id, action.rawArg, action.autocomplete);
       bind(action.id, (device, values) =>
-        // An effect action (light effects) passes its one unpublished value straight to the SDK method;
-        // a stepped action (pan/tilt) repeats its one-step method by the card's `steps` count.
+        // A catalog action (a light effect, a cleaning scene) passes its one unpublished value straight to
+        // the SDK method; a stepped action (pan/tilt) repeats its one-step method by the `steps` count.
         action.rawArg
           ? device.runRawArg(action.capability, action.method, rawArgValue(action, values))
           : device.runAction(action.capability, action.method, values, action.repeat ? Number(values[action.repeat]) : 1),
@@ -200,12 +200,20 @@ export class EufyDriverBase extends Homey.Driver {
    * compose file — logged, not thrown, so one bad card cannot stop the tile's other devices starting.
    */
   private bindAutocomplete(cardId: string, argName: string, source: AutocompleteSource): void {
-    if (source !== 'lightEffects') return;
     try {
       this.homey.flow
         .getActionCard(cardId)
-        .registerArgumentAutocompleteListener(argName, async (query: string) =>
-          this.eufyApp.lightEffectChoices(String(query ?? '')),
+        .registerArgumentAutocompleteListener(
+          argName,
+          // Two catalogs, two scopes. The light gallery is per ACCOUNT, so the app holds it and the
+          // card's device is irrelevant; a robot's cleaning scenes are its OWN, read off the device the
+          // card is pointed at. Homey hands that device in with the args, which is the only reason a
+          // per-device catalog can be offered at all. A card with no device yet (or a device that has
+          // not reported) offers nothing rather than failing the listener.
+          async (query: string, args: { device?: EufyDeviceBase }) =>
+            source === 'lightEffects'
+              ? this.eufyApp.lightEffectChoices(String(query ?? ''))
+              : ((await args?.device?.sceneChoices(String(query ?? ''))) ?? []),
         );
     } catch (err) {
       this.error(`no flow card "${cardId}" for autocomplete — run \`npm run gen:flow\``, err);
