@@ -105,3 +105,29 @@ test('nothing but connect() may publish a device that is still coming up', () =>
   );
   assert.equal(body.split('this.preparing = false;').length - 1, 3, 'not every exit from connect lowers the gate');
 });
+
+test('a narrowed write goes through the binding, and is re-checked on the way', () => {
+  // A value whose setter accepts fewer values than its read reports has NO capability listener — the
+  // capability is read-only, since its picker lists everything the device can report — so its Flow card
+  // cannot write by triggering one. `setValue` reaches the binding directly instead, through the same
+  // `writeBound` the listener uses, so there is one write path rather than two.
+  const base = readFileSync('lib/device-base.ts', 'utf8');
+  assert.match(base, /private async writeBound\(/, 'the write path is not extracted');
+  const listener = base.slice(base.indexOf('registerCapabilityListener(id,'));
+  assert.ok(
+    listener.slice(0, 120).includes('this.writeBound(id, binding, value)'),
+    'the capability listener no longer shares the write path',
+  );
+
+  const setValue = base.slice(base.indexOf('async setValue(card: ValueCard'));
+  const head = setValue.slice(0, 1600);
+  assert.ok(head.includes('binding?.setValues'), 'setValue does not take the narrowed route');
+  assert.ok(head.includes('this.writeBound(card.capabilityId, binding,'), 'the narrowed route does not write');
+  // Re-checked here rather than trusted from the card: a Flow stores the id a user picked when they built
+  // it, and a device that installs a narrower setter than the card was generated against would otherwise
+  // send a value the SDK refuses — on a fire-and-forget wire, worse than a refusal someone can read.
+  assert.ok(
+    head.indexOf('binding.setValues.map(String).includes(String(raw))') < head.indexOf('this.writeBound(card.capabilityId'),
+    'the domain is not checked before the write',
+  );
+});

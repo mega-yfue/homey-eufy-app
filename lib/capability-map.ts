@@ -130,6 +130,20 @@ export function narrowsWrite(
   return readValues.some((v) => !writeValues.includes(v));
 }
 
+/**
+ * The values a read's SETTER accepts, from a manifest. Empty when it declares none.
+ *
+ * Read off the action that `reflects` this getter, which is the same place {@link writeIsNarrowed} looks
+ * — so the question "is the write narrower" and the answer "narrower to what" cannot disagree.
+ */
+export function setterValues(
+  detail: Pick<Detail, 'actions'>,
+  read: Pick<Read, 'accessor'>,
+): readonly (string | number)[] {
+  const setter = detail.actions?.find((a) => a.reflects === read.accessor);
+  return setter?.args?.[0]?.values ?? [];
+}
+
 /** {@link narrowsWrite}, answered from a manifest: the setter is found by `reflects`. */
 export function writeIsNarrowed(detail: Pick<Detail, 'actions'>, read: Pick<Read, 'accessor' | 'values'>): boolean {
   if (!read.accessor) return false;
@@ -426,7 +440,20 @@ export interface MemberTableEntry {
  */
 export function schemaNarrowsWrite(capability: string, spec: Pick<PropertySpec, 'name' | 'enumValues'>): boolean {
   const readValues = Object.keys(spec.enumValues ?? {}).map(Number);
-  return narrowsWrite(readValues, memberOf(capability, spec.name)?.args?.[0]?.values);
+  return narrowsWrite(readValues, schemaSetterValues(capability, spec));
+}
+
+/**
+ * The values a property's setter accepts, from the SCHEMA — the generators' half of {@link setterValues}.
+ *
+ * Both read the member's first argument, so the narrowed domain a card offers is the one the SDK will
+ * actually accept rather than a second list that has to be kept in step.
+ */
+export function schemaSetterValues(
+  capability: string,
+  spec: Pick<PropertySpec, 'name'>,
+): readonly (string | number)[] {
+  return memberOf(capability, spec.name)?.args?.[0]?.values ?? [];
 }
 
 /**
@@ -514,6 +541,18 @@ export interface Binding {
    * shows the last value set — see the colour listener in device-base and lib/color.ts.
    */
   color?: true;
+  /**
+   * The values this capability's SETTER accepts, when they are fewer than its read reports.
+   *
+   * A guard mode is the case: the SDK reads all nine modes the vendor's app names and writes only the
+   * four whose frame is confirmed. {@link writable} therefore stays FALSE — the tile's picker lists
+   * every value the capability can HOLD, so making it movable would offer five options that refuse —
+   * and the write reaches the device through a Flow card whose own dropdown is this narrower set.
+   *
+   * Absent when the setter takes everything the read reports, which is the ordinary case: then
+   * {@link writable} is true and the capability's own listener is the write path.
+   */
+  setValues?: readonly (string | number)[];
   /**
    * The stored value is an id into a runtime catalog, and the capability's option domain is that
    * catalog — fetched from eufy and installed per device with `setCapabilityOptions`.
@@ -1204,14 +1243,18 @@ export function capabilitiesFor(
       if (!STANDARD[`${detail.capability}.${read.property}`]?.alsoCustom) continue;
       const customId = customIdFor(detail.capability, read.property);
       // Read-only where the setter accepts less than the read reports — the generated file is
-      // generated `setable: false` for the same reason, and a listener on it would never fire.
-      const writable = read.writable && hasWriteRoute(read.property) && !writeIsNarrowed(detail, read);
+      // `setable: false` for the same reason, and a listener on it would never fire. The write is not
+      // LOST, though: the narrower domain is recorded so a Flow card can offer exactly it.
+      const narrowed = writeIsNarrowed(detail, read);
+      const canWrite = Boolean(read.writable) && hasWriteRoute(read.property);
+      const writable = canWrite && !narrowed;
       const shape = shapeOf({ type: read.type, writable });
       if (bindings.has(customId) || !shape) continue;
       bindings.set(customId, {
         id: customId,
         standard: false,
         writable,
+        ...(canWrite && narrowed ? { setValues: setterValues(detail, read) } : {}),
         // The same coercion the primary binding gets. Without it the SDK's numeric enum value is
         // pushed at a capability whose option ids are strings, Homey rejects it, and the picker
         // simply never fills in — the failure this generated capability existed to prevent.
