@@ -11622,6 +11622,61 @@
         ]
       },
       {
+        "id": "eufy_station_qualify_mode",
+        "title": {
+          "en": "Qualify a guard mode (diagnostic)"
+        },
+        "titleFormatted": {
+          "en": "Qualify guard mode [[mode]] — succeeds only if the HomeBase confirms it"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=station"
+          },
+          {
+            "name": "mode",
+            "type": "dropdown",
+            "title": {
+              "en": "Guard mode"
+            },
+            "values": [
+              {
+                "id": "2",
+                "label": {
+                  "en": "schedule"
+                }
+              },
+              {
+                "id": "4",
+                "label": {
+                  "en": "custom2"
+                }
+              },
+              {
+                "id": "5",
+                "label": {
+                  "en": "custom3"
+                }
+              },
+              {
+                "id": "6",
+                "label": {
+                  "en": "off"
+                }
+              },
+              {
+                "id": "47",
+                "label": {
+                  "en": "geo"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
         "id": "eufy_station_reboot",
         "title": {
           "en": "Restart the HomeBase"

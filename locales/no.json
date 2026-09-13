@@ -21,7 +21,8 @@
     "action_unavailable": "Denne enheten støtter ikke den handlingen.",
     "device_timeout": "Enheten svarte ikke i tide.",
     "check_country": "Hvis e-postadressen og passordet helt sikkert er riktige, gå tilbake og sjekk landet: kontoen søkes på en regional server valgt ut fra det, og feil land gir akkurat denne meldingen.",
-    "no_effect_write": "Å slå av en effekt støttes ikke. Velg en annen effekt, eller slå av lyset."
+    "no_effect_write": "Å slå av en effekt støttes ikke. Velg en annen effekt, eller slå av lyset.",
+    "unconfirmed": "Enheten bekreftet ikke endringen, så det finnes ingen bevis for at den ble tatt i bruk."
   },
   "light": {
     "no_effect": "Ingen"

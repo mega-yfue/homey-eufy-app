@@ -34,13 +34,14 @@ import {
   triggerIdFor,
   valueCardFor,
   type ClientAction,
+  type ConfirmedBy,
   type ValueCard,
 } from './flow.js';
 import { lockedFromEvent } from './lock.js';
 import { runGuarded } from './op-guard.js';
 import { sceneChoices, type SceneChoice } from './scenes.js';
 import { SingleFlight } from './single-flight.js';
-import { withTimeout } from './with-timeout.js';
+import { withTimeout, type TimeoutClock } from './with-timeout.js';
 import { DETECTION_CLEAR_SETTING, RETIRED_PREFERENCES } from './preferences.js';
 import type { Tile } from './routing.js';
 import type { EufyApp } from '../app.js';
@@ -563,6 +564,73 @@ export class EufyDeviceBase extends Homey.Device {
   }
 
   /**
+   * Run a raw-value method and only succeed if the SDK then reports the event that PROVES it worked.
+   *
+   * For the one action whose value is the answer rather than the effect: `arming.qualifyMode` sends a
+   * guard mode nobody has a capture of, to find out whether the HomeBase takes it. Every other card here
+   * stops where {@link callBound} stops, which is where the frame reaches the wire — right for a control,
+   * useless for an experiment, because a mode the hub silently drops looks exactly like one it applied.
+   *
+   * So the wait is for the SDK's semantic event, which it emits only once its own readback converged on
+   * the value that was asked for — see the command observation on `qualifyMode`. Nothing here decodes a
+   * frame or interprets a param: the SDK already made that judgement, and this reads its verdict.
+   *
+   * ARMED BEFORE the command, because a hub that answers fast can converge while `callBound` is still
+   * inside its own refresh — an event awaited only afterwards would be one this had already missed.
+   *
+   * A silent device is a FAILURE, not a shrug: the Flow editor's `Test` shows the refusal, which is the
+   * whole point of running it. It says nothing about the mode being wrong — only that no evidence came.
+   */
+  async runConfirmed(capability: string, method: string, value: unknown, confirm: ConfirmedBy): Promise<void> {
+    const label = `${capability}.${method}(${String(value)})`;
+    const witnessed = this.awaitEvent(confirm.event);
+    try {
+      await this.runRawArg(capability, method, value);
+      await withTimeout(
+        witnessed,
+        confirm.withinMs,
+        () => new Error(this.homey.__('error.unconfirmed')),
+        this.clock,
+        () => this.log(`${label}: no ${confirm.event} within ${confirm.withinMs}ms — unconfirmed`),
+      );
+      this.log(`${label}: ${confirm.event} arrived — confirmed`);
+    } finally {
+      this.witnesses.get(confirm.event)?.delete(witnessed.settle);
+    }
+  }
+
+  /**
+   * One-shot waiters for a semantic event, by event name — what {@link runConfirmed} listens on.
+   *
+   * A set per event rather than one waiter, so two Flows qualifying the same hub at once each get their
+   * own answer instead of one stealing the other's. Empty except while a confirmed action is in flight;
+   * {@link runConfirmed} removes its own waiter in a `finally`, so a device that never reports leaves
+   * nothing behind.
+   */
+  private readonly witnesses = new Map<string, Set<() => void>>();
+
+  /** A promise that resolves `true` when `event` next arrives, with the handle to retire it. */
+  private awaitEvent(event: string): Promise<boolean> & { settle: () => void } {
+    let settle!: () => void;
+    const promise = new Promise<boolean>((resolve) => {
+      settle = () => resolve(true);
+    }) as Promise<boolean> & { settle: () => void };
+    promise.settle = settle;
+    const waiting = this.witnesses.get(event) ?? new Set<() => void>();
+    waiting.add(settle);
+    this.witnesses.set(event, waiting);
+    return promise;
+  }
+
+  /** Hand one arriving event to every waiter on it, and retire them — see {@link witnesses}. */
+  private settleWitnesses(event: string): void {
+    const waiting = this.witnesses.get(event);
+    if (!waiting) return;
+    this.witnesses.delete(event);
+    for (const settle of waiting) settle();
+  }
+
+  /**
    * Call a READING member on a bound capability — one that answers from state already received.
    *
    * Not {@link callBound}: that one guards, time-bounds and then refreshes, all of which exist because
@@ -1042,9 +1110,23 @@ export class EufyDeviceBase extends Homey.Device {
       op,
       OPERATION_TIMEOUT_MS,
       () => new Error(this.homey.__('error.device_timeout')),
-      { setTimeout: (fn, ms) => this.homey.setTimeout(fn, ms), clearTimeout: (h) => this.homey.clearTimeout(h as never) },
+      this.clock,
       () => this.log(`operation timed out after ${OPERATION_TIMEOUT_MS}ms: ${label}`),
     );
+  }
+
+  /**
+   * Homey's own clock, as {@link withTimeout} wants it.
+   *
+   * Homey's, not the global — it clears its timers on app teardown, so a bound left running cannot hold
+   * the app open. Named here rather than built at each call site so every bound in this class uses the
+   * same one.
+   */
+  private get clock(): TimeoutClock {
+    return {
+      setTimeout: (fn, ms) => this.homey.setTimeout(fn, ms),
+      clearTimeout: (h) => this.homey.clearTimeout(h as never),
+    };
   }
 
   /**
@@ -1119,6 +1201,9 @@ export class EufyDeviceBase extends Homey.Device {
     // The latch first: a Flow triggered by the card may read the capability in its condition, and a
     // trigger that fires before the state it describes is a race the user sees as a flaky Flow.
     if (name) this.latch.trip(name);
+    // Before the cards, for the same reason the latch is: a `runConfirmed` in flight is a Flow action
+    // still waiting on this event, and its answer should not queue behind the triggers it also fires.
+    if (name) this.settleWitnesses(name);
     if (name) await this.fireTriggers(name);
     // A low-battery alert is state, not a detection: set the persistent alarm at once rather than wait
     // for the next poll. On a device that reports a level, the refresh below reconciles it from the
