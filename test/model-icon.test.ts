@@ -161,3 +161,18 @@ test('an unknown model stages nothing, so its entry carries no icon', () => {
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('a record with no model is drawn from its serial', () => {
+  // `device_model` is passed through from the cloud, and a record carrying it empty leaves
+  // `manifest.model` undefined — which used to cost the device its artwork even though the drawing
+  // was in the bundle. A eufy serial begins with the model code, so it answers the same question.
+  const dir = into();
+  try {
+    assert.equal(stageModelIcon(undefined, dir), null, 'no model is still no answer on its own');
+    assert.equal(stageModelIcon(serialOf('T8140'), dir), stageModelIcon('T8140', dir));
+    // And it stays honest: a serial for a model this app does not draw stages nothing.
+    assert.equal(stageModelIcon(serialOf('T0000'), dir), null);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

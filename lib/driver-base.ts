@@ -437,7 +437,14 @@ export class EufyDriverBase extends Homey.Driver {
         // reports `light`. A picture that is nearly right about a device is worse than the driver's
         // own, which is honestly generic; and where this app does know the model, the model's drawing
         // is already the better answer. So the middle tier is gone rather than corrected.
-        const icon = stageModelIcon(manifest.model);
+        //
+        // Asked about the SERIAL when the manifest has no model. `device_model` is what the SDK passes
+        // through, and a record that carries it empty leaves `model` undefined — at which point the
+        // device would be drawn generically even though the artwork for it is sitting in the bundle.
+        // A eufy serial BEGINS with the model code, and `artworkFor` already resolves one to the model
+        // it names (that is why it does), so the serial answers the same question when the model
+        // cannot. Nothing is invented: an identifier that matches no artwork still stages nothing.
+        const icon = stageModelIcon(manifest.model) ?? stageModelIcon(sn);
         out.push({
           name: manifest.name,
           data: { sn },

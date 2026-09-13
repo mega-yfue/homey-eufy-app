@@ -2,14 +2,21 @@
 #
 # Manual on purpose: publishing is not something a push should do.
 #
-# BLOCKED until @mega-yfue/eufy-sdk is on npm. Until then the app resolves the SDK from a sibling
-# checkout (see .npmrc and the README), which a clean CI runner does not have and the App Store
-# bundle could not carry. The install step below assumes the published package; swapping it for a
-# sibling build is exactly what must NOT ship.
+# The app resolves the SDK from a SIBLING checkout (`file:../eufy-sdk`, see .npmrc and the README), so
+# a runner that checks out only this repo cannot install at all — `npm install` fails on a missing
+# `../eufy-sdk/package.json`. The SDK is cloned in below, which is what makes the bundle complete:
+# `install-links=true` copies it into `node_modules`, and Homey bundles an app's production
+# dependencies rather than resolving them on the Homey itself.
 name: Publish Homey App
 
 on:
   workflow_dispatch:
+    inputs:
+      sdk_ref:
+        type: string
+        description: eufy-sdk branch or tag to build the app against
+        required: true
+        default: beta-0.2.0
 
 jobs:
   main:
@@ -22,10 +29,25 @@ jobs:
         with:
           node-version: 22
 
-      # The Athom action builds and uploads the app; the dependency tree has to be complete first,
-      # because Homey copies production dependencies into the bundle.
+      # A plain clone rather than actions/checkout, for two reasons that both pin it here:
+      # `file:../eufy-sdk` is one level ABOVE the workspace and checkout's `path` may not escape it;
+      # and the publish action takes no working-directory, so the app cannot be moved into a
+      # subdirectory the way ci.yml does it. No token: the SDK repository is public.
+      - name: Clone the SDK beside the app
+        run: git clone --depth 1 --branch '${{ inputs.sdk_ref }}' https://github.com/mega-yfue/eufy-sdk.git ../eufy-sdk
+
+      # The SDK publishes `dist/` only, so it has to be built before npm packs it.
+      - name: Build the SDK
+        run: cd ../eufy-sdk && npm ci && npm run build
+
       - name: Install
         run: npm install --no-audit --no-fund
+
+      # The exact check the Homey CLI runs before copying an app's production dependencies. It is here
+      # rather than only in ci.yml because this is the run whose output reaches real Homeys: a tree
+      # that fails this publishes an app that cannot start.
+      - name: App dependency tree is self-contained
+        run: npm ls --parseable --all --omit=dev > /dev/null
 
       - name: Verify before publishing
         run: npm run verify
