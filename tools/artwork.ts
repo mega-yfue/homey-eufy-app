@@ -111,9 +111,27 @@ export function isPhotographed(driver: string): boolean {
 }
 
 /**
- * How much of the square a product fills, leaving the rest as margin.
+ * How much of the square a product fills, leaving the rest as margin — per output size.
  *
- * Homey draws these at 75 px in a list, where a product that touches the edges reads as cramped and
- * one that floats reads as a product shot.
+ * Two numbers rather than one, because the two sizes are drawn differently and only one of them is
+ * shown as the square it is.
+ *
+ * **`small` (75 px) is a list thumbnail** and Homey draws it whole. A product that touches the edges
+ * reads as cramped and one that floats reads as a product shot, which is what 0.86 buys.
+ *
+ * **`large` (500 px) is the device page**, and Homey does not show all of it: the image is fitted to a
+ * frame that is not square, so a centre crop takes a strip off two opposite sides. At 0.86 the subject
+ * ran into that crop and arrived clipped — reported on the robot vacuum and the lawn mower, which is
+ * the shape of the evidence: those two are the WIDEST subjects in the set (their content fills 408 px
+ * and 430 px of the 500 px square, against 310 px for a camera), so they are the first to be cut and a
+ * narrow subject is not cut at all.
+ *
+ * 0.70 leaves 15% of the square as margin on each side, so a centre crop as aggressive as 4:3 in either
+ * direction still lands on empty ground. Extra margin is the ONLY lever an app has here — the frame and
+ * its aspect belong to Homey, and nothing in the SDK reports them — so it is set by what survives rather
+ * than by a measured crop.
  */
-export const SUBJECT_SCALE = 0.86;
+export const SUBJECT_SCALE: Readonly<Record<'small' | 'large', number>> = {
+  small: 0.86,
+  large: 0.7,
+};

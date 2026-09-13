@@ -179,3 +179,38 @@ test('the route this probes is the one the old apps publish, and no permission i
   const manifest = JSON.parse(readFileSync('app.json', 'utf8'));
   assert.deepEqual(manifest.permissions ?? [], [], 'this app now asks for a permission');
 });
+
+test('a Homey that never says where it answers does not hold up the probe', async () => {
+  // THE PAIRING BUG, as a test. `getLocalAddress()` carries no timeout of its own and this await sat on
+  // the path a pair session navigates through: the greeting asks whether an older app is installed, that
+  // probe asks for this address, and a call that never settled left the question unanswered — cached as
+  // an in-flight promise every later caller then joined, for the life of the process.
+  //
+  // What it looked like was nothing at all. The pair view's own handlers each still worked, so the
+  // country list filled and a country could be chosen; but `showView` had not returned from the
+  // greeting, and a session serialises navigation on that handler, so Continue did nothing and no error
+  // appeared anywhere.
+  const never = new Promise<string>(() => {});
+  const started = Date.now();
+  const found = await detectLegacyApps({
+    homey: { cloud: { getLocalAddress: () => never } } as never,
+    fetchImpl: fakeFetch({ [SECURITY]: { status: 404 }, [CLEAN]: { status: 404 } }).impl,
+  });
+  // Loopback is tried regardless, so abandoning the second address costs nothing but the wait.
+  assert.deepEqual(found, []);
+  assert.ok(Date.now() - started < 5000, 'the probe waited on an address that never came');
+});
+
+test('a Homey that throws instead of answering is the same non-event', async () => {
+  const found = await detectLegacyApps({
+    homey: {
+      cloud: {
+        getLocalAddress: () => {
+          throw new Error('not supported on this Homey');
+        },
+      },
+    } as never,
+    fetchImpl: fakeFetch({ [SECURITY]: { status: 404 }, [CLEAN]: { status: 404 } }).impl,
+  });
+  assert.deepEqual(found, []);
+});

@@ -45,6 +45,22 @@
     el.style.display = message ? 'block' : 'none';
   }
 
+  /**
+   * Bound a navigation call, so a Homey that does not answer says so.
+   *
+   * The symptom this removes: a pair session serialises its navigation on the driver's `showView`
+   * handler, so one await inside that handler which never settles makes every later `showView` queue
+   * behind it forever. The button was left disabled, no error was raised and nothing moved — "Continue
+   * does nothing", which is the least diagnosable outcome there is. The handler's own hang is fixed
+   * where it was (an unbounded probe), and this makes the NEXT one visible instead of silent.
+   */
+  function bounded(promise, ms, what) {
+    return Promise.race([
+      Promise.resolve(promise),
+      new Promise((_, reject) => setTimeout(() => reject(new Error(what + ' did not answer. Restart the app and try again.')), ms)),
+    ]);
+  }
+
   async function submit() {
     const button = document.getElementById('submit');
     const code = document.getElementById('country').value;
@@ -57,11 +73,14 @@
     button.disabled = true;
     fail('');
     try {
-      await Homey.emit('country', code);
-      await Homey.showView('login_credentials');
+      await bounded(Homey.emit('country', code), 10000, 'Saving the country');
+      await bounded(Homey.showView('login_credentials'), 10000, 'Opening the sign-in step');
     } catch (err) {
-      button.disabled = false;
       fail(String((err && err.message) || err));
+    } finally {
+      // ALWAYS re-enabled. A disabled button with no message is a dead end: whatever went wrong, the
+      // person is entitled to press it again.
+      button.disabled = false;
     }
   }
 

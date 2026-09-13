@@ -39,6 +39,7 @@ import {
 } from './flow.js';
 import { fetchRegions, normaliseCountry } from './region.js';
 import { stageModelIcon } from './model-icon.js';
+import { withTimeout } from './with-timeout.js';
 import { pairedSerials } from './paired.js';
 import type { LegacyAppStatus } from './legacy-apps.js';
 import type { Tile } from './routing.js';
@@ -80,6 +81,15 @@ function rawArgValue(action: OfferedAction, values: Record<string, unknown>): un
   if (!action.autocomplete) return raw;
   return raw && typeof raw === 'object' ? (raw as { id?: unknown }).id : raw;
 }
+
+/**
+ * How long the pair flow waits to learn whether an older eufy app is installed.
+ *
+ * The greeting this decides is a courtesy, and the check behind it reaches the network — so the budget
+ * is the greeting's worth, not the probe's. Short enough that a person cannot notice it on the way past,
+ * and a timeout means no greeting rather than no pairing.
+ */
+const MIGRATION_CHECK_TIMEOUT_MS = 2500;
 
 export class EufyDriverBase extends Homey.Driver {
   /** The app, typed — `this.homey.app` is `unknown` to the Homey types. */
@@ -340,7 +350,22 @@ export class EufyDriverBase extends Homey.Driver {
 
   /** Whether this Homey still carries an app this one replaces, and so is owed a greeting. */
   private async migrating(): Promise<boolean> {
-    return (await this.legacyApps()).length > 0;
+    // BOUNDED, because this sits on the path a pair session navigates through and the greeting it
+    // decides is optional. `showView` cannot return until this does, and Homey serialises a session's
+    // navigation on that handler — so an answer that never comes does not delay a greeting, it stops
+    // the user reaching the next view at all, with nothing on screen to say why. A probe that has not
+    // answered in this long is treated as "no older app", which is the same outcome as the common case.
+    try {
+      return await withTimeout(
+        this.legacyApps().then((apps) => apps.length > 0),
+        MIGRATION_CHECK_TIMEOUT_MS,
+        () => new Error('the older-app check did not answer in time'),
+        this.homey,
+      );
+    } catch (err) {
+      this.log('[pair] skipping the migration greeting:', err instanceof Error ? err.message : String(err));
+      return false;
+    }
   }
 
   /**
