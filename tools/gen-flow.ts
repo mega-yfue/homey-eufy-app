@@ -162,19 +162,22 @@ function valueActionCard(value: ValueCard): ActionCard {
     id: value.actionId!,
     title: { en: `Set ${value.title}` },
     titleFormatted: { en: `Set ${value.title} to [[${VALUE_ARG}]]` },
-    args: [valueArg(value)],
+    // The SETTER's domain where it is narrower than the read's — so every option the card offers is one
+    // the device accepts, rather than the full set of values the capability can hold. See
+    // `ValueCard.setValues`; the condition and trigger below keep the read's domain.
+    args: [valueArg(value, value.setValues ?? value.values)],
   };
 }
 
-/** One value card's argument: its domain as a dropdown, or a number field with the property's range. */
-function valueArg(value: ValueCard): FlowArg {
+/** One value card's argument: a domain as a dropdown, or a number field with the property's range. */
+function valueArg(value: ValueCard, values: ValueCard['values']): FlowArg {
   const title = { en: value.title };
-  if (value.values?.length) {
+  if (values?.length) {
     return {
       name: VALUE_ARG,
       type: 'dropdown',
       title,
-      values: value.values.map((v) => ({ id: v.id, label: { en: v.label } })),
+      values: values.map((v) => ({ id: v.id, label: { en: v.label } })),
     };
   }
   return { name: VALUE_ARG, type: 'number', title, ...value.range };
@@ -231,7 +234,7 @@ function conditionsForTile(tile: Tile): ConditionCard[] {
             title: { en: `${value.title} is !{{above|below}}` },
             titleFormatted: { en: `${value.title} is !{{above|below}} [[${VALUE_ARG}]]` },
           }),
-      args: [valueArg(value)],
+      args: [valueArg(value, value.values)],
     }));
   return [...fromToggles, ...fromValues].sort((a, b) => a.id.localeCompare(b.id));
 }
@@ -251,7 +254,7 @@ function valueTriggersForTile(tile: Tile): TriggerCard[] {
       id: value.triggerId!,
       title: { en: `${value.title} changed` },
       titleFormatted: { en: `${value.title} became [[${VALUE_ARG}]]` },
-      args: [valueArg(value)],
+      args: [valueArg(value, value.values)],
     }))
     .sort((a, b) => a.id.localeCompare(b.id));
 }

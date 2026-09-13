@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { execSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { CAPABILITY_MODULES } from '@mega-yfue/eufy-sdk';
+import { valueCapabilitiesForTile } from '../lib/flow.js';
 import {
   STANDARD, capabilitiesFor, narrowsWrite, writeIsNarrowed, writeOnlyMembers, type Detail,
 } from '../lib/capability-map.js';
@@ -85,26 +86,56 @@ test('narrowing needs both domains stated, and a real difference', () => {
   assert.ok(narrowsWrite([0, 1, 63], [0, 63]));
 });
 
-test('the SDK accepts four guard modes, and this app still offers three', () => {
-  // This test fired, which is what it is for: the SDK widened `ArmingMode` from away/home/disarmed to
-  // include CUSTOM1 (mode 3). Recorded rather than silenced, because the widening is real and the app has
-  // not acted on it — `homealarm_state` has exactly three slots and all three are taken (armed,
-  // partially_armed, disarmed), so a fourth settable mode has nowhere standard to go and would need the
-  // generated `eufy_arming_armingmode` picker to become writable for the accepted subset only. That is a
-  // decision about the guard-mode surface, not a mapping, so it is not made here.
-  //
-  // Pinned as the CURRENT set so the next widening fails this again.
+test('the SDK accepts four guard modes, and all four are now settable', () => {
+  // This test fired once and it was right to: the SDK widened `ArmingMode` from away/home/disarmed to
+  // include CUSTOM1 (mode 3), and the app was dropping it. Pinned as the CURRENT set so the next widening
+  // fails this again.
   const mode = (CAPABILITY_MODULES.arming as unknown as { members: Record<string, { args?: { values?: number[] }[] }> })
     .members.mode!;
   assert.deepEqual(mode.args?.[0]?.values, [0, 1, 3, 63]);
-  // And the app's own surface is unchanged: three modes mapped, the picker still a readout.
+  // `homealarm_state` still maps three, and that is all it can: Homey has exactly three alarm states.
   const write = STANDARD['arming.armingMode']?.write;
   assert.deepEqual(
     ['armed', 'partially_armed', 'disarmed'].map((v) => write?.(v)),
     [0, 1, 63],
     'the three Homey alarm states still map to away/home/disarmed',
   );
-  assert.equal(write?.('custom1'), undefined, 'nothing in Homey asks for mode 3 yet');
+  assert.equal(write?.('custom1'), undefined, 'custom1 has no Homey alarm state to be');
+  // Which is why the fourth is reached through the guard-mode card instead — see the test below.
+});
+
+test('every settable guard mode is reachable, including the one Homey has no slot for', () => {
+  // CUSTOM1 (mode 3) is the case this exists for. `homealarm_state` has three slots and all three are
+  // taken, so a fourth settable mode has nowhere standard to go — and the generated picker cannot become
+  // the answer either, because it lists all NINE readable modes and only four can be sent.
+  //
+  // So the SET action carries the narrower domain while the capability keeps the wider one. Every mode
+  // the SDK accepts is settable from a Flow; every mode it reports is still readable on the tile.
+  const card = valueCapabilitiesForTile('station').find((v) => v.capabilityId === 'eufy_arming_armingmode');
+  assert.ok(card, 'a HomeBase should offer the guard-mode value card');
+  assert.ok(card!.actionId, 'the guard mode should be settable from a Flow');
+  assert.deepEqual(card!.setValues?.map((v) => v.id), ['0', '1', '3', '63'], 'exactly the writable modes');
+  // Labelled from the READ's domain — a setter argument publishes bare numbers, and a dropdown of
+  // "0"/"1"/"3"/"63" beside a picker that says "away"/"home" would be two names for one thing.
+  assert.deepEqual(card!.setValues?.map((v) => v.label), ['away', 'home', 'custom1', 'disarmed']);
+  // The condition and the trigger keep all nine, because they ask what the capability HOLDS.
+  assert.equal(card!.values?.length, 9);
+  assert.ok(card!.conditionId && card!.triggerId);
+});
+
+test('the guard-mode picker on the tile stays a readout', () => {
+  // The capability holds nine values and accepts four, so a movable picker would offer five options that
+  // refuse. It keeps `setable: false` and the Flow card is the write path — which is the whole reason
+  // `setValues` exists rather than just widening the capability.
+  execSync('npx tsx tools/gen-capabilities.ts --check');
+  const def = JSON.parse(readFileSync('.homeycompose/capabilities/eufy_arming_armingmode.json', 'utf8')) as {
+    setable: boolean;
+    uiComponent: string;
+    values: { id: string }[];
+  };
+  assert.equal(def.setable, false);
+  assert.equal(def.uiComponent, 'sensor');
+  assert.equal(def.values.length, 9, 'the readout still shows every mode the device can report');
 });
 
 test('the generated capability file matches: nine values, not setable', () => {

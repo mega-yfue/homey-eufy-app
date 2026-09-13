@@ -406,28 +406,38 @@ export class EufyDeviceBase extends Homey.Device {
       if (binding.color) continue;
       this.writeListeners ??= new Set();
       this.writeListeners.add(id);
-      this.registerCapabilityListener(id, async (value: unknown) => {
-        if (binding.command) return this.command(id, binding, value);
-        if (binding.lookup) return this.select(id, binding, value);
-
-        const outgoing = binding.write ? binding.write(value as never) : value;
-        // A write-only member has no name in the flat property namespace for `setProperty` to
-        // resolve, so its own setter is the only way in.
-        if (binding.setter) {
-          return this.runAction(binding.capability, binding.setter.method, { [binding.setter.arg]: outgoing });
-        }
-
-        this.log(`write ${id} → ${binding.capability}.${binding.property} =`, outgoing);
-        const eufy = this.eufyApp.client;
-        if (!eufy) throw new Error(this.homey.__('error.not_signed_in'));
-        await this.guardOp(`set:${binding.capability}.${binding.property}`, () =>
-          this.bounded(
-            eufy.setProperty(this.sn, binding.property, outgoing as boolean | number | string),
-            `set ${binding.property}`,
-          ),
-        );
-      });
+      this.registerCapabilityListener(id, async (value: unknown) => this.writeBound(id, binding, value));
     }
+  }
+
+  /**
+   * Send one value to the device, through whichever route this binding's write takes.
+   *
+   * Extracted from the capability listener because it has a SECOND caller: a value whose setter accepts
+   * fewer values than its read reports has no capability listener at all — the capability is read-only,
+   * since its picker lists everything the value can hold — and its Flow card writes through here
+   * instead. See {@link setValue} and `Binding.setValues`.
+   */
+  private async writeBound(id: string, binding: Binding, value: unknown): Promise<void> {
+    if (binding.command) return this.command(id, binding, value);
+    if (binding.lookup) return this.select(id, binding, value);
+
+    const outgoing = binding.write ? binding.write(value as never) : value;
+    // A write-only member has no name in the flat property namespace for `setProperty` to
+    // resolve, so its own setter is the only way in.
+    if (binding.setter) {
+      return this.runAction(binding.capability, binding.setter.method, { [binding.setter.arg]: outgoing });
+    }
+
+    this.log(`write ${id} → ${binding.capability}.${binding.property} =`, outgoing);
+    const eufy = this.eufyApp.client;
+    if (!eufy) throw new Error(this.homey.__('error.not_signed_in'));
+    await this.guardOp(`set:${binding.capability}.${binding.property}`, () =>
+      this.bounded(
+        eufy.setProperty(this.sn, binding.property, outgoing as boolean | number | string),
+        `set ${binding.property}`,
+      ),
+    );
   }
 
   /**
@@ -909,6 +919,24 @@ export class EufyDeviceBase extends Homey.Device {
    */
   async setValue(card: ValueCard, raw: unknown): Promise<void> {
     if (!this.hasCapability(card.capabilityId)) throw new Error(this.homey.__('error.action_unavailable'));
+
+    // A NARROWED write has no capability listener to trigger: the capability is read-only, because its
+    // picker lists every value the device can REPORT and only some of those can be sent. So the card
+    // writes straight through the binding, over the domain the card itself offered.
+    //
+    // The domain is re-checked here rather than trusted from the card. A Flow holds the id a user picked
+    // when they built it, and a device that installs a narrower setter than the card was generated
+    // against would otherwise send a value the SDK refuses — which on a fire-and-forget wire is worse
+    // than a refusal the user can read.
+    const binding = this.bindings.get(card.capabilityId);
+    if (binding?.setValues) {
+      if (!binding.setValues.map(String).includes(String(raw))) {
+        this.log(`write ${card.capabilityId} = ${String(raw)}: this device does not accept that value`);
+        throw new Error(this.homey.__('error.action_unavailable'));
+      }
+      return this.writeBound(card.capabilityId, binding, String(raw));
+    }
+
     if (card.type === 'number') {
       const value = Number(raw);
       if (!Number.isFinite(value)) throw new Error(this.homey.__('error.action_unavailable'));

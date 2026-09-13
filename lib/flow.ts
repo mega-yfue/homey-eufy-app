@@ -26,6 +26,7 @@ import {
   isWithheld,
   memberOf,
   schemaNarrowsWrite,
+  schemaSetterValues,
   shapeOf,
   writeOnlyMembers,
 } from './capability-map.js';
@@ -745,6 +746,17 @@ export interface ValueCard {
   values?: { id: string; label: string }[];
   /** Numeric bounds for a number field, from the property's own kind and declared range. */
   range?: { min?: number; max?: number; step?: number };
+  /**
+   * The option set the SET action offers, when the setter accepts fewer values than the read reports.
+   *
+   * A guard mode is the case: nine modes are readable, four are writable. {@link values} stays the full
+   * nine, because that is what the condition and the trigger ask about and what the capability can hold;
+   * the action's dropdown is this narrower set, so every option in it is one the device will accept.
+   *
+   * Absent in the ordinary case, where the setter takes everything the read reports and the action uses
+   * {@link values} unchanged.
+   */
+  setValues?: { id: string; label: string }[];
   /** The set-action card's id, for a writable value. */
   actionId?: string;
   /** The is-condition card's id, for a value with a named domain. */
@@ -797,6 +809,23 @@ function domainOf(capability: string, spec: PropertySchema): { id: string; label
   return undefined;
 }
 
+/**
+ * The setter's accepted values as dropdown rows, labelled from the READ's own domain.
+ *
+ * The labels have to come from the read: a setter argument publishes numbers and nothing else, so a
+ * dropdown built from it alone would offer "0", "1", "3", "63" where the picker beside it says "away",
+ * "home", "custom1", "disarmed". Any value the setter names that the read does not is dropped rather
+ * than shown unlabelled — it would be an option nobody could interpret.
+ */
+function narrowedDomain(
+  capability: string,
+  spec: PropertySchema,
+  values: { id: string; label: string }[] | undefined,
+): { id: string; label: string }[] {
+  const accepted = new Set(schemaSetterValues(capability, spec).map(String));
+  return (values ?? []).filter((v) => accepted.has(v.id));
+}
+
 /** As much of a published `PropertySpec` as a value card is built from. */
 interface PropertySchema {
   name: string;
@@ -844,8 +873,13 @@ export function valueCapabilitiesForTile(tile: Tile): ValueCard[] {
       if (LOOKUPS[`${capability}.${spec.name}`]) continue;
 
       const values = domainOf(capability, spec);
-      const writable =
-        Boolean(spec.writable) && hasWriteRoute(spec.name) && !schemaNarrowsWrite(capability, spec);
+      // A NARROWED write is still a write. It used to be treated as no write at all, which cost the
+      // guard mode its only settable path: nine modes readable, four writable, and so no card at all.
+      // The capability stays read-only (see `ValueCard.setValues`) and the action offers the four.
+      const narrowed = schemaNarrowsWrite(capability, spec);
+      const canWrite = Boolean(spec.writable) && hasWriteRoute(spec.name);
+      const writable = canWrite && !narrowed;
+      const setValues = canWrite && narrowed ? narrowedDomain(capability, spec, values) : undefined;
       const shape = shapeOf({ type: spec.type, writable, labels: spec.enumValues } as never);
       if (!shape || shape.type === 'boolean') continue;
       // An enum with no options renders as neither a picker nor a card — the capability generator
@@ -869,7 +903,8 @@ export function valueCapabilitiesForTile(tile: Tile): ValueCard[] {
         type: shape.type === 'enum' ? 'enum' : shape.type === 'number' ? 'number' : 'string',
         ...(values ? { values } : {}),
         ...(shape.type === 'number' ? { range: rangeFor(spec) } : {}),
-        ...(writable ? { actionId: valueActionId(tile, capabilityId) } : {}),
+        ...(setValues?.length ? { setValues } : {}),
+        ...(writable || setValues?.length ? { actionId: valueActionId(tile, capabilityId) } : {}),
         // A condition for anything comparable: equality against a named domain, or a threshold on a
         // number. A TRIGGER stays domain-only — see `valueTriggersForTile` for why a reading moving
         // by one unit is not an event.

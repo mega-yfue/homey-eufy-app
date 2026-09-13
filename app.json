@@ -11987,6 +11987,55 @@
         ]
       },
       {
+        "id": "eufy_station_arming_armingmode_set_value",
+        "title": {
+          "en": "Set Arming Mode"
+        },
+        "titleFormatted": {
+          "en": "Set Arming Mode to [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=station"
+          },
+          {
+            "name": "value",
+            "type": "dropdown",
+            "title": {
+              "en": "Arming Mode"
+            },
+            "values": [
+              {
+                "id": "0",
+                "label": {
+                  "en": "away"
+                }
+              },
+              {
+                "id": "1",
+                "label": {
+                  "en": "home"
+                }
+              },
+              {
+                "id": "3",
+                "label": {
+                  "en": "custom1"
+                }
+              },
+              {
+                "id": "63",
+                "label": {
+                  "en": "disarmed"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
         "id": "eufy_station_reboot",
         "title": {
           "en": "Restart the HomeBase"
