@@ -13,25 +13,32 @@
 
   Written the same way as the country and captcha views: literal English in the markup, upgraded to a
   translation only when one resolves, so it can never render blank.
+
+  Every element id here is prefixed with this view's name, and that is load-bearing rather than
+  tidiness. A pair flow's views share one document, so a bare `id="submit"` in more than one of them
+  makes `getElementById` return whichever comes FIRST in the pair array — not the one belonging to the
+  running view's script. That is exactly what happened when the greeting was added ahead of the country
+  picker: the country view renamed, enabled and bound its click to the GREETING's button, and its own
+  Continue sat there disabled with no listener, doing nothing.
 -->
 <div class="homey-form" style="display:flex;flex-direction:column;height:100%">
   <div style="flex:1">
-    <h1 class="homey-title homey-text-align-center" id="title">Welcome back</h1>
-    <p class="homey-text-regular" id="intro">
+    <h1 class="homey-title homey-text-align-center" id="welcome-title">Welcome back</h1>
+    <p class="homey-text-regular" id="welcome-intro">
       You already have eufy on this Homey. This app replaces the older ones: they are no longer being
       developed, and every new device, fix and Flow card lands here from now on.
     </p>
 
-    <ul id="found" class="homey-text-small" style="display:none;margin:16px 0;padding-left:20px"></ul>
+    <ul id="welcome-found" class="homey-text-small" style="display:none;margin:16px 0;padding-left:20px"></ul>
 
-    <p class="homey-text-regular" id="steps">
+    <p class="homey-text-regular" id="welcome-steps">
       Nothing is taken away while you move across. Add your devices here, check they do what you
       expect, and remove the old app when you are happy — Flows that used its devices need pointing at
       the new ones.
     </p>
   </div>
 
-  <button class="homey-button-primary-full" id="submit" type="button">Continue</button>
+  <button class="homey-button-primary-full" id="welcome-submit" type="button">Continue</button>
 </div>
 
 <script type="text/javascript">
@@ -75,7 +82,7 @@
     try {
       const apps = (await Homey.emit('legacy_apps')) || [];
       if (!apps.length) return;
-      const $list = document.getElementById('found');
+      const $list = document.getElementById('welcome-found');
       for (const app of apps) {
         const item = document.createElement('li');
         item.textContent = line(app);
@@ -88,7 +95,7 @@
     }
   }
 
-  document.getElementById('submit').addEventListener('click', async function () {
+  document.getElementById('welcome-submit').addEventListener('click', async function () {
     this.disabled = true;
     try {
       await Homey.showView('country');
@@ -104,9 +111,9 @@
   // an empty dropdown and no error on it. Call it, then do the work.
   Homey.ready();
 
-  translate('title', 'pair.welcome_title');
-  translate('intro', 'pair.welcome_intro');
-  translate('steps', 'pair.welcome_steps');
-  translate('submit', 'pair.submit');
+  translate('welcome-title', 'pair.welcome_title');
+  translate('welcome-intro', 'pair.welcome_intro');
+  translate('welcome-steps', 'pair.welcome_steps');
+  translate('welcome-submit', 'pair.submit');
   fillFound();
 </script>

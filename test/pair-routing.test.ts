@@ -4,6 +4,11 @@ import { execSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { AuthState, nextPairView } from '../lib/session.js';
 
+/** A custom pair view with its HTML comments removed, so prose about markup is not read as markup. */
+function markup(view) {
+  return readFileSync(`.homeycompose/drivers/pair/${view}/index.html`, 'utf8').replace(/<!--[\s\S]*?-->/g, '');
+}
+
 test('a successful sign-in goes to the device list when pairing', () => {
   assert.equal(nextPairView(AuthState.Ok, 'pair'), 'list_devices');
 });
@@ -126,6 +131,50 @@ test('every view that declares no navigation is moved on by something', () => {
   }
 });
 
+test('no element id is shared between the custom pair views', () => {
+  // The bug this pins, and it cost a working country picker: a pair flow's views share one document,
+  // so a bare id="submit" in more than one of them makes getElementById return whichever view comes
+  // FIRST in the pair array rather than the one whose script is running. Adding the greeting ahead of
+  // the country picker did exactly that — the country view renamed, enabled and bound its click to the
+  // GREETING's button, while its own Continue stayed disabled with no listener and did nothing.
+  //
+  // Every id is therefore prefixed with its view's name. This fails the moment one is not.
+  const owners = new Map();
+  for (const view of ['welcome', 'country', 'captcha']) {
+    // Comments stripped first: the block at the top of each view quotes the broken `id="submit"` to
+    // say what went wrong, and prose is not markup.
+    const html = markup(view);
+    for (const m of html.matchAll(/\bid="([A-Za-z0-9_-]+)"/g)) {
+      const id = m[1];
+      assert.ok(
+        id.startsWith(`${view}-`),
+        `${view} has an id that is not namespaced to it: "${id}"`,
+      );
+      assert.ok(!owners.has(id), `"${id}" is in both ${owners.get(id)} and ${view}`);
+      owners.set(id, view);
+    }
+  }
+  assert.ok(owners.size >= 15, `only ${owners.size} ids found — has the markup moved?`);
+});
+
+test('every id a custom view looks up is one it actually declares', () => {
+  // The other half: namespacing the markup but not the getElementById call would leave the lookup
+  // returning null, and the view would throw before it rendered anything.
+  for (const view of ['welcome', 'country', 'captcha']) {
+    const html = markup(view);
+    const declared = new Set([...html.matchAll(/\bid="([A-Za-z0-9_-]+)"/g)].map((m) => m[1]));
+    const looked = [
+      ...html.matchAll(/getElementById\('([A-Za-z0-9_-]+)'\)/g),
+      ...html.matchAll(/\btranslate\('([A-Za-z0-9_-]+)'/g),
+      ...html.matchAll(/\bfor="([A-Za-z0-9_-]+)"/g),
+    ].map((m) => m[1]);
+    assert.ok(looked.length, `${view} looks nothing up — has the markup moved?`);
+    for (const id of looked) {
+      assert.ok(declared.has(id), `${view} looks up "${id}", which it does not declare`);
+    }
+  }
+});
+
 test('a custom view calls Homey.ready() plainly, never as a promise', () => {
   // `Homey.ready()` answers undefined in a pair view — Athom's own scaffold writes it as a bare
   // statement — so `Homey.ready().then(...)` threw a TypeError before the view could populate
@@ -164,7 +213,7 @@ test('the country view never preselects a country', () => {
   assert.match(html, /option\.disabled = true/, 'the placeholder can be chosen');
   // Continue starts disabled and the submit refuses an empty code, so neither the button nor the
   // handler can act on a country nobody picked.
-  assert.match(html, /id="submit"[^>]*\bdisabled\b/, 'Continue does not start disabled');
+  assert.match(html, /id="country-submit"[^>]*\bdisabled\b/, 'Continue does not start disabled');
   assert.match(html, /if \(!code\) return fail/, 'submit does not refuse an unpicked country');
   // And the app must not fill one in either: `selected` is whatever was chosen before, or null.
   const driver = readFileSync('lib/driver-base.ts', 'utf8');
