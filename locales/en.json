@@ -17,6 +17,7 @@
     "not_signed_in": "Not signed in to eufy. Repair this device to sign in again.",
     "sign_in_failed": "Could not sign in to eufy. Check your e-mail address, password, and that the country matches where the account was registered.",
     "unreachable": "This device could not be reached.",
+    "camera_off": "This camera is switched off. Switch it on to see live video.",
     "action_unavailable": "This device does not support that action.",
     "device_timeout": "The device did not respond in time.",
     "check_country": "If the e-mail address and password are definitely right, go back and check the country: the account is looked up on a regional server chosen from it, and the wrong one gives this same message.",

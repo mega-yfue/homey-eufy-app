@@ -17,6 +17,7 @@
     "not_signed_in": "Nicht bei eufy angemeldet. Repariere dieses Gerät, um dich erneut anzumelden.",
     "sign_in_failed": "Anmeldung bei eufy fehlgeschlagen. Prüfe E-Mail-Adresse, Passwort und ob das Land zum Konto passt.",
     "unreachable": "Dieses Gerät war nicht erreichbar.",
+    "camera_off": "Diese Kamera ist ausgeschaltet. Schalten Sie sie ein, um Live-Video zu sehen.",
     "action_unavailable": "Dieses Gerät unterstützt diese Aktion nicht.",
     "device_timeout": "Das Gerät hat nicht rechtzeitig geantwortet.",
     "check_country": "Wenn E-Mail-Adresse und Passwort sicher stimmen, gehen Sie zurück und prüfen Sie das Land: Das Konto wird auf einem daraus gewählten regionalen Server gesucht, und das falsche Land ergibt genau diese Meldung.",

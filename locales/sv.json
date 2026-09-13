@@ -17,6 +17,7 @@
     "not_signed_in": "Inte inloggad på eufy. Reparera enheten för att logga in igen.",
     "sign_in_failed": "Kunde inte logga in på eufy. Kontrollera e-postadress, lösenord och att landet stämmer med kontot.",
     "unreachable": "Enheten kunde inte nås.",
+    "camera_off": "Den här kameran är avstängd. Slå på den för att se livevideo.",
     "action_unavailable": "Den här enheten stöder inte den åtgärden.",
     "device_timeout": "Enheten svarade inte i tid.",
     "check_country": "Om e-postadressen och lösenordet definitivt är rätt, gå tillbaka och kontrollera landet: kontot söks på en regional server som väljs utifrån det, och fel land ger precis detta meddelande.",

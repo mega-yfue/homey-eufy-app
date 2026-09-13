@@ -56,6 +56,7 @@ function build(
     idleMs?: number;
     time?: ReturnType<typeof clock>;
     clock?: TimeoutClock;
+    isPowered?: () => boolean | undefined;
   } = {},
 ) {
   const time = opts.time ?? clock();
@@ -63,6 +64,7 @@ function build(
     rtsp: cam.rtsp,
     reportedUrl: opts.reportedUrl ?? (async () => DEVICE_URL),
     isPublished: () => cam.isPublished(),
+    ...(opts.isPowered ? { isPowered: opts.isPowered } : {}),
     idleMs: opts.idleMs,
     now: time.now,
     wait: async () => {},
@@ -399,4 +401,52 @@ test('a stale reading is not evidence that somebody else published', async () =>
   assert.deepEqual(owned, [true], 'the app did not take ownership of a switch it wrote');
   await publication.release();
   assert.equal(cam.calls.withdraw, 1, 'a switch this app set was left on');
+});
+
+test('a camera that is switched off is never published', async () => {
+  const cam = fakeCamera(false);
+  let reads = 0;
+  const { publication } = build(cam, {
+    isPowered: () => false,
+    reportedUrl: async () => {
+      reads += 1;
+      return DEVICE_URL;
+    },
+  });
+
+  assert.equal(await publication.url(), undefined, 'no URL for a camera with nothing to show');
+  // The two things that must NOT have happened. The publish write is the one that starts an encoder;
+  // the URL read is a P2P command, which on a battery camera is a wake — and waking a camera the
+  // person switched off to ask what it is serving is the whole of the bug this guards.
+  assert.equal(cam.calls.publish, 0, 'an off camera is not published');
+  assert.equal(reads, 0, 'an off camera is not read over P2P either');
+});
+
+test('being asked while off does not hold a later publication open', async () => {
+  // `url()` moves `lastRequestAt`, which is what the idle sweeper measures. If a refusal counted as
+  // interest, a tile opened while the camera was off would keep the NEXT publication alive past its
+  // idle window — so the refusal has to happen before that clock is touched.
+  const cam = fakeCamera(false);
+  let powered = false;
+  const { publication, time } = build(cam, { isPowered: () => powered, idleMs: 3000 });
+
+  assert.equal(await publication.url(), undefined);
+
+  powered = true;
+  assert.equal(await publication.url(), DEVICE_URL, 'switched on again, it serves as usual');
+  assert.equal(cam.calls.publish, 1);
+
+  time.advance(4000);
+  await new Promise((r) => setTimeout(r, 1200));
+  assert.equal(cam.calls.withdraw, 1, 'the publication still closes on its own idle window');
+});
+
+test('a device with no power switch is served as before', async () => {
+  // `isPowered` answers `undefined` for a camera that has no on/off at all. Only an explicit `false`
+  // refuses; anything else must leave the path exactly as it was.
+  const cam = fakeCamera(false);
+  const { publication } = build(cam, { isPowered: () => undefined });
+
+  assert.equal(await publication.url(), DEVICE_URL);
+  assert.equal(cam.calls.publish, 1);
 });
