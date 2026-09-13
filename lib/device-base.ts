@@ -23,7 +23,7 @@ import {
 } from './capability-map.js';
 import { reachability, silenceReason } from './availability.js';
 import { AlarmLatch, DEFAULT_CLEAR_SECONDS, DETECTION_ALARM_IDS, clearSecondsFrom } from './detection.js';
-import { hsvToRgb } from './color.js';
+import { colorWrite } from './color.js';
 import { personClaimFrom, type PersonClaim } from './faces.js';
 import {
   VALUE_ARG,
@@ -102,6 +102,25 @@ const SETTLE_QUIET_BUDGET_MS = 4_000;
  * arriving back to back do not each count as a settled set.
  */
 const SETTLE_QUIET_MS = 750;
+
+/**
+ * How long the colour axes are gathered before one `setColor` goes to the light.
+ *
+ * A colour is ONE act on the user's side and two capability writes on the wire: Homey's picker sets
+ * `light_hue` and `light_saturation` as separate calls, milliseconds apart. Without a debounce window
+ * the listener runs once per axis, and the axis that did not arrive in that call has to be read back
+ * off the capability — where it is still the value the light had BEFORE the user touched it, because
+ * Homey commits a capability only once its listener resolves.
+ *
+ * So the two calls disagreed and the second one won: picking green sent green, then immediately sent
+ * the old hue at the new saturation. The light ended on the wrong colour, the capability was by then
+ * correct, and setting the same colour a second time worked — which is exactly what it looked like
+ * from the app. Gathering both axes into one call is what makes the first attempt the right one.
+ *
+ * 500 ms is the SDK's own figure for this listener. It also bounds a drag across the colour wheel to
+ * one write when the finger stops, rather than a write per frame at a cloud round trip each.
+ */
+const COLOR_DEBOUNCE_MS = 500;
 
 export class EufyDeviceBase extends Homey.Device {
   sn!: string;
@@ -481,11 +500,13 @@ export class EufyDeviceBase extends Homey.Device {
    * Wire a light's colour: `light_hue` + `light_saturation`, set together through the SDK's `setColor`.
    *
    * Registered once, and only when both colour capabilities are bound (a colour-capable light). A
-   * multiple-capability listener is used because a colour is one act — Homey sets both at once — and
-   * the SDK takes RGB, not two axes. The value that changed arrives in `values`; its partner is read
-   * back from the capability. Brightness is untouched: `setColor` preserves it, so the colour is sent
-   * at full value and `dim` carries the level. There is no colour read-back, so the tile shows the last
-   * colour set.
+   * multiple-capability listener is used because a colour is one act — Homey sets both axes for it —
+   * and the SDK takes RGB, not two axes. {@link COLOR_DEBOUNCE_MS} is what gathers them into a single
+   * call; an axis that still did not arrive falls back to what the capability holds, which is right
+   * for the axis the user did not touch and is all there is for the one they did.
+   *
+   * Brightness is untouched: `setColor` preserves it, so the colour is sent at full value and `dim`
+   * carries the level. There is no colour read-back, so the tile shows the last colour set.
    */
   private colorListener = false;
 
@@ -496,13 +517,14 @@ export class EufyDeviceBase extends Homey.Device {
     this.registerMultipleCapabilityListener(
       ['light_hue', 'light_saturation'],
       async (values: Record<string, unknown>) => {
-        const hue = Number(values.light_hue ?? this.getCapabilityValue('light_hue') ?? 0);
-        const saturation = Number(values.light_saturation ?? this.getCapabilityValue('light_saturation') ?? 1);
-        const rgb = hsvToRgb(hue, saturation);
+        const rgb = colorWrite(
+          { hue: values.light_hue, saturation: values.light_saturation },
+          { hue: this.getCapabilityValue('light_hue'), saturation: this.getCapabilityValue('light_saturation') },
+        );
         this.log(`write colour → smart_light.setColor(${rgb.red}, ${rgb.green}, ${rgb.blue})`);
         await this.callBound('smart_light', 'setColor', [rgb]);
       },
-      0,
+      COLOR_DEBOUNCE_MS,
     );
   }
 
