@@ -810,7 +810,7 @@ export class EufyDeviceBase extends Homey.Device {
     // missing and reports it again on the next refresh, for as long as the run takes.
     if (this.reconciler.busy) return;
     const manifest = this.dev.describe();
-    const { capabilities } = capabilitiesFor(manifest, this.tile);
+    const { capabilities, bindings } = capabilitiesFor(manifest, this.tile);
     // Against what the DEVICE has, not against `bindings`. Bindings used to be a fair proxy for the
     // installed set — every capability had one — and then detection alarms arrived, which have a
     // capability and deliberately NO binding, because they are fed by events rather than published
@@ -819,8 +819,15 @@ export class EufyDeviceBase extends Homey.Device {
     // which diffs against `getCapabilities()` and was right — found nothing to do. Hence a steady
     // stream of the message with no add ever following it.
     const { add, remove } = capabilityDiff(this.getCapabilities(), capabilities);
-    if (!add.length && !remove.length) return;
-    this.log('capability set changed:', { add, remove });
+    // A capability installed from its setter alone is provisional: the id is already present, so the
+    // diff above is empty on the pass where its READ finally arrives, and the binding would keep its
+    // setter-only shape forever — a control that works but never shows what the device is doing. The
+    // evidence for these reads turns up over time (that is the whole reason they are gated), so the
+    // ordinary refresh IS the probe; this is what lets its answer land.
+    const upgraded = [...this.bindings].filter(([id, b]) => b.driveOnly && bindings.get(id)?.driveOnly !== true);
+    if (!add.length && !remove.length && !upgraded.length) return;
+    if (upgraded.length) this.log('now readable, not just drivable:', upgraded.map(([id]) => id).join(', '));
+    else this.log('capability set changed:', { add, remove });
     await this.reconcileCapabilities();
   }
 

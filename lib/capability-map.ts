@@ -284,6 +284,47 @@ export interface WriteOnlyMember {
  * at build time. Whether a given unit installed the setter is decided against `actions[]` at bind
  * time — see {@link capabilitiesFor}.
  */
+/**
+ * A control the device can be DRIVEN on but not READ — the standard capability it maps to, and the
+ * setter that reaches it.
+ *
+ * Distinct from {@link writeOnlyMembers}, which is for a member the SDK declares `writeOnly` because
+ * the device never reports it BY DESIGN. This is the other case: an ordinary member with a real getter,
+ * whose getter this particular unit did not earn. The SDK gates a read on the device having actually
+ * reported the param behind it, and gates the SETTER separately — so a camera whose cloud record
+ * carries neither 1035 nor its 2001 alias gets `setEnabled` and no `enabled`, and the reads loop,
+ * which is all `onoff` ever came from, sees nothing at all.
+ *
+ * That cost people the control outright. The write is the better-evidenced half here — the SDK has it
+ * confirmed against the vendor app's own frames across four device types and both topologies — so a
+ * device that can be switched should offer the switch.
+ *
+ * Narrow on purpose. Only members this app ALREADY maps to a standard capability marked `writable`
+ * qualify, so the {@link STANDARD} table is the allowlist and this can never invent a control the app
+ * had no mapping for. `unverified` is excluded for the same reason the write-only path excludes it: the
+ * SDK installs no setter for a wire it has not captured.
+ */
+export function drivableWithoutRead(capability: string): DrivableMember[] {
+  const members = (CAPABILITY_MODULES as Readonly<Record<string, { members?: Record<string, RawMember> }>>)[capability]
+    ?.members;
+  const out: DrivableMember[] = [];
+  for (const [member, m] of Object.entries(members ?? {})) {
+    if (!m?.write || m.writeOnly || m.unverified || m.unexposed || !m.type) continue;
+    const property = m.property ?? member;
+    const standard = STANDARD[`${capability}.${property}`];
+    if (!standard?.writable) continue;
+    out.push({
+      capability,
+      property,
+      id: standard.id,
+      // `writeAs` where the member renames its setter, else the SDK's own `set<Member>` convention.
+      setter: m.writeAs ?? `set${member[0]!.toUpperCase()}${member.slice(1)}`,
+      arg: member,
+    });
+  }
+  return out;
+}
+
 export function writeOnlyMembers(capability: string): WriteOnlyMember[] {
   const members = (CAPABILITY_MODULES as Readonly<Record<string, { members?: Record<string, RawMember> }>>)[capability]
     ?.members;
@@ -359,6 +400,15 @@ export function borrowedProperties(capability: string): PropertySpec[] {
 }
 
 /** A member as read off the SDK's table — only the fields this file renders from. */
+/** A member with a setter but no getter on this unit — see {@link drivableWithoutRead}. */
+interface DrivableMember {
+  capability: string;
+  property: string;
+  id: string;
+  setter: string;
+  arg: string;
+}
+
 interface RawMember {
   type?: string;
   kind?: string;
@@ -535,6 +585,15 @@ export interface Binding {
    * `setProperty` has no name to resolve, and the bound setter is the only way in.
    */
   setter?: { method: string; arg: string };
+  /**
+   * This capability was installed from its SETTER because the device offered no getter for it.
+   *
+   * A marker rather than an inference, because it is what tells `syncCapabilities` the binding is
+   * PROVISIONAL: the capability id is already installed, so the id diff that normally triggers a
+   * reconcile stays empty, and without this the binding would keep its setter-only shape for the life
+   * of the device even after the read turned up. See {@link drivableWithoutRead}.
+   */
+  driveOnly?: true;
   /**
    * This capability is one half of a light's COLOUR (`light_hue` / `light_saturation`), set together
    * through the SDK's `setColor` verb rather than a property write. There is no colour read-back, so it
@@ -1285,6 +1344,26 @@ export function capabilitiesFor(
         setter: { method: wo.setter, arg: wo.arg },
       });
       capabilities.push(id);
+    }
+
+    // A control this unit can be driven on but not read. `bindings.has(id)` is what keeps this from
+    // ever competing with the reads loop: where the getter DID install, it has already claimed the id
+    // with a binding that can publish, and this leaves it alone.
+    for (const d of drivableWithoutRead(detail.capability)) {
+      if (bindings.has(d.id) || !setters.has(d.setter)) continue;
+      if (isWithheld(d.capability, d.property) || !isOfferedOnTile(tile, d.capability, d.property)) continue;
+      bindings.set(d.id, {
+        id: d.id,
+        standard: true,
+        writable: true,
+        capability: d.capability,
+        property: d.property,
+        // The bound SETTER, not a property write: with no getter there is no entry in the flat
+        // property namespace for `setProperty` to resolve a name against.
+        setter: { method: d.setter, arg: d.arg },
+        driveOnly: true,
+      });
+      capabilities.push(d.id);
     }
 
     // Detections. These are push events with no state behind them, so they get a capability and NO

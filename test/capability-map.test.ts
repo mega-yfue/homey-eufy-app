@@ -741,3 +741,44 @@ test('nothing installs the retired live-video capability any more', () => {
     assert.ok(!caps.includes('eufy_live_video'), `a device reporting ${capability} was installed it`);
   }
 });
+
+test('a camera that can be switched but not read still gets its onoff', () => {
+  // The T8410 case. The SDK gates a READ on the device having reported the param behind it (1035, or
+  // its 2001 alias) and installs the SETTER separately — so a unit whose cloud record carries neither
+  // publishes `setEnabled` and no `enabled`, and `onoff` used to vanish with the read.
+  const out = capabilitiesFor({
+    details: [{ capability: 'camera', reads: [], actions: [{ name: 'setEnabled' }] }],
+  });
+  assert.ok(out.capabilities.includes('onoff'), 'a camera the SDK will switch must offer the switch');
+  const binding = out.bindings.get('onoff');
+  assert.equal(binding.writable, true);
+  assert.deepEqual(binding.setter, { method: 'setEnabled', arg: 'enabled' });
+  // Marked provisional, which is what lets the read take over later.
+  assert.equal(binding.driveOnly, true);
+});
+
+test('the read wins wherever the device offers one', () => {
+  // Same capability, same setter, but the getter installed too. The reads loop must own `onoff` — its
+  // binding can publish state — and the setter path must not shadow it.
+  const out = capabilitiesFor({
+    details: [
+      {
+        capability: 'camera',
+        reads: [{ property: 'enabled', type: 'bool', writable: true, accessor: 'enabled' }],
+        actions: [{ name: 'setEnabled' }],
+      },
+    ],
+  });
+  const binding = out.bindings.get('onoff');
+  assert.equal(binding.driveOnly, undefined, 'a readable capability is not provisional');
+  assert.equal(binding.property, 'enabled');
+});
+
+test('nothing is invented for a capability this app does not map', () => {
+  // The STANDARD table is the allowlist. A setter with no mapping must stay absent rather than
+  // becoming a control with no meaning.
+  const out = capabilitiesFor({
+    details: [{ capability: 'camera', reads: [], actions: [{ name: 'setWatermark' }] }],
+  });
+  assert.deepEqual(out.capabilities, [], 'only mapped, writable standard members qualify');
+});
