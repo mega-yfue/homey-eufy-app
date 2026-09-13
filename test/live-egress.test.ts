@@ -358,3 +358,62 @@ test('opening a second camera stops the first, which is holding the station', as
   );
   egress.close();
 });
+
+test('stopFeed closes the pull behind one URL, leaving the others alone', async () => {
+  // The switched-off case: a camera being watched over the local path has an open P2P pull, and
+  // nothing but a viewer leaving used to close it. `close()` is too broad — the other cameras are
+  // still legitimately streaming — so one URL has to be stoppable on its own.
+  const first = camera();
+  const second = camera();
+  const egress = new LiveEgress('fmp4', () => {});
+  const a = await egress.publish(first.open);
+  const b = await egress.publish(second.open);
+
+  void pull(a, 10_000);
+  void pull(b, 10_000);
+  await new Promise((r) => setTimeout(r, 60));
+  assert.equal(first.opens, 1);
+  assert.equal(second.opens, 1);
+
+  egress.stopFeed(a, 'the camera was switched off');
+  await new Promise((r) => setTimeout(r, 20));
+  assert.equal(first.stops, 1, 'the named pull is released');
+  assert.equal(second.stops, 0, 'and only that one');
+
+  egress.close();
+});
+
+test('stopFeed is silent about a URL that is not serving', async () => {
+  // Registered-but-never-opened is the ordinary case — a camera switched off before anyone watched
+  // it — and an unknown URL should not throw either.
+  const { cam, egress, url } = await serve('fmp4');
+  egress.stopFeed(url, 'the camera was switched off');
+  egress.stopFeed(`${url.slice(0, url.lastIndexOf('/'))}/nonexistent`, 'nothing here');
+  assert.equal(cam.stops, 0);
+  assert.equal(cam.opens, 0);
+  egress.close();
+});
+
+test('a camera refused while off can be opened once it is switched back on', async () => {
+  // The thunk refuses while the camera is off. That rejection must not be cached: a viewer arriving
+  // after it is switched on again has to reach the camera, which is the same trap the station-refusal
+  // path already documents.
+  let off = true;
+  const cam = camera();
+  const egress = new LiveEgress('fmp4', () => {});
+  const url = await egress.publish(async () => {
+    if (off) throw new Error('this camera is switched off');
+    return cam.open();
+  });
+
+  await pull(url, 1).catch(() => undefined);
+  await new Promise((r) => setTimeout(r, 40));
+  assert.equal(cam.opens, 0, 'an off camera is never opened');
+
+  off = false;
+  void pull(url, 10_000);
+  await new Promise((r) => setTimeout(r, 60));
+  assert.equal(cam.opens, 1, 'switched on again, the next viewer reaches it');
+
+  egress.close();
+});

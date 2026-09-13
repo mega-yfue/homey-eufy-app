@@ -333,9 +333,17 @@ export class EufyCameraDevice extends EufyDeviceBase {
     const before = this.getCapabilityValue(id);
     await super.publish(id, binding, raw);
     if (id !== 'onoff' || before === false || this.getCapabilityValue('onoff') !== false) return;
-    if (!this.publication) return;
-    this.log('the camera was switched off; withdrawing its RTSP publication');
-    await this.publication.release().catch((err: unknown) => this.error('could not withdraw on switch-off', err));
+    if (this.publication) {
+      this.log('the camera was switched off; withdrawing its RTSP publication');
+      await this.publication.release().catch((err: unknown) => this.error('could not withdraw on switch-off', err));
+    }
+    // The local path's equivalent. Refusing to OPEN it covers the viewer who arrives while the camera
+    // is off; this covers the one already watching, whose P2P pull would otherwise run until they
+    // closed the tile. Both halves, or the guard only holds for whoever was not already looking.
+    if (this.localUrl) {
+      const egress = (this.homey.app as unknown as { liveEgress?: LiveEgress }).liveEgress;
+      egress?.stopFeed(this.localUrl, 'the camera was switched off');
+    }
   }
 
   /**
@@ -371,6 +379,9 @@ export class EufyCameraDevice extends EufyDeviceBase {
 
   /** This camera's RTSP publication, while one is registered. See lib/rtsp-video.ts. */
   private publication?: RtspPublication;
+
+  /** The loopback URL this camera is relayed on, while the local path is registered. */
+  private localUrl?: string;
 
   /** The registered handle, kept so a path being replaced can be freed. */
   private video?: VideoHandle;
@@ -606,6 +617,7 @@ export class EufyCameraDevice extends EufyDeviceBase {
       await this.registerVideo(video);
       this.video = video;
       this.videoPath = 'local';
+      this.localUrl = url;
       this.log(`live video registered on a local URL (${url.replace(/[^/]+$/, '…')}); the P2P pull opens when a viewer does`);
       return true;
     } catch (err) {

@@ -476,6 +476,21 @@ export class LiveEgress {
     return `${base}/${path}`;
   }
 
+  /**
+   * Close the pull behind ONE published URL, dropping whoever is watching it.
+   *
+   * `close()` ends everything and `yieldStation` ends a rival, but a camera can also stop deserving its
+   * own pull: switched off while someone is watching, it is opened, encoding, and showing a picture the
+   * person just said to stop. The URL is the only handle a caller holds, so it is what this takes.
+   *
+   * Silent when nothing is serving that URL — a feed that is registered but never opened, or already
+   * stopped, is the ordinary case and not worth a line.
+   */
+  stopFeed(url: string, why: string): void {
+    const feed = this.feeds.get(url.slice(url.lastIndexOf('/') + 1));
+    if (feed?.running) feed.stop(why);
+  }
+
   /** Stop serving, and close every pull. */
   close(): void {
     for (const feed of this.feeds.values()) feed.stop("the app is closing");
