@@ -38,7 +38,6 @@ import {
   type OfferedAction,
 } from './flow.js';
 import { fetchRegions, normaliseCountry } from './region.js';
-import { iconFor } from './device-icon.js';
 import { stageModelIcon } from './model-icon.js';
 import { pairedSerials } from './paired.js';
 import type { LegacyAppStatus } from './legacy-apps.js';
@@ -120,12 +119,12 @@ export class EufyDriverBase extends Homey.Driver {
     };
 
     for (const action of offeredActions(tile)) {
-      // A raw-value card (light effects) whose value comes from an autocomplete needs the live list
-      // wired to its argument, so the user picks an effect by name rather than typing a catalog id.
+      // A raw-value card (a light effect, a cleaning scene) whose value comes from an autocomplete needs
+      // the live list wired to its argument, so the user picks by name rather than typing an opaque id.
       if (action.autocomplete && action.rawArg) this.bindAutocomplete(action.id, action.rawArg, action.autocomplete);
       bind(action.id, (device, values) =>
-        // An effect action (light effects) passes its one unpublished value straight to the SDK method;
-        // a stepped action (pan/tilt) repeats its one-step method by the card's `steps` count.
+        // A catalog action (a light effect, a cleaning scene) passes its one unpublished value straight to
+        // the SDK method; a stepped action (pan/tilt) repeats its one-step method by the `steps` count.
         action.rawArg
           ? device.runRawArg(action.capability, action.method, rawArgValue(action, values))
           : device.runAction(action.capability, action.method, values, action.repeat ? Number(values[action.repeat]) : 1),
@@ -200,12 +199,20 @@ export class EufyDriverBase extends Homey.Driver {
    * compose file — logged, not thrown, so one bad card cannot stop the tile's other devices starting.
    */
   private bindAutocomplete(cardId: string, argName: string, source: AutocompleteSource): void {
-    if (source !== 'lightEffects') return;
     try {
       this.homey.flow
         .getActionCard(cardId)
-        .registerArgumentAutocompleteListener(argName, async (query: string) =>
-          this.eufyApp.lightEffectChoices(String(query ?? '')),
+        .registerArgumentAutocompleteListener(
+          argName,
+          // Two catalogs, two scopes. The light gallery is per ACCOUNT, so the app holds it and the
+          // card's device is irrelevant; a robot's cleaning scenes are its OWN, read off the device the
+          // card is pointed at. Homey hands that device in with the args, which is the only reason a
+          // per-device catalog can be offered at all. A card with no device yet (or a device that has
+          // not reported) offers nothing rather than failing the listener.
+          async (query: string, args: { device?: EufyDeviceBase }) =>
+            source === 'lightEffects'
+              ? this.eufyApp.lightEffectChoices(String(query ?? ''))
+              : ((await args?.device?.sceneChoices(String(query ?? ''))) ?? []),
         );
     } catch (err) {
       this.error(`no flow card "${cardId}" for autocomplete — run \`npm run gen:flow\``, err);
@@ -395,12 +402,17 @@ export class EufyDriverBase extends Homey.Driver {
         const dev = await eufy.getDevice(sn);
         const manifest = dev.describe();
         if (!this.accepts(manifest, dev)) continue;
-        const tile = this.id as Tile;
-        // Three tiers, most specific first: the model's own artwork, then the capability glyph, then
-        // NOTHING — an entry with no `icon` is the way to ask Homey for the driver's own `icon.svg`,
-        // so the last tier is an omitted field rather than a path. It is also the common case (every
-        // device whose shape matches its tile's), so it is not logged.
-        const icon = stageModelIcon(manifest.model) ?? iconFor(tile, dev);
+        // TWO tiers: a drawing of this actual model, or nothing — and an entry with no `icon` is how
+        // Homey is asked for the driver's own `icon.svg`, so the second tier is an omitted field
+        // rather than a path.
+        //
+        // There used to be a capability-derived tier between them, and it was wrong in the way a
+        // plausible guess is wrong: it read a unit's capabilities and picked a glyph for the shape they
+        // suggested, so a T8113 — which has its own artwork — could be drawn as a spotlight because it
+        // reports `light`. A picture that is nearly right about a device is worse than the driver's
+        // own, which is honestly generic; and where this app does know the model, the model's drawing
+        // is already the better answer. So the middle tier is gone rather than corrected.
+        const icon = stageModelIcon(manifest.model);
         out.push({
           name: manifest.name,
           data: { sn },

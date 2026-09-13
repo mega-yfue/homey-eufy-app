@@ -48,3 +48,60 @@ test('a capability sync stands aside while a reconcile is installing', () => {
   const sync = base.slice(base.indexOf('private async syncCapabilities('));
   assert.ok(sync.slice(0, 600).includes('this.reconciler.busy'), 'syncCapabilities runs during a reconcile');
 });
+
+test('a value is never published to a capability the device does not have', () => {
+  // The log this exists to stop: six cameras coming up produced pages of `Invalid Capability`, one per
+  // reading, for capabilities that were installed correctly a moment later. `this.bindings` is written
+  // from the manifest BEFORE the matching `addCapability` calls land — they are a round trip each — so
+  // any refresh arriving in that window walks bindings whose capability Homey does not have yet, and
+  // `setCapabilityValue` rejects. Nothing was wrong; the log said otherwise on every line.
+  const base = readFileSync('lib/device-base.ts', 'utf8');
+  const publish = base.slice(base.indexOf('async publish(id: string'));
+  // Comments stripped before indexing: the guard's own comment names `setCapabilityValue`, so an
+  // ordering check over the raw text would compare against prose rather than against code.
+  const code = publish
+    .slice(0, 2000)
+    .split('\n')
+    .filter((line) => !line.trim().startsWith('//'))
+    .join('\n');
+  assert.ok(code.includes('if (!this.hasCapability(id)) return;'), 'publish writes to capabilities blind');
+  // Before the write, and before `rejected` is touched: marking the id here would silence the log for a
+  // genuine type mismatch on the same capability for the life of the process.
+  assert.ok(
+    code.indexOf('if (!this.hasCapability(id)) return;') < code.indexOf('setCapabilityValue'),
+    'the guard runs after the write it is meant to prevent',
+  );
+});
+
+test('nothing but connect() may publish a device that is still coming up', () => {
+  // Holding a device unavailable is pointless if anything else can make it available again. `app.ts`
+  // refreshes every device on a timer and the SDK pushes state and availability events throughout
+  // startup; each of those reaches `updateAvailability`, which calls `setAvailable()` as soon as the
+  // device looks reachable. So the `setUnavailable` that `onInit` opens with was being undone seconds
+  // into a capability set that was still arriving, and the remaining rows landed on a tile the user
+  // could already touch — which is the thing the settle wait exists to prevent.
+  const base = readFileSync('lib/device-base.ts', 'utf8');
+  for (const [method, label] of [
+    ['async refresh(): Promise<void> {', 'refresh'],
+    ['async updateAvailability(): Promise<void> {', 'updateAvailability'],
+  ] as const) {
+    const at = base.indexOf(method);
+    assert.ok(at > 0, `${label} is not declared as expected`);
+    assert.ok(
+      base.slice(at, at + 400).includes('if (this.preparing) return;'),
+      `${label} runs while the device is still coming up`,
+    );
+  }
+  // `connect` reaches the values through the ungated path, or the gate would stop it doing its own job.
+  const connect = base.slice(base.indexOf('async connect(): Promise<void> {'));
+  const body = connect.slice(0, connect.indexOf('\n  }\n'));
+  assert.ok(body.includes('await this.pull();'), 'connect refreshes through the gated path');
+  assert.ok(!body.includes('await this.refresh();'), 'connect refreshes through the gated path');
+  // The gate comes down before the announcement, and every exit lowers it — a device left gated
+  // forever is one the refresh loop can never carry again.
+  assert.ok(
+    body.indexOf('this.preparing = false;') < body.indexOf('await this.setAvailable()'),
+    'the device is announced available while still marked as coming up',
+  );
+  assert.equal(body.split('this.preparing = false;').length - 1, 3, 'not every exit from connect lowers the gate');
+});

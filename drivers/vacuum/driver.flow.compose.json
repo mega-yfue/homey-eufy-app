@@ -2137,6 +2137,24 @@
       }
     },
     {
+      "id": "eufy_vacuum_start_scene",
+      "title": {
+        "en": "Run a cleaning scene"
+      },
+      "titleFormatted": {
+        "en": "Run cleaning scene [[scene]]"
+      },
+      "args": [
+        {
+          "name": "scene",
+          "type": "autocomplete",
+          "title": {
+            "en": "Scene"
+          }
+        }
+      ]
+    },
+    {
       "id": "eufy_vacuum_suction_boostiq_set",
       "title": {
         "en": "Turn Boost IQ on or off"

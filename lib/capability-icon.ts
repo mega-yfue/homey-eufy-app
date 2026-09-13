@@ -11,13 +11,13 @@
  * `fill="currentColor"` exactly as this app's own driver glyphs do, so Homey themes them for free.
  *
  * The mapping is RULES over the capability id, not a per-id table, for the same reason
- * `lib/device-icon.ts` derives a device's glyph from its capabilities: an SDK release that adds a
+ * A device's own glyph is its model's drawing or its driver's: an SDK release that adds a
  * property must produce a sensible icon without an edit here. A rule matches the id — `eufy_`, the
  * SDK capability, the member — and the first match wins, so the ordering below is the decision
  * wherever an id satisfies two.
  */
 
-/** A rule: the glyph for an id this pattern claims. First match wins, like the device-icon table. */
+/** A rule: the glyph for an id this pattern claims. First match wins, like the routing table. */
 interface IconRule {
   icon: string;
   when: RegExp;
@@ -236,7 +236,7 @@ export function capabilityIconFor(id: string): string {
  * Every glyph this module can name, so exactly those are vendored and none is shipped unreachable.
  *
  * Derived from the tables rather than listed as a third one that could disagree with them — the same
- * reason `variantsFor` exists in `lib/device-icon.ts`. A capability naming a file that is not there
+ * reason this list is derived from the rules rather than written out twice. A capability naming a file that is not there
  * is a row with a broken icon, and `homey app validate` fails the build on it.
  */
 export const ICON_NAMES: readonly string[] = [

@@ -4,10 +4,17 @@
 three of them. Nothing in this repo changes until the SDK publishes a verb — and the app-side half of
 the same comparison is already done and shipped, which is what makes the remainder legible.
 
-**Status: closed as an app question, open as an SDK one.** The comparison was run against
-`martijnpoppen/com.eufylife.home` after a report that this app was "missing flow cards" for vacuums.
-Two of the three gaps it found were this app's and are fixed; the third is not a gap in one feature
-but the same missing shape three times over.
+**Status: two of the three verbs now exist, and the app uses one of them.** The comparison was run
+against `martijnpoppen/com.eufylife.home` after a report that this app was "missing flow cards" for
+vacuums. Two of the three gaps it found were this app's and are fixed; the third was not a gap in one
+feature but the same missing shape three times over, and
+[eufy-sdk#164](https://github.com/mega-yfue/eufy-sdk/pull/164) closed two of those three.
+
+**What the app ships off the back of it:** a *Run a cleaning scene* action whose argument is an
+autocomplete of the robot's OWN scene names, read off its last scene report. So where the Clean app
+fires ids 1–10 at a robot that may hold none of them, this one offers the names their owner typed and
+nothing else — a robot with no scenes offers an empty picker rather than a card that fails when it
+runs. Room and zone cleans are callable in the SDK but not offered here yet: see *What is left* below.
 
 ## What the Clean app actually offers
 
@@ -23,9 +30,11 @@ comes from the standard Homey capabilities its drivers declare statically.
 
 ## The three verbs
 
-Each is a frame the SDK can already BUILD and a consumer cannot reach. They are `@internal`, absent
-from the barrel, and no capability member exposes one — so `dev.vacuumClean()` has no way to send any
-of them.
+Written when each was a frame the SDK could BUILD and a consumer could not reach: `@internal`, absent
+from the barrel, no capability member exposing one, so `dev.vacuumClean()` had no way to send any of
+them. Two have since been published as members (`startScene`, `cleanRooms`/`cleanZones`); the
+paragraphs below are kept because the reasoning about where each argument comes from is what made that
+possible, and because the third is unchanged.
 
 - **`encodeSceneClean(sceneId)`** — runs a saved scene. The read half is already published and is
   better than the Clean app's: `scenes()` decodes the real `SceneResponse` off DP 180, so this app
@@ -70,12 +79,21 @@ than the fixes: `every capability a tile installs can be asked about in a Flow` 
 walks the same two passes both generators walk and fails on anything with no card. A bare string with
 no domain is the one exemption and the spec pins the six ids rather than describing the rule.
 
-## Reopening this
+## What is left
 
-Any one of the three verbs is independently useful and needs nothing from the other two. In order of
-what the app could do with it the day it lands:
+1. ~~`startScene(id)` — a Flow action with an autocomplete of real scene names, built like the light
+   effect picker.~~ **Done.** `vacuum_clean.startScene` in `ACTION_TITLES`, filled from `scenes()`
+   through `lib/scenes.ts`. Withdrawn from the mower tile, which shares the clean-line module but has
+   no floor map and so never reports a scene — the card would have opened on an empty picker.
+2. `cleanRooms(mapId, rooms)` — **callable in the SDK, not offered here.** The verb exists and the map
+   id is on DP 180, but a Flow card needs TWO autocompletes (a map, then rooms within it) and the SDK
+   publishes no room list: a scene names the map its rooms belong to and not the rooms themselves. So
+   the argument a person would pick from does not exist yet, which is a different gap from the one this
+   document opened with. The same holds for `cleanZones`, whose argument is a rectangle no picker can
+   offer at all.
+3. Clean-parameter writes — unchanged, and still the one that needs the wire captured first.
 
-1. `startScene(id)` — a Flow action with an autocomplete of real scene names, built like the light
-   effect picker. The read side is already published.
-2. `cleanRooms(mapId, rooms)` — the roadmap's Phase 4 exit line, with the map id already on DP 180.
-3. Clean-parameter writes — three pickers, and the only one that also needs the wire captured first.
+All three verbs have been run against a live robot, so what holds the other two back is not evidence —
+it is that a Flow card needs something for a person to PICK, and only the scene list exists. That is the
+distinction this document was written to name, arriving from the other side: the SDK can send a room
+clean perfectly well, and the app still has nothing to offer in the argument.

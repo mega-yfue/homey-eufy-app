@@ -316,6 +316,40 @@ function flowArgFor(key: string, arg: ArgSpec): FlowArg {
 const NUMERIC_KINDS = new Set(['percent', 'celsius', 'dbm', 'seconds', 'hours', 'megabytes', 'degrees', 'scalar']);
 
 /**
+ * A card whose ONE argument names an entry in a list that exists only at runtime.
+ *
+ * Two of these now, and they are the same shape for the same reason: the SDK's method takes an id, the
+ * ids come from somewhere no manifest can describe at build time, and a person should be choosing by
+ * name rather than typing a number. What differs is only WHERE the list comes from, which is what
+ * {@link source} names — so a third one is a line in this file rather than another code path.
+ */
+export interface CatalogPick {
+  /** The Flow argument's name — what `titleFormatted` places, and what the offered action's `rawArg` is. */
+  arg: string;
+  /** Its label in the Flow editor. */
+  title: string;
+  /** The catalog it is filled from. */
+  source: AutocompleteSource;
+}
+
+/**
+ * The gallery of light effects, fetched from eufy per ACCOUNT.
+ *
+ * One list for the whole app, so the driver fills it from `EufyApp.lightEffectChoices` without caring
+ * which light the card is pointed at.
+ */
+const LIGHT_EFFECT_PICK: CatalogPick = { arg: 'effect', title: 'Effect', source: 'lightEffects' };
+
+/**
+ * The cleaning scenes a robot has saved, read off the DEVICE.
+ *
+ * Unlike the light gallery this is per device — the robot reports its own scene list, with its own
+ * names and ids, so the list has to be asked of the device the card is pointed at. That is why the
+ * driver's autocomplete listener takes the card's `device` rather than going to the app.
+ */
+const VACUUM_SCENE_PICK: CatalogPick = { arg: 'scene', title: 'Scene', source: 'vacuumScenes' };
+
+/**
  * The SDK methods this app offers as Flow cards of its own, and what each is called.
  *
  * Keyed `<capability>.<method>`, and it is a GATE, not a fallback: an SDK method with no line here
@@ -355,7 +389,17 @@ export const ACTION_TITLES: Readonly<Record<string, ActionCopy>> = {
   'smart_light.setEffect': {
     title: 'Play a light effect',
     titleFormatted: 'Play light effect [[effect]]',
-    effect: true,
+    pick: LIGHT_EFFECT_PICK,
+  },
+  // Run one of the robot's own saved cleaning scenes. Same shape as the light effect above and for the
+  // same reason — the SDK takes a bare `sceneId` and publishes no argument for it — but the list is the
+  // ROBOT's, read off its last scene report, so the card offers the names the user gave their scenes in
+  // the eufy app. `scenes()` is what makes this better than sending 1..10 blind: a robot that holds no
+  // scene offers nothing to pick rather than accepting an id it will refuse.
+  'vacuum_clean.startScene': {
+    title: 'Run a cleaning scene',
+    titleFormatted: 'Run cleaning scene [[scene]]',
+    pick: VACUUM_SCENE_PICK,
   },
 };
 
@@ -370,52 +414,69 @@ export interface ActionCopy {
    */
   stepped?: boolean;
   /**
-   * An effect action: the SDK method takes one numeric id it does not publish an argument for. Adds the
-   * synthetic `effect` number field the `titleFormatted` places, and marks the offered action with
-   * `rawArg: 'effect'` so the runtime passes the value straight to the method. See {@link EFFECT_ARG}.
+   * A CATALOG action: the SDK method takes one id it does not publish an argument for, naming an entry
+   * in a list that only exists at runtime. Adds the autocomplete the `titleFormatted` places and marks
+   * the offered action with `rawArg`, so the runtime passes the chosen id straight to the method.
+   * See {@link CatalogPick}.
    */
-  effect?: boolean;
+  pick?: CatalogPick;
 }
 
 /** The repeat-count argument a {@link ACTION_TITLES} entry marked `stepped` carries. */
 const STEPS_ARG: FlowArg = { name: 'steps', type: 'number', title: { en: 'How many steps' }, min: 1, max: 10, step: 1 };
 
 /**
- * The gallery-effect argument a {@link ACTION_TITLES} entry marked `effect` carries.
+ * The argument a {@link CatalogPick} renders as.
  *
- * An AUTOCOMPLETE, not a number: the effect catalog exists only at runtime (fetched from eufy per
- * account), so there is no static domain to bake into the card — but the app CAN offer the live list
- * by name. The driver registers the autocomplete listener that queries the SDK's `listLightEffects`
- * (see {@link OfferedAction.autocomplete}); the run listener receives the chosen entry as an object and
- * takes its `id` (the catalog `lightId`). The user picks "Presidents Day", never a bare number.
+ * An AUTOCOMPLETE, not a number: a runtime catalog has no static domain to bake into the card, but the
+ * app CAN offer the live list by name. The driver registers the autocomplete listener (see
+ * {@link OfferedAction.autocomplete}); the run listener receives the chosen entry as an object and
+ * takes its `id`. The user picks "Presidents Day" or "After dinner", never a bare number.
  */
-const EFFECT_ARG: FlowArg = { name: 'effect', type: 'autocomplete', title: { en: 'Effect' } };
+function pickArg(pick: CatalogPick): FlowArg {
+  return { name: pick.arg, type: 'autocomplete', title: { en: pick.title } };
+}
 
 /** The name of the repeat argument, so the generator, the runtime and a test agree on it. */
 export const REPEAT_ARG = STEPS_ARG.name;
 
-/** The name of the raw-value effect argument, so the generator, the runtime and a test agree on it. */
-export const EFFECT_ARG_NAME = EFFECT_ARG.name;
+/** The name of the light-effect argument, so the generator, the runtime and a test agree on it. */
+export const EFFECT_ARG_NAME = LIGHT_EFFECT_PICK.arg;
+
+/** The name of the cleaning-scene argument, so the generator, the runtime and a test agree on it. */
+export const SCENE_ARG_NAME = VACUUM_SCENE_PICK.arg;
 
 /** The catalog an autocomplete argument is filled from — see {@link OfferedAction.autocomplete}. */
-export type AutocompleteSource = 'lightEffects';
+export type AutocompleteSource = 'lightEffects' | 'vacuumScenes';
 
 /**
- * Copy for a tile that shares a capability but not its vocabulary.
+ * Per-tile overrides for a capability two tiles share but do not read the same way.
  *
- * A mower runs the same `vacuum_clean` module as a robot vacuum — the SDK models one clean line — but
- * "Resume cleaning" is not what a person calls sending a mower back out.
+ * A mower runs the same `vacuum_clean` module as a robot vacuum — the SDK models one clean line — so
+ * both tiles are offered every verb in it, and some of those need different words or none at all.
+ *
+ * `null` means WITHDRAWN: the tile does not offer this action. Reserved for a verb that cannot do
+ * anything on this tile's hardware, not for one that merely reads oddly — a card whose argument can
+ * never be filled in is worse than one with a clumsy name, because it sits in the Flow picker
+ * promising something that will not happen.
  */
-const TILE_ACTION_TITLES: Readonly<Record<string, Readonly<Record<string, ActionCopy>>>> = {
+const TILE_ACTION_TITLES: Readonly<Record<string, Readonly<Record<string, ActionCopy | null>>>> = {
   mower: {
     'vacuum_clean.resumeCleaning': { title: 'Resume mowing' },
+    // A scene is a set of ROOMS on a saved floor map, which a lawn mower has no notion of: the SDK
+    // gates `scenes()` on the robot's scene data point, and a mower never reports it. So the picker
+    // would open empty and the card could never be completed. Withdrawn rather than renamed.
+    'vacuum_clean.startScene': null,
   },
 };
 
-/** The copy for one action on one tile, or `undefined` for an action this app does not offer. */
+/** The copy for one action on one tile, or `undefined` for an action this app does not offer there. */
 export function actionTitleFor(tile: string, capability: string, method: string): ActionCopy | undefined {
   const key = `${capability}.${method}`;
-  return TILE_ACTION_TITLES[tile]?.[key] ?? ACTION_TITLES[key];
+  const override = TILE_ACTION_TITLES[tile];
+  // `??` would not do: a withdrawn action is stored as an explicit null and has to beat the base table.
+  if (override && key in override) return override[key] ?? undefined;
+  return ACTION_TITLES[key];
 }
 
 /**
@@ -459,12 +520,12 @@ export function offeredActions(tile: Tile): OfferedAction[] {
         id,
         title: copy.title,
         ...(copy.titleFormatted ? { titleFormatted: copy.titleFormatted } : {}),
-        // A stepped action appends the repeat-count argument the SDK method itself does not take; an
-        // effect action supplies the whole (single) argument the SDK does not publish one for, as an
-        // autocomplete filled from the live eufy catalog.
-        args: copy.effect ? [EFFECT_ARG] : copy.stepped ? [...methodArgs, STEPS_ARG] : methodArgs,
+        // A stepped action appends the repeat-count argument the SDK method itself does not take; a
+        // catalog action supplies the whole (single) argument the SDK does not publish one for, as an
+        // autocomplete filled from a live list.
+        args: copy.pick ? [pickArg(copy.pick)] : copy.stepped ? [...methodArgs, STEPS_ARG] : methodArgs,
         ...(copy.stepped ? { repeat: REPEAT_ARG } : {}),
-        ...(copy.effect ? { rawArg: EFFECT_ARG_NAME, autocomplete: 'lightEffects' as const } : {}),
+        ...(copy.pick ? { rawArg: copy.pick.arg, autocomplete: copy.pick.source } : {}),
       });
     }
   }

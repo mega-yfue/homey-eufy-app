@@ -85,9 +85,8 @@ const RULES: readonly { tile: Tile; when: (m: RoutableManifest, dev: CapabilityP
 /**
  * Capability test that tolerates a bare manifest (no live `Device` to ask).
  *
- * Exported because `lib/device-icon.ts` asks the same question of the same shapes — a pairing entry
- * decides its tile and its glyph from one probe, and two spellings of "does this unit report x"
- * would be two things to keep in step.
+ * Exported because a pairing entry decides its tile from the same probe the tile table is read with,
+ * and two spellings of "does this unit report x" would be two things to keep in step.
  */
 export function hasCapability(dev: CapabilityProbe | undefined, capability: Capability): boolean {
   if (dev && typeof dev.has === 'function') return dev.has(capability);

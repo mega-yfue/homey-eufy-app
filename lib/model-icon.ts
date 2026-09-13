@@ -10,8 +10,9 @@
  *
  * `/userdata` is already this app's scratch space — `lib/ffmpeg.ts` caches a binary there — so the
  * directory is known writable on a Homey Pro. Every path here answers `null` rather than throwing
- * when it is not: a host that will not take the copy falls back to the tile's own glyph
- * (`lib/device-icon.ts`), which is a device drawn generically, not a pairing that fails.
+ * when it is not: a host that will not take the copy leaves the pairing entry with no icon at all,
+ * which draws the device with its DRIVER's own `icon.svg` — generic, but honest, and not a pairing
+ * that fails. That is also the answer for any model this app has no drawing of.
  *
  * The artwork is line art at arbitrary viewBoxes rather than glyphs on the 64 grid, because Homey
  * renders a device icon as a single-colour mask: what survives is the outline. One measured

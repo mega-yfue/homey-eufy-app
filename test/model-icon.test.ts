@@ -134,3 +134,30 @@ test('only a serial-shaped identifier is matched by its prefix', () => {
   assert.equal(hasModelIcon('T8113-XL'), false, 'punctuation means a model code, not a serial');
   assert.equal(hasModelIcon('T'), false);
 });
+
+test('a device icon is its own model or its driver, with nothing invented in between', () => {
+  // The tier that used to sit between them read a unit's CAPABILITIES and picked a glyph for the shape
+  // they suggested. T8113 is why it is gone: it has artwork of its own, it reports `light`, and it was
+  // being drawn as a generic spotlight. A picture that is nearly right about a device is worse than the
+  // driver's own, which is honestly generic.
+  assert.ok(hasModelIcon('T8113'), 'T8113 should be drawn as itself');
+  // No per-tile glyph folders. A driver ships `assets/icon.svg` and nothing else to choose between, so
+  // an unknown model can only fall through to it.
+  for (const driver of readdirSync('drivers')) {
+    const glyphs = join('drivers', driver, 'assets', 'icons');
+    assert.ok(!existsSync(glyphs), `${glyphs} is back; a device's fallback is its driver's own icon`);
+    assert.ok(existsSync(join('drivers', driver, 'assets', 'icon.svg')), `${driver} has no icon.svg to fall back to`);
+  }
+});
+
+test('an unknown model stages nothing, so its entry carries no icon', () => {
+  // The second tier is an OMITTED field, not a path: `stageModelIcon` answering null is what makes
+  // Homey draw the driver's icon. A path to a missing file would be a device with no icon at all.
+  const dir = into();
+  try {
+    assert.equal(stageModelIcon('T0000', dir), null);
+    assert.equal(stageModelIcon(undefined, dir), null);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
