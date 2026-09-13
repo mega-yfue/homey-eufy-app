@@ -12,7 +12,7 @@
  * yet described is one nobody is waiting for, and an auto-generated name on a button that commands
  * real hardware is worse than no button.
  */
-import { CAPABILITY_MODULES, UNQUALIFIED_MODES } from '@mega-yfue/eufy-sdk';
+import { CAPABILITY_MODULES } from '@mega-yfue/eufy-sdk';
 import { TILE_CAPABILITIES, type Tile } from './routing.js';
 import {
   borrowedProperties,
@@ -244,29 +244,6 @@ export interface OfferedAction {
    * run listener as an object whose `id` is the value the method takes.
    */
   autocomplete?: AutocompleteSource;
-  /**
-   * The semantic event that is this action's EVIDENCE, for a card whose whole point is the answer.
-   *
-   * Set only where the SDK method's own return says nothing useful. A command dispatch resolves when
-   * the frame is on the wire, which for a control is the right place to stop — but a card that exists
-   * to find out whether the device ACCEPTED something has to wait for the event that proves it, and
-   * fail when it does not come. See {@link EufyDeviceBase.runConfirmed}.
-   */
-  confirm?: ConfirmedBy;
-}
-
-/**
- * The event that confirms one action, and how long it is given to arrive.
- *
- * The window belongs here rather than in the device, because it is the SDK's convergence budget for
- * this particular command plus the trip to the wire — a different action confirmed by a different event
- * would get a different one.
- */
-export interface ConfirmedBy {
-  /** The SDK semantic event name (`armingModeChanged`). */
-  event: string;
-  /** How long after the command is acknowledged the event may still arrive. */
-  withinMs: number;
 }
 
 /** One Homey Flow-card argument, as it is written into `driver.flow.compose.json`. */
@@ -375,63 +352,6 @@ const LIGHT_EFFECT_PICK: CatalogPick = { arg: 'effect', title: 'Effect', source:
 const VACUUM_SCENE_PICK: CatalogPick = { arg: 'scene', title: 'Scene', source: 'vacuumScenes' };
 
 /**
- * A card whose ONE argument is a fixed set of wire values the SDK publishes no argument for.
- *
- * The mirror image of a {@link CatalogPick}: there the list only exists at runtime, here it is known at
- * build time and the SDK still states nothing — because stating it would put the method on every
- * consumer's auto-generated surface, and this is a method whose wire is deliberately unconfirmed. So the
- * domain is fetched from the SDK constant that names it and rendered as a dropdown, and the chosen value
- * goes straight to the method the same way a catalog id does.
- */
-export interface WireDomain {
-  /** The Flow argument's name — what `titleFormatted` places, and what the offered action's `rawArg` is. */
-  arg: string;
-  /** Its label in the Flow editor. */
-  title: string;
-  /** The options, `{ id, label }` per value. Built from the SDK, never listed here. */
-  values: readonly { id: string; label: string }[];
-}
-
-/**
- * The guard modes this app can ask a HomeBase about but not tell it to enter.
- *
- * `UNQUALIFIED_MODES` is the SDK's own complement of the four it will SET — the five the eufy app names
- * with no captured write behind them — and the labels are the nine-mode read domain the `Arming Mode`
- * picker already shows, so a row reads `schedule` rather than `2`. Both come off the same SDK
- * declaration the setter's four come off, which is what keeps this from becoming a third list of modes.
- */
-const GUARD_MODE_QUALIFY: WireDomain = {
-  arg: 'mode',
-  title: 'Guard mode',
-  values: unqualifiedModeRows(),
-};
-/**
- * How long the qualification card waits for `armingModeChanged` after the frame is acknowledged.
- *
- * The SDK gives a mode write 20s to converge, and this has to outlast that or a mode that DID work would
- * be reported dead. It also has to leave the whole card inside the window Homey gives a Flow action, so
- * the margin over the SDK's budget is small and deliberate: long enough that a converging mode is never
- * cut off, short enough that a silent one answers while someone is still watching the Flow editor.
- */
-const GUARD_MODE_CONFIRM_MS = 22_000;
-
-/**
- * The five unqualified modes as labelled dropdown rows.
- *
- * An INTERSECTION, the same shape {@link narrowedDomain} uses for a narrowed setter and for the same
- * reason: the ids come from the SDK's `UNQUALIFIED_MODES` and the labels from the `armingMode` read's
- * own nine-mode domain, so a mode either side stops naming drops out rather than appearing unlabelled.
- * Promoting one of the five into `ArmingMode` therefore removes it from this card in the same SDK bump
- * that adds it to the setter's — which is the whole reason neither list is written out here.
- */
-function unqualifiedModeRows(): { id: string; label: string }[] {
-  const spec = (CAPABILITY_MODULES as Readonly<Record<string, { properties?: readonly PropertySchema[] }>>)
-    .arming?.properties?.find((p) => p.name === 'armingMode');
-  const wanted = new Set(UNQUALIFIED_MODES.map(String));
-  return (spec ? domainOf('arming', spec) ?? [] : []).filter((v) => wanted.has(v.id));
-}
-
-/**
  * The SDK methods this app offers as Flow cards of its own, and what each is called.
  *
  * Keyed `<capability>.<method>`, and it is a GATE, not a fallback: an SDK method with no line here
@@ -483,23 +403,7 @@ export const ACTION_TITLES: Readonly<Record<string, ActionCopy>> = {
     titleFormatted: 'Run cleaning scene [[scene]]',
     pick: VACUUM_SCENE_PICK,
   },
-  // Send a guard mode the SDK will not SET, and report whether the HomeBase took it. The one card here
-  // that is an INSTRUMENT rather than a control: the eufy app names nine modes, `Set Arming Mode` offers
-  // the four whose write is captured, and these five are the rest — named by the vendor with no capture
-  // behind them, so the SDK refuses them from `setMode` and exposes `qualifyMode` to find out. Which
-  // makes it the one action whose value is the ANSWER, not the effect: `confirmedBy` holds the card open
-  // until `armingModeChanged` lands (the SDK emits it only once the readback converged on the mode that
-  // was asked for) and fails it when nothing does. So a `Test` in the Flow editor is the experiment —
-  // green means the mode works on this hub and belongs in the setter's domain, red means no evidence.
-  // Remove this line once the five are settled either way; it is not a control anyone should keep.
-  'arming.qualifyMode': {
-    title: 'Qualify a guard mode (diagnostic)',
-    titleFormatted: 'Qualify guard mode [[mode]] — succeeds only if the HomeBase confirms it',
-    domain: GUARD_MODE_QUALIFY,
-    confirmedBy: { event: 'armingModeChanged', withinMs: GUARD_MODE_CONFIRM_MS },
-  },
 };
-
 
 /** What a card says: its name in the picker, and its sentence form once an argument is filled in. */
 export interface ActionCopy {
@@ -518,17 +422,6 @@ export interface ActionCopy {
    * See {@link CatalogPick}.
    */
   pick?: CatalogPick;
-  /**
-   * A WIRE-DOMAIN action: the SDK method takes one value from a set the SDK names but publishes no
-   * argument for. Adds the dropdown the `titleFormatted` places and marks the offered action with
-   * `rawArg`, so the runtime passes the chosen value straight to the method. See {@link WireDomain}.
-   */
-  domain?: WireDomain;
-  /**
-   * This action's evidence is an EVENT, not its own return. Carried onto the offered action as
-   * {@link OfferedAction.confirm}, which is what makes the card wait for it and fail without it.
-   */
-  confirmedBy?: ConfirmedBy;
 }
 
 /** The repeat-count argument a {@link ACTION_TITLES} entry marked `stepped` carries. */
@@ -546,21 +439,6 @@ function pickArg(pick: CatalogPick): FlowArg {
   return { name: pick.arg, type: 'autocomplete', title: { en: pick.title } };
 }
 
-/**
- * The argument a {@link WireDomain} renders as: a plain dropdown of its rows.
- *
- * The same control `valueArg` builds for a named domain, which is the point — a wire value the SDK does
- * not publish an argument for should still be picked by the name the vendor gives it.
- */
-function domainArg(domain: WireDomain): FlowArg {
-  return {
-    name: domain.arg,
-    type: 'dropdown',
-    title: { en: domain.title },
-    values: domain.values.map((v) => ({ id: v.id, label: { en: v.label } })),
-  };
-}
-
 /** The name of the repeat argument, so the generator, the runtime and a test agree on it. */
 export const REPEAT_ARG = STEPS_ARG.name;
 
@@ -569,12 +447,6 @@ export const EFFECT_ARG_NAME = LIGHT_EFFECT_PICK.arg;
 
 /** The name of the cleaning-scene argument, so the generator, the runtime and a test agree on it. */
 export const SCENE_ARG_NAME = VACUUM_SCENE_PICK.arg;
-
-/** The name of the guard-mode qualification argument, so the generator, the runtime and a test agree. */
-export const QUALIFY_MODE_ARG = GUARD_MODE_QUALIFY.arg;
-
-/** The card id of the guard-mode qualification action, for the tests that hold its domain. */
-export const QUALIFY_MODE_ACTION_ID = actionIdFor('station', 'qualifyMode');
 
 /** The catalog an autocomplete argument is filled from — see {@link OfferedAction.autocomplete}. */
 export type AutocompleteSource = 'lightEffects' | 'vacuumScenes';
@@ -652,20 +524,10 @@ export function offeredActions(tile: Tile): OfferedAction[] {
         ...(copy.titleFormatted ? { titleFormatted: copy.titleFormatted } : {}),
         // A stepped action appends the repeat-count argument the SDK method itself does not take; a
         // catalog action supplies the whole (single) argument the SDK does not publish one for, as an
-        // autocomplete filled from a live list, and a wire domain does the same as a fixed dropdown.
-        args: copy.pick
-          ? [pickArg(copy.pick)]
-          : copy.domain
-            ? [domainArg(copy.domain)]
-            : copy.stepped
-              ? [...methodArgs, STEPS_ARG]
-              : methodArgs,
+        // autocomplete filled from a live list.
+        args: copy.pick ? [pickArg(copy.pick)] : copy.stepped ? [...methodArgs, STEPS_ARG] : methodArgs,
         ...(copy.stepped ? { repeat: REPEAT_ARG } : {}),
         ...(copy.pick ? { rawArg: copy.pick.arg, autocomplete: copy.pick.source } : {}),
-        // A wire domain supplies the same single unpublished argument a catalog pick does; it differs
-        // only in being a fixed dropdown rather than a live autocomplete, so it sets `rawArg` alone.
-        ...(copy.domain ? { rawArg: copy.domain.arg } : {}),
-        ...(copy.confirmedBy ? { confirm: copy.confirmedBy } : {}),
       });
     }
   }
