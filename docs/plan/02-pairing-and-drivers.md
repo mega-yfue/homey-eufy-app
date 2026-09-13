@@ -290,14 +290,11 @@ weight.
 Against the SDK's model registry, every model this app can pair now has artwork. The security line is
 drawn per product; **vacuums, mowers and lights are drawn per family**, because that is the level at
 which they differ to look at — a RoboVac G30 and a G40 are the same disc, while a string light and a
-path light are not. Ten drawings cover sixty model codes:
+path light are not. Seven drawings cover sixty model codes:
 
 | Drawing | Covers |
 | --- | --- |
-| `vacuum` | the round RoboVacs with no LiDAR turret — the C, E, G and numbered series |
-| `vacuum-lidar` | a turret on top: the L, LR and X series |
-| `vacuum-dock` | a plain robot beside its self-empty station — `G30+ SES`, `G35+`, `G40 Hybrid+` |
-| `vacuum-lidar-dock` | turret and station — `LR30/35 Hybrid+`, `X8 Pro SES`, `L60 (Hybrid) SES`, `Clean X10 Pro Omni` |
+| `vacuum` | every RoboVac, whatever its shape — the C, E, G, L, LR, S and X series, and the Omni |
 | `mower` | all three mowers, which share a silhouette |
 | `light-permanent` | Permanent Outdoor Light E120, and Permanent Outdoor Lights E22 and S4 |
 | `light-string` | Outdoor String Lights E10 |
