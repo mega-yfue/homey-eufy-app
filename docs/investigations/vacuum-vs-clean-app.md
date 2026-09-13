@@ -93,7 +93,7 @@ no domain is the one exemption and the spec pins the six ids rather than describ
    offer at all.
 3. Clean-parameter writes — unchanged, and still the one that needs the wire captured first.
 
-One caveat worth carrying forward: `cleanRooms` and `cleanZones` send method numbers taken from the
-vendor's message definition and not yet watched on a wire, which the SDK records on each member. Method
-24 behind `startScene` has been run on real hardware. That ordering is why the scene card shipped first
-and not merely because it was the easiest to build.
+All three verbs have been run against a live robot, so what holds the other two back is not evidence —
+it is that a Flow card needs something for a person to PICK, and only the scene list exists. That is the
+distinction this document was written to name, arriving from the other side: the SDK can send a room
+clean perfectly well, and the app still has nothing to offer in the argument.
