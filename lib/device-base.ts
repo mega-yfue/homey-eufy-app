@@ -15,6 +15,8 @@ import {
   actionArguments,
   capabilitiesFor,
   capabilityDiff,
+  domainKey,
+  installedDomain,
   readValue,
   resolveAction,
   type Binding,
@@ -780,16 +782,38 @@ export class EufyDeviceBase extends Homey.Device {
    * that stops.
    */
   private async syncCatalogOptions(id: string, running: number): Promise<void> {
+    if (!this.hasCapability(id)) return;
     try {
       const values = await this.eufyApp.lightEffectDomain(running);
       if (values.length <= CATALOG_SEED.length) return;
-      const current = (this.getCapabilityOptions(id) ?? {}) as { values?: { id?: string }[] };
-      const installed = (current.values ?? []).map((v) => v.id).join('\u0000');
-      if (installed === values.map((v) => v.id).join('\u0000')) return;
+      if (installedDomain(this.capabilityOptions(id)) === domainKey(values)) return;
       this.log(`effect domain for ${id}: ${values.length} entries`);
       await this.setCapabilityOptions(id, { values });
     } catch (err) {
       this.error(`could not install the effect domain for ${id}`, err);
+    }
+  }
+
+  /**
+   * This device's installed options for a capability, or `{}` where it has none.
+   *
+   * `getCapabilityOptions` THROWS `Invalid Capability` for a capability that carries no options —
+   * which is not the same thing as a capability the device does not have. Every capability here is
+   * added at runtime and the driver manifest declares no `capabilitiesOptions`, so until something
+   * installs a domain there is no options entry to read and the getter throws on a capability the
+   * device is holding perfectly well.
+   *
+   * That threw out of {@link syncCatalogOptions} BEFORE the `setCapabilityOptions` that would have
+   * created the entry, so the domain could never be installed and the failure repeated on every
+   * refresh — a stack trace every thirty seconds, forever, for a light whose picker stayed stuck at
+   * the seeded entry. Reading it as "no options yet" is what lets the first install happen; from
+   * then on the entry exists and the comparison does its job.
+   */
+  private capabilityOptions(id: string): { values?: { id?: string }[] } {
+    try {
+      return (this.getCapabilityOptions(id) ?? {}) as { values?: { id?: string }[] };
+    } catch {
+      return {};
     }
   }
 

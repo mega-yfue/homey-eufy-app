@@ -5,7 +5,9 @@ import {
   capabilitiesFor,
   capabilityDiff,
   customIdFor,
+  domainKey,
   hasWriteRoute,
+  installedDomain,
   isOfferedOnTile,
   isTileHidden,
   CATALOG_SEED,
@@ -781,4 +783,24 @@ test('nothing is invented for a capability this app does not map', () => {
     details: [{ capability: 'camera', reads: [], actions: [{ name: 'setWatermark' }] }],
   });
   assert.deepEqual(out.capabilities, [], 'only mapped, writable standard members qualify');
+});
+
+test('a capability carrying no options reads as an empty domain, so the first install still happens', () => {
+  // What the light-effect picker was stuck on: `getCapabilityOptions` throws `Invalid Capability`
+  // for a runtime-added capability that has no options entry yet, and the caller treats that as
+  // "nothing installed" — an empty key never matches a real domain, so the domain gets written.
+  assert.equal(installedDomain(undefined), '');
+  assert.equal(installedDomain({}), '');
+  assert.notEqual(installedDomain(undefined), domainKey(CATALOG_SEED));
+});
+
+test('a domain that matches what is installed is not written again', () => {
+  const values = [...CATALOG_SEED, { id: '12', title: { en: 'Aurora' } }];
+  assert.equal(installedDomain({ values }), domainKey(values));
+});
+
+test('the domain key tracks ids and their order, not the titles', () => {
+  const a = [{ id: '1', title: { en: 'Aurora' } }, { id: '2', title: { en: 'Blaze' } }];
+  assert.equal(domainKey(a), domainKey([{ id: '1', title: { en: 'renamed' } }, { id: '2', title: { en: 'Blaze' } }]));
+  assert.notEqual(domainKey(a), domainKey([...a].reverse()));
 });

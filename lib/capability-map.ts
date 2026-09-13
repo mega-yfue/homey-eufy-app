@@ -1188,6 +1188,23 @@ export interface CapabilityOption {
 export const NO_CATALOG_ENTRY = '0';
 
 /**
+ * An option domain as one comparable string — what an installed domain is compared against.
+ *
+ * Only the ids and their order, because that is the whole of what the picker offers: two domains
+ * carrying the same ids in the same order are the same picker, and `setCapabilityOptions` is
+ * documented as expensive enough that it should not run for a difference nobody can see. The
+ * separator is NUL so it cannot occur inside a catalog id.
+ */
+export function domainKey(values: readonly { id?: string }[]): string {
+  return values.map((v) => v.id).join('\u0000');
+}
+
+/** {@link domainKey} of the domain already installed in a capability's options, which may carry none. */
+export function installedDomain(options: { values?: readonly { id?: string }[] } | undefined): string {
+  return domainKey(options?.values ?? []);
+}
+
+/**
  * Narrow a {@link CommandEntry} to the verbs THIS device installed.
  *
  * Answers `undefined` when it installed none — the control is then not offered at all, rather than
