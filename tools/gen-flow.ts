@@ -215,8 +215,19 @@ function conditionsForTile(tile: Tile): ConditionCard[] {
     .filter((value) => value.conditionId)
     .map((value) => ({
       id: value.conditionId!,
-      title: { en: `${value.title} !{{is|is not}}` },
-      titleFormatted: { en: `${value.title} !{{is|is not}} [[${VALUE_ARG}]]` },
+      ...(value.values?.length
+        ? {
+            title: { en: `${value.title} !{{is|is not}}` },
+            titleFormatted: { en: `${value.title} !{{is|is not}} [[${VALUE_ARG}]]` },
+          }
+        : {
+            // A number is asked about as a THRESHOLD, not an equality: "error code is above 0",
+            // "filter hours is below 10". Equality against a raw reading almost never matches — a
+            // cleaned area is not going to be exactly 42 — so a card offering it would be one that
+            // looks usable and never fires.
+            title: { en: `${value.title} is !{{above|below}}` },
+            titleFormatted: { en: `${value.title} is !{{above|below}} [[${VALUE_ARG}]]` },
+          }),
       args: [valueArg(value)],
     }));
   return [...fromToggles, ...fromValues].sort((a, b) => a.id.localeCompare(b.id));

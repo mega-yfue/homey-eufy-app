@@ -155,9 +155,15 @@ export class EufyDriverBase extends Homey.Driver {
         try {
           this.homey.flow
             .getConditionCard(value.conditionId)
-            .registerRunListener(async ({ device, ...args }: { device: EufyDeviceBase }) =>
-              device.valueIs(value.capabilityId, (args as Record<string, unknown>)[VALUE_ARG]),
-            );
+            .registerRunListener(async ({ device, ...args }: { device: EufyDeviceBase }) => {
+              const wanted = (args as Record<string, unknown>)[VALUE_ARG];
+              // A domain is asked about by equality, a number by threshold — which is what the card
+              // says in each case. Branching on the same `values` the generator branched on keeps the
+              // question the listener answers and the question the card asks as one decision.
+              return value.values?.length
+                ? device.valueIs(value.capabilityId, wanted)
+                : device.valueExceeds(value.capabilityId, wanted);
+            });
         } catch (err) {
           this.error(`no flow condition "${value.conditionId}" — run \`npm run gen:flow\``, err);
         }

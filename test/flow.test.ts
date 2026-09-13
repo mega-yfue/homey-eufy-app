@@ -504,11 +504,19 @@ test('every generated condition card is a toggle or a value condition, and nothi
     const toggles = new Set(toggleCapabilitiesForTile(tile).map((t) => t.conditionId));
     const expected = [...toggles, ...valueCapabilitiesForTile(tile).flatMap((v) => v.conditionId ?? [])].sort();
     assert.deepEqual(conditions.map((c) => c.id).sort(), expected, `${tile} condition cards are stale`);
-    // Both kinds read as "… is" / "… is not": a toggle inverts on/off, a value inverts the match
-    // against its own dropdown, so one card each covers both directions.
+    // Every condition inverts, and which words it inverts says what kind of question it asks: a
+    // toggle flips on/off, a named domain flips the match against its own dropdown, and a number
+    // flips the side of a threshold. One card each covers both directions.
+    const domains = new Set(
+      valueCapabilitiesForTile(tile).filter((v) => v.values?.length).flatMap((v) => v.conditionId ?? []),
+    );
     for (const card of conditions) {
-      const inversion = toggles.has(card.id) ? '!{{on|off}}' : '!{{is|is not}}';
-      assert.ok(card.title.en.includes(inversion), `${card.id} has no inversion`);
+      const inversion = toggles.has(card.id)
+        ? '!{{on|off}}'
+        : domains.has(card.id)
+          ? '!{{is|is not}}'
+          : '!{{above|below}}';
+      assert.ok(card.title.en.includes(inversion), `${card.id} has no inversion (expected ${inversion})`);
     }
   }
 });
@@ -661,4 +669,31 @@ test('every generated value trigger is one this tile declares', () => {
       assert.equal(card.args?.length, 1, `${id} should carry the value it fired with`);
     }
   }
+});
+
+test('a numeric reading gets a threshold condition, and no trigger', () => {
+  // The gap this closes: cards were built from `properties` alone and only for values with a named
+  // domain, so every raw reading in the app — a robot's error code, its consumable hours, a cleaned
+  // area — was a tile row no Flow could ask about. Two separate omissions, one symptom.
+  const vacuum = valueCapabilitiesForTile('vacuum');
+  const hours = vacuum.find((v) => v.capabilityId === 'eufy_vacuum_clean_filterhours');
+  assert.ok(hours, 'a borrowed reading is still absent from the value cards');
+  assert.equal(hours.type, 'number');
+  assert.ok(hours.conditionId, 'a number has nothing to ask about');
+  assert.equal(hours.triggerId, undefined, 'a reading moving by one unit is not an event');
+
+  const errorCode = vacuum.find((v) => v.capabilityId === 'eufy_vacuum_clean_errorcode');
+  assert.ok(errorCode?.conditionId, 'the error code cannot be tested in a Flow');
+});
+
+test('a named domain keeps equality, not a threshold', () => {
+  // The two questions must not be confused: "activity is docked" is a match, and asking whether it is
+  // "above docked" would be nonsense that still rendered.
+  const activity = valueCapabilitiesForTile('vacuum').find((v) => v.capabilityId === 'eufy_vacuum_clean_activity');
+  assert.ok(activity?.values?.length);
+  assert.ok(activity.triggerId, 'a state change IS an event');
+  const card = (JSON.parse(readFileSync('drivers/vacuum/driver.flow.compose.json', 'utf8')) as {
+    conditions: { id: string; title: { en: string } }[];
+  }).conditions.find((c) => c.id === activity.conditionId);
+  assert.match(card.title.en, /!\{\{is\|is not\}\}/);
 });

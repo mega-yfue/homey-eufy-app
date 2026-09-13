@@ -817,6 +817,26 @@ export class EufyDeviceBase extends Homey.Device {
   }
 
   /**
+   * Whether a numeric value capability is currently ABOVE the threshold a Flow condition names.
+   *
+   * The card reads "<name> is above [[value]]", with Homey inverting it for "below" — so this answers
+   * the one direction and the inversion is the platform's, exactly as a toggle's is-condition works.
+   *
+   * A reading the device has not sent yet is `null`, and that is NOT below every threshold: it is
+   * unknown. Answering `false` either way would make "is below 10" true for a device that has never
+   * reported, and a Flow would act on a number nobody has seen. So an absent value fails both
+   * directions, which is what `undefined` cannot express and a throw would turn into a Flow error —
+   * hence `false` here and the capability check above for the genuinely-missing case.
+   */
+  valueExceeds(capabilityId: string, threshold: unknown): boolean {
+    if (!this.hasCapability(capabilityId)) throw new Error(this.homey.__('error.action_unavailable'));
+    const current = Number(this.getCapabilityValue(capabilityId));
+    const wanted = Number(threshold);
+    if (!Number.isFinite(current) || !Number.isFinite(wanted)) return false;
+    return current > wanted;
+  }
+
+  /**
    * Bound an SDK operation in time, so a Flow action or a tile tap cannot hang on an offline device.
    *
    * The racing logic lives in {@link withTimeout}, testable on its own; this supplies Homey's clock,

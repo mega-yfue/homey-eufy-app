@@ -1594,6 +1594,135 @@
         ]
       },
       {
+        "id": "eufy_mower_vacuum_clean_carpetstrategy_became",
+        "title": {
+          "en": "Carpet Strategy changed"
+        },
+        "titleFormatted": {
+          "en": "Carpet Strategy became [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=mower"
+          },
+          {
+            "name": "value",
+            "type": "dropdown",
+            "title": {
+              "en": "Carpet Strategy"
+            },
+            "values": [
+              {
+                "id": "autoRaise",
+                "label": {
+                  "en": "Auto raise"
+                }
+              },
+              {
+                "id": "avoid",
+                "label": {
+                  "en": "Avoid"
+                }
+              },
+              {
+                "id": "ignore",
+                "label": {
+                  "en": "Ignore"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "eufy_mower_vacuum_clean_chargestate_became",
+        "title": {
+          "en": "Charge State changed"
+        },
+        "titleFormatted": {
+          "en": "Charge State became [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=mower"
+          },
+          {
+            "name": "value",
+            "type": "dropdown",
+            "title": {
+              "en": "Charge State"
+            },
+            "values": [
+              {
+                "id": "charging",
+                "label": {
+                  "en": "Charging"
+                }
+              },
+              {
+                "id": "charged",
+                "label": {
+                  "en": "Charged"
+                }
+              },
+              {
+                "id": "fault",
+                "label": {
+                  "en": "Fault"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "eufy_mower_vacuum_clean_cleanextent_became",
+        "title": {
+          "en": "Clean Extent changed"
+        },
+        "titleFormatted": {
+          "en": "Clean Extent became [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=mower"
+          },
+          {
+            "name": "value",
+            "type": "dropdown",
+            "title": {
+              "en": "Clean Extent"
+            },
+            "values": [
+              {
+                "id": "normal",
+                "label": {
+                  "en": "Normal"
+                }
+              },
+              {
+                "id": "narrow",
+                "label": {
+                  "en": "Narrow"
+                }
+              },
+              {
+                "id": "quick",
+                "label": {
+                  "en": "Quick"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
         "id": "eufy_mower_vacuum_clean_cleaningstrength_became",
         "title": {
           "en": "Cleaning Strength changed"
@@ -1716,6 +1845,49 @@
         ]
       },
       {
+        "id": "eufy_mower_vacuum_clean_moplevel_became",
+        "title": {
+          "en": "Mop Level changed"
+        },
+        "titleFormatted": {
+          "en": "Mop Level became [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=mower"
+          },
+          {
+            "name": "value",
+            "type": "dropdown",
+            "title": {
+              "en": "Mop Level"
+            },
+            "values": [
+              {
+                "id": "low",
+                "label": {
+                  "en": "Low"
+                }
+              },
+              {
+                "id": "middle",
+                "label": {
+                  "en": "Middle"
+                }
+              },
+              {
+                "id": "high",
+                "label": {
+                  "en": "High"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
         "id": "eufy_mower_vacuum_clean_mopwater_became",
         "title": {
           "en": "Mop Water changed"
@@ -1758,6 +1930,116 @@
                 "id": "High",
                 "label": {
                   "en": "High"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "eufy_mower_vacuum_clean_triggersource_became",
+        "title": {
+          "en": "Trigger Source changed"
+        },
+        "titleFormatted": {
+          "en": "Trigger Source became [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=mower"
+          },
+          {
+            "name": "value",
+            "type": "dropdown",
+            "title": {
+              "en": "Trigger Source"
+            },
+            "values": [
+              {
+                "id": "unknown",
+                "label": {
+                  "en": "Unknown"
+                }
+              },
+              {
+                "id": "app",
+                "label": {
+                  "en": "App"
+                }
+              },
+              {
+                "id": "button",
+                "label": {
+                  "en": "Button"
+                }
+              },
+              {
+                "id": "schedule",
+                "label": {
+                  "en": "Schedule"
+                }
+              },
+              {
+                "id": "robot",
+                "label": {
+                  "en": "Robot"
+                }
+              },
+              {
+                "id": "remote",
+                "label": {
+                  "en": "Remote"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "eufy_mower_vacuum_clean_voicepackstate_became",
+        "title": {
+          "en": "Voice Pack State changed"
+        },
+        "titleFormatted": {
+          "en": "Voice Pack State became [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=mower"
+          },
+          {
+            "name": "value",
+            "type": "dropdown",
+            "title": {
+              "en": "Voice Pack State"
+            },
+            "values": [
+              {
+                "id": "idle",
+                "label": {
+                  "en": "Idle"
+                }
+              },
+              {
+                "id": "updating",
+                "label": {
+                  "en": "Updating"
+                }
+              },
+              {
+                "id": "success",
+                "label": {
+                  "en": "Success"
+                }
+              },
+              {
+                "id": "failure",
+                "label": {
+                  "en": "Failure"
                 }
               }
             ]
@@ -2449,6 +2731,135 @@
         ]
       },
       {
+        "id": "eufy_vacuum_vacuum_clean_carpetstrategy_became",
+        "title": {
+          "en": "Carpet Strategy changed"
+        },
+        "titleFormatted": {
+          "en": "Carpet Strategy became [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=vacuum"
+          },
+          {
+            "name": "value",
+            "type": "dropdown",
+            "title": {
+              "en": "Carpet Strategy"
+            },
+            "values": [
+              {
+                "id": "autoRaise",
+                "label": {
+                  "en": "Auto raise"
+                }
+              },
+              {
+                "id": "avoid",
+                "label": {
+                  "en": "Avoid"
+                }
+              },
+              {
+                "id": "ignore",
+                "label": {
+                  "en": "Ignore"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "eufy_vacuum_vacuum_clean_chargestate_became",
+        "title": {
+          "en": "Charge State changed"
+        },
+        "titleFormatted": {
+          "en": "Charge State became [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=vacuum"
+          },
+          {
+            "name": "value",
+            "type": "dropdown",
+            "title": {
+              "en": "Charge State"
+            },
+            "values": [
+              {
+                "id": "charging",
+                "label": {
+                  "en": "Charging"
+                }
+              },
+              {
+                "id": "charged",
+                "label": {
+                  "en": "Charged"
+                }
+              },
+              {
+                "id": "fault",
+                "label": {
+                  "en": "Fault"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "eufy_vacuum_vacuum_clean_cleanextent_became",
+        "title": {
+          "en": "Clean Extent changed"
+        },
+        "titleFormatted": {
+          "en": "Clean Extent became [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=vacuum"
+          },
+          {
+            "name": "value",
+            "type": "dropdown",
+            "title": {
+              "en": "Clean Extent"
+            },
+            "values": [
+              {
+                "id": "normal",
+                "label": {
+                  "en": "Normal"
+                }
+              },
+              {
+                "id": "narrow",
+                "label": {
+                  "en": "Narrow"
+                }
+              },
+              {
+                "id": "quick",
+                "label": {
+                  "en": "Quick"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
         "id": "eufy_vacuum_vacuum_clean_cleaningstrength_became",
         "title": {
           "en": "Cleaning Strength changed"
@@ -2571,6 +2982,49 @@
         ]
       },
       {
+        "id": "eufy_vacuum_vacuum_clean_moplevel_became",
+        "title": {
+          "en": "Mop Level changed"
+        },
+        "titleFormatted": {
+          "en": "Mop Level became [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=vacuum"
+          },
+          {
+            "name": "value",
+            "type": "dropdown",
+            "title": {
+              "en": "Mop Level"
+            },
+            "values": [
+              {
+                "id": "low",
+                "label": {
+                  "en": "Low"
+                }
+              },
+              {
+                "id": "middle",
+                "label": {
+                  "en": "Middle"
+                }
+              },
+              {
+                "id": "high",
+                "label": {
+                  "en": "High"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
         "id": "eufy_vacuum_vacuum_clean_mopwater_became",
         "title": {
           "en": "Mop Water changed"
@@ -2613,6 +3067,116 @@
                 "id": "High",
                 "label": {
                   "en": "High"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "eufy_vacuum_vacuum_clean_triggersource_became",
+        "title": {
+          "en": "Trigger Source changed"
+        },
+        "titleFormatted": {
+          "en": "Trigger Source became [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=vacuum"
+          },
+          {
+            "name": "value",
+            "type": "dropdown",
+            "title": {
+              "en": "Trigger Source"
+            },
+            "values": [
+              {
+                "id": "unknown",
+                "label": {
+                  "en": "Unknown"
+                }
+              },
+              {
+                "id": "app",
+                "label": {
+                  "en": "App"
+                }
+              },
+              {
+                "id": "button",
+                "label": {
+                  "en": "Button"
+                }
+              },
+              {
+                "id": "schedule",
+                "label": {
+                  "en": "Schedule"
+                }
+              },
+              {
+                "id": "robot",
+                "label": {
+                  "en": "Robot"
+                }
+              },
+              {
+                "id": "remote",
+                "label": {
+                  "en": "Remote"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "eufy_vacuum_vacuum_clean_voicepackstate_became",
+        "title": {
+          "en": "Voice Pack State changed"
+        },
+        "titleFormatted": {
+          "en": "Voice Pack State became [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=vacuum"
+          },
+          {
+            "name": "value",
+            "type": "dropdown",
+            "title": {
+              "en": "Voice Pack State"
+            },
+            "values": [
+              {
+                "id": "idle",
+                "label": {
+                  "en": "Idle"
+                }
+              },
+              {
+                "id": "updating",
+                "label": {
+                  "en": "Updating"
+                }
+              },
+              {
+                "id": "success",
+                "label": {
+                  "en": "Success"
+                }
+              },
+              {
+                "id": "failure",
+                "label": {
+                  "en": "Failure"
                 }
               }
             ]
@@ -2855,6 +3419,55 @@
         ]
       },
       {
+        "id": "eufy_camera_battery_batteryhealth_equals",
+        "title": {
+          "en": "Battery Health is !{{above|below}}"
+        },
+        "titleFormatted": {
+          "en": "Battery Health is !{{above|below}} [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=camera"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Battery Health"
+            },
+            "min": 0,
+            "max": 100,
+            "step": 1
+          }
+        ]
+      },
+      {
+        "id": "eufy_camera_battery_camerainfo_equals",
+        "title": {
+          "en": "Camera Info is !{{above|below}}"
+        },
+        "titleFormatted": {
+          "en": "Camera Info is !{{above|below}} [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=camera"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Camera Info"
+            }
+          }
+        ]
+      },
+      {
         "id": "eufy_camera_battery_powersource_equals",
         "title": {
           "en": "Power Source !{{is|is not}}"
@@ -2901,6 +3514,29 @@
             "type": "device",
             "name": "device",
             "filter": "driver_id=camera"
+          }
+        ]
+      },
+      {
+        "id": "eufy_camera_battery_solarintensity_equals",
+        "title": {
+          "en": "Solar Intensity is !{{above|below}}"
+        },
+        "titleFormatted": {
+          "en": "Solar Intensity is !{{above|below}} [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=camera"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Solar Intensity"
+            }
           }
         ]
       },
@@ -3060,6 +3696,29 @@
         ]
       },
       {
+        "id": "eufy_camera_camera_sounddetectionsensitivity_equals",
+        "title": {
+          "en": "Sound Detection Sensitivity is !{{above|below}}"
+        },
+        "titleFormatted": {
+          "en": "Sound Detection Sensitivity is !{{above|below}} [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=camera"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Sound Detection Sensitivity"
+            }
+          }
+        ]
+      },
+      {
         "id": "eufy_camera_camera_sounddetectiontype_equals",
         "title": {
           "en": "Sound Detection Type !{{is|is not}}"
@@ -3202,6 +3861,32 @@
         ]
       },
       {
+        "id": "eufy_camera_light_brightness_equals",
+        "title": {
+          "en": "Spotlight brightness is !{{above|below}}"
+        },
+        "titleFormatted": {
+          "en": "Spotlight brightness is !{{above|below}} [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=camera"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Spotlight brightness"
+            },
+            "min": 0,
+            "max": 100,
+            "step": 1
+          }
+        ]
+      },
+      {
         "id": "eufy_camera_light_light_is",
         "title": {
           "en": "Spotlight is !{{on|off}}"
@@ -3228,6 +3913,29 @@
         ]
       },
       {
+        "id": "eufy_camera_motion_indoorsensitivity_equals",
+        "title": {
+          "en": "Indoor Sensitivity is !{{above|below}}"
+        },
+        "titleFormatted": {
+          "en": "Indoor Sensitivity is !{{above|below}} [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=camera"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Indoor Sensitivity"
+            }
+          }
+        ]
+      },
+      {
         "id": "eufy_camera_motion_loiteringdetection_is",
         "title": {
           "en": "Loitering Detection is !{{on|off}}"
@@ -3250,6 +3958,98 @@
             "type": "device",
             "name": "device",
             "filter": "driver_id=camera"
+          }
+        ]
+      },
+      {
+        "id": "eufy_camera_motion_motionsensitivity_equals",
+        "title": {
+          "en": "Motion Sensitivity is !{{above|below}}"
+        },
+        "titleFormatted": {
+          "en": "Motion Sensitivity is !{{above|below}} [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=camera"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Motion Sensitivity"
+            }
+          }
+        ]
+      },
+      {
+        "id": "eufy_camera_motion_pirsensitivityraw_equals",
+        "title": {
+          "en": "PIR Sensitivity Raw is !{{above|below}}"
+        },
+        "titleFormatted": {
+          "en": "PIR Sensitivity Raw is !{{above|below}} [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=camera"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "PIR Sensitivity Raw"
+            }
+          }
+        ]
+      },
+      {
+        "id": "eufy_camera_motion_sensorpirsensitivity_equals",
+        "title": {
+          "en": "Sensor PIR Sensitivity is !{{above|below}}"
+        },
+        "titleFormatted": {
+          "en": "Sensor PIR Sensitivity is !{{above|below}} [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=camera"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Sensor PIR Sensitivity"
+            }
+          }
+        ]
+      },
+      {
+        "id": "eufy_camera_motion_solosensitivity_equals",
+        "title": {
+          "en": "Solo Sensitivity is !{{above|below}}"
+        },
+        "titleFormatted": {
+          "en": "Solo Sensitivity is !{{above|below}} [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=camera"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Solo Sensitivity"
+            }
           }
         ]
       },
@@ -3472,6 +4272,55 @@
         ]
       },
       {
+        "id": "eufy_doorbell_battery_batteryhealth_equals",
+        "title": {
+          "en": "Battery Health is !{{above|below}}"
+        },
+        "titleFormatted": {
+          "en": "Battery Health is !{{above|below}} [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=doorbell"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Battery Health"
+            },
+            "min": 0,
+            "max": 100,
+            "step": 1
+          }
+        ]
+      },
+      {
+        "id": "eufy_doorbell_battery_camerainfo_equals",
+        "title": {
+          "en": "Camera Info is !{{above|below}}"
+        },
+        "titleFormatted": {
+          "en": "Camera Info is !{{above|below}} [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=doorbell"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Camera Info"
+            }
+          }
+        ]
+      },
+      {
         "id": "eufy_doorbell_battery_powersource_equals",
         "title": {
           "en": "Power Source !{{is|is not}}"
@@ -3518,6 +4367,29 @@
             "type": "device",
             "name": "device",
             "filter": "driver_id=doorbell"
+          }
+        ]
+      },
+      {
+        "id": "eufy_doorbell_battery_solarintensity_equals",
+        "title": {
+          "en": "Solar Intensity is !{{above|below}}"
+        },
+        "titleFormatted": {
+          "en": "Solar Intensity is !{{above|below}} [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=doorbell"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Solar Intensity"
+            }
           }
         ]
       },
@@ -3673,6 +4545,29 @@
             "type": "device",
             "name": "device",
             "filter": "driver_id=doorbell"
+          }
+        ]
+      },
+      {
+        "id": "eufy_doorbell_camera_sounddetectionsensitivity_equals",
+        "title": {
+          "en": "Sound Detection Sensitivity is !{{above|below}}"
+        },
+        "titleFormatted": {
+          "en": "Sound Detection Sensitivity is !{{above|below}} [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=doorbell"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Sound Detection Sensitivity"
+            }
           }
         ]
       },
@@ -3904,6 +4799,32 @@
         ]
       },
       {
+        "id": "eufy_doorbell_doorbell_dingdongvolume_equals",
+        "title": {
+          "en": "Dingdong Volume is !{{above|below}}"
+        },
+        "titleFormatted": {
+          "en": "Dingdong Volume is !{{above|below}} [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=doorbell"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Dingdong Volume"
+            },
+            "min": 0,
+            "max": 100,
+            "step": 1
+          }
+        ]
+      },
+      {
         "id": "eufy_doorbell_doorbell_mechanicalchimeswitch_is",
         "title": {
           "en": "Mechanical Chime Switch is !{{on|off}}"
@@ -3913,6 +4834,32 @@
             "type": "device",
             "name": "device",
             "filter": "driver_id=doorbell"
+          }
+        ]
+      },
+      {
+        "id": "eufy_doorbell_doorbell_ringtonevolume_equals",
+        "title": {
+          "en": "Ringtone Volume is !{{above|below}}"
+        },
+        "titleFormatted": {
+          "en": "Ringtone Volume is !{{above|below}} [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=doorbell"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Ringtone Volume"
+            },
+            "min": 0,
+            "max": 100,
+            "step": 1
           }
         ]
       },
@@ -3979,6 +4926,32 @@
         ]
       },
       {
+        "id": "eufy_doorbell_light_brightness_equals",
+        "title": {
+          "en": "Spotlight brightness is !{{above|below}}"
+        },
+        "titleFormatted": {
+          "en": "Spotlight brightness is !{{above|below}} [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=doorbell"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Spotlight brightness"
+            },
+            "min": 0,
+            "max": 100,
+            "step": 1
+          }
+        ]
+      },
+      {
         "id": "eufy_doorbell_light_light_is",
         "title": {
           "en": "Spotlight is !{{on|off}}"
@@ -4005,6 +4978,29 @@
         ]
       },
       {
+        "id": "eufy_doorbell_motion_indoorsensitivity_equals",
+        "title": {
+          "en": "Indoor Sensitivity is !{{above|below}}"
+        },
+        "titleFormatted": {
+          "en": "Indoor Sensitivity is !{{above|below}} [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=doorbell"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Indoor Sensitivity"
+            }
+          }
+        ]
+      },
+      {
         "id": "eufy_doorbell_motion_loiteringdetection_is",
         "title": {
           "en": "Loitering Detection is !{{on|off}}"
@@ -4027,6 +5023,98 @@
             "type": "device",
             "name": "device",
             "filter": "driver_id=doorbell"
+          }
+        ]
+      },
+      {
+        "id": "eufy_doorbell_motion_motionsensitivity_equals",
+        "title": {
+          "en": "Motion Sensitivity is !{{above|below}}"
+        },
+        "titleFormatted": {
+          "en": "Motion Sensitivity is !{{above|below}} [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=doorbell"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Motion Sensitivity"
+            }
+          }
+        ]
+      },
+      {
+        "id": "eufy_doorbell_motion_pirsensitivityraw_equals",
+        "title": {
+          "en": "PIR Sensitivity Raw is !{{above|below}}"
+        },
+        "titleFormatted": {
+          "en": "PIR Sensitivity Raw is !{{above|below}} [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=doorbell"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "PIR Sensitivity Raw"
+            }
+          }
+        ]
+      },
+      {
+        "id": "eufy_doorbell_motion_sensorpirsensitivity_equals",
+        "title": {
+          "en": "Sensor PIR Sensitivity is !{{above|below}}"
+        },
+        "titleFormatted": {
+          "en": "Sensor PIR Sensitivity is !{{above|below}} [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=doorbell"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Sensor PIR Sensitivity"
+            }
+          }
+        ]
+      },
+      {
+        "id": "eufy_doorbell_motion_solosensitivity_equals",
+        "title": {
+          "en": "Solo Sensitivity is !{{above|below}}"
+        },
+        "titleFormatted": {
+          "en": "Solo Sensitivity is !{{above|below}} [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=doorbell"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Solo Sensitivity"
+            }
           }
         ]
       },
@@ -4223,6 +5311,153 @@
         ]
       },
       {
+        "id": "eufy_keypad_battery_batteryhealth_equals",
+        "title": {
+          "en": "Battery Health is !{{above|below}}"
+        },
+        "titleFormatted": {
+          "en": "Battery Health is !{{above|below}} [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=keypad"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Battery Health"
+            },
+            "min": 0,
+            "max": 100,
+            "step": 1
+          }
+        ]
+      },
+      {
+        "id": "eufy_light_smart_light_lighteffectmode_equals",
+        "title": {
+          "en": "Light Effect Mode is !{{above|below}}"
+        },
+        "titleFormatted": {
+          "en": "Light Effect Mode is !{{above|below}} [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=light"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Light Effect Mode"
+            }
+          }
+        ]
+      },
+      {
+        "id": "eufy_light_smart_light_lightlength_equals",
+        "title": {
+          "en": "Light Length is !{{above|below}}"
+        },
+        "titleFormatted": {
+          "en": "Light Length is !{{above|below}} [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=light"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Light Length"
+            }
+          }
+        ]
+      },
+      {
+        "id": "eufy_lock_battery_batteryhealth_equals",
+        "title": {
+          "en": "Battery Health is !{{above|below}}"
+        },
+        "titleFormatted": {
+          "en": "Battery Health is !{{above|below}} [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=lock"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Battery Health"
+            },
+            "min": 0,
+            "max": 100,
+            "step": 1
+          }
+        ]
+      },
+      {
+        "id": "eufy_mower_battery_batteryhealth_equals",
+        "title": {
+          "en": "Battery Health is !{{above|below}}"
+        },
+        "titleFormatted": {
+          "en": "Battery Health is !{{above|below}} [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=mower"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Battery Health"
+            },
+            "min": 0,
+            "max": 100,
+            "step": 1
+          }
+        ]
+      },
+      {
+        "id": "eufy_mower_vacuum_clean_activeschedulecount_equals",
+        "title": {
+          "en": "Active Schedule Count is !{{above|below}}"
+        },
+        "titleFormatted": {
+          "en": "Active Schedule Count is !{{above|below}} [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=mower"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Active Schedule Count"
+            }
+          }
+        ]
+      },
+      {
         "id": "eufy_mower_vacuum_clean_activity_equals",
         "title": {
           "en": "Activity !{{is|is not}}"
@@ -4290,6 +5525,135 @@
         ]
       },
       {
+        "id": "eufy_mower_vacuum_clean_carpetstrategy_equals",
+        "title": {
+          "en": "Carpet Strategy !{{is|is not}}"
+        },
+        "titleFormatted": {
+          "en": "Carpet Strategy !{{is|is not}} [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=mower"
+          },
+          {
+            "name": "value",
+            "type": "dropdown",
+            "title": {
+              "en": "Carpet Strategy"
+            },
+            "values": [
+              {
+                "id": "autoRaise",
+                "label": {
+                  "en": "Auto raise"
+                }
+              },
+              {
+                "id": "avoid",
+                "label": {
+                  "en": "Avoid"
+                }
+              },
+              {
+                "id": "ignore",
+                "label": {
+                  "en": "Ignore"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "eufy_mower_vacuum_clean_chargestate_equals",
+        "title": {
+          "en": "Charge State !{{is|is not}}"
+        },
+        "titleFormatted": {
+          "en": "Charge State !{{is|is not}} [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=mower"
+          },
+          {
+            "name": "value",
+            "type": "dropdown",
+            "title": {
+              "en": "Charge State"
+            },
+            "values": [
+              {
+                "id": "charging",
+                "label": {
+                  "en": "Charging"
+                }
+              },
+              {
+                "id": "charged",
+                "label": {
+                  "en": "Charged"
+                }
+              },
+              {
+                "id": "fault",
+                "label": {
+                  "en": "Fault"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "eufy_mower_vacuum_clean_cleanextent_equals",
+        "title": {
+          "en": "Clean Extent !{{is|is not}}"
+        },
+        "titleFormatted": {
+          "en": "Clean Extent !{{is|is not}} [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=mower"
+          },
+          {
+            "name": "value",
+            "type": "dropdown",
+            "title": {
+              "en": "Clean Extent"
+            },
+            "values": [
+              {
+                "id": "normal",
+                "label": {
+                  "en": "Normal"
+                }
+              },
+              {
+                "id": "narrow",
+                "label": {
+                  "en": "Narrow"
+                }
+              },
+              {
+                "id": "quick",
+                "label": {
+                  "en": "Quick"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
         "id": "eufy_mower_vacuum_clean_cleaningstrength_equals",
         "title": {
           "en": "Cleaning Strength !{{is|is not}}"
@@ -4341,6 +5705,52 @@
                 }
               }
             ]
+          }
+        ]
+      },
+      {
+        "id": "eufy_mower_vacuum_clean_cleanstrategyversion_equals",
+        "title": {
+          "en": "Clean Strategy Version is !{{above|below}}"
+        },
+        "titleFormatted": {
+          "en": "Clean Strategy Version is !{{above|below}} [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=mower"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Clean Strategy Version"
+            }
+          }
+        ]
+      },
+      {
+        "id": "eufy_mower_vacuum_clean_cleantimes_equals",
+        "title": {
+          "en": "Clean Times is !{{above|below}}"
+        },
+        "titleFormatted": {
+          "en": "Clean Times is !{{above|below}} [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=mower"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Clean Times"
+            }
           }
         ]
       },
@@ -4412,6 +5822,397 @@
         ]
       },
       {
+        "id": "eufy_mower_vacuum_clean_cleararea_equals",
+        "title": {
+          "en": "Clear Area is !{{above|below}}"
+        },
+        "titleFormatted": {
+          "en": "Clear Area is !{{above|below}} [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=mower"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Clear Area"
+            }
+          }
+        ]
+      },
+      {
+        "id": "eufy_mower_vacuum_clean_cleartime_equals",
+        "title": {
+          "en": "Clear Time is !{{above|below}}"
+        },
+        "titleFormatted": {
+          "en": "Clear Time is !{{above|below}} [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=mower"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Clear Time"
+            }
+          }
+        ]
+      },
+      {
+        "id": "eufy_mower_vacuum_clean_defaultvoicepack_equals",
+        "title": {
+          "en": "Default Voice Pack is !{{above|below}}"
+        },
+        "titleFormatted": {
+          "en": "Default Voice Pack is !{{above|below}} [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=mower"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Default Voice Pack"
+            }
+          }
+        ]
+      },
+      {
+        "id": "eufy_mower_vacuum_clean_dirtywaterfilterhours_equals",
+        "title": {
+          "en": "Dirty Water Filter Hours is !{{above|below}}"
+        },
+        "titleFormatted": {
+          "en": "Dirty Water Filter Hours is !{{above|below}} [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=mower"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Dirty Water Filter Hours"
+            }
+          }
+        ]
+      },
+      {
+        "id": "eufy_mower_vacuum_clean_dirtywatertankhours_equals",
+        "title": {
+          "en": "Dirty Water Tank Hours is !{{above|below}}"
+        },
+        "titleFormatted": {
+          "en": "Dirty Water Tank Hours is !{{above|below}} [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=mower"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Dirty Water Tank Hours"
+            }
+          }
+        ]
+      },
+      {
+        "id": "eufy_mower_vacuum_clean_dustbaghours_equals",
+        "title": {
+          "en": "Dust Bag Hours is !{{above|below}}"
+        },
+        "titleFormatted": {
+          "en": "Dust Bag Hours is !{{above|below}} [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=mower"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Dust Bag Hours"
+            }
+          }
+        ]
+      },
+      {
+        "id": "eufy_mower_vacuum_clean_dustfullremindminutes_equals",
+        "title": {
+          "en": "Dust Full Remind Minutes is !{{above|below}}"
+        },
+        "titleFormatted": {
+          "en": "Dust Full Remind Minutes is !{{above|below}} [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=mower"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Dust Full Remind Minutes"
+            }
+          }
+        ]
+      },
+      {
+        "id": "eufy_mower_vacuum_clean_errorcode_equals",
+        "title": {
+          "en": "Error Code is !{{above|below}}"
+        },
+        "titleFormatted": {
+          "en": "Error Code is !{{above|below}} [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=mower"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Error Code"
+            }
+          }
+        ]
+      },
+      {
+        "id": "eufy_mower_vacuum_clean_filterhours_equals",
+        "title": {
+          "en": "Filter Hours is !{{above|below}}"
+        },
+        "titleFormatted": {
+          "en": "Filter Hours is !{{above|below}} [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=mower"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Filter Hours"
+            }
+          }
+        ]
+      },
+      {
+        "id": "eufy_mower_vacuum_clean_lifetimecleanarea_equals",
+        "title": {
+          "en": "Lifetime Clean Area is !{{above|below}}"
+        },
+        "titleFormatted": {
+          "en": "Lifetime Clean Area is !{{above|below}} [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=mower"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Lifetime Clean Area"
+            }
+          }
+        ]
+      },
+      {
+        "id": "eufy_mower_vacuum_clean_lifetimecleancount_equals",
+        "title": {
+          "en": "Lifetime Clean Count is !{{above|below}}"
+        },
+        "titleFormatted": {
+          "en": "Lifetime Clean Count is !{{above|below}} [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=mower"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Lifetime Clean Count"
+            }
+          }
+        ]
+      },
+      {
+        "id": "eufy_mower_vacuum_clean_lifetimecleantime_equals",
+        "title": {
+          "en": "Lifetime Clean Time is !{{above|below}}"
+        },
+        "titleFormatted": {
+          "en": "Lifetime Clean Time is !{{above|below}} [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=mower"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Lifetime Clean Time"
+            }
+          }
+        ]
+      },
+      {
+        "id": "eufy_mower_vacuum_clean_loudness_equals",
+        "title": {
+          "en": "Loudness is !{{above|below}}"
+        },
+        "titleFormatted": {
+          "en": "Loudness is !{{above|below}} [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=mower"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Loudness"
+            },
+            "min": 0,
+            "max": 100,
+            "step": 1
+          }
+        ]
+      },
+      {
+        "id": "eufy_mower_vacuum_clean_maplayers_equals",
+        "title": {
+          "en": "Map Layers is !{{above|below}}"
+        },
+        "titleFormatted": {
+          "en": "Map Layers is !{{above|below}} [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=mower"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Map Layers"
+            }
+          }
+        ]
+      },
+      {
+        "id": "eufy_mower_vacuum_clean_mophours_equals",
+        "title": {
+          "en": "Mop Hours is !{{above|below}}"
+        },
+        "titleFormatted": {
+          "en": "Mop Hours is !{{above|below}} [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=mower"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Mop Hours"
+            }
+          }
+        ]
+      },
+      {
+        "id": "eufy_mower_vacuum_clean_moplevel_equals",
+        "title": {
+          "en": "Mop Level !{{is|is not}}"
+        },
+        "titleFormatted": {
+          "en": "Mop Level !{{is|is not}} [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=mower"
+          },
+          {
+            "name": "value",
+            "type": "dropdown",
+            "title": {
+              "en": "Mop Level"
+            },
+            "values": [
+              {
+                "id": "low",
+                "label": {
+                  "en": "Low"
+                }
+              },
+              {
+                "id": "middle",
+                "label": {
+                  "en": "Middle"
+                }
+              },
+              {
+                "id": "high",
+                "label": {
+                  "en": "High"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
         "id": "eufy_mower_vacuum_clean_mopwater_equals",
         "title": {
           "en": "Mop Water !{{is|is not}}"
@@ -4470,6 +6271,375 @@
             "type": "device",
             "name": "device",
             "filter": "driver_id=mower"
+          }
+        ]
+      },
+      {
+        "id": "eufy_mower_vacuum_clean_rollingbrushhours_equals",
+        "title": {
+          "en": "Rolling Brush Hours is !{{above|below}}"
+        },
+        "titleFormatted": {
+          "en": "Rolling Brush Hours is !{{above|below}} [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=mower"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Rolling Brush Hours"
+            }
+          }
+        ]
+      },
+      {
+        "id": "eufy_mower_vacuum_clean_scenecount_equals",
+        "title": {
+          "en": "Scene Count is !{{above|below}}"
+        },
+        "titleFormatted": {
+          "en": "Scene Count is !{{above|below}} [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=mower"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Scene Count"
+            }
+          }
+        ]
+      },
+      {
+        "id": "eufy_mower_vacuum_clean_schedulecount_equals",
+        "title": {
+          "en": "Schedule Count is !{{above|below}}"
+        },
+        "titleFormatted": {
+          "en": "Schedule Count is !{{above|below}} [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=mower"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Schedule Count"
+            }
+          }
+        ]
+      },
+      {
+        "id": "eufy_mower_vacuum_clean_scraperhours_equals",
+        "title": {
+          "en": "Scraper Hours is !{{above|below}}"
+        },
+        "titleFormatted": {
+          "en": "Scraper Hours is !{{above|below}} [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=mower"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Scraper Hours"
+            }
+          }
+        ]
+      },
+      {
+        "id": "eufy_mower_vacuum_clean_sensorhours_equals",
+        "title": {
+          "en": "Sensor Hours is !{{above|below}}"
+        },
+        "titleFormatted": {
+          "en": "Sensor Hours is !{{above|below}} [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=mower"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Sensor Hours"
+            }
+          }
+        ]
+      },
+      {
+        "id": "eufy_mower_vacuum_clean_sidebrushhours_equals",
+        "title": {
+          "en": "Side Brush Hours is !{{above|below}}"
+        },
+        "titleFormatted": {
+          "en": "Side Brush Hours is !{{above|below}} [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=mower"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Side Brush Hours"
+            }
+          }
+        ]
+      },
+      {
+        "id": "eufy_mower_vacuum_clean_triggersource_equals",
+        "title": {
+          "en": "Trigger Source !{{is|is not}}"
+        },
+        "titleFormatted": {
+          "en": "Trigger Source !{{is|is not}} [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=mower"
+          },
+          {
+            "name": "value",
+            "type": "dropdown",
+            "title": {
+              "en": "Trigger Source"
+            },
+            "values": [
+              {
+                "id": "unknown",
+                "label": {
+                  "en": "Unknown"
+                }
+              },
+              {
+                "id": "app",
+                "label": {
+                  "en": "App"
+                }
+              },
+              {
+                "id": "button",
+                "label": {
+                  "en": "Button"
+                }
+              },
+              {
+                "id": "schedule",
+                "label": {
+                  "en": "Schedule"
+                }
+              },
+              {
+                "id": "robot",
+                "label": {
+                  "en": "Robot"
+                }
+              },
+              {
+                "id": "remote",
+                "label": {
+                  "en": "Remote"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "eufy_mower_vacuum_clean_usablescenecount_equals",
+        "title": {
+          "en": "Usable Scene Count is !{{above|below}}"
+        },
+        "titleFormatted": {
+          "en": "Usable Scene Count is !{{above|below}} [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=mower"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Usable Scene Count"
+            }
+          }
+        ]
+      },
+      {
+        "id": "eufy_mower_vacuum_clean_voicepack_equals",
+        "title": {
+          "en": "Voice Pack is !{{above|below}}"
+        },
+        "titleFormatted": {
+          "en": "Voice Pack is !{{above|below}} [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=mower"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Voice Pack"
+            }
+          }
+        ]
+      },
+      {
+        "id": "eufy_mower_vacuum_clean_voicepackstate_equals",
+        "title": {
+          "en": "Voice Pack State !{{is|is not}}"
+        },
+        "titleFormatted": {
+          "en": "Voice Pack State !{{is|is not}} [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=mower"
+          },
+          {
+            "name": "value",
+            "type": "dropdown",
+            "title": {
+              "en": "Voice Pack State"
+            },
+            "values": [
+              {
+                "id": "idle",
+                "label": {
+                  "en": "Idle"
+                }
+              },
+              {
+                "id": "updating",
+                "label": {
+                  "en": "Updating"
+                }
+              },
+              {
+                "id": "success",
+                "label": {
+                  "en": "Success"
+                }
+              },
+              {
+                "id": "failure",
+                "label": {
+                  "en": "Failure"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "eufy_mower_vacuum_clean_voicepackversion_equals",
+        "title": {
+          "en": "Voice Pack Version is !{{above|below}}"
+        },
+        "titleFormatted": {
+          "en": "Voice Pack Version is !{{above|below}} [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=mower"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Voice Pack Version"
+            }
+          }
+        ]
+      },
+      {
+        "id": "eufy_mower_vacuum_clean_volume_equals",
+        "title": {
+          "en": "Volume is !{{above|below}}"
+        },
+        "titleFormatted": {
+          "en": "Volume is !{{above|below}} [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=mower"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Volume"
+            },
+            "min": 0,
+            "max": 100,
+            "step": 1
+          }
+        ]
+      },
+      {
+        "id": "eufy_mower_vacuum_clean_wifisignal_equals",
+        "title": {
+          "en": "WiFi Signal is !{{above|below}}"
+        },
+        "titleFormatted": {
+          "en": "WiFi Signal is !{{above|below}} [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=mower"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "WiFi Signal"
+            },
+            "min": 0,
+            "max": 100,
+            "step": 1
           }
         ]
       },
@@ -4596,6 +6766,55 @@
         ]
       },
       {
+        "id": "eufy_sensor_battery_batteryhealth_equals",
+        "title": {
+          "en": "Battery Health is !{{above|below}}"
+        },
+        "titleFormatted": {
+          "en": "Battery Health is !{{above|below}} [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=sensor"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Battery Health"
+            },
+            "min": 0,
+            "max": 100,
+            "step": 1
+          }
+        ]
+      },
+      {
+        "id": "eufy_sensor_co_lastseen_equals",
+        "title": {
+          "en": "Last Seen is !{{above|below}}"
+        },
+        "titleFormatted": {
+          "en": "Last Seen is !{{above|below}} [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=sensor"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Last Seen"
+            }
+          }
+        ]
+      },
+      {
         "id": "eufy_sensor_contact_alarmsoundtype_equals",
         "title": {
           "en": "Alarm Sound Type !{{is|is not}}"
@@ -4651,6 +6870,75 @@
         ]
       },
       {
+        "id": "eufy_sensor_contact_alarmvolume_equals",
+        "title": {
+          "en": "Alarm Volume is !{{above|below}}"
+        },
+        "titleFormatted": {
+          "en": "Alarm Volume is !{{above|below}} [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=sensor"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Alarm Volume"
+            }
+          }
+        ]
+      },
+      {
+        "id": "eufy_sensor_contact_lastseen_equals",
+        "title": {
+          "en": "Last Seen is !{{above|below}}"
+        },
+        "titleFormatted": {
+          "en": "Last Seen is !{{above|below}} [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=sensor"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Last Seen"
+            }
+          }
+        ]
+      },
+      {
+        "id": "eufy_sensor_leak_lastseen_equals",
+        "title": {
+          "en": "Last Seen is !{{above|below}}"
+        },
+        "titleFormatted": {
+          "en": "Last Seen is !{{above|below}} [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=sensor"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Last Seen"
+            }
+          }
+        ]
+      },
+      {
         "id": "eufy_sensor_motion_humanonlyatnight_is",
         "title": {
           "en": "Human Only At Night is !{{on|off}}"
@@ -4660,6 +6948,29 @@
             "type": "device",
             "name": "device",
             "filter": "driver_id=sensor"
+          }
+        ]
+      },
+      {
+        "id": "eufy_sensor_motion_indoorsensitivity_equals",
+        "title": {
+          "en": "Indoor Sensitivity is !{{above|below}}"
+        },
+        "titleFormatted": {
+          "en": "Indoor Sensitivity is !{{above|below}} [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=sensor"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Indoor Sensitivity"
+            }
           }
         ]
       },
@@ -4690,6 +7001,98 @@
         ]
       },
       {
+        "id": "eufy_sensor_motion_motionsensitivity_equals",
+        "title": {
+          "en": "Motion Sensitivity is !{{above|below}}"
+        },
+        "titleFormatted": {
+          "en": "Motion Sensitivity is !{{above|below}} [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=sensor"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Motion Sensitivity"
+            }
+          }
+        ]
+      },
+      {
+        "id": "eufy_sensor_motion_pirsensitivityraw_equals",
+        "title": {
+          "en": "PIR Sensitivity Raw is !{{above|below}}"
+        },
+        "titleFormatted": {
+          "en": "PIR Sensitivity Raw is !{{above|below}} [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=sensor"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "PIR Sensitivity Raw"
+            }
+          }
+        ]
+      },
+      {
+        "id": "eufy_sensor_motion_sensorpirsensitivity_equals",
+        "title": {
+          "en": "Sensor PIR Sensitivity is !{{above|below}}"
+        },
+        "titleFormatted": {
+          "en": "Sensor PIR Sensitivity is !{{above|below}} [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=sensor"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Sensor PIR Sensitivity"
+            }
+          }
+        ]
+      },
+      {
+        "id": "eufy_sensor_motion_solosensitivity_equals",
+        "title": {
+          "en": "Solo Sensitivity is !{{above|below}}"
+        },
+        "titleFormatted": {
+          "en": "Solo Sensitivity is !{{above|below}} [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=sensor"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Solo Sensitivity"
+            }
+          }
+        ]
+      },
+      {
         "id": "eufy_sensor_motion_testmode_is",
         "title": {
           "en": "Test Mode is !{{on|off}}"
@@ -4699,6 +7102,29 @@
             "type": "device",
             "name": "device",
             "filter": "driver_id=sensor"
+          }
+        ]
+      },
+      {
+        "id": "eufy_sensor_smoke_lastseen_equals",
+        "title": {
+          "en": "Last Seen is !{{above|below}}"
+        },
+        "titleFormatted": {
+          "en": "Last Seen is !{{above|below}} [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=sensor"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Last Seen"
+            }
           }
         ]
       },
@@ -4778,6 +7204,32 @@
                 }
               }
             ]
+          }
+        ]
+      },
+      {
+        "id": "eufy_station_battery_batteryhealth_equals",
+        "title": {
+          "en": "Battery Health is !{{above|below}}"
+        },
+        "titleFormatted": {
+          "en": "Battery Health is !{{above|below}} [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=station"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Battery Health"
+            },
+            "min": 0,
+            "max": 100,
+            "step": 1
           }
         ]
       },
@@ -4911,6 +7363,32 @@
         ]
       },
       {
+        "id": "eufy_vacuum_battery_batteryhealth_equals",
+        "title": {
+          "en": "Battery Health is !{{above|below}}"
+        },
+        "titleFormatted": {
+          "en": "Battery Health is !{{above|below}} [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=vacuum"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Battery Health"
+            },
+            "min": 0,
+            "max": 100,
+            "step": 1
+          }
+        ]
+      },
+      {
         "id": "eufy_vacuum_suction_boostiq_is",
         "title": {
           "en": "Boost IQ is !{{on|off}}"
@@ -4985,6 +7463,29 @@
         ]
       },
       {
+        "id": "eufy_vacuum_vacuum_clean_activeschedulecount_equals",
+        "title": {
+          "en": "Active Schedule Count is !{{above|below}}"
+        },
+        "titleFormatted": {
+          "en": "Active Schedule Count is !{{above|below}} [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=vacuum"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Active Schedule Count"
+            }
+          }
+        ]
+      },
+      {
         "id": "eufy_vacuum_vacuum_clean_activity_equals",
         "title": {
           "en": "Activity !{{is|is not}}"
@@ -5052,6 +7553,135 @@
         ]
       },
       {
+        "id": "eufy_vacuum_vacuum_clean_carpetstrategy_equals",
+        "title": {
+          "en": "Carpet Strategy !{{is|is not}}"
+        },
+        "titleFormatted": {
+          "en": "Carpet Strategy !{{is|is not}} [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=vacuum"
+          },
+          {
+            "name": "value",
+            "type": "dropdown",
+            "title": {
+              "en": "Carpet Strategy"
+            },
+            "values": [
+              {
+                "id": "autoRaise",
+                "label": {
+                  "en": "Auto raise"
+                }
+              },
+              {
+                "id": "avoid",
+                "label": {
+                  "en": "Avoid"
+                }
+              },
+              {
+                "id": "ignore",
+                "label": {
+                  "en": "Ignore"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "eufy_vacuum_vacuum_clean_chargestate_equals",
+        "title": {
+          "en": "Charge State !{{is|is not}}"
+        },
+        "titleFormatted": {
+          "en": "Charge State !{{is|is not}} [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=vacuum"
+          },
+          {
+            "name": "value",
+            "type": "dropdown",
+            "title": {
+              "en": "Charge State"
+            },
+            "values": [
+              {
+                "id": "charging",
+                "label": {
+                  "en": "Charging"
+                }
+              },
+              {
+                "id": "charged",
+                "label": {
+                  "en": "Charged"
+                }
+              },
+              {
+                "id": "fault",
+                "label": {
+                  "en": "Fault"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "eufy_vacuum_vacuum_clean_cleanextent_equals",
+        "title": {
+          "en": "Clean Extent !{{is|is not}}"
+        },
+        "titleFormatted": {
+          "en": "Clean Extent !{{is|is not}} [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=vacuum"
+          },
+          {
+            "name": "value",
+            "type": "dropdown",
+            "title": {
+              "en": "Clean Extent"
+            },
+            "values": [
+              {
+                "id": "normal",
+                "label": {
+                  "en": "Normal"
+                }
+              },
+              {
+                "id": "narrow",
+                "label": {
+                  "en": "Narrow"
+                }
+              },
+              {
+                "id": "quick",
+                "label": {
+                  "en": "Quick"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
         "id": "eufy_vacuum_vacuum_clean_cleaningstrength_equals",
         "title": {
           "en": "Cleaning Strength !{{is|is not}}"
@@ -5103,6 +7733,52 @@
                 }
               }
             ]
+          }
+        ]
+      },
+      {
+        "id": "eufy_vacuum_vacuum_clean_cleanstrategyversion_equals",
+        "title": {
+          "en": "Clean Strategy Version is !{{above|below}}"
+        },
+        "titleFormatted": {
+          "en": "Clean Strategy Version is !{{above|below}} [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=vacuum"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Clean Strategy Version"
+            }
+          }
+        ]
+      },
+      {
+        "id": "eufy_vacuum_vacuum_clean_cleantimes_equals",
+        "title": {
+          "en": "Clean Times is !{{above|below}}"
+        },
+        "titleFormatted": {
+          "en": "Clean Times is !{{above|below}} [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=vacuum"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Clean Times"
+            }
           }
         ]
       },
@@ -5174,6 +7850,397 @@
         ]
       },
       {
+        "id": "eufy_vacuum_vacuum_clean_cleararea_equals",
+        "title": {
+          "en": "Clear Area is !{{above|below}}"
+        },
+        "titleFormatted": {
+          "en": "Clear Area is !{{above|below}} [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=vacuum"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Clear Area"
+            }
+          }
+        ]
+      },
+      {
+        "id": "eufy_vacuum_vacuum_clean_cleartime_equals",
+        "title": {
+          "en": "Clear Time is !{{above|below}}"
+        },
+        "titleFormatted": {
+          "en": "Clear Time is !{{above|below}} [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=vacuum"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Clear Time"
+            }
+          }
+        ]
+      },
+      {
+        "id": "eufy_vacuum_vacuum_clean_defaultvoicepack_equals",
+        "title": {
+          "en": "Default Voice Pack is !{{above|below}}"
+        },
+        "titleFormatted": {
+          "en": "Default Voice Pack is !{{above|below}} [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=vacuum"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Default Voice Pack"
+            }
+          }
+        ]
+      },
+      {
+        "id": "eufy_vacuum_vacuum_clean_dirtywaterfilterhours_equals",
+        "title": {
+          "en": "Dirty Water Filter Hours is !{{above|below}}"
+        },
+        "titleFormatted": {
+          "en": "Dirty Water Filter Hours is !{{above|below}} [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=vacuum"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Dirty Water Filter Hours"
+            }
+          }
+        ]
+      },
+      {
+        "id": "eufy_vacuum_vacuum_clean_dirtywatertankhours_equals",
+        "title": {
+          "en": "Dirty Water Tank Hours is !{{above|below}}"
+        },
+        "titleFormatted": {
+          "en": "Dirty Water Tank Hours is !{{above|below}} [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=vacuum"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Dirty Water Tank Hours"
+            }
+          }
+        ]
+      },
+      {
+        "id": "eufy_vacuum_vacuum_clean_dustbaghours_equals",
+        "title": {
+          "en": "Dust Bag Hours is !{{above|below}}"
+        },
+        "titleFormatted": {
+          "en": "Dust Bag Hours is !{{above|below}} [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=vacuum"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Dust Bag Hours"
+            }
+          }
+        ]
+      },
+      {
+        "id": "eufy_vacuum_vacuum_clean_dustfullremindminutes_equals",
+        "title": {
+          "en": "Dust Full Remind Minutes is !{{above|below}}"
+        },
+        "titleFormatted": {
+          "en": "Dust Full Remind Minutes is !{{above|below}} [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=vacuum"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Dust Full Remind Minutes"
+            }
+          }
+        ]
+      },
+      {
+        "id": "eufy_vacuum_vacuum_clean_errorcode_equals",
+        "title": {
+          "en": "Error Code is !{{above|below}}"
+        },
+        "titleFormatted": {
+          "en": "Error Code is !{{above|below}} [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=vacuum"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Error Code"
+            }
+          }
+        ]
+      },
+      {
+        "id": "eufy_vacuum_vacuum_clean_filterhours_equals",
+        "title": {
+          "en": "Filter Hours is !{{above|below}}"
+        },
+        "titleFormatted": {
+          "en": "Filter Hours is !{{above|below}} [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=vacuum"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Filter Hours"
+            }
+          }
+        ]
+      },
+      {
+        "id": "eufy_vacuum_vacuum_clean_lifetimecleanarea_equals",
+        "title": {
+          "en": "Lifetime Clean Area is !{{above|below}}"
+        },
+        "titleFormatted": {
+          "en": "Lifetime Clean Area is !{{above|below}} [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=vacuum"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Lifetime Clean Area"
+            }
+          }
+        ]
+      },
+      {
+        "id": "eufy_vacuum_vacuum_clean_lifetimecleancount_equals",
+        "title": {
+          "en": "Lifetime Clean Count is !{{above|below}}"
+        },
+        "titleFormatted": {
+          "en": "Lifetime Clean Count is !{{above|below}} [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=vacuum"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Lifetime Clean Count"
+            }
+          }
+        ]
+      },
+      {
+        "id": "eufy_vacuum_vacuum_clean_lifetimecleantime_equals",
+        "title": {
+          "en": "Lifetime Clean Time is !{{above|below}}"
+        },
+        "titleFormatted": {
+          "en": "Lifetime Clean Time is !{{above|below}} [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=vacuum"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Lifetime Clean Time"
+            }
+          }
+        ]
+      },
+      {
+        "id": "eufy_vacuum_vacuum_clean_loudness_equals",
+        "title": {
+          "en": "Loudness is !{{above|below}}"
+        },
+        "titleFormatted": {
+          "en": "Loudness is !{{above|below}} [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=vacuum"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Loudness"
+            },
+            "min": 0,
+            "max": 100,
+            "step": 1
+          }
+        ]
+      },
+      {
+        "id": "eufy_vacuum_vacuum_clean_maplayers_equals",
+        "title": {
+          "en": "Map Layers is !{{above|below}}"
+        },
+        "titleFormatted": {
+          "en": "Map Layers is !{{above|below}} [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=vacuum"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Map Layers"
+            }
+          }
+        ]
+      },
+      {
+        "id": "eufy_vacuum_vacuum_clean_mophours_equals",
+        "title": {
+          "en": "Mop Hours is !{{above|below}}"
+        },
+        "titleFormatted": {
+          "en": "Mop Hours is !{{above|below}} [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=vacuum"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Mop Hours"
+            }
+          }
+        ]
+      },
+      {
+        "id": "eufy_vacuum_vacuum_clean_moplevel_equals",
+        "title": {
+          "en": "Mop Level !{{is|is not}}"
+        },
+        "titleFormatted": {
+          "en": "Mop Level !{{is|is not}} [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=vacuum"
+          },
+          {
+            "name": "value",
+            "type": "dropdown",
+            "title": {
+              "en": "Mop Level"
+            },
+            "values": [
+              {
+                "id": "low",
+                "label": {
+                  "en": "Low"
+                }
+              },
+              {
+                "id": "middle",
+                "label": {
+                  "en": "Middle"
+                }
+              },
+              {
+                "id": "high",
+                "label": {
+                  "en": "High"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
         "id": "eufy_vacuum_vacuum_clean_mopwater_equals",
         "title": {
           "en": "Mop Water !{{is|is not}}"
@@ -5232,6 +8299,375 @@
             "type": "device",
             "name": "device",
             "filter": "driver_id=vacuum"
+          }
+        ]
+      },
+      {
+        "id": "eufy_vacuum_vacuum_clean_rollingbrushhours_equals",
+        "title": {
+          "en": "Rolling Brush Hours is !{{above|below}}"
+        },
+        "titleFormatted": {
+          "en": "Rolling Brush Hours is !{{above|below}} [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=vacuum"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Rolling Brush Hours"
+            }
+          }
+        ]
+      },
+      {
+        "id": "eufy_vacuum_vacuum_clean_scenecount_equals",
+        "title": {
+          "en": "Scene Count is !{{above|below}}"
+        },
+        "titleFormatted": {
+          "en": "Scene Count is !{{above|below}} [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=vacuum"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Scene Count"
+            }
+          }
+        ]
+      },
+      {
+        "id": "eufy_vacuum_vacuum_clean_schedulecount_equals",
+        "title": {
+          "en": "Schedule Count is !{{above|below}}"
+        },
+        "titleFormatted": {
+          "en": "Schedule Count is !{{above|below}} [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=vacuum"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Schedule Count"
+            }
+          }
+        ]
+      },
+      {
+        "id": "eufy_vacuum_vacuum_clean_scraperhours_equals",
+        "title": {
+          "en": "Scraper Hours is !{{above|below}}"
+        },
+        "titleFormatted": {
+          "en": "Scraper Hours is !{{above|below}} [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=vacuum"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Scraper Hours"
+            }
+          }
+        ]
+      },
+      {
+        "id": "eufy_vacuum_vacuum_clean_sensorhours_equals",
+        "title": {
+          "en": "Sensor Hours is !{{above|below}}"
+        },
+        "titleFormatted": {
+          "en": "Sensor Hours is !{{above|below}} [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=vacuum"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Sensor Hours"
+            }
+          }
+        ]
+      },
+      {
+        "id": "eufy_vacuum_vacuum_clean_sidebrushhours_equals",
+        "title": {
+          "en": "Side Brush Hours is !{{above|below}}"
+        },
+        "titleFormatted": {
+          "en": "Side Brush Hours is !{{above|below}} [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=vacuum"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Side Brush Hours"
+            }
+          }
+        ]
+      },
+      {
+        "id": "eufy_vacuum_vacuum_clean_triggersource_equals",
+        "title": {
+          "en": "Trigger Source !{{is|is not}}"
+        },
+        "titleFormatted": {
+          "en": "Trigger Source !{{is|is not}} [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=vacuum"
+          },
+          {
+            "name": "value",
+            "type": "dropdown",
+            "title": {
+              "en": "Trigger Source"
+            },
+            "values": [
+              {
+                "id": "unknown",
+                "label": {
+                  "en": "Unknown"
+                }
+              },
+              {
+                "id": "app",
+                "label": {
+                  "en": "App"
+                }
+              },
+              {
+                "id": "button",
+                "label": {
+                  "en": "Button"
+                }
+              },
+              {
+                "id": "schedule",
+                "label": {
+                  "en": "Schedule"
+                }
+              },
+              {
+                "id": "robot",
+                "label": {
+                  "en": "Robot"
+                }
+              },
+              {
+                "id": "remote",
+                "label": {
+                  "en": "Remote"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "eufy_vacuum_vacuum_clean_usablescenecount_equals",
+        "title": {
+          "en": "Usable Scene Count is !{{above|below}}"
+        },
+        "titleFormatted": {
+          "en": "Usable Scene Count is !{{above|below}} [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=vacuum"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Usable Scene Count"
+            }
+          }
+        ]
+      },
+      {
+        "id": "eufy_vacuum_vacuum_clean_voicepack_equals",
+        "title": {
+          "en": "Voice Pack is !{{above|below}}"
+        },
+        "titleFormatted": {
+          "en": "Voice Pack is !{{above|below}} [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=vacuum"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Voice Pack"
+            }
+          }
+        ]
+      },
+      {
+        "id": "eufy_vacuum_vacuum_clean_voicepackstate_equals",
+        "title": {
+          "en": "Voice Pack State !{{is|is not}}"
+        },
+        "titleFormatted": {
+          "en": "Voice Pack State !{{is|is not}} [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=vacuum"
+          },
+          {
+            "name": "value",
+            "type": "dropdown",
+            "title": {
+              "en": "Voice Pack State"
+            },
+            "values": [
+              {
+                "id": "idle",
+                "label": {
+                  "en": "Idle"
+                }
+              },
+              {
+                "id": "updating",
+                "label": {
+                  "en": "Updating"
+                }
+              },
+              {
+                "id": "success",
+                "label": {
+                  "en": "Success"
+                }
+              },
+              {
+                "id": "failure",
+                "label": {
+                  "en": "Failure"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "eufy_vacuum_vacuum_clean_voicepackversion_equals",
+        "title": {
+          "en": "Voice Pack Version is !{{above|below}}"
+        },
+        "titleFormatted": {
+          "en": "Voice Pack Version is !{{above|below}} [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=vacuum"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Voice Pack Version"
+            }
+          }
+        ]
+      },
+      {
+        "id": "eufy_vacuum_vacuum_clean_volume_equals",
+        "title": {
+          "en": "Volume is !{{above|below}}"
+        },
+        "titleFormatted": {
+          "en": "Volume is !{{above|below}} [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=vacuum"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Volume"
+            },
+            "min": 0,
+            "max": 100,
+            "step": 1
+          }
+        ]
+      },
+      {
+        "id": "eufy_vacuum_vacuum_clean_wifisignal_equals",
+        "title": {
+          "en": "WiFi Signal is !{{above|below}}"
+        },
+        "titleFormatted": {
+          "en": "WiFi Signal is !{{above|below}} [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=vacuum"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "WiFi Signal"
+            },
+            "min": 0,
+            "max": 100,
+            "step": 1
           }
         ]
       },

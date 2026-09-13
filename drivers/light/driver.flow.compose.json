@@ -1,4 +1,42 @@
 {
+  "conditions": [
+    {
+      "id": "eufy_light_smart_light_lighteffectmode_equals",
+      "title": {
+        "en": "Light Effect Mode is !{{above|below}}"
+      },
+      "titleFormatted": {
+        "en": "Light Effect Mode is !{{above|below}} [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "number",
+          "title": {
+            "en": "Light Effect Mode"
+          }
+        }
+      ]
+    },
+    {
+      "id": "eufy_light_smart_light_lightlength_equals",
+      "title": {
+        "en": "Light Length is !{{above|below}}"
+      },
+      "titleFormatted": {
+        "en": "Light Length is !{{above|below}} [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "number",
+          "title": {
+            "en": "Light Length"
+          }
+        }
+      ]
+    }
+  ],
   "actions": [
     {
       "id": "eufy_light_set_effect",

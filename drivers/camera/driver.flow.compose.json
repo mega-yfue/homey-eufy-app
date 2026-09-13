@@ -505,6 +505,45 @@
       }
     },
     {
+      "id": "eufy_camera_battery_batteryhealth_equals",
+      "title": {
+        "en": "Battery Health is !{{above|below}}"
+      },
+      "titleFormatted": {
+        "en": "Battery Health is !{{above|below}} [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "number",
+          "title": {
+            "en": "Battery Health"
+          },
+          "min": 0,
+          "max": 100,
+          "step": 1
+        }
+      ]
+    },
+    {
+      "id": "eufy_camera_battery_camerainfo_equals",
+      "title": {
+        "en": "Camera Info is !{{above|below}}"
+      },
+      "titleFormatted": {
+        "en": "Camera Info is !{{above|below}} [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "number",
+          "title": {
+            "en": "Camera Info"
+          }
+        }
+      ]
+    },
+    {
       "id": "eufy_camera_battery_powersource_equals",
       "title": {
         "en": "Power Source !{{is|is not}}"
@@ -541,6 +580,24 @@
       "title": {
         "en": "Record Auto Stop is !{{on|off}}"
       }
+    },
+    {
+      "id": "eufy_camera_battery_solarintensity_equals",
+      "title": {
+        "en": "Solar Intensity is !{{above|below}}"
+      },
+      "titleFormatted": {
+        "en": "Solar Intensity is !{{above|below}} [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "number",
+          "title": {
+            "en": "Solar Intensity"
+          }
+        }
+      ]
     },
     {
       "id": "eufy_camera_camera_antitheftdetection_is",
@@ -669,6 +726,24 @@
       }
     },
     {
+      "id": "eufy_camera_camera_sounddetectionsensitivity_equals",
+      "title": {
+        "en": "Sound Detection Sensitivity is !{{above|below}}"
+      },
+      "titleFormatted": {
+        "en": "Sound Detection Sensitivity is !{{above|below}} [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "number",
+          "title": {
+            "en": "Sound Detection Sensitivity"
+          }
+        }
+      ]
+    },
+    {
       "id": "eufy_camera_camera_sounddetectiontype_equals",
       "title": {
         "en": "Sound Detection Type !{{is|is not}}"
@@ -789,6 +864,27 @@
       ]
     },
     {
+      "id": "eufy_camera_light_brightness_equals",
+      "title": {
+        "en": "Spotlight brightness is !{{above|below}}"
+      },
+      "titleFormatted": {
+        "en": "Spotlight brightness is !{{above|below}} [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "number",
+          "title": {
+            "en": "Spotlight brightness"
+          },
+          "min": 0,
+          "max": 100,
+          "step": 1
+        }
+      ]
+    },
+    {
       "id": "eufy_camera_light_light_is",
       "title": {
         "en": "Spotlight is !{{on|off}}"
@@ -801,6 +897,24 @@
       }
     },
     {
+      "id": "eufy_camera_motion_indoorsensitivity_equals",
+      "title": {
+        "en": "Indoor Sensitivity is !{{above|below}}"
+      },
+      "titleFormatted": {
+        "en": "Indoor Sensitivity is !{{above|below}} [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "number",
+          "title": {
+            "en": "Indoor Sensitivity"
+          }
+        }
+      ]
+    },
+    {
       "id": "eufy_camera_motion_loiteringdetection_is",
       "title": {
         "en": "Loitering Detection is !{{on|off}}"
@@ -811,6 +925,78 @@
       "title": {
         "en": "Motion Detection is !{{on|off}}"
       }
+    },
+    {
+      "id": "eufy_camera_motion_motionsensitivity_equals",
+      "title": {
+        "en": "Motion Sensitivity is !{{above|below}}"
+      },
+      "titleFormatted": {
+        "en": "Motion Sensitivity is !{{above|below}} [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "number",
+          "title": {
+            "en": "Motion Sensitivity"
+          }
+        }
+      ]
+    },
+    {
+      "id": "eufy_camera_motion_pirsensitivityraw_equals",
+      "title": {
+        "en": "PIR Sensitivity Raw is !{{above|below}}"
+      },
+      "titleFormatted": {
+        "en": "PIR Sensitivity Raw is !{{above|below}} [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "number",
+          "title": {
+            "en": "PIR Sensitivity Raw"
+          }
+        }
+      ]
+    },
+    {
+      "id": "eufy_camera_motion_sensorpirsensitivity_equals",
+      "title": {
+        "en": "Sensor PIR Sensitivity is !{{above|below}}"
+      },
+      "titleFormatted": {
+        "en": "Sensor PIR Sensitivity is !{{above|below}} [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "number",
+          "title": {
+            "en": "Sensor PIR Sensitivity"
+          }
+        }
+      ]
+    },
+    {
+      "id": "eufy_camera_motion_solosensitivity_equals",
+      "title": {
+        "en": "Solo Sensitivity is !{{above|below}}"
+      },
+      "titleFormatted": {
+        "en": "Solo Sensitivity is !{{above|below}} [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "number",
+          "title": {
+            "en": "Solo Sensitivity"
+          }
+        }
+      ]
     },
     {
       "id": "eufy_camera_motion_testmode_is",

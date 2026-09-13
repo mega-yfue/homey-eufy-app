@@ -12,5 +12,28 @@
         "en": "The lock changed"
       }
     }
+  ],
+  "conditions": [
+    {
+      "id": "eufy_lock_battery_batteryhealth_equals",
+      "title": {
+        "en": "Battery Health is !{{above|below}}"
+      },
+      "titleFormatted": {
+        "en": "Battery Health is !{{above|below}} [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "number",
+          "title": {
+            "en": "Battery Health"
+          },
+          "min": 0,
+          "max": 100,
+          "step": 1
+        }
+      ]
+    }
   ]
 }
