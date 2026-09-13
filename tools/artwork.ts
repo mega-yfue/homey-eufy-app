@@ -100,6 +100,7 @@ export const DEVICE_PHOTOS: Readonly<Record<string, DevicePhoto>> = {
   lock: { file: 'security-T8510.webp' },
   keypad: { file: 'security-T8960.webp' },
   sensor: { file: 'security-T8900.webp' },
+  display: { file: 'security-T87A0.webp' },
   vacuum: { file: 'clean-T2272.webp' },
   mower: { file: 'mower-T280B.webp' },
   light: { file: 'life-T8L10.webp', crop: { left: 0, top: 315, width: 485, height: 185 } },
