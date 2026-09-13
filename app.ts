@@ -313,6 +313,9 @@ export class EufyApp extends Homey.App {
     return rows.slice(0, 50);
   }
 
+  /** The gallery size the truncation note last went out for — see {@link lightEffectDomain}. */
+  private truncationNoted?: number;
+
   /**
    * The option domain for a light's EFFECT PICKER — the whole account gallery, as Homey `values`.
    *
@@ -339,7 +342,11 @@ export class EufyApp extends Homey.App {
       .map((e) => ({ id: String(e.lightId), title: { en: e.name ?? `Effect ${e.lightId}` } }))
       .sort((a, b) => a.title.en.localeCompare(b.title.en));
     const offered = [...seed, ...entries.slice(0, MAX_EFFECT_OPTIONS)];
-    if (entries.length > MAX_EFFECT_OPTIONS) {
+    // ONCE per catalog size. This runs on every light refresh — every thirty seconds, plus once per
+    // realtime event — and a line saying the gallery is still the size it was thirty seconds ago
+    // pushes the rest of the log off the screen. A gallery that grows or shrinks says so again.
+    if (entries.length > MAX_EFFECT_OPTIONS && this.truncationNoted !== entries.length) {
+      this.truncationNoted = entries.length;
       this.log(`[light] effect catalog has ${entries.length} buildable entries; offering ${MAX_EFFECT_OPTIONS}`);
     }
     // The reported effect last, and only when nothing above already names it.
