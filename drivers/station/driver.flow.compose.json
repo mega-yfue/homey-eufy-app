@@ -348,6 +348,12 @@
       ]
     },
     {
+      "id": "eufy_station_siren_donotdisturb_is",
+      "title": {
+        "en": "Do Not Disturb is !{{on|off}}"
+      }
+    },
+    {
       "id": "eufy_station_siren_hubalarmtone_equals",
       "title": {
         "en": "Hub Alarm Tone !{{is|is not}}"

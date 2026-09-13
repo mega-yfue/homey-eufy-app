@@ -556,8 +556,14 @@ export interface ToggleCard {
   title: string;
   /** Whether the tile hides the button, so the card is the control's only surface. */
   hidden: boolean;
-  /** The set-action card's id. */
-  actionId: string;
+  /**
+   * The set-action card's id, or absent where the device only REPORTS the boolean.
+   *
+   * A read-only boolean still earns its condition card — "child lock is on" is as good a Flow
+   * question as any — but there is nothing to set, so offering a card that writes it would be a
+   * control that can only fail.
+   */
+  actionId?: string;
   /** The is-condition card's id. */
   conditionId: string;
 }
@@ -579,26 +585,36 @@ export function toggleConditionId(tile: Tile, capabilityId: string): string {
   return `eufy_${tile}_${capabilityId.slice(CUSTOM_PREFIX.length)}_is`;
 }
 
-/** A capability's writable-boolean properties, the ones a toggle card is built from. */
-function writableBooleansOf(capability: string): string[] {
+/**
+ * A capability's boolean properties and whether each can be WRITTEN, which decides how many cards it
+ * gets: a writable one gets a set action and an is-condition, a read-only one gets the condition.
+ *
+ * Read-only ones used to be dropped here, and that left twenty capabilities on the robot tile alone —
+ * `childLock`, `petMode`, `hasValidMap`, `poopAvoidance`, the do-not-disturb flags — as rows a Flow
+ * could see and not ask about. The same omission the value cards had for numbers: a control needs a
+ * write, a QUESTION does not.
+ *
+ * `properties` plus the BORROWED reads plus the write-only members, which is every shape a boolean
+ * reaches this app in — a borrower decodes a field out of another member's payload and publishes no
+ * spec of its own, and a write-only member has no getter and so is absent from `properties` too.
+ */
+function booleansOf(capability: string): { property: string; writable: boolean }[] {
   const module = (
     CAPABILITY_MODULES as Readonly<Record<string, { properties?: readonly { name: string; type: string; writable?: boolean }[] }>>
   )[capability];
-  const out: string[] = [];
-  // Properties with a getter.
-  for (const spec of module?.properties ?? []) {
-    if (spec.type !== 'bool' || !spec.writable || !hasWriteRoute(spec.name)) continue;
-    if (isWithheld(capability, spec.name)) continue;
+  const out: { property: string; writable: boolean }[] = [];
+  for (const spec of [...(module?.properties ?? []), ...borrowedProperties(capability)]) {
+    if (spec.type !== 'bool' || isWithheld(capability, spec.name)) continue;
     // A boolean that maps to a STANDARD Homey capability (`onoff`, `locked`, `volume_mute`) is left to
     // Homey's own richer, translated cards — ours beside them would be duplicates.
     const std = STANDARD[`${capability}.${spec.name}`];
     if (std && !std.alsoCustom) continue;
-    out.push(spec.name);
+    out.push({ property: spec.name, writable: Boolean(spec.writable) && hasWriteRoute(spec.name) });
   }
   // Write-only members have no getter, so they are absent from `properties` and need their own pass.
   for (const wo of writeOnlyMembers(capability)) {
     if (wo.read.type !== 'bool' || isWithheld(wo.capability, wo.member)) continue;
-    out.push(wo.member);
+    out.push({ property: wo.member, writable: true });
   }
   return out;
 }
@@ -613,7 +629,7 @@ export function toggleCapabilitiesForTile(tile: Tile): ToggleCard[] {
   const out: ToggleCard[] = [];
   const seen = new Set<string>();
   for (const capability of TILE_CAPABILITIES[tile]) {
-    for (const property of writableBooleansOf(capability)) {
+    for (const { property, writable } of booleansOf(capability)) {
       if (!isOfferedOnTile(tile, capability, property)) continue;
       const capabilityId = customIdFor(capability, property);
       if (seen.has(capabilityId)) continue;
@@ -624,7 +640,7 @@ export function toggleCapabilitiesForTile(tile: Tile): ToggleCard[] {
         property,
         title: titleForCapability(capabilityId, property),
         hidden: isTileHidden(capability, property),
-        actionId: toggleActionId(tile, capabilityId),
+        ...(writable ? { actionId: toggleActionId(tile, capabilityId) } : {}),
         conditionId: toggleConditionId(tile, capabilityId),
       });
     }

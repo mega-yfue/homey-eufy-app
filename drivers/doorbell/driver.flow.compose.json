@@ -736,6 +736,12 @@
       }
     },
     {
+      "id": "eufy_doorbell_battery_solarconnected24h_is",
+      "title": {
+        "en": "Solar Connected24h is !{{on|off}}"
+      }
+    },
+    {
       "id": "eufy_doorbell_battery_solarintensity_equals",
       "title": {
         "en": "Solar Intensity is !{{above|below}}"
@@ -1018,6 +1024,12 @@
       ]
     },
     {
+      "id": "eufy_doorbell_doorbell_chimeswitch_is",
+      "title": {
+        "en": "Chime Switch is !{{on|off}}"
+      }
+    },
+    {
       "id": "eufy_doorbell_doorbell_dingdongringtone_equals",
       "title": {
         "en": "Dingdong Ringtone !{{is|is not}}"
@@ -1117,6 +1129,12 @@
           "step": 1
         }
       ]
+    },
+    {
+      "id": "eufy_doorbell_doorbell_highcompressionencoding_is",
+      "title": {
+        "en": "High Compression Encoding is !{{on|off}}"
+      }
     },
     {
       "id": "eufy_doorbell_doorbell_mechanicalchimeswitch_is",
@@ -1417,6 +1435,12 @@
           ]
         }
       ]
+    },
+    {
+      "id": "eufy_doorbell_siren_donotdisturb_is",
+      "title": {
+        "en": "Do Not Disturb is !{{on|off}}"
+      }
     },
     {
       "id": "eufy_doorbell_siren_hubalarmtone_equals",

@@ -1,6 +1,12 @@
 {
   "conditions": [
     {
+      "id": "eufy_light_smart_light_lightcolorgradient_is",
+      "title": {
+        "en": "Light Color Gradient is !{{on|off}}"
+      }
+    },
+    {
       "id": "eufy_light_smart_light_lighteffectmode_equals",
       "title": {
         "en": "Light Effect Mode is !{{above|below}}"

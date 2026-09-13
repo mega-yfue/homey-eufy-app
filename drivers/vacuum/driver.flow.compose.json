@@ -890,6 +890,12 @@
       ]
     },
     {
+      "id": "eufy_vacuum_vacuum_clean_aisee_is",
+      "title": {
+        "en": "AI See is !{{on|off}}"
+      }
+    },
+    {
       "id": "eufy_vacuum_vacuum_clean_carpetstrategy_equals",
       "title": {
         "en": "Carpet Strategy !{{is|is not}}"
@@ -964,6 +970,12 @@
           ]
         }
       ]
+    },
+    {
+      "id": "eufy_vacuum_vacuum_clean_childlock_is",
+      "title": {
+        "en": "Child Lock is !{{on|off}}"
+      }
     },
     {
       "id": "eufy_vacuum_vacuum_clean_cleanextent_equals",
@@ -1188,6 +1200,18 @@
       ]
     },
     {
+      "id": "eufy_vacuum_vacuum_clean_cruisecontinue_is",
+      "title": {
+        "en": "Cruise Continue is !{{on|off}}"
+      }
+    },
+    {
+      "id": "eufy_vacuum_vacuum_clean_deepmopcorner_is",
+      "title": {
+        "en": "Deep Mop Corner is !{{on|off}}"
+      }
+    },
+    {
       "id": "eufy_vacuum_vacuum_clean_defaultvoicepack_equals",
       "title": {
         "en": "Default Voice Pack is !{{above|below}}"
@@ -1240,6 +1264,18 @@
           }
         }
       ]
+    },
+    {
+      "id": "eufy_vacuum_vacuum_clean_donotdisturb_is",
+      "title": {
+        "en": "Do Not Disturb is !{{on|off}}"
+      }
+    },
+    {
+      "id": "eufy_vacuum_vacuum_clean_donotdisturbactive_is",
+      "title": {
+        "en": "Do Not Disturb Active is !{{on|off}}"
+      }
     },
     {
       "id": "eufy_vacuum_vacuum_clean_dustbaghours_equals",
@@ -1314,6 +1350,12 @@
       ]
     },
     {
+      "id": "eufy_vacuum_vacuum_clean_hasvalidmap_is",
+      "title": {
+        "en": "Has Valid Map is !{{on|off}}"
+      }
+    },
+    {
       "id": "eufy_vacuum_vacuum_clean_lifetimecleanarea_equals",
       "title": {
         "en": "Lifetime Clean Area is !{{above|below}}"
@@ -1368,6 +1410,12 @@
       ]
     },
     {
+      "id": "eufy_vacuum_vacuum_clean_livephoto_is",
+      "title": {
+        "en": "Live Photo is !{{on|off}}"
+      }
+    },
+    {
       "id": "eufy_vacuum_vacuum_clean_loudness_equals",
       "title": {
         "en": "Loudness is !{{above|below}}"
@@ -1405,6 +1453,12 @@
           }
         }
       ]
+    },
+    {
+      "id": "eufy_vacuum_vacuum_clean_mopcornerclean_is",
+      "title": {
+        "en": "Mop Corner Clean is !{{on|off}}"
+      }
     },
     {
       "id": "eufy_vacuum_vacuum_clean_mophours_equals",
@@ -1507,9 +1561,33 @@
       ]
     },
     {
+      "id": "eufy_vacuum_vacuum_clean_multimap_is",
+      "title": {
+        "en": "Multi Map is !{{on|off}}"
+      }
+    },
+    {
+      "id": "eufy_vacuum_vacuum_clean_petmode_is",
+      "title": {
+        "en": "Pet Mode is !{{on|off}}"
+      }
+    },
+    {
+      "id": "eufy_vacuum_vacuum_clean_poopavoidance_is",
+      "title": {
+        "en": "Poop Avoidance is !{{on|off}}"
+      }
+    },
+    {
       "id": "eufy_vacuum_vacuum_clean_power_is",
       "title": {
         "en": "Power is !{{on|off}}"
+      }
+    },
+    {
+      "id": "eufy_vacuum_vacuum_clean_resumeclean_is",
+      "title": {
+        "en": "Resume Clean is !{{on|off}}"
       }
     },
     {
@@ -1619,6 +1697,24 @@
           }
         }
       ]
+    },
+    {
+      "id": "eufy_vacuum_vacuum_clean_smartfollow_is",
+      "title": {
+        "en": "Smart Follow is !{{on|off}}"
+      }
+    },
+    {
+      "id": "eufy_vacuum_vacuum_clean_smartmode_is",
+      "title": {
+        "en": "Smart Mode is !{{on|off}}"
+      }
+    },
+    {
+      "id": "eufy_vacuum_vacuum_clean_suggestrestricted_is",
+      "title": {
+        "en": "Suggest Restricted is !{{on|off}}"
+      }
     },
     {
       "id": "eufy_vacuum_vacuum_clean_triggersource_equals",
@@ -1794,6 +1890,12 @@
           "step": 1
         }
       ]
+    },
+    {
+      "id": "eufy_vacuum_vacuum_clean_waterlevelswitch_is",
+      "title": {
+        "en": "Water Level Switch is !{{on|off}}"
+      }
     },
     {
       "id": "eufy_vacuum_vacuum_clean_wifisignal_equals",

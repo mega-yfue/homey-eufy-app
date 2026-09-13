@@ -582,6 +582,12 @@
       }
     },
     {
+      "id": "eufy_camera_battery_solarconnected24h_is",
+      "title": {
+        "en": "Solar Connected24h is !{{on|off}}"
+      }
+    },
+    {
       "id": "eufy_camera_battery_solarintensity_equals",
       "title": {
         "en": "Solar Intensity is !{{above|below}}"
@@ -1085,6 +1091,12 @@
           ]
         }
       ]
+    },
+    {
+      "id": "eufy_camera_siren_donotdisturb_is",
+      "title": {
+        "en": "Do Not Disturb is !{{on|off}}"
+      }
     },
     {
       "id": "eufy_camera_siren_hubalarmtone_equals",
