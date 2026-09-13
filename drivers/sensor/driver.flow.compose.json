@@ -116,6 +116,45 @@
   ],
   "conditions": [
     {
+      "id": "eufy_sensor_battery_batteryhealth_equals",
+      "title": {
+        "en": "Battery Health is !{{above|below}}"
+      },
+      "titleFormatted": {
+        "en": "Battery Health is !{{above|below}} [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "number",
+          "title": {
+            "en": "Battery Health"
+          },
+          "min": 0,
+          "max": 100,
+          "step": 1
+        }
+      ]
+    },
+    {
+      "id": "eufy_sensor_co_lastseen_equals",
+      "title": {
+        "en": "Last Seen is !{{above|below}}"
+      },
+      "titleFormatted": {
+        "en": "Last Seen is !{{above|below}} [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "number",
+          "title": {
+            "en": "Last Seen"
+          }
+        }
+      ]
+    },
+    {
       "id": "eufy_sensor_contact_alarmsoundtype_equals",
       "title": {
         "en": "Alarm Sound Type !{{is|is not}}"
@@ -166,10 +205,82 @@
       ]
     },
     {
+      "id": "eufy_sensor_contact_alarmvolume_equals",
+      "title": {
+        "en": "Alarm Volume is !{{above|below}}"
+      },
+      "titleFormatted": {
+        "en": "Alarm Volume is !{{above|below}} [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "number",
+          "title": {
+            "en": "Alarm Volume"
+          }
+        }
+      ]
+    },
+    {
+      "id": "eufy_sensor_contact_lastseen_equals",
+      "title": {
+        "en": "Last Seen is !{{above|below}}"
+      },
+      "titleFormatted": {
+        "en": "Last Seen is !{{above|below}} [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "number",
+          "title": {
+            "en": "Last Seen"
+          }
+        }
+      ]
+    },
+    {
+      "id": "eufy_sensor_leak_lastseen_equals",
+      "title": {
+        "en": "Last Seen is !{{above|below}}"
+      },
+      "titleFormatted": {
+        "en": "Last Seen is !{{above|below}} [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "number",
+          "title": {
+            "en": "Last Seen"
+          }
+        }
+      ]
+    },
+    {
       "id": "eufy_sensor_motion_humanonlyatnight_is",
       "title": {
         "en": "Human Only At Night is !{{on|off}}"
       }
+    },
+    {
+      "id": "eufy_sensor_motion_indoorsensitivity_equals",
+      "title": {
+        "en": "Indoor Sensitivity is !{{above|below}}"
+      },
+      "titleFormatted": {
+        "en": "Indoor Sensitivity is !{{above|below}} [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "number",
+          "title": {
+            "en": "Indoor Sensitivity"
+          }
+        }
+      ]
     },
     {
       "id": "eufy_sensor_motion_loiteringdetection_is",
@@ -184,10 +295,100 @@
       }
     },
     {
+      "id": "eufy_sensor_motion_motionsensitivity_equals",
+      "title": {
+        "en": "Motion Sensitivity is !{{above|below}}"
+      },
+      "titleFormatted": {
+        "en": "Motion Sensitivity is !{{above|below}} [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "number",
+          "title": {
+            "en": "Motion Sensitivity"
+          }
+        }
+      ]
+    },
+    {
+      "id": "eufy_sensor_motion_pirsensitivityraw_equals",
+      "title": {
+        "en": "PIR Sensitivity Raw is !{{above|below}}"
+      },
+      "titleFormatted": {
+        "en": "PIR Sensitivity Raw is !{{above|below}} [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "number",
+          "title": {
+            "en": "PIR Sensitivity Raw"
+          }
+        }
+      ]
+    },
+    {
+      "id": "eufy_sensor_motion_sensorpirsensitivity_equals",
+      "title": {
+        "en": "Sensor PIR Sensitivity is !{{above|below}}"
+      },
+      "titleFormatted": {
+        "en": "Sensor PIR Sensitivity is !{{above|below}} [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "number",
+          "title": {
+            "en": "Sensor PIR Sensitivity"
+          }
+        }
+      ]
+    },
+    {
+      "id": "eufy_sensor_motion_solosensitivity_equals",
+      "title": {
+        "en": "Solo Sensitivity is !{{above|below}}"
+      },
+      "titleFormatted": {
+        "en": "Solo Sensitivity is !{{above|below}} [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "number",
+          "title": {
+            "en": "Solo Sensitivity"
+          }
+        }
+      ]
+    },
+    {
       "id": "eufy_sensor_motion_testmode_is",
       "title": {
         "en": "Test Mode is !{{on|off}}"
       }
+    },
+    {
+      "id": "eufy_sensor_smoke_lastseen_equals",
+      "title": {
+        "en": "Last Seen is !{{above|below}}"
+      },
+      "titleFormatted": {
+        "en": "Last Seen is !{{above|below}} [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "number",
+          "title": {
+            "en": "Last Seen"
+          }
+        }
+      ]
     }
   ],
   "actions": [

@@ -283,6 +283,27 @@
       ]
     },
     {
+      "id": "eufy_station_battery_batteryhealth_equals",
+      "title": {
+        "en": "Battery Health is !{{above|below}}"
+      },
+      "titleFormatted": {
+        "en": "Battery Health is !{{above|below}} [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "number",
+          "title": {
+            "en": "Battery Health"
+          },
+          "min": 0,
+          "max": 100,
+          "step": 1
+        }
+      ]
+    },
+    {
       "id": "eufy_station_siren_alarmduration_equals",
       "title": {
         "en": "Alarm Duration !{{is|is not}}"
@@ -325,6 +346,12 @@
           ]
         }
       ]
+    },
+    {
+      "id": "eufy_station_siren_donotdisturb_is",
+      "title": {
+        "en": "Do Not Disturb is !{{on|off}}"
+      }
     },
     {
       "id": "eufy_station_siren_hubalarmtone_equals",

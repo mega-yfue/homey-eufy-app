@@ -131,9 +131,12 @@ function actionsForTile(tile: Tile): ActionCard[] {
     ...(action.hint ? { hint: { en: action.hint } } : {}),
   }));
 
-  // One SET card per writable-boolean capability, so every toggle — shown on the tile or not — can be
+  // One SET card per WRITABLE boolean capability, so every toggle — shown on the tile or not — can be
   // switched from a Flow. An on/off dropdown rather than two cards keeps the surface half the size.
-  const fromToggles: ActionCard[] = toggleCapabilitiesForTile(tile).map((toggle) => toggleActionCard(toggle));
+  // A boolean the device only reports has no action; its condition card is over in `conditionsForTile`.
+  const fromToggles: ActionCard[] = toggleCapabilitiesForTile(tile)
+    .filter((toggle) => toggle.actionId)
+    .map((toggle) => toggleActionCard(toggle));
 
   // And one SET card per writable VALUE — a robot's suction level, a siren's volume, a camera's night
   // vision. Homey generates cards for its own standard capabilities and none for a generated one, so
@@ -180,7 +183,7 @@ function valueArg(value: ValueCard): FlowArg {
 /** The set-action card for one toggle capability: "Turn <name> [[on/off]]". */
 function toggleActionCard(toggle: ToggleCard): ActionCard {
   return {
-    id: toggle.actionId,
+    id: toggle.actionId!,
     title: { en: `Turn ${toggle.title} on or off` },
     titleFormatted: { en: `Turn ${toggle.title} [[state]]` },
     args: [
@@ -215,8 +218,19 @@ function conditionsForTile(tile: Tile): ConditionCard[] {
     .filter((value) => value.conditionId)
     .map((value) => ({
       id: value.conditionId!,
-      title: { en: `${value.title} !{{is|is not}}` },
-      titleFormatted: { en: `${value.title} !{{is|is not}} [[${VALUE_ARG}]]` },
+      ...(value.values?.length
+        ? {
+            title: { en: `${value.title} !{{is|is not}}` },
+            titleFormatted: { en: `${value.title} !{{is|is not}} [[${VALUE_ARG}]]` },
+          }
+        : {
+            // A number is asked about as a THRESHOLD, not an equality: "error code is above 0",
+            // "filter hours is below 10". Equality against a raw reading almost never matches — a
+            // cleaned area is not going to be exactly 42 — so a card offering it would be one that
+            // looks usable and never fires.
+            title: { en: `${value.title} is !{{above|below}}` },
+            titleFormatted: { en: `${value.title} is !{{above|below}} [[${VALUE_ARG}]]` },
+          }),
       args: [valueArg(value)],
     }));
   return [...fromToggles, ...fromValues].sort((a, b) => a.id.localeCompare(b.id));

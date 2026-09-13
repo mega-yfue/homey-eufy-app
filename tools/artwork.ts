@@ -72,20 +72,26 @@ export interface DevicePhoto {
  * One model per driver, chosen for what it says at 75 px rather than for being the newest: a driver
  * image is a category label with a photograph's resolution, not a claim about which model you own.
  *
- * Every driver has one. Most renders are already isolated on transparency and need no crop at all —
- * which is the reason this file exists, and why `sensor` uses the entry sensor's own render rather
- * than the banner's sensors, which are a white puck on a white ground and vanish at 75 px.
+ * Every driver has one, and the choice is made on TWO checks a render has to pass before its subject
+ * is worth anything at this size:
  *
- * Two need a {@link DevicePhoto.crop}, and for the same reason in different degrees:
+ *  1. **It must not be clipped by its own canvas.** A gallery render whose product runs off the edge
+ *     is already cut, and nothing downstream can put it back — it just arrives at the tile sliced.
+ *     `clean-T2266` was exactly that (its alpha reached three edges) and was replaced.
+ *  2. **Whatever else is in frame must be separable by a rectangle, or belong there.** Several lines
+ *     photograph the product beside a phone showing its app.
  *
- *  - **`mower`** — the line photographs every model beside a phone showing its app. The left 360 px
- *    is the mower and its dock, which is the product; the rest is the phone.
- *  - **`light`** — the eufy_life line has no isolated render at all. Every one of the eight is a
- *    retail shot: the box, the marketing art, a phone, and the product arranged around them. The
- *    string lights are the one where the product is cleanly clear of both — the bulbs hang below the
- *    box and to the right of the phone — so the bottom strip is the only crop in this table that had
- *    to dodge two things at once. It is also, at 75 px, the most obviously a LIGHT of anything in the
- *    line: four lit bulbs read as light where a floor lamp's bar reads as a sliver.
+ * `light` passes the second check with a {@link DevicePhoto.crop}: the eufy_life line has no isolated
+ * render at all — every one of the eight is a retail shot with the box, the marketing art and a phone
+ * — but the string lights' bulbs hang below the box and to the right of the phone, so the bottom
+ * strip is product and nothing else. It is also the most obviously a LIGHT of anything in the line at
+ * 75 px: four lit bulbs read as light where the floor lamp's bar reads as a sliver.
+ *
+ * `mower` FAILS it, and is the reason the second check is worded as it is. All three renders in the
+ * line put the phone against the machine's rear, overlapping it in both axes; every rectangle that
+ * clears the phone takes the rear wheel or a bite of the skirt with it, which is a product that looks
+ * broken rather than one photographed with a phone. So it is kept whole. A companion object in frame
+ * is a marketing convention; a severed wheel is a defect.
  */
 export const DEVICE_PHOTOS: Readonly<Record<string, DevicePhoto>> = {
   camera: { file: 'security-T8161.webp' },
@@ -94,8 +100,8 @@ export const DEVICE_PHOTOS: Readonly<Record<string, DevicePhoto>> = {
   lock: { file: 'security-T8510.webp' },
   keypad: { file: 'security-T8960.webp' },
   sensor: { file: 'security-T8900.webp' },
-  vacuum: { file: 'clean-T2266.webp' },
-  mower: { file: 'mower-T2880.webp', crop: { left: 0, top: 0, width: 360, height: 500 } },
+  vacuum: { file: 'clean-T2272.webp' },
+  mower: { file: 'mower-T280B.webp' },
   light: { file: 'life-T8L10.webp', crop: { left: 0, top: 315, width: 485, height: 185 } },
 };
 

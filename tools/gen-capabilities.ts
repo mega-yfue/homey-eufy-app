@@ -40,7 +40,6 @@ interface CapabilityDefinition {
 }
 import { capabilityIconFor } from '../lib/capability-icon.js';
 import { DETECTION_CAPABILITIES } from '../lib/detection.js';
-import { PREFERENCE_CAPABILITIES } from '../lib/preferences.js';
 import {
   CATALOG_SEED,
   LOOKUPS,
@@ -208,6 +207,55 @@ for (const [capability, module] of Object.entries(CAPABILITY_MODULES)) {
  * moving again.
  */
 const RETIRED: Record<string, CapabilityDefinition> = {
+  // Not an SDK change: this app's own control, which spent two releases as a tile picker and is a
+  // driver setting on the camera and doorbell tiles again (see lib/preferences.ts for the argument).
+  // Frozen verbatim at what was last generated, because `EufyCameraDevice.adoptLiveVideo` has to
+  // `removeCapability` it off every device that still carries one — and Homey validates the whole
+  // capability array on a remove, so an id with no definition fails the very call that would clear
+  // it. It leaves this table when no install can still be carrying it.
+  // The same story as `eufy_live_video` below, and the same table entry for the same reason: this
+  // app's own control, a driver setting again on the camera, doorbell and sensor tiles, frozen here
+  // so `adoptPreferences` can still take it off a device that carries one.
+  eufy_detection_clear: {
+    type: 'number',
+    title: { en: 'Detection reset time' },
+    desc: {
+      en:
+        'How long a detection stays on after it is reported. eufy announces a detection but never ' +
+        'announces that it has ended, so the app clears it on a timer. Longer gives a Flow condition ' +
+        'more time to read it; shorter reacts sooner to the next detection.',
+    },
+    getable: true,
+    setable: true,
+    uiComponent: 'slider',
+    insights: false,
+    units: { en: 'seconds' },
+    min: 5,
+    max: 300,
+    step: 5,
+  },
+  eufy_live_video: {
+    type: 'enum',
+    title: { en: 'Live video' },
+    desc: {
+      en:
+        "Where the live picture on this camera's tile comes from. The camera's own RTSP costs this app " +
+        'nothing — Homey pulls straight from the station and no video passes through the app. Relaying ' +
+        'is the fallback for a station that refuses RTSP (a HomeBase 3 does), and it is the only option ' +
+        'that uses memory this app does not otherwise need, enough to matter on a Homey Pro. Off ' +
+        'registers no live video at all, so the camera is never published or woken for it; snapshots ' +
+        'and detections are unaffected either way.',
+    },
+    getable: true,
+    setable: true,
+    uiComponent: 'picker',
+    insights: false,
+    values: [
+      { id: 'off', title: { en: 'Off' } },
+      { id: 'rtsp', title: { en: "The camera's own RTSP only" } },
+      { id: 'local', title: { en: 'RTSP, or relay through this app if it fails' } },
+    ],
+  },
   // eufy-sdk #136: `camera.videoQuality` was one property standing for two different settings on two
   // different wires. It is now `streamingQuality` (the live view) and `recordingQuality` (what gets
   // stored), so the id that conflated them has no property left behind it.
@@ -302,11 +350,6 @@ for (const [id, title] of Object.entries(DETECTION_CAPABILITIES)) {
   });
 }
 
-// The app's own per-device preferences. No SDK property describes them — they are choices about how
-// this app treats a device, and they are capabilities rather than driver settings because Homey's
-// settings schema is static per driver while capabilities are resolved per device. See
-// lib/preferences.ts.
-for (const [id, def] of Object.entries(PREFERENCE_CAPABILITIES)) generated.set(id, def);
 
 /*
  * The glyph each definition is drawn with.

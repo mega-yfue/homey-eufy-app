@@ -50,7 +50,7 @@ import {
   PLACEHOLDER_UNAVAILABLE_JPEG,
 } from './placeholder-image.js';
 import { memory } from './memory.js';
-import { LIVE_VIDEO, liveVideoFrom, type LiveVideo } from './preferences.js';
+import { LIVE_VIDEO_SETTING, liveVideoFrom, type LiveVideo } from './preferences.js';
 import { isCloud, isVideoUnsupported } from './platform.js';
 import { describeStatus, redactUrl } from './rtsp.js';
 import { RtspPublication, type RtspCapability } from './rtsp-video.js';
@@ -395,22 +395,25 @@ export class EufyCameraDevice extends EufyDeviceBase {
    * is a device that has neither — reads as the default, which registers nothing anyway.
    */
   private liveVideo(): LiveVideo {
-    return liveVideoFrom(this.getCapabilityValue(LIVE_VIDEO));
+    return liveVideoFrom(this.getSetting(LIVE_VIDEO_SETTING));
   }
 
   /**
-   * Re-decide live video when the preference moves, rather than at the next restart.
+   * Re-decide live video when the setting moves, rather than at the next restart.
    *
    * A control that only takes effect after a reinstall reads as one that does nothing. Turning live
    * video OFF also withdraws whatever publication this app holds, so the choice takes effect on the
    * camera and not just on the tile.
    *
-   * Scheduled for the next tick rather than awaited: Homey is waiting on this listener to decide
+   * Scheduled for the next tick rather than awaited: Homey is waiting on this handler to decide
    * whether to keep the value the person just set, and tearing a stream down and rebuilding it can
    * take as long as a camera takes to wake. The choice is recorded either way.
+   *
+   * `changedKeys` is what Homey says actually moved, so a save that only touched another row — or
+   * one that re-saved this row at the value it already had — does not tear a live stream down.
    */
-  protected override async onPreferenceChanged(id: string, _value: unknown): Promise<void> {
-    if (id !== LIVE_VIDEO) return;
+  override async onSettings({ changedKeys }: { changedKeys: readonly string[] }): Promise<void> {
+    if (!changedKeys.includes(LIVE_VIDEO_SETTING)) return;
     this.homey.setTimeout(() => {
       void this.reworkVideo();
     }, 0);

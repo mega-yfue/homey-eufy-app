@@ -38,7 +38,7 @@ import { lockedFromEvent } from './lock.js';
 import { runGuarded } from './op-guard.js';
 import { SingleFlight } from './single-flight.js';
 import { withTimeout } from './with-timeout.js';
-import { DETECTION_CLEAR, PREFERENCE_DEFAULTS, PREFERENCE_IDS } from './preferences.js';
+import { DETECTION_CLEAR_SETTING, RETIRED_PREFERENCES } from './preferences.js';
 import type { Tile } from './routing.js';
 import type { EufyApp } from '../app.js';
 
@@ -210,6 +210,7 @@ export class EufyDeviceBase extends Homey.Device {
       return;
     }
 
+    await this.adoptPreferences();
     await this.publishIdentity();
     await this.reconcileCapabilities();
     // Everything a person can see is decided before the device is offered to them: the capability set
@@ -340,9 +341,6 @@ export class EufyDeviceBase extends Homey.Device {
     // from a log beats asking someone to describe a tile.
     if (add.length || remove.length) this.log('capabilities now:', this.getCapabilities().join(', '));
 
-    // After the adds, so a preference installed on this pass gets its value, and before the listeners,
-    // so nothing can be set on one that is still null.
-    await this.seedPreferences();
     this.registerWriteListeners();
     this.registerColorListener();
   }
@@ -361,7 +359,6 @@ export class EufyDeviceBase extends Homey.Device {
    * work, since those set the capability and land here.
    */
   registerWriteListeners(): void {
-    this.registerPreferenceListeners();
     for (const [id, binding] of this.bindings) {
       if (!binding.writable || this.writeListeners?.has(id)) continue;
       // Colour capabilities (`light_hue`/`light_saturation`) are not property writes: they are set
@@ -394,49 +391,37 @@ export class EufyDeviceBase extends Homey.Device {
   }
 
   /**
-   * Wire the app's own per-device preferences — see lib/preferences.ts.
+   * Carry a choice made while a preference was a capability into its setting, then take it off.
    *
-   * They have no binding, because there is nothing on the device to write: they say how THIS APP
-   * treats the unit. So a listener here is not a route to the hardware, it is the acknowledgement
-   * Homey needs before it will keep a value a person just set, plus the chance to act on it — live
-   * video has to be re-decided now rather than at the next restart, or the control reads as one that
-   * does nothing.
+   * Live video and the detection latch spent two releases on the tile and are driver settings again
+   * — see lib/preferences.ts for the argument. Somebody who chose the relay, or a latch of their own,
+   * in that window must not be silently put back on the shipped default. The relay especially: it is
+   * the one live path whose bytes cross this process, so reverting it changes what the app costs a
+   * Homey Pro without saying so.
    *
-   * The detection latch needs no such reaction: it reads its duration through a thunk on every
-   * detection, so the next one already uses the new value.
+   * FIRST in `connect()`, before the reconcile and well before `EufyCameraDevice.setupVideo` reads
+   * the choice, so the very first pass after the update already acts on what the person asked for.
+   * Idempotent by construction: the capability is gone afterwards, so the next connect finds nothing.
+   *
+   * The capability's value wins over the setting, which on a migrating device is the shipped default
+   * nobody touched. A device that never carried the capability — paired before it, or after it went —
+   * is untouched, as is a driver that declares no such row (`setSettings` on an undeclared key is an
+   * error, and the settings schema is per driver).
    */
-  private registerPreferenceListeners(): void {
-    for (const id of PREFERENCE_IDS) {
-      if (!this.hasCapability(id) || this.writeListeners?.has(id)) continue;
-      this.writeListeners ??= new Set();
-      this.writeListeners.add(id);
-      this.registerCapabilityListener(id, async (value: unknown) => {
-        this.log(`preference ${id} =`, value);
-        await this.onPreferenceChanged(id, value);
-      });
-    }
-  }
-
-  /**
-   * React to a preference a person just changed. Nothing to do by default.
-   *
-   * Overridden where a preference has a consequence that cannot wait — see `EufyCameraDevice`.
-   */
-  protected async onPreferenceChanged(_id: string, _value: unknown): Promise<void> {}
-
-  /**
-   * Give a freshly installed preference its shipped value.
-   *
-   * A capability Homey has just added reads `null`, and every consumer would otherwise have to carry
-   * its own fallback for a value that is supposed to have one. Written once, on the pass that adds
-   * it: a person who later chooses the default explicitly must not have that choice overwritten on
-   * the next reconcile, so an existing value — including one they set back to the default — is left
-   * alone.
-   */
-  private async seedPreferences(): Promise<void> {
-    for (const [id, value] of Object.entries(PREFERENCE_DEFAULTS)) {
-      if (!this.hasCapability(id) || this.getCapabilityValue(id) !== null) continue;
-      await this.setCapabilityValue(id, value).catch((err: unknown) => this.error(`could not seed ${id}`, err));
+  private async adoptPreferences(): Promise<void> {
+    const present = this.getSettings() as Record<string, unknown>;
+    for (const [setting, capability] of Object.entries(RETIRED_PREFERENCES)) {
+      if (!this.hasCapability(capability)) continue;
+      const chosen = this.getCapabilityValue(capability);
+      this.log(`adopting ${setting} off the retired ${capability}:`, chosen);
+      if (setting in present && chosen !== null && chosen !== undefined) {
+        await this.setSettings({ [setting]: chosen }).catch((err: unknown) =>
+          this.error(`could not carry ${capability} into settings`, err),
+        );
+      }
+      await this.removeCapability(capability).catch((err: unknown) =>
+        this.error(`removeCapability ${capability}`, err),
+      );
     }
   }
 
@@ -832,6 +817,26 @@ export class EufyDeviceBase extends Homey.Device {
   }
 
   /**
+   * Whether a numeric value capability is currently ABOVE the threshold a Flow condition names.
+   *
+   * The card reads "<name> is above [[value]]", with Homey inverting it for "below" — so this answers
+   * the one direction and the inversion is the platform's, exactly as a toggle's is-condition works.
+   *
+   * A reading the device has not sent yet is `null`, and that is NOT below every threshold: it is
+   * unknown. Answering `false` either way would make "is below 10" true for a device that has never
+   * reported, and a Flow would act on a number nobody has seen. So an absent value fails both
+   * directions, which is what `undefined` cannot express and a throw would turn into a Flow error —
+   * hence `false` here and the capability check above for the genuinely-missing case.
+   */
+  valueExceeds(capabilityId: string, threshold: unknown): boolean {
+    if (!this.hasCapability(capabilityId)) throw new Error(this.homey.__('error.action_unavailable'));
+    const current = Number(this.getCapabilityValue(capabilityId));
+    const wanted = Number(threshold);
+    if (!Number.isFinite(current) || !Number.isFinite(wanted)) return false;
+    return current > wanted;
+  }
+
+  /**
    * Bound an SDK operation in time, so a Flow action or a tile tap cannot hang on an offline device.
    *
    * The racing logic lives in {@link withTimeout}, testable on its own; this supplies Homey's clock,
@@ -1038,7 +1043,7 @@ export class EufyDeviceBase extends Homey.Device {
         await this.setCapabilityValue(id, value);
       },
       has: (id) => this.hasCapability(id),
-      clearSeconds: () => clearSecondsFrom(this.getCapabilityValue(DETECTION_CLEAR) ?? DEFAULT_CLEAR_SECONDS),
+      clearSeconds: () => clearSecondsFrom(this.getSetting(DETECTION_CLEAR_SETTING) ?? DEFAULT_CLEAR_SECONDS),
       error: (...args) => this.error(...args),
     }));
   }

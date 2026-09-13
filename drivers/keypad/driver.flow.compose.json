@@ -6,5 +6,28 @@
         "en": "The battery is low"
       }
     }
+  ],
+  "conditions": [
+    {
+      "id": "eufy_keypad_battery_batteryhealth_equals",
+      "title": {
+        "en": "Battery Health is !{{above|below}}"
+      },
+      "titleFormatted": {
+        "en": "Battery Health is !{{above|below}} [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "number",
+          "title": {
+            "en": "Battery Health"
+          },
+          "min": 0,
+          "max": 100,
+          "step": 1
+        }
+      ]
+    }
   ]
 }

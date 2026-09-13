@@ -135,7 +135,11 @@ export class EufyDriverBase extends Homey.Driver {
     // The action rides the capability's own write listener (via `triggerCapabilityListener`), so there
     // is no second code path to the device; the condition reads the value back.
     for (const toggle of toggleCapabilitiesForTile(tile)) {
-      bind(toggle.actionId, (device, values) => device.setToggle(toggle.capabilityId, values.state === 'on'));
+      // Only where the device can be TOLD. A boolean it merely reports has a condition and no action,
+      // so there is no card to bind and binding one would answer a card that does not exist.
+      if (toggle.actionId) {
+        bind(toggle.actionId, (device, values) => device.setToggle(toggle.capabilityId, values.state === 'on'));
+      }
       try {
         this.homey.flow
           .getConditionCard(toggle.conditionId)
@@ -155,9 +159,15 @@ export class EufyDriverBase extends Homey.Driver {
         try {
           this.homey.flow
             .getConditionCard(value.conditionId)
-            .registerRunListener(async ({ device, ...args }: { device: EufyDeviceBase }) =>
-              device.valueIs(value.capabilityId, (args as Record<string, unknown>)[VALUE_ARG]),
-            );
+            .registerRunListener(async ({ device, ...args }: { device: EufyDeviceBase }) => {
+              const wanted = (args as Record<string, unknown>)[VALUE_ARG];
+              // A domain is asked about by equality, a number by threshold — which is what the card
+              // says in each case. Branching on the same `values` the generator branched on keeps the
+              // question the listener answers and the question the card asks as one decision.
+              return value.values?.length
+                ? device.valueIs(value.capabilityId, wanted)
+                : device.valueExceeds(value.capabilityId, wanted);
+            });
         } catch (err) {
           this.error(`no flow condition "${value.conditionId}" — run \`npm run gen:flow\``, err);
         }

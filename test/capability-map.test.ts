@@ -437,9 +437,9 @@ test('a device that emits detections gets a capability for each, with no binding
     ],
   };
   const { capabilities, bindings } = capabilitiesFor(manifest as never);
-  // `eufy_detection_clear` rides along because the device latches something: it is the app's own
-  // per-device preference for how long, installed from the same evidence. See lib/preferences.ts.
-  assert.deepEqual(capabilities, ['alarm_motion', 'eufy_detect_pet', 'eufy_detection_clear']);
+  // The detections and nothing else. How LONG each stays latched is a driver setting, not a
+  // capability riding along beside them — see lib/preferences.ts.
+  assert.deepEqual(capabilities, ['alarm_motion', 'eufy_detect_pet']);
   // No binding: there is no property to publish from, and `refresh()` must not clear what the latch
   // is holding. See lib/detection.ts.
   assert.equal(bindings.size, 0);
@@ -496,14 +496,14 @@ test('a latched detection capability settles, rather than looking missing on eve
     ],
   };
   const { capabilities, bindings } = capabilitiesFor(manifest as never);
-  assert.deepEqual(capabilities, ['alarm_motion', 'eufy_detect_pet', 'eufy_detection_clear']);
+  assert.deepEqual(capabilities, ['alarm_motion', 'eufy_detect_pet']);
   assert.equal(bindings.size, 0);
 
   // What the device carries once the adds have landed — this is what must compare equal.
   assert.deepEqual(capabilityDiff(capabilities, capabilities), { add: [], remove: [] });
   // And what the old comparison did: bindings vs wanted, which never converges.
   assert.deepEqual(capabilityDiff(bindings.keys(), capabilities), {
-    add: ['alarm_motion', 'eufy_detect_pet', 'eufy_detection_clear'],
+    add: ['alarm_motion', 'eufy_detect_pet'],
     remove: [],
   });
 });
@@ -732,15 +732,12 @@ test('an empty manifest reconciles to nothing, so the caller must not apply it b
   assert.deepEqual(capabilitiesFor({ details: [] }).capabilities, []);
 });
 
-test('the live-video preference is installed off either accessor setupVideo tries', () => {
-  // Gated on `rtsp()` (the camera's own publish) or `camera()` (the relay). A camera-codec device
-  // always has `camera`, so every camera gets the control — including one that has reported nothing
-  // yet, which is the case a missing picker would otherwise be blamed on.
-  for (const capability of ['camera', 'rtsp']) {
+test('nothing installs the retired live-video capability any more', () => {
+  // It is a driver setting on the camera and doorbell tiles again. The gate it used to carry picked
+  // out every camera-codec device there is, because `camera` is a codec baseline — so the per-device
+  // question it was moved for was never actually being asked. test/preferences.test.ts holds the row.
+  for (const capability of ['camera', 'rtsp', 'arming']) {
     const caps = capabilitiesFor({ details: [{ capability, reads: [], actions: [] }] }, 'camera').capabilities;
-    assert.ok(caps.includes('eufy_live_video'), `a device reporting only ${capability} got no live-video control`);
+    assert.ok(!caps.includes('eufy_live_video'), `a device reporting ${capability} was installed it`);
   }
-  // And nothing else installs it: a HomeBase has no live picture to choose a source for.
-  const station = capabilitiesFor({ details: [{ capability: 'arming', reads: [], actions: [] }] }, 'station');
-  assert.ok(!station.capabilities.includes('eufy_live_video'));
 });

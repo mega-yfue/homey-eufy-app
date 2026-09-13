@@ -85,6 +85,20 @@ good. All three are in [04](./04-media.md).
 **Exit:** the Clean app's vacuum coverage is matched, and mowers and lights pair with capabilities
 derived from their reported properties.
 
+**Where it stands (2026-09-13).** The three drivers exist and the comparison against the Clean app has
+been run — see [vacuum-vs-clean-app.md](../investigations/vacuum-vs-clean-app.md) for the card-by-card
+table. Two of its four action cards are already matched (`suction`, and its control mode through
+Homey's own `vacuumcleaner_state`), and the app-side half of the exit is done: three shapes of reading
+were rendering on a tile with no Flow card at all — numbers, borrowed reads, read-only booleans — and
+all three now have one, taking the vacuum tile from 9 triggers / 10 conditions to 15 / 63.
+
+What is left of this phase is not this repo's. `action_clean_params` needs writes the SDK declares
+read-only, and `action_scenes` — like the room-selection line above it — needs a verb the SDK builds
+(`encodeSceneClean`, `encodeSelectRoomsClean`) and does not publish. The room-selection blocker in
+particular is gone on the SDK side: `SceneInfo.mapid` puts a real map id on DP 180, which is what that
+frame wants. Each of the three is independently useful; the investigation lists them in the order the
+app could act on them.
+
 ## Phase 5 — Finish
 
 **Built:** two widgets (camera and guard mode), per-device settings, and all twelve locales the old
@@ -115,13 +129,19 @@ always, `debug` only while no session is established, because 42 of its 59 call 
 P2P paths that cannot fire before there is a stream. A level control is still not worth a setting
 nobody will find.
 
-## Blocking, and not in this repo
+## Sign-in, and what is actually left of it
 
-**Sign-in does not complete against a real account.** A login succeeds, the first authenticated call
-is refused with `gtoken not equal userid error`, the SDK reads that as an expired token and re-logs
-in — which spends a new verification code while the person is typing the last one. Two defects, both
-in the SDK, one of which reproduces with no account at all:
-[login-gtoken-401.md](../investigations/login-gtoken-401.md). Nothing ships until this is fixed.
+**This no longer reads "nothing ships until this is fixed", and the reason is in the investigation's
+own correction.** The failure that stopped a sign-in completing was THIS repo's, not the SDK's: the
+client captured e-mail, password and country at construction and `login()` only built one when there
+was none, so a second account signed in as the first. `Session.bindTo` rebuilds on a credential change
+and the persisted session goes with it.
+
+The two SDK defects behind the original `gtoken not equal userid error` are not refuted, but they were
+diagnosed from a log where the country may itself have been wrong, so whether a correctly-routed login
+still hits them is unconfirmed — defect 2 does still reproduce with no account at all. See
+[login-gtoken-401.md](../investigations/login-gtoken-401.md), which says the same and asks for a
+re-check rather than a fix on faith.
 
 ## Phase 6 — Publish and deprecate
 

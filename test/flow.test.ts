@@ -9,7 +9,16 @@ import {
   humanise, isDetection, offeredActions, titleFor, toggleCapabilitiesForTile,
   toggleActionId, toggleConditionId, triggerIdFor, valueCapabilitiesForTile, valueCardFor,
 } from '../lib/flow.js';
-import { LOOKUPS, TILE_HIDDEN, WITHHELD } from '../lib/capability-map.js';
+import {
+  LOOKUPS,
+  STANDARD,
+  TILE_HIDDEN,
+  WITHHELD,
+  borrowedProperties,
+  customIdFor,
+  isOfferedOnTile,
+  isWithheld,
+} from '../lib/capability-map.js';
 import { TILES, TILE_CAPABILITIES } from '../lib/routing.js';
 
 /** Every event any SDK capability emits. */
@@ -379,7 +388,7 @@ test('every generated action card is one of the three tables, and nothing else',
     const expected = [
       ...offeredActions(tile).map((a) => a.id),
       ...clientActionsFor(tile).map((a) => a.id),
-      ...toggleCapabilitiesForTile(tile).map((t) => t.actionId),
+      ...toggleCapabilitiesForTile(tile).flatMap((t) => t.actionId ?? []),
       ...valueCapabilitiesForTile(tile).flatMap((v) => v.actionId ?? []),
     ].sort();
     assert.deepEqual(actions.map((a) => a.id), expected, `${tile} action cards are stale`);
@@ -440,16 +449,18 @@ test('the pan/tilt step count is a bounded number, and only the pan/tilt cards r
 
 test('every writable-boolean toggle gets a set action and an is condition, shown or hidden alike', () => {
   // The six shown as buttons and the settings hidden from the tile both get the same pair of cards —
-  // the whole point of the change: a hidden toggle is still fully controllable from a Flow.
+  // the whole point of the change: a hidden toggle is still fully controllable from a Flow. A boolean
+  // the device only REPORTS gets the condition alone; see the read-only spec at the end of this file.
   const camera = toggleCapabilitiesForTile('camera');
   const byId = new Map(camera.map((t) => [t.capabilityId, t]));
   assert.ok(byId.get('eufy_camera_statusled')?.hidden === false, 'status LED is a shown button');
   assert.ok(byId.get('eufy_light_light')?.hidden === false, 'the floodlight is a shown button');
   assert.ok(byId.get('eufy_motion_motiondetection')?.hidden === true, 'motion detection is hidden');
   for (const toggle of camera) {
-    assert.equal(toggle.actionId, toggleActionId('camera', toggle.capabilityId));
+    if (toggle.actionId) assert.equal(toggle.actionId, toggleActionId('camera', toggle.capabilityId));
     assert.equal(toggle.conditionId, toggleConditionId('camera', toggle.capabilityId));
   }
+  assert.ok(byId.get('eufy_camera_statusled')?.actionId, 'a writable toggle lost its set card');
 });
 
 test('a withheld boolean gets no toggle card, and a standard one is left to Homey', () => {
@@ -463,15 +474,18 @@ test('a withheld boolean gets no toggle card, and a standard one is left to Home
   assert.ok(!ids.has('eufy_camera_enabled'));
 });
 
-test('vacuum shows BoostIQ and power as buttons, and hides nothing else onto the tile', () => {
+test('vacuum shows only its two writable toggles as buttons', () => {
+  // `hidden` is about the TILE, and a read-only boolean is not hidden from it — the robot reports a
+  // dozen of them and they render as sensors. What must stay at two is the set of buttons, which is
+  // the set of booleans the robot can actually be told to change.
   const vacuum = toggleCapabilitiesForTile('vacuum');
-  const shown = vacuum.filter((t) => !t.hidden).map((t) => t.capabilityId).sort();
-  assert.deepEqual(shown, ['eufy_suction_boostiq', 'eufy_vacuum_clean_power']);
+  const buttons = vacuum.filter((t) => !t.hidden && t.actionId).map((t) => t.capabilityId).sort();
+  assert.deepEqual(buttons, ['eufy_suction_boostiq', 'eufy_vacuum_clean_power']);
 });
 
 test('toggle card ids are tile-namespaced, valid, and never collide with an action or trigger', () => {
   for (const tile of TILES) {
-    const toggleIds = toggleCapabilitiesForTile(tile).flatMap((t) => [t.actionId, t.conditionId]);
+    const toggleIds = toggleCapabilitiesForTile(tile).flatMap((t) => [...(t.actionId ? [t.actionId] : []), t.conditionId]);
     for (const id of toggleIds) {
       assert.match(id, /^[a-z0-9_]+$/, `${id} is not a safe id`);
       assert.ok(id.startsWith(`eufy_${tile}_`), `${id} is not namespaced to ${tile}`);
@@ -504,11 +518,19 @@ test('every generated condition card is a toggle or a value condition, and nothi
     const toggles = new Set(toggleCapabilitiesForTile(tile).map((t) => t.conditionId));
     const expected = [...toggles, ...valueCapabilitiesForTile(tile).flatMap((v) => v.conditionId ?? [])].sort();
     assert.deepEqual(conditions.map((c) => c.id).sort(), expected, `${tile} condition cards are stale`);
-    // Both kinds read as "… is" / "… is not": a toggle inverts on/off, a value inverts the match
-    // against its own dropdown, so one card each covers both directions.
+    // Every condition inverts, and which words it inverts says what kind of question it asks: a
+    // toggle flips on/off, a named domain flips the match against its own dropdown, and a number
+    // flips the side of a threshold. One card each covers both directions.
+    const domains = new Set(
+      valueCapabilitiesForTile(tile).filter((v) => v.values?.length).flatMap((v) => v.conditionId ?? []),
+    );
     for (const card of conditions) {
-      const inversion = toggles.has(card.id) ? '!{{on|off}}' : '!{{is|is not}}';
-      assert.ok(card.title.en.includes(inversion), `${card.id} has no inversion`);
+      const inversion = toggles.has(card.id)
+        ? '!{{on|off}}'
+        : domains.has(card.id)
+          ? '!{{is|is not}}'
+          : '!{{above|below}}';
+      assert.ok(card.title.en.includes(inversion), `${card.id} has no inversion (expected ${inversion})`);
     }
   }
 });
@@ -661,4 +683,107 @@ test('every generated value trigger is one this tile declares', () => {
       assert.equal(card.args?.length, 1, `${id} should carry the value it fired with`);
     }
   }
+});
+
+test('a numeric reading gets a threshold condition, and no trigger', () => {
+  // The gap this closes: cards were built from `properties` alone and only for values with a named
+  // domain, so every raw reading in the app — a robot's error code, its consumable hours, a cleaned
+  // area — was a tile row no Flow could ask about. Two separate omissions, one symptom.
+  const vacuum = valueCapabilitiesForTile('vacuum');
+  const hours = vacuum.find((v) => v.capabilityId === 'eufy_vacuum_clean_filterhours');
+  assert.ok(hours, 'a borrowed reading is still absent from the value cards');
+  assert.equal(hours.type, 'number');
+  assert.ok(hours.conditionId, 'a number has nothing to ask about');
+  assert.equal(hours.triggerId, undefined, 'a reading moving by one unit is not an event');
+
+  const errorCode = vacuum.find((v) => v.capabilityId === 'eufy_vacuum_clean_errorcode');
+  assert.ok(errorCode?.conditionId, 'the error code cannot be tested in a Flow');
+});
+
+test('a named domain keeps equality, not a threshold', () => {
+  // The two questions must not be confused: "activity is docked" is a match, and asking whether it is
+  // "above docked" would be nonsense that still rendered.
+  const activity = valueCapabilitiesForTile('vacuum').find((v) => v.capabilityId === 'eufy_vacuum_clean_activity');
+  assert.ok(activity?.values?.length);
+  assert.ok(activity.triggerId, 'a state change IS an event');
+  const card = (JSON.parse(readFileSync('drivers/vacuum/driver.flow.compose.json', 'utf8')) as {
+    conditions: { id: string; title: { en: string } }[];
+  }).conditions.find((c) => c.id === activity.conditionId);
+  assert.match(card.title.en, /!\{\{is\|is not\}\}/);
+});
+
+/**
+ * Every custom capability a tile can install, as the two generators between them produce ids.
+ *
+ * Both `tools/gen-capabilities.ts` and `lib/flow.ts` walk `properties` plus `borrowedProperties`; this
+ * repeats that walk so the spec below compares the same population both of them see.
+ */
+function installableIds(tile) {
+  const out = [];
+  for (const capability of TILE_CAPABILITIES[tile]) {
+    const module = CAPABILITY_MODULES[capability];
+    for (const spec of [...(module?.properties ?? []), ...borrowedProperties(capability)]) {
+      if (isWithheld(capability, spec.name) || !isOfferedOnTile(tile, capability, spec.name)) continue;
+      // A standard Homey capability brings its own translated cards; a looked-up value is a name from
+      // a runtime catalog with nothing to compare against. Neither is this generator's to card.
+      const std = STANDARD[`${capability}.${spec.name}`];
+      if (std && !std.alsoCustom) continue;
+      if (LOOKUPS[`${capability}.${spec.name}`]) continue;
+      out.push({ id: customIdFor(capability, spec.name), type: spec.type });
+    }
+  }
+  return out;
+}
+
+test('every capability a tile installs can be asked about in a Flow, except a bare string', () => {
+  // The regression this exists for, found twice in one sitting and both times only from a user
+  // noticing: a capability rendered on the tile that no Flow card could reach. First numbers and
+  // borrowed reads on the value side, then read-only booleans on the toggle side — two different
+  // omissions, one symptom, and nothing in the build said a word.
+  //
+  // A bare STRING with no domain is the one shape deliberately left out. There is no useful question
+  // to ask of it: a dock's firmware version, a do-not-disturb window's "22:00", a packed stats blob.
+  // Equality against any of those is a card that looks usable and never matches.
+  const exempt = new Set();
+  for (const tile of TILES) {
+    const carded = new Set([
+      ...toggleCapabilitiesForTile(tile).map((t) => t.capabilityId),
+      ...valueCapabilitiesForTile(tile).map((v) => v.capabilityId),
+    ]);
+    for (const { id, type } of installableIds(tile)) {
+      if (carded.has(id)) continue;
+      assert.equal(type, 'string', `${tile}: ${id} is a ${type} with no Flow card`);
+      exempt.add(id);
+    }
+  }
+  // Pinned so the exemption cannot quietly grow into a hiding place for the next gap.
+  assert.deepEqual([...exempt].sort(), [
+    'eufy_battery_batterypowerstats',
+    'eufy_doorbell_notificationmode',
+    'eufy_motion_snoozetime',
+    'eufy_vacuum_clean_donotdisturbend',
+    'eufy_vacuum_clean_donotdisturbstart',
+    'eufy_vacuum_dock_dockfirmwareversion',
+  ]);
+});
+
+test('a boolean the device only reports gets a condition and no action', () => {
+  // `childLock` is read-only on every robot the SDK models. A Flow can ask about it; offering a card
+  // that sets it would be a control that can only fail.
+  const toggles = toggleCapabilitiesForTile('vacuum');
+  const childLock = toggles.find((t) => t.capabilityId === 'eufy_vacuum_clean_childlock');
+  assert.ok(childLock, 'a read-only boolean is still absent from the toggle cards');
+  assert.ok(childLock.conditionId);
+  assert.equal(childLock.actionId, undefined);
+
+  // And a writable one keeps both.
+  const power = toggles.find((t) => t.capabilityId === 'eufy_vacuum_clean_power');
+  assert.ok(power?.actionId && power?.conditionId);
+});
+
+test('no action card is generated for a boolean that cannot be written', () => {
+  const actions = (JSON.parse(readFileSync('drivers/vacuum/driver.flow.compose.json', 'utf8'))).actions ?? [];
+  const ids = actions.map((a) => a.id);
+  assert.ok(!ids.includes('eufy_vacuum_vacuum_clean_childlock_set'), 'a read-only boolean got a set card');
+  assert.ok(ids.includes('eufy_vacuum_vacuum_clean_power_set'), 'a writable boolean lost its set card');
 });

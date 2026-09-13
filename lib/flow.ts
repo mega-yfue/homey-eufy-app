@@ -15,6 +15,7 @@
 import { CAPABILITY_MODULES } from '@mega-yfue/eufy-sdk';
 import { TILE_CAPABILITIES, type Tile } from './routing.js';
 import {
+  borrowedProperties,
   CUSTOM_PREFIX,
   LOOKUPS,
   STANDARD,
@@ -555,8 +556,14 @@ export interface ToggleCard {
   title: string;
   /** Whether the tile hides the button, so the card is the control's only surface. */
   hidden: boolean;
-  /** The set-action card's id. */
-  actionId: string;
+  /**
+   * The set-action card's id, or absent where the device only REPORTS the boolean.
+   *
+   * A read-only boolean still earns its condition card — "child lock is on" is as good a Flow
+   * question as any — but there is nothing to set, so offering a card that writes it would be a
+   * control that can only fail.
+   */
+  actionId?: string;
   /** The is-condition card's id. */
   conditionId: string;
 }
@@ -578,26 +585,36 @@ export function toggleConditionId(tile: Tile, capabilityId: string): string {
   return `eufy_${tile}_${capabilityId.slice(CUSTOM_PREFIX.length)}_is`;
 }
 
-/** A capability's writable-boolean properties, the ones a toggle card is built from. */
-function writableBooleansOf(capability: string): string[] {
+/**
+ * A capability's boolean properties and whether each can be WRITTEN, which decides how many cards it
+ * gets: a writable one gets a set action and an is-condition, a read-only one gets the condition.
+ *
+ * Read-only ones used to be dropped here, and that left twenty capabilities on the robot tile alone —
+ * `childLock`, `petMode`, `hasValidMap`, `poopAvoidance`, the do-not-disturb flags — as rows a Flow
+ * could see and not ask about. The same omission the value cards had for numbers: a control needs a
+ * write, a QUESTION does not.
+ *
+ * `properties` plus the BORROWED reads plus the write-only members, which is every shape a boolean
+ * reaches this app in — a borrower decodes a field out of another member's payload and publishes no
+ * spec of its own, and a write-only member has no getter and so is absent from `properties` too.
+ */
+function booleansOf(capability: string): { property: string; writable: boolean }[] {
   const module = (
     CAPABILITY_MODULES as Readonly<Record<string, { properties?: readonly { name: string; type: string; writable?: boolean }[] }>>
   )[capability];
-  const out: string[] = [];
-  // Properties with a getter.
-  for (const spec of module?.properties ?? []) {
-    if (spec.type !== 'bool' || !spec.writable || !hasWriteRoute(spec.name)) continue;
-    if (isWithheld(capability, spec.name)) continue;
+  const out: { property: string; writable: boolean }[] = [];
+  for (const spec of [...(module?.properties ?? []), ...borrowedProperties(capability)]) {
+    if (spec.type !== 'bool' || isWithheld(capability, spec.name)) continue;
     // A boolean that maps to a STANDARD Homey capability (`onoff`, `locked`, `volume_mute`) is left to
     // Homey's own richer, translated cards — ours beside them would be duplicates.
     const std = STANDARD[`${capability}.${spec.name}`];
     if (std && !std.alsoCustom) continue;
-    out.push(spec.name);
+    out.push({ property: spec.name, writable: Boolean(spec.writable) && hasWriteRoute(spec.name) });
   }
   // Write-only members have no getter, so they are absent from `properties` and need their own pass.
   for (const wo of writeOnlyMembers(capability)) {
     if (wo.read.type !== 'bool' || isWithheld(wo.capability, wo.member)) continue;
-    out.push(wo.member);
+    out.push({ property: wo.member, writable: true });
   }
   return out;
 }
@@ -612,7 +629,7 @@ export function toggleCapabilitiesForTile(tile: Tile): ToggleCard[] {
   const out: ToggleCard[] = [];
   const seen = new Set<string>();
   for (const capability of TILE_CAPABILITIES[tile]) {
-    for (const property of writableBooleansOf(capability)) {
+    for (const { property, writable } of booleansOf(capability)) {
       if (!isOfferedOnTile(tile, capability, property)) continue;
       const capabilityId = customIdFor(capability, property);
       if (seen.has(capabilityId)) continue;
@@ -623,7 +640,7 @@ export function toggleCapabilitiesForTile(tile: Tile): ToggleCard[] {
         property,
         title: titleForCapability(capabilityId, property),
         hidden: isTileHidden(capability, property),
-        actionId: toggleActionId(tile, capabilityId),
+        ...(writable ? { actionId: toggleActionId(tile, capabilityId) } : {}),
         conditionId: toggleConditionId(tile, capabilityId),
       });
     }
@@ -680,7 +697,13 @@ export function valueActionId(tile: Tile, capabilityId: string): string {
   return `eufy_${tile}_${capabilityId.slice(CUSTOM_PREFIX.length)}_set_value`;
 }
 
-/** {@link toggleActionId} for a value's is-condition card. */
+/**
+ * {@link toggleActionId} for a value's condition card.
+ *
+ * `_equals` whatever the value's shape, and deliberately so: a number's card asks whether it is above
+ * or below a threshold rather than whether it equals one, but the id is what a Flow someone already
+ * built refers to. Renaming it to suit the wording would break every Flow using it, for nothing.
+ */
 export function valueConditionId(tile: Tile, capabilityId: string): string {
   return `eufy_${tile}_${capabilityId.slice(CUSTOM_PREFIX.length)}_equals`;
 }
@@ -741,7 +764,13 @@ export function valueCapabilitiesForTile(tile: Tile): ValueCard[] {
     const module = (CAPABILITY_MODULES as Readonly<Record<string, { properties?: readonly PropertySchema[] }>>)[
       capability
     ];
-    for (const spec of module?.properties ?? []) {
+    // `properties` plus the BORROWED reads, the same two passes `tools/gen-capabilities.ts` makes.
+    // A member that decodes a field out of another member's payload declares no `param` of its own and
+    // so publishes no spec in the flat schema — but `describe()` publishes it as an ordinary read and
+    // `capabilitiesFor` installs a capability for it. Reading only `properties` here is what left a
+    // robot's filter, mop, brush and scraper hours — and every other borrowed reading in the app — as
+    // a tile row with no way to ask about it in a Flow.
+    for (const spec of [...(module?.properties ?? []), ...borrowedProperties(capability)]) {
       if (spec.type === 'bool') continue;
       if (isWithheld(capability, spec.name) || !isOfferedOnTile(tile, capability, spec.name)) continue;
       // A standard Homey capability brings its own cards, translated into thirteen languages; ours
@@ -761,7 +790,12 @@ export function valueCapabilitiesForTile(tile: Tile): ValueCard[] {
       // An enum with no options renders as neither a picker nor a card — the capability generator
       // drops it for the same reason.
       if (shape.type === 'enum' && !values?.length) continue;
-      if (!values?.length && (!writable || shape.type !== 'number')) continue;
+      // A value earns a place here when there is a card to be made from it: a named domain gives a
+      // picker, and a number gives a comparison — including a READ-ONLY one, which is most of them.
+      // That is the case this used to drop: an error code, a consumable's remaining hours, a cleaned
+      // area are all things a Flow wants to ask about and none of them can be written. A bare string
+      // with no domain is the one shape left with nothing to offer.
+      if (!values?.length && shape.type !== 'number') continue;
 
       const capabilityId = customIdFor(capability, spec.name);
       if (seen.has(capabilityId)) continue;
@@ -775,7 +809,11 @@ export function valueCapabilitiesForTile(tile: Tile): ValueCard[] {
         ...(values ? { values } : {}),
         ...(shape.type === 'number' ? { range: rangeFor(spec) } : {}),
         ...(writable ? { actionId: valueActionId(tile, capabilityId) } : {}),
-        ...(values ? { conditionId: valueConditionId(tile, capabilityId), triggerId: valueTriggerId(tile, capabilityId) } : {}),
+        // A condition for anything comparable: equality against a named domain, or a threshold on a
+        // number. A TRIGGER stays domain-only — see `valueTriggersForTile` for why a reading moving
+        // by one unit is not an event.
+        ...(values || shape.type === 'number' ? { conditionId: valueConditionId(tile, capabilityId) } : {}),
+        ...(values ? { triggerId: valueTriggerId(tile, capabilityId) } : {}),
       });
     }
   }
