@@ -7,5 +7,5 @@
   "setable": false,
   "uiComponent": "sensor",
   "insights": true,
-  "icon": "/assets/capabilities/paw.svg"
+  "icon": "/assets/capabilities/twitter.svg"
 }

@@ -54,7 +54,9 @@ const RULES: readonly IconRule[] = [
   // set has one.
   { icon: 'person-exclamation', when: /^eufy_detect_stranger$/ },
   { icon: 'person', when: /^eufy_detect_person$/ },
-  { icon: 'paw', when: /^eufy_detect_(pet|dog)$/ },
+  // `twitter` is bootstrap-icons' bird, standing in for an animal: the set ships no paw, and this
+  // app's own glyph tree is gone, so the pet detections borrow the nearest creature it does have.
+  { icon: 'twitter', when: /^eufy_detect_(pet|dog)$/ },
   { icon: 'car-front', when: /^eufy_detect_vehicle$/ },
   { icon: 'emoji-frown', when: /^eufy_detect_crying$/ },
   { icon: 'soundwave', when: /^eufy_detect_sound$/ },
@@ -148,8 +150,8 @@ const RULES: readonly IconRule[] = [
   { icon: 'lightning', when: /triggersource$/ },
   { icon: 'play-circle', when: /resumeclean$/ },
   { icon: 'arrow-repeat', when: /cruisecontinue$/ },
-  // The robot's pet mode, drawn with the same paw as the pet detections: one animal, one glyph.
-  { icon: 'paw', when: /petmode$/ },
+  // The robot's pet mode, drawn with the same glyph as the pet detections: one animal, one glyph.
+  { icon: 'twitter', when: /petmode$/ },
   { icon: 'power', when: /_power$/ },
   { icon: 'translate', when: /voicepack/ },
   { icon: 'house-door', when: /dockstate$/ },

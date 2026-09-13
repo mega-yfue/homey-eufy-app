@@ -14932,7 +14932,7 @@
       "setable": false,
       "uiComponent": "sensor",
       "insights": true,
-      "icon": "/assets/capabilities/paw.svg"
+      "icon": "/assets/capabilities/twitter.svg"
     },
     "eufy_detect_package_delivered": {
       "type": "boolean",
@@ -14987,7 +14987,7 @@
       "setable": false,
       "uiComponent": "sensor",
       "insights": true,
-      "icon": "/assets/capabilities/paw.svg"
+      "icon": "/assets/capabilities/twitter.svg"
     },
     "eufy_detect_sound": {
       "type": "boolean",
@@ -16340,7 +16340,7 @@
       "setable": false,
       "uiComponent": "sensor",
       "insights": true,
-      "icon": "/assets/capabilities/paw.svg"
+      "icon": "/assets/capabilities/twitter.svg"
     },
     "eufy_vacuum_clean_poopavoidance": {
       "type": "boolean",
