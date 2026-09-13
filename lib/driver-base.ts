@@ -11,15 +11,18 @@
  * The flow is a router, not a straight line, because a sign-in can demand a captcha, a 2FA code,
  * both, or neither:
  *
- *   country ──► login_credentials ──► loading ──┬──► captcha ──┐
- *                                        ▲       ├──► pincode ──┤
- *                                        └───────┴──────────────┘
- *                                                └──► list_devices ──► add_devices   (pair)
- *                                                └──► done                           (repair)
+ *   welcome ──► country ──► login_credentials ──► loading ──┬──► captcha ──┐
+ *                                                    ▲       ├──► pincode ──┤
+ *                                                    └───────┴──────────────┘
+ *                                                            └──► list_devices ──► add_devices  (pair)
+ *                                                            └──► done                        (repair)
  *
  * `loading` is the only view that decides where to go, and it decides from the session's state. Every
  * challenge view returns to it. That keeps the branching in one place instead of spread across each
  * view's navigation.
+ *
+ * `welcome` is the exception at the front: it is shown only to someone migrating from one of the old
+ * eufy apps, and skipped for everyone else — see `lib/legacy-apps.ts`. Repair never shows it.
  */
 
 import Homey from 'homey';
@@ -38,6 +41,7 @@ import { fetchRegions, normaliseCountry } from './region.js';
 import { iconFor } from './device-icon.js';
 import { stageModelIcon } from './model-icon.js';
 import { pairedSerials } from './paired.js';
+import type { LegacyAppStatus } from './legacy-apps.js';
 import type { Tile } from './routing.js';
 import type { EufyDeviceBase } from './device-base.js';
 import type { EufyApp } from '../app.js';
@@ -212,6 +216,14 @@ export class EufyDriverBase extends Homey.Driver {
 
     session.setHandler('showView', async (view: string) => {
       try {
+        // The greeting is for someone arriving from an old eufy app, and for nobody else. Three ways
+        // to have nothing to say: this is a repair, this is the second device of a session that has
+        // already signed in (so the greeting was either shown or was never owed), or neither old app
+        // is on this Homey. `current()` answers from a cache the app warmed at startup; it falls back
+        // to a bounded probe and never throws.
+        if (view === 'welcome' && (mode === 'repair' || auth.state === AuthState.Ok || !(await this.migrating()))) {
+          return session.showView('country');
+        }
         // When PAIRING and already signed in, skip straight past the country and credentials views so
         // adding a second device costs no sign-in. REPAIR never skips: it is the re-authentication path
         // — the one place, now that the settings page holds no config, to change the account country or
@@ -225,6 +237,10 @@ export class EufyDriverBase extends Homey.Driver {
       }
       return undefined;
     });
+
+    // The welcome view PULLS the apps it names once it is listening, for the same reason the captcha
+    // view pulls its image: a push races the view's own listener registration, a pull cannot.
+    session.setHandler('legacy_apps', async () => this.legacyApps());
 
     /**
      * The country list, from eufy's own published region file.
@@ -287,6 +303,27 @@ export class EufyDriverBase extends Homey.Driver {
     });
 
     session.setHandler('list_devices', async () => this.listDevices());
+  }
+
+  /**
+   * The old eufy apps still installed on this Homey, or none.
+   *
+   * Wrapped rather than called through the app directly so both callers — the skip decision and the
+   * view's own pull — get the same never-throwing answer. A probe that fails is not a reason to fail
+   * a pair session: the worst outcome of an empty list is a greeting nobody needed.
+   */
+  private async legacyApps(): Promise<LegacyAppStatus[]> {
+    try {
+      return await this.eufyApp.legacyApps.current();
+    } catch (err) {
+      this.error('[pair] could not look for the older eufy apps', err);
+      return [];
+    }
+  }
+
+  /** Whether this Homey still carries an app this one replaces, and so is owed a greeting. */
+  private async migrating(): Promise<boolean> {
+    return (await this.legacyApps()).length > 0;
   }
 
   /**

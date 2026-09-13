@@ -1,0 +1,112 @@
+<!--
+  The first thing a returning user sees, and only a returning user sees it.
+
+  Most people reaching this screen arrive from `com.eufylife.security` or `com.eufylife.home` — the
+  two apps this one replaces — and they are not pairing a new brand, they are moving. Opening on a
+  country dropdown tells them nothing about why there are suddenly two eufy apps in their list, or
+  which one they should be using. This view says it once, up front.
+
+  The driver decides whether it is shown at all: `showView` skips straight to `country` when neither
+  old app is installed, so a genuinely new user never meets a screen about apps they have never had.
+  There is no repair copy of this view for the same reason — repair is re-authentication for a device
+  that is already here, and whoever is in it has long since migrated.
+
+  Written the same way as the country and captcha views: literal English in the markup, upgraded to a
+  translation only when one resolves, so it can never render blank.
+-->
+<div class="homey-form" style="display:flex;flex-direction:column;height:100%">
+  <div style="flex:1">
+    <h1 class="homey-title homey-text-align-center" id="title">Welcome back</h1>
+    <p class="homey-text-regular" id="intro">
+      You already have eufy on this Homey. This app replaces the older ones: they are no longer being
+      developed, and every new device, fix and Flow card lands here from now on.
+    </p>
+
+    <ul id="found" class="homey-text-small" style="display:none;margin:16px 0;padding-left:20px"></ul>
+
+    <p class="homey-text-regular" id="steps">
+      Nothing is taken away while you move across. Add your devices here, check they do what you
+      expect, and remove the old app when you are happy — Flows that used its devices need pointing at
+      the new ones.
+    </p>
+  </div>
+
+  <button class="homey-button-primary-full" id="submit" type="button">Continue</button>
+</div>
+
+<script type="text/javascript">
+  // Upgrade a literal string to its translation only when one actually resolves, so a missing key
+  // leaves the English text in place instead of blanking the element.
+  function translate(id, key) {
+    try {
+      const value = Homey.__(key);
+      if (value && value !== key) document.getElementById(id).textContent = value;
+    } catch (err) {
+      // Keep the literal text.
+    }
+  }
+
+  /** A translation for use inside a built string, or the English fallback when none resolves. */
+  function text(key, fallback) {
+    try {
+      const value = Homey.__(key);
+      return value && value !== key ? value : fallback;
+    } catch (err) {
+      return fallback;
+    }
+  }
+
+  /**
+   * One line per old app still installed: what it is called, which version, and how much is in it.
+   *
+   * The count is written as a LABELLED field (`Devices: 12`) rather than a counted noun
+   * (`12 devices`), because this view ships in twelve languages and several of them agree the noun
+   * with the number — a single "devices" string would be wrong in Russian and Polish for most values.
+   * A label is invariant in all twelve.
+   */
+  function line(app) {
+    const parts = [app.name];
+    if (app.version) parts.push('v' + app.version);
+    if (typeof app.devices === 'number') parts.push(text('pair.welcome_devices', 'Devices') + ': ' + app.devices);
+    return parts.join(' · ');
+  }
+
+  async function fillFound() {
+    try {
+      const apps = (await Homey.emit('legacy_apps')) || [];
+      if (!apps.length) return;
+      const $list = document.getElementById('found');
+      for (const app of apps) {
+        const item = document.createElement('li');
+        item.textContent = line(app);
+        $list.appendChild(item);
+      }
+      $list.style.display = 'block';
+    } catch (err) {
+      // The list is detail on top of a message that stands without it. Nothing is shown and nothing
+      // is said: this view must never be the thing that blocks a sign-in.
+    }
+  }
+
+  document.getElementById('submit').addEventListener('click', async function () {
+    this.disabled = true;
+    try {
+      await Homey.showView('country');
+    } catch (err) {
+      this.disabled = false;
+    }
+  });
+
+  // `Homey.ready()` is a PLAIN CALL, never chained. Athom's own scaffold
+  // (node_modules/homey/assets/templates/.../index.html) writes it as a bare statement, and in a pair
+  // view it answers undefined — so `Homey.ready().then(...)` threw a TypeError before a single line of
+  // the block below ran. Nothing surfaced it: the throw is outside the try, so the view rendered with
+  // an empty dropdown and no error on it. Call it, then do the work.
+  Homey.ready();
+
+  translate('title', 'pair.welcome_title');
+  translate('intro', 'pair.welcome_intro');
+  translate('steps', 'pair.welcome_steps');
+  translate('submit', 'pair.submit');
+  fillFound();
+</script>

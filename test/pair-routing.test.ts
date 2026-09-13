@@ -42,13 +42,45 @@ test('every view the router can return exists in the composed pair or repair flo
   }
 });
 
-test('every driver ships the same pair flow, with only the two views Homey has no template for', () => {
-  // Homey has a template for everything else; a country picker and a captcha are the two it does not.
+test('every driver ships the same pair flow, with only the three views Homey has no template for', () => {
+  // Homey has a template for everything else; a country picker, a captcha and the migration greeting
+  // are the three it does not.
   const app = JSON.parse(readFileSync('app.json', 'utf8'));
   for (const driver of app.drivers) {
     const custom = driver.pair.filter((v) => !v.template).map((v) => v.id).sort();
-    assert.deepEqual(custom, ['captcha', 'country'], `${driver.id} has unexpected custom views: ${custom}`);
+    assert.deepEqual(custom, ['captcha', 'country', 'welcome'], `${driver.id} has unexpected custom views: ${custom}`);
   }
+});
+
+test('the greeting is the first pair view, and is in no repair flow', () => {
+  // It has to come before the country picker to be a greeting at all. And repair is re-authentication
+  // for a device that is already here, so whoever reaches it migrated long ago — there is nothing to
+  // welcome them back to.
+  const app = JSON.parse(readFileSync('app.json', 'utf8'));
+  for (const driver of app.drivers) {
+    assert.equal(driver.pair[0].id, 'welcome', `${driver.id} does not open on the greeting`);
+    assert.ok(
+      !driver.repair.some((v) => v.id === 'welcome'),
+      `${driver.id} shows the greeting when repairing`,
+    );
+  }
+  assert.ok(
+    !existsSync('.homeycompose/drivers/repair/welcome'),
+    'the greeting was mirrored into the repair tree',
+  );
+});
+
+test('the greeting is skipped for anyone who is not migrating', () => {
+  // A user who has never had an old eufy app must not meet a screen about apps they never had, and
+  // repair must not show it at all. The skip has to be in the router rather than the manifest,
+  // because a pair flow is a fixed list of views.
+  const driver = readFileSync('lib/driver-base.ts', 'utf8');
+  const at = driver.indexOf("if (view === 'welcome'");
+  assert.notEqual(at, -1, 'nothing decides whether the greeting is shown');
+  const branch = driver.slice(at, at + 300);
+  assert.ok(branch.includes("mode === 'repair'"), 'repair is not excluded from the greeting');
+  assert.ok(branch.includes('this.migrating()'), 'the greeting does not depend on an old app being found');
+  assert.ok(branch.includes("session.showView('country')"), 'a skipped greeting has nowhere to go');
 });
 
 test('only list_devices declares navigation, so no view shows two buttons', () => {
@@ -88,7 +120,7 @@ test('every view that declares no navigation is moved on by something', () => {
     const body = driven.slice(at, at + 800);
     assert.ok(body.includes('this.advance(session'), `the ${handler} handler does not move the session on`);
   }
-  for (const view of ['captcha', 'country']) {
+  for (const view of ['captcha', 'country', 'welcome']) {
     const html = readFileSync(`.homeycompose/drivers/pair/${view}/index.html`, 'utf8');
     assert.ok(/Homey\.showView\(/.test(html), `${view} has no way out`);
   }
@@ -99,7 +131,7 @@ test('a custom view calls Homey.ready() plainly, never as a promise', () => {
   // statement — so `Homey.ready().then(...)` threw a TypeError before the view could populate
   // anything, and the throw sat outside the try that would have shown it. The country dropdown came
   // up empty with no error on it.
-  for (const view of ['captcha', 'country']) {
+  for (const view of ['captcha', 'country', 'welcome']) {
     const html = readFileSync(`.homeycompose/drivers/pair/${view}/index.html`, 'utf8');
     // Comments stripped first: the one above each call quotes the broken form to say what it was.
     const code = html.replace(/^\s*\/\/.*$/gm, '');
@@ -158,6 +190,7 @@ test('the custom views render readable text even if no translation resolves', ()
   for (const [view, literals] of [
     ['captcha', ['Verification image', 'Characters', 'Continue']],
     ['country', ['Where is your eufy account?', 'Country', 'Continue']],
+    ['welcome', ['Welcome back', 'Continue']],
   ]) {
     // The SOURCE template, not the per-driver copy Compose materialises from it.
     const html = readFileSync(`.homeycompose/drivers/pair/${view}/index.html`, 'utf8');

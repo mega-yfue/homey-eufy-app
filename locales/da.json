@@ -7,7 +7,11 @@
     "captcha_intro": "eufy beder om et bekræftelsesbillede. Skriv de tegn, du ser.",
     "captcha_label": "Tegn",
     "submit": "Fortsæt",
-    "country_placeholder": "Vælg et land…"
+    "country_placeholder": "Vælg et land…",
+    "welcome_title": "Velkommen tilbage",
+    "welcome_intro": "Du bruger allerede eufy på denne Homey. Denne app afløser de ældre: de bliver ikke udviklet videre, og hver ny enhed, rettelse og Flow-kort lander her fra nu af.",
+    "welcome_steps": "Der forsvinder ikke noget, mens du flytter over. Tilføj dine enheder her, se om de gør som ventet, og fjern den gamle app, når du er tilfreds — Flows, der brugte dens enheder, skal pege på de nye.",
+    "welcome_devices": "Enheder"
   },
   "error": {
     "not_signed_in": "Ikke logget ind på eufy. Reparér denne enhed for at logge ind igen.",

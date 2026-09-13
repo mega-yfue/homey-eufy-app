@@ -21,6 +21,7 @@ import { trustedDeviceName } from "./lib/identity.js";
 import { RepeatFilter } from "./lib/log-repeat.js";
 import { reportedRtspUrl } from "./lib/rtsp.js";
 import { NO_CATALOG_ENTRY, type CapabilityOption } from "./lib/capability-map.js";
+import { LegacyApps } from "./lib/legacy-apps.js";
 
 /**
  * `homey.dashboards` is not in `homey-apps-sdk-v3-types@0.3.12` though it exists at runtime.
@@ -81,6 +82,13 @@ export class EufyApp extends Homey.App {
   /** Serves live video for cameras whose station will not. See lib/live-egress.ts. */
   liveEgress?: LiveEgress;
 
+  /**
+   * Which eufy apps this one replaces are still on this Homey, so pairing can greet a returning
+   * user. Owned here rather than by a driver because the answer is the same for all nine of them and
+   * is worth probing once. See lib/legacy-apps.ts.
+   */
+  legacyApps!: LegacyApps;
+
   override async onInit(): Promise<void> {
     this.registry = new Registry(this);
     this.session = new Session({
@@ -103,6 +111,18 @@ export class EufyApp extends Homey.App {
     } else {
       this.log("no credentials yet — pair a device to sign in");
     }
+
+    // Warmed now so the first pair view reads it from cache rather than waiting on the network. The
+    // result decides one screen's wording, so a failure is logged at most and never surfaced.
+    this.legacyApps = new LegacyApps({ homey: this.homey });
+    this.legacyApps
+      .refresh()
+      .then((found) => {
+        if (!found.length) return;
+        const named = found.map((app) => `${app.name} ${app.version ?? ""}`.trim()).join(", ");
+        this.log(`superseding ${named} on this Homey`);
+      })
+      .catch((err: unknown) => this.error("[app] could not look for the older eufy apps", err));
 
     this.registerWidgets();
     // One egress for every camera that has no station-served RTSP — a port is a visible, shared thing

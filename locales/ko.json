@@ -7,7 +7,11 @@
     "captcha_intro": "eufy가 확인 이미지를 요청했습니다. 보이는 문자를 입력하세요.",
     "captcha_label": "문자",
     "submit": "계속",
-    "country_placeholder": "국가를 선택하세요…"
+    "country_placeholder": "국가를 선택하세요…",
+    "welcome_title": "다시 오신 것을 환영합니다",
+    "welcome_intro": "이 Homey에서 이미 eufy를 쓰고 계시네요. 이 앱이 예전 앱들을 대신합니다. 예전 앱은 더 이상 개발되지 않으며, 앞으로 새 기기와 수정 사항, Flow 카드는 모두 여기에 추가됩니다.",
+    "welcome_steps": "옮기는 동안 사라지는 것은 없습니다. 여기에서 기기를 추가하고 원하는 대로 동작하는지 확인한 뒤, 만족스러우면 예전 앱을 삭제하세요. 예전 기기를 쓰던 Flow는 새 기기로 다시 지정해야 합니다.",
+    "welcome_devices": "기기"
   },
   "error": {
     "not_signed_in": "eufy에 로그인되어 있지 않습니다. 이 기기를 복구하여 다시 로그인하세요.",

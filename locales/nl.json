@@ -7,7 +7,11 @@
     "captcha_intro": "eufy vraagt om een verificatieafbeelding. Typ de tekens die je ziet.",
     "captcha_label": "Tekens",
     "submit": "Doorgaan",
-    "country_placeholder": "Kies een land…"
+    "country_placeholder": "Kies een land…",
+    "welcome_title": "Welkom terug",
+    "welcome_intro": "Je hebt eufy al op deze Homey. Deze app vervangt de oudere: die worden niet meer doorontwikkeld, en elk nieuw apparaat, elke fix en elke Flow-kaart komt vanaf nu hier.",
+    "welcome_steps": "Er gaat niets verloren tijdens de overstap. Voeg je apparaten hier toe, kijk of ze doen wat je verwacht, en verwijder de oude app zodra je tevreden bent — Flows die de oude apparaten gebruikten moet je op de nieuwe laten wijzen.",
+    "welcome_devices": "Apparaten"
   },
   "error": {
     "not_signed_in": "Niet ingelogd bij eufy. Repareer dit apparaat om opnieuw in te loggen.",

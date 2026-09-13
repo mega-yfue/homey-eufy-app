@@ -49,8 +49,21 @@ function orphanedDrivers(): string[] {
     .map((entry) => entry.name);
 }
 
+/**
+ * Views that belong to pairing alone and must NOT be mirrored into repair.
+ *
+ * `welcome` greets someone arriving from one of the old eufy apps. Repair is re-authentication for a
+ * device that is already paired here, so whoever is in it migrated long ago — the greeting has no
+ * meaning there, and the repair flow does not reference it. Mirroring it anyway would put nine copies
+ * of dead HTML in the bundle.
+ */
+const PAIR_ONLY = new Set(['welcome']);
+
 const views = existsSync(PAIR)
-  ? readdirSync(PAIR, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name)
+  ? readdirSync(PAIR, { withFileTypes: true })
+      .filter((e) => e.isDirectory())
+      .map((e) => e.name)
+      .filter((id) => !PAIR_ONLY.has(id))
   : [];
 
 const expected = new Map<string, string>(
