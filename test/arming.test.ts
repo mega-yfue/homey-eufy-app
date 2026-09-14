@@ -5,7 +5,8 @@ import { readFileSync } from 'node:fs';
 import { CAPABILITY_MODULES } from '@mega-yfue/eufy-sdk';
 import { valueCapabilitiesForTile } from '../lib/flow.js';
 import {
-  STANDARD, capabilitiesFor, narrowsWrite, writeIsNarrowed, writeOnlyMembers, type Detail,
+  STANDARD, capabilitiesFor, narrowsWrite, schemaNarrowsWrite, schemaSetterValues, writeIsNarrowed,
+  writeOnlyMembers, type Detail,
 } from '../lib/capability-map.js';
 
 /** Every guard mode a station reports, which is now also every one it accepts. */
@@ -97,14 +98,23 @@ test('narrowing needs both domains stated, and a real difference', () => {
 });
 
 test('the SDK accepts every guard mode it reports, and the app offers all of them', () => {
-  // This test has fired twice and was right both times: first when the SDK widened `ArmingMode` from
-  // away/home/disarmed to include custom1, and again when the remaining five were confirmed live. Pinned
-  // as the CURRENT set, so the next change to the SDK's domain fails here rather than going unnoticed.
-  const mode = (CAPABILITY_MODULES.arming as unknown as { members: Record<string, { args?: { values?: number[] }[] }>; properties?: readonly { name: string; enumValues?: Record<number, string> }[] });
-  assert.deepEqual(mode.members.mode!.args?.[0]?.values, [0, 1, 2, 3, 4, 5, 6, 47, 63]);
-  // Read and write agree, which is what lets the capability itself be the write path.
-  const labels = mode.properties?.find((p) => p.name === 'armingMode')?.enumValues;
-  assert.deepEqual(mode.members.mode!.args?.[0]?.values, Object.keys(labels ?? {}).map(Number));
+  // This test has fired three times and was right each time — the SDK widened `ArmingMode` to include
+  // custom1, then the remaining five, and then dropped the member's `args` entry once read and write
+  // agreed (an `args[0].values` beside an `enumValues` means the two DIFFER, so with no narrowing left
+  // there was nothing for it to state). That last one is why this reads the DOMAIN rather than the
+  // argument: `schemaSetterValues` answers `[]` now, and `narrowsWrite` treats an unstated write domain
+  // as no narrowing — which is exactly what keeps the capability writable.
+  const arming = CAPABILITY_MODULES.arming as unknown as {
+    members: Record<string, { args?: { values?: number[] }[] }>;
+    properties?: readonly { name: string; enumValues?: Record<number, string> }[];
+  };
+  const labels = arming.properties?.find((p) => p.name === 'armingMode')?.enumValues;
+  assert.deepEqual(Object.keys(labels ?? {}).map(Number), [0, 1, 2, 3, 4, 5, 6, 47, 63]);
+  // No stated write domain, so the read's is the whole of it. A narrowing reappearing here is a real
+  // change to what the station accepts, and it should fail this rather than quietly re-fix the picker.
+  assert.equal(arming.members.mode!.args, undefined, 'a stated args domain means the SDK narrowed the write again');
+  assert.deepEqual(schemaSetterValues('arming', { name: 'armingMode' }), []);
+  assert.equal(schemaNarrowsWrite('arming', { name: 'armingMode', enumValues: labels }), false);
   // And this app no longer maps the guard mode onto a standard capability at all.
   assert.equal(STANDARD['arming.armingMode'], undefined, 'homealarm_state is gone — see capability-map.ts');
 });
