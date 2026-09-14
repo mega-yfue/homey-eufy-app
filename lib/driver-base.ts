@@ -133,14 +133,11 @@ export class EufyDriverBase extends Homey.Driver {
       // the live list wired to its argument, so the user picks by name rather than typing an opaque id.
       if (action.autocomplete && action.rawArg) this.bindAutocomplete(action.id, action.rawArg, action.autocomplete);
       bind(action.id, (device, values) =>
-        // A card whose value is the ANSWER waits for the event that proves it and fails without one; a
-        // catalog action (a light effect, a cleaning scene) passes its one unpublished value straight to
+        // A catalog action (a light effect, a cleaning scene) passes its one unpublished value straight to
         // the SDK method; a stepped action (pan/tilt) repeats its one-step method by the `steps` count.
-        action.confirm
-          ? device.runConfirmed(action.capability, action.method, rawArgValue(action, values), action.confirm)
-          : action.rawArg
-            ? device.runRawArg(action.capability, action.method, rawArgValue(action, values))
-            : device.runAction(action.capability, action.method, values, action.repeat ? Number(values[action.repeat]) : 1),
+        action.rawArg
+          ? device.runRawArg(action.capability, action.method, rawArgValue(action, values))
+          : device.runAction(action.capability, action.method, values, action.repeat ? Number(values[action.repeat]) : 1),
       );
     }
     // Operations that are not capabilities — see `CLIENT_ACTIONS`.

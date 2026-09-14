@@ -3,37 +3,53 @@ import assert from 'node:assert/strict';
 import { execSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { CAPABILITY_MODULES } from '@mega-yfue/eufy-sdk';
-import { QUALIFY_MODE_ACTION_ID, QUALIFY_MODE_ARG, offeredActions, valueCapabilitiesForTile } from '../lib/flow.js';
+import { valueCapabilitiesForTile } from '../lib/flow.js';
 import {
-  STANDARD, capabilitiesFor, narrowsWrite, writeIsNarrowed, writeOnlyMembers, type Detail,
+  STANDARD, capabilitiesFor, narrowsWrite, schemaNarrowsWrite, schemaSetterValues, writeIsNarrowed,
+  writeOnlyMembers, type Detail,
 } from '../lib/capability-map.js';
 
+/** Every guard mode a station reports, which is now also every one it accepts. */
+const ALL_MODES = [0, 1, 2, 3, 4, 5, 6, 47, 63];
+
 /**
- * A HomeBase's guard mode as `describe()` reports it: nine modes readable, three writable.
+ * A HomeBase's guard mode as `describe()` reports it: nine modes, readable and writable.
  *
- * The SDK captured the write byte-exact for `away` (0), `home` (1) and `disarmed` (63) and refuses
- * the other six, which the vendor's app names but was never observed sending.
+ * The SDK refused five of the nine until each was qualified against real hardware — see
+ * `ARMING_MODE_WIRE`. That is why {@link narrowedStation} still exists beside this: the narrowing
+ * MECHANISM is what stops a picker offering an option the device would reject, and it has to keep
+ * working whether or not any shipped capability currently needs it.
  */
 const station: Detail = {
   capability: 'arming',
   accessor: 'arming',
   reads: [
-    {
-      accessor: 'mode',
-      property: 'armingMode',
-      type: 'enum',
-      writable: true,
-      values: [0, 1, 2, 3, 4, 5, 6, 47, 63],
-    },
+    { accessor: 'mode', property: 'armingMode', type: 'enum', writable: true, values: ALL_MODES },
   ],
+  actions: [{ name: 'setMode', reflects: 'mode', args: [{ values: ALL_MODES }] }],
+};
+
+/**
+ * The same station with a NARROWER setter — the shape this app shipped while five modes were refused.
+ *
+ * Synthetic now, and deliberately kept: nothing in the SDK narrows a write any more, so without a
+ * fixture the narrowing path would go untested until the next capability needed it and nobody would
+ * find out it had rotted.
+ */
+const narrowedStation: Detail = {
+  ...station,
   actions: [{ name: 'setMode', reflects: 'mode', args: [{ values: [0, 1, 63] }] }],
 };
 
 const bindings = () => capabilitiesFor({ details: [station] }).bindings;
 
-test('a station gets both the standard control and the generated readout', () => {
+test('a station gets ONE guard-mode control, not two', () => {
+  // `homealarm_state` used to sit beside this. Homey has three alarm states and a station has nine modes,
+  // so the mapping meant two pickers on the tile and two SET cards for one thing — tolerable only while
+  // eufy's other six modes could not be written and the standard one was the only control that worked.
   const { capabilities } = capabilitiesFor({ details: [station] });
-  assert.deepEqual(capabilities, ['homealarm_state', 'eufy_arming_armingmode']);
+  assert.deepEqual(capabilities, ['eufy_arming_armingmode']);
+  assert.ok(!capabilities.includes('homealarm_state'));
 });
 
 test('the generated picker fills in, because the SDK’s number is coerced to the option id', () => {
@@ -45,37 +61,32 @@ test('the generated picker fills in, because the SDK’s number is coerced to th
   assert.equal(read(63 as never), '63');
 });
 
-test('the generated picker is read-only, because six of its nine modes cannot be sent', () => {
-  assert.equal(bindings().get('eufy_arming_armingmode')!.writable, false);
+test('the picker is writable, because every mode it lists can be sent', () => {
+  // The write is no longer narrower than the read, so the capability itself is the write path and the
+  // tile's picker moves. While it WAS narrower this stayed false on purpose — a movable picker listing
+  // five options the device refuses is worse than a readout.
+  assert.equal(bindings().get('eufy_arming_armingmode')!.writable, true);
+  assert.equal(bindings().get('eufy_arming_armingmode')!.setValues, undefined, 'nothing left to narrow');
 });
 
-test('the standard capability still writes, and covers every mode the SDK will send', () => {
-  const homealarm = bindings().get('homealarm_state')!;
-  assert.ok(homealarm.writable);
-  const settable = station.actions![0]!.args![0]!.values!;
-  for (const [homey, wire] of [['armed', 0], ['partially_armed', 1], ['disarmed', 63]] as const) {
-    assert.equal(homealarm.read!(wire as never), homey);
-    assert.equal(homealarm.write!(homey as never), wire);
-    assert.ok(settable.includes(wire), `${homey} is not in the SDK's settable set`);
-  }
+test('a narrowed setter still keeps the picker read-only — the mechanism, on a synthetic device', () => {
+  const b = capabilitiesFor({ details: [narrowedStation] }).bindings.get('eufy_arming_armingmode')!;
+  assert.equal(b.writable, false, 'a picker must not offer a value the setter refuses');
+  assert.deepEqual(b.setValues, [0, 1, 63], 'and the Flow card carries the narrower domain instead');
 });
 
 test('a setter that accepts everything its read reports leaves the capability writable', () => {
-  const wide: Detail = {
-    ...station,
-    actions: [{ name: 'setMode', reflects: 'mode', args: [{ values: [0, 1, 2, 3, 4, 5, 6, 47, 63] }] }],
-  };
-  assert.equal(writeIsNarrowed(wide, wide.reads![0]!), false);
-  assert.equal(capabilitiesFor({ details: [wide] }).bindings.get('eufy_arming_armingmode')!.writable, true);
+  assert.equal(writeIsNarrowed(station, station.reads![0]!), false);
+  assert.equal(capabilitiesFor({ details: [station] }).bindings.get('eufy_arming_armingmode')!.writable, true);
 });
 
 test('the join is on accessor, not property — the two differ here', () => {
   // `reflects` names the member (`mode`); the read names the flat property (`armingMode`). Joining on
   // the wrong one silently finds no setter, which looks exactly like "the SDK published no narrowing".
-  assert.equal(station.reads![0]!.accessor, 'mode');
-  assert.equal(station.reads![0]!.property, 'armingMode');
-  assert.ok(writeIsNarrowed(station, station.reads![0]!));
-  assert.equal(writeIsNarrowed(station, { ...station.reads![0]!, accessor: 'armingMode' }), false);
+  assert.equal(narrowedStation.reads![0]!.accessor, 'mode');
+  assert.equal(narrowedStation.reads![0]!.property, 'armingMode');
+  assert.ok(writeIsNarrowed(narrowedStation, narrowedStation.reads![0]!));
+  assert.equal(writeIsNarrowed(narrowedStation, { ...narrowedStation.reads![0]!, accessor: 'armingMode' }), false);
 });
 
 test('narrowing needs both domains stated, and a real difference', () => {
@@ -86,132 +97,95 @@ test('narrowing needs both domains stated, and a real difference', () => {
   assert.ok(narrowsWrite([0, 1, 63], [0, 63]));
 });
 
-test('the SDK accepts four guard modes, and all four are now settable', () => {
-  // This test fired once and it was right to: the SDK widened `ArmingMode` from away/home/disarmed to
-  // include CUSTOM1 (mode 3), and the app was dropping it. Pinned as the CURRENT set so the next widening
-  // fails this again.
-  const mode = (CAPABILITY_MODULES.arming as unknown as { members: Record<string, { args?: { values?: number[] }[] }> })
-    .members.mode!;
-  assert.deepEqual(mode.args?.[0]?.values, [0, 1, 3, 63]);
-  // `homealarm_state` still maps three, and that is all it can: Homey has exactly three alarm states.
-  const write = STANDARD['arming.armingMode']?.write;
-  assert.deepEqual(
-    ['armed', 'partially_armed', 'disarmed'].map((v) => write?.(v)),
-    [0, 1, 63],
-    'the three Homey alarm states still map to away/home/disarmed',
-  );
-  assert.equal(write?.('custom1'), undefined, 'custom1 has no Homey alarm state to be');
-  // Which is why the fourth is reached through the guard-mode card instead — see the test below.
+test('the SDK accepts every guard mode it reports, and the app offers all of them', () => {
+  // This test has fired three times and was right each time — the SDK widened `ArmingMode` to include
+  // custom1, then the remaining five, and then dropped the member's `args` entry once read and write
+  // agreed (an `args[0].values` beside an `enumValues` means the two DIFFER, so with no narrowing left
+  // there was nothing for it to state). That last one is why this reads the DOMAIN rather than the
+  // argument: `schemaSetterValues` answers `[]` now, and `narrowsWrite` treats an unstated write domain
+  // as no narrowing — which is exactly what keeps the capability writable.
+  const arming = CAPABILITY_MODULES.arming as unknown as {
+    members: Record<string, { args?: { values?: number[] }[] }>;
+    properties?: readonly { name: string; enumValues?: Record<number, string> }[];
+  };
+  const labels = arming.properties?.find((p) => p.name === 'armingMode')?.enumValues;
+  assert.deepEqual(Object.keys(labels ?? {}).map(Number), [0, 1, 2, 3, 4, 5, 6, 47, 63]);
+  // No stated write domain, so the read's is the whole of it. A narrowing reappearing here is a real
+  // change to what the station accepts, and it should fail this rather than quietly re-fix the picker.
+  assert.equal(arming.members.mode!.args, undefined, 'a stated args domain means the SDK narrowed the write again');
+  assert.deepEqual(schemaSetterValues('arming', { name: 'armingMode' }), []);
+  assert.equal(schemaNarrowsWrite('arming', { name: 'armingMode', enumValues: labels }), false);
+  // And this app no longer maps the guard mode onto a standard capability at all.
+  assert.equal(STANDARD['arming.armingMode'], undefined, 'homealarm_state is gone — see capability-map.ts');
 });
 
-test('every settable guard mode is reachable, including the one Homey has no slot for', () => {
-  // CUSTOM1 (mode 3) is the case this exists for. `homealarm_state` has three slots and all three are
-  // taken, so a fourth settable mode has nowhere standard to go — and the generated picker cannot become
-  // the answer either, because it lists all NINE readable modes and only four can be sent.
-  //
-  // So the SET action carries the narrower domain while the capability keeps the wider one. Every mode
-  // the SDK accepts is settable from a Flow; every mode it reports is still readable on the tile.
+test('one SET card reaches every guard mode, and it is the only one', () => {
+  // There were two: Homey's own alarm-state card (three states) beside ours. One thing, two controls, and
+  // the standard one could never reach six of the nine modes.
   const card = valueCapabilitiesForTile('station').find((v) => v.capabilityId === 'eufy_arming_armingmode');
   assert.ok(card, 'a HomeBase should offer the guard-mode value card');
   assert.ok(card!.actionId, 'the guard mode should be settable from a Flow');
-  assert.deepEqual(card!.setValues?.map((v) => v.id), ['0', '1', '3', '63'], 'exactly the writable modes');
-  // Labelled from the READ's domain — a setter argument publishes bare numbers, and a dropdown of
-  // "0"/"1"/"3"/"63" beside a picker that says "away"/"home" would be two names for one thing.
-  assert.deepEqual(card!.setValues?.map((v) => v.label), ['away', 'home', 'custom1', 'disarmed']);
-  // The condition and the trigger keep all nine, because they ask what the capability HOLDS.
-  assert.equal(card!.values?.length, 9);
+  // No `setValues`: nothing is narrowed, so the card offers the capability's own nine.
+  assert.equal(card!.setValues, undefined);
+  assert.deepEqual(card!.values?.map((v) => v.label), [
+    'away', 'home', 'schedule', 'custom1', 'custom2', 'custom3', 'off', 'geo', 'disarmed',
+  ]);
   assert.ok(card!.conditionId && card!.triggerId);
+  // And nothing on the station tile carries a `homealarm_state` card any more.
+  assert.equal(valueCapabilitiesForTile('station').find((v) => v.capabilityId === 'homealarm_state'), undefined);
 });
 
-test('the qualification card offers exactly the modes the setter refuses', () => {
-  // The instrument, not a control. `Set Arming Mode` offers the four whose write the SDK captured; this
-  // offers the other five, so that between them the two cards name all nine and neither names a mode
-  // twice. Both domains come off `ARMING_MODE_WIRE`, so promoting one of the five moves it from this card
-  // to that one in a single SDK bump — which is what this pair of assertions is holding.
-  const card = offeredActions('station').find((a) => a.id === QUALIFY_MODE_ACTION_ID);
-  assert.ok(card, 'a HomeBase should offer the guard-mode qualification card');
-  assert.equal(card!.capability, 'arming');
-  assert.equal(card!.method, 'qualifyMode');
+/**
+ * A HomeBase whose cloud record has NOT carried param 1224 yet: the `arming` capability is claimed by the
+ * station CODEC, `setMode` installs unconditionally, and the guard-mode READ is gated on the param.
+ */
+const unreportedStation: Detail = {
+  capability: 'arming',
+  accessor: 'arming',
+  reads: [],
+  actions: [{ name: 'setMode', reflects: 'mode', args: [{ name: 'mode', values: ALL_MODES }] }],
+};
 
-  const arg = card!.args.find((a) => a.name === QUALIFY_MODE_ARG);
-  assert.ok(arg, 'the card takes the mode as its one argument');
-  assert.equal(arg!.type, 'dropdown', 'a known domain is picked, not typed');
-  assert.deepEqual(arg!.values?.map((v) => v.id), ['2', '4', '5', '6', '47']);
-  // Labelled from the read's own nine-mode domain, for the same reason the setter's four are: a dropdown
-  // of bare integers beside a picker that says "schedule" would be two names for one thing.
-  assert.deepEqual(arg!.values?.map((v) => v.label.en), ['schedule', 'custom2', 'custom3', 'off', 'geo']);
-
-  // Disjoint from, and together exhaustive of, what the tile's SET card offers.
-  const settable = valueCapabilitiesForTile('station')
-    .find((v) => v.capabilityId === 'eufy_arming_armingmode')!
-    .setValues!.map((v) => v.id);
-  assert.deepEqual(settable.filter((id) => arg!.values!.some((v) => v.id === id)), [], 'no mode on both cards');
-  assert.deepEqual(
-    [...settable, ...arg!.values!.map((v) => v.id)].map(Number).sort((a, b) => a - b),
-    [0, 1, 2, 3, 4, 5, 6, 47, 63],
-    'between them the two cards name every mode the station can report',
-  );
+test('a station that has not reported its guard mode still gets the control', () => {
+  // The bug, and it is the same shape as the T8410 on/off one: the SDK gates the READ on the device having
+  // reported 1224 and installs the SETTER unconditionally, while `arming` itself is claimed by the station
+  // codec. So the capability attached, the read did not, and a HomeBase that can be armed showed nothing to
+  // arm it with — which stations those were came down to when the account's record was last refreshed, so
+  // it appeared for some people and not others.
+  const { capabilities, bindings } = capabilitiesFor({ details: [unreportedStation] }, 'station');
+  assert.deepEqual(capabilities, ['eufy_arming_armingmode']);
+  const b = bindings.get('eufy_arming_armingmode')!;
+  assert.ok(b.writable);
+  // Through the bound SETTER, not a property write: with no getter there is no entry in the flat property
+  // namespace for `setProperty` to resolve `armingMode` against.
+  assert.deepEqual(b.setter, { method: 'setMode', arg: 'mode' });
+  // PROVISIONAL — this is what tells `syncCapabilities` to rebuild the binding once the read turns up. The
+  // capability id is already installed by then, so the id diff it normally reconciles on stays empty.
+  assert.equal(b.driveOnly, true);
+  // And the write still coerces: a picker hands over the option id as a string, the SDK wants the integer.
+  assert.equal(b.write!('2' as never), 2);
+  assert.equal(b.standard, false);
 });
 
-test('the qualification is a raw-arg call that only succeeds on the confirming event', () => {
-  // Two things make this card an experiment rather than a control, and both are what the driver reads to
-  // decide how to run it. `rawArg` because the SDK publishes no argument for `qualifyMode` — stating one
-  // would auto-offer an unconfirmed wire on every consumer's surface — so the app supplies the domain and
-  // passes the chosen integer straight through. And `confirm`, because the dispatch resolves when the
-  // frame is on the wire, which for a mode nobody has a capture of proves nothing: a hub that silently
-  // drops it looks exactly like one that applied it. `armingModeChanged` is the evidence, since the SDK
-  // emits it only once its own readback converged on the mode that was asked for.
-  const card = offeredActions('station').find((a) => a.id === QUALIFY_MODE_ACTION_ID)!;
-  assert.equal(card.rawArg, QUALIFY_MODE_ARG);
-  assert.equal(card.autocomplete, undefined, 'the domain is fixed, so there is no catalog to fill it from');
-  assert.equal(card.repeat, undefined, 'one send per run — repeating a probe would muddle the answer');
-  assert.equal(card.confirm?.event, 'armingModeChanged');
-  // Longer than the SDK's own 20s convergence budget, or a mode that DID work would be reported dead.
-  assert.ok((card.confirm?.withinMs ?? 0) > 20_000, 'the wait must outlast the SDK convergence window');
-
-  // No other card on the tile claims an event as its evidence: a control that reports its effect on the
-  // wire is finished when the wire takes it, and holding one open for 22s would be a Flow that stalls.
-  const confirmed = offeredActions('station').filter((a) => a.confirm);
-  assert.deepEqual(confirmed.map((a) => a.id), [QUALIFY_MODE_ACTION_ID]);
+test('the read wins wherever there is one, so the provisional binding never competes', () => {
+  // A device that reports the param must keep the reads loop's binding — only that one can publish state.
+  const b = capabilitiesFor({ details: [station] }, 'station').bindings.get('eufy_arming_armingmode')!;
+  assert.equal(b.driveOnly, undefined);
+  assert.equal(b.setter, undefined, 'a readable property is written by name, through setProperty');
 });
 
-test('the qualification card reached the generated compose file, with a sentence Homey will accept', () => {
-  // `verified` validation requires a `titleFormatted` on any card that takes an argument, and this one's
-  // sentence has to say what the card does rather than what it sets — it is the one action whose value is
-  // the answer. Read off the generated file rather than the table, because the file is what Homey loads.
-  const actions = (JSON.parse(readFileSync('drivers/station/driver.flow.compose.json', 'utf8')) as {
-    actions: { id: string; titleFormatted?: { en: string }; args?: { name: string; values?: { id: string }[] }[] }[];
-  }).actions;
-  const card = actions.find((a) => a.id === QUALIFY_MODE_ACTION_ID);
-  assert.ok(card, 'run `npm run gen:flow`');
-  assert.match(card!.titleFormatted!.en, new RegExp(`\\[\\[${QUALIFY_MODE_ARG}\\]\\]`));
-  assert.deepEqual(card!.args?.[0]?.values?.map((v) => v.id), ['2', '4', '5', '6', '47']);
-});
-
-test('the guard-mode picker on the tile stays a readout', () => {
-  // The capability holds nine values and accepts four, so a movable picker would offer five options that
-  // refuse. It keeps `setable: false` and the Flow card is the write path — which is the whole reason
-  // `setValues` exists rather than just widening the capability.
+test('the generated capability file is a real picker: nine values, settable', () => {
+  // It was `setable: false` / `uiComponent: sensor` while five modes could not be sent — a picker the
+  // user cannot move is a control that does nothing, so a readout was the honest surface. With every mode
+  // confirmed it becomes the station's one guard-mode control, movable from the device page.
   execSync('npx tsx tools/gen-capabilities.ts --check');
   const def = JSON.parse(readFileSync('.homeycompose/capabilities/eufy_arming_armingmode.json', 'utf8')) as {
     setable: boolean;
     uiComponent: string;
     values: { id: string }[];
   };
-  assert.equal(def.setable, false);
-  assert.equal(def.uiComponent, 'sensor');
-  assert.equal(def.values.length, 9, 'the readout still shows every mode the device can report');
-});
-
-test('the generated capability file matches: nine values, not setable', () => {
-  execSync('npx tsx tools/gen-capabilities.ts --check');
-  const def = JSON.parse(readFileSync('.homeycompose/capabilities/eufy_arming_armingmode.json', 'utf8')) as {
-    setable: boolean;
-    uiComponent: string;
-    values: { id: string }[];
-  };
-  assert.equal(def.setable, false);
-  assert.equal(def.uiComponent, 'sensor', 'a picker the user cannot move is a control that does nothing');
+  assert.equal(def.setable, true);
+  assert.equal(def.uiComponent, 'picker');
   assert.deepEqual(def.values.map((v) => v.id), ['0', '1', '2', '3', '4', '5', '6', '47', '63']);
 });
 

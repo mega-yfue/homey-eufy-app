@@ -77,19 +77,23 @@ test('the precise activity is installed beside the standard capability', () => {
   assert.ok(caps.includes('eufy_vacuum_clean_activity'));
 });
 
-test('guard mode does the same — six eufy modes, three Homey values', () => {
+test('guard mode no longer doubles up — one capability, nine modes', () => {
+  // It was the second `alsoCustom` property: `homealarm_state` for the three modes Homey can express and
+  // the generated picker for all nine. Now that every mode is settable the standard one added a duplicate
+  // control and nothing else, so the mapping is gone. See lib/capability-map.ts.
   const details: Detail[] = [
     { capability: 'arming', reads: [{ property: 'armingMode', type: 'enum', writable: true }] },
   ];
   const caps = capabilitiesFor({ details }).capabilities;
-  assert.ok(caps.includes('homealarm_state'));
-  assert.ok(caps.includes('eufy_arming_armingmode'), 'the modes Homey cannot express must stay reachable');
+  assert.deepEqual(caps, ['eufy_arming_armingmode']);
 });
 
 test('only properties that need it are doubled up', () => {
-  // Doubling every property would clutter every device; alsoCustom is for a wider domain only.
+  // Doubling every property would clutter every device; alsoCustom is for a wider domain only. Guard mode
+  // was the other one and is not mapped at all now, which leaves the robot's activity as the single case:
+  // `returning` and `error` have no Homey equivalent, and the standard capability brings the cards.
   const doubled = Object.entries(STANDARD).filter(([, e]) => e.alsoCustom).map(([k]) => k);
-  assert.deepEqual(doubled.sort(), ['arming.armingMode', 'vacuum_clean.activity']);
+  assert.deepEqual(doubled.sort(), ['vacuum_clean.activity']);
 });
 
 test('suction is left as its own picker rather than forced into Homey’s job modes', () => {

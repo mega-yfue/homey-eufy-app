@@ -21,8 +21,7 @@
     "action_unavailable": "Este dispositivo no admite esa acción.",
     "device_timeout": "El dispositivo no respondió a tiempo.",
     "check_country": "Si el correo electrónico y la contraseña son correctos, vuelve atrás y comprueba el país: la cuenta se busca en un servidor regional elegido a partir de él, y el equivocado da este mismo mensaje.",
-    "no_effect_write": "No se admite desactivar un efecto. Elige otro efecto o apaga la luz.",
-    "unconfirmed": "El dispositivo no confirmó ese cambio, por lo que no hay pruebas de que se haya aplicado."
+    "no_effect_write": "No se admite desactivar un efecto. Elige otro efecto o apaga la luz."
   },
   "light": {
     "no_effect": "Ninguno"

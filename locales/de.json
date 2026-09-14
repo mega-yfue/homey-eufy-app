@@ -21,8 +21,7 @@
     "action_unavailable": "Dieses Gerät unterstützt diese Aktion nicht.",
     "device_timeout": "Das Gerät hat nicht rechtzeitig geantwortet.",
     "check_country": "Wenn E-Mail-Adresse und Passwort sicher stimmen, gehen Sie zurück und prüfen Sie das Land: Das Konto wird auf einem daraus gewählten regionalen Server gesucht, und das falsche Land ergibt genau diese Meldung.",
-    "no_effect_write": "Einen Effekt auszuschalten wird nicht unterstützt. Wähle einen anderen Effekt oder schalte das Licht aus.",
-    "unconfirmed": "Das Gerät hat diese Änderung nicht bestätigt, es gibt also keinen Hinweis darauf, dass sie übernommen wurde."
+    "no_effect_write": "Einen Effekt auszuschalten wird nicht unterstützt. Wähle einen anderen Effekt oder schalte das Licht aus."
   },
   "light": {
     "no_effect": "Keine"

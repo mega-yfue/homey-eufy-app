@@ -81,14 +81,19 @@ test('microphone-on is inverted into Homey volume_mute', () => {
   assert.equal(r.write(true), false, 'muting means mic off');
 });
 
-test('guard modes with no Homey equivalent leave homealarm_state alone', () => {
-  const r = resolveRead('arming', read('armingMode', { type: 'enum', writable: true }));
-  assert.equal(r.read(0), 'armed');
-  assert.equal(r.read(1), 'partially_armed');
-  assert.equal(r.read(63), 'disarmed');
-  // schedule / geofence have no Homey equivalent; flattening them would report a wrong state.
-  assert.equal(r.read(2), undefined);
-  assert.equal(r.read(47), undefined);
+test('the guard mode resolves to this app\u2019s own capability, not homealarm_state', () => {
+  // It used to map onto Homey's three-state alarm capability, with the other six modes reachable only
+  // through the generated one beside it. Two controls for one thing, and the standard one could reach a
+  // third of the modes — worth it only while eufy's other six could not be written at all. All nine are
+  // settable now, so the generated capability is the whole surface.
+  const r = resolveRead('arming', read('armingMode', { type: 'enum', writable: true, values: [0, 1, 2, 63] }));
+  assert.equal(r.id, 'eufy_arming_armingmode');
+  assert.equal(r.standard, false);
+  assert.ok(r.writable, 'every mode it reports can be sent, so the picker moves');
+  // A picker's option ids are STRINGS and the SDK stores the wire integer, so the coercion is what makes
+  // the row fill in at all — the failure this generated capability exists to prevent.
+  assert.equal(r.read!(2 as never), '2');
+  assert.equal(r.write!('2' as never), 2);
 });
 
 test('a property whose type cannot be rendered is skipped, not guessed', () => {

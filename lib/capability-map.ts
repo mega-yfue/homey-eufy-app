@@ -312,11 +312,21 @@ export function drivableWithoutRead(capability: string): DrivableMember[] {
     if (!m?.write || m.writeOnly || m.unverified || m.unexposed || !m.type) continue;
     const property = m.property ?? member;
     const standard = STANDARD[`${capability}.${property}`];
-    if (!standard?.writable) continue;
+    // Two allowlists, and a member needs one of them: a standard capability marked `writable`, or an
+    // explicit line in `DRIVEN_WITHOUT_READ` for a generated one. Neither can be inferred.
+    const driven = DRIVEN_WITHOUT_READ.has(`${capability}.${member}`);
+    if (!standard?.writable && !driven) continue;
+    // `values`/`labels` as well as the type: they are what decide an enum shape (see `shapeOf`), and a
+    // generated picker described without them would be built as a slider and written as a number.
+    const values = m.enumValues && Object.keys(m.enumValues).map(Number);
     out.push({
       capability,
       property,
-      id: standard.id,
+      id: standard?.writable ? standard.id : customIdFor(capability, property),
+      standard: Boolean(standard?.writable),
+      ...(standard?.writable
+        ? {}
+        : { read: { property, type: m.type, writable: true, kind: m.kind, unit: m.unit, values, labels: m.enumValues } }),
       // `writeAs` where the member renames its setter, else the SDK's own `set<Member>` convention.
       setter: m.writeAs ?? `set${member[0]!.toUpperCase()}${member.slice(1)}`,
       arg: member,
@@ -407,7 +417,30 @@ interface DrivableMember {
   id: string;
   setter: string;
   arg: string;
+  /** Whether {@link id} is one of Homey's own capabilities or one this app generates. */
+  standard: boolean;
+  /**
+   * The member rendered as a read, so a generated capability goes through the same shaping and coercion
+   * as everything else. Absent for a standard id, whose transforms are the {@link STANDARD} entry's.
+   */
+  read?: Read;
 }
+
+/**
+ * Members whose GENERATED capability installs on the setter alone, without waiting for the read.
+ *
+ * The narrow escape hatch beside {@link STANDARD}, which is {@link drivableWithoutRead}'s allowlist for
+ * everything else. A generated capability normally waits for the read's evidence, and that gating is
+ * deliberate — most of these reads are the only thing that says the device has the feature at all.
+ *
+ * `arming.mode` is the exception because the two halves disagree about one device. The SDK gates the
+ * guard-mode READ on the station having reported param 1224, and installs `setMode` unconditionally; the
+ * `arming` capability itself is claimed by the station CODEC rather than by that param. So a HomeBase
+ * whose cloud record has not carried 1224 yet is a station that can be armed and shows nothing to arm it
+ * with — and which stations those are comes down to when an account's record was last refreshed, so the
+ * control appeared for some people and not others. Keyed `<capability>.<property>`, one line per decision.
+ */
+const DRIVEN_WITHOUT_READ: ReadonlySet<string> = new Set(['arming.mode']);
 
 interface RawMember {
   type?: string;
@@ -971,15 +1004,12 @@ export const STANDARD: Readonly<Record<string, StandardEntry>> = {
   'audio.microphone': { id: 'volume_mute', writable: true, read: (v) => !v, write: (v) => !v },
 
   // --- guard mode --------------------------------------------------------
-  // Deliberately NOT a plain enum passthrough: eufy has more modes than Homey's three, so the
-  // remaining ones stay reachable through the generated `eufy_arming_armingmode` picker beside this.
-  'arming.armingMode': {
-    id: 'homealarm_state',
-    writable: true,
-    alsoCustom: true,
-    read: (v) => ARMING_TO_HOMEY[String(v)],
-    write: (v) => HOMEY_TO_ARMING[v],
-  },
+  // DELIBERATELY ABSENT. `homealarm_state` has three states and a station has nine modes, so mapping it
+  // meant two controls for one thing: Homey's three-state picker beside the generated nine-mode one, and
+  // a SET card for each. That was the right trade only while eufy's other six modes could not be
+  // written — the standard capability was then the one control that worked. All nine are settable now,
+  // so the mapping's own justification is gone and the generated picker is the whole surface. See the
+  // `arming.mode` entry in DRIVEN_WITHOUT_READ for how it reaches a station that has not reported yet.
 
   // --- vacuum ------------------------------------------------------------
   // `returning` and `error` have no Homey equivalent and are deliberately left unmapped rather than
@@ -1014,26 +1044,6 @@ const VACUUM_ACTIVITY_TO_HOMEY: Readonly<Record<string, string | undefined>> = {
   idle: 'stopped',
   paused: 'stopped',
 };
-/**
- * eufy guard mode → Homey's three-value alarm state.
- *
- * `0` away, `1` home, `2` schedule, `3` custom, `63` disarmed, `47` geofence are the modes the
- * vendor's own app exposes. Only away/home/disarmed have a Homey equivalent; anything else leaves
- * `homealarm_state` untouched rather than being flattened into a wrong one, and is read through the
- * generated enum capability instead.
- */
-const ARMING_TO_HOMEY: Readonly<Record<string, string>> = {
-  0: 'armed',
-  1: 'partially_armed',
-  63: 'disarmed',
-};
-
-const HOMEY_TO_ARMING: Readonly<Record<string, number>> = {
-  armed: 0,
-  partially_armed: 1,
-  disarmed: 63,
-};
-
 function clamp01(n: unknown): number {
   return Math.min(1, Math.max(0, Number(n)));
 }
@@ -1323,8 +1333,17 @@ export function capabilitiesFor(
         continue;
       }
       if (!bindings.has(resolved.id)) {
+        // A GENERATED capability whose setter accepts less than its read reports goes read-only, and the
+        // narrower domain is recorded for the Flow card instead — the same trade the `alsoCustom` branch
+        // below makes, and it belongs on both paths. It only ever ran down there because guard mode was
+        // the one narrowed property in the app and it was `alsoCustom`; when that mapping went away the
+        // rule would have silently stopped applying to the next narrowed property, whose picker would
+        // then offer options the device refuses. Standard ids are untouched: `resolveRead` already asks
+        // the STANDARD entry what it accepts.
+        const narrowed = !resolved.standard && writeIsNarrowed(detail, read);
         bindings.set(resolved.id, {
           ...resolved,
+          ...(narrowed ? { writable: false, setValues: setterValues(detail, read) } : {}),
           capability: detail.capability,
           property: read.property,
           ...boundRead(detail, read),
@@ -1387,10 +1406,16 @@ export function capabilitiesFor(
     for (const d of drivableWithoutRead(detail.capability)) {
       if (bindings.has(d.id) || !setters.has(d.setter)) continue;
       if (isWithheld(d.capability, d.property) || !isOfferedOnTile(tile, d.capability, d.property)) continue;
+      // A generated capability needs the same shaping every other one gets — a picker stores its option
+      // id as a STRING and the SDK's setter takes the wire integer, so without the coercion the write
+      // would send "2" where the device expects 2. A standard id keeps the STANDARD entry's transforms.
+      const shape = d.read && shapeOf(d.read);
+      if (d.read && !shape) continue;
       bindings.set(d.id, {
         id: d.id,
-        standard: true,
+        standard: d.standard,
         writable: true,
+        ...(d.read && shape ? coercionFor(shape, d.read) : {}),
         capability: d.capability,
         property: d.property,
         // The bound SETTER, not a property write: with no getter there is no entry in the flat

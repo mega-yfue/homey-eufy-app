@@ -454,41 +454,15 @@
               }
             },
             {
-              "id": "3",
-              "label": {
-                "en": "custom1"
-              }
-            },
-            {
-              "id": "63",
-              "label": {
-                "en": "disarmed"
-              }
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "eufy_station_qualify_mode",
-      "title": {
-        "en": "Qualify a guard mode (diagnostic)"
-      },
-      "titleFormatted": {
-        "en": "Qualify guard mode [[mode]] — succeeds only if the HomeBase confirms it"
-      },
-      "args": [
-        {
-          "name": "mode",
-          "type": "dropdown",
-          "title": {
-            "en": "Guard mode"
-          },
-          "values": [
-            {
               "id": "2",
               "label": {
                 "en": "schedule"
+              }
+            },
+            {
+              "id": "3",
+              "label": {
+                "en": "custom1"
               }
             },
             {
@@ -513,6 +487,12 @@
               "id": "47",
               "label": {
                 "en": "geo"
+              }
+            },
+            {
+              "id": "63",
+              "label": {
+                "en": "disarmed"
               }
             }
           ]
