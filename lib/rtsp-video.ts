@@ -138,6 +138,23 @@ const URL_READ_SPACING_MS = 2_000;
  */
 const NO_URL_BACKOFF_MS = 5 * 60_000;
 
+/**
+ * The ceiling that back-off climbs to, and why it climbs at all.
+ *
+ * A flat five minutes is right for the camera that is briefly out of touch and wrong for the one
+ * whose station never reports a URL at all — a HomeBase that does not push it and has no recording to
+ * read it from. That camera answers "no URL" every time, and a fixed window asks it again twelve
+ * times an hour, forever: two hundred and eighty-eight P2P wakes a day, each one a publish, up to
+ * three P2P reads and a withdraw. On a battery camera that is the drain on its own, with or without a
+ * switch that sticks.
+ *
+ * So each consecutive failure doubles the wait, up to an hour. The first refusal still costs five
+ * minutes, so a camera that is merely late is picked up as promptly as before; a camera that has
+ * nothing to report settles at a couple of dozen attempts a day. The streak resets the moment one
+ * resolve serves a URL — see {@link RtspPublication.noUrlStreak}.
+ */
+const NO_URL_BACKOFF_MAX_MS = 60 * 60_000;
+
 /** How long any single SDK operation may run before it is abandoned. See {@link RtspPublicationOptions.opTimeoutMs}. */
 const DEFAULT_OP_TIMEOUT_MS = 20_000;
 
@@ -179,6 +196,8 @@ export class RtspPublication {
   private lastRequestAt = 0;
   /** When a camera that produced no URL may be asked again. See {@link NO_URL_BACKOFF_MS}. */
   private retryNoUrlAt = 0;
+  /** Consecutive resolves that produced no URL, which is what lengthens the wait between them. */
+  private noUrlStreak = 0;
   private sweeper?: ReturnType<typeof setInterval>;
   /** The resolve in flight, so two viewers opening at once publish once. */
   private resolving?: Promise<string | undefined>;
@@ -277,6 +296,7 @@ export class RtspPublication {
           if (await this.servesWithin(reported)) {
             this.adoptedUrl = reported;
             this.retryNoUrlAt = 0;
+            this.noUrlStreak = 0;
             this.log('serving the device-reported RTSP URL, with the credentials the device enforces');
             return reported;
           }
@@ -291,7 +311,7 @@ export class RtspPublication {
       // RTSP is the only live path there is. The tile simply has no live video until the camera reports
       // one.
       this.log('could not read the device RTSP URL (no live report and no served fallback); no live video');
-      this.retryNoUrlAt = this.opts.now() + NO_URL_BACKOFF_MS;
+      this.backOff();
       await this.release();
       return undefined;
     } catch (err) {
@@ -300,10 +320,23 @@ export class RtspPublication {
       // on (or the SDK reports it on) even when the command never resolved, so nothing may withdraw it
       // unless this does. `release` only acts on a switch this app owns.
       this.log('could not establish RTSP; withdrawing', err);
-      this.retryNoUrlAt = this.opts.now() + NO_URL_BACKOFF_MS;
+      this.backOff();
       await this.release();
       return undefined;
     }
+  }
+
+  /**
+   * Put this camera out of reach for a while, longer each time it fails in a row.
+   *
+   * See {@link NO_URL_BACKOFF_MAX_MS}: the point is the camera whose station will never report a URL,
+   * which under a fixed window is woken all day to be asked a question it has already answered.
+   */
+  private backOff(): void {
+    this.noUrlStreak += 1;
+    const wait = Math.min(NO_URL_BACKOFF_MAX_MS, NO_URL_BACKOFF_MS * 2 ** (this.noUrlStreak - 1));
+    this.retryNoUrlAt = this.opts.now() + wait;
+    if (this.noUrlStreak > 1) this.log(`not asking this camera again for ${Math.round(wait / 60_000)} min`);
   }
 
   /**
@@ -370,15 +403,31 @@ export class RtspPublication {
     if (!this.published) return;
     this.published = false;
     if (!this.ownsSwitch) return; // the switch was already on when we attached — not ours to turn off
-    this.ownsSwitch = false;
     try {
       await this.bounded(this.opts.rtsp.withdraw(), 'withdraw');
-      await this.confirmWithdrawn();
+      if (await this.confirmWithdrawn()) {
+        this.ownsSwitch = false;
+        return;
+      }
     } catch (err) {
       // Worth saying, not worth throwing: the caller is usually on its way out anyway, and the
       // station drops the publication when the camera next reports in.
       this.log('withdraw failed', err);
     }
+    // A WITHDRAWAL THAT DID NOT TAKE LEAVES THE PUBLICATION OURS, and this is the line the drain
+    // came down to: ownership used to be dropped before the withdraw was even sent, so a camera
+    // that kept reporting itself published was read as somebody else's on the very next attach
+    // (`enable` sees a switch that is on, marks it foreign, and `release` then refuses to touch a
+    // publication that is not the app's). The camera encodes from then on with nothing in the
+    // process willing to stop it — which is a flat cell inside a day on a battery model.
+    //
+    // Restoring both flags is what the "it stays owned here" line below has always promised: the
+    // next attach reuses this publication rather than republishing, and the next idle window sends
+    // the withdraw again. Nothing is re-armed here on purpose — a sweeper retrying a stuck switch
+    // every twenty seconds is a P2P command to a battery camera every twenty seconds, which is the
+    // disease and not the cure. The retries ride on the viewer traffic that was going to wake the
+    // camera anyway, and the store-backed `reclaim` still catches one left on across a restart.
+    this.published = true;
   }
 
   /**
@@ -388,8 +437,12 @@ export class RtspPublication {
    * few times before the answer is believed. A publication that outlives its withdrawal is worth a
    * loud line: it holds the station's single serving slot, and the next thing to want that slot is
    * usually the local pull this app falls back to.
+   *
+   * Returns whether the switch can be let go of — `false` means the device still says it is
+   * publishing, and {@link release} then keeps it owned so the next attempt is still this app's to
+   * make.
    */
-  private async confirmWithdrawn(): Promise<void> {
+  private async confirmWithdrawn(): Promise<boolean> {
     for (let attempt = 1; attempt <= WITHDRAW_CONFIRMATIONS; attempt++) {
       const reading = this.opts.isPublished?.();
       if (reading !== true) {
@@ -398,7 +451,7 @@ export class RtspPublication {
         // and accepted, and re-withdrawing on the next run costs a battery nothing.
         this.opts.onOwnership?.(false);
         this.log(reading === false ? 'withdrawn' : 'withdraw sent; no fresh reading to confirm it');
-        return;
+        return true;
       }
       if (attempt < WITHDRAW_CONFIRMATIONS) await this.opts.wait(WITHDRAW_CONFIRM_SPACING_MS);
     }
@@ -406,6 +459,7 @@ export class RtspPublication {
       'withdraw sent, but the device still reports its publication ON — it stays owned here, so the ' +
         'next attach withdraws it again rather than reading it as somebody else\'s',
     );
+    return false;
   }
 
   /**
