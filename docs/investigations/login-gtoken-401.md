@@ -4,11 +4,13 @@
 in this repo changes — the app's behaviour is correct given what the SDK tells it, and compensating
 here is the "patched around" that [`AGENTS.md`](../../AGENTS.md) forbids.
 
-**Status: confirmed on hardware, not yet fixed.** Defect 2 reproduces with one command and no account,
-and was then observed firing on a real device (below). Defect 1 is identified from the server's own
-error string and the SDK's field preference; a v0.8.0 log now shows it reached by a login that did
-everything else right, and shows both candidate id fields present in the response — but not their
-values, so the last step of the confirmation is still open.
+**Status: confirmed on hardware; fixed in the SDK on `claude/anker-eufy-diagnostics-5cd540`, awaiting
+review.** Defect 2 reproduces with one command and no account, was then observed firing on a real
+device (below), and now has a regression test that fails against the old classifier with exactly that
+symptom. Defect 1 is fixed in the narrow form described under its heading — which is safe to ship
+ahead of the capture, because it changes nothing on an account whose two ids agree. Whether any
+account's ids actually differ is still uncaptured; the SDK now logs the comparison, so the next
+report settles it.
 
 ## Confirmation (2026-09-16): reached by a clean EU login with no 2FA
 
@@ -64,9 +66,12 @@ The hold-off itself is right and is what keeps this run from becoming the 2026-0
 explanation is wrong here, and the remedy it names is one the app already applies** — Homey has had
 its own generated `openudid` since `lib/identity.ts`, passed at `lib/session.ts:310`. A gtoken
 mismatch gets *every* authed call rejected whoever else is signed in, so "rejected soon after a
-replacement" does not imply displacement. Worth reporting alongside the two defects: the heuristic
-reads one symptom of two different faults as proof of the one it knows about, and it will cost
-whoever reads this log next an hour chasing a collision that is not happening.
+replacement" does not imply displacement.
+
+**Resolved by the defect 2 fix, without touching the warning.** The hold-off is reached only from
+`recoverRejectedSession`, which is reached only when `tokenRejected` says the credential is finished.
+A gtoken mismatch no longer says that, so it never gets that far. The wording stays as it is: for the
+repeated displacement it was written about, it is accurate.
 
 ## Correction (2026-09-12): a second, unrelated failure was hiding behind the first
 
@@ -147,9 +152,16 @@ produces a header the gateway cannot match, on a token that is otherwise perfect
 preferred. (`getCiphers` also takes a `userId`, but it is a parameter — the station's
 `member.admin_user_id` — and unrelated to `auth_.userId`.)
 
-**The fix** is to stop conflating the two: hash `gtoken` from `user_id`, and keep
-`ap_cloud_user_id` separately if something else turns out to need it. **Confirm first**, because
-`ap_cloud_user_id` was preferred deliberately enough that someone wrote it.
+**The fix, as shipped, is narrower than "flip the `??` chain" — deliberately.** Reading the SDK with
+the source in hand turned up what this section missed: `auth_.userId` is not only `gtoken`'s input. It
+also feeds the Tuya binding (`eufy-mega.ts`), the P2P acting-user fallback (`command-router.ts`) and
+stored-image partitioning, and it is persisted. Changing which id it holds changes all of those at
+once, on a hypothesis nobody has confirmed.
+
+So the account's own `user_id` is carried alongside as `accountUserId`, and only the one header the
+gateway checks is pinned to the one id it checks against (`gtokenHeader()`). On an account whose two
+ids agree the header is byte-identical to before — which is what makes it safe to ship without the
+capture. The original advice to **confirm first** was right about the flip and too strict for this.
 
 Structurally there is not much room for another answer. `auth_.userId` is set in exactly one place
 from the login response, and `gtoken` is `md5` of it; for the gateway to say the two disagree,
@@ -194,10 +206,20 @@ This defect is independent of defect 1 and worth fixing on its own. Any future 4
 happens to contain the word `error` after the word `token` will clear a healthy session, and the
 symptom — an endless 2FA loop — gives no hint of the cause.
 
-**The fix** is to stop letting `.*` cross the echoed credential. Anchoring the wildcard so it cannot
-span the `token = …` echo, or running the match against the message with the echo already stripped
-(`withoutTokenEcho` exists and is applied later), would both do it. A case for this exact string
-belongs in `session-expiry.spec.ts`.
+**The fix as first written here was wrong in both halves, and the code says why.** It proposed two
+alternatives, either of which "would do it". Neither does, and `withoutTokenEcho` is applied *before*
+the match, not later:
+
+- *Strip the echo first.* It already is — but `withoutTokenEcho` **redacts in place**, leaving
+  `token = <redacted>`. The placeholder still carries the word `token`, so it still supplies the
+  anchor. Dropping the clause outright does work, and that is what shipped (`withoutTokenClause`,
+  classification only; the redaction a person reads is unchanged).
+- *Anchor the wildcard.* On its own it fails for a second reason this section never noticed:
+  **`gtoken` contains `token`**. With the echo gone the match simply re-anchors inside the other
+  header's name. `token` has to be matched as a whole word too.
+
+Both, or it still matches. The regression test is in `session-expiry.spec.ts` and was checked against
+the old classifier: it fails there with the real symptom — `SessionExpiredError`, session cleared.
 
 ## What is NOT a defect
 
