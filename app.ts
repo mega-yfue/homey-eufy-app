@@ -51,14 +51,23 @@ const LIGHT_EFFECTS_TTL_MS = 3_600_000;
 /**
  * How many gallery effects the device picker offers.
  *
- * The domain is installed into per-device capability options, so it is resident memory on a host with
- * ~31 MB of discretionary budget, and eufy's id band (10001-10999) admits up to ~1000 entries — no
- * account gallery has been counted yet, so this is a ceiling, not a measurement. A picker longer than
- * this is not one a person scrolls anyway, and the Flow autocomplete stays the path for a gallery
- * bigger than it, since that filters by what the user types instead of offering everything at once.
- * The app logs the buildable count on every sync, which is how the real number gets known.
+ * NOW A MEASUREMENT, not the guess it started as. eufy's id band (10001-10999) admits up to ~1000
+ * entries, so the first cap here was 250 — a ceiling against a gallery nobody had counted. A real
+ * account has since been counted: 675 catalog entries, 461 of them buildable. 500 covers that whole
+ * gallery with room for it to grow, and the sync log is still what would say it had outgrown this.
+ *
+ * Raising it costs per-device resident memory, because the domain is installed into per-device
+ * capability options on a host with ~31 MB of discretionary budget. An entry is a short id and a
+ * name, so the extra ~210 run to tens of kilobytes per light — affordable at the scale a Homey holds
+ * lights, which is why the whole gallery beats a partial one.
+ *
+ * Because entries are SORTED BY NAME before this slice, a cap that bites does not drop the least
+ * useful effects — it drops whatever sits past the cutoff letter, and the light reporting one of them
+ * then shows a bare `Effect <id>` in the picker. That is the cost this number exists to avoid, and
+ * the Flow autocomplete (which filters by what the user types) remains the path for a gallery that
+ * one day exceeds it.
  */
-const MAX_EFFECT_OPTIONS = 250;
+const MAX_EFFECT_OPTIONS = 500;
 
 /**
  * How often to push what the SDK holds into Homey.
@@ -331,9 +340,10 @@ export class EufyApp extends Homey.App {
    *   - `running`, when the gallery does not carry it: the run IS playing something, and naming it
    *     after itself beats a picker that cannot show the state the device reports.
    *
-   * Bounded by {@link MAX_EFFECT_OPTIONS}: the domain is written into per-device capability options on
-   * a host with ~31 MB of discretionary memory, and a picker longer than that is not one a person
-   * scrolls anyway. Sorted by name so the list reads alphabetically rather than by catalog id.
+   * Bounded by {@link MAX_EFFECT_OPTIONS}, which is set above the largest gallery counted so far, so
+   * this slice is a backstop rather than something a real account meets. Sorted by name BEFORE the
+   * slice, so the list reads alphabetically rather than by catalog id — and so a cap that ever did
+   * bite would cut by name, not by usefulness.
    */
   async lightEffectDomain(running?: number): Promise<CapabilityOption[]> {
     const seed = [{ id: NO_CATALOG_ENTRY, title: { en: this.homey.__("light.no_effect") } }];
