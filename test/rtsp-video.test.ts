@@ -57,6 +57,7 @@ function build(
     time?: ReturnType<typeof clock>;
     clock?: TimeoutClock;
     isPowered?: () => boolean | undefined;
+    onOwnership?: (owned: boolean) => void;
   } = {},
 ) {
   const time = opts.time ?? clock();
@@ -65,6 +66,7 @@ function build(
     reportedUrl: opts.reportedUrl ?? (async () => DEVICE_URL),
     isPublished: () => cam.isPublished(),
     ...(opts.isPowered ? { isPowered: opts.isPowered } : {}),
+    ...(opts.onOwnership ? { onOwnership: opts.onOwnership } : {}),
     idleMs: opts.idleMs,
     now: time.now,
     wait: async () => {},
@@ -295,6 +297,47 @@ test('a camera with no URL is not re-published on every ask — it is answered f
   assert.ok(reads > readsAfterFirst, 'the camera is asked again once the backoff has passed');
 });
 
+test('a camera that never reports a URL is asked less and less often', async () => {
+  // A flat five-minute backoff is right for a camera that is briefly out of touch and wrong for the
+  // one whose station never reports a URL at all: that one answers "no URL" every time and was asked
+  // again twelve times an hour, forever — 288 P2P wakes a day, each a publish, up to three reads and
+  // a withdraw. On a battery camera that is the drain on its own. Reported from the field by a tester
+  // whose eufyCam went flat in a day while three of their stations reported no URL at all.
+  const cam = fakeCamera(false);
+  const time = clock();
+  const { publication } = build(cam, { reportedUrl: async () => undefined, time });
+
+  assert.equal(await publication.url(), undefined);
+  assert.equal(cam.calls.publish, 1);
+
+  // The FIRST refusal still costs five minutes, so a camera that is merely late is picked up as
+  // promptly as it always was.
+  time.advance(5 * 60_000 - 1);
+  assert.equal(await publication.url(), undefined);
+  assert.equal(cam.calls.publish, 1, 'the camera was woken inside its backoff');
+  time.advance(2);
+  assert.equal(await publication.url(), undefined);
+  assert.equal(cam.calls.publish, 2);
+
+  // The second buys ten minutes rather than another five.
+  time.advance(5 * 60_000 + 1);
+  assert.equal(await publication.url(), undefined);
+  assert.equal(cam.calls.publish, 2, 'a camera with nothing to report was asked on the old fixed window');
+  time.advance(5 * 60_000);
+  assert.equal(await publication.url(), undefined);
+  assert.equal(cam.calls.publish, 3);
+
+  // And it settles at an hour instead of climbing away forever.
+  for (let i = 0; i < 10; i++) {
+    time.advance(60 * 60_000);
+    await publication.url();
+  }
+  const woken = cam.calls.publish;
+  time.advance(60 * 60_000 + 1);
+  assert.equal(await publication.url(), undefined);
+  assert.equal(cam.calls.publish, woken + 1, 'the backoff climbed past its ceiling');
+});
+
 test('a camera that starts reporting a URL clears the backoff', async () => {
   const cam = fakeCamera(false);
   let reported: string | undefined;
@@ -340,6 +383,55 @@ test('a withdrawal is reported against the device, not against the command', asy
   );
   assert.ok(!lines.some((l) => l.includes('[rtsp] withdrawn')), 'a withdrawal that did not take was called done');
   assert.equal(cam.calls.withdraw, 0);
+});
+
+test('a withdrawal that did not take leaves the publication OURS, and is sent again', async () => {
+  // The battery drain a tester reported, in full. Ownership used to be dropped before the withdraw
+  // was even sent, so a camera that kept reporting itself published was read as somebody else's on
+  // the very next attach — and a foreign publication is never withdrawn, by design (a NAS recording
+  // is not this app's to end). The switch then stayed on for good: the camera encodes continuously
+  // with nothing in the process willing to stop it, which on a battery model is a flat cell in a day.
+  //
+  // The log line has always promised the opposite ("it stays owned here, so the next attach withdraws
+  // it again"); this is the code agreeing with it.
+  const calls = { publish: 0, withdraw: 0 };
+  const owned: boolean[] = [];
+  let published = false;
+  const cam = {
+    rtsp: {
+      publish: async () => {
+        calls.publish += 1;
+        published = true;
+      },
+      // Accepted by the device and ignored by it — until the third one, which finally lands.
+      withdraw: async () => {
+        calls.withdraw += 1;
+        if (calls.withdraw >= 3) published = false;
+      },
+    } satisfies RtspCapability,
+    calls,
+    isPublished: () => published,
+  };
+  const { publication } = build(cam, { onOwnership: (v) => owned.push(v) });
+
+  assert.equal(await publication.url(), DEVICE_URL);
+  await publication.release();
+  assert.equal(calls.withdraw, 1);
+  assert.equal(publication.isForeign, false, 'the app read its own stuck publication as somebody else\'s');
+  assert.deepEqual(owned, [true], 'ownership was let go of before the switch was confirmed off');
+
+  // The next viewer finds the publication still live and still ours: nothing is re-published...
+  assert.equal(await publication.url(), DEVICE_URL);
+  assert.equal(calls.publish, 1, 'a camera that never stopped publishing was published again');
+
+  // ...and every idle window after that sends the withdraw again, until the device says it is off.
+  await publication.release();
+  assert.equal(calls.withdraw, 2);
+  await publication.url();
+  await publication.release();
+  assert.equal(calls.withdraw, 3);
+  assert.equal(published, false, 'the stuck publication was never turned off');
+  assert.deepEqual(owned, [true, false], 'the confirmed withdrawal did not release ownership');
 });
 
 test('a publication the app found already on is marked foreign and never withdrawn', async () => {

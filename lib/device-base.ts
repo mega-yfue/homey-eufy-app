@@ -681,7 +681,35 @@ export class EufyDeviceBase extends Homey.Device {
       if (value === undefined) continue;
       await this.publish(id, binding, value);
     }
+    await this.seedDrivenPower();
     await this.updateAvailability();
+  }
+
+  /**
+   * Give a drive-only `onoff` a value, because Homey has no way to render the absence of one.
+   *
+   * A camera whose cloud record carries neither 1035 nor its 2001 alias gets `setEnabled` and no
+   * `enabled` read, so `onoff` is installed from the setter alone (see `drivableWithoutRead`) and
+   * nothing ever publishes to it. Homey holds it at `null` — and a `null` boolean draws as OFF. So a
+   * camera that is running, answering, and streaming sits on the tile switched off, which is what a
+   * tester reported for three of their six cameras.
+   *
+   * `true` is the honest seed rather than a guess: every other path in this app already reads "no
+   * reading" as on — the camera's own `switchedOff()` tests `=== false` precisely so a camera with no
+   * power switch is served normally — so this makes the tile agree with the behaviour instead of
+   * contradicting it. eufy's own default for the parameter is on, too.
+   *
+   * ONLY where there is nothing to read, and only while nothing has been written. A device that
+   * reports `enabled` binds it in the reads loop, never reaches here, and shows what it actually
+   * says; a switch the user has flipped is stored by Homey, so the value is no longer `null` and this
+   * leaves it alone. Should the read turn up later — the evidence for these is gated and arrives over
+   * time — `syncCapabilities` upgrades the binding and the device's own answer takes over.
+   */
+  private async seedDrivenPower(): Promise<void> {
+    if (!this.bindings.get('onoff')?.driveOnly) return;
+    if (!this.hasCapability('onoff') || this.getCapabilityValue('onoff') !== null) return;
+    this.log('onoff can be written but not read on this device; showing it as on until it is switched');
+    await this.setCapabilityValue('onoff', true).catch((err: unknown) => this.error('seed onoff', err));
   }
 
   /**

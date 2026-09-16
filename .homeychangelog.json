@@ -26,5 +26,8 @@
   },
   "0.8.0": {
     "en": "Guard modes, multi live stream, capability checker, images, smart display"
+  },
+  "0.8.1": {
+    "en": "Battery drain fixes: a live stream that would not confirm it had stopped is now switched off, and a camera whose station reports no stream address is asked far less often. Cameras that can be switched but not read no longer show as off."
   }
 }

@@ -1,5 +1,6 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { CAPABILITY_MODULES } from '@mega-yfue/eufy-sdk';
 import {
   capabilitiesFor,
@@ -762,6 +763,26 @@ test('a camera that can be switched but not read still gets its onoff', () => {
   assert.deepEqual(binding.setter, { method: 'setEnabled', arg: 'enabled' });
   // Marked provisional, which is what lets the read take over later.
   assert.equal(binding.driveOnly, true);
+});
+
+test('a switch that cannot be read is shown as on, not left to draw itself off', () => {
+  // The other half of the T8410 case, and the one a tester actually saw: the capability came back,
+  // but nothing ever publishes to a binding with no read, so Homey held `onoff` at `null` — and a
+  // `null` boolean draws as OFF. Three of their six cameras sat on the tile switched off while
+  // running, answering and streaming ("EufyGarage — it is on, but reported as off").
+  //
+  // `true` is the honest seed rather than a guess: every other path in the app already reads "no
+  // reading" as on (`switchedOff()` tests `=== false` so a camera with no power switch is served
+  // normally), so this makes the tile agree with the behaviour instead of contradicting it.
+  // lib/device-base.ts is what does it — there is no Homey here to hold a capability value.
+  const base = readFileSync('lib/device-base.ts', 'utf8');
+  const seed = base.slice(base.indexOf('private async seedDrivenPower('));
+  assert.ok(seed.length, 'nothing seeds a drive-only onoff');
+  const body = seed.slice(0, 600);
+  assert.match(body, /driveOnly/, 'the seed is not gated on the binding having no read');
+  assert.match(body, /getCapabilityValue\('onoff'\) !== null/, 'the seed overwrites a value already held');
+  assert.match(body, /setCapabilityValue\('onoff', true\)/, 'the seed does not show the camera as on');
+  assert.ok(base.includes('await this.seedDrivenPower();'), 'the seed is never run');
 });
 
 test('the read wins wherever the device offers one', () => {
