@@ -5,7 +5,12 @@ import { readFileSync, readdirSync } from 'node:fs';
 /** Every TypeScript source the app ships, so an invariant can be checked against all of it. */
 function sources() {
   const files = ['app.ts'];
-  for (const dir of ['lib', 'widgets/guard']) {
+  // Every widget, read off disk rather than named: a widget added later is shipped code too, and the
+  // list this used to hold went stale the moment a second widget existed.
+  const widgets = readdirSync('widgets', { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => `widgets/${entry.name}`);
+  for (const dir of ['lib', ...widgets]) {
     for (const name of readdirSync(dir)) if (name.endsWith('.ts')) files.push(`${dir}/${name}`);
   }
   for (const driver of readdirSync('drivers')) files.push(`drivers/${driver}/driver.ts`, `drivers/${driver}/device.ts`);

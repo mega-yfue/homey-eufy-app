@@ -1,0 +1,110 @@
+/**
+ * Start, pause and dock a robot vacuum from the dashboard.
+ *
+ * Reads and writes the standard `vacuumcleaner_state` capability rather than the SDK's clean verbs
+ * directly, so the widget, the device tile and any Flow all move the same value — the capability's
+ * write IS the verb (see `VACUUM_STATE_COMMANDS` in `lib/capability-map.ts`).
+ *
+ * The status it reports comes from the generated activity beside that capability, not from the
+ * capability itself. Homey's five states cannot say `returning` or `error`, so those are deliberately
+ * left unmapped and `vacuumcleaner_state` keeps its previous value while they are true — which on a
+ * dashboard reads as a robot that is still cleaning while it drives home. The precise activity is
+ * what the robot actually reported, so the widget prefers it and falls back to the standard state on
+ * a robot whose activity the SDK did not install.
+ */
+
+import type { EufyApp } from '../../app.js';
+
+interface Robot {
+  getName?(): string;
+  hasCapability?(id: string): boolean;
+  getCapabilityValue?(id: string): unknown;
+  triggerCapabilityListener?(id: string, value: unknown): Promise<unknown>;
+  /** The device base's own map, read for one fact: whether the state capability has a write route. */
+  bindings?: Map<string, { writable?: boolean }>;
+}
+
+interface Handler {
+  homey: { app: unknown };
+  query?: Record<string, string | undefined>;
+  body?: { sn?: string; state?: string };
+}
+
+const STATE = 'vacuumcleaner_state';
+const ACTIVITY = 'eufy_vacuum_clean_activity';
+const BATTERY = 'measure_battery';
+
+/**
+ * The three states the widget offers.
+ *
+ * Homey's other two are not buttons: `charging` is unreachable by design — the SDK folds charging into
+ * `docked` — and `spot_cleaning` has no eufy verb behind it, so a button for it would do nothing.
+ */
+const STATES = ['cleaning', 'stopped', 'docked'];
+
+function robot(homey: Handler['homey'], sn: string | undefined): Robot | undefined {
+  if (!sn) return undefined;
+  return (homey.app as EufyApp).registry.get(sn) as Robot | undefined;
+}
+
+/**
+ * One capability value, or `undefined` where this robot does not have that capability.
+ *
+ * Every read here is optional on purpose: the capability set is reconciled from what the unit itself
+ * reported, so a robot with no battery reading or no decoded activity is a normal robot, not an error.
+ */
+function read(device: Robot, id: string): unknown {
+  if (device.hasCapability && !device.hasCapability(id)) return undefined;
+  return device.getCapabilityValue?.(id);
+}
+
+/**
+ * Whether this robot's state can be commanded, not merely displayed.
+ *
+ * The binding's `writable` is the same fact that decides whether a capability listener was registered
+ * at all — the SDK gates the clean verbs on evidence, so a robot that never proved it has them has a
+ * state readout and no controls. Asked here so the widget can grey the buttons out, rather than
+ * offering three buttons that answer with an error.
+ */
+function controllable(device: Robot): boolean {
+  if (!device.hasCapability?.(STATE)) return false;
+  return device.bindings ? Boolean(device.bindings.get(STATE)?.writable) : true;
+}
+
+export default {
+  async getState({ homey, query }: Handler): Promise<{
+    name: string;
+    state: string | null;
+    activity: string | null;
+    battery: number | null;
+    controllable: boolean;
+  } | null> {
+    const device = robot(homey, query?.sn);
+    if (!device) return null;
+
+    const state = read(device, STATE);
+    const activity = read(device, ACTIVITY);
+    const battery = read(device, BATTERY);
+    return {
+      name: device.getName?.() ?? String(query?.sn),
+      state: typeof state === 'string' ? state : null,
+      activity: typeof activity === 'string' ? activity : null,
+      battery: typeof battery === 'number' ? Math.round(battery) : null,
+      controllable: controllable(device),
+    };
+  },
+
+  async setState({ homey, body }: Handler): Promise<{ ok: true }> {
+    const device = robot(homey, body?.sn);
+    if (!device) throw new Error('That robot vacuum is not paired any more.');
+    if (!body?.state || !STATES.includes(body.state)) throw new Error(`Unknown state: ${String(body?.state)}`);
+
+    // Through the capability listener, not setCapabilityValue: the listener is what actually commands
+    // the robot. Setting the value directly would move the tile and leave the robot where it was.
+    if (!controllable(device) || !device.triggerCapabilityListener) {
+      throw new Error('This robot cannot be started or stopped from Homey.');
+    }
+    await device.triggerCapabilityListener(STATE, body.state);
+    return { ok: true };
+  },
+};

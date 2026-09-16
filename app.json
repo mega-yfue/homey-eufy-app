@@ -13928,6 +13928,33 @@
         }
       },
       "id": "guard"
+    },
+    "vacuum": {
+      "name": {
+        "en": "Robot vacuum"
+      },
+      "height": 150,
+      "transparent": false,
+      "settings": [
+        {
+          "id": "vacuum",
+          "type": "autocomplete",
+          "title": {
+            "en": "Robot vacuum"
+          }
+        }
+      ],
+      "api": {
+        "getState": {
+          "method": "GET",
+          "path": "/"
+        },
+        "setState": {
+          "method": "POST",
+          "path": "/"
+        }
+      },
+      "id": "vacuum"
     }
   },
   "capabilities": {

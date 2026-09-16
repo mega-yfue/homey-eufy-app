@@ -28,6 +28,10 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 const BRAND = '#005d8e';
 
+/** The widgets that get a drawn preview — every directory under `widgets/`. */
+const WIDGETS = ['guard', 'vacuum'] as const;
+type WidgetKind = (typeof WIDGETS)[number];
+
 /** Pull each driver's glyph out of its own icon, so there is one source for the shape. */
 function glyphs(): Map<string, string> {
   const out = new Map<string, string>();
@@ -72,18 +76,30 @@ ${place(glyph, size / 2, size / 2, size * 0.52, BRAND)}
  * A widget preview: simple shapes, no text, per Homey's guidance — it is meant to suggest the shape
  * of the widget in the picker, not to be a screenshot of it.
  */
-function widgetPreview(kind: 'guard', dark: boolean): string {
+function widgetPreview(kind: WidgetKind, dark: boolean): string {
   const size = 1024;
   const bg = dark ? '#15191d' : '#f3f5f7';
   const card = dark ? '#1f262d' : '#ffffff';
   const dim = dark ? '#33404b' : '#dfe5ea';
 
-  // `kind` is a single value today, kept as a parameter so a second widget preview reads the same way.
-  void kind;
-  const body = `<rect x="152" y="300" width="720" height="120" rx="24" fill="${dim}"/>
+  // Each preview is its own widget's layout in blocks — a name row, then the row of choices — with the
+  // one the widget would be showing as selected in brand colour. That is what distinguishes two
+  // previews in the picker: they are different widgets, so they are different shapes.
+  const bodies: Record<WidgetKind, string> = {
+    guard: `<rect x="152" y="300" width="720" height="120" rx="24" fill="${dim}"/>
          <rect x="152" y="470" width="224" height="180" rx="28" fill="${dim}"/>
          <rect x="400" y="470" width="224" height="180" rx="28" fill="${dim}"/>
-         <rect x="648" y="470" width="224" height="180" rx="28" fill="${BRAND}"/>`;
+         <rect x="648" y="470" width="224" height="180" rx="28" fill="${BRAND}"/>`,
+    // The robot's top row is split — a name beside its charge — then the activity it reported, then
+    // the three verbs, with Clean lit: a widget worth a picture is one with a robot working.
+    vacuum: `<rect x="152" y="280" width="432" height="72" rx="20" fill="${dim}"/>
+         <rect x="760" y="280" width="112" height="72" rx="20" fill="${dim}"/>
+         <rect x="152" y="392" width="600" height="104" rx="24" fill="${dim}"/>
+         <rect x="152" y="548" width="224" height="180" rx="28" fill="${BRAND}"/>
+         <rect x="400" y="548" width="224" height="180" rx="28" fill="${dim}"/>
+         <rect x="648" y="548" width="224" height="180" rx="28" fill="${dim}"/>`,
+  };
+  const body = bodies[kind];
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
   <rect width="${size}" height="${size}" fill="${bg}"/>
@@ -118,8 +134,9 @@ for (const [id, glyph] of g) {
   }
 }
 
-// Widget previews: 1024x1024, one per theme.
-for (const kind of ['guard'] as const) {
+// Widget previews: 1024x1024, one per theme. `test/widgets.test.ts` fails when a widget in `widgets/`
+// is missing from here, so a new widget cannot ship with the last one's picture.
+for (const kind of WIDGETS) {
   await write(widgetPreview(kind, true), join(ROOT, 'widgets', kind, 'preview-dark.png'));
   await write(widgetPreview(kind, false), join(ROOT, 'widgets', kind, 'preview-light.png'));
   count += 2;

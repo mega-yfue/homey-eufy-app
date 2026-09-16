@@ -92,7 +92,7 @@ in the middle — the app holds the SDK client itself.
 | `lib/last-good-image.ts` | neither image is ever broken: a failed render serves the last good JPEG, or a placeholder |
 | `lib/memory.ts` | what this process is using, on a host where `process.memoryUsage()` throws |
 | `lib/camera-device.ts` | the event and snapshot images, and which of the three live paths a camera gets |
-| `widgets/` | dashboard widget: guard mode (camera images use Homey's native image widget) |
+| `widgets/` | dashboard widgets: guard mode, robot vacuum (camera images use Homey's native image widget) |
 | `tools/gen-assets.ts` | renders every store and driver image from the driver glyphs |
 | `tools/probe-device.ts` | signs in and prints, per device, what `capabilitiesFor` makes of it — capabilities, hidden/withheld reads, and anything offered we do not render (`npm run probe:device`) |
 | `tools/probe-snapshot.ts` | signs in and reports each camera's stream profile and whether a still can be decoded from it (`npm run probe:snapshot`) |
