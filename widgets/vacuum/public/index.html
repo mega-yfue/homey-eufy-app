@@ -1,0 +1,124 @@
+<style>
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, sans-serif; }
+  .wrap { display: flex; flex-direction: column; gap: 6px; padding: 12px; height: 100vh; box-sizing: border-box; }
+  .head { display: flex; align-items: baseline; gap: 8px; font-size: 13px; opacity: .7; }
+  .name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .battery { white-space: nowrap; }
+  .status { font-size: 17px; }
+  .acts { display: flex; gap: 6px; flex: 1; }
+  button {
+    flex: 1; border: 0; border-radius: 8px; font-size: 13px; cursor: pointer;
+    background: rgba(127,127,127,.18); color: inherit;
+  }
+  button[aria-pressed='true'] { background: #2a6185; color: #fff; }
+  button:disabled { opacity: .5; cursor: default; }
+  .note { font-size: 12px; opacity: .7; }
+</style>
+
+<div class="wrap">
+  <div class="head">
+    <span class="name" id="name">Pick a robot vacuum in the widget settings.</span>
+    <span class="battery" id="battery"></span>
+  </div>
+  <div class="status" id="status"></div>
+  <div class="acts" id="acts" hidden>
+    <button type="button" data-state="cleaning">Clean</button>
+    <button type="button" data-state="stopped">Pause</button>
+    <button type="button" data-state="docked">Dock</button>
+  </div>
+  <div class="note" id="note"></div>
+</div>
+
+<script type="text/javascript">
+  // What the robot itself reported, which is more than `vacuumcleaner_state` can say.
+  var ACTIVITY = {
+    cleaning: 'Cleaning',
+    returning: 'Returning to dock',
+    docked: 'Docked',
+    paused: 'Paused',
+    idle: 'Idle',
+    error: 'Error',
+    unknown: 'Unknown'
+  };
+  // The fallback, for a robot whose decoded activity the SDK did not install.
+  var STATE = {
+    cleaning: 'Cleaning',
+    spot_cleaning: 'Spot cleaning',
+    docked: 'Docked',
+    charging: 'Charging',
+    stopped: 'Stopped'
+  };
+  // Which button an activity lights. A robot on its way home lights *Dock* — that is the button that
+  // sent it, and calling it "cleaning" because the standard capability still says so would be a lie.
+  var PRESSED = {
+    cleaning: 'cleaning',
+    returning: 'docked',
+    docked: 'docked',
+    paused: 'stopped',
+    idle: 'stopped'
+  };
+
+  function onHomeyReady(Homey) {
+    var settings = Homey.getSettings();
+    var sn = settings.vacuum && settings.vacuum.id;
+    var acts = document.getElementById('acts');
+    var status = document.getElementById('status');
+    var battery = document.getElementById('battery');
+    var note = document.getElementById('note');
+    var buttons = [].slice.call(acts.querySelectorAll('button'));
+
+    if (!sn) return Homey.ready();
+    acts.hidden = false;
+
+    function paint(state) {
+      // Null is the answer for a serial nobody is paired to any more — a widget outlives the robot it
+      // points at, and leaving the last reading on screen would show a robot cleaning that is gone.
+      if (!state) {
+        status.textContent = '';
+        battery.textContent = '';
+        note.textContent = 'That robot vacuum is not paired any more.';
+        buttons.forEach(function (b) { b.disabled = true; });
+        return;
+      }
+      document.getElementById('name').textContent = state.name || '';
+      battery.textContent = state.battery === null ? '' : state.battery + '%';
+      status.textContent =
+        ACTIVITY[state.activity] || STATE[state.state] || (state.controllable ? 'Waiting for the robot…' : '');
+      var pressed = PRESSED[state.activity] || state.state;
+      buttons.forEach(function (b) {
+        b.setAttribute('aria-pressed', String(b.dataset.state === pressed));
+        b.disabled = !state.controllable;
+      });
+    }
+
+    function refresh() {
+      Homey.api('GET', '/?sn=' + encodeURIComponent(sn))
+        .then(paint)
+        .catch(function (err) { note.textContent = String((err && err.message) || err); });
+    }
+
+    buttons.forEach(function (button) {
+      button.addEventListener('click', function () {
+        note.textContent = '';
+        buttons.forEach(function (b) { b.disabled = true; });
+        Homey.haptics && Homey.haptics('selection');
+        Homey.api('POST', '/', { sn: sn, state: button.dataset.state })
+          // Read twice: the command resolves as soon as the robot has it, and what the robot then DOES
+          // arrives on its own report a few seconds later. Without the second read the widget sits on
+          // the old activity until the next poll.
+          .then(function () { setTimeout(refresh, 4000); })
+          .catch(function (err) { note.textContent = String((err && err.message) || err); })
+          .then(function () {
+            buttons.forEach(function (b) { b.disabled = false; });
+            refresh();
+          });
+      });
+    });
+
+    refresh();
+    // More often than the guard widget's 30s: a robot's state moves while it works, and this reads
+    // capability values the app already holds — no device is woken for it.
+    setInterval(refresh, 15000);
+    Homey.ready();
+  }
+</script>

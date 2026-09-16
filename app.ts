@@ -223,12 +223,14 @@ export class EufyApp extends Homey.App {
       return out;
     };
 
-    // One try per widget, not one for both. `guard` is the only widget this app ships — the camera one
-    // went with the in-app media path — and while a stale `getWidget('camera')` was still in here it
-    // threw first and took the guard picker down with it, on every start, silently apart from one error
-    // line. A widget that is not installed is not a reason to leave an installed one unwired.
+    // One try per widget, not one for all of them. While a stale `getWidget('camera')` was still in
+    // here — the camera widget went with the in-app media path — it threw first and took the guard
+    // picker down with it, on every start, silently apart from one error line. A widget that is not
+    // installed is not a reason to leave an installed one unwired. `test/widgets.test.ts` keeps this
+    // list and `widgets/` in step, so the stale entry cannot come back.
     for (const [widget, setting, drivers] of [
       ["guard", "station", ["station"]],
+      ["vacuum", "vacuum", ["vacuum"]],
     ] as const) {
       try {
         dashboards
