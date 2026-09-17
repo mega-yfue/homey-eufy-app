@@ -37,6 +37,21 @@ export interface RtspPublicationOptions {
    */
   isPublished?: () => boolean | undefined;
   /**
+   * When the reading {@link RtspPublicationOptions.isPublished} answers was taken, when the caller can
+   * date it — `undefined` where it cannot.
+   *
+   * Needed only to tell a withdrawal that did not take from one that has simply not been reported yet,
+   * and that distinction is the difference between a camera that cycles off and one that publishes for
+   * ever. The reading on hand at withdraw time is usually the one the STATION PUSHED WHEN IT STARTED
+   * THE STREAM a minute earlier: on a HomeBase the publish switch is announced when the stream comes
+   * up and then sits in the SDK's cache with nothing to move it, so reading it back after a withdraw
+   * re-reads the publication's own birth announcement and calls it proof the switch is stuck.
+   *
+   * A reading older than the withdraw is evidence about the publication, not about the withdrawal that
+   * followed it — see {@link RtspPublication.stillPublishing}.
+   */
+  publishedReadingAt?: () => number | undefined;
+  /**
    * Whether the CAMERA is switched on, or `undefined` where this device has no such switch.
    *
    * Distinct from the publish switch above: that one says whether the stream is being served, this one
@@ -90,15 +105,43 @@ export interface RtspPublicationOptions {
 const DEFAULT_IDLE_MS = 60_000;
 
 /**
- * How many times a withdrawal is checked against the device's own reported state, and how long apart.
+ * How many times a withdrawal is checked against the device, and how long apart.
  *
  * A withdraw that the SDK accepts is not a switch that went off: the write is a P2P command and the
- * property comes back on the device's own schedule. Since a station serves ONE camera at a time, a
- * publication that survives its withdrawal holds that slot against every other path — including the
- * local pull the app falls back to. Reading it back turns "we sent it" into "it is off".
+ * device acts on it on its own schedule. Since a station serves ONE camera at a time, a publication
+ * that survives its withdrawal holds that slot against every other path — including the local pull the
+ * app falls back to. Checking turns "we sent it" into "it is off".
  */
 const WITHDRAW_CONFIRMATIONS = 3;
 const WITHDRAW_CONFIRM_SPACING_MS = 1_500;
+
+/**
+ * How long the confirming `DESCRIBE` waits. Short on purpose, and nothing like the readiness probe's.
+ *
+ * This asks a server that was answering a moment ago whether it still is: a station still serving
+ * replies in milliseconds and one that has stopped refuses the connection just as fast, so the only
+ * thing a longer wait buys is three of them back to back against a station that has gone off the LAN
+ * entirely — and "the station is unreachable" is not an answer this can use either way.
+ */
+const WITHDRAW_PROBE_MS = 1_500;
+
+/**
+ * When a withdrawal that did not take is sent again, and how many times.
+ *
+ * A stuck publication used to wait for "the next attach", and the next attach is exactly what is not
+ * coming: the publication went idle BECAUSE the last viewer closed the tile, so the traffic the
+ * retries were meant to ride on is the traffic that stopped. A camera left encoding then stays that
+ * way until somebody happens to open it again — which on a battery model is the flat cell this whole
+ * file exists to prevent, and on a HomeBase is its one serving slot held against every other camera.
+ *
+ * So the retries are scheduled rather than hitched to a viewer, and they are spaced rather than swept:
+ * a sweeper retrying every twenty seconds is a P2P command to a battery camera every twenty seconds,
+ * which is the disease and not the cure. Three tries across half an hour cost four commands in total
+ * and cover what a stuck switch actually is — a device that was busy, waking, or mid-reboot when the
+ * first one arrived. After that it stays OWNED but unattended: the next attach still withdraws it, and
+ * the store-backed `reclaim` still catches one left on across a restart.
+ */
+const WITHDRAW_RETRY_DELAYS_MS = [60_000, 5 * 60_000, 20 * 60_000];
 
 /**
  * How long to wait for a freshly published camera to start serving.
@@ -182,9 +225,15 @@ export function splitAddress(address: string, fallbackPort = RTSP_PORT): [string
 
 export class RtspPublication {
   private readonly opts: Required<
-    Omit<RtspPublicationOptions, 'log' | 'isPublished' | 'isPowered' | 'reportedUrl' | 'onOwnership'>
+    Omit<
+      RtspPublicationOptions,
+      'log' | 'isPublished' | 'publishedReadingAt' | 'isPowered' | 'reportedUrl' | 'onOwnership'
+    >
   > &
-    Pick<RtspPublicationOptions, 'log' | 'isPublished' | 'isPowered' | 'reportedUrl' | 'onOwnership'>;
+    Pick<
+      RtspPublicationOptions,
+      'log' | 'isPublished' | 'publishedReadingAt' | 'isPowered' | 'reportedUrl' | 'onOwnership'
+    >;
   private published = false;
   /** Whether THIS app turned the switch on — so release() withdraws only what it published. */
   private ownsSwitch = false;
@@ -199,6 +248,11 @@ export class RtspPublication {
   /** Consecutive resolves that produced no URL, which is what lengthens the wait between them. */
   private noUrlStreak = 0;
   private sweeper?: ReturnType<typeof setInterval>;
+  /** A pending re-send of a withdraw the device did not act on, and how many have gone already. */
+  private retry?: unknown;
+  private withdrawRetries = 0;
+  /** When this app last sent a withdraw, which dates every publish reading older than it as stale. */
+  private withdrewAt = 0;
   /** The resolve in flight, so two viewers opening at once publish once. */
   private resolving?: Promise<string | undefined>;
 
@@ -260,6 +314,10 @@ export class RtspPublication {
     // A camera that answered "no URL" recently is answered from memory, without publishing it or
     // reading it over P2P again. Nothing is armed either: there is no publication to time out.
     if (this.opts.now() < this.retryNoUrlAt) return undefined;
+    // A viewer is back: a timer waiting to re-send a withdraw must not fire into their stream, and
+    // the sweeper below owns the idle window from here.
+    this.cancelWithdrawRetry();
+    this.withdrawRetries = 0;
     this.arm();
     // Coalesced: Homey asks for the URL once per viewer, and two viewers opening the same camera at
     // the same moment must not both write the publish param.
@@ -355,14 +413,18 @@ export class RtspPublication {
   }
 
   /** Whether a full rtsp:// URL serves a 200 with its OWN embedded credentials. */
-  private async servesWithOwnCreds(url: string): Promise<boolean> {
+  private async servesWithOwnCreds(url: string, timeoutMs?: number): Promise<boolean> {
     try {
       const u = new URL(url);
       const port = u.port ? Number(u.port) : RTSP_PORT;
       const creds = u.username
         ? { username: decodeURIComponent(u.username), password: decodeURIComponent(u.password) }
         : undefined;
-      const status = await this.opts.probe(u.hostname, u.pathname, { port, credentials: creds });
+      const status = await this.opts.probe(u.hostname, u.pathname, {
+        port,
+        credentials: creds,
+        ...(timeoutMs === undefined ? {} : { timeoutMs }),
+      });
       // 200 means the embedded credentials authenticated (or the server is open). A URL with no
       // credentials that a server merely challenges (401) is not usable — only a real 200 counts.
       return status === 200;
@@ -381,7 +443,10 @@ export class RtspPublication {
    */
   private async enable(): Promise<void> {
     if (this.published) return;
-    const mustPublish = this.opts.isPublished?.() !== true;
+    // Dated against this app's own last withdraw: a reading older than that is the announcement of the
+    // publication that withdraw ended, and reading it as a NAS's is how a camera acquires a
+    // publication nobody will turn off. Anything that really did publish since was announced since.
+    const mustPublish = this.reportsPublished(this.withdrewAt) !== true;
     // Claim ownership and mark published BEFORE the write. A publish that hangs or times out may still
     // have turned the camera on — the overnight battery-drain case — so `release` has to know there is
     // a switch of ours to withdraw. Withdrawing one that never actually went on is harmless. The old
@@ -404,9 +469,12 @@ export class RtspPublication {
     this.published = false;
     if (!this.ownsSwitch) return; // the switch was already on when we attached — not ours to turn off
     try {
+      const sentAt = this.opts.now();
+      this.withdrewAt = sentAt;
       await this.bounded(this.opts.rtsp.withdraw(), 'withdraw');
-      if (await this.confirmWithdrawn()) {
+      if (await this.confirmWithdrawn(sentAt)) {
         this.ownsSwitch = false;
+        this.withdrawRetries = 0;
         return;
       }
     } catch (err) {
@@ -423,43 +491,118 @@ export class RtspPublication {
     //
     // Restoring both flags is what the "it stays owned here" line below has always promised: the
     // next attach reuses this publication rather than republishing, and the next idle window sends
-    // the withdraw again. Nothing is re-armed here on purpose — a sweeper retrying a stuck switch
-    // every twenty seconds is a P2P command to a battery camera every twenty seconds, which is the
-    // disease and not the cure. The retries ride on the viewer traffic that was going to wake the
-    // camera anyway, and the store-backed `reclaim` still catches one left on across a restart.
+    // the withdraw again.
     this.published = true;
+    // And the retry goes on a timer rather than waiting for that attach, because the attach may never
+    // come: the tile that published this camera is closed, which is how it came to be idle at all.
+    this.scheduleWithdrawRetry();
+  }
+
+  /**
+   * Send the withdraw again later, a few times, for a switch that did not go off.
+   *
+   * Skipped while somebody is watching: a viewer who came back between the failed withdrawal and the
+   * timer is holding the publication open on purpose, and their own idle window releases it. The
+   * schedule and the reason it is a schedule are in {@link WITHDRAW_RETRY_DELAYS_MS}.
+   */
+  private scheduleWithdrawRetry(): void {
+    const delay = WITHDRAW_RETRY_DELAYS_MS[this.withdrawRetries];
+    if (delay === undefined) {
+      this.log(
+        'the publication is still on after every retry; leaving it owned and unattended — the next ' +
+          'attach withdraws it again, as does a restart',
+      );
+      return;
+    }
+    this.withdrawRetries += 1;
+    this.log(`sending the withdraw again in ${Math.round(delay / 60_000)} min`);
+    this.retry = this.opts.clock.setTimeout(() => {
+      this.retry = undefined;
+      if (this.opts.now() - this.lastRequestAt < this.opts.idleMs) return void this.scheduleWithdrawRetry();
+      void this.release();
+    }, delay);
+  }
+
+  private cancelWithdrawRetry(): void {
+    if (this.retry === undefined) return;
+    this.opts.clock.clearTimeout(this.retry);
+    this.retry = undefined;
   }
 
   /**
    * Say whether the switch actually went off, rather than that a withdrawal was sent.
    *
-   * The device's own reported state is the only authority — and it lags the write, so it is read a
-   * few times before the answer is believed. A publication that outlives its withdrawal is worth a
-   * loud line: it holds the station's single serving slot, and the next thing to want that slot is
-   * usually the local pull this app falls back to.
+   * The device is the authority, and it lags the write, so it is asked a few times before the answer
+   * is believed. A publication that outlives its withdrawal is worth a loud line: it holds the
+   * station's single serving slot, and the next thing to want that slot is usually the local pull this
+   * app falls back to.
    *
-   * Returns whether the switch can be let go of — `false` means the device still says it is
-   * publishing, and {@link release} then keeps it owned so the next attempt is still this app's to
-   * make.
+   * Returns whether the switch can be let go of — `false` means the camera is still publishing, and
+   * {@link release} then keeps it owned so the next attempt is still this app's to make.
    */
-  private async confirmWithdrawn(): Promise<boolean> {
+  private async confirmWithdrawn(sentAt: number): Promise<boolean> {
+    let last: boolean | undefined;
     for (let attempt = 1; attempt <= WITHDRAW_CONFIRMATIONS; attempt++) {
-      const reading = this.opts.isPublished?.();
-      if (reading !== true) {
-        // `undefined` is "nothing fresh to read", not "off" — the caller answers that when its cached
-        // property is too old to mean anything. Ownership is cleared either way: the withdraw was sent
-        // and accepted, and re-withdrawing on the next run costs a battery nothing.
+      last = await this.stillPublishing(sentAt);
+      if (last !== true) {
+        // `undefined` is "nothing says either way", not "off" — an unreachable station, or a camera
+        // with no URL and no reading fresh enough to mean anything. Ownership is cleared either way:
+        // the withdraw was sent and accepted, and re-withdrawing on the next run costs a battery
+        // nothing, where holding a publication nobody admits to owning costs it everything.
         this.opts.onOwnership?.(false);
-        this.log(reading === false ? 'withdrawn' : 'withdraw sent; no fresh reading to confirm it');
+        this.log(last === false ? 'withdrawn' : 'withdraw sent; nothing to confirm it with');
         return true;
       }
       if (attempt < WITHDRAW_CONFIRMATIONS) await this.opts.wait(WITHDRAW_CONFIRM_SPACING_MS);
     }
     this.log(
-      'withdraw sent, but the device still reports its publication ON — it stays owned here, so the ' +
-        'next attach withdraws it again rather than reading it as somebody else\'s',
+      'withdraw sent, but this camera is still publishing — it stays owned here, so the withdraw is ' +
+        'sent again rather than the publication being read as somebody else\'s',
     );
     return false;
+  }
+
+  /**
+   * Whether the camera is STILL publishing now that a withdraw has gone out — `undefined` when
+   * nothing available says either way.
+   *
+   * Two sources, asked in the order of what they actually know:
+   *
+   * - **The stream itself.** The RTSP server runs only while the publication does, so a `DESCRIBE`
+   *   on the address just served answers the present tense: still answering is still published, and
+   *   gone is withdrawn. One LAN round-trip, and nothing asked of the camera.
+   * - **The device's reported switch**, but only a reading taken after the withdraw was sent. THIS IS
+   *   THE FIX FOR A CAMERA THAT NEVER CYCLED OFF: the reading usually on hand is the one the station
+   *   pushed when it STARTED the stream a minute earlier, and re-reading a publication's own birth
+   *   announcement after killing it says nothing except that it was once born. Read as proof the
+   *   switch was stuck, it kept every publication owned-but-unconfirmed for ever — the withdraw always
+   *   "did not take", however cleanly the camera had gone off.
+   *
+   * A caller that cannot date its reading is believed as before, since a reading that may be current
+   * is better than no opinion at all.
+   */
+  private async stillPublishing(sentAt: number): Promise<boolean | undefined> {
+    const reading = this.reportsPublished(sentAt);
+    if (this.adoptedUrl) {
+      if (await this.servesWithOwnCreds(this.adoptedUrl, WITHDRAW_PROBE_MS)) return true;
+      return reading === true;
+    }
+    return reading;
+  }
+
+  /**
+   * The device's publish reading, with one taken BEFORE `since` discarded as the stale thing it is.
+   *
+   * The publish switch is announced when the station starts a stream and then nothing moves it, so a
+   * reading is only as good as its date. Discarded, it answers `undefined` — "nothing to go on" —
+   * which every caller already treats as the safe answer: publish it and own it, rather than leave a
+   * switch nobody will admit to on.
+   */
+  private reportsPublished(since: number): boolean | undefined {
+    const reading = this.opts.isPublished?.();
+    if (reading !== true) return reading;
+    const readAt = this.opts.publishedReadingAt?.();
+    return readAt !== undefined && readAt < since ? undefined : true;
   }
 
   /**
@@ -498,6 +641,7 @@ export class RtspPublication {
   }
 
   private disarm(): void {
+    this.cancelWithdrawRetry();
     if (!this.sweeper) return;
     clearInterval(this.sweeper);
     this.sweeper = undefined;
