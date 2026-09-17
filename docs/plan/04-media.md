@@ -140,8 +140,14 @@ tile keeps up (see `lib/camera-device.ts`).
 **The Snapshot image is on demand.** Homey calls an image's producer whenever it draws the tile, so a
 producer that captured live would open a P2P stream every time a dashboard rendered — on a battery
 camera, repeatedly, for nobody. Instead the Snapshot image serves the last still taken, and a **Take a
-snapshot** Flow card is what takes a new one. Until one is taken it falls back to the push thumbnail,
-so the tile is never blank.
+snapshot** press is what takes a new one: the button on the tile (`eufy_snapshot`) and the Flow card
+of the same name, running the same work. Until one is taken it falls back to the push thumbnail, so
+the tile is never blank.
+
+The button is installed from evidence like every other capability — the `camera` capability has to
+publish `live`, the pull a still is decoded from — and it is MOMENTARY: `getable: false`, no Insights,
+no state to read back. That is the distinction the RTSP publish switch failed: a capability that shows
+a value has to be able to keep it current, and an action has no value to show.
 
 **Never a broken image.** Both images are wrapped in a last-good cache (`lib/last-good-image.ts`): a
 render whose capture fails serves the last good JPEG, or an embedded "No image" placeholder when there
@@ -252,6 +258,7 @@ A publication that really was somebody else's (a NAS, the vendor app) is still n
 | --- | --- | --- |
 | **Live video** | a capability, `eufy_live_video` | `off` · `rtsp` (default) · `local`. Off registers nothing, so the camera is never published or woken for a tile; `local` is the only value that spends this app's memory. Moving it re-decides on the spot — the listener schedules the rework for the next tick rather than making Homey wait on a camera waking — and turning it off withdraws any publication this app holds. |
 | **Device / station serial** | driver settings | Every driver, not just cameras. The station serial answers the question behind most odd behaviour here: which HomeBase a camera is attached to, and therefore whether it can serve RTSP at all. |
+| **Take a snapshot** | a capability, `eufy_snapshot`, and a Flow card of the same name | A press opens the camera briefly, keeps the still, and updates the Snapshot image. Offered where the SDK publishes `camera.live`; the card also covers the rare camera with no `live` whose station is already serving RTSP. |
 | **RTSP address** | a driver setting, cameras and doorbells | Written when one is actually SERVED, never looked up on demand — reading it means publishing the camera and asking the station over P2P, and a settings screen must not wake a camera to fill in a field. Credentials included, deliberately: pasting it into a NAS or VLC is the point of showing it. |
 
 Live video is a **capability** and not a setting for the reason [03](./03-capabilities-and-flows.md)
@@ -264,6 +271,16 @@ The **RTSP address** is the one control that could not follow it, and deliberate
 camera's credentials, and `WITHHELD` states it must never become a visible capability, because a tile
 sensor would put a secret on screen and a permanent time-series of it into Insights. A settings label
 is the exception, so it stays a setting, on the two tiles whose devices can have one.
+
+The **RTSP publish switch is not offered at all** — no button, no Flow card, `WITHHELD` beside the
+address. It is not a setting on these cameras, it is the machinery above: this app turns it on when a
+tile opens and withdraws it a minute after the last viewer leaves, so a second hand on the same switch
+publishes a camera nothing is watching (the idle sweeper then withdraws it under the person who
+pressed it) or kills a stream the app believes it is serving. It could not show the truth either: the
+switch is announced when the station STARTS a stream and nothing moves the reading after, so the
+button sat lit for cameras the eufy app itself showed as off — reported from the field, and the same
+stale announcement the withdrawal rules above are about. Live video is the control; publication is a
+consequence of somebody watching.
 
 There is no app-level settings page. It was information-only, and Homey Cloud has none — so the
 identifiers moved onto the devices themselves, where they are per-device anyway.

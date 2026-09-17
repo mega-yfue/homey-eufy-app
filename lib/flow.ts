@@ -570,7 +570,11 @@ export const CLIENT_ACTIONS: readonly ClientAction[] = [
    * The Snapshot image serves the last still taken; this is what takes a new one. Homey calls an
    * image's producer whenever it renders the tile, so a producer that captured live would open a P2P
    * stream every time a dashboard drew the camera — on a battery camera, repeatedly, for nobody. The
-   * old app draws the same line and for the same reason: a Flow action the user triggers.
+   * old app draws the same line and for the same reason: a capture the user asks for.
+   *
+   * The card is not the only surface any more — the tile carries a button (`eufy_snapshot`) that runs
+   * this same method. The card stays because a Flow is the other half of "on demand": a doorbell press
+   * or a detection asking for a picture is exactly when nobody is standing at the tile.
    */
   ...(['camera', 'doorbell'] as const).map((tile) => ({
     id: actionIdFor(tile, 'snapshot'),
@@ -602,8 +606,8 @@ export function clientActionsFor(tile: Tile): ClientAction[] {
 /**
  * A writable-boolean custom capability, offered as Flow cards.
  *
- * These are the switches the device reports as settings — status LED, motion detection, the RTSP
- * publish switch, and the rest. Whether the tile shows a button for one (`hidden === false`) or keeps
+ * These are the switches the device reports as settings — status LED, motion detection, and the
+ * rest. Whether the tile shows a button for one (`hidden === false`) or keeps
  * it off the tile (`hidden === true`, see `TILE_HIDDEN`), the same pair of Flow cards operates it: a
  * SET action and an IS condition. Both ride the capability itself — the action sets its value, which
  * runs the write listener the device already registered; the condition reads it back — so there is no

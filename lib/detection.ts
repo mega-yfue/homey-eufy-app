@@ -62,7 +62,10 @@ export const DETECTION_CAPABILITIES: Readonly<Record<string, string>> = {
   eufy_detect_person: 'Person detected',
   eufy_detect_stranger: 'Stranger detected',
   eufy_detect_pet: 'Pet detected',
-  eufy_detect_dog: 'Dog detected',
+  // The vendor's own "dog" detection, titled for what the rows actually mean to somebody reading
+  // their tile — a pet went past. Renamed on the generated capability first (commit 8ac10fb); this is
+  // the source saying the same thing, so `gen:capabilities --check` agrees with what shipped.
+  eufy_detect_dog: 'Pet detected',
   eufy_detect_vehicle: 'Vehicle detected',
   eufy_detect_sound: 'Sound detected',
   eufy_detect_crying: 'Crying detected',

@@ -50,6 +50,7 @@ import {
   hasWriteRoute,
   isTileHidden,
   schemaNarrowsWrite,
+  SNAPSHOT_CAPABILITY,
   shapeOf,
   writeOnlyMembers,
   type Read,
@@ -337,6 +338,22 @@ const RETIRED: Record<string, CapabilityDefinition> = {
     units: { en: 'MB' },
   },
 };
+
+// The snapshot button. This app's own control rather than a property of the camera, so no pass over
+// `CAPABILITY_MODULES` can find it either. MOMENTARY: `getable: false` and no Insights, because there
+// is no state behind a press to read back or to chart. See SNAPSHOT_CAPABILITY in lib/capability-map.ts
+// for what installs it, and `EufyCameraDevice` for what a press runs.
+generated.set(SNAPSHOT_CAPABILITY, {
+  type: 'boolean',
+  title: { en: 'Take a snapshot' },
+  desc: {
+    en: 'Opens the camera briefly, takes a still, and updates its Snapshot image.',
+  },
+  getable: false,
+  setable: true,
+  uiComponent: 'button',
+  insights: false,
+});
 
 // Detection alarms. These come from push EVENTS rather than from any property, so no pass over
 // `CAPABILITY_MODULES` can find them — Homey still needs a capability file for each, and only

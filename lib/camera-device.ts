@@ -7,11 +7,11 @@
  * Two images, as the old app had and users expect:
  *   - **Event** — the last push thumbnail. `snapshotStored()` does no network, P2P or transcoding, so
  *     it is free and works on any platform.
- *   - **Snapshot** — the last still taken from a live burst, refreshed ON DEMAND by the *Take a
- *     snapshot* Flow card. Homey calls an image's producer whenever it renders the tile, so a
- *     producer that captured live would open a P2P stream every time a dashboard drew this camera —
- *     on a battery camera, repeatedly, for nobody. The card is the trigger and the image is the
- *     result, which is the line the old app draws too.
+ *   - **Snapshot** — the last still taken from a live burst, refreshed ON DEMAND by the tile's
+ *     *Take a snapshot* button or the Flow card of the same name. Homey calls an image's producer
+ *     whenever it renders the tile, so a producer that captured live would open a P2P stream every
+ *     time a dashboard drew this camera — on a battery camera, repeatedly, for nobody. The press is
+ *     the trigger and the image is the result, which is the line the old app draws too.
  *
  * Live video is **eufy's own RTSP server** wherever the station will serve it: Homey's player pulls
  * straight from the station, so no video enters this process and the app is out of the media path
@@ -58,7 +58,7 @@ import { UnsupportedStreamError, captureStill, type LiveSource } from './snapsho
 import { grabStill, resolveFfmpeg } from './ffmpeg.js';
 import { MAX_DIMENSION } from './still.js';
 import type { LiveEgress } from './live-egress.js';
-import type { Binding } from './capability-map.js';
+import { SNAPSHOT_CAPABILITY, type Binding } from './capability-map.js';
 
 /**
  * `homey.videos` is not in `homey-apps-sdk-v3-types@0.3.12`, though it exists at runtime — the old
@@ -128,7 +128,33 @@ export class EufyCameraDevice extends EufyDeviceBase {
     // `setupImages` only registers an image when something can produce one.
     await this.setupVideo();
     await this.setupImages();
+    this.registerSnapshotListener();
   }
+
+  /**
+   * Wire the tile's snapshot button to the same work the Flow card runs.
+   *
+   * Registered ONCE per process and independently of whether the capability is installed yet: the
+   * capability arrives from a reconcile, which can land after this (and again after a re-login), and
+   * a Homey listener is a local registration that simply never fires without one. Registering it here
+   * rather than in `registerWriteListeners` is what the absence of a binding means — there is no
+   * property behind this button, so there is nothing for the generic write path to write.
+   *
+   * A press is the value Homey sends and nothing else; a momentary capability has no state to keep,
+   * so the press is dropped on the floor and the work is what answers. Failures propagate: Homey
+   * shows what `runClientAction` threw, which is already the localised "not available" sentence for
+   * the cases a camera genuinely cannot serve.
+   */
+  private registerSnapshotListener(): void {
+    if (this.snapshotListening) return;
+    this.snapshotListening = true;
+    this.registerCapabilityListener(SNAPSHOT_CAPABILITY, async () => {
+      this.log('snapshot requested from the tile');
+      await this.runClientAction('snapshot');
+    });
+  }
+
+  private snapshotListening = false;
 
   private camera(): CameraActions | undefined {
     return (this.dev as (EufyDevice & { camera?: () => CameraActions | undefined }) | undefined)?.camera?.();
@@ -138,8 +164,8 @@ export class EufyCameraDevice extends EufyDeviceBase {
    * Register the event and snapshot images.
    *
    * Neither producer opens a camera. The Event image reads a push thumbnail the SDK already holds,
-   * and the Snapshot image serves the last still the *Take a snapshot* card produced — falling back
-   * to the same push thumbnail until one has been taken, so the tile is never blank.
+   * and the Snapshot image serves the last still a *Take a snapshot* press produced — falling back to
+   * the same push thumbnail until one has been taken, so the tile is never blank.
    */
   private async setupImages(): Promise<void> {
     const camera = this.camera();
@@ -198,8 +224,9 @@ export class EufyCameraDevice extends EufyDeviceBase {
   /**
    * Take a snapshot, on demand.
    *
-   * The Flow card lands here. It captures, keeps the still, and tells Homey the image changed so
-   * anything showing it re-reads — which is the only time a camera is opened for a still.
+   * Both surfaces land here — the tile's button and the Flow card — so neither can drift from the
+   * other. It captures, keeps the still, and tells Homey the image changed so anything showing it
+   * re-reads, which is the only time a camera is opened for a still.
    */
   override async runClientAction(method: 'reboot' | 'snapshot'): Promise<void> {
     if (method !== 'snapshot') return super.runClientAction(method);

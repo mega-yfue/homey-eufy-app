@@ -743,6 +743,20 @@ export const WITHHELD: ReadonlySet<string> = new Set([
   // installed. Withheld so it never binds or becomes a sensor; `locked` is installed from the verbs and
   // driven by the `lockState` event instead. See `capabilitiesFor` and lib/lock.ts.
   'lock.locked',
+  // The RTSP publish switch. It is not a setting on this app's cameras, it is the app's own
+  // machinery: `lib/rtsp-video.ts` turns it on when somebody opens a tile and withdraws it a minute
+  // after the last viewer leaves, because a publication left on encodes continuously — a flat cell on
+  // a battery model, and a station's one serving slot held against every other camera. A button
+  // beside that is two hands on the same switch: turning it ON publishes a camera nothing is
+  // watching, which the idle sweeper then withdraws under the person who pressed it; turning it OFF
+  // kills a stream the app believes it is serving.
+  //
+  // It could not show the truth either. The switch is announced when the station STARTS a stream and
+  // nothing moves the reading after, so the capability sat lit long after the publication was
+  // withdrawn — reported from the field as a button reading ON for a camera the eufy app itself
+  // showed as off. The address the app publishes on is still visible, as the `rtspUrl` device
+  // SETTING, which is what somebody pointing a NAS at this camera actually needs.
+  'rtsp.rtspStream',
   // The device-reported RTSP URL — a read the SDK surfaces as `rtsp.rtspUrl` so a host can adopt the
   // live stream. It embeds the camera's current credentials, so rendering it as a tile sensor would put
   // a secret on screen and into Insights. The app reads it programmatically (lib/camera-device.ts) to
@@ -794,9 +808,9 @@ export function isWithheld(capability: string, property: string): boolean {
  *
  * So they are hidden from the TILE — the generator renders them `uiComponent: null` — but the
  * capability stays on the device, setable and readable, which is what keeps them controllable from
- * FLOW. Five on-device controls earn a button and are deliberately NOT here (status LED, the
- * floodlight, the RTSP publish switch, vacuum BoostIQ and vacuum power); every other custom toggle is
- * either here or, where it cannot be gated at all, {@link WITHHELD} — see `camera.privacy`.
+ * FLOW. Four on-device controls earn a button and are deliberately NOT here (status LED, the
+ * floodlight, vacuum BoostIQ and vacuum power); every other custom toggle is either here or, where
+ * it cannot be gated at all, {@link WITHHELD} — see `camera.privacy` and `rtsp.rtspStream`.
  *
  * The difference from {@link WITHHELD}: a withheld property leaves the device entirely (no control,
  * no Flow card); a tile-hidden one keeps its capability and its Flow cards, and only loses the button.
@@ -1293,6 +1307,30 @@ function coercionFor(shape: Shape, read: Read): Pick<Binding, 'read' | 'write'> 
 }
 
 /**
+ * The button that takes a still — this app's own control, on a device that can produce one.
+ *
+ * Not a property the camera holds, so nothing in the SDK's manifest declares it and no pass over the
+ * reads could find it: the *Take a snapshot* Flow card has always been the only way to ask for one,
+ * and a card is the wrong place for something somebody wants while looking at the camera. The button
+ * runs exactly the same work (`runClientAction('snapshot')`) — open the camera briefly, keep the
+ * still, tell Homey the Snapshot image changed — so the two surfaces cannot drift.
+ *
+ * MOMENTARY, so the definition is `getable: false`: there is no "snapshot state" to read back, which
+ * is the trap the RTSP publish switch fell into (it showed a value nothing kept current). A press is
+ * the whole of it.
+ *
+ * Installed from EVIDENCE like everything else: the `camera` capability has to publish `live`, the
+ * pull a still is decoded from. A camera that cannot deliver frames gets no button rather than one
+ * that answers "not available" — the rule this app's capability set exists to keep. The rare camera
+ * with no `live` but a station already serving RTSP can still produce a picture (see `canSnapshot`),
+ * and keeps the Flow card; it is the one case where the card reaches further than the button.
+ */
+export const SNAPSHOT_CAPABILITY = 'eufy_snapshot';
+
+/** The SDK member a still is pulled from — the evidence {@link SNAPSHOT_CAPABILITY} is gated on. */
+const SNAPSHOT_SOURCE = { capability: 'camera', action: 'live' } as const;
+
+/**
  * Every Homey capability a device should carry, derived from its manifest.
  *
  * Sub-capabilities (`measure_battery.dock`) are not generated here: a duplicate standard id is
@@ -1495,6 +1533,20 @@ export function capabilitiesFor(
   // `camera` is a codec baseline, and every device on the camera, doorbell and sensor tiles carries a
   // detection alarm — so a static row reaches exactly the same devices and, unlike a runtime add,
   // cannot fail to appear. See lib/preferences.ts.
+
+  // The snapshot button. A capability and NO binding, like a detection: there is no property behind
+  // it, so `refresh()` has nothing to publish and the press is handled by the listener
+  // `EufyCameraDevice` registers. See {@link SNAPSHOT_CAPABILITY} for what gates it.
+  if (
+    (tile === undefined || CAMERA_TILES.includes(tile)) &&
+    details.some(
+      (d) =>
+        d.capability === SNAPSHOT_SOURCE.capability &&
+        (d.actions ?? []).some((a) => a.name === SNAPSHOT_SOURCE.action),
+    )
+  ) {
+    capabilities.push(SNAPSHOT_CAPABILITY);
+  }
 
   // Persistent low-battery alarm. eufy reports a battery level but, for most devices, no low-battery
   // flag — so `alarm_battery` is DERIVED from the level (self-clearing when charged) and driven off the

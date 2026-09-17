@@ -64,7 +64,8 @@ const RULES: readonly IconRule[] = [
   { icon: 'box-arrow-up', when: /^eufy_detect_package_taken$/ },
   { icon: 'box', when: /^eufy_detect_package_stranded$/ },
 
-  // The app's own preferences.
+  // The app's own controls: the snapshot button, and the preferences that are settings again.
+  { icon: 'camera', when: /^eufy_snapshot$/ },
   { icon: 'hourglass-split', when: /^eufy_detection_clear$/ },
   { icon: 'camera-video', when: /^eufy_live_video$/ },
 

@@ -1279,12 +1279,6 @@
       ]
     },
     {
-      "id": "eufy_doorbell_rtsp_rtspstream_is",
-      "title": {
-        "en": "Rtsp Stream is !{{on|off}}"
-      }
-    },
-    {
       "id": "eufy_doorbell_siren_alarmduration_equals",
       "title": {
         "en": "Alarm Duration !{{is|is not}}"
@@ -2259,38 +2253,6 @@
           "min": 1,
           "max": 10,
           "step": 1
-        }
-      ]
-    },
-    {
-      "id": "eufy_doorbell_rtsp_rtspstream_set",
-      "title": {
-        "en": "Turn Rtsp Stream on or off"
-      },
-      "titleFormatted": {
-        "en": "Turn Rtsp Stream [[state]]"
-      },
-      "args": [
-        {
-          "name": "state",
-          "type": "dropdown",
-          "title": {
-            "en": "State"
-          },
-          "values": [
-            {
-              "id": "on",
-              "label": {
-                "en": "On"
-              }
-            },
-            {
-              "id": "off",
-              "label": {
-                "en": "Off"
-              }
-            }
-          ]
         }
       ]
     },

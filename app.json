@@ -3979,19 +3979,6 @@
         ]
       },
       {
-        "id": "eufy_camera_rtsp_rtspstream_is",
-        "title": {
-          "en": "Rtsp Stream is !{{on|off}}"
-        },
-        "args": [
-          {
-            "type": "device",
-            "name": "device",
-            "filter": "driver_id=camera"
-          }
-        ]
-      },
-      {
         "id": "eufy_camera_siren_alarmduration_equals",
         "title": {
           "en": "Alarm Duration !{{is|is not}}"
@@ -4954,19 +4941,6 @@
                 }
               }
             ]
-          }
-        ]
-      },
-      {
-        "id": "eufy_doorbell_rtsp_rtspstream_is",
-        "title": {
-          "en": "Rtsp Stream is !{{on|off}}"
-        },
-        "args": [
-          {
-            "type": "device",
-            "name": "device",
-            "filter": "driver_id=doorbell"
           }
         ]
       },
@@ -9793,43 +9767,6 @@
         ]
       },
       {
-        "id": "eufy_camera_rtsp_rtspstream_set",
-        "title": {
-          "en": "Turn Rtsp Stream on or off"
-        },
-        "titleFormatted": {
-          "en": "Turn Rtsp Stream [[state]]"
-        },
-        "args": [
-          {
-            "type": "device",
-            "name": "device",
-            "filter": "driver_id=camera"
-          },
-          {
-            "name": "state",
-            "type": "dropdown",
-            "title": {
-              "en": "State"
-            },
-            "values": [
-              {
-                "id": "on",
-                "label": {
-                  "en": "On"
-                }
-              },
-              {
-                "id": "off",
-                "label": {
-                  "en": "Off"
-                }
-              }
-            ]
-          }
-        ]
-      },
-      {
         "id": "eufy_camera_siren_alarmduration_set_value",
         "title": {
           "en": "Set Alarm Duration"
@@ -11025,43 +10962,6 @@
             "min": 1,
             "max": 10,
             "step": 1
-          }
-        ]
-      },
-      {
-        "id": "eufy_doorbell_rtsp_rtspstream_set",
-        "title": {
-          "en": "Turn Rtsp Stream on or off"
-        },
-        "titleFormatted": {
-          "en": "Turn Rtsp Stream [[state]]"
-        },
-        "args": [
-          {
-            "type": "device",
-            "name": "device",
-            "filter": "driver_id=doorbell"
-          },
-          {
-            "name": "state",
-            "type": "dropdown",
-            "title": {
-              "en": "State"
-            },
-            "values": [
-              {
-                "id": "on",
-                "label": {
-                  "en": "On"
-                }
-              },
-              {
-                "id": "off",
-                "label": {
-                  "en": "Off"
-                }
-              }
-            ]
           }
         ]
       },
@@ -15418,6 +15318,20 @@
       "uiComponent": "sensor",
       "insights": true,
       "icon": "/assets/capabilities/clock-history.svg"
+    },
+    "eufy_snapshot": {
+      "type": "boolean",
+      "title": {
+        "en": "Take a snapshot"
+      },
+      "desc": {
+        "en": "Opens the camera briefly, takes a still, and updates its Snapshot image."
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button",
+      "insights": false,
+      "icon": "/assets/capabilities/camera.svg"
     },
     "eufy_storage_sdcard": {
       "type": "number",
