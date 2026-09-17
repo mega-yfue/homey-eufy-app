@@ -407,6 +407,21 @@ export class EufyDeviceBase extends Homey.Device {
   }
 
   /**
+   * Whether a write to this capability actually reaches the device.
+   *
+   * The question a dashboard widget has to ask before it greys a control out, and the answer is NOT
+   * `bindings.get(id)?.writable` on its own. `bindings` is replaced wholesale on every reconcile,
+   * while a capability listener is registered once and stays — so a pass that described this device
+   * thinly leaves the tile's picker working off the listener it already has, and anything reading the
+   * current bindings would call the same control dead. Both sources together are what "a press
+   * reaches the device" means, which is what keeps the widget and the tile saying the same thing.
+   */
+  canWrite(id: string): boolean {
+    if (!this.hasCapability(id)) return false;
+    return Boolean(this.bindings.get(id)?.writable) || Boolean(this.writeListeners?.has(id));
+  }
+
+  /**
    * Register a listener for every writable capability.
    *
    * `binding.writable` already reflects the SDK's own gating — a write the device gave no evidence

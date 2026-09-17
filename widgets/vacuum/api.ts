@@ -21,8 +21,8 @@ interface Robot {
   hasCapability?(id: string): boolean;
   getCapabilityValue?(id: string): unknown;
   triggerCapabilityListener?(id: string, value: unknown): Promise<unknown>;
-  /** The device base's own map, read for one fact: whether the state capability has a write route. */
-  bindings?: Map<string, { writable?: boolean }>;
+  /** The device's own answer to "does a write to this capability reach the robot". */
+  canWrite?(id: string): boolean;
 }
 
 interface Handler {
@@ -89,10 +89,12 @@ function read(device: Robot, id: string): unknown {
  */
 function blocked(device: Robot): 'no-state' | 'no-verbs' | null {
   if (!device.hasCapability?.(STATE)) return 'no-state';
-  // No bindings at all means the device has not finished coming up; its verbs are not missing, they
-  // are not known yet, and the poll a few seconds later is what answers.
-  if (!device.bindings) return null;
-  return device.bindings.get(STATE)?.writable ? null : 'no-verbs';
+  // The DEVICE decides this, not the widget. Asking its bindings directly is what made a robot whose
+  // tile works report itself uncontrollable here: bindings are rebuilt on every reconcile and a thin
+  // pass leaves them without the state's entry, while the capability listener that pass never touched
+  // is still what the tile presses. `canWrite` is both facts, in the one place that owns them.
+  if (!device.canWrite) return null;
+  return device.canWrite(STATE) ? null : 'no-verbs';
 }
 
 export default {

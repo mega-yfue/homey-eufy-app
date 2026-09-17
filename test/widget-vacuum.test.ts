@@ -28,7 +28,7 @@ function homey(fake: Fake | undefined, sn = 'T0000P0000000000') {
     getName: () => fake.name,
     hasCapability: (id: string) => id in fake.capabilities,
     getCapabilityValue: (id: string) => fake.capabilities[id],
-    bindings: new Map(Object.keys(fake.capabilities).map((id) => [id, { writable: fake.writable }])),
+    canWrite: (id: string) => id in fake.capabilities && Boolean(fake.writable),
     triggerCapabilityListener: async (id: string, value: unknown) => {
       fake.written.push([id, value]);
     },
@@ -151,18 +151,20 @@ test('a robot that reported no cleaning state is told apart from one that cannot
   assert.equal(state?.state, null);
 });
 
-test('a device still coming up is not reported as one that cannot be commanded', async () => {
-  // `bindings` is emptied in onInit and filled by the reconcile that follows, so an empty map is "not
-  // known yet", not "not writable" — the next poll is what answers.
+test('a device that cannot answer the question is not called uncontrollable', async () => {
+  // Only `canWrite` decides this, and a device object that does not have it has not said no — it has
+  // said nothing. Greying a working robot out on the strength of a missing method is the false
+  // negative this whole file exists to keep out.
   const fake = device();
   const { homey: h, sn } = homey(fake);
+  void h;
   const bare = {
     getName: () => fake.name,
     hasCapability: (id: string) => id in fake.capabilities,
     getCapabilityValue: (id: string) => fake.capabilities[id],
   };
-  const homeyWithoutBindings = { app: { registry: { get: () => bare }, log: () => {} } };
-  const state = await api.getState({ homey: homeyWithoutBindings, query: { sn } });
+  const homeyWithoutCanWrite = { app: { registry: { get: () => bare }, log: () => {} } };
+  const state = await api.getState({ homey: homeyWithoutCanWrite, query: { sn } });
   assert.equal(state?.blocked, null);
   assert.equal(state?.controllable, true);
 });
