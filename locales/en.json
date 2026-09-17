@@ -27,6 +27,7 @@
     "no_effect": "None"
   },
   "status": {
-    "preparing": "Setting up this device…"
+    "preparing": "Setting up this device…",
+    "undescribed": "Waiting for this device to report in; its controls are not connected yet."
   }
 }

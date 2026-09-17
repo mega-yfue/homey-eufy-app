@@ -136,3 +136,22 @@ test('a narrowed write goes through the binding, and is re-checked on the way', 
     'the domain is not checked before the write',
   );
 });
+
+test('a device that kept capabilities it cannot back says so on its own tile', () => {
+  // The facade window: `describe()` came back empty, so `applyCapabilities` keeps the capabilities
+  // Homey already has rather than stripping the tile bare — and nothing behind them is wired. The
+  // picker moves, no listener hears it, the device does not move. A dashboard widget can only say
+  // that for itself; the tile is where people actually press, so the device says it there.
+  const base = readFileSync('lib/device-base.ts', 'utf8');
+  const apply = base.slice(base.indexOf('private async applyCapabilities('));
+  const kept = apply.slice(0, apply.indexOf('const { capabilities, bindings, skipped }'));
+  assert.match(kept, /warnUndescribed\(true\)/, 'the kept-capabilities branch raises no warning');
+  const applied = apply.slice(apply.indexOf('this.bindings = bindings;'), apply.indexOf('const { add, remove }'));
+  assert.match(applied, /warnUndescribed\(false\)/, 'a pass that described the device never clears it');
+  // A warning, not `setUnavailable`: the readings are real and the window closes by itself, so taking
+  // the device (and every Flow that uses it) offline would cost more than the banner it replaces.
+  const warn = base.slice(base.indexOf('private async warnUndescribed('));
+  const body = warn.slice(0, warn.indexOf('\n  }'));
+  assert.ok(!body.includes('setUnavailable'), 'an undescribed device is taken offline, not warned');
+  assert.match(body, /this\.homey\.__\('status\.undescribed'\)/, 'the banner is not translated');
+});

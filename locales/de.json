@@ -27,6 +27,7 @@
     "no_effect": "Keine"
   },
   "status": {
-    "preparing": "Dieses Gerät wird eingerichtet…"
+    "preparing": "Dieses Gerät wird eingerichtet…",
+    "undescribed": "Warten auf die erste Meldung dieses Geräts; die Bedienelemente sind noch nicht verbunden."
   }
 }

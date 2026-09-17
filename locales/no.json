@@ -27,6 +27,7 @@
     "no_effect": "Ingen"
   },
   "status": {
-    "preparing": "Denne enheten settes opp…"
+    "preparing": "Denne enheten settes opp…",
+    "undescribed": "Venter på den første meldingen fra denne enheten; kontrollene er ikke koblet til ennå."
   }
 }

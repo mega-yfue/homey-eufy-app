@@ -27,6 +27,7 @@
     "no_effect": "Ninguno"
   },
   "status": {
-    "preparing": "Configurando este dispositivo…"
+    "preparing": "Configurando este dispositivo…",
+    "undescribed": "Esperando el primer informe de este dispositivo; los controles aún no están conectados."
   }
 }

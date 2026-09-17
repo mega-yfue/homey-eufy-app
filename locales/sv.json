@@ -27,6 +27,7 @@
     "no_effect": "Ingen"
   },
   "status": {
-    "preparing": "Den här enheten konfigureras…"
+    "preparing": "Den här enheten konfigureras…",
+    "undescribed": "Väntar på den första rapporten från den här enheten; kontrollerna är inte anslutna än."
   }
 }
