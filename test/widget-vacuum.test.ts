@@ -6,6 +6,8 @@ type Fake = {
   name: string;
   capabilities: Record<string, unknown>;
   writable?: boolean;
+  /** Whether the device has described itself to the app yet. Undefined reads as yes. */
+  described?: boolean;
   written: [string, unknown][];
 };
 
@@ -29,6 +31,7 @@ function homey(fake: Fake | undefined, sn = 'T0000P0000000000') {
     hasCapability: (id: string) => id in fake.capabilities,
     getCapabilityValue: (id: string) => fake.capabilities[id],
     canWrite: (id: string) => id in fake.capabilities && Boolean(fake.writable),
+    described: fake.described ?? true,
     triggerCapabilityListener: async (id: string, value: unknown) => {
       fake.written.push([id, value]);
     },
@@ -167,4 +170,14 @@ test('a device that cannot answer the question is not called uncontrollable', as
   const state = await api.getState({ homey: homeyWithoutCanWrite, query: { sn } });
   assert.equal(state?.blocked, null);
   assert.equal(state?.controllable, true);
+});
+
+test('a robot that has not reported in yet is waiting, not incapable', async () => {
+  // The window after a restart: Homey still has the capabilities from last time, so the tile looks
+  // complete, and NOTHING behind it is wired — the robot's own picker moves and no listener hears it.
+  // Telling that apart from a robot with no verbs is the difference between "wait" and "give up".
+  const { homey: h, sn, logged } = homey(device({ name: 'Quiet robot', writable: false, described: false }));
+  const state = await api.getState({ homey: h, query: { sn } });
+  assert.equal(state?.blocked, 'not-ready');
+  assert.match(logged.join('\n'), /has not described itself/);
 });

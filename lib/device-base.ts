@@ -422,6 +422,23 @@ export class EufyDeviceBase extends Homey.Device {
   }
 
   /**
+   * Whether this device has described itself to the app since the process started.
+   *
+   * `bindings` is empty from `onInit` until a reconcile installs one, and a device whose state lives
+   * only on its realtime wire — a robot vacuum — describes NOTHING for as long as it stays quiet.
+   * {@link applyCapabilities} deliberately keeps the capabilities Homey already holds in that window
+   * rather than stripping the tile bare, which means the tile can look complete while nothing behind
+   * it is wired yet: the picker moves and no listener hears it.
+   *
+   * So this is not the same question as {@link canWrite}, and a surface reporting why a write cannot
+   * land needs both — "it has not spoken yet" and "it spoke, and has no verb for this" are different
+   * answers, and only the first one comes back by itself.
+   */
+  get described(): boolean {
+    return this.bindings.size > 0;
+  }
+
+  /**
    * Register a listener for every writable capability.
    *
    * `binding.writable` already reflects the SDK's own gating — a write the device gave no evidence

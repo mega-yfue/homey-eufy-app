@@ -23,7 +23,12 @@ interface Robot {
   triggerCapabilityListener?(id: string, value: unknown): Promise<unknown>;
   /** The device's own answer to "does a write to this capability reach the robot". */
   canWrite?(id: string): boolean;
+  /** Whether the device has described itself to the app yet — see `EufyDeviceBase.described`. */
+  described?: boolean;
 }
+
+/** Why the buttons are dead, when they are. Three different robots, three different answers. */
+type Blocked = 'no-state' | 'not-ready' | 'no-verbs';
 
 interface Handler {
   homey: { app: unknown };
@@ -87,14 +92,19 @@ function read(device: Robot, id: string): unknown {
  * decides whether a capability listener was registered, so what the widget greys out is exactly what
  * a press could not have reached. Both answers travel to the page, which says which it is.
  */
-function blocked(device: Robot): 'no-state' | 'no-verbs' | null {
+function blocked(device: Robot): Blocked | null {
   if (!device.hasCapability?.(STATE)) return 'no-state';
   // The DEVICE decides this, not the widget. Asking its bindings directly is what made a robot whose
   // tile works report itself uncontrollable here: bindings are rebuilt on every reconcile and a thin
   // pass leaves them without the state's entry, while the capability listener that pass never touched
   // is still what the tile presses. `canWrite` is both facts, in the one place that owns them.
   if (!device.canWrite) return null;
-  return device.canWrite(STATE) ? null : 'no-verbs';
+  if (device.canWrite(STATE)) return null;
+  // A robot that has not described itself since the app started is not a robot without verbs — its
+  // capabilities are the ones Homey kept from last time, and its own tile is wired to nothing either.
+  // That window closes by itself when the robot next reports, so it is worth saying rather than
+  // reporting as a device that cannot do this.
+  return device.described === false ? 'not-ready' : 'no-verbs';
 }
 
 export default {
@@ -104,7 +114,7 @@ export default {
     activity: string | null;
     battery: number | null;
     controllable: boolean;
-    blocked: 'no-state' | 'no-verbs' | null;
+    blocked: Blocked | null;
   } | null> {
     const device = robot(homey, query?.sn);
     if (!device) {
@@ -117,10 +127,13 @@ export default {
     const battery = read(device, BATTERY);
     // The two states a person sees as "the widget does nothing", each with the reason it happened.
     const why = blocked(device);
+    const name = device.getName?.() ?? '';
     if (why === 'no-state') {
-      report(homey, `[widget:vacuum] ${device.getName?.() ?? ''} has no ${STATE}; it reported no activity`);
+      report(homey, `[widget:vacuum] ${name} has no ${STATE}; it reported no activity`);
+    } else if (why === 'not-ready') {
+      report(homey, `[widget:vacuum] ${name} has not described itself since the app started; nothing is wired yet`);
     } else if (why === 'no-verbs') {
-      report(homey, `[widget:vacuum] ${device.getName?.() ?? ''} reported no clean commands; readout only`);
+      report(homey, `[widget:vacuum] ${name} reported no clean commands; readout only`);
     }
     return {
       name: device.getName?.() ?? String(query?.sn),
