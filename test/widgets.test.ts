@@ -97,3 +97,21 @@ test('every widget preview has a generator behind it', () => {
     assert.match(listed.slice(0, listed.indexOf(']')), new RegExp(`'${id}'`), `gen-assets.ts does not draw ${id}`);
   }
 });
+
+test('a widget asks the device whether a press lands, and the device asks both sources', () => {
+  // The bug this pins: `this.bindings` is replaced wholesale on every reconcile while capability
+  // listeners accumulate and are never removed. A pass that described a device thinly therefore
+  // leaves the tile's picker working off a listener it already has, and a widget that gated itself on
+  // the bindings alone greyed out a control the tile was still pressing — on a robot whose verbs were
+  // installed the whole time.
+  const base = readFileSync('lib/device-base.ts', 'utf8');
+  const canWrite = base.slice(base.indexOf('canWrite(id: string): boolean'));
+  const body = canWrite.slice(0, canWrite.indexOf('\n  }'));
+  assert.match(body, /this\.bindings\.get\(id\)\?\.writable/, 'canWrite ignores the current binding');
+  assert.match(body, /this\.writeListeners\?\.has\(id\)/, 'canWrite ignores the listeners already registered');
+
+  for (const id of widgets) {
+    const api = readFileSync(`widgets/${id}/api.ts`, 'utf8');
+    assert.ok(!/\.bindings\b/.test(api), `widgets/${id}/api.ts reaches past canWrite into the bindings`);
+  }
+});

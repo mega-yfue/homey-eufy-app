@@ -6,6 +6,8 @@ type Fake = {
   name: string;
   capabilities: Record<string, unknown>;
   writable?: boolean;
+  /** Whether the device has described itself to the app yet. Undefined reads as yes. */
+  described?: boolean;
   written: [string, unknown][];
 };
 
@@ -21,18 +23,29 @@ function device(over: Partial<Fake> = {}): Fake {
   return fake;
 }
 
-/** The two arguments a widget handler is called with, around one device. */
+/** The two arguments a widget handler is called with, around one device — and the app log. */
 function homey(fake: Fake | undefined, sn = 'T0000P0000000000') {
+  const logged: string[] = [];
   const bound = fake && {
     getName: () => fake.name,
     hasCapability: (id: string) => id in fake.capabilities,
     getCapabilityValue: (id: string) => fake.capabilities[id],
-    bindings: new Map(Object.keys(fake.capabilities).map((id) => [id, { writable: fake.writable }])),
+    canWrite: (id: string) => id in fake.capabilities && Boolean(fake.writable),
+    described: fake.described ?? true,
     triggerCapabilityListener: async (id: string, value: unknown) => {
       fake.written.push([id, value]);
     },
   };
-  return { homey: { app: { registry: { get: (asked: string) => (asked === sn ? bound : undefined) } } }, sn };
+  return {
+    homey: {
+      app: {
+        registry: { get: (asked: string) => (asked === sn ? bound : undefined) },
+        log: (...args: unknown[]) => logged.push(args.join(' ')),
+      },
+    },
+    sn,
+    logged,
+  };
 }
 
 test('a serial nobody is paired to answers nothing, not an error', () => {
@@ -75,8 +88,10 @@ test('a robot whose verbs the SDK did not install is a readout, not a control', 
   // an error are worse than three greyed-out ones.
   const fake = device({ writable: false });
   const { homey: h, sn } = homey(fake);
-  assert.equal((await api.getState({ homey: h, query: { sn } }))?.controllable, false);
-  await assert.rejects(api.setState({ homey: h, body: { sn, state: 'cleaning' } }), /cannot be started/);
+  const state = await api.getState({ homey: h, query: { sn } });
+  assert.equal(state?.controllable, false);
+  assert.equal(state?.blocked, 'no-verbs');
+  await assert.rejects(api.setState({ homey: h, body: { sn, state: 'cleaning' } }), /has not reported the clean commands/);
   assert.deepEqual(fake.written, []);
 });
 
@@ -96,4 +111,73 @@ test('only the three states the widget offers are accepted', async () => {
     await assert.rejects(api.setState({ homey: h, body: { sn, state } }), /Unknown state/);
   }
   assert.deepEqual(fake.written, []);
+});
+
+test('a widget that can show nothing says why in the app log', async () => {
+  // The state a dashboard cannot explain by itself: the buttons are there and refuse to move.
+  // Its own name, because the filter below holds a line it has already seen — including one an
+  // earlier test in this file logged.
+  const { homey: h, sn, logged } = homey(device({ name: 'Mute robot', writable: false }));
+  await api.getState({ homey: h, query: { sn } });
+  assert.match(logged.join('\n'), /Mute robot reported no clean commands/);
+});
+
+test('a dashboard polling forever does not fill the log with the same line', async () => {
+  // Four times a minute for as long as the widget is on screen is what this would otherwise cost.
+  const { homey: h, sn, logged } = homey(device({ name: 'Held robot', writable: false }));
+  await api.getState({ homey: h, query: { sn } });
+  await api.getState({ homey: h, query: { sn } });
+  await api.getState({ homey: h, query: { sn } });
+  assert.equal(logged.length, 1);
+});
+
+test('a press is logged as it happens', async () => {
+  // Unfiltered, unlike the polls: "did the app even hear the button" is the first question asked of a
+  // widget that appears to do nothing.
+  const { homey: h, sn, logged } = homey(device());
+  await api.setState({ homey: h, body: { sn, state: 'cleaning' } });
+  assert.deepEqual(logged, ['[widget:vacuum] Robot → cleaning']);
+});
+
+test('a serial nobody is paired to is named in the log', async () => {
+  const { homey: h, logged } = homey(device());
+  await api.getState({ homey: h, query: { sn: 'T0000P1111111111' } });
+  assert.match(logged.join('\n'), /no paired robot for T0000P1111111111/);
+});
+
+test('a robot that reported no cleaning state is told apart from one that cannot be commanded', async () => {
+  // Both are three grey buttons on a dashboard, and they are not the same problem: one robot never
+  // said what it was doing, the other says it and installed no verb to change it.
+  const { homey: h, sn } = homey(device({ capabilities: { measure_battery: 80 } }));
+  const state = await api.getState({ homey: h, query: { sn } });
+  assert.equal(state?.blocked, 'no-state');
+  assert.equal(state?.state, null);
+});
+
+test('a device that cannot answer the question is not called uncontrollable', async () => {
+  // Only `canWrite` decides this, and a device object that does not have it has not said no — it has
+  // said nothing. Greying a working robot out on the strength of a missing method is the false
+  // negative this whole file exists to keep out.
+  const fake = device();
+  const { homey: h, sn } = homey(fake);
+  void h;
+  const bare = {
+    getName: () => fake.name,
+    hasCapability: (id: string) => id in fake.capabilities,
+    getCapabilityValue: (id: string) => fake.capabilities[id],
+  };
+  const homeyWithoutCanWrite = { app: { registry: { get: () => bare }, log: () => {} } };
+  const state = await api.getState({ homey: homeyWithoutCanWrite, query: { sn } });
+  assert.equal(state?.blocked, null);
+  assert.equal(state?.controllable, true);
+});
+
+test('a robot that has not reported in yet is waiting, not incapable', async () => {
+  // The window after a restart: Homey still has the capabilities from last time, so the tile looks
+  // complete, and NOTHING behind it is wired — the robot's own picker moves and no listener hears it.
+  // Telling that apart from a robot with no verbs is the difference between "wait" and "give up".
+  const { homey: h, sn, logged } = homey(device({ name: 'Quiet robot', writable: false, described: false }));
+  const state = await api.getState({ homey: h, query: { sn } });
+  assert.equal(state?.blocked, 'not-ready');
+  assert.match(logged.join('\n'), /has not described itself/);
 });

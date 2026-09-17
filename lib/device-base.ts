@@ -373,11 +373,13 @@ export class EufyDeviceBase extends Homey.Device {
     // to apply would be worse than either.
     if (!manifest.details.length && this.getCapabilities().length) {
       this.log('the SDK described no capabilities on this pass; keeping the ones already installed');
+      await this.warnUndescribed(true);
       return;
     }
 
     const { capabilities, bindings, skipped } = capabilitiesFor(manifest, this.tile);
     this.bindings = bindings;
+    await this.warnUndescribed(false);
     this.markUnreflected(manifest);
 
     if (skipped.length) this.log('unrenderable properties skipped:', skipped.join(', '));
@@ -404,6 +406,62 @@ export class EufyDeviceBase extends Homey.Device {
 
     this.registerWriteListeners();
     this.registerColorListener();
+  }
+
+  /**
+   * Whether a write to this capability actually reaches the device.
+   *
+   * The question a dashboard widget has to ask before it greys a control out, and the answer is NOT
+   * `bindings.get(id)?.writable` on its own. `bindings` is replaced wholesale on every reconcile,
+   * while a capability listener is registered once and stays — so a pass that described this device
+   * thinly leaves the tile's picker working off the listener it already has, and anything reading the
+   * current bindings would call the same control dead. Both sources together are what "a press
+   * reaches the device" means, which is what keeps the widget and the tile saying the same thing.
+   */
+  canWrite(id: string): boolean {
+    if (!this.hasCapability(id)) return false;
+    return Boolean(this.bindings.get(id)?.writable) || Boolean(this.writeListeners?.has(id));
+  }
+
+  /**
+   * Say on the TILE that this device is showing controls it cannot currently work.
+   *
+   * The window {@link described} describes, from the side people actually press. Keeping the
+   * capabilities Homey already has is the right call — stripping a tile bare on one empty pass and
+   * rebuilding it on the next is worse — but it leaves a tile that looks finished with nothing behind
+   * it, and a control that silently does nothing is the failure this app's rules exist to prevent.
+   * A dashboard widget can only say it for itself; this says it once, where every surface shows it.
+   *
+   * A WARNING rather than `setUnavailable`, deliberately. The readings on the tile are real, the
+   * device is usually reachable, and marking it unavailable would take Flows down over a window that
+   * closes by itself as soon as the device reports. The banner states the one thing that is wrong.
+   */
+  private async warnUndescribed(on: boolean): Promise<void> {
+    // `setWarning` is a round trip, and `applyCapabilities` runs on every refresh — so this only ever
+    // fires on the edges, not on every pass through a window that can last minutes.
+    if (on === this.warnedUndescribed) return;
+    this.warnedUndescribed = on;
+    const write = on ? this.setWarning(this.homey.__('status.undescribed')) : this.unsetWarning();
+    await write.catch((err: unknown) => this.error('warning', err));
+  }
+
+  private warnedUndescribed = false;
+
+  /**
+   * Whether this device has described itself to the app since the process started.
+   *
+   * `bindings` is empty from `onInit` until a reconcile installs one, and a device whose state lives
+   * only on its realtime wire — a robot vacuum — describes NOTHING for as long as it stays quiet.
+   * {@link applyCapabilities} deliberately keeps the capabilities Homey already holds in that window
+   * rather than stripping the tile bare, which means the tile can look complete while nothing behind
+   * it is wired yet: the picker moves and no listener hears it.
+   *
+   * So this is not the same question as {@link canWrite}, and a surface reporting why a write cannot
+   * land needs both — "it has not spoken yet" and "it spoke, and has no verb for this" are different
+   * answers, and only the first one comes back by itself.
+   */
+  get described(): boolean {
+    return this.bindings.size > 0;
   }
 
   /**

@@ -27,6 +27,7 @@
     "no_effect": "Brak"
   },
   "status": {
-    "preparing": "Konfigurowanie tego urządzenia…"
+    "preparing": "Konfigurowanie tego urządzenia…",
+    "undescribed": "Oczekiwanie na pierwszy raport z tego urządzenia; sterowanie nie jest jeszcze podłączone."
   }
 }

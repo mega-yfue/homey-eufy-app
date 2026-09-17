@@ -3,6 +3,9 @@
   .wrap { display: flex; flex-direction: column; gap: 8px; padding: 12px; height: 100vh; box-sizing: border-box; }
   .name { font-size: 13px; opacity: .7; }
   .modes { display: flex; gap: 6px; flex: 1; }
+  /* `hidden` is a UA rule, and ANY author `display` beats it — without this the mode buttons show
+     before a HomeBase has been picked, with nothing wired to them yet. */
+  .modes[hidden] { display: none; }
   button {
     flex: 1; border: 0; border-radius: 8px; font-size: 13px; cursor: pointer;
     background: rgba(127,127,127,.18); color: inherit;
