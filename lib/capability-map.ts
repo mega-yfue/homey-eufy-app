@@ -1307,6 +1307,30 @@ function coercionFor(shape: Shape, read: Read): Pick<Binding, 'read' | 'write'> 
 }
 
 /**
+ * The button that takes a still — this app's own control, on a device that can produce one.
+ *
+ * Not a property the camera holds, so nothing in the SDK's manifest declares it and no pass over the
+ * reads could find it: the *Take a snapshot* Flow card has always been the only way to ask for one,
+ * and a card is the wrong place for something somebody wants while looking at the camera. The button
+ * runs exactly the same work (`runClientAction('snapshot')`) — open the camera briefly, keep the
+ * still, tell Homey the Snapshot image changed — so the two surfaces cannot drift.
+ *
+ * MOMENTARY, so the definition is `getable: false`: there is no "snapshot state" to read back, which
+ * is the trap the RTSP publish switch fell into (it showed a value nothing kept current). A press is
+ * the whole of it.
+ *
+ * Installed from EVIDENCE like everything else: the `camera` capability has to publish `live`, the
+ * pull a still is decoded from. A camera that cannot deliver frames gets no button rather than one
+ * that answers "not available" — the rule this app's capability set exists to keep. The rare camera
+ * with no `live` but a station already serving RTSP can still produce a picture (see `canSnapshot`),
+ * and keeps the Flow card; it is the one case where the card reaches further than the button.
+ */
+export const SNAPSHOT_CAPABILITY = 'eufy_snapshot';
+
+/** The SDK member a still is pulled from — the evidence {@link SNAPSHOT_CAPABILITY} is gated on. */
+const SNAPSHOT_SOURCE = { capability: 'camera', action: 'live' } as const;
+
+/**
  * Every Homey capability a device should carry, derived from its manifest.
  *
  * Sub-capabilities (`measure_battery.dock`) are not generated here: a duplicate standard id is
@@ -1509,6 +1533,20 @@ export function capabilitiesFor(
   // `camera` is a codec baseline, and every device on the camera, doorbell and sensor tiles carries a
   // detection alarm — so a static row reaches exactly the same devices and, unlike a runtime add,
   // cannot fail to appear. See lib/preferences.ts.
+
+  // The snapshot button. A capability and NO binding, like a detection: there is no property behind
+  // it, so `refresh()` has nothing to publish and the press is handled by the listener
+  // `EufyCameraDevice` registers. See {@link SNAPSHOT_CAPABILITY} for what gates it.
+  if (
+    (tile === undefined || CAMERA_TILES.includes(tile)) &&
+    details.some(
+      (d) =>
+        d.capability === SNAPSHOT_SOURCE.capability &&
+        (d.actions ?? []).some((a) => a.name === SNAPSHOT_SOURCE.action),
+    )
+  ) {
+    capabilities.push(SNAPSHOT_CAPABILITY);
+  }
 
   // Persistent low-battery alarm. eufy reports a battery level but, for most devices, no low-battery
   // flag — so `alarm_battery` is DERIVED from the level (self-clearing when charged) and driven off the

@@ -19,6 +19,7 @@ import {
   readValue,
   resolveRead,
   shapeOf,
+  SNAPSHOT_CAPABILITY,
   STANDARD,
   TILE_HIDDEN,
   TILE_SCOPED,
@@ -830,4 +831,36 @@ test('the domain key tracks ids and their order, not the titles', () => {
   const a = [{ id: '1', title: { en: 'Aurora' } }, { id: '2', title: { en: 'Blaze' } }];
   assert.equal(domainKey(a), domainKey([{ id: '1', title: { en: 'renamed' } }, { id: '2', title: { en: 'Blaze' } }]));
   assert.notEqual(domainKey(a), domainKey([...a].reverse()));
+});
+
+// ── the snapshot button ──
+
+/** A camera detail as `describe()` reports one, with the members this app gates the button on. */
+const cameraDetail = (actions: readonly string[]): Detail =>
+  ({ capability: 'camera', reads: [], actions: actions.map((name) => ({ name })) }) as never;
+
+test('a camera that can deliver frames gets the snapshot button', () => {
+  for (const tile of ['camera', 'doorbell'] as const) {
+    const { capabilities, bindings } = capabilitiesFor({ details: [cameraDetail(['live'])] }, tile);
+    assert.ok(capabilities.includes(SNAPSHOT_CAPABILITY), `no snapshot button on the ${tile} tile`);
+    // A capability and NO binding, like a detection: there is no property to publish from, and
+    // `refresh()` must not touch a button whose only value is the press.
+    assert.equal(bindings.has(SNAPSHOT_CAPABILITY), false, 'the button was given a property binding');
+  }
+});
+
+test('a camera the SDK gave no live pull gets no snapshot button', () => {
+  // The rule the whole capability set exists for: a control that cannot reach the device is not
+  // offered. The *Take a snapshot* Flow card still covers the rare camera whose station is already
+  // serving RTSP — see `canSnapshot` in lib/camera-device.ts.
+  const { capabilities } = capabilitiesFor({ details: [cameraDetail(['snapshotStored'])] }, 'camera');
+  assert.equal(capabilities.includes(SNAPSHOT_CAPABILITY), false);
+});
+
+test('a device that is not a camera or a doorbell never gets the snapshot button', () => {
+  // `camera` is a codec baseline in the SDK, not a product: the tile is what says this device has a
+  // lens somebody would point at. Only the two camera tiles run EufyCameraDevice, so only they have a
+  // listener behind the button.
+  const { capabilities } = capabilitiesFor({ details: [cameraDetail(['live'])] }, 'sensor');
+  assert.equal(capabilities.includes(SNAPSHOT_CAPABILITY), false);
 });

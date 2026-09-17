@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { CAPABILITY_MODULES } from '@mega-yfue/eufy-sdk';
 import {
-  STANDARD, TILE_HIDDEN, capabilitiesFor, customIdFor, writeOnlyMembers, type Detail,
+  SNAPSHOT_CAPABILITY, STANDARD, TILE_HIDDEN, capabilitiesFor, customIdFor, writeOnlyMembers, type Detail,
 } from '../lib/capability-map.js';
 
 /** A capability module as the sweep below reads it — the SDK exports no type for the raw table. */
@@ -106,13 +106,29 @@ test('a writable boolean is a button, and still reports its state', () => {
   // Both forms hold state — Homey's own volume_mute is a getable, setable boolean button — so
   // choosing button over toggle costs no readback. Losing `getable` would. A tile-hidden toggle is
   // the exception: it keeps the capability (and its Flow cards) but shows no button, so `null`.
-  const writableBooleans = Object.entries(defs).filter(([, d]) => d.type === 'boolean' && d.setable);
+  const writableBooleans = Object.entries(defs).filter(
+    ([id, d]) => d.type === 'boolean' && d.setable && id !== SNAPSHOT_CAPABILITY,
+  );
   assert.ok(writableBooleans.length > 0, 'no writable booleans generated');
   for (const [id, def] of writableBooleans) {
     const expected = hiddenIds.has(id) ? null : 'button';
     assert.equal(def.uiComponent, expected, `${id} should render as ${expected}`);
     assert.equal(def.getable, true, `${id} must still report its state`);
   }
+});
+
+test('the snapshot button is momentary, so it reports no state at all', () => {
+  // The one writable boolean that is an ACTION rather than a setting: a press runs a capture, and
+  // there is no "snapshot state" to read back afterwards. `getable: true` would invent one — the trap
+  // the RTSP publish switch fell into, where the tile showed a value nothing kept current — and
+  // Insights would chart a button nobody can plot.
+  const def = defs[SNAPSHOT_CAPABILITY];
+  assert.ok(def, 'the snapshot button has no generated definition');
+  assert.equal(def.type, 'boolean');
+  assert.equal(def.setable, true, 'a button nobody can press');
+  assert.equal(def.getable, false, 'a momentary action was given a state to report');
+  assert.equal(def.uiComponent, 'button');
+  assert.equal(def.insights, false);
 });
 
 test('a read-only boolean stays a sensor — there is nothing to press', () => {

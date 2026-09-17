@@ -1,0 +1,14 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Take a snapshot"
+  },
+  "desc": {
+    "en": "Opens the camera briefly, takes a still, and updates its Snapshot image."
+  },
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button",
+  "insights": false,
+  "icon": "/assets/capabilities/camera.svg"
+}

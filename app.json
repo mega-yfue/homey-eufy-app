@@ -15319,6 +15319,20 @@
       "insights": true,
       "icon": "/assets/capabilities/clock-history.svg"
     },
+    "eufy_snapshot": {
+      "type": "boolean",
+      "title": {
+        "en": "Take a snapshot"
+      },
+      "desc": {
+        "en": "Opens the camera briefly, takes a still, and updates its Snapshot image."
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button",
+      "insights": false,
+      "icon": "/assets/capabilities/camera.svg"
+    },
     "eufy_storage_sdcard": {
       "type": "number",
       "title": {
