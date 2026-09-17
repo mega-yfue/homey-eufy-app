@@ -192,9 +192,20 @@ station replies in milliseconds, a HomeBase 3 refuses the connection just as qui
 else (silence, a 401 from rotated credentials) falls through to P2P rather than being waited on. The
 probe is bounded at a second, because it sits in front of the route it might not take.
 
-It never publishes to make this work. A camera that is not already serving is answered by P2P:
-publishing for a snapshot would wake the camera and take the station's one slot, which is the cost
-this exists to avoid.
+**A camera that is not already serving is asked**, the same way a viewer opening the tile asks it:
+`RtspPublication.url()` publishes, waits for the stream to answer, and the ordinary idle window
+withdraws it about a minute later. Two snapshots inside that minute share one publication; a Flow
+taking one every thirty seconds holds the camera published, exactly as a viewer watching it would.
+
+That is a reversal, and the numbers are why. The alternative for a camera that is not serving is the
+P2P pull — which wakes the camera just the same, *and* opens a live media session through this
+process, the single most expensive thing here. Publishing costs one param write and then hands the
+address to a child that talks to the station directly. Both wake the camera; only one is charged to
+the app.
+
+It is still not asked where asking would be wrong: with **live video off** there is no publication to
+ask for, which is that setting's own promise kept — those cameras go straight to P2P, and a stream a
+NAS turned on is read, never touched.
 
 **Memory stopped being the interesting number.** A capture costs this process about **1 MB**, measured
 end to end over five captures, because a child's working set is not charged to the app. What remains is

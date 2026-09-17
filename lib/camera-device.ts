@@ -27,11 +27,17 @@
  * publishes the camera at play time — which wakes it, spends its battery, and takes the station's one
  * serving slot from a sibling. A camera nobody watches should be asked for none of that.
  *
- * A snapshot is decoded in a CHILD PROCESS: `camera().live()` delivers Annex-B frames over P2P,
+ * A snapshot takes the cheapest route that can produce one, in this order: a stream the station is
+ * ALREADY serving, the same stream after asking for it (an ordinary publication, withdrawn by the
+ * ordinary idle window), and only then the P2P pull. The first two hand the address to an `ffmpeg`
+ * child that connects to the station itself, so no video crosses this process at all.
+ *
+ * The P2P route is decoded in a CHILD PROCESS too: `camera().live()` delivers Annex-B frames,
  * `lib/snapshot.ts` takes the first keyframe that carries parameter sets, and `ffmpeg` turns it into a
  * JPEG — access unit in on stdin, picture out on stdout. The platform does not charge an app for a
  * child's memory, so a capture costs this process about a megabyte; the in-process decoders that used
- * to do this cost ~50 MB and did not fit under a Homey Pro's forced stop.
+ * to do this cost ~50 MB and did not fit under a Homey Pro's forced stop. What it does cost is a live
+ * pull through this app, which is why it is last.
  *
  * Two costs are stated rather than worked around. **A host that cannot run a binary has no Snapshot
  * image at all** — Homey Cloud spawns nothing, ever — and such a camera still shows its last detection
@@ -291,6 +297,12 @@ export class EufyCameraDevice extends EufyDeviceBase {
     // the station is already serving one.
     const viaRtsp = await this.captureOverRtsp();
     if (viaRtsp) return viaRtsp;
+
+    // Not serving yet — so ASK, exactly as a viewer opening the tile asks. Publishing costs one param
+    // write and gets the still off the same cheap route above; the P2P pull below is what costs this
+    // process a media session, so a camera this app can publish is one it should publish for.
+    const viaPublished = await this.capturePublishing();
+    if (viaPublished) return viaPublished;
 
     const camera = this.camera();
     if (!camera?.live || this.refused) throw new Error(this.homey.__('error.action_unavailable'));
@@ -893,9 +905,11 @@ export class EufyCameraDevice extends EufyDeviceBase {
    * just as quickly. Anything else — a silent drop, a 401 from rotated credentials — falls through to
    * P2P rather than being waited on.
    *
-   * Never publishes. If this camera is not already serving, that is the answer, not a thing to fix:
-   * publishing for a snapshot would wake the camera and take the station's one slot, which is the cost
-   * this exists to avoid.
+   * Publishes nothing itself — this is the "already serving" case, which costs the camera nothing at
+   * all. A camera that is NOT serving is published by {@link capturePublishing}, the step after this
+   * one; keeping the two apart is what lets this one stay a single LAN round-trip and answer for the
+   * cameras that have no publication of this app's to ask (live video off, or a stream a NAS turned
+   * on), where asking would be wrong or impossible.
    */
   private async captureOverRtsp(): Promise<Buffer | undefined> {
     const url = this.publishedRtspUrl();
@@ -926,6 +940,54 @@ export class EufyCameraDevice extends EufyDeviceBase {
       return still.jpeg;
     } catch (err) {
       this.error('[snapshot] could not take the still over RTSP; using P2P', err);
+      return undefined;
+    }
+  }
+
+  /**
+   * Publish this camera on demand, take the still off its own stream, and let the idle window close it.
+   *
+   * The same publication a VIEWER gets: `RtspPublication.url()` is the call a tile opening makes, so a
+   * snapshot asks for exactly what live video asks for, and the withdraw that follows is the ordinary
+   * idle one — the camera cycles off about a minute later with nothing extra to remember, and two
+   * snapshots inside that minute share one publication rather than toggling the switch twice. A Flow
+   * taking a still every thirty seconds therefore holds the camera published, the same way a viewer
+   * watching it does; that is the trade, and it is the same trade the tile makes.
+   *
+   * Why this beats the P2P pull below, which is what it comes ahead of: the frames go station →
+   * `ffmpeg` child and never enter this process, where a live pull is the single most expensive thing
+   * this app does to its own memory. Both wake the camera. Only one of them is charged to the app.
+   *
+   * Only for a camera this app already publishes for — `publication` exists when RTSP registered as
+   * the live path. With live video OFF there is nothing here to ask, and that is the setting's own
+   * promise kept ("the camera is never published or woken for it"): those cameras fall through to
+   * P2P, as they did before. The refusals `url()` already owns are its own — a camera switched off,
+   * one whose station reports no address, one inside its back-off — and each of them lands here as
+   * `undefined`, which is the P2P route, not an error.
+   */
+  private async capturePublishing(): Promise<Buffer | undefined> {
+    const publication = this.publication;
+    if (!publication) return undefined;
+    const binary = await resolveFfmpeg((message) => this.log(message));
+    if (!binary) return undefined;
+    try {
+      const url = await publication.url();
+      if (!url) {
+        this.log('[snapshot] this camera could not be published for a still; using P2P');
+        return undefined;
+      }
+      // The credentials regenerate on every publish toggle, so the address this just served is the one
+      // worth showing on the settings page — the same write the live path makes for the same reason.
+      void this.publishRtspUrl(url);
+      const still = await grabStill(binary, url, MAX_DIMENSION, (message) => this.log(message));
+      if (!still) {
+        this.log('[snapshot] the published stream produced no picture; using P2P');
+        return undefined;
+      }
+      this.log(`[snapshot] published for a still: ${still.width}×${still.height}, no stream opened here`);
+      return still.jpeg;
+    } catch (err) {
+      this.error('[snapshot] could not publish this camera for a still; using P2P', err);
       return undefined;
     }
   }
