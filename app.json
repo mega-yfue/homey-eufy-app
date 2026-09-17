@@ -14569,7 +14569,7 @@
     "eufy_detect_dog": {
       "type": "boolean",
       "title": {
-        "en": "Dog detected"
+        "en": "Pet detected"
       },
       "getable": true,
       "setable": false,
