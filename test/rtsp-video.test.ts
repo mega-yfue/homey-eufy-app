@@ -18,6 +18,35 @@ function fakeClock(): TimeoutClock & { fire: () => void } {
   };
 }
 
+/**
+ * A clock holding every pending timer, so a test can run a whole retry schedule without the wall time.
+ *
+ * Unlike {@link fakeClock} this keeps more than one: the operation bounds register and clear their own
+ * as each SDK command settles, and a withdraw retry outlives all of them.
+ */
+function scheduler(): TimeoutClock & { pending: () => number; fire: () => Promise<void> } {
+  const timers = new Map<number, () => void>();
+  let next = 1;
+  return {
+    setTimeout: (fn) => {
+      const id = next++;
+      timers.set(id, fn);
+      return id;
+    },
+    clearTimeout: (handle) => {
+      timers.delete(handle as number);
+    },
+    pending: () => timers.size,
+    fire: async () => {
+      const due = [...timers.values()];
+      timers.clear();
+      for (const fn of due) fn();
+      // The timer starts an async withdraw; let it run to completion before the test looks.
+      for (let i = 0; i < 20; i++) await new Promise((r) => setTimeout(r, 0));
+    },
+  };
+}
+
 /** A promise that never settles — an SDK command to a camera that never finishes connecting. */
 function hang<T>(): Promise<T> {
   return new Promise<T>(() => {});
@@ -378,7 +407,7 @@ test('a withdrawal is reported against the device, not against the command', asy
   await publication.release();
 
   assert.ok(
-    lines.some((l) => l.includes('still reports its publication ON')),
+    lines.some((l) => l.includes('still publishing')),
     lines.join('\n'),
   );
   assert.ok(!lines.some((l) => l.includes('[rtsp] withdrawn')), 'a withdrawal that did not take was called done');
@@ -541,4 +570,249 @@ test('a device with no power switch is served as before', async () => {
 
   assert.equal(await publication.url(), DEVICE_URL);
   assert.equal(cam.calls.publish, 1);
+});
+
+test('a reading taken before the withdraw is not evidence that the switch stuck', async () => {
+  // Reported from the field the day a HomeBase 3 firmware update turned RTSP on: every camera the app
+  // published logged "the device still reports its publication ON" the moment its tile closed, and the
+  // publication stayed owned-but-unconfirmed for good.
+  //
+  // Nothing was stuck. The station ANNOUNCES the publish switch when it starts the stream and then
+  // nothing moves that reading, so the value in the SDK's cache at withdraw time is the one pushed when
+  // the stream came up a minute earlier — the publication's own birth announcement, re-read after it
+  // was killed and called proof it refused to die.
+  const time = clock();
+  const lines: string[] = [];
+  const owned: boolean[] = [];
+  const calls = { publish: 0, withdraw: 0 };
+  let serving = false;
+  // The cached reading and WHEN it was taken: set by the station's push, and untouched after that.
+  let reported: boolean | undefined = false;
+  let reportedAt = time.now();
+  const publication = new RtspPublication({
+    rtsp: {
+      publish: async () => {
+        calls.publish += 1;
+        serving = true;
+        reported = true;
+        reportedAt = time.now();
+      },
+      // The withdraw lands: the stream stops. The device just never says so again.
+      withdraw: async () => {
+        calls.withdraw += 1;
+        serving = false;
+      },
+    },
+    reportedUrl: async () => DEVICE_URL,
+    isPublished: () => reported,
+    publishedReadingAt: () => reportedAt,
+    onOwnership: (v) => owned.push(v),
+    now: time.now,
+    wait: async () => {},
+    probe: async () => (serving ? 200 : 404),
+    log: (...args) => lines.push(args.join(' ')),
+  });
+
+  assert.equal(await publication.url(), DEVICE_URL);
+  assert.equal(publication.isForeign, false);
+
+  // A minute of watching, then the tile closes and the idle window withdraws it.
+  time.advance(60_000);
+  await publication.release();
+
+  assert.equal(calls.withdraw, 1);
+  assert.equal(publication.isPublished, false, 'a camera that stopped serving was still held published');
+  assert.deepEqual(owned, [true, false], 'the withdrawal was never confirmed, so the switch stayed owned');
+  assert.ok(
+    lines.some((l) => l.includes('[rtsp] withdrawn')),
+    lines.join('\n'),
+  );
+  assert.ok(
+    !lines.some((l) => l.includes('still publishing')),
+    'a publication that stopped serving was reported as stuck',
+  );
+});
+
+test('a stream that is still answering is still published, whatever the cache says', async () => {
+  // The other half of the same judgement: the DESCRIBE is the present tense. A camera that keeps
+  // serving after its withdraw is genuinely stuck, and must stay owned — dropping it there is what
+  // made the app read its own leftover publication as a NAS's and leave it on for ever.
+  const time = clock();
+  const lines: string[] = [];
+  const owned: boolean[] = [];
+  const publication = new RtspPublication({
+    rtsp: {
+      publish: async () => {},
+      // Accepted by the device and ignored by it.
+      withdraw: async () => {},
+    },
+    reportedUrl: async () => DEVICE_URL,
+    // The device says OFF — and it is still serving, so the reading is the thing that is wrong.
+    isPublished: () => false,
+    publishedReadingAt: () => time.now(),
+    onOwnership: (v) => owned.push(v),
+    now: time.now,
+    wait: async () => {},
+    probe: async () => 200,
+    log: (...args) => lines.push(args.join(' ')),
+  });
+
+  assert.equal(await publication.url(), DEVICE_URL);
+  time.advance(60_000);
+  await publication.release();
+
+  assert.deepEqual(owned, [true], 'a publication still serving was let go of');
+  assert.ok(
+    lines.some((l) => l.includes('still publishing')),
+    lines.join('\n'),
+  );
+});
+
+test('a withdrawal that did not take is sent again on a timer, not at the next viewer', async () => {
+  // "The next attach withdraws it again" is a promise the app cannot keep on its own: the publication
+  // went idle BECAUSE the last viewer closed the tile, so the traffic the retry was riding on is the
+  // traffic that stopped. Nobody opens this camera again — and the retries are what turn it off.
+  const calls = { publish: 0, withdraw: 0 };
+  let published = false;
+  const cam = {
+    rtsp: {
+      publish: async () => {
+        calls.publish += 1;
+        published = true;
+      },
+      // Ignored by the device until the third one, which finally lands.
+      withdraw: async () => {
+        calls.withdraw += 1;
+        if (calls.withdraw >= 3) published = false;
+      },
+    } satisfies RtspCapability,
+    calls,
+    isPublished: () => published,
+  };
+  const timers = scheduler();
+  const owned: boolean[] = [];
+  const { publication, time } = build(cam, { clock: timers, idleMs: 3_000, onOwnership: (v) => owned.push(v) });
+
+  assert.equal(await publication.url(), DEVICE_URL);
+  time.advance(4_000);
+  await publication.release();
+  assert.equal(calls.withdraw, 1, 'the first withdraw was not sent');
+  assert.equal(timers.pending(), 1, 'a stuck publication was left with nothing to turn it off');
+
+  await timers.fire();
+  assert.equal(calls.withdraw, 2, 'the retry did not send the withdraw again');
+  await timers.fire();
+  assert.equal(calls.withdraw, 3);
+
+  assert.equal(published, false, 'the stuck publication was never turned off');
+  assert.equal(timers.pending(), 0, 'a confirmed withdrawal left a retry armed');
+  assert.deepEqual(owned, [true, false], 'the confirmed withdrawal did not release ownership');
+});
+
+test('the retries are a handful, then the publication is left owned rather than poked forever', async () => {
+  // A P2P command to a battery camera every twenty seconds is the disease, not the cure. A switch that
+  // is still on after every retry stays OWNED — the next attach withdraws it, and so does a restart —
+  // but nothing keeps waking the camera to ask.
+  const calls = { publish: 0, withdraw: 0 };
+  let published = false;
+  const cam = {
+    rtsp: {
+      publish: async () => {
+        calls.publish += 1;
+        published = true;
+      },
+      // Accepted by the device and ignored by it, for good.
+      withdraw: async () => {
+        calls.withdraw += 1;
+      },
+    } satisfies RtspCapability,
+    calls,
+    isPublished: () => published,
+  };
+  const timers = scheduler();
+  const { publication, time } = build(cam, { clock: timers, idleMs: 3_000 });
+
+  assert.equal(await publication.url(), DEVICE_URL);
+  time.advance(4_000);
+  await publication.release();
+  for (let i = 0; i < 6; i++) await timers.fire();
+
+  assert.equal(calls.withdraw, 4, 'the withdraw was re-sent without end');
+  assert.equal(timers.pending(), 0, 'a camera nothing can turn off was left on a timer forever');
+});
+
+test('a viewer coming back cancels the retry rather than being cut off mid-stream', async () => {
+  const calls = { publish: 0, withdraw: 0 };
+  let published = false;
+  const cam = {
+    rtsp: {
+      publish: async () => {
+        calls.publish += 1;
+        published = true;
+      },
+      // Accepted by the device and ignored by it, for good.
+      withdraw: async () => {
+        calls.withdraw += 1;
+      },
+    } satisfies RtspCapability,
+    calls,
+    isPublished: () => published,
+  };
+  const timers = scheduler();
+  const { publication, time } = build(cam, { clock: timers, idleMs: 3_000 });
+
+  assert.equal(await publication.url(), DEVICE_URL);
+  time.advance(4_000);
+  await publication.release();
+  assert.equal(calls.withdraw, 1);
+  assert.equal(timers.pending(), 1);
+
+  // Somebody opens the camera again while the retry is waiting.
+  assert.equal(await publication.url(), DEVICE_URL);
+  assert.equal(timers.pending(), 0, 'a pending withdraw would have fired into the middle of a stream');
+  assert.equal(calls.publish, 1, 'a publication that never stopped was published again');
+});
+
+test('a reading that predates the app\'s own withdraw is not somebody else\'s publication', async () => {
+  // The same stale announcement, one attach later. The device goes on reporting the publication it
+  // announced when the stream started, so a camera this app published, withdrew, and came back to
+  // would be read as a NAS's — and a foreign publication is never published, never withdrawn, and
+  // never serves anything here. Only a reading taken since this app's own withdraw can say that.
+  const time = clock();
+  const calls = { publish: 0, withdraw: 0 };
+  let serving = false;
+  let reported: boolean | undefined = false;
+  let reportedAt = time.now();
+  const publication = new RtspPublication({
+    rtsp: {
+      publish: async () => {
+        calls.publish += 1;
+        serving = true;
+        reported = true;
+        reportedAt = time.now();
+      },
+      // The stream stops; the device simply never mentions it again.
+      withdraw: async () => {
+        calls.withdraw += 1;
+        serving = false;
+      },
+    },
+    reportedUrl: async () => DEVICE_URL,
+    isPublished: () => reported,
+    publishedReadingAt: () => reportedAt,
+    now: time.now,
+    wait: async () => {},
+    probe: async () => (serving ? 200 : 404),
+  });
+
+  assert.equal(await publication.url(), DEVICE_URL);
+  time.advance(60_000);
+  await publication.release();
+  assert.equal(calls.withdraw, 1);
+
+  // The tile is opened again, and the reading on hand is two minutes old and about the last stream.
+  time.advance(60_000);
+  assert.equal(await publication.url(), DEVICE_URL);
+  assert.equal(publication.isForeign, false, 'the app read its own withdrawn publication as a NAS\'s');
+  assert.equal(calls.publish, 2, 'the camera was not published again, so nothing was serving');
 });

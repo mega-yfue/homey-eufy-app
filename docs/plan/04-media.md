@@ -226,6 +226,23 @@ Two rules, both in `lib/rtsp-video.ts` and `lib/camera-device.ts`:
   record at connect and from realtime after that; with P2P down it simply stops moving. A reading
   older than two minutes reads as `undefined` — nothing to go on — which publishes and OWNS, rather
   than deferring to a value that may be this app's own leftover.
+- **A reading is dated, and one older than the write it is being read against says nothing.** The
+  publish switch is ANNOUNCED when the station starts the stream and then nothing moves it, so the
+  value on hand when the tile closes is the stream's own birth announcement — a minute old and about
+  the publication now being withdrawn. Read undated it reported every single withdrawal as refused
+  (observed the day a HomeBase 3 firmware update turned RTSP on: `withdraw sent, but the device still
+  reports its publication ON`, on every camera, every time), and a withdrawal reported as refused
+  leaves the publication held open. So a withdrawal is confirmed against the STREAM — a `DESCRIBE` on
+  the address just served, which answers the present tense for one LAN round-trip and asks the camera
+  nothing — and the reported switch is believed only where it was read after the write it is being
+  asked about. Same rule on the next attach: a reading older than this app's own last withdraw cannot
+  make that publication somebody else's.
+- **A withdrawal that really was refused is re-sent on a timer.** "The next attach withdraws it again"
+  cannot be the whole answer, because the publication went idle BECAUSE the last viewer closed the
+  tile: the traffic the retry was riding on is the traffic that stopped. Three spaced tries (1 min,
+  5 min, 20 min) cover a device that was busy, waking or mid-reboot without becoming a sweeper poking a
+  battery camera every twenty seconds; after them the switch stays OWNED but unattended, so the next
+  attach and the next restart still withdraw it.
 
 A publication that really was somebody else's (a NAS, the vendor app) is still never touched.
 

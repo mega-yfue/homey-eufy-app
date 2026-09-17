@@ -825,6 +825,16 @@ export class EufyCameraDevice extends EufyDeviceBase {
         if (!reading || typeof reading.value !== 'boolean') return undefined;
         return Date.now() - reading.ts > PUBLISH_READING_STALE_MS ? undefined : reading.value;
       },
+      // WHEN that reading was taken, which is what tells a publication that did not go off from one
+      // that has simply not been re-reported. On a HomeBase the switch is announced when the station
+      // STARTS the stream and then nothing moves it, so the reading on hand a minute later — when the
+      // tile has closed and the publication is being withdrawn — is the stream's own birth
+      // announcement. Dated, it is the stale evidence it is; undated, it read as a switch that
+      // refused to go off, every single time. See `stillPublishing` in lib/rtsp-video.ts.
+      publishedReadingAt: () => {
+        const reading = this.dev?.getProperties()['rtspStream'];
+        return typeof reading?.ts === 'number' ? reading.ts : undefined;
+      },
       // Ownership has to outlive this process: the app is restarted routinely, and a switch turned on
       // just before that would otherwise be read as foreign next time and never withdrawn.
       onOwnership: (owned) => {
