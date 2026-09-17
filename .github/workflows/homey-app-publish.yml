@@ -7,6 +7,18 @@
 # `../eufy-sdk/package.json`. The SDK is cloned in below, which is what makes the bundle complete:
 # `install-links=true` copies it into `node_modules`, and Homey bundles an app's production
 # dependencies rather than resolving them on the Homey itself.
+#
+# This does NOT use athombv/github-action-homey-app-publish. That action is a *Docker container*
+# action, and both halves of that break a `file:` dependency:
+#   - GitHub mounts only $GITHUB_WORKSPACE into the container, so the sibling `../eufy-sdk` this app
+#     depends on is not there at all — inside the container the path resolves to /github/eufy-sdk;
+#   - its entrypoint runs `npm ci` before publishing, which deletes the node_modules the steps below
+#     built and re-resolves from the lockfile. So every bit of SDK setup is thrown away moments
+#     before the publish, and the install fails on the missing sibling.
+# Even had the mount existed, the container has no Node 24 and cannot run the SDK's build, so it
+# would pack an `@mega-yfue/eufy-sdk` with no `dist/` — the SDK ships `files: ["dist"]` — and publish
+# an app whose one runtime dependency is empty. The CLI is therefore invoked directly below, against
+# the tree these steps built and verified, with the same two variables the action passes it.
 name: Publish Homey App
 
 on:
@@ -18,6 +30,15 @@ on:
         required: true
         default: beta-0.2.0
 
+# Nothing here reads or writes the repository through the token; the release goes to Athom.
+permissions:
+  contents: read
+
+# Two publishes racing each other would fight over the same App Store version.
+concurrency:
+  group: homey-app-publish
+  cancel-in-progress: false
+
 jobs:
   main:
     name: Publish Homey App
@@ -25,14 +46,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # The SDK declares `engines: node >=24.5.0` and is built from source below, so the version that
+      # publishes has to be the one the app documents (.nvmrc, AGENTS.md) rather than a pinned 22.
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version-file: .nvmrc
 
-      # A plain clone rather than actions/checkout, for two reasons that both pin it here:
-      # `file:../eufy-sdk` is one level ABOVE the workspace and checkout's `path` may not escape it;
-      # and the publish action takes no working-directory, so the app cannot be moved into a
-      # subdirectory the way ci.yml does it. No token: the SDK repository is public.
+      # A plain clone rather than actions/checkout, because `file:../eufy-sdk` is one level ABOVE the
+      # workspace and checkout's `path` may not escape it. No token: the SDK repository is public.
       - name: Clone the SDK beside the app
         run: git clone --depth 1 --branch '${{ inputs.sdk_ref }}' https://github.com/mega-yfue/eufy-sdk.git ../eufy-sdk
 
@@ -43,6 +64,29 @@ jobs:
       - name: Install
         run: npm install --no-audit --no-fund
 
+      # The publish below ships whatever is in node_modules, so prove the SDK actually landed there
+      # before anything is uploaded. A symlink means install-links=true did not take effect and the
+      # bundle would carry a dangling link; a missing dist/ means the pack happened before the build.
+      # Both produce an app that installs cleanly and then fails to start on a real Homey.
+      - name: SDK is built into the app tree
+        run: |
+          sdk=node_modules/@mega-yfue/eufy-sdk
+          if [ -L "$sdk" ]; then
+            echo "::error::$sdk is a symlink — install-links=true did not take effect"
+            exit 1
+          fi
+          if [ ! -f "$sdk/dist/index.js" ]; then
+            echo "::error::$sdk has no dist/ — the SDK was packed before it was built"
+            exit 1
+          fi
+          bundled=$(node -p "require('./$sdk/package.json').version")
+          source=$(node -p "require('../eufy-sdk/package.json').version")
+          if [ "$bundled" != "$source" ]; then
+            echo "::error::bundled SDK $bundled does not match the ${{ inputs.sdk_ref }} checkout $source"
+            exit 1
+          fi
+          echo "Bundling @mega-yfue/eufy-sdk $bundled from ${{ inputs.sdk_ref }}." >> $GITHUB_STEP_SUMMARY
+
       # The exact check the Homey CLI runs before copying an app's production dependencies. It is here
       # rather than only in ci.yml because this is the run whose output reaches real Homeys: a tree
       # that fails this publishes an app that cannot start.
@@ -52,10 +96,17 @@ jobs:
       - name: Verify before publishing
         run: npm run verify
 
-      - uses: athombv/github-action-homey-app-publish@master
-        id: publish
-        with:
-          personal_access_token: ${{ secrets.HOMEY_PAT }}
+      # The app's own pinned CLI, against the node_modules the steps above built — the same binary
+      # ci.yml validates with. HOMEY_HEADLESS skips the interactive version/changelog prompts, which
+      # the separate Update Homey App Version workflow has already answered in .homeychangelog.json.
+      - name: Publish
+        env:
+          HOMEY_HEADLESS: '1'
+          HOMEY_PAT: ${{ secrets.HOMEY_PAT }}
+        run: ./node_modules/.bin/homey app publish
 
       - name: URL
-        run: echo "Manage your app at ${{ steps.publish.outputs.url }}." >> $GITHUB_STEP_SUMMARY
+        run: |
+          id=$(node -p "require('./app.json').id")
+          version=$(node -p "require('./app.json').version")
+          echo "Published $id v$version — manage it at https://tools.developer.homey.app/apps/app/$id." >> $GITHUB_STEP_SUMMARY
