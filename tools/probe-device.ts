@@ -17,6 +17,7 @@
 import { createInterface } from 'node:readline/promises';
 import { EufyMega, unreflectedMembers, type DeviceManifest } from '@mega-yfue/eufy-sdk';
 import {
+  STANDARD,
   capabilitiesFor,
   isTileHidden,
   isWithheld,
@@ -40,6 +41,10 @@ function flags(b: Binding | undefined): string {
   else if (b.command) f.push('command');
   else if (b.setter) f.push('write-only');
   else if (b.writable) f.push('writable');
+  // A capability this app drives with VERBS, on a unit that installed none of them, is read-only and
+  // looks identical to one that was never meant to be written — which is what a robot whose Clean
+  // button does nothing looks like from here. Say which it is: this line is the answer to that.
+  else if (STANDARD[`${b.capability}.${b.property}`]?.command) f.push('read (no verbs installed)');
   else f.push('read');
   if (b.derive) f.push(`→${b.derive.id}`);
   return f.join(' ');

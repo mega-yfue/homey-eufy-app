@@ -79,16 +79,20 @@ function read(device: Robot, id: string): unknown {
 }
 
 /**
- * Whether this robot's state can be commanded, not merely displayed.
+ * Why this robot cannot be commanded, or `null` when it can.
  *
- * The binding's `writable` is the same fact that decides whether a capability listener was registered
- * at all — the SDK gates the clean verbs on evidence, so a robot that never proved it has them has a
- * state readout and no controls. Asked here so the widget can grey the buttons out, rather than
- * offering three buttons that answer with an error.
+ * Two different robots both end up with three grey buttons, and a person cannot tell them apart from
+ * the dashboard: one never reported a cleaning state at all, the other reports one but installed none
+ * of the clean verbs. The binding's `writable` is what separates them — it is the same fact that
+ * decides whether a capability listener was registered, so what the widget greys out is exactly what
+ * a press could not have reached. Both answers travel to the page, which says which it is.
  */
-function controllable(device: Robot): boolean {
-  if (!device.hasCapability?.(STATE)) return false;
-  return device.bindings ? Boolean(device.bindings.get(STATE)?.writable) : true;
+function blocked(device: Robot): 'no-state' | 'no-verbs' | null {
+  if (!device.hasCapability?.(STATE)) return 'no-state';
+  // No bindings at all means the device has not finished coming up; its verbs are not missing, they
+  // are not known yet, and the poll a few seconds later is what answers.
+  if (!device.bindings) return null;
+  return device.bindings.get(STATE)?.writable ? null : 'no-verbs';
 }
 
 export default {
@@ -98,6 +102,7 @@ export default {
     activity: string | null;
     battery: number | null;
     controllable: boolean;
+    blocked: 'no-state' | 'no-verbs' | null;
   } | null> {
     const device = robot(homey, query?.sn);
     if (!device) {
@@ -109,9 +114,10 @@ export default {
     const activity = read(device, ACTIVITY);
     const battery = read(device, BATTERY);
     // The two states a person sees as "the widget does nothing", each with the reason it happened.
-    if (!device.hasCapability?.(STATE)) {
+    const why = blocked(device);
+    if (why === 'no-state') {
       report(homey, `[widget:vacuum] ${device.getName?.() ?? ''} has no ${STATE}; it reported no activity`);
-    } else if (!controllable(device)) {
+    } else if (why === 'no-verbs') {
       report(homey, `[widget:vacuum] ${device.getName?.() ?? ''} reported no clean commands; readout only`);
     }
     return {
@@ -119,7 +125,8 @@ export default {
       state: typeof state === 'string' ? state : null,
       activity: typeof activity === 'string' ? activity : null,
       battery: typeof battery === 'number' ? Math.round(battery) : null,
-      controllable: controllable(device),
+      controllable: why === null,
+      blocked: why,
     };
   },
 
@@ -130,7 +137,7 @@ export default {
 
     // Through the capability listener, not setCapabilityValue: the listener is what actually commands
     // the robot. Setting the value directly would move the tile and leave the robot where it was.
-    if (!controllable(device) || !device.triggerCapabilityListener) {
+    if (blocked(device) !== null || !device.triggerCapabilityListener) {
       throw new Error('This robot has not reported the clean commands, so Homey can only show its state.');
     }
     // One line per press, unfiltered: a press is a person asking, and "did the app even hear it" is

@@ -85,7 +85,9 @@ test('a robot whose verbs the SDK did not install is a readout, not a control', 
   // an error are worse than three greyed-out ones.
   const fake = device({ writable: false });
   const { homey: h, sn } = homey(fake);
-  assert.equal((await api.getState({ homey: h, query: { sn } }))?.controllable, false);
+  const state = await api.getState({ homey: h, query: { sn } });
+  assert.equal(state?.controllable, false);
+  assert.equal(state?.blocked, 'no-verbs');
   await assert.rejects(api.setState({ homey: h, body: { sn, state: 'cleaning' } }), /has not reported the clean commands/);
   assert.deepEqual(fake.written, []);
 });
@@ -138,4 +140,29 @@ test('a serial nobody is paired to is named in the log', async () => {
   const { homey: h, logged } = homey(device());
   await api.getState({ homey: h, query: { sn: 'T0000P1111111111' } });
   assert.match(logged.join('\n'), /no paired robot for T0000P1111111111/);
+});
+
+test('a robot that reported no cleaning state is told apart from one that cannot be commanded', async () => {
+  // Both are three grey buttons on a dashboard, and they are not the same problem: one robot never
+  // said what it was doing, the other says it and installed no verb to change it.
+  const { homey: h, sn } = homey(device({ capabilities: { measure_battery: 80 } }));
+  const state = await api.getState({ homey: h, query: { sn } });
+  assert.equal(state?.blocked, 'no-state');
+  assert.equal(state?.state, null);
+});
+
+test('a device still coming up is not reported as one that cannot be commanded', async () => {
+  // `bindings` is emptied in onInit and filled by the reconcile that follows, so an empty map is "not
+  // known yet", not "not writable" — the next poll is what answers.
+  const fake = device();
+  const { homey: h, sn } = homey(fake);
+  const bare = {
+    getName: () => fake.name,
+    hasCapability: (id: string) => id in fake.capabilities,
+    getCapabilityValue: (id: string) => fake.capabilities[id],
+  };
+  const homeyWithoutBindings = { app: { registry: { get: () => bare }, log: () => {} } };
+  const state = await api.getState({ homey: homeyWithoutBindings, query: { sn } });
+  assert.equal(state?.blocked, null);
+  assert.equal(state?.controllable, true);
 });

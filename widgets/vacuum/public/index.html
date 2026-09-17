@@ -61,8 +61,12 @@
     idle: 'stopped'
   };
 
-  /** Why the buttons are dead, when they are. A widget that does nothing has to say so itself. */
-  var NO_CONTROLS = 'This robot has not reported the clean commands, so Homey can only show its state.';
+  // Why the buttons are dead, when they are. A widget that does nothing has to say so itself — and
+  // the two reasons need different answers from the person reading it, so they are worded apart.
+  var BLOCKED = {
+    'no-state': 'This robot has not told Homey what it is doing, so there is nothing to command.',
+    'no-verbs': 'This robot has not reported the clean commands, so Homey can only show its state.'
+  };
   var UNPAIRED = 'That robot vacuum is not paired any more.';
 
   function onHomeyReady(Homey) {
@@ -104,7 +108,7 @@
         b.disabled = !state.controllable;
       });
       // Three buttons that refuse to move is the one state a dashboard cannot explain by itself.
-      if (!state.controllable) explain(NO_CONTROLS);
+      if (state.blocked) explain(BLOCKED[state.blocked] || '');
       else if (explained) {
         note.textContent = '';
         explained = false;
