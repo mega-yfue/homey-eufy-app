@@ -368,8 +368,16 @@ Two things this does NOT do, against what was expected of it:
 
 - **It does not remove `jpeg-js` from the bundle.** It leaves the app's `dependencies` (the encode was
   the only use; `decode` is test-only), but the SDK depends on `jpeg-js` for its **decoder** —
-  `transport/http/decodeImageV2.ts`, where throwing on an under-filled frame is load-bearing. The
-  package still ships. Whether that decoder has the same per-call allocation shape is unexamined.
+  `transport/http/decodeImageV2.ts`. The package still ships.
+
+  > **Answered, 2026-09-17, and it was the same allocation shape.** That decoder used to ask
+  > `jpeg-js` "does the scan fill this frame?" about thirty times per thumbnail and then re-encode the
+  > result, and it cost **+45 MB of RSS per thumbnail, permanently** (glibc keeps the arenas — see
+  > [malloc-arenas.md](./malloc-arenas.md)), which is what killed this app with *Memory Warning Limit
+  > Reached* after a detection push. The SDK now reads the geometry out of the thumbnail's
+  > entropy-coded scan instead (`transport/http/jpeg-scan.ts`), decodes one frame as a probe, and
+  > re-encodes nothing: **+0.4 MB and ~6 ms per thumbnail**. The encoder, not the decoder, was the
+  > expensive half — `jpeg-js`'s `encode` alone costs ~40 MB of RSS on first use.
 - **It does not make a snapshot fit on a Homey Pro at today's idle.** 125 + 50 is still past the forced
   stop. It moves the gate from "needs 90 MB free" to "needs 50" — an app idling under ~110 rather than
   under ~70 — and `SNAPSHOT_COST_MB` moved 115 → 75 to match. The baseline is the blocker.
@@ -439,9 +447,17 @@ with no per-app limit, rather than a landmine everywhere.
 ### What a Homey Pro actually gets
 
 The **Event image**: the retained push thumbnail, which needs no decoder, no live stream and no P2P
-pull. It costs ~48 MB for its first reconstruction and nothing after
-(`transport/http/decodeImageV2.ts`, and the search-cost fix that made it ~48 rather than ~158). That
-is the snapshot story on this hardware, and it works today.
+pull.
+
+This paragraph used to say it cost "~48 MB for its first reconstruction and nothing after". The second
+half was wrong, and it is the reason the app was killed in the field: each v2 thumbnail ran its own
+geometry search, so the ~45 MB was charged **again on every detection push that carried one**, and
+none of it came back. Measured back to back on the SDK's fixtures: +45.5 MB, then +39.5 MB. Fixed in
+the SDK (`transport/http/jpeg-scan.ts`) on 2026-09-17 by taking the geometry from the entropy-coded
+scan rather than from ~30 candidate frame decodes, and by splicing a corrected header onto the
+camera's own scan rather than re-encoding the picture: **+0.4 MB and ~6 ms per thumbnail**, with a
+~13 MB one-off on the first one in a process for JIT warm-up. That is the snapshot story on this
+hardware, and it now costs what the paragraph always claimed.
 
 ### The one idea left — and the probe that got it wrong twice (2026-09-09)
 
