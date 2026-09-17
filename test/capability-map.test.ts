@@ -265,6 +265,7 @@ test('a setting is withheld from the tile, at both the read and the write-only p
       'ptz.panAngle',
       'ptz.rotationSpeed',
       'ptz.tiltAngle',
+      'rtsp.rtspStream',
       'rtsp.rtspUrl',
       'smart_light.lightEffectId',
       'vacuum_clean.hardwareVersion',

@@ -265,6 +265,16 @@ camera's credentials, and `WITHHELD` states it must never become a visible capab
 sensor would put a secret on screen and a permanent time-series of it into Insights. A settings label
 is the exception, so it stays a setting, on the two tiles whose devices can have one.
 
+The **RTSP publish switch is not offered at all** — no button, no Flow card, `WITHHELD` beside the
+address. It is not a setting on these cameras, it is the machinery above: this app turns it on when a
+tile opens and withdraws it a minute after the last viewer leaves, so a second hand on the same switch
+publishes a camera nothing is watching (the idle sweeper then withdraws it under the person who
+pressed it) or kills a stream the app believes it is serving. It could not show the truth either: the
+switch is announced when the station STARTS a stream and nothing moves the reading after, so the
+button sat lit for cameras the eufy app itself showed as off — reported from the field, and the same
+stale announcement the withdrawal rules above are about. Live video is the control; publication is a
+consequence of somebody watching.
+
 There is no app-level settings page. It was information-only, and Homey Cloud has none — so the
 identifiers moved onto the devices themselves, where they are per-device anyway.
 

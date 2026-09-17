@@ -743,6 +743,20 @@ export const WITHHELD: ReadonlySet<string> = new Set([
   // installed. Withheld so it never binds or becomes a sensor; `locked` is installed from the verbs and
   // driven by the `lockState` event instead. See `capabilitiesFor` and lib/lock.ts.
   'lock.locked',
+  // The RTSP publish switch. It is not a setting on this app's cameras, it is the app's own
+  // machinery: `lib/rtsp-video.ts` turns it on when somebody opens a tile and withdraws it a minute
+  // after the last viewer leaves, because a publication left on encodes continuously — a flat cell on
+  // a battery model, and a station's one serving slot held against every other camera. A button
+  // beside that is two hands on the same switch: turning it ON publishes a camera nothing is
+  // watching, which the idle sweeper then withdraws under the person who pressed it; turning it OFF
+  // kills a stream the app believes it is serving.
+  //
+  // It could not show the truth either. The switch is announced when the station STARTS a stream and
+  // nothing moves the reading after, so the capability sat lit long after the publication was
+  // withdrawn — reported from the field as a button reading ON for a camera the eufy app itself
+  // showed as off. The address the app publishes on is still visible, as the `rtspUrl` device
+  // SETTING, which is what somebody pointing a NAS at this camera actually needs.
+  'rtsp.rtspStream',
   // The device-reported RTSP URL — a read the SDK surfaces as `rtsp.rtspUrl` so a host can adopt the
   // live stream. It embeds the camera's current credentials, so rendering it as a tile sensor would put
   // a secret on screen and into Insights. The app reads it programmatically (lib/camera-device.ts) to
@@ -794,9 +808,9 @@ export function isWithheld(capability: string, property: string): boolean {
  *
  * So they are hidden from the TILE — the generator renders them `uiComponent: null` — but the
  * capability stays on the device, setable and readable, which is what keeps them controllable from
- * FLOW. Five on-device controls earn a button and are deliberately NOT here (status LED, the
- * floodlight, the RTSP publish switch, vacuum BoostIQ and vacuum power); every other custom toggle is
- * either here or, where it cannot be gated at all, {@link WITHHELD} — see `camera.privacy`.
+ * FLOW. Four on-device controls earn a button and are deliberately NOT here (status LED, the
+ * floodlight, vacuum BoostIQ and vacuum power); every other custom toggle is either here or, where
+ * it cannot be gated at all, {@link WITHHELD} — see `camera.privacy` and `rtsp.rtspStream`.
  *
  * The difference from {@link WITHHELD}: a withheld property leaves the device entirely (no control,
  * no Flow card); a tile-hidden one keeps its capability and its Flow cards, and only loses the button.

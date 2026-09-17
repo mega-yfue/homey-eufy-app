@@ -471,6 +471,13 @@ test('a withheld boolean gets no toggle card, and a standard one is left to Home
   assert.ok(!ids.has('eufy_light_spotlightenabled'));
   // Privacy is a write-only burst with no per-device support signal — withheld like the sibling plugin.
   assert.ok(!ids.has('eufy_camera_privacy'), 'privacy has no toggle card');
+  // The RTSP publish switch is this app's own machinery, not a control: lib/rtsp-video.ts publishes a
+  // camera when somebody opens its tile and withdraws it a minute after the last viewer leaves. A
+  // second hand on that switch turns a camera on for nobody (the sweeper then withdraws it under the
+  // person who pressed it) or kills a stream the app believes it is serving — and the reading it
+  // would show is the station's start-of-stream announcement, which stays lit long after the
+  // publication is gone.
+  assert.ok(!ids.has('eufy_rtsp_rtspstream'), 'the RTSP publish switch is not a user control');
   // `camera.enabled` maps to Homey's `onoff`, which brings its own richer cards.
   assert.ok(!ids.has('eufy_camera_enabled'));
 });
