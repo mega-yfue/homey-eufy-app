@@ -6,6 +6,9 @@
   .battery { white-space: nowrap; }
   .status { font-size: 17px; }
   .acts { display: flex; gap: 6px; flex: 1; }
+  /* `hidden` is a UA rule, and ANY author `display` beats it — without this the buttons show before a
+     robot has been picked, and nothing is wired to them yet, so they are three dead buttons. */
+  .acts[hidden] { display: none; }
   button {
     flex: 1; border: 0; border-radius: 8px; font-size: 13px; cursor: pointer;
     background: rgba(127,127,127,.18); color: inherit;
@@ -58,6 +61,10 @@
     idle: 'stopped'
   };
 
+  /** Why the buttons are dead, when they are. A widget that does nothing has to say so itself. */
+  var NO_CONTROLS = 'This robot has not reported the clean commands, so Homey can only show its state.';
+  var UNPAIRED = 'That robot vacuum is not paired any more.';
+
   function onHomeyReady(Homey) {
     var settings = Homey.getSettings();
     var sn = settings.vacuum && settings.vacuum.id;
@@ -70,25 +77,38 @@
     if (!sn) return Homey.ready();
     acts.hidden = false;
 
+    // Whether the note currently holds an explanation this function put there, so a press's error
+    // message is not wiped by the next poll and an explanation that stopped being true is.
+    var explained = false;
+    function explain(text) {
+      note.textContent = text;
+      explained = true;
+    }
+
     function paint(state) {
       // Null is the answer for a serial nobody is paired to any more — a widget outlives the robot it
       // points at, and leaving the last reading on screen would show a robot cleaning that is gone.
       if (!state) {
         status.textContent = '';
         battery.textContent = '';
-        note.textContent = 'That robot vacuum is not paired any more.';
+        explain(UNPAIRED);
         buttons.forEach(function (b) { b.disabled = true; });
         return;
       }
       document.getElementById('name').textContent = state.name || '';
       battery.textContent = state.battery === null ? '' : state.battery + '%';
-      status.textContent =
-        ACTIVITY[state.activity] || STATE[state.state] || (state.controllable ? 'Waiting for the robot…' : '');
+      status.textContent = ACTIVITY[state.activity] || STATE[state.state] || 'Waiting for the robot…';
       var pressed = PRESSED[state.activity] || state.state;
       buttons.forEach(function (b) {
         b.setAttribute('aria-pressed', String(b.dataset.state === pressed));
         b.disabled = !state.controllable;
       });
+      // Three buttons that refuse to move is the one state a dashboard cannot explain by itself.
+      if (!state.controllable) explain(NO_CONTROLS);
+      else if (explained) {
+        note.textContent = '';
+        explained = false;
+      }
     }
 
     function refresh() {
@@ -100,6 +120,7 @@
     buttons.forEach(function (button) {
       button.addEventListener('click', function () {
         note.textContent = '';
+        explained = false;
         buttons.forEach(function (b) { b.disabled = true; });
         Homey.haptics && Homey.haptics('selection');
         Homey.api('POST', '/', { sn: sn, state: button.dataset.state })

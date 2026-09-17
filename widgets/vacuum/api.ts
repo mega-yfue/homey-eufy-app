@@ -14,6 +14,7 @@
  */
 
 import type { EufyApp } from '../../app.js';
+import { RepeatFilter } from '../../lib/log-repeat.js';
 
 interface Robot {
   getName?(): string;
@@ -42,9 +43,28 @@ const BATTERY = 'measure_battery';
  */
 const STATES = ['cleaning', 'stopped', 'docked'];
 
+/**
+ * Why a widget is showing nothing, in the app log.
+ *
+ * A dashboard polls forever, so a widget pointed at a robot that cannot answer would say the same
+ * thing four times a minute for as long as it is on screen. Held to one line per five minutes by the
+ * same filter the SDK's own repeating channels go through — the first occurrence is what a reader
+ * needs, and the count rides out on the next one.
+ */
+const diagnosis = new RepeatFilter();
+
+function app(homey: Handler['homey']): EufyApp {
+  return homey.app as EufyApp;
+}
+
+function report(homey: Handler['homey'], message: string): void {
+  const line = diagnosis.admit(message);
+  if (line) app(homey).log(line);
+}
+
 function robot(homey: Handler['homey'], sn: string | undefined): Robot | undefined {
   if (!sn) return undefined;
-  return (homey.app as EufyApp).registry.get(sn) as Robot | undefined;
+  return app(homey).registry.get(sn) as Robot | undefined;
 }
 
 /**
@@ -80,11 +100,20 @@ export default {
     controllable: boolean;
   } | null> {
     const device = robot(homey, query?.sn);
-    if (!device) return null;
+    if (!device) {
+      if (query?.sn) report(homey, `[widget:vacuum] no paired robot for ${query.sn}`);
+      return null;
+    }
 
     const state = read(device, STATE);
     const activity = read(device, ACTIVITY);
     const battery = read(device, BATTERY);
+    // The two states a person sees as "the widget does nothing", each with the reason it happened.
+    if (!device.hasCapability?.(STATE)) {
+      report(homey, `[widget:vacuum] ${device.getName?.() ?? ''} has no ${STATE}; it reported no activity`);
+    } else if (!controllable(device)) {
+      report(homey, `[widget:vacuum] ${device.getName?.() ?? ''} reported no clean commands; readout only`);
+    }
     return {
       name: device.getName?.() ?? String(query?.sn),
       state: typeof state === 'string' ? state : null,
@@ -102,8 +131,11 @@ export default {
     // Through the capability listener, not setCapabilityValue: the listener is what actually commands
     // the robot. Setting the value directly would move the tile and leave the robot where it was.
     if (!controllable(device) || !device.triggerCapabilityListener) {
-      throw new Error('This robot cannot be started or stopped from Homey.');
+      throw new Error('This robot has not reported the clean commands, so Homey can only show its state.');
     }
+    // One line per press, unfiltered: a press is a person asking, and "did the app even hear it" is
+    // the first question when a button appears to do nothing.
+    app(homey).log(`[widget:vacuum] ${device.getName?.() ?? ''} → ${body.state}`);
     await device.triggerCapabilityListener(STATE, body.state);
     return { ok: true };
   },

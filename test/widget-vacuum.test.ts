@@ -21,8 +21,9 @@ function device(over: Partial<Fake> = {}): Fake {
   return fake;
 }
 
-/** The two arguments a widget handler is called with, around one device. */
+/** The two arguments a widget handler is called with, around one device — and the app log. */
 function homey(fake: Fake | undefined, sn = 'T0000P0000000000') {
+  const logged: string[] = [];
   const bound = fake && {
     getName: () => fake.name,
     hasCapability: (id: string) => id in fake.capabilities,
@@ -32,7 +33,16 @@ function homey(fake: Fake | undefined, sn = 'T0000P0000000000') {
       fake.written.push([id, value]);
     },
   };
-  return { homey: { app: { registry: { get: (asked: string) => (asked === sn ? bound : undefined) } } }, sn };
+  return {
+    homey: {
+      app: {
+        registry: { get: (asked: string) => (asked === sn ? bound : undefined) },
+        log: (...args: unknown[]) => logged.push(args.join(' ')),
+      },
+    },
+    sn,
+    logged,
+  };
 }
 
 test('a serial nobody is paired to answers nothing, not an error', () => {
@@ -76,7 +86,7 @@ test('a robot whose verbs the SDK did not install is a readout, not a control', 
   const fake = device({ writable: false });
   const { homey: h, sn } = homey(fake);
   assert.equal((await api.getState({ homey: h, query: { sn } }))?.controllable, false);
-  await assert.rejects(api.setState({ homey: h, body: { sn, state: 'cleaning' } }), /cannot be started/);
+  await assert.rejects(api.setState({ homey: h, body: { sn, state: 'cleaning' } }), /has not reported the clean commands/);
   assert.deepEqual(fake.written, []);
 });
 
@@ -96,4 +106,36 @@ test('only the three states the widget offers are accepted', async () => {
     await assert.rejects(api.setState({ homey: h, body: { sn, state } }), /Unknown state/);
   }
   assert.deepEqual(fake.written, []);
+});
+
+test('a widget that can show nothing says why in the app log', async () => {
+  // The state a dashboard cannot explain by itself: the buttons are there and refuse to move.
+  // Its own name, because the filter below holds a line it has already seen — including one an
+  // earlier test in this file logged.
+  const { homey: h, sn, logged } = homey(device({ name: 'Mute robot', writable: false }));
+  await api.getState({ homey: h, query: { sn } });
+  assert.match(logged.join('\n'), /Mute robot reported no clean commands/);
+});
+
+test('a dashboard polling forever does not fill the log with the same line', async () => {
+  // Four times a minute for as long as the widget is on screen is what this would otherwise cost.
+  const { homey: h, sn, logged } = homey(device({ name: 'Held robot', writable: false }));
+  await api.getState({ homey: h, query: { sn } });
+  await api.getState({ homey: h, query: { sn } });
+  await api.getState({ homey: h, query: { sn } });
+  assert.equal(logged.length, 1);
+});
+
+test('a press is logged as it happens', async () => {
+  // Unfiltered, unlike the polls: "did the app even hear the button" is the first question asked of a
+  // widget that appears to do nothing.
+  const { homey: h, sn, logged } = homey(device());
+  await api.setState({ homey: h, body: { sn, state: 'cleaning' } });
+  assert.deepEqual(logged, ['[widget:vacuum] Robot → cleaning']);
+});
+
+test('a serial nobody is paired to is named in the log', async () => {
+  const { homey: h, logged } = homey(device());
+  await api.getState({ homey: h, query: { sn: 'T0000P1111111111' } });
+  assert.match(logged.join('\n'), /no paired robot for T0000P1111111111/);
 });
