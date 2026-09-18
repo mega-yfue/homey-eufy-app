@@ -44,6 +44,7 @@ import {
   type ValueCard,
 } from './flow.js';
 import { lockedFromEvent } from './lock.js';
+import { writeUnprefixed, type Logger } from './log.js';
 import { runGuarded } from './op-guard.js';
 import { sceneChoices, type SceneChoice } from './scenes.js';
 import { SingleFlight } from './single-flight.js';
@@ -148,23 +149,29 @@ export class EufyDeviceBase extends Homey.Device {
   }
 
   /**
-   * Put this device's NAME on every line it logs.
+   * Log as this device's NAME, and as nothing else.
    *
-   * Homey prefixes a device's log with `[Device:<uuid>]`, and that uuid is not settable — `SimpleClass`
-   * exposes `log` and `error` and nothing that composes the prefix. So a line reading "adding
-   * capability volume_mute" identifies the device only by a uuid nobody can match to a camera. The
-   * name cannot replace the uuid; it can sit beside it, which is the difference between a log someone
-   * can read and one they cannot.
+   * `SimpleClass` prefixes a device's lines with the chain that owns it — `[ManagerDrivers]
+   * [Driver:camera] [Device:<uuid>]` — and nothing in the SDK composes that prefix, so it cannot be
+   * shortened. What it can be is unused: these write through the APP's logger, which sits at the top
+   * of that chain with nothing in front of it. Same timestamp, same level, same destination, and in
+   * front of the line the one thing a reader can act on — "adding capability volume_mute" identified
+   * by the camera it happened to, not by a uuid nobody can match to anything. See lib/log.ts.
    *
    * `getName()` is guarded because a logger that throws turns an error being reported into an error
    * being raised, and several of these run inside catch blocks.
    */
   override log(...args: unknown[]): void {
-    super.log(...this.labelled(args));
+    writeUnprefixed('log', this.homey.app, this.prefixed, this.labelled(args));
   }
 
   override error(...args: unknown[]): void {
-    super.error(...this.labelled(args));
+    writeUnprefixed('error', this.homey.app, this.prefixed, this.labelled(args));
+  }
+
+  /** `SimpleClass`'s own logger, chain and all — what a line falls back to before the app is there. */
+  private get prefixed(): Logger {
+    return { log: (...args) => super.log(...args), error: (...args) => super.error(...args) };
   }
 
   /** `args` with the device's name in front, or unchanged when there is no name to be had. */

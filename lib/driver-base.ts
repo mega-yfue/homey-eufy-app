@@ -38,6 +38,7 @@ import {
   type OfferedAction,
 } from './flow.js';
 import { capabilitiesFor } from './capability-map.js';
+import { writeUnprefixed, type Logger } from './log.js';
 import { fetchRegions, normaliseCountry } from './region.js';
 import { stageModelIcon } from './model-icon.js';
 import { withTimeout } from './with-timeout.js';
@@ -109,6 +110,36 @@ export class EufyDriverBase extends Homey.Driver {
   /** The app, typed — `this.homey.app` is `unknown` to the Homey types. */
   protected get eufyApp(): EufyApp {
     return this.homey.app as unknown as EufyApp;
+  }
+
+  /**
+   * Log as this driver's TILE, and as nothing else.
+   *
+   * `SimpleClass` prefixes a driver's lines with `[ManagerDrivers] [Driver:<tile>]`, which names the
+   * manager that happens to own every driver in every app before it names the one thing that differs
+   * between two of these lines. The tile alone says as much, in a fifth of the width — and it is the
+   * name the reader already knows, because it is the one on the pairing card. See lib/log.ts.
+   */
+  override log(...args: unknown[]): void {
+    writeUnprefixed('log', this.homey.app, this.prefixed, this.labelled(args));
+  }
+
+  override error(...args: unknown[]): void {
+    writeUnprefixed('error', this.homey.app, this.prefixed, this.labelled(args));
+  }
+
+  /** `SimpleClass`'s own logger, chain and all — what a line falls back to before the app is there. */
+  private get prefixed(): Logger {
+    return { log: (...args) => super.log(...args), error: (...args) => super.error(...args) };
+  }
+
+  /** `args` with the driver's tile in front, or unchanged when there is no id to be had. */
+  private labelled(args: unknown[]): unknown[] {
+    try {
+      return this.id ? [`[${this.id}]`, ...args] : args;
+    } catch {
+      return args;
+    }
   }
 
   /**
