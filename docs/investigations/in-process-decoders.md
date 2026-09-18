@@ -229,11 +229,15 @@ Two things remain, and neither is about which decoder to use:
    snapshot on the hardware most users have. It needs a packet capture, not more code.
 3. **What each camera actually reports**, which the probe answers per unit rather than per fleet.
 
-`tools/probe-snapshot.ts` answers it against a real account in an afternoon: one line per camera with the
-codec, profile, entropy, both geometries and the decode result. **Run it before any further work on this
-path.** It now measures how many cameras have a Snapshot image at all, not merely which decoder they
-land on — and if the answer is "few", the next move is the camera-side JPEG in
+`tools/probe-snapshot.ts` answered it against a real account in an afternoon: one line per camera with
+the codec, profile, entropy, both geometries and the decode result. **That measurement is what any
+further work on this path should start from** — how many cameras have a Snapshot image at all, not
+merely which decoder they land on. If the answer is "few", the next move is the camera-side JPEG in
 [cmd-snapshot.md](./cmd-snapshot.md), which is the only thing left that could change it.
+
+The probe was removed in the tools cleanup; it ran `lib/snapshot.ts` over `lib/video-profile.ts` per
+camera, so restoring the measurement means writing that loop again rather than recovering a lost
+capability. Its history is in git.
 
 ## Building it: the encode was the other half (2026-09-09)
 

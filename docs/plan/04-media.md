@@ -223,8 +223,9 @@ fetches ~57 MB and takes a few seconds longer than the rest.
 eufy camera is known to emit it, and `lib/snapshot.ts` raises `UnsupportedStreamError` rather than
 guessing at a demuxer. Every H.264 profile is covered, CABAC included; so is H.265. The profiles an
 in-process decoder used to refuse are the reason that decoder left — the numbers are in
-[investigations/in-process-decoders.md](../investigations/in-process-decoders.md), and
-`tools/probe-snapshot.ts` reports what each camera actually streams, per unit.
+[investigations/in-process-decoders.md](../investigations/in-process-decoders.md). What each camera
+actually streams is per unit, and answering it now means reading `lib/snapshot.ts` against an account
+by hand — the probe that used to do it has been removed.
 
 ### The publish switch outlives the app, so ownership has to as well
 

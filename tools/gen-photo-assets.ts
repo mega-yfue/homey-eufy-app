@@ -4,10 +4,9 @@
  *   npx tsx tools/gen-photo-assets.ts           write the files
  *   npx tsx tools/gen-photo-assets.ts --check   fail if they are out of date (CI)
  *
- * Beside `gen-assets.ts` rather than inside it, because the two draw from different places and
- * neither should be able to overwrite the other's output: this one reads the photography that
- * `tools/artwork.ts` describes, that one renders the driver glyphs, and it skips every driver named
- * there. So each file on disk has exactly one generator.
+ * The only generator of driver imagery. It reads the photography `tools/artwork.ts` describes and
+ * writes both sizes for every driver named there, so each file on disk has exactly one author. The
+ * widget previews in `gen-widget-previews.ts` are drawn, not photographed, and touch nothing here.
  *
  * The device renders arrive isolated on transparency, which is the whole reason they are used: a
  * product cut out of a scene carries that scene's ground and its shadows with it, and the two cannot

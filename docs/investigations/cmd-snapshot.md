@@ -35,7 +35,7 @@ because it overwrites a user's preset slot. It sends nothing without `--send`.
 
 It lives there and not here on purpose. It sends a command whose frame shape is unverified, which is the
 opposite of what belongs in an app that ships; `tools/` in this repo is for things that run the app's own
-code (`probe-snapshot.ts` runs `lib/snapshot.ts`, which is the point of it), and this runs nothing of the
+code (`probe-device.ts` runs `capabilitiesFor`, which is the point of it), and this runs nothing of the
 app's at all.
 
 ---
