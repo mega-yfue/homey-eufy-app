@@ -45,13 +45,16 @@ const NAME_SETTING = 'trustedDeviceName';
 export const DEFAULT_DEVICE_NAME = 'Homey';
 
 /**
- * The name this install reports as its device — what shows in eufy's account and its trusted-device
- * list, in place of the SDK's default random phone model.
+ * The name this install goes by on the account — the device it signs in as, in eufy's trusted-device
+ * list in place of the SDK's default random phone model, and the actor its commands are attributed
+ * to in a station's own activity record (who armed it, sounded its siren, worked a lock).
  *
  * Naming it "Homey" (or a pinned name) is the difference between a login the user recognises in their
- * eufy app and a stray "SM-G991B" they might revoke by mistake. The account tells installs apart by
- * `openudid`, not this string, so every Homey defaulting to the same name is fine — it is a label, not
- * the identity. Set the `trustedDeviceName` setting to pin a different one (useful across two Homeys).
+ * eufy app and a stray "SM-G991B" they might revoke by mistake — and, on the arming side, between a
+ * history that shows what the automation did and one that credits every Flow to the account holder,
+ * who was asleep. The account tells installs apart by `openudid`, not this string, so every Homey
+ * defaulting to the same name is fine — it is a label, not the identity. Set the `trustedDeviceName`
+ * setting to pin a different one (useful across two Homeys).
  */
 export function trustedDeviceName(settings: SettingsStore): string {
   const raw = settings.get(NAME_SETTING);
