@@ -35,7 +35,7 @@ function registered(): { widget: string; setting: string; drivers: string[] }[] 
 }
 
 test('the app ships more than the one widget it started with', () => {
-  // Not a count for its own sake: `registerWidgets` and `gen-assets` both once hard-coded `guard` as
+  // Not a count for its own sake: `registerWidgets` and the preview generator both once hard-coded `guard` as
   // the only kind, so this file is worth nothing on a repository with a single widget in it.
   assert.ok(widgets.length >= 2, `only ${widgets.join(', ')} found`);
 });
@@ -91,10 +91,10 @@ test('no picker is registered for a widget or a driver that is not there', () =>
 test('every widget preview has a generator behind it', () => {
   // The previews are a generated surface with no `--check` of their own, so this is what says a new
   // widget's pictures are drawn rather than copied from the widget before it.
-  const gen = readFileSync('tools/gen-assets.ts', 'utf8');
+  const gen = readFileSync('tools/gen-widget-previews.ts', 'utf8');
   const listed = gen.slice(gen.indexOf('const WIDGETS = ['));
   for (const id of widgets) {
-    assert.match(listed.slice(0, listed.indexOf(']')), new RegExp(`'${id}'`), `gen-assets.ts does not draw ${id}`);
+    assert.match(listed.slice(0, listed.indexOf(']')), new RegExp(`'${id}'`), `gen-widget-previews.ts does not draw ${id}`);
   }
 });
 

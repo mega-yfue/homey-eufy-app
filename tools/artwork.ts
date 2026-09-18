@@ -14,8 +14,9 @@
  * and nowhere else. Re-copy from the gallery to update one; the file name carries the model code, so
  * which render a tile is showing is answerable without opening it.
  *
- * `gen-photo-assets.ts` writes everything named here and `gen-assets.ts` skips exactly the drivers
- * {@link isPhotographed} claims, so no file on disk has two generators racing to write it.
+ * `gen-photo-assets.ts` writes everything named here. `test/device-images.test.ts` then measures what
+ * it wrote — margins, fill, and whether a subject runs off its canvas — so this module is also what a
+ * hand-placed replacement photograph is held to.
  */
 
 /** A rectangle in a source image, in that image's own pixels. */
@@ -105,11 +106,6 @@ export const DEVICE_PHOTOS: Readonly<Record<string, DevicePhoto>> = {
   mower: { file: 'mower-T280B.webp' },
   light: { file: 'life-T8L10.webp', crop: { left: 0, top: 315, width: 485, height: 185 } },
 };
-
-/** Whether this driver's device image is a photograph rather than its glyph drawn on white. */
-export function isPhotographed(driver: string): boolean {
-  return driver in DEVICE_PHOTOS;
-}
 
 /**
  * How much of the square a product fills, leaving the rest as margin — per output size.

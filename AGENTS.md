@@ -62,7 +62,7 @@ drift. Change the **source**, rerun the tool, commit both:
 | `drivers/*/driver.flow.compose.json` | `npm run gen:flow` | `CAPABILITY_MODULES` + `lib/flow.ts` copy |
 | `assets/capabilities/*.svg` | `npm run gen:icons` | `lib/capability-icon.ts`, vendored from `bootstrap-icons` |
 | `.homeycompose/drivers/repair/*` | `npm run sync:views` | the `pair/` views (the source of truth) |
-| drawn driver images, widget previews | `npm run gen:assets` | the driver glyphs |
+| widget previews | `npm run gen:widgets` | the shapes in `tools/gen-widget-previews.ts` |
 | store images, photographed driver images | `npm run gen:photo` | `assets/source/` + `tools/artwork.ts` |
 
 Hand-maintained capability lists and per-model files are exactly the drift this app exists to kill;

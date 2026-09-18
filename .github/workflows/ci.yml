@@ -65,6 +65,12 @@ jobs:
         working-directory: homey-eufy-app
         run: npx tsx tools/sync-pair-views.ts --check
 
+      # The fifth --check generator, and the one that was missing here: `npm run verify` has always run
+      # it, so a drifted device image only ever failed on the maintainer's machine, never on a branch.
+      - name: Photographed device images are in sync
+        working-directory: homey-eufy-app
+        run: npx tsx tools/gen-photo-assets.ts --check
+
       - name: Test
         working-directory: homey-eufy-app
         run: npm test

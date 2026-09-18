@@ -15,8 +15,9 @@
  * nothing, ever, so there is no Snapshot image there. That is the trade for one decoder instead of
  * three, taken deliberately.
  *
- * `tools/probe-snapshot.ts` runs this against a real account without a Homey, and `--save` writes the
- * JPEGs out — the only way to tell a correct decode from a plausible-looking wrong one.
+ * There is no probe for this any more. Checking a decode against a real account means running this
+ * module against one directly, and looking at the JPEG: a plausible-looking wrong picture and a
+ * correct one are indistinguishable from a return code.
  */
 
 import { extractParamSets } from "@mega-yfue/eufy-sdk";

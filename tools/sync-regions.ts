@@ -4,8 +4,8 @@
  * `lib/region-fallback.ts` exists so the country dropdown is never empty when the live file cannot be
  * reached. It is a capture, not a maintained list — run this to re-take it.
  *
- *   node tools/sync-regions.mjs                     fetch the live file and rewrite the snapshot
- *   node tools/sync-regions.mjs path/to/region.json rewrite it from a local copy
+ *   npm run sync:regions                               fetch the live file and rewrite the snapshot
+ *   npx tsx tools/sync-regions.ts path/to/region.json  rewrite it from a local copy
  *
  * Deliberately NOT wired into `verify` or CI: the snapshot going stale is not a failure, and CI
  * cannot always reach the vendor. Refresh it when you notice eufy's list has moved.
