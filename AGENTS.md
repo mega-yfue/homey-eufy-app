@@ -108,7 +108,18 @@ do not reintroduce them by editing a generated file in place.
   listing — is static JSON Homey renders itself, and is translated by carrying every language inside
   each `{ "en": … }` object. **In a compose file you edit by hand, write the twelve languages into
   the object.** That is Homey's own i18n, it is visible to anyone reading the file, and nothing
-  generates it.
+  generates it. Athom's own CLI fills a gap in one of these for you — it adds only the languages an
+  object is missing and never touches one it already has:
+
+  ```
+  homey app translate --file "$PWD/drivers/camera/driver.compose.json" \
+    --languages nl,da,de,es,fr,it,no,sv,pl,ru,ko
+  ```
+
+  Name the languages: the default list adds `ar`, which this app does not ship. It calls OpenAI with
+  your own `OPENAI_API_KEY`, one request per string, and Athom's own advice is to read every line
+  before committing. Do not point it at the repository as a whole — it would rewrite the generated
+  files below, which the next generator run discards anyway.
 
   The exception is the manifest nobody can edit: the 164 generated capability files and the nine
   generated Flow files are rewritten from scratch on every run, and that is 95% of the manifest's
