@@ -9,7 +9,7 @@
  *
  * **It no longer owns every image.** The App Store images and five drivers' device images are cut
  * from the product photograph in `assets/source/app-banner.png` by `gen-photo-assets.ts`; this draws
- * the rest. The split is `DEVICE_PHOTOS` in `tools/banner.ts`, read by both, so no file on disk has
+ * the rest. The split is `DEVICE_PHOTOS` in `tools/artwork.ts`, read by both, so no file on disk has
  * two generators racing to write it.
  *
  * What is drawn here is geometric: a device silhouette on the brand ground, no photography and no
