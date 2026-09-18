@@ -61,10 +61,6 @@ jobs:
         working-directory: homey-eufy-app
         run: npx tsx tools/gen-flow.ts --check
 
-      - name: Manifest translations are in sync
-        working-directory: homey-eufy-app
-        run: npx tsx tools/gen-i18n.ts --check
-
       - name: Shared pair views are in sync
         working-directory: homey-eufy-app
         run: npx tsx tools/sync-pair-views.ts --check

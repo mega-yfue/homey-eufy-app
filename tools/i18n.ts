@@ -1,15 +1,18 @@
 /**
- * The app's manifest translations — every language the Homey App Store lists.
+ * The app's manifest translations — for the part of the manifest a generator writes.
  *
  * Two surfaces carry user-facing English and neither is reached by `locales/*.json`: the MANIFEST
  * (driver names, settings, capability titles, Flow cards, the store listing) is static JSON that
  * Homey renders itself, and it is translated by carrying every language inside each `{ "en": … }`
  * object. `locales/` is the RUNTIME bundle — what `Homey.__()` looks up — and is unrelated.
  *
- * Three quarters of those objects are written by a generator, so the translations cannot live in the
- * generated files: they live here, keyed by the English the generator produced, and every generator
- * runs its output through {@link expand} before writing. `tools/` is `.homeyignore`d, so this
- * catalogue costs the app bundle nothing.
+ * A hand-written compose file needs nothing from this module: write the twelve languages into the
+ * file, which is Homey's own i18n and the thing a reader of that file can see. This exists for the
+ * manifest a person cannot edit — the 164 generated capability files and the nine generated Flow
+ * files, rewritten from scratch on every run, which is 95% of the manifest's i18n objects. Their
+ * translations live here, keyed by the English the generator produced, and each generator runs its
+ * output through {@link expand} before writing. `tools/` is `.homeyignore`d, so this catalogue
+ * costs the app bundle nothing.
  *
  * A Flow card's title is not a fixed string — it is a capability name dropped into a sentence — so
  * those are {@link PATTERNS}, translated as grammar once rather than as 500 composed strings. That
@@ -260,9 +263,8 @@ const missing = new Map<string, Set<Language>>();
 /**
  * Every language for one English string, English included. An unknown string falls back to English.
  *
- * `optional` is for a surface where an untranslated string is not a defect: the App Store changelog
- * grows an English entry every release, written by Athom's own version action, and a release commit
- * must not fail CI for having one.
+ * `optional` is for a caller where an untranslated string is not a defect rather than a build
+ * failure — a report, as against a generator writing the manifest.
  */
 export function translate(en: string, optional = false): Translated {
   const out = { en } as Translated;
@@ -318,9 +320,9 @@ function untranslated(node: Record<string, Node>): boolean {
 /**
  * Fill in every language on every `{ "en": … }` object in a tree, in place of the English alone.
  *
- * The one pass every surface shares: a generator hands it the cards or the capability definition it
- * just built, and `gen-i18n` hands it a hand-written compose file. Structure, key order and every
- * non-i18n value are left exactly as they were, so the only diff is the added languages.
+ * The one pass every generator shares: it hands `expand` the cards or the capability definition it
+ * just built, on the way to disk. Structure, key order and every non-i18n value are left exactly as
+ * they were, so the only diff is the added languages.
  */
 export function expand<T>(node: T, optional = false): T {
   return walk(node as Node, optional) as T;
