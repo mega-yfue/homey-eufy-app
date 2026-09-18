@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { CAPABILITY_MODULES } from '@mega-yfue/eufy-sdk';
 import {
-  SNAPSHOT_CAPABILITY, STANDARD, TILE_HIDDEN, capabilitiesFor, customIdFor, writeOnlyMembers, type Detail,
+  PTZ_CAPABILITY, SNAPSHOT_CAPABILITY, STANDARD, TILE_HIDDEN, capabilitiesFor, customIdFor, writeOnlyMembers,
+  type Detail,
 } from '../lib/capability-map.js';
 
 /** A capability module as the sweep below reads it — the SDK exports no type for the raw table. */
@@ -133,9 +134,23 @@ test('the snapshot button is momentary, so it reports no state at all', () => {
 
 test('a read-only boolean stays a sensor — there is nothing to press', () => {
   for (const [id, def] of Object.entries(defs)) {
-    if (def.type !== 'boolean' || def.setable) continue;
+    // The pan-tilt marker is the one read-only boolean that is not a reading: nothing publishes a
+    // value into it, so a sensor row would sit blank forever. See the test below.
+    if (def.type !== 'boolean' || def.setable || id === PTZ_CAPABILITY) continue;
     assert.equal(def.uiComponent, 'sensor', `${id} is read-only and should be a sensor`);
   }
+});
+
+test('the pan-tilt marker shows nothing — it is a filter, not a control', () => {
+  // It exists so the pan and tilt Flow cards can be narrowed to the cameras that can actually move;
+  // Homey narrows a card's device argument by capability and by nothing else. Giving it a UI
+  // component would put a permanently empty row on every pan-tilt camera's tile.
+  const def = defs[PTZ_CAPABILITY];
+  assert.ok(def, 'the pan-tilt marker has no generated definition');
+  assert.equal(def.type, 'boolean');
+  assert.equal(def.setable, false, 'a marker nobody should be able to write');
+  assert.equal(def.uiComponent, null, 'the marker was given a tile row');
+  assert.equal(def.insights, false, 'a marker with no value was charted');
 });
 
 /**

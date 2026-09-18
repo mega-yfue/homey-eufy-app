@@ -1,0 +1,14 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Pan & Tilt"
+  },
+  "desc": {
+    "en": "Marks a camera that can pan and tilt. It has no control of its own — it is what the Pan and Tilt Flow cards are offered on."
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": null,
+  "insights": false,
+  "icon": "/assets/capabilities/arrows-move.svg"
+}

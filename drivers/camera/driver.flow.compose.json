@@ -1501,7 +1501,8 @@
           "max": 10,
           "step": 1
         }
-      ]
+      ],
+      "$filter": "capabilities=eufy_ptz"
     },
     {
       "id": "eufy_camera_left",
@@ -1522,7 +1523,8 @@
           "max": 10,
           "step": 1
         }
-      ]
+      ],
+      "$filter": "capabilities=eufy_ptz"
     },
     {
       "id": "eufy_camera_light_brightness_set_value",
@@ -1724,7 +1726,8 @@
           "max": 10,
           "step": 1
         }
-      ]
+      ],
+      "$filter": "capabilities=eufy_ptz"
     },
     {
       "id": "eufy_camera_siren_alarmduration_set_value",
@@ -1893,7 +1896,8 @@
           "max": 10,
           "step": 1
         }
-      ]
+      ],
+      "$filter": "capabilities=eufy_ptz"
     }
   ]
 }

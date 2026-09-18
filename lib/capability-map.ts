@@ -1384,6 +1384,30 @@ export const SNAPSHOT_CAPABILITY = 'eufy_snapshot';
 const SNAPSHOT_SOURCE = { capability: 'camera', action: 'live' } as const;
 
 /**
+ * The marker that says this device can actually pan and tilt.
+ *
+ * Not a control and not a reading — it carries no UI component and nothing ever writes it. It exists
+ * because a Homey Flow card is declared STATICALLY per driver, and the only thing its device argument
+ * can be narrowed by is a CAPABILITY. So without an id to name, *Pan left* and *Tilt up* are offered
+ * on every device in the camera and doorbell tiles — a fixed floodlight cam, a wired doorbell — and
+ * the first thing a user learns about them is that they do nothing. Spelling "this one moves" as a
+ * capability is what lets the generated cards carry `capabilities=eufy_ptz` and disappear everywhere
+ * else.
+ *
+ * Installed from EVIDENCE like everything else, and the evidence is the SDK's own: the `ptz` module
+ * lands on a device only when its detection spec matches (vendor device type, reported preset params,
+ * or a confirmed pan-tilt model code), so a device that publishes the movement verbs is one the SDK
+ * has decided can move. Nothing here re-derives that — see `ptz.ts` in the SDK for the decision.
+ *
+ * The PTZ readouts stay withheld (see {@link WITHHELD}); this is not one of them coming back. There
+ * is no state behind it at all, which is why it gets no binding and no tile row.
+ */
+export const PTZ_CAPABILITY = 'eufy_ptz';
+
+/** The SDK verbs {@link PTZ_CAPABILITY} is gated on — the four the pan and tilt cards drive. */
+const PTZ_SOURCE = { capability: 'ptz', actions: ['left', 'right', 'up', 'down'] } as const;
+
+/**
  * Every Homey capability a device should carry, derived from its manifest.
  *
  * Sub-capabilities (`measure_battery.dock`) are not generated here: a duplicate standard id is
@@ -1599,6 +1623,18 @@ export function capabilitiesFor(
     )
   ) {
     capabilities.push(SNAPSHOT_CAPABILITY);
+  }
+
+  // The pan-tilt marker. A capability and NO binding, for the same reason the snapshot button has
+  // none: there is no property behind it. See {@link PTZ_CAPABILITY} for what it is for.
+  if (
+    details.some(
+      (d) =>
+        d.capability === PTZ_SOURCE.capability &&
+        PTZ_SOURCE.actions.every((name) => declaredActions(d).has(name)),
+    )
+  ) {
+    capabilities.push(PTZ_CAPABILITY);
   }
 
   // Persistent low-battery alarm. eufy reports a battery level but, for most devices, no low-battery
