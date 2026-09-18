@@ -100,16 +100,17 @@ do not reintroduce them by editing a generated file in place.
   still gets a trigger card (a lost event cannot be re-fired), a method with no copy gets **no**
   action card (an auto-named button that commands real hardware is worse than none).
 - **Locales stay in lockstep.** Every language the old apps shipped is carried forward, and every
-  bundle has exactly the keys English has — `test/locales.test.ts` enforces both. A new string means
-  twelve files, not one. `tools/i18n.ts` holds the one list of those twelve; nothing else names them.
+  `locales/` bundle has exactly the keys English has — `test/locales.test.ts` enforces both. A new
+  RUNTIME string means twelve files, not one. `tools/i18n.ts` holds the one list of those twelve;
+  nothing else names them.
 
   There are **two** translated surfaces and they never meet. `locales/*.json` is the RUNTIME bundle
   `Homey.__()` reads. The MANIFEST — driver names, settings, capability titles, Flow cards, the store
   listing — is static JSON Homey renders itself, and is translated by carrying every language inside
   each `{ "en": … }` object. **In a compose file you edit by hand, write the twelve languages into
   the object.** That is Homey's own i18n, it is visible to anyone reading the file, and nothing
-  generates it. Athom's own CLI fills a gap in one of these for you — it adds only the languages an
-  object is missing and never touches one it already has:
+  generates it. Athom's own CLI fills a gap for you — in a hand-written file or a generated one, it
+  adds only the languages an object is missing and never touches one it already has:
 
   ```
   homey app translate --file "$PWD/drivers/camera/driver.compose.json" \
@@ -118,21 +119,30 @@ do not reintroduce them by editing a generated file in place.
 
   Name the languages: the default list adds `ar`, which this app does not ship. It calls OpenAI with
   your own `OPENAI_API_KEY`, one request per string, and Athom's own advice is to read every line
-  before committing. Do not point it at the repository as a whole — it would rewrite the generated
-  files below, which the next generator run discards anyway.
+  before committing. Use `--file`: pointed at the repository as a whole it also rewrites `locales/`
+  and `README.txt`, and adds `ar` to everything it touches.
 
-  The exception is the manifest nobody can edit: the 164 generated capability files and the nine
-  generated Flow files are rewritten from scratch on every run, and that is 95% of the manifest's
-  i18n objects. Their translations live in **`tools/translations/<lang>.json`**, keyed by the English
-  string, and each generator runs its output through `expand()` before writing — so a new generated
-  label means the English in `lib/`, the translation in eleven catalogues, and a rerun of that
-  generator, which fails naming any string no catalogue covers. `tools/` is `.homeyignore`d, so the
-  catalogue costs the app bundle nothing. Do not add a hand-written file's string to it: the
-  catalogue would be dead weight keyed by English that nothing looks up.
+  The generated files hold their translations the same way — in the file, beside the English. They
+  just cannot be typed in, because `gen-capabilities` and `gen-flow` rebuild their 173 files from
+  scratch every run. So `expand()` in `tools/i18n.ts` reads the committed manifest, keys every
+  translation it finds by its English, and puts them back on the way out: what is in the manifest
+  stays in the manifest, and there is no catalogue anywhere. A genuinely new string is written in
+  English alone and named on the console — translate that generated file with the command above and
+  commit it.
+
+  **English is all Homey requires.** Its own manifest schema (`homey-lib`, `i18nObject`) is
+  `required: ["en"]` with every other language optional, so an untranslated string is valid and
+  renders in English. Translating is a quality bar this app sets, not a build rule — which is why a
+  new string warns instead of failing. `test/manifest-locales.test.ts` is the bar: a string is
+  translated into all twelve languages or into none — a tile that reads Dutch until its third row is
+  worse than one that reads English throughout.
 
   A Flow card's title is a capability name dropped into a sentence, not a fixed string, so those are
-  `PATTERNS` in `tools/i18n.ts` — translated once as grammar rather than as five hundred composed
-  strings, which is also what keeps "Set Night Vision" agreeing with "Night Vision" in a language
+  composed from `PATTERNS` in `tools/gen-flow.ts` — the English sentence written once rather than
+  five hundred times. The composed title is what gets looked up, so "Set Night Vision" keeps
+  whatever a language made of it, including one that puts the verb last, and goes on agreeing with
+  "Night Vision" because both are filled in from the same place — which is what keeps them agreeing
+  in a language
   whose verb goes last. Homey's `[[arg]]` and `!{{a|b}}` markup survives translation verbatim;
   `test/manifest-locales.test.ts` checks that, that every string in `app.json` carries all twelve
   languages, and that one English string has one translation everywhere it appears.

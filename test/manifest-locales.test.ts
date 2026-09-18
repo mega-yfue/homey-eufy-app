@@ -1,6 +1,6 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { LANGUAGES } from '../tools/i18n.js';
 
 /**
@@ -49,12 +49,18 @@ test('the manifest carries some translations at all', () => {
   assert.ok(found.length > 1000, `only ${found.length} i18n objects in app.json`);
 });
 
-test('every string in the manifest is translated into every language', () => {
+test('a manifest string is translated into every language, or into none', () => {
+  // Homey requires English and nothing else — its own schema (`homey-lib`, `i18nObject`) is
+  // `required: ["en"]` — so a new string that nobody has translated yet is valid and renders in
+  // English. What must never ship is a HALF-translated one: a tile that reads Dutch until the third
+  // row is worse than one that reads English throughout.
   for (const { path, value } of found) {
+    const languages = Object.keys(value).sort();
+    if (languages.length === 1 && languages[0] === 'en') continue;
     assert.deepEqual(
-      Object.keys(value).sort(),
+      languages,
       [...LANGUAGES].sort(),
-      `${path} (${asText(value['en']!)}) does not carry exactly the languages this app ships`,
+      `${path} (${asText(value['en']!)}) is translated into some languages but not all of them`,
     );
   }
 });
@@ -71,8 +77,8 @@ test('no translation in the manifest is empty', () => {
 
 test('one English string has one translation everywhere it appears', () => {
   // "Off" is written 52 times across the manifest by four different passes. A second spelling of it
-  // in one language is the drift this catches — and the reason every translation has one home in
-  // `tools/translations/`, rather than being written where it is used.
+  // in one language is the drift this catches — and the reason `expand` keys what it restores by the
+  // English, so every copy of one string is filled in from the same place.
   const seen = new Map<string, Found>();
   for (const entry of found) {
     const english = asText(entry.value['en']!);
@@ -108,22 +114,6 @@ test("Homey's Flow markup survives translation", () => {
         `${path}.${lang} lost or gained an "!{{…|…}}" inversion`,
       );
     }
-  }
-});
-
-test('every catalogue holds exactly the same English strings', () => {
-  // A string added to one language and forgotten in another is the drift that leaves a tile half
-  // translated. The generators fail on a string no catalogue has; this catches the other order.
-  const files = readdirSync('tools/translations').filter((f) => f.endsWith('.json'));
-  const expected = LANGUAGES.filter((l) => l !== 'en').map((l) => `${l}.json`);
-  assert.deepEqual(files.sort(), expected.sort(), 'tools/translations does not hold one file per language');
-
-  const catalogues = new Map<string, string[]>(
-    files.map((f) => [f, Object.keys(JSON.parse(readFileSync(`tools/translations/${f}`, 'utf8')) as object).sort()]),
-  );
-  const reference = catalogues.get('nl.json')!;
-  for (const [file, keys] of catalogues) {
-    assert.deepEqual(keys, reference, `tools/translations/${file} has drifted from nl.json`);
   }
 });
 
