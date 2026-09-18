@@ -1,22 +1,22 @@
 {
   "type": "boolean",
   "title": {
-    "en": "Pet detected",
-    "nl": "Huisdier gedetecteerd",
-    "de": "Haustier erkannt",
-    "fr": "Animal détecté",
-    "da": "Kæledyr registreret",
-    "es": "Mascota detectada",
-    "it": "Animale rilevato",
-    "no": "Kjæledyr oppdaget",
-    "sv": "Husdjur upptäckt",
-    "pl": "Wykryto zwierzę",
-    "ru": "Питомец обнаружен",
-    "ko": "반려동물 감지됨"
+    "en": "Dog detected",
+    "nl": "Hond gedetecteerd",
+    "de": "Hund erkannt",
+    "fr": "Chien détecté",
+    "da": "Hund registreret",
+    "es": "Perro detectado",
+    "it": "Cane rilevato",
+    "no": "Hund oppdaget",
+    "sv": "Hund upptäckt",
+    "pl": "Wykryto psa",
+    "ru": "Собака обнаружена",
+    "ko": "개 감지됨"
   },
   "getable": true,
   "setable": false,
   "uiComponent": "sensor",
   "insights": true,
-  "icon": "/assets/capabilities/twitter.svg"
+  "icon": "/assets/capabilities/nonbootstrap/dog-solid.svg"
 }
