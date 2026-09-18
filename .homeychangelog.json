@@ -29,5 +29,8 @@
   },
   "0.8.1": {
     "en": "Battery drain fixes: a live stream that would not confirm it had stopped is now switched off, and a camera whose station reports no stream address is asked far less often. Cameras that can be switched but not read no longer show as off."
+  },
+  "0.9.0": {
+    "en": "Lots of changes. Thumbnail, Snapshots, RTSP fixes, device images, Memory savings"
   }
 }
