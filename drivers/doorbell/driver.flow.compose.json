@@ -5573,7 +5573,8 @@
           "max": 10,
           "step": 1
         }
-      ]
+      ],
+      "$filter": "capabilities=eufy_ptz"
     },
     {
       "id": "eufy_doorbell_left",
@@ -5627,7 +5628,8 @@
           "max": 10,
           "step": 1
         }
-      ]
+      ],
+      "$filter": "capabilities=eufy_ptz"
     },
     {
       "id": "eufy_doorbell_light_brightness_set_value",
@@ -6170,7 +6172,8 @@
           "max": 10,
           "step": 1
         }
-      ]
+      ],
+      "$filter": "capabilities=eufy_ptz"
     },
     {
       "id": "eufy_doorbell_siren_alarmduration_set_value",
@@ -6636,7 +6639,8 @@
           "max": 10,
           "step": 1
         }
-      ]
+      ],
+      "$filter": "capabilities=eufy_ptz"
     }
   ]
 }

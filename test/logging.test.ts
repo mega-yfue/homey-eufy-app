@@ -97,11 +97,18 @@ test('nothing but connect() may publish a device that is still coming up', () =>
       `${label} runs while the device is still coming up`,
     );
   }
-  // `connect` reaches the values through the ungated path, or the gate would stop it doing its own job.
-  const connect = base.slice(base.indexOf('async connect(): Promise<void> {'));
+  // The bring-up reaches the values through the ungated path, or the gate would stop it doing its own job.
+  const connect = base.slice(base.indexOf('private async bringUp(): Promise<void> {'));
   const body = connect.slice(0, connect.indexOf('\n  }\n'));
   assert.ok(body.includes('await this.pull();'), 'connect refreshes through the gated path');
   assert.ok(!body.includes('await this.refresh();'), 'connect refreshes through the gated path');
+  // And it WAITS for the app to be ready rather than reading the client and giving up. Reading it
+  // found nothing — Homey initialises every device while the app's login is still in flight — so the
+  // bring-up did nothing at all and the capability set was installed later, by `reconnectDevices`.
+  assert.ok(
+    body.includes('await this.eufyApp.whenReady()'),
+    'the bring-up no longer waits for the sign-in, so the first pass does nothing again',
+  );
   // The gate comes down before the announcement, and every exit lowers it — a device left gated
   // forever is one the refresh loop can never carry again.
   assert.ok(

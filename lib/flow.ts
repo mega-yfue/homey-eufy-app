@@ -18,6 +18,7 @@ import {
   borrowedProperties,
   CUSTOM_PREFIX,
   LOOKUPS,
+  PTZ_CAPABILITY,
   STANDARD,
   customIdFor,
   hasWriteRoute,
@@ -244,6 +245,14 @@ export interface OfferedAction {
    * run listener as an object whose `id` is the value the method takes.
    */
   autocomplete?: AutocompleteSource;
+  /**
+   * A further narrowing of the card's DEVICE argument, on top of the driver it belongs to.
+   *
+   * Present where the capability behind the card is not something every device in the tile has — see
+   * {@link CAPABILITY_CARD_FILTER}. Absent means the card is offered on every device in the tile,
+   * which is Homey's own default.
+   */
+  filter?: string;
 }
 
 /** One Homey Flow-card argument, as it is written into `driver.flow.compose.json`. */
@@ -350,6 +359,23 @@ const LIGHT_EFFECT_PICK: CatalogPick = { arg: 'effect', title: 'Effect', source:
  * driver's autocomplete listener takes the card's `device` rather than going to the app.
  */
 const VACUUM_SCENE_PICK: CatalogPick = { arg: 'scene', title: 'Scene', source: 'vacuumScenes' };
+
+/**
+ * A narrowing a capability's cards put on their own device argument, beyond the driver they belong to.
+ *
+ * Homey declares a Flow card statically per DRIVER, so every device in a tile is offered every card
+ * the tile declares — and the camera and doorbell tiles each hold devices that move and devices that
+ * do not. The device argument can be narrowed by CAPABILITY and by nothing else, which is why the
+ * marker capabilities exist; this is the table that points a card at one. Keyed by the SDK capability,
+ * because the question is always "does this device have the thing the card drives", and the answer is
+ * the same for every card the capability contributes.
+ *
+ * The value is a Homey device filter, written into the generated compose file as `$filter` and merged
+ * with the driver's own by Homey Compose. See {@link PTZ_CAPABILITY}.
+ */
+const CAPABILITY_CARD_FILTER: Readonly<Record<string, string>> = {
+  ptz: `capabilities=${PTZ_CAPABILITY}`,
+};
 
 /**
  * The SDK methods this app offers as Flow cards of its own, and what each is called.
@@ -528,6 +554,7 @@ export function offeredActions(tile: Tile): OfferedAction[] {
         args: copy.pick ? [pickArg(copy.pick)] : copy.stepped ? [...methodArgs, STEPS_ARG] : methodArgs,
         ...(copy.stepped ? { repeat: REPEAT_ARG } : {}),
         ...(copy.pick ? { rawArg: copy.pick.arg, autocomplete: copy.pick.source } : {}),
+        ...(CAPABILITY_CARD_FILTER[capability] ? { filter: CAPABILITY_CARD_FILTER[capability] } : {}),
       });
     }
   }

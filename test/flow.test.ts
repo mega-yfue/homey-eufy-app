@@ -11,6 +11,7 @@ import {
 } from '../lib/flow.js';
 import {
   LOOKUPS,
+  PTZ_CAPABILITY,
   STANDARD,
   TILE_HIDDEN,
   WITHHELD,
@@ -410,6 +411,29 @@ test('a camera and a doorbell both get the four pan/tilt cards, each with a step
       assert.ok(card.titleFormatted?.includes('[[steps]]'), `${card.id} sentence must place the count`);
       assert.match(card.id, new RegExp(`^eufy_${tile}_`));
     }
+  }
+});
+
+test('the pan/tilt cards are offered only on a device that can move', () => {
+  // The bug this filter exists for: a Flow card is declared statically per DRIVER, so *Tilt up* sat
+  // in the picker for every wired doorbell and every fixed floodlight cam in the tile. A device
+  // argument can be narrowed by CAPABILITY and by nothing else, which is what the marker is.
+  for (const tile of ['camera', 'doorbell'] as const) {
+    const cards = offeredActions(tile);
+    for (const card of cards.filter((a) => a.capability === 'ptz')) {
+      assert.equal(card.filter, `capabilities=${PTZ_CAPABILITY}`, `${card.id} is offered on every device`);
+    }
+    // Nothing else claims one: a filter naming a capability no device carries is a card that can
+    // never be completed, which is worse than one offered too widely.
+    for (const card of cards.filter((a) => a.capability !== 'ptz')) {
+      assert.equal(card.filter, undefined, `${card.id} narrowed its device argument`);
+    }
+    // And it reaches the generated file, as the `$filter` Homey Compose merges into the driver's own.
+    const file = JSON.parse(readFileSync(`drivers/${tile}/driver.flow.compose.json`, 'utf8')) as {
+      actions: { id: string; $filter?: string }[];
+    };
+    const filtered = file.actions.filter((a) => a.$filter).map((a) => a.id).sort();
+    assert.deepEqual(filtered, ['down', 'left', 'right', 'up'].map((m) => actionIdFor(tile, m)).sort(), tile);
   }
 });
 

@@ -49,6 +49,15 @@ interface ActionCard {
   titleFormatted?: { en: string };
   hint?: { en: string };
   args?: FlowArg[];
+  /**
+   * A narrowing of the card's device argument, which Homey Compose merges into the `driver_id` filter
+   * it adds itself and then strips from `app.json` along with every other `$` key.
+   *
+   * This is the only way a statically-declared card can be kept off a device that cannot perform it —
+   * a doorbell has no motor, and "Tilt up" sitting in its Flow picker is a promise the app cannot
+   * keep. See `CAPABILITY_CARD_FILTER` in lib/flow.ts.
+   */
+  $filter?: string;
 }
 
 interface ConditionCard {
@@ -125,6 +134,7 @@ function actionsForTile(tile: Tile): ActionCard[] {
     title: { en: action.title },
     ...(action.titleFormatted ? { titleFormatted: { en: action.titleFormatted } } : {}),
     ...(action.args.length ? { args: action.args } : {}),
+    ...(action.filter ? { $filter: action.filter } : {}),
   }));
 
   // Operations that are not capabilities, so nothing above can find them.

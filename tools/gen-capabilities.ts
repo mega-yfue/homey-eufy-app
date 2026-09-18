@@ -50,6 +50,7 @@ import {
   hasWriteRoute,
   isTileHidden,
   schemaNarrowsWrite,
+  PTZ_CAPABILITY,
   SNAPSHOT_CAPABILITY,
   shapeOf,
   writeOnlyMembers,
@@ -353,6 +354,23 @@ generated.set(SNAPSHOT_CAPABILITY, {
   getable: false,
   setable: true,
   uiComponent: 'button',
+  insights: false,
+});
+
+// The pan-tilt marker. Neither a control nor a reading: `uiComponent: null` keeps it off the tile
+// entirely, and nothing publishes a value into it. It is here because Homey narrows a Flow card's
+// device argument by CAPABILITY and by nothing else — see PTZ_CAPABILITY in lib/capability-map.ts for
+// what installs it, and `gen-flow.ts` for the cards that are filtered on it. `getable` because the
+// capability schema wants one of the two named, and a marker is read, never pressed.
+generated.set(PTZ_CAPABILITY, {
+  type: 'boolean',
+  title: { en: 'Pan & Tilt' },
+  desc: {
+    en: 'Marks a camera that can pan and tilt. It has no control of its own — it is what the Pan and Tilt Flow cards are offered on.',
+  },
+  getable: true,
+  setable: false,
+  uiComponent: null,
   insights: false,
 });
 

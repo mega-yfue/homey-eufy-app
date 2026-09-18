@@ -20,6 +20,7 @@ import {
   readValue,
   resolveRead,
   shapeOf,
+  PTZ_CAPABILITY,
   SNAPSHOT_CAPABILITY,
   STANDARD,
   TILE_HIDDEN,
@@ -920,4 +921,37 @@ test('a device that is not a camera or a doorbell never gets the snapshot button
   // listener behind the button.
   const { capabilities } = capabilitiesFor({ details: [cameraDetail(['live'])] }, 'sensor');
   assert.equal(capabilities.includes(SNAPSHOT_CAPABILITY), false);
+});
+
+// ── the pan-tilt marker ──
+
+/** A ptz detail as `describe()` reports one: the module's verbs, published with no arguments. */
+const ptzDetail = (actions: readonly string[]): Detail =>
+  ({ capability: 'ptz', reads: [], actions: actions.map((name) => ({ name, args: [] })) }) as never;
+
+test('a camera the SDK gave the movement verbs is marked as pan-tilt', () => {
+  for (const tile of ['camera', 'doorbell'] as const) {
+    const { capabilities, bindings } = capabilitiesFor(
+      { details: [ptzDetail(['left', 'right', 'up', 'down', 'rotate'])] },
+      tile,
+    );
+    assert.ok(capabilities.includes(PTZ_CAPABILITY), `no pan-tilt marker on the ${tile} tile`);
+    // A marker, not a reading: nothing publishes into it, so `refresh()` must find nothing to push.
+    assert.equal(bindings.has(PTZ_CAPABILITY), false, 'the marker was given a property binding');
+  }
+});
+
+test('a fixed camera gets no pan-tilt marker, so the pan and tilt cards never reach it', () => {
+  // The SDK decides what can move — `ptz` lands on a device only when its detection spec matches —
+  // so a camera with no ptz capability at all has no detail here to mark.
+  const { capabilities } = capabilitiesFor({ details: [cameraDetail(['live'])] }, 'camera');
+  assert.equal(capabilities.includes(PTZ_CAPABILITY), false);
+});
+
+test('the marker names the verbs the cards drive, not the capability being present', () => {
+  // `ptz` also carries `zoom` and `preset`, which are gated separately and are not what the four
+  // cards call. A module that arrived without the movement verbs would mark a camera that cannot
+  // move — the one thing the marker exists to prevent.
+  const { capabilities } = capabilitiesFor({ details: [ptzDetail(['zoom', 'preset'])] }, 'camera');
+  assert.equal(capabilities.includes(PTZ_CAPABILITY), false);
 });
