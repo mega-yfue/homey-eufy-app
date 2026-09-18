@@ -61,8 +61,13 @@ jobs:
       - name: Build the SDK
         run: cd ../eufy-sdk && npm ci && npm run build
 
+      # Naming the spec rather than a bare `npm install` is load-bearing. The lockfile records the
+      # file: dependency's version AND its dependency set, and npm trusts that record instead of
+      # re-reading the checkout — so a bare install against a different sdk_ref silently keeps the
+      # OLD ref's tree, which defeats the whole point of the input. Re-resolving against the clone
+      # above rewrites that entry. It touches only package-lock.json, never package.json.
       - name: Install
-        run: npm install --no-audit --no-fund
+        run: npm install '@mega-yfue/eufy-sdk@file:../eufy-sdk' --no-audit --no-fund
 
       # The publish below ships whatever is in node_modules, so prove the SDK actually landed there
       # before anything is uploaded. A symlink means install-links=true did not take effect and the
@@ -83,6 +88,17 @@ jobs:
           source=$(node -p "require('../eufy-sdk/package.json').version")
           if [ "$bundled" != "$source" ]; then
             echo "::error::bundled SDK $bundled does not match the ${{ inputs.sdk_ref }} checkout $source"
+            exit 1
+          fi
+          # ...and that npm AGREES with what is on disk. A stale lockfile entry makes these diverge
+          # silently: npm resolves the dependency set it recorded for some older SDK while the
+          # directory holds the new one, so the app ships that older SDK's dependencies — a version
+          # the current SDK does not accept, or a package it no longer uses. `npm ls` cannot see it,
+          # because the tree it checks is the one it got wrong.
+          resolved=$(npm ls @mega-yfue/eufy-sdk --json \
+            | node -pe 'JSON.parse(require("fs").readFileSync(0,"utf8")).dependencies["@mega-yfue/eufy-sdk"].version')
+          if [ "$resolved" != "$bundled" ]; then
+            echo "::error::npm resolved the SDK as $resolved but $bundled is installed — stale lockfile entry"
             exit 1
           fi
           echo "Bundling @mega-yfue/eufy-sdk $bundled from ${{ inputs.sdk_ref }}." >> $GITHUB_STEP_SUMMARY
