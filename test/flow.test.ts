@@ -4,8 +4,9 @@ import { execSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { CAPABILITY_MODULES, EufyMega } from '@mega-yfue/eufy-sdk';
 import {
-  ACTION_TITLES, CLIENT_ACTIONS, DETECTION_EVENTS, EVENT_TITLES, actionIdFor, anyDetectionIdFor,
-  cardEventsForTile, clientActionsFor, EFFECT_ARG_NAME, SCENE_ARG_NAME, eventsOf, hasAnyDetectionCard, hasTriggerCard,
+  ACTION_TITLES, CLIENT_ACTIONS, CLIENT_CONDITIONS, DETECTION_EVENTS, EVENT_TITLES, actionIdFor, anyDetectionIdFor,
+  cardEventsForTile, clientActionsFor, clientConditionsFor, conditionIdFor,
+  EFFECT_ARG_NAME, SCENE_ARG_NAME, WAIT_ARG, eventsOf, hasAnyDetectionCard, hasTriggerCard,
   humanise, isDetection, offeredActions, titleFor, toggleCapabilitiesForTile,
   toggleActionId, toggleConditionId, triggerIdFor, valueCapabilitiesForTile, valueCardFor,
 } from '../lib/flow.js';
@@ -541,14 +542,19 @@ test('the same capability on camera and doorbell gets distinct app-wide card ids
   assert.equal(cam, 'eufy_camera_audio_audiorecording_set');
 });
 
-test('every generated condition card is a toggle or a value condition, and nothing else', () => {
+test('every generated condition card is a toggle, a value or a client condition, and nothing else', () => {
   for (const tile of TILES) {
     const file = `drivers/${tile}/driver.flow.compose.json`;
     if (!existsSync(file)) continue;
     const conditions = (JSON.parse(readFileSync(file, 'utf8')) as { conditions?: { id: string; title: { en: string } }[] })
       .conditions ?? [];
     const toggles = new Set(toggleCapabilitiesForTile(tile).map((t) => t.conditionId));
-    const expected = [...toggles, ...valueCapabilitiesForTile(tile).flatMap((v) => v.conditionId ?? [])].sort();
+    const clients = new Set(clientConditionsFor(tile).map((c) => c.id));
+    const expected = [
+      ...toggles,
+      ...valueCapabilitiesForTile(tile).flatMap((v) => v.conditionId ?? []),
+      ...clients,
+    ].sort();
     assert.deepEqual(conditions.map((c) => c.id).sort(), expected, `${tile} condition cards are stale`);
     // Every condition inverts, and which words it inverts says what kind of question it asks: a
     // toggle flips on/off, a named domain flips the match against its own dropdown, and a number
@@ -557,6 +563,12 @@ test('every generated condition card is a toggle or a value condition, and nothi
       valueCapabilitiesForTile(tile).filter((v) => v.values?.length).flatMap((v) => v.conditionId ?? []),
     );
     for (const card of conditions) {
+      // A client condition writes its own sentence, so it names its own inversion rather than taking
+      // one from a pattern; the only rule left is that it HAS one.
+      if (clients.has(card.id)) {
+        assert.match(card.title.en, /!\{\{[^|]+\|[^}]+\}\}/, `${card.id} has no inversion`);
+        continue;
+      }
       const inversion = toggles.has(card.id)
         ? '!{{on|off}}'
         : domains.has(card.id)
@@ -565,6 +577,42 @@ test('every generated condition card is a toggle or a value condition, and nothi
       assert.ok(card.title.en.includes(inversion), `${card.id} has no inversion (expected ${inversion})`);
     }
   }
+});
+
+// ── waiting for the Event image ──
+
+test('the camera tiles can wait for the picture a detection is bringing', () => {
+  // A detection fires before its thumbnail has been downloaded, so a Flow that attaches the Event
+  // image straight after the trigger attaches the previous event's picture. This is the card that
+  // holds the Flow until the new one is there.
+  for (const tile of ['camera', 'doorbell'] as const) {
+    const card = clientConditionsFor(tile).find((c) => c.question === 'eventImage');
+    assert.ok(card, `${tile} should offer the Event-image card`);
+    assert.equal(card!.id, conditionIdFor(tile, 'eventImage'));
+    assert.deepEqual(card!.args.map((a) => a.name), [WAIT_ARG]);
+    // Homey's `verified` level refuses a card that takes an argument without placing it.
+    assert.ok(card!.titleFormatted.includes(`[[${WAIT_ARG}]]`), 'the sentence should place its argument');
+    assert.ok(card!.hint, 'a card whose whole point is a wait should say what it waits for');
+  }
+  // Nothing else has an Event image to wait for.
+  for (const tile of TILES.filter((t) => t !== 'camera' && t !== 'doorbell')) {
+    assert.equal(clientConditionsFor(tile).length, 0, `${tile} should offer no client condition`);
+  }
+});
+
+test('a client condition’s id collides with nothing else in its tile', () => {
+  for (const tile of TILES) {
+    const taken = new Set([
+      ...toggleCapabilitiesForTile(tile).map((t) => t.conditionId),
+      ...valueCapabilitiesForTile(tile).flatMap((v) => v.conditionId ?? []),
+    ]);
+    for (const condition of clientConditionsFor(tile)) {
+      assert.ok(!taken.has(condition.id), `${condition.id} collides`);
+    }
+  }
+  // And app-wide: Homey resolves a condition card by id alone.
+  const ids = CLIENT_CONDITIONS.map((c) => c.id);
+  assert.equal(new Set(ids).size, ids.length, 'two client conditions share an id');
 });
 
 // ── light effects ──

@@ -137,6 +137,25 @@ and does no network, storage, P2P, live-media or transcoding work — no `ffmpeg
 cost. It is the "last detection picture", and it is **refreshed the moment a detection fires** so the
 tile keeps up (see `lib/camera-device.ts`).
 
+**That refresh alone is always too early, so there is a second one.** The SDK takes the thumbnail's URL
+off the same push that carries the detection, hands the URL to a downloader, and emits the semantic
+event in the same tick; a retained image is replaced only once a newer one has been fetched and
+validated. So at the instant the detection fires, `snapshotStored()` still answers the PREVIOUS event's
+picture — a Flow that attaches the Event image straight after its trigger attaches the last person, not
+this one. Nothing can be subscribed to: the retained-thumbnail store is passive by contract and exposes
+neither the arrival nor the sequence number behind it. What the app can do is look at the bytes, which
+is what `lib/event-image.ts` does — a fingerprint taken as the detection fires, and the same
+fingerprint taken twice a second until it differs or twenty seconds pass. A look reads a buffer the SDK
+already holds, so it costs one hash and no I/O; the hash, rather than the previous picture, is what is
+kept, because a JPEG per camera pinned past the SDK's own retention is memory this host does not have.
+
+The camera runs that wait on every detection and refreshes the image again when the picture lands, so
+the tile catches up on its own. The **Event image condition card** (`eufy_camera_event_image` /
+`eufy_doorbell_event_image`, `CLIENT_CONDITIONS` in `lib/flow.ts`) is the same wait exposed to a Flow:
+dropped between a detection trigger and the card that sends the picture, it holds until the new
+thumbnail is retained, then updates the image so the send reads the new bytes. A detection that brings
+no thumbnail answers no rather than hanging — which is why it is a condition and not a delay.
+
 **The Snapshot image is on demand.** Homey calls an image's producer whenever it draws the tile, so a
 producer that captured live would open a P2P stream every time a dashboard rendered — on a battery
 camera, repeatedly, for nobody. Instead the Snapshot image serves the last still taken, and a **Take a

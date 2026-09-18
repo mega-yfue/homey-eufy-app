@@ -21,6 +21,7 @@ import {
   anyDetectionIdFor,
   cardEventsForTile,
   clientActionsFor,
+  clientConditionsFor,
   isDetection,
   offeredActions,
   titleFor,
@@ -255,8 +256,8 @@ function toggleActionCard(toggle: ToggleCard): ActionCard {
 }
 
 /**
- * The condition cards a tile offers — one IS card per writable-boolean capability, and one per value
- * with a named domain.
+ * The condition cards a tile offers — one IS card per writable-boolean capability, one per value with
+ * a named domain, and the hand-written questions that read no capability at all.
  *
  * `!{{on|off}}` is Homey's own inversion syntax: the card reads "<name> is on" or "<name> is off" and
  * the run listener answers the plain boolean, with Homey applying the inversion. A value card inverts
@@ -291,7 +292,15 @@ function conditionsForTile(tile: Tile): ConditionCard[] {
           }),
       args: [valueArg(value, value.values)],
     }));
-  return [...fromToggles, ...fromValues].sort((a, b) => a.id.localeCompare(b.id));
+  // And the questions that have no capability behind them at all — see `CLIENT_CONDITIONS`.
+  const fromClient: ConditionCard[] = clientConditionsFor(tile).map((condition) => ({
+    id: condition.id,
+    title: { en: condition.title },
+    titleFormatted: { en: condition.titleFormatted },
+    hint: { en: condition.hint },
+    args: condition.args,
+  }));
+  return [...fromToggles, ...fromValues, ...fromClient].sort((a, b) => a.id.localeCompare(b.id));
 }
 
 /**

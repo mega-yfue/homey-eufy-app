@@ -31,6 +31,7 @@ import { AuthState, nextPairView } from './session.js';
 import {
   VALUE_ARG,
   clientActionsFor,
+  clientConditionsFor,
   offeredActions,
   toggleCapabilitiesForTile,
   valueCapabilitiesForTile,
@@ -187,6 +188,20 @@ export class EufyDriverBase extends Homey.Driver {
     }
     // Operations that are not capabilities — see `CLIENT_ACTIONS`.
     for (const action of clientActionsFor(tile)) bind(action.id, (device) => device.runClientAction(action.method));
+
+    // And the questions that read no capability — see `CLIENT_CONDITIONS`. The card's own arguments
+    // reach the device untouched; what each means is the device's to know, as it is for an action.
+    for (const condition of clientConditionsFor(tile)) {
+      try {
+        this.homey.flow
+          .getConditionCard(condition.id)
+          .registerRunListener(async ({ device, ...values }: { device: EufyDeviceBase }) =>
+            device.runClientCondition(condition.question, values),
+          );
+      } catch (err) {
+        this.error(`no flow condition "${condition.id}" — run \`npm run gen:flow\``, err);
+      }
+    }
 
     // Writable-boolean capabilities: a SET action and an IS condition each, so every toggle — the six
     // shown as tile buttons and the settings hidden from the tile alike — is reachable from a Flow.
