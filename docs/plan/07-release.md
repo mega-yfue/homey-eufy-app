@@ -70,8 +70,8 @@ npm run gen:post -- --lang nl           the post itself in another language
 npm run gen:post -- --no-translations   without the collapsed other languages
 ```
 
-The note and the sentences around it are translated — the entry by `gen:i18n` like every other
-manifest string, the post's own three lines through `tools/translations/` — so a Dutch reader gets a
+The note and the sentences around it are translated — the entry written into `.homeychangelog.json`
+in every language, the post's own three lines through `tools/translations/` — so a Dutch reader gets a
 Dutch post. Discourse, which the Homey Community forum runs, renders `[details="Nederlands"]` as a
 collapsed section, so all twelve languages fit in one post instead of twelve.
 

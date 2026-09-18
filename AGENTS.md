@@ -60,7 +60,6 @@ drift. Change the **source**, rerun the tool, commit both:
 | `app.json` (root) | `homey app …` (Compose) | `.homeycompose/` and `drivers/*/driver.compose.json` |
 | `.homeycompose/capabilities/*.json` | `npm run gen:capabilities` | the SDK's `CAPABILITY_MODULES` |
 | `drivers/*/driver.flow.compose.json` | `npm run gen:flow` | `CAPABILITY_MODULES` + `lib/flow.ts` copy |
-| every non-English string in the manifest | `npm run gen:i18n` | the English in each file + `tools/translations/` |
 | `assets/capabilities/*.svg` | `npm run gen:icons` | `lib/capability-icon.ts`, vendored from `bootstrap-icons` |
 | `.homeycompose/drivers/repair/*` | `npm run sync:views` | the `pair/` views (the source of truth) |
 | drawn driver images, widget previews | `npm run gen:assets` | the driver glyphs |
@@ -107,11 +106,29 @@ do not reintroduce them by editing a generated file in place.
   There are **two** translated surfaces and they never meet. `locales/*.json` is the RUNTIME bundle
   `Homey.__()` reads. The MANIFEST — driver names, settings, capability titles, Flow cards, the store
   listing — is static JSON Homey renders itself, and is translated by carrying every language inside
-  each `{ "en": … }` object. Three quarters of those objects are written by a generator, so the
-  manifest's translations live in **`tools/translations/<lang>.json`**, keyed by the English string,
-  and every generator runs its output through `expand()` before writing. Write the English where it
-  belongs, add the translation to eleven catalogues, run `npm run gen:i18n`. `tools/` is
-  `.homeyignore`d, so the catalogue costs the app bundle nothing.
+  each `{ "en": … }` object. **In a compose file you edit by hand, write the twelve languages into
+  the object.** That is Homey's own i18n, it is visible to anyone reading the file, and nothing
+  generates it. Athom's own CLI fills a gap in one of these for you — it adds only the languages an
+  object is missing and never touches one it already has:
+
+  ```
+  homey app translate --file "$PWD/drivers/camera/driver.compose.json" \
+    --languages nl,da,de,es,fr,it,no,sv,pl,ru,ko
+  ```
+
+  Name the languages: the default list adds `ar`, which this app does not ship. It calls OpenAI with
+  your own `OPENAI_API_KEY`, one request per string, and Athom's own advice is to read every line
+  before committing. Do not point it at the repository as a whole — it would rewrite the generated
+  files below, which the next generator run discards anyway.
+
+  The exception is the manifest nobody can edit: the 164 generated capability files and the nine
+  generated Flow files are rewritten from scratch on every run, and that is 95% of the manifest's
+  i18n objects. Their translations live in **`tools/translations/<lang>.json`**, keyed by the English
+  string, and each generator runs its output through `expand()` before writing — so a new generated
+  label means the English in `lib/`, the translation in eleven catalogues, and a rerun of that
+  generator, which fails naming any string no catalogue covers. `tools/` is `.homeyignore`d, so the
+  catalogue costs the app bundle nothing. Do not add a hand-written file's string to it: the
+  catalogue would be dead weight keyed by English that nothing looks up.
 
   A Flow card's title is a capability name dropped into a sentence, not a fixed string, so those are
   `PATTERNS` in `tools/i18n.ts` — translated once as grammar rather than as five hundred composed
