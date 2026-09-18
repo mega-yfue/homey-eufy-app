@@ -21,7 +21,8 @@ import {
   resolveAction,
   type Binding,
 } from './capability-map.js';
-import { reachability, silenceReason } from './availability.js';
+import { lastAlive, reachability, silenceReason } from './availability.js';
+import { stationProof, type CoveredDevice, type SessionLike, type StationProof } from './station-liveness.js';
 import { AlarmLatch, DEFAULT_CLEAR_SECONDS, DETECTION_ALARM_IDS, clearSecondsFrom } from './detection.js';
 import { colorWrite } from './color.js';
 import { personClaimFrom, type PersonClaim } from './faces.js';
@@ -54,6 +55,12 @@ import type { EufyApp } from '../app.js';
  * leaving a Flow spinning.
  */
 const OPERATION_TIMEOUT_MS = 20_000;
+
+/** How a station's proof of life reads in the log. See lib/station-liveness.ts. */
+const PROOF_WORDING: Readonly<Record<StationProof['source'], string>> = {
+  p2p: 'its P2P session is up',
+  relayed: 'a device it covers is reporting',
+};
 
 /**
  * How long a device is held back while its capability set settles, before it is offered to the user.
@@ -1305,6 +1312,11 @@ export class EufyDeviceBase extends Homey.Device {
    *
    * The SDK deliberately reports no `online` boolean, because the right threshold differs per device.
    * lib/availability.js owns that opinion; this only applies it.
+   *
+   * A station gets a second look before the threshold decides. Its `lastSeenMs` is the newest stamp
+   * across params that are settings, so a HomeBase nobody has reconfigured this week reads as silent
+   * however healthy it is; {@link stationEvidence} answers with the proof that does not depend on those
+   * params. See lib/station-liveness.ts.
    */
   async updateAvailability(): Promise<void> {
     // Availability is `connect()`'s to announce while it is still building the surface. Without this
@@ -1321,12 +1333,55 @@ export class EufyDeviceBase extends Homey.Device {
       return; // no state yet — say nothing rather than guess
     }
 
-    const { reachable, silentMs } = reachability(this.dev.codec, lastSeenMs);
+    const proof = this.dev.codec === 'station' ? this.stationEvidence() : undefined;
+    const { reachable, silentMs } = reachability(this.dev.codec, lastAlive(lastSeenMs, proof?.ms));
     if (reachable) {
-      if (!this.getAvailable()) await this.setAvailable().catch((err: unknown) => this.error(err));
+      if (!this.getAvailable()) {
+        // Logged only on the transition, so a device that is simply fine says nothing. Worth saying at
+        // all because "why is my HomeBase unavailable" is unanswerable from the outside otherwise.
+        this.log('reachable again', proof ? `— ${PROOF_WORDING[proof.source]}` : '');
+        await this.setAvailable().catch((err: unknown) => this.error(err));
+      }
       return;
     }
-    if (this.getAvailable()) await this.setUnavailable(silenceReason(silentMs ?? 0)).catch((err: unknown) => this.error(err));
+    if (this.getAvailable()) {
+      const reason = silenceReason(silentMs ?? 0);
+      this.log('unreachable —', reason);
+      await this.setUnavailable(reason).catch((err: unknown) => this.error(err));
+    }
+  }
+
+  /**
+   * Gather the liveness proof for THIS station that its own cloud params cannot supply.
+   *
+   * Reads the SDK's open sessions and the state of every other serial this app has paired, both
+   * synchronously off caches the SDK already holds — no fetch, because this runs on every refresh tick
+   * for every station. Anything that throws is dropped rather than propagated: proof that cannot be
+   * read is simply proof this station does not have, and the device's own stamp still decides.
+   */
+  private stationEvidence(): StationProof | undefined {
+    const eufy = this.eufyApp.client;
+    if (!eufy) return undefined;
+
+    let sessions: ReadonlyMap<string, SessionLike> | undefined;
+    try {
+      sessions = eufy.getP2pSessions();
+    } catch {
+      sessions = undefined;
+    }
+
+    const covered: CoveredDevice[] = [];
+    for (const sn of this.eufyApp.registry.devices.keys()) {
+      if (sn === this.sn) continue;
+      try {
+        const state = eufy.deviceState(sn);
+        covered.push({ sn, stationSn: state?.stationSn, lastSeenMs: state?.lastSeenMs });
+      } catch {
+        // A serial the SDK cannot resolve vouches for nothing.
+      }
+    }
+
+    return stationProof(this.sn, sessions, covered);
   }
 
   /**

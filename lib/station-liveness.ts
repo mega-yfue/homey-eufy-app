@@ -1,0 +1,92 @@
+/**
+ * Proof that a HomeBase is up, from sources other than its own cloud params.
+ *
+ * `lastSeenMs` — the only liveness fact lib/availability.ts had to work with — is the newest
+ * `update_time` across a device's CLOUD params, and that stamp moves only when a param's VALUE moves.
+ * For a camera that is a close proxy for health: battery, signal and the counters behind every
+ * detection change on their own, all day. A HomeBase's params are SETTINGS — a guard mode, a couple of
+ * volumes — and a household changes those a handful of times a year. So a HomeBase that is wired in,
+ * relaying four cameras and answering every command still looks, through `lastSeenMs` alone, like it
+ * has said nothing since the last time somebody armed it. Held to the six-hour budget that
+ * lib/availability.ts gives stations precisely BECAUSE they are mains-powered, it goes unavailable
+ * overnight while every camera behind it stays available — which is the bug this module exists for.
+ *
+ * Two proofs, both positive and both cheap:
+ *
+ *  1. **An open P2P session to the station.** A wired station's session is persistent — the SDK warms
+ *     it at login and never idle-detaches it — so a connected session is present-tense proof the
+ *     station answered a handshake.
+ *
+ *  2. **A device the station covers, reporting.** A HomeBase-attached camera reaches the cloud THROUGH
+ *     its HomeBase, so the camera's own `lastSeenMs` is also a lower bound on when its station was
+ *     last alive.
+ *
+ * Only ever positive. The SDK's docs are explicit that the ABSENCE of a P2P session says nothing —
+ * sessions open on demand and battery stations detach when idle — and nothing here reads it as
+ * evidence of anything: no proof simply leaves the device's own stamp to decide, exactly as before.
+ */
+
+/** The minimum this needs of an SDK P2P session; `getP2pSessions()` returns a map of them. */
+export interface SessionLike {
+  isConnected?: boolean;
+}
+
+/** The minimum this needs of an SDK `DeviceState`, for one device that might be covered. */
+export interface CoveredDevice {
+  sn: string;
+  /** The station this device's traffic belongs to. A device with no parent answers its own serial. */
+  stationSn?: string;
+  lastSeenMs?: number;
+}
+
+/** Where a station's proof of life came from, and how recent it is. */
+export interface StationProof {
+  source: 'p2p' | 'relayed';
+  ms: number;
+}
+
+/**
+ * Whether this key names a session that belongs to `sn`.
+ *
+ * A station's own session is filed under its serial. A station serving more than one camera at once
+ * also holds a session per extra camera, keyed `<stationSn>#live:<channel>` — those run over the same
+ * station and prove it up just as well, so they count too.
+ */
+function keyIsFor(key: string, sn: string): boolean {
+  return key === sn || key.startsWith(`${sn}#`);
+}
+
+/**
+ * The best proof that the station `sn` is up, or `undefined` when nothing vouches for it.
+ *
+ * A live session wins over a relayed report because it is true NOW, where the newest report is only a
+ * lower bound; when there is no session the newest covered report stands in for one.
+ *
+ * @param sn the station's serial
+ * @param sessions the SDK's currently open P2P sessions, or `undefined` when they can't be read
+ * @param covered every OTHER device the app knows a state for — those not on this station are ignored
+ * @param now injectable clock, for tests
+ */
+export function stationProof(
+  sn: string,
+  sessions: ReadonlyMap<string, SessionLike> | undefined,
+  covered: Iterable<CoveredDevice>,
+  now: number = Date.now(),
+): StationProof | undefined {
+  for (const [key, session] of sessions ?? []) {
+    if (keyIsFor(key, sn) && session?.isConnected) return { source: 'p2p', ms: now };
+  }
+
+  let newest: number | undefined;
+  for (const dev of covered) {
+    // Never the station itself: its own stamp is the one being corroborated, and letting it vouch for
+    // itself would make every station permanently available.
+    if (dev.sn === sn || dev.stationSn !== sn) continue;
+    const ms = dev.lastSeenMs;
+    if (typeof ms !== 'number' || !Number.isFinite(ms)) continue;
+    if (newest === undefined || ms > newest) newest = ms;
+  }
+  // A report stamped in the future is a clock disagreement, not a fresher proof — clamp it, the way
+  // reachability() already clamps negative silence.
+  return newest === undefined ? undefined : { source: 'relayed', ms: Math.min(newest, now) };
+}

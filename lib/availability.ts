@@ -39,6 +39,23 @@ const SILENCE_BUDGET_MS: Readonly<Record<string, number>> = {
 const DEFAULT_BUDGET_MS = 7 * DAY;
 
 /**
+ * The most recent of several proofs of life, or `undefined` when none of them is a usable stamp.
+ *
+ * A device's own cloud report is the portable proof and usually the only one, but it is not always the
+ * best one available: a station's params are settings that barely move, while an open session to it and
+ * the cameras it relays both say it is up. See lib/station-liveness.ts for where the other proofs come
+ * from. This only picks the newest — which of them exist is not this module's business.
+ */
+export function lastAlive(...stamps: readonly (number | undefined)[]): number | undefined {
+  let newest: number | undefined;
+  for (const ms of stamps) {
+    if (typeof ms !== 'number' || !Number.isFinite(ms)) continue;
+    if (newest === undefined || ms > newest) newest = ms;
+  }
+  return newest;
+}
+
+/**
  * Whether a device should be presented as reachable.
  *
  * A device that has never reported is treated as reachable: absence of evidence at startup is not
