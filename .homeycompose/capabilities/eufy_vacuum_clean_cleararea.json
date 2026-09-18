@@ -1,7 +1,18 @@
 {
   "type": "number",
   "title": {
-    "en": "Clear Area"
+    "en": "Clear Area",
+    "nl": "Schoongemaakt oppervlak",
+    "de": "Gereinigte Fläche",
+    "fr": "Surface nettoyée",
+    "da": "Rengjort areal",
+    "es": "Superficie limpiada",
+    "it": "Superficie pulita",
+    "no": "Rengjort areal",
+    "sv": "Städad yta",
+    "pl": "Posprzątana powierzchnia",
+    "ru": "Убранная площадь",
+    "ko": "청소한 면적"
   },
   "getable": true,
   "setable": false,

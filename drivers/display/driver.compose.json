@@ -1,6 +1,21 @@
 {
-  "name": { "en": "Smart Displays" },
+  "name": {
+    "en": "Smart Displays",
+    "nl": "Smart displays",
+    "de": "Smart Displays",
+    "fr": "Écrans connectés",
+    "da": "Smarte skærme",
+    "es": "Pantallas inteligentes",
+    "it": "Display smart",
+    "no": "Smartskjermer",
+    "sv": "Smarta skärmar",
+    "pl": "Inteligentne wyświetlacze",
+    "ru": "Умные дисплеи",
+    "ko": "스마트 디스플레이"
+  },
   "class": "other",
   "capabilities": [],
-  "$extends": ["eufy"]
+  "$extends": [
+    "eufy"
+  ]
 }

@@ -1,7 +1,18 @@
 {
   "type": "string",
   "title": {
-    "en": "Clean Extent"
+    "en": "Clean Extent",
+    "nl": "Schoonmaakbereik",
+    "de": "Reinigungsumfang",
+    "fr": "Étendue du nettoyage",
+    "da": "Rengøringens omfang",
+    "es": "Alcance de la limpieza",
+    "it": "Estensione della pulizia",
+    "no": "Rengjøringens omfang",
+    "sv": "Städningens omfattning",
+    "pl": "Zasięg sprzątania",
+    "ru": "Охват уборки",
+    "ko": "청소 범위"
   },
   "getable": true,
   "setable": false,

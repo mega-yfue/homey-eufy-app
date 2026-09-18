@@ -1,7 +1,18 @@
 {
   "type": "boolean",
   "title": {
-    "en": "Pet Mode"
+    "en": "Pet Mode",
+    "nl": "Huisdiermodus",
+    "de": "Haustiermodus",
+    "fr": "Mode animal",
+    "da": "Kæledyrstilstand",
+    "es": "Modo mascota",
+    "it": "Modalità animali",
+    "no": "Kjæledyrmodus",
+    "sv": "Husdjursläge",
+    "pl": "Tryb zwierzęcy",
+    "ru": "Режим для питомцев",
+    "ko": "반려동물 모드"
   },
   "getable": true,
   "setable": false,

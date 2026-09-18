@@ -1,7 +1,18 @@
 {
   "type": "boolean",
   "title": {
-    "en": "Spotlight Enabled"
+    "en": "Spotlight Enabled",
+    "nl": "Spotlight ingeschakeld",
+    "de": "Scheinwerfer aktiviert",
+    "fr": "Projecteur activé",
+    "da": "Spot aktiveret",
+    "es": "Foco activado",
+    "it": "Faretto attivo",
+    "no": "Lyskaster aktivert",
+    "sv": "Strålkastare aktiverad",
+    "pl": "Reflektor włączony",
+    "ru": "Прожектор включён",
+    "ko": "스포트라이트 사용"
   },
   "getable": true,
   "setable": true,

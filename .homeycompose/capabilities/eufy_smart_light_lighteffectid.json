@@ -1,7 +1,18 @@
 {
   "type": "number",
   "title": {
-    "en": "Light Effect Id"
+    "en": "Light Effect Id",
+    "nl": "Lichteffect-id",
+    "de": "Lichteffekt-ID",
+    "fr": "ID de l'effet lumineux",
+    "da": "Lyseffekt-id",
+    "es": "ID del efecto de luz",
+    "it": "ID dell'effetto luminoso",
+    "no": "Lyseffekt-ID",
+    "sv": "Ljuseffekt-ID",
+    "pl": "Identyfikator efektu świetlnego",
+    "ru": "Идентификатор светового эффекта",
+    "ko": "조명 효과 ID"
   },
   "getable": true,
   "setable": false,

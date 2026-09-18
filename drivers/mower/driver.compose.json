@@ -1,6 +1,21 @@
 {
-  "name": { "en": "Lawn mowers" },
+  "name": {
+    "en": "Lawn mowers",
+    "nl": "Grasmaaiers",
+    "de": "Mähroboter",
+    "fr": "Tondeuses robots",
+    "da": "Robotplæneklippere",
+    "es": "Cortacéspedes",
+    "it": "Tosaerba",
+    "no": "Robotgressklippere",
+    "sv": "Robotgräsklippare",
+    "pl": "Kosiarki",
+    "ru": "Газонокосилки",
+    "ko": "잔디깎이"
+  },
   "class": "lawnmower",
   "capabilities": [],
-  "$extends": ["eufy"]
+  "$extends": [
+    "eufy"
+  ]
 }

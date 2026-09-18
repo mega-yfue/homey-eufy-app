@@ -1,7 +1,18 @@
 {
   "type": "boolean",
   "title": {
-    "en": "Sound detected"
+    "en": "Sound detected",
+    "nl": "Geluid gedetecteerd",
+    "de": "Geräusch erkannt",
+    "fr": "Son détecté",
+    "da": "Lyd registreret",
+    "es": "Sonido detectado",
+    "it": "Suono rilevato",
+    "no": "Lyd oppdaget",
+    "sv": "Ljud upptäckt",
+    "pl": "Wykryto dźwięk",
+    "ru": "Звук обнаружен",
+    "ko": "소리 감지됨"
   },
   "getable": true,
   "setable": false,

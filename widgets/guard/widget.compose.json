@@ -1,12 +1,48 @@
 {
-  "name": { "en": "Guard mode" },
+  "name": {
+    "en": "Guard mode",
+    "nl": "Beveiligingsmodus",
+    "de": "Sicherheitsmodus",
+    "fr": "Mode de surveillance",
+    "da": "Vagttilstand",
+    "es": "Modo de vigilancia",
+    "it": "Modalità di sorveglianza",
+    "no": "Vaktmodus",
+    "sv": "Bevakningsläge",
+    "pl": "Tryb ochrony",
+    "ru": "Режим охраны",
+    "ko": "경비 모드"
+  },
   "height": 120,
   "transparent": false,
   "settings": [
-    { "id": "station", "type": "autocomplete", "title": { "en": "HomeBase" } }
+    {
+      "id": "station",
+      "type": "autocomplete",
+      "title": {
+        "en": "HomeBase",
+        "nl": "HomeBase",
+        "de": "HomeBase",
+        "fr": "HomeBase",
+        "da": "HomeBase",
+        "es": "HomeBase",
+        "it": "HomeBase",
+        "no": "HomeBase",
+        "sv": "HomeBase",
+        "pl": "HomeBase",
+        "ru": "HomeBase",
+        "ko": "HomeBase"
+      }
+    }
   ],
   "api": {
-    "getMode": { "method": "GET", "path": "/" },
-    "setMode": { "method": "POST", "path": "/" }
+    "getMode": {
+      "method": "GET",
+      "path": "/"
+    },
+    "setMode": {
+      "method": "POST",
+      "path": "/"
+    }
   }
 }

@@ -1,14 +1,36 @@
 {
   "type": "number",
   "title": {
-    "en": "Clear Time"
+    "en": "Clear Time",
+    "nl": "Schoonmaaktijd",
+    "de": "Reinigungsdauer",
+    "fr": "Durée de nettoyage",
+    "da": "Rengøringstid",
+    "es": "Tiempo de limpieza",
+    "it": "Tempo di pulizia",
+    "no": "Rengjøringstid",
+    "sv": "Städtid",
+    "pl": "Czas sprzątania",
+    "ru": "Время уборки",
+    "ko": "청소 시간"
   },
   "getable": true,
   "setable": false,
   "uiComponent": "sensor",
   "insights": true,
   "units": {
-    "en": "s"
+    "en": "s",
+    "nl": "s",
+    "de": "s",
+    "fr": "s",
+    "da": "s",
+    "es": "s",
+    "it": "s",
+    "no": "s",
+    "sv": "s",
+    "pl": "s",
+    "ru": "с",
+    "ko": "초"
   },
   "icon": "/assets/capabilities/stopwatch.svg"
 }

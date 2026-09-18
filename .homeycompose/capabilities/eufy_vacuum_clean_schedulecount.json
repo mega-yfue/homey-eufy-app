@@ -1,7 +1,18 @@
 {
   "type": "number",
   "title": {
-    "en": "Schedule Count"
+    "en": "Schedule Count",
+    "nl": "Aantal schema's",
+    "de": "Anzahl Zeitpläne",
+    "fr": "Nombre de programmations",
+    "da": "Antal tidsplaner",
+    "es": "Número de programaciones",
+    "it": "Numero di pianificazioni",
+    "no": "Antall tidsplaner",
+    "sv": "Antal scheman",
+    "pl": "Liczba harmonogramów",
+    "ru": "Число расписаний",
+    "ko": "예약 개수"
   },
   "getable": true,
   "setable": false,

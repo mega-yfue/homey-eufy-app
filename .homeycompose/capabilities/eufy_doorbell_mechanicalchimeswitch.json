@@ -1,7 +1,18 @@
 {
   "type": "boolean",
   "title": {
-    "en": "Mechanical Chime Switch"
+    "en": "Mechanical Chime Switch",
+    "nl": "Mechanische gong",
+    "de": "Mechanischer Gong",
+    "fr": "Carillon mécanique",
+    "da": "Mekanisk dørklokke",
+    "es": "Timbre mecánico",
+    "it": "Campanello meccanico",
+    "no": "Mekanisk ringeklokke",
+    "sv": "Mekanisk ringklocka",
+    "pl": "Dzwonek mechaniczny",
+    "ru": "Механический звонок",
+    "ko": "기계식 차임벨"
   },
   "getable": true,
   "setable": true,

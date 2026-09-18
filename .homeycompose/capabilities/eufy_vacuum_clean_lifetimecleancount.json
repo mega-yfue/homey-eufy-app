@@ -1,7 +1,18 @@
 {
   "type": "number",
   "title": {
-    "en": "Lifetime Clean Count"
+    "en": "Lifetime Clean Count",
+    "nl": "Totaal aantal schoonmaakbeurten",
+    "de": "Gesamtzahl der Reinigungen",
+    "fr": "Nombre total de nettoyages",
+    "da": "Samlet antal rengøringer",
+    "es": "Número total de limpiezas",
+    "it": "Numero totale di pulizie",
+    "no": "Totalt antall rengjøringer",
+    "sv": "Totalt antal städningar",
+    "pl": "Łączna liczba sprzątań",
+    "ru": "Общее число уборок",
+    "ko": "누적 청소 횟수"
   },
   "getable": true,
   "setable": false,

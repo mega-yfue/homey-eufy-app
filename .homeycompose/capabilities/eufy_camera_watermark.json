@@ -1,7 +1,18 @@
 {
   "type": "enum",
   "title": {
-    "en": "Watermark"
+    "en": "Watermark",
+    "nl": "Watermerk",
+    "de": "Wasserzeichen",
+    "fr": "Filigrane",
+    "da": "Vandmærke",
+    "es": "Marca de agua",
+    "it": "Filigrana",
+    "no": "Vannmerke",
+    "sv": "Vattenstämpel",
+    "pl": "Znak wodny",
+    "ru": "Водяной знак",
+    "ko": "워터마크"
   },
   "getable": true,
   "setable": true,
@@ -11,19 +22,52 @@
     {
       "id": "0",
       "title": {
-        "en": "Off"
+        "en": "Off",
+        "nl": "Uit",
+        "de": "Aus",
+        "fr": "Désactivé",
+        "da": "Fra",
+        "es": "Apagado",
+        "it": "Spento",
+        "no": "Av",
+        "sv": "Av",
+        "pl": "Wyłączone",
+        "ru": "Выключено",
+        "ko": "꺼짐"
       }
     },
     {
       "id": "1",
       "title": {
-        "en": "Timestamp"
+        "en": "Timestamp",
+        "nl": "Tijdstempel",
+        "de": "Zeitstempel",
+        "fr": "Horodatage",
+        "da": "Tidsstempel",
+        "es": "Marca de tiempo",
+        "it": "Marca temporale",
+        "no": "Tidsstempel",
+        "sv": "Tidsstämpel",
+        "pl": "Znacznik czasu",
+        "ru": "Отметка времени",
+        "ko": "타임스탬프"
       }
     },
     {
       "id": "2",
       "title": {
-        "en": "Timestamp + Logo"
+        "en": "Timestamp + Logo",
+        "nl": "Tijdstempel + logo",
+        "de": "Zeitstempel + Logo",
+        "fr": "Horodatage + logo",
+        "da": "Tidsstempel + logo",
+        "es": "Marca de tiempo + logotipo",
+        "it": "Marca temporale + logo",
+        "no": "Tidsstempel + logo",
+        "sv": "Tidsstämpel + logotyp",
+        "pl": "Znacznik czasu + logo",
+        "ru": "Отметка времени + логотип",
+        "ko": "타임스탬프 + 로고"
       }
     }
   ],

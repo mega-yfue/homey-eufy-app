@@ -1,7 +1,18 @@
 {
   "type": "boolean",
   "title": {
-    "en": "Privacy"
+    "en": "Privacy",
+    "nl": "Privacy",
+    "de": "Privatsphäre",
+    "fr": "Confidentialité",
+    "da": "Privatliv",
+    "es": "Privacidad",
+    "it": "Privacy",
+    "no": "Personvern",
+    "sv": "Integritet",
+    "pl": "Prywatność",
+    "ru": "Конфиденциальность",
+    "ko": "프라이버시"
   },
   "getable": true,
   "setable": true,

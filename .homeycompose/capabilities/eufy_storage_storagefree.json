@@ -1,13 +1,35 @@
 {
   "type": "number",
   "title": {
-    "en": "Storage Free"
+    "en": "Storage Free",
+    "nl": "Vrije opslag",
+    "de": "Freier Speicher",
+    "fr": "Stockage libre",
+    "da": "Ledig lagerplads",
+    "es": "Almacenamiento libre",
+    "it": "Spazio libero",
+    "no": "Ledig lagring",
+    "sv": "Ledigt lagringsutrymme",
+    "pl": "Wolna pamięć",
+    "ru": "Свободно в хранилище",
+    "ko": "남은 저장 공간"
   },
   "getable": true,
   "setable": false,
   "uiComponent": "sensor",
   "insights": true,
   "units": {
-    "en": "MB"
+    "en": "MB",
+    "nl": "MB",
+    "de": "MB",
+    "fr": "Mo",
+    "da": "MB",
+    "es": "MB",
+    "it": "MB",
+    "no": "MB",
+    "sv": "MB",
+    "pl": "MB",
+    "ru": "МБ",
+    "ko": "MB"
   }
 }

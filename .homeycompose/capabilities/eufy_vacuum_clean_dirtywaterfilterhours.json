@@ -1,14 +1,36 @@
 {
   "type": "number",
   "title": {
-    "en": "Dirty Water Filter Hours"
+    "en": "Dirty Water Filter Hours",
+    "nl": "Uren vuilwaterfilter",
+    "de": "Stunden Schmutzwasserfilter",
+    "fr": "Heures du filtre d'eau sale",
+    "da": "Timer for snavsvandsfilter",
+    "es": "Horas del filtro de agua sucia",
+    "it": "Ore del filtro dell'acqua sporca",
+    "no": "Timer for skittenvannsfilter",
+    "sv": "Timmar för smutsvattenfilter",
+    "pl": "Godziny filtra brudnej wody",
+    "ru": "Часы фильтра грязной воды",
+    "ko": "오수 필터 사용 시간"
   },
   "getable": true,
   "setable": false,
   "uiComponent": "sensor",
   "insights": true,
   "units": {
-    "en": "h"
+    "en": "h",
+    "nl": "u",
+    "de": "h",
+    "fr": "h",
+    "da": "t",
+    "es": "h",
+    "it": "h",
+    "no": "t",
+    "sv": "h",
+    "pl": "godz.",
+    "ru": "ч",
+    "ko": "시간"
   },
   "icon": "/assets/capabilities/funnel.svg"
 }

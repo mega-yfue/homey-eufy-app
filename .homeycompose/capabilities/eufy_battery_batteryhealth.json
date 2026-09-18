@@ -1,14 +1,36 @@
 {
   "type": "number",
   "title": {
-    "en": "Battery Health"
+    "en": "Battery Health",
+    "nl": "Accuconditie",
+    "de": "Akkuzustand",
+    "fr": "État de la batterie",
+    "da": "Batteriets tilstand",
+    "es": "Estado de la batería",
+    "it": "Stato della batteria",
+    "no": "Batterihelse",
+    "sv": "Batterihälsa",
+    "pl": "Kondycja akumulatora",
+    "ru": "Состояние аккумулятора",
+    "ko": "배터리 상태"
   },
   "getable": true,
   "setable": false,
   "uiComponent": "sensor",
   "insights": true,
   "units": {
-    "en": "%"
+    "en": "%",
+    "nl": "%",
+    "de": "%",
+    "fr": "%",
+    "da": "%",
+    "es": "%",
+    "it": "%",
+    "no": "%",
+    "sv": "%",
+    "pl": "%",
+    "ru": "%",
+    "ko": "%"
   },
   "min": 0,
   "max": 100,

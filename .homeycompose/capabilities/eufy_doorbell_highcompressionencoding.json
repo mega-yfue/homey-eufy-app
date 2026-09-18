@@ -1,7 +1,18 @@
 {
   "type": "boolean",
   "title": {
-    "en": "High Compression Encoding"
+    "en": "High Compression Encoding",
+    "nl": "Hoge compressie",
+    "de": "Starke Komprimierung",
+    "fr": "Compression élevée",
+    "da": "Høj komprimering",
+    "es": "Compresión alta",
+    "it": "Compressione elevata",
+    "no": "Høy komprimering",
+    "sv": "Hög komprimering",
+    "pl": "Wysoka kompresja",
+    "ru": "Высокая степень сжатия",
+    "ko": "고압축 인코딩"
   },
   "getable": true,
   "setable": false,

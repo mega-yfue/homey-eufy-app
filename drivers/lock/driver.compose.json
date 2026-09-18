@@ -1,6 +1,21 @@
 {
-  "name": { "en": "Locks" },
+  "name": {
+    "en": "Locks",
+    "nl": "Sloten",
+    "de": "Schlösser",
+    "fr": "Serrures",
+    "da": "Låse",
+    "es": "Cerraduras",
+    "it": "Serrature",
+    "no": "Låser",
+    "sv": "Lås",
+    "pl": "Zamki",
+    "ru": "Замки",
+    "ko": "도어록"
+  },
   "class": "lock",
   "capabilities": [],
-  "$extends": ["eufy"]
+  "$extends": [
+    "eufy"
+  ]
 }

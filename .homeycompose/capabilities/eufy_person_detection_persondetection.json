@@ -1,7 +1,18 @@
 {
   "type": "boolean",
   "title": {
-    "en": "Person Detection"
+    "en": "Person Detection",
+    "nl": "Persoonsdetectie",
+    "de": "Personenerkennung",
+    "fr": "Détection de personne",
+    "da": "Personregistrering",
+    "es": "Detección de personas",
+    "it": "Rilevamento di persone",
+    "no": "Persondeteksjon",
+    "sv": "Persondetektering",
+    "pl": "Wykrywanie osób",
+    "ru": "Обнаружение людей",
+    "ko": "사람 감지"
   },
   "getable": true,
   "setable": false,

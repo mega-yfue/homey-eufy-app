@@ -1,7 +1,18 @@
 {
   "type": "enum",
   "title": {
-    "en": "Alarm Sound Type"
+    "en": "Alarm Sound Type",
+    "nl": "Alarmgeluid",
+    "de": "Alarmton",
+    "fr": "Son de l'alarme",
+    "da": "Alarmlyd",
+    "es": "Sonido de la alarma",
+    "it": "Suono dell'allarme",
+    "no": "Alarmlyd",
+    "sv": "Larmljud",
+    "pl": "Dźwięk alarmu",
+    "ru": "Звук тревоги",
+    "ko": "알람 소리"
   },
   "getable": true,
   "setable": true,
@@ -11,31 +22,86 @@
     {
       "id": "0",
       "title": {
-        "en": "None"
+        "en": "None",
+        "nl": "Geen",
+        "de": "Keiner",
+        "fr": "Aucun",
+        "da": "Ingen",
+        "es": "Ninguno",
+        "it": "Nessuno",
+        "no": "Ingen",
+        "sv": "Ingen",
+        "pl": "Brak",
+        "ru": "Нет",
+        "ko": "없음"
       }
     },
     {
       "id": "1",
       "title": {
-        "en": "Water"
+        "en": "Water",
+        "nl": "Water",
+        "de": "Wasser",
+        "fr": "Eau",
+        "da": "Vand",
+        "es": "Agua",
+        "it": "Acqua",
+        "no": "Vann",
+        "sv": "Vatten",
+        "pl": "Woda",
+        "ru": "Вода",
+        "ko": "물"
       }
     },
     {
       "id": "2",
       "title": {
-        "en": "Classic"
+        "en": "Classic",
+        "nl": "Klassiek",
+        "de": "Klassisch",
+        "fr": "Classique",
+        "da": "Klassisk",
+        "es": "Clásico",
+        "it": "Classico",
+        "no": "Klassisk",
+        "sv": "Klassisk",
+        "pl": "Klasyczny",
+        "ru": "Классический",
+        "ko": "클래식"
       }
     },
     {
       "id": "3",
       "title": {
-        "en": "Light"
+        "en": "Light",
+        "nl": "Licht",
+        "de": "Licht",
+        "fr": "Lumière",
+        "da": "Lys",
+        "es": "Luz",
+        "it": "Luce",
+        "no": "Lys",
+        "sv": "Ljus",
+        "pl": "Światło",
+        "ru": "Свет",
+        "ko": "조명"
       }
     },
     {
       "id": "4",
       "title": {
-        "en": "Ding"
+        "en": "Ding",
+        "nl": "Ding",
+        "de": "Ding",
+        "fr": "Ding",
+        "da": "Ding",
+        "es": "Ding",
+        "it": "Ding",
+        "no": "Ding",
+        "sv": "Ding",
+        "pl": "Ding",
+        "ru": "Ding",
+        "ko": "Ding"
       }
     }
   ],

@@ -1,7 +1,18 @@
 {
   "type": "string",
   "title": {
-    "en": "Rtsp Url"
+    "en": "Rtsp Url",
+    "nl": "RTSP-URL",
+    "de": "RTSP-URL",
+    "fr": "URL RTSP",
+    "da": "RTSP-URL",
+    "es": "URL RTSP",
+    "it": "URL RTSP",
+    "no": "RTSP-URL",
+    "sv": "RTSP-URL",
+    "pl": "Adres URL RTSP",
+    "ru": "URL RTSP",
+    "ko": "RTSP URL"
   },
   "getable": true,
   "setable": false,

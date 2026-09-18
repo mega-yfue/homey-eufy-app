@@ -1,7 +1,18 @@
 {
   "type": "number",
   "title": {
-    "en": "Lifetime Clean Area"
+    "en": "Lifetime Clean Area",
+    "nl": "Totaal schoongemaakt oppervlak",
+    "de": "Gesamte gereinigte Fläche",
+    "fr": "Surface nettoyée au total",
+    "da": "Samlet rengjort areal",
+    "es": "Superficie limpiada en total",
+    "it": "Superficie pulita totale",
+    "no": "Totalt rengjort areal",
+    "sv": "Total städad yta",
+    "pl": "Łączna posprzątana powierzchnia",
+    "ru": "Общая убранная площадь",
+    "ko": "누적 청소 면적"
   },
   "getable": true,
   "setable": false,

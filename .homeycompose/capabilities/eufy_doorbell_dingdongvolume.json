@@ -1,14 +1,36 @@
 {
   "type": "number",
   "title": {
-    "en": "Dingdong Volume"
+    "en": "Dingdong Volume",
+    "nl": "Dingdong-volume",
+    "de": "Dingdong-Lautstärke",
+    "fr": "Volume Dingdong",
+    "da": "Dingdong-lydstyrke",
+    "es": "Volumen Dingdong",
+    "it": "Volume Dingdong",
+    "no": "Dingdong-volum",
+    "sv": "Dingdong-volym",
+    "pl": "Głośność Dingdong",
+    "ru": "Громкость Dingdong",
+    "ko": "Dingdong 음량"
   },
   "getable": true,
   "setable": true,
   "uiComponent": "slider",
   "insights": true,
   "units": {
-    "en": "%"
+    "en": "%",
+    "nl": "%",
+    "de": "%",
+    "fr": "%",
+    "da": "%",
+    "es": "%",
+    "it": "%",
+    "no": "%",
+    "sv": "%",
+    "pl": "%",
+    "ru": "%",
+    "ko": "%"
   },
   "min": 0,
   "max": 100,

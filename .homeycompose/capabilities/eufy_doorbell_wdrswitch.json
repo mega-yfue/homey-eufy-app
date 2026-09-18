@@ -1,7 +1,18 @@
 {
   "type": "boolean",
   "title": {
-    "en": "WDR Switch"
+    "en": "WDR Switch",
+    "nl": "WDR",
+    "de": "WDR",
+    "fr": "WDR",
+    "da": "WDR",
+    "es": "WDR",
+    "it": "WDR",
+    "no": "WDR",
+    "sv": "WDR",
+    "pl": "WDR",
+    "ru": "WDR",
+    "ko": "WDR"
   },
   "getable": true,
   "setable": true,

@@ -1,7 +1,18 @@
 {
   "type": "enum",
   "title": {
-    "en": "Recording Mode"
+    "en": "Recording Mode",
+    "nl": "Opnamemodus",
+    "de": "Aufnahmemodus",
+    "fr": "Mode d'enregistrement",
+    "da": "Optagetilstand",
+    "es": "Modo de grabación",
+    "it": "Modalità di registrazione",
+    "no": "Opptaksmodus",
+    "sv": "Inspelningsläge",
+    "pl": "Tryb nagrywania",
+    "ru": "Режим записи",
+    "ko": "녹화 모드"
   },
   "getable": true,
   "setable": false,
@@ -11,13 +22,35 @@
     {
       "id": "0",
       "title": {
-        "en": "Events"
+        "en": "Events",
+        "nl": "Gebeurtenissen",
+        "de": "Ereignisse",
+        "fr": "Événements",
+        "da": "Hændelser",
+        "es": "Eventos",
+        "it": "Eventi",
+        "no": "Hendelser",
+        "sv": "Händelser",
+        "pl": "Zdarzenia",
+        "ru": "События",
+        "ko": "이벤트"
       }
     },
     {
       "id": "1",
       "title": {
-        "en": "Continuous"
+        "en": "Continuous",
+        "nl": "Doorlopend",
+        "de": "Durchgehend",
+        "fr": "Continu",
+        "da": "Kontinuerlig",
+        "es": "Continuo",
+        "it": "Continuo",
+        "no": "Kontinuerlig",
+        "sv": "Kontinuerlig",
+        "pl": "Ciągły",
+        "ru": "Непрерывно",
+        "ko": "연속"
       }
     }
   ],

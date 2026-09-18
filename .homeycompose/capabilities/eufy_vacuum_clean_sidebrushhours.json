@@ -1,14 +1,36 @@
 {
   "type": "number",
   "title": {
-    "en": "Side Brush Hours"
+    "en": "Side Brush Hours",
+    "nl": "Uren zijborstel",
+    "de": "Stunden Seitenbürste",
+    "fr": "Heures de la brosse latérale",
+    "da": "Timer for sidebørste",
+    "es": "Horas del cepillo lateral",
+    "it": "Ore della spazzola laterale",
+    "no": "Timer for sidebørste",
+    "sv": "Timmar för sidoborste",
+    "pl": "Godziny szczotki bocznej",
+    "ru": "Часы боковой щётки",
+    "ko": "사이드 브러시 사용 시간"
   },
   "getable": true,
   "setable": false,
   "uiComponent": "sensor",
   "insights": true,
   "units": {
-    "en": "h"
+    "en": "h",
+    "nl": "u",
+    "de": "h",
+    "fr": "h",
+    "da": "t",
+    "es": "h",
+    "it": "h",
+    "no": "t",
+    "sv": "h",
+    "pl": "godz.",
+    "ru": "ч",
+    "ko": "시간"
   },
   "icon": "/assets/capabilities/brush.svg"
 }

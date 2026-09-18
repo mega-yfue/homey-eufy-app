@@ -1,7 +1,18 @@
 {
   "type": "string",
   "title": {
-    "en": "Do Not Disturb Start"
+    "en": "Do Not Disturb Start",
+    "nl": "Start niet storen",
+    "de": "Nicht stören ab",
+    "fr": "Début de Ne pas déranger",
+    "da": "Forstyr ikke starter",
+    "es": "Inicio de No molestar",
+    "it": "Inizio di Non disturbare",
+    "no": "Ikke forstyrr starter",
+    "sv": "Stör ej börjar",
+    "pl": "Początek trybu Nie przeszkadzać",
+    "ru": "Начало режима «Не беспокоить»",
+    "ko": "방해 금지 시작"
   },
   "getable": true,
   "setable": false,

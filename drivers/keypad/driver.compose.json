@@ -1,6 +1,21 @@
 {
-  "name": { "en": "Keypads" },
+  "name": {
+    "en": "Keypads",
+    "nl": "Keypads",
+    "de": "Keypads",
+    "fr": "Claviers",
+    "da": "Tastaturer",
+    "es": "Teclados",
+    "it": "Tastierini",
+    "no": "Tastaturer",
+    "sv": "Knappsatser",
+    "pl": "Klawiatury",
+    "ru": "Клавиатуры",
+    "ko": "키패드"
+  },
   "class": "remote",
   "capabilities": [],
-  "$extends": ["eufy"]
+  "$extends": [
+    "eufy"
+  ]
 }

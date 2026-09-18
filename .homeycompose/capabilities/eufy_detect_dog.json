@@ -1,7 +1,18 @@
 {
   "type": "boolean",
   "title": {
-    "en": "Pet detected"
+    "en": "Pet detected",
+    "nl": "Huisdier gedetecteerd",
+    "de": "Haustier erkannt",
+    "fr": "Animal détecté",
+    "da": "Kæledyr registreret",
+    "es": "Mascota detectada",
+    "it": "Animale rilevato",
+    "no": "Kjæledyr oppdaget",
+    "sv": "Husdjur upptäckt",
+    "pl": "Wykryto zwierzę",
+    "ru": "Питомец обнаружен",
+    "ko": "반려동물 감지됨"
   },
   "getable": true,
   "setable": false,

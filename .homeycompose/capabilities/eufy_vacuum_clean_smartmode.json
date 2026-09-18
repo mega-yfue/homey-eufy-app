@@ -1,7 +1,18 @@
 {
   "type": "boolean",
   "title": {
-    "en": "Smart Mode"
+    "en": "Smart Mode",
+    "nl": "Slimme modus",
+    "de": "Intelligenter Modus",
+    "fr": "Mode intelligent",
+    "da": "Smart tilstand",
+    "es": "Modo inteligente",
+    "it": "Modalità intelligente",
+    "no": "Smartmodus",
+    "sv": "Smart läge",
+    "pl": "Tryb inteligentny",
+    "ru": "Умный режим",
+    "ko": "스마트 모드"
   },
   "getable": true,
   "setable": false,

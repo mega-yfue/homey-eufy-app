@@ -3,7 +3,18 @@
     {
       "id": "eufy_keypad_battery_alert",
       "title": {
-        "en": "The battery is low"
+        "en": "The battery is low",
+        "nl": "De accu is bijna leeg",
+        "de": "Der Akku ist fast leer",
+        "fr": "La batterie est faible",
+        "da": "Batteriet er lavt",
+        "es": "La batería está baja",
+        "it": "La batteria è quasi scarica",
+        "no": "Batteriet er lavt",
+        "sv": "Batteriet är lågt",
+        "pl": "Akumulator jest bliski wyczerpania",
+        "ru": "Аккумулятор разряжен",
+        "ko": "배터리가 부족함"
       }
     }
   ],
@@ -11,17 +22,50 @@
     {
       "id": "eufy_keypad_battery_batteryhealth_equals",
       "title": {
-        "en": "Battery Health is !{{above|below}}"
+        "en": "Battery Health is !{{above|below}}",
+        "nl": "Accuconditie is !{{hoger dan|lager dan}}",
+        "de": "Akkuzustand ist !{{über|unter}}",
+        "fr": "État de la batterie est !{{supérieur à|inférieur à}}",
+        "da": "Batteriets tilstand er !{{over|under}}",
+        "es": "Estado de la batería está !{{por encima de|por debajo de}}",
+        "it": "Stato della batteria è !{{sopra|sotto}}",
+        "no": "Batterihelse er !{{over|under}}",
+        "sv": "Batterihälsa är !{{över|under}}",
+        "pl": "Kondycja akumulatora jest !{{powyżej|poniżej}}",
+        "ru": "Состояние аккумулятора !{{выше|ниже}}",
+        "ko": "배터리 상태이(가) !{{초과|미만}}"
       },
       "titleFormatted": {
-        "en": "Battery Health is !{{above|below}} [[value]]"
+        "en": "Battery Health is !{{above|below}} [[value]]",
+        "nl": "Accuconditie is !{{hoger dan|lager dan}} [[value]]",
+        "de": "Akkuzustand ist !{{über|unter}} [[value]]",
+        "fr": "État de la batterie est !{{supérieur à|inférieur à}} [[value]]",
+        "da": "Batteriets tilstand er !{{over|under}} [[value]]",
+        "es": "Estado de la batería está !{{por encima de|por debajo de}} [[value]]",
+        "it": "Stato della batteria è !{{sopra|sotto}} [[value]]",
+        "no": "Batterihelse er !{{over|under}} [[value]]",
+        "sv": "Batterihälsa är !{{över|under}} [[value]]",
+        "pl": "Kondycja akumulatora jest !{{powyżej|poniżej}} [[value]]",
+        "ru": "Состояние аккумулятора !{{выше|ниже}} [[value]]",
+        "ko": "배터리 상태이(가) [[value]] !{{초과|미만}}"
       },
       "args": [
         {
           "name": "value",
           "type": "number",
           "title": {
-            "en": "Battery Health"
+            "en": "Battery Health",
+            "nl": "Accuconditie",
+            "de": "Akkuzustand",
+            "fr": "État de la batterie",
+            "da": "Batteriets tilstand",
+            "es": "Estado de la batería",
+            "it": "Stato della batteria",
+            "no": "Batterihelse",
+            "sv": "Batterihälsa",
+            "pl": "Kondycja akumulatora",
+            "ru": "Состояние аккумулятора",
+            "ko": "배터리 상태"
           },
           "min": 0,
           "max": 100,

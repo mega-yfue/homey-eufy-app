@@ -1,7 +1,18 @@
 {
   "type": "string",
   "title": {
-    "en": "Clean Type"
+    "en": "Clean Type",
+    "nl": "Schoonmaaktype",
+    "de": "Reinigungsart",
+    "fr": "Type de nettoyage",
+    "da": "Rengøringstype",
+    "es": "Tipo de limpieza",
+    "it": "Tipo di pulizia",
+    "no": "Rengjøringstype",
+    "sv": "Städtyp",
+    "pl": "Typ sprzątania",
+    "ru": "Тип уборки",
+    "ko": "청소 유형"
   },
   "getable": true,
   "setable": false,

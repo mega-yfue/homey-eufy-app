@@ -1,7 +1,18 @@
 {
   "type": "string",
   "title": {
-    "en": "Notification Mode"
+    "en": "Notification Mode",
+    "nl": "Meldingsmodus",
+    "de": "Benachrichtigungsmodus",
+    "fr": "Mode de notification",
+    "da": "Notifikationstilstand",
+    "es": "Modo de notificación",
+    "it": "Modalità di notifica",
+    "no": "Varslingsmodus",
+    "sv": "Aviseringsläge",
+    "pl": "Tryb powiadomień",
+    "ru": "Режим уведомлений",
+    "ko": "알림 모드"
   },
   "getable": true,
   "setable": false,

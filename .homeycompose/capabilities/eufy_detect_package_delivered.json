@@ -1,7 +1,18 @@
 {
   "type": "boolean",
   "title": {
-    "en": "Package delivered"
+    "en": "Package delivered",
+    "nl": "Pakket bezorgd",
+    "de": "Paket zugestellt",
+    "fr": "Colis livré",
+    "da": "Pakke leveret",
+    "es": "Paquete entregado",
+    "it": "Pacco consegnato",
+    "no": "Pakke levert",
+    "sv": "Paket levererat",
+    "pl": "Paczka dostarczona",
+    "ru": "Посылка доставлена",
+    "ko": "택배 배달됨"
   },
   "getable": true,
   "setable": false,

@@ -1,7 +1,18 @@
 {
   "type": "number",
   "title": {
-    "en": "Active Schedule Count"
+    "en": "Active Schedule Count",
+    "nl": "Actieve schema's",
+    "de": "Aktive Zeitpläne",
+    "fr": "Programmations actives",
+    "da": "Aktive tidsplaner",
+    "es": "Programaciones activas",
+    "it": "Pianificazioni attive",
+    "no": "Aktive tidsplaner",
+    "sv": "Aktiva scheman",
+    "pl": "Aktywne harmonogramy",
+    "ru": "Активные расписания",
+    "ko": "활성 예약 수"
   },
   "getable": true,
   "setable": false,

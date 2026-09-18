@@ -1,7 +1,18 @@
 {
   "type": "string",
   "title": {
-    "en": "Do Not Disturb End"
+    "en": "Do Not Disturb End",
+    "nl": "Einde niet storen",
+    "de": "Nicht stören bis",
+    "fr": "Fin de Ne pas déranger",
+    "da": "Forstyr ikke slutter",
+    "es": "Fin de No molestar",
+    "it": "Fine di Non disturbare",
+    "no": "Ikke forstyrr slutter",
+    "sv": "Stör ej slutar",
+    "pl": "Koniec trybu Nie przeszkadzać",
+    "ru": "Окончание режима «Не беспокоить»",
+    "ko": "방해 금지 종료"
   },
   "getable": true,
   "setable": false,

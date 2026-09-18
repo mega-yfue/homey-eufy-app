@@ -1,7 +1,18 @@
 {
   "type": "enum",
   "title": {
-    "en": "Power Source"
+    "en": "Power Source",
+    "nl": "Voedingsbron",
+    "de": "Stromquelle",
+    "fr": "Source d'alimentation",
+    "da": "Strømkilde",
+    "es": "Fuente de alimentación",
+    "it": "Fonte di alimentazione",
+    "no": "Strømkilde",
+    "sv": "Strömkälla",
+    "pl": "Źródło zasilania",
+    "ru": "Источник питания",
+    "ko": "전원 공급원"
   },
   "getable": true,
   "setable": true,
@@ -11,13 +22,35 @@
     {
       "id": "0",
       "title": {
-        "en": "Battery"
+        "en": "Battery",
+        "nl": "Accu",
+        "de": "Akku",
+        "fr": "Batterie",
+        "da": "Batteri",
+        "es": "Batería",
+        "it": "Batteria",
+        "no": "Batteri",
+        "sv": "Batteri",
+        "pl": "Akumulator",
+        "ru": "Аккумулятор",
+        "ko": "배터리"
       }
     },
     {
       "id": "1",
       "title": {
-        "en": "External Solar Panel"
+        "en": "External Solar Panel",
+        "nl": "Extern zonnepaneel",
+        "de": "Externes Solarpanel",
+        "fr": "Panneau solaire externe",
+        "da": "Eksternt solpanel",
+        "es": "Panel solar externo",
+        "it": "Pannello solare esterno",
+        "no": "Eksternt solcellepanel",
+        "sv": "Extern solpanel",
+        "pl": "Zewnętrzny panel słoneczny",
+        "ru": "Внешняя солнечная панель",
+        "ko": "외부 태양광 패널"
       }
     }
   ],

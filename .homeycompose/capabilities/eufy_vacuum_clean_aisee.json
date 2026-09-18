@@ -1,7 +1,18 @@
 {
   "type": "boolean",
   "title": {
-    "en": "AI See"
+    "en": "AI See",
+    "nl": "AI-zicht",
+    "de": "KI-Sicht",
+    "fr": "Vision IA",
+    "da": "AI-syn",
+    "es": "Visión con IA",
+    "it": "Visione IA",
+    "no": "AI-syn",
+    "sv": "AI-seende",
+    "pl": "Widzenie AI",
+    "ru": "ИИ-зрение",
+    "ko": "AI 비전"
   },
   "getable": true,
   "setable": false,

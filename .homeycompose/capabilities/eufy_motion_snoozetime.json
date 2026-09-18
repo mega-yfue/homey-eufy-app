@@ -1,7 +1,18 @@
 {
   "type": "string",
   "title": {
-    "en": "Snooze Time"
+    "en": "Snooze Time",
+    "nl": "Snoozetijd",
+    "de": "Schlummerzeit",
+    "fr": "Durée de mise en veille",
+    "da": "Snooze-tid",
+    "es": "Tiempo de pausa",
+    "it": "Tempo di posticipo",
+    "no": "Slumretid",
+    "sv": "Snooze-tid",
+    "pl": "Czas drzemki",
+    "ru": "Время отсрочки",
+    "ko": "알림 미루기 시간"
   },
   "getable": true,
   "setable": true,

@@ -1,7 +1,18 @@
 {
   "type": "enum",
   "title": {
-    "en": "Notification Style"
+    "en": "Notification Style",
+    "nl": "Meldingsstijl",
+    "de": "Benachrichtigungsstil",
+    "fr": "Style de notification",
+    "da": "Notifikationsstil",
+    "es": "Estilo de notificación",
+    "it": "Stile di notifica",
+    "no": "Varslingsstil",
+    "sv": "Aviseringsstil",
+    "pl": "Styl powiadomień",
+    "ru": "Стиль уведомлений",
+    "ko": "알림 스타일"
   },
   "getable": true,
   "setable": true,
@@ -11,19 +22,52 @@
     {
       "id": "1",
       "title": {
-        "en": "Text Only"
+        "en": "Text Only",
+        "nl": "Alleen tekst",
+        "de": "Nur Text",
+        "fr": "Texte uniquement",
+        "da": "Kun tekst",
+        "es": "Solo texto",
+        "it": "Solo testo",
+        "no": "Bare tekst",
+        "sv": "Endast text",
+        "pl": "Tylko tekst",
+        "ru": "Только текст",
+        "ko": "텍스트만"
       }
     },
     {
       "id": "2",
       "title": {
-        "en": "Included Thumbnail"
+        "en": "Included Thumbnail",
+        "nl": "Met miniatuur",
+        "de": "Mit Vorschaubild",
+        "fr": "Avec vignette",
+        "da": "Med miniaturebillede",
+        "es": "Con miniatura",
+        "it": "Con miniatura",
+        "no": "Med miniatyrbilde",
+        "sv": "Med miniatyrbild",
+        "pl": "Z miniaturą",
+        "ru": "С миниатюрой",
+        "ko": "썸네일 포함"
       }
     },
     {
       "id": "3",
       "title": {
-        "en": "Text First, Then Thumbnail"
+        "en": "Text First, Then Thumbnail",
+        "nl": "Eerst tekst, dan miniatuur",
+        "de": "Erst Text, dann Vorschaubild",
+        "fr": "Texte d'abord, puis vignette",
+        "da": "Først tekst, så miniaturebillede",
+        "es": "Primero texto, después miniatura",
+        "it": "Prima il testo, poi la miniatura",
+        "no": "Tekst først, så miniatyrbilde",
+        "sv": "Text först, sedan miniatyrbild",
+        "pl": "Najpierw tekst, potem miniatura",
+        "ru": "Сначала текст, затем миниатюра",
+        "ko": "텍스트 먼저, 그다음 썸네일"
       }
     }
   ],

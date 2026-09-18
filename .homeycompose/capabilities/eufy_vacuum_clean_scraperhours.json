@@ -1,14 +1,36 @@
 {
   "type": "number",
   "title": {
-    "en": "Scraper Hours"
+    "en": "Scraper Hours",
+    "nl": "Uren schraper",
+    "de": "Stunden Abstreifer",
+    "fr": "Heures du racloir",
+    "da": "Timer for skraber",
+    "es": "Horas del rascador",
+    "it": "Ore del raschiatore",
+    "no": "Timer for skrape",
+    "sv": "Timmar för skrapa",
+    "pl": "Godziny zgarniacza",
+    "ru": "Часы скребка",
+    "ko": "스크레이퍼 사용 시간"
   },
   "getable": true,
   "setable": false,
   "uiComponent": "sensor",
   "insights": true,
   "units": {
-    "en": "h"
+    "en": "h",
+    "nl": "u",
+    "de": "h",
+    "fr": "h",
+    "da": "t",
+    "es": "h",
+    "it": "h",
+    "no": "t",
+    "sv": "h",
+    "pl": "godz.",
+    "ru": "ч",
+    "ko": "시간"
   },
   "icon": "/assets/capabilities/brush.svg"
 }

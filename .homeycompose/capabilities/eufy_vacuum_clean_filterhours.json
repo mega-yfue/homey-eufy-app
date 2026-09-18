@@ -1,14 +1,36 @@
 {
   "type": "number",
   "title": {
-    "en": "Filter Hours"
+    "en": "Filter Hours",
+    "nl": "Uren filter",
+    "de": "Stunden Filter",
+    "fr": "Heures du filtre",
+    "da": "Timer for filter",
+    "es": "Horas del filtro",
+    "it": "Ore del filtro",
+    "no": "Timer for filter",
+    "sv": "Timmar för filter",
+    "pl": "Godziny filtra",
+    "ru": "Часы фильтра",
+    "ko": "필터 사용 시간"
   },
   "getable": true,
   "setable": false,
   "uiComponent": "sensor",
   "insights": true,
   "units": {
-    "en": "h"
+    "en": "h",
+    "nl": "u",
+    "de": "h",
+    "fr": "h",
+    "da": "t",
+    "es": "h",
+    "it": "h",
+    "no": "t",
+    "sv": "h",
+    "pl": "godz.",
+    "ru": "ч",
+    "ko": "시간"
   },
   "icon": "/assets/capabilities/funnel.svg"
 }

@@ -1,6 +1,17 @@
 {
   "name": {
-    "en": "Sensors"
+    "en": "Sensors",
+    "nl": "Sensoren",
+    "de": "Sensoren",
+    "fr": "Capteurs",
+    "da": "Sensorer",
+    "es": "Sensores",
+    "it": "Sensori",
+    "no": "Sensorer",
+    "sv": "Sensorer",
+    "pl": "Czujniki",
+    "ru": "Датчики",
+    "ko": "센서"
   },
   "class": "sensor",
   "capabilities": [],
@@ -12,55 +23,165 @@
       "id": "detectionClearSeconds",
       "type": "number",
       "label": {
-        "en": "Detection reset time"
+        "en": "Detection reset time",
+        "nl": "Reset-tijd detectie",
+        "de": "Rücksetzzeit der Erkennung",
+        "fr": "Délai de réinitialisation de la détection",
+        "da": "Nulstillingstid for registrering",
+        "es": "Tiempo de reinicio de la detección",
+        "it": "Tempo di azzeramento del rilevamento",
+        "no": "Tilbakestillingstid for deteksjon",
+        "sv": "Återställningstid för detektering",
+        "pl": "Czas resetowania wykrycia",
+        "ru": "Время сброса обнаружения",
+        "ko": "감지 초기화 시간"
       },
       "hint": {
-        "en": "How long a detection stays on after it is reported. eufy announces a detection but never announces that it has ended, so the app clears it on a timer. Longer gives a Flow condition more time to read it; shorter reacts sooner to the next detection."
+        "en": "How long a detection stays on after it is reported. eufy announces a detection but never announces that it has ended, so the app clears it on a timer. Longer gives a Flow condition more time to read it; shorter reacts sooner to the next detection.",
+        "nl": "Hoe lang een detectie aan blijft nadat die is gemeld. eufy meldt een detectie, maar meldt nooit dat die voorbij is, dus wist de app hem met een timer. Langer geeft een Flow-voorwaarde meer tijd om hem te lezen; korter reageert sneller op de volgende detectie.",
+        "de": "Wie lange eine Erkennung aktiv bleibt, nachdem sie gemeldet wurde. eufy meldet eine Erkennung, aber nie deren Ende, also setzt die App sie per Timer zurück. Länger gibt einer Flow-Bedingung mehr Zeit, sie zu lesen; kürzer reagiert schneller auf die nächste Erkennung.",
+        "fr": "Durée pendant laquelle une détection reste active après avoir été signalée. eufy annonce une détection mais n'annonce jamais sa fin, l'application l'efface donc avec une minuterie. Plus long laisse à une condition de Flow plus de temps pour la lire ; plus court réagit plus vite à la détection suivante.",
+        "da": "Hvor længe en registrering bliver stående, efter at den er meldt. eufy melder en registrering, men melder aldrig, at den er slut, så appen nulstiller den med en timer. Længere giver en Flow-betingelse mere tid til at læse den; kortere reagerer hurtigere på den næste registrering.",
+        "es": "Cuánto tiempo sigue activa una detección después de notificarse. eufy anuncia una detección, pero nunca anuncia que ha terminado, así que la aplicación la borra con un temporizador. Más tiempo da a una condición de Flow más margen para leerla; menos tiempo reacciona antes a la siguiente detección.",
+        "it": "Per quanto tempo un rilevamento resta attivo dopo essere stato segnalato. eufy annuncia un rilevamento ma non annuncia mai che è terminato, quindi l'app lo azzera con un timer. Un tempo più lungo dà a una condizione di Flow più margine per leggerlo; uno più breve reagisce prima al rilevamento successivo.",
+        "no": "Hvor lenge en deteksjon står på etter at den er meldt. eufy melder en deteksjon, men aldri at den er over, så appen nullstiller den med en tidsur. Lengre gir en Flow-betingelse mer tid til å lese den; kortere reagerer raskere på neste deteksjon.",
+        "sv": "Hur länge en detektering står kvar efter att den rapporterats. eufy meddelar en detektering men aldrig att den upphört, så appen nollställer den med en timer. Längre ger ett Flow-villkor mer tid att läsa den; kortare reagerar snabbare på nästa detektering.",
+        "pl": "Jak długo wykrycie pozostaje aktywne po zgłoszeniu. eufy zgłasza wykrycie, ale nigdy nie zgłasza jego zakończenia, więc aplikacja kasuje je z użyciem licznika czasu. Dłuższy czas daje warunkowi Flow więcej czasu na odczyt; krótszy szybciej reaguje na kolejne wykrycie.",
+        "ru": "Как долго обнаружение остаётся активным после сообщения о нём. eufy сообщает об обнаружении, но никогда не сообщает о его окончании, поэтому приложение сбрасывает его по таймеру. Больше — у условия Flow больше времени, чтобы его прочитать; меньше — быстрее реакция на следующее обнаружение.",
+        "ko": "감지가 보고된 뒤 얼마나 오래 유지되는지입니다. eufy는 감지를 알리지만 끝났다는 것은 알리지 않으므로, 앱이 타이머로 해제합니다. 길게 하면 Flow 조건이 읽을 시간이 늘어나고, 짧게 하면 다음 감지에 더 빨리 반응합니다."
       },
       "value": 30,
       "min": 1,
       "max": 3600,
       "units": {
-        "en": "seconds"
+        "en": "seconds",
+        "nl": "seconden",
+        "de": "Sekunden",
+        "fr": "secondes",
+        "da": "sekunder",
+        "es": "segundos",
+        "it": "secondi",
+        "no": "sekunder",
+        "sv": "sekunder",
+        "pl": "sekundy",
+        "ru": "секунды",
+        "ko": "초"
       }
     },
     {
       "type": "group",
       "label": {
-        "en": "Device information"
+        "en": "Device information",
+        "nl": "Apparaatinformatie",
+        "de": "Geräteinformationen",
+        "fr": "Informations sur l'appareil",
+        "da": "Enhedsoplysninger",
+        "es": "Información del dispositivo",
+        "it": "Informazioni sul dispositivo",
+        "no": "Enhetsinformasjon",
+        "sv": "Enhetsinformation",
+        "pl": "Informacje o urządzeniu",
+        "ru": "Сведения об устройстве",
+        "ko": "기기 정보"
       },
       "children": [
         {
           "id": "deviceSn",
           "type": "label",
           "label": {
-            "en": "Device serial number"
+            "en": "Device serial number",
+            "nl": "Serienummer apparaat",
+            "de": "Seriennummer des Geräts",
+            "fr": "Numéro de série de l'appareil",
+            "da": "Enhedens serienummer",
+            "es": "Número de serie del dispositivo",
+            "it": "Numero di serie del dispositivo",
+            "no": "Enhetens serienummer",
+            "sv": "Enhetens serienummer",
+            "pl": "Numer seryjny urządzenia",
+            "ru": "Серийный номер устройства",
+            "ko": "기기 일련번호"
           },
           "value": "",
           "hint": {
-            "en": "This device's serial number, as eufy knows it. Quote it when reporting a problem — it identifies the exact model and firmware behaviour."
+            "en": "This device's serial number, as eufy knows it. Quote it when reporting a problem — it identifies the exact model and firmware behaviour.",
+            "nl": "Het serienummer van dit apparaat, zoals eufy het kent. Vermeld het bij een probleemmelding — het identificeert het exacte model en het firmwaregedrag.",
+            "de": "Die Seriennummer dieses Geräts, so wie eufy sie kennt. Gib sie bei einer Fehlermeldung an — sie benennt genau das Modell und das Firmware-Verhalten.",
+            "fr": "Le numéro de série de cet appareil, tel que eufy le connaît. Indiquez-le pour signaler un problème : il identifie le modèle exact et le comportement du firmware.",
+            "da": "Denne enheds serienummer, som eufy kender det. Angiv det, når du melder et problem — det identificerer den præcise model og firmwareadfærd.",
+            "es": "El número de serie de este dispositivo, tal como lo conoce eufy. Indícalo al informar de un problema: identifica el modelo exacto y el comportamiento del firmware.",
+            "it": "Il numero di serie di questo dispositivo, così come lo conosce eufy. Indicalo quando segnali un problema: identifica il modello esatto e il comportamento del firmware.",
+            "no": "Serienummeret til denne enheten, slik eufy kjenner det. Oppgi det når du melder et problem — det identifiserer nøyaktig modell og fastvareoppførsel.",
+            "sv": "Enhetens serienummer, så som eufy känner till det. Ange det när du rapporterar ett problem — det identifierar exakt modell och firmwarebeteende.",
+            "pl": "Numer seryjny tego urządzenia, taki jaki zna eufy. Podaj go przy zgłaszaniu problemu — wskazuje dokładny model i zachowanie oprogramowania.",
+            "ru": "Серийный номер этого устройства в том виде, в каком его знает eufy. Укажите его при сообщении о проблеме — он определяет точную модель и поведение прошивки.",
+            "ko": "eufy가 인식하는 이 기기의 일련번호입니다. 문제를 신고할 때 함께 알려 주세요. 정확한 모델과 펌웨어 동작을 식별합니다."
           }
         },
         {
           "id": "stationSn",
           "type": "label",
           "label": {
-            "en": "Station serial number"
+            "en": "Station serial number",
+            "nl": "Serienummer station",
+            "de": "Seriennummer der Station",
+            "fr": "Numéro de série de la station",
+            "da": "Stationens serienummer",
+            "es": "Número de serie de la estación",
+            "it": "Numero di serie della stazione",
+            "no": "Stasjonens serienummer",
+            "sv": "Stationens serienummer",
+            "pl": "Numer seryjny stacji",
+            "ru": "Серийный номер станции",
+            "ko": "스테이션 일련번호"
           },
           "value": "",
           "hint": {
-            "en": "The HomeBase or station this device is attached to. A standalone device is its own station, so this matches the serial above."
+            "en": "The HomeBase or station this device is attached to. A standalone device is its own station, so this matches the serial above.",
+            "nl": "De HomeBase of het station waar dit apparaat aan hangt. Een los apparaat is zijn eigen station, dus dan is dit hetzelfde serienummer als hierboven.",
+            "de": "Die HomeBase oder Station, an der dieses Gerät hängt. Ein eigenständiges Gerät ist seine eigene Station, dann stimmt dies mit der Seriennummer oben überein.",
+            "fr": "La HomeBase ou la station à laquelle cet appareil est rattaché. Un appareil autonome est sa propre station : ce numéro est alors identique à celui ci-dessus.",
+            "da": "Den HomeBase eller station, som denne enhed hører til. En selvstændig enhed er sin egen station, og så er det samme serienummer som ovenfor.",
+            "es": "La HomeBase o estación a la que está conectado este dispositivo. Un dispositivo independiente es su propia estación, así que coincide con el número de serie de arriba.",
+            "it": "La HomeBase o stazione a cui è collegato questo dispositivo. Un dispositivo autonomo è la stazione di se stesso, quindi coincide con il numero di serie qui sopra.",
+            "no": "HomeBase-enheten eller stasjonen denne enheten hører til. En frittstående enhet er sin egen stasjon, og da er dette det samme serienummeret som over.",
+            "sv": "Den HomeBase eller station som enheten hör till. En fristående enhet är sin egen station, och då är detta samma serienummer som ovan.",
+            "pl": "Stacja HomeBase, do której należy to urządzenie. Urządzenie samodzielne jest własną stacją, więc numer jest wtedy taki sam jak powyżej.",
+            "ru": "HomeBase или станция, к которой подключено это устройство. Автономное устройство само себе станция, и тогда номер совпадает с указанным выше.",
+            "ko": "이 기기가 연결된 HomeBase 또는 스테이션입니다. 독립형 기기는 그 자체가 스테이션이므로 위의 일련번호와 같습니다."
           }
         },
         {
           "id": "linkedAccount",
           "type": "label",
           "label": {
-            "en": "Linked eufy account"
+            "en": "Linked eufy account",
+            "nl": "Gekoppeld eufy-account",
+            "de": "Verknüpftes eufy-Konto",
+            "fr": "Compte eufy lié",
+            "da": "Tilknyttet eufy-konto",
+            "es": "Cuenta de eufy vinculada",
+            "it": "Account eufy collegato",
+            "no": "Tilknyttet eufy-konto",
+            "sv": "Länkat eufy-konto",
+            "pl": "Powiązane konto eufy",
+            "ru": "Связанная учётная запись eufy",
+            "ko": "연결된 eufy 계정"
           },
           "value": "",
           "hint": {
-            "en": "The eufy account this app is signed in to, and the country its devices are served from. This device belongs to that account: sign in as somebody else and it is a different set of devices. Read-only here — repair the device to sign in again."
+            "en": "The eufy account this app is signed in to, and the country its devices are served from. This device belongs to that account: sign in as somebody else and it is a different set of devices. Read-only here — repair the device to sign in again.",
+            "nl": "Het eufy-account waarop deze app is ingelogd, en het land waaruit de apparaten worden geleverd. Dit apparaat hoort bij dat account: log in als iemand anders en het is een andere set apparaten. Hier alleen-lezen — repareer het apparaat om opnieuw in te loggen.",
+            "de": "Das eufy-Konto, bei dem diese App angemeldet ist, und das Land, aus dem seine Geräte bereitgestellt werden. Dieses Gerät gehört zu diesem Konto: Meldest du dich als jemand anderes an, sind es andere Geräte. Hier schreibgeschützt — repariere das Gerät, um dich erneut anzumelden.",
+            "fr": "Le compte eufy auquel cette application est connectée, et le pays depuis lequel ses appareils sont servis. Cet appareil appartient à ce compte : connectez-vous avec un autre compte et ce sera un autre ensemble d'appareils. En lecture seule ici — réparez l'appareil pour vous reconnecter.",
+            "da": "Den eufy-konto, appen er logget ind på, og det land, dens enheder betjenes fra. Denne enhed hører til den konto: logger du ind som en anden, er det andre enheder. Skrivebeskyttet her — reparer enheden for at logge ind igen.",
+            "es": "La cuenta de eufy en la que esta aplicación ha iniciado sesión, y el país desde el que se sirven sus dispositivos. Este dispositivo pertenece a esa cuenta: si inicias sesión como otra persona, será otro conjunto de dispositivos. Aquí es de solo lectura: repara el dispositivo para volver a iniciar sesión.",
+            "it": "L'account eufy a cui questa app ha effettuato l'accesso, e il paese da cui vengono serviti i suoi dispositivi. Questo dispositivo appartiene a quell'account: accedendo con un altro account si tratta di dispositivi diversi. Qui è di sola lettura: ripara il dispositivo per accedere di nuovo.",
+            "no": "eufy-kontoen denne appen er logget inn på, og landet enhetene betjenes fra. Denne enheten hører til den kontoen: logger du inn som noen andre, er det andre enheter. Skrivebeskyttet her — reparer enheten for å logge inn på nytt.",
+            "sv": "Det eufy-konto som appen är inloggad på, och landet som enheterna levereras från. Den här enheten hör till det kontot: loggar du in som någon annan är det andra enheter. Skrivskyddat här — reparera enheten för att logga in igen.",
+            "pl": "Konto eufy, na które zalogowana jest ta aplikacja, oraz kraj, z którego obsługiwane są jego urządzenia. To urządzenie należy do tego konta: po zalogowaniu się jako ktoś inny będzie to inny zestaw urządzeń. Tutaj tylko do odczytu — napraw urządzenie, aby zalogować się ponownie.",
+            "ru": "Учётная запись eufy, в которую вошло это приложение, и страна, из которой обслуживаются её устройства. Это устройство принадлежит той учётной записи: войдите под другой — и это будет другой набор устройств. Здесь только для чтения — выполните восстановление устройства, чтобы войти снова.",
+            "ko": "이 앱이 로그인한 eufy 계정과 기기가 제공되는 국가입니다. 이 기기는 그 계정에 속합니다. 다른 계정으로 로그인하면 기기 목록도 달라집니다. 여기서는 읽기 전용이며, 다시 로그인하려면 기기를 복구하세요."
           }
         }
       ]

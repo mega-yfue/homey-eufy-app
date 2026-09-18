@@ -1,7 +1,18 @@
 {
   "type": "boolean",
   "title": {
-    "en": "Multi Map"
+    "en": "Multi Map",
+    "nl": "Meerdere kaarten",
+    "de": "Mehrere Karten",
+    "fr": "Cartes multiples",
+    "da": "Flere kort",
+    "es": "Varios mapas",
+    "it": "Più mappe",
+    "no": "Flere kart",
+    "sv": "Flera kartor",
+    "pl": "Wiele map",
+    "ru": "Несколько карт",
+    "ko": "다중 지도"
   },
   "getable": true,
   "setable": false,

@@ -1,7 +1,18 @@
 {
   "type": "boolean",
   "title": {
-    "en": "Loitering Detection"
+    "en": "Loitering Detection",
+    "nl": "Rondhangdetectie",
+    "de": "Herumlungern-Erkennung",
+    "fr": "Détection de rôdeur",
+    "da": "Registrering af personer, der bliver stående",
+    "es": "Detección de merodeo",
+    "it": "Rilevamento di sosta sospetta",
+    "no": "Deteksjon av personer som blir stående",
+    "sv": "Detektering av kringstrykande",
+    "pl": "Wykrywanie osób pozostających w pobliżu",
+    "ru": "Обнаружение задержавшихся",
+    "ko": "배회 감지"
   },
   "getable": true,
   "setable": true,

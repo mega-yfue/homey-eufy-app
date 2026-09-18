@@ -1,14 +1,36 @@
 {
   "type": "number",
   "title": {
-    "en": "Ringtone Volume"
+    "en": "Ringtone Volume",
+    "nl": "Beltoonvolume",
+    "de": "Klingeltonlautstärke",
+    "fr": "Volume de la sonnerie",
+    "da": "Ringetonelydstyrke",
+    "es": "Volumen del tono",
+    "it": "Volume della suoneria",
+    "no": "Ringetonevolum",
+    "sv": "Ringsignalvolym",
+    "pl": "Głośność dzwonka",
+    "ru": "Громкость мелодии",
+    "ko": "벨소리 음량"
   },
   "getable": true,
   "setable": true,
   "uiComponent": "slider",
   "insights": true,
   "units": {
-    "en": "%"
+    "en": "%",
+    "nl": "%",
+    "de": "%",
+    "fr": "%",
+    "da": "%",
+    "es": "%",
+    "it": "%",
+    "no": "%",
+    "sv": "%",
+    "pl": "%",
+    "ru": "%",
+    "ko": "%"
   },
   "min": 0,
   "max": 100,

@@ -1,7 +1,18 @@
 {
   "type": "string",
   "title": {
-    "en": "Mop Level"
+    "en": "Mop Level",
+    "nl": "Dweilniveau",
+    "de": "Wischstufe",
+    "fr": "Niveau de lavage",
+    "da": "Moppeniveau",
+    "es": "Nivel de fregado",
+    "it": "Livello di lavaggio",
+    "no": "Moppnivå",
+    "sv": "Moppnivå",
+    "pl": "Poziom mycia",
+    "ru": "Уровень увлажнения",
+    "ko": "물걸레 단계"
   },
   "getable": true,
   "setable": false,

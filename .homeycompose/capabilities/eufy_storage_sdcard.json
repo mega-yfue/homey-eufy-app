@@ -1,7 +1,18 @@
 {
   "type": "number",
   "title": {
-    "en": "SD Card"
+    "en": "SD Card",
+    "nl": "SD-kaart",
+    "de": "SD-Karte",
+    "fr": "Carte SD",
+    "da": "SD-kort",
+    "es": "Tarjeta SD",
+    "it": "Scheda SD",
+    "no": "SD-kort",
+    "sv": "SD-kort",
+    "pl": "Karta SD",
+    "ru": "Карта SD",
+    "ko": "SD 카드"
   },
   "getable": true,
   "setable": false,

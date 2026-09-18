@@ -1,7 +1,18 @@
 {
   "type": "number",
   "title": {
-    "en": "Indoor Sensitivity"
+    "en": "Indoor Sensitivity",
+    "nl": "Gevoeligheid binnen",
+    "de": "Empfindlichkeit innen",
+    "fr": "Sensibilité en intérieur",
+    "da": "Følsomhed indendørs",
+    "es": "Sensibilidad en interiores",
+    "it": "Sensibilità in interni",
+    "no": "Følsomhet innendørs",
+    "sv": "Känslighet inomhus",
+    "pl": "Czułość wewnątrz",
+    "ru": "Чувствительность в помещении",
+    "ko": "실내 민감도"
   },
   "getable": true,
   "setable": false,

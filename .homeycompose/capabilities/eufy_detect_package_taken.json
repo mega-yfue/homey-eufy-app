@@ -1,7 +1,18 @@
 {
   "type": "boolean",
   "title": {
-    "en": "Package taken"
+    "en": "Package taken",
+    "nl": "Pakket meegenomen",
+    "de": "Paket mitgenommen",
+    "fr": "Colis récupéré",
+    "da": "Pakke hentet",
+    "es": "Paquete recogido",
+    "it": "Pacco ritirato",
+    "no": "Pakke hentet",
+    "sv": "Paket hämtat",
+    "pl": "Paczka odebrana",
+    "ru": "Посылку забрали",
+    "ko": "택배 가져감"
   },
   "getable": true,
   "setable": false,

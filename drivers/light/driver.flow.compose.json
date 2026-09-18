@@ -3,23 +3,67 @@
     {
       "id": "eufy_light_smart_light_lightcolorgradient_is",
       "title": {
-        "en": "Light Color Gradient is !{{on|off}}"
+        "en": "Light Color Gradient is !{{on|off}}",
+        "nl": "Kleurverloop is !{{aan|uit}}",
+        "de": "Farbverlauf ist !{{ein|aus}}",
+        "fr": "Dégradé de couleurs est !{{activé|désactivé}}",
+        "da": "Farveovergang er !{{tændt|slukket}}",
+        "es": "Degradado de color está !{{encendido|apagado}}",
+        "it": "Sfumatura di colore è !{{acceso|spento}}",
+        "no": "Fargeovergang er !{{på|av}}",
+        "sv": "Färgövergång är !{{på|av}}",
+        "pl": "Gradient koloru jest !{{włączone|wyłączone}}",
+        "ru": "Градиент цвета !{{включено|выключено}}",
+        "ko": "색상 그라데이션이(가) !{{켜짐|꺼짐}}"
       }
     },
     {
       "id": "eufy_light_smart_light_lightlength_equals",
       "title": {
-        "en": "Light Length is !{{above|below}}"
+        "en": "Light Length is !{{above|below}}",
+        "nl": "Lichtlengte is !{{hoger dan|lager dan}}",
+        "de": "Lichtlänge ist !{{über|unter}}",
+        "fr": "Longueur de lumière est !{{supérieur à|inférieur à}}",
+        "da": "Lyslængde er !{{over|under}}",
+        "es": "Longitud de la luz está !{{por encima de|por debajo de}}",
+        "it": "Lunghezza della luce è !{{sopra|sotto}}",
+        "no": "Lyslengde er !{{over|under}}",
+        "sv": "Ljuslängd är !{{över|under}}",
+        "pl": "Długość światła jest !{{powyżej|poniżej}}",
+        "ru": "Длина подсветки !{{выше|ниже}}",
+        "ko": "조명 길이이(가) !{{초과|미만}}"
       },
       "titleFormatted": {
-        "en": "Light Length is !{{above|below}} [[value]]"
+        "en": "Light Length is !{{above|below}} [[value]]",
+        "nl": "Lichtlengte is !{{hoger dan|lager dan}} [[value]]",
+        "de": "Lichtlänge ist !{{über|unter}} [[value]]",
+        "fr": "Longueur de lumière est !{{supérieur à|inférieur à}} [[value]]",
+        "da": "Lyslængde er !{{over|under}} [[value]]",
+        "es": "Longitud de la luz está !{{por encima de|por debajo de}} [[value]]",
+        "it": "Lunghezza della luce è !{{sopra|sotto}} [[value]]",
+        "no": "Lyslengde er !{{over|under}} [[value]]",
+        "sv": "Ljuslängd är !{{över|under}} [[value]]",
+        "pl": "Długość światła jest !{{powyżej|poniżej}} [[value]]",
+        "ru": "Длина подсветки !{{выше|ниже}} [[value]]",
+        "ko": "조명 길이이(가) [[value]] !{{초과|미만}}"
       },
       "args": [
         {
           "name": "value",
           "type": "number",
           "title": {
-            "en": "Light Length"
+            "en": "Light Length",
+            "nl": "Lichtlengte",
+            "de": "Lichtlänge",
+            "fr": "Longueur de lumière",
+            "da": "Lyslængde",
+            "es": "Longitud de la luz",
+            "it": "Lunghezza della luce",
+            "no": "Lyslengde",
+            "sv": "Ljuslängd",
+            "pl": "Długość światła",
+            "ru": "Длина подсветки",
+            "ko": "조명 길이"
           }
         }
       ]
@@ -29,17 +73,50 @@
     {
       "id": "eufy_light_set_effect",
       "title": {
-        "en": "Play a light effect"
+        "en": "Play a light effect",
+        "nl": "Een lichteffect afspelen",
+        "de": "Einen Lichteffekt abspielen",
+        "fr": "Lancer un effet lumineux",
+        "da": "Afspil en lyseffekt",
+        "es": "Reproducir un efecto de luz",
+        "it": "Riprodurre un effetto luminoso",
+        "no": "Spill av en lyseffekt",
+        "sv": "Spela upp en ljuseffekt",
+        "pl": "Odtwórz efekt świetlny",
+        "ru": "Запустить световой эффект",
+        "ko": "조명 효과 재생"
       },
       "titleFormatted": {
-        "en": "Play light effect [[effect]]"
+        "en": "Play light effect [[effect]]",
+        "nl": "Lichteffect [[effect]] afspelen",
+        "de": "Lichteffekt [[effect]] abspielen",
+        "fr": "Lancer l'effet lumineux [[effect]]",
+        "da": "Afspil lyseffekten [[effect]]",
+        "es": "Reproducir el efecto de luz [[effect]]",
+        "it": "Riprodurre l'effetto luminoso [[effect]]",
+        "no": "Spill av lyseffekten [[effect]]",
+        "sv": "Spela upp ljuseffekten [[effect]]",
+        "pl": "Odtwórz efekt świetlny [[effect]]",
+        "ru": "Запустить световой эффект [[effect]]",
+        "ko": "조명 효과 [[effect]] 재생"
       },
       "args": [
         {
           "name": "effect",
           "type": "autocomplete",
           "title": {
-            "en": "Effect"
+            "en": "Effect",
+            "nl": "Effect",
+            "de": "Effekt",
+            "fr": "Effet",
+            "da": "Effekt",
+            "es": "Efecto",
+            "it": "Effetto",
+            "no": "Effekt",
+            "sv": "Effekt",
+            "pl": "Efekt",
+            "ru": "Эффект",
+            "ko": "효과"
           }
         }
       ]

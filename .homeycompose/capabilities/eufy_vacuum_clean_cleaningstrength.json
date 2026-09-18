@@ -1,7 +1,18 @@
 {
   "type": "string",
   "title": {
-    "en": "Cleaning Strength"
+    "en": "Cleaning Strength",
+    "nl": "Schoonmaakkracht",
+    "de": "Reinigungsstärke",
+    "fr": "Puissance de nettoyage",
+    "da": "Rengøringsstyrke",
+    "es": "Potencia de limpieza",
+    "it": "Potenza di pulizia",
+    "no": "Rengjøringsstyrke",
+    "sv": "Städstyrka",
+    "pl": "Siła sprzątania",
+    "ru": "Интенсивность уборки",
+    "ko": "청소 강도"
   },
   "getable": true,
   "setable": false,

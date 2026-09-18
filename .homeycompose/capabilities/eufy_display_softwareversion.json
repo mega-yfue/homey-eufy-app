@@ -1,7 +1,18 @@
 {
   "type": "string",
   "title": {
-    "en": "Software Version"
+    "en": "Software Version",
+    "nl": "Softwareversie",
+    "de": "Softwareversion",
+    "fr": "Version du logiciel",
+    "da": "Softwareversion",
+    "es": "Versión de software",
+    "it": "Versione software",
+    "no": "Programvareversjon",
+    "sv": "Programvaruversion",
+    "pl": "Wersja oprogramowania",
+    "ru": "Версия ПО",
+    "ko": "소프트웨어 버전"
   },
   "getable": true,
   "setable": false,

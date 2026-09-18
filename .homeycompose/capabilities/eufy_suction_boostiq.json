@@ -1,7 +1,18 @@
 {
   "type": "boolean",
   "title": {
-    "en": "Boost IQ"
+    "en": "Boost IQ",
+    "nl": "Boost IQ",
+    "de": "Boost IQ",
+    "fr": "Boost IQ",
+    "da": "Boost IQ",
+    "es": "Boost IQ",
+    "it": "Boost IQ",
+    "no": "Boost IQ",
+    "sv": "Boost IQ",
+    "pl": "Boost IQ",
+    "ru": "Boost IQ",
+    "ko": "Boost IQ"
   },
   "getable": true,
   "setable": true,

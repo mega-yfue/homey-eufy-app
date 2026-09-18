@@ -1,7 +1,18 @@
 {
   "type": "boolean",
   "title": {
-    "en": "Chime Switch"
+    "en": "Chime Switch",
+    "nl": "Gong",
+    "de": "Gong",
+    "fr": "Carillon",
+    "da": "Dørklokke",
+    "es": "Timbre",
+    "it": "Campanello",
+    "no": "Ringeklokke",
+    "sv": "Ringklocka",
+    "pl": "Dzwonek",
+    "ru": "Звонок",
+    "ko": "차임벨"
   },
   "getable": true,
   "setable": false,

@@ -1,14 +1,36 @@
 {
   "type": "number",
   "title": {
-    "en": "Spotlight brightness"
+    "en": "Spotlight brightness",
+    "nl": "Helderheid spotlight",
+    "de": "Helligkeit des Scheinwerfers",
+    "fr": "Luminosité du projecteur",
+    "da": "Spottens lysstyrke",
+    "es": "Brillo del foco",
+    "it": "Luminosità del faretto",
+    "no": "Lysstyrke på lyskasteren",
+    "sv": "Strålkastarens ljusstyrka",
+    "pl": "Jasność reflektora",
+    "ru": "Яркость прожектора",
+    "ko": "스포트라이트 밝기"
   },
   "getable": true,
   "setable": true,
   "uiComponent": "slider",
   "insights": true,
   "units": {
-    "en": "%"
+    "en": "%",
+    "nl": "%",
+    "de": "%",
+    "fr": "%",
+    "da": "%",
+    "es": "%",
+    "it": "%",
+    "no": "%",
+    "sv": "%",
+    "pl": "%",
+    "ru": "%",
+    "ko": "%"
   },
   "min": 0,
   "max": 100,

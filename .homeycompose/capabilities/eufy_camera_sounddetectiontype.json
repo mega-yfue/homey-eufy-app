@@ -1,7 +1,18 @@
 {
   "type": "enum",
   "title": {
-    "en": "Sound Detection Type"
+    "en": "Sound Detection Type",
+    "nl": "Type geluidsdetectie",
+    "de": "Art der Geräuscherkennung",
+    "fr": "Type de détection sonore",
+    "da": "Type af lydregistrering",
+    "es": "Tipo de detección de sonido",
+    "it": "Tipo di rilevamento dei suoni",
+    "no": "Type lyddeteksjon",
+    "sv": "Typ av ljuddetektering",
+    "pl": "Typ wykrywania dźwięku",
+    "ru": "Тип обнаружения звука",
+    "ko": "소리 감지 유형"
   },
   "getable": true,
   "setable": true,
@@ -11,13 +22,35 @@
     {
       "id": "1",
       "title": {
-        "en": "Crying"
+        "en": "Crying",
+        "nl": "Huilen",
+        "de": "Weinen",
+        "fr": "Pleurs",
+        "da": "Gråd",
+        "es": "Llanto",
+        "it": "Pianto",
+        "no": "Gråt",
+        "sv": "Gråt",
+        "pl": "Płacz",
+        "ru": "Плач",
+        "ko": "울음"
       }
     },
     {
       "id": "2",
       "title": {
-        "en": "All Sound"
+        "en": "All Sound",
+        "nl": "Alle geluiden",
+        "de": "Alle Geräusche",
+        "fr": "Tous les sons",
+        "da": "Alle lyde",
+        "es": "Todos los sonidos",
+        "it": "Tutti i suoni",
+        "no": "Alle lyder",
+        "sv": "Alla ljud",
+        "pl": "Wszystkie dźwięki",
+        "ru": "Все звуки",
+        "ko": "모든 소리"
       }
     }
   ],

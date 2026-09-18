@@ -1,7 +1,18 @@
 {
   "type": "number",
   "title": {
-    "en": "Error Code"
+    "en": "Error Code",
+    "nl": "Foutcode",
+    "de": "Fehlercode",
+    "fr": "Code d'erreur",
+    "da": "Fejlkode",
+    "es": "Código de error",
+    "it": "Codice di errore",
+    "no": "Feilkode",
+    "sv": "Felkod",
+    "pl": "Kod błędu",
+    "ru": "Код ошибки",
+    "ko": "오류 코드"
   },
   "getable": true,
   "setable": false,

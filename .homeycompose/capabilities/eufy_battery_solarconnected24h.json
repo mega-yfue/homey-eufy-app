@@ -1,7 +1,18 @@
 {
   "type": "boolean",
   "title": {
-    "en": "Solar Connected24h"
+    "en": "Solar Connected24h",
+    "nl": "Zonnepaneel actief (24 u)",
+    "de": "Solarpanel aktiv (24 h)",
+    "fr": "Panneau solaire actif (24 h)",
+    "da": "Solpanel aktivt (24 t)",
+    "es": "Panel solar activo (24 h)",
+    "it": "Pannello solare attivo (24 h)",
+    "no": "Solcellepanel aktivt (24 t)",
+    "sv": "Solpanel aktiv (24 h)",
+    "pl": "Panel słoneczny aktywny (24 h)",
+    "ru": "Солнечная панель активна (24 ч)",
+    "ko": "태양광 패널 작동 (24시간)"
   },
   "getable": true,
   "setable": false,

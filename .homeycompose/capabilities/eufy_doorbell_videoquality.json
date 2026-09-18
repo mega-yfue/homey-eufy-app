@@ -1,7 +1,18 @@
 {
   "type": "enum",
   "title": {
-    "en": "Video Quality"
+    "en": "Video Quality",
+    "nl": "Videokwaliteit",
+    "de": "Videoqualität",
+    "fr": "Qualité vidéo",
+    "da": "Videokvalitet",
+    "es": "Calidad de vídeo",
+    "it": "Qualità video",
+    "no": "Videokvalitet",
+    "sv": "Videokvalitet",
+    "pl": "Jakość wideo",
+    "ru": "Качество видео",
+    "ko": "영상 화질"
   },
   "getable": true,
   "setable": false,
@@ -11,25 +22,69 @@
     {
       "id": "0",
       "title": {
-        "en": "Auto"
+        "en": "Auto",
+        "nl": "Automatisch",
+        "de": "Automatisch",
+        "fr": "Automatique",
+        "da": "Automatisk",
+        "es": "Automático",
+        "it": "Automatico",
+        "no": "Automatisk",
+        "sv": "Automatiskt",
+        "pl": "Automatycznie",
+        "ru": "Автоматически",
+        "ko": "자동"
       }
     },
     {
       "id": "1",
       "title": {
-        "en": "Low"
+        "en": "Low",
+        "nl": "Laag",
+        "de": "Niedrig",
+        "fr": "Faible",
+        "da": "Lav",
+        "es": "Baja",
+        "it": "Bassa",
+        "no": "Lav",
+        "sv": "Låg",
+        "pl": "Niska",
+        "ru": "Низкая",
+        "ko": "낮음"
       }
     },
     {
       "id": "2",
       "title": {
-        "en": "Medium"
+        "en": "Medium",
+        "nl": "Gemiddeld",
+        "de": "Mittel",
+        "fr": "Moyen",
+        "da": "Middel",
+        "es": "Media",
+        "it": "Media",
+        "no": "Middels",
+        "sv": "Medel",
+        "pl": "Średnia",
+        "ru": "Средняя",
+        "ko": "중간"
       }
     },
     {
       "id": "3",
       "title": {
-        "en": "High"
+        "en": "High",
+        "nl": "Hoog",
+        "de": "Hoch",
+        "fr": "Élevé",
+        "da": "Høj",
+        "es": "Alta",
+        "it": "Alta",
+        "no": "Høy",
+        "sv": "Hög",
+        "pl": "Wysoka",
+        "ru": "Высокая",
+        "ko": "높음"
       }
     }
   ],

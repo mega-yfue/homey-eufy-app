@@ -1,7 +1,18 @@
 {
   "type": "number",
   "title": {
-    "en": "Hardware Version"
+    "en": "Hardware Version",
+    "nl": "Hardwareversie",
+    "de": "Hardware-Version",
+    "fr": "Version matérielle",
+    "da": "Hardwareversion",
+    "es": "Versión de hardware",
+    "it": "Versione hardware",
+    "no": "Maskinvareversjon",
+    "sv": "Hårdvaruversion",
+    "pl": "Wersja sprzętowa",
+    "ru": "Версия оборудования",
+    "ko": "하드웨어 버전"
   },
   "getable": true,
   "setable": false,

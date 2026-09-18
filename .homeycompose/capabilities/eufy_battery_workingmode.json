@@ -1,7 +1,18 @@
 {
   "type": "number",
   "title": {
-    "en": "Working Mode"
+    "en": "Working Mode",
+    "nl": "Werkmodus",
+    "de": "Betriebsmodus",
+    "fr": "Mode de fonctionnement",
+    "da": "Driftstilstand",
+    "es": "Modo de funcionamiento",
+    "it": "Modalità di funzionamento",
+    "no": "Driftsmodus",
+    "sv": "Driftläge",
+    "pl": "Tryb działania",
+    "ru": "Рабочий режим",
+    "ko": "운전 모드"
   },
   "getable": true,
   "setable": true,

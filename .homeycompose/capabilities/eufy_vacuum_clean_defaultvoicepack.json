@@ -1,7 +1,18 @@
 {
   "type": "number",
   "title": {
-    "en": "Default Voice Pack"
+    "en": "Default Voice Pack",
+    "nl": "Standaard stempakket",
+    "de": "Standard-Sprachpaket",
+    "fr": "Pack vocal par défaut",
+    "da": "Standardstemmepakke",
+    "es": "Paquete de voz predeterminado",
+    "it": "Pacchetto vocale predefinito",
+    "no": "Standard stemmepakke",
+    "sv": "Standardröstpaket",
+    "pl": "Domyślny pakiet głosowy",
+    "ru": "Голосовой пакет по умолчанию",
+    "ko": "기본 음성 팩"
   },
   "getable": true,
   "setable": false,

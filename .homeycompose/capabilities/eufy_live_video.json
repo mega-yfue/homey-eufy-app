@@ -1,10 +1,32 @@
 {
   "type": "enum",
   "title": {
-    "en": "Live video"
+    "en": "Live video",
+    "nl": "Livebeeld",
+    "de": "Live-Video",
+    "fr": "Vidéo en direct",
+    "da": "Livevideo",
+    "es": "Vídeo en directo",
+    "it": "Video in diretta",
+    "no": "Direktevideo",
+    "sv": "Direktvideo",
+    "pl": "Obraz na żywo",
+    "ru": "Видео в реальном времени",
+    "ko": "실시간 영상"
   },
   "desc": {
-    "en": "Where the live picture on this camera's tile comes from. The camera's own RTSP costs this app nothing — Homey pulls straight from the station and no video passes through the app. Relaying is the fallback for a station that refuses RTSP (a HomeBase 3 does), and it is the only option that uses memory this app does not otherwise need, enough to matter on a Homey Pro. Off registers no live video at all, so the camera is never published or woken for it; snapshots and detections are unaffected either way."
+    "en": "Where the live picture on this camera's tile comes from. The camera's own RTSP costs this app nothing — Homey pulls straight from the station and no video passes through the app. Relaying is the fallback for a station that refuses RTSP (a HomeBase 3 does), and it is the only option that uses memory this app does not otherwise need, enough to matter on a Homey Pro. Off registers no live video at all, so the camera is never published or woken for it; snapshots and detections are unaffected either way.",
+    "nl": "Waar het livebeeld op de tegel van deze camera vandaan komt. De eigen RTSP van de camera kost deze app niets — Homey haalt het rechtstreeks bij het station op en er gaat geen video door de app. Doorsturen is de terugvaloptie voor een station dat RTSP weigert (een HomeBase 3 doet dat), en het is de enige optie die geheugen gebruikt dat deze app verder niet nodig heeft, genoeg om op een Homey Pro uit te maken. Uit registreert helemaal geen livebeeld, dus de camera wordt er nooit voor gepubliceerd of gewekt; momentopnamen en detecties veranderen hoe dan ook niet.",
+    "de": "Woher das Live-Bild auf der Kachel dieser Kamera kommt. Das eigene RTSP der Kamera kostet diese App nichts — Homey holt es direkt von der Station und es läuft kein Video durch die App. Die Weiterleitung ist der Ausweg für eine Station, die RTSP verweigert (eine HomeBase 3 tut das), und sie ist die einzige Option, die Speicher belegt, den diese App sonst nicht braucht — genug, um auf einem Homey Pro ins Gewicht zu fallen. Aus registriert gar kein Live-Video, die Kamera wird dafür also nie veröffentlicht oder aufgeweckt; Schnappschüsse und Erkennungen bleiben in jedem Fall unberührt.",
+    "fr": "D'où vient l'image en direct sur la tuile de cette caméra. Le RTSP de la caméra ne coûte rien à cette application — Homey se connecte directement à la station et aucune vidéo ne transite par l'application. Le relais est la solution de repli pour une station qui refuse le RTSP (c'est le cas d'une HomeBase 3), et c'est la seule option qui consomme de la mémoire dont l'application n'a pas besoin autrement, assez pour compter sur un Homey Pro. Désactivé n'enregistre aucune vidéo en direct : la caméra n'est jamais publiée ni réveillée pour cela ; les instantanés et les détections ne sont pas affectés dans un cas comme dans l'autre.",
+    "da": "Hvor livebilledet på dette kameras felt kommer fra. Kameraets egen RTSP koster ikke appen noget — Homey henter direkte fra stationen, og ingen video går gennem appen. Videresendelse er reserveløsningen for en station, der afviser RTSP (det gør en HomeBase 3), og det er den eneste mulighed, der bruger hukommelse, appen ellers ikke har brug for — nok til at betyde noget på en Homey Pro. Fra registrerer slet ingen livevideo, så kameraet offentliggøres eller vækkes aldrig af den grund; øjebliksbilleder og registreringer påvirkes ikke i nogen af tilfældene.",
+    "es": "De dónde procede la imagen en directo en el mosaico de esta cámara. El RTSP propio de la cámara no le cuesta nada a esta aplicación: Homey lo toma directamente de la estación y ningún vídeo pasa por la aplicación. La retransmisión es la alternativa para una estación que rechaza el RTSP (una HomeBase 3 lo hace), y es la única opción que usa memoria que esta aplicación no necesita de otro modo, suficiente para notarse en un Homey Pro. Apagado no registra ningún vídeo en directo, así que la cámara nunca se publica ni se despierta para ello; las instantáneas y las detecciones no se ven afectadas en ningún caso.",
+    "it": "Da dove arriva l'immagine in diretta sul riquadro di questa telecamera. L'RTSP della telecamera non costa nulla a questa app: Homey si collega direttamente alla stazione e nessun video passa dall'app. L'inoltro è il ripiego per una stazione che rifiuta l'RTSP (una HomeBase 3 lo fa), ed è l'unica opzione che usa memoria di cui l'app altrimenti non ha bisogno, abbastanza da farsi sentire su un Homey Pro. Spento non registra alcun video in diretta, quindi la telecamera non viene mai pubblicata né risvegliata per questo; le istantanee e i rilevamenti non ne risentono in nessuno dei due casi.",
+    "no": "Hvor direktebildet på dette kameraets flis kommer fra. Kameraets egen RTSP koster denne appen ingenting — Homey henter rett fra stasjonen, og ingen video går gjennom appen. Videresending er reserveløsningen for en stasjon som avviser RTSP (en HomeBase 3 gjør det), og det er det eneste alternativet som bruker minne appen ellers ikke trenger, nok til å merkes på en Homey Pro. Av registrerer ingen direktevideo i det hele tatt, så kameraet publiseres eller vekkes aldri for det; øyeblikksbilder og deteksjoner påvirkes ikke i noen av tilfellene.",
+    "sv": "Var direktbilden på kamerans panel kommer ifrån. Kamerans egen RTSP kostar appen ingenting — Homey hämtar direkt från stationen och ingen video passerar appen. Vidarebefordran är reservlösningen för en station som vägrar RTSP (en HomeBase 3 gör det), och det är det enda alternativet som använder minne som appen annars inte behöver, nog för att märkas på en Homey Pro. Av registrerar ingen direktvideo alls, så kameran publiceras eller väcks aldrig för det; ögonblicksbilder och detekteringar påverkas inte i något av fallen.",
+    "pl": "Skąd pochodzi obraz na żywo na kafelku tej kamery. Własny RTSP kamery nic tę aplikację nie kosztuje — Homey pobiera obraz prosto ze stacji i żadne wideo nie przechodzi przez aplikację. Przekazywanie to rozwiązanie awaryjne dla stacji, która odrzuca RTSP (robi tak HomeBase 3), i jest to jedyna opcja zużywająca pamięć, której aplikacja poza tym nie potrzebuje — na tyle dużo, by miało to znaczenie na Homey Pro. Wyłączone nie rejestruje obrazu na żywo w ogóle, więc kamera nigdy nie jest w tym celu publikowana ani wybudzana; migawki i wykrycia pozostają w obu przypadkach bez zmian.",
+    "ru": "Откуда берётся живое изображение на плитке этой камеры. Собственный RTSP камеры не стоит приложению ничего — Homey забирает поток прямо со станции, и через приложение видео не проходит. Ретрансляция — запасной путь для станции, которая отказывает в RTSP (так делает HomeBase 3), и это единственный вариант, расходующий память, которая приложению иначе не нужна, — достаточно, чтобы это было заметно на Homey Pro. «Выключено» не регистрирует живое видео вовсе, поэтому камера никогда не публикуется и не пробуждается ради него; снимки и обнаружения в обоих случаях не затрагиваются.",
+    "ko": "이 카메라 타일의 실시간 화면이 어디에서 오는지입니다. 카메라 자체 RTSP는 이 앱에 부담을 주지 않습니다. Homey가 스테이션에서 직접 가져오므로 영상이 앱을 거치지 않습니다. 중계는 RTSP를 거부하는 스테이션(HomeBase 3가 그렇습니다)을 위한 대안이며, 앱이 달리 필요로 하지 않는 메모리를 쓰는 유일한 선택지로 Homey Pro에서는 무시할 수 없는 양입니다. 꺼짐은 실시간 영상을 전혀 등록하지 않으므로 카메라가 그 때문에 게시되거나 깨어나는 일이 없습니다. 어느 쪽이든 스냅샷과 감지에는 영향이 없습니다."
   },
   "getable": true,
   "setable": true,
@@ -14,19 +36,52 @@
     {
       "id": "off",
       "title": {
-        "en": "Off"
+        "en": "Off",
+        "nl": "Uit",
+        "de": "Aus",
+        "fr": "Désactivé",
+        "da": "Fra",
+        "es": "Apagado",
+        "it": "Spento",
+        "no": "Av",
+        "sv": "Av",
+        "pl": "Wyłączone",
+        "ru": "Выключено",
+        "ko": "꺼짐"
       }
     },
     {
       "id": "rtsp",
       "title": {
-        "en": "The camera's own RTSP only"
+        "en": "The camera's own RTSP only",
+        "nl": "Alleen de eigen RTSP van de camera",
+        "de": "Nur das eigene RTSP der Kamera",
+        "fr": "Uniquement le RTSP de la caméra",
+        "da": "Kun kameraets egen RTSP",
+        "es": "Solo el RTSP propio de la cámara",
+        "it": "Solo l'RTSP della telecamera",
+        "no": "Bare kameraets egen RTSP",
+        "sv": "Endast kamerans egen RTSP",
+        "pl": "Tylko własny RTSP kamery",
+        "ru": "Только собственный RTSP камеры",
+        "ko": "카메라 자체 RTSP만"
       }
     },
     {
       "id": "local",
       "title": {
-        "en": "RTSP, or relay through this app if it fails"
+        "en": "RTSP, or relay through this app if it fails",
+        "nl": "RTSP, of doorsturen via deze app als dat mislukt",
+        "de": "RTSP, oder Weiterleitung über diese App, wenn es fehlschlägt",
+        "fr": "RTSP, ou relais par cette application en cas d'échec",
+        "da": "RTSP, eller videresendelse gennem denne app hvis det mislykkes",
+        "es": "RTSP, o retransmitir por esta aplicación si falla",
+        "it": "RTSP, oppure inoltro tramite questa app se non riesce",
+        "no": "RTSP, eller videresending via denne appen hvis det mislykkes",
+        "sv": "RTSP, eller vidarebefordran via den här appen om det misslyckas",
+        "pl": "RTSP lub przekazywanie przez tę aplikację, jeśli się nie powiedzie",
+        "ru": "RTSP или ретрансляция через это приложение при сбое",
+        "ko": "RTSP, 실패하면 이 앱을 통해 중계"
       }
     }
   ]

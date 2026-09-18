@@ -1,7 +1,18 @@
 {
   "type": "number",
   "title": {
-    "en": "Usable Scene Count"
+    "en": "Usable Scene Count",
+    "nl": "Beschikbare scènes",
+    "de": "Verfügbare Szenen",
+    "fr": "Scènes disponibles",
+    "da": "Tilgængelige scener",
+    "es": "Escenas disponibles",
+    "it": "Scene disponibili",
+    "no": "Tilgjengelige scener",
+    "sv": "Tillgängliga scener",
+    "pl": "Dostępne sceny",
+    "ru": "Доступные сценарии",
+    "ko": "사용 가능한 씬 수"
   },
   "getable": true,
   "setable": false,

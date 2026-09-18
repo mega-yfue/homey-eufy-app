@@ -1,7 +1,18 @@
 {
   "type": "boolean",
   "title": {
-    "en": "Spotlight"
+    "en": "Spotlight",
+    "nl": "Spotlight",
+    "de": "Scheinwerfer",
+    "fr": "Projecteur",
+    "da": "Spot",
+    "es": "Foco",
+    "it": "Faretto",
+    "no": "Lyskaster",
+    "sv": "Strålkastare",
+    "pl": "Reflektor",
+    "ru": "Прожектор",
+    "ko": "스포트라이트"
   },
   "getable": true,
   "setable": true,

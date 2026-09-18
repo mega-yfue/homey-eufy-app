@@ -1,7 +1,18 @@
 {
   "type": "boolean",
   "title": {
-    "en": "Do Not Disturb Active"
+    "en": "Do Not Disturb Active",
+    "nl": "Niet storen actief",
+    "de": "Nicht stören aktiv",
+    "fr": "Ne pas déranger actif",
+    "da": "Forstyr ikke aktiv",
+    "es": "No molestar activo",
+    "it": "Non disturbare attivo",
+    "no": "Ikke forstyrr aktiv",
+    "sv": "Stör ej aktivt",
+    "pl": "Nie przeszkadzać aktywne",
+    "ru": "Режим «Не беспокоить» активен",
+    "ko": "방해 금지 활성"
   },
   "getable": true,
   "setable": false,

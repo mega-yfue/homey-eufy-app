@@ -1,7 +1,18 @@
 {
   "type": "boolean",
   "title": {
-    "en": "Test Mode"
+    "en": "Test Mode",
+    "nl": "Testmodus",
+    "de": "Testmodus",
+    "fr": "Mode test",
+    "da": "Testtilstand",
+    "es": "Modo de prueba",
+    "it": "Modalità di prova",
+    "no": "Testmodus",
+    "sv": "Testläge",
+    "pl": "Tryb testowy",
+    "ru": "Тестовый режим",
+    "ko": "테스트 모드"
   },
   "getable": true,
   "setable": true,

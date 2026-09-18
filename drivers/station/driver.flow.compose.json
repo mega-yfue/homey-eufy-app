@@ -3,89 +3,254 @@
     {
       "id": "eufy_station_alarm",
       "title": {
-        "en": "The alarm went off"
+        "en": "The alarm went off",
+        "nl": "Het alarm ging af",
+        "de": "Der Alarm wurde ausgelöst",
+        "fr": "L'alarme s'est déclenchée",
+        "da": "Alarmen gik i gang",
+        "es": "La alarma se ha disparado",
+        "it": "L'allarme è scattato",
+        "no": "Alarmen gikk",
+        "sv": "Larmet utlöstes",
+        "pl": "Alarm się włączył",
+        "ru": "Сработала тревога",
+        "ko": "경보가 울림"
       }
     },
     {
       "id": "eufy_station_arming_mode_changed",
       "title": {
-        "en": "The guard mode changed"
+        "en": "The guard mode changed",
+        "nl": "De beveiligingsmodus is gewijzigd",
+        "de": "Der Sicherheitsmodus wurde geändert",
+        "fr": "Le mode de surveillance a changé",
+        "da": "Vagttilstanden blev ændret",
+        "es": "El modo de vigilancia ha cambiado",
+        "it": "La modalità di sorveglianza è cambiata",
+        "no": "Vaktmodusen ble endret",
+        "sv": "Bevakningsläget ändrades",
+        "pl": "Tryb ochrony został zmieniony",
+        "ru": "Режим охраны изменился",
+        "ko": "경비 모드가 변경됨"
       }
     },
     {
       "id": "eufy_station_battery_alert",
       "title": {
-        "en": "The battery is low"
+        "en": "The battery is low",
+        "nl": "De accu is bijna leeg",
+        "de": "Der Akku ist fast leer",
+        "fr": "La batterie est faible",
+        "da": "Batteriet er lavt",
+        "es": "La batería está baja",
+        "it": "La batteria è quasi scarica",
+        "no": "Batteriet er lavt",
+        "sv": "Batteriet är lågt",
+        "pl": "Akumulator jest bliski wyczerpania",
+        "ru": "Аккумулятор разряжен",
+        "ko": "배터리가 부족함"
       }
     },
     {
       "id": "eufy_station_arming_armingmode_became",
       "title": {
-        "en": "Arming Mode changed"
+        "en": "Arming Mode changed",
+        "nl": "Beveiligingsmodus is veranderd",
+        "de": "Sicherheitsmodus hat sich geändert",
+        "fr": "Mode de surveillance a changé",
+        "da": "Vagttilstand blev ændret",
+        "es": "Modo de vigilancia cambió",
+        "it": "Modalità di sorveglianza è cambiato",
+        "no": "Vaktmodus endret seg",
+        "sv": "Bevakningsläge ändrades",
+        "pl": "Tryb ochrony zmieniło się",
+        "ru": "Режим охраны изменилось",
+        "ko": "경비 모드 변경됨"
       },
       "titleFormatted": {
-        "en": "Arming Mode became [[value]]"
+        "en": "Arming Mode became [[value]]",
+        "nl": "Beveiligingsmodus werd [[value]]",
+        "de": "Sicherheitsmodus wurde [[value]]",
+        "fr": "Mode de surveillance est devenu [[value]]",
+        "da": "Vagttilstand blev [[value]]",
+        "es": "Modo de vigilancia pasó a [[value]]",
+        "it": "Modalità di sorveglianza è diventato [[value]]",
+        "no": "Vaktmodus ble [[value]]",
+        "sv": "Bevakningsläge blev [[value]]",
+        "pl": "Tryb ochrony zmieniło się na [[value]]",
+        "ru": "Режим охраны стало [[value]]",
+        "ko": "경비 모드이(가) [[value]](으)로 변경됨"
       },
       "args": [
         {
           "name": "value",
           "type": "dropdown",
           "title": {
-            "en": "Arming Mode"
+            "en": "Arming Mode",
+            "nl": "Beveiligingsmodus",
+            "de": "Sicherheitsmodus",
+            "fr": "Mode de surveillance",
+            "da": "Vagttilstand",
+            "es": "Modo de vigilancia",
+            "it": "Modalità di sorveglianza",
+            "no": "Vaktmodus",
+            "sv": "Bevakningsläge",
+            "pl": "Tryb ochrony",
+            "ru": "Режим охраны",
+            "ko": "경비 모드"
           },
           "values": [
             {
               "id": "0",
               "label": {
-                "en": "away"
+                "en": "away",
+                "nl": "afwezig",
+                "de": "abwesend",
+                "fr": "absent",
+                "da": "ude",
+                "es": "fuera",
+                "it": "fuori casa",
+                "no": "borte",
+                "sv": "borta",
+                "pl": "poza domem",
+                "ru": "не дома",
+                "ko": "외출"
               }
             },
             {
               "id": "1",
               "label": {
-                "en": "home"
+                "en": "home",
+                "nl": "thuis",
+                "de": "zu Hause",
+                "fr": "à la maison",
+                "da": "hjemme",
+                "es": "en casa",
+                "it": "a casa",
+                "no": "hjemme",
+                "sv": "hemma",
+                "pl": "w domu",
+                "ru": "дома",
+                "ko": "재실"
               }
             },
             {
               "id": "2",
               "label": {
-                "en": "schedule"
+                "en": "schedule",
+                "nl": "schema",
+                "de": "Zeitplan",
+                "fr": "programmation",
+                "da": "tidsplan",
+                "es": "programación",
+                "it": "pianificazione",
+                "no": "tidsplan",
+                "sv": "schema",
+                "pl": "harmonogram",
+                "ru": "расписание",
+                "ko": "예약"
               }
             },
             {
               "id": "3",
               "label": {
-                "en": "custom1"
+                "en": "custom1",
+                "nl": "aangepast 1",
+                "de": "Benutzerdefiniert 1",
+                "fr": "Personnalisé 1",
+                "da": "Brugerdefineret 1",
+                "es": "Personalizado 1",
+                "it": "Personalizzato 1",
+                "no": "Egendefinert 1",
+                "sv": "Anpassad 1",
+                "pl": "Własny 1",
+                "ru": "Пользовательский 1",
+                "ko": "사용자 지정 1"
               }
             },
             {
               "id": "4",
               "label": {
-                "en": "custom2"
+                "en": "custom2",
+                "nl": "aangepast 2",
+                "de": "Benutzerdefiniert 2",
+                "fr": "Personnalisé 2",
+                "da": "Brugerdefineret 2",
+                "es": "Personalizado 2",
+                "it": "Personalizzato 2",
+                "no": "Egendefinert 2",
+                "sv": "Anpassad 2",
+                "pl": "Własny 2",
+                "ru": "Пользовательский 2",
+                "ko": "사용자 지정 2"
               }
             },
             {
               "id": "5",
               "label": {
-                "en": "custom3"
+                "en": "custom3",
+                "nl": "aangepast 3",
+                "de": "Benutzerdefiniert 3",
+                "fr": "Personnalisé 3",
+                "da": "Brugerdefineret 3",
+                "es": "Personalizado 3",
+                "it": "Personalizzato 3",
+                "no": "Egendefinert 3",
+                "sv": "Anpassad 3",
+                "pl": "Własny 3",
+                "ru": "Пользовательский 3",
+                "ko": "사용자 지정 3"
               }
             },
             {
               "id": "6",
               "label": {
-                "en": "off"
+                "en": "off",
+                "nl": "uit",
+                "de": "aus",
+                "fr": "désactivé",
+                "da": "fra",
+                "es": "apagado",
+                "it": "spento",
+                "no": "av",
+                "sv": "av",
+                "pl": "wyłączone",
+                "ru": "выключено",
+                "ko": "꺼짐"
               }
             },
             {
               "id": "47",
               "label": {
-                "en": "geo"
+                "en": "geo",
+                "nl": "locatie",
+                "de": "Standort",
+                "fr": "position",
+                "da": "position",
+                "es": "ubicación",
+                "it": "posizione",
+                "no": "posisjon",
+                "sv": "plats",
+                "pl": "lokalizacja",
+                "ru": "геопозиция",
+                "ko": "위치"
               }
             },
             {
               "id": "63",
               "label": {
-                "en": "disarmed"
+                "en": "disarmed",
+                "nl": "uitgeschakeld",
+                "de": "deaktiviert",
+                "fr": "désarmé",
+                "da": "slået fra",
+                "es": "desactivado",
+                "it": "disattivato",
+                "no": "avslått",
+                "sv": "avstängt",
+                "pl": "wyłączony",
+                "ru": "снято с охраны",
+                "ko": "해제됨"
               }
             }
           ]
@@ -95,41 +260,118 @@
     {
       "id": "eufy_station_siren_alarmduration_became",
       "title": {
-        "en": "Alarm Duration changed"
+        "en": "Alarm Duration changed",
+        "nl": "Alarmduur is veranderd",
+        "de": "Alarmdauer hat sich geändert",
+        "fr": "Durée de l'alarme a changé",
+        "da": "Alarmens varighed blev ændret",
+        "es": "Duración de la alarma cambió",
+        "it": "Durata dell'allarme è cambiato",
+        "no": "Alarmens varighet endret seg",
+        "sv": "Larmets längd ändrades",
+        "pl": "Czas trwania alarmu zmieniło się",
+        "ru": "Длительность тревоги изменилось",
+        "ko": "알람 지속 시간 변경됨"
       },
       "titleFormatted": {
-        "en": "Alarm Duration became [[value]]"
+        "en": "Alarm Duration became [[value]]",
+        "nl": "Alarmduur werd [[value]]",
+        "de": "Alarmdauer wurde [[value]]",
+        "fr": "Durée de l'alarme est devenu [[value]]",
+        "da": "Alarmens varighed blev [[value]]",
+        "es": "Duración de la alarma pasó a [[value]]",
+        "it": "Durata dell'allarme è diventato [[value]]",
+        "no": "Alarmens varighet ble [[value]]",
+        "sv": "Larmets längd blev [[value]]",
+        "pl": "Czas trwania alarmu zmieniło się na [[value]]",
+        "ru": "Длительность тревоги стало [[value]]",
+        "ko": "알람 지속 시간이(가) [[value]](으)로 변경됨"
       },
       "args": [
         {
           "name": "value",
           "type": "dropdown",
           "title": {
-            "en": "Alarm Duration"
+            "en": "Alarm Duration",
+            "nl": "Alarmduur",
+            "de": "Alarmdauer",
+            "fr": "Durée de l'alarme",
+            "da": "Alarmens varighed",
+            "es": "Duración de la alarma",
+            "it": "Durata dell'allarme",
+            "no": "Alarmens varighet",
+            "sv": "Larmets längd",
+            "pl": "Czas trwania alarmu",
+            "ru": "Длительность тревоги",
+            "ko": "알람 지속 시간"
           },
           "values": [
             {
               "id": "60",
               "label": {
-                "en": "Min1"
+                "en": "Min1",
+                "nl": "1 min",
+                "de": "1 Min",
+                "fr": "1 min",
+                "da": "1 min",
+                "es": "1 min",
+                "it": "1 min",
+                "no": "1 min",
+                "sv": "1 min",
+                "pl": "1 min",
+                "ru": "1 мин",
+                "ko": "1분"
               }
             },
             {
               "id": "300",
               "label": {
-                "en": "Min5"
+                "en": "Min5",
+                "nl": "5 min",
+                "de": "5 Min",
+                "fr": "5 min",
+                "da": "5 min",
+                "es": "5 min",
+                "it": "5 min",
+                "no": "5 min",
+                "sv": "5 min",
+                "pl": "5 min",
+                "ru": "5 мин",
+                "ko": "5분"
               }
             },
             {
               "id": "600",
               "label": {
-                "en": "Min10"
+                "en": "Min10",
+                "nl": "10 min",
+                "de": "10 Min",
+                "fr": "10 min",
+                "da": "10 min",
+                "es": "10 min",
+                "it": "10 min",
+                "no": "10 min",
+                "sv": "10 min",
+                "pl": "10 min",
+                "ru": "10 мин",
+                "ko": "10분"
               }
             },
             {
               "id": "900",
               "label": {
-                "en": "Min15"
+                "en": "Min15",
+                "nl": "15 min",
+                "de": "15 Min",
+                "fr": "15 min",
+                "da": "15 min",
+                "es": "15 min",
+                "it": "15 min",
+                "no": "15 min",
+                "sv": "15 min",
+                "pl": "15 min",
+                "ru": "15 мин",
+                "ko": "15분"
               }
             }
           ]
@@ -139,29 +381,84 @@
     {
       "id": "eufy_station_siren_hubalarmtone_became",
       "title": {
-        "en": "Hub Alarm Tone changed"
+        "en": "Hub Alarm Tone changed",
+        "nl": "Alarmtoon hub is veranderd",
+        "de": "Alarmton des Hubs hat sich geändert",
+        "fr": "Son d'alarme du hub a changé",
+        "da": "Hubbens alarmtone blev ændret",
+        "es": "Tono de alarma del hub cambió",
+        "it": "Tono di allarme dell'hub è cambiato",
+        "no": "Hubbens alarmtone endret seg",
+        "sv": "Hubbens larmton ändrades",
+        "pl": "Dźwięk alarmu huba zmieniło się",
+        "ru": "Звук тревоги хаба изменилось",
+        "ko": "허브 알람음 변경됨"
       },
       "titleFormatted": {
-        "en": "Hub Alarm Tone became [[value]]"
+        "en": "Hub Alarm Tone became [[value]]",
+        "nl": "Alarmtoon hub werd [[value]]",
+        "de": "Alarmton des Hubs wurde [[value]]",
+        "fr": "Son d'alarme du hub est devenu [[value]]",
+        "da": "Hubbens alarmtone blev [[value]]",
+        "es": "Tono de alarma del hub pasó a [[value]]",
+        "it": "Tono di allarme dell'hub è diventato [[value]]",
+        "no": "Hubbens alarmtone ble [[value]]",
+        "sv": "Hubbens larmton blev [[value]]",
+        "pl": "Dźwięk alarmu huba zmieniło się na [[value]]",
+        "ru": "Звук тревоги хаба стало [[value]]",
+        "ko": "허브 알람음이(가) [[value]](으)로 변경됨"
       },
       "args": [
         {
           "name": "value",
           "type": "dropdown",
           "title": {
-            "en": "Hub Alarm Tone"
+            "en": "Hub Alarm Tone",
+            "nl": "Alarmtoon hub",
+            "de": "Alarmton des Hubs",
+            "fr": "Son d'alarme du hub",
+            "da": "Hubbens alarmtone",
+            "es": "Tono de alarma del hub",
+            "it": "Tono di allarme dell'hub",
+            "no": "Hubbens alarmtone",
+            "sv": "Hubbens larmton",
+            "pl": "Dźwięk alarmu huba",
+            "ru": "Звук тревоги хаба",
+            "ko": "허브 알람음"
           },
           "values": [
             {
               "id": "1",
               "label": {
-                "en": "Tone1"
+                "en": "Tone1",
+                "nl": "Toon 1",
+                "de": "Ton 1",
+                "fr": "Tonalité 1",
+                "da": "Tone 1",
+                "es": "Tono 1",
+                "it": "Tono 1",
+                "no": "Tone 1",
+                "sv": "Ton 1",
+                "pl": "Ton 1",
+                "ru": "Сигнал 1",
+                "ko": "음색 1"
               }
             },
             {
               "id": "2",
               "label": {
-                "en": "Tone2"
+                "en": "Tone2",
+                "nl": "Toon 2",
+                "de": "Ton 2",
+                "fr": "Tonalité 2",
+                "da": "Tone 2",
+                "es": "Tono 2",
+                "it": "Tono 2",
+                "no": "Tone 2",
+                "sv": "Ton 2",
+                "pl": "Ton 2",
+                "ru": "Сигнал 2",
+                "ko": "음색 2"
               }
             }
           ]
@@ -171,35 +468,101 @@
     {
       "id": "eufy_station_siren_sirenvolume_became",
       "title": {
-        "en": "Siren Volume changed"
+        "en": "Siren Volume changed",
+        "nl": "Sirenevolume is veranderd",
+        "de": "Sirenenlautstärke hat sich geändert",
+        "fr": "Volume de la sirène a changé",
+        "da": "Sirenelydstyrke blev ændret",
+        "es": "Volumen de la sirena cambió",
+        "it": "Volume della sirena è cambiato",
+        "no": "Sirenevolum endret seg",
+        "sv": "Sirenvolym ändrades",
+        "pl": "Głośność syreny zmieniło się",
+        "ru": "Громкость сирены изменилось",
+        "ko": "사이렌 음량 변경됨"
       },
       "titleFormatted": {
-        "en": "Siren Volume became [[value]]"
+        "en": "Siren Volume became [[value]]",
+        "nl": "Sirenevolume werd [[value]]",
+        "de": "Sirenenlautstärke wurde [[value]]",
+        "fr": "Volume de la sirène est devenu [[value]]",
+        "da": "Sirenelydstyrke blev [[value]]",
+        "es": "Volumen de la sirena pasó a [[value]]",
+        "it": "Volume della sirena è diventato [[value]]",
+        "no": "Sirenevolum ble [[value]]",
+        "sv": "Sirenvolym blev [[value]]",
+        "pl": "Głośność syreny zmieniło się na [[value]]",
+        "ru": "Громкость сирены стало [[value]]",
+        "ko": "사이렌 음량이(가) [[value]](으)로 변경됨"
       },
       "args": [
         {
           "name": "value",
           "type": "dropdown",
           "title": {
-            "en": "Siren Volume"
+            "en": "Siren Volume",
+            "nl": "Sirenevolume",
+            "de": "Sirenenlautstärke",
+            "fr": "Volume de la sirène",
+            "da": "Sirenelydstyrke",
+            "es": "Volumen de la sirena",
+            "it": "Volume della sirena",
+            "no": "Sirenevolum",
+            "sv": "Sirenvolym",
+            "pl": "Głośność syreny",
+            "ru": "Громкость сирены",
+            "ko": "사이렌 음량"
           },
           "values": [
             {
               "id": "1",
               "label": {
-                "en": "Low"
+                "en": "Low",
+                "nl": "Laag",
+                "de": "Niedrig",
+                "fr": "Faible",
+                "da": "Lav",
+                "es": "Baja",
+                "it": "Bassa",
+                "no": "Lav",
+                "sv": "Låg",
+                "pl": "Niska",
+                "ru": "Низкая",
+                "ko": "낮음"
               }
             },
             {
               "id": "2",
               "label": {
-                "en": "Mid"
+                "en": "Mid",
+                "nl": "Midden",
+                "de": "Mittel",
+                "fr": "Moyen",
+                "da": "Middel",
+                "es": "Media",
+                "it": "Media",
+                "no": "Middels",
+                "sv": "Medel",
+                "pl": "Średnia",
+                "ru": "Средняя",
+                "ko": "중간"
               }
             },
             {
               "id": "3",
               "label": {
-                "en": "High"
+                "en": "High",
+                "nl": "Hoog",
+                "de": "Hoch",
+                "fr": "Élevé",
+                "da": "Høj",
+                "es": "Alta",
+                "it": "Alta",
+                "no": "Høy",
+                "sv": "Hög",
+                "pl": "Wysoka",
+                "ru": "Высокая",
+                "ko": "높음"
               }
             }
           ]
@@ -211,71 +574,203 @@
     {
       "id": "eufy_station_arming_armingmode_equals",
       "title": {
-        "en": "Arming Mode !{{is|is not}}"
+        "en": "Arming Mode !{{is|is not}}",
+        "nl": "Beveiligingsmodus !{{is|is niet}}",
+        "de": "Sicherheitsmodus !{{ist|ist nicht}}",
+        "fr": "Mode de surveillance !{{est|n’est pas}}",
+        "da": "Vagttilstand !{{er|er ikke}}",
+        "es": "Modo de vigilancia !{{es|no es}}",
+        "it": "Modalità di sorveglianza !{{è|non è}}",
+        "no": "Vaktmodus !{{er|er ikke}}",
+        "sv": "Bevakningsläge !{{är|är inte}}",
+        "pl": "Tryb ochrony !{{jest|nie jest}}",
+        "ru": "Режим охраны !{{равно|не равно}}",
+        "ko": "경비 모드이(가) !{{임|아님}}"
       },
       "titleFormatted": {
-        "en": "Arming Mode !{{is|is not}} [[value]]"
+        "en": "Arming Mode !{{is|is not}} [[value]]",
+        "nl": "Beveiligingsmodus !{{is|is niet}} [[value]]",
+        "de": "Sicherheitsmodus !{{ist|ist nicht}} [[value]]",
+        "fr": "Mode de surveillance !{{est|n’est pas}} [[value]]",
+        "da": "Vagttilstand !{{er|er ikke}} [[value]]",
+        "es": "Modo de vigilancia !{{es|no es}} [[value]]",
+        "it": "Modalità di sorveglianza !{{è|non è}} [[value]]",
+        "no": "Vaktmodus !{{er|er ikke}} [[value]]",
+        "sv": "Bevakningsläge !{{är|är inte}} [[value]]",
+        "pl": "Tryb ochrony !{{jest|nie jest}} [[value]]",
+        "ru": "Режим охраны !{{равно|не равно}} [[value]]",
+        "ko": "경비 모드이(가) [[value]] !{{임|아님}}"
       },
       "args": [
         {
           "name": "value",
           "type": "dropdown",
           "title": {
-            "en": "Arming Mode"
+            "en": "Arming Mode",
+            "nl": "Beveiligingsmodus",
+            "de": "Sicherheitsmodus",
+            "fr": "Mode de surveillance",
+            "da": "Vagttilstand",
+            "es": "Modo de vigilancia",
+            "it": "Modalità di sorveglianza",
+            "no": "Vaktmodus",
+            "sv": "Bevakningsläge",
+            "pl": "Tryb ochrony",
+            "ru": "Режим охраны",
+            "ko": "경비 모드"
           },
           "values": [
             {
               "id": "0",
               "label": {
-                "en": "away"
+                "en": "away",
+                "nl": "afwezig",
+                "de": "abwesend",
+                "fr": "absent",
+                "da": "ude",
+                "es": "fuera",
+                "it": "fuori casa",
+                "no": "borte",
+                "sv": "borta",
+                "pl": "poza domem",
+                "ru": "не дома",
+                "ko": "외출"
               }
             },
             {
               "id": "1",
               "label": {
-                "en": "home"
+                "en": "home",
+                "nl": "thuis",
+                "de": "zu Hause",
+                "fr": "à la maison",
+                "da": "hjemme",
+                "es": "en casa",
+                "it": "a casa",
+                "no": "hjemme",
+                "sv": "hemma",
+                "pl": "w domu",
+                "ru": "дома",
+                "ko": "재실"
               }
             },
             {
               "id": "2",
               "label": {
-                "en": "schedule"
+                "en": "schedule",
+                "nl": "schema",
+                "de": "Zeitplan",
+                "fr": "programmation",
+                "da": "tidsplan",
+                "es": "programación",
+                "it": "pianificazione",
+                "no": "tidsplan",
+                "sv": "schema",
+                "pl": "harmonogram",
+                "ru": "расписание",
+                "ko": "예약"
               }
             },
             {
               "id": "3",
               "label": {
-                "en": "custom1"
+                "en": "custom1",
+                "nl": "aangepast 1",
+                "de": "Benutzerdefiniert 1",
+                "fr": "Personnalisé 1",
+                "da": "Brugerdefineret 1",
+                "es": "Personalizado 1",
+                "it": "Personalizzato 1",
+                "no": "Egendefinert 1",
+                "sv": "Anpassad 1",
+                "pl": "Własny 1",
+                "ru": "Пользовательский 1",
+                "ko": "사용자 지정 1"
               }
             },
             {
               "id": "4",
               "label": {
-                "en": "custom2"
+                "en": "custom2",
+                "nl": "aangepast 2",
+                "de": "Benutzerdefiniert 2",
+                "fr": "Personnalisé 2",
+                "da": "Brugerdefineret 2",
+                "es": "Personalizado 2",
+                "it": "Personalizzato 2",
+                "no": "Egendefinert 2",
+                "sv": "Anpassad 2",
+                "pl": "Własny 2",
+                "ru": "Пользовательский 2",
+                "ko": "사용자 지정 2"
               }
             },
             {
               "id": "5",
               "label": {
-                "en": "custom3"
+                "en": "custom3",
+                "nl": "aangepast 3",
+                "de": "Benutzerdefiniert 3",
+                "fr": "Personnalisé 3",
+                "da": "Brugerdefineret 3",
+                "es": "Personalizado 3",
+                "it": "Personalizzato 3",
+                "no": "Egendefinert 3",
+                "sv": "Anpassad 3",
+                "pl": "Własny 3",
+                "ru": "Пользовательский 3",
+                "ko": "사용자 지정 3"
               }
             },
             {
               "id": "6",
               "label": {
-                "en": "off"
+                "en": "off",
+                "nl": "uit",
+                "de": "aus",
+                "fr": "désactivé",
+                "da": "fra",
+                "es": "apagado",
+                "it": "spento",
+                "no": "av",
+                "sv": "av",
+                "pl": "wyłączone",
+                "ru": "выключено",
+                "ko": "꺼짐"
               }
             },
             {
               "id": "47",
               "label": {
-                "en": "geo"
+                "en": "geo",
+                "nl": "locatie",
+                "de": "Standort",
+                "fr": "position",
+                "da": "position",
+                "es": "ubicación",
+                "it": "posizione",
+                "no": "posisjon",
+                "sv": "plats",
+                "pl": "lokalizacja",
+                "ru": "геопозиция",
+                "ko": "위치"
               }
             },
             {
               "id": "63",
               "label": {
-                "en": "disarmed"
+                "en": "disarmed",
+                "nl": "uitgeschakeld",
+                "de": "deaktiviert",
+                "fr": "désarmé",
+                "da": "slået fra",
+                "es": "desactivado",
+                "it": "disattivato",
+                "no": "avslått",
+                "sv": "avstängt",
+                "pl": "wyłączony",
+                "ru": "снято с охраны",
+                "ko": "해제됨"
               }
             }
           ]
@@ -285,17 +780,50 @@
     {
       "id": "eufy_station_battery_batteryhealth_equals",
       "title": {
-        "en": "Battery Health is !{{above|below}}"
+        "en": "Battery Health is !{{above|below}}",
+        "nl": "Accuconditie is !{{hoger dan|lager dan}}",
+        "de": "Akkuzustand ist !{{über|unter}}",
+        "fr": "État de la batterie est !{{supérieur à|inférieur à}}",
+        "da": "Batteriets tilstand er !{{over|under}}",
+        "es": "Estado de la batería está !{{por encima de|por debajo de}}",
+        "it": "Stato della batteria è !{{sopra|sotto}}",
+        "no": "Batterihelse er !{{over|under}}",
+        "sv": "Batterihälsa är !{{över|under}}",
+        "pl": "Kondycja akumulatora jest !{{powyżej|poniżej}}",
+        "ru": "Состояние аккумулятора !{{выше|ниже}}",
+        "ko": "배터리 상태이(가) !{{초과|미만}}"
       },
       "titleFormatted": {
-        "en": "Battery Health is !{{above|below}} [[value]]"
+        "en": "Battery Health is !{{above|below}} [[value]]",
+        "nl": "Accuconditie is !{{hoger dan|lager dan}} [[value]]",
+        "de": "Akkuzustand ist !{{über|unter}} [[value]]",
+        "fr": "État de la batterie est !{{supérieur à|inférieur à}} [[value]]",
+        "da": "Batteriets tilstand er !{{over|under}} [[value]]",
+        "es": "Estado de la batería está !{{por encima de|por debajo de}} [[value]]",
+        "it": "Stato della batteria è !{{sopra|sotto}} [[value]]",
+        "no": "Batterihelse er !{{over|under}} [[value]]",
+        "sv": "Batterihälsa är !{{över|under}} [[value]]",
+        "pl": "Kondycja akumulatora jest !{{powyżej|poniżej}} [[value]]",
+        "ru": "Состояние аккумулятора !{{выше|ниже}} [[value]]",
+        "ko": "배터리 상태이(가) [[value]] !{{초과|미만}}"
       },
       "args": [
         {
           "name": "value",
           "type": "number",
           "title": {
-            "en": "Battery Health"
+            "en": "Battery Health",
+            "nl": "Accuconditie",
+            "de": "Akkuzustand",
+            "fr": "État de la batterie",
+            "da": "Batteriets tilstand",
+            "es": "Estado de la batería",
+            "it": "Stato della batteria",
+            "no": "Batterihelse",
+            "sv": "Batterihälsa",
+            "pl": "Kondycja akumulatora",
+            "ru": "Состояние аккумулятора",
+            "ko": "배터리 상태"
           },
           "min": 0,
           "max": 100,
@@ -306,41 +834,118 @@
     {
       "id": "eufy_station_siren_alarmduration_equals",
       "title": {
-        "en": "Alarm Duration !{{is|is not}}"
+        "en": "Alarm Duration !{{is|is not}}",
+        "nl": "Alarmduur !{{is|is niet}}",
+        "de": "Alarmdauer !{{ist|ist nicht}}",
+        "fr": "Durée de l'alarme !{{est|n’est pas}}",
+        "da": "Alarmens varighed !{{er|er ikke}}",
+        "es": "Duración de la alarma !{{es|no es}}",
+        "it": "Durata dell'allarme !{{è|non è}}",
+        "no": "Alarmens varighet !{{er|er ikke}}",
+        "sv": "Larmets längd !{{är|är inte}}",
+        "pl": "Czas trwania alarmu !{{jest|nie jest}}",
+        "ru": "Длительность тревоги !{{равно|не равно}}",
+        "ko": "알람 지속 시간이(가) !{{임|아님}}"
       },
       "titleFormatted": {
-        "en": "Alarm Duration !{{is|is not}} [[value]]"
+        "en": "Alarm Duration !{{is|is not}} [[value]]",
+        "nl": "Alarmduur !{{is|is niet}} [[value]]",
+        "de": "Alarmdauer !{{ist|ist nicht}} [[value]]",
+        "fr": "Durée de l'alarme !{{est|n’est pas}} [[value]]",
+        "da": "Alarmens varighed !{{er|er ikke}} [[value]]",
+        "es": "Duración de la alarma !{{es|no es}} [[value]]",
+        "it": "Durata dell'allarme !{{è|non è}} [[value]]",
+        "no": "Alarmens varighet !{{er|er ikke}} [[value]]",
+        "sv": "Larmets längd !{{är|är inte}} [[value]]",
+        "pl": "Czas trwania alarmu !{{jest|nie jest}} [[value]]",
+        "ru": "Длительность тревоги !{{равно|не равно}} [[value]]",
+        "ko": "알람 지속 시간이(가) [[value]] !{{임|아님}}"
       },
       "args": [
         {
           "name": "value",
           "type": "dropdown",
           "title": {
-            "en": "Alarm Duration"
+            "en": "Alarm Duration",
+            "nl": "Alarmduur",
+            "de": "Alarmdauer",
+            "fr": "Durée de l'alarme",
+            "da": "Alarmens varighed",
+            "es": "Duración de la alarma",
+            "it": "Durata dell'allarme",
+            "no": "Alarmens varighet",
+            "sv": "Larmets längd",
+            "pl": "Czas trwania alarmu",
+            "ru": "Длительность тревоги",
+            "ko": "알람 지속 시간"
           },
           "values": [
             {
               "id": "60",
               "label": {
-                "en": "Min1"
+                "en": "Min1",
+                "nl": "1 min",
+                "de": "1 Min",
+                "fr": "1 min",
+                "da": "1 min",
+                "es": "1 min",
+                "it": "1 min",
+                "no": "1 min",
+                "sv": "1 min",
+                "pl": "1 min",
+                "ru": "1 мин",
+                "ko": "1분"
               }
             },
             {
               "id": "300",
               "label": {
-                "en": "Min5"
+                "en": "Min5",
+                "nl": "5 min",
+                "de": "5 Min",
+                "fr": "5 min",
+                "da": "5 min",
+                "es": "5 min",
+                "it": "5 min",
+                "no": "5 min",
+                "sv": "5 min",
+                "pl": "5 min",
+                "ru": "5 мин",
+                "ko": "5분"
               }
             },
             {
               "id": "600",
               "label": {
-                "en": "Min10"
+                "en": "Min10",
+                "nl": "10 min",
+                "de": "10 Min",
+                "fr": "10 min",
+                "da": "10 min",
+                "es": "10 min",
+                "it": "10 min",
+                "no": "10 min",
+                "sv": "10 min",
+                "pl": "10 min",
+                "ru": "10 мин",
+                "ko": "10분"
               }
             },
             {
               "id": "900",
               "label": {
-                "en": "Min15"
+                "en": "Min15",
+                "nl": "15 min",
+                "de": "15 Min",
+                "fr": "15 min",
+                "da": "15 min",
+                "es": "15 min",
+                "it": "15 min",
+                "no": "15 min",
+                "sv": "15 min",
+                "pl": "15 min",
+                "ru": "15 мин",
+                "ko": "15분"
               }
             }
           ]
@@ -350,35 +955,101 @@
     {
       "id": "eufy_station_siren_donotdisturb_is",
       "title": {
-        "en": "Do Not Disturb is !{{on|off}}"
+        "en": "Do Not Disturb is !{{on|off}}",
+        "nl": "Niet storen is !{{aan|uit}}",
+        "de": "Nicht stören ist !{{ein|aus}}",
+        "fr": "Ne pas déranger est !{{activé|désactivé}}",
+        "da": "Forstyr ikke er !{{tændt|slukket}}",
+        "es": "No molestar está !{{encendido|apagado}}",
+        "it": "Non disturbare è !{{acceso|spento}}",
+        "no": "Ikke forstyrr er !{{på|av}}",
+        "sv": "Stör ej är !{{på|av}}",
+        "pl": "Nie przeszkadzać jest !{{włączone|wyłączone}}",
+        "ru": "Не беспокоить !{{включено|выключено}}",
+        "ko": "방해 금지이(가) !{{켜짐|꺼짐}}"
       }
     },
     {
       "id": "eufy_station_siren_hubalarmtone_equals",
       "title": {
-        "en": "Hub Alarm Tone !{{is|is not}}"
+        "en": "Hub Alarm Tone !{{is|is not}}",
+        "nl": "Alarmtoon hub !{{is|is niet}}",
+        "de": "Alarmton des Hubs !{{ist|ist nicht}}",
+        "fr": "Son d'alarme du hub !{{est|n’est pas}}",
+        "da": "Hubbens alarmtone !{{er|er ikke}}",
+        "es": "Tono de alarma del hub !{{es|no es}}",
+        "it": "Tono di allarme dell'hub !{{è|non è}}",
+        "no": "Hubbens alarmtone !{{er|er ikke}}",
+        "sv": "Hubbens larmton !{{är|är inte}}",
+        "pl": "Dźwięk alarmu huba !{{jest|nie jest}}",
+        "ru": "Звук тревоги хаба !{{равно|не равно}}",
+        "ko": "허브 알람음이(가) !{{임|아님}}"
       },
       "titleFormatted": {
-        "en": "Hub Alarm Tone !{{is|is not}} [[value]]"
+        "en": "Hub Alarm Tone !{{is|is not}} [[value]]",
+        "nl": "Alarmtoon hub !{{is|is niet}} [[value]]",
+        "de": "Alarmton des Hubs !{{ist|ist nicht}} [[value]]",
+        "fr": "Son d'alarme du hub !{{est|n’est pas}} [[value]]",
+        "da": "Hubbens alarmtone !{{er|er ikke}} [[value]]",
+        "es": "Tono de alarma del hub !{{es|no es}} [[value]]",
+        "it": "Tono di allarme dell'hub !{{è|non è}} [[value]]",
+        "no": "Hubbens alarmtone !{{er|er ikke}} [[value]]",
+        "sv": "Hubbens larmton !{{är|är inte}} [[value]]",
+        "pl": "Dźwięk alarmu huba !{{jest|nie jest}} [[value]]",
+        "ru": "Звук тревоги хаба !{{равно|не равно}} [[value]]",
+        "ko": "허브 알람음이(가) [[value]] !{{임|아님}}"
       },
       "args": [
         {
           "name": "value",
           "type": "dropdown",
           "title": {
-            "en": "Hub Alarm Tone"
+            "en": "Hub Alarm Tone",
+            "nl": "Alarmtoon hub",
+            "de": "Alarmton des Hubs",
+            "fr": "Son d'alarme du hub",
+            "da": "Hubbens alarmtone",
+            "es": "Tono de alarma del hub",
+            "it": "Tono di allarme dell'hub",
+            "no": "Hubbens alarmtone",
+            "sv": "Hubbens larmton",
+            "pl": "Dźwięk alarmu huba",
+            "ru": "Звук тревоги хаба",
+            "ko": "허브 알람음"
           },
           "values": [
             {
               "id": "1",
               "label": {
-                "en": "Tone1"
+                "en": "Tone1",
+                "nl": "Toon 1",
+                "de": "Ton 1",
+                "fr": "Tonalité 1",
+                "da": "Tone 1",
+                "es": "Tono 1",
+                "it": "Tono 1",
+                "no": "Tone 1",
+                "sv": "Ton 1",
+                "pl": "Ton 1",
+                "ru": "Сигнал 1",
+                "ko": "음색 1"
               }
             },
             {
               "id": "2",
               "label": {
-                "en": "Tone2"
+                "en": "Tone2",
+                "nl": "Toon 2",
+                "de": "Ton 2",
+                "fr": "Tonalité 2",
+                "da": "Tone 2",
+                "es": "Tono 2",
+                "it": "Tono 2",
+                "no": "Tone 2",
+                "sv": "Ton 2",
+                "pl": "Ton 2",
+                "ru": "Сигнал 2",
+                "ko": "음색 2"
               }
             }
           ]
@@ -388,35 +1059,101 @@
     {
       "id": "eufy_station_siren_sirenvolume_equals",
       "title": {
-        "en": "Siren Volume !{{is|is not}}"
+        "en": "Siren Volume !{{is|is not}}",
+        "nl": "Sirenevolume !{{is|is niet}}",
+        "de": "Sirenenlautstärke !{{ist|ist nicht}}",
+        "fr": "Volume de la sirène !{{est|n’est pas}}",
+        "da": "Sirenelydstyrke !{{er|er ikke}}",
+        "es": "Volumen de la sirena !{{es|no es}}",
+        "it": "Volume della sirena !{{è|non è}}",
+        "no": "Sirenevolum !{{er|er ikke}}",
+        "sv": "Sirenvolym !{{är|är inte}}",
+        "pl": "Głośność syreny !{{jest|nie jest}}",
+        "ru": "Громкость сирены !{{равно|не равно}}",
+        "ko": "사이렌 음량이(가) !{{임|아님}}"
       },
       "titleFormatted": {
-        "en": "Siren Volume !{{is|is not}} [[value]]"
+        "en": "Siren Volume !{{is|is not}} [[value]]",
+        "nl": "Sirenevolume !{{is|is niet}} [[value]]",
+        "de": "Sirenenlautstärke !{{ist|ist nicht}} [[value]]",
+        "fr": "Volume de la sirène !{{est|n’est pas}} [[value]]",
+        "da": "Sirenelydstyrke !{{er|er ikke}} [[value]]",
+        "es": "Volumen de la sirena !{{es|no es}} [[value]]",
+        "it": "Volume della sirena !{{è|non è}} [[value]]",
+        "no": "Sirenevolum !{{er|er ikke}} [[value]]",
+        "sv": "Sirenvolym !{{är|är inte}} [[value]]",
+        "pl": "Głośność syreny !{{jest|nie jest}} [[value]]",
+        "ru": "Громкость сирены !{{равно|не равно}} [[value]]",
+        "ko": "사이렌 음량이(가) [[value]] !{{임|아님}}"
       },
       "args": [
         {
           "name": "value",
           "type": "dropdown",
           "title": {
-            "en": "Siren Volume"
+            "en": "Siren Volume",
+            "nl": "Sirenevolume",
+            "de": "Sirenenlautstärke",
+            "fr": "Volume de la sirène",
+            "da": "Sirenelydstyrke",
+            "es": "Volumen de la sirena",
+            "it": "Volume della sirena",
+            "no": "Sirenevolum",
+            "sv": "Sirenvolym",
+            "pl": "Głośność syreny",
+            "ru": "Громкость сирены",
+            "ko": "사이렌 음량"
           },
           "values": [
             {
               "id": "1",
               "label": {
-                "en": "Low"
+                "en": "Low",
+                "nl": "Laag",
+                "de": "Niedrig",
+                "fr": "Faible",
+                "da": "Lav",
+                "es": "Baja",
+                "it": "Bassa",
+                "no": "Lav",
+                "sv": "Låg",
+                "pl": "Niska",
+                "ru": "Низкая",
+                "ko": "낮음"
               }
             },
             {
               "id": "2",
               "label": {
-                "en": "Mid"
+                "en": "Mid",
+                "nl": "Midden",
+                "de": "Mittel",
+                "fr": "Moyen",
+                "da": "Middel",
+                "es": "Media",
+                "it": "Media",
+                "no": "Middels",
+                "sv": "Medel",
+                "pl": "Średnia",
+                "ru": "Средняя",
+                "ko": "중간"
               }
             },
             {
               "id": "3",
               "label": {
-                "en": "High"
+                "en": "High",
+                "nl": "Hoog",
+                "de": "Hoch",
+                "fr": "Élevé",
+                "da": "Høj",
+                "es": "Alta",
+                "it": "Alta",
+                "no": "Høy",
+                "sv": "Hög",
+                "pl": "Wysoka",
+                "ru": "Высокая",
+                "ko": "높음"
               }
             }
           ]
@@ -428,71 +1165,203 @@
     {
       "id": "eufy_station_arming_armingmode_set_value",
       "title": {
-        "en": "Set Arming Mode"
+        "en": "Set Arming Mode",
+        "nl": "Beveiligingsmodus instellen",
+        "de": "Sicherheitsmodus einstellen",
+        "fr": "Régler Mode de surveillance",
+        "da": "Indstil Vagttilstand",
+        "es": "Ajustar Modo de vigilancia",
+        "it": "Imposta Modalità di sorveglianza",
+        "no": "Still inn Vaktmodus",
+        "sv": "Ställ in Bevakningsläge",
+        "pl": "Ustaw Tryb ochrony",
+        "ru": "Задать Режим охраны",
+        "ko": "경비 모드 설정"
       },
       "titleFormatted": {
-        "en": "Set Arming Mode to [[value]]"
+        "en": "Set Arming Mode to [[value]]",
+        "nl": "Beveiligingsmodus instellen op [[value]]",
+        "de": "Sicherheitsmodus auf [[value]] einstellen",
+        "fr": "Régler Mode de surveillance sur [[value]]",
+        "da": "Indstil Vagttilstand til [[value]]",
+        "es": "Ajustar Modo de vigilancia a [[value]]",
+        "it": "Imposta Modalità di sorveglianza su [[value]]",
+        "no": "Still inn Vaktmodus til [[value]]",
+        "sv": "Ställ in Bevakningsläge på [[value]]",
+        "pl": "Ustaw Tryb ochrony na [[value]]",
+        "ru": "Задать Режим охраны: [[value]]",
+        "ko": "경비 모드을(를) [[value]](으)로 설정"
       },
       "args": [
         {
           "name": "value",
           "type": "dropdown",
           "title": {
-            "en": "Arming Mode"
+            "en": "Arming Mode",
+            "nl": "Beveiligingsmodus",
+            "de": "Sicherheitsmodus",
+            "fr": "Mode de surveillance",
+            "da": "Vagttilstand",
+            "es": "Modo de vigilancia",
+            "it": "Modalità di sorveglianza",
+            "no": "Vaktmodus",
+            "sv": "Bevakningsläge",
+            "pl": "Tryb ochrony",
+            "ru": "Режим охраны",
+            "ko": "경비 모드"
           },
           "values": [
             {
               "id": "0",
               "label": {
-                "en": "away"
+                "en": "away",
+                "nl": "afwezig",
+                "de": "abwesend",
+                "fr": "absent",
+                "da": "ude",
+                "es": "fuera",
+                "it": "fuori casa",
+                "no": "borte",
+                "sv": "borta",
+                "pl": "poza domem",
+                "ru": "не дома",
+                "ko": "외출"
               }
             },
             {
               "id": "1",
               "label": {
-                "en": "home"
+                "en": "home",
+                "nl": "thuis",
+                "de": "zu Hause",
+                "fr": "à la maison",
+                "da": "hjemme",
+                "es": "en casa",
+                "it": "a casa",
+                "no": "hjemme",
+                "sv": "hemma",
+                "pl": "w domu",
+                "ru": "дома",
+                "ko": "재실"
               }
             },
             {
               "id": "2",
               "label": {
-                "en": "schedule"
+                "en": "schedule",
+                "nl": "schema",
+                "de": "Zeitplan",
+                "fr": "programmation",
+                "da": "tidsplan",
+                "es": "programación",
+                "it": "pianificazione",
+                "no": "tidsplan",
+                "sv": "schema",
+                "pl": "harmonogram",
+                "ru": "расписание",
+                "ko": "예약"
               }
             },
             {
               "id": "3",
               "label": {
-                "en": "custom1"
+                "en": "custom1",
+                "nl": "aangepast 1",
+                "de": "Benutzerdefiniert 1",
+                "fr": "Personnalisé 1",
+                "da": "Brugerdefineret 1",
+                "es": "Personalizado 1",
+                "it": "Personalizzato 1",
+                "no": "Egendefinert 1",
+                "sv": "Anpassad 1",
+                "pl": "Własny 1",
+                "ru": "Пользовательский 1",
+                "ko": "사용자 지정 1"
               }
             },
             {
               "id": "4",
               "label": {
-                "en": "custom2"
+                "en": "custom2",
+                "nl": "aangepast 2",
+                "de": "Benutzerdefiniert 2",
+                "fr": "Personnalisé 2",
+                "da": "Brugerdefineret 2",
+                "es": "Personalizado 2",
+                "it": "Personalizzato 2",
+                "no": "Egendefinert 2",
+                "sv": "Anpassad 2",
+                "pl": "Własny 2",
+                "ru": "Пользовательский 2",
+                "ko": "사용자 지정 2"
               }
             },
             {
               "id": "5",
               "label": {
-                "en": "custom3"
+                "en": "custom3",
+                "nl": "aangepast 3",
+                "de": "Benutzerdefiniert 3",
+                "fr": "Personnalisé 3",
+                "da": "Brugerdefineret 3",
+                "es": "Personalizado 3",
+                "it": "Personalizzato 3",
+                "no": "Egendefinert 3",
+                "sv": "Anpassad 3",
+                "pl": "Własny 3",
+                "ru": "Пользовательский 3",
+                "ko": "사용자 지정 3"
               }
             },
             {
               "id": "6",
               "label": {
-                "en": "off"
+                "en": "off",
+                "nl": "uit",
+                "de": "aus",
+                "fr": "désactivé",
+                "da": "fra",
+                "es": "apagado",
+                "it": "spento",
+                "no": "av",
+                "sv": "av",
+                "pl": "wyłączone",
+                "ru": "выключено",
+                "ko": "꺼짐"
               }
             },
             {
               "id": "47",
               "label": {
-                "en": "geo"
+                "en": "geo",
+                "nl": "locatie",
+                "de": "Standort",
+                "fr": "position",
+                "da": "position",
+                "es": "ubicación",
+                "it": "posizione",
+                "no": "posisjon",
+                "sv": "plats",
+                "pl": "lokalizacja",
+                "ru": "геопозиция",
+                "ko": "위치"
               }
             },
             {
               "id": "63",
               "label": {
-                "en": "disarmed"
+                "en": "disarmed",
+                "nl": "uitgeschakeld",
+                "de": "deaktiviert",
+                "fr": "désarmé",
+                "da": "slået fra",
+                "es": "desactivado",
+                "it": "disattivato",
+                "no": "avslått",
+                "sv": "avstängt",
+                "pl": "wyłączony",
+                "ru": "снято с охраны",
+                "ko": "해제됨"
               }
             }
           ]
@@ -502,50 +1371,149 @@
     {
       "id": "eufy_station_reboot",
       "title": {
-        "en": "Restart the HomeBase"
+        "en": "Restart the HomeBase",
+        "nl": "De HomeBase opnieuw opstarten",
+        "de": "Die HomeBase neu starten",
+        "fr": "Redémarrer la HomeBase",
+        "da": "Genstart HomeBase",
+        "es": "Reiniciar la HomeBase",
+        "it": "Riavviare la HomeBase",
+        "no": "Start HomeBase på nytt",
+        "sv": "Starta om HomeBase",
+        "pl": "Uruchom ponownie HomeBase",
+        "ru": "Перезапустить HomeBase",
+        "ko": "HomeBase 재시작"
       },
       "hint": {
-        "en": "The hub drops its connection and comes back after a minute or two. Every device behind it is offline until it does."
+        "en": "The hub drops its connection and comes back after a minute or two. Every device behind it is offline until it does.",
+        "nl": "De hub verbreekt de verbinding en komt na een minuut of twee terug. Elk apparaat erachter is offline tot dat gebeurt.",
+        "de": "Der Hub trennt die Verbindung und ist nach ein bis zwei Minuten wieder da. Bis dahin ist jedes Gerät dahinter offline.",
+        "fr": "Le hub coupe sa connexion et revient après une ou deux minutes. Tous les appareils qui en dépendent sont hors ligne jusque-là.",
+        "da": "Hubben mister forbindelsen og er tilbage efter et minut eller to. Alle enheder bag den er offline indtil da.",
+        "es": "El hub corta su conexión y vuelve al cabo de uno o dos minutos. Todos los dispositivos que dependen de él están sin conexión hasta entonces.",
+        "it": "L'hub interrompe la connessione e torna dopo un minuto o due. Fino ad allora ogni dispositivo che dipende da esso è offline.",
+        "no": "Hubben mister forbindelsen og er tilbake etter ett eller to minutter. Alle enheter bak den er frakoblet til da.",
+        "sv": "Hubben tappar anslutningen och är tillbaka efter en minut eller två. Varje enhet bakom den är offline tills dess.",
+        "pl": "Hub zrywa połączenie i wraca po minucie lub dwóch. Do tego czasu każde urządzenie za nim jest offline.",
+        "ru": "Хаб разрывает соединение и возвращается через минуту-две. До этого все устройства за ним недоступны.",
+        "ko": "허브가 연결을 끊었다가 1~2분 후에 복구됩니다. 그때까지 허브에 연결된 모든 기기는 오프라인입니다."
       }
     },
     {
       "id": "eufy_station_siren_alarmduration_set_value",
       "title": {
-        "en": "Set Alarm Duration"
+        "en": "Set Alarm Duration",
+        "nl": "Alarmduur instellen",
+        "de": "Alarmdauer einstellen",
+        "fr": "Régler Durée de l'alarme",
+        "da": "Indstil Alarmens varighed",
+        "es": "Ajustar Duración de la alarma",
+        "it": "Imposta Durata dell'allarme",
+        "no": "Still inn Alarmens varighet",
+        "sv": "Ställ in Larmets längd",
+        "pl": "Ustaw Czas trwania alarmu",
+        "ru": "Задать Длительность тревоги",
+        "ko": "알람 지속 시간 설정"
       },
       "titleFormatted": {
-        "en": "Set Alarm Duration to [[value]]"
+        "en": "Set Alarm Duration to [[value]]",
+        "nl": "Alarmduur instellen op [[value]]",
+        "de": "Alarmdauer auf [[value]] einstellen",
+        "fr": "Régler Durée de l'alarme sur [[value]]",
+        "da": "Indstil Alarmens varighed til [[value]]",
+        "es": "Ajustar Duración de la alarma a [[value]]",
+        "it": "Imposta Durata dell'allarme su [[value]]",
+        "no": "Still inn Alarmens varighet til [[value]]",
+        "sv": "Ställ in Larmets längd på [[value]]",
+        "pl": "Ustaw Czas trwania alarmu na [[value]]",
+        "ru": "Задать Длительность тревоги: [[value]]",
+        "ko": "알람 지속 시간을(를) [[value]](으)로 설정"
       },
       "args": [
         {
           "name": "value",
           "type": "dropdown",
           "title": {
-            "en": "Alarm Duration"
+            "en": "Alarm Duration",
+            "nl": "Alarmduur",
+            "de": "Alarmdauer",
+            "fr": "Durée de l'alarme",
+            "da": "Alarmens varighed",
+            "es": "Duración de la alarma",
+            "it": "Durata dell'allarme",
+            "no": "Alarmens varighet",
+            "sv": "Larmets längd",
+            "pl": "Czas trwania alarmu",
+            "ru": "Длительность тревоги",
+            "ko": "알람 지속 시간"
           },
           "values": [
             {
               "id": "60",
               "label": {
-                "en": "Min1"
+                "en": "Min1",
+                "nl": "1 min",
+                "de": "1 Min",
+                "fr": "1 min",
+                "da": "1 min",
+                "es": "1 min",
+                "it": "1 min",
+                "no": "1 min",
+                "sv": "1 min",
+                "pl": "1 min",
+                "ru": "1 мин",
+                "ko": "1분"
               }
             },
             {
               "id": "300",
               "label": {
-                "en": "Min5"
+                "en": "Min5",
+                "nl": "5 min",
+                "de": "5 Min",
+                "fr": "5 min",
+                "da": "5 min",
+                "es": "5 min",
+                "it": "5 min",
+                "no": "5 min",
+                "sv": "5 min",
+                "pl": "5 min",
+                "ru": "5 мин",
+                "ko": "5분"
               }
             },
             {
               "id": "600",
               "label": {
-                "en": "Min10"
+                "en": "Min10",
+                "nl": "10 min",
+                "de": "10 Min",
+                "fr": "10 min",
+                "da": "10 min",
+                "es": "10 min",
+                "it": "10 min",
+                "no": "10 min",
+                "sv": "10 min",
+                "pl": "10 min",
+                "ru": "10 мин",
+                "ko": "10분"
               }
             },
             {
               "id": "900",
               "label": {
-                "en": "Min15"
+                "en": "Min15",
+                "nl": "15 min",
+                "de": "15 Min",
+                "fr": "15 min",
+                "da": "15 min",
+                "es": "15 min",
+                "it": "15 min",
+                "no": "15 min",
+                "sv": "15 min",
+                "pl": "15 min",
+                "ru": "15 мин",
+                "ko": "15분"
               }
             }
           ]
@@ -555,29 +1523,84 @@
     {
       "id": "eufy_station_siren_hubalarmtone_set_value",
       "title": {
-        "en": "Set Hub Alarm Tone"
+        "en": "Set Hub Alarm Tone",
+        "nl": "Alarmtoon hub instellen",
+        "de": "Alarmton des Hubs einstellen",
+        "fr": "Régler Son d'alarme du hub",
+        "da": "Indstil Hubbens alarmtone",
+        "es": "Ajustar Tono de alarma del hub",
+        "it": "Imposta Tono di allarme dell'hub",
+        "no": "Still inn Hubbens alarmtone",
+        "sv": "Ställ in Hubbens larmton",
+        "pl": "Ustaw Dźwięk alarmu huba",
+        "ru": "Задать Звук тревоги хаба",
+        "ko": "허브 알람음 설정"
       },
       "titleFormatted": {
-        "en": "Set Hub Alarm Tone to [[value]]"
+        "en": "Set Hub Alarm Tone to [[value]]",
+        "nl": "Alarmtoon hub instellen op [[value]]",
+        "de": "Alarmton des Hubs auf [[value]] einstellen",
+        "fr": "Régler Son d'alarme du hub sur [[value]]",
+        "da": "Indstil Hubbens alarmtone til [[value]]",
+        "es": "Ajustar Tono de alarma del hub a [[value]]",
+        "it": "Imposta Tono di allarme dell'hub su [[value]]",
+        "no": "Still inn Hubbens alarmtone til [[value]]",
+        "sv": "Ställ in Hubbens larmton på [[value]]",
+        "pl": "Ustaw Dźwięk alarmu huba na [[value]]",
+        "ru": "Задать Звук тревоги хаба: [[value]]",
+        "ko": "허브 알람음을(를) [[value]](으)로 설정"
       },
       "args": [
         {
           "name": "value",
           "type": "dropdown",
           "title": {
-            "en": "Hub Alarm Tone"
+            "en": "Hub Alarm Tone",
+            "nl": "Alarmtoon hub",
+            "de": "Alarmton des Hubs",
+            "fr": "Son d'alarme du hub",
+            "da": "Hubbens alarmtone",
+            "es": "Tono de alarma del hub",
+            "it": "Tono di allarme dell'hub",
+            "no": "Hubbens alarmtone",
+            "sv": "Hubbens larmton",
+            "pl": "Dźwięk alarmu huba",
+            "ru": "Звук тревоги хаба",
+            "ko": "허브 알람음"
           },
           "values": [
             {
               "id": "1",
               "label": {
-                "en": "Tone1"
+                "en": "Tone1",
+                "nl": "Toon 1",
+                "de": "Ton 1",
+                "fr": "Tonalité 1",
+                "da": "Tone 1",
+                "es": "Tono 1",
+                "it": "Tono 1",
+                "no": "Tone 1",
+                "sv": "Ton 1",
+                "pl": "Ton 1",
+                "ru": "Сигнал 1",
+                "ko": "음색 1"
               }
             },
             {
               "id": "2",
               "label": {
-                "en": "Tone2"
+                "en": "Tone2",
+                "nl": "Toon 2",
+                "de": "Ton 2",
+                "fr": "Tonalité 2",
+                "da": "Tone 2",
+                "es": "Tono 2",
+                "it": "Tono 2",
+                "no": "Tone 2",
+                "sv": "Ton 2",
+                "pl": "Ton 2",
+                "ru": "Сигнал 2",
+                "ko": "음색 2"
               }
             }
           ]
@@ -587,35 +1610,101 @@
     {
       "id": "eufy_station_siren_sirenvolume_set_value",
       "title": {
-        "en": "Set Siren Volume"
+        "en": "Set Siren Volume",
+        "nl": "Sirenevolume instellen",
+        "de": "Sirenenlautstärke einstellen",
+        "fr": "Régler Volume de la sirène",
+        "da": "Indstil Sirenelydstyrke",
+        "es": "Ajustar Volumen de la sirena",
+        "it": "Imposta Volume della sirena",
+        "no": "Still inn Sirenevolum",
+        "sv": "Ställ in Sirenvolym",
+        "pl": "Ustaw Głośność syreny",
+        "ru": "Задать Громкость сирены",
+        "ko": "사이렌 음량 설정"
       },
       "titleFormatted": {
-        "en": "Set Siren Volume to [[value]]"
+        "en": "Set Siren Volume to [[value]]",
+        "nl": "Sirenevolume instellen op [[value]]",
+        "de": "Sirenenlautstärke auf [[value]] einstellen",
+        "fr": "Régler Volume de la sirène sur [[value]]",
+        "da": "Indstil Sirenelydstyrke til [[value]]",
+        "es": "Ajustar Volumen de la sirena a [[value]]",
+        "it": "Imposta Volume della sirena su [[value]]",
+        "no": "Still inn Sirenevolum til [[value]]",
+        "sv": "Ställ in Sirenvolym på [[value]]",
+        "pl": "Ustaw Głośność syreny na [[value]]",
+        "ru": "Задать Громкость сирены: [[value]]",
+        "ko": "사이렌 음량을(를) [[value]](으)로 설정"
       },
       "args": [
         {
           "name": "value",
           "type": "dropdown",
           "title": {
-            "en": "Siren Volume"
+            "en": "Siren Volume",
+            "nl": "Sirenevolume",
+            "de": "Sirenenlautstärke",
+            "fr": "Volume de la sirène",
+            "da": "Sirenelydstyrke",
+            "es": "Volumen de la sirena",
+            "it": "Volume della sirena",
+            "no": "Sirenevolum",
+            "sv": "Sirenvolym",
+            "pl": "Głośność syreny",
+            "ru": "Громкость сирены",
+            "ko": "사이렌 음량"
           },
           "values": [
             {
               "id": "1",
               "label": {
-                "en": "Low"
+                "en": "Low",
+                "nl": "Laag",
+                "de": "Niedrig",
+                "fr": "Faible",
+                "da": "Lav",
+                "es": "Baja",
+                "it": "Bassa",
+                "no": "Lav",
+                "sv": "Låg",
+                "pl": "Niska",
+                "ru": "Низкая",
+                "ko": "낮음"
               }
             },
             {
               "id": "2",
               "label": {
-                "en": "Mid"
+                "en": "Mid",
+                "nl": "Midden",
+                "de": "Mittel",
+                "fr": "Moyen",
+                "da": "Middel",
+                "es": "Media",
+                "it": "Media",
+                "no": "Middels",
+                "sv": "Medel",
+                "pl": "Średnia",
+                "ru": "Средняя",
+                "ko": "중간"
               }
             },
             {
               "id": "3",
               "label": {
-                "en": "High"
+                "en": "High",
+                "nl": "Hoog",
+                "de": "Hoch",
+                "fr": "Élevé",
+                "da": "Høj",
+                "es": "Alta",
+                "it": "Alta",
+                "no": "Høy",
+                "sv": "Hög",
+                "pl": "Wysoka",
+                "ru": "Высокая",
+                "ko": "높음"
               }
             }
           ]
@@ -625,23 +1714,67 @@
     {
       "id": "eufy_station_stop",
       "title": {
-        "en": "Stop the alarm"
+        "en": "Stop the alarm",
+        "nl": "Het alarm stoppen",
+        "de": "Alarm stoppen",
+        "fr": "Arrêter l'alarme",
+        "da": "Stop alarmen",
+        "es": "Detener la alarma",
+        "it": "Fermare l'allarme",
+        "no": "Stopp alarmen",
+        "sv": "Stoppa larmet",
+        "pl": "Zatrzymaj alarm",
+        "ru": "Остановить тревогу",
+        "ko": "경보 중지"
       }
     },
     {
       "id": "eufy_station_trigger",
       "title": {
-        "en": "Sound the alarm"
+        "en": "Sound the alarm",
+        "nl": "Het alarm laten klinken",
+        "de": "Alarm auslösen",
+        "fr": "Déclencher l'alarme",
+        "da": "Udløs alarmen",
+        "es": "Hacer sonar la alarma",
+        "it": "Far suonare l'allarme",
+        "no": "Utløs alarmen",
+        "sv": "Utlös larmet",
+        "pl": "Uruchom alarm",
+        "ru": "Включить тревогу",
+        "ko": "경보 울리기"
       },
       "titleFormatted": {
-        "en": "Sound the alarm for [[seconds]] seconds"
+        "en": "Sound the alarm for [[seconds]] seconds",
+        "nl": "Het alarm [[seconds]] seconden laten klinken",
+        "de": "Alarm für [[seconds]] Sekunden auslösen",
+        "fr": "Déclencher l'alarme pendant [[seconds]] secondes",
+        "da": "Udløs alarmen i [[seconds]] sekunder",
+        "es": "Hacer sonar la alarma durante [[seconds]] segundos",
+        "it": "Far suonare l'allarme per [[seconds]] secondi",
+        "no": "Utløs alarmen i [[seconds]] sekunder",
+        "sv": "Utlös larmet i [[seconds]] sekunder",
+        "pl": "Uruchom alarm na [[seconds]] sekund",
+        "ru": "Включить тревогу на [[seconds]] секунд",
+        "ko": "경보를 [[seconds]]초 동안 울리기"
       },
       "args": [
         {
           "name": "seconds",
           "type": "number",
           "title": {
-            "en": "For how long (seconds)"
+            "en": "For how long (seconds)",
+            "nl": "Hoe lang (seconden)",
+            "de": "Wie lange (Sekunden)",
+            "fr": "Pendant combien de temps (secondes)",
+            "da": "Hvor længe (sekunder)",
+            "es": "Durante cuánto tiempo (segundos)",
+            "it": "Per quanto tempo (secondi)",
+            "no": "Hvor lenge (sekunder)",
+            "sv": "Hur länge (sekunder)",
+            "pl": "Jak długo (sekundy)",
+            "ru": "Как долго (секунды)",
+            "ko": "지속 시간 (초)"
           },
           "min": 1
         }

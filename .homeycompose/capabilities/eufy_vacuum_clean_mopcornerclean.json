@@ -1,7 +1,18 @@
 {
   "type": "boolean",
   "title": {
-    "en": "Mop Corner Clean"
+    "en": "Mop Corner Clean",
+    "nl": "Hoeken dweilen",
+    "de": "Ecken wischen",
+    "fr": "Lavage des coins",
+    "da": "Moppning af hjørner",
+    "es": "Fregado de esquinas",
+    "it": "Lavaggio degli angoli",
+    "no": "Mopping av hjørner",
+    "sv": "Moppning av hörn",
+    "pl": "Mycie narożników",
+    "ru": "Влажная уборка углов",
+    "ko": "모서리 물걸레질"
   },
   "getable": true,
   "setable": false,

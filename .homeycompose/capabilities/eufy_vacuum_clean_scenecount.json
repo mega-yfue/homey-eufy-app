@@ -1,7 +1,18 @@
 {
   "type": "number",
   "title": {
-    "en": "Scene Count"
+    "en": "Scene Count",
+    "nl": "Aantal scènes",
+    "de": "Anzahl Szenen",
+    "fr": "Nombre de scènes",
+    "da": "Antal scener",
+    "es": "Número de escenas",
+    "it": "Numero di scene",
+    "no": "Antall scener",
+    "sv": "Antal scener",
+    "pl": "Liczba scen",
+    "ru": "Число сценариев",
+    "ko": "씬 개수"
   },
   "getable": true,
   "setable": false,

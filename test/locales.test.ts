@@ -1,6 +1,7 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
+import { LANGUAGES } from '../tools/i18n.js';
 
 type Bundle = Record<string, Record<string, string>>;
 
@@ -13,9 +14,12 @@ const flatten = (b: Bundle) =>
 
 test('the languages the old apps shipped are all carried forward', () => {
   // A migrating user keeps their language; losing it is a visible regression from the app they had.
-  for (const lang of ['en', 'nl', 'de', 'fr', 'da', 'es', 'it', 'no', 'sv', 'pl', 'ru', 'ko']) {
+  // `LANGUAGES` is the same list the MANIFEST is translated into — the runtime bundle and what Homey
+  // renders itself never differ on which languages this app ships.
+  for (const lang of LANGUAGES) {
     assert.ok(bundles.has(lang), `missing locale: ${lang}`);
   }
+  assert.equal(bundles.size, LANGUAGES.length, 'locales/ holds a language the app does not ship');
 });
 
 test('every language has exactly the keys English has', () => {

@@ -1,7 +1,18 @@
 {
   "type": "number",
   "title": {
-    "en": "Solo Sensitivity"
+    "en": "Solo Sensitivity",
+    "nl": "Solo-gevoeligheid",
+    "de": "Solo-Empfindlichkeit",
+    "fr": "Sensibilité Solo",
+    "da": "Solo-følsomhed",
+    "es": "Sensibilidad Solo",
+    "it": "Sensibilità Solo",
+    "no": "Solo-følsomhet",
+    "sv": "Solo-känslighet",
+    "pl": "Czułość Solo",
+    "ru": "Чувствительность Solo",
+    "ko": "Solo 민감도"
   },
   "getable": true,
   "setable": false,

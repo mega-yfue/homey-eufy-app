@@ -56,6 +56,7 @@ import {
   type Read,
 } from '../lib/capability-map.js';
 import { CAPABILITY_TITLES, titleOf } from '../lib/titles.js';
+import { assertTranslated, expand } from './i18n.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = join(ROOT, '.homeycompose', 'capabilities');
@@ -395,7 +396,19 @@ for (const [id, def] of Object.entries(RETIRED)) {
   generated.set(id, def);
 }
 
-const serialise = (def: CapabilityDefinition): string => `${JSON.stringify(def, null, 2)}\n`;
+/**
+ * One definition as it is written to disk — every language filled in from `tools/translations/`.
+ *
+ * The builders above deal in English alone, because the title they derive is English by
+ * construction; {@link expand} is the one place the other eleven languages are added, so a
+ * definition cannot reach a tile in English only whichever pass produced it.
+ */
+const serialise = (def: CapabilityDefinition): string => `${JSON.stringify(expand(def), null, 2)}\n`;
+
+// Serialised up front so one run reports EVERY untranslated string, rather than the first one the
+// check loop happens to reach.
+const files = new Map([...generated].map(([id, def]) => [id, serialise(def)]));
+assertTranslated();
 
 if (check) {
   const onDisk = existsSync(OUT) ? readdirSync(OUT).filter((f) => f.endsWith('.json')) : [];
@@ -409,7 +422,7 @@ if (check) {
       problems.push(`missing: ${id}.json`);
       continue;
     }
-    if (readFileSync(file, 'utf8') !== serialise(generated.get(id)!)) problems.push(`changed: ${id}.json`);
+    if (readFileSync(file, 'utf8') !== files.get(id)!) problems.push(`changed: ${id}.json`);
   }
 
   if (problems.length) {
@@ -423,7 +436,7 @@ if (check) {
 
 rmSync(OUT, { recursive: true, force: true });
 mkdirSync(OUT, { recursive: true });
-for (const [id, def] of generated) writeFileSync(join(OUT, `${id}.json`), serialise(def));
+for (const [id, json] of files) writeFileSync(join(OUT, `${id}.json`), json);
 
 console.log(`generated ${generated.size} capabilities`);
 if (skipped.length) console.log(`skipped ${skipped.length} unrenderable:\n  ${skipped.join('\n  ')}`);

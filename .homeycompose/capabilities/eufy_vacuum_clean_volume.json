@@ -1,14 +1,36 @@
 {
   "type": "number",
   "title": {
-    "en": "Volume"
+    "en": "Volume",
+    "nl": "Volume",
+    "de": "Lautstärke",
+    "fr": "Volume",
+    "da": "Lydstyrke",
+    "es": "Volumen",
+    "it": "Volume",
+    "no": "Volum",
+    "sv": "Volym",
+    "pl": "Głośność",
+    "ru": "Громкость",
+    "ko": "음량"
   },
   "getable": true,
   "setable": false,
   "uiComponent": "sensor",
   "insights": true,
   "units": {
-    "en": "%"
+    "en": "%",
+    "nl": "%",
+    "de": "%",
+    "fr": "%",
+    "da": "%",
+    "es": "%",
+    "it": "%",
+    "no": "%",
+    "sv": "%",
+    "pl": "%",
+    "ru": "%",
+    "ko": "%"
   },
   "min": 0,
   "max": 100,

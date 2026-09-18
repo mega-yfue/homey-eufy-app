@@ -1,14 +1,36 @@
 {
   "type": "number",
   "title": {
-    "en": "Dirty Water Tank Hours"
+    "en": "Dirty Water Tank Hours",
+    "nl": "Uren vuilwatertank",
+    "de": "Stunden Schmutzwassertank",
+    "fr": "Heures du réservoir d'eau sale",
+    "da": "Timer for snavsvandstank",
+    "es": "Horas del depósito de agua sucia",
+    "it": "Ore del serbatoio dell'acqua sporca",
+    "no": "Timer for skittenvannstank",
+    "sv": "Timmar för smutsvattentank",
+    "pl": "Godziny zbiornika brudnej wody",
+    "ru": "Часы бака грязной воды",
+    "ko": "오수 탱크 사용 시간"
   },
   "getable": true,
   "setable": false,
   "uiComponent": "sensor",
   "insights": true,
   "units": {
-    "en": "h"
+    "en": "h",
+    "nl": "u",
+    "de": "h",
+    "fr": "h",
+    "da": "t",
+    "es": "h",
+    "it": "h",
+    "no": "t",
+    "sv": "h",
+    "pl": "godz.",
+    "ru": "ч",
+    "ko": "시간"
   },
   "icon": "/assets/capabilities/droplet-half.svg"
 }

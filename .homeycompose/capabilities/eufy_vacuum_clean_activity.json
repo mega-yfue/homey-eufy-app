@@ -1,7 +1,18 @@
 {
   "type": "string",
   "title": {
-    "en": "Activity"
+    "en": "Activity",
+    "nl": "Activiteit",
+    "de": "Aktivität",
+    "fr": "Activité",
+    "da": "Aktivitet",
+    "es": "Actividad",
+    "it": "Attività",
+    "no": "Aktivitet",
+    "sv": "Aktivitet",
+    "pl": "Aktywność",
+    "ru": "Активность",
+    "ko": "동작"
   },
   "getable": true,
   "setable": false,

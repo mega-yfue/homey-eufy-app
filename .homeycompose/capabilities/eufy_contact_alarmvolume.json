@@ -1,7 +1,18 @@
 {
   "type": "number",
   "title": {
-    "en": "Alarm Volume"
+    "en": "Alarm Volume",
+    "nl": "Alarmvolume",
+    "de": "Alarmlautstärke",
+    "fr": "Volume de l'alarme",
+    "da": "Alarmlydstyrke",
+    "es": "Volumen de la alarma",
+    "it": "Volume dell'allarme",
+    "no": "Alarmvolum",
+    "sv": "Larmvolym",
+    "pl": "Głośność alarmu",
+    "ru": "Громкость тревоги",
+    "ko": "알람 음량"
   },
   "getable": true,
   "setable": true,

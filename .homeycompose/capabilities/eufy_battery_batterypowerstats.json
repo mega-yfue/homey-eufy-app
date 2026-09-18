@@ -1,7 +1,18 @@
 {
   "type": "string",
   "title": {
-    "en": "Battery Power Stats"
+    "en": "Battery Power Stats",
+    "nl": "Accustatistieken",
+    "de": "Akkustatistik",
+    "fr": "Statistiques de la batterie",
+    "da": "Batteristatistik",
+    "es": "Estadísticas de la batería",
+    "it": "Statistiche della batteria",
+    "no": "Batteristatistikk",
+    "sv": "Batteristatistik",
+    "pl": "Statystyki akumulatora",
+    "ru": "Статистика аккумулятора",
+    "ko": "배터리 통계"
   },
   "getable": true,
   "setable": false,

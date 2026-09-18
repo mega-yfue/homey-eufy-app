@@ -1,7 +1,18 @@
 {
   "type": "boolean",
   "title": {
-    "en": "Locating"
+    "en": "Locating",
+    "nl": "Lokaliseren",
+    "de": "Wird geortet",
+    "fr": "Localisation",
+    "da": "Lokaliserer",
+    "es": "Localizando",
+    "it": "Localizzazione",
+    "no": "Lokaliserer",
+    "sv": "Lokaliserar",
+    "pl": "Lokalizowanie",
+    "ru": "Поиск",
+    "ko": "위치 찾는 중"
   },
   "getable": true,
   "setable": false,

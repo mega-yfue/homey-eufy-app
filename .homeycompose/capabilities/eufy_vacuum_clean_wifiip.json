@@ -1,7 +1,18 @@
 {
   "type": "string",
   "title": {
-    "en": "WiFi IP"
+    "en": "WiFi IP",
+    "nl": "WiFi-IP",
+    "de": "WLAN-IP",
+    "fr": "IP Wi-Fi",
+    "da": "Wi-Fi-IP",
+    "es": "IP de wifi",
+    "it": "IP Wi-Fi",
+    "no": "Wi-Fi-IP",
+    "sv": "Wi-Fi-IP",
+    "pl": "Adres IP Wi-Fi",
+    "ru": "IP-адрес Wi-Fi",
+    "ko": "Wi-Fi IP"
   },
   "getable": true,
   "setable": false,

@@ -1,6 +1,21 @@
 {
-  "name": { "en": "Lights" },
+  "name": {
+    "en": "Lights",
+    "nl": "Verlichting",
+    "de": "Beleuchtung",
+    "fr": "Éclairages",
+    "da": "Belysning",
+    "es": "Luces",
+    "it": "Luci",
+    "no": "Belysning",
+    "sv": "Belysning",
+    "pl": "Oświetlenie",
+    "ru": "Освещение",
+    "ko": "조명"
+  },
   "class": "light",
   "capabilities": [],
-  "$extends": ["eufy"]
+  "$extends": [
+    "eufy"
+  ]
 }
