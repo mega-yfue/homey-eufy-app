@@ -500,13 +500,6 @@ export class EufyApp extends Homey.App {
   }
 
   /**
-   * SDK options this app imposes, merged into the client the session builds.
-   *
-   * `phoneModel` is the name this install reports as its device, so the sign-in shows up as "Homey" in
-   * the user's eufy account rather than the SDK's default random phone model — see lib/identity.ts. It
-   * is applied here, at client build, so it takes effect on the login itself.
-   */
-  /**
    * Carry the SDK's own log into Homey's.
    *
    * Without this the SDK falls back to its `noopLogger` and says NOTHING — which is how a sign-in
@@ -551,15 +544,28 @@ export class EufyApp extends Homey.App {
    */
   private readonly sdkRepeats = new RepeatFilter();
 
+  /**
+   * SDK options this app imposes, merged into the client the session builds.
+   *
+   * `phoneModel` and `accountName` are the same name from lib/identity.ts, spent on the two places
+   * eufy shows one. `phoneModel` is the device this install signs in as, so the account's
+   * trusted-device list says "Homey" instead of the SDK's default random phone model — applied here,
+   * at client build, so it takes effect on the login itself. `accountName` is who a command is
+   * attributed to: the station's own record of who armed it, sounded its siren or worked a lock. It
+   * defaults in the SDK to the account e-mail's local-part, which reads in the eufy app as the
+   * account holder doing it by hand — the one thing the history cannot then tell apart from a Flow.
+   */
   clientOptions(): Record<string, unknown> {
     const configured = this.numberSetting("pollMs");
     const pollMs =
       configured !== undefined && configured >= 0
         ? configured
         : DEFAULT_POLL_MS;
+    const name = trustedDeviceName(this.homey.settings);
     return {
       logger: this.sdkLogger(),
-      phoneModel: trustedDeviceName(this.homey.settings),
+      phoneModel: name,
+      accountName: name,
       pollMs,
       // Tie the SDK's read-through cache to the user's poll interval, so the refresh loop below
       // pushes state often without ever fetching from the cloud more often than they asked for.
