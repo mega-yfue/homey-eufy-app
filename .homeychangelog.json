@@ -32,5 +32,8 @@
   },
   "0.9.0": {
     "en": "Lots of changes. Thumbnail, Snapshots, RTSP fixes, device images, Memory savings"
+  },
+  "0.9.1": {
+    "en": "A HomeBase that is online no longer shows as unavailable. Effect pickers no longer show rows of identical names."
   }
 }
