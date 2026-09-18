@@ -1,14 +1,36 @@
 {
   "type": "number",
   "title": {
-    "en": "Rolling Brush Hours"
+    "en": "Rolling Brush Hours",
+    "nl": "Uren rolborstel",
+    "de": "Stunden Rollbürste",
+    "fr": "Heures de la brosse rotative",
+    "da": "Timer for rullebørste",
+    "es": "Horas del cepillo rotativo",
+    "it": "Ore della spazzola rotante",
+    "no": "Timer for rullebørste",
+    "sv": "Timmar för rullborste",
+    "pl": "Godziny szczotki obrotowej",
+    "ru": "Часы основной щётки",
+    "ko": "메인 브러시 사용 시간"
   },
   "getable": true,
   "setable": false,
   "uiComponent": "sensor",
   "insights": true,
   "units": {
-    "en": "h"
+    "en": "h",
+    "nl": "u",
+    "de": "h",
+    "fr": "h",
+    "da": "t",
+    "es": "h",
+    "it": "h",
+    "no": "t",
+    "sv": "h",
+    "pl": "godz.",
+    "ru": "ч",
+    "ko": "시간"
   },
   "icon": "/assets/capabilities/brush.svg"
 }

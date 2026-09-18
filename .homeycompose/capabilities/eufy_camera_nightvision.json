@@ -1,7 +1,18 @@
 {
   "type": "enum",
   "title": {
-    "en": "Night Vision"
+    "en": "Night Vision",
+    "nl": "Nachtzicht",
+    "de": "Nachtsicht",
+    "fr": "Vision nocturne",
+    "da": "Nattesyn",
+    "es": "Visión nocturna",
+    "it": "Visione notturna",
+    "no": "Nattsyn",
+    "sv": "Mörkerseende",
+    "pl": "Tryb nocny",
+    "ru": "Ночной режим",
+    "ko": "야간 투시"
   },
   "getable": true,
   "setable": true,
@@ -11,19 +22,52 @@
     {
       "id": "0",
       "title": {
-        "en": "Off"
+        "en": "Off",
+        "nl": "Uit",
+        "de": "Aus",
+        "fr": "Désactivé",
+        "da": "Fra",
+        "es": "Apagado",
+        "it": "Spento",
+        "no": "Av",
+        "sv": "Av",
+        "pl": "Wyłączone",
+        "ru": "Выключено",
+        "ko": "꺼짐"
       }
     },
     {
       "id": "1",
       "title": {
-        "en": "Infrared"
+        "en": "Infrared",
+        "nl": "Infrarood",
+        "de": "Infrarot",
+        "fr": "Infrarouge",
+        "da": "Infrarød",
+        "es": "Infrarrojos",
+        "it": "Infrarossi",
+        "no": "Infrarødt",
+        "sv": "Infrarött",
+        "pl": "Podczerwień",
+        "ru": "Инфракрасный",
+        "ko": "적외선"
       }
     },
     {
       "id": "2",
       "title": {
-        "en": "Full Color"
+        "en": "Full Color",
+        "nl": "Volledige kleur",
+        "de": "Vollfarbe",
+        "fr": "Couleur",
+        "da": "Fuld farve",
+        "es": "Color",
+        "it": "A colori",
+        "no": "Fullfarge",
+        "sv": "Fullfärg",
+        "pl": "Pełny kolor",
+        "ru": "Цветной",
+        "ko": "풀컬러"
       }
     }
   ],

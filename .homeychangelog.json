@@ -1,39 +1,170 @@
 {
   "0.1.0": {
     "en": "First release. One app for every eufy device: cameras, video doorbells, HomeBase hubs, smart locks, keypads, sensors, robot vacuums, lawn mowers and lights. Sign in once and every category is available. Live video works on battery cameras, not only ones with RTSP enabled.",
-    "nl": "Eerste versie. Eén app voor al je eufy-apparaten: camera's, video-deurbellen, HomeBase-hubs, sloten, keypads, sensoren, robotstofzuigers, grasmaaiers en verlichting. Eén keer inloggen en alle categorieën werken. Livebeeld werkt ook op accucamera's, niet alleen op camera's met RTSP."
+    "nl": "Eerste versie. Eén app voor al je eufy-apparaten: camera's, video-deurbellen, HomeBase-hubs, sloten, keypads, sensoren, robotstofzuigers, grasmaaiers en verlichting. Eén keer inloggen en alle categorieën werken. Livebeeld werkt ook op accucamera's, niet alleen op camera's met RTSP.",
+    "de": "Erste Version. Eine App für jedes eufy-Gerät: Kameras, Video-Türklingeln, HomeBase-Hubs, smarte Schlösser, Keypads, Sensoren, Saugroboter, Mähroboter und Leuchten. Einmal anmelden und jede Kategorie ist verfügbar. Live-Video funktioniert auch auf Akkukameras, nicht nur auf solchen mit aktiviertem RTSP.",
+    "fr": "Première version. Une application pour tous les appareils eufy : caméras, sonnettes vidéo, hubs HomeBase, serrures connectées, claviers, capteurs, aspirateurs robots, tondeuses et éclairages. Une seule connexion et toutes les catégories sont disponibles. La vidéo en direct fonctionne aussi sur les caméras à batterie, pas seulement sur celles dont le RTSP est activé.",
+    "da": "Første udgave. Én app til alle eufy-enheder: kameraer, videodørklokker, HomeBase-hubs, smarte låse, tastaturer, sensorer, robotstøvsugere, robotplæneklippere og lys. Log ind én gang, og alle kategorier er tilgængelige. Livevideo virker også på batterikameraer, ikke kun dem med RTSP slået til.",
+    "es": "Primera versión. Una aplicación para todos los dispositivos eufy: cámaras, videoporteros, hubs HomeBase, cerraduras inteligentes, teclados, sensores, robots aspiradores, cortacéspedes y luces. Inicia sesión una vez y todas las categorías están disponibles. El vídeo en directo funciona también en cámaras con batería, no solo en las que tienen RTSP activado.",
+    "it": "Prima versione. Un'unica app per ogni dispositivo eufy: telecamere, videocitofoni, hub HomeBase, serrature smart, tastierini, sensori, robot aspirapolvere, tosaerba e luci. Accedi una volta e tutte le categorie sono disponibili. Il video in diretta funziona anche sulle telecamere a batteria, non solo su quelle con RTSP attivo.",
+    "no": "Første versjon. Én app for alle eufy-enheter: kameraer, videoringeklokker, HomeBase-hubber, smarte låser, tastaturer, sensorer, robotstøvsugere, robotgressklippere og lys. Logg inn én gang, og alle kategorier er tilgjengelige. Direktevideo virker også på batterikameraer, ikke bare på dem med RTSP slått på.",
+    "sv": "Första versionen. En app för alla eufy-enheter: kameror, videodörrklockor, HomeBase-hubbar, smarta lås, knappsatser, sensorer, robotdammsugare, robotgräsklippare och lampor. Logga in en gång, så är alla kategorier tillgängliga. Direktvideo fungerar även på batterikameror, inte bara på dem med RTSP påslaget.",
+    "pl": "Pierwsza wersja. Jedna aplikacja do wszystkich urządzeń eufy: kamer, wideodomofonów, stacji HomeBase, zamków, klawiatur, czujników, robotów sprzątających, kosiarek i oświetlenia. Zaloguj się raz, a wszystkie kategorie będą dostępne. Obraz na żywo działa także na kamerach akumulatorowych, nie tylko na tych z włączonym RTSP.",
+    "ru": "Первый выпуск. Одно приложение для всех устройств eufy: камер, видеодомофонов, хабов HomeBase, умных замков, клавиатур, датчиков, роботов-пылесосов, газонокосилок и освещения. Войдите один раз — и доступны все категории. Видео в реальном времени работает и на аккумуляторных камерах, а не только на тех, где включён RTSP.",
+    "ko": "첫 번째 릴리스. 모든 eufy 기기를 위한 하나의 앱: 카메라, 비디오 초인종, HomeBase 허브, 스마트 도어록, 키패드, 센서, 로봇청소기, 잔디깎이, 조명. 한 번만 로그인하면 모든 범주를 사용할 수 있습니다. 실시간 영상은 RTSP를 켠 카메라뿐 아니라 배터리 카메라에서도 동작합니다."
   },
   "0.2.0": {
-    "en": "NEW: add devices, icons, auto discovery, streaming, streaming fallback"
+    "en": "NEW: add devices, icons, auto discovery, streaming, streaming fallback",
+    "nl": "NIEUW: apparaten toevoegen, pictogrammen, automatische detectie, streamen, terugvaloptie voor streamen",
+    "de": "NEU: Geräte hinzufügen, Symbole, automatische Erkennung, Streaming, Streaming-Ausweichweg",
+    "fr": "NOUVEAU : ajout d'appareils, icônes, découverte automatique, streaming, solution de repli pour le streaming",
+    "da": "NYT: tilføj enheder, ikoner, automatisk registrering, streaming, reserveløsning til streaming",
+    "es": "NUEVO: añadir dispositivos, iconos, detección automática, transmisión, alternativa de transmisión",
+    "it": "NOVITÀ: aggiunta di dispositivi, icone, rilevamento automatico, streaming, ripiego per lo streaming",
+    "no": "NYTT: legge til enheter, ikoner, automatisk oppdagelse, strømming, reserveløsning for strømming",
+    "sv": "NYTT: lägga till enheter, ikoner, automatisk upptäckt, strömning, reservlösning för strömning",
+    "pl": "NOWOŚĆ: dodawanie urządzeń, ikony, automatyczne wykrywanie, transmisja, rozwiązanie awaryjne dla transmisji",
+    "ru": "НОВОЕ: добавление устройств, значки, автоматическое обнаружение, трансляция, запасной путь трансляции",
+    "ko": "신규: 기기 추가, 아이콘, 자동 검색, 스트리밍, 스트리밍 대체 경로"
   },
   "0.3.0": {
-    "en": "Rebranding"
+    "en": "Rebranding",
+    "nl": "Rebranding",
+    "de": "Rebranding",
+    "fr": "Changement de marque",
+    "da": "Ny identitet",
+    "es": "Cambio de marca",
+    "it": "Nuovo marchio",
+    "no": "Ny profil",
+    "sv": "Ny profil",
+    "pl": "Zmiana marki",
+    "ru": "Смена бренда",
+    "ko": "브랜드 변경"
   },
   "0.3.1": {
-    "en": "Rebranding"
+    "en": "Rebranding",
+    "nl": "Rebranding",
+    "de": "Rebranding",
+    "fr": "Changement de marque",
+    "da": "Ny identitet",
+    "es": "Cambio de marca",
+    "it": "Nuovo marchio",
+    "no": "Ny profil",
+    "sv": "Ny profil",
+    "pl": "Zmiana marki",
+    "ru": "Смена бренда",
+    "ko": "브랜드 변경"
   },
   "0.4.0": {
-    "en": "Light effects, icons, sensors, changes"
+    "en": "Light effects, icons, sensors, changes",
+    "nl": "Lichteffecten, pictogrammen, sensoren, wijzigingen",
+    "de": "Lichteffekte, Symbole, Sensoren, Änderungen",
+    "fr": "Effets lumineux, icônes, capteurs, modifications",
+    "da": "Lyseffekter, ikoner, sensorer, ændringer",
+    "es": "Efectos de luz, iconos, sensores, cambios",
+    "it": "Effetti luminosi, icone, sensori, modifiche",
+    "no": "Lyseffekter, ikoner, sensorer, endringer",
+    "sv": "Ljuseffekter, ikoner, sensorer, ändringar",
+    "pl": "Efekty świetlne, ikony, czujniki, zmiany",
+    "ru": "Световые эффекты, значки, датчики, изменения",
+    "ko": "조명 효과, 아이콘, 센서, 변경 사항"
   },
   "0.5.0": {
-    "en": "Product photography, a settled tile, and a display codec that routed nowhere"
+    "en": "Product photography, a settled tile, and a display codec that routed nowhere",
+    "nl": "Productfotografie, een rustiger tegel en een display-codec die nergens heen leidde",
+    "de": "Produktfotos, eine ruhigere Kachel und ein Display-Codec, der ins Leere führte",
+    "fr": "Photographies produit, une tuile apaisée et un codec d'affichage qui ne menait nulle part",
+    "da": "Produktfotos, et roligere felt og en skærmcodec, der ikke førte nogen steder hen",
+    "es": "Fotografía de producto, un mosaico más sereno y un códec de pantalla que no llevaba a ninguna parte",
+    "it": "Fotografie di prodotto, un riquadro più sobrio e un codec del display che non portava da nessuna parte",
+    "no": "Produktfoto, en roligere flis og en skjermkodek som ikke førte noen vei",
+    "sv": "Produktfoton, en lugnare panel och en skärmcodec som inte ledde någonstans",
+    "pl": "Zdjęcia produktowe, spokojniejszy kafelek i kodek wyświetlacza, który donikąd nie prowadził",
+    "ru": "Предметная съёмка, спокойная плитка и кодек дисплея, который никуда не вёл",
+    "ko": "제품 사진, 정돈된 타일, 그리고 어디로도 이어지지 않던 디스플레이 코덱"
   },
   "0.6.0": {
-    "en": "Display, Streaming, Capabilities etc"
+    "en": "Display, Streaming, Capabilities etc",
+    "nl": "Display, streamen, capabilities enzovoort",
+    "de": "Display, Streaming, Capabilities usw.",
+    "fr": "Affichage, streaming, capacités, etc.",
+    "da": "Skærm, streaming, funktioner osv.",
+    "es": "Pantalla, transmisión, funciones, etc.",
+    "it": "Display, streaming, funzionalità ecc.",
+    "no": "Skjerm, strømming, funksjoner osv.",
+    "sv": "Skärm, strömning, funktioner med mera",
+    "pl": "Wyświetlacz, transmisja, funkcje itd.",
+    "ru": "Дисплей, трансляция, функции и прочее",
+    "ko": "디스플레이, 스트리밍, 기능 등"
   },
   "0.7.0": {
-    "en": "Lot's of fixes"
+    "en": "Lot's of fixes",
+    "nl": "Veel oplossingen",
+    "de": "Viele Fehlerbehebungen",
+    "fr": "De nombreuses corrections",
+    "da": "Mange rettelser",
+    "es": "Muchas correcciones",
+    "it": "Molte correzioni",
+    "no": "Mange rettelser",
+    "sv": "Många rättningar",
+    "pl": "Wiele poprawek",
+    "ru": "Множество исправлений",
+    "ko": "다수의 수정"
   },
   "0.8.0": {
-    "en": "Guard modes, multi live stream, capability checker, images, smart display"
+    "en": "Guard modes, multi live stream, capability checker, images, smart display",
+    "nl": "Beveiligingsmodi, meerdere livestreams, capability-controle, afbeeldingen, smart display",
+    "de": "Sicherheitsmodi, mehrere Live-Streams, Capability-Prüfer, Bilder, Smart Display",
+    "fr": "Modes de surveillance, plusieurs flux en direct, vérificateur de capacités, images, écran connecté",
+    "da": "Vagttilstande, flere livestreams, funktionstjek, billeder, smart skærm",
+    "es": "Modos de vigilancia, varias transmisiones en directo, comprobador de funciones, imágenes, pantalla inteligente",
+    "it": "Modalità di sorveglianza, più flussi in diretta, verifica delle funzionalità, immagini, display smart",
+    "no": "Vaktmoduser, flere direktestrømmer, funksjonssjekk, bilder, smartskjerm",
+    "sv": "Bevakningslägen, flera direktströmmar, funktionskontroll, bilder, smart skärm",
+    "pl": "Tryby ochrony, wiele transmisji na żywo, kontrola funkcji, obrazy, inteligentny wyświetlacz",
+    "ru": "Режимы охраны, несколько живых трансляций, проверка функций, изображения, умный дисплей",
+    "ko": "경비 모드, 다중 실시간 스트림, 기능 점검기, 이미지, 스마트 디스플레이"
   },
   "0.8.1": {
-    "en": "Battery drain fixes: a live stream that would not confirm it had stopped is now switched off, and a camera whose station reports no stream address is asked far less often. Cameras that can be switched but not read no longer show as off."
+    "en": "Battery drain fixes: a live stream that would not confirm it had stopped is now switched off, and a camera whose station reports no stream address is asked far less often. Cameras that can be switched but not read no longer show as off.",
+    "nl": "Oplossingen tegen accuverbruik: een livestream die niet bevestigde dat hij gestopt was, wordt nu uitgezet, en een camera waarvan het station geen streamadres meldt, wordt veel minder vaak bevraagd. Camera's die wel geschakeld maar niet uitgelezen kunnen worden, tonen niet langer als uit.",
+    "de": "Behebungen gegen Akkuverbrauch: Ein Live-Stream, der sein Ende nicht bestätigte, wird jetzt abgeschaltet, und eine Kamera, deren Station keine Stream-Adresse meldet, wird weit seltener abgefragt. Kameras, die sich schalten, aber nicht auslesen lassen, erscheinen nicht mehr als ausgeschaltet.",
+    "fr": "Corrections de la consommation de batterie : un flux en direct qui ne confirmait pas son arrêt est désormais coupé, et une caméra dont la station ne signale aucune adresse de flux est sollicitée bien moins souvent. Les caméras que l'on peut commander mais pas lire n'apparaissent plus comme éteintes.",
+    "da": "Rettelser mod batteriforbrug: en livestream, der ikke bekræftede, at den var stoppet, bliver nu slået fra, og et kamera, hvis station ikke melder en streamadresse, bliver spurgt langt sjældnere. Kameraer, der kan styres, men ikke aflæses, vises ikke længere som slukkede.",
+    "es": "Correcciones del consumo de batería: una transmisión en directo que no confirmaba haberse detenido ahora se apaga, y a una cámara cuya estación no informa de una dirección de transmisión se le pregunta mucho menos. Las cámaras que se pueden accionar pero no leer ya no aparecen como apagadas.",
+    "it": "Correzioni sul consumo della batteria: un flusso in diretta che non confermava di essersi fermato ora viene spento, e una telecamera la cui stazione non comunica un indirizzo di flusso viene interrogata molto meno spesso. Le telecamere che si possono comandare ma non leggere non appaiono più come spente.",
+    "no": "Rettelser mot batteriforbruk: en direktestrøm som ikke bekreftet at den var stoppet, blir nå slått av, og et kamera hvis stasjon ikke melder en strømmeadresse, blir spurt langt sjeldnere. Kameraer som kan styres, men ikke leses, vises ikke lenger som avslått.",
+    "sv": "Rättningar mot batteriförbrukning: en direktström som inte bekräftade att den stoppats slås nu av, och en kamera vars station inte rapporterar någon strömadress tillfrågas långt mer sällan. Kameror som går att styra men inte läsa av visas inte längre som avstängda.",
+    "pl": "Poprawki zużycia akumulatora: transmisja na żywo, która nie potwierdzała zatrzymania, jest teraz wyłączana, a kamera, dla której stacja nie podaje adresu strumienia, jest odpytywana znacznie rzadziej. Kamery, którymi można sterować, ale których nie da się odczytać, nie są już pokazywane jako wyłączone.",
+    "ru": "Исправления расхода заряда: живая трансляция, не подтверждавшая остановку, теперь выключается, а камеру, для которой станция не сообщает адрес потока, опрашивают гораздо реже. Камеры, которыми можно управлять, но нельзя прочитать, больше не показываются выключенными.",
+    "ko": "배터리 소모 수정: 중지되었음을 확인하지 않던 실시간 스트림을 이제 꺼지도록 했고, 스테이션이 스트림 주소를 알려 주지 않는 카메라에는 훨씬 덜 요청합니다. 제어는 되지만 읽을 수 없는 카메라가 더 이상 꺼짐으로 표시되지 않습니다."
   },
   "0.9.0": {
-    "en": "Lots of changes. Thumbnail, Snapshots, RTSP fixes, device images, Memory savings"
+    "en": "Lots of changes. Thumbnail, Snapshots, RTSP fixes, device images, Memory savings",
+    "nl": "Veel wijzigingen. Miniaturen, momentopnamen, RTSP-oplossingen, apparaatafbeeldingen, geheugenbesparingen",
+    "de": "Viele Änderungen. Vorschaubilder, Schnappschüsse, RTSP-Behebungen, Gerätebilder, Speichereinsparungen",
+    "fr": "Beaucoup de changements. Vignettes, instantanés, corrections RTSP, images d'appareils, économies de mémoire",
+    "da": "Mange ændringer. Miniaturebilleder, øjebliksbilleder, RTSP-rettelser, enhedsbilleder, hukommelsesbesparelser",
+    "es": "Muchos cambios. Miniaturas, instantáneas, correcciones de RTSP, imágenes de dispositivos, ahorro de memoria",
+    "it": "Molte modifiche. Miniature, istantanee, correzioni RTSP, immagini dei dispositivi, risparmio di memoria",
+    "no": "Mange endringer. Miniatyrbilder, øyeblikksbilder, RTSP-rettelser, enhetsbilder, minnebesparelser",
+    "sv": "Många ändringar. Miniatyrbilder, ögonblicksbilder, RTSP-rättningar, enhetsbilder, minnesbesparingar",
+    "pl": "Wiele zmian. Miniatury, migawki, poprawki RTSP, obrazy urządzeń, oszczędność pamięci",
+    "ru": "Много изменений. Миниатюры, снимки, исправления RTSP, изображения устройств, экономия памяти",
+    "ko": "많은 변경. 썸네일, 스냅샷, RTSP 수정, 기기 이미지, 메모리 절약"
   },
   "0.9.1": {
-    "en": "A HomeBase that is online no longer shows as unavailable. Effect pickers no longer show rows of identical names."
+    "en": "A HomeBase that is online no longer shows as unavailable. Effect pickers no longer show rows of identical names.",
+    "nl": "Een HomeBase die online is, wordt niet langer als niet beschikbaar getoond. Effectkiezers tonen niet langer rijen met identieke namen.",
+    "de": "Eine HomeBase, die online ist, wird nicht mehr als nicht verfügbar angezeigt. Effekt-Auswahllisten zeigen keine Reihen identischer Namen mehr.",
+    "fr": "Une HomeBase en ligne n'apparaît plus comme indisponible. Les sélecteurs d'effets n'affichent plus des rangées de noms identiques.",
+    "da": "En HomeBase, der er online, vises ikke længere som utilgængelig. Effektvælgere viser ikke længere rækker af identiske navne.",
+    "es": "Una HomeBase que está en línea ya no aparece como no disponible. Los selectores de efectos ya no muestran filas de nombres idénticos.",
+    "it": "Una HomeBase online non risulta più non disponibile. I selettori di effetti non mostrano più righe di nomi identici.",
+    "no": "En HomeBase som er tilkoblet, vises ikke lenger som utilgjengelig. Effektvelgere viser ikke lenger rader med identiske navn.",
+    "sv": "En HomeBase som är online visas inte längre som otillgänglig. Effektväljare visar inte längre rader med identiska namn.",
+    "pl": "Stacja HomeBase, która jest online, nie jest już pokazywana jako niedostępna. Listy wyboru efektów nie pokazują już wierszy o identycznych nazwach.",
+    "ru": "HomeBase, находящаяся в сети, больше не отображается как недоступная. Списки выбора эффектов больше не показывают строки с одинаковыми именами.",
+    "ko": "온라인 상태인 HomeBase가 더 이상 사용할 수 없음으로 표시되지 않습니다. 효과 선택 목록에 같은 이름이 여러 줄로 나오지 않습니다."
   }
 }

@@ -1,14 +1,36 @@
 {
   "type": "number",
   "title": {
-    "en": "Record Duration"
+    "en": "Record Duration",
+    "nl": "Opnameduur",
+    "de": "Aufnahmedauer",
+    "fr": "Durée d'enregistrement",
+    "da": "Optagelsens varighed",
+    "es": "Duración de la grabación",
+    "it": "Durata della registrazione",
+    "no": "Opptaksvarighet",
+    "sv": "Inspelningslängd",
+    "pl": "Czas nagrywania",
+    "ru": "Длительность записи",
+    "ko": "녹화 길이"
   },
   "getable": true,
   "setable": true,
   "uiComponent": "slider",
   "insights": true,
   "units": {
-    "en": "s"
+    "en": "s",
+    "nl": "s",
+    "de": "s",
+    "fr": "s",
+    "da": "s",
+    "es": "s",
+    "it": "s",
+    "no": "s",
+    "sv": "s",
+    "pl": "s",
+    "ru": "с",
+    "ko": "초"
   },
   "icon": "/assets/capabilities/stopwatch.svg"
 }

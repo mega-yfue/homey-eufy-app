@@ -1,17 +1,50 @@
 {
   "type": "number",
   "title": {
-    "en": "Detection reset time"
+    "en": "Detection reset time",
+    "nl": "Reset-tijd detectie",
+    "de": "Rücksetzzeit der Erkennung",
+    "fr": "Délai de réinitialisation de la détection",
+    "da": "Nulstillingstid for registrering",
+    "es": "Tiempo de reinicio de la detección",
+    "it": "Tempo di azzeramento del rilevamento",
+    "no": "Tilbakestillingstid for deteksjon",
+    "sv": "Återställningstid för detektering",
+    "pl": "Czas resetowania wykrycia",
+    "ru": "Время сброса обнаружения",
+    "ko": "감지 초기화 시간"
   },
   "desc": {
-    "en": "How long a detection stays on after it is reported. eufy announces a detection but never announces that it has ended, so the app clears it on a timer. Longer gives a Flow condition more time to read it; shorter reacts sooner to the next detection."
+    "en": "How long a detection stays on after it is reported. eufy announces a detection but never announces that it has ended, so the app clears it on a timer. Longer gives a Flow condition more time to read it; shorter reacts sooner to the next detection.",
+    "nl": "Hoe lang een detectie aan blijft nadat die is gemeld. eufy meldt een detectie, maar meldt nooit dat die voorbij is, dus wist de app hem met een timer. Langer geeft een Flow-voorwaarde meer tijd om hem te lezen; korter reageert sneller op de volgende detectie.",
+    "de": "Wie lange eine Erkennung aktiv bleibt, nachdem sie gemeldet wurde. eufy meldet eine Erkennung, aber nie deren Ende, also setzt die App sie per Timer zurück. Länger gibt einer Flow-Bedingung mehr Zeit, sie zu lesen; kürzer reagiert schneller auf die nächste Erkennung.",
+    "fr": "Durée pendant laquelle une détection reste active après avoir été signalée. eufy annonce une détection mais n'annonce jamais sa fin, l'application l'efface donc avec une minuterie. Plus long laisse à une condition de Flow plus de temps pour la lire ; plus court réagit plus vite à la détection suivante.",
+    "da": "Hvor længe en registrering bliver stående, efter at den er meldt. eufy melder en registrering, men melder aldrig, at den er slut, så appen nulstiller den med en timer. Længere giver en Flow-betingelse mere tid til at læse den; kortere reagerer hurtigere på den næste registrering.",
+    "es": "Cuánto tiempo sigue activa una detección después de notificarse. eufy anuncia una detección, pero nunca anuncia que ha terminado, así que la aplicación la borra con un temporizador. Más tiempo da a una condición de Flow más margen para leerla; menos tiempo reacciona antes a la siguiente detección.",
+    "it": "Per quanto tempo un rilevamento resta attivo dopo essere stato segnalato. eufy annuncia un rilevamento ma non annuncia mai che è terminato, quindi l'app lo azzera con un timer. Un tempo più lungo dà a una condizione di Flow più margine per leggerlo; uno più breve reagisce prima al rilevamento successivo.",
+    "no": "Hvor lenge en deteksjon står på etter at den er meldt. eufy melder en deteksjon, men aldri at den er over, så appen nullstiller den med en tidsur. Lengre gir en Flow-betingelse mer tid til å lese den; kortere reagerer raskere på neste deteksjon.",
+    "sv": "Hur länge en detektering står kvar efter att den rapporterats. eufy meddelar en detektering men aldrig att den upphört, så appen nollställer den med en timer. Längre ger ett Flow-villkor mer tid att läsa den; kortare reagerar snabbare på nästa detektering.",
+    "pl": "Jak długo wykrycie pozostaje aktywne po zgłoszeniu. eufy zgłasza wykrycie, ale nigdy nie zgłasza jego zakończenia, więc aplikacja kasuje je z użyciem licznika czasu. Dłuższy czas daje warunkowi Flow więcej czasu na odczyt; krótszy szybciej reaguje na kolejne wykrycie.",
+    "ru": "Как долго обнаружение остаётся активным после сообщения о нём. eufy сообщает об обнаружении, но никогда не сообщает о его окончании, поэтому приложение сбрасывает его по таймеру. Больше — у условия Flow больше времени, чтобы его прочитать; меньше — быстрее реакция на следующее обнаружение.",
+    "ko": "감지가 보고된 뒤 얼마나 오래 유지되는지입니다. eufy는 감지를 알리지만 끝났다는 것은 알리지 않으므로, 앱이 타이머로 해제합니다. 길게 하면 Flow 조건이 읽을 시간이 늘어나고, 짧게 하면 다음 감지에 더 빨리 반응합니다."
   },
   "getable": true,
   "setable": true,
   "uiComponent": "slider",
   "insights": false,
   "units": {
-    "en": "seconds"
+    "en": "seconds",
+    "nl": "seconden",
+    "de": "Sekunden",
+    "fr": "secondes",
+    "da": "sekunder",
+    "es": "segundos",
+    "it": "secondi",
+    "no": "sekunder",
+    "sv": "sekunder",
+    "pl": "sekundy",
+    "ru": "секунды",
+    "ko": "초"
   },
   "min": 5,
   "max": 300,

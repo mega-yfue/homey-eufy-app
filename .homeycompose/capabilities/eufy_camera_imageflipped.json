@@ -1,7 +1,18 @@
 {
   "type": "boolean",
   "title": {
-    "en": "Image Flipped"
+    "en": "Image Flipped",
+    "nl": "Beeld gespiegeld",
+    "de": "Bild gespiegelt",
+    "fr": "Image inversée",
+    "da": "Spejlvendt billede",
+    "es": "Imagen invertida",
+    "it": "Immagine capovolta",
+    "no": "Speilvendt bilde",
+    "sv": "Spegelvänd bild",
+    "pl": "Obraz odwrócony",
+    "ru": "Изображение перевёрнуто",
+    "ko": "화면 반전"
   },
   "getable": true,
   "setable": true,

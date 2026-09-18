@@ -1,7 +1,18 @@
 {
   "type": "number",
   "title": {
-    "en": "Clean Strategy Version"
+    "en": "Clean Strategy Version",
+    "nl": "Versie schoonmaakstrategie",
+    "de": "Version der Reinigungsstrategie",
+    "fr": "Version de la stratégie de nettoyage",
+    "da": "Version af rengøringsstrategien",
+    "es": "Versión de la estrategia de limpieza",
+    "it": "Versione della strategia di pulizia",
+    "no": "Versjon av rengjøringsstrategien",
+    "sv": "Version av städstrategin",
+    "pl": "Wersja strategii sprzątania",
+    "ru": "Версия стратегии уборки",
+    "ko": "청소 전략 버전"
   },
   "getable": true,
   "setable": false,

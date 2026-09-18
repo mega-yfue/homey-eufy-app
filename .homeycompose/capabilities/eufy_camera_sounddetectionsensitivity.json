@@ -1,7 +1,18 @@
 {
   "type": "number",
   "title": {
-    "en": "Sound Detection Sensitivity"
+    "en": "Sound Detection Sensitivity",
+    "nl": "Gevoeligheid geluidsdetectie",
+    "de": "Empfindlichkeit der Geräuscherkennung",
+    "fr": "Sensibilité de la détection sonore",
+    "da": "Følsomhed for lydregistrering",
+    "es": "Sensibilidad de la detección de sonido",
+    "it": "Sensibilità del rilevamento dei suoni",
+    "no": "Følsomhet for lyddeteksjon",
+    "sv": "Känslighet för ljuddetektering",
+    "pl": "Czułość wykrywania dźwięku",
+    "ru": "Чувствительность обнаружения звука",
+    "ko": "소리 감지 민감도"
   },
   "getable": true,
   "setable": true,

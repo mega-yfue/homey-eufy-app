@@ -1,7 +1,18 @@
 {
   "type": "number",
   "title": {
-    "en": "Light Effect Mode"
+    "en": "Light Effect Mode",
+    "nl": "Lichteffectmodus",
+    "de": "Lichteffektmodus",
+    "fr": "Mode d'effet lumineux",
+    "da": "Lyseffekttilstand",
+    "es": "Modo de efecto de luz",
+    "it": "Modalità effetto luminoso",
+    "no": "Lyseffektmodus",
+    "sv": "Ljuseffektläge",
+    "pl": "Tryb efektu świetlnego",
+    "ru": "Режим светового эффекта",
+    "ko": "조명 효과 모드"
   },
   "getable": true,
   "setable": false,

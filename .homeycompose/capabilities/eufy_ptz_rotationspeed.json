@@ -1,7 +1,18 @@
 {
   "type": "number",
   "title": {
-    "en": "Rotation Speed"
+    "en": "Rotation Speed",
+    "nl": "Draaisnelheid",
+    "de": "Drehgeschwindigkeit",
+    "fr": "Vitesse de rotation",
+    "da": "Rotationshastighed",
+    "es": "Velocidad de giro",
+    "it": "Velocità di rotazione",
+    "no": "Rotasjonshastighet",
+    "sv": "Rotationshastighet",
+    "pl": "Prędkość obrotu",
+    "ru": "Скорость вращения",
+    "ko": "회전 속도"
   },
   "getable": true,
   "setable": true,

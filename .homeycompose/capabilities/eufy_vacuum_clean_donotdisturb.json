@@ -1,7 +1,18 @@
 {
   "type": "boolean",
   "title": {
-    "en": "Do Not Disturb"
+    "en": "Do Not Disturb",
+    "nl": "Niet storen",
+    "de": "Nicht stören",
+    "fr": "Ne pas déranger",
+    "da": "Forstyr ikke",
+    "es": "No molestar",
+    "it": "Non disturbare",
+    "no": "Ikke forstyrr",
+    "sv": "Stör ej",
+    "pl": "Nie przeszkadzać",
+    "ru": "Не беспокоить",
+    "ko": "방해 금지"
   },
   "getable": true,
   "setable": false,

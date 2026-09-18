@@ -1,14 +1,36 @@
 {
   "type": "number",
   "title": {
-    "en": "Dust Bag Hours"
+    "en": "Dust Bag Hours",
+    "nl": "Uren stofzak",
+    "de": "Stunden Staubbeutel",
+    "fr": "Heures du sac à poussière",
+    "da": "Timer for støvpose",
+    "es": "Horas de la bolsa de polvo",
+    "it": "Ore del sacchetto della polvere",
+    "no": "Timer for støvpose",
+    "sv": "Timmar för dammpåse",
+    "pl": "Godziny worka na kurz",
+    "ru": "Часы пылесборника",
+    "ko": "먼지 봉투 사용 시간"
   },
   "getable": true,
   "setable": false,
   "uiComponent": "sensor",
   "insights": true,
   "units": {
-    "en": "h"
+    "en": "h",
+    "nl": "u",
+    "de": "h",
+    "fr": "h",
+    "da": "t",
+    "es": "h",
+    "it": "h",
+    "no": "t",
+    "sv": "h",
+    "pl": "godz.",
+    "ru": "ч",
+    "ko": "시간"
   },
   "icon": "/assets/capabilities/trash.svg"
 }

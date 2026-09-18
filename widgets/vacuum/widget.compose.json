@@ -1,12 +1,48 @@
 {
-  "name": { "en": "Robot vacuum" },
+  "name": {
+    "en": "Robot vacuum",
+    "nl": "Robotstofzuiger",
+    "de": "Saugroboter",
+    "fr": "Aspirateur robot",
+    "da": "Robotstøvsuger",
+    "es": "Robot aspirador",
+    "it": "Robot aspirapolvere",
+    "no": "Robotstøvsuger",
+    "sv": "Robotdammsugare",
+    "pl": "Robot sprzątający",
+    "ru": "Робот-пылесос",
+    "ko": "로봇청소기"
+  },
   "height": 150,
   "transparent": false,
   "settings": [
-    { "id": "vacuum", "type": "autocomplete", "title": { "en": "Robot vacuum" } }
+    {
+      "id": "vacuum",
+      "type": "autocomplete",
+      "title": {
+        "en": "Robot vacuum",
+        "nl": "Robotstofzuiger",
+        "de": "Saugroboter",
+        "fr": "Aspirateur robot",
+        "da": "Robotstøvsuger",
+        "es": "Robot aspirador",
+        "it": "Robot aspirapolvere",
+        "no": "Robotstøvsuger",
+        "sv": "Robotdammsugare",
+        "pl": "Robot sprzątający",
+        "ru": "Робот-пылесос",
+        "ko": "로봇청소기"
+      }
+    }
   ],
   "api": {
-    "getState": { "method": "GET", "path": "/" },
-    "setState": { "method": "POST", "path": "/" }
+    "getState": {
+      "method": "GET",
+      "path": "/"
+    },
+    "setState": {
+      "method": "POST",
+      "path": "/"
+    }
   }
 }

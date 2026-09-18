@@ -1,7 +1,18 @@
 {
   "type": "boolean",
   "title": {
-    "en": "Audio Recording"
+    "en": "Audio Recording",
+    "nl": "Geluidsopname",
+    "de": "Tonaufnahme",
+    "fr": "Enregistrement audio",
+    "da": "Lydoptagelse",
+    "es": "Grabación de audio",
+    "it": "Registrazione audio",
+    "no": "Lydopptak",
+    "sv": "Ljudinspelning",
+    "pl": "Nagrywanie dźwięku",
+    "ru": "Запись звука",
+    "ko": "오디오 녹음"
   },
   "getable": true,
   "setable": true,

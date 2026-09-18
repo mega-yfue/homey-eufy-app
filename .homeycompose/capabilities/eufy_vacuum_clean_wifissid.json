@@ -1,7 +1,18 @@
 {
   "type": "string",
   "title": {
-    "en": "WiFi SSID"
+    "en": "WiFi SSID",
+    "nl": "WiFi-SSID",
+    "de": "WLAN-SSID",
+    "fr": "SSID Wi-Fi",
+    "da": "Wi-Fi-SSID",
+    "es": "SSID de wifi",
+    "it": "SSID Wi-Fi",
+    "no": "Wi-Fi-SSID",
+    "sv": "Wi-Fi-SSID",
+    "pl": "SSID Wi-Fi",
+    "ru": "SSID Wi-Fi",
+    "ko": "Wi-Fi SSID"
   },
   "getable": true,
   "setable": false,

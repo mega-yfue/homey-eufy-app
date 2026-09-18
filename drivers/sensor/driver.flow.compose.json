@@ -3,62 +3,183 @@
     {
       "id": "eufy_sensor_battery_alert",
       "title": {
-        "en": "The battery is low"
+        "en": "The battery is low",
+        "nl": "De accu is bijna leeg",
+        "de": "Der Akku ist fast leer",
+        "fr": "La batterie est faible",
+        "da": "Batteriet er lavt",
+        "es": "La batería está baja",
+        "it": "La batteria è quasi scarica",
+        "no": "Batteriet er lavt",
+        "sv": "Batteriet är lågt",
+        "pl": "Akumulator jest bliski wyczerpania",
+        "ru": "Аккумулятор разряжен",
+        "ko": "배터리가 부족함"
       }
     },
     {
       "id": "eufy_sensor_contact_state",
       "title": {
-        "en": "The contact opened or closed"
+        "en": "The contact opened or closed",
+        "nl": "Het contact is geopend of gesloten",
+        "de": "Der Kontakt wurde geöffnet oder geschlossen",
+        "fr": "Le contact s'est ouvert ou fermé",
+        "da": "Kontakten blev åbnet eller lukket",
+        "es": "El contacto se ha abierto o cerrado",
+        "it": "Il contatto si è aperto o chiuso",
+        "no": "Kontakten ble åpnet eller lukket",
+        "sv": "Kontakten öppnades eller stängdes",
+        "pl": "Kontaktron otworzył się lub zamknął",
+        "ru": "Датчик открылся или закрылся",
+        "ko": "접점이 열리거나 닫힘"
       }
     },
     {
       "id": "eufy_sensor_crying_detected",
       "title": {
-        "en": "Crying was detected"
+        "en": "Crying was detected",
+        "nl": "Er is huilen gedetecteerd",
+        "de": "Weinen wurde erkannt",
+        "fr": "Des pleurs ont été détectés",
+        "da": "Der blev registreret gråd",
+        "es": "Se ha detectado llanto",
+        "it": "È stato rilevato un pianto",
+        "no": "Gråt ble oppdaget",
+        "sv": "Gråt upptäcktes",
+        "pl": "Wykryto płacz",
+        "ru": "Обнаружен плач",
+        "ko": "울음이 감지됨"
       }
     },
     {
       "id": "eufy_sensor_dog_detected",
       "title": {
-        "en": "A dog was detected"
+        "en": "A dog was detected",
+        "nl": "Er is een hond gedetecteerd",
+        "de": "Ein Hund wurde erkannt",
+        "fr": "Un chien a été détecté",
+        "da": "Der blev registreret en hund",
+        "es": "Se ha detectado un perro",
+        "it": "È stato rilevato un cane",
+        "no": "En hund ble oppdaget",
+        "sv": "En hund upptäcktes",
+        "pl": "Wykryto psa",
+        "ru": "Обнаружена собака",
+        "ko": "개가 감지됨"
       }
     },
     {
       "id": "eufy_sensor_motion",
       "title": {
-        "en": "Motion was detected"
+        "en": "Motion was detected",
+        "nl": "Er is beweging gedetecteerd",
+        "de": "Bewegung wurde erkannt",
+        "fr": "Un mouvement a été détecté",
+        "da": "Der blev registreret bevægelse",
+        "es": "Se ha detectado movimiento",
+        "it": "È stato rilevato un movimento",
+        "no": "Bevegelse ble oppdaget",
+        "sv": "Rörelse upptäcktes",
+        "pl": "Wykryto ruch",
+        "ru": "Обнаружено движение",
+        "ko": "동작이 감지됨"
       }
     },
     {
       "id": "eufy_sensor_sound_detected",
       "title": {
-        "en": "A sound was detected"
+        "en": "A sound was detected",
+        "nl": "Er is geluid gedetecteerd",
+        "de": "Ein Geräusch wurde erkannt",
+        "fr": "Un son a été détecté",
+        "da": "Der blev registreret en lyd",
+        "es": "Se ha detectado un sonido",
+        "it": "È stato rilevato un suono",
+        "no": "En lyd ble oppdaget",
+        "sv": "Ett ljud upptäcktes",
+        "pl": "Wykryto dźwięk",
+        "ru": "Обнаружен звук",
+        "ko": "소리가 감지됨"
       }
     },
     {
       "id": "eufy_sensor_vehicle_detected",
       "title": {
-        "en": "A vehicle was detected"
+        "en": "A vehicle was detected",
+        "nl": "Er is een voertuig gedetecteerd",
+        "de": "Ein Fahrzeug wurde erkannt",
+        "fr": "Un véhicule a été détecté",
+        "da": "Der blev registreret et køretøj",
+        "es": "Se ha detectado un vehículo",
+        "it": "È stato rilevato un veicolo",
+        "no": "Et kjøretøy ble oppdaget",
+        "sv": "Ett fordon upptäcktes",
+        "pl": "Wykryto pojazd",
+        "ru": "Обнаружен автомобиль",
+        "ko": "차량이 감지됨"
       }
     },
     {
       "id": "eufy_sensor_any_detection",
       "title": {
-        "en": "Anything was detected"
+        "en": "Anything was detected",
+        "nl": "Er is iets gedetecteerd",
+        "de": "Es wurde etwas erkannt",
+        "fr": "Quelque chose a été détecté",
+        "da": "Der blev registreret noget",
+        "es": "Se ha detectado algo",
+        "it": "È stato rilevato qualcosa",
+        "no": "Noe ble oppdaget",
+        "sv": "Något upptäcktes",
+        "pl": "Coś zostało wykryte",
+        "ru": "Что-то обнаружено",
+        "ko": "무언가 감지됨"
       },
       "hint": {
-        "en": "Fires for every detection this device reports. The token says which kind."
+        "en": "Fires for every detection this device reports. The token says which kind.",
+        "nl": "Wordt uitgevoerd bij elke detectie die dit apparaat meldt. De tag geeft aan welk soort.",
+        "de": "Wird bei jeder Erkennung ausgelöst, die dieses Gerät meldet. Das Tag nennt die Art.",
+        "fr": "Se déclenche à chaque détection signalée par cet appareil. Le tag indique laquelle.",
+        "da": "Udløses ved hver registrering, denne enhed melder. Tagget angiver hvilken slags.",
+        "es": "Se activa con cada detección que informa este dispositivo. La etiqueta indica de qué tipo.",
+        "it": "Si attiva a ogni rilevamento segnalato da questo dispositivo. Il tag indica di che tipo si tratta.",
+        "no": "Utløses ved hver deteksjon denne enheten melder. Taggen sier hvilken type.",
+        "sv": "Utlöses vid varje detektering som enheten rapporterar. Taggen anger vilken sort.",
+        "pl": "Uruchamia się przy każdym wykryciu zgłoszonym przez to urządzenie. Tag mówi, jakiego rodzaju.",
+        "ru": "Срабатывает при каждом обнаружении, о котором сообщает устройство. Тег указывает, какого рода.",
+        "ko": "이 기기가 보고하는 모든 감지에서 실행됩니다. 태그가 종류를 알려 줍니다."
       },
       "tokens": [
         {
           "name": "type",
           "type": "string",
           "title": {
-            "en": "Detection"
+            "en": "Detection",
+            "nl": "Detectie",
+            "de": "Erkennung",
+            "fr": "Détection",
+            "da": "Registrering",
+            "es": "Detección",
+            "it": "Rilevamento",
+            "no": "Deteksjon",
+            "sv": "Detektering",
+            "pl": "Wykrycie",
+            "ru": "Обнаружение",
+            "ko": "감지"
           },
           "example": {
-            "en": "personDetected"
+            "en": "personDetected",
+            "nl": "personDetected",
+            "de": "personDetected",
+            "fr": "personDetected",
+            "da": "personDetected",
+            "es": "personDetected",
+            "it": "personDetected",
+            "no": "personDetected",
+            "sv": "personDetected",
+            "pl": "personDetected",
+            "ru": "personDetected",
+            "ko": "personDetected"
           }
         }
       ]
@@ -66,47 +187,135 @@
     {
       "id": "eufy_sensor_contact_alarmsoundtype_became",
       "title": {
-        "en": "Alarm Sound Type changed"
+        "en": "Alarm Sound Type changed",
+        "nl": "Alarmgeluid is veranderd",
+        "de": "Alarmton hat sich geändert",
+        "fr": "Son de l'alarme a changé",
+        "da": "Alarmlyd blev ændret",
+        "es": "Sonido de la alarma cambió",
+        "it": "Suono dell'allarme è cambiato",
+        "no": "Alarmlyd endret seg",
+        "sv": "Larmljud ändrades",
+        "pl": "Dźwięk alarmu zmieniło się",
+        "ru": "Звук тревоги изменилось",
+        "ko": "알람 소리 변경됨"
       },
       "titleFormatted": {
-        "en": "Alarm Sound Type became [[value]]"
+        "en": "Alarm Sound Type became [[value]]",
+        "nl": "Alarmgeluid werd [[value]]",
+        "de": "Alarmton wurde [[value]]",
+        "fr": "Son de l'alarme est devenu [[value]]",
+        "da": "Alarmlyd blev [[value]]",
+        "es": "Sonido de la alarma pasó a [[value]]",
+        "it": "Suono dell'allarme è diventato [[value]]",
+        "no": "Alarmlyd ble [[value]]",
+        "sv": "Larmljud blev [[value]]",
+        "pl": "Dźwięk alarmu zmieniło się na [[value]]",
+        "ru": "Звук тревоги стало [[value]]",
+        "ko": "알람 소리이(가) [[value]](으)로 변경됨"
       },
       "args": [
         {
           "name": "value",
           "type": "dropdown",
           "title": {
-            "en": "Alarm Sound Type"
+            "en": "Alarm Sound Type",
+            "nl": "Alarmgeluid",
+            "de": "Alarmton",
+            "fr": "Son de l'alarme",
+            "da": "Alarmlyd",
+            "es": "Sonido de la alarma",
+            "it": "Suono dell'allarme",
+            "no": "Alarmlyd",
+            "sv": "Larmljud",
+            "pl": "Dźwięk alarmu",
+            "ru": "Звук тревоги",
+            "ko": "알람 소리"
           },
           "values": [
             {
               "id": "0",
               "label": {
-                "en": "None"
+                "en": "None",
+                "nl": "Geen",
+                "de": "Keiner",
+                "fr": "Aucun",
+                "da": "Ingen",
+                "es": "Ninguno",
+                "it": "Nessuno",
+                "no": "Ingen",
+                "sv": "Ingen",
+                "pl": "Brak",
+                "ru": "Нет",
+                "ko": "없음"
               }
             },
             {
               "id": "1",
               "label": {
-                "en": "Water"
+                "en": "Water",
+                "nl": "Water",
+                "de": "Wasser",
+                "fr": "Eau",
+                "da": "Vand",
+                "es": "Agua",
+                "it": "Acqua",
+                "no": "Vann",
+                "sv": "Vatten",
+                "pl": "Woda",
+                "ru": "Вода",
+                "ko": "물"
               }
             },
             {
               "id": "2",
               "label": {
-                "en": "Classic"
+                "en": "Classic",
+                "nl": "Klassiek",
+                "de": "Klassisch",
+                "fr": "Classique",
+                "da": "Klassisk",
+                "es": "Clásico",
+                "it": "Classico",
+                "no": "Klassisk",
+                "sv": "Klassisk",
+                "pl": "Klasyczny",
+                "ru": "Классический",
+                "ko": "클래식"
               }
             },
             {
               "id": "3",
               "label": {
-                "en": "Light"
+                "en": "Light",
+                "nl": "Licht",
+                "de": "Licht",
+                "fr": "Lumière",
+                "da": "Lys",
+                "es": "Luz",
+                "it": "Luce",
+                "no": "Lys",
+                "sv": "Ljus",
+                "pl": "Światło",
+                "ru": "Свет",
+                "ko": "조명"
               }
             },
             {
               "id": "4",
               "label": {
-                "en": "Ding"
+                "en": "Ding",
+                "nl": "Ding",
+                "de": "Ding",
+                "fr": "Ding",
+                "da": "Ding",
+                "es": "Ding",
+                "it": "Ding",
+                "no": "Ding",
+                "sv": "Ding",
+                "pl": "Ding",
+                "ru": "Ding",
+                "ko": "Ding"
               }
             }
           ]
@@ -118,17 +327,50 @@
     {
       "id": "eufy_sensor_battery_batteryhealth_equals",
       "title": {
-        "en": "Battery Health is !{{above|below}}"
+        "en": "Battery Health is !{{above|below}}",
+        "nl": "Accuconditie is !{{hoger dan|lager dan}}",
+        "de": "Akkuzustand ist !{{über|unter}}",
+        "fr": "État de la batterie est !{{supérieur à|inférieur à}}",
+        "da": "Batteriets tilstand er !{{over|under}}",
+        "es": "Estado de la batería está !{{por encima de|por debajo de}}",
+        "it": "Stato della batteria è !{{sopra|sotto}}",
+        "no": "Batterihelse er !{{over|under}}",
+        "sv": "Batterihälsa är !{{över|under}}",
+        "pl": "Kondycja akumulatora jest !{{powyżej|poniżej}}",
+        "ru": "Состояние аккумулятора !{{выше|ниже}}",
+        "ko": "배터리 상태이(가) !{{초과|미만}}"
       },
       "titleFormatted": {
-        "en": "Battery Health is !{{above|below}} [[value]]"
+        "en": "Battery Health is !{{above|below}} [[value]]",
+        "nl": "Accuconditie is !{{hoger dan|lager dan}} [[value]]",
+        "de": "Akkuzustand ist !{{über|unter}} [[value]]",
+        "fr": "État de la batterie est !{{supérieur à|inférieur à}} [[value]]",
+        "da": "Batteriets tilstand er !{{over|under}} [[value]]",
+        "es": "Estado de la batería está !{{por encima de|por debajo de}} [[value]]",
+        "it": "Stato della batteria è !{{sopra|sotto}} [[value]]",
+        "no": "Batterihelse er !{{over|under}} [[value]]",
+        "sv": "Batterihälsa är !{{över|under}} [[value]]",
+        "pl": "Kondycja akumulatora jest !{{powyżej|poniżej}} [[value]]",
+        "ru": "Состояние аккумулятора !{{выше|ниже}} [[value]]",
+        "ko": "배터리 상태이(가) [[value]] !{{초과|미만}}"
       },
       "args": [
         {
           "name": "value",
           "type": "number",
           "title": {
-            "en": "Battery Health"
+            "en": "Battery Health",
+            "nl": "Accuconditie",
+            "de": "Akkuzustand",
+            "fr": "État de la batterie",
+            "da": "Batteriets tilstand",
+            "es": "Estado de la batería",
+            "it": "Stato della batteria",
+            "no": "Batterihelse",
+            "sv": "Batterihälsa",
+            "pl": "Kondycja akumulatora",
+            "ru": "Состояние аккумулятора",
+            "ko": "배터리 상태"
           },
           "min": 0,
           "max": 100,
@@ -139,17 +381,50 @@
     {
       "id": "eufy_sensor_co_lastseen_equals",
       "title": {
-        "en": "Last Seen is !{{above|below}}"
+        "en": "Last Seen is !{{above|below}}",
+        "nl": "Laatst gezien is !{{hoger dan|lager dan}}",
+        "de": "Zuletzt gesehen ist !{{über|unter}}",
+        "fr": "Vu pour la dernière fois est !{{supérieur à|inférieur à}}",
+        "da": "Sidst set er !{{over|under}}",
+        "es": "Visto por última vez está !{{por encima de|por debajo de}}",
+        "it": "Visto l'ultima volta è !{{sopra|sotto}}",
+        "no": "Sist sett er !{{over|under}}",
+        "sv": "Senast sedd är !{{över|under}}",
+        "pl": "Ostatnio widziano jest !{{powyżej|poniżej}}",
+        "ru": "Последний раз на связи !{{выше|ниже}}",
+        "ko": "마지막 확인이(가) !{{초과|미만}}"
       },
       "titleFormatted": {
-        "en": "Last Seen is !{{above|below}} [[value]]"
+        "en": "Last Seen is !{{above|below}} [[value]]",
+        "nl": "Laatst gezien is !{{hoger dan|lager dan}} [[value]]",
+        "de": "Zuletzt gesehen ist !{{über|unter}} [[value]]",
+        "fr": "Vu pour la dernière fois est !{{supérieur à|inférieur à}} [[value]]",
+        "da": "Sidst set er !{{over|under}} [[value]]",
+        "es": "Visto por última vez está !{{por encima de|por debajo de}} [[value]]",
+        "it": "Visto l'ultima volta è !{{sopra|sotto}} [[value]]",
+        "no": "Sist sett er !{{over|under}} [[value]]",
+        "sv": "Senast sedd är !{{över|under}} [[value]]",
+        "pl": "Ostatnio widziano jest !{{powyżej|poniżej}} [[value]]",
+        "ru": "Последний раз на связи !{{выше|ниже}} [[value]]",
+        "ko": "마지막 확인이(가) [[value]] !{{초과|미만}}"
       },
       "args": [
         {
           "name": "value",
           "type": "number",
           "title": {
-            "en": "Last Seen"
+            "en": "Last Seen",
+            "nl": "Laatst gezien",
+            "de": "Zuletzt gesehen",
+            "fr": "Vu pour la dernière fois",
+            "da": "Sidst set",
+            "es": "Visto por última vez",
+            "it": "Visto l'ultima volta",
+            "no": "Sist sett",
+            "sv": "Senast sedd",
+            "pl": "Ostatnio widziano",
+            "ru": "Последний раз на связи",
+            "ko": "마지막 확인"
           }
         }
       ]
@@ -157,47 +432,135 @@
     {
       "id": "eufy_sensor_contact_alarmsoundtype_equals",
       "title": {
-        "en": "Alarm Sound Type !{{is|is not}}"
+        "en": "Alarm Sound Type !{{is|is not}}",
+        "nl": "Alarmgeluid !{{is|is niet}}",
+        "de": "Alarmton !{{ist|ist nicht}}",
+        "fr": "Son de l'alarme !{{est|n’est pas}}",
+        "da": "Alarmlyd !{{er|er ikke}}",
+        "es": "Sonido de la alarma !{{es|no es}}",
+        "it": "Suono dell'allarme !{{è|non è}}",
+        "no": "Alarmlyd !{{er|er ikke}}",
+        "sv": "Larmljud !{{är|är inte}}",
+        "pl": "Dźwięk alarmu !{{jest|nie jest}}",
+        "ru": "Звук тревоги !{{равно|не равно}}",
+        "ko": "알람 소리이(가) !{{임|아님}}"
       },
       "titleFormatted": {
-        "en": "Alarm Sound Type !{{is|is not}} [[value]]"
+        "en": "Alarm Sound Type !{{is|is not}} [[value]]",
+        "nl": "Alarmgeluid !{{is|is niet}} [[value]]",
+        "de": "Alarmton !{{ist|ist nicht}} [[value]]",
+        "fr": "Son de l'alarme !{{est|n’est pas}} [[value]]",
+        "da": "Alarmlyd !{{er|er ikke}} [[value]]",
+        "es": "Sonido de la alarma !{{es|no es}} [[value]]",
+        "it": "Suono dell'allarme !{{è|non è}} [[value]]",
+        "no": "Alarmlyd !{{er|er ikke}} [[value]]",
+        "sv": "Larmljud !{{är|är inte}} [[value]]",
+        "pl": "Dźwięk alarmu !{{jest|nie jest}} [[value]]",
+        "ru": "Звук тревоги !{{равно|не равно}} [[value]]",
+        "ko": "알람 소리이(가) [[value]] !{{임|아님}}"
       },
       "args": [
         {
           "name": "value",
           "type": "dropdown",
           "title": {
-            "en": "Alarm Sound Type"
+            "en": "Alarm Sound Type",
+            "nl": "Alarmgeluid",
+            "de": "Alarmton",
+            "fr": "Son de l'alarme",
+            "da": "Alarmlyd",
+            "es": "Sonido de la alarma",
+            "it": "Suono dell'allarme",
+            "no": "Alarmlyd",
+            "sv": "Larmljud",
+            "pl": "Dźwięk alarmu",
+            "ru": "Звук тревоги",
+            "ko": "알람 소리"
           },
           "values": [
             {
               "id": "0",
               "label": {
-                "en": "None"
+                "en": "None",
+                "nl": "Geen",
+                "de": "Keiner",
+                "fr": "Aucun",
+                "da": "Ingen",
+                "es": "Ninguno",
+                "it": "Nessuno",
+                "no": "Ingen",
+                "sv": "Ingen",
+                "pl": "Brak",
+                "ru": "Нет",
+                "ko": "없음"
               }
             },
             {
               "id": "1",
               "label": {
-                "en": "Water"
+                "en": "Water",
+                "nl": "Water",
+                "de": "Wasser",
+                "fr": "Eau",
+                "da": "Vand",
+                "es": "Agua",
+                "it": "Acqua",
+                "no": "Vann",
+                "sv": "Vatten",
+                "pl": "Woda",
+                "ru": "Вода",
+                "ko": "물"
               }
             },
             {
               "id": "2",
               "label": {
-                "en": "Classic"
+                "en": "Classic",
+                "nl": "Klassiek",
+                "de": "Klassisch",
+                "fr": "Classique",
+                "da": "Klassisk",
+                "es": "Clásico",
+                "it": "Classico",
+                "no": "Klassisk",
+                "sv": "Klassisk",
+                "pl": "Klasyczny",
+                "ru": "Классический",
+                "ko": "클래식"
               }
             },
             {
               "id": "3",
               "label": {
-                "en": "Light"
+                "en": "Light",
+                "nl": "Licht",
+                "de": "Licht",
+                "fr": "Lumière",
+                "da": "Lys",
+                "es": "Luz",
+                "it": "Luce",
+                "no": "Lys",
+                "sv": "Ljus",
+                "pl": "Światło",
+                "ru": "Свет",
+                "ko": "조명"
               }
             },
             {
               "id": "4",
               "label": {
-                "en": "Ding"
+                "en": "Ding",
+                "nl": "Ding",
+                "de": "Ding",
+                "fr": "Ding",
+                "da": "Ding",
+                "es": "Ding",
+                "it": "Ding",
+                "no": "Ding",
+                "sv": "Ding",
+                "pl": "Ding",
+                "ru": "Ding",
+                "ko": "Ding"
               }
             }
           ]
@@ -207,17 +570,50 @@
     {
       "id": "eufy_sensor_contact_alarmvolume_equals",
       "title": {
-        "en": "Alarm Volume is !{{above|below}}"
+        "en": "Alarm Volume is !{{above|below}}",
+        "nl": "Alarmvolume is !{{hoger dan|lager dan}}",
+        "de": "Alarmlautstärke ist !{{über|unter}}",
+        "fr": "Volume de l'alarme est !{{supérieur à|inférieur à}}",
+        "da": "Alarmlydstyrke er !{{over|under}}",
+        "es": "Volumen de la alarma está !{{por encima de|por debajo de}}",
+        "it": "Volume dell'allarme è !{{sopra|sotto}}",
+        "no": "Alarmvolum er !{{over|under}}",
+        "sv": "Larmvolym är !{{över|under}}",
+        "pl": "Głośność alarmu jest !{{powyżej|poniżej}}",
+        "ru": "Громкость тревоги !{{выше|ниже}}",
+        "ko": "알람 음량이(가) !{{초과|미만}}"
       },
       "titleFormatted": {
-        "en": "Alarm Volume is !{{above|below}} [[value]]"
+        "en": "Alarm Volume is !{{above|below}} [[value]]",
+        "nl": "Alarmvolume is !{{hoger dan|lager dan}} [[value]]",
+        "de": "Alarmlautstärke ist !{{über|unter}} [[value]]",
+        "fr": "Volume de l'alarme est !{{supérieur à|inférieur à}} [[value]]",
+        "da": "Alarmlydstyrke er !{{over|under}} [[value]]",
+        "es": "Volumen de la alarma está !{{por encima de|por debajo de}} [[value]]",
+        "it": "Volume dell'allarme è !{{sopra|sotto}} [[value]]",
+        "no": "Alarmvolum er !{{over|under}} [[value]]",
+        "sv": "Larmvolym är !{{över|under}} [[value]]",
+        "pl": "Głośność alarmu jest !{{powyżej|poniżej}} [[value]]",
+        "ru": "Громкость тревоги !{{выше|ниже}} [[value]]",
+        "ko": "알람 음량이(가) [[value]] !{{초과|미만}}"
       },
       "args": [
         {
           "name": "value",
           "type": "number",
           "title": {
-            "en": "Alarm Volume"
+            "en": "Alarm Volume",
+            "nl": "Alarmvolume",
+            "de": "Alarmlautstärke",
+            "fr": "Volume de l'alarme",
+            "da": "Alarmlydstyrke",
+            "es": "Volumen de la alarma",
+            "it": "Volume dell'allarme",
+            "no": "Alarmvolum",
+            "sv": "Larmvolym",
+            "pl": "Głośność alarmu",
+            "ru": "Громкость тревоги",
+            "ko": "알람 음량"
           }
         }
       ]
@@ -225,17 +621,50 @@
     {
       "id": "eufy_sensor_contact_lastseen_equals",
       "title": {
-        "en": "Last Seen is !{{above|below}}"
+        "en": "Last Seen is !{{above|below}}",
+        "nl": "Laatst gezien is !{{hoger dan|lager dan}}",
+        "de": "Zuletzt gesehen ist !{{über|unter}}",
+        "fr": "Vu pour la dernière fois est !{{supérieur à|inférieur à}}",
+        "da": "Sidst set er !{{over|under}}",
+        "es": "Visto por última vez está !{{por encima de|por debajo de}}",
+        "it": "Visto l'ultima volta è !{{sopra|sotto}}",
+        "no": "Sist sett er !{{over|under}}",
+        "sv": "Senast sedd är !{{över|under}}",
+        "pl": "Ostatnio widziano jest !{{powyżej|poniżej}}",
+        "ru": "Последний раз на связи !{{выше|ниже}}",
+        "ko": "마지막 확인이(가) !{{초과|미만}}"
       },
       "titleFormatted": {
-        "en": "Last Seen is !{{above|below}} [[value]]"
+        "en": "Last Seen is !{{above|below}} [[value]]",
+        "nl": "Laatst gezien is !{{hoger dan|lager dan}} [[value]]",
+        "de": "Zuletzt gesehen ist !{{über|unter}} [[value]]",
+        "fr": "Vu pour la dernière fois est !{{supérieur à|inférieur à}} [[value]]",
+        "da": "Sidst set er !{{over|under}} [[value]]",
+        "es": "Visto por última vez está !{{por encima de|por debajo de}} [[value]]",
+        "it": "Visto l'ultima volta è !{{sopra|sotto}} [[value]]",
+        "no": "Sist sett er !{{over|under}} [[value]]",
+        "sv": "Senast sedd är !{{över|under}} [[value]]",
+        "pl": "Ostatnio widziano jest !{{powyżej|poniżej}} [[value]]",
+        "ru": "Последний раз на связи !{{выше|ниже}} [[value]]",
+        "ko": "마지막 확인이(가) [[value]] !{{초과|미만}}"
       },
       "args": [
         {
           "name": "value",
           "type": "number",
           "title": {
-            "en": "Last Seen"
+            "en": "Last Seen",
+            "nl": "Laatst gezien",
+            "de": "Zuletzt gesehen",
+            "fr": "Vu pour la dernière fois",
+            "da": "Sidst set",
+            "es": "Visto por última vez",
+            "it": "Visto l'ultima volta",
+            "no": "Sist sett",
+            "sv": "Senast sedd",
+            "pl": "Ostatnio widziano",
+            "ru": "Последний раз на связи",
+            "ko": "마지막 확인"
           }
         }
       ]
@@ -243,17 +672,50 @@
     {
       "id": "eufy_sensor_leak_lastseen_equals",
       "title": {
-        "en": "Last Seen is !{{above|below}}"
+        "en": "Last Seen is !{{above|below}}",
+        "nl": "Laatst gezien is !{{hoger dan|lager dan}}",
+        "de": "Zuletzt gesehen ist !{{über|unter}}",
+        "fr": "Vu pour la dernière fois est !{{supérieur à|inférieur à}}",
+        "da": "Sidst set er !{{over|under}}",
+        "es": "Visto por última vez está !{{por encima de|por debajo de}}",
+        "it": "Visto l'ultima volta è !{{sopra|sotto}}",
+        "no": "Sist sett er !{{over|under}}",
+        "sv": "Senast sedd är !{{över|under}}",
+        "pl": "Ostatnio widziano jest !{{powyżej|poniżej}}",
+        "ru": "Последний раз на связи !{{выше|ниже}}",
+        "ko": "마지막 확인이(가) !{{초과|미만}}"
       },
       "titleFormatted": {
-        "en": "Last Seen is !{{above|below}} [[value]]"
+        "en": "Last Seen is !{{above|below}} [[value]]",
+        "nl": "Laatst gezien is !{{hoger dan|lager dan}} [[value]]",
+        "de": "Zuletzt gesehen ist !{{über|unter}} [[value]]",
+        "fr": "Vu pour la dernière fois est !{{supérieur à|inférieur à}} [[value]]",
+        "da": "Sidst set er !{{over|under}} [[value]]",
+        "es": "Visto por última vez está !{{por encima de|por debajo de}} [[value]]",
+        "it": "Visto l'ultima volta è !{{sopra|sotto}} [[value]]",
+        "no": "Sist sett er !{{over|under}} [[value]]",
+        "sv": "Senast sedd är !{{över|under}} [[value]]",
+        "pl": "Ostatnio widziano jest !{{powyżej|poniżej}} [[value]]",
+        "ru": "Последний раз на связи !{{выше|ниже}} [[value]]",
+        "ko": "마지막 확인이(가) [[value]] !{{초과|미만}}"
       },
       "args": [
         {
           "name": "value",
           "type": "number",
           "title": {
-            "en": "Last Seen"
+            "en": "Last Seen",
+            "nl": "Laatst gezien",
+            "de": "Zuletzt gesehen",
+            "fr": "Vu pour la dernière fois",
+            "da": "Sidst set",
+            "es": "Visto por última vez",
+            "it": "Visto l'ultima volta",
+            "no": "Sist sett",
+            "sv": "Senast sedd",
+            "pl": "Ostatnio widziano",
+            "ru": "Последний раз на связи",
+            "ko": "마지막 확인"
           }
         }
       ]
@@ -261,41 +723,118 @@
     {
       "id": "eufy_sensor_motion_humanonlyatnight_is",
       "title": {
-        "en": "Human Only At Night is !{{on|off}}"
+        "en": "Human Only At Night is !{{on|off}}",
+        "nl": "'s Nachts alleen mensen is !{{aan|uit}}",
+        "de": "Nachts nur Personen ist !{{ein|aus}}",
+        "fr": "Personnes uniquement la nuit est !{{activé|désactivé}}",
+        "da": "Kun personer om natten er !{{tændt|slukket}}",
+        "es": "Solo personas de noche está !{{encendido|apagado}}",
+        "it": "Solo persone di notte è !{{acceso|spento}}",
+        "no": "Bare personer om natten er !{{på|av}}",
+        "sv": "Endast personer på natten är !{{på|av}}",
+        "pl": "W nocy tylko osoby jest !{{włączone|wyłączone}}",
+        "ru": "Ночью только люди !{{включено|выключено}}",
+        "ko": "야간에는 사람만이(가) !{{켜짐|꺼짐}}"
       }
     },
     {
       "id": "eufy_sensor_motion_loiteringdetection_is",
       "title": {
-        "en": "Loitering Detection is !{{on|off}}"
+        "en": "Loitering Detection is !{{on|off}}",
+        "nl": "Rondhangdetectie is !{{aan|uit}}",
+        "de": "Herumlungern-Erkennung ist !{{ein|aus}}",
+        "fr": "Détection de rôdeur est !{{activé|désactivé}}",
+        "da": "Registrering af personer, der bliver stående er !{{tændt|slukket}}",
+        "es": "Detección de merodeo está !{{encendido|apagado}}",
+        "it": "Rilevamento di sosta sospetta è !{{acceso|spento}}",
+        "no": "Deteksjon av personer som blir stående er !{{på|av}}",
+        "sv": "Detektering av kringstrykande är !{{på|av}}",
+        "pl": "Wykrywanie osób pozostających w pobliżu jest !{{włączone|wyłączone}}",
+        "ru": "Обнаружение задержавшихся !{{включено|выключено}}",
+        "ko": "배회 감지이(가) !{{켜짐|꺼짐}}"
       }
     },
     {
       "id": "eufy_sensor_motion_motiondetection_is",
       "title": {
-        "en": "Motion Detection is !{{on|off}}"
+        "en": "Motion Detection is !{{on|off}}",
+        "nl": "Bewegingsdetectie is !{{aan|uit}}",
+        "de": "Bewegungserkennung ist !{{ein|aus}}",
+        "fr": "Détection de mouvement est !{{activé|désactivé}}",
+        "da": "Bevægelsesregistrering er !{{tændt|slukket}}",
+        "es": "Detección de movimiento está !{{encendido|apagado}}",
+        "it": "Rilevamento del movimento è !{{acceso|spento}}",
+        "no": "Bevegelsesdeteksjon er !{{på|av}}",
+        "sv": "Rörelsedetektering är !{{på|av}}",
+        "pl": "Wykrywanie ruchu jest !{{włączone|wyłączone}}",
+        "ru": "Обнаружение движения !{{включено|выключено}}",
+        "ko": "동작 감지이(가) !{{켜짐|꺼짐}}"
       }
     },
     {
       "id": "eufy_sensor_motion_testmode_is",
       "title": {
-        "en": "Test Mode is !{{on|off}}"
+        "en": "Test Mode is !{{on|off}}",
+        "nl": "Testmodus is !{{aan|uit}}",
+        "de": "Testmodus ist !{{ein|aus}}",
+        "fr": "Mode test est !{{activé|désactivé}}",
+        "da": "Testtilstand er !{{tændt|slukket}}",
+        "es": "Modo de prueba está !{{encendido|apagado}}",
+        "it": "Modalità di prova è !{{acceso|spento}}",
+        "no": "Testmodus er !{{på|av}}",
+        "sv": "Testläge är !{{på|av}}",
+        "pl": "Tryb testowy jest !{{włączone|wyłączone}}",
+        "ru": "Тестовый режим !{{включено|выключено}}",
+        "ko": "테스트 모드이(가) !{{켜짐|꺼짐}}"
       }
     },
     {
       "id": "eufy_sensor_smoke_lastseen_equals",
       "title": {
-        "en": "Last Seen is !{{above|below}}"
+        "en": "Last Seen is !{{above|below}}",
+        "nl": "Laatst gezien is !{{hoger dan|lager dan}}",
+        "de": "Zuletzt gesehen ist !{{über|unter}}",
+        "fr": "Vu pour la dernière fois est !{{supérieur à|inférieur à}}",
+        "da": "Sidst set er !{{over|under}}",
+        "es": "Visto por última vez está !{{por encima de|por debajo de}}",
+        "it": "Visto l'ultima volta è !{{sopra|sotto}}",
+        "no": "Sist sett er !{{over|under}}",
+        "sv": "Senast sedd är !{{över|under}}",
+        "pl": "Ostatnio widziano jest !{{powyżej|poniżej}}",
+        "ru": "Последний раз на связи !{{выше|ниже}}",
+        "ko": "마지막 확인이(가) !{{초과|미만}}"
       },
       "titleFormatted": {
-        "en": "Last Seen is !{{above|below}} [[value]]"
+        "en": "Last Seen is !{{above|below}} [[value]]",
+        "nl": "Laatst gezien is !{{hoger dan|lager dan}} [[value]]",
+        "de": "Zuletzt gesehen ist !{{über|unter}} [[value]]",
+        "fr": "Vu pour la dernière fois est !{{supérieur à|inférieur à}} [[value]]",
+        "da": "Sidst set er !{{over|under}} [[value]]",
+        "es": "Visto por última vez está !{{por encima de|por debajo de}} [[value]]",
+        "it": "Visto l'ultima volta è !{{sopra|sotto}} [[value]]",
+        "no": "Sist sett er !{{over|under}} [[value]]",
+        "sv": "Senast sedd är !{{över|under}} [[value]]",
+        "pl": "Ostatnio widziano jest !{{powyżej|poniżej}} [[value]]",
+        "ru": "Последний раз на связи !{{выше|ниже}} [[value]]",
+        "ko": "마지막 확인이(가) [[value]] !{{초과|미만}}"
       },
       "args": [
         {
           "name": "value",
           "type": "number",
           "title": {
-            "en": "Last Seen"
+            "en": "Last Seen",
+            "nl": "Laatst gezien",
+            "de": "Zuletzt gesehen",
+            "fr": "Vu pour la dernière fois",
+            "da": "Sidst set",
+            "es": "Visto por última vez",
+            "it": "Visto l'ultima volta",
+            "no": "Sist sett",
+            "sv": "Senast sedd",
+            "pl": "Ostatnio widziano",
+            "ru": "Последний раз на связи",
+            "ko": "마지막 확인"
           }
         }
       ]
@@ -305,47 +844,135 @@
     {
       "id": "eufy_sensor_contact_alarmsoundtype_set_value",
       "title": {
-        "en": "Set Alarm Sound Type"
+        "en": "Set Alarm Sound Type",
+        "nl": "Alarmgeluid instellen",
+        "de": "Alarmton einstellen",
+        "fr": "Régler Son de l'alarme",
+        "da": "Indstil Alarmlyd",
+        "es": "Ajustar Sonido de la alarma",
+        "it": "Imposta Suono dell'allarme",
+        "no": "Still inn Alarmlyd",
+        "sv": "Ställ in Larmljud",
+        "pl": "Ustaw Dźwięk alarmu",
+        "ru": "Задать Звук тревоги",
+        "ko": "알람 소리 설정"
       },
       "titleFormatted": {
-        "en": "Set Alarm Sound Type to [[value]]"
+        "en": "Set Alarm Sound Type to [[value]]",
+        "nl": "Alarmgeluid instellen op [[value]]",
+        "de": "Alarmton auf [[value]] einstellen",
+        "fr": "Régler Son de l'alarme sur [[value]]",
+        "da": "Indstil Alarmlyd til [[value]]",
+        "es": "Ajustar Sonido de la alarma a [[value]]",
+        "it": "Imposta Suono dell'allarme su [[value]]",
+        "no": "Still inn Alarmlyd til [[value]]",
+        "sv": "Ställ in Larmljud på [[value]]",
+        "pl": "Ustaw Dźwięk alarmu na [[value]]",
+        "ru": "Задать Звук тревоги: [[value]]",
+        "ko": "알람 소리을(를) [[value]](으)로 설정"
       },
       "args": [
         {
           "name": "value",
           "type": "dropdown",
           "title": {
-            "en": "Alarm Sound Type"
+            "en": "Alarm Sound Type",
+            "nl": "Alarmgeluid",
+            "de": "Alarmton",
+            "fr": "Son de l'alarme",
+            "da": "Alarmlyd",
+            "es": "Sonido de la alarma",
+            "it": "Suono dell'allarme",
+            "no": "Alarmlyd",
+            "sv": "Larmljud",
+            "pl": "Dźwięk alarmu",
+            "ru": "Звук тревоги",
+            "ko": "알람 소리"
           },
           "values": [
             {
               "id": "0",
               "label": {
-                "en": "None"
+                "en": "None",
+                "nl": "Geen",
+                "de": "Keiner",
+                "fr": "Aucun",
+                "da": "Ingen",
+                "es": "Ninguno",
+                "it": "Nessuno",
+                "no": "Ingen",
+                "sv": "Ingen",
+                "pl": "Brak",
+                "ru": "Нет",
+                "ko": "없음"
               }
             },
             {
               "id": "1",
               "label": {
-                "en": "Water"
+                "en": "Water",
+                "nl": "Water",
+                "de": "Wasser",
+                "fr": "Eau",
+                "da": "Vand",
+                "es": "Agua",
+                "it": "Acqua",
+                "no": "Vann",
+                "sv": "Vatten",
+                "pl": "Woda",
+                "ru": "Вода",
+                "ko": "물"
               }
             },
             {
               "id": "2",
               "label": {
-                "en": "Classic"
+                "en": "Classic",
+                "nl": "Klassiek",
+                "de": "Klassisch",
+                "fr": "Classique",
+                "da": "Klassisk",
+                "es": "Clásico",
+                "it": "Classico",
+                "no": "Klassisk",
+                "sv": "Klassisk",
+                "pl": "Klasyczny",
+                "ru": "Классический",
+                "ko": "클래식"
               }
             },
             {
               "id": "3",
               "label": {
-                "en": "Light"
+                "en": "Light",
+                "nl": "Licht",
+                "de": "Licht",
+                "fr": "Lumière",
+                "da": "Lys",
+                "es": "Luz",
+                "it": "Luce",
+                "no": "Lys",
+                "sv": "Ljus",
+                "pl": "Światło",
+                "ru": "Свет",
+                "ko": "조명"
               }
             },
             {
               "id": "4",
               "label": {
-                "en": "Ding"
+                "en": "Ding",
+                "nl": "Ding",
+                "de": "Ding",
+                "fr": "Ding",
+                "da": "Ding",
+                "es": "Ding",
+                "it": "Ding",
+                "no": "Ding",
+                "sv": "Ding",
+                "pl": "Ding",
+                "ru": "Ding",
+                "ko": "Ding"
               }
             }
           ]
@@ -355,17 +982,50 @@
     {
       "id": "eufy_sensor_contact_alarmvolume_set_value",
       "title": {
-        "en": "Set Alarm Volume"
+        "en": "Set Alarm Volume",
+        "nl": "Alarmvolume instellen",
+        "de": "Alarmlautstärke einstellen",
+        "fr": "Régler Volume de l'alarme",
+        "da": "Indstil Alarmlydstyrke",
+        "es": "Ajustar Volumen de la alarma",
+        "it": "Imposta Volume dell'allarme",
+        "no": "Still inn Alarmvolum",
+        "sv": "Ställ in Larmvolym",
+        "pl": "Ustaw Głośność alarmu",
+        "ru": "Задать Громкость тревоги",
+        "ko": "알람 음량 설정"
       },
       "titleFormatted": {
-        "en": "Set Alarm Volume to [[value]]"
+        "en": "Set Alarm Volume to [[value]]",
+        "nl": "Alarmvolume instellen op [[value]]",
+        "de": "Alarmlautstärke auf [[value]] einstellen",
+        "fr": "Régler Volume de l'alarme sur [[value]]",
+        "da": "Indstil Alarmlydstyrke til [[value]]",
+        "es": "Ajustar Volumen de la alarma a [[value]]",
+        "it": "Imposta Volume dell'allarme su [[value]]",
+        "no": "Still inn Alarmvolum til [[value]]",
+        "sv": "Ställ in Larmvolym på [[value]]",
+        "pl": "Ustaw Głośność alarmu na [[value]]",
+        "ru": "Задать Громкость тревоги: [[value]]",
+        "ko": "알람 음량을(를) [[value]](으)로 설정"
       },
       "args": [
         {
           "name": "value",
           "type": "number",
           "title": {
-            "en": "Alarm Volume"
+            "en": "Alarm Volume",
+            "nl": "Alarmvolume",
+            "de": "Alarmlautstärke",
+            "fr": "Volume de l'alarme",
+            "da": "Alarmlydstyrke",
+            "es": "Volumen de la alarma",
+            "it": "Volume dell'allarme",
+            "no": "Alarmvolum",
+            "sv": "Larmvolym",
+            "pl": "Głośność alarmu",
+            "ru": "Громкость тревоги",
+            "ko": "알람 음량"
           }
         }
       ]
@@ -373,29 +1033,84 @@
     {
       "id": "eufy_sensor_motion_humanonlyatnight_set",
       "title": {
-        "en": "Turn Human Only At Night on or off"
+        "en": "Turn Human Only At Night on or off",
+        "nl": "'s Nachts alleen mensen aan- of uitzetten",
+        "de": "Nachts nur Personen ein- oder ausschalten",
+        "fr": "Allumer ou éteindre Personnes uniquement la nuit",
+        "da": "Tænd eller sluk Kun personer om natten",
+        "es": "Encender o apagar Solo personas de noche",
+        "it": "Accendi o spegni Solo persone di notte",
+        "no": "Slå Bare personer om natten på eller av",
+        "sv": "Slå på eller av Endast personer på natten",
+        "pl": "Włącz lub wyłącz W nocy tylko osoby",
+        "ru": "Включить или выключить Ночью только люди",
+        "ko": "야간에는 사람만 켜기 또는 끄기"
       },
       "titleFormatted": {
-        "en": "Turn Human Only At Night [[state]]"
+        "en": "Turn Human Only At Night [[state]]",
+        "nl": "Zet 's Nachts alleen mensen [[state]]",
+        "de": "Schalte Nachts nur Personen [[state]]",
+        "fr": "Mettre Personnes uniquement la nuit sur [[state]]",
+        "da": "Slå Kun personer om natten [[state]]",
+        "es": "Poner Solo personas de noche en [[state]]",
+        "it": "Imposta Solo persone di notte su [[state]]",
+        "no": "Slå Bare personer om natten [[state]]",
+        "sv": "Slå Endast personer på natten [[state]]",
+        "pl": "Ustaw W nocy tylko osoby na [[state]]",
+        "ru": "Установить Ночью только люди: [[state]]",
+        "ko": "야간에는 사람만 [[state]]"
       },
       "args": [
         {
           "name": "state",
           "type": "dropdown",
           "title": {
-            "en": "State"
+            "en": "State",
+            "nl": "Status",
+            "de": "Zustand",
+            "fr": "État",
+            "da": "Tilstand",
+            "es": "Estado",
+            "it": "Stato",
+            "no": "Tilstand",
+            "sv": "Läge",
+            "pl": "Stan",
+            "ru": "Состояние",
+            "ko": "상태"
           },
           "values": [
             {
               "id": "on",
               "label": {
-                "en": "On"
+                "en": "On",
+                "nl": "Aan",
+                "de": "Ein",
+                "fr": "Activé",
+                "da": "Til",
+                "es": "Encendido",
+                "it": "Acceso",
+                "no": "På",
+                "sv": "På",
+                "pl": "Włączone",
+                "ru": "Включено",
+                "ko": "켜짐"
               }
             },
             {
               "id": "off",
               "label": {
-                "en": "Off"
+                "en": "Off",
+                "nl": "Uit",
+                "de": "Aus",
+                "fr": "Désactivé",
+                "da": "Fra",
+                "es": "Apagado",
+                "it": "Spento",
+                "no": "Av",
+                "sv": "Av",
+                "pl": "Wyłączone",
+                "ru": "Выключено",
+                "ko": "꺼짐"
               }
             }
           ]
@@ -405,29 +1120,84 @@
     {
       "id": "eufy_sensor_motion_loiteringdetection_set",
       "title": {
-        "en": "Turn Loitering Detection on or off"
+        "en": "Turn Loitering Detection on or off",
+        "nl": "Rondhangdetectie aan- of uitzetten",
+        "de": "Herumlungern-Erkennung ein- oder ausschalten",
+        "fr": "Allumer ou éteindre Détection de rôdeur",
+        "da": "Tænd eller sluk Registrering af personer, der bliver stående",
+        "es": "Encender o apagar Detección de merodeo",
+        "it": "Accendi o spegni Rilevamento di sosta sospetta",
+        "no": "Slå Deteksjon av personer som blir stående på eller av",
+        "sv": "Slå på eller av Detektering av kringstrykande",
+        "pl": "Włącz lub wyłącz Wykrywanie osób pozostających w pobliżu",
+        "ru": "Включить или выключить Обнаружение задержавшихся",
+        "ko": "배회 감지 켜기 또는 끄기"
       },
       "titleFormatted": {
-        "en": "Turn Loitering Detection [[state]]"
+        "en": "Turn Loitering Detection [[state]]",
+        "nl": "Zet Rondhangdetectie [[state]]",
+        "de": "Schalte Herumlungern-Erkennung [[state]]",
+        "fr": "Mettre Détection de rôdeur sur [[state]]",
+        "da": "Slå Registrering af personer, der bliver stående [[state]]",
+        "es": "Poner Detección de merodeo en [[state]]",
+        "it": "Imposta Rilevamento di sosta sospetta su [[state]]",
+        "no": "Slå Deteksjon av personer som blir stående [[state]]",
+        "sv": "Slå Detektering av kringstrykande [[state]]",
+        "pl": "Ustaw Wykrywanie osób pozostających w pobliżu na [[state]]",
+        "ru": "Установить Обнаружение задержавшихся: [[state]]",
+        "ko": "배회 감지 [[state]]"
       },
       "args": [
         {
           "name": "state",
           "type": "dropdown",
           "title": {
-            "en": "State"
+            "en": "State",
+            "nl": "Status",
+            "de": "Zustand",
+            "fr": "État",
+            "da": "Tilstand",
+            "es": "Estado",
+            "it": "Stato",
+            "no": "Tilstand",
+            "sv": "Läge",
+            "pl": "Stan",
+            "ru": "Состояние",
+            "ko": "상태"
           },
           "values": [
             {
               "id": "on",
               "label": {
-                "en": "On"
+                "en": "On",
+                "nl": "Aan",
+                "de": "Ein",
+                "fr": "Activé",
+                "da": "Til",
+                "es": "Encendido",
+                "it": "Acceso",
+                "no": "På",
+                "sv": "På",
+                "pl": "Włączone",
+                "ru": "Включено",
+                "ko": "켜짐"
               }
             },
             {
               "id": "off",
               "label": {
-                "en": "Off"
+                "en": "Off",
+                "nl": "Uit",
+                "de": "Aus",
+                "fr": "Désactivé",
+                "da": "Fra",
+                "es": "Apagado",
+                "it": "Spento",
+                "no": "Av",
+                "sv": "Av",
+                "pl": "Wyłączone",
+                "ru": "Выключено",
+                "ko": "꺼짐"
               }
             }
           ]
@@ -437,29 +1207,84 @@
     {
       "id": "eufy_sensor_motion_motiondetection_set",
       "title": {
-        "en": "Turn Motion Detection on or off"
+        "en": "Turn Motion Detection on or off",
+        "nl": "Bewegingsdetectie aan- of uitzetten",
+        "de": "Bewegungserkennung ein- oder ausschalten",
+        "fr": "Allumer ou éteindre Détection de mouvement",
+        "da": "Tænd eller sluk Bevægelsesregistrering",
+        "es": "Encender o apagar Detección de movimiento",
+        "it": "Accendi o spegni Rilevamento del movimento",
+        "no": "Slå Bevegelsesdeteksjon på eller av",
+        "sv": "Slå på eller av Rörelsedetektering",
+        "pl": "Włącz lub wyłącz Wykrywanie ruchu",
+        "ru": "Включить или выключить Обнаружение движения",
+        "ko": "동작 감지 켜기 또는 끄기"
       },
       "titleFormatted": {
-        "en": "Turn Motion Detection [[state]]"
+        "en": "Turn Motion Detection [[state]]",
+        "nl": "Zet Bewegingsdetectie [[state]]",
+        "de": "Schalte Bewegungserkennung [[state]]",
+        "fr": "Mettre Détection de mouvement sur [[state]]",
+        "da": "Slå Bevægelsesregistrering [[state]]",
+        "es": "Poner Detección de movimiento en [[state]]",
+        "it": "Imposta Rilevamento del movimento su [[state]]",
+        "no": "Slå Bevegelsesdeteksjon [[state]]",
+        "sv": "Slå Rörelsedetektering [[state]]",
+        "pl": "Ustaw Wykrywanie ruchu na [[state]]",
+        "ru": "Установить Обнаружение движения: [[state]]",
+        "ko": "동작 감지 [[state]]"
       },
       "args": [
         {
           "name": "state",
           "type": "dropdown",
           "title": {
-            "en": "State"
+            "en": "State",
+            "nl": "Status",
+            "de": "Zustand",
+            "fr": "État",
+            "da": "Tilstand",
+            "es": "Estado",
+            "it": "Stato",
+            "no": "Tilstand",
+            "sv": "Läge",
+            "pl": "Stan",
+            "ru": "Состояние",
+            "ko": "상태"
           },
           "values": [
             {
               "id": "on",
               "label": {
-                "en": "On"
+                "en": "On",
+                "nl": "Aan",
+                "de": "Ein",
+                "fr": "Activé",
+                "da": "Til",
+                "es": "Encendido",
+                "it": "Acceso",
+                "no": "På",
+                "sv": "På",
+                "pl": "Włączone",
+                "ru": "Включено",
+                "ko": "켜짐"
               }
             },
             {
               "id": "off",
               "label": {
-                "en": "Off"
+                "en": "Off",
+                "nl": "Uit",
+                "de": "Aus",
+                "fr": "Désactivé",
+                "da": "Fra",
+                "es": "Apagado",
+                "it": "Spento",
+                "no": "Av",
+                "sv": "Av",
+                "pl": "Wyłączone",
+                "ru": "Выключено",
+                "ko": "꺼짐"
               }
             }
           ]
@@ -469,29 +1294,84 @@
     {
       "id": "eufy_sensor_motion_testmode_set",
       "title": {
-        "en": "Turn Test Mode on or off"
+        "en": "Turn Test Mode on or off",
+        "nl": "Testmodus aan- of uitzetten",
+        "de": "Testmodus ein- oder ausschalten",
+        "fr": "Allumer ou éteindre Mode test",
+        "da": "Tænd eller sluk Testtilstand",
+        "es": "Encender o apagar Modo de prueba",
+        "it": "Accendi o spegni Modalità di prova",
+        "no": "Slå Testmodus på eller av",
+        "sv": "Slå på eller av Testläge",
+        "pl": "Włącz lub wyłącz Tryb testowy",
+        "ru": "Включить или выключить Тестовый режим",
+        "ko": "테스트 모드 켜기 또는 끄기"
       },
       "titleFormatted": {
-        "en": "Turn Test Mode [[state]]"
+        "en": "Turn Test Mode [[state]]",
+        "nl": "Zet Testmodus [[state]]",
+        "de": "Schalte Testmodus [[state]]",
+        "fr": "Mettre Mode test sur [[state]]",
+        "da": "Slå Testtilstand [[state]]",
+        "es": "Poner Modo de prueba en [[state]]",
+        "it": "Imposta Modalità di prova su [[state]]",
+        "no": "Slå Testmodus [[state]]",
+        "sv": "Slå Testläge [[state]]",
+        "pl": "Ustaw Tryb testowy na [[state]]",
+        "ru": "Установить Тестовый режим: [[state]]",
+        "ko": "테스트 모드 [[state]]"
       },
       "args": [
         {
           "name": "state",
           "type": "dropdown",
           "title": {
-            "en": "State"
+            "en": "State",
+            "nl": "Status",
+            "de": "Zustand",
+            "fr": "État",
+            "da": "Tilstand",
+            "es": "Estado",
+            "it": "Stato",
+            "no": "Tilstand",
+            "sv": "Läge",
+            "pl": "Stan",
+            "ru": "Состояние",
+            "ko": "상태"
           },
           "values": [
             {
               "id": "on",
               "label": {
-                "en": "On"
+                "en": "On",
+                "nl": "Aan",
+                "de": "Ein",
+                "fr": "Activé",
+                "da": "Til",
+                "es": "Encendido",
+                "it": "Acceso",
+                "no": "På",
+                "sv": "På",
+                "pl": "Włączone",
+                "ru": "Включено",
+                "ko": "켜짐"
               }
             },
             {
               "id": "off",
               "label": {
-                "en": "Off"
+                "en": "Off",
+                "nl": "Uit",
+                "de": "Aus",
+                "fr": "Désactivé",
+                "da": "Fra",
+                "es": "Apagado",
+                "it": "Spento",
+                "no": "Av",
+                "sv": "Av",
+                "pl": "Wyłączone",
+                "ru": "Выключено",
+                "ko": "꺼짐"
               }
             }
           ]

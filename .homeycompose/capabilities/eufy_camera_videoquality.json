@@ -1,7 +1,18 @@
 {
   "type": "string",
   "title": {
-    "en": "Video Quality"
+    "en": "Video Quality",
+    "nl": "Videokwaliteit",
+    "de": "Videoqualität",
+    "fr": "Qualité vidéo",
+    "da": "Videokvalitet",
+    "es": "Calidad de vídeo",
+    "it": "Qualità video",
+    "no": "Videokvalitet",
+    "sv": "Videokvalitet",
+    "pl": "Jakość wideo",
+    "ru": "Качество видео",
+    "ko": "영상 화질"
   },
   "getable": true,
   "setable": true,

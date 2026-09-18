@@ -1,6 +1,21 @@
 {
-  "name": { "en": "Robot vacuums" },
+  "name": {
+    "en": "Robot vacuums",
+    "nl": "Robotstofzuigers",
+    "de": "Saugroboter",
+    "fr": "Aspirateurs robots",
+    "da": "Robotstøvsugere",
+    "es": "Robots aspiradores",
+    "it": "Robot aspirapolvere",
+    "no": "Robotstøvsugere",
+    "sv": "Robotdammsugare",
+    "pl": "Roboty sprzątające",
+    "ru": "Роботы-пылесосы",
+    "ko": "로봇청소기"
+  },
   "class": "vacuumcleaner",
   "capabilities": [],
-  "$extends": ["eufy"]
+  "$extends": [
+    "eufy"
+  ]
 }

@@ -1,7 +1,18 @@
 {
   "type": "boolean",
   "title": {
-    "en": "Package waiting"
+    "en": "Package waiting",
+    "nl": "Pakket wacht",
+    "de": "Paket wartet",
+    "fr": "Colis en attente",
+    "da": "Pakke venter",
+    "es": "Paquete esperando",
+    "it": "Pacco in attesa",
+    "no": "Pakke venter",
+    "sv": "Paket väntar",
+    "pl": "Paczka czeka",
+    "ru": "Посылка ожидает",
+    "ko": "택배 대기 중"
   },
   "getable": true,
   "setable": false,

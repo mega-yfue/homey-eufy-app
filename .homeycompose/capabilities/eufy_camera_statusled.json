@@ -1,7 +1,18 @@
 {
   "type": "boolean",
   "title": {
-    "en": "Status LED"
+    "en": "Status LED",
+    "nl": "Status-led",
+    "de": "Status-LED",
+    "fr": "LED d'état",
+    "da": "Status-LED",
+    "es": "LED de estado",
+    "it": "LED di stato",
+    "no": "Status-LED",
+    "sv": "Status-LED",
+    "pl": "Dioda stanu",
+    "ru": "Индикатор состояния",
+    "ko": "상태 LED"
   },
   "getable": true,
   "setable": true,

@@ -1,7 +1,18 @@
 {
   "type": "string",
   "title": {
-    "en": "MAC Address"
+    "en": "MAC Address",
+    "nl": "MAC-adres",
+    "de": "MAC-Adresse",
+    "fr": "Adresse MAC",
+    "da": "MAC-adresse",
+    "es": "Dirección MAC",
+    "it": "Indirizzo MAC",
+    "no": "MAC-adresse",
+    "sv": "MAC-adress",
+    "pl": "Adres MAC",
+    "ru": "MAC-адрес",
+    "ko": "MAC 주소"
   },
   "getable": true,
   "setable": false,

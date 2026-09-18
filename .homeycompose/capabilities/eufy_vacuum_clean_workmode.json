@@ -1,7 +1,18 @@
 {
   "type": "string",
   "title": {
-    "en": "Work Mode"
+    "en": "Work Mode",
+    "nl": "Werkmodus",
+    "de": "Arbeitsmodus",
+    "fr": "Mode de travail",
+    "da": "Arbejdstilstand",
+    "es": "Modo de trabajo",
+    "it": "Modalità di lavoro",
+    "no": "Arbeidsmodus",
+    "sv": "Arbetsläge",
+    "pl": "Tryb pracy",
+    "ru": "Режим работы",
+    "ko": "작동 모드"
   },
   "getable": true,
   "setable": false,

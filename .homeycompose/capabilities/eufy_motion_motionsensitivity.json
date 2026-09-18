@@ -1,7 +1,18 @@
 {
   "type": "number",
   "title": {
-    "en": "Motion Sensitivity"
+    "en": "Motion Sensitivity",
+    "nl": "Bewegingsgevoeligheid",
+    "de": "Bewegungsempfindlichkeit",
+    "fr": "Sensibilité au mouvement",
+    "da": "Bevægelsesfølsomhed",
+    "es": "Sensibilidad al movimiento",
+    "it": "Sensibilità al movimento",
+    "no": "Bevegelsesfølsomhet",
+    "sv": "Rörelsekänslighet",
+    "pl": "Czułość na ruch",
+    "ru": "Чувствительность к движению",
+    "ko": "동작 민감도"
   },
   "getable": true,
   "setable": false,

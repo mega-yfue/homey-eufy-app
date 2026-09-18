@@ -1,10 +1,32 @@
 {
   "type": "boolean",
   "title": {
-    "en": "Take a snapshot"
+    "en": "Take a snapshot",
+    "nl": "Een momentopname maken",
+    "de": "Einen Schnappschuss aufnehmen",
+    "fr": "Prendre un instantané",
+    "da": "Tag et øjebliksbillede",
+    "es": "Hacer una instantánea",
+    "it": "Scattare un'istantanea",
+    "no": "Ta et øyeblikksbilde",
+    "sv": "Ta en ögonblicksbild",
+    "pl": "Zrób migawkę",
+    "ru": "Сделать снимок",
+    "ko": "스냅샷 찍기"
   },
   "desc": {
-    "en": "Opens the camera briefly, takes a still, and updates its Snapshot image."
+    "en": "Opens the camera briefly, takes a still, and updates its Snapshot image.",
+    "nl": "Opent de camera kort, maakt een stilstaand beeld en werkt de momentopname bij.",
+    "de": "Öffnet die Kamera kurz, nimmt ein Standbild auf und aktualisiert damit das Schnappschuss-Bild.",
+    "fr": "Ouvre brièvement la caméra, prend une image fixe et met à jour l'image Instantané.",
+    "da": "Åbner kameraet kortvarigt, tager et stillbillede og opdaterer Øjebliksbillede med det.",
+    "es": "Abre la cámara brevemente, captura una imagen fija y actualiza con ella la imagen Instantánea.",
+    "it": "Apre brevemente la telecamera, scatta un fermo immagine e aggiorna con esso l'immagine Istantanea.",
+    "no": "Åpner kameraet et kort øyeblikk, tar et stillbilde og oppdaterer Øyeblikksbilde med det.",
+    "sv": "Öppnar kameran en kort stund, tar en stillbild och uppdaterar Ögonblicksbild med den.",
+    "pl": "Otwiera kamerę na chwilę, robi zdjęcie i aktualizuje nim obraz Migawka.",
+    "ru": "Ненадолго открывает камеру, делает снимок и обновляет им изображение «Снимок».",
+    "ko": "카메라를 잠시 열어 정지 화면을 찍고 스냅샷 이미지를 갱신합니다."
   },
   "getable": false,
   "setable": true,

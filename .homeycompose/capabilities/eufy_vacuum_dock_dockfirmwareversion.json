@@ -1,7 +1,18 @@
 {
   "type": "string",
   "title": {
-    "en": "Dock Firmware Version"
+    "en": "Dock Firmware Version",
+    "nl": "Firmwareversie dock",
+    "de": "Firmware-Version der Station",
+    "fr": "Version du firmware de la base",
+    "da": "Dockens firmwareversion",
+    "es": "Versión de firmware de la base",
+    "it": "Versione firmware della base",
+    "no": "Dokkens fastvareversjon",
+    "sv": "Dockans firmwareversion",
+    "pl": "Wersja oprogramowania stacji",
+    "ru": "Версия прошивки станции",
+    "ko": "도크 펌웨어 버전"
   },
   "getable": true,
   "setable": false,

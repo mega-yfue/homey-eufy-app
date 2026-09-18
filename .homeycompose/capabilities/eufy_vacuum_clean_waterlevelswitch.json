@@ -1,7 +1,18 @@
 {
   "type": "boolean",
   "title": {
-    "en": "Water Level Switch"
+    "en": "Water Level Switch",
+    "nl": "Waterniveauschakelaar",
+    "de": "Wasserstandsschalter",
+    "fr": "Interrupteur de niveau d'eau",
+    "da": "Vandstandskontakt",
+    "es": "Interruptor de nivel de agua",
+    "it": "Interruttore del livello dell'acqua",
+    "no": "Vannivåbryter",
+    "sv": "Vattennivåbrytare",
+    "pl": "Przełącznik poziomu wody",
+    "ru": "Переключатель уровня воды",
+    "ko": "수위 스위치"
   },
   "getable": true,
   "setable": false,

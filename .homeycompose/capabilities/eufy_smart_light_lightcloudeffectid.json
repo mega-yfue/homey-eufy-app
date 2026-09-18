@@ -1,7 +1,18 @@
 {
   "type": "enum",
   "title": {
-    "en": "Light effect"
+    "en": "Light effect",
+    "nl": "Lichteffect",
+    "de": "Lichteffekt",
+    "fr": "Effet lumineux",
+    "da": "Lyseffekt",
+    "es": "Efecto de luz",
+    "it": "Effetto luminoso",
+    "no": "Lyseffekt",
+    "sv": "Ljuseffekt",
+    "pl": "Efekt świetlny",
+    "ru": "Световой эффект",
+    "ko": "조명 효과"
   },
   "getable": true,
   "setable": true,
@@ -11,7 +22,18 @@
     {
       "id": "0",
       "title": {
-        "en": "None"
+        "en": "None",
+        "nl": "Geen",
+        "de": "Keiner",
+        "fr": "Aucun",
+        "da": "Ingen",
+        "es": "Ninguno",
+        "it": "Nessuno",
+        "no": "Ingen",
+        "sv": "Ingen",
+        "pl": "Brak",
+        "ru": "Нет",
+        "ko": "없음"
       }
     }
   ],

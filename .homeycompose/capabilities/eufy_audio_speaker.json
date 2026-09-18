@@ -1,7 +1,18 @@
 {
   "type": "boolean",
   "title": {
-    "en": "Speaker"
+    "en": "Speaker",
+    "nl": "Luidspreker",
+    "de": "Lautsprecher",
+    "fr": "Haut-parleur",
+    "da": "Højttaler",
+    "es": "Altavoz",
+    "it": "Altoparlante",
+    "no": "Høyttaler",
+    "sv": "Högtalare",
+    "pl": "Głośnik",
+    "ru": "Динамик",
+    "ko": "스피커"
   },
   "getable": true,
   "setable": true,

@@ -1,7 +1,18 @@
 {
   "type": "number",
   "title": {
-    "en": "Color Temp"
+    "en": "Color Temp",
+    "nl": "Kleurtemperatuur",
+    "de": "Farbtemperatur",
+    "fr": "Température de couleur",
+    "da": "Farvetemperatur",
+    "es": "Temperatura de color",
+    "it": "Temperatura colore",
+    "no": "Fargetemperatur",
+    "sv": "Färgtemperatur",
+    "pl": "Temperatura barwowa",
+    "ru": "Цветовая температура",
+    "ko": "색온도"
   },
   "getable": true,
   "setable": true,

@@ -1,7 +1,18 @@
 {
   "type": "string",
   "title": {
-    "en": "Carpet Strategy"
+    "en": "Carpet Strategy",
+    "nl": "Tapijtstrategie",
+    "de": "Teppichstrategie",
+    "fr": "Stratégie tapis",
+    "da": "Tæppestrategi",
+    "es": "Estrategia con alfombras",
+    "it": "Strategia sui tappeti",
+    "no": "Teppestrategi",
+    "sv": "Mattstrategi",
+    "pl": "Strategia na dywanach",
+    "ru": "Поведение на коврах",
+    "ko": "카펫 처리 방식"
   },
   "getable": true,
   "setable": false,

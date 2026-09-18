@@ -1,6 +1,21 @@
 {
-  "name": { "en": "HomeBase & hubs" },
+  "name": {
+    "en": "HomeBase & hubs",
+    "nl": "HomeBase & hubs",
+    "de": "HomeBase & Hubs",
+    "fr": "HomeBase et hubs",
+    "da": "HomeBase og hubs",
+    "es": "HomeBase y hubs",
+    "it": "HomeBase e hub",
+    "no": "HomeBase og hubber",
+    "sv": "HomeBase och hubbar",
+    "pl": "HomeBase i huby",
+    "ru": "HomeBase и хабы",
+    "ko": "HomeBase 및 허브"
+  },
   "class": "homealarm",
   "capabilities": [],
-  "$extends": ["eufy"]
+  "$extends": [
+    "eufy"
+  ]
 }

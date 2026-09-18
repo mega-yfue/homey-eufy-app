@@ -1,14 +1,36 @@
 {
   "type": "number",
   "title": {
-    "en": "Sensor Hours"
+    "en": "Sensor Hours",
+    "nl": "Uren sensor",
+    "de": "Stunden Sensor",
+    "fr": "Heures du capteur",
+    "da": "Timer for sensor",
+    "es": "Horas del sensor",
+    "it": "Ore del sensore",
+    "no": "Timer for sensor",
+    "sv": "Timmar för sensor",
+    "pl": "Godziny czujnika",
+    "ru": "Часы датчика",
+    "ko": "센서 사용 시간"
   },
   "getable": true,
   "setable": false,
   "uiComponent": "sensor",
   "insights": true,
   "units": {
-    "en": "h"
+    "en": "h",
+    "nl": "u",
+    "de": "h",
+    "fr": "h",
+    "da": "t",
+    "es": "h",
+    "it": "h",
+    "no": "t",
+    "sv": "h",
+    "pl": "godz.",
+    "ru": "ч",
+    "ko": "시간"
   },
   "icon": "/assets/capabilities/cpu.svg"
 }

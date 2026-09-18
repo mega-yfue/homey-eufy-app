@@ -1,7 +1,18 @@
 {
   "type": "boolean",
   "title": {
-    "en": "Motion Detection"
+    "en": "Motion Detection",
+    "nl": "Bewegingsdetectie",
+    "de": "Bewegungserkennung",
+    "fr": "Détection de mouvement",
+    "da": "Bevægelsesregistrering",
+    "es": "Detección de movimiento",
+    "it": "Rilevamento del movimento",
+    "no": "Bevegelsesdeteksjon",
+    "sv": "Rörelsedetektering",
+    "pl": "Wykrywanie ruchu",
+    "ru": "Обнаружение движения",
+    "ko": "동작 감지"
   },
   "getable": true,
   "setable": true,

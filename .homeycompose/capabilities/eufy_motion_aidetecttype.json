@@ -1,7 +1,18 @@
 {
   "type": "number",
   "title": {
-    "en": "AI Detect Type"
+    "en": "AI Detect Type",
+    "nl": "AI-detectietype",
+    "de": "KI-Erkennungsart",
+    "fr": "Type de détection IA",
+    "da": "AI-registreringstype",
+    "es": "Tipo de detección con IA",
+    "it": "Tipo di rilevamento IA",
+    "no": "AI-deteksjonstype",
+    "sv": "AI-detekteringstyp",
+    "pl": "Typ wykrywania AI",
+    "ru": "Тип ИИ-распознавания",
+    "ko": "AI 감지 유형"
   },
   "getable": true,
   "setable": true,

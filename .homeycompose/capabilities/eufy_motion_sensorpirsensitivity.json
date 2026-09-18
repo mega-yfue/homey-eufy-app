@@ -1,7 +1,18 @@
 {
   "type": "number",
   "title": {
-    "en": "Sensor PIR Sensitivity"
+    "en": "Sensor PIR Sensitivity",
+    "nl": "PIR-gevoeligheid sensor",
+    "de": "PIR-Empfindlichkeit des Sensors",
+    "fr": "Sensibilité PIR du capteur",
+    "da": "Sensorens PIR-følsomhed",
+    "es": "Sensibilidad PIR del sensor",
+    "it": "Sensibilità PIR del sensore",
+    "no": "Sensorens PIR-følsomhet",
+    "sv": "Sensorns PIR-känslighet",
+    "pl": "Czułość PIR czujnika",
+    "ru": "Чувствительность PIR датчика",
+    "ko": "센서 PIR 민감도"
   },
   "getable": true,
   "setable": false,

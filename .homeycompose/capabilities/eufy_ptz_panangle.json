@@ -1,13 +1,35 @@
 {
   "type": "number",
   "title": {
-    "en": "Pan Angle"
+    "en": "Pan Angle",
+    "nl": "Panhoek",
+    "de": "Schwenkwinkel",
+    "fr": "Angle horizontal",
+    "da": "Panoreringsvinkel",
+    "es": "Ángulo horizontal",
+    "it": "Angolo orizzontale",
+    "no": "Panoreringsvinkel",
+    "sv": "Panoreringsvinkel",
+    "pl": "Kąt obrotu",
+    "ru": "Угол поворота",
+    "ko": "좌우 각도"
   },
   "getable": true,
   "setable": false,
   "uiComponent": "sensor",
   "insights": true,
   "units": {
-    "en": "°"
+    "en": "°",
+    "nl": "°",
+    "de": "°",
+    "fr": "°",
+    "da": "°",
+    "es": "°",
+    "it": "°",
+    "no": "°",
+    "sv": "°",
+    "pl": "°",
+    "ru": "°",
+    "ko": "°"
   }
 }

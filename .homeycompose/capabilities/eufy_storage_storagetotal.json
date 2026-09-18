@@ -1,13 +1,35 @@
 {
   "type": "number",
   "title": {
-    "en": "Storage Total"
+    "en": "Storage Total",
+    "nl": "Totale opslag",
+    "de": "Gesamter Speicher",
+    "fr": "Stockage total",
+    "da": "Samlet lagerplads",
+    "es": "Almacenamiento total",
+    "it": "Spazio totale",
+    "no": "Total lagring",
+    "sv": "Totalt lagringsutrymme",
+    "pl": "Pamięć łącznie",
+    "ru": "Всего в хранилище",
+    "ko": "전체 저장 공간"
   },
   "getable": true,
   "setable": false,
   "uiComponent": "sensor",
   "insights": true,
   "units": {
-    "en": "MB"
+    "en": "MB",
+    "nl": "MB",
+    "de": "MB",
+    "fr": "Mo",
+    "da": "MB",
+    "es": "MB",
+    "it": "MB",
+    "no": "MB",
+    "sv": "MB",
+    "pl": "MB",
+    "ru": "МБ",
+    "ko": "MB"
   }
 }

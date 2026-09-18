@@ -1,7 +1,18 @@
 {
   "type": "enum",
   "title": {
-    "en": "Hub Alarm Tone"
+    "en": "Hub Alarm Tone",
+    "nl": "Alarmtoon hub",
+    "de": "Alarmton des Hubs",
+    "fr": "Son d'alarme du hub",
+    "da": "Hubbens alarmtone",
+    "es": "Tono de alarma del hub",
+    "it": "Tono di allarme dell'hub",
+    "no": "Hubbens alarmtone",
+    "sv": "Hubbens larmton",
+    "pl": "Dźwięk alarmu huba",
+    "ru": "Звук тревоги хаба",
+    "ko": "허브 알람음"
   },
   "getable": true,
   "setable": true,
@@ -11,13 +22,35 @@
     {
       "id": "1",
       "title": {
-        "en": "Tone1"
+        "en": "Tone1",
+        "nl": "Toon 1",
+        "de": "Ton 1",
+        "fr": "Tonalité 1",
+        "da": "Tone 1",
+        "es": "Tono 1",
+        "it": "Tono 1",
+        "no": "Tone 1",
+        "sv": "Ton 1",
+        "pl": "Ton 1",
+        "ru": "Сигнал 1",
+        "ko": "음색 1"
       }
     },
     {
       "id": "2",
       "title": {
-        "en": "Tone2"
+        "en": "Tone2",
+        "nl": "Toon 2",
+        "de": "Ton 2",
+        "fr": "Tonalité 2",
+        "da": "Tone 2",
+        "es": "Tono 2",
+        "it": "Tono 2",
+        "no": "Tone 2",
+        "sv": "Ton 2",
+        "pl": "Ton 2",
+        "ru": "Сигнал 2",
+        "ko": "음색 2"
       }
     }
   ],

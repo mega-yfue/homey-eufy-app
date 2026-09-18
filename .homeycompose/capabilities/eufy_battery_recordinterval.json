@@ -1,14 +1,36 @@
 {
   "type": "number",
   "title": {
-    "en": "Record Interval"
+    "en": "Record Interval",
+    "nl": "Opname-interval",
+    "de": "Aufnahmeintervall",
+    "fr": "Intervalle d'enregistrement",
+    "da": "Optagelsesinterval",
+    "es": "Intervalo de grabación",
+    "it": "Intervallo di registrazione",
+    "no": "Opptaksintervall",
+    "sv": "Inspelningsintervall",
+    "pl": "Odstęp między nagraniami",
+    "ru": "Интервал записи",
+    "ko": "녹화 간격"
   },
   "getable": true,
   "setable": true,
   "uiComponent": "slider",
   "insights": true,
   "units": {
-    "en": "s"
+    "en": "s",
+    "nl": "s",
+    "de": "s",
+    "fr": "s",
+    "da": "s",
+    "es": "s",
+    "it": "s",
+    "no": "s",
+    "sv": "s",
+    "pl": "s",
+    "ru": "с",
+    "ko": "초"
   },
   "icon": "/assets/capabilities/hourglass-split.svg"
 }

@@ -1,7 +1,18 @@
 {
   "type": "boolean",
   "title": {
-    "en": "Light Color Gradient"
+    "en": "Light Color Gradient",
+    "nl": "Kleurverloop",
+    "de": "Farbverlauf",
+    "fr": "Dégradé de couleurs",
+    "da": "Farveovergang",
+    "es": "Degradado de color",
+    "it": "Sfumatura di colore",
+    "no": "Fargeovergang",
+    "sv": "Färgövergång",
+    "pl": "Gradient koloru",
+    "ru": "Градиент цвета",
+    "ko": "색상 그라데이션"
   },
   "getable": true,
   "setable": false,

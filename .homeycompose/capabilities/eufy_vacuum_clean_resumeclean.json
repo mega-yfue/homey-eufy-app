@@ -1,7 +1,18 @@
 {
   "type": "boolean",
   "title": {
-    "en": "Resume Clean"
+    "en": "Resume Clean",
+    "nl": "Schoonmaken hervatten",
+    "de": "Reinigung fortsetzen",
+    "fr": "Reprendre le nettoyage",
+    "da": "Genoptag rengøringen",
+    "es": "Reanudar la limpieza",
+    "it": "Riprendere la pulizia",
+    "no": "Fortsett rengjøringen",
+    "sv": "Återuppta städningen",
+    "pl": "Wznów sprzątanie",
+    "ru": "Возобновить уборку",
+    "ko": "청소 재개"
   },
   "getable": true,
   "setable": false,

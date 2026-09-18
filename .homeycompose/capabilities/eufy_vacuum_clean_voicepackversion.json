@@ -1,7 +1,18 @@
 {
   "type": "number",
   "title": {
-    "en": "Voice Pack Version"
+    "en": "Voice Pack Version",
+    "nl": "Versie stempakket",
+    "de": "Version des Sprachpakets",
+    "fr": "Version du pack vocal",
+    "da": "Stemmepakkens version",
+    "es": "Versión del paquete de voz",
+    "it": "Versione del pacchetto vocale",
+    "no": "Stemmepakkens versjon",
+    "sv": "Röstpaketets version",
+    "pl": "Wersja pakietu głosowego",
+    "ru": "Версия голосового пакета",
+    "ko": "음성 팩 버전"
   },
   "getable": true,
   "setable": false,

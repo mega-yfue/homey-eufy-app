@@ -1,7 +1,18 @@
 {
   "type": "boolean",
   "title": {
-    "en": "Smart Follow"
+    "en": "Smart Follow",
+    "nl": "Slim volgen",
+    "de": "Intelligentes Folgen",
+    "fr": "Suivi intelligent",
+    "da": "Smart følgning",
+    "es": "Seguimiento inteligente",
+    "it": "Inseguimento intelligente",
+    "no": "Smart følging",
+    "sv": "Smart följning",
+    "pl": "Inteligentne śledzenie",
+    "ru": "Умное слежение",
+    "ko": "스마트 추적"
   },
   "getable": true,
   "setable": false,

@@ -1,7 +1,18 @@
 {
   "type": "boolean",
   "title": {
-    "en": "Stranger detected"
+    "en": "Stranger detected",
+    "nl": "Onbekende gedetecteerd",
+    "de": "Unbekannte Person erkannt",
+    "fr": "Personne inconnue détectée",
+    "da": "Ukendt person registreret",
+    "es": "Persona desconocida detectada",
+    "it": "Persona sconosciuta rilevata",
+    "no": "Ukjent person oppdaget",
+    "sv": "Okänd person upptäckt",
+    "pl": "Wykryto nieznaną osobę",
+    "ru": "Обнаружен незнакомец",
+    "ko": "낯선 사람 감지됨"
   },
   "getable": true,
   "setable": false,

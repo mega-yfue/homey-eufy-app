@@ -1,7 +1,18 @@
 {
   "type": "boolean",
   "title": {
-    "en": "Cruise Continue"
+    "en": "Cruise Continue",
+    "nl": "Cruise voortzetten",
+    "de": "Cruise fortsetzen",
+    "fr": "Poursuivre la ronde",
+    "da": "Fortsæt runden",
+    "es": "Continuar el recorrido",
+    "it": "Continua il giro",
+    "no": "Fortsett runden",
+    "sv": "Fortsätt ronden",
+    "pl": "Kontynuuj obchód",
+    "ru": "Продолжить обход",
+    "ko": "순찰 계속"
   },
   "getable": true,
   "setable": false,

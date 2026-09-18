@@ -1,7 +1,18 @@
 {
   "type": "boolean",
   "title": {
-    "en": "Record Auto Stop"
+    "en": "Record Auto Stop",
+    "nl": "Opname automatisch stoppen",
+    "de": "Aufnahme automatisch stoppen",
+    "fr": "Arrêt automatique de l'enregistrement",
+    "da": "Automatisk stop af optagelse",
+    "es": "Parada automática de la grabación",
+    "it": "Arresto automatico della registrazione",
+    "no": "Automatisk stopp av opptak",
+    "sv": "Automatiskt stopp av inspelning",
+    "pl": "Automatyczne zatrzymanie nagrywania",
+    "ru": "Автоостановка записи",
+    "ko": "녹화 자동 중지"
   },
   "getable": true,
   "setable": true,

@@ -1,7 +1,18 @@
 {
   "type": "boolean",
   "title": {
-    "en": "Crying detected"
+    "en": "Crying detected",
+    "nl": "Huilen gedetecteerd",
+    "de": "Weinen erkannt",
+    "fr": "Pleurs détectés",
+    "da": "Gråd registreret",
+    "es": "Llanto detectado",
+    "it": "Pianto rilevato",
+    "no": "Gråt oppdaget",
+    "sv": "Gråt upptäcktes",
+    "pl": "Wykryto płacz",
+    "ru": "Обнаружен плач",
+    "ko": "울음 감지됨"
   },
   "getable": true,
   "setable": false,

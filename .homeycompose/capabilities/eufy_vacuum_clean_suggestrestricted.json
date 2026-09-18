@@ -1,7 +1,18 @@
 {
   "type": "boolean",
   "title": {
-    "en": "Suggest Restricted"
+    "en": "Suggest Restricted",
+    "nl": "Verboden zones voorstellen",
+    "de": "Sperrzonen vorschlagen",
+    "fr": "Suggérer des zones interdites",
+    "da": "Foreslå forbudte zoner",
+    "es": "Sugerir zonas restringidas",
+    "it": "Suggerire zone vietate",
+    "no": "Foreslå sperresoner",
+    "sv": "Föreslå förbjudna zoner",
+    "pl": "Proponuj strefy zakazane",
+    "ru": "Предлагать запретные зоны",
+    "ko": "금지 구역 제안"
   },
   "getable": true,
   "setable": false,

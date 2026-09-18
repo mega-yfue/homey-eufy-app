@@ -3,83 +3,248 @@
     {
       "id": "eufy_camera_battery_alert",
       "title": {
-        "en": "The battery is low"
+        "en": "The battery is low",
+        "nl": "De accu is bijna leeg",
+        "de": "Der Akku ist fast leer",
+        "fr": "La batterie est faible",
+        "da": "Batteriet er lavt",
+        "es": "La batería está baja",
+        "it": "La batteria è quasi scarica",
+        "no": "Batteriet er lavt",
+        "sv": "Batteriet är lågt",
+        "pl": "Akumulator jest bliski wyczerpania",
+        "ru": "Аккумулятор разряжен",
+        "ko": "배터리가 부족함"
       }
     },
     {
       "id": "eufy_camera_crying_detected",
       "title": {
-        "en": "Crying was detected"
+        "en": "Crying was detected",
+        "nl": "Er is huilen gedetecteerd",
+        "de": "Weinen wurde erkannt",
+        "fr": "Des pleurs ont été détectés",
+        "da": "Der blev registreret gråd",
+        "es": "Se ha detectado llanto",
+        "it": "È stato rilevato un pianto",
+        "no": "Gråt ble oppdaget",
+        "sv": "Gråt upptäcktes",
+        "pl": "Wykryto płacz",
+        "ru": "Обнаружен плач",
+        "ko": "울음이 감지됨"
       }
     },
     {
       "id": "eufy_camera_dog_detected",
       "title": {
-        "en": "A dog was detected"
+        "en": "A dog was detected",
+        "nl": "Er is een hond gedetecteerd",
+        "de": "Ein Hund wurde erkannt",
+        "fr": "Un chien a été détecté",
+        "da": "Der blev registreret en hund",
+        "es": "Se ha detectado un perro",
+        "it": "È stato rilevato un cane",
+        "no": "En hund ble oppdaget",
+        "sv": "En hund upptäcktes",
+        "pl": "Wykryto psa",
+        "ru": "Обнаружена собака",
+        "ko": "개가 감지됨"
       }
     },
     {
       "id": "eufy_camera_motion",
       "title": {
-        "en": "Motion was detected"
+        "en": "Motion was detected",
+        "nl": "Er is beweging gedetecteerd",
+        "de": "Bewegung wurde erkannt",
+        "fr": "Un mouvement a été détecté",
+        "da": "Der blev registreret bevægelse",
+        "es": "Se ha detectado movimiento",
+        "it": "È stato rilevato un movimento",
+        "no": "Bevegelse ble oppdaget",
+        "sv": "Rörelse upptäcktes",
+        "pl": "Wykryto ruch",
+        "ru": "Обнаружено движение",
+        "ko": "동작이 감지됨"
       }
     },
     {
       "id": "eufy_camera_person_detected",
       "title": {
-        "en": "A person was detected"
+        "en": "A person was detected",
+        "nl": "Er is een persoon gedetecteerd",
+        "de": "Eine Person wurde erkannt",
+        "fr": "Une personne a été détectée",
+        "da": "Der blev registreret en person",
+        "es": "Se ha detectado una persona",
+        "it": "È stata rilevata una persona",
+        "no": "En person ble oppdaget",
+        "sv": "En person upptäcktes",
+        "pl": "Wykryto osobę",
+        "ru": "Обнаружен человек",
+        "ko": "사람이 감지됨"
       },
       "tokens": [
         {
           "name": "person",
           "type": "string",
           "title": {
-            "en": "Person"
+            "en": "Person",
+            "nl": "Persoon",
+            "de": "Person",
+            "fr": "Personne",
+            "da": "Person",
+            "es": "Persona",
+            "it": "Persona",
+            "no": "Person",
+            "sv": "Person",
+            "pl": "Osoba",
+            "ru": "Человек",
+            "ko": "사람"
           },
           "example": {
-            "en": "Alex"
+            "en": "Alex",
+            "nl": "Alex",
+            "de": "Alex",
+            "fr": "Alex",
+            "da": "Alex",
+            "es": "Alex",
+            "it": "Alex",
+            "no": "Alex",
+            "sv": "Alex",
+            "pl": "Alex",
+            "ru": "Alex",
+            "ko": "Alex"
           }
         }
       ],
       "hint": {
-        "en": "The Person token is the name of the recognised face, when the camera reports one and the account has it enrolled. It is empty for a person the camera did not recognise — use \"An unrecognised person was detected\" for that case."
+        "en": "The Person token is the name of the recognised face, when the camera reports one and the account has it enrolled. It is empty for a person the camera did not recognise — use \"An unrecognised person was detected\" for that case.",
+        "nl": "De tag Persoon is de naam van het herkende gezicht, als de camera er een meldt en het account dat gezicht kent. De tag is leeg bij een persoon die de camera niet herkende — gebruik daarvoor \"Er is een onbekende persoon gedetecteerd\".",
+        "de": "Das Tag Person ist der Name des erkannten Gesichts, sofern die Kamera eines meldet und das Konto es hinterlegt hat. Bei einer Person, die die Kamera nicht erkannt hat, ist es leer — verwende dafür \"Eine unbekannte Person wurde erkannt\".",
+        "fr": "Le tag Personne est le nom du visage reconnu, lorsque la caméra en signale un et que le compte l'a enregistré. Il est vide pour une personne que la caméra n'a pas reconnue — utilisez alors « Une personne inconnue a été détectée ».",
+        "da": "Tagget Person er navnet på det genkendte ansigt, når kameraet melder et og kontoen har registreret det. Det er tomt for en person, kameraet ikke genkendte — brug »Der blev registreret en ukendt person« i det tilfælde.",
+        "es": "La etiqueta Persona es el nombre del rostro reconocido, cuando la cámara informa de uno y la cuenta lo tiene registrado. Está vacía si la cámara no reconoció a la persona; para ese caso usa «Se ha detectado una persona desconocida».",
+        "it": "Il tag Persona è il nome del volto riconosciuto, quando la telecamera ne segnala uno e l'account lo ha registrato. È vuoto per una persona che la telecamera non ha riconosciuto: in quel caso usa «È stata rilevata una persona sconosciuta».",
+        "no": "Taggen Person er navnet på det gjenkjente ansiktet, når kameraet melder ett og kontoen har registrert det. Den er tom for en person kameraet ikke kjente igjen — bruk «En ukjent person ble oppdaget» i det tilfellet.",
+        "sv": "Taggen Person är namnet på det igenkända ansiktet, när kameran rapporterar ett och kontot har registrerat det. Den är tom för en person som kameran inte kände igen — använd ”En okänd person upptäcktes” i det fallet.",
+        "pl": "Tag Osoba to imię rozpoznanej twarzy, jeśli kamera ją zgłosi i konto ma ją zapisaną. Jest pusty dla osoby, której kamera nie rozpoznała — w takim przypadku użyj „Wykryto nieznaną osobę”.",
+        "ru": "Тег «Человек» — это имя распознанного лица, если камера сообщает о нём и оно добавлено в учётную запись. Для человека, которого камера не распознала, тег пуст — для этого случая используйте «Обнаружен неизвестный человек».",
+        "ko": "사람 태그는 카메라가 얼굴을 인식해 보고하고 계정에 등록되어 있을 때의 이름입니다. 카메라가 인식하지 못한 사람에게는 비어 있으므로, 그 경우에는 \"알 수 없는 사람이 감지됨\"을 사용하세요."
       }
     },
     {
       "id": "eufy_camera_sound_detected",
       "title": {
-        "en": "A sound was detected"
+        "en": "A sound was detected",
+        "nl": "Er is geluid gedetecteerd",
+        "de": "Ein Geräusch wurde erkannt",
+        "fr": "Un son a été détecté",
+        "da": "Der blev registreret en lyd",
+        "es": "Se ha detectado un sonido",
+        "it": "È stato rilevato un suono",
+        "no": "En lyd ble oppdaget",
+        "sv": "Ett ljud upptäcktes",
+        "pl": "Wykryto dźwięk",
+        "ru": "Обнаружен звук",
+        "ko": "소리가 감지됨"
       }
     },
     {
       "id": "eufy_camera_stranger_detected",
       "title": {
-        "en": "An unrecognised person was detected"
+        "en": "An unrecognised person was detected",
+        "nl": "Er is een onbekende persoon gedetecteerd",
+        "de": "Eine unbekannte Person wurde erkannt",
+        "fr": "Une personne inconnue a été détectée",
+        "da": "Der blev registreret en ukendt person",
+        "es": "Se ha detectado una persona desconocida",
+        "it": "È stata rilevata una persona sconosciuta",
+        "no": "En ukjent person ble oppdaget",
+        "sv": "En okänd person upptäcktes",
+        "pl": "Wykryto nieznaną osobę",
+        "ru": "Обнаружен неизвестный человек",
+        "ko": "알 수 없는 사람이 감지됨"
       }
     },
     {
       "id": "eufy_camera_vehicle_detected",
       "title": {
-        "en": "A vehicle was detected"
+        "en": "A vehicle was detected",
+        "nl": "Er is een voertuig gedetecteerd",
+        "de": "Ein Fahrzeug wurde erkannt",
+        "fr": "Un véhicule a été détecté",
+        "da": "Der blev registreret et køretøj",
+        "es": "Se ha detectado un vehículo",
+        "it": "È stato rilevato un veicolo",
+        "no": "Et kjøretøy ble oppdaget",
+        "sv": "Ett fordon upptäcktes",
+        "pl": "Wykryto pojazd",
+        "ru": "Обнаружен автомобиль",
+        "ko": "차량이 감지됨"
       }
     },
     {
       "id": "eufy_camera_any_detection",
       "title": {
-        "en": "Anything was detected"
+        "en": "Anything was detected",
+        "nl": "Er is iets gedetecteerd",
+        "de": "Es wurde etwas erkannt",
+        "fr": "Quelque chose a été détecté",
+        "da": "Der blev registreret noget",
+        "es": "Se ha detectado algo",
+        "it": "È stato rilevato qualcosa",
+        "no": "Noe ble oppdaget",
+        "sv": "Något upptäcktes",
+        "pl": "Coś zostało wykryte",
+        "ru": "Что-то обнаружено",
+        "ko": "무언가 감지됨"
       },
       "hint": {
-        "en": "Fires for every detection this device reports. The token says which kind."
+        "en": "Fires for every detection this device reports. The token says which kind.",
+        "nl": "Wordt uitgevoerd bij elke detectie die dit apparaat meldt. De tag geeft aan welk soort.",
+        "de": "Wird bei jeder Erkennung ausgelöst, die dieses Gerät meldet. Das Tag nennt die Art.",
+        "fr": "Se déclenche à chaque détection signalée par cet appareil. Le tag indique laquelle.",
+        "da": "Udløses ved hver registrering, denne enhed melder. Tagget angiver hvilken slags.",
+        "es": "Se activa con cada detección que informa este dispositivo. La etiqueta indica de qué tipo.",
+        "it": "Si attiva a ogni rilevamento segnalato da questo dispositivo. Il tag indica di che tipo si tratta.",
+        "no": "Utløses ved hver deteksjon denne enheten melder. Taggen sier hvilken type.",
+        "sv": "Utlöses vid varje detektering som enheten rapporterar. Taggen anger vilken sort.",
+        "pl": "Uruchamia się przy każdym wykryciu zgłoszonym przez to urządzenie. Tag mówi, jakiego rodzaju.",
+        "ru": "Срабатывает при каждом обнаружении, о котором сообщает устройство. Тег указывает, какого рода.",
+        "ko": "이 기기가 보고하는 모든 감지에서 실행됩니다. 태그가 종류를 알려 줍니다."
       },
       "tokens": [
         {
           "name": "type",
           "type": "string",
           "title": {
-            "en": "Detection"
+            "en": "Detection",
+            "nl": "Detectie",
+            "de": "Erkennung",
+            "fr": "Détection",
+            "da": "Registrering",
+            "es": "Detección",
+            "it": "Rilevamento",
+            "no": "Deteksjon",
+            "sv": "Detektering",
+            "pl": "Wykrycie",
+            "ru": "Обнаружение",
+            "ko": "감지"
           },
           "example": {
-            "en": "personDetected"
+            "en": "personDetected",
+            "nl": "personDetected",
+            "de": "personDetected",
+            "fr": "personDetected",
+            "da": "personDetected",
+            "es": "personDetected",
+            "it": "personDetected",
+            "no": "personDetected",
+            "sv": "personDetected",
+            "pl": "personDetected",
+            "ru": "personDetected",
+            "ko": "personDetected"
           }
         }
       ]
@@ -87,29 +252,84 @@
     {
       "id": "eufy_camera_battery_powersource_became",
       "title": {
-        "en": "Power Source changed"
+        "en": "Power Source changed",
+        "nl": "Voedingsbron is veranderd",
+        "de": "Stromquelle hat sich geändert",
+        "fr": "Source d'alimentation a changé",
+        "da": "Strømkilde blev ændret",
+        "es": "Fuente de alimentación cambió",
+        "it": "Fonte di alimentazione è cambiato",
+        "no": "Strømkilde endret seg",
+        "sv": "Strömkälla ändrades",
+        "pl": "Źródło zasilania zmieniło się",
+        "ru": "Источник питания изменилось",
+        "ko": "전원 공급원 변경됨"
       },
       "titleFormatted": {
-        "en": "Power Source became [[value]]"
+        "en": "Power Source became [[value]]",
+        "nl": "Voedingsbron werd [[value]]",
+        "de": "Stromquelle wurde [[value]]",
+        "fr": "Source d'alimentation est devenu [[value]]",
+        "da": "Strømkilde blev [[value]]",
+        "es": "Fuente de alimentación pasó a [[value]]",
+        "it": "Fonte di alimentazione è diventato [[value]]",
+        "no": "Strømkilde ble [[value]]",
+        "sv": "Strömkälla blev [[value]]",
+        "pl": "Źródło zasilania zmieniło się na [[value]]",
+        "ru": "Источник питания стало [[value]]",
+        "ko": "전원 공급원이(가) [[value]](으)로 변경됨"
       },
       "args": [
         {
           "name": "value",
           "type": "dropdown",
           "title": {
-            "en": "Power Source"
+            "en": "Power Source",
+            "nl": "Voedingsbron",
+            "de": "Stromquelle",
+            "fr": "Source d'alimentation",
+            "da": "Strømkilde",
+            "es": "Fuente de alimentación",
+            "it": "Fonte di alimentazione",
+            "no": "Strømkilde",
+            "sv": "Strömkälla",
+            "pl": "Źródło zasilania",
+            "ru": "Источник питания",
+            "ko": "전원 공급원"
           },
           "values": [
             {
               "id": "0",
               "label": {
-                "en": "Battery"
+                "en": "Battery",
+                "nl": "Accu",
+                "de": "Akku",
+                "fr": "Batterie",
+                "da": "Batteri",
+                "es": "Batería",
+                "it": "Batteria",
+                "no": "Batteri",
+                "sv": "Batteri",
+                "pl": "Akumulator",
+                "ru": "Аккумулятор",
+                "ko": "배터리"
               }
             },
             {
               "id": "1",
               "label": {
-                "en": "External Solar Panel"
+                "en": "External Solar Panel",
+                "nl": "Extern zonnepaneel",
+                "de": "Externes Solarpanel",
+                "fr": "Panneau solaire externe",
+                "da": "Eksternt solpanel",
+                "es": "Panel solar externo",
+                "it": "Pannello solare esterno",
+                "no": "Eksternt solcellepanel",
+                "sv": "Extern solpanel",
+                "pl": "Zewnętrzny panel słoneczny",
+                "ru": "Внешняя солнечная панель",
+                "ko": "외부 태양광 패널"
               }
             }
           ]
@@ -119,35 +339,101 @@
     {
       "id": "eufy_camera_camera_nightvision_became",
       "title": {
-        "en": "Night Vision changed"
+        "en": "Night Vision changed",
+        "nl": "Nachtzicht is veranderd",
+        "de": "Nachtsicht hat sich geändert",
+        "fr": "Vision nocturne a changé",
+        "da": "Nattesyn blev ændret",
+        "es": "Visión nocturna cambió",
+        "it": "Visione notturna è cambiato",
+        "no": "Nattsyn endret seg",
+        "sv": "Mörkerseende ändrades",
+        "pl": "Tryb nocny zmieniło się",
+        "ru": "Ночной режим изменилось",
+        "ko": "야간 투시 변경됨"
       },
       "titleFormatted": {
-        "en": "Night Vision became [[value]]"
+        "en": "Night Vision became [[value]]",
+        "nl": "Nachtzicht werd [[value]]",
+        "de": "Nachtsicht wurde [[value]]",
+        "fr": "Vision nocturne est devenu [[value]]",
+        "da": "Nattesyn blev [[value]]",
+        "es": "Visión nocturna pasó a [[value]]",
+        "it": "Visione notturna è diventato [[value]]",
+        "no": "Nattsyn ble [[value]]",
+        "sv": "Mörkerseende blev [[value]]",
+        "pl": "Tryb nocny zmieniło się na [[value]]",
+        "ru": "Ночной режим стало [[value]]",
+        "ko": "야간 투시이(가) [[value]](으)로 변경됨"
       },
       "args": [
         {
           "name": "value",
           "type": "dropdown",
           "title": {
-            "en": "Night Vision"
+            "en": "Night Vision",
+            "nl": "Nachtzicht",
+            "de": "Nachtsicht",
+            "fr": "Vision nocturne",
+            "da": "Nattesyn",
+            "es": "Visión nocturna",
+            "it": "Visione notturna",
+            "no": "Nattsyn",
+            "sv": "Mörkerseende",
+            "pl": "Tryb nocny",
+            "ru": "Ночной режим",
+            "ko": "야간 투시"
           },
           "values": [
             {
               "id": "0",
               "label": {
-                "en": "Off"
+                "en": "Off",
+                "nl": "Uit",
+                "de": "Aus",
+                "fr": "Désactivé",
+                "da": "Fra",
+                "es": "Apagado",
+                "it": "Spento",
+                "no": "Av",
+                "sv": "Av",
+                "pl": "Wyłączone",
+                "ru": "Выключено",
+                "ko": "꺼짐"
               }
             },
             {
               "id": "1",
               "label": {
-                "en": "Infrared"
+                "en": "Infrared",
+                "nl": "Infrarood",
+                "de": "Infrarot",
+                "fr": "Infrarouge",
+                "da": "Infrarød",
+                "es": "Infrarrojos",
+                "it": "Infrarossi",
+                "no": "Infrarødt",
+                "sv": "Infrarött",
+                "pl": "Podczerwień",
+                "ru": "Инфракрасный",
+                "ko": "적외선"
               }
             },
             {
               "id": "2",
               "label": {
-                "en": "Full Color"
+                "en": "Full Color",
+                "nl": "Volledige kleur",
+                "de": "Vollfarbe",
+                "fr": "Couleur",
+                "da": "Fuld farve",
+                "es": "Color",
+                "it": "A colori",
+                "no": "Fullfarge",
+                "sv": "Fullfärg",
+                "pl": "Pełny kolor",
+                "ru": "Цветной",
+                "ko": "풀컬러"
               }
             }
           ]
@@ -157,35 +443,101 @@
     {
       "id": "eufy_camera_camera_notificationstyle_became",
       "title": {
-        "en": "Notification Style changed"
+        "en": "Notification Style changed",
+        "nl": "Meldingsstijl is veranderd",
+        "de": "Benachrichtigungsstil hat sich geändert",
+        "fr": "Style de notification a changé",
+        "da": "Notifikationsstil blev ændret",
+        "es": "Estilo de notificación cambió",
+        "it": "Stile di notifica è cambiato",
+        "no": "Varslingsstil endret seg",
+        "sv": "Aviseringsstil ändrades",
+        "pl": "Styl powiadomień zmieniło się",
+        "ru": "Стиль уведомлений изменилось",
+        "ko": "알림 스타일 변경됨"
       },
       "titleFormatted": {
-        "en": "Notification Style became [[value]]"
+        "en": "Notification Style became [[value]]",
+        "nl": "Meldingsstijl werd [[value]]",
+        "de": "Benachrichtigungsstil wurde [[value]]",
+        "fr": "Style de notification est devenu [[value]]",
+        "da": "Notifikationsstil blev [[value]]",
+        "es": "Estilo de notificación pasó a [[value]]",
+        "it": "Stile di notifica è diventato [[value]]",
+        "no": "Varslingsstil ble [[value]]",
+        "sv": "Aviseringsstil blev [[value]]",
+        "pl": "Styl powiadomień zmieniło się na [[value]]",
+        "ru": "Стиль уведомлений стало [[value]]",
+        "ko": "알림 스타일이(가) [[value]](으)로 변경됨"
       },
       "args": [
         {
           "name": "value",
           "type": "dropdown",
           "title": {
-            "en": "Notification Style"
+            "en": "Notification Style",
+            "nl": "Meldingsstijl",
+            "de": "Benachrichtigungsstil",
+            "fr": "Style de notification",
+            "da": "Notifikationsstil",
+            "es": "Estilo de notificación",
+            "it": "Stile di notifica",
+            "no": "Varslingsstil",
+            "sv": "Aviseringsstil",
+            "pl": "Styl powiadomień",
+            "ru": "Стиль уведомлений",
+            "ko": "알림 스타일"
           },
           "values": [
             {
               "id": "1",
               "label": {
-                "en": "Text Only"
+                "en": "Text Only",
+                "nl": "Alleen tekst",
+                "de": "Nur Text",
+                "fr": "Texte uniquement",
+                "da": "Kun tekst",
+                "es": "Solo texto",
+                "it": "Solo testo",
+                "no": "Bare tekst",
+                "sv": "Endast text",
+                "pl": "Tylko tekst",
+                "ru": "Только текст",
+                "ko": "텍스트만"
               }
             },
             {
               "id": "2",
               "label": {
-                "en": "Included Thumbnail"
+                "en": "Included Thumbnail",
+                "nl": "Met miniatuur",
+                "de": "Mit Vorschaubild",
+                "fr": "Avec vignette",
+                "da": "Med miniaturebillede",
+                "es": "Con miniatura",
+                "it": "Con miniatura",
+                "no": "Med miniatyrbilde",
+                "sv": "Med miniatyrbild",
+                "pl": "Z miniaturą",
+                "ru": "С миниатюрой",
+                "ko": "썸네일 포함"
               }
             },
             {
               "id": "3",
               "label": {
-                "en": "Text First, Then Thumbnail"
+                "en": "Text First, Then Thumbnail",
+                "nl": "Eerst tekst, dan miniatuur",
+                "de": "Erst Text, dann Vorschaubild",
+                "fr": "Texte d'abord, puis vignette",
+                "da": "Først tekst, så miniaturebillede",
+                "es": "Primero texto, después miniatura",
+                "it": "Prima il testo, poi la miniatura",
+                "no": "Tekst først, så miniatyrbilde",
+                "sv": "Text först, sedan miniatyrbild",
+                "pl": "Najpierw tekst, potem miniatura",
+                "ru": "Сначала текст, затем миниатюра",
+                "ko": "텍스트 먼저, 그다음 썸네일"
               }
             }
           ]
@@ -195,35 +547,101 @@
     {
       "id": "eufy_camera_camera_recordingquality_became",
       "title": {
-        "en": "Recording Quality changed"
+        "en": "Recording Quality changed",
+        "nl": "Opnamekwaliteit is veranderd",
+        "de": "Aufnahmequalität hat sich geändert",
+        "fr": "Qualité d'enregistrement a changé",
+        "da": "Optagekvalitet blev ændret",
+        "es": "Calidad de grabación cambió",
+        "it": "Qualità di registrazione è cambiato",
+        "no": "Opptakskvalitet endret seg",
+        "sv": "Inspelningskvalitet ändrades",
+        "pl": "Jakość nagrywania zmieniło się",
+        "ru": "Качество записи изменилось",
+        "ko": "녹화 화질 변경됨"
       },
       "titleFormatted": {
-        "en": "Recording Quality became [[value]]"
+        "en": "Recording Quality became [[value]]",
+        "nl": "Opnamekwaliteit werd [[value]]",
+        "de": "Aufnahmequalität wurde [[value]]",
+        "fr": "Qualité d'enregistrement est devenu [[value]]",
+        "da": "Optagekvalitet blev [[value]]",
+        "es": "Calidad de grabación pasó a [[value]]",
+        "it": "Qualità di registrazione è diventato [[value]]",
+        "no": "Opptakskvalitet ble [[value]]",
+        "sv": "Inspelningskvalitet blev [[value]]",
+        "pl": "Jakość nagrywania zmieniło się na [[value]]",
+        "ru": "Качество записи стало [[value]]",
+        "ko": "녹화 화질이(가) [[value]](으)로 변경됨"
       },
       "args": [
         {
           "name": "value",
           "type": "dropdown",
           "title": {
-            "en": "Recording Quality"
+            "en": "Recording Quality",
+            "nl": "Opnamekwaliteit",
+            "de": "Aufnahmequalität",
+            "fr": "Qualité d'enregistrement",
+            "da": "Optagekvalitet",
+            "es": "Calidad de grabación",
+            "it": "Qualità di registrazione",
+            "no": "Opptakskvalitet",
+            "sv": "Inspelningskvalitet",
+            "pl": "Jakość nagrywania",
+            "ru": "Качество записи",
+            "ko": "녹화 화질"
           },
           "values": [
             {
               "id": "1",
               "label": {
-                "en": "HD (720P)"
+                "en": "HD (720P)",
+                "nl": "HD (720P)",
+                "de": "HD (720P)",
+                "fr": "HD (720P)",
+                "da": "HD (720P)",
+                "es": "HD (720P)",
+                "it": "HD (720P)",
+                "no": "HD (720P)",
+                "sv": "HD (720P)",
+                "pl": "HD (720P)",
+                "ru": "HD (720P)",
+                "ko": "HD (720P)"
               }
             },
             {
               "id": "2",
               "label": {
-                "en": "Full HD (1080P)"
+                "en": "Full HD (1080P)",
+                "nl": "Full HD (1080P)",
+                "de": "Full HD (1080P)",
+                "fr": "Full HD (1080P)",
+                "da": "Full HD (1080P)",
+                "es": "Full HD (1080P)",
+                "it": "Full HD (1080P)",
+                "no": "Full HD (1080P)",
+                "sv": "Full HD (1080P)",
+                "pl": "Full HD (1080P)",
+                "ru": "Full HD (1080P)",
+                "ko": "Full HD (1080P)"
               }
             },
             {
               "id": "3",
               "label": {
-                "en": "Max"
+                "en": "Max",
+                "nl": "Max",
+                "de": "Max",
+                "fr": "Max",
+                "da": "Maks",
+                "es": "Máx",
+                "it": "Max",
+                "no": "Maks",
+                "sv": "Max",
+                "pl": "Maks.",
+                "ru": "Макс.",
+                "ko": "최대"
               }
             }
           ]
@@ -233,29 +651,84 @@
     {
       "id": "eufy_camera_camera_sounddetectiontype_became",
       "title": {
-        "en": "Sound Detection Type changed"
+        "en": "Sound Detection Type changed",
+        "nl": "Type geluidsdetectie is veranderd",
+        "de": "Art der Geräuscherkennung hat sich geändert",
+        "fr": "Type de détection sonore a changé",
+        "da": "Type af lydregistrering blev ændret",
+        "es": "Tipo de detección de sonido cambió",
+        "it": "Tipo di rilevamento dei suoni è cambiato",
+        "no": "Type lyddeteksjon endret seg",
+        "sv": "Typ av ljuddetektering ändrades",
+        "pl": "Typ wykrywania dźwięku zmieniło się",
+        "ru": "Тип обнаружения звука изменилось",
+        "ko": "소리 감지 유형 변경됨"
       },
       "titleFormatted": {
-        "en": "Sound Detection Type became [[value]]"
+        "en": "Sound Detection Type became [[value]]",
+        "nl": "Type geluidsdetectie werd [[value]]",
+        "de": "Art der Geräuscherkennung wurde [[value]]",
+        "fr": "Type de détection sonore est devenu [[value]]",
+        "da": "Type af lydregistrering blev [[value]]",
+        "es": "Tipo de detección de sonido pasó a [[value]]",
+        "it": "Tipo di rilevamento dei suoni è diventato [[value]]",
+        "no": "Type lyddeteksjon ble [[value]]",
+        "sv": "Typ av ljuddetektering blev [[value]]",
+        "pl": "Typ wykrywania dźwięku zmieniło się na [[value]]",
+        "ru": "Тип обнаружения звука стало [[value]]",
+        "ko": "소리 감지 유형이(가) [[value]](으)로 변경됨"
       },
       "args": [
         {
           "name": "value",
           "type": "dropdown",
           "title": {
-            "en": "Sound Detection Type"
+            "en": "Sound Detection Type",
+            "nl": "Type geluidsdetectie",
+            "de": "Art der Geräuscherkennung",
+            "fr": "Type de détection sonore",
+            "da": "Type af lydregistrering",
+            "es": "Tipo de detección de sonido",
+            "it": "Tipo di rilevamento dei suoni",
+            "no": "Type lyddeteksjon",
+            "sv": "Typ av ljuddetektering",
+            "pl": "Typ wykrywania dźwięku",
+            "ru": "Тип обнаружения звука",
+            "ko": "소리 감지 유형"
           },
           "values": [
             {
               "id": "1",
               "label": {
-                "en": "Crying"
+                "en": "Crying",
+                "nl": "Huilen",
+                "de": "Weinen",
+                "fr": "Pleurs",
+                "da": "Gråd",
+                "es": "Llanto",
+                "it": "Pianto",
+                "no": "Gråt",
+                "sv": "Gråt",
+                "pl": "Płacz",
+                "ru": "Плач",
+                "ko": "울음"
               }
             },
             {
               "id": "2",
               "label": {
-                "en": "All Sound"
+                "en": "All Sound",
+                "nl": "Alle geluiden",
+                "de": "Alle Geräusche",
+                "fr": "Tous les sons",
+                "da": "Alle lyde",
+                "es": "Todos los sonidos",
+                "it": "Tutti i suoni",
+                "no": "Alle lyder",
+                "sv": "Alla ljud",
+                "pl": "Wszystkie dźwięki",
+                "ru": "Все звуки",
+                "ko": "모든 소리"
               }
             }
           ]
@@ -265,41 +738,118 @@
     {
       "id": "eufy_camera_camera_streamingquality_became",
       "title": {
-        "en": "Streaming Quality changed"
+        "en": "Streaming Quality changed",
+        "nl": "Streamkwaliteit is veranderd",
+        "de": "Streaming-Qualität hat sich geändert",
+        "fr": "Qualité du streaming a changé",
+        "da": "Streamingkvalitet blev ændret",
+        "es": "Calidad de la transmisión cambió",
+        "it": "Qualità dello streaming è cambiato",
+        "no": "Strømmekvalitet endret seg",
+        "sv": "Strömningskvalitet ändrades",
+        "pl": "Jakość transmisji zmieniło się",
+        "ru": "Качество трансляции изменилось",
+        "ko": "스트리밍 화질 변경됨"
       },
       "titleFormatted": {
-        "en": "Streaming Quality became [[value]]"
+        "en": "Streaming Quality became [[value]]",
+        "nl": "Streamkwaliteit werd [[value]]",
+        "de": "Streaming-Qualität wurde [[value]]",
+        "fr": "Qualité du streaming est devenu [[value]]",
+        "da": "Streamingkvalitet blev [[value]]",
+        "es": "Calidad de la transmisión pasó a [[value]]",
+        "it": "Qualità dello streaming è diventato [[value]]",
+        "no": "Strømmekvalitet ble [[value]]",
+        "sv": "Strömningskvalitet blev [[value]]",
+        "pl": "Jakość transmisji zmieniło się na [[value]]",
+        "ru": "Качество трансляции стало [[value]]",
+        "ko": "스트리밍 화질이(가) [[value]](으)로 변경됨"
       },
       "args": [
         {
           "name": "value",
           "type": "dropdown",
           "title": {
-            "en": "Streaming Quality"
+            "en": "Streaming Quality",
+            "nl": "Streamkwaliteit",
+            "de": "Streaming-Qualität",
+            "fr": "Qualité du streaming",
+            "da": "Streamingkvalitet",
+            "es": "Calidad de la transmisión",
+            "it": "Qualità dello streaming",
+            "no": "Strømmekvalitet",
+            "sv": "Strömningskvalitet",
+            "pl": "Jakość transmisji",
+            "ru": "Качество трансляции",
+            "ko": "스트리밍 화질"
           },
           "values": [
             {
               "id": "0",
               "label": {
-                "en": "Auto"
+                "en": "Auto",
+                "nl": "Automatisch",
+                "de": "Automatisch",
+                "fr": "Automatique",
+                "da": "Automatisk",
+                "es": "Automático",
+                "it": "Automatico",
+                "no": "Automatisk",
+                "sv": "Automatiskt",
+                "pl": "Automatycznie",
+                "ru": "Автоматически",
+                "ko": "자동"
               }
             },
             {
               "id": "1",
               "label": {
-                "en": "HD (720P)"
+                "en": "HD (720P)",
+                "nl": "HD (720P)",
+                "de": "HD (720P)",
+                "fr": "HD (720P)",
+                "da": "HD (720P)",
+                "es": "HD (720P)",
+                "it": "HD (720P)",
+                "no": "HD (720P)",
+                "sv": "HD (720P)",
+                "pl": "HD (720P)",
+                "ru": "HD (720P)",
+                "ko": "HD (720P)"
               }
             },
             {
               "id": "2",
               "label": {
-                "en": "Full HD (1080P)"
+                "en": "Full HD (1080P)",
+                "nl": "Full HD (1080P)",
+                "de": "Full HD (1080P)",
+                "fr": "Full HD (1080P)",
+                "da": "Full HD (1080P)",
+                "es": "Full HD (1080P)",
+                "it": "Full HD (1080P)",
+                "no": "Full HD (1080P)",
+                "sv": "Full HD (1080P)",
+                "pl": "Full HD (1080P)",
+                "ru": "Full HD (1080P)",
+                "ko": "Full HD (1080P)"
               }
             },
             {
               "id": "3",
               "label": {
-                "en": "Max"
+                "en": "Max",
+                "nl": "Max",
+                "de": "Max",
+                "fr": "Max",
+                "da": "Maks",
+                "es": "Máx",
+                "it": "Max",
+                "no": "Maks",
+                "sv": "Max",
+                "pl": "Maks.",
+                "ru": "Макс.",
+                "ko": "최대"
               }
             }
           ]
@@ -309,35 +859,101 @@
     {
       "id": "eufy_camera_camera_watermark_became",
       "title": {
-        "en": "Watermark changed"
+        "en": "Watermark changed",
+        "nl": "Watermerk is veranderd",
+        "de": "Wasserzeichen hat sich geändert",
+        "fr": "Filigrane a changé",
+        "da": "Vandmærke blev ændret",
+        "es": "Marca de agua cambió",
+        "it": "Filigrana è cambiato",
+        "no": "Vannmerke endret seg",
+        "sv": "Vattenstämpel ändrades",
+        "pl": "Znak wodny zmieniło się",
+        "ru": "Водяной знак изменилось",
+        "ko": "워터마크 변경됨"
       },
       "titleFormatted": {
-        "en": "Watermark became [[value]]"
+        "en": "Watermark became [[value]]",
+        "nl": "Watermerk werd [[value]]",
+        "de": "Wasserzeichen wurde [[value]]",
+        "fr": "Filigrane est devenu [[value]]",
+        "da": "Vandmærke blev [[value]]",
+        "es": "Marca de agua pasó a [[value]]",
+        "it": "Filigrana è diventato [[value]]",
+        "no": "Vannmerke ble [[value]]",
+        "sv": "Vattenstämpel blev [[value]]",
+        "pl": "Znak wodny zmieniło się na [[value]]",
+        "ru": "Водяной знак стало [[value]]",
+        "ko": "워터마크이(가) [[value]](으)로 변경됨"
       },
       "args": [
         {
           "name": "value",
           "type": "dropdown",
           "title": {
-            "en": "Watermark"
+            "en": "Watermark",
+            "nl": "Watermerk",
+            "de": "Wasserzeichen",
+            "fr": "Filigrane",
+            "da": "Vandmærke",
+            "es": "Marca de agua",
+            "it": "Filigrana",
+            "no": "Vannmerke",
+            "sv": "Vattenstämpel",
+            "pl": "Znak wodny",
+            "ru": "Водяной знак",
+            "ko": "워터마크"
           },
           "values": [
             {
               "id": "0",
               "label": {
-                "en": "Off"
+                "en": "Off",
+                "nl": "Uit",
+                "de": "Aus",
+                "fr": "Désactivé",
+                "da": "Fra",
+                "es": "Apagado",
+                "it": "Spento",
+                "no": "Av",
+                "sv": "Av",
+                "pl": "Wyłączone",
+                "ru": "Выключено",
+                "ko": "꺼짐"
               }
             },
             {
               "id": "1",
               "label": {
-                "en": "Timestamp"
+                "en": "Timestamp",
+                "nl": "Tijdstempel",
+                "de": "Zeitstempel",
+                "fr": "Horodatage",
+                "da": "Tidsstempel",
+                "es": "Marca de tiempo",
+                "it": "Marca temporale",
+                "no": "Tidsstempel",
+                "sv": "Tidsstämpel",
+                "pl": "Znacznik czasu",
+                "ru": "Отметка времени",
+                "ko": "타임스탬프"
               }
             },
             {
               "id": "2",
               "label": {
-                "en": "Timestamp + Logo"
+                "en": "Timestamp + Logo",
+                "nl": "Tijdstempel + logo",
+                "de": "Zeitstempel + Logo",
+                "fr": "Horodatage + logo",
+                "da": "Tidsstempel + logo",
+                "es": "Marca de tiempo + logotipo",
+                "it": "Marca temporale + logo",
+                "no": "Tidsstempel + logo",
+                "sv": "Tidsstämpel + logotyp",
+                "pl": "Znacznik czasu + logo",
+                "ru": "Отметка времени + логотип",
+                "ko": "타임스탬프 + 로고"
               }
             }
           ]
@@ -347,29 +963,84 @@
     {
       "id": "eufy_camera_rtsp_recordingmode_became",
       "title": {
-        "en": "Recording Mode changed"
+        "en": "Recording Mode changed",
+        "nl": "Opnamemodus is veranderd",
+        "de": "Aufnahmemodus hat sich geändert",
+        "fr": "Mode d'enregistrement a changé",
+        "da": "Optagetilstand blev ændret",
+        "es": "Modo de grabación cambió",
+        "it": "Modalità di registrazione è cambiato",
+        "no": "Opptaksmodus endret seg",
+        "sv": "Inspelningsläge ändrades",
+        "pl": "Tryb nagrywania zmieniło się",
+        "ru": "Режим записи изменилось",
+        "ko": "녹화 모드 변경됨"
       },
       "titleFormatted": {
-        "en": "Recording Mode became [[value]]"
+        "en": "Recording Mode became [[value]]",
+        "nl": "Opnamemodus werd [[value]]",
+        "de": "Aufnahmemodus wurde [[value]]",
+        "fr": "Mode d'enregistrement est devenu [[value]]",
+        "da": "Optagetilstand blev [[value]]",
+        "es": "Modo de grabación pasó a [[value]]",
+        "it": "Modalità di registrazione è diventato [[value]]",
+        "no": "Opptaksmodus ble [[value]]",
+        "sv": "Inspelningsläge blev [[value]]",
+        "pl": "Tryb nagrywania zmieniło się na [[value]]",
+        "ru": "Режим записи стало [[value]]",
+        "ko": "녹화 모드이(가) [[value]](으)로 변경됨"
       },
       "args": [
         {
           "name": "value",
           "type": "dropdown",
           "title": {
-            "en": "Recording Mode"
+            "en": "Recording Mode",
+            "nl": "Opnamemodus",
+            "de": "Aufnahmemodus",
+            "fr": "Mode d'enregistrement",
+            "da": "Optagetilstand",
+            "es": "Modo de grabación",
+            "it": "Modalità di registrazione",
+            "no": "Opptaksmodus",
+            "sv": "Inspelningsläge",
+            "pl": "Tryb nagrywania",
+            "ru": "Режим записи",
+            "ko": "녹화 모드"
           },
           "values": [
             {
               "id": "0",
               "label": {
-                "en": "Events"
+                "en": "Events",
+                "nl": "Gebeurtenissen",
+                "de": "Ereignisse",
+                "fr": "Événements",
+                "da": "Hændelser",
+                "es": "Eventos",
+                "it": "Eventi",
+                "no": "Hendelser",
+                "sv": "Händelser",
+                "pl": "Zdarzenia",
+                "ru": "События",
+                "ko": "이벤트"
               }
             },
             {
               "id": "1",
               "label": {
-                "en": "Continuous"
+                "en": "Continuous",
+                "nl": "Doorlopend",
+                "de": "Durchgehend",
+                "fr": "Continu",
+                "da": "Kontinuerlig",
+                "es": "Continuo",
+                "it": "Continuo",
+                "no": "Kontinuerlig",
+                "sv": "Kontinuerlig",
+                "pl": "Ciągły",
+                "ru": "Непрерывно",
+                "ko": "연속"
               }
             }
           ]
@@ -379,41 +1050,118 @@
     {
       "id": "eufy_camera_siren_alarmduration_became",
       "title": {
-        "en": "Alarm Duration changed"
+        "en": "Alarm Duration changed",
+        "nl": "Alarmduur is veranderd",
+        "de": "Alarmdauer hat sich geändert",
+        "fr": "Durée de l'alarme a changé",
+        "da": "Alarmens varighed blev ændret",
+        "es": "Duración de la alarma cambió",
+        "it": "Durata dell'allarme è cambiato",
+        "no": "Alarmens varighet endret seg",
+        "sv": "Larmets längd ändrades",
+        "pl": "Czas trwania alarmu zmieniło się",
+        "ru": "Длительность тревоги изменилось",
+        "ko": "알람 지속 시간 변경됨"
       },
       "titleFormatted": {
-        "en": "Alarm Duration became [[value]]"
+        "en": "Alarm Duration became [[value]]",
+        "nl": "Alarmduur werd [[value]]",
+        "de": "Alarmdauer wurde [[value]]",
+        "fr": "Durée de l'alarme est devenu [[value]]",
+        "da": "Alarmens varighed blev [[value]]",
+        "es": "Duración de la alarma pasó a [[value]]",
+        "it": "Durata dell'allarme è diventato [[value]]",
+        "no": "Alarmens varighet ble [[value]]",
+        "sv": "Larmets längd blev [[value]]",
+        "pl": "Czas trwania alarmu zmieniło się na [[value]]",
+        "ru": "Длительность тревоги стало [[value]]",
+        "ko": "알람 지속 시간이(가) [[value]](으)로 변경됨"
       },
       "args": [
         {
           "name": "value",
           "type": "dropdown",
           "title": {
-            "en": "Alarm Duration"
+            "en": "Alarm Duration",
+            "nl": "Alarmduur",
+            "de": "Alarmdauer",
+            "fr": "Durée de l'alarme",
+            "da": "Alarmens varighed",
+            "es": "Duración de la alarma",
+            "it": "Durata dell'allarme",
+            "no": "Alarmens varighet",
+            "sv": "Larmets längd",
+            "pl": "Czas trwania alarmu",
+            "ru": "Длительность тревоги",
+            "ko": "알람 지속 시간"
           },
           "values": [
             {
               "id": "60",
               "label": {
-                "en": "Min1"
+                "en": "Min1",
+                "nl": "1 min",
+                "de": "1 Min",
+                "fr": "1 min",
+                "da": "1 min",
+                "es": "1 min",
+                "it": "1 min",
+                "no": "1 min",
+                "sv": "1 min",
+                "pl": "1 min",
+                "ru": "1 мин",
+                "ko": "1분"
               }
             },
             {
               "id": "300",
               "label": {
-                "en": "Min5"
+                "en": "Min5",
+                "nl": "5 min",
+                "de": "5 Min",
+                "fr": "5 min",
+                "da": "5 min",
+                "es": "5 min",
+                "it": "5 min",
+                "no": "5 min",
+                "sv": "5 min",
+                "pl": "5 min",
+                "ru": "5 мин",
+                "ko": "5분"
               }
             },
             {
               "id": "600",
               "label": {
-                "en": "Min10"
+                "en": "Min10",
+                "nl": "10 min",
+                "de": "10 Min",
+                "fr": "10 min",
+                "da": "10 min",
+                "es": "10 min",
+                "it": "10 min",
+                "no": "10 min",
+                "sv": "10 min",
+                "pl": "10 min",
+                "ru": "10 мин",
+                "ko": "10분"
               }
             },
             {
               "id": "900",
               "label": {
-                "en": "Min15"
+                "en": "Min15",
+                "nl": "15 min",
+                "de": "15 Min",
+                "fr": "15 min",
+                "da": "15 min",
+                "es": "15 min",
+                "it": "15 min",
+                "no": "15 min",
+                "sv": "15 min",
+                "pl": "15 min",
+                "ru": "15 мин",
+                "ko": "15분"
               }
             }
           ]
@@ -423,29 +1171,84 @@
     {
       "id": "eufy_camera_siren_hubalarmtone_became",
       "title": {
-        "en": "Hub Alarm Tone changed"
+        "en": "Hub Alarm Tone changed",
+        "nl": "Alarmtoon hub is veranderd",
+        "de": "Alarmton des Hubs hat sich geändert",
+        "fr": "Son d'alarme du hub a changé",
+        "da": "Hubbens alarmtone blev ændret",
+        "es": "Tono de alarma del hub cambió",
+        "it": "Tono di allarme dell'hub è cambiato",
+        "no": "Hubbens alarmtone endret seg",
+        "sv": "Hubbens larmton ändrades",
+        "pl": "Dźwięk alarmu huba zmieniło się",
+        "ru": "Звук тревоги хаба изменилось",
+        "ko": "허브 알람음 변경됨"
       },
       "titleFormatted": {
-        "en": "Hub Alarm Tone became [[value]]"
+        "en": "Hub Alarm Tone became [[value]]",
+        "nl": "Alarmtoon hub werd [[value]]",
+        "de": "Alarmton des Hubs wurde [[value]]",
+        "fr": "Son d'alarme du hub est devenu [[value]]",
+        "da": "Hubbens alarmtone blev [[value]]",
+        "es": "Tono de alarma del hub pasó a [[value]]",
+        "it": "Tono di allarme dell'hub è diventato [[value]]",
+        "no": "Hubbens alarmtone ble [[value]]",
+        "sv": "Hubbens larmton blev [[value]]",
+        "pl": "Dźwięk alarmu huba zmieniło się na [[value]]",
+        "ru": "Звук тревоги хаба стало [[value]]",
+        "ko": "허브 알람음이(가) [[value]](으)로 변경됨"
       },
       "args": [
         {
           "name": "value",
           "type": "dropdown",
           "title": {
-            "en": "Hub Alarm Tone"
+            "en": "Hub Alarm Tone",
+            "nl": "Alarmtoon hub",
+            "de": "Alarmton des Hubs",
+            "fr": "Son d'alarme du hub",
+            "da": "Hubbens alarmtone",
+            "es": "Tono de alarma del hub",
+            "it": "Tono di allarme dell'hub",
+            "no": "Hubbens alarmtone",
+            "sv": "Hubbens larmton",
+            "pl": "Dźwięk alarmu huba",
+            "ru": "Звук тревоги хаба",
+            "ko": "허브 알람음"
           },
           "values": [
             {
               "id": "1",
               "label": {
-                "en": "Tone1"
+                "en": "Tone1",
+                "nl": "Toon 1",
+                "de": "Ton 1",
+                "fr": "Tonalité 1",
+                "da": "Tone 1",
+                "es": "Tono 1",
+                "it": "Tono 1",
+                "no": "Tone 1",
+                "sv": "Ton 1",
+                "pl": "Ton 1",
+                "ru": "Сигнал 1",
+                "ko": "음색 1"
               }
             },
             {
               "id": "2",
               "label": {
-                "en": "Tone2"
+                "en": "Tone2",
+                "nl": "Toon 2",
+                "de": "Ton 2",
+                "fr": "Tonalité 2",
+                "da": "Tone 2",
+                "es": "Tono 2",
+                "it": "Tono 2",
+                "no": "Tone 2",
+                "sv": "Ton 2",
+                "pl": "Ton 2",
+                "ru": "Сигнал 2",
+                "ko": "음색 2"
               }
             }
           ]
@@ -455,35 +1258,101 @@
     {
       "id": "eufy_camera_siren_sirenvolume_became",
       "title": {
-        "en": "Siren Volume changed"
+        "en": "Siren Volume changed",
+        "nl": "Sirenevolume is veranderd",
+        "de": "Sirenenlautstärke hat sich geändert",
+        "fr": "Volume de la sirène a changé",
+        "da": "Sirenelydstyrke blev ændret",
+        "es": "Volumen de la sirena cambió",
+        "it": "Volume della sirena è cambiato",
+        "no": "Sirenevolum endret seg",
+        "sv": "Sirenvolym ändrades",
+        "pl": "Głośność syreny zmieniło się",
+        "ru": "Громкость сирены изменилось",
+        "ko": "사이렌 음량 변경됨"
       },
       "titleFormatted": {
-        "en": "Siren Volume became [[value]]"
+        "en": "Siren Volume became [[value]]",
+        "nl": "Sirenevolume werd [[value]]",
+        "de": "Sirenenlautstärke wurde [[value]]",
+        "fr": "Volume de la sirène est devenu [[value]]",
+        "da": "Sirenelydstyrke blev [[value]]",
+        "es": "Volumen de la sirena pasó a [[value]]",
+        "it": "Volume della sirena è diventato [[value]]",
+        "no": "Sirenevolum ble [[value]]",
+        "sv": "Sirenvolym blev [[value]]",
+        "pl": "Głośność syreny zmieniło się na [[value]]",
+        "ru": "Громкость сирены стало [[value]]",
+        "ko": "사이렌 음량이(가) [[value]](으)로 변경됨"
       },
       "args": [
         {
           "name": "value",
           "type": "dropdown",
           "title": {
-            "en": "Siren Volume"
+            "en": "Siren Volume",
+            "nl": "Sirenevolume",
+            "de": "Sirenenlautstärke",
+            "fr": "Volume de la sirène",
+            "da": "Sirenelydstyrke",
+            "es": "Volumen de la sirena",
+            "it": "Volume della sirena",
+            "no": "Sirenevolum",
+            "sv": "Sirenvolym",
+            "pl": "Głośność syreny",
+            "ru": "Громкость сирены",
+            "ko": "사이렌 음량"
           },
           "values": [
             {
               "id": "1",
               "label": {
-                "en": "Low"
+                "en": "Low",
+                "nl": "Laag",
+                "de": "Niedrig",
+                "fr": "Faible",
+                "da": "Lav",
+                "es": "Baja",
+                "it": "Bassa",
+                "no": "Lav",
+                "sv": "Låg",
+                "pl": "Niska",
+                "ru": "Низкая",
+                "ko": "낮음"
               }
             },
             {
               "id": "2",
               "label": {
-                "en": "Mid"
+                "en": "Mid",
+                "nl": "Midden",
+                "de": "Mittel",
+                "fr": "Moyen",
+                "da": "Middel",
+                "es": "Media",
+                "it": "Media",
+                "no": "Middels",
+                "sv": "Medel",
+                "pl": "Średnia",
+                "ru": "Средняя",
+                "ko": "중간"
               }
             },
             {
               "id": "3",
               "label": {
-                "en": "High"
+                "en": "High",
+                "nl": "Hoog",
+                "de": "Hoch",
+                "fr": "Élevé",
+                "da": "Høj",
+                "es": "Alta",
+                "it": "Alta",
+                "no": "Høy",
+                "sv": "Hög",
+                "pl": "Wysoka",
+                "ru": "Высокая",
+                "ko": "높음"
               }
             }
           ]
@@ -495,29 +1364,84 @@
     {
       "id": "eufy_camera_audio_audiorecording_is",
       "title": {
-        "en": "Audio Recording is !{{on|off}}"
+        "en": "Audio Recording is !{{on|off}}",
+        "nl": "Geluidsopname is !{{aan|uit}}",
+        "de": "Tonaufnahme ist !{{ein|aus}}",
+        "fr": "Enregistrement audio est !{{activé|désactivé}}",
+        "da": "Lydoptagelse er !{{tændt|slukket}}",
+        "es": "Grabación de audio está !{{encendido|apagado}}",
+        "it": "Registrazione audio è !{{acceso|spento}}",
+        "no": "Lydopptak er !{{på|av}}",
+        "sv": "Ljudinspelning är !{{på|av}}",
+        "pl": "Nagrywanie dźwięku jest !{{włączone|wyłączone}}",
+        "ru": "Запись звука !{{включено|выключено}}",
+        "ko": "오디오 녹음이(가) !{{켜짐|꺼짐}}"
       }
     },
     {
       "id": "eufy_camera_audio_speaker_is",
       "title": {
-        "en": "Speaker is !{{on|off}}"
+        "en": "Speaker is !{{on|off}}",
+        "nl": "Luidspreker is !{{aan|uit}}",
+        "de": "Lautsprecher ist !{{ein|aus}}",
+        "fr": "Haut-parleur est !{{activé|désactivé}}",
+        "da": "Højttaler er !{{tændt|slukket}}",
+        "es": "Altavoz está !{{encendido|apagado}}",
+        "it": "Altoparlante è !{{acceso|spento}}",
+        "no": "Høyttaler er !{{på|av}}",
+        "sv": "Högtalare är !{{på|av}}",
+        "pl": "Głośnik jest !{{włączone|wyłączone}}",
+        "ru": "Динамик !{{включено|выключено}}",
+        "ko": "스피커이(가) !{{켜짐|꺼짐}}"
       }
     },
     {
       "id": "eufy_camera_battery_batteryhealth_equals",
       "title": {
-        "en": "Battery Health is !{{above|below}}"
+        "en": "Battery Health is !{{above|below}}",
+        "nl": "Accuconditie is !{{hoger dan|lager dan}}",
+        "de": "Akkuzustand ist !{{über|unter}}",
+        "fr": "État de la batterie est !{{supérieur à|inférieur à}}",
+        "da": "Batteriets tilstand er !{{over|under}}",
+        "es": "Estado de la batería está !{{por encima de|por debajo de}}",
+        "it": "Stato della batteria è !{{sopra|sotto}}",
+        "no": "Batterihelse er !{{over|under}}",
+        "sv": "Batterihälsa är !{{över|under}}",
+        "pl": "Kondycja akumulatora jest !{{powyżej|poniżej}}",
+        "ru": "Состояние аккумулятора !{{выше|ниже}}",
+        "ko": "배터리 상태이(가) !{{초과|미만}}"
       },
       "titleFormatted": {
-        "en": "Battery Health is !{{above|below}} [[value]]"
+        "en": "Battery Health is !{{above|below}} [[value]]",
+        "nl": "Accuconditie is !{{hoger dan|lager dan}} [[value]]",
+        "de": "Akkuzustand ist !{{über|unter}} [[value]]",
+        "fr": "État de la batterie est !{{supérieur à|inférieur à}} [[value]]",
+        "da": "Batteriets tilstand er !{{over|under}} [[value]]",
+        "es": "Estado de la batería está !{{por encima de|por debajo de}} [[value]]",
+        "it": "Stato della batteria è !{{sopra|sotto}} [[value]]",
+        "no": "Batterihelse er !{{over|under}} [[value]]",
+        "sv": "Batterihälsa är !{{över|under}} [[value]]",
+        "pl": "Kondycja akumulatora jest !{{powyżej|poniżej}} [[value]]",
+        "ru": "Состояние аккумулятора !{{выше|ниже}} [[value]]",
+        "ko": "배터리 상태이(가) [[value]] !{{초과|미만}}"
       },
       "args": [
         {
           "name": "value",
           "type": "number",
           "title": {
-            "en": "Battery Health"
+            "en": "Battery Health",
+            "nl": "Accuconditie",
+            "de": "Akkuzustand",
+            "fr": "État de la batterie",
+            "da": "Batteriets tilstand",
+            "es": "Estado de la batería",
+            "it": "Stato della batteria",
+            "no": "Batterihelse",
+            "sv": "Batterihälsa",
+            "pl": "Kondycja akumulatora",
+            "ru": "Состояние аккумулятора",
+            "ko": "배터리 상태"
           },
           "min": 0,
           "max": 100,
@@ -528,29 +1452,84 @@
     {
       "id": "eufy_camera_battery_powersource_equals",
       "title": {
-        "en": "Power Source !{{is|is not}}"
+        "en": "Power Source !{{is|is not}}",
+        "nl": "Voedingsbron !{{is|is niet}}",
+        "de": "Stromquelle !{{ist|ist nicht}}",
+        "fr": "Source d'alimentation !{{est|n’est pas}}",
+        "da": "Strømkilde !{{er|er ikke}}",
+        "es": "Fuente de alimentación !{{es|no es}}",
+        "it": "Fonte di alimentazione !{{è|non è}}",
+        "no": "Strømkilde !{{er|er ikke}}",
+        "sv": "Strömkälla !{{är|är inte}}",
+        "pl": "Źródło zasilania !{{jest|nie jest}}",
+        "ru": "Источник питания !{{равно|не равно}}",
+        "ko": "전원 공급원이(가) !{{임|아님}}"
       },
       "titleFormatted": {
-        "en": "Power Source !{{is|is not}} [[value]]"
+        "en": "Power Source !{{is|is not}} [[value]]",
+        "nl": "Voedingsbron !{{is|is niet}} [[value]]",
+        "de": "Stromquelle !{{ist|ist nicht}} [[value]]",
+        "fr": "Source d'alimentation !{{est|n’est pas}} [[value]]",
+        "da": "Strømkilde !{{er|er ikke}} [[value]]",
+        "es": "Fuente de alimentación !{{es|no es}} [[value]]",
+        "it": "Fonte di alimentazione !{{è|non è}} [[value]]",
+        "no": "Strømkilde !{{er|er ikke}} [[value]]",
+        "sv": "Strömkälla !{{är|är inte}} [[value]]",
+        "pl": "Źródło zasilania !{{jest|nie jest}} [[value]]",
+        "ru": "Источник питания !{{равно|не равно}} [[value]]",
+        "ko": "전원 공급원이(가) [[value]] !{{임|아님}}"
       },
       "args": [
         {
           "name": "value",
           "type": "dropdown",
           "title": {
-            "en": "Power Source"
+            "en": "Power Source",
+            "nl": "Voedingsbron",
+            "de": "Stromquelle",
+            "fr": "Source d'alimentation",
+            "da": "Strømkilde",
+            "es": "Fuente de alimentación",
+            "it": "Fonte di alimentazione",
+            "no": "Strømkilde",
+            "sv": "Strömkälla",
+            "pl": "Źródło zasilania",
+            "ru": "Источник питания",
+            "ko": "전원 공급원"
           },
           "values": [
             {
               "id": "0",
               "label": {
-                "en": "Battery"
+                "en": "Battery",
+                "nl": "Accu",
+                "de": "Akku",
+                "fr": "Batterie",
+                "da": "Batteri",
+                "es": "Batería",
+                "it": "Batteria",
+                "no": "Batteri",
+                "sv": "Batteri",
+                "pl": "Akumulator",
+                "ru": "Аккумулятор",
+                "ko": "배터리"
               }
             },
             {
               "id": "1",
               "label": {
-                "en": "External Solar Panel"
+                "en": "External Solar Panel",
+                "nl": "Extern zonnepaneel",
+                "de": "Externes Solarpanel",
+                "fr": "Panneau solaire externe",
+                "da": "Eksternt solpanel",
+                "es": "Panel solar externo",
+                "it": "Pannello solare esterno",
+                "no": "Eksternt solcellepanel",
+                "sv": "Extern solpanel",
+                "pl": "Zewnętrzny panel słoneczny",
+                "ru": "Внешняя солнечная панель",
+                "ko": "외부 태양광 패널"
               }
             }
           ]
@@ -560,29 +1539,84 @@
     {
       "id": "eufy_camera_battery_recordautostop_is",
       "title": {
-        "en": "Record Auto Stop is !{{on|off}}"
+        "en": "Record Auto Stop is !{{on|off}}",
+        "nl": "Opname automatisch stoppen is !{{aan|uit}}",
+        "de": "Aufnahme automatisch stoppen ist !{{ein|aus}}",
+        "fr": "Arrêt automatique de l'enregistrement est !{{activé|désactivé}}",
+        "da": "Automatisk stop af optagelse er !{{tændt|slukket}}",
+        "es": "Parada automática de la grabación está !{{encendido|apagado}}",
+        "it": "Arresto automatico della registrazione è !{{acceso|spento}}",
+        "no": "Automatisk stopp av opptak er !{{på|av}}",
+        "sv": "Automatiskt stopp av inspelning är !{{på|av}}",
+        "pl": "Automatyczne zatrzymanie nagrywania jest !{{włączone|wyłączone}}",
+        "ru": "Автоостановка записи !{{включено|выключено}}",
+        "ko": "녹화 자동 중지이(가) !{{켜짐|꺼짐}}"
       }
     },
     {
       "id": "eufy_camera_battery_solarconnected24h_is",
       "title": {
-        "en": "Solar Connected24h is !{{on|off}}"
+        "en": "Solar Connected24h is !{{on|off}}",
+        "nl": "Zonnepaneel actief (24 u) is !{{aan|uit}}",
+        "de": "Solarpanel aktiv (24 h) ist !{{ein|aus}}",
+        "fr": "Panneau solaire actif (24 h) est !{{activé|désactivé}}",
+        "da": "Solpanel aktivt (24 t) er !{{tændt|slukket}}",
+        "es": "Panel solar activo (24 h) está !{{encendido|apagado}}",
+        "it": "Pannello solare attivo (24 h) è !{{acceso|spento}}",
+        "no": "Solcellepanel aktivt (24 t) er !{{på|av}}",
+        "sv": "Solpanel aktiv (24 h) är !{{på|av}}",
+        "pl": "Panel słoneczny aktywny (24 h) jest !{{włączone|wyłączone}}",
+        "ru": "Солнечная панель активна (24 ч) !{{включено|выключено}}",
+        "ko": "태양광 패널 작동 (24시간)이(가) !{{켜짐|꺼짐}}"
       }
     },
     {
       "id": "eufy_camera_battery_solarintensity_equals",
       "title": {
-        "en": "Solar Intensity is !{{above|below}}"
+        "en": "Solar Intensity is !{{above|below}}",
+        "nl": "Zonne-intensiteit is !{{hoger dan|lager dan}}",
+        "de": "Sonnenintensität ist !{{über|unter}}",
+        "fr": "Intensité solaire est !{{supérieur à|inférieur à}}",
+        "da": "Solintensitet er !{{over|under}}",
+        "es": "Intensidad solar está !{{por encima de|por debajo de}}",
+        "it": "Intensità solare è !{{sopra|sotto}}",
+        "no": "Solintensitet er !{{over|under}}",
+        "sv": "Solintensitet är !{{över|under}}",
+        "pl": "Natężenie światła słonecznego jest !{{powyżej|poniżej}}",
+        "ru": "Интенсивность солнца !{{выше|ниже}}",
+        "ko": "일사 강도이(가) !{{초과|미만}}"
       },
       "titleFormatted": {
-        "en": "Solar Intensity is !{{above|below}} [[value]]"
+        "en": "Solar Intensity is !{{above|below}} [[value]]",
+        "nl": "Zonne-intensiteit is !{{hoger dan|lager dan}} [[value]]",
+        "de": "Sonnenintensität ist !{{über|unter}} [[value]]",
+        "fr": "Intensité solaire est !{{supérieur à|inférieur à}} [[value]]",
+        "da": "Solintensitet er !{{over|under}} [[value]]",
+        "es": "Intensidad solar está !{{por encima de|por debajo de}} [[value]]",
+        "it": "Intensità solare è !{{sopra|sotto}} [[value]]",
+        "no": "Solintensitet er !{{over|under}} [[value]]",
+        "sv": "Solintensitet är !{{över|under}} [[value]]",
+        "pl": "Natężenie światła słonecznego jest !{{powyżej|poniżej}} [[value]]",
+        "ru": "Интенсивность солнца !{{выше|ниже}} [[value]]",
+        "ko": "일사 강도이(가) [[value]] !{{초과|미만}}"
       },
       "args": [
         {
           "name": "value",
           "type": "number",
           "title": {
-            "en": "Solar Intensity"
+            "en": "Solar Intensity",
+            "nl": "Zonne-intensiteit",
+            "de": "Sonnenintensität",
+            "fr": "Intensité solaire",
+            "da": "Solintensitet",
+            "es": "Intensidad solar",
+            "it": "Intensità solare",
+            "no": "Solintensitet",
+            "sv": "Solintensitet",
+            "pl": "Natężenie światła słonecznego",
+            "ru": "Интенсивность солнца",
+            "ko": "일사 강도"
           }
         }
       ]
@@ -590,41 +1624,118 @@
     {
       "id": "eufy_camera_camera_antitheftdetection_is",
       "title": {
-        "en": "Anti Theft Detection is !{{on|off}}"
+        "en": "Anti Theft Detection is !{{on|off}}",
+        "nl": "Antidiefstaldetectie is !{{aan|uit}}",
+        "de": "Diebstahlerkennung ist !{{ein|aus}}",
+        "fr": "Détection antivol est !{{activé|désactivé}}",
+        "da": "Tyveriregistrering er !{{tændt|slukket}}",
+        "es": "Detección antirrobo está !{{encendido|apagado}}",
+        "it": "Rilevamento antifurto è !{{acceso|spento}}",
+        "no": "Tyverideteksjon er !{{på|av}}",
+        "sv": "Stöldskyddsdetektering är !{{på|av}}",
+        "pl": "Wykrywanie kradzieży jest !{{włączone|wyłączone}}",
+        "ru": "Защита от кражи !{{включено|выключено}}",
+        "ko": "도난 감지이(가) !{{켜짐|꺼짐}}"
       }
     },
     {
       "id": "eufy_camera_camera_nightvision_equals",
       "title": {
-        "en": "Night Vision !{{is|is not}}"
+        "en": "Night Vision !{{is|is not}}",
+        "nl": "Nachtzicht !{{is|is niet}}",
+        "de": "Nachtsicht !{{ist|ist nicht}}",
+        "fr": "Vision nocturne !{{est|n’est pas}}",
+        "da": "Nattesyn !{{er|er ikke}}",
+        "es": "Visión nocturna !{{es|no es}}",
+        "it": "Visione notturna !{{è|non è}}",
+        "no": "Nattsyn !{{er|er ikke}}",
+        "sv": "Mörkerseende !{{är|är inte}}",
+        "pl": "Tryb nocny !{{jest|nie jest}}",
+        "ru": "Ночной режим !{{равно|не равно}}",
+        "ko": "야간 투시이(가) !{{임|아님}}"
       },
       "titleFormatted": {
-        "en": "Night Vision !{{is|is not}} [[value]]"
+        "en": "Night Vision !{{is|is not}} [[value]]",
+        "nl": "Nachtzicht !{{is|is niet}} [[value]]",
+        "de": "Nachtsicht !{{ist|ist nicht}} [[value]]",
+        "fr": "Vision nocturne !{{est|n’est pas}} [[value]]",
+        "da": "Nattesyn !{{er|er ikke}} [[value]]",
+        "es": "Visión nocturna !{{es|no es}} [[value]]",
+        "it": "Visione notturna !{{è|non è}} [[value]]",
+        "no": "Nattsyn !{{er|er ikke}} [[value]]",
+        "sv": "Mörkerseende !{{är|är inte}} [[value]]",
+        "pl": "Tryb nocny !{{jest|nie jest}} [[value]]",
+        "ru": "Ночной режим !{{равно|не равно}} [[value]]",
+        "ko": "야간 투시이(가) [[value]] !{{임|아님}}"
       },
       "args": [
         {
           "name": "value",
           "type": "dropdown",
           "title": {
-            "en": "Night Vision"
+            "en": "Night Vision",
+            "nl": "Nachtzicht",
+            "de": "Nachtsicht",
+            "fr": "Vision nocturne",
+            "da": "Nattesyn",
+            "es": "Visión nocturna",
+            "it": "Visione notturna",
+            "no": "Nattsyn",
+            "sv": "Mörkerseende",
+            "pl": "Tryb nocny",
+            "ru": "Ночной режим",
+            "ko": "야간 투시"
           },
           "values": [
             {
               "id": "0",
               "label": {
-                "en": "Off"
+                "en": "Off",
+                "nl": "Uit",
+                "de": "Aus",
+                "fr": "Désactivé",
+                "da": "Fra",
+                "es": "Apagado",
+                "it": "Spento",
+                "no": "Av",
+                "sv": "Av",
+                "pl": "Wyłączone",
+                "ru": "Выключено",
+                "ko": "꺼짐"
               }
             },
             {
               "id": "1",
               "label": {
-                "en": "Infrared"
+                "en": "Infrared",
+                "nl": "Infrarood",
+                "de": "Infrarot",
+                "fr": "Infrarouge",
+                "da": "Infrarød",
+                "es": "Infrarrojos",
+                "it": "Infrarossi",
+                "no": "Infrarødt",
+                "sv": "Infrarött",
+                "pl": "Podczerwień",
+                "ru": "Инфракрасный",
+                "ko": "적외선"
               }
             },
             {
               "id": "2",
               "label": {
-                "en": "Full Color"
+                "en": "Full Color",
+                "nl": "Volledige kleur",
+                "de": "Vollfarbe",
+                "fr": "Couleur",
+                "da": "Fuld farve",
+                "es": "Color",
+                "it": "A colori",
+                "no": "Fullfarge",
+                "sv": "Fullfärg",
+                "pl": "Pełny kolor",
+                "ru": "Цветной",
+                "ko": "풀컬러"
               }
             }
           ]
@@ -634,35 +1745,101 @@
     {
       "id": "eufy_camera_camera_notificationstyle_equals",
       "title": {
-        "en": "Notification Style !{{is|is not}}"
+        "en": "Notification Style !{{is|is not}}",
+        "nl": "Meldingsstijl !{{is|is niet}}",
+        "de": "Benachrichtigungsstil !{{ist|ist nicht}}",
+        "fr": "Style de notification !{{est|n’est pas}}",
+        "da": "Notifikationsstil !{{er|er ikke}}",
+        "es": "Estilo de notificación !{{es|no es}}",
+        "it": "Stile di notifica !{{è|non è}}",
+        "no": "Varslingsstil !{{er|er ikke}}",
+        "sv": "Aviseringsstil !{{är|är inte}}",
+        "pl": "Styl powiadomień !{{jest|nie jest}}",
+        "ru": "Стиль уведомлений !{{равно|не равно}}",
+        "ko": "알림 스타일이(가) !{{임|아님}}"
       },
       "titleFormatted": {
-        "en": "Notification Style !{{is|is not}} [[value]]"
+        "en": "Notification Style !{{is|is not}} [[value]]",
+        "nl": "Meldingsstijl !{{is|is niet}} [[value]]",
+        "de": "Benachrichtigungsstil !{{ist|ist nicht}} [[value]]",
+        "fr": "Style de notification !{{est|n’est pas}} [[value]]",
+        "da": "Notifikationsstil !{{er|er ikke}} [[value]]",
+        "es": "Estilo de notificación !{{es|no es}} [[value]]",
+        "it": "Stile di notifica !{{è|non è}} [[value]]",
+        "no": "Varslingsstil !{{er|er ikke}} [[value]]",
+        "sv": "Aviseringsstil !{{är|är inte}} [[value]]",
+        "pl": "Styl powiadomień !{{jest|nie jest}} [[value]]",
+        "ru": "Стиль уведомлений !{{равно|не равно}} [[value]]",
+        "ko": "알림 스타일이(가) [[value]] !{{임|아님}}"
       },
       "args": [
         {
           "name": "value",
           "type": "dropdown",
           "title": {
-            "en": "Notification Style"
+            "en": "Notification Style",
+            "nl": "Meldingsstijl",
+            "de": "Benachrichtigungsstil",
+            "fr": "Style de notification",
+            "da": "Notifikationsstil",
+            "es": "Estilo de notificación",
+            "it": "Stile di notifica",
+            "no": "Varslingsstil",
+            "sv": "Aviseringsstil",
+            "pl": "Styl powiadomień",
+            "ru": "Стиль уведомлений",
+            "ko": "알림 스타일"
           },
           "values": [
             {
               "id": "1",
               "label": {
-                "en": "Text Only"
+                "en": "Text Only",
+                "nl": "Alleen tekst",
+                "de": "Nur Text",
+                "fr": "Texte uniquement",
+                "da": "Kun tekst",
+                "es": "Solo texto",
+                "it": "Solo testo",
+                "no": "Bare tekst",
+                "sv": "Endast text",
+                "pl": "Tylko tekst",
+                "ru": "Только текст",
+                "ko": "텍스트만"
               }
             },
             {
               "id": "2",
               "label": {
-                "en": "Included Thumbnail"
+                "en": "Included Thumbnail",
+                "nl": "Met miniatuur",
+                "de": "Mit Vorschaubild",
+                "fr": "Avec vignette",
+                "da": "Med miniaturebillede",
+                "es": "Con miniatura",
+                "it": "Con miniatura",
+                "no": "Med miniatyrbilde",
+                "sv": "Med miniatyrbild",
+                "pl": "Z miniaturą",
+                "ru": "С миниатюрой",
+                "ko": "썸네일 포함"
               }
             },
             {
               "id": "3",
               "label": {
-                "en": "Text First, Then Thumbnail"
+                "en": "Text First, Then Thumbnail",
+                "nl": "Eerst tekst, dan miniatuur",
+                "de": "Erst Text, dann Vorschaubild",
+                "fr": "Texte d'abord, puis vignette",
+                "da": "Først tekst, så miniaturebillede",
+                "es": "Primero texto, después miniatura",
+                "it": "Prima il testo, poi la miniatura",
+                "no": "Tekst først, så miniatyrbilde",
+                "sv": "Text först, sedan miniatyrbild",
+                "pl": "Najpierw tekst, potem miniatura",
+                "ru": "Сначала текст, затем миниатюра",
+                "ko": "텍스트 먼저, 그다음 썸네일"
               }
             }
           ]
@@ -672,35 +1849,101 @@
     {
       "id": "eufy_camera_camera_recordingquality_equals",
       "title": {
-        "en": "Recording Quality !{{is|is not}}"
+        "en": "Recording Quality !{{is|is not}}",
+        "nl": "Opnamekwaliteit !{{is|is niet}}",
+        "de": "Aufnahmequalität !{{ist|ist nicht}}",
+        "fr": "Qualité d'enregistrement !{{est|n’est pas}}",
+        "da": "Optagekvalitet !{{er|er ikke}}",
+        "es": "Calidad de grabación !{{es|no es}}",
+        "it": "Qualità di registrazione !{{è|non è}}",
+        "no": "Opptakskvalitet !{{er|er ikke}}",
+        "sv": "Inspelningskvalitet !{{är|är inte}}",
+        "pl": "Jakość nagrywania !{{jest|nie jest}}",
+        "ru": "Качество записи !{{равно|не равно}}",
+        "ko": "녹화 화질이(가) !{{임|아님}}"
       },
       "titleFormatted": {
-        "en": "Recording Quality !{{is|is not}} [[value]]"
+        "en": "Recording Quality !{{is|is not}} [[value]]",
+        "nl": "Opnamekwaliteit !{{is|is niet}} [[value]]",
+        "de": "Aufnahmequalität !{{ist|ist nicht}} [[value]]",
+        "fr": "Qualité d'enregistrement !{{est|n’est pas}} [[value]]",
+        "da": "Optagekvalitet !{{er|er ikke}} [[value]]",
+        "es": "Calidad de grabación !{{es|no es}} [[value]]",
+        "it": "Qualità di registrazione !{{è|non è}} [[value]]",
+        "no": "Opptakskvalitet !{{er|er ikke}} [[value]]",
+        "sv": "Inspelningskvalitet !{{är|är inte}} [[value]]",
+        "pl": "Jakość nagrywania !{{jest|nie jest}} [[value]]",
+        "ru": "Качество записи !{{равно|не равно}} [[value]]",
+        "ko": "녹화 화질이(가) [[value]] !{{임|아님}}"
       },
       "args": [
         {
           "name": "value",
           "type": "dropdown",
           "title": {
-            "en": "Recording Quality"
+            "en": "Recording Quality",
+            "nl": "Opnamekwaliteit",
+            "de": "Aufnahmequalität",
+            "fr": "Qualité d'enregistrement",
+            "da": "Optagekvalitet",
+            "es": "Calidad de grabación",
+            "it": "Qualità di registrazione",
+            "no": "Opptakskvalitet",
+            "sv": "Inspelningskvalitet",
+            "pl": "Jakość nagrywania",
+            "ru": "Качество записи",
+            "ko": "녹화 화질"
           },
           "values": [
             {
               "id": "1",
               "label": {
-                "en": "HD (720P)"
+                "en": "HD (720P)",
+                "nl": "HD (720P)",
+                "de": "HD (720P)",
+                "fr": "HD (720P)",
+                "da": "HD (720P)",
+                "es": "HD (720P)",
+                "it": "HD (720P)",
+                "no": "HD (720P)",
+                "sv": "HD (720P)",
+                "pl": "HD (720P)",
+                "ru": "HD (720P)",
+                "ko": "HD (720P)"
               }
             },
             {
               "id": "2",
               "label": {
-                "en": "Full HD (1080P)"
+                "en": "Full HD (1080P)",
+                "nl": "Full HD (1080P)",
+                "de": "Full HD (1080P)",
+                "fr": "Full HD (1080P)",
+                "da": "Full HD (1080P)",
+                "es": "Full HD (1080P)",
+                "it": "Full HD (1080P)",
+                "no": "Full HD (1080P)",
+                "sv": "Full HD (1080P)",
+                "pl": "Full HD (1080P)",
+                "ru": "Full HD (1080P)",
+                "ko": "Full HD (1080P)"
               }
             },
             {
               "id": "3",
               "label": {
-                "en": "Max"
+                "en": "Max",
+                "nl": "Max",
+                "de": "Max",
+                "fr": "Max",
+                "da": "Maks",
+                "es": "Máx",
+                "it": "Max",
+                "no": "Maks",
+                "sv": "Max",
+                "pl": "Maks.",
+                "ru": "Макс.",
+                "ko": "최대"
               }
             }
           ]
@@ -710,23 +1953,67 @@
     {
       "id": "eufy_camera_camera_sounddetection_is",
       "title": {
-        "en": "Sound Detection is !{{on|off}}"
+        "en": "Sound Detection is !{{on|off}}",
+        "nl": "Geluidsdetectie is !{{aan|uit}}",
+        "de": "Geräuscherkennung ist !{{ein|aus}}",
+        "fr": "Détection sonore est !{{activé|désactivé}}",
+        "da": "Lydregistrering er !{{tændt|slukket}}",
+        "es": "Detección de sonido está !{{encendido|apagado}}",
+        "it": "Rilevamento dei suoni è !{{acceso|spento}}",
+        "no": "Lyddeteksjon er !{{på|av}}",
+        "sv": "Ljuddetektering är !{{på|av}}",
+        "pl": "Wykrywanie dźwięku jest !{{włączone|wyłączone}}",
+        "ru": "Обнаружение звука !{{включено|выключено}}",
+        "ko": "소리 감지이(가) !{{켜짐|꺼짐}}"
       }
     },
     {
       "id": "eufy_camera_camera_sounddetectionsensitivity_equals",
       "title": {
-        "en": "Sound Detection Sensitivity is !{{above|below}}"
+        "en": "Sound Detection Sensitivity is !{{above|below}}",
+        "nl": "Gevoeligheid geluidsdetectie is !{{hoger dan|lager dan}}",
+        "de": "Empfindlichkeit der Geräuscherkennung ist !{{über|unter}}",
+        "fr": "Sensibilité de la détection sonore est !{{supérieur à|inférieur à}}",
+        "da": "Følsomhed for lydregistrering er !{{over|under}}",
+        "es": "Sensibilidad de la detección de sonido está !{{por encima de|por debajo de}}",
+        "it": "Sensibilità del rilevamento dei suoni è !{{sopra|sotto}}",
+        "no": "Følsomhet for lyddeteksjon er !{{over|under}}",
+        "sv": "Känslighet för ljuddetektering är !{{över|under}}",
+        "pl": "Czułość wykrywania dźwięku jest !{{powyżej|poniżej}}",
+        "ru": "Чувствительность обнаружения звука !{{выше|ниже}}",
+        "ko": "소리 감지 민감도이(가) !{{초과|미만}}"
       },
       "titleFormatted": {
-        "en": "Sound Detection Sensitivity is !{{above|below}} [[value]]"
+        "en": "Sound Detection Sensitivity is !{{above|below}} [[value]]",
+        "nl": "Gevoeligheid geluidsdetectie is !{{hoger dan|lager dan}} [[value]]",
+        "de": "Empfindlichkeit der Geräuscherkennung ist !{{über|unter}} [[value]]",
+        "fr": "Sensibilité de la détection sonore est !{{supérieur à|inférieur à}} [[value]]",
+        "da": "Følsomhed for lydregistrering er !{{over|under}} [[value]]",
+        "es": "Sensibilidad de la detección de sonido está !{{por encima de|por debajo de}} [[value]]",
+        "it": "Sensibilità del rilevamento dei suoni è !{{sopra|sotto}} [[value]]",
+        "no": "Følsomhet for lyddeteksjon er !{{over|under}} [[value]]",
+        "sv": "Känslighet för ljuddetektering är !{{över|under}} [[value]]",
+        "pl": "Czułość wykrywania dźwięku jest !{{powyżej|poniżej}} [[value]]",
+        "ru": "Чувствительность обнаружения звука !{{выше|ниже}} [[value]]",
+        "ko": "소리 감지 민감도이(가) [[value]] !{{초과|미만}}"
       },
       "args": [
         {
           "name": "value",
           "type": "number",
           "title": {
-            "en": "Sound Detection Sensitivity"
+            "en": "Sound Detection Sensitivity",
+            "nl": "Gevoeligheid geluidsdetectie",
+            "de": "Empfindlichkeit der Geräuscherkennung",
+            "fr": "Sensibilité de la détection sonore",
+            "da": "Følsomhed for lydregistrering",
+            "es": "Sensibilidad de la detección de sonido",
+            "it": "Sensibilità del rilevamento dei suoni",
+            "no": "Følsomhet for lyddeteksjon",
+            "sv": "Känslighet för ljuddetektering",
+            "pl": "Czułość wykrywania dźwięku",
+            "ru": "Чувствительность обнаружения звука",
+            "ko": "소리 감지 민감도"
           }
         }
       ]
@@ -734,29 +2021,84 @@
     {
       "id": "eufy_camera_camera_sounddetectiontype_equals",
       "title": {
-        "en": "Sound Detection Type !{{is|is not}}"
+        "en": "Sound Detection Type !{{is|is not}}",
+        "nl": "Type geluidsdetectie !{{is|is niet}}",
+        "de": "Art der Geräuscherkennung !{{ist|ist nicht}}",
+        "fr": "Type de détection sonore !{{est|n’est pas}}",
+        "da": "Type af lydregistrering !{{er|er ikke}}",
+        "es": "Tipo de detección de sonido !{{es|no es}}",
+        "it": "Tipo di rilevamento dei suoni !{{è|non è}}",
+        "no": "Type lyddeteksjon !{{er|er ikke}}",
+        "sv": "Typ av ljuddetektering !{{är|är inte}}",
+        "pl": "Typ wykrywania dźwięku !{{jest|nie jest}}",
+        "ru": "Тип обнаружения звука !{{равно|не равно}}",
+        "ko": "소리 감지 유형이(가) !{{임|아님}}"
       },
       "titleFormatted": {
-        "en": "Sound Detection Type !{{is|is not}} [[value]]"
+        "en": "Sound Detection Type !{{is|is not}} [[value]]",
+        "nl": "Type geluidsdetectie !{{is|is niet}} [[value]]",
+        "de": "Art der Geräuscherkennung !{{ist|ist nicht}} [[value]]",
+        "fr": "Type de détection sonore !{{est|n’est pas}} [[value]]",
+        "da": "Type af lydregistrering !{{er|er ikke}} [[value]]",
+        "es": "Tipo de detección de sonido !{{es|no es}} [[value]]",
+        "it": "Tipo di rilevamento dei suoni !{{è|non è}} [[value]]",
+        "no": "Type lyddeteksjon !{{er|er ikke}} [[value]]",
+        "sv": "Typ av ljuddetektering !{{är|är inte}} [[value]]",
+        "pl": "Typ wykrywania dźwięku !{{jest|nie jest}} [[value]]",
+        "ru": "Тип обнаружения звука !{{равно|не равно}} [[value]]",
+        "ko": "소리 감지 유형이(가) [[value]] !{{임|아님}}"
       },
       "args": [
         {
           "name": "value",
           "type": "dropdown",
           "title": {
-            "en": "Sound Detection Type"
+            "en": "Sound Detection Type",
+            "nl": "Type geluidsdetectie",
+            "de": "Art der Geräuscherkennung",
+            "fr": "Type de détection sonore",
+            "da": "Type af lydregistrering",
+            "es": "Tipo de detección de sonido",
+            "it": "Tipo di rilevamento dei suoni",
+            "no": "Type lyddeteksjon",
+            "sv": "Typ av ljuddetektering",
+            "pl": "Typ wykrywania dźwięku",
+            "ru": "Тип обнаружения звука",
+            "ko": "소리 감지 유형"
           },
           "values": [
             {
               "id": "1",
               "label": {
-                "en": "Crying"
+                "en": "Crying",
+                "nl": "Huilen",
+                "de": "Weinen",
+                "fr": "Pleurs",
+                "da": "Gråd",
+                "es": "Llanto",
+                "it": "Pianto",
+                "no": "Gråt",
+                "sv": "Gråt",
+                "pl": "Płacz",
+                "ru": "Плач",
+                "ko": "울음"
               }
             },
             {
               "id": "2",
               "label": {
-                "en": "All Sound"
+                "en": "All Sound",
+                "nl": "Alle geluiden",
+                "de": "Alle Geräusche",
+                "fr": "Tous les sons",
+                "da": "Alle lyde",
+                "es": "Todos los sonidos",
+                "it": "Tutti i suoni",
+                "no": "Alle lyder",
+                "sv": "Alla ljud",
+                "pl": "Wszystkie dźwięki",
+                "ru": "Все звуки",
+                "ko": "모든 소리"
               }
             }
           ]
@@ -766,47 +2108,135 @@
     {
       "id": "eufy_camera_camera_statusled_is",
       "title": {
-        "en": "Status LED is !{{on|off}}"
+        "en": "Status LED is !{{on|off}}",
+        "nl": "Status-led is !{{aan|uit}}",
+        "de": "Status-LED ist !{{ein|aus}}",
+        "fr": "LED d'état est !{{activé|désactivé}}",
+        "da": "Status-LED er !{{tændt|slukket}}",
+        "es": "LED de estado está !{{encendido|apagado}}",
+        "it": "LED di stato è !{{acceso|spento}}",
+        "no": "Status-LED er !{{på|av}}",
+        "sv": "Status-LED är !{{på|av}}",
+        "pl": "Dioda stanu jest !{{włączone|wyłączone}}",
+        "ru": "Индикатор состояния !{{включено|выключено}}",
+        "ko": "상태 LED이(가) !{{켜짐|꺼짐}}"
       }
     },
     {
       "id": "eufy_camera_camera_streamingquality_equals",
       "title": {
-        "en": "Streaming Quality !{{is|is not}}"
+        "en": "Streaming Quality !{{is|is not}}",
+        "nl": "Streamkwaliteit !{{is|is niet}}",
+        "de": "Streaming-Qualität !{{ist|ist nicht}}",
+        "fr": "Qualité du streaming !{{est|n’est pas}}",
+        "da": "Streamingkvalitet !{{er|er ikke}}",
+        "es": "Calidad de la transmisión !{{es|no es}}",
+        "it": "Qualità dello streaming !{{è|non è}}",
+        "no": "Strømmekvalitet !{{er|er ikke}}",
+        "sv": "Strömningskvalitet !{{är|är inte}}",
+        "pl": "Jakość transmisji !{{jest|nie jest}}",
+        "ru": "Качество трансляции !{{равно|не равно}}",
+        "ko": "스트리밍 화질이(가) !{{임|아님}}"
       },
       "titleFormatted": {
-        "en": "Streaming Quality !{{is|is not}} [[value]]"
+        "en": "Streaming Quality !{{is|is not}} [[value]]",
+        "nl": "Streamkwaliteit !{{is|is niet}} [[value]]",
+        "de": "Streaming-Qualität !{{ist|ist nicht}} [[value]]",
+        "fr": "Qualité du streaming !{{est|n’est pas}} [[value]]",
+        "da": "Streamingkvalitet !{{er|er ikke}} [[value]]",
+        "es": "Calidad de la transmisión !{{es|no es}} [[value]]",
+        "it": "Qualità dello streaming !{{è|non è}} [[value]]",
+        "no": "Strømmekvalitet !{{er|er ikke}} [[value]]",
+        "sv": "Strömningskvalitet !{{är|är inte}} [[value]]",
+        "pl": "Jakość transmisji !{{jest|nie jest}} [[value]]",
+        "ru": "Качество трансляции !{{равно|не равно}} [[value]]",
+        "ko": "스트리밍 화질이(가) [[value]] !{{임|아님}}"
       },
       "args": [
         {
           "name": "value",
           "type": "dropdown",
           "title": {
-            "en": "Streaming Quality"
+            "en": "Streaming Quality",
+            "nl": "Streamkwaliteit",
+            "de": "Streaming-Qualität",
+            "fr": "Qualité du streaming",
+            "da": "Streamingkvalitet",
+            "es": "Calidad de la transmisión",
+            "it": "Qualità dello streaming",
+            "no": "Strømmekvalitet",
+            "sv": "Strömningskvalitet",
+            "pl": "Jakość transmisji",
+            "ru": "Качество трансляции",
+            "ko": "스트리밍 화질"
           },
           "values": [
             {
               "id": "0",
               "label": {
-                "en": "Auto"
+                "en": "Auto",
+                "nl": "Automatisch",
+                "de": "Automatisch",
+                "fr": "Automatique",
+                "da": "Automatisk",
+                "es": "Automático",
+                "it": "Automatico",
+                "no": "Automatisk",
+                "sv": "Automatiskt",
+                "pl": "Automatycznie",
+                "ru": "Автоматически",
+                "ko": "자동"
               }
             },
             {
               "id": "1",
               "label": {
-                "en": "HD (720P)"
+                "en": "HD (720P)",
+                "nl": "HD (720P)",
+                "de": "HD (720P)",
+                "fr": "HD (720P)",
+                "da": "HD (720P)",
+                "es": "HD (720P)",
+                "it": "HD (720P)",
+                "no": "HD (720P)",
+                "sv": "HD (720P)",
+                "pl": "HD (720P)",
+                "ru": "HD (720P)",
+                "ko": "HD (720P)"
               }
             },
             {
               "id": "2",
               "label": {
-                "en": "Full HD (1080P)"
+                "en": "Full HD (1080P)",
+                "nl": "Full HD (1080P)",
+                "de": "Full HD (1080P)",
+                "fr": "Full HD (1080P)",
+                "da": "Full HD (1080P)",
+                "es": "Full HD (1080P)",
+                "it": "Full HD (1080P)",
+                "no": "Full HD (1080P)",
+                "sv": "Full HD (1080P)",
+                "pl": "Full HD (1080P)",
+                "ru": "Full HD (1080P)",
+                "ko": "Full HD (1080P)"
               }
             },
             {
               "id": "3",
               "label": {
-                "en": "Max"
+                "en": "Max",
+                "nl": "Max",
+                "de": "Max",
+                "fr": "Max",
+                "da": "Maks",
+                "es": "Máx",
+                "it": "Max",
+                "no": "Maks",
+                "sv": "Max",
+                "pl": "Maks.",
+                "ru": "Макс.",
+                "ko": "최대"
               }
             }
           ]
@@ -816,35 +2246,101 @@
     {
       "id": "eufy_camera_camera_watermark_equals",
       "title": {
-        "en": "Watermark !{{is|is not}}"
+        "en": "Watermark !{{is|is not}}",
+        "nl": "Watermerk !{{is|is niet}}",
+        "de": "Wasserzeichen !{{ist|ist nicht}}",
+        "fr": "Filigrane !{{est|n’est pas}}",
+        "da": "Vandmærke !{{er|er ikke}}",
+        "es": "Marca de agua !{{es|no es}}",
+        "it": "Filigrana !{{è|non è}}",
+        "no": "Vannmerke !{{er|er ikke}}",
+        "sv": "Vattenstämpel !{{är|är inte}}",
+        "pl": "Znak wodny !{{jest|nie jest}}",
+        "ru": "Водяной знак !{{равно|не равно}}",
+        "ko": "워터마크이(가) !{{임|아님}}"
       },
       "titleFormatted": {
-        "en": "Watermark !{{is|is not}} [[value]]"
+        "en": "Watermark !{{is|is not}} [[value]]",
+        "nl": "Watermerk !{{is|is niet}} [[value]]",
+        "de": "Wasserzeichen !{{ist|ist nicht}} [[value]]",
+        "fr": "Filigrane !{{est|n’est pas}} [[value]]",
+        "da": "Vandmærke !{{er|er ikke}} [[value]]",
+        "es": "Marca de agua !{{es|no es}} [[value]]",
+        "it": "Filigrana !{{è|non è}} [[value]]",
+        "no": "Vannmerke !{{er|er ikke}} [[value]]",
+        "sv": "Vattenstämpel !{{är|är inte}} [[value]]",
+        "pl": "Znak wodny !{{jest|nie jest}} [[value]]",
+        "ru": "Водяной знак !{{равно|не равно}} [[value]]",
+        "ko": "워터마크이(가) [[value]] !{{임|아님}}"
       },
       "args": [
         {
           "name": "value",
           "type": "dropdown",
           "title": {
-            "en": "Watermark"
+            "en": "Watermark",
+            "nl": "Watermerk",
+            "de": "Wasserzeichen",
+            "fr": "Filigrane",
+            "da": "Vandmærke",
+            "es": "Marca de agua",
+            "it": "Filigrana",
+            "no": "Vannmerke",
+            "sv": "Vattenstämpel",
+            "pl": "Znak wodny",
+            "ru": "Водяной знак",
+            "ko": "워터마크"
           },
           "values": [
             {
               "id": "0",
               "label": {
-                "en": "Off"
+                "en": "Off",
+                "nl": "Uit",
+                "de": "Aus",
+                "fr": "Désactivé",
+                "da": "Fra",
+                "es": "Apagado",
+                "it": "Spento",
+                "no": "Av",
+                "sv": "Av",
+                "pl": "Wyłączone",
+                "ru": "Выключено",
+                "ko": "꺼짐"
               }
             },
             {
               "id": "1",
               "label": {
-                "en": "Timestamp"
+                "en": "Timestamp",
+                "nl": "Tijdstempel",
+                "de": "Zeitstempel",
+                "fr": "Horodatage",
+                "da": "Tidsstempel",
+                "es": "Marca de tiempo",
+                "it": "Marca temporale",
+                "no": "Tidsstempel",
+                "sv": "Tidsstämpel",
+                "pl": "Znacznik czasu",
+                "ru": "Отметка времени",
+                "ko": "타임스탬프"
               }
             },
             {
               "id": "2",
               "label": {
-                "en": "Timestamp + Logo"
+                "en": "Timestamp + Logo",
+                "nl": "Tijdstempel + logo",
+                "de": "Zeitstempel + Logo",
+                "fr": "Horodatage + logo",
+                "da": "Tidsstempel + logo",
+                "es": "Marca de tiempo + logotipo",
+                "it": "Marca temporale + logo",
+                "no": "Tidsstempel + logo",
+                "sv": "Tidsstämpel + logotyp",
+                "pl": "Znacznik czasu + logo",
+                "ru": "Отметка времени + логотип",
+                "ko": "타임스탬프 + 로고"
               }
             }
           ]
@@ -854,17 +2350,50 @@
     {
       "id": "eufy_camera_light_brightness_equals",
       "title": {
-        "en": "Spotlight brightness is !{{above|below}}"
+        "en": "Spotlight brightness is !{{above|below}}",
+        "nl": "Helderheid spotlight is !{{hoger dan|lager dan}}",
+        "de": "Helligkeit des Scheinwerfers ist !{{über|unter}}",
+        "fr": "Luminosité du projecteur est !{{supérieur à|inférieur à}}",
+        "da": "Spottens lysstyrke er !{{over|under}}",
+        "es": "Brillo del foco está !{{por encima de|por debajo de}}",
+        "it": "Luminosità del faretto è !{{sopra|sotto}}",
+        "no": "Lysstyrke på lyskasteren er !{{over|under}}",
+        "sv": "Strålkastarens ljusstyrka är !{{över|under}}",
+        "pl": "Jasność reflektora jest !{{powyżej|poniżej}}",
+        "ru": "Яркость прожектора !{{выше|ниже}}",
+        "ko": "스포트라이트 밝기이(가) !{{초과|미만}}"
       },
       "titleFormatted": {
-        "en": "Spotlight brightness is !{{above|below}} [[value]]"
+        "en": "Spotlight brightness is !{{above|below}} [[value]]",
+        "nl": "Helderheid spotlight is !{{hoger dan|lager dan}} [[value]]",
+        "de": "Helligkeit des Scheinwerfers ist !{{über|unter}} [[value]]",
+        "fr": "Luminosité du projecteur est !{{supérieur à|inférieur à}} [[value]]",
+        "da": "Spottens lysstyrke er !{{over|under}} [[value]]",
+        "es": "Brillo del foco está !{{por encima de|por debajo de}} [[value]]",
+        "it": "Luminosità del faretto è !{{sopra|sotto}} [[value]]",
+        "no": "Lysstyrke på lyskasteren er !{{over|under}} [[value]]",
+        "sv": "Strålkastarens ljusstyrka är !{{över|under}} [[value]]",
+        "pl": "Jasność reflektora jest !{{powyżej|poniżej}} [[value]]",
+        "ru": "Яркость прожектора !{{выше|ниже}} [[value]]",
+        "ko": "스포트라이트 밝기이(가) [[value]] !{{초과|미만}}"
       },
       "args": [
         {
           "name": "value",
           "type": "number",
           "title": {
-            "en": "Spotlight brightness"
+            "en": "Spotlight brightness",
+            "nl": "Helderheid spotlight",
+            "de": "Helligkeit des Scheinwerfers",
+            "fr": "Luminosité du projecteur",
+            "da": "Spottens lysstyrke",
+            "es": "Brillo del foco",
+            "it": "Luminosità del faretto",
+            "no": "Lysstyrke på lyskasteren",
+            "sv": "Strålkastarens ljusstyrka",
+            "pl": "Jasność reflektora",
+            "ru": "Яркость прожектора",
+            "ko": "스포트라이트 밝기"
           },
           "min": 0,
           "max": 100,
@@ -875,59 +2404,169 @@
     {
       "id": "eufy_camera_light_light_is",
       "title": {
-        "en": "Spotlight is !{{on|off}}"
+        "en": "Spotlight is !{{on|off}}",
+        "nl": "Spotlight is !{{aan|uit}}",
+        "de": "Scheinwerfer ist !{{ein|aus}}",
+        "fr": "Projecteur est !{{activé|désactivé}}",
+        "da": "Spot er !{{tændt|slukket}}",
+        "es": "Foco está !{{encendido|apagado}}",
+        "it": "Faretto è !{{acceso|spento}}",
+        "no": "Lyskaster er !{{på|av}}",
+        "sv": "Strålkastare är !{{på|av}}",
+        "pl": "Reflektor jest !{{włączone|wyłączone}}",
+        "ru": "Прожектор !{{включено|выключено}}",
+        "ko": "스포트라이트이(가) !{{켜짐|꺼짐}}"
       }
     },
     {
       "id": "eufy_camera_motion_humanonlyatnight_is",
       "title": {
-        "en": "Human Only At Night is !{{on|off}}"
+        "en": "Human Only At Night is !{{on|off}}",
+        "nl": "'s Nachts alleen mensen is !{{aan|uit}}",
+        "de": "Nachts nur Personen ist !{{ein|aus}}",
+        "fr": "Personnes uniquement la nuit est !{{activé|désactivé}}",
+        "da": "Kun personer om natten er !{{tændt|slukket}}",
+        "es": "Solo personas de noche está !{{encendido|apagado}}",
+        "it": "Solo persone di notte è !{{acceso|spento}}",
+        "no": "Bare personer om natten er !{{på|av}}",
+        "sv": "Endast personer på natten är !{{på|av}}",
+        "pl": "W nocy tylko osoby jest !{{włączone|wyłączone}}",
+        "ru": "Ночью только люди !{{включено|выключено}}",
+        "ko": "야간에는 사람만이(가) !{{켜짐|꺼짐}}"
       }
     },
     {
       "id": "eufy_camera_motion_loiteringdetection_is",
       "title": {
-        "en": "Loitering Detection is !{{on|off}}"
+        "en": "Loitering Detection is !{{on|off}}",
+        "nl": "Rondhangdetectie is !{{aan|uit}}",
+        "de": "Herumlungern-Erkennung ist !{{ein|aus}}",
+        "fr": "Détection de rôdeur est !{{activé|désactivé}}",
+        "da": "Registrering af personer, der bliver stående er !{{tændt|slukket}}",
+        "es": "Detección de merodeo está !{{encendido|apagado}}",
+        "it": "Rilevamento di sosta sospetta è !{{acceso|spento}}",
+        "no": "Deteksjon av personer som blir stående er !{{på|av}}",
+        "sv": "Detektering av kringstrykande är !{{på|av}}",
+        "pl": "Wykrywanie osób pozostających w pobliżu jest !{{włączone|wyłączone}}",
+        "ru": "Обнаружение задержавшихся !{{включено|выключено}}",
+        "ko": "배회 감지이(가) !{{켜짐|꺼짐}}"
       }
     },
     {
       "id": "eufy_camera_motion_motiondetection_is",
       "title": {
-        "en": "Motion Detection is !{{on|off}}"
+        "en": "Motion Detection is !{{on|off}}",
+        "nl": "Bewegingsdetectie is !{{aan|uit}}",
+        "de": "Bewegungserkennung ist !{{ein|aus}}",
+        "fr": "Détection de mouvement est !{{activé|désactivé}}",
+        "da": "Bevægelsesregistrering er !{{tændt|slukket}}",
+        "es": "Detección de movimiento está !{{encendido|apagado}}",
+        "it": "Rilevamento del movimento è !{{acceso|spento}}",
+        "no": "Bevegelsesdeteksjon er !{{på|av}}",
+        "sv": "Rörelsedetektering är !{{på|av}}",
+        "pl": "Wykrywanie ruchu jest !{{włączone|wyłączone}}",
+        "ru": "Обнаружение движения !{{включено|выключено}}",
+        "ko": "동작 감지이(가) !{{켜짐|꺼짐}}"
       }
     },
     {
       "id": "eufy_camera_motion_testmode_is",
       "title": {
-        "en": "Test Mode is !{{on|off}}"
+        "en": "Test Mode is !{{on|off}}",
+        "nl": "Testmodus is !{{aan|uit}}",
+        "de": "Testmodus ist !{{ein|aus}}",
+        "fr": "Mode test est !{{activé|désactivé}}",
+        "da": "Testtilstand er !{{tændt|slukket}}",
+        "es": "Modo de prueba está !{{encendido|apagado}}",
+        "it": "Modalità di prova è !{{acceso|spento}}",
+        "no": "Testmodus er !{{på|av}}",
+        "sv": "Testläge är !{{på|av}}",
+        "pl": "Tryb testowy jest !{{włączone|wyłączone}}",
+        "ru": "Тестовый режим !{{включено|выключено}}",
+        "ko": "테스트 모드이(가) !{{켜짐|꺼짐}}"
       }
     },
     {
       "id": "eufy_camera_rtsp_recordingmode_equals",
       "title": {
-        "en": "Recording Mode !{{is|is not}}"
+        "en": "Recording Mode !{{is|is not}}",
+        "nl": "Opnamemodus !{{is|is niet}}",
+        "de": "Aufnahmemodus !{{ist|ist nicht}}",
+        "fr": "Mode d'enregistrement !{{est|n’est pas}}",
+        "da": "Optagetilstand !{{er|er ikke}}",
+        "es": "Modo de grabación !{{es|no es}}",
+        "it": "Modalità di registrazione !{{è|non è}}",
+        "no": "Opptaksmodus !{{er|er ikke}}",
+        "sv": "Inspelningsläge !{{är|är inte}}",
+        "pl": "Tryb nagrywania !{{jest|nie jest}}",
+        "ru": "Режим записи !{{равно|не равно}}",
+        "ko": "녹화 모드이(가) !{{임|아님}}"
       },
       "titleFormatted": {
-        "en": "Recording Mode !{{is|is not}} [[value]]"
+        "en": "Recording Mode !{{is|is not}} [[value]]",
+        "nl": "Opnamemodus !{{is|is niet}} [[value]]",
+        "de": "Aufnahmemodus !{{ist|ist nicht}} [[value]]",
+        "fr": "Mode d'enregistrement !{{est|n’est pas}} [[value]]",
+        "da": "Optagetilstand !{{er|er ikke}} [[value]]",
+        "es": "Modo de grabación !{{es|no es}} [[value]]",
+        "it": "Modalità di registrazione !{{è|non è}} [[value]]",
+        "no": "Opptaksmodus !{{er|er ikke}} [[value]]",
+        "sv": "Inspelningsläge !{{är|är inte}} [[value]]",
+        "pl": "Tryb nagrywania !{{jest|nie jest}} [[value]]",
+        "ru": "Режим записи !{{равно|не равно}} [[value]]",
+        "ko": "녹화 모드이(가) [[value]] !{{임|아님}}"
       },
       "args": [
         {
           "name": "value",
           "type": "dropdown",
           "title": {
-            "en": "Recording Mode"
+            "en": "Recording Mode",
+            "nl": "Opnamemodus",
+            "de": "Aufnahmemodus",
+            "fr": "Mode d'enregistrement",
+            "da": "Optagetilstand",
+            "es": "Modo de grabación",
+            "it": "Modalità di registrazione",
+            "no": "Opptaksmodus",
+            "sv": "Inspelningsläge",
+            "pl": "Tryb nagrywania",
+            "ru": "Режим записи",
+            "ko": "녹화 모드"
           },
           "values": [
             {
               "id": "0",
               "label": {
-                "en": "Events"
+                "en": "Events",
+                "nl": "Gebeurtenissen",
+                "de": "Ereignisse",
+                "fr": "Événements",
+                "da": "Hændelser",
+                "es": "Eventos",
+                "it": "Eventi",
+                "no": "Hendelser",
+                "sv": "Händelser",
+                "pl": "Zdarzenia",
+                "ru": "События",
+                "ko": "이벤트"
               }
             },
             {
               "id": "1",
               "label": {
-                "en": "Continuous"
+                "en": "Continuous",
+                "nl": "Doorlopend",
+                "de": "Durchgehend",
+                "fr": "Continu",
+                "da": "Kontinuerlig",
+                "es": "Continuo",
+                "it": "Continuo",
+                "no": "Kontinuerlig",
+                "sv": "Kontinuerlig",
+                "pl": "Ciągły",
+                "ru": "Непрерывно",
+                "ko": "연속"
               }
             }
           ]
@@ -937,41 +2576,118 @@
     {
       "id": "eufy_camera_siren_alarmduration_equals",
       "title": {
-        "en": "Alarm Duration !{{is|is not}}"
+        "en": "Alarm Duration !{{is|is not}}",
+        "nl": "Alarmduur !{{is|is niet}}",
+        "de": "Alarmdauer !{{ist|ist nicht}}",
+        "fr": "Durée de l'alarme !{{est|n’est pas}}",
+        "da": "Alarmens varighed !{{er|er ikke}}",
+        "es": "Duración de la alarma !{{es|no es}}",
+        "it": "Durata dell'allarme !{{è|non è}}",
+        "no": "Alarmens varighet !{{er|er ikke}}",
+        "sv": "Larmets längd !{{är|är inte}}",
+        "pl": "Czas trwania alarmu !{{jest|nie jest}}",
+        "ru": "Длительность тревоги !{{равно|не равно}}",
+        "ko": "알람 지속 시간이(가) !{{임|아님}}"
       },
       "titleFormatted": {
-        "en": "Alarm Duration !{{is|is not}} [[value]]"
+        "en": "Alarm Duration !{{is|is not}} [[value]]",
+        "nl": "Alarmduur !{{is|is niet}} [[value]]",
+        "de": "Alarmdauer !{{ist|ist nicht}} [[value]]",
+        "fr": "Durée de l'alarme !{{est|n’est pas}} [[value]]",
+        "da": "Alarmens varighed !{{er|er ikke}} [[value]]",
+        "es": "Duración de la alarma !{{es|no es}} [[value]]",
+        "it": "Durata dell'allarme !{{è|non è}} [[value]]",
+        "no": "Alarmens varighet !{{er|er ikke}} [[value]]",
+        "sv": "Larmets längd !{{är|är inte}} [[value]]",
+        "pl": "Czas trwania alarmu !{{jest|nie jest}} [[value]]",
+        "ru": "Длительность тревоги !{{равно|не равно}} [[value]]",
+        "ko": "알람 지속 시간이(가) [[value]] !{{임|아님}}"
       },
       "args": [
         {
           "name": "value",
           "type": "dropdown",
           "title": {
-            "en": "Alarm Duration"
+            "en": "Alarm Duration",
+            "nl": "Alarmduur",
+            "de": "Alarmdauer",
+            "fr": "Durée de l'alarme",
+            "da": "Alarmens varighed",
+            "es": "Duración de la alarma",
+            "it": "Durata dell'allarme",
+            "no": "Alarmens varighet",
+            "sv": "Larmets längd",
+            "pl": "Czas trwania alarmu",
+            "ru": "Длительность тревоги",
+            "ko": "알람 지속 시간"
           },
           "values": [
             {
               "id": "60",
               "label": {
-                "en": "Min1"
+                "en": "Min1",
+                "nl": "1 min",
+                "de": "1 Min",
+                "fr": "1 min",
+                "da": "1 min",
+                "es": "1 min",
+                "it": "1 min",
+                "no": "1 min",
+                "sv": "1 min",
+                "pl": "1 min",
+                "ru": "1 мин",
+                "ko": "1분"
               }
             },
             {
               "id": "300",
               "label": {
-                "en": "Min5"
+                "en": "Min5",
+                "nl": "5 min",
+                "de": "5 Min",
+                "fr": "5 min",
+                "da": "5 min",
+                "es": "5 min",
+                "it": "5 min",
+                "no": "5 min",
+                "sv": "5 min",
+                "pl": "5 min",
+                "ru": "5 мин",
+                "ko": "5분"
               }
             },
             {
               "id": "600",
               "label": {
-                "en": "Min10"
+                "en": "Min10",
+                "nl": "10 min",
+                "de": "10 Min",
+                "fr": "10 min",
+                "da": "10 min",
+                "es": "10 min",
+                "it": "10 min",
+                "no": "10 min",
+                "sv": "10 min",
+                "pl": "10 min",
+                "ru": "10 мин",
+                "ko": "10분"
               }
             },
             {
               "id": "900",
               "label": {
-                "en": "Min15"
+                "en": "Min15",
+                "nl": "15 min",
+                "de": "15 Min",
+                "fr": "15 min",
+                "da": "15 min",
+                "es": "15 min",
+                "it": "15 min",
+                "no": "15 min",
+                "sv": "15 min",
+                "pl": "15 min",
+                "ru": "15 мин",
+                "ko": "15분"
               }
             }
           ]
@@ -981,35 +2697,101 @@
     {
       "id": "eufy_camera_siren_donotdisturb_is",
       "title": {
-        "en": "Do Not Disturb is !{{on|off}}"
+        "en": "Do Not Disturb is !{{on|off}}",
+        "nl": "Niet storen is !{{aan|uit}}",
+        "de": "Nicht stören ist !{{ein|aus}}",
+        "fr": "Ne pas déranger est !{{activé|désactivé}}",
+        "da": "Forstyr ikke er !{{tændt|slukket}}",
+        "es": "No molestar está !{{encendido|apagado}}",
+        "it": "Non disturbare è !{{acceso|spento}}",
+        "no": "Ikke forstyrr er !{{på|av}}",
+        "sv": "Stör ej är !{{på|av}}",
+        "pl": "Nie przeszkadzać jest !{{włączone|wyłączone}}",
+        "ru": "Не беспокоить !{{включено|выключено}}",
+        "ko": "방해 금지이(가) !{{켜짐|꺼짐}}"
       }
     },
     {
       "id": "eufy_camera_siren_hubalarmtone_equals",
       "title": {
-        "en": "Hub Alarm Tone !{{is|is not}}"
+        "en": "Hub Alarm Tone !{{is|is not}}",
+        "nl": "Alarmtoon hub !{{is|is niet}}",
+        "de": "Alarmton des Hubs !{{ist|ist nicht}}",
+        "fr": "Son d'alarme du hub !{{est|n’est pas}}",
+        "da": "Hubbens alarmtone !{{er|er ikke}}",
+        "es": "Tono de alarma del hub !{{es|no es}}",
+        "it": "Tono di allarme dell'hub !{{è|non è}}",
+        "no": "Hubbens alarmtone !{{er|er ikke}}",
+        "sv": "Hubbens larmton !{{är|är inte}}",
+        "pl": "Dźwięk alarmu huba !{{jest|nie jest}}",
+        "ru": "Звук тревоги хаба !{{равно|не равно}}",
+        "ko": "허브 알람음이(가) !{{임|아님}}"
       },
       "titleFormatted": {
-        "en": "Hub Alarm Tone !{{is|is not}} [[value]]"
+        "en": "Hub Alarm Tone !{{is|is not}} [[value]]",
+        "nl": "Alarmtoon hub !{{is|is niet}} [[value]]",
+        "de": "Alarmton des Hubs !{{ist|ist nicht}} [[value]]",
+        "fr": "Son d'alarme du hub !{{est|n’est pas}} [[value]]",
+        "da": "Hubbens alarmtone !{{er|er ikke}} [[value]]",
+        "es": "Tono de alarma del hub !{{es|no es}} [[value]]",
+        "it": "Tono di allarme dell'hub !{{è|non è}} [[value]]",
+        "no": "Hubbens alarmtone !{{er|er ikke}} [[value]]",
+        "sv": "Hubbens larmton !{{är|är inte}} [[value]]",
+        "pl": "Dźwięk alarmu huba !{{jest|nie jest}} [[value]]",
+        "ru": "Звук тревоги хаба !{{равно|не равно}} [[value]]",
+        "ko": "허브 알람음이(가) [[value]] !{{임|아님}}"
       },
       "args": [
         {
           "name": "value",
           "type": "dropdown",
           "title": {
-            "en": "Hub Alarm Tone"
+            "en": "Hub Alarm Tone",
+            "nl": "Alarmtoon hub",
+            "de": "Alarmton des Hubs",
+            "fr": "Son d'alarme du hub",
+            "da": "Hubbens alarmtone",
+            "es": "Tono de alarma del hub",
+            "it": "Tono di allarme dell'hub",
+            "no": "Hubbens alarmtone",
+            "sv": "Hubbens larmton",
+            "pl": "Dźwięk alarmu huba",
+            "ru": "Звук тревоги хаба",
+            "ko": "허브 알람음"
           },
           "values": [
             {
               "id": "1",
               "label": {
-                "en": "Tone1"
+                "en": "Tone1",
+                "nl": "Toon 1",
+                "de": "Ton 1",
+                "fr": "Tonalité 1",
+                "da": "Tone 1",
+                "es": "Tono 1",
+                "it": "Tono 1",
+                "no": "Tone 1",
+                "sv": "Ton 1",
+                "pl": "Ton 1",
+                "ru": "Сигнал 1",
+                "ko": "음색 1"
               }
             },
             {
               "id": "2",
               "label": {
-                "en": "Tone2"
+                "en": "Tone2",
+                "nl": "Toon 2",
+                "de": "Ton 2",
+                "fr": "Tonalité 2",
+                "da": "Tone 2",
+                "es": "Tono 2",
+                "it": "Tono 2",
+                "no": "Tone 2",
+                "sv": "Ton 2",
+                "pl": "Ton 2",
+                "ru": "Сигнал 2",
+                "ko": "음색 2"
               }
             }
           ]
@@ -1019,35 +2801,101 @@
     {
       "id": "eufy_camera_siren_sirenvolume_equals",
       "title": {
-        "en": "Siren Volume !{{is|is not}}"
+        "en": "Siren Volume !{{is|is not}}",
+        "nl": "Sirenevolume !{{is|is niet}}",
+        "de": "Sirenenlautstärke !{{ist|ist nicht}}",
+        "fr": "Volume de la sirène !{{est|n’est pas}}",
+        "da": "Sirenelydstyrke !{{er|er ikke}}",
+        "es": "Volumen de la sirena !{{es|no es}}",
+        "it": "Volume della sirena !{{è|non è}}",
+        "no": "Sirenevolum !{{er|er ikke}}",
+        "sv": "Sirenvolym !{{är|är inte}}",
+        "pl": "Głośność syreny !{{jest|nie jest}}",
+        "ru": "Громкость сирены !{{равно|не равно}}",
+        "ko": "사이렌 음량이(가) !{{임|아님}}"
       },
       "titleFormatted": {
-        "en": "Siren Volume !{{is|is not}} [[value]]"
+        "en": "Siren Volume !{{is|is not}} [[value]]",
+        "nl": "Sirenevolume !{{is|is niet}} [[value]]",
+        "de": "Sirenenlautstärke !{{ist|ist nicht}} [[value]]",
+        "fr": "Volume de la sirène !{{est|n’est pas}} [[value]]",
+        "da": "Sirenelydstyrke !{{er|er ikke}} [[value]]",
+        "es": "Volumen de la sirena !{{es|no es}} [[value]]",
+        "it": "Volume della sirena !{{è|non è}} [[value]]",
+        "no": "Sirenevolum !{{er|er ikke}} [[value]]",
+        "sv": "Sirenvolym !{{är|är inte}} [[value]]",
+        "pl": "Głośność syreny !{{jest|nie jest}} [[value]]",
+        "ru": "Громкость сирены !{{равно|не равно}} [[value]]",
+        "ko": "사이렌 음량이(가) [[value]] !{{임|아님}}"
       },
       "args": [
         {
           "name": "value",
           "type": "dropdown",
           "title": {
-            "en": "Siren Volume"
+            "en": "Siren Volume",
+            "nl": "Sirenevolume",
+            "de": "Sirenenlautstärke",
+            "fr": "Volume de la sirène",
+            "da": "Sirenelydstyrke",
+            "es": "Volumen de la sirena",
+            "it": "Volume della sirena",
+            "no": "Sirenevolum",
+            "sv": "Sirenvolym",
+            "pl": "Głośność syreny",
+            "ru": "Громкость сирены",
+            "ko": "사이렌 음량"
           },
           "values": [
             {
               "id": "1",
               "label": {
-                "en": "Low"
+                "en": "Low",
+                "nl": "Laag",
+                "de": "Niedrig",
+                "fr": "Faible",
+                "da": "Lav",
+                "es": "Baja",
+                "it": "Bassa",
+                "no": "Lav",
+                "sv": "Låg",
+                "pl": "Niska",
+                "ru": "Низкая",
+                "ko": "낮음"
               }
             },
             {
               "id": "2",
               "label": {
-                "en": "Mid"
+                "en": "Mid",
+                "nl": "Midden",
+                "de": "Mittel",
+                "fr": "Moyen",
+                "da": "Middel",
+                "es": "Media",
+                "it": "Media",
+                "no": "Middels",
+                "sv": "Medel",
+                "pl": "Średnia",
+                "ru": "Средняя",
+                "ko": "중간"
               }
             },
             {
               "id": "3",
               "label": {
-                "en": "High"
+                "en": "High",
+                "nl": "Hoog",
+                "de": "Hoch",
+                "fr": "Élevé",
+                "da": "Høj",
+                "es": "Alta",
+                "it": "Alta",
+                "no": "Høy",
+                "sv": "Hög",
+                "pl": "Wysoka",
+                "ru": "Высокая",
+                "ko": "높음"
               }
             }
           ]
@@ -1059,29 +2907,84 @@
     {
       "id": "eufy_camera_audio_audiorecording_set",
       "title": {
-        "en": "Turn Audio Recording on or off"
+        "en": "Turn Audio Recording on or off",
+        "nl": "Geluidsopname aan- of uitzetten",
+        "de": "Tonaufnahme ein- oder ausschalten",
+        "fr": "Allumer ou éteindre Enregistrement audio",
+        "da": "Tænd eller sluk Lydoptagelse",
+        "es": "Encender o apagar Grabación de audio",
+        "it": "Accendi o spegni Registrazione audio",
+        "no": "Slå Lydopptak på eller av",
+        "sv": "Slå på eller av Ljudinspelning",
+        "pl": "Włącz lub wyłącz Nagrywanie dźwięku",
+        "ru": "Включить или выключить Запись звука",
+        "ko": "오디오 녹음 켜기 또는 끄기"
       },
       "titleFormatted": {
-        "en": "Turn Audio Recording [[state]]"
+        "en": "Turn Audio Recording [[state]]",
+        "nl": "Zet Geluidsopname [[state]]",
+        "de": "Schalte Tonaufnahme [[state]]",
+        "fr": "Mettre Enregistrement audio sur [[state]]",
+        "da": "Slå Lydoptagelse [[state]]",
+        "es": "Poner Grabación de audio en [[state]]",
+        "it": "Imposta Registrazione audio su [[state]]",
+        "no": "Slå Lydopptak [[state]]",
+        "sv": "Slå Ljudinspelning [[state]]",
+        "pl": "Ustaw Nagrywanie dźwięku na [[state]]",
+        "ru": "Установить Запись звука: [[state]]",
+        "ko": "오디오 녹음 [[state]]"
       },
       "args": [
         {
           "name": "state",
           "type": "dropdown",
           "title": {
-            "en": "State"
+            "en": "State",
+            "nl": "Status",
+            "de": "Zustand",
+            "fr": "État",
+            "da": "Tilstand",
+            "es": "Estado",
+            "it": "Stato",
+            "no": "Tilstand",
+            "sv": "Läge",
+            "pl": "Stan",
+            "ru": "Состояние",
+            "ko": "상태"
           },
           "values": [
             {
               "id": "on",
               "label": {
-                "en": "On"
+                "en": "On",
+                "nl": "Aan",
+                "de": "Ein",
+                "fr": "Activé",
+                "da": "Til",
+                "es": "Encendido",
+                "it": "Acceso",
+                "no": "På",
+                "sv": "På",
+                "pl": "Włączone",
+                "ru": "Включено",
+                "ko": "켜짐"
               }
             },
             {
               "id": "off",
               "label": {
-                "en": "Off"
+                "en": "Off",
+                "nl": "Uit",
+                "de": "Aus",
+                "fr": "Désactivé",
+                "da": "Fra",
+                "es": "Apagado",
+                "it": "Spento",
+                "no": "Av",
+                "sv": "Av",
+                "pl": "Wyłączone",
+                "ru": "Выключено",
+                "ko": "꺼짐"
               }
             }
           ]
@@ -1091,29 +2994,84 @@
     {
       "id": "eufy_camera_audio_speaker_set",
       "title": {
-        "en": "Turn Speaker on or off"
+        "en": "Turn Speaker on or off",
+        "nl": "Luidspreker aan- of uitzetten",
+        "de": "Lautsprecher ein- oder ausschalten",
+        "fr": "Allumer ou éteindre Haut-parleur",
+        "da": "Tænd eller sluk Højttaler",
+        "es": "Encender o apagar Altavoz",
+        "it": "Accendi o spegni Altoparlante",
+        "no": "Slå Høyttaler på eller av",
+        "sv": "Slå på eller av Högtalare",
+        "pl": "Włącz lub wyłącz Głośnik",
+        "ru": "Включить или выключить Динамик",
+        "ko": "스피커 켜기 또는 끄기"
       },
       "titleFormatted": {
-        "en": "Turn Speaker [[state]]"
+        "en": "Turn Speaker [[state]]",
+        "nl": "Zet Luidspreker [[state]]",
+        "de": "Schalte Lautsprecher [[state]]",
+        "fr": "Mettre Haut-parleur sur [[state]]",
+        "da": "Slå Højttaler [[state]]",
+        "es": "Poner Altavoz en [[state]]",
+        "it": "Imposta Altoparlante su [[state]]",
+        "no": "Slå Høyttaler [[state]]",
+        "sv": "Slå Högtalare [[state]]",
+        "pl": "Ustaw Głośnik na [[state]]",
+        "ru": "Установить Динамик: [[state]]",
+        "ko": "스피커 [[state]]"
       },
       "args": [
         {
           "name": "state",
           "type": "dropdown",
           "title": {
-            "en": "State"
+            "en": "State",
+            "nl": "Status",
+            "de": "Zustand",
+            "fr": "État",
+            "da": "Tilstand",
+            "es": "Estado",
+            "it": "Stato",
+            "no": "Tilstand",
+            "sv": "Läge",
+            "pl": "Stan",
+            "ru": "Состояние",
+            "ko": "상태"
           },
           "values": [
             {
               "id": "on",
               "label": {
-                "en": "On"
+                "en": "On",
+                "nl": "Aan",
+                "de": "Ein",
+                "fr": "Activé",
+                "da": "Til",
+                "es": "Encendido",
+                "it": "Acceso",
+                "no": "På",
+                "sv": "På",
+                "pl": "Włączone",
+                "ru": "Включено",
+                "ko": "켜짐"
               }
             },
             {
               "id": "off",
               "label": {
-                "en": "Off"
+                "en": "Off",
+                "nl": "Uit",
+                "de": "Aus",
+                "fr": "Désactivé",
+                "da": "Fra",
+                "es": "Apagado",
+                "it": "Spento",
+                "no": "Av",
+                "sv": "Av",
+                "pl": "Wyłączone",
+                "ru": "Выключено",
+                "ko": "꺼짐"
               }
             }
           ]
@@ -1123,29 +3081,84 @@
     {
       "id": "eufy_camera_battery_powersource_set_value",
       "title": {
-        "en": "Set Power Source"
+        "en": "Set Power Source",
+        "nl": "Voedingsbron instellen",
+        "de": "Stromquelle einstellen",
+        "fr": "Régler Source d'alimentation",
+        "da": "Indstil Strømkilde",
+        "es": "Ajustar Fuente de alimentación",
+        "it": "Imposta Fonte di alimentazione",
+        "no": "Still inn Strømkilde",
+        "sv": "Ställ in Strömkälla",
+        "pl": "Ustaw Źródło zasilania",
+        "ru": "Задать Источник питания",
+        "ko": "전원 공급원 설정"
       },
       "titleFormatted": {
-        "en": "Set Power Source to [[value]]"
+        "en": "Set Power Source to [[value]]",
+        "nl": "Voedingsbron instellen op [[value]]",
+        "de": "Stromquelle auf [[value]] einstellen",
+        "fr": "Régler Source d'alimentation sur [[value]]",
+        "da": "Indstil Strømkilde til [[value]]",
+        "es": "Ajustar Fuente de alimentación a [[value]]",
+        "it": "Imposta Fonte di alimentazione su [[value]]",
+        "no": "Still inn Strømkilde til [[value]]",
+        "sv": "Ställ in Strömkälla på [[value]]",
+        "pl": "Ustaw Źródło zasilania na [[value]]",
+        "ru": "Задать Источник питания: [[value]]",
+        "ko": "전원 공급원을(를) [[value]](으)로 설정"
       },
       "args": [
         {
           "name": "value",
           "type": "dropdown",
           "title": {
-            "en": "Power Source"
+            "en": "Power Source",
+            "nl": "Voedingsbron",
+            "de": "Stromquelle",
+            "fr": "Source d'alimentation",
+            "da": "Strømkilde",
+            "es": "Fuente de alimentación",
+            "it": "Fonte di alimentazione",
+            "no": "Strømkilde",
+            "sv": "Strömkälla",
+            "pl": "Źródło zasilania",
+            "ru": "Источник питания",
+            "ko": "전원 공급원"
           },
           "values": [
             {
               "id": "0",
               "label": {
-                "en": "Battery"
+                "en": "Battery",
+                "nl": "Accu",
+                "de": "Akku",
+                "fr": "Batterie",
+                "da": "Batteri",
+                "es": "Batería",
+                "it": "Batteria",
+                "no": "Batteri",
+                "sv": "Batteri",
+                "pl": "Akumulator",
+                "ru": "Аккумулятор",
+                "ko": "배터리"
               }
             },
             {
               "id": "1",
               "label": {
-                "en": "External Solar Panel"
+                "en": "External Solar Panel",
+                "nl": "Extern zonnepaneel",
+                "de": "Externes Solarpanel",
+                "fr": "Panneau solaire externe",
+                "da": "Eksternt solpanel",
+                "es": "Panel solar externo",
+                "it": "Pannello solare esterno",
+                "no": "Eksternt solcellepanel",
+                "sv": "Extern solpanel",
+                "pl": "Zewnętrzny panel słoneczny",
+                "ru": "Внешняя солнечная панель",
+                "ko": "외부 태양광 패널"
               }
             }
           ]
@@ -1155,29 +3168,84 @@
     {
       "id": "eufy_camera_battery_recordautostop_set",
       "title": {
-        "en": "Turn Record Auto Stop on or off"
+        "en": "Turn Record Auto Stop on or off",
+        "nl": "Opname automatisch stoppen aan- of uitzetten",
+        "de": "Aufnahme automatisch stoppen ein- oder ausschalten",
+        "fr": "Allumer ou éteindre Arrêt automatique de l'enregistrement",
+        "da": "Tænd eller sluk Automatisk stop af optagelse",
+        "es": "Encender o apagar Parada automática de la grabación",
+        "it": "Accendi o spegni Arresto automatico della registrazione",
+        "no": "Slå Automatisk stopp av opptak på eller av",
+        "sv": "Slå på eller av Automatiskt stopp av inspelning",
+        "pl": "Włącz lub wyłącz Automatyczne zatrzymanie nagrywania",
+        "ru": "Включить или выключить Автоостановка записи",
+        "ko": "녹화 자동 중지 켜기 또는 끄기"
       },
       "titleFormatted": {
-        "en": "Turn Record Auto Stop [[state]]"
+        "en": "Turn Record Auto Stop [[state]]",
+        "nl": "Zet Opname automatisch stoppen [[state]]",
+        "de": "Schalte Aufnahme automatisch stoppen [[state]]",
+        "fr": "Mettre Arrêt automatique de l'enregistrement sur [[state]]",
+        "da": "Slå Automatisk stop af optagelse [[state]]",
+        "es": "Poner Parada automática de la grabación en [[state]]",
+        "it": "Imposta Arresto automatico della registrazione su [[state]]",
+        "no": "Slå Automatisk stopp av opptak [[state]]",
+        "sv": "Slå Automatiskt stopp av inspelning [[state]]",
+        "pl": "Ustaw Automatyczne zatrzymanie nagrywania na [[state]]",
+        "ru": "Установить Автоостановка записи: [[state]]",
+        "ko": "녹화 자동 중지 [[state]]"
       },
       "args": [
         {
           "name": "state",
           "type": "dropdown",
           "title": {
-            "en": "State"
+            "en": "State",
+            "nl": "Status",
+            "de": "Zustand",
+            "fr": "État",
+            "da": "Tilstand",
+            "es": "Estado",
+            "it": "Stato",
+            "no": "Tilstand",
+            "sv": "Läge",
+            "pl": "Stan",
+            "ru": "Состояние",
+            "ko": "상태"
           },
           "values": [
             {
               "id": "on",
               "label": {
-                "en": "On"
+                "en": "On",
+                "nl": "Aan",
+                "de": "Ein",
+                "fr": "Activé",
+                "da": "Til",
+                "es": "Encendido",
+                "it": "Acceso",
+                "no": "På",
+                "sv": "På",
+                "pl": "Włączone",
+                "ru": "Включено",
+                "ko": "켜짐"
               }
             },
             {
               "id": "off",
               "label": {
-                "en": "Off"
+                "en": "Off",
+                "nl": "Uit",
+                "de": "Aus",
+                "fr": "Désactivé",
+                "da": "Fra",
+                "es": "Apagado",
+                "it": "Spento",
+                "no": "Av",
+                "sv": "Av",
+                "pl": "Wyłączone",
+                "ru": "Выключено",
+                "ko": "꺼짐"
               }
             }
           ]
@@ -1187,29 +3255,84 @@
     {
       "id": "eufy_camera_camera_antitheftdetection_set",
       "title": {
-        "en": "Turn Anti Theft Detection on or off"
+        "en": "Turn Anti Theft Detection on or off",
+        "nl": "Antidiefstaldetectie aan- of uitzetten",
+        "de": "Diebstahlerkennung ein- oder ausschalten",
+        "fr": "Allumer ou éteindre Détection antivol",
+        "da": "Tænd eller sluk Tyveriregistrering",
+        "es": "Encender o apagar Detección antirrobo",
+        "it": "Accendi o spegni Rilevamento antifurto",
+        "no": "Slå Tyverideteksjon på eller av",
+        "sv": "Slå på eller av Stöldskyddsdetektering",
+        "pl": "Włącz lub wyłącz Wykrywanie kradzieży",
+        "ru": "Включить или выключить Защита от кражи",
+        "ko": "도난 감지 켜기 또는 끄기"
       },
       "titleFormatted": {
-        "en": "Turn Anti Theft Detection [[state]]"
+        "en": "Turn Anti Theft Detection [[state]]",
+        "nl": "Zet Antidiefstaldetectie [[state]]",
+        "de": "Schalte Diebstahlerkennung [[state]]",
+        "fr": "Mettre Détection antivol sur [[state]]",
+        "da": "Slå Tyveriregistrering [[state]]",
+        "es": "Poner Detección antirrobo en [[state]]",
+        "it": "Imposta Rilevamento antifurto su [[state]]",
+        "no": "Slå Tyverideteksjon [[state]]",
+        "sv": "Slå Stöldskyddsdetektering [[state]]",
+        "pl": "Ustaw Wykrywanie kradzieży na [[state]]",
+        "ru": "Установить Защита от кражи: [[state]]",
+        "ko": "도난 감지 [[state]]"
       },
       "args": [
         {
           "name": "state",
           "type": "dropdown",
           "title": {
-            "en": "State"
+            "en": "State",
+            "nl": "Status",
+            "de": "Zustand",
+            "fr": "État",
+            "da": "Tilstand",
+            "es": "Estado",
+            "it": "Stato",
+            "no": "Tilstand",
+            "sv": "Läge",
+            "pl": "Stan",
+            "ru": "Состояние",
+            "ko": "상태"
           },
           "values": [
             {
               "id": "on",
               "label": {
-                "en": "On"
+                "en": "On",
+                "nl": "Aan",
+                "de": "Ein",
+                "fr": "Activé",
+                "da": "Til",
+                "es": "Encendido",
+                "it": "Acceso",
+                "no": "På",
+                "sv": "På",
+                "pl": "Włączone",
+                "ru": "Включено",
+                "ko": "켜짐"
               }
             },
             {
               "id": "off",
               "label": {
-                "en": "Off"
+                "en": "Off",
+                "nl": "Uit",
+                "de": "Aus",
+                "fr": "Désactivé",
+                "da": "Fra",
+                "es": "Apagado",
+                "it": "Spento",
+                "no": "Av",
+                "sv": "Av",
+                "pl": "Wyłączone",
+                "ru": "Выключено",
+                "ko": "꺼짐"
               }
             }
           ]
@@ -1219,35 +3342,101 @@
     {
       "id": "eufy_camera_camera_nightvision_set_value",
       "title": {
-        "en": "Set Night Vision"
+        "en": "Set Night Vision",
+        "nl": "Nachtzicht instellen",
+        "de": "Nachtsicht einstellen",
+        "fr": "Régler Vision nocturne",
+        "da": "Indstil Nattesyn",
+        "es": "Ajustar Visión nocturna",
+        "it": "Imposta Visione notturna",
+        "no": "Still inn Nattsyn",
+        "sv": "Ställ in Mörkerseende",
+        "pl": "Ustaw Tryb nocny",
+        "ru": "Задать Ночной режим",
+        "ko": "야간 투시 설정"
       },
       "titleFormatted": {
-        "en": "Set Night Vision to [[value]]"
+        "en": "Set Night Vision to [[value]]",
+        "nl": "Nachtzicht instellen op [[value]]",
+        "de": "Nachtsicht auf [[value]] einstellen",
+        "fr": "Régler Vision nocturne sur [[value]]",
+        "da": "Indstil Nattesyn til [[value]]",
+        "es": "Ajustar Visión nocturna a [[value]]",
+        "it": "Imposta Visione notturna su [[value]]",
+        "no": "Still inn Nattsyn til [[value]]",
+        "sv": "Ställ in Mörkerseende på [[value]]",
+        "pl": "Ustaw Tryb nocny na [[value]]",
+        "ru": "Задать Ночной режим: [[value]]",
+        "ko": "야간 투시을(를) [[value]](으)로 설정"
       },
       "args": [
         {
           "name": "value",
           "type": "dropdown",
           "title": {
-            "en": "Night Vision"
+            "en": "Night Vision",
+            "nl": "Nachtzicht",
+            "de": "Nachtsicht",
+            "fr": "Vision nocturne",
+            "da": "Nattesyn",
+            "es": "Visión nocturna",
+            "it": "Visione notturna",
+            "no": "Nattsyn",
+            "sv": "Mörkerseende",
+            "pl": "Tryb nocny",
+            "ru": "Ночной режим",
+            "ko": "야간 투시"
           },
           "values": [
             {
               "id": "0",
               "label": {
-                "en": "Off"
+                "en": "Off",
+                "nl": "Uit",
+                "de": "Aus",
+                "fr": "Désactivé",
+                "da": "Fra",
+                "es": "Apagado",
+                "it": "Spento",
+                "no": "Av",
+                "sv": "Av",
+                "pl": "Wyłączone",
+                "ru": "Выключено",
+                "ko": "꺼짐"
               }
             },
             {
               "id": "1",
               "label": {
-                "en": "Infrared"
+                "en": "Infrared",
+                "nl": "Infrarood",
+                "de": "Infrarot",
+                "fr": "Infrarouge",
+                "da": "Infrarød",
+                "es": "Infrarrojos",
+                "it": "Infrarossi",
+                "no": "Infrarødt",
+                "sv": "Infrarött",
+                "pl": "Podczerwień",
+                "ru": "Инфракрасный",
+                "ko": "적외선"
               }
             },
             {
               "id": "2",
               "label": {
-                "en": "Full Color"
+                "en": "Full Color",
+                "nl": "Volledige kleur",
+                "de": "Vollfarbe",
+                "fr": "Couleur",
+                "da": "Fuld farve",
+                "es": "Color",
+                "it": "A colori",
+                "no": "Fullfarge",
+                "sv": "Fullfärg",
+                "pl": "Pełny kolor",
+                "ru": "Цветной",
+                "ko": "풀컬러"
               }
             }
           ]
@@ -1257,35 +3446,101 @@
     {
       "id": "eufy_camera_camera_notificationstyle_set_value",
       "title": {
-        "en": "Set Notification Style"
+        "en": "Set Notification Style",
+        "nl": "Meldingsstijl instellen",
+        "de": "Benachrichtigungsstil einstellen",
+        "fr": "Régler Style de notification",
+        "da": "Indstil Notifikationsstil",
+        "es": "Ajustar Estilo de notificación",
+        "it": "Imposta Stile di notifica",
+        "no": "Still inn Varslingsstil",
+        "sv": "Ställ in Aviseringsstil",
+        "pl": "Ustaw Styl powiadomień",
+        "ru": "Задать Стиль уведомлений",
+        "ko": "알림 스타일 설정"
       },
       "titleFormatted": {
-        "en": "Set Notification Style to [[value]]"
+        "en": "Set Notification Style to [[value]]",
+        "nl": "Meldingsstijl instellen op [[value]]",
+        "de": "Benachrichtigungsstil auf [[value]] einstellen",
+        "fr": "Régler Style de notification sur [[value]]",
+        "da": "Indstil Notifikationsstil til [[value]]",
+        "es": "Ajustar Estilo de notificación a [[value]]",
+        "it": "Imposta Stile di notifica su [[value]]",
+        "no": "Still inn Varslingsstil til [[value]]",
+        "sv": "Ställ in Aviseringsstil på [[value]]",
+        "pl": "Ustaw Styl powiadomień na [[value]]",
+        "ru": "Задать Стиль уведомлений: [[value]]",
+        "ko": "알림 스타일을(를) [[value]](으)로 설정"
       },
       "args": [
         {
           "name": "value",
           "type": "dropdown",
           "title": {
-            "en": "Notification Style"
+            "en": "Notification Style",
+            "nl": "Meldingsstijl",
+            "de": "Benachrichtigungsstil",
+            "fr": "Style de notification",
+            "da": "Notifikationsstil",
+            "es": "Estilo de notificación",
+            "it": "Stile di notifica",
+            "no": "Varslingsstil",
+            "sv": "Aviseringsstil",
+            "pl": "Styl powiadomień",
+            "ru": "Стиль уведомлений",
+            "ko": "알림 스타일"
           },
           "values": [
             {
               "id": "1",
               "label": {
-                "en": "Text Only"
+                "en": "Text Only",
+                "nl": "Alleen tekst",
+                "de": "Nur Text",
+                "fr": "Texte uniquement",
+                "da": "Kun tekst",
+                "es": "Solo texto",
+                "it": "Solo testo",
+                "no": "Bare tekst",
+                "sv": "Endast text",
+                "pl": "Tylko tekst",
+                "ru": "Только текст",
+                "ko": "텍스트만"
               }
             },
             {
               "id": "2",
               "label": {
-                "en": "Included Thumbnail"
+                "en": "Included Thumbnail",
+                "nl": "Met miniatuur",
+                "de": "Mit Vorschaubild",
+                "fr": "Avec vignette",
+                "da": "Med miniaturebillede",
+                "es": "Con miniatura",
+                "it": "Con miniatura",
+                "no": "Med miniatyrbilde",
+                "sv": "Med miniatyrbild",
+                "pl": "Z miniaturą",
+                "ru": "С миниатюрой",
+                "ko": "썸네일 포함"
               }
             },
             {
               "id": "3",
               "label": {
-                "en": "Text First, Then Thumbnail"
+                "en": "Text First, Then Thumbnail",
+                "nl": "Eerst tekst, dan miniatuur",
+                "de": "Erst Text, dann Vorschaubild",
+                "fr": "Texte d'abord, puis vignette",
+                "da": "Først tekst, så miniaturebillede",
+                "es": "Primero texto, después miniatura",
+                "it": "Prima il testo, poi la miniatura",
+                "no": "Tekst først, så miniatyrbilde",
+                "sv": "Text först, sedan miniatyrbild",
+                "pl": "Najpierw tekst, potem miniatura",
+                "ru": "Сначала текст, затем миниатюра",
+                "ko": "텍스트 먼저, 그다음 썸네일"
               }
             }
           ]
@@ -1295,35 +3550,101 @@
     {
       "id": "eufy_camera_camera_recordingquality_set_value",
       "title": {
-        "en": "Set Recording Quality"
+        "en": "Set Recording Quality",
+        "nl": "Opnamekwaliteit instellen",
+        "de": "Aufnahmequalität einstellen",
+        "fr": "Régler Qualité d'enregistrement",
+        "da": "Indstil Optagekvalitet",
+        "es": "Ajustar Calidad de grabación",
+        "it": "Imposta Qualità di registrazione",
+        "no": "Still inn Opptakskvalitet",
+        "sv": "Ställ in Inspelningskvalitet",
+        "pl": "Ustaw Jakość nagrywania",
+        "ru": "Задать Качество записи",
+        "ko": "녹화 화질 설정"
       },
       "titleFormatted": {
-        "en": "Set Recording Quality to [[value]]"
+        "en": "Set Recording Quality to [[value]]",
+        "nl": "Opnamekwaliteit instellen op [[value]]",
+        "de": "Aufnahmequalität auf [[value]] einstellen",
+        "fr": "Régler Qualité d'enregistrement sur [[value]]",
+        "da": "Indstil Optagekvalitet til [[value]]",
+        "es": "Ajustar Calidad de grabación a [[value]]",
+        "it": "Imposta Qualità di registrazione su [[value]]",
+        "no": "Still inn Opptakskvalitet til [[value]]",
+        "sv": "Ställ in Inspelningskvalitet på [[value]]",
+        "pl": "Ustaw Jakość nagrywania na [[value]]",
+        "ru": "Задать Качество записи: [[value]]",
+        "ko": "녹화 화질을(를) [[value]](으)로 설정"
       },
       "args": [
         {
           "name": "value",
           "type": "dropdown",
           "title": {
-            "en": "Recording Quality"
+            "en": "Recording Quality",
+            "nl": "Opnamekwaliteit",
+            "de": "Aufnahmequalität",
+            "fr": "Qualité d'enregistrement",
+            "da": "Optagekvalitet",
+            "es": "Calidad de grabación",
+            "it": "Qualità di registrazione",
+            "no": "Opptakskvalitet",
+            "sv": "Inspelningskvalitet",
+            "pl": "Jakość nagrywania",
+            "ru": "Качество записи",
+            "ko": "녹화 화질"
           },
           "values": [
             {
               "id": "1",
               "label": {
-                "en": "HD (720P)"
+                "en": "HD (720P)",
+                "nl": "HD (720P)",
+                "de": "HD (720P)",
+                "fr": "HD (720P)",
+                "da": "HD (720P)",
+                "es": "HD (720P)",
+                "it": "HD (720P)",
+                "no": "HD (720P)",
+                "sv": "HD (720P)",
+                "pl": "HD (720P)",
+                "ru": "HD (720P)",
+                "ko": "HD (720P)"
               }
             },
             {
               "id": "2",
               "label": {
-                "en": "Full HD (1080P)"
+                "en": "Full HD (1080P)",
+                "nl": "Full HD (1080P)",
+                "de": "Full HD (1080P)",
+                "fr": "Full HD (1080P)",
+                "da": "Full HD (1080P)",
+                "es": "Full HD (1080P)",
+                "it": "Full HD (1080P)",
+                "no": "Full HD (1080P)",
+                "sv": "Full HD (1080P)",
+                "pl": "Full HD (1080P)",
+                "ru": "Full HD (1080P)",
+                "ko": "Full HD (1080P)"
               }
             },
             {
               "id": "3",
               "label": {
-                "en": "Max"
+                "en": "Max",
+                "nl": "Max",
+                "de": "Max",
+                "fr": "Max",
+                "da": "Maks",
+                "es": "Máx",
+                "it": "Max",
+                "no": "Maks",
+                "sv": "Max",
+                "pl": "Maks.",
+                "ru": "Макс.",
+                "ko": "최대"
               }
             }
           ]
@@ -1333,29 +3654,84 @@
     {
       "id": "eufy_camera_camera_sounddetection_set",
       "title": {
-        "en": "Turn Sound Detection on or off"
+        "en": "Turn Sound Detection on or off",
+        "nl": "Geluidsdetectie aan- of uitzetten",
+        "de": "Geräuscherkennung ein- oder ausschalten",
+        "fr": "Allumer ou éteindre Détection sonore",
+        "da": "Tænd eller sluk Lydregistrering",
+        "es": "Encender o apagar Detección de sonido",
+        "it": "Accendi o spegni Rilevamento dei suoni",
+        "no": "Slå Lyddeteksjon på eller av",
+        "sv": "Slå på eller av Ljuddetektering",
+        "pl": "Włącz lub wyłącz Wykrywanie dźwięku",
+        "ru": "Включить или выключить Обнаружение звука",
+        "ko": "소리 감지 켜기 또는 끄기"
       },
       "titleFormatted": {
-        "en": "Turn Sound Detection [[state]]"
+        "en": "Turn Sound Detection [[state]]",
+        "nl": "Zet Geluidsdetectie [[state]]",
+        "de": "Schalte Geräuscherkennung [[state]]",
+        "fr": "Mettre Détection sonore sur [[state]]",
+        "da": "Slå Lydregistrering [[state]]",
+        "es": "Poner Detección de sonido en [[state]]",
+        "it": "Imposta Rilevamento dei suoni su [[state]]",
+        "no": "Slå Lyddeteksjon [[state]]",
+        "sv": "Slå Ljuddetektering [[state]]",
+        "pl": "Ustaw Wykrywanie dźwięku na [[state]]",
+        "ru": "Установить Обнаружение звука: [[state]]",
+        "ko": "소리 감지 [[state]]"
       },
       "args": [
         {
           "name": "state",
           "type": "dropdown",
           "title": {
-            "en": "State"
+            "en": "State",
+            "nl": "Status",
+            "de": "Zustand",
+            "fr": "État",
+            "da": "Tilstand",
+            "es": "Estado",
+            "it": "Stato",
+            "no": "Tilstand",
+            "sv": "Läge",
+            "pl": "Stan",
+            "ru": "Состояние",
+            "ko": "상태"
           },
           "values": [
             {
               "id": "on",
               "label": {
-                "en": "On"
+                "en": "On",
+                "nl": "Aan",
+                "de": "Ein",
+                "fr": "Activé",
+                "da": "Til",
+                "es": "Encendido",
+                "it": "Acceso",
+                "no": "På",
+                "sv": "På",
+                "pl": "Włączone",
+                "ru": "Включено",
+                "ko": "켜짐"
               }
             },
             {
               "id": "off",
               "label": {
-                "en": "Off"
+                "en": "Off",
+                "nl": "Uit",
+                "de": "Aus",
+                "fr": "Désactivé",
+                "da": "Fra",
+                "es": "Apagado",
+                "it": "Spento",
+                "no": "Av",
+                "sv": "Av",
+                "pl": "Wyłączone",
+                "ru": "Выключено",
+                "ko": "꺼짐"
               }
             }
           ]
@@ -1365,17 +3741,50 @@
     {
       "id": "eufy_camera_camera_sounddetectionsensitivity_set_value",
       "title": {
-        "en": "Set Sound Detection Sensitivity"
+        "en": "Set Sound Detection Sensitivity",
+        "nl": "Gevoeligheid geluidsdetectie instellen",
+        "de": "Empfindlichkeit der Geräuscherkennung einstellen",
+        "fr": "Régler Sensibilité de la détection sonore",
+        "da": "Indstil Følsomhed for lydregistrering",
+        "es": "Ajustar Sensibilidad de la detección de sonido",
+        "it": "Imposta Sensibilità del rilevamento dei suoni",
+        "no": "Still inn Følsomhet for lyddeteksjon",
+        "sv": "Ställ in Känslighet för ljuddetektering",
+        "pl": "Ustaw Czułość wykrywania dźwięku",
+        "ru": "Задать Чувствительность обнаружения звука",
+        "ko": "소리 감지 민감도 설정"
       },
       "titleFormatted": {
-        "en": "Set Sound Detection Sensitivity to [[value]]"
+        "en": "Set Sound Detection Sensitivity to [[value]]",
+        "nl": "Gevoeligheid geluidsdetectie instellen op [[value]]",
+        "de": "Empfindlichkeit der Geräuscherkennung auf [[value]] einstellen",
+        "fr": "Régler Sensibilité de la détection sonore sur [[value]]",
+        "da": "Indstil Følsomhed for lydregistrering til [[value]]",
+        "es": "Ajustar Sensibilidad de la detección de sonido a [[value]]",
+        "it": "Imposta Sensibilità del rilevamento dei suoni su [[value]]",
+        "no": "Still inn Følsomhet for lyddeteksjon til [[value]]",
+        "sv": "Ställ in Känslighet för ljuddetektering på [[value]]",
+        "pl": "Ustaw Czułość wykrywania dźwięku na [[value]]",
+        "ru": "Задать Чувствительность обнаружения звука: [[value]]",
+        "ko": "소리 감지 민감도을(를) [[value]](으)로 설정"
       },
       "args": [
         {
           "name": "value",
           "type": "number",
           "title": {
-            "en": "Sound Detection Sensitivity"
+            "en": "Sound Detection Sensitivity",
+            "nl": "Gevoeligheid geluidsdetectie",
+            "de": "Empfindlichkeit der Geräuscherkennung",
+            "fr": "Sensibilité de la détection sonore",
+            "da": "Følsomhed for lydregistrering",
+            "es": "Sensibilidad de la detección de sonido",
+            "it": "Sensibilità del rilevamento dei suoni",
+            "no": "Følsomhet for lyddeteksjon",
+            "sv": "Känslighet för ljuddetektering",
+            "pl": "Czułość wykrywania dźwięku",
+            "ru": "Чувствительность обнаружения звука",
+            "ko": "소리 감지 민감도"
           }
         }
       ]
@@ -1383,29 +3792,84 @@
     {
       "id": "eufy_camera_camera_sounddetectiontype_set_value",
       "title": {
-        "en": "Set Sound Detection Type"
+        "en": "Set Sound Detection Type",
+        "nl": "Type geluidsdetectie instellen",
+        "de": "Art der Geräuscherkennung einstellen",
+        "fr": "Régler Type de détection sonore",
+        "da": "Indstil Type af lydregistrering",
+        "es": "Ajustar Tipo de detección de sonido",
+        "it": "Imposta Tipo di rilevamento dei suoni",
+        "no": "Still inn Type lyddeteksjon",
+        "sv": "Ställ in Typ av ljuddetektering",
+        "pl": "Ustaw Typ wykrywania dźwięku",
+        "ru": "Задать Тип обнаружения звука",
+        "ko": "소리 감지 유형 설정"
       },
       "titleFormatted": {
-        "en": "Set Sound Detection Type to [[value]]"
+        "en": "Set Sound Detection Type to [[value]]",
+        "nl": "Type geluidsdetectie instellen op [[value]]",
+        "de": "Art der Geräuscherkennung auf [[value]] einstellen",
+        "fr": "Régler Type de détection sonore sur [[value]]",
+        "da": "Indstil Type af lydregistrering til [[value]]",
+        "es": "Ajustar Tipo de detección de sonido a [[value]]",
+        "it": "Imposta Tipo di rilevamento dei suoni su [[value]]",
+        "no": "Still inn Type lyddeteksjon til [[value]]",
+        "sv": "Ställ in Typ av ljuddetektering på [[value]]",
+        "pl": "Ustaw Typ wykrywania dźwięku na [[value]]",
+        "ru": "Задать Тип обнаружения звука: [[value]]",
+        "ko": "소리 감지 유형을(를) [[value]](으)로 설정"
       },
       "args": [
         {
           "name": "value",
           "type": "dropdown",
           "title": {
-            "en": "Sound Detection Type"
+            "en": "Sound Detection Type",
+            "nl": "Type geluidsdetectie",
+            "de": "Art der Geräuscherkennung",
+            "fr": "Type de détection sonore",
+            "da": "Type af lydregistrering",
+            "es": "Tipo de detección de sonido",
+            "it": "Tipo di rilevamento dei suoni",
+            "no": "Type lyddeteksjon",
+            "sv": "Typ av ljuddetektering",
+            "pl": "Typ wykrywania dźwięku",
+            "ru": "Тип обнаружения звука",
+            "ko": "소리 감지 유형"
           },
           "values": [
             {
               "id": "1",
               "label": {
-                "en": "Crying"
+                "en": "Crying",
+                "nl": "Huilen",
+                "de": "Weinen",
+                "fr": "Pleurs",
+                "da": "Gråd",
+                "es": "Llanto",
+                "it": "Pianto",
+                "no": "Gråt",
+                "sv": "Gråt",
+                "pl": "Płacz",
+                "ru": "Плач",
+                "ko": "울음"
               }
             },
             {
               "id": "2",
               "label": {
-                "en": "All Sound"
+                "en": "All Sound",
+                "nl": "Alle geluiden",
+                "de": "Alle Geräusche",
+                "fr": "Tous les sons",
+                "da": "Alle lyde",
+                "es": "Todos los sonidos",
+                "it": "Tutti i suoni",
+                "no": "Alle lyder",
+                "sv": "Alla ljud",
+                "pl": "Wszystkie dźwięki",
+                "ru": "Все звуки",
+                "ko": "모든 소리"
               }
             }
           ]
@@ -1415,29 +3879,84 @@
     {
       "id": "eufy_camera_camera_statusled_set",
       "title": {
-        "en": "Turn Status LED on or off"
+        "en": "Turn Status LED on or off",
+        "nl": "Status-led aan- of uitzetten",
+        "de": "Status-LED ein- oder ausschalten",
+        "fr": "Allumer ou éteindre LED d'état",
+        "da": "Tænd eller sluk Status-LED",
+        "es": "Encender o apagar LED de estado",
+        "it": "Accendi o spegni LED di stato",
+        "no": "Slå Status-LED på eller av",
+        "sv": "Slå på eller av Status-LED",
+        "pl": "Włącz lub wyłącz Dioda stanu",
+        "ru": "Включить или выключить Индикатор состояния",
+        "ko": "상태 LED 켜기 또는 끄기"
       },
       "titleFormatted": {
-        "en": "Turn Status LED [[state]]"
+        "en": "Turn Status LED [[state]]",
+        "nl": "Zet Status-led [[state]]",
+        "de": "Schalte Status-LED [[state]]",
+        "fr": "Mettre LED d'état sur [[state]]",
+        "da": "Slå Status-LED [[state]]",
+        "es": "Poner LED de estado en [[state]]",
+        "it": "Imposta LED di stato su [[state]]",
+        "no": "Slå Status-LED [[state]]",
+        "sv": "Slå Status-LED [[state]]",
+        "pl": "Ustaw Dioda stanu na [[state]]",
+        "ru": "Установить Индикатор состояния: [[state]]",
+        "ko": "상태 LED [[state]]"
       },
       "args": [
         {
           "name": "state",
           "type": "dropdown",
           "title": {
-            "en": "State"
+            "en": "State",
+            "nl": "Status",
+            "de": "Zustand",
+            "fr": "État",
+            "da": "Tilstand",
+            "es": "Estado",
+            "it": "Stato",
+            "no": "Tilstand",
+            "sv": "Läge",
+            "pl": "Stan",
+            "ru": "Состояние",
+            "ko": "상태"
           },
           "values": [
             {
               "id": "on",
               "label": {
-                "en": "On"
+                "en": "On",
+                "nl": "Aan",
+                "de": "Ein",
+                "fr": "Activé",
+                "da": "Til",
+                "es": "Encendido",
+                "it": "Acceso",
+                "no": "På",
+                "sv": "På",
+                "pl": "Włączone",
+                "ru": "Включено",
+                "ko": "켜짐"
               }
             },
             {
               "id": "off",
               "label": {
-                "en": "Off"
+                "en": "Off",
+                "nl": "Uit",
+                "de": "Aus",
+                "fr": "Désactivé",
+                "da": "Fra",
+                "es": "Apagado",
+                "it": "Spento",
+                "no": "Av",
+                "sv": "Av",
+                "pl": "Wyłączone",
+                "ru": "Выключено",
+                "ko": "꺼짐"
               }
             }
           ]
@@ -1447,35 +3966,101 @@
     {
       "id": "eufy_camera_camera_watermark_set_value",
       "title": {
-        "en": "Set Watermark"
+        "en": "Set Watermark",
+        "nl": "Watermerk instellen",
+        "de": "Wasserzeichen einstellen",
+        "fr": "Régler Filigrane",
+        "da": "Indstil Vandmærke",
+        "es": "Ajustar Marca de agua",
+        "it": "Imposta Filigrana",
+        "no": "Still inn Vannmerke",
+        "sv": "Ställ in Vattenstämpel",
+        "pl": "Ustaw Znak wodny",
+        "ru": "Задать Водяной знак",
+        "ko": "워터마크 설정"
       },
       "titleFormatted": {
-        "en": "Set Watermark to [[value]]"
+        "en": "Set Watermark to [[value]]",
+        "nl": "Watermerk instellen op [[value]]",
+        "de": "Wasserzeichen auf [[value]] einstellen",
+        "fr": "Régler Filigrane sur [[value]]",
+        "da": "Indstil Vandmærke til [[value]]",
+        "es": "Ajustar Marca de agua a [[value]]",
+        "it": "Imposta Filigrana su [[value]]",
+        "no": "Still inn Vannmerke til [[value]]",
+        "sv": "Ställ in Vattenstämpel på [[value]]",
+        "pl": "Ustaw Znak wodny na [[value]]",
+        "ru": "Задать Водяной знак: [[value]]",
+        "ko": "워터마크을(를) [[value]](으)로 설정"
       },
       "args": [
         {
           "name": "value",
           "type": "dropdown",
           "title": {
-            "en": "Watermark"
+            "en": "Watermark",
+            "nl": "Watermerk",
+            "de": "Wasserzeichen",
+            "fr": "Filigrane",
+            "da": "Vandmærke",
+            "es": "Marca de agua",
+            "it": "Filigrana",
+            "no": "Vannmerke",
+            "sv": "Vattenstämpel",
+            "pl": "Znak wodny",
+            "ru": "Водяной знак",
+            "ko": "워터마크"
           },
           "values": [
             {
               "id": "0",
               "label": {
-                "en": "Off"
+                "en": "Off",
+                "nl": "Uit",
+                "de": "Aus",
+                "fr": "Désactivé",
+                "da": "Fra",
+                "es": "Apagado",
+                "it": "Spento",
+                "no": "Av",
+                "sv": "Av",
+                "pl": "Wyłączone",
+                "ru": "Выключено",
+                "ko": "꺼짐"
               }
             },
             {
               "id": "1",
               "label": {
-                "en": "Timestamp"
+                "en": "Timestamp",
+                "nl": "Tijdstempel",
+                "de": "Zeitstempel",
+                "fr": "Horodatage",
+                "da": "Tidsstempel",
+                "es": "Marca de tiempo",
+                "it": "Marca temporale",
+                "no": "Tidsstempel",
+                "sv": "Tidsstämpel",
+                "pl": "Znacznik czasu",
+                "ru": "Отметка времени",
+                "ko": "타임스탬프"
               }
             },
             {
               "id": "2",
               "label": {
-                "en": "Timestamp + Logo"
+                "en": "Timestamp + Logo",
+                "nl": "Tijdstempel + logo",
+                "de": "Zeitstempel + Logo",
+                "fr": "Horodatage + logo",
+                "da": "Tidsstempel + logo",
+                "es": "Marca de tiempo + logotipo",
+                "it": "Marca temporale + logo",
+                "no": "Tidsstempel + logo",
+                "sv": "Tidsstämpel + logotyp",
+                "pl": "Znacznik czasu + logo",
+                "ru": "Отметка времени + логотип",
+                "ko": "타임스탬프 + 로고"
               }
             }
           ]
@@ -1485,17 +4070,50 @@
     {
       "id": "eufy_camera_down",
       "title": {
-        "en": "Tilt down"
+        "en": "Tilt down",
+        "nl": "Omlaag kantelen",
+        "de": "Nach unten neigen",
+        "fr": "Incliner vers le bas",
+        "da": "Vip ned",
+        "es": "Inclinar hacia abajo",
+        "it": "Inclina verso il basso",
+        "no": "Vipp ned",
+        "sv": "Luta nedåt",
+        "pl": "Pochyl w dół",
+        "ru": "Наклонить вниз",
+        "ko": "아래로 기울이기"
       },
       "titleFormatted": {
-        "en": "Tilt down [[steps]] step(s)"
+        "en": "Tilt down [[steps]] step(s)",
+        "nl": "[[steps]] stap(pen) omlaag kantelen",
+        "de": "[[steps]] Schritt(e) nach unten neigen",
+        "fr": "Incliner vers le bas de [[steps]] pas",
+        "da": "Vip [[steps]] trin ned",
+        "es": "Inclinar hacia abajo [[steps]] paso(s)",
+        "it": "Inclina verso il basso di [[steps]] passo/i",
+        "no": "Vipp ned [[steps]] trinn",
+        "sv": "Luta nedåt [[steps]] steg",
+        "pl": "Pochyl w dół o [[steps]] krok(ów)",
+        "ru": "Наклонить вниз на [[steps]] шаг(ов)",
+        "ko": "아래로 [[steps]]단계 기울이기"
       },
       "args": [
         {
           "name": "steps",
           "type": "number",
           "title": {
-            "en": "How many steps"
+            "en": "How many steps",
+            "nl": "Aantal stappen",
+            "de": "Wie viele Schritte",
+            "fr": "Nombre de pas",
+            "da": "Hvor mange trin",
+            "es": "Cuántos pasos",
+            "it": "Quanti passi",
+            "no": "Hvor mange trinn",
+            "sv": "Hur många steg",
+            "pl": "Ile kroków",
+            "ru": "Сколько шагов",
+            "ko": "단계 수"
           },
           "min": 1,
           "max": 10,
@@ -1506,17 +4124,50 @@
     {
       "id": "eufy_camera_left",
       "title": {
-        "en": "Pan left"
+        "en": "Pan left",
+        "nl": "Naar links pannen",
+        "de": "Nach links schwenken",
+        "fr": "Pivoter à gauche",
+        "da": "Panorer til venstre",
+        "es": "Girar a la izquierda",
+        "it": "Ruota a sinistra",
+        "no": "Panorer mot venstre",
+        "sv": "Panorera åt vänster",
+        "pl": "Obróć w lewo",
+        "ru": "Повернуть влево",
+        "ko": "왼쪽으로 회전"
       },
       "titleFormatted": {
-        "en": "Pan left [[steps]] step(s)"
+        "en": "Pan left [[steps]] step(s)",
+        "nl": "[[steps]] stap(pen) naar links pannen",
+        "de": "[[steps]] Schritt(e) nach links schwenken",
+        "fr": "Pivoter à gauche de [[steps]] pas",
+        "da": "Panorer [[steps]] trin til venstre",
+        "es": "Girar a la izquierda [[steps]] paso(s)",
+        "it": "Ruota a sinistra di [[steps]] passo/i",
+        "no": "Panorer mot venstre [[steps]] trinn",
+        "sv": "Panorera åt vänster [[steps]] steg",
+        "pl": "Obróć w lewo o [[steps]] krok(ów)",
+        "ru": "Повернуть влево на [[steps]] шаг(ов)",
+        "ko": "왼쪽으로 [[steps]]단계 회전"
       },
       "args": [
         {
           "name": "steps",
           "type": "number",
           "title": {
-            "en": "How many steps"
+            "en": "How many steps",
+            "nl": "Aantal stappen",
+            "de": "Wie viele Schritte",
+            "fr": "Nombre de pas",
+            "da": "Hvor mange trin",
+            "es": "Cuántos pasos",
+            "it": "Quanti passi",
+            "no": "Hvor mange trinn",
+            "sv": "Hur många steg",
+            "pl": "Ile kroków",
+            "ru": "Сколько шагов",
+            "ko": "단계 수"
           },
           "min": 1,
           "max": 10,
@@ -1527,17 +4178,50 @@
     {
       "id": "eufy_camera_light_brightness_set_value",
       "title": {
-        "en": "Set Spotlight brightness"
+        "en": "Set Spotlight brightness",
+        "nl": "Helderheid spotlight instellen",
+        "de": "Helligkeit des Scheinwerfers einstellen",
+        "fr": "Régler Luminosité du projecteur",
+        "da": "Indstil Spottens lysstyrke",
+        "es": "Ajustar Brillo del foco",
+        "it": "Imposta Luminosità del faretto",
+        "no": "Still inn Lysstyrke på lyskasteren",
+        "sv": "Ställ in Strålkastarens ljusstyrka",
+        "pl": "Ustaw Jasność reflektora",
+        "ru": "Задать Яркость прожектора",
+        "ko": "스포트라이트 밝기 설정"
       },
       "titleFormatted": {
-        "en": "Set Spotlight brightness to [[value]]"
+        "en": "Set Spotlight brightness to [[value]]",
+        "nl": "Helderheid spotlight instellen op [[value]]",
+        "de": "Helligkeit des Scheinwerfers auf [[value]] einstellen",
+        "fr": "Régler Luminosité du projecteur sur [[value]]",
+        "da": "Indstil Spottens lysstyrke til [[value]]",
+        "es": "Ajustar Brillo del foco a [[value]]",
+        "it": "Imposta Luminosità del faretto su [[value]]",
+        "no": "Still inn Lysstyrke på lyskasteren til [[value]]",
+        "sv": "Ställ in Strålkastarens ljusstyrka på [[value]]",
+        "pl": "Ustaw Jasność reflektora na [[value]]",
+        "ru": "Задать Яркость прожектора: [[value]]",
+        "ko": "스포트라이트 밝기을(를) [[value]](으)로 설정"
       },
       "args": [
         {
           "name": "value",
           "type": "number",
           "title": {
-            "en": "Spotlight brightness"
+            "en": "Spotlight brightness",
+            "nl": "Helderheid spotlight",
+            "de": "Helligkeit des Scheinwerfers",
+            "fr": "Luminosité du projecteur",
+            "da": "Spottens lysstyrke",
+            "es": "Brillo del foco",
+            "it": "Luminosità del faretto",
+            "no": "Lysstyrke på lyskasteren",
+            "sv": "Strålkastarens ljusstyrka",
+            "pl": "Jasność reflektora",
+            "ru": "Яркость прожектора",
+            "ko": "스포트라이트 밝기"
           },
           "min": 0,
           "max": 100,
@@ -1548,29 +4232,84 @@
     {
       "id": "eufy_camera_light_light_set",
       "title": {
-        "en": "Turn Spotlight on or off"
+        "en": "Turn Spotlight on or off",
+        "nl": "Spotlight aan- of uitzetten",
+        "de": "Scheinwerfer ein- oder ausschalten",
+        "fr": "Allumer ou éteindre Projecteur",
+        "da": "Tænd eller sluk Spot",
+        "es": "Encender o apagar Foco",
+        "it": "Accendi o spegni Faretto",
+        "no": "Slå Lyskaster på eller av",
+        "sv": "Slå på eller av Strålkastare",
+        "pl": "Włącz lub wyłącz Reflektor",
+        "ru": "Включить или выключить Прожектор",
+        "ko": "스포트라이트 켜기 또는 끄기"
       },
       "titleFormatted": {
-        "en": "Turn Spotlight [[state]]"
+        "en": "Turn Spotlight [[state]]",
+        "nl": "Zet Spotlight [[state]]",
+        "de": "Schalte Scheinwerfer [[state]]",
+        "fr": "Mettre Projecteur sur [[state]]",
+        "da": "Slå Spot [[state]]",
+        "es": "Poner Foco en [[state]]",
+        "it": "Imposta Faretto su [[state]]",
+        "no": "Slå Lyskaster [[state]]",
+        "sv": "Slå Strålkastare [[state]]",
+        "pl": "Ustaw Reflektor na [[state]]",
+        "ru": "Установить Прожектор: [[state]]",
+        "ko": "스포트라이트 [[state]]"
       },
       "args": [
         {
           "name": "state",
           "type": "dropdown",
           "title": {
-            "en": "State"
+            "en": "State",
+            "nl": "Status",
+            "de": "Zustand",
+            "fr": "État",
+            "da": "Tilstand",
+            "es": "Estado",
+            "it": "Stato",
+            "no": "Tilstand",
+            "sv": "Läge",
+            "pl": "Stan",
+            "ru": "Состояние",
+            "ko": "상태"
           },
           "values": [
             {
               "id": "on",
               "label": {
-                "en": "On"
+                "en": "On",
+                "nl": "Aan",
+                "de": "Ein",
+                "fr": "Activé",
+                "da": "Til",
+                "es": "Encendido",
+                "it": "Acceso",
+                "no": "På",
+                "sv": "På",
+                "pl": "Włączone",
+                "ru": "Включено",
+                "ko": "켜짐"
               }
             },
             {
               "id": "off",
               "label": {
-                "en": "Off"
+                "en": "Off",
+                "nl": "Uit",
+                "de": "Aus",
+                "fr": "Désactivé",
+                "da": "Fra",
+                "es": "Apagado",
+                "it": "Spento",
+                "no": "Av",
+                "sv": "Av",
+                "pl": "Wyłączone",
+                "ru": "Выключено",
+                "ko": "꺼짐"
               }
             }
           ]
@@ -1580,29 +4319,84 @@
     {
       "id": "eufy_camera_motion_humanonlyatnight_set",
       "title": {
-        "en": "Turn Human Only At Night on or off"
+        "en": "Turn Human Only At Night on or off",
+        "nl": "'s Nachts alleen mensen aan- of uitzetten",
+        "de": "Nachts nur Personen ein- oder ausschalten",
+        "fr": "Allumer ou éteindre Personnes uniquement la nuit",
+        "da": "Tænd eller sluk Kun personer om natten",
+        "es": "Encender o apagar Solo personas de noche",
+        "it": "Accendi o spegni Solo persone di notte",
+        "no": "Slå Bare personer om natten på eller av",
+        "sv": "Slå på eller av Endast personer på natten",
+        "pl": "Włącz lub wyłącz W nocy tylko osoby",
+        "ru": "Включить или выключить Ночью только люди",
+        "ko": "야간에는 사람만 켜기 또는 끄기"
       },
       "titleFormatted": {
-        "en": "Turn Human Only At Night [[state]]"
+        "en": "Turn Human Only At Night [[state]]",
+        "nl": "Zet 's Nachts alleen mensen [[state]]",
+        "de": "Schalte Nachts nur Personen [[state]]",
+        "fr": "Mettre Personnes uniquement la nuit sur [[state]]",
+        "da": "Slå Kun personer om natten [[state]]",
+        "es": "Poner Solo personas de noche en [[state]]",
+        "it": "Imposta Solo persone di notte su [[state]]",
+        "no": "Slå Bare personer om natten [[state]]",
+        "sv": "Slå Endast personer på natten [[state]]",
+        "pl": "Ustaw W nocy tylko osoby na [[state]]",
+        "ru": "Установить Ночью только люди: [[state]]",
+        "ko": "야간에는 사람만 [[state]]"
       },
       "args": [
         {
           "name": "state",
           "type": "dropdown",
           "title": {
-            "en": "State"
+            "en": "State",
+            "nl": "Status",
+            "de": "Zustand",
+            "fr": "État",
+            "da": "Tilstand",
+            "es": "Estado",
+            "it": "Stato",
+            "no": "Tilstand",
+            "sv": "Läge",
+            "pl": "Stan",
+            "ru": "Состояние",
+            "ko": "상태"
           },
           "values": [
             {
               "id": "on",
               "label": {
-                "en": "On"
+                "en": "On",
+                "nl": "Aan",
+                "de": "Ein",
+                "fr": "Activé",
+                "da": "Til",
+                "es": "Encendido",
+                "it": "Acceso",
+                "no": "På",
+                "sv": "På",
+                "pl": "Włączone",
+                "ru": "Включено",
+                "ko": "켜짐"
               }
             },
             {
               "id": "off",
               "label": {
-                "en": "Off"
+                "en": "Off",
+                "nl": "Uit",
+                "de": "Aus",
+                "fr": "Désactivé",
+                "da": "Fra",
+                "es": "Apagado",
+                "it": "Spento",
+                "no": "Av",
+                "sv": "Av",
+                "pl": "Wyłączone",
+                "ru": "Выключено",
+                "ko": "꺼짐"
               }
             }
           ]
@@ -1612,29 +4406,84 @@
     {
       "id": "eufy_camera_motion_loiteringdetection_set",
       "title": {
-        "en": "Turn Loitering Detection on or off"
+        "en": "Turn Loitering Detection on or off",
+        "nl": "Rondhangdetectie aan- of uitzetten",
+        "de": "Herumlungern-Erkennung ein- oder ausschalten",
+        "fr": "Allumer ou éteindre Détection de rôdeur",
+        "da": "Tænd eller sluk Registrering af personer, der bliver stående",
+        "es": "Encender o apagar Detección de merodeo",
+        "it": "Accendi o spegni Rilevamento di sosta sospetta",
+        "no": "Slå Deteksjon av personer som blir stående på eller av",
+        "sv": "Slå på eller av Detektering av kringstrykande",
+        "pl": "Włącz lub wyłącz Wykrywanie osób pozostających w pobliżu",
+        "ru": "Включить или выключить Обнаружение задержавшихся",
+        "ko": "배회 감지 켜기 또는 끄기"
       },
       "titleFormatted": {
-        "en": "Turn Loitering Detection [[state]]"
+        "en": "Turn Loitering Detection [[state]]",
+        "nl": "Zet Rondhangdetectie [[state]]",
+        "de": "Schalte Herumlungern-Erkennung [[state]]",
+        "fr": "Mettre Détection de rôdeur sur [[state]]",
+        "da": "Slå Registrering af personer, der bliver stående [[state]]",
+        "es": "Poner Detección de merodeo en [[state]]",
+        "it": "Imposta Rilevamento di sosta sospetta su [[state]]",
+        "no": "Slå Deteksjon av personer som blir stående [[state]]",
+        "sv": "Slå Detektering av kringstrykande [[state]]",
+        "pl": "Ustaw Wykrywanie osób pozostających w pobliżu na [[state]]",
+        "ru": "Установить Обнаружение задержавшихся: [[state]]",
+        "ko": "배회 감지 [[state]]"
       },
       "args": [
         {
           "name": "state",
           "type": "dropdown",
           "title": {
-            "en": "State"
+            "en": "State",
+            "nl": "Status",
+            "de": "Zustand",
+            "fr": "État",
+            "da": "Tilstand",
+            "es": "Estado",
+            "it": "Stato",
+            "no": "Tilstand",
+            "sv": "Läge",
+            "pl": "Stan",
+            "ru": "Состояние",
+            "ko": "상태"
           },
           "values": [
             {
               "id": "on",
               "label": {
-                "en": "On"
+                "en": "On",
+                "nl": "Aan",
+                "de": "Ein",
+                "fr": "Activé",
+                "da": "Til",
+                "es": "Encendido",
+                "it": "Acceso",
+                "no": "På",
+                "sv": "På",
+                "pl": "Włączone",
+                "ru": "Включено",
+                "ko": "켜짐"
               }
             },
             {
               "id": "off",
               "label": {
-                "en": "Off"
+                "en": "Off",
+                "nl": "Uit",
+                "de": "Aus",
+                "fr": "Désactivé",
+                "da": "Fra",
+                "es": "Apagado",
+                "it": "Spento",
+                "no": "Av",
+                "sv": "Av",
+                "pl": "Wyłączone",
+                "ru": "Выключено",
+                "ko": "꺼짐"
               }
             }
           ]
@@ -1644,29 +4493,84 @@
     {
       "id": "eufy_camera_motion_motiondetection_set",
       "title": {
-        "en": "Turn Motion Detection on or off"
+        "en": "Turn Motion Detection on or off",
+        "nl": "Bewegingsdetectie aan- of uitzetten",
+        "de": "Bewegungserkennung ein- oder ausschalten",
+        "fr": "Allumer ou éteindre Détection de mouvement",
+        "da": "Tænd eller sluk Bevægelsesregistrering",
+        "es": "Encender o apagar Detección de movimiento",
+        "it": "Accendi o spegni Rilevamento del movimento",
+        "no": "Slå Bevegelsesdeteksjon på eller av",
+        "sv": "Slå på eller av Rörelsedetektering",
+        "pl": "Włącz lub wyłącz Wykrywanie ruchu",
+        "ru": "Включить или выключить Обнаружение движения",
+        "ko": "동작 감지 켜기 또는 끄기"
       },
       "titleFormatted": {
-        "en": "Turn Motion Detection [[state]]"
+        "en": "Turn Motion Detection [[state]]",
+        "nl": "Zet Bewegingsdetectie [[state]]",
+        "de": "Schalte Bewegungserkennung [[state]]",
+        "fr": "Mettre Détection de mouvement sur [[state]]",
+        "da": "Slå Bevægelsesregistrering [[state]]",
+        "es": "Poner Detección de movimiento en [[state]]",
+        "it": "Imposta Rilevamento del movimento su [[state]]",
+        "no": "Slå Bevegelsesdeteksjon [[state]]",
+        "sv": "Slå Rörelsedetektering [[state]]",
+        "pl": "Ustaw Wykrywanie ruchu na [[state]]",
+        "ru": "Установить Обнаружение движения: [[state]]",
+        "ko": "동작 감지 [[state]]"
       },
       "args": [
         {
           "name": "state",
           "type": "dropdown",
           "title": {
-            "en": "State"
+            "en": "State",
+            "nl": "Status",
+            "de": "Zustand",
+            "fr": "État",
+            "da": "Tilstand",
+            "es": "Estado",
+            "it": "Stato",
+            "no": "Tilstand",
+            "sv": "Läge",
+            "pl": "Stan",
+            "ru": "Состояние",
+            "ko": "상태"
           },
           "values": [
             {
               "id": "on",
               "label": {
-                "en": "On"
+                "en": "On",
+                "nl": "Aan",
+                "de": "Ein",
+                "fr": "Activé",
+                "da": "Til",
+                "es": "Encendido",
+                "it": "Acceso",
+                "no": "På",
+                "sv": "På",
+                "pl": "Włączone",
+                "ru": "Включено",
+                "ko": "켜짐"
               }
             },
             {
               "id": "off",
               "label": {
-                "en": "Off"
+                "en": "Off",
+                "nl": "Uit",
+                "de": "Aus",
+                "fr": "Désactivé",
+                "da": "Fra",
+                "es": "Apagado",
+                "it": "Spento",
+                "no": "Av",
+                "sv": "Av",
+                "pl": "Wyłączone",
+                "ru": "Выключено",
+                "ko": "꺼짐"
               }
             }
           ]
@@ -1676,29 +4580,84 @@
     {
       "id": "eufy_camera_motion_testmode_set",
       "title": {
-        "en": "Turn Test Mode on or off"
+        "en": "Turn Test Mode on or off",
+        "nl": "Testmodus aan- of uitzetten",
+        "de": "Testmodus ein- oder ausschalten",
+        "fr": "Allumer ou éteindre Mode test",
+        "da": "Tænd eller sluk Testtilstand",
+        "es": "Encender o apagar Modo de prueba",
+        "it": "Accendi o spegni Modalità di prova",
+        "no": "Slå Testmodus på eller av",
+        "sv": "Slå på eller av Testläge",
+        "pl": "Włącz lub wyłącz Tryb testowy",
+        "ru": "Включить или выключить Тестовый режим",
+        "ko": "테스트 모드 켜기 또는 끄기"
       },
       "titleFormatted": {
-        "en": "Turn Test Mode [[state]]"
+        "en": "Turn Test Mode [[state]]",
+        "nl": "Zet Testmodus [[state]]",
+        "de": "Schalte Testmodus [[state]]",
+        "fr": "Mettre Mode test sur [[state]]",
+        "da": "Slå Testtilstand [[state]]",
+        "es": "Poner Modo de prueba en [[state]]",
+        "it": "Imposta Modalità di prova su [[state]]",
+        "no": "Slå Testmodus [[state]]",
+        "sv": "Slå Testläge [[state]]",
+        "pl": "Ustaw Tryb testowy na [[state]]",
+        "ru": "Установить Тестовый режим: [[state]]",
+        "ko": "테스트 모드 [[state]]"
       },
       "args": [
         {
           "name": "state",
           "type": "dropdown",
           "title": {
-            "en": "State"
+            "en": "State",
+            "nl": "Status",
+            "de": "Zustand",
+            "fr": "État",
+            "da": "Tilstand",
+            "es": "Estado",
+            "it": "Stato",
+            "no": "Tilstand",
+            "sv": "Läge",
+            "pl": "Stan",
+            "ru": "Состояние",
+            "ko": "상태"
           },
           "values": [
             {
               "id": "on",
               "label": {
-                "en": "On"
+                "en": "On",
+                "nl": "Aan",
+                "de": "Ein",
+                "fr": "Activé",
+                "da": "Til",
+                "es": "Encendido",
+                "it": "Acceso",
+                "no": "På",
+                "sv": "På",
+                "pl": "Włączone",
+                "ru": "Включено",
+                "ko": "켜짐"
               }
             },
             {
               "id": "off",
               "label": {
-                "en": "Off"
+                "en": "Off",
+                "nl": "Uit",
+                "de": "Aus",
+                "fr": "Désactivé",
+                "da": "Fra",
+                "es": "Apagado",
+                "it": "Spento",
+                "no": "Av",
+                "sv": "Av",
+                "pl": "Wyłączone",
+                "ru": "Выключено",
+                "ko": "꺼짐"
               }
             }
           ]
@@ -1708,17 +4667,50 @@
     {
       "id": "eufy_camera_right",
       "title": {
-        "en": "Pan right"
+        "en": "Pan right",
+        "nl": "Naar rechts pannen",
+        "de": "Nach rechts schwenken",
+        "fr": "Pivoter à droite",
+        "da": "Panorer til højre",
+        "es": "Girar a la derecha",
+        "it": "Ruota a destra",
+        "no": "Panorer mot høyre",
+        "sv": "Panorera åt höger",
+        "pl": "Obróć w prawo",
+        "ru": "Повернуть вправо",
+        "ko": "오른쪽으로 회전"
       },
       "titleFormatted": {
-        "en": "Pan right [[steps]] step(s)"
+        "en": "Pan right [[steps]] step(s)",
+        "nl": "[[steps]] stap(pen) naar rechts pannen",
+        "de": "[[steps]] Schritt(e) nach rechts schwenken",
+        "fr": "Pivoter à droite de [[steps]] pas",
+        "da": "Panorer [[steps]] trin til højre",
+        "es": "Girar a la derecha [[steps]] paso(s)",
+        "it": "Ruota a destra di [[steps]] passo/i",
+        "no": "Panorer mot høyre [[steps]] trinn",
+        "sv": "Panorera åt höger [[steps]] steg",
+        "pl": "Obróć w prawo o [[steps]] krok(ów)",
+        "ru": "Повернуть вправо на [[steps]] шаг(ов)",
+        "ko": "오른쪽으로 [[steps]]단계 회전"
       },
       "args": [
         {
           "name": "steps",
           "type": "number",
           "title": {
-            "en": "How many steps"
+            "en": "How many steps",
+            "nl": "Aantal stappen",
+            "de": "Wie viele Schritte",
+            "fr": "Nombre de pas",
+            "da": "Hvor mange trin",
+            "es": "Cuántos pasos",
+            "it": "Quanti passi",
+            "no": "Hvor mange trinn",
+            "sv": "Hur många steg",
+            "pl": "Ile kroków",
+            "ru": "Сколько шагов",
+            "ko": "단계 수"
           },
           "min": 1,
           "max": 10,
@@ -1729,41 +4721,118 @@
     {
       "id": "eufy_camera_siren_alarmduration_set_value",
       "title": {
-        "en": "Set Alarm Duration"
+        "en": "Set Alarm Duration",
+        "nl": "Alarmduur instellen",
+        "de": "Alarmdauer einstellen",
+        "fr": "Régler Durée de l'alarme",
+        "da": "Indstil Alarmens varighed",
+        "es": "Ajustar Duración de la alarma",
+        "it": "Imposta Durata dell'allarme",
+        "no": "Still inn Alarmens varighet",
+        "sv": "Ställ in Larmets längd",
+        "pl": "Ustaw Czas trwania alarmu",
+        "ru": "Задать Длительность тревоги",
+        "ko": "알람 지속 시간 설정"
       },
       "titleFormatted": {
-        "en": "Set Alarm Duration to [[value]]"
+        "en": "Set Alarm Duration to [[value]]",
+        "nl": "Alarmduur instellen op [[value]]",
+        "de": "Alarmdauer auf [[value]] einstellen",
+        "fr": "Régler Durée de l'alarme sur [[value]]",
+        "da": "Indstil Alarmens varighed til [[value]]",
+        "es": "Ajustar Duración de la alarma a [[value]]",
+        "it": "Imposta Durata dell'allarme su [[value]]",
+        "no": "Still inn Alarmens varighet til [[value]]",
+        "sv": "Ställ in Larmets längd på [[value]]",
+        "pl": "Ustaw Czas trwania alarmu na [[value]]",
+        "ru": "Задать Длительность тревоги: [[value]]",
+        "ko": "알람 지속 시간을(를) [[value]](으)로 설정"
       },
       "args": [
         {
           "name": "value",
           "type": "dropdown",
           "title": {
-            "en": "Alarm Duration"
+            "en": "Alarm Duration",
+            "nl": "Alarmduur",
+            "de": "Alarmdauer",
+            "fr": "Durée de l'alarme",
+            "da": "Alarmens varighed",
+            "es": "Duración de la alarma",
+            "it": "Durata dell'allarme",
+            "no": "Alarmens varighet",
+            "sv": "Larmets längd",
+            "pl": "Czas trwania alarmu",
+            "ru": "Длительность тревоги",
+            "ko": "알람 지속 시간"
           },
           "values": [
             {
               "id": "60",
               "label": {
-                "en": "Min1"
+                "en": "Min1",
+                "nl": "1 min",
+                "de": "1 Min",
+                "fr": "1 min",
+                "da": "1 min",
+                "es": "1 min",
+                "it": "1 min",
+                "no": "1 min",
+                "sv": "1 min",
+                "pl": "1 min",
+                "ru": "1 мин",
+                "ko": "1분"
               }
             },
             {
               "id": "300",
               "label": {
-                "en": "Min5"
+                "en": "Min5",
+                "nl": "5 min",
+                "de": "5 Min",
+                "fr": "5 min",
+                "da": "5 min",
+                "es": "5 min",
+                "it": "5 min",
+                "no": "5 min",
+                "sv": "5 min",
+                "pl": "5 min",
+                "ru": "5 мин",
+                "ko": "5분"
               }
             },
             {
               "id": "600",
               "label": {
-                "en": "Min10"
+                "en": "Min10",
+                "nl": "10 min",
+                "de": "10 Min",
+                "fr": "10 min",
+                "da": "10 min",
+                "es": "10 min",
+                "it": "10 min",
+                "no": "10 min",
+                "sv": "10 min",
+                "pl": "10 min",
+                "ru": "10 мин",
+                "ko": "10분"
               }
             },
             {
               "id": "900",
               "label": {
-                "en": "Min15"
+                "en": "Min15",
+                "nl": "15 min",
+                "de": "15 Min",
+                "fr": "15 min",
+                "da": "15 min",
+                "es": "15 min",
+                "it": "15 min",
+                "no": "15 min",
+                "sv": "15 min",
+                "pl": "15 min",
+                "ru": "15 мин",
+                "ko": "15분"
               }
             }
           ]
@@ -1773,29 +4842,84 @@
     {
       "id": "eufy_camera_siren_hubalarmtone_set_value",
       "title": {
-        "en": "Set Hub Alarm Tone"
+        "en": "Set Hub Alarm Tone",
+        "nl": "Alarmtoon hub instellen",
+        "de": "Alarmton des Hubs einstellen",
+        "fr": "Régler Son d'alarme du hub",
+        "da": "Indstil Hubbens alarmtone",
+        "es": "Ajustar Tono de alarma del hub",
+        "it": "Imposta Tono di allarme dell'hub",
+        "no": "Still inn Hubbens alarmtone",
+        "sv": "Ställ in Hubbens larmton",
+        "pl": "Ustaw Dźwięk alarmu huba",
+        "ru": "Задать Звук тревоги хаба",
+        "ko": "허브 알람음 설정"
       },
       "titleFormatted": {
-        "en": "Set Hub Alarm Tone to [[value]]"
+        "en": "Set Hub Alarm Tone to [[value]]",
+        "nl": "Alarmtoon hub instellen op [[value]]",
+        "de": "Alarmton des Hubs auf [[value]] einstellen",
+        "fr": "Régler Son d'alarme du hub sur [[value]]",
+        "da": "Indstil Hubbens alarmtone til [[value]]",
+        "es": "Ajustar Tono de alarma del hub a [[value]]",
+        "it": "Imposta Tono di allarme dell'hub su [[value]]",
+        "no": "Still inn Hubbens alarmtone til [[value]]",
+        "sv": "Ställ in Hubbens larmton på [[value]]",
+        "pl": "Ustaw Dźwięk alarmu huba na [[value]]",
+        "ru": "Задать Звук тревоги хаба: [[value]]",
+        "ko": "허브 알람음을(를) [[value]](으)로 설정"
       },
       "args": [
         {
           "name": "value",
           "type": "dropdown",
           "title": {
-            "en": "Hub Alarm Tone"
+            "en": "Hub Alarm Tone",
+            "nl": "Alarmtoon hub",
+            "de": "Alarmton des Hubs",
+            "fr": "Son d'alarme du hub",
+            "da": "Hubbens alarmtone",
+            "es": "Tono de alarma del hub",
+            "it": "Tono di allarme dell'hub",
+            "no": "Hubbens alarmtone",
+            "sv": "Hubbens larmton",
+            "pl": "Dźwięk alarmu huba",
+            "ru": "Звук тревоги хаба",
+            "ko": "허브 알람음"
           },
           "values": [
             {
               "id": "1",
               "label": {
-                "en": "Tone1"
+                "en": "Tone1",
+                "nl": "Toon 1",
+                "de": "Ton 1",
+                "fr": "Tonalité 1",
+                "da": "Tone 1",
+                "es": "Tono 1",
+                "it": "Tono 1",
+                "no": "Tone 1",
+                "sv": "Ton 1",
+                "pl": "Ton 1",
+                "ru": "Сигнал 1",
+                "ko": "음색 1"
               }
             },
             {
               "id": "2",
               "label": {
-                "en": "Tone2"
+                "en": "Tone2",
+                "nl": "Toon 2",
+                "de": "Ton 2",
+                "fr": "Tonalité 2",
+                "da": "Tone 2",
+                "es": "Tono 2",
+                "it": "Tono 2",
+                "no": "Tone 2",
+                "sv": "Ton 2",
+                "pl": "Ton 2",
+                "ru": "Сигнал 2",
+                "ko": "음색 2"
               }
             }
           ]
@@ -1805,35 +4929,101 @@
     {
       "id": "eufy_camera_siren_sirenvolume_set_value",
       "title": {
-        "en": "Set Siren Volume"
+        "en": "Set Siren Volume",
+        "nl": "Sirenevolume instellen",
+        "de": "Sirenenlautstärke einstellen",
+        "fr": "Régler Volume de la sirène",
+        "da": "Indstil Sirenelydstyrke",
+        "es": "Ajustar Volumen de la sirena",
+        "it": "Imposta Volume della sirena",
+        "no": "Still inn Sirenevolum",
+        "sv": "Ställ in Sirenvolym",
+        "pl": "Ustaw Głośność syreny",
+        "ru": "Задать Громкость сирены",
+        "ko": "사이렌 음량 설정"
       },
       "titleFormatted": {
-        "en": "Set Siren Volume to [[value]]"
+        "en": "Set Siren Volume to [[value]]",
+        "nl": "Sirenevolume instellen op [[value]]",
+        "de": "Sirenenlautstärke auf [[value]] einstellen",
+        "fr": "Régler Volume de la sirène sur [[value]]",
+        "da": "Indstil Sirenelydstyrke til [[value]]",
+        "es": "Ajustar Volumen de la sirena a [[value]]",
+        "it": "Imposta Volume della sirena su [[value]]",
+        "no": "Still inn Sirenevolum til [[value]]",
+        "sv": "Ställ in Sirenvolym på [[value]]",
+        "pl": "Ustaw Głośność syreny na [[value]]",
+        "ru": "Задать Громкость сирены: [[value]]",
+        "ko": "사이렌 음량을(를) [[value]](으)로 설정"
       },
       "args": [
         {
           "name": "value",
           "type": "dropdown",
           "title": {
-            "en": "Siren Volume"
+            "en": "Siren Volume",
+            "nl": "Sirenevolume",
+            "de": "Sirenenlautstärke",
+            "fr": "Volume de la sirène",
+            "da": "Sirenelydstyrke",
+            "es": "Volumen de la sirena",
+            "it": "Volume della sirena",
+            "no": "Sirenevolum",
+            "sv": "Sirenvolym",
+            "pl": "Głośność syreny",
+            "ru": "Громкость сирены",
+            "ko": "사이렌 음량"
           },
           "values": [
             {
               "id": "1",
               "label": {
-                "en": "Low"
+                "en": "Low",
+                "nl": "Laag",
+                "de": "Niedrig",
+                "fr": "Faible",
+                "da": "Lav",
+                "es": "Baja",
+                "it": "Bassa",
+                "no": "Lav",
+                "sv": "Låg",
+                "pl": "Niska",
+                "ru": "Низкая",
+                "ko": "낮음"
               }
             },
             {
               "id": "2",
               "label": {
-                "en": "Mid"
+                "en": "Mid",
+                "nl": "Midden",
+                "de": "Mittel",
+                "fr": "Moyen",
+                "da": "Middel",
+                "es": "Media",
+                "it": "Media",
+                "no": "Middels",
+                "sv": "Medel",
+                "pl": "Średnia",
+                "ru": "Средняя",
+                "ko": "중간"
               }
             },
             {
               "id": "3",
               "label": {
-                "en": "High"
+                "en": "High",
+                "nl": "Hoog",
+                "de": "Hoch",
+                "fr": "Élevé",
+                "da": "Høj",
+                "es": "Alta",
+                "it": "Alta",
+                "no": "Høy",
+                "sv": "Hög",
+                "pl": "Wysoka",
+                "ru": "Высокая",
+                "ko": "높음"
               }
             }
           ]
@@ -1843,32 +5033,98 @@
     {
       "id": "eufy_camera_snapshot",
       "title": {
-        "en": "Take a snapshot"
+        "en": "Take a snapshot",
+        "nl": "Een momentopname maken",
+        "de": "Einen Schnappschuss aufnehmen",
+        "fr": "Prendre un instantané",
+        "da": "Tag et øjebliksbillede",
+        "es": "Hacer una instantánea",
+        "it": "Scattare un'istantanea",
+        "no": "Ta et øyeblikksbilde",
+        "sv": "Ta en ögonblicksbild",
+        "pl": "Zrób migawkę",
+        "ru": "Сделать снимок",
+        "ko": "스냅샷 찍기"
       },
       "hint": {
-        "en": "Opens the camera briefly, takes a still, and updates its Snapshot image."
+        "en": "Opens the camera briefly, takes a still, and updates its Snapshot image.",
+        "nl": "Opent de camera kort, maakt een stilstaand beeld en werkt de momentopname bij.",
+        "de": "Öffnet die Kamera kurz, nimmt ein Standbild auf und aktualisiert damit das Schnappschuss-Bild.",
+        "fr": "Ouvre brièvement la caméra, prend une image fixe et met à jour l'image Instantané.",
+        "da": "Åbner kameraet kortvarigt, tager et stillbillede og opdaterer Øjebliksbillede med det.",
+        "es": "Abre la cámara brevemente, captura una imagen fija y actualiza con ella la imagen Instantánea.",
+        "it": "Apre brevemente la telecamera, scatta un fermo immagine e aggiorna con esso l'immagine Istantanea.",
+        "no": "Åpner kameraet et kort øyeblikk, tar et stillbilde og oppdaterer Øyeblikksbilde med det.",
+        "sv": "Öppnar kameran en kort stund, tar en stillbild och uppdaterar Ögonblicksbild med den.",
+        "pl": "Otwiera kamerę na chwilę, robi zdjęcie i aktualizuje nim obraz Migawka.",
+        "ru": "Ненадолго открывает камеру, делает снимок и обновляет им изображение «Снимок».",
+        "ko": "카메라를 잠시 열어 정지 화면을 찍고 스냅샷 이미지를 갱신합니다."
       }
     },
     {
       "id": "eufy_camera_stop",
       "title": {
-        "en": "Stop the alarm"
+        "en": "Stop the alarm",
+        "nl": "Het alarm stoppen",
+        "de": "Alarm stoppen",
+        "fr": "Arrêter l'alarme",
+        "da": "Stop alarmen",
+        "es": "Detener la alarma",
+        "it": "Fermare l'allarme",
+        "no": "Stopp alarmen",
+        "sv": "Stoppa larmet",
+        "pl": "Zatrzymaj alarm",
+        "ru": "Остановить тревогу",
+        "ko": "경보 중지"
       }
     },
     {
       "id": "eufy_camera_trigger",
       "title": {
-        "en": "Sound the alarm"
+        "en": "Sound the alarm",
+        "nl": "Het alarm laten klinken",
+        "de": "Alarm auslösen",
+        "fr": "Déclencher l'alarme",
+        "da": "Udløs alarmen",
+        "es": "Hacer sonar la alarma",
+        "it": "Far suonare l'allarme",
+        "no": "Utløs alarmen",
+        "sv": "Utlös larmet",
+        "pl": "Uruchom alarm",
+        "ru": "Включить тревогу",
+        "ko": "경보 울리기"
       },
       "titleFormatted": {
-        "en": "Sound the alarm for [[seconds]] seconds"
+        "en": "Sound the alarm for [[seconds]] seconds",
+        "nl": "Het alarm [[seconds]] seconden laten klinken",
+        "de": "Alarm für [[seconds]] Sekunden auslösen",
+        "fr": "Déclencher l'alarme pendant [[seconds]] secondes",
+        "da": "Udløs alarmen i [[seconds]] sekunder",
+        "es": "Hacer sonar la alarma durante [[seconds]] segundos",
+        "it": "Far suonare l'allarme per [[seconds]] secondi",
+        "no": "Utløs alarmen i [[seconds]] sekunder",
+        "sv": "Utlös larmet i [[seconds]] sekunder",
+        "pl": "Uruchom alarm na [[seconds]] sekund",
+        "ru": "Включить тревогу на [[seconds]] секунд",
+        "ko": "경보를 [[seconds]]초 동안 울리기"
       },
       "args": [
         {
           "name": "seconds",
           "type": "number",
           "title": {
-            "en": "For how long (seconds)"
+            "en": "For how long (seconds)",
+            "nl": "Hoe lang (seconden)",
+            "de": "Wie lange (Sekunden)",
+            "fr": "Pendant combien de temps (secondes)",
+            "da": "Hvor længe (sekunder)",
+            "es": "Durante cuánto tiempo (segundos)",
+            "it": "Per quanto tempo (secondi)",
+            "no": "Hvor lenge (sekunder)",
+            "sv": "Hur länge (sekunder)",
+            "pl": "Jak długo (sekundy)",
+            "ru": "Как долго (секунды)",
+            "ko": "지속 시간 (초)"
           },
           "min": 1
         }
@@ -1877,17 +5133,50 @@
     {
       "id": "eufy_camera_up",
       "title": {
-        "en": "Tilt up"
+        "en": "Tilt up",
+        "nl": "Omhoog kantelen",
+        "de": "Nach oben neigen",
+        "fr": "Incliner vers le haut",
+        "da": "Vip op",
+        "es": "Inclinar hacia arriba",
+        "it": "Inclina verso l'alto",
+        "no": "Vipp opp",
+        "sv": "Luta uppåt",
+        "pl": "Pochyl w górę",
+        "ru": "Наклонить вверх",
+        "ko": "위로 기울이기"
       },
       "titleFormatted": {
-        "en": "Tilt up [[steps]] step(s)"
+        "en": "Tilt up [[steps]] step(s)",
+        "nl": "[[steps]] stap(pen) omhoog kantelen",
+        "de": "[[steps]] Schritt(e) nach oben neigen",
+        "fr": "Incliner vers le haut de [[steps]] pas",
+        "da": "Vip [[steps]] trin op",
+        "es": "Inclinar hacia arriba [[steps]] paso(s)",
+        "it": "Inclina verso l'alto di [[steps]] passo/i",
+        "no": "Vipp opp [[steps]] trinn",
+        "sv": "Luta uppåt [[steps]] steg",
+        "pl": "Pochyl w górę o [[steps]] krok(ów)",
+        "ru": "Наклонить вверх на [[steps]] шаг(ов)",
+        "ko": "위로 [[steps]]단계 기울이기"
       },
       "args": [
         {
           "name": "steps",
           "type": "number",
           "title": {
-            "en": "How many steps"
+            "en": "How many steps",
+            "nl": "Aantal stappen",
+            "de": "Wie viele Schritte",
+            "fr": "Nombre de pas",
+            "da": "Hvor mange trin",
+            "es": "Cuántos pasos",
+            "it": "Quanti passi",
+            "no": "Hvor mange trinn",
+            "sv": "Hur många steg",
+            "pl": "Ile kroków",
+            "ru": "Сколько шагов",
+            "ko": "단계 수"
           },
           "min": 1,
           "max": 10,

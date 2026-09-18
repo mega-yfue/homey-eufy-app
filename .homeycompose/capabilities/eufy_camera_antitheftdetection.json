@@ -1,7 +1,18 @@
 {
   "type": "boolean",
   "title": {
-    "en": "Anti Theft Detection"
+    "en": "Anti Theft Detection",
+    "nl": "Antidiefstaldetectie",
+    "de": "Diebstahlerkennung",
+    "fr": "Détection antivol",
+    "da": "Tyveriregistrering",
+    "es": "Detección antirrobo",
+    "it": "Rilevamento antifurto",
+    "no": "Tyverideteksjon",
+    "sv": "Stöldskyddsdetektering",
+    "pl": "Wykrywanie kradzieży",
+    "ru": "Защита от кражи",
+    "ko": "도난 감지"
   },
   "getable": true,
   "setable": true,

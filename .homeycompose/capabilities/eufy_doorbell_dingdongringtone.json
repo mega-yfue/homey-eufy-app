@@ -1,7 +1,18 @@
 {
   "type": "enum",
   "title": {
-    "en": "Dingdong Ringtone"
+    "en": "Dingdong Ringtone",
+    "nl": "Dingdong-beltoon",
+    "de": "Dingdong-Klingelton",
+    "fr": "Sonnerie Dingdong",
+    "da": "Dingdong-ringetone",
+    "es": "Tono Dingdong",
+    "it": "Suoneria Dingdong",
+    "no": "Dingdong-ringetone",
+    "sv": "Dingdong-ringsignal",
+    "pl": "Dzwonek Dingdong",
+    "ru": "Мелодия Dingdong",
+    "ko": "Dingdong 벨소리"
   },
   "getable": true,
   "setable": true,
@@ -11,61 +22,171 @@
     {
       "id": "0",
       "title": {
-        "en": "Default"
+        "en": "Default",
+        "nl": "Standaard",
+        "de": "Standard",
+        "fr": "Par défaut",
+        "da": "Standard",
+        "es": "Predeterminado",
+        "it": "Predefinito",
+        "no": "Standard",
+        "sv": "Standard",
+        "pl": "Domyślny",
+        "ru": "По умолчанию",
+        "ko": "기본값"
       }
     },
     {
       "id": "1",
       "title": {
-        "en": "Silent"
+        "en": "Silent",
+        "nl": "Stil",
+        "de": "Lautlos",
+        "fr": "Silencieux",
+        "da": "Lydløs",
+        "es": "Silencio",
+        "it": "Silenzioso",
+        "no": "Stille",
+        "sv": "Tyst",
+        "pl": "Cisza",
+        "ru": "Без звука",
+        "ko": "무음"
       }
     },
     {
       "id": "2",
       "title": {
-        "en": "Beacon"
+        "en": "Beacon",
+        "nl": "Beacon",
+        "de": "Beacon",
+        "fr": "Beacon",
+        "da": "Beacon",
+        "es": "Beacon",
+        "it": "Beacon",
+        "no": "Beacon",
+        "sv": "Beacon",
+        "pl": "Beacon",
+        "ru": "Beacon",
+        "ko": "Beacon"
       }
     },
     {
       "id": "3",
       "title": {
-        "en": "Chord"
+        "en": "Chord",
+        "nl": "Chord",
+        "de": "Chord",
+        "fr": "Chord",
+        "da": "Chord",
+        "es": "Chord",
+        "it": "Chord",
+        "no": "Chord",
+        "sv": "Chord",
+        "pl": "Chord",
+        "ru": "Chord",
+        "ko": "Chord"
       }
     },
     {
       "id": "4",
       "title": {
-        "en": "Christmas"
+        "en": "Christmas",
+        "nl": "Kerst",
+        "de": "Weihnachten",
+        "fr": "Noël",
+        "da": "Jul",
+        "es": "Navidad",
+        "it": "Natale",
+        "no": "Jul",
+        "sv": "Jul",
+        "pl": "Święta",
+        "ru": "Рождество",
+        "ko": "크리스마스"
       }
     },
     {
       "id": "5",
       "title": {
-        "en": "Circuit"
+        "en": "Circuit",
+        "nl": "Circuit",
+        "de": "Circuit",
+        "fr": "Circuit",
+        "da": "Circuit",
+        "es": "Circuit",
+        "it": "Circuit",
+        "no": "Circuit",
+        "sv": "Circuit",
+        "pl": "Circuit",
+        "ru": "Circuit",
+        "ko": "Circuit"
       }
     },
     {
       "id": "6",
       "title": {
-        "en": "Clock"
+        "en": "Clock",
+        "nl": "Klok",
+        "de": "Uhr",
+        "fr": "Horloge",
+        "da": "Ur",
+        "es": "Reloj",
+        "it": "Orologio",
+        "no": "Klokke",
+        "sv": "Klocka",
+        "pl": "Zegar",
+        "ru": "Часы",
+        "ko": "시계"
       }
     },
     {
       "id": "7",
       "title": {
-        "en": "Ding"
+        "en": "Ding",
+        "nl": "Ding",
+        "de": "Ding",
+        "fr": "Ding",
+        "da": "Ding",
+        "es": "Ding",
+        "it": "Ding",
+        "no": "Ding",
+        "sv": "Ding",
+        "pl": "Ding",
+        "ru": "Ding",
+        "ko": "Ding"
       }
     },
     {
       "id": "8",
       "title": {
-        "en": "Hillside"
+        "en": "Hillside",
+        "nl": "Helling",
+        "de": "Hang",
+        "fr": "Pente",
+        "da": "Skråning",
+        "es": "Pendiente",
+        "it": "Pendio",
+        "no": "Skråning",
+        "sv": "Sluttning",
+        "pl": "Zbocze",
+        "ru": "Склон",
+        "ko": "경사면"
       }
     },
     {
       "id": "9",
       "title": {
-        "en": "Presto"
+        "en": "Presto",
+        "nl": "Presto",
+        "de": "Presto",
+        "fr": "Presto",
+        "da": "Presto",
+        "es": "Presto",
+        "it": "Presto",
+        "no": "Presto",
+        "sv": "Presto",
+        "pl": "Presto",
+        "ru": "Presto",
+        "ko": "Presto"
       }
     }
   ],

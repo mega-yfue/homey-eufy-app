@@ -1,7 +1,18 @@
 {
   "type": "string",
   "title": {
-    "en": "Charge State"
+    "en": "Charge State",
+    "nl": "Laadstatus",
+    "de": "Ladezustand",
+    "fr": "État de charge",
+    "da": "Opladningsstatus",
+    "es": "Estado de carga",
+    "it": "Stato di carica",
+    "no": "Ladestatus",
+    "sv": "Laddningsstatus",
+    "pl": "Stan ładowania",
+    "ru": "Состояние зарядки",
+    "ko": "충전 상태"
   },
   "getable": true,
   "setable": false,

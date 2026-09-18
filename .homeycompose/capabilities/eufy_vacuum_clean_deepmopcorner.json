@@ -1,7 +1,18 @@
 {
   "type": "boolean",
   "title": {
-    "en": "Deep Mop Corner"
+    "en": "Deep Mop Corner",
+    "nl": "Hoeken grondig dweilen",
+    "de": "Ecken gründlich wischen",
+    "fr": "Lavage renforcé des coins",
+    "da": "Grundig moppning af hjørner",
+    "es": "Fregado a fondo de esquinas",
+    "it": "Lavaggio profondo degli angoli",
+    "no": "Grundig mopping av hjørner",
+    "sv": "Grundlig moppning av hörn",
+    "pl": "Dokładne mycie narożników",
+    "ru": "Тщательная влажная уборка углов",
+    "ko": "모서리 집중 물걸레질"
   },
   "getable": true,
   "setable": false,

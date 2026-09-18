@@ -1,7 +1,18 @@
 {
   "type": "boolean",
   "title": {
-    "en": "Vehicle detected"
+    "en": "Vehicle detected",
+    "nl": "Voertuig gedetecteerd",
+    "de": "Fahrzeug erkannt",
+    "fr": "Véhicule détecté",
+    "da": "Køretøj registreret",
+    "es": "Vehículo detectado",
+    "it": "Veicolo rilevato",
+    "no": "Kjøretøy oppdaget",
+    "sv": "Fordon upptäckt",
+    "pl": "Wykryto pojazd",
+    "ru": "Автомобиль обнаружен",
+    "ko": "차량 감지됨"
   },
   "getable": true,
   "setable": false,

@@ -1,13 +1,35 @@
 {
   "type": "number",
   "title": {
-    "en": "Tilt Angle"
+    "en": "Tilt Angle",
+    "nl": "Kantelhoek",
+    "de": "Neigungswinkel",
+    "fr": "Angle vertical",
+    "da": "Vippevinkel",
+    "es": "Ángulo vertical",
+    "it": "Angolo verticale",
+    "no": "Vippevinkel",
+    "sv": "Lutningsvinkel",
+    "pl": "Kąt pochylenia",
+    "ru": "Угол наклона",
+    "ko": "상하 각도"
   },
   "getable": true,
   "setable": false,
   "uiComponent": "sensor",
   "insights": true,
   "units": {
-    "en": "°"
+    "en": "°",
+    "nl": "°",
+    "de": "°",
+    "fr": "°",
+    "da": "°",
+    "es": "°",
+    "it": "°",
+    "no": "°",
+    "sv": "°",
+    "pl": "°",
+    "ru": "°",
+    "ko": "°"
   }
 }

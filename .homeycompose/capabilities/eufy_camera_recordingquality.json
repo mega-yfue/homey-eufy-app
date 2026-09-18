@@ -1,7 +1,18 @@
 {
   "type": "enum",
   "title": {
-    "en": "Recording Quality"
+    "en": "Recording Quality",
+    "nl": "Opnamekwaliteit",
+    "de": "Aufnahmequalität",
+    "fr": "Qualité d'enregistrement",
+    "da": "Optagekvalitet",
+    "es": "Calidad de grabación",
+    "it": "Qualità di registrazione",
+    "no": "Opptakskvalitet",
+    "sv": "Inspelningskvalitet",
+    "pl": "Jakość nagrywania",
+    "ru": "Качество записи",
+    "ko": "녹화 화질"
   },
   "getable": true,
   "setable": true,
@@ -11,19 +22,52 @@
     {
       "id": "1",
       "title": {
-        "en": "HD (720P)"
+        "en": "HD (720P)",
+        "nl": "HD (720P)",
+        "de": "HD (720P)",
+        "fr": "HD (720P)",
+        "da": "HD (720P)",
+        "es": "HD (720P)",
+        "it": "HD (720P)",
+        "no": "HD (720P)",
+        "sv": "HD (720P)",
+        "pl": "HD (720P)",
+        "ru": "HD (720P)",
+        "ko": "HD (720P)"
       }
     },
     {
       "id": "2",
       "title": {
-        "en": "Full HD (1080P)"
+        "en": "Full HD (1080P)",
+        "nl": "Full HD (1080P)",
+        "de": "Full HD (1080P)",
+        "fr": "Full HD (1080P)",
+        "da": "Full HD (1080P)",
+        "es": "Full HD (1080P)",
+        "it": "Full HD (1080P)",
+        "no": "Full HD (1080P)",
+        "sv": "Full HD (1080P)",
+        "pl": "Full HD (1080P)",
+        "ru": "Full HD (1080P)",
+        "ko": "Full HD (1080P)"
       }
     },
     {
       "id": "3",
       "title": {
-        "en": "Max"
+        "en": "Max",
+        "nl": "Max",
+        "de": "Max",
+        "fr": "Max",
+        "da": "Maks",
+        "es": "Máx",
+        "it": "Max",
+        "no": "Maks",
+        "sv": "Max",
+        "pl": "Maks.",
+        "ru": "Макс.",
+        "ko": "최대"
       }
     }
   ],

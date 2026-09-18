@@ -1,7 +1,18 @@
 {
   "type": "number",
   "title": {
-    "en": "Map Layers"
+    "en": "Map Layers",
+    "nl": "Kaartlagen",
+    "de": "Kartenebenen",
+    "fr": "Couches de la carte",
+    "da": "Kortlag",
+    "es": "Capas del mapa",
+    "it": "Livelli della mappa",
+    "no": "Kartlag",
+    "sv": "Kartlager",
+    "pl": "Warstwy mapy",
+    "ru": "Слои карты",
+    "ko": "지도 레이어"
   },
   "getable": true,
   "setable": false,

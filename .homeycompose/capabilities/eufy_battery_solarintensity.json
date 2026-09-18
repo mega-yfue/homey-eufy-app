@@ -1,7 +1,18 @@
 {
   "type": "number",
   "title": {
-    "en": "Solar Intensity"
+    "en": "Solar Intensity",
+    "nl": "Zonne-intensiteit",
+    "de": "Sonnenintensität",
+    "fr": "Intensité solaire",
+    "da": "Solintensitet",
+    "es": "Intensidad solar",
+    "it": "Intensità solare",
+    "no": "Solintensitet",
+    "sv": "Solintensitet",
+    "pl": "Natężenie światła słonecznego",
+    "ru": "Интенсивность солнца",
+    "ko": "일사 강도"
   },
   "getable": true,
   "setable": false,

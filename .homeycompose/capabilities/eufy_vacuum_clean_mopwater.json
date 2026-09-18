@@ -1,7 +1,18 @@
 {
   "type": "string",
   "title": {
-    "en": "Mop Water"
+    "en": "Mop Water",
+    "nl": "Dweilwater",
+    "de": "Wischwasser",
+    "fr": "Eau de lavage",
+    "da": "Moppevand",
+    "es": "Agua de fregado",
+    "it": "Acqua di lavaggio",
+    "no": "Moppvann",
+    "sv": "Moppvatten",
+    "pl": "Woda do mycia",
+    "ru": "Вода для мытья",
+    "ko": "물걸레 급수량"
   },
   "getable": true,
   "setable": false,

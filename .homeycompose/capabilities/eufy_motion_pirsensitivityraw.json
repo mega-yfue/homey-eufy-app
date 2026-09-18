@@ -1,7 +1,18 @@
 {
   "type": "number",
   "title": {
-    "en": "PIR Sensitivity Raw"
+    "en": "PIR Sensitivity Raw",
+    "nl": "PIR-gevoeligheid (ruw)",
+    "de": "PIR-Empfindlichkeit (roh)",
+    "fr": "Sensibilité PIR (brute)",
+    "da": "PIR-følsomhed (rå)",
+    "es": "Sensibilidad PIR (sin procesar)",
+    "it": "Sensibilità PIR (grezza)",
+    "no": "PIR-følsomhet (rå)",
+    "sv": "PIR-känslighet (rå)",
+    "pl": "Czułość PIR (surowa)",
+    "ru": "Чувствительность PIR (без обработки)",
+    "ko": "PIR 민감도 (원시값)"
   },
   "getable": true,
   "setable": false,

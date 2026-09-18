@@ -1,7 +1,18 @@
 {
   "type": "number",
   "title": {
-    "en": "Light Length"
+    "en": "Light Length",
+    "nl": "Lichtlengte",
+    "de": "Lichtlänge",
+    "fr": "Longueur de lumière",
+    "da": "Lyslængde",
+    "es": "Longitud de la luz",
+    "it": "Lunghezza della luce",
+    "no": "Lyslengde",
+    "sv": "Ljuslängd",
+    "pl": "Długość światła",
+    "ru": "Длина подсветки",
+    "ko": "조명 길이"
   },
   "getable": true,
   "setable": false,

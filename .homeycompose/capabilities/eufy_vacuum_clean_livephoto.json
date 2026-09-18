@@ -1,7 +1,18 @@
 {
   "type": "boolean",
   "title": {
-    "en": "Live Photo"
+    "en": "Live Photo",
+    "nl": "Live Photo",
+    "de": "Live Photo",
+    "fr": "Live Photo",
+    "da": "Live Photo",
+    "es": "Live Photo",
+    "it": "Live Photo",
+    "no": "Live Photo",
+    "sv": "Live Photo",
+    "pl": "Live Photo",
+    "ru": "Live Photo",
+    "ko": "Live Photo"
   },
   "getable": true,
   "setable": false,

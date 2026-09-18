@@ -1,7 +1,18 @@
 {
   "type": "string",
   "title": {
-    "en": "Voice Pack State"
+    "en": "Voice Pack State",
+    "nl": "Status stempakket",
+    "de": "Status des Sprachpakets",
+    "fr": "État du pack vocal",
+    "da": "Stemmepakkens status",
+    "es": "Estado del paquete de voz",
+    "it": "Stato del pacchetto vocale",
+    "no": "Stemmepakkens status",
+    "sv": "Röstpaketets status",
+    "pl": "Stan pakietu głosowego",
+    "ru": "Состояние голосового пакета",
+    "ko": "음성 팩 상태"
   },
   "getable": true,
   "setable": false,

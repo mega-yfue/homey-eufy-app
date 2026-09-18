@@ -1,6 +1,17 @@
 {
   "name": {
-    "en": "Cameras"
+    "en": "Cameras",
+    "nl": "Camera's",
+    "de": "Kameras",
+    "fr": "Caméras",
+    "da": "Kameraer",
+    "es": "Cámaras",
+    "it": "Telecamere",
+    "no": "Kameraer",
+    "sv": "Kameror",
+    "pl": "Kamery",
+    "ru": "Камеры",
+    "ko": "카메라"
   },
   "class": "camera",
   "capabilities": [],
@@ -12,22 +23,66 @@
       "id": "detectionClearSeconds",
       "type": "number",
       "label": {
-        "en": "Detection reset time"
+        "en": "Detection reset time",
+        "nl": "Reset-tijd detectie",
+        "de": "Rücksetzzeit der Erkennung",
+        "fr": "Délai de réinitialisation de la détection",
+        "da": "Nulstillingstid for registrering",
+        "es": "Tiempo de reinicio de la detección",
+        "it": "Tempo di azzeramento del rilevamento",
+        "no": "Tilbakestillingstid for deteksjon",
+        "sv": "Återställningstid för detektering",
+        "pl": "Czas resetowania wykrycia",
+        "ru": "Время сброса обнаружения",
+        "ko": "감지 초기화 시간"
       },
       "hint": {
-        "en": "How long a detection stays on after it is reported. eufy announces a detection but never announces that it has ended, so the app clears it on a timer. Longer gives a Flow condition more time to read it; shorter reacts sooner to the next detection."
+        "en": "How long a detection stays on after it is reported. eufy announces a detection but never announces that it has ended, so the app clears it on a timer. Longer gives a Flow condition more time to read it; shorter reacts sooner to the next detection.",
+        "nl": "Hoe lang een detectie aan blijft nadat die is gemeld. eufy meldt een detectie, maar meldt nooit dat die voorbij is, dus wist de app hem met een timer. Langer geeft een Flow-voorwaarde meer tijd om hem te lezen; korter reageert sneller op de volgende detectie.",
+        "de": "Wie lange eine Erkennung aktiv bleibt, nachdem sie gemeldet wurde. eufy meldet eine Erkennung, aber nie deren Ende, also setzt die App sie per Timer zurück. Länger gibt einer Flow-Bedingung mehr Zeit, sie zu lesen; kürzer reagiert schneller auf die nächste Erkennung.",
+        "fr": "Durée pendant laquelle une détection reste active après avoir été signalée. eufy annonce une détection mais n'annonce jamais sa fin, l'application l'efface donc avec une minuterie. Plus long laisse à une condition de Flow plus de temps pour la lire ; plus court réagit plus vite à la détection suivante.",
+        "da": "Hvor længe en registrering bliver stående, efter at den er meldt. eufy melder en registrering, men melder aldrig, at den er slut, så appen nulstiller den med en timer. Længere giver en Flow-betingelse mere tid til at læse den; kortere reagerer hurtigere på den næste registrering.",
+        "es": "Cuánto tiempo sigue activa una detección después de notificarse. eufy anuncia una detección, pero nunca anuncia que ha terminado, así que la aplicación la borra con un temporizador. Más tiempo da a una condición de Flow más margen para leerla; menos tiempo reacciona antes a la siguiente detección.",
+        "it": "Per quanto tempo un rilevamento resta attivo dopo essere stato segnalato. eufy annuncia un rilevamento ma non annuncia mai che è terminato, quindi l'app lo azzera con un timer. Un tempo più lungo dà a una condizione di Flow più margine per leggerlo; uno più breve reagisce prima al rilevamento successivo.",
+        "no": "Hvor lenge en deteksjon står på etter at den er meldt. eufy melder en deteksjon, men aldri at den er over, så appen nullstiller den med en tidsur. Lengre gir en Flow-betingelse mer tid til å lese den; kortere reagerer raskere på neste deteksjon.",
+        "sv": "Hur länge en detektering står kvar efter att den rapporterats. eufy meddelar en detektering men aldrig att den upphört, så appen nollställer den med en timer. Längre ger ett Flow-villkor mer tid att läsa den; kortare reagerar snabbare på nästa detektering.",
+        "pl": "Jak długo wykrycie pozostaje aktywne po zgłoszeniu. eufy zgłasza wykrycie, ale nigdy nie zgłasza jego zakończenia, więc aplikacja kasuje je z użyciem licznika czasu. Dłuższy czas daje warunkowi Flow więcej czasu na odczyt; krótszy szybciej reaguje na kolejne wykrycie.",
+        "ru": "Как долго обнаружение остаётся активным после сообщения о нём. eufy сообщает об обнаружении, но никогда не сообщает о его окончании, поэтому приложение сбрасывает его по таймеру. Больше — у условия Flow больше времени, чтобы его прочитать; меньше — быстрее реакция на следующее обнаружение.",
+        "ko": "감지가 보고된 뒤 얼마나 오래 유지되는지입니다. eufy는 감지를 알리지만 끝났다는 것은 알리지 않으므로, 앱이 타이머로 해제합니다. 길게 하면 Flow 조건이 읽을 시간이 늘어나고, 짧게 하면 다음 감지에 더 빨리 반응합니다."
       },
       "value": 30,
       "min": 1,
       "max": 3600,
       "units": {
-        "en": "seconds"
+        "en": "seconds",
+        "nl": "seconden",
+        "de": "Sekunden",
+        "fr": "secondes",
+        "da": "sekunder",
+        "es": "segundos",
+        "it": "secondi",
+        "no": "sekunder",
+        "sv": "sekunder",
+        "pl": "sekundy",
+        "ru": "секунды",
+        "ko": "초"
       }
     },
     {
       "type": "group",
       "label": {
-        "en": "Advanced"
+        "en": "Advanced",
+        "nl": "Geavanceerd",
+        "de": "Erweitert",
+        "fr": "Avancé",
+        "da": "Avanceret",
+        "es": "Avanzado",
+        "it": "Avanzate",
+        "no": "Avansert",
+        "sv": "Avancerat",
+        "pl": "Zaawansowane",
+        "ru": "Дополнительно",
+        "ko": "고급"
       },
       "children": [
         {
@@ -35,28 +90,83 @@
           "type": "dropdown",
           "value": "rtsp",
           "label": {
-            "en": "Live video"
+            "en": "Live video",
+            "nl": "Livebeeld",
+            "de": "Live-Video",
+            "fr": "Vidéo en direct",
+            "da": "Livevideo",
+            "es": "Vídeo en directo",
+            "it": "Video in diretta",
+            "no": "Direktevideo",
+            "sv": "Direktvideo",
+            "pl": "Obraz na żywo",
+            "ru": "Видео в реальном времени",
+            "ko": "실시간 영상"
           },
           "hint": {
-            "en": "Where the live picture on this camera's tile comes from. The camera's own RTSP costs this app nothing — Homey pulls straight from the station and no video passes through the app. Relaying is the fallback for a station that refuses RTSP (a HomeBase 3 does), and it is the only option that uses memory this app does not otherwise need, enough to matter on a Homey Pro. Off registers no live video at all, so the camera is never published or woken for it; snapshots and detections are unaffected either way. Live video needs a Homey that supports video at all — a Homey Pro 2023 or newer, a Homey Pro mini, or Homey Cloud; on an older Homey Pro none of these options can register a stream, and the row below says which case this Homey is."
+            "en": "Where the live picture on this camera's tile comes from. The camera's own RTSP costs this app nothing — Homey pulls straight from the station and no video passes through the app. Relaying is the fallback for a station that refuses RTSP (a HomeBase 3 does), and it is the only option that uses memory this app does not otherwise need, enough to matter on a Homey Pro. Off registers no live video at all, so the camera is never published or woken for it; snapshots and detections are unaffected either way. Live video needs a Homey that supports video at all — a Homey Pro 2023 or newer, a Homey Pro mini, or Homey Cloud; on an older Homey Pro none of these options can register a stream, and the row below says which case this Homey is.",
+            "nl": "Waar het livebeeld op de tegel van deze camera vandaan komt. De eigen RTSP van de camera kost deze app niets — Homey haalt het rechtstreeks bij het station op en er gaat geen video door de app. Doorsturen is de terugvaloptie voor een station dat RTSP weigert (een HomeBase 3 doet dat), en het is de enige optie die geheugen gebruikt dat deze app verder niet nodig heeft, genoeg om op een Homey Pro uit te maken. Uit registreert helemaal geen livebeeld, dus de camera wordt er nooit voor gepubliceerd of gewekt; momentopnamen en detecties veranderen hoe dan ook niet. Livebeeld vereist een Homey die video ondersteunt — een Homey Pro 2023 of nieuwer, een Homey Pro mini, of Homey Cloud; op een oudere Homey Pro kan geen van deze opties een stream registreren, en de regel hieronder vertelt welk geval deze Homey is.",
+            "de": "Woher das Live-Bild auf der Kachel dieser Kamera kommt. Das eigene RTSP der Kamera kostet diese App nichts — Homey holt es direkt von der Station und es läuft kein Video durch die App. Die Weiterleitung ist der Ausweg für eine Station, die RTSP verweigert (eine HomeBase 3 tut das), und sie ist die einzige Option, die Speicher belegt, den diese App sonst nicht braucht — genug, um auf einem Homey Pro ins Gewicht zu fallen. Aus registriert gar kein Live-Video, die Kamera wird dafür also nie veröffentlicht oder aufgeweckt; Schnappschüsse und Erkennungen bleiben in jedem Fall unberührt. Live-Video braucht einen Homey, der Video überhaupt unterstützt — einen Homey Pro 2023 oder neuer, einen Homey Pro mini oder Homey Cloud; auf einem älteren Homey Pro kann keine dieser Optionen einen Stream registrieren, und die Zeile darunter nennt den Fall dieses Homey.",
+            "fr": "D'où vient l'image en direct sur la tuile de cette caméra. Le RTSP de la caméra ne coûte rien à cette application — Homey se connecte directement à la station et aucune vidéo ne transite par l'application. Le relais est la solution de repli pour une station qui refuse le RTSP (c'est le cas d'une HomeBase 3), et c'est la seule option qui consomme de la mémoire dont l'application n'a pas besoin autrement, assez pour compter sur un Homey Pro. Désactivé n'enregistre aucune vidéo en direct : la caméra n'est jamais publiée ni réveillée pour cela ; les instantanés et les détections ne sont pas affectés dans un cas comme dans l'autre. La vidéo en direct nécessite un Homey qui prend en charge la vidéo — un Homey Pro 2023 ou plus récent, un Homey Pro mini ou Homey Cloud ; sur un Homey Pro plus ancien, aucune de ces options ne peut enregistrer de flux, et la ligne ci-dessous indique dans quel cas se trouve ce Homey.",
+            "da": "Hvor livebilledet på dette kameras felt kommer fra. Kameraets egen RTSP koster ikke appen noget — Homey henter direkte fra stationen, og ingen video går gennem appen. Videresendelse er reserveløsningen for en station, der afviser RTSP (det gør en HomeBase 3), og det er den eneste mulighed, der bruger hukommelse, appen ellers ikke har brug for — nok til at betyde noget på en Homey Pro. Fra registrerer slet ingen livevideo, så kameraet offentliggøres eller vækkes aldrig af den grund; øjebliksbilleder og registreringer påvirkes ikke i nogen af tilfældene. Livevideo kræver en Homey, der overhovedet understøtter video — en Homey Pro 2023 eller nyere, en Homey Pro mini eller Homey Cloud; på en ældre Homey Pro kan ingen af disse muligheder registrere en stream, og rækken nedenfor fortæller, hvilket tilfælde denne Homey er.",
+            "es": "De dónde procede la imagen en directo en el mosaico de esta cámara. El RTSP propio de la cámara no le cuesta nada a esta aplicación: Homey lo toma directamente de la estación y ningún vídeo pasa por la aplicación. La retransmisión es la alternativa para una estación que rechaza el RTSP (una HomeBase 3 lo hace), y es la única opción que usa memoria que esta aplicación no necesita de otro modo, suficiente para notarse en un Homey Pro. Apagado no registra ningún vídeo en directo, así que la cámara nunca se publica ni se despierta para ello; las instantáneas y las detecciones no se ven afectadas en ningún caso. El vídeo en directo requiere un Homey que admita vídeo: un Homey Pro 2023 o posterior, un Homey Pro mini o Homey Cloud; en un Homey Pro más antiguo ninguna de estas opciones puede registrar una transmisión, y la fila de abajo indica en qué caso está este Homey.",
+            "it": "Da dove arriva l'immagine in diretta sul riquadro di questa telecamera. L'RTSP della telecamera non costa nulla a questa app: Homey si collega direttamente alla stazione e nessun video passa dall'app. L'inoltro è il ripiego per una stazione che rifiuta l'RTSP (una HomeBase 3 lo fa), ed è l'unica opzione che usa memoria di cui l'app altrimenti non ha bisogno, abbastanza da farsi sentire su un Homey Pro. Spento non registra alcun video in diretta, quindi la telecamera non viene mai pubblicata né risvegliata per questo; le istantanee e i rilevamenti non ne risentono in nessuno dei due casi. Il video in diretta richiede un Homey che supporti il video: un Homey Pro 2023 o più recente, un Homey Pro mini o Homey Cloud; su un Homey Pro più vecchio nessuna di queste opzioni può registrare un flusso, e la riga qui sotto indica in quale caso si trova questo Homey.",
+            "no": "Hvor direktebildet på dette kameraets flis kommer fra. Kameraets egen RTSP koster denne appen ingenting — Homey henter rett fra stasjonen, og ingen video går gjennom appen. Videresending er reserveløsningen for en stasjon som avviser RTSP (en HomeBase 3 gjør det), og det er det eneste alternativet som bruker minne appen ellers ikke trenger, nok til å merkes på en Homey Pro. Av registrerer ingen direktevideo i det hele tatt, så kameraet publiseres eller vekkes aldri for det; øyeblikksbilder og deteksjoner påvirkes ikke i noen av tilfellene. Direktevideo krever en Homey som i det hele tatt støtter video — en Homey Pro 2023 eller nyere, en Homey Pro mini eller Homey Cloud; på en eldre Homey Pro kan ingen av disse alternativene registrere en strøm, og raden under sier hvilket tilfelle denne Homeyen er.",
+            "sv": "Var direktbilden på kamerans panel kommer ifrån. Kamerans egen RTSP kostar appen ingenting — Homey hämtar direkt från stationen och ingen video passerar appen. Vidarebefordran är reservlösningen för en station som vägrar RTSP (en HomeBase 3 gör det), och det är det enda alternativet som använder minne som appen annars inte behöver, nog för att märkas på en Homey Pro. Av registrerar ingen direktvideo alls, så kameran publiceras eller väcks aldrig för det; ögonblicksbilder och detekteringar påverkas inte i något av fallen. Direktvideo kräver en Homey som över huvud taget stöder video — en Homey Pro 2023 eller nyare, en Homey Pro mini eller Homey Cloud; på en äldre Homey Pro kan inget av alternativen registrera en ström, och raden nedan anger vilket fall den här Homeyn är.",
+            "pl": "Skąd pochodzi obraz na żywo na kafelku tej kamery. Własny RTSP kamery nic tę aplikację nie kosztuje — Homey pobiera obraz prosto ze stacji i żadne wideo nie przechodzi przez aplikację. Przekazywanie to rozwiązanie awaryjne dla stacji, która odrzuca RTSP (robi tak HomeBase 3), i jest to jedyna opcja zużywająca pamięć, której aplikacja poza tym nie potrzebuje — na tyle dużo, by miało to znaczenie na Homey Pro. Wyłączone nie rejestruje obrazu na żywo w ogóle, więc kamera nigdy nie jest w tym celu publikowana ani wybudzana; migawki i wykrycia pozostają w obu przypadkach bez zmian. Obraz na żywo wymaga Homey, który w ogóle obsługuje wideo — Homey Pro 2023 lub nowszy, Homey Pro mini albo Homey Cloud; na starszym Homey Pro żadna z tych opcji nie zarejestruje strumienia, a wiersz poniżej mówi, który to przypadek.",
+            "ru": "Откуда берётся живое изображение на плитке этой камеры. Собственный RTSP камеры не стоит приложению ничего — Homey забирает поток прямо со станции, и через приложение видео не проходит. Ретрансляция — запасной путь для станции, которая отказывает в RTSP (так делает HomeBase 3), и это единственный вариант, расходующий память, которая приложению иначе не нужна, — достаточно, чтобы это было заметно на Homey Pro. «Выключено» не регистрирует живое видео вовсе, поэтому камера никогда не публикуется и не пробуждается ради него; снимки и обнаружения в обоих случаях не затрагиваются. Живому видео нужен Homey, который вообще поддерживает видео, — Homey Pro 2023 или новее, Homey Pro mini либо Homey Cloud; на более старом Homey Pro ни один из этих вариантов не зарегистрирует поток, а строка ниже говорит, какой случай у этого Homey.",
+            "ko": "이 카메라 타일의 실시간 화면이 어디에서 오는지입니다. 카메라 자체 RTSP는 이 앱에 부담을 주지 않습니다. Homey가 스테이션에서 직접 가져오므로 영상이 앱을 거치지 않습니다. 중계는 RTSP를 거부하는 스테이션(HomeBase 3가 그렇습니다)을 위한 대안이며, 앱이 달리 필요로 하지 않는 메모리를 쓰는 유일한 선택지로 Homey Pro에서는 무시할 수 없는 양입니다. 꺼짐은 실시간 영상을 전혀 등록하지 않으므로 카메라가 그 때문에 게시되거나 깨어나는 일이 없습니다. 어느 쪽이든 스냅샷과 감지에는 영향이 없습니다. 실시간 영상은 영상을 지원하는 Homey가 필요합니다. Homey Pro 2023 이상, Homey Pro mini 또는 Homey Cloud여야 하며, 구형 Homey Pro에서는 어떤 선택지로도 스트림을 등록할 수 없습니다. 아래 줄이 이 Homey가 어느 경우인지 알려 줍니다."
           },
           "values": [
             {
               "id": "off",
               "label": {
-                "en": "Off"
+                "en": "Off",
+                "nl": "Uit",
+                "de": "Aus",
+                "fr": "Désactivé",
+                "da": "Fra",
+                "es": "Apagado",
+                "it": "Spento",
+                "no": "Av",
+                "sv": "Av",
+                "pl": "Wyłączone",
+                "ru": "Выключено",
+                "ko": "꺼짐"
               }
             },
             {
               "id": "rtsp",
               "label": {
-                "en": "The camera's own RTSP only"
+                "en": "The camera's own RTSP only",
+                "nl": "Alleen de eigen RTSP van de camera",
+                "de": "Nur das eigene RTSP der Kamera",
+                "fr": "Uniquement le RTSP de la caméra",
+                "da": "Kun kameraets egen RTSP",
+                "es": "Solo el RTSP propio de la cámara",
+                "it": "Solo l'RTSP della telecamera",
+                "no": "Bare kameraets egen RTSP",
+                "sv": "Endast kamerans egen RTSP",
+                "pl": "Tylko własny RTSP kamery",
+                "ru": "Только собственный RTSP камеры",
+                "ko": "카메라 자체 RTSP만"
               }
             },
             {
               "id": "local",
               "label": {
-                "en": "RTSP, or relay through this app if it fails"
+                "en": "RTSP, or relay through this app if it fails",
+                "nl": "RTSP, of doorsturen via deze app als dat mislukt",
+                "de": "RTSP, oder Weiterleitung über diese App, wenn es fehlschlägt",
+                "fr": "RTSP, ou relais par cette application en cas d'échec",
+                "da": "RTSP, eller videresendelse gennem denne app hvis det mislykkes",
+                "es": "RTSP, o retransmitir por esta aplicación si falla",
+                "it": "RTSP, oppure inoltro tramite questa app se non riesce",
+                "no": "RTSP, eller videresending via denne appen hvis det mislykkes",
+                "sv": "RTSP, eller vidarebefordran via den här appen om det misslyckas",
+                "pl": "RTSP lub przekazywanie przez tę aplikację, jeśli się nie powiedzie",
+                "ru": "RTSP или ретрансляция через это приложение при сбое",
+                "ko": "RTSP, 실패하면 이 앱을 통해 중계"
               }
             }
           ]
@@ -65,11 +175,33 @@
           "id": "liveVideoStatus",
           "type": "label",
           "label": {
-            "en": "Live video status"
+            "en": "Live video status",
+            "nl": "Status livebeeld",
+            "de": "Status des Live-Videos",
+            "fr": "État de la vidéo en direct",
+            "da": "Status for livevideo",
+            "es": "Estado del vídeo en directo",
+            "it": "Stato del video in diretta",
+            "no": "Status for direktevideo",
+            "sv": "Status för direktvideo",
+            "pl": "Stan obrazu na żywo",
+            "ru": "Состояние видео в реальном времени",
+            "ko": "실시간 영상 상태"
           },
           "value": "",
           "hint": {
-            "en": "What this app was actually able to register for this camera, and why. Written by the app; not editable."
+            "en": "What this app was actually able to register for this camera, and why. Written by the app; not editable.",
+            "nl": "Wat deze app daadwerkelijk voor deze camera heeft kunnen registreren, en waarom. Door de app geschreven; niet bewerkbaar.",
+            "de": "Was diese App für diese Kamera tatsächlich registrieren konnte, und warum. Von der App geschrieben; nicht bearbeitbar.",
+            "fr": "Ce que cette application a réellement pu enregistrer pour cette caméra, et pourquoi. Écrit par l'application ; non modifiable.",
+            "da": "Hvad appen rent faktisk kunne registrere for dette kamera, og hvorfor. Skrives af appen; kan ikke redigeres.",
+            "es": "Lo que esta aplicación pudo registrar realmente para esta cámara, y por qué. Lo escribe la aplicación; no se puede editar.",
+            "it": "Che cosa questa app è riuscita effettivamente a registrare per questa telecamera, e perché. Scritto dall'app; non modificabile.",
+            "no": "Hva appen faktisk klarte å registrere for dette kameraet, og hvorfor. Skrevet av appen; kan ikke redigeres.",
+            "sv": "Vad appen faktiskt kunde registrera för den här kameran, och varför. Skrivs av appen; går inte att ändra.",
+            "pl": "Co ta aplikacja faktycznie zdołała zarejestrować dla tej kamery i dlaczego. Zapisywane przez aplikację; nie można edytować.",
+            "ru": "Что приложение действительно смогло зарегистрировать для этой камеры и почему. Заполняется приложением; не редактируется.",
+            "ko": "이 앱이 이 카메라에 대해 실제로 등록할 수 있었던 내용과 그 이유입니다. 앱이 기록하며 편집할 수 없습니다."
           }
         }
       ]
@@ -77,40 +209,117 @@
     {
       "type": "group",
       "label": {
-        "en": "Device information"
+        "en": "Device information",
+        "nl": "Apparaatinformatie",
+        "de": "Geräteinformationen",
+        "fr": "Informations sur l'appareil",
+        "da": "Enhedsoplysninger",
+        "es": "Información del dispositivo",
+        "it": "Informazioni sul dispositivo",
+        "no": "Enhetsinformasjon",
+        "sv": "Enhetsinformation",
+        "pl": "Informacje o urządzeniu",
+        "ru": "Сведения об устройстве",
+        "ko": "기기 정보"
       },
       "children": [
         {
           "id": "deviceSn",
           "type": "label",
           "label": {
-            "en": "Device serial number"
+            "en": "Device serial number",
+            "nl": "Serienummer apparaat",
+            "de": "Seriennummer des Geräts",
+            "fr": "Numéro de série de l'appareil",
+            "da": "Enhedens serienummer",
+            "es": "Número de serie del dispositivo",
+            "it": "Numero di serie del dispositivo",
+            "no": "Enhetens serienummer",
+            "sv": "Enhetens serienummer",
+            "pl": "Numer seryjny urządzenia",
+            "ru": "Серийный номер устройства",
+            "ko": "기기 일련번호"
           },
           "value": "",
           "hint": {
-            "en": "This device's serial number, as eufy knows it. Quote it when reporting a problem — it identifies the exact model and firmware behaviour."
+            "en": "This device's serial number, as eufy knows it. Quote it when reporting a problem — it identifies the exact model and firmware behaviour.",
+            "nl": "Het serienummer van dit apparaat, zoals eufy het kent. Vermeld het bij een probleemmelding — het identificeert het exacte model en het firmwaregedrag.",
+            "de": "Die Seriennummer dieses Geräts, so wie eufy sie kennt. Gib sie bei einer Fehlermeldung an — sie benennt genau das Modell und das Firmware-Verhalten.",
+            "fr": "Le numéro de série de cet appareil, tel que eufy le connaît. Indiquez-le pour signaler un problème : il identifie le modèle exact et le comportement du firmware.",
+            "da": "Denne enheds serienummer, som eufy kender det. Angiv det, når du melder et problem — det identificerer den præcise model og firmwareadfærd.",
+            "es": "El número de serie de este dispositivo, tal como lo conoce eufy. Indícalo al informar de un problema: identifica el modelo exacto y el comportamiento del firmware.",
+            "it": "Il numero di serie di questo dispositivo, così come lo conosce eufy. Indicalo quando segnali un problema: identifica il modello esatto e il comportamento del firmware.",
+            "no": "Serienummeret til denne enheten, slik eufy kjenner det. Oppgi det når du melder et problem — det identifiserer nøyaktig modell og fastvareoppførsel.",
+            "sv": "Enhetens serienummer, så som eufy känner till det. Ange det när du rapporterar ett problem — det identifierar exakt modell och firmwarebeteende.",
+            "pl": "Numer seryjny tego urządzenia, taki jaki zna eufy. Podaj go przy zgłaszaniu problemu — wskazuje dokładny model i zachowanie oprogramowania.",
+            "ru": "Серийный номер этого устройства в том виде, в каком его знает eufy. Укажите его при сообщении о проблеме — он определяет точную модель и поведение прошивки.",
+            "ko": "eufy가 인식하는 이 기기의 일련번호입니다. 문제를 신고할 때 함께 알려 주세요. 정확한 모델과 펌웨어 동작을 식별합니다."
           }
         },
         {
           "id": "stationSn",
           "type": "label",
           "label": {
-            "en": "Station serial number"
+            "en": "Station serial number",
+            "nl": "Serienummer station",
+            "de": "Seriennummer der Station",
+            "fr": "Numéro de série de la station",
+            "da": "Stationens serienummer",
+            "es": "Número de serie de la estación",
+            "it": "Numero di serie della stazione",
+            "no": "Stasjonens serienummer",
+            "sv": "Stationens serienummer",
+            "pl": "Numer seryjny stacji",
+            "ru": "Серийный номер станции",
+            "ko": "스테이션 일련번호"
           },
           "value": "",
           "hint": {
-            "en": "The HomeBase or station this device is attached to. A standalone device is its own station, so this matches the serial above."
+            "en": "The HomeBase or station this device is attached to. A standalone device is its own station, so this matches the serial above.",
+            "nl": "De HomeBase of het station waar dit apparaat aan hangt. Een los apparaat is zijn eigen station, dus dan is dit hetzelfde serienummer als hierboven.",
+            "de": "Die HomeBase oder Station, an der dieses Gerät hängt. Ein eigenständiges Gerät ist seine eigene Station, dann stimmt dies mit der Seriennummer oben überein.",
+            "fr": "La HomeBase ou la station à laquelle cet appareil est rattaché. Un appareil autonome est sa propre station : ce numéro est alors identique à celui ci-dessus.",
+            "da": "Den HomeBase eller station, som denne enhed hører til. En selvstændig enhed er sin egen station, og så er det samme serienummer som ovenfor.",
+            "es": "La HomeBase o estación a la que está conectado este dispositivo. Un dispositivo independiente es su propia estación, así que coincide con el número de serie de arriba.",
+            "it": "La HomeBase o stazione a cui è collegato questo dispositivo. Un dispositivo autonomo è la stazione di se stesso, quindi coincide con il numero di serie qui sopra.",
+            "no": "HomeBase-enheten eller stasjonen denne enheten hører til. En frittstående enhet er sin egen stasjon, og da er dette det samme serienummeret som over.",
+            "sv": "Den HomeBase eller station som enheten hör till. En fristående enhet är sin egen station, och då är detta samma serienummer som ovan.",
+            "pl": "Stacja HomeBase, do której należy to urządzenie. Urządzenie samodzielne jest własną stacją, więc numer jest wtedy taki sam jak powyżej.",
+            "ru": "HomeBase или станция, к которой подключено это устройство. Автономное устройство само себе станция, и тогда номер совпадает с указанным выше.",
+            "ko": "이 기기가 연결된 HomeBase 또는 스테이션입니다. 독립형 기기는 그 자체가 스테이션이므로 위의 일련번호와 같습니다."
           }
         },
         {
           "id": "linkedAccount",
           "type": "label",
           "label": {
-            "en": "Linked eufy account"
+            "en": "Linked eufy account",
+            "nl": "Gekoppeld eufy-account",
+            "de": "Verknüpftes eufy-Konto",
+            "fr": "Compte eufy lié",
+            "da": "Tilknyttet eufy-konto",
+            "es": "Cuenta de eufy vinculada",
+            "it": "Account eufy collegato",
+            "no": "Tilknyttet eufy-konto",
+            "sv": "Länkat eufy-konto",
+            "pl": "Powiązane konto eufy",
+            "ru": "Связанная учётная запись eufy",
+            "ko": "연결된 eufy 계정"
           },
           "value": "",
           "hint": {
-            "en": "The eufy account this app is signed in to, and the country its devices are served from. This device belongs to that account: sign in as somebody else and it is a different set of devices. Read-only here — repair the device to sign in again."
+            "en": "The eufy account this app is signed in to, and the country its devices are served from. This device belongs to that account: sign in as somebody else and it is a different set of devices. Read-only here — repair the device to sign in again.",
+            "nl": "Het eufy-account waarop deze app is ingelogd, en het land waaruit de apparaten worden geleverd. Dit apparaat hoort bij dat account: log in als iemand anders en het is een andere set apparaten. Hier alleen-lezen — repareer het apparaat om opnieuw in te loggen.",
+            "de": "Das eufy-Konto, bei dem diese App angemeldet ist, und das Land, aus dem seine Geräte bereitgestellt werden. Dieses Gerät gehört zu diesem Konto: Meldest du dich als jemand anderes an, sind es andere Geräte. Hier schreibgeschützt — repariere das Gerät, um dich erneut anzumelden.",
+            "fr": "Le compte eufy auquel cette application est connectée, et le pays depuis lequel ses appareils sont servis. Cet appareil appartient à ce compte : connectez-vous avec un autre compte et ce sera un autre ensemble d'appareils. En lecture seule ici — réparez l'appareil pour vous reconnecter.",
+            "da": "Den eufy-konto, appen er logget ind på, og det land, dens enheder betjenes fra. Denne enhed hører til den konto: logger du ind som en anden, er det andre enheder. Skrivebeskyttet her — reparer enheden for at logge ind igen.",
+            "es": "La cuenta de eufy en la que esta aplicación ha iniciado sesión, y el país desde el que se sirven sus dispositivos. Este dispositivo pertenece a esa cuenta: si inicias sesión como otra persona, será otro conjunto de dispositivos. Aquí es de solo lectura: repara el dispositivo para volver a iniciar sesión.",
+            "it": "L'account eufy a cui questa app ha effettuato l'accesso, e il paese da cui vengono serviti i suoi dispositivi. Questo dispositivo appartiene a quell'account: accedendo con un altro account si tratta di dispositivi diversi. Qui è di sola lettura: ripara il dispositivo per accedere di nuovo.",
+            "no": "eufy-kontoen denne appen er logget inn på, og landet enhetene betjenes fra. Denne enheten hører til den kontoen: logger du inn som noen andre, er det andre enheter. Skrivebeskyttet her — reparer enheten for å logge inn på nytt.",
+            "sv": "Det eufy-konto som appen är inloggad på, och landet som enheterna levereras från. Den här enheten hör till det kontot: loggar du in som någon annan är det andra enheter. Skrivskyddat här — reparera enheten för att logga in igen.",
+            "pl": "Konto eufy, na które zalogowana jest ta aplikacja, oraz kraj, z którego obsługiwane są jego urządzenia. To urządzenie należy do tego konta: po zalogowaniu się jako ktoś inny będzie to inny zestaw urządzeń. Tutaj tylko do odczytu — napraw urządzenie, aby zalogować się ponownie.",
+            "ru": "Учётная запись eufy, в которую вошло это приложение, и страна, из которой обслуживаются её устройства. Это устройство принадлежит той учётной записи: войдите под другой — и это будет другой набор устройств. Здесь только для чтения — выполните восстановление устройства, чтобы войти снова.",
+            "ko": "이 앱이 로그인한 eufy 계정과 기기가 제공되는 국가입니다. 이 기기는 그 계정에 속합니다. 다른 계정으로 로그인하면 기기 목록도 달라집니다. 여기서는 읽기 전용이며, 다시 로그인하려면 기기를 복구하세요."
           }
         },
         {
@@ -118,10 +327,32 @@
           "type": "label",
           "value": "",
           "label": {
-            "en": "RTSP address"
+            "en": "RTSP address",
+            "nl": "RTSP-adres",
+            "de": "RTSP-Adresse",
+            "fr": "Adresse RTSP",
+            "da": "RTSP-adresse",
+            "es": "Dirección RTSP",
+            "it": "Indirizzo RTSP",
+            "no": "RTSP-adresse",
+            "sv": "RTSP-adress",
+            "pl": "Adres RTSP",
+            "ru": "Адрес RTSP",
+            "ko": "RTSP 주소"
           },
           "hint": {
-            "en": "The address this camera last published on its own network, credentials included — paste it into VLC or a NAS recorder. Empty until live video has been opened at least once, because the address is read from the camera rather than guessed. It contains a password, so treat a screenshot of it as you would the password itself."
+            "en": "The address this camera last published on its own network, credentials included — paste it into VLC or a NAS recorder. Empty until live video has been opened at least once, because the address is read from the camera rather than guessed. It contains a password, so treat a screenshot of it as you would the password itself.",
+            "nl": "Het adres dat deze camera als laatste op het eigen netwerk publiceerde, inclusief inloggegevens — plak het in VLC of een NAS-recorder. Leeg totdat livebeeld minstens één keer geopend is, omdat het adres van de camera wordt gelezen en niet geraden. Het bevat een wachtwoord, dus behandel een schermafbeelding ervan zoals je het wachtwoord zelf zou behandelen.",
+            "de": "Die Adresse, die diese Kamera zuletzt im eigenen Netzwerk veröffentlicht hat, samt Zugangsdaten — füge sie in VLC oder einen NAS-Recorder ein. Leer, bis das Live-Video mindestens einmal geöffnet wurde, denn die Adresse wird von der Kamera gelesen und nicht geraten. Sie enthält ein Passwort, behandle einen Screenshot davon also wie das Passwort selbst.",
+            "fr": "L'adresse que cette caméra a publiée en dernier sur son propre réseau, identifiants compris — collez-la dans VLC ou dans un enregistreur NAS. Vide tant que la vidéo en direct n'a pas été ouverte au moins une fois, car l'adresse est lue depuis la caméra et non devinée. Elle contient un mot de passe : traitez une capture d'écran comme le mot de passe lui-même.",
+            "da": "Den adresse, dette kamera sidst offentliggjorde på sit eget netværk, inklusive loginoplysninger — indsæt den i VLC eller en NAS-optager. Tom, indtil livevideo har været åbnet mindst én gang, fordi adressen læses fra kameraet og ikke gættes. Den indeholder en adgangskode, så behandl et skærmbillede af den som adgangskoden selv.",
+            "es": "La dirección que esta cámara publicó por última vez en su propia red, credenciales incluidas: pégala en VLC o en un grabador NAS. Está vacía hasta que el vídeo en directo se haya abierto al menos una vez, porque la dirección se lee de la cámara en lugar de deducirse. Contiene una contraseña, así que trata una captura de pantalla como tratarías la contraseña misma.",
+            "it": "L'indirizzo che questa telecamera ha pubblicato per ultimo sulla propria rete, credenziali comprese: incollalo in VLC o in un registratore NAS. È vuoto finché il video in diretta non è stato aperto almeno una volta, perché l'indirizzo viene letto dalla telecamera e non indovinato. Contiene una password, quindi tratta una sua schermata come tratteresti la password stessa.",
+            "no": "Adressen dette kameraet sist publiserte på sitt eget nettverk, med påloggingsdetaljer — lim den inn i VLC eller en NAS-opptaker. Tom til direktevideo er åpnet minst én gang, fordi adressen leses fra kameraet og ikke gjettes. Den inneholder et passord, så behandle et skjermbilde av den som passordet selv.",
+            "sv": "Adressen som kameran senast publicerade på sitt eget nätverk, inloggningsuppgifter inkluderade — klistra in den i VLC eller en NAS-inspelare. Tom tills direktvideo har öppnats minst en gång, eftersom adressen läses från kameran och inte gissas. Den innehåller ett lösenord, så behandla en skärmbild av den som lösenordet självt.",
+            "pl": "Adres, który ta kamera ostatnio opublikowała we własnej sieci, wraz z danymi logowania — wklej go do VLC lub rejestratora NAS. Pusty, dopóki obraz na żywo nie zostanie otwarty co najmniej raz, ponieważ adres jest odczytywany z kamery, a nie zgadywany. Zawiera hasło, więc traktuj zrzut ekranu tak jak samo hasło.",
+            "ru": "Адрес, который камера последний раз опубликовала в собственной сети, вместе с учётными данными — вставьте его в VLC или в регистратор NAS. Пусто, пока видео в реальном времени не было открыто хотя бы раз, потому что адрес считывается с камеры, а не угадывается. Он содержит пароль, поэтому относитесь к его снимку экрана как к самому паролю.",
+            "ko": "이 카메라가 자체 네트워크에 마지막으로 게시한 주소이며 인증 정보가 포함되어 있습니다. VLC나 NAS 녹화기에 붙여넣으세요. 주소는 추측이 아니라 카메라에서 읽어 오므로, 실시간 영상을 한 번도 열지 않았다면 비어 있습니다. 비밀번호가 들어 있으니 이 화면의 캡처는 비밀번호와 똑같이 취급하세요."
           }
         }
       ]

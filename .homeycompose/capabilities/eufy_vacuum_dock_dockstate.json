@@ -1,7 +1,18 @@
 {
   "type": "string",
   "title": {
-    "en": "Dock State"
+    "en": "Dock State",
+    "nl": "Dockstatus",
+    "de": "Stationsstatus",
+    "fr": "État de la base",
+    "da": "Dockens status",
+    "es": "Estado de la base",
+    "it": "Stato della base",
+    "no": "Dokkens status",
+    "sv": "Dockans status",
+    "pl": "Stan stacji",
+    "ru": "Состояние станции",
+    "ko": "도크 상태"
   },
   "getable": true,
   "setable": false,

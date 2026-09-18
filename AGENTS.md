@@ -23,7 +23,7 @@ Setup and the dev workflow are in the [README](./README.md). The design record i
   **`npm run sync:sdk`** or the app keeps running the old build.
 - Tests: **Vitest** (esbuild type-strip, specs run as real ESM). Type safety is `tsc`'s job via
   `npm run typecheck`, not the test runner's. Same split as the SDK repo. No linter.
-- **`npm run verify` is the gate** — typecheck, the four codegen `--check`s, the tests, and
+- **`npm run verify` is the gate** — typecheck, the five codegen `--check`s, the tests, and
   `homey app validate --level=verified`, the strictest level the CLI offers. CI runs exactly this.
 
 ## Architecture — thin edges, one testable core
@@ -60,6 +60,7 @@ drift. Change the **source**, rerun the tool, commit both:
 | `app.json` (root) | `homey app …` (Compose) | `.homeycompose/` and `drivers/*/driver.compose.json` |
 | `.homeycompose/capabilities/*.json` | `npm run gen:capabilities` | the SDK's `CAPABILITY_MODULES` |
 | `drivers/*/driver.flow.compose.json` | `npm run gen:flow` | `CAPABILITY_MODULES` + `lib/flow.ts` copy |
+| every non-English string in the manifest | `npm run gen:i18n` | the English in each file + `tools/translations/` |
 | `assets/capabilities/*.svg` | `npm run gen:icons` | `lib/capability-icon.ts`, vendored from `bootstrap-icons` |
 | `.homeycompose/drivers/repair/*` | `npm run sync:views` | the `pair/` views (the source of truth) |
 | drawn driver images, widget previews | `npm run gen:assets` | the driver glyphs |
@@ -101,7 +102,23 @@ do not reintroduce them by editing a generated file in place.
   action card (an auto-named button that commands real hardware is worse than none).
 - **Locales stay in lockstep.** Every language the old apps shipped is carried forward, and every
   bundle has exactly the keys English has — `test/locales.test.ts` enforces both. A new string means
-  twelve files, not one.
+  twelve files, not one. `tools/i18n.ts` holds the one list of those twelve; nothing else names them.
+
+  There are **two** translated surfaces and they never meet. `locales/*.json` is the RUNTIME bundle
+  `Homey.__()` reads. The MANIFEST — driver names, settings, capability titles, Flow cards, the store
+  listing — is static JSON Homey renders itself, and is translated by carrying every language inside
+  each `{ "en": … }` object. Three quarters of those objects are written by a generator, so the
+  manifest's translations live in **`tools/translations/<lang>.json`**, keyed by the English string,
+  and every generator runs its output through `expand()` before writing. Write the English where it
+  belongs, add the translation to eleven catalogues, run `npm run gen:i18n`. `tools/` is
+  `.homeyignore`d, so the catalogue costs the app bundle nothing.
+
+  A Flow card's title is a capability name dropped into a sentence, not a fixed string, so those are
+  `PATTERNS` in `tools/i18n.ts` — translated once as grammar rather than as five hundred composed
+  strings, which is also what keeps "Set Night Vision" agreeing with "Night Vision" in a language
+  whose verb goes last. Homey's `[[arg]]` and `!{{a|b}}` markup survives translation verbatim;
+  `test/manifest-locales.test.ts` checks that, that every string in `app.json` carries all twelve
+  languages, and that one English string has one translation everywhere it appears.
 - **No real device data — anywhere** (code, tests, docs, commit messages, fixtures). Serials
   (`T####…`), the P2P device id (an encryption-key input — treat it as a credential), account and
   user ids, device names, LAN/WAN IPs, key material and capture files are PII or secrets. Redact to

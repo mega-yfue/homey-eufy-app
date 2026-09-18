@@ -1,14 +1,36 @@
 {
   "type": "number",
   "title": {
-    "en": "Loudness"
+    "en": "Loudness",
+    "nl": "Geluidsniveau",
+    "de": "Lautstärke",
+    "fr": "Niveau sonore",
+    "da": "Lydniveau",
+    "es": "Nivel de sonido",
+    "it": "Livello sonoro",
+    "no": "Lydnivå",
+    "sv": "Ljudnivå",
+    "pl": "Poziom głośności",
+    "ru": "Уровень звука",
+    "ko": "음량 수준"
   },
   "getable": true,
   "setable": false,
   "uiComponent": "sensor",
   "insights": true,
   "units": {
-    "en": "%"
+    "en": "%",
+    "nl": "%",
+    "de": "%",
+    "fr": "%",
+    "da": "%",
+    "es": "%",
+    "it": "%",
+    "no": "%",
+    "sv": "%",
+    "pl": "%",
+    "ru": "%",
+    "ko": "%"
   },
   "min": 0,
   "max": 100,

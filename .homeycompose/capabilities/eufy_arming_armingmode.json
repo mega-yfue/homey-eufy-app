@@ -1,7 +1,18 @@
 {
   "type": "enum",
   "title": {
-    "en": "Arming Mode"
+    "en": "Arming Mode",
+    "nl": "Beveiligingsmodus",
+    "de": "Sicherheitsmodus",
+    "fr": "Mode de surveillance",
+    "da": "Vagttilstand",
+    "es": "Modo de vigilancia",
+    "it": "Modalità di sorveglianza",
+    "no": "Vaktmodus",
+    "sv": "Bevakningsläge",
+    "pl": "Tryb ochrony",
+    "ru": "Режим охраны",
+    "ko": "경비 모드"
   },
   "getable": true,
   "setable": true,
@@ -11,55 +22,154 @@
     {
       "id": "0",
       "title": {
-        "en": "away"
+        "en": "away",
+        "nl": "afwezig",
+        "de": "abwesend",
+        "fr": "absent",
+        "da": "ude",
+        "es": "fuera",
+        "it": "fuori casa",
+        "no": "borte",
+        "sv": "borta",
+        "pl": "poza domem",
+        "ru": "не дома",
+        "ko": "외출"
       }
     },
     {
       "id": "1",
       "title": {
-        "en": "home"
+        "en": "home",
+        "nl": "thuis",
+        "de": "zu Hause",
+        "fr": "à la maison",
+        "da": "hjemme",
+        "es": "en casa",
+        "it": "a casa",
+        "no": "hjemme",
+        "sv": "hemma",
+        "pl": "w domu",
+        "ru": "дома",
+        "ko": "재실"
       }
     },
     {
       "id": "2",
       "title": {
-        "en": "schedule"
+        "en": "schedule",
+        "nl": "schema",
+        "de": "Zeitplan",
+        "fr": "programmation",
+        "da": "tidsplan",
+        "es": "programación",
+        "it": "pianificazione",
+        "no": "tidsplan",
+        "sv": "schema",
+        "pl": "harmonogram",
+        "ru": "расписание",
+        "ko": "예약"
       }
     },
     {
       "id": "3",
       "title": {
-        "en": "custom1"
+        "en": "custom1",
+        "nl": "aangepast 1",
+        "de": "Benutzerdefiniert 1",
+        "fr": "Personnalisé 1",
+        "da": "Brugerdefineret 1",
+        "es": "Personalizado 1",
+        "it": "Personalizzato 1",
+        "no": "Egendefinert 1",
+        "sv": "Anpassad 1",
+        "pl": "Własny 1",
+        "ru": "Пользовательский 1",
+        "ko": "사용자 지정 1"
       }
     },
     {
       "id": "4",
       "title": {
-        "en": "custom2"
+        "en": "custom2",
+        "nl": "aangepast 2",
+        "de": "Benutzerdefiniert 2",
+        "fr": "Personnalisé 2",
+        "da": "Brugerdefineret 2",
+        "es": "Personalizado 2",
+        "it": "Personalizzato 2",
+        "no": "Egendefinert 2",
+        "sv": "Anpassad 2",
+        "pl": "Własny 2",
+        "ru": "Пользовательский 2",
+        "ko": "사용자 지정 2"
       }
     },
     {
       "id": "5",
       "title": {
-        "en": "custom3"
+        "en": "custom3",
+        "nl": "aangepast 3",
+        "de": "Benutzerdefiniert 3",
+        "fr": "Personnalisé 3",
+        "da": "Brugerdefineret 3",
+        "es": "Personalizado 3",
+        "it": "Personalizzato 3",
+        "no": "Egendefinert 3",
+        "sv": "Anpassad 3",
+        "pl": "Własny 3",
+        "ru": "Пользовательский 3",
+        "ko": "사용자 지정 3"
       }
     },
     {
       "id": "6",
       "title": {
-        "en": "off"
+        "en": "off",
+        "nl": "uit",
+        "de": "aus",
+        "fr": "désactivé",
+        "da": "fra",
+        "es": "apagado",
+        "it": "spento",
+        "no": "av",
+        "sv": "av",
+        "pl": "wyłączone",
+        "ru": "выключено",
+        "ko": "꺼짐"
       }
     },
     {
       "id": "47",
       "title": {
-        "en": "geo"
+        "en": "geo",
+        "nl": "locatie",
+        "de": "Standort",
+        "fr": "position",
+        "da": "position",
+        "es": "ubicación",
+        "it": "posizione",
+        "no": "posisjon",
+        "sv": "plats",
+        "pl": "lokalizacja",
+        "ru": "геопозиция",
+        "ko": "위치"
       }
     },
     {
       "id": "63",
       "title": {
-        "en": "disarmed"
+        "en": "disarmed",
+        "nl": "uitgeschakeld",
+        "de": "deaktiviert",
+        "fr": "désarmé",
+        "da": "slået fra",
+        "es": "desactivado",
+        "it": "disattivato",
+        "no": "avslått",
+        "sv": "avstängt",
+        "pl": "wyłączony",
+        "ru": "снято с охраны",
+        "ko": "해제됨"
       }
     }
   ],

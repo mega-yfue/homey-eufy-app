@@ -1,7 +1,18 @@
 {
   "type": "number",
   "title": {
-    "en": "Clean Times"
+    "en": "Clean Times",
+    "nl": "Aantal schoonmaakbeurten",
+    "de": "Anzahl Reinigungen",
+    "fr": "Nombre de nettoyages",
+    "da": "Antal rengøringer",
+    "es": "Número de limpiezas",
+    "it": "Numero di pulizie",
+    "no": "Antall rengjøringer",
+    "sv": "Antal städningar",
+    "pl": "Liczba sprzątań",
+    "ru": "Число уборок",
+    "ko": "청소 횟수"
   },
   "getable": true,
   "setable": false,

@@ -1,14 +1,36 @@
 {
   "type": "number",
   "title": {
-    "en": "Dust Full Remind Minutes"
+    "en": "Dust Full Remind Minutes",
+    "nl": "Herinnering stofbak vol (minuten)",
+    "de": "Erinnerung Staubbehälter voll (Minuten)",
+    "fr": "Rappel bac plein (minutes)",
+    "da": "Påmindelse om fuld støvbeholder (minutter)",
+    "es": "Aviso de depósito lleno (minutos)",
+    "it": "Avviso contenitore pieno (minuti)",
+    "no": "Påminnelse om full støvbeholder (minutter)",
+    "sv": "Påminnelse om full dammbehållare (minuter)",
+    "pl": "Przypomnienie o pełnym pojemniku (minuty)",
+    "ru": "Напоминание о заполнении контейнера (минуты)",
+    "ko": "먼지통 가득 참 알림 (분)"
   },
   "getable": true,
   "setable": false,
   "uiComponent": "sensor",
   "insights": true,
   "units": {
-    "en": "min"
+    "en": "min",
+    "nl": "min",
+    "de": "Min",
+    "fr": "min",
+    "da": "min",
+    "es": "min",
+    "it": "min",
+    "no": "min",
+    "sv": "min",
+    "pl": "min",
+    "ru": "мин",
+    "ko": "분"
   },
   "icon": "/assets/capabilities/trash.svg"
 }

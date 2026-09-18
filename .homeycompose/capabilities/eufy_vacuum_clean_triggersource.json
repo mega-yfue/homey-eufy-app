@@ -1,7 +1,18 @@
 {
   "type": "string",
   "title": {
-    "en": "Trigger Source"
+    "en": "Trigger Source",
+    "nl": "Triggerbron",
+    "de": "Auslöserquelle",
+    "fr": "Source du déclenchement",
+    "da": "Udløserkilde",
+    "es": "Origen del disparo",
+    "it": "Origine dell'attivazione",
+    "no": "Utløserkilde",
+    "sv": "Utlösningskälla",
+    "pl": "Źródło wyzwolenia",
+    "ru": "Источник срабатывания",
+    "ko": "트리거 소스"
   },
   "getable": true,
   "setable": false,

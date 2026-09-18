@@ -1,7 +1,18 @@
 {
   "type": "number",
   "title": {
-    "en": "Voice Pack"
+    "en": "Voice Pack",
+    "nl": "Stempakket",
+    "de": "Sprachpaket",
+    "fr": "Pack vocal",
+    "da": "Stemmepakke",
+    "es": "Paquete de voz",
+    "it": "Pacchetto vocale",
+    "no": "Stemmepakke",
+    "sv": "Röstpaket",
+    "pl": "Pakiet głosowy",
+    "ru": "Голосовой пакет",
+    "ko": "음성 팩"
   },
   "getable": true,
   "setable": false,

@@ -1,7 +1,18 @@
 {
   "type": "boolean",
   "title": {
-    "en": "Poop Avoidance"
+    "en": "Poop Avoidance",
+    "nl": "Uitwerpselen vermijden",
+    "de": "Kot vermeiden",
+    "fr": "Évitement des déjections",
+    "da": "Undgå efterladenskaber",
+    "es": "Evitar excrementos",
+    "it": "Evitamento degli escrementi",
+    "no": "Unngå avføring",
+    "sv": "Undvik avföring",
+    "pl": "Omijanie odchodów",
+    "ru": "Объезд экскрементов",
+    "ko": "배설물 회피"
   },
   "getable": true,
   "setable": false,

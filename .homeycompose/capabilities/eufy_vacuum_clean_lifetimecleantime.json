@@ -1,14 +1,36 @@
 {
   "type": "number",
   "title": {
-    "en": "Lifetime Clean Time"
+    "en": "Lifetime Clean Time",
+    "nl": "Totale schoonmaaktijd",
+    "de": "Gesamte Reinigungsdauer",
+    "fr": "Durée totale de nettoyage",
+    "da": "Samlet rengøringstid",
+    "es": "Tiempo total de limpieza",
+    "it": "Tempo totale di pulizia",
+    "no": "Total rengjøringstid",
+    "sv": "Total städtid",
+    "pl": "Łączny czas sprzątania",
+    "ru": "Общее время уборки",
+    "ko": "누적 청소 시간"
   },
   "getable": true,
   "setable": false,
   "uiComponent": "sensor",
   "insights": true,
   "units": {
-    "en": "s"
+    "en": "s",
+    "nl": "s",
+    "de": "s",
+    "fr": "s",
+    "da": "s",
+    "es": "s",
+    "it": "s",
+    "no": "s",
+    "sv": "s",
+    "pl": "s",
+    "ru": "с",
+    "ko": "초"
   },
   "icon": "/assets/capabilities/stopwatch.svg"
 }

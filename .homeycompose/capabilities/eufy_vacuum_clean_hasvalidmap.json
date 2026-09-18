@@ -1,7 +1,18 @@
 {
   "type": "boolean",
   "title": {
-    "en": "Has Valid Map"
+    "en": "Has Valid Map",
+    "nl": "Geldige kaart aanwezig",
+    "de": "Gültige Karte vorhanden",
+    "fr": "Carte valide disponible",
+    "da": "Gyldigt kort findes",
+    "es": "Mapa válido disponible",
+    "it": "Mappa valida disponibile",
+    "no": "Gyldig kart finnes",
+    "sv": "Giltig karta finns",
+    "pl": "Dostępna prawidłowa mapa",
+    "ru": "Есть действительная карта",
+    "ko": "유효한 지도 있음"
   },
   "getable": true,
   "setable": false,

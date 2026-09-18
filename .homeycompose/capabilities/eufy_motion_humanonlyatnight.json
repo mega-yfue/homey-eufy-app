@@ -1,7 +1,18 @@
 {
   "type": "boolean",
   "title": {
-    "en": "Human Only At Night"
+    "en": "Human Only At Night",
+    "nl": "'s Nachts alleen mensen",
+    "de": "Nachts nur Personen",
+    "fr": "Personnes uniquement la nuit",
+    "da": "Kun personer om natten",
+    "es": "Solo personas de noche",
+    "it": "Solo persone di notte",
+    "no": "Bare personer om natten",
+    "sv": "Endast personer på natten",
+    "pl": "W nocy tylko osoby",
+    "ru": "Ночью только люди",
+    "ko": "야간에는 사람만"
   },
   "getable": true,
   "setable": true,
