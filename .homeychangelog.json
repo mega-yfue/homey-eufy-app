@@ -152,5 +152,19 @@
     "pl": "Wiele zmian. Miniatury, migawki, poprawki RTSP, obrazy urządzeń, oszczędność pamięci",
     "ru": "Много изменений. Миниатюры, снимки, исправления RTSP, изображения устройств, экономия памяти",
     "ko": "많은 변경. 썸네일, 스냅샷, RTSP 수정, 기기 이미지, 메모리 절약"
+  },
+  "0.9.1": {
+    "en": "A HomeBase that is online no longer shows as unavailable. Effect pickers no longer show rows of identical names.",
+    "nl": "Een HomeBase die online is, wordt niet langer als niet beschikbaar getoond. Effectkiezers tonen niet langer rijen met identieke namen.",
+    "de": "Eine HomeBase, die online ist, wird nicht mehr als nicht verfügbar angezeigt. Effekt-Auswahllisten zeigen keine Reihen identischer Namen mehr.",
+    "fr": "Une HomeBase en ligne n'apparaît plus comme indisponible. Les sélecteurs d'effets n'affichent plus des rangées de noms identiques.",
+    "da": "En HomeBase, der er online, vises ikke længere som utilgængelig. Effektvælgere viser ikke længere rækker af identiske navne.",
+    "es": "Una HomeBase que está en línea ya no aparece como no disponible. Los selectores de efectos ya no muestran filas de nombres idénticos.",
+    "it": "Una HomeBase online non risulta più non disponibile. I selettori di effetti non mostrano più righe di nomi identici.",
+    "no": "En HomeBase som er tilkoblet, vises ikke lenger som utilgjengelig. Effektvelgere viser ikke lenger rader med identiske navn.",
+    "sv": "En HomeBase som är online visas inte längre som otillgänglig. Effektväljare visar inte längre rader med identiska namn.",
+    "pl": "Stacja HomeBase, która jest online, nie jest już pokazywana jako niedostępna. Listy wyboru efektów nie pokazują już wierszy o identycznych nazwach.",
+    "ru": "HomeBase, находящаяся в сети, больше не отображается как недоступная. Списки выбора эффектов больше не показывают строки с одинаковыми именами.",
+    "ko": "온라인 상태인 HomeBase가 더 이상 사용할 수 없음으로 표시되지 않습니다. 효과 선택 목록에 같은 이름이 여러 줄로 나오지 않습니다."
   }
 }

@@ -1,6 +1,6 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { reachability, silenceReason } from '../lib/availability.js';
+import { lastAlive, reachability, silenceReason } from '../lib/availability.js';
 import { CODECS } from '../lib/routing.js';
 
 const HOUR = 3_600_000;
@@ -49,4 +49,18 @@ test('every routable codec has an explicit budget rather than the fallback', () 
 test('the silence reason reads in hours, then days', () => {
   assert.match(silenceReason(7 * HOUR), /7 hours/);
   assert.match(silenceReason(3 * DAY), /3 days/);
+});
+
+test('lastAlive picks the newest usable stamp and ignores the rest', () => {
+  assert.equal(lastAlive(NOW - HOUR, NOW - 3 * HOUR), NOW - HOUR);
+  assert.equal(lastAlive(undefined, NOW), NOW);
+  assert.equal(lastAlive(NaN, Infinity, NOW - HOUR), NOW - HOUR);
+  assert.equal(lastAlive(), undefined);
+  assert.equal(lastAlive(undefined, NaN), undefined);
+});
+
+test('a station with nothing to vouch for it is judged on its own stamp, as before', () => {
+  // lastAlive is the only seam between the two: no corroboration must change no behaviour.
+  const own = NOW - 7 * HOUR;
+  assert.equal(reachability('station', lastAlive(own, undefined), NOW).reachable, false);
 });

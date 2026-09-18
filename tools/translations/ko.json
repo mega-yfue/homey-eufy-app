@@ -1,5 +1,6 @@
 {
   "%": "%",
+  "A HomeBase that is online no longer shows as unavailable. Effect pickers no longer show rows of identical names.": "온라인 상태인 HomeBase가 더 이상 사용할 수 없음으로 표시되지 않습니다. 효과 선택 목록에 같은 이름이 여러 줄로 나오지 않습니다.",
   "A dog was detected": "개가 감지됨",
   "A package is still waiting": "택배가 아직 놓여 있음",
   "A package was delivered": "택배가 배달됨",
