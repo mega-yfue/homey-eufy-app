@@ -7,6 +7,7 @@ import {
   capabilityDiff,
   customIdFor,
   domainKey,
+  effectLabels,
   hasWriteRoute,
   installedDomain,
   isOfferedOnTile,
@@ -827,10 +828,66 @@ test('a domain that matches what is installed is not written again', () => {
   assert.equal(installedDomain({ values }), domainKey(values));
 });
 
-test('the domain key tracks ids and their order, not the titles', () => {
+test('the domain key tracks ids, their order, and the titles', () => {
+  // The titles are in the key because they are what the picker SHOWS. While the key was ids-only, a
+  // change that rewrote labels and touched no id — which is exactly what disambiguating duplicate
+  // gallery names does — compared equal on every device that already had a domain, so the new labels
+  // were never installed and the identical rows stayed.
   const a = [{ id: '1', title: { en: 'Aurora' } }, { id: '2', title: { en: 'Blaze' } }];
-  assert.equal(domainKey(a), domainKey([{ id: '1', title: { en: 'renamed' } }, { id: '2', title: { en: 'Blaze' } }]));
+  assert.notEqual(domainKey(a), domainKey([{ id: '1', title: { en: 'renamed' } }, { id: '2', title: { en: 'Blaze' } }]));
+  assert.equal(domainKey(a), domainKey([{ id: '1', title: { en: 'Aurora' } }, { id: '2', title: { en: 'Blaze' } }]));
   assert.notEqual(domainKey(a), domainKey([...a].reverse()));
+});
+
+test('a name the gallery repeats across ids is labelled apart, and a unique one is left alone', () => {
+  // eufy lists one scene under several category tabs, so the id-band scan returns the same name at
+  // several ids. Ids are unique, so these are not duplicate entries — but the picker renders titles,
+  // and four rows reading "Rainbow" are four rows a person cannot choose between.
+  const labels = effectLabels([
+    { lightId: 10450, name: 'Rainbow' },
+    { lightId: 10023, name: 'Rainbow' },
+    { lightId: 10777, name: 'Aurora' },
+  ]);
+  assert.equal(labels.get(10450), 'Rainbow (10450)', 'a collision takes the id that tells it apart');
+  assert.equal(labels.get(10023), 'Rainbow (10023)');
+  assert.equal(labels.get(10777), 'Aurora', 'a name that occurs once is not suffixed with noise');
+});
+
+test('a collision is judged case- and space-insensitively', () => {
+  // Two rows differing only in capitalisation or padding read as duplicates to the person scrolling
+  // them, so they are one name for the purpose of telling them apart.
+  const labels = effectLabels([
+    { lightId: 1, name: 'Sunset' },
+    { lightId: 2, name: ' sunset ' },
+  ]);
+  assert.equal(labels.get(1), 'Sunset (1)');
+  assert.equal(labels.get(2), 'sunset (2)', 'the label keeps the vendor spelling, trimmed');
+});
+
+test('an entry with no usable name falls back to its id rather than a blank row', () => {
+  // The catalog carries `name: ''` as well as no name at all, and `??` passes the empty string
+  // through — which rendered as an empty picker row, and several of them as identical empty rows.
+  const labels = effectLabels([
+    { lightId: 7 },
+    { lightId: 8, name: '' },
+    { lightId: 9, name: '   ' },
+  ]);
+  assert.equal(labels.get(7), 'Effect 7');
+  assert.equal(labels.get(8), 'Effect 8');
+  assert.equal(labels.get(9), 'Effect 9');
+});
+
+test('every gallery entry keeps its own label, because the picker must carry every id', () => {
+  // Disambiguation must never collapse entries: the domain has to hold every id the capability can
+  // report, or a light playing a dropped effect falls back to a bare `Effect <id>`.
+  const entries = [
+    { lightId: 1, name: 'Rainbow' },
+    { lightId: 2, name: 'Rainbow' },
+    { lightId: 3, name: 'Rainbow' },
+  ];
+  const labels = effectLabels(entries);
+  assert.equal(labels.size, entries.length, 'no entry was dropped');
+  assert.equal(new Set(labels.values()).size, entries.length, 'no two entries share a label');
 });
 
 // ── the snapshot button ──

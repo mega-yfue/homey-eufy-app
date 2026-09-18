@@ -20,7 +20,7 @@ import { LiveEgress } from "./lib/live-egress.js";
 import { trustedDeviceName } from "./lib/identity.js";
 import { RepeatFilter } from "./lib/log-repeat.js";
 import { reportedRtspUrl } from "./lib/rtsp.js";
-import { NO_CATALOG_ENTRY, type CapabilityOption } from "./lib/capability-map.js";
+import { NO_CATALOG_ENTRY, effectLabels, type CapabilityOption } from "./lib/capability-map.js";
 import { LegacyApps } from "./lib/legacy-apps.js";
 
 /**
@@ -304,16 +304,27 @@ export class EufyApp extends Homey.App {
    *
    * Only BUILDABLE entries: `setEffect` refuses a catalog entry whose definition it cannot turn into
    * wire fields, so offering one would let the user pick something that then fails. Each row's `id` is
-   * the `lightId` the method takes; `name` is what the user sees, and the colour swatch (when the
-   * catalog carries one) rides along as the description.
+   * the `lightId` the method takes, and `name` is what the user sees — labelled through
+   * {@link effectLabels}, so a name the gallery repeats across ids is distinguishable here and in the
+   * device picker by the same text rather than by two different conventions.
+   *
+   * The colour swatch rides along as the description where the catalog carries one. It was documented
+   * as doing so long before it did, which mattered once the duplicates showed up: two entries sharing
+   * a name usually differ in their palette, and the swatch is the part of that difference a person can
+   * actually see while choosing.
    */
   async lightEffectChoices(
     query: string,
   ): Promise<{ id: number; name: string; description?: string }[]> {
     const q = query.trim().toLowerCase();
-    const rows = (await this.lightEffects())
-      .filter((e) => e.buildable)
-      .map((e) => ({ id: e.lightId, name: e.name ?? `Effect ${e.lightId}` }))
+    const buildable = (await this.lightEffects()).filter((e) => e.buildable);
+    const labels = effectLabels(buildable);
+    const rows = buildable
+      .map((e) => ({
+        id: e.lightId,
+        name: labels.get(e.lightId) ?? `Effect ${e.lightId}`,
+        ...(e.colors ? { description: e.colors } : {}),
+      }))
       .filter(
         (row) =>
           !q ||
@@ -338,7 +349,9 @@ export class EufyApp extends Homey.App {
    *     cannot be — see `CATALOG_SEED`.
    *   - Every BUILDABLE gallery entry. `setEffect` refuses one whose definition it cannot turn into
    *     wire fields, so offering it would let a person pick something that then fails — the same
-   *     filter `lightEffectChoices` applies to the Flow autocomplete.
+   *     filter `lightEffectChoices` applies to the Flow autocomplete. Titled through
+   *     {@link effectLabels}, because the gallery repeats a name across ids and a row a person cannot
+   *     tell apart from the one above it is not a choice.
    *   - `running`, when the gallery does not carry it: the run IS playing something, and naming it
    *     after itself beats a picker that cannot show the state the device reports.
    *
@@ -349,9 +362,10 @@ export class EufyApp extends Homey.App {
    */
   async lightEffectDomain(running?: number): Promise<CapabilityOption[]> {
     const seed = [{ id: NO_CATALOG_ENTRY, title: { en: this.homey.__("light.no_effect") } }];
-    const entries = (await this.lightEffects())
-      .filter((e) => e.buildable)
-      .map((e) => ({ id: String(e.lightId), title: { en: e.name ?? `Effect ${e.lightId}` } }))
+    const buildable = (await this.lightEffects()).filter((e) => e.buildable);
+    const labels = effectLabels(buildable);
+    const entries = buildable
+      .map((e) => ({ id: String(e.lightId), title: { en: labels.get(e.lightId) ?? `Effect ${e.lightId}` } }))
       .sort((a, b) => a.title.en.localeCompare(b.title.en));
     const offered = [...seed, ...entries.slice(0, MAX_EFFECT_OPTIONS)];
     // ONCE per catalog size. This runs on every light refresh — every thirty seconds, plus once per

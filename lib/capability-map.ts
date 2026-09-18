@@ -1230,19 +1230,72 @@ export interface CapabilityOption {
 export const NO_CATALOG_ENTRY = '0';
 
 /**
+ * Distinct display labels for a light-effect gallery, keyed by catalog id.
+ *
+ * eufy's gallery is scanned across a whole id band that backs the vendor app's category tabs, and the
+ * SAME effect name occurs at several ids — the vendor lists one scene under more than one tab. Ids are
+ * unique (the SDK dedupes on `lightId`), so nothing here is a true duplicate, but the picker renders
+ * TITLES: a gallery with four entries called "Rainbow" shows four identical rows, and a person cannot
+ * tell which one they are choosing. That is what this fixes.
+ *
+ * DISAMBIGUATE, never drop. Two ids sharing a name may still play differently, and the picker has to
+ * carry every id the capability can hold — dropping one would make the light reporting it fall back to
+ * a bare `Effect <id>`, which is the very thing the gallery name exists to avoid. So a colliding name
+ * keeps its entry and takes the catalog id as a suffix: `Rainbow (10450)`. Two disambiguated labels can
+ * never collide, because the id in them is unique.
+ *
+ * Only names that ACTUALLY collide are suffixed — a gallery where "Aurora" occurs once shows "Aurora",
+ * not "Aurora (10123)". Collision is judged case- and space-insensitively, because two rows differing
+ * only in capitalisation read as duplicates to the person scrolling them.
+ *
+ * The id is the suffix rather than an ordinal ("Rainbow 1", "Rainbow 2") because it is STABLE: an
+ * ordinal renumbers when the gallery changes, so a Flow card a person set up last month would quietly
+ * name a different effect. The option ID is untouched either way — only the label moves — so nothing
+ * already stored against an effect breaks.
+ *
+ * An entry with no usable name (absent, or the empty string the catalog sometimes carries — which `??`
+ * alone would have let through as a blank row) falls back to `Effect <id>`, already unique.
+ */
+export function effectLabels(
+  entries: readonly { lightId: number; name?: string }[],
+): Map<number, string> {
+  const seen = new Map<string, number>();
+  for (const e of entries) {
+    const named = e.name?.trim();
+    if (!named) continue;
+    const key = named.toLowerCase();
+    seen.set(key, (seen.get(key) ?? 0) + 1);
+  }
+  const labels = new Map<number, string>();
+  for (const e of entries) {
+    const named = e.name?.trim();
+    if (!named) labels.set(e.lightId, `Effect ${e.lightId}`);
+    else if ((seen.get(named.toLowerCase()) ?? 0) > 1) labels.set(e.lightId, `${named} (${e.lightId})`);
+    else labels.set(e.lightId, named);
+  }
+  return labels;
+}
+
+/**
  * An option domain as one comparable string — what an installed domain is compared against.
  *
- * Only the ids and their order, because that is the whole of what the picker offers: two domains
- * carrying the same ids in the same order are the same picker, and `setCapabilityOptions` is
- * documented as expensive enough that it should not run for a difference nobody can see. The
- * separator is NUL so it cannot occur inside a catalog id.
+ * Ids, their order, AND their titles. `setCapabilityOptions` is documented as expensive enough that it
+ * should not run for a difference nobody can see — but a title IS what the picker shows, so a domain
+ * whose labels changed is a different picker even when it carries the same ids in the same order.
+ *
+ * Ids alone was the earlier rule, and it silently withheld exactly this fix: disambiguating duplicate
+ * gallery names rewrites titles and touches no id, so every device that already had a domain installed
+ * compared equal and kept rendering its identical rows. The separators are control characters so they
+ * cannot occur inside a catalog id or a vendor name.
  */
-export function domainKey(values: readonly { id?: string }[]): string {
-  return values.map((v) => v.id).join('\u0000');
+export function domainKey(values: readonly { id?: string; title?: { en: string } }[]): string {
+  return values.map((v) => `${v.id}\u0001${v.title?.en ?? ''}`).join('\u0000');
 }
 
 /** {@link domainKey} of the domain already installed in a capability's options, which may carry none. */
-export function installedDomain(options: { values?: readonly { id?: string }[] } | undefined): string {
+export function installedDomain(
+  options: { values?: readonly { id?: string; title?: { en: string } }[] } | undefined,
+): string {
   return domainKey(options?.values ?? []);
 }
 
