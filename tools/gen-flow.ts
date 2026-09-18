@@ -17,11 +17,13 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { TILES, type Tile } from '../lib/routing.js';
 import {
+  ANY_DETECTION_FILTER,
   VALUE_ARG,
   anyDetectionIdFor,
   cardEventsForTile,
   clientActionsFor,
   clientConditionsFor,
+  detectionCardFilter,
   isDetection,
   offeredActions,
   titleFor,
@@ -78,6 +80,14 @@ interface TriggerCard {
   hint?: { en: string };
   args?: FlowArg[];
   tokens?: { name: string; type: string; title: { en: string }; example?: { en: string } }[];
+  /**
+   * A narrowing of the card's device argument — the trigger half of {@link ActionCard.$filter}, and
+   * stripped from `app.json` by Homey Compose the same way.
+   *
+   * A detection card carries the detection's own capability, so the card is offered on the devices
+   * whose reconcile installed it and nowhere else. See `detectionCardFilter` in lib/flow.ts.
+   */
+  $filter?: string;
 }
 
 interface ActionCard {
@@ -138,11 +148,15 @@ const EVENT_HINTS: Readonly<Record<string, { en: string }>> = {
 
 function cardsForTile(tile: Tile): TriggerCard[] {
   const events = cardEventsForTile(tile);
-  const cards: TriggerCard[] = events.map((event) => ({
-    id: triggerIdFor(tile, event),
-    title: { en: titleFor(event) },
-    ...(EVENT_TOKENS[event] ? { tokens: EVENT_TOKENS[event], hint: EVENT_HINTS[event] } : {}),
-  }));
+  const cards: TriggerCard[] = events.map((event) => {
+    const filter = detectionCardFilter(event);
+    return {
+      id: triggerIdFor(tile, event),
+      title: { en: titleFor(event) },
+      ...(EVENT_TOKENS[event] ? { tokens: EVENT_TOKENS[event], hint: EVENT_HINTS[event] } : {}),
+      ...(filter ? { $filter: filter } : {}),
+    };
+  });
 
   // One card that fires for every detection, with the kind as a token — so a detection class the SDK
   // adds later works in existing Flows, and "something happened" needs one card instead of twelve.
@@ -154,6 +168,7 @@ function cardsForTile(tile: Tile): TriggerCard[] {
       tokens: [
         { name: 'type', type: 'string', title: { en: 'Detection' }, example: { en: 'personDetected' } },
       ],
+      $filter: ANY_DETECTION_FILTER,
     });
   }
   return cards;

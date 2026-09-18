@@ -352,8 +352,19 @@ did not anticipate:
   cards its devices can fire.
 - **Which events a driver can declare** needs a scope table, because Flow cards are static while
   capabilities are per device. `TILE_CAPABILITIES` in `lib/routing.ts` is that table — nine rows, the
-  same category-level granularity as the tiles, never per model. Over-inclusion is the safe direction:
-  a card that never fires costs nothing, an omitted one makes a real event unreachable.
+  same category-level granularity as the tiles, never per model. Over-inclusion is the safe direction
+  *for the table*: a card that is never declared makes a real event unreachable, and no later
+  narrowing can bring it back.
+- **A declared card is then narrowed per device**, which is what keeps over-inclusion cheap. Homey
+  lets a card's device argument be filtered by CAPABILITY and by nothing else, so each detection card
+  carries `$filter: capabilities=<its own detection capability>` — `detectionCardFilter` in
+  `lib/flow.ts`, the trigger twin of the `CAPABILITY_CARD_FILTER` that keeps "Tilt up" off a doorbell.
+  The marker is the capability the reconcile installed from the events the SDK says *this unit* emits
+  (`alarmIdsForEvents`), so the Flow surface narrows exactly as far as the SDK's evidence does and no
+  further. Today that is far enough to keep an entry sensor off "A vehicle was detected" — it never
+  binds `motion` — and not yet far enough to keep an indoor camera off it, because
+  `describe().details[].events` is still the capability MODULE's event list rather than the unit's.
+  See [`investigations/detection-scope.md`](../investigations/detection-scope.md).
 
 Two mechanisms make this cheap:
 

@@ -86,6 +86,22 @@ export function alarmIdsFor(event: string): readonly string[] {
   return BY_EVENT.get(event)?.ids ?? [];
 }
 
+/**
+ * The capability whose presence on a device proves it reports this detection.
+ *
+ * The MOST SPECIFIC capability the event lights, which is the last one listed: `personDetected`
+ * lights Homey's shared `alarm_motion` as well as its own `eufy_detect_person`, and only the second
+ * says anything about whether this unit does person detection at all. A device carrying it was given
+ * it by the reconcile, off the events the SDK says the unit emits — so it is the one fact a
+ * statically-declared Flow card can be narrowed by. See `detectionCardFilter` in lib/flow.ts.
+ *
+ * `undefined` for an event that lights nothing: `doorbellPress` is a detection for the generic card's
+ * purposes and deliberately carries no capability, so its card stays offered on every doorbell.
+ */
+export function detectionMarkerFor(event: string): string | undefined {
+  return alarmIdsFor(event).at(-1);
+}
+
 /** Every capability a device emitting these events should carry. Order is stable for tests. */
 export function alarmIdsForEvents(events: readonly string[]): string[] {
   const ids: string[] = [];

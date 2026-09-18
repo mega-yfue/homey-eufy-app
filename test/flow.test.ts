@@ -4,8 +4,9 @@ import { execSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { CAPABILITY_MODULES, EufyMega } from '@mega-yfue/eufy-sdk';
 import {
-  ACTION_TITLES, CLIENT_ACTIONS, CLIENT_CONDITIONS, DETECTION_EVENTS, EVENT_TITLES, actionIdFor, anyDetectionIdFor,
-  cardEventsForTile, clientActionsFor, clientConditionsFor, conditionIdFor,
+  ACTION_TITLES, ANY_DETECTION_FILTER, CLIENT_ACTIONS, CLIENT_CONDITIONS, DETECTION_EVENTS, EVENT_TITLES,
+  actionIdFor, anyDetectionIdFor,
+  cardEventsForTile, clientActionsFor, clientConditionsFor, conditionIdFor, detectionCardFilter,
   EFFECT_ARG_NAME, SCENE_ARG_NAME, WAIT_ARG, eventsOf, hasAnyDetectionCard, hasTriggerCard,
   humanise, isDetection, offeredActions, titleFor, toggleCapabilitiesForTile,
   toggleActionId, toggleConditionId, triggerIdFor, valueCapabilitiesForTile, valueCardFor,
@@ -963,4 +964,49 @@ test('no action card is generated for a boolean that cannot be written', () => {
   const ids = actions.map((a) => a.id);
   assert.ok(!ids.includes('eufy_vacuum_vacuum_clean_childlock_set'), 'a read-only boolean got a set card');
   assert.ok(ids.includes('eufy_vacuum_vacuum_clean_power_set'), 'a writable boolean lost its set card');
+});
+
+test('every detection trigger card is narrowed to the devices that carry that detection', () => {
+  // A tile declares one card per detection its capabilities CAN emit, and its devices do not all emit
+  // all of them — an entry sensor shares the sensor tile with a motion sensor. Without the filter the
+  // entry sensor is offered "A vehicle was detected".
+  for (const tile of TILES) {
+    const file = `drivers/${tile}/driver.flow.compose.json`;
+    if (!existsSync(file)) continue;
+    const parsed = JSON.parse(readFileSync(file, 'utf8')) as {
+      triggers?: { id: string; $filter?: string }[];
+    };
+    for (const event of cardEventsForTile(tile)) {
+      const want = detectionCardFilter(event);
+      if (!want) continue;
+      const card = (parsed.triggers ?? []).find((c) => c.id === triggerIdFor(tile, event));
+      assert.ok(card, `${tile} declares no card for ${event}`);
+      assert.equal(card.$filter, want, `${triggerIdFor(tile, event)} is not narrowed to its detection`);
+    }
+  }
+});
+
+test('the generic card is narrowed by a capability every detecting device in its tile has', () => {
+  // ANY_DETECTION_FILTER names `alarm_motion` because the catch-all stands for every detection rather
+  // than one of them. That is only safe while a tile cannot declare the generic card without also
+  // declaring the `motion` card that installs `alarm_motion` — which is what this proves.
+  assert.equal(ANY_DETECTION_FILTER, 'capabilities=alarm_motion');
+  for (const tile of TILES) {
+    if (!hasAnyDetectionCard(tile)) continue;
+    assert.ok(
+      cardEventsForTile(tile).includes('motion'),
+      `${tile} offers the generic detection card but nothing there installs alarm_motion`,
+    );
+  }
+});
+
+test('a card with no capability behind it is left unfiltered', () => {
+  // A doorbell press, and every non-detection trigger, stay offered on every device in the tile.
+  const doorbell = JSON.parse(readFileSync('drivers/doorbell/driver.flow.compose.json', 'utf8')) as {
+    triggers: { id: string; $filter?: string }[];
+  };
+  const press = doorbell.triggers.find((c) => c.id === triggerIdFor('doorbell', 'doorbellPress'));
+  assert.equal(press?.$filter, undefined);
+  const battery = doorbell.triggers.find((c) => c.id === triggerIdFor('doorbell', 'batteryAlert'));
+  assert.equal(battery?.$filter, undefined);
 });

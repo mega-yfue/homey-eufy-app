@@ -33,6 +33,7 @@ import {
   writeOnlyMembers,
 } from './capability-map.js';
 import { titleForCapability } from './titles.js';
+import { detectionMarkerFor } from './detection.js';
 import { MAX_WAIT_SECONDS, MIN_WAIT_SECONDS } from './event-image.js';
 
 /** `personDetected` → `person_detected` — an SDK name as a Homey identifier. */
@@ -388,6 +389,34 @@ const VACUUM_SCENE_PICK: CatalogPick = { arg: 'scene', title: 'Scene', source: '
 const CAPABILITY_CARD_FILTER: Readonly<Record<string, string>> = {
   ptz: `capabilities=${PTZ_CAPABILITY}`,
 };
+
+/**
+ * The narrowing a DETECTION trigger card puts on its own device argument.
+ *
+ * The same mechanism {@link CAPABILITY_CARD_FILTER} applies to actions, on the other half of the
+ * surface and for the same reason: a tile declares one card per detection its capabilities can emit,
+ * and the devices in that tile do not all emit all of them. An entry sensor and a motion sensor share
+ * the `sensor` tile, so today the entry sensor is offered "A vehicle was detected"; a camera that
+ * never binds `person_detection` is offered "A person was detected". A card a device cannot fire is a
+ * promise the app cannot keep, which is the same objection the PTZ filter exists to answer.
+ *
+ * The marker is the detection's OWN capability, which the reconcile installs from the events the SDK
+ * says this unit emits — see `alarmIdsForEvents` in lib/detection.ts. So the filter tracks whatever
+ * the SDK describes: it narrows no further than the SDK's evidence does, and it narrows exactly as far
+ * as the SDK's evidence gets better.
+ *
+ * The generic "any detection" card is filtered on `alarm_motion` rather than on a detection of its
+ * own, because it stands for all of them; `test/flow.test.ts` proves every tile that declares one also
+ * declares the `motion` card that installs it, so the catch-all is never filtered off a device that
+ * has detections to catch.
+ */
+export function detectionCardFilter(event: string): string | undefined {
+  const marker = detectionMarkerFor(event);
+  return marker ? `capabilities=${marker}` : undefined;
+}
+
+/** The narrowing the generic "any detection" card puts on its device argument. */
+export const ANY_DETECTION_FILTER = 'capabilities=alarm_motion';
 
 /**
  * The SDK methods this app offers as Flow cards of its own, and what each is called.

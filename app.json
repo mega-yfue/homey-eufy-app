@@ -268,7 +268,7 @@
           {
             "type": "device",
             "name": "device",
-            "filter": "driver_id=camera"
+            "filter": "driver_id=camera&capabilities=eufy_detect_crying"
           }
         ]
       },
@@ -292,7 +292,7 @@
           {
             "type": "device",
             "name": "device",
-            "filter": "driver_id=camera"
+            "filter": "driver_id=camera&capabilities=eufy_detect_dog"
           }
         ]
       },
@@ -316,7 +316,7 @@
           {
             "type": "device",
             "name": "device",
-            "filter": "driver_id=camera"
+            "filter": "driver_id=camera&capabilities=alarm_motion"
           }
         ]
       },
@@ -388,7 +388,7 @@
           {
             "type": "device",
             "name": "device",
-            "filter": "driver_id=camera"
+            "filter": "driver_id=camera&capabilities=eufy_detect_person"
           }
         ]
       },
@@ -412,7 +412,7 @@
           {
             "type": "device",
             "name": "device",
-            "filter": "driver_id=camera"
+            "filter": "driver_id=camera&capabilities=eufy_detect_sound"
           }
         ]
       },
@@ -436,7 +436,7 @@
           {
             "type": "device",
             "name": "device",
-            "filter": "driver_id=camera"
+            "filter": "driver_id=camera&capabilities=eufy_detect_stranger"
           }
         ]
       },
@@ -460,7 +460,7 @@
           {
             "type": "device",
             "name": "device",
-            "filter": "driver_id=camera"
+            "filter": "driver_id=camera&capabilities=eufy_detect_vehicle"
           }
         ]
       },
@@ -532,7 +532,7 @@
           {
             "type": "device",
             "name": "device",
-            "filter": "driver_id=camera"
+            "filter": "driver_id=camera&capabilities=alarm_motion"
           }
         ]
       },
@@ -1745,7 +1745,7 @@
           {
             "type": "device",
             "name": "device",
-            "filter": "driver_id=doorbell"
+            "filter": "driver_id=doorbell&capabilities=eufy_detect_crying"
           }
         ]
       },
@@ -1769,7 +1769,7 @@
           {
             "type": "device",
             "name": "device",
-            "filter": "driver_id=doorbell"
+            "filter": "driver_id=doorbell&capabilities=eufy_detect_dog"
           }
         ]
       },
@@ -1817,7 +1817,7 @@
           {
             "type": "device",
             "name": "device",
-            "filter": "driver_id=doorbell"
+            "filter": "driver_id=doorbell&capabilities=alarm_motion"
           }
         ]
       },
@@ -1841,7 +1841,7 @@
           {
             "type": "device",
             "name": "device",
-            "filter": "driver_id=doorbell"
+            "filter": "driver_id=doorbell&capabilities=eufy_detect_package_delivered"
           }
         ]
       },
@@ -1865,7 +1865,7 @@
           {
             "type": "device",
             "name": "device",
-            "filter": "driver_id=doorbell"
+            "filter": "driver_id=doorbell&capabilities=eufy_detect_package_stranded"
           }
         ]
       },
@@ -1889,7 +1889,7 @@
           {
             "type": "device",
             "name": "device",
-            "filter": "driver_id=doorbell"
+            "filter": "driver_id=doorbell&capabilities=eufy_detect_package_taken"
           }
         ]
       },
@@ -1961,7 +1961,7 @@
           {
             "type": "device",
             "name": "device",
-            "filter": "driver_id=doorbell"
+            "filter": "driver_id=doorbell&capabilities=eufy_detect_person"
           }
         ]
       },
@@ -1985,7 +1985,7 @@
           {
             "type": "device",
             "name": "device",
-            "filter": "driver_id=doorbell"
+            "filter": "driver_id=doorbell&capabilities=eufy_detect_pet"
           }
         ]
       },
@@ -2009,7 +2009,7 @@
           {
             "type": "device",
             "name": "device",
-            "filter": "driver_id=doorbell"
+            "filter": "driver_id=doorbell&capabilities=eufy_detect_sound"
           }
         ]
       },
@@ -2033,7 +2033,7 @@
           {
             "type": "device",
             "name": "device",
-            "filter": "driver_id=doorbell"
+            "filter": "driver_id=doorbell&capabilities=eufy_detect_stranger"
           }
         ]
       },
@@ -2057,7 +2057,7 @@
           {
             "type": "device",
             "name": "device",
-            "filter": "driver_id=doorbell"
+            "filter": "driver_id=doorbell&capabilities=eufy_detect_vehicle"
           }
         ]
       },
@@ -2129,7 +2129,7 @@
           {
             "type": "device",
             "name": "device",
-            "filter": "driver_id=doorbell"
+            "filter": "driver_id=doorbell&capabilities=alarm_motion"
           }
         ]
       },
@@ -5481,7 +5481,7 @@
           {
             "type": "device",
             "name": "device",
-            "filter": "driver_id=sensor"
+            "filter": "driver_id=sensor&capabilities=eufy_detect_crying"
           }
         ]
       },
@@ -5505,7 +5505,7 @@
           {
             "type": "device",
             "name": "device",
-            "filter": "driver_id=sensor"
+            "filter": "driver_id=sensor&capabilities=eufy_detect_dog"
           }
         ]
       },
@@ -5529,7 +5529,7 @@
           {
             "type": "device",
             "name": "device",
-            "filter": "driver_id=sensor"
+            "filter": "driver_id=sensor&capabilities=alarm_motion"
           }
         ]
       },
@@ -5553,7 +5553,7 @@
           {
             "type": "device",
             "name": "device",
-            "filter": "driver_id=sensor"
+            "filter": "driver_id=sensor&capabilities=eufy_detect_sound"
           }
         ]
       },
@@ -5577,7 +5577,7 @@
           {
             "type": "device",
             "name": "device",
-            "filter": "driver_id=sensor"
+            "filter": "driver_id=sensor&capabilities=eufy_detect_vehicle"
           }
         ]
       },
@@ -5649,7 +5649,7 @@
           {
             "type": "device",
             "name": "device",
-            "filter": "driver_id=sensor"
+            "filter": "driver_id=sensor&capabilities=alarm_motion"
           }
         ]
       },

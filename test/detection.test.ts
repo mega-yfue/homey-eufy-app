@@ -7,6 +7,7 @@ import {
   DETECTION_CAPABILITIES,
   alarmIdsFor,
   alarmIdsForEvents,
+  detectionMarkerFor,
   clearSecondsFrom,
   DEFAULT_CLEAR_SECONDS,
 } from '../lib/detection.js';
@@ -153,4 +154,30 @@ test('every alarm id is one a restart-reset would know to clear', () => {
     for (const id of alarm.ids) assert.ok(DETECTION_ALARM_IDS.includes(id), id);
   }
   assert.equal(new Set(DETECTION_ALARM_IDS).size, DETECTION_ALARM_IDS.length, 'no duplicates');
+});
+
+test('a detection marker is the capability that is specific to that detection', () => {
+  // `personDetected` lights Homey's shared `alarm_motion` too, and that one says nothing about
+  // whether this unit does person detection — so the marker has to be the specific half.
+  assert.equal(detectionMarkerFor('personDetected'), 'eufy_detect_person');
+  assert.equal(detectionMarkerFor('vehicleDetected'), 'eufy_detect_vehicle');
+  assert.equal(detectionMarkerFor('motion'), 'alarm_motion');
+});
+
+test('a marker is a capability the same event actually installs', () => {
+  for (const alarm of DETECTION_ALARMS) {
+    const marker = detectionMarkerFor(alarm.event);
+    assert.ok(marker, `${alarm.event} lights capabilities but names no marker`);
+    assert.ok(
+      alarmIdsForEvents([alarm.event]).includes(marker),
+      `${alarm.event} is filtered on ${marker}, which its own reconcile does not install`,
+    );
+  }
+});
+
+test('an event that lights nothing has no marker to be filtered by', () => {
+  // A doorbell press is an instant with no capability behind it — see DETECTION_ALARMS — so its card
+  // stays offered on every doorbell rather than being narrowed off all of them.
+  assert.equal(detectionMarkerFor('doorbellPress'), undefined);
+  assert.equal(detectionMarkerFor('batteryAlert'), undefined);
 });
