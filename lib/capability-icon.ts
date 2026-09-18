@@ -35,10 +35,10 @@ interface IconRule {
  * draws "dog" as opposed to "pet" at this size. A shared glyph beside two different titles is honest;
  * inventing a distinction the art cannot carry is not.
  *
- * That glyph is a PAW, and it is this app's own (`assets/capability-glyphs/`) because Bootstrap Icons
- * has no animal at all. It was a **heart** for exactly that reason, which is the one case where the
- * nearest available symbol was worse than none: a row reading "Dog detected" beside a love-heart
- * describes how the camera felt, not what it saw.
+ * That glyph is a DOG, and it is this app's own (`assets/capability-glyphs/`) because Bootstrap Icons
+ * has no animal at all. It has been a **heart** and then the set's **bird** for exactly that reason,
+ * and both are the one case where the nearest available symbol was worse than none: a row reading
+ * "Dog detected" beside a love-heart describes how the camera felt, not what it saw.
  */
 const RULES: readonly IconRule[] = [
   // Identity and addressing, before anything that would claim them by keyword.
@@ -54,9 +54,9 @@ const RULES: readonly IconRule[] = [
   // set has one.
   { icon: 'person-exclamation', when: /^eufy_detect_stranger$/ },
   { icon: 'person', when: /^eufy_detect_person$/ },
-  // `twitter` is bootstrap-icons' bird, standing in for an animal: the set ships no paw, and this
-  // app's own glyph tree is gone, so the pet detections borrow the nearest creature it does have.
-  { icon: 'twitter', when: /^eufy_detect_(pet|dog)$/ },
+  // `dog` is this app's own, because bootstrap-icons has no animal and its bird — which stood in
+  // here — reads as a bird. See the module doc: one glyph for both pet detections.
+  { icon: 'dog', when: /^eufy_detect_(pet|dog)$/ },
   { icon: 'car-front', when: /^eufy_detect_vehicle$/ },
   { icon: 'emoji-frown', when: /^eufy_detect_crying$/ },
   { icon: 'soundwave', when: /^eufy_detect_sound$/ },
@@ -152,7 +152,7 @@ const RULES: readonly IconRule[] = [
   { icon: 'play-circle', when: /resumeclean$/ },
   { icon: 'arrow-repeat', when: /cruisecontinue$/ },
   // The robot's pet mode, drawn with the same glyph as the pet detections: one animal, one glyph.
-  { icon: 'twitter', when: /petmode$/ },
+  { icon: 'dog', when: /petmode$/ },
   { icon: 'power', when: /_power$/ },
   { icon: 'translate', when: /voicepack/ },
   { icon: 'house-door', when: /dockstate$/ },
