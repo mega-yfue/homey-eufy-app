@@ -175,6 +175,30 @@ test('a narrowed write goes through the binding, and is re-checked on the way', 
   );
 });
 
+test("a per-device domain is installed before the value it has to hold", () => {
+  // Homey REJECTS an enum value outside the installed domain, and the only symptom is a picker that
+  // never fills in. So `publish` narrows the domain first and sets the value after — the same order
+  // the light-effect gallery is installed in, and the reason the narrowing keeps whatever the device
+  // is reporting right now.
+  const base = readFileSync('lib/device-base.ts', 'utf8');
+  const publish = base.slice(base.indexOf('async publish(id: string, binding: Binding'));
+  const body = publish.slice(0, publish.indexOf('private async fireValueTrigger('));
+  assert.ok(
+    body.indexOf('this.syncDeviceDomain(id, binding,') < body.indexOf('await this.setCapabilityValue(id, value'),
+    'the narrowed domain is installed after the value it has to hold',
+  );
+
+  // And every write goes through one place, so a level the device does not offer is refused whichever
+  // control sent it — the tile's picker as much as a Flow card.
+  const write = base.slice(base.indexOf('private async writeBound('));
+  const head = write.slice(0, 700);
+  assert.match(head, /deviceDomainFor\(binding\.capability, binding\.property\)/, 'the write is not checked');
+  assert.ok(
+    head.indexOf('accepts(this.boundField(') < head.indexOf('if (binding.command)'),
+    'the check runs after a write has already been dispatched',
+  );
+});
+
 test('a device that kept capabilities it cannot back says so on its own tile', () => {
   // The facade window: `describe()` came back empty, so `applyCapabilities` keeps the capabilities
   // Homey already has rather than stripping the tile bare — and nothing behind them is wired. The

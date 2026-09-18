@@ -1,6 +1,6 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { accepts, acceptedIds, chosenValue, valueChoices } from '../lib/value-domain.js';
+import { accepts, acceptedIds, chosenValue, narrowedOptions, valueChoices } from '../lib/value-domain.js';
 
 /** The six levels the suction scale names, as a value card carries them. */
 const SUCTION = [
@@ -71,4 +71,36 @@ test('a range that is not a list of scalars widens the card rather than emptying
   assert.equal(acceptedIds('3'), undefined);
   assert.equal(acceptedIds([{ id: 3 }]), undefined);
   assert.equal(valueChoices(SUCTION, [{ id: 3 }], '').length, SUCTION.length);
+});
+
+// ── the tile's own picker (`setCapabilityOptions`) ──
+
+/** The capability's domain as the manifest declares it, translations and all. */
+const OPTIONS = SUCTION.map((o) => ({ id: o.id, title: { en: o.label, nl: `${o.label}-nl` } }));
+
+test('the picker is narrowed to the levels the robot offers, with its translations intact', () => {
+  const values = narrowedOptions(OPTIONS, [0, 1, 2, 3], new Set(['2']));
+  assert.deepEqual(values?.map((v) => v.id), ['0', '1', '2', '3']);
+  assert.deepEqual(values?.[0]?.title, { en: 'Quiet', nl: 'Quiet-nl' }, 'the manifest entry is carried over whole');
+});
+
+test('a level the robot has reported stays in the picker, whatever its catalog says', () => {
+  // Homey REJECTS a capability value outside the installed domain, and a robot boosting on carpet
+  // reports BoostIQ while its catalog names four levels. Narrowing that row away would leave the
+  // reading unpublishable and the tile stuck on a stale level.
+  const values = narrowedOptions(OPTIONS, [0, 1, 2, 3], new Set(['4']));
+  assert.deepEqual(values?.map((v) => v.id), ['0', '1', '2', '3', '4']);
+});
+
+test('nothing is installed where there is nothing to narrow', () => {
+  // A round trip that changes nothing, for a control documented as expensive to set.
+  assert.equal(narrowedOptions(OPTIONS, undefined, new Set(['2'])), undefined, 'the robot named no range');
+  assert.equal(narrowedOptions(OPTIONS, [0, 1, 2, 3, 4, 5], new Set(['2'])), undefined, 'it offers the whole scale');
+  assert.equal(narrowedOptions([], [0, 1], new Set()), undefined, 'the manifest declares no domain');
+});
+
+test('a narrowing that would empty the picker leaves the declared domain alone', () => {
+  // Defensive: a catalog naming only values this app's scale does not have must not leave a device
+  // with a picker it cannot hold anything in.
+  assert.equal(narrowedOptions(OPTIONS, [97, 98], new Set()), undefined);
 });

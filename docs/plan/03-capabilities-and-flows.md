@@ -399,10 +399,20 @@ ignoring looks like success. So a value named in `DEVICE_DOMAINS` (`lib/capabili
 **autocomplete** on its set card instead — the one argument Homey fills at runtime with the card's own
 device in hand — and the driver answers it from `suction().supportedLevels` on that unit
 (`lib/value-domain.ts` decides, `EufyDeviceBase.valueChoices` reads). A robot whose catalog names no
-range is offered the whole scale, exactly as the dropdown did, and `setValue` re-checks the chosen
-level against the device rather than trusting a Flow built months ago. The **capability's own picker
-keeps all six**: its domain is what the device may report, and a robot can report a level it cannot be
-set to.
+range is offered the whole scale, exactly as the dropdown did.
+
+**The tile's own picker is narrowed the same way**, per device, with `setCapabilityOptions` — the
+mechanism a light's effect gallery already uses, narrowing instead of widening. One rail makes that
+safe: Homey REJECTS a capability value outside the installed domain, and the scale is what a robot may
+REPORT however few levels its menu offers (a robot boosting on carpet reports BoostIQ). So every value
+the device has actually shown stays in the domain for as long as the app runs — which keeps the reading
+publishable and stops the domain flapping as the robot enters and leaves the state — and the domain is
+installed *before* the value, since the only symptom of one that arrives second is a picker that never
+fills in.
+
+The write is checked in one place, `writeBound`, because every route to the device passes through it:
+a level this robot does not offer is refused whether it came from a Flow built months ago or from the
+picker, which may still be carrying a level the robot reported and cannot be set to.
 
 ### Cards for another kind of device
 

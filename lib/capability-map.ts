@@ -1318,13 +1318,13 @@ export function effectLabels(
  * compared equal and kept rendering its identical rows. The separators are control characters so they
  * cannot occur inside a catalog id or a vendor name.
  */
-export function domainKey(values: readonly { id?: string; title?: { en: string } }[]): string {
+export function domainKey(values: readonly { id?: string; title?: { en?: string } }[]): string {
   return values.map((v) => `${v.id}\u0001${v.title?.en ?? ''}`).join('\u0000');
 }
 
 /** {@link domainKey} of the domain already installed in a capability's options, which may carry none. */
 export function installedDomain(
-  options: { values?: readonly { id?: string; title?: { en: string } }[] } | undefined,
+  options: { values?: readonly { id?: string; title?: { en?: string } }[] } | undefined,
 ): string {
   return domainKey(options?.values ?? []);
 }

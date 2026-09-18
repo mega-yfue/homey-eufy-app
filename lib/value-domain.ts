@@ -69,6 +69,32 @@ export function valueChoices(
 }
 
 /**
+ * The options a device's own PICKER should carry, or `undefined` to leave the manifest's domain alone.
+ *
+ * The same narrowing the card gets, applied to the capability itself — so the tile offers an X10 Omni
+ * the four levels it has rather than six with two that do nothing. Two answers mean "leave it":
+ *
+ *   - the device named no range ({@link acceptedIds}), so there is nothing to narrow to;
+ *   - the narrowing keeps everything, so installing it would be a round trip that changes nothing.
+ *
+ * `keep` is the safety rail, and it is why this takes the values rather than only the ids. A capability
+ * REJECTS a value outside its installed domain, and the scale is what a robot may report whatever its
+ * menu offers — a robot boosting on carpet reports BoostIQ while its catalog names four levels. So the
+ * values this device has actually shown stay in the domain, and the readout cannot be narrowed out of
+ * existence.
+ */
+export function narrowedOptions<T extends { id?: string }>(
+  domain: readonly T[],
+  supported: unknown,
+  keep: ReadonlySet<string>,
+): readonly T[] | undefined {
+  const ids = acceptedIds(supported);
+  if (!ids || !domain.length) return undefined;
+  const kept = domain.filter((option) => option.id !== undefined && (ids.has(option.id) || keep.has(option.id)));
+  return kept.length && kept.length < domain.length ? kept : undefined;
+}
+
+/**
  * The value a card's argument stands for, whichever control carried it.
  *
  * An autocomplete hands the run listener the WHOLE chosen row (`{ id, name }`) while a dropdown hands
