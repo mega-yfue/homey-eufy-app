@@ -2348,6 +2348,74 @@
       ]
     },
     {
+      "id": "eufy_camera_event_image",
+      "title": {
+        "en": "A new Event image !{{has|has not}} arrived",
+        "nl": "Er is !{{een|geen}} nieuwe Event-afbeelding binnengekomen",
+        "de": "Ein neues Event-Bild ist !{{eingetroffen|nicht eingetroffen}}",
+        "fr": "Une nouvelle image Event !{{est|n'est pas}} arrivée",
+        "da": "Der er !{{kommet|ikke kommet}} et nyt Event-billede",
+        "es": "Una nueva imagen de Event !{{ha llegado|no ha llegado}}",
+        "it": "Una nuova immagine Event !{{è arrivata|non è arrivata}}",
+        "no": "Et nytt Event-bilde !{{har|har ikke}} kommet",
+        "sv": "En ny Event-bild !{{har|har inte}} kommit",
+        "pl": "Nowy obraz Event !{{dotarł|nie dotarł}}",
+        "ru": "Новое изображение Event !{{получено|не получено}}",
+        "ko": "새 Event 이미지가 !{{도착함|도착하지 않음}}"
+      },
+      "titleFormatted": {
+        "en": "A new Event image !{{has|has not}} arrived within [[seconds]] seconds",
+        "nl": "Er is binnen [[seconds]] seconden !{{een|geen}} nieuwe Event-afbeelding binnengekomen",
+        "de": "Ein neues Event-Bild ist innerhalb von [[seconds]] Sekunden !{{eingetroffen|nicht eingetroffen}}",
+        "fr": "Une nouvelle image Event !{{est|n'est pas}} arrivée en moins de [[seconds]] secondes",
+        "da": "Der er !{{kommet|ikke kommet}} et nyt Event-billede inden for [[seconds]] sekunder",
+        "es": "Una nueva imagen de Event !{{ha llegado|no ha llegado}} en [[seconds]] segundos",
+        "it": "Una nuova immagine Event !{{è arrivata|non è arrivata}} entro [[seconds]] secondi",
+        "no": "Et nytt Event-bilde !{{har|har ikke}} kommet innen [[seconds]] sekunder",
+        "sv": "En ny Event-bild !{{har|har inte}} kommit inom [[seconds]] sekunder",
+        "pl": "Nowy obraz Event !{{dotarł|nie dotarł}} w ciągu [[seconds]] sekund",
+        "ru": "Новое изображение Event !{{получено|не получено}} в течение [[seconds]] секунд",
+        "ko": "[[seconds]]초 이내에 새 Event 이미지가 !{{도착함|도착하지 않음}}"
+      },
+      "hint": {
+        "en": "Waits for the camera to finish downloading the thumbnail for the detection that started this Flow, then updates the Event image. Put it after a detection trigger and before the card that sends the picture. Answers no if no new picture arrives in time.",
+        "nl": "Wacht tot de camera de miniatuur voor de detectie die deze Flow startte volledig heeft gedownload en werkt daarna de Event-afbeelding bij. Plaats de kaart na een detectietrigger en vóór de kaart die de afbeelding verstuurt. Antwoordt nee als er niet op tijd een nieuwe afbeelding binnenkomt.",
+        "de": "Wartet, bis die Kamera das Vorschaubild für die Erkennung heruntergeladen hat, die diesen Flow gestartet hat, und aktualisiert dann das Event-Bild. Setze die Karte hinter einen Erkennungs-Trigger und vor die Karte, die das Bild versendet. Antwortet mit Nein, wenn nicht rechtzeitig ein neues Bild eintrifft.",
+        "fr": "Attend que la caméra ait fini de télécharger la miniature de la détection qui a lancé ce Flow, puis met à jour l'image Event. Placez cette carte après un déclencheur de détection et avant la carte qui envoie l'image. Répond non si aucune nouvelle image n'arrive à temps.",
+        "da": "Venter, indtil kameraet er færdig med at hente miniaturebilledet for den registrering, der startede dette Flow, og opdaterer derefter Event-billedet. Placer kortet efter en registreringstrigger og før kortet, der sender billedet. Svarer nej, hvis der ikke kommer et nyt billede i tide.",
+        "es": "Espera a que la cámara termine de descargar la miniatura de la detección que inició este Flow y luego actualiza la imagen Event. Coloca la tarjeta después de un disparador de detección y antes de la tarjeta que envía la imagen. Responde que no si no llega ninguna imagen nueva a tiempo.",
+        "it": "Attende che la telecamera finisca di scaricare la miniatura del rilevamento che ha avviato questo Flow, poi aggiorna l'immagine Event. Inserisci la scheda dopo un trigger di rilevamento e prima della scheda che invia l'immagine. Risponde no se non arriva alcuna nuova immagine in tempo.",
+        "no": "Venter til kameraet er ferdig med å laste ned miniatyrbildet for deteksjonen som startet denne Flowen, og oppdaterer deretter Event-bildet. Plasser kortet etter en deteksjonstrigger og før kortet som sender bildet. Svarer nei hvis det ikke kommer et nytt bilde i tide.",
+        "sv": "Väntar tills kameran har laddat ner miniatyrbilden för den detektion som startade detta Flow och uppdaterar sedan Event-bilden. Placera kortet efter en detektionstrigger och före kortet som skickar bilden. Svarar nej om ingen ny bild kommer i tid.",
+        "pl": "Czeka, aż kamera zakończy pobieranie miniatury dla wykrycia, które uruchomiło ten Flow, a następnie aktualizuje obraz Event. Umieść kartę po wyzwalaczu wykrycia, a przed kartą wysyłającą zdjęcie. Odpowiada nie, jeśli nowy obraz nie dotrze na czas.",
+        "ru": "Ожидает, пока камера загрузит миниатюру для обнаружения, запустившего этот Flow, и затем обновляет изображение Event. Поместите карточку после триггера обнаружения и перед карточкой, отправляющей изображение. Отвечает «нет», если новое изображение не поступит вовремя.",
+        "ko": "이 Flow를 시작한 감지의 썸네일을 카메라가 내려받을 때까지 기다린 다음 Event 이미지를 업데이트합니다. 감지 트리거 뒤, 사진을 보내는 카드 앞에 놓으세요. 제한 시간 안에 새 사진이 도착하지 않으면 아니요로 응답합니다."
+      },
+      "args": [
+        {
+          "name": "seconds",
+          "type": "number",
+          "title": {
+            "en": "Wait up to (seconds)",
+            "nl": "Maximaal wachten (seconden)",
+            "de": "Höchstens warten (Sekunden)",
+            "fr": "Attendre au maximum (secondes)",
+            "da": "Vent højst (sekunder)",
+            "es": "Esperar como máximo (segundos)",
+            "it": "Attendi al massimo (secondi)",
+            "no": "Vent maks (sekunder)",
+            "sv": "Vänta högst (sekunder)",
+            "pl": "Czekaj maksymalnie (sekundy)",
+            "ru": "Ждать не более (секунды)",
+            "ko": "최대 대기 시간(초)"
+          },
+          "min": 1,
+          "max": 20,
+          "step": 1
+        }
+      ]
+    },
+    {
       "id": "eufy_camera_light_brightness_equals",
       "title": {
         "en": "Spotlight brightness is !{{above|below}}",

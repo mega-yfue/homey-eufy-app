@@ -41,6 +41,7 @@ import {
   triggerIdFor,
   valueCardFor,
   type ClientAction,
+  type ClientQuestion,
   type ValueCard,
 } from './flow.js';
 import { lockedFromEvent } from './lock.js';
@@ -1093,6 +1094,19 @@ export class EufyDeviceBase extends Homey.Device {
       this.error(`${method} refused`, err);
       throw new Error(this.homey.__('error.action_unavailable'));
     }
+  }
+
+  /**
+   * Answer a Flow condition that reads no capability — see `CLIENT_CONDITIONS` in lib/flow.ts.
+   *
+   * Nothing a generic device can answer: the one question in that table is about a camera's Event
+   * image, so `EufyCameraDevice` is where it is answered and this is the floor under it. A card is
+   * only declared on the tiles whose devices can answer, so reaching here at all means a stale
+   * compose file — the same "unavailable" sentence every other card gives, not a raw Homey error in
+   * front of the user.
+   */
+  async runClientCondition(_question: ClientQuestion, _values: Record<string, unknown>): Promise<boolean> {
+    throw new Error(this.homey.__('error.action_unavailable'));
   }
 
   /**

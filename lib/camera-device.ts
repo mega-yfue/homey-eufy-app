@@ -48,7 +48,8 @@
 
 import type { Device as EufyDevice } from '@mega-yfue/eufy-sdk';
 import { EufyDeviceBase } from './device-base.js';
-import { isDetection } from './flow.js';
+import { WAIT_ARG, isDetection, type ClientQuestion } from './flow.js';
+import { EventImageWatch, MAX_WAIT_SECONDS, waitSecondsFrom } from './event-image.js';
 import { LastGoodImage } from './last-good-image.js';
 import {
   PLACEHOLDER_DISABLED_JPEG,
@@ -179,6 +180,11 @@ export class EufyCameraDevice extends EufyDeviceBase {
 
     if (camera.snapshotStored && !this.eventImage) {
       this.eventImage = await this.registerImage('event', 'Event', () => camera.snapshotStored!());
+      // Homey's timer, not the process's, so a wait in flight is cleared when the app stops.
+      this.eventWatch = new EventImageWatch({
+        read: () => camera.snapshotStored!(),
+        sleep: (ms) => new Promise((resolve) => this.homey.setTimeout(resolve, ms)),
+      });
     }
     if (this.canSnapshot(camera) && !this.snapshotImage) {
       this.snapshotImage = await this.registerImage('snapshot', 'Snapshot', async () => {
@@ -192,7 +198,7 @@ export class EufyCameraDevice extends EufyDeviceBase {
   }
 
   /**
-   * Refresh the Event image when a detection arrives.
+   * Bring the Event image up to date when a detection arrives.
    *
    * The Event image serves `snapshotStored()` — the latest push thumbnail the SDK retains — and a
    * detection push (motion, a face, a doorbell press) is exactly when that thumbnail changes. Homey
@@ -201,13 +207,71 @@ export class EufyCameraDevice extends EufyDeviceBase {
    * fresh picture: a battery reading or a guard-mode change does not, so those are left alone.
    *
    * `isDetection` is the same set the generic "Anything was detected" card uses, doorbell press
-   * included. The refresh reads a retained buffer — no camera is opened — so it is cheap to do on
-   * every detection.
+   * included.
+   *
+   * The baseline is taken BEFORE `super`, which is what fires the Flow trigger. A Flow can be asking
+   * "has the new picture arrived?" the moment the card fires, and the answer is a comparison against
+   * the picture that was retained when the detection landed — so that picture has to be sampled
+   * first. See lib/event-image.ts.
    */
   override async onEufyEvent(event: unknown): Promise<void> {
-    await super.onEufyEvent(event);
     const name = (event as { eventName?: string } | undefined)?.eventName;
-    if (name && isDetection(name)) await this.refreshEventImage();
+    const detection = name !== undefined && isDetection(name);
+    if (detection) await this.eventWatch?.begin();
+    await super.onEufyEvent(event);
+    if (detection) {
+      // Not awaited: the settle runs for up to MAX_WAIT_SECONDS, and an event handler that sat there
+      // would hold up everything else this event does. Caught all the same — an unhandled rejection
+      // is fatal on Homey.
+      void this.settleEventImage().catch((err: unknown) => this.error('event image settle', err));
+    }
+  }
+
+  /**
+   * Refresh the Event image now, and again once the detection's own picture has arrived.
+   *
+   * Two refreshes, and both earn their place. The first is immediate, because Homey re-reads an image
+   * only when told to and a tile showing last time's picture until the next redraw is the visible
+   * half of the problem. The first is also ALWAYS TOO EARLY: the SDK emits the detection in the same
+   * tick it starts downloading the thumbnail, so what is retained at that moment is still the
+   * previous event's picture. The second refresh is the one that puts the right picture on the tile.
+   *
+   * The wait is the same one the Flow condition card runs — one mechanism, so what a Flow can ask for
+   * and what the tile does on its own cannot drift apart.
+   */
+  private async settleEventImage(): Promise<void> {
+    await this.refreshEventImage();
+    const watch = this.eventWatch;
+    if (!watch) return;
+    if (!(await watch.caughtUp(MAX_WAIT_SECONDS * 1000))) {
+      this.log(`no new event thumbnail within ${MAX_WAIT_SECONDS}s of the detection`);
+      return;
+    }
+    await this.refreshEventImage();
+  }
+
+  /**
+   * Answer "a new Event image has arrived" for a Flow.
+   *
+   * The card's whole point is the WAIT: a detection trigger fires before its thumbnail exists, so a
+   * Flow that attaches the Event image straight after the trigger attaches the previous event's
+   * picture. Dropping this card in between holds the Flow until the real one is retained — and then
+   * tells Homey the image changed, so the card that sends it re-reads the new bytes rather than
+   * whatever Homey had cached.
+   *
+   * A no is a real answer, not a failure: a detection that brings no thumbnail, and a camera the SDK
+   * gave no retained-thumbnail provider at all (so there is no Event image to wait for), both say no
+   * and let the Flow take its other branch.
+   */
+  override async runClientCondition(question: ClientQuestion, values: Record<string, unknown>): Promise<boolean> {
+    if (question !== 'eventImage') return super.runClientCondition(question, values);
+    const watch = this.eventWatch;
+    if (!watch) return false;
+    const seconds = waitSecondsFrom(values[WAIT_ARG]);
+    const fresh = await watch.caughtUp(seconds * 1000);
+    this.log(`event image ${fresh ? 'arrived' : `did not arrive within ${seconds}s`}`);
+    if (fresh) await this.refreshEventImage();
+    return fresh;
   }
 
   /** Tell Homey the Event image changed, so anything showing it re-reads the new thumbnail. */
@@ -333,6 +397,9 @@ export class EufyCameraDevice extends EufyDeviceBase {
 
   private eventImage?: unknown;
   private snapshotImage?: unknown;
+
+  /** Whether the Event image has caught up with the last detection. See lib/event-image.ts. */
+  private eventWatch?: EventImageWatch;
 
   /**
    * Create a Homey image backed by a Buffer producer, and attach it to this device.

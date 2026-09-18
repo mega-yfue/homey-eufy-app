@@ -33,6 +33,7 @@ import {
   writeOnlyMembers,
 } from './capability-map.js';
 import { titleForCapability } from './titles.js';
+import { MAX_WAIT_SECONDS, MIN_WAIT_SECONDS } from './event-image.js';
 
 /** `personDetected` → `person_detected` — an SDK name as a Homey identifier. */
 function snake(name: string): string {
@@ -197,6 +198,17 @@ export function hasAnyDetectionCard(tile: Tile): boolean {
  */
 export function actionIdFor(tile: string, method: string): string {
   return `eufy_${tile}_${snake(method)}`;
+}
+
+/**
+ * Homey Flow card id for a question this app answers about itself, on one tile.
+ *
+ * The condition twin of {@link actionIdFor}, and namespaced for the same reason. Separate from the
+ * capability-derived condition ids (`eufy_camera_audio_speaker_is`), which are built from the
+ * capability they read — these have no capability behind them at all. See {@link CLIENT_CONDITIONS}.
+ */
+export function conditionIdFor(tile: string, question: string): string {
+  return `eufy_${tile}_${snake(question)}`;
 }
 
 /** One action card: the SDK method behind it, and the copy in front of it. */
@@ -465,6 +477,9 @@ function pickArg(pick: CatalogPick): FlowArg {
   return { name: pick.arg, type: 'autocomplete', title: { en: pick.title } };
 }
 
+/** The name of the Event-image wait argument, so the generator, the runtime and a test agree on it. */
+export const WAIT_ARG = 'seconds';
+
 /** The name of the repeat argument, so the generator, the runtime and a test agree on it. */
 export const REPEAT_ARG = STEPS_ARG.name;
 
@@ -626,6 +641,83 @@ export const CLIENT_ACTIONS: readonly ClientAction[] = [
 /** The client operations one tile offers. */
 export function clientActionsFor(tile: Tile): ClientAction[] {
   return CLIENT_ACTIONS.filter((a) => a.tiles.includes(tile));
+}
+
+// ── questions that are not capability reads ──
+
+/**
+ * A Flow question this app answers about its own work rather than by reading a capability.
+ *
+ * `EufyDeviceBase.runClientCondition` dispatches on it.
+ */
+export type ClientQuestion = 'eventImage';
+
+/**
+ * A condition card with no capability behind it.
+ *
+ * The condition half of {@link CLIENT_ACTIONS}, and hand-written for the same reason: the question is
+ * about something this app does, so nothing in `describe()` can report it and nothing generated can
+ * check it. Every other condition card in the manifest is derived from a capability
+ * (`toggleCapabilitiesForTile`, `valueCapabilitiesForTile`); these are the exceptions, and the table
+ * is meant to stay short.
+ */
+export interface ClientCondition {
+  id: string;
+  /** What to ask. See {@link ClientQuestion}. */
+  question: ClientQuestion;
+  /** The tiles that offer it. */
+  tiles: readonly Tile[];
+  title: string;
+  /**
+   * The card's sentence form, with `[[arg]]` where the argument goes.
+   *
+   * Required here rather than optional as it is on an action: every card in this table takes an
+   * argument, and Homey's `verified` level refuses one that takes an argument without it.
+   */
+  titleFormatted: string;
+  hint: string;
+  args: FlowArg[];
+}
+
+export const CLIENT_CONDITIONS: readonly ClientCondition[] = [
+  /**
+   * Wait for the picture the detection is bringing.
+   *
+   * A detection fires BEFORE its thumbnail has been downloaded — the SDK emits the event in the same
+   * tick it starts the download — so a Flow that attaches the Event image straight away attaches the
+   * previous event's picture. This is the card that holds the Flow until the new one is retained,
+   * and the answer is a real yes or no: a detection that brings no thumbnail at all says no rather
+   * than hanging, so the Flow can carry on with its other branch. See lib/event-image.ts.
+   *
+   * A condition rather than an argument on each of the twelve detection triggers: one card, opt-in,
+   * on the Flows that attach a picture and out of the way of the ones that do not.
+   */
+  ...(['camera', 'doorbell'] as const).map((tile) => ({
+    id: conditionIdFor(tile, 'eventImage'),
+    question: 'eventImage' as const,
+    tiles: [tile],
+    title: 'A new Event image !{{has|has not}} arrived',
+    titleFormatted: 'A new Event image !{{has|has not}} arrived within [[seconds]] seconds',
+    hint:
+      'Waits for the camera to finish downloading the thumbnail for the detection that started this ' +
+      'Flow, then updates the Event image. Put it after a detection trigger and before the card that ' +
+      'sends the picture. Answers no if no new picture arrives in time.',
+    args: [
+      {
+        name: WAIT_ARG,
+        type: 'number' as const,
+        title: { en: 'Wait up to (seconds)' },
+        min: MIN_WAIT_SECONDS,
+        max: MAX_WAIT_SECONDS,
+        step: 1,
+      },
+    ],
+  })),
+];
+
+/** The questions one tile offers as condition cards. */
+export function clientConditionsFor(tile: Tile): ClientCondition[] {
+  return CLIENT_CONDITIONS.filter((c) => c.tiles.includes(tile));
 }
 
 // ── toggle capabilities (writable booleans) ──
