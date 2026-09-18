@@ -166,5 +166,8 @@
     "pl": "Stacja HomeBase, która jest online, nie jest już pokazywana jako niedostępna. Listy wyboru efektów nie pokazują już wierszy o identycznych nazwach.",
     "ru": "HomeBase, находящаяся в сети, больше не отображается как недоступная. Списки выбора эффектов больше не показывают строки с одинаковыми именами.",
     "ko": "온라인 상태인 HomeBase가 더 이상 사용할 수 없음으로 표시되지 않습니다. 효과 선택 목록에 같은 이름이 여러 줄로 나오지 않습니다."
+  },
+  "0.10.0": {
+    "en": "The app now speaks every language it ships in, down to the settings and Flow cards. Cameras that cannot move no longer offer pan and tilt, and a device comes up on the first pass instead of the second."
   }
 }
