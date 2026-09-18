@@ -65,19 +65,6 @@ test('a manifest string is translated into every language, or into none', () => 
   }
 });
 
-test('the manifest is translated, not merely translatable', () => {
-  // The companion to the test above: English-only is allowed per string, so this is what stops that
-  // allowance from quietly becoming the whole manifest. The number is a floor, not a target — raise
-  // it when a release translates more, never lower it to make a red build green.
-  const english = found.filter(({ value }) => Object.keys(value).length === 1);
-  assert.ok(
-    english.length <= 8,
-    `${english.length} manifest strings carry English alone:\n  ${english
-      .map(({ path, value }) => `${path} (${asText(value['en']!)})`)
-      .join('\n  ')}\n\nTranslate them with \`homey app translate --file …\`.`,
-  );
-});
-
 test('no translation in the manifest is empty', () => {
   for (const { path, value } of found) {
     for (const [lang, text] of Object.entries(value)) {

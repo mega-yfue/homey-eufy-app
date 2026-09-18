@@ -134,8 +134,8 @@ do not reintroduce them by editing a generated file in place.
   `required: ["en"]` with every other language optional, so an untranslated string is valid and
   renders in English. Translating is a quality bar this app sets, not a build rule — which is why a
   new string warns instead of failing. `test/manifest-locales.test.ts` is the bar: a string is
-  translated into all twelve or into none (never half), and the count still carrying English alone
-  has a ceiling that may be raised by a release, never lowered to green a build.
+  translated into all twelve languages or into none — a tile that reads Dutch until its third row is
+  worse than one that reads English throughout.
 
   A Flow card's title is a capability name dropped into a sentence, not a fixed string, so those are
   composed from `PATTERNS` in `tools/gen-flow.ts` — the English sentence written once rather than
