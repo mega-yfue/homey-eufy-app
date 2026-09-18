@@ -21,6 +21,7 @@ import {
   PTZ_CAPABILITY,
   STANDARD,
   customIdFor,
+  deviceDomainFor,
   hasWriteRoute,
   isOfferedOnTile,
   isTileHidden,
@@ -883,6 +884,16 @@ export interface ValueCard {
    * {@link values} unchanged.
    */
   setValues?: { id: string; label: string }[];
+  /**
+   * The bound-capability field naming what THIS device accepts, for a value whose writable domain is
+   * per unit — see `DEVICE_DOMAINS` in lib/capability-map.
+   *
+   * Present only on a card that HAS a set action, because it is the action's argument it changes: the
+   * dropdown of every value the scale names becomes an autocomplete the device fills in, so a robot
+   * that cannot be set to MaxPro is not offered it. The condition and the trigger keep their dropdown
+   * of {@link values} — they ask what the device reports, which is the whole scale.
+   */
+  deviceValues?: string;
   /** The set-action card's id, for a writable value. */
   actionId?: string;
   /** The is-condition card's id, for a value with a named domain. */
@@ -1020,6 +1031,8 @@ export function valueCapabilitiesForTile(tile: Tile): ValueCard[] {
       // with no domain is the one shape left with nothing to offer.
       if (!values?.length && shape.type !== 'number') continue;
 
+      const deviceValues = deviceDomainFor(capability, spec.name);
+
       const capabilityId = customIdFor(capability, spec.name);
       if (seen.has(capabilityId)) continue;
       seen.add(capabilityId);
@@ -1032,6 +1045,7 @@ export function valueCapabilitiesForTile(tile: Tile): ValueCard[] {
         ...(values ? { values } : {}),
         ...(shape.type === 'number' ? { range: rangeFor(spec) } : {}),
         ...(setValues?.length ? { setValues } : {}),
+        ...(deviceValues && (writable || setValues?.length) ? { deviceValues } : {}),
         ...(writable || setValues?.length ? { actionId: valueActionId(tile, capabilityId) } : {}),
         // A condition for anything comparable: equality against a named domain, or a threshold on a
         // number. A TRIGGER stays domain-only — see `valueTriggersForTile` for why a reading moving

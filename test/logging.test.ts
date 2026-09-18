@@ -163,7 +163,7 @@ test('a narrowed write goes through the binding, and is re-checked on the way', 
   );
 
   const setValue = base.slice(base.indexOf('async setValue(card: ValueCard'));
-  const head = setValue.slice(0, 1600);
+  const head = setValue.slice(0, 2400);
   assert.ok(head.includes('binding?.setValues'), 'setValue does not take the narrowed route');
   assert.ok(head.includes('this.writeBound(card.capabilityId, binding,'), 'the narrowed route does not write');
   // Re-checked here rather than trusted from the card: a Flow stores the id a user picked when they built

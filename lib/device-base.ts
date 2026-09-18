@@ -49,6 +49,7 @@ import { writeUnprefixed, type Logger } from './log.js';
 import { runGuarded } from './op-guard.js';
 import { sceneChoices, type SceneChoice } from './scenes.js';
 import { SingleFlight } from './single-flight.js';
+import { accepts, chosenValue, valueChoices, type ValueChoice } from './value-domain.js';
 import { withTimeout, type TimeoutClock } from './with-timeout.js';
 import { DETECTION_CLEAR_SETTING, RETIRED_PREFERENCES } from './preferences.js';
 import type { Tile } from './routing.js';
@@ -727,6 +728,54 @@ export class EufyDeviceBase extends Homey.Device {
   }
 
   /**
+   * A FIELD on a bound capability — a fact the SDK states about this unit rather than a reading.
+   *
+   * `suction().supportedLevels` is the one: the levels the model's own data-point catalog names, which
+   * is not a device param and so has no entry in the property namespace and no getter to call. Absent
+   * where the capability is not installed or the SDK named nothing, which every caller reads as "no
+   * opinion" rather than "nothing is supported".
+   */
+  private boundField(capability: string, field: string): unknown {
+    if (!this.dev) return undefined;
+    const detail = this.dev.describe().details.find((d) => d.capability === capability);
+    const bound = detail?.accessor ? this.boundCapability(detail.accessor) : undefined;
+    return bound?.[field];
+  }
+
+  /**
+   * The options this device offers for a value card whose accepted set is a per-unit fact.
+   *
+   * What fills the suction card's autocomplete. A dropdown could not do this: its options live in the
+   * manifest and are the same for every robot in the tile, so an X10 Omni was offered BoostIQ and
+   * MaxPro — two of the six levels the scale names and neither of them on its own menu. The list is
+   * read off this device, so each robot is offered its own; one whose catalog names no range is offered
+   * the whole scale, exactly as the dropdown showed.
+   */
+  async valueChoices(card: ValueCard, query: string): Promise<ValueChoice[]> {
+    const domain = card.setValues ?? card.values ?? [];
+    const supported = card.deviceValues ? this.boundField(card.capability, card.deviceValues) : undefined;
+    return valueChoices(domain, supported, query, (option) => this.optionLabel(card.capabilityId, option));
+  }
+
+  /**
+   * What one option of a value capability is called, in the language this Homey is set to.
+   *
+   * An autocomplete's rows are built at runtime, so they carry no translation of their own — while the
+   * capability's own definition in the manifest carries every language the app ships, put there by the
+   * generator. Reading the label back from there is what keeps the picker reading Dutch on a Dutch
+   * Homey now that the options are supplied rather than declared. The card's English is the fallback,
+   * for a capability the manifest does not name the option in.
+   */
+  private optionLabel(capabilityId: string, option: { id: string; label: string }): string {
+    const values = (this.homey.manifest?.capabilities?.[capabilityId]?.values ?? []) as readonly {
+      id?: string;
+      title?: Record<string, string>;
+    }[];
+    const title = values.find((v) => v.id === option.id)?.title;
+    return title?.[this.homey.i18n.getLanguage()] ?? title?.en ?? option.label;
+  }
+
+  /**
    * Bring a command capability to the value asked for, by running the SDK verb that causes it.
    *
    * The device's CURRENT value for the same property goes to the resolver, because the right verb
@@ -1131,16 +1180,29 @@ export class EufyDeviceBase extends Homey.Device {
   /**
    * Set a value capability from its Flow card — the same path a tile's own picker or slider takes.
    *
-   * The card's argument arrives as Homey rendered it: a dropdown hands back the option id as a STRING
-   * and a number field a number, while the capability wants whatever its own declared type is. An enum
-   * capability's values ARE strings (they are JSON object keys), so a dropdown needs no conversion;
-   * a number one is coerced, because a number field's value can still arrive as text.
+   * The card's argument arrives as Homey rendered it: a dropdown hands back the option id as a STRING,
+   * an autocomplete the whole chosen row, and a number field a number, while the capability wants
+   * whatever its own declared type is. An enum capability's values ARE strings (they are JSON object
+   * keys), so a picked id needs no conversion; a number one is coerced, because a number field's value
+   * can still arrive as text.
    *
    * A device that does not carry the capability refuses rather than writing nothing: the card exists
    * for the whole tile, and only some of its devices report the property behind it.
    */
-  async setValue(card: ValueCard, raw: unknown): Promise<void> {
+  async setValue(card: ValueCard, chosen: unknown): Promise<void> {
     if (!this.hasCapability(card.capabilityId)) throw new Error(this.homey.__('error.action_unavailable'));
+
+    // An autocomplete argument arrives as the whole chosen row; a dropdown, and a Flow built before the
+    // card's argument became an autocomplete, as the id itself. See `chosenValue`.
+    const raw = chosenValue(chosen);
+
+    // A value whose accepted set is a per-unit fact is checked against THIS device's own set, not the
+    // card's — the card offers whatever the robot named when the Flow was built, and a Flow outlives
+    // that. A robot that named no set accepts the whole scale, which is what `accepts` answers.
+    if (card.deviceValues && !accepts(this.boundField(card.capability, card.deviceValues), raw)) {
+      this.log(`write ${card.capabilityId} = ${String(raw)}: this device does not offer that value`);
+      throw new Error(this.homey.__('error.action_unavailable'));
+    }
 
     // A NARROWED write has no capability listener to trigger: the capability is read-only, because its
     // picker lists every value the device can REPORT and only some of those can be sent. So the card

@@ -389,6 +389,21 @@ listener the device already registered, the condition reads it back — so there
 the device. A plain unbounded number with no domain gets only the action: "is greater than" wants a
 comparison this app does not model, and a trigger on every change of a raw reading is noise.
 
+**A domain that is narrower on one device than on another is filled in per device.** Suction is the
+case: the scale is global (`2` is Turbo on every RoboVac, which is why the capability, the condition
+and the trigger all carry the six levels a robot may REPORT), while which levels a robot can be SET to
+comes from that SKU's own data-point catalog — an X10 Omni's menu is four. A dropdown cannot say that:
+its options live in the manifest and are identical for every device in the tile, so the set card
+offered BoostIQ and MaxPro to a robot whose answer is to ignore them, on a fire-and-forget wire where
+ignoring looks like success. So a value named in `DEVICE_DOMAINS` (`lib/capability-map.ts`) takes an
+**autocomplete** on its set card instead — the one argument Homey fills at runtime with the card's own
+device in hand — and the driver answers it from `suction().supportedLevels` on that unit
+(`lib/value-domain.ts` decides, `EufyDeviceBase.valueChoices` reads). A robot whose catalog names no
+range is offered the whole scale, exactly as the dropdown did, and `setValue` re-checks the chosen
+level against the device rather than trusting a Flow built months ago. The **capability's own picker
+keeps all six**: its domain is what the device may report, and a robot can report a level it cannot be
+set to.
+
 ### Cards for another kind of device
 
 `TILE_CAPABILITIES` is deliberately over-inclusive, and that is safe for a trigger (a card that never
