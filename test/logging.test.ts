@@ -29,18 +29,49 @@ test('no log or error method is handed over unbound', () => {
   }
 });
 
-test('a device names itself in its own log lines', () => {
-  // Homey prefixes a device's log with `[Device:<uuid>]` and nothing in the SDK composes that prefix,
-  // so the name cannot replace the uuid — it sits beside it. Without this, "adding capability
-  // volume_mute" identifies the device only by a uuid nobody can match to a camera.
+test('a device names itself in its own log lines, and names nothing else', () => {
+  // Homey prefixes a device's log with the chain that owns it — `[ManagerDrivers] [Driver:camera]
+  // [Device:<uuid>]` — and nothing in the SDK composes that prefix, so it cannot be shortened. What it
+  // can be is unused: writing through the APP's logger, which has nothing in front of it, leaves the
+  // line carrying the device's name and nothing else. Without this, "adding capability volume_mute"
+  // arrives behind two managers and a uuid nobody can match to a camera.
   const base = readFileSync('lib/device-base.ts', 'utf8');
   assert.match(base, /override log\(\.\.\.args: unknown\[\]\): void/, 'log is not overridden');
   assert.match(base, /override error\(\.\.\.args: unknown\[\]\): void/, 'error is not overridden');
   assert.match(base, /\[\$\{name\}\]/, 'the name is not put on the line');
+  // Through the app, not through `super` — a `super.log` here is the prefix chain back.
+  assert.match(base, /writeUnprefixed\('log', this\.homey\.app,/, 'log does not go around the prefix chain');
+  assert.match(base, /writeUnprefixed\('error', this\.homey\.app,/, 'error does not go around the prefix chain');
   // Guarded: a logger that throws is worse than one that says less, and several callers are in catch
   // blocks already.
   const labelled = base.slice(base.indexOf('private labelled('));
   assert.ok(labelled.slice(0, 300).includes('catch'), 'getName() is not guarded');
+});
+
+test('a driver logs its tile, not the manager that owns every driver there is', () => {
+  // `[ManagerDrivers] [Driver:camera]` names the manager that is the same on every line of every app
+  // before it names the one part that differs. The tile alone says as much, in a fifth of the width.
+  const base = readFileSync('lib/driver-base.ts', 'utf8');
+  assert.match(base, /override log\(\.\.\.args: unknown\[\]\): void/, 'log is not overridden');
+  assert.match(base, /override error\(\.\.\.args: unknown\[\]\): void/, 'error is not overridden');
+  assert.match(base, /writeUnprefixed\('log', this\.homey\.app,/, 'log does not go around the prefix chain');
+  assert.match(base, /writeUnprefixed\('error', this\.homey\.app,/, 'error does not go around the prefix chain');
+  assert.match(base, /\[\$\{this\.id\}\]/, 'the tile is not put on the line');
+});
+
+test('the fallback logger is the SDK\'s own, so a line is never lost', () => {
+  // `writeUnprefixed` falls back when `this.homey.app` is not there yet (startup) or refuses. The
+  // fallback has to be `SimpleClass`'s own method — reaching it through `this` instead would come
+  // straight back into the override that called it, and a stack overflow inside a catch block is a
+  // worse log than a prefixed line.
+  for (const file of ['lib/device-base.ts', 'lib/driver-base.ts']) {
+    const base = readFileSync(file, 'utf8');
+    const prefixed = base.slice(base.indexOf('private get prefixed('));
+    const body = prefixed.slice(0, prefixed.indexOf('\n  }'));
+    assert.ok(body.includes('super.log(...args)'), `${file} does not fall back to the SDK's own log`);
+    assert.ok(body.includes('super.error(...args)'), `${file} does not fall back to the SDK's own error`);
+    assert.ok(!body.includes('this.log('), `${file} falls back into the override that called it`);
+  }
 });
 
 test('a capability sync stands aside while a reconcile is installing', () => {
