@@ -1,7 +1,7 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import { renderPost, summarize, COPY, type Release } from '../tools/release-post.js';
-import { LANGUAGES, translate } from '../tools/i18n.js';
+import { LANGUAGES } from '../tools/i18n.js';
 
 const release: Release = {
   app: 'Anker Eufy',
@@ -79,16 +79,16 @@ test('the post is written in one language, boilerplate included', () => {
   // The release note is translated like every other manifest string, so a reader who set Homey to
   // their language would otherwise get one English heading in the middle of their own.
   for (const line of Object.values(COPY)) {
-    const translated = translate(line);
+    assert.deepEqual(Object.keys(line).sort(), [...LANGUAGES].sort(), `${line.en} misses a language`);
     for (const lang of LANGUAGES) {
       if (lang === 'en') continue;
-      assert.notEqual(translated[lang], line, `${lang} has no translation for ${JSON.stringify(line)}`);
+      assert.notEqual(line[lang], line.en, `${lang} has no translation for ${JSON.stringify(line.en)}`);
     }
   }
 });
 
 test('the heading of a Dutch post is Dutch', () => {
   const post = renderPost(release, { lang: 'nl', translations: false });
-  assert.ok(post.includes(`**${translate(COPY.changes).nl}**`));
-  assert.ok(!post.includes(COPY.changes));
+  assert.ok(post.includes(`**${COPY.changes.nl}**`));
+  assert.ok(!post.includes(COPY.changes.en));
 });

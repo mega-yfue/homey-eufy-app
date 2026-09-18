@@ -5,8 +5,8 @@
  * or may not turn out to fire, and for a method a device may or may not turn out to have installed.
  * The names come from `CAPABILITY_MODULES`, scoped to each tile by `TILE_CAPABILITIES`; the copy in
  * front of them is this repo's, in every language the app ships. A card title is a capability name
- * dropped into a sentence, so it is composed from a translated PATTERN (`tools/i18n.ts`) rather than
- * written per language; everything else is expanded from the catalogue on the way out.
+ * dropped into a sentence, so it is composed from a PATTERN below rather than written out per card.
+ * Every string is English here; `expand` puts the manifest's own translations back on the way out.
  *
  *   npx tsx tools/gen-flow.ts           write drivers/<id>/driver.flow.compose.json
  *   npx tsx tools/gen-flow.ts --check   fail if they are stale (CI)
@@ -29,9 +29,45 @@ import {
   valueCapabilitiesForTile,
 } from '../lib/flow.js';
 import type { FlowArg, ToggleCard, ValueCard } from '../lib/flow.js';
-import { assertTranslated, expand, fill, translate } from './i18n.js';
+import { expand, reportUntranslated } from './i18n.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+
+/**
+ * The English sentence each kind of card is built from, with `{name}` where the capability's own
+ * title goes and `{value}`/`{state}` where Homey's argument tokens go.
+ *
+ * A card title is a capability name dropped into a sentence rather than a fixed string, so the
+ * sentence is written once here instead of per card. Homey's two markups are load-bearing and are
+ * carried through verbatim: `[[arg]]` names an argument (a card whose `titleFormatted` drops one
+ * fails `verified`), and `!{{a|b}}` is the inversion a condition card renders as "is" / "is not".
+ *
+ * Translating happens to the composed sentence, not to the pattern — `expand` looks the whole title
+ * up in the manifest on the way out, so "Set Night Vision" keeps whatever a language made of it,
+ * including one that puts the verb last.
+ */
+const PATTERNS = {
+  setAction: 'Set {name}',
+  setActionFormatted: 'Set {name} to {value}',
+  toggleAction: 'Turn {name} on or off',
+  toggleActionFormatted: 'Turn {name} {state}',
+  toggleCondition: '{name} is !{{on|off}}',
+  valueCondition: '{name} !{{is|is not}}',
+  valueConditionFormatted: '{name} !{{is|is not}} {value}',
+  thresholdCondition: '{name} is !{{above|below}}',
+  thresholdConditionFormatted: '{name} is !{{above|below}} {value}',
+  valueTrigger: '{name} changed',
+  valueTriggerFormatted: '{name} became {value}',
+} as const;
+
+type PatternKey = keyof typeof PATTERNS;
+
+/** One card's sentence: the pattern with the capability's title and Homey's argument tokens in it. */
+function fill(key: PatternKey, name: string, args: Readonly<Record<string, string>> = {}): { en: string } {
+  let text: string = PATTERNS[key].replace('{name}', name);
+  for (const [slot, token] of Object.entries(args)) text = text.replace(`{${slot}}`, token);
+  return { en: text };
+}
 const check = process.argv.includes('--check');
 
 interface TriggerCard {
@@ -171,7 +207,7 @@ function actionsForTile(tile: Tile): ActionCard[] {
  * the property declares.
  */
 function valueActionCard(value: ValueCard): ActionCard {
-  const name = translate(value.title);
+  const name = value.title;
   return {
     id: value.actionId!,
     title: fill('setAction', name),
@@ -185,13 +221,13 @@ function valueActionCard(value: ValueCard): ActionCard {
 
 /** One value card's argument: a domain as a dropdown, or a number field with the property's range. */
 function valueArg(value: ValueCard, values: ValueCard['values']): FlowArg {
-  const title = translate(value.title);
+  const title = { en: value.title };
   if (values?.length) {
     return {
       name: VALUE_ARG,
       type: 'dropdown',
       title,
-      values: values.map((v) => ({ id: v.id, label: translate(v.label) })),
+      values: values.map((v) => ({ id: v.id, label: { en: v.label } })),
     };
   }
   return { name: VALUE_ARG, type: 'number', title, ...value.range };
@@ -199,7 +235,7 @@ function valueArg(value: ValueCard, values: ValueCard['values']): FlowArg {
 
 /** The set-action card for one toggle capability: "Turn <name> [[on/off]]". */
 function toggleActionCard(toggle: ToggleCard): ActionCard {
-  const name = translate(toggle.title);
+  const name = toggle.title;
   return {
     id: toggle.actionId!,
     title: fill('toggleAction', name),
@@ -208,10 +244,10 @@ function toggleActionCard(toggle: ToggleCard): ActionCard {
       {
         name: 'state',
         type: 'dropdown',
-        title: translate('State'),
+        title: { en: 'State' },
         values: [
-          { id: 'on', label: translate('On') },
-          { id: 'off', label: translate('Off') },
+          { id: 'on', label: { en: 'On' } },
+          { id: 'off', label: { en: 'Off' } },
         ],
       },
     ],
@@ -230,7 +266,7 @@ function toggleActionCard(toggle: ToggleCard): ActionCard {
 function conditionsForTile(tile: Tile): ConditionCard[] {
   const fromToggles: ConditionCard[] = toggleCapabilitiesForTile(tile).map((toggle) => ({
     id: toggle.conditionId,
-    title: fill('toggleCondition', translate(toggle.title)),
+    title: fill('toggleCondition', toggle.title),
   }));
   const fromValues: ConditionCard[] = valueCapabilitiesForTile(tile)
     .filter((value) => value.conditionId)
@@ -238,8 +274,8 @@ function conditionsForTile(tile: Tile): ConditionCard[] {
       id: value.conditionId!,
       ...(value.values?.length
         ? {
-            title: fill('valueCondition', translate(value.title)),
-            titleFormatted: fill('valueConditionFormatted', translate(value.title), {
+            title: fill('valueCondition', value.title),
+            titleFormatted: fill('valueConditionFormatted', value.title, {
               value: `[[${VALUE_ARG}]]`,
             }),
           }
@@ -248,8 +284,8 @@ function conditionsForTile(tile: Tile): ConditionCard[] {
             // "filter hours is below 10". Equality against a raw reading almost never matches — a
             // cleaned area is not going to be exactly 42 — so a card offering it would be one that
             // looks usable and never fires.
-            title: fill('thresholdCondition', translate(value.title)),
-            titleFormatted: fill('thresholdConditionFormatted', translate(value.title), {
+            title: fill('thresholdCondition', value.title),
+            titleFormatted: fill('thresholdConditionFormatted', value.title, {
               value: `[[${VALUE_ARG}]]`,
             }),
           }),
@@ -271,8 +307,8 @@ function valueTriggersForTile(tile: Tile): TriggerCard[] {
     .filter((value) => value.triggerId)
     .map((value) => ({
       id: value.triggerId!,
-      title: fill('valueTrigger', translate(value.title)),
-      titleFormatted: fill('valueTriggerFormatted', translate(value.title), { value: `[[${VALUE_ARG}]]` }),
+      title: fill('valueTrigger', value.title),
+      titleFormatted: fill('valueTriggerFormatted', value.title, { value: `[[${VALUE_ARG}]]` }),
       args: [valueArg(value, value.values)],
     }))
     .sort((a, b) => a.id.localeCompare(b.id));
@@ -288,14 +324,14 @@ for (const tile of TILES) {
   if (triggers.length) cards.triggers = triggers;
   if (conditions.length) cards.conditions = conditions;
   if (actions.length) cards.actions = actions;
-  // `expand` fills in the eleven other languages on everything still carrying English alone — the
-  // event titles, the SDK's own argument labels and the hand-written action copy. A composed card
-  // title came out of `fill` already translated, and is left as it is.
+  // `expand` puts every language the committed manifest already holds back onto these English-only
+  // objects — card titles, event titles, the SDK's own argument labels and the hand-written copy
+  // alike. Anything genuinely new stays English, which Homey renders, and `reportUntranslated` names.
   expected.set(tile, `${JSON.stringify(expand(cards), null, 2)}\n`);
 }
 
-// After every card is built, so one run names every string with no translation rather than the first.
-assertTranslated();
+// After every card is built, so one run names every new string rather than the first one reached.
+reportUntranslated();
 
 const fileFor = (tile: string) => join(ROOT, 'drivers', tile, 'driver.flow.compose.json');
 

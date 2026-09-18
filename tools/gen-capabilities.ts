@@ -57,7 +57,7 @@ import {
   type Read,
 } from '../lib/capability-map.js';
 import { CAPABILITY_TITLES, titleOf } from '../lib/titles.js';
-import { assertTranslated, expand } from './i18n.js';
+import { expand, reportUntranslated } from './i18n.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = join(ROOT, '.homeycompose', 'capabilities');
@@ -415,18 +415,19 @@ for (const [id, def] of Object.entries(RETIRED)) {
 }
 
 /**
- * One definition as it is written to disk — every language filled in from `tools/translations/`.
+ * One definition as it is written to disk, with the languages the committed manifest already holds
+ * put back on it.
  *
  * The builders above deal in English alone, because the title they derive is English by
- * construction; {@link expand} is the one place the other eleven languages are added, so a
- * definition cannot reach a tile in English only whichever pass produced it.
+ * construction; {@link expand} is the one place the other languages are restored, so a definition
+ * keeps its translations across a regeneration whichever pass produced it.
  */
 const serialise = (def: CapabilityDefinition): string => `${JSON.stringify(expand(def), null, 2)}\n`;
 
-// Serialised up front so one run reports EVERY untranslated string, rather than the first one the
-// check loop happens to reach.
+// Serialised up front so one run reports EVERY new string, rather than the first one the check loop
+// happens to reach.
 const files = new Map([...generated].map(([id, def]) => [id, serialise(def)]));
-assertTranslated();
+reportUntranslated();
 
 if (check) {
   const onDisk = existsSync(OUT) ? readdirSync(OUT).filter((f) => f.endsWith('.json')) : [];
