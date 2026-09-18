@@ -305,6 +305,7 @@
   "The Person token is the name of the recognised face, when the camera reports one and the account has it enrolled. It is empty for a person the camera did not recognise — use \"An unrecognised person was detected\" for that case.": "사람 태그는 카메라가 얼굴을 인식해 보고하고 계정에 등록되어 있을 때의 이름입니다. 카메라가 인식하지 못한 사람에게는 비어 있으므로, 그 경우에는 \"알 수 없는 사람이 감지됨\"을 사용하세요.",
   "The address this camera last published on its own network, credentials included — paste it into VLC or a NAS recorder. Empty until live video has been opened at least once, because the address is read from the camera rather than guessed. It contains a password, so treat a screenshot of it as you would the password itself.": "이 카메라가 자체 네트워크에 마지막으로 게시한 주소이며 인증 정보가 포함되어 있습니다. VLC나 NAS 녹화기에 붙여넣으세요. 주소는 추측이 아니라 카메라에서 읽어 오므로, 실시간 영상을 한 번도 열지 않았다면 비어 있습니다. 비밀번호가 들어 있으니 이 화면의 캡처는 비밀번호와 똑같이 취급하세요.",
   "The alarm went off": "경보가 울림",
+  "The app now speaks every language it ships in, down to the settings and Flow cards. Cameras that cannot move no longer offer pan and tilt, and a device comes up on the first pass instead of the second.": "이제 앱이 제공하는 모든 언어로 설정과 Flow 카드까지 번역되었습니다. 움직일 수 없는 카메라에는 더 이상 회전 및 기울이기가 표시되지 않으며, 기기는 두 번째가 아니라 첫 번째 검사에서 올라옵니다.",
   "The battery is low": "배터리가 부족함",
   "The camera's own RTSP only": "카메라 자체 RTSP만",
   "The contact opened or closed": "접점이 열리거나 닫힘",
