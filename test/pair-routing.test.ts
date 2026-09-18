@@ -314,3 +314,20 @@ test('the repair copies are in sync with the pair sources', () => {
   // from the pair ones. Drift between them is exactly the bug this arrangement removes.
   execSync('npx tsx tools/sync-pair-views.ts --check');
 });
+
+test('a paired device is born with the capabilities this unit actually has', () => {
+  // Homey creates a device with whatever its DRIVER declares, and nine tiles cannot share one list —
+  // so every driver declares none and the whole set used to be installed afterwards, by the reconcile
+  // in `connect()`. Naming it on the pair entry means a new device's first tile is already the right
+  // one rather than a bare one that fills in while its owner watches.
+  const driver = readFileSync('lib/driver-base.ts', 'utf8');
+  const entry = driver.slice(driver.indexOf('out.push({'), driver.indexOf('out.push({') + 400);
+  assert.ok(
+    entry.includes('capabilities: capabilitiesFor(manifest, this.id as Tile).capabilities'),
+    'the pair entry names no capabilities, so a new device starts bare',
+  );
+  // From the SAME function the reconcile reads, not a second list that could disagree with it — the
+  // first reconcile after pairing then finds nothing to change.
+  const base = readFileSync('lib/device-base.ts', 'utf8');
+  assert.ok(base.includes('capabilitiesFor(manifest, this.tile)'), 'the reconcile derives its set elsewhere');
+});

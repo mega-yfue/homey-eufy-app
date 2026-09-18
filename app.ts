@@ -22,6 +22,7 @@ import { RepeatFilter } from "./lib/log-repeat.js";
 import { reportedRtspUrl } from "./lib/rtsp.js";
 import { NO_CATALOG_ENTRY, effectLabels, type CapabilityOption } from "./lib/capability-map.js";
 import { LegacyApps } from "./lib/legacy-apps.js";
+import { ReadyGate } from "./lib/ready-gate.js";
 
 /**
  * `homey.dashboards` is not in `homey-apps-sdk-v3-types@0.3.12` though it exists at runtime.
@@ -80,6 +81,19 @@ const REFRESH_MS = 30_000;
 /** How long to wait for push and MQTT before resolving devices. Expiry is not a failure. */
 const REALTIME_WAIT_MS = 20_000;
 
+/**
+ * How long a device waits for this app to be ready to bring it up — see {@link EufyApp.whenReady}.
+ *
+ * Generous, because the thing being waited for is a login: a slow account, a region redirect and the
+ * realtime wait above all sit inside it, and the cost of giving up early is a device that reports
+ * itself as not signed in while the sign-in it needed was seconds away. The cost of waiting is
+ * nothing a user can see — the device is held unavailable either way.
+ *
+ * A login that needs a 2FA code never lands on its own, which is what the budget is really for:
+ * whenever the code is finally entered, `reconnectDevices` brings every device up regardless.
+ */
+const READY_WAIT_MS = 60_000;
+
 /** Report memory only once it has climbed this much past the last reported high. */
 const MEMORY_STEP_MB = 8;
 
@@ -107,7 +121,12 @@ export class EufyApp extends Homey.App {
 
     // Re-attach the event fan-out whenever a login produces a client, including after a re-auth.
     this.session.onChange((status) => {
-      if (status.state !== AuthState.Ok || !this.session.client) return;
+      if (status.state !== AuthState.Ok || !this.session.client) {
+        // Shut while a sign-in is pending or gone, so a device arriving now waits for the NEXT
+        // client rather than being handed one that is being replaced under it.
+        this.ready.shut();
+        return;
+      }
       this.registry.attach(this.session.client);
       this.onSignedIn().catch((err: unknown) => this.error(err));
     });
@@ -406,6 +425,36 @@ export class EufyApp extends Homey.App {
   }
 
   /**
+   * Open once this app can bring a device up: signed in, with the realtime channels given their
+   * chance. Shut again by every sign-in that has yet to land. See {@link whenReady}.
+   */
+  private readonly ready = new ReadyGate<EufyMega>();
+
+  /**
+   * Wait until this app can bring a device up.
+   *
+   * `onInit` cannot await the login — a Homey app has to return promptly and a sign-in can wait on a
+   * 2FA code forever — so it is fired and forgotten, and Homey initialises every device while it is
+   * still in flight. A device that read {@link client} at that moment found nothing and gave up,
+   * leaving its whole capability set to be installed later by {@link reconnectDevices}: the bring-up
+   * anyone could see was the SECOND one, and the first had done nothing at all.
+   *
+   * So a device waits here instead. The gate opens where {@link onSignedIn} finishes preparing —
+   * after the realtime wait, not merely when a client exists — because a device resolved before its
+   * realtime channels are up is the empty tile that wait was added for.
+   *
+   * `undefined` means there is nothing to wait for: never configured, signed out, or a login that
+   * did not land inside the budget. The caller shows the device as unavailable, exactly as it did
+   * before.
+   */
+  async whenReady(ms = READY_WAIT_MS): Promise<EufyMega | undefined> {
+    // No credentials is a settled answer, not a slow one. Waiting out the budget for a login nobody
+    // has asked for would only delay every device saying what it already knows.
+    if (!this.session?.credentials()) return undefined;
+    return this.ready.wait(ms, this.homey);
+  }
+
+  /**
    * The `rtsp://` URL the DEVICE reports for this camera — host, path, and the credentials it
    * currently enforces — or `undefined`.
    *
@@ -539,6 +588,10 @@ export class EufyApp extends Homey.App {
     } catch (err) {
       this.error("[app] waiting for realtime failed; continuing", err);
     }
+    // Before `reconnectDevices`, not instead of it: a device held in `onInit` since app start is
+    // released here and brings ITSELF up, and the loop below then finds that bring-up already in
+    // flight and joins it. Which of the two gets there first stops mattering — the work happens once.
+    if (eufy) this.ready.release(eufy);
     await this.reconnectDevices();
     await this.reportWarmScope();
     this.startRefreshLoop();

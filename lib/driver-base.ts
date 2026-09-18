@@ -37,6 +37,7 @@ import {
   type AutocompleteSource,
   type OfferedAction,
 } from './flow.js';
+import { capabilitiesFor } from './capability-map.js';
 import { fetchRegions, normaliseCountry } from './region.js';
 import { stageModelIcon } from './model-icon.js';
 import { withTimeout } from './with-timeout.js';
@@ -66,6 +67,19 @@ export interface PairListEntry {
   name: string;
   data: { sn: string };
   store: { model: string | null; modelName: string; codec: string };
+  /**
+   * What this unit actually exposes, so the device is BORN with it.
+   *
+   * Homey creates a paired device with whatever its driver declares — an empty list here, because
+   * nine tiles cannot share one — and everything else is installed afterwards by the reconcile in
+   * `connect()`. Naming the set on the entry instead means a new device's first tile is already the
+   * right one, rather than a bare one that fills in while its owner watches.
+   *
+   * Not a second source of truth: it is `capabilitiesFor` on the same manifest the reconcile reads,
+   * so the first reconcile after pairing agrees with it. Evidence that arrives later still widens the
+   * set the way it always did — this decides where the device STARTS, not what it can become.
+   */
+  capabilities: string[];
   /** Omitted when no artwork and no glyph resolved, which leaves Homey drawing the driver's own. */
   icon?: string;
 }
@@ -449,6 +463,7 @@ export class EufyDriverBase extends Homey.Driver {
           name: manifest.name,
           data: { sn },
           store: { model: manifest.model ?? null, modelName: manifest.modelName, codec: manifest.codec },
+          capabilities: capabilitiesFor(manifest, this.id as Tile).capabilities,
           ...(icon ? { icon } : {}),
         });
       } catch (err) {

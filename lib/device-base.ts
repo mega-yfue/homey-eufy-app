@@ -8,7 +8,13 @@
  */
 
 import Homey from 'homey';
-import { CapabilityNotSupportedError, unreflectedMembers, type Device as EufyDevice, type VacuumScene } from '@mega-yfue/eufy-sdk';
+import {
+  CapabilityNotSupportedError,
+  unreflectedMembers,
+  type Device as EufyDevice,
+  type EufyMega,
+  type VacuumScene,
+} from '@mega-yfue/eufy-sdk';
 import {
   CATALOG_SEED,
   NO_CATALOG_ENTRY,
@@ -240,18 +246,62 @@ export class EufyDeviceBase extends Homey.Device {
     );
   }
 
+  /** The SDK client this device's object was resolved against — see {@link connected}. */
+  private connectedTo?: EufyMega;
+
+  /** A bring-up in flight, so a second caller joins it rather than assembling the device twice. */
+  private connecting?: Promise<void>;
+
+  /**
+   * Whether this device is already resolved against the client the app holds NOW.
+   *
+   * The test a second bring-up is skipped on. A re-login builds a new client, so it answers false
+   * there and the device is rebuilt as it always was; signed out it answers false too, because a
+   * device cannot be current against a client that is gone.
+   */
+  private get connected(): boolean {
+    const eufy = this.eufyApp.client;
+    return eufy !== undefined && this.dev !== undefined && this.connectedTo === eufy;
+  }
+
   /**
    * Resolve the SDK device, reconcile capabilities and seed values.
    *
    * Kept separate from `onInit` because it also runs after a re-login, when the SDK object the app
    * held has been replaced.
+   *
+   * ONE AT A TIME, and skipped where there is nothing to do. A sign-in is arrived at from two
+   * directions — this device's own `onInit`, held at the app's ready gate since start-up, and
+   * `reconnectDevices` walking every device once the login lands — and both used to run the whole
+   * bring-up. Joining an in-flight run, and returning outright when the device is already current,
+   * is what makes it happen once however many callers ask.
    */
   async connect(): Promise<void> {
+    if (this.connecting) {
+      await this.connecting;
+      // Unless the client moved on under that run: a re-login replaces it, and a device left
+      // pointing at the closed session is exactly what `reconnectDevices` is called to fix.
+      if (this.connected) return;
+    } else if (this.connected) {
+      return;
+    }
+    this.connecting = this.bringUp().finally(() => {
+      this.connecting = undefined;
+    });
+    await this.connecting;
+  }
+
+  /** The bring-up itself. Never called directly — {@link connect} owns when it runs and how often. */
+  private async bringUp(): Promise<void> {
     // Re-entering the gate. `connect` also runs on a re-login and on every `reconnectDevices`, where
     // the capability set is rebuilt against a freshly bound SDK device and moves just as much as it
     // does on a cold start.
     this.preparing = true;
-    const eufy = this.eufyApp.client;
+    // WAIT for the sign-in rather than giving up on it. Homey initialises every device while the
+    // app's login is still in flight, and reading the client here found nothing — so this returned
+    // having done nothing at all, and the capability set was installed later by `reconnectDevices`.
+    // That is what made the bring-up anyone could watch the second one. See `EufyApp.whenReady`.
+    const eufy = await this.eufyApp.whenReady();
     if (!eufy) {
       // Gate down on the way out. Neither of these two exits leaves a half-built surface to protect,
       // and holding the gate up would strand the device: `refresh` would refuse it for the life of the
@@ -281,6 +331,11 @@ export class EufyDeviceBase extends Homey.Device {
     // reads a detection this app is about to admit it cannot vouch for.
     await this.resetDetections();
     await this.pull();
+    // Noted only once the bring-up has actually finished, so `connected` means a device that is UP
+    // against this client rather than one that got as far as resolving against it. A run that threw
+    // half-way leaves this alone and is retried by the next caller, which is what a device stuck
+    // permanently half-built would otherwise cost.
+    this.connectedTo = eufy;
     // The gate comes down here and not a line earlier: `setAvailable` is the announcement that the
     // surface is finished, so everything that could still change it has to have run first.
     this.preparing = false;
