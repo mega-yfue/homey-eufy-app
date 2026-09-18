@@ -393,6 +393,30 @@
         ]
       },
       {
+        "id": "eufy_camera_pet_detection",
+        "title": {
+          "en": "A pet was detected",
+          "nl": "Er is een huisdier gedetecteerd",
+          "de": "Ein Haustier wurde erkannt",
+          "fr": "Un animal a été détecté",
+          "da": "Der blev registreret et kæledyr",
+          "es": "Se ha detectado una mascota",
+          "it": "È stato rilevato un animale domestico",
+          "no": "Et kjæledyr ble oppdaget",
+          "sv": "Ett husdjur upptäcktes",
+          "pl": "Wykryto zwierzę domowe",
+          "ru": "Обнаружено домашнее животное",
+          "ko": "반려동물이 감지됨"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=camera&capabilities=eufy_detect_pet"
+          }
+        ]
+      },
+      {
         "id": "eufy_camera_sound_detected",
         "title": {
           "en": "A sound was detected",
@@ -5530,6 +5554,30 @@
             "type": "device",
             "name": "device",
             "filter": "driver_id=sensor&capabilities=alarm_motion"
+          }
+        ]
+      },
+      {
+        "id": "eufy_sensor_pet_detection",
+        "title": {
+          "en": "A pet was detected",
+          "nl": "Er is een huisdier gedetecteerd",
+          "de": "Ein Haustier wurde erkannt",
+          "fr": "Un animal a été détecté",
+          "da": "Der blev registreret et kæledyr",
+          "es": "Se ha detectado una mascota",
+          "it": "È stato rilevato un animale domestico",
+          "no": "Et kjæledyr ble oppdaget",
+          "sv": "Ett husdjur upptäcktes",
+          "pl": "Wykryto zwierzę domowe",
+          "ru": "Обнаружено домашнее животное",
+          "ko": "반려동물이 감지됨"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=sensor&capabilities=eufy_detect_pet"
           }
         ]
       },

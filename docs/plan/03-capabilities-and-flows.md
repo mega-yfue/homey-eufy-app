@@ -361,10 +361,11 @@ did not anticipate:
   `lib/flow.ts`, the trigger twin of the `CAPABILITY_CARD_FILTER` that keeps "Tilt up" off a doorbell.
   The marker is the capability the reconcile installed from the events the SDK says *this unit* emits
   (`alarmIdsForEvents`), so the Flow surface narrows exactly as far as the SDK's evidence does and no
-  further. Today that is far enough to keep an entry sensor off "A vehicle was detected" — it never
-  binds `motion` — and not yet far enough to keep an indoor camera off it, because
-  `describe().details[].events` is still the capability MODULE's event list rather than the unit's.
-  See [`investigations/detection-scope.md`](../investigations/detection-scope.md).
+  further — which is as far as an event's `claim` carries it: a camera is offered "A vehicle was
+  detected" where it reports the AI-type bitmask that has a vehicle bit, and "A dog was detected"
+  where it hangs off a station. The tile table stays over-inclusive on purpose, because it says what a
+  DRIVER may declare and the generator has no device in front of it. See
+  [`investigations/detection-scope.md`](../investigations/detection-scope.md).
 
 Two mechanisms make this cheap:
 
