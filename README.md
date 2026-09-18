@@ -94,6 +94,7 @@ in the middle — the app holds the SDK client itself.
 | `lib/camera-device.ts` | the event and snapshot images, and which of the three live paths a camera gets |
 | `widgets/` | dashboard widgets: guard mode, robot vacuum (camera images use Homey's native image widget) |
 | `tools/gen-assets.ts` | renders every store and driver image from the driver glyphs |
+| `tools/gen-release-post.ts` | the release post for the Homey Community topic, built from the changelog entry and the commits behind it (`npm run gen:post`) |
 | `tools/probe-device.ts` | signs in and prints, per device, what `capabilitiesFor` makes of it — capabilities, hidden/withheld reads, and anything offered we do not render (`npm run probe:device`) |
 | `tools/probe-snapshot.ts` | signs in and reports each camera's stream profile and whether a still can be decoded from it (`npm run probe:snapshot`) |
 | `drivers/*` | nine tiles, each a compose file and a one-line predicate |

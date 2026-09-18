@@ -30,6 +30,7 @@ none has met. The order below is roughly the order things are most likely to be 
 1. `npm run verify` — typecheck, the codegen checks, the tests, `homey app validate --level=verified`.
 2. **Update Homey App Version** (Actions tab) — bumps the version and writes the changelog entry.
 3. **Publish Homey App** (Actions tab) — needs `HOMEY_PAT` in repository secrets.
+4. `npm run gen:post` — the post that tells users what they just got.
 
 First submissions are reviewed against completeness. The imagery is now real rather than
 placeholder — `npm run gen:assets` renders all 25 files from the same glyphs the driver icons use, so
@@ -54,6 +55,31 @@ mark redrawn as a path, and the app is listed as **Anker Eufy**.
 opposite — there would be no eufy wordmark, the app being independent and unofficial — and because a
 contributor or a reviewer who has not seen that settled would otherwise read the icon and the name as
 something to undo. They are not. The rest of the imagery is unchanged and stays original work.
+
+## The release post
+
+The App Store changelog is one sentence, shown to someone already looking at the app. The people who
+follow this app read a forum topic, so a release ends with a post there, and `npm run gen:post`
+writes it from the two records the release already made: the `.homeychangelog.json` entry and the
+commits between this version's tag and the one before it.
+
+```
+npm run gen:post                        the newest release, in English
+npm run gen:post -- --version 0.9.1     a named release
+npm run gen:post -- --lang nl           the post itself in another language
+npm run gen:post -- --no-translations   without the collapsed other languages
+```
+
+The note and the sentences around it are translated — the entry by `gen:i18n` like every other
+manifest string, the post's own three lines through `tools/translations/` — so a Dutch reader gets a
+Dutch post. Discourse, which the Homey Community forum runs, renders `[details="Nederlands"]` as a
+collapsed section, so all twelve languages fit in one post instead of twelve.
+
+**What comes out is a draft, and the commit list is why.** A commit log carries work no user can see —
+a workflow fix, a document, an SDK bump — and nothing can tell those from the two lines that changed
+what a device does. Trim it before posting; the subjects stay in English whatever `--lang` says,
+because they are commit subjects rather than copy. `tools/release-post.ts` renders, and
+`test/release-post.test.ts` holds the three translated lines to all twelve languages.
 
 ## Deprecating the old apps
 
