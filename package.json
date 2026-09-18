@@ -24,7 +24,8 @@
     "gen:assets": "tsx tools/gen-assets.ts",
     "probe:device": "tsx tools/probe-device.ts",
     "probe:snapshot": "tsx tools/probe-snapshot.ts",
-    "gen:photo": "tsx tools/gen-photo-assets.ts"
+    "gen:photo": "tsx tools/gen-photo-assets.ts",
+    "gen:post": "tsx tools/gen-release-post.ts"
   },
   "dependencies": {
     "@mega-yfue/eufy-sdk": "file:../eufy-sdk"

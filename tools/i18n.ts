@@ -31,6 +31,28 @@ export const LANGUAGES = ['en', 'nl', 'de', 'fr', 'da', 'es', 'it', 'no', 'sv', 
 
 export type Language = (typeof LANGUAGES)[number];
 
+/**
+ * Each language's own name for itself.
+ *
+ * A release post carries its translations collapsed behind a label, and the reader who needs one has
+ * not yet found their language — so the label is "Nederlands" rather than "Dutch". Kept here because
+ * this module holds the one list of the twelve; nothing else names them.
+ */
+export const LANGUAGE_NAMES: Readonly<Record<Language, string>> = {
+  en: 'English',
+  nl: 'Nederlands',
+  de: 'Deutsch',
+  fr: 'Français',
+  da: 'Dansk',
+  es: 'Español',
+  it: 'Italiano',
+  no: 'Norsk',
+  sv: 'Svenska',
+  pl: 'Polski',
+  ru: 'Русский',
+  ko: '한국어',
+};
+
 /** One user-facing string, in every language. Homey's own name for this shape is an i18n object. */
 export type Translated = Record<Language, string>;
 
