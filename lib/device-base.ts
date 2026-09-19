@@ -27,7 +27,7 @@ import {
   resolveAction,
   type Binding,
 } from './capability-map.js';
-import { lastAlive, reachability, silenceReason } from './availability.js';
+import { everAlive, reachability, silenceReason } from './availability.js';
 import { stationProof, type CoveredDevice, type SessionLike, type StationProof } from './station-liveness.js';
 import { AlarmLatch, DEFAULT_CLEAR_SECONDS, DETECTION_ALARM_IDS, clearSecondsFrom } from './detection.js';
 import { colorWrite } from './color.js';
@@ -1384,6 +1384,15 @@ export class EufyDeviceBase extends Homey.Device {
   }
 
   /**
+   * The newest moment this device has been known alive, over the life of this process.
+   *
+   * Remembered rather than re-read because the SDK's stamp goes backwards — {@link everAlive} has the
+   * mechanism and why keeping the newest is sound. In memory only: a restarted app knows only what the
+   * cloud says, which is where this started anyway, and the device's first realtime report corrects it.
+   */
+  private aliveMs?: number;
+
+  /**
    * Apply this app's silence threshold.
    *
    * The SDK deliberately reports no `online` boolean, because the right threshold differs per device.
@@ -1393,6 +1402,10 @@ export class EufyDeviceBase extends Homey.Device {
    * across params that are settings, so a HomeBase nobody has reconfigured this week reads as silent
    * however healthy it is; {@link stationEvidence} answers with the proof that does not depend on those
    * params. See lib/station-liveness.ts.
+   *
+   * What the threshold is applied to is {@link aliveMs} rather than the stamp of the moment, because
+   * the SDK's stamp is not monotone and a device with a static cloud record flaps across the threshold
+   * at the poll interval otherwise. See {@link everAlive}.
    */
   async updateAvailability(): Promise<void> {
     // Availability is `connect()`'s to announce while it is still building the surface. Without this
@@ -1409,8 +1422,10 @@ export class EufyDeviceBase extends Homey.Device {
       return; // no state yet — say nothing rather than guess
     }
 
+    const now = Date.now();
     const proof = this.dev.codec === 'station' ? this.stationEvidence() : undefined;
-    const { reachable, silentMs } = reachability(this.dev.codec, lastAlive(lastSeenMs, proof?.ms));
+    this.aliveMs = everAlive(this.aliveMs, now, lastSeenMs, proof?.ms);
+    const { reachable, silentMs } = reachability(this.dev.codec, this.aliveMs, now);
     if (reachable) {
       if (!this.getAvailable()) {
         // Logged only on the transition, so a device that is simply fine says nothing. Worth saying at

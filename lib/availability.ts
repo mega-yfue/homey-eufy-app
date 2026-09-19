@@ -56,6 +56,42 @@ export function lastAlive(...stamps: readonly (number | undefined)[]): number | 
 }
 
 /**
+ * The newest moment this device has been known alive, across every observation this process has made.
+ *
+ * `lastSeenMs` IS ALLOWED TO GO BACKWARDS, and on a device whose cloud parameters sit still it does so
+ * at the poll interval, all day. The SDK derives the stamp from the newest `update_time` across the
+ * CLOUD parameters, and additionally stamps its in-memory record with `Date.now()` whenever the device
+ * reports over its realtime wire — but the next cloud refresh rebuilds that record from the list
+ * response, so the realtime stamp is dropped and the value falls back to the older parameter one.
+ *
+ * On a device whose parameters move on their own that is invisible: both values are well inside the
+ * budget. On one whose cloud record is effectively static it is not, because the two values fall on
+ * opposite sides of the threshold — so every realtime report published the device as reachable and
+ * every cloud refresh took it away again, for as long as it stayed paired. See
+ * docs/investigations/standalone-camera-availability.md.
+ *
+ * Taking the newest over TIME is sound for exactly the reason {@link lastAlive} takes it across
+ * sources: every stamp is a POSITIVE observation, so a later one can only add to what is known and
+ * never withdraw it. A device that has genuinely gone away stops producing stamps, and the remembered
+ * one ages past the budget exactly as the SDK's own would have.
+ *
+ * Clamped to `now`, because a stamp from the future is a clock disagreement rather than a fresher
+ * proof — and unlike the SDK's, one remembered here would hold the device reachable forever.
+ *
+ * @param remembered the answer from the previous call, or `undefined` on the first
+ * @param now injectable clock, for tests
+ * @param stamps every proof of life readable right now
+ */
+export function everAlive(
+  remembered: number | undefined,
+  now: number,
+  ...stamps: readonly (number | undefined)[]
+): number | undefined {
+  const newest = lastAlive(remembered, ...stamps);
+  return newest === undefined ? undefined : Math.min(newest, now);
+}
+
+/**
  * Whether a device should be presented as reachable.
  *
  * A device that has never reported is treated as reachable: absence of evidence at startup is not
