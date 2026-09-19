@@ -53,24 +53,6 @@
       "$filter": "capabilities=eufy_detect_crying"
     },
     {
-      "id": "eufy_sensor_dog_detected",
-      "title": {
-        "en": "A dog was detected",
-        "nl": "Er is een hond gedetecteerd",
-        "de": "Ein Hund wurde erkannt",
-        "fr": "Un chien a été détecté",
-        "da": "Der blev registreret en hund",
-        "es": "Se ha detectado un perro",
-        "it": "È stato rilevato un cane",
-        "no": "En hund ble oppdaget",
-        "sv": "En hund upptäcktes",
-        "pl": "Wykryto psa",
-        "ru": "Обнаружена собака",
-        "ko": "개가 감지됨"
-      },
-      "$filter": "capabilities=eufy_detect_dog"
-    },
-    {
       "id": "eufy_sensor_motion",
       "title": {
         "en": "Motion was detected",

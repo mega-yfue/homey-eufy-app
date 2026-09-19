@@ -262,6 +262,20 @@ const RETIRED: Record<string, CapabilityDefinition> = {
       { id: 'local', title: { en: 'RTSP, or relay through this app if it fails' } },
     ],
   },
+  // Not an SDK change either: the SDK still reports a dog (3108/3109/3110) apart from a pet (3106),
+  // which is the wire's own distinction and correct. eufy's app offers ONE "Pet detection" switch, so
+  // this app presents both as `eufy_detect_pet` (see PRESENTED_AS in lib/detection.ts) and no longer
+  // generates this id. Frozen here so the reconcile's `removeCapability` can take it off the devices
+  // carrying one — Homey validates the whole array on a remove, so an id with no definition fails the
+  // very call that would clear it. It leaves this table when no install can still be carrying one.
+  eufy_detect_dog: {
+    type: 'boolean',
+    title: { en: 'Dog detected' },
+    getable: true,
+    setable: false,
+    uiComponent: 'sensor',
+    insights: true,
+  },
   // eufy-sdk #136: `camera.videoQuality` was one property standing for two different settings on two
   // different wires. It is now `streamingQuality` (the live view) and `recordingQuality` (what gets
   // stored), so the id that conflated them has no property left behind it.

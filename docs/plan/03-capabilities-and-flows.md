@@ -155,9 +155,9 @@ The art is [Bootstrap Icons](https://icons.getbootstrap.com/), MIT, vendored ver
 `tools/gen-capability-icons.ts` because an app bundle resolves no `node_modules` on a Homey. It paints
 with `fill="currentColor"`, exactly as this app's own driver glyphs do, so Homey themes it for free.
 Two limits are worth stating rather than working around: the set ships no animal, so "Pet detected"
-and "Dog detected" share a glyph and are told apart by their titles; and a **retired** definition is
-left without one, because those entries are frozen at what was last generated and nothing is assigned
-one to draw.
+is drawn with this app's own dog glyph — the art is specific where the title is general, which is the
+honest direction for a compromise; and a **retired** definition is left without one, because those
+entries are frozen at what was last generated and nothing is assigned one to draw.
 
 ### Rule 3 — evidence gates the capability, not a null value
 
@@ -362,8 +362,8 @@ did not anticipate:
   The marker is the capability the reconcile installed from the events the SDK says *this unit* emits
   (`alarmIdsForEvents`), so the Flow surface narrows exactly as far as the SDK's evidence does and no
   further — which is as far as an event's `claim` carries it: a camera is offered "A vehicle was
-  detected" where it reports the AI-type bitmask that has a vehicle bit, and "A dog was detected"
-  where it hangs off a station. The tile table stays over-inclusive on purpose, because it says what a
+  detected" where it reports the AI-type bitmask that has a vehicle bit, and a pet where it reports
+  either of the two ids the vendor puts behind one switch (see below). The tile table stays over-inclusive on purpose, because it says what a
   DRIVER may declare and the generator has no device in front of it. See
   [`investigations/detection-scope.md`](../investigations/detection-scope.md).
 
@@ -373,7 +373,15 @@ Two mechanisms make this cheap:
   `eventName`. One listener fans the lot to the registry — no listener per name, and no missed event
   when the SDK adds one.
 - A generic **"any detection"** trigger (from Reolink) carries the type as a token, so a detection
-  class added later works in Flows with no app release.
+  class added later works in Flows with no app release. The token is the name the detection is
+  PRESENTED as, which is the same name its own card carries.
+- **Two SDK events can be one detection here.** eufy's app has a single *Pet detection* switch, and a
+  camera reports a pet under whichever id its family speaks — 3106, or the 3108-3110 the SDK names
+  `dogDetected` because the wire genuinely distinguishes a dog, a lick and a poop. Two sensor rows and
+  two cards behind one switch is a surface the vendor does not have, so `PRESENTED_AS` in
+  `lib/detection.ts` folds the second into the first, in one place that the capability, the card, the
+  card's filter and the generic card's token all ask. `eufy_detect_dog` is **retired**, not deleted —
+  a shipped capability id never is.
 
 Detection triggers that carry a picture expose it as an **image token**, which is what makes "send me
 a photo when someone is at the door" a two-card Flow.

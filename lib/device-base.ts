@@ -30,7 +30,13 @@ import {
 } from './capability-map.js';
 import { everAlive, reachability, silenceReason } from './availability.js';
 import { stationProof, type CoveredDevice, type SessionLike, type StationProof } from './station-liveness.js';
-import { AlarmLatch, DEFAULT_CLEAR_SECONDS, DETECTION_ALARM_IDS, clearSecondsFrom } from './detection.js';
+import {
+  AlarmLatch,
+  DEFAULT_CLEAR_SECONDS,
+  DETECTION_ALARM_IDS,
+  clearSecondsFrom,
+  presentedDetection,
+} from './detection.js';
 import { colorWrite } from './color.js';
 import { personClaimFrom, type PersonClaim } from './faces.js';
 import {
@@ -1477,8 +1483,9 @@ export class EufyDeviceBase extends Homey.Device {
     const tokens = await this.tokensFor(event);
     if (specific) await fire(triggerIdFor(tile, event), tokens);
     // Only `type` here: the generic card declares that and nothing else, and a token a card did not
-    // declare is at best ignored and at worst a rejected trigger.
-    if (generic) await fire(anyDetectionIdFor(tile), { type: event });
+    // declare is at best ignored and at worst a rejected trigger. The name is the one the detection is
+    // PRESENTED as, so a Flow comparing the token against a kind sees what its card is called.
+    if (generic) await fire(anyDetectionIdFor(tile), { type: presentedDetection(event) });
   }
 
   /**

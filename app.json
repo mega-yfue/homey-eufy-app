@@ -273,30 +273,6 @@
         ]
       },
       {
-        "id": "eufy_camera_dog_detected",
-        "title": {
-          "en": "A dog was detected",
-          "nl": "Er is een hond gedetecteerd",
-          "de": "Ein Hund wurde erkannt",
-          "fr": "Un chien a été détecté",
-          "da": "Der blev registreret en hund",
-          "es": "Se ha detectado un perro",
-          "it": "È stato rilevato un cane",
-          "no": "En hund ble oppdaget",
-          "sv": "En hund upptäcktes",
-          "pl": "Wykryto psa",
-          "ru": "Обнаружена собака",
-          "ko": "개가 감지됨"
-        },
-        "args": [
-          {
-            "type": "device",
-            "name": "device",
-            "filter": "driver_id=camera&capabilities=eufy_detect_dog"
-          }
-        ]
-      },
-      {
         "id": "eufy_camera_motion",
         "title": {
           "en": "Motion was detected",
@@ -1770,30 +1746,6 @@
             "type": "device",
             "name": "device",
             "filter": "driver_id=doorbell&capabilities=eufy_detect_crying"
-          }
-        ]
-      },
-      {
-        "id": "eufy_doorbell_dog_detected",
-        "title": {
-          "en": "A dog was detected",
-          "nl": "Er is een hond gedetecteerd",
-          "de": "Ein Hund wurde erkannt",
-          "fr": "Un chien a été détecté",
-          "da": "Der blev registreret en hund",
-          "es": "Se ha detectado un perro",
-          "it": "È stato rilevato un cane",
-          "no": "En hund ble oppdaget",
-          "sv": "En hund upptäcktes",
-          "pl": "Wykryto psa",
-          "ru": "Обнаружена собака",
-          "ko": "개가 감지됨"
-        },
-        "args": [
-          {
-            "type": "device",
-            "name": "device",
-            "filter": "driver_id=doorbell&capabilities=eufy_detect_dog"
           }
         ]
       },
@@ -5506,30 +5458,6 @@
             "type": "device",
             "name": "device",
             "filter": "driver_id=sensor&capabilities=eufy_detect_crying"
-          }
-        ]
-      },
-      {
-        "id": "eufy_sensor_dog_detected",
-        "title": {
-          "en": "A dog was detected",
-          "nl": "Er is een hond gedetecteerd",
-          "de": "Ein Hund wurde erkannt",
-          "fr": "Un chien a été détecté",
-          "da": "Der blev registreret en hund",
-          "es": "Se ha detectado un perro",
-          "it": "È stato rilevato un cane",
-          "no": "En hund ble oppdaget",
-          "sv": "En hund upptäcktes",
-          "pl": "Wykryto psa",
-          "ru": "Обнаружена собака",
-          "ko": "개가 감지됨"
-        },
-        "args": [
-          {
-            "type": "device",
-            "name": "device",
-            "filter": "driver_id=sensor&capabilities=eufy_detect_dog"
           }
         ]
       },
@@ -35123,8 +35051,7 @@
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
-      "insights": true,
-      "icon": "/assets/capabilities/dog.svg"
+      "insights": true
     },
     "eufy_detect_package_delivered": {
       "type": "boolean",
