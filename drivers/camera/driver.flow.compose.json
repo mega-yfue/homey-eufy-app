@@ -32,7 +32,8 @@
         "pl": "Wykryto płacz",
         "ru": "Обнаружен плач",
         "ko": "울음이 감지됨"
-      }
+      },
+      "$filter": "capabilities=eufy_detect_crying"
     },
     {
       "id": "eufy_camera_dog_detected",
@@ -49,7 +50,8 @@
         "pl": "Wykryto psa",
         "ru": "Обнаружена собака",
         "ko": "개가 감지됨"
-      }
+      },
+      "$filter": "capabilities=eufy_detect_dog"
     },
     {
       "id": "eufy_camera_motion",
@@ -66,7 +68,8 @@
         "pl": "Wykryto ruch",
         "ru": "Обнаружено движение",
         "ko": "동작이 감지됨"
-      }
+      },
+      "$filter": "capabilities=alarm_motion"
     },
     {
       "id": "eufy_camera_person_detected",
@@ -131,7 +134,26 @@
         "pl": "Tag Osoba to imię rozpoznanej twarzy, jeśli kamera ją zgłosi i konto ma ją zapisaną. Jest pusty dla osoby, której kamera nie rozpoznała — w takim przypadku użyj „Wykryto nieznaną osobę”.",
         "ru": "Тег «Человек» — это имя распознанного лица, если камера сообщает о нём и оно добавлено в учётную запись. Для человека, которого камера не распознала, тег пуст — для этого случая используйте «Обнаружен неизвестный человек».",
         "ko": "사람 태그는 카메라가 얼굴을 인식해 보고하고 계정에 등록되어 있을 때의 이름입니다. 카메라가 인식하지 못한 사람에게는 비어 있으므로, 그 경우에는 \"알 수 없는 사람이 감지됨\"을 사용하세요."
-      }
+      },
+      "$filter": "capabilities=eufy_detect_person"
+    },
+    {
+      "id": "eufy_camera_pet_detection",
+      "title": {
+        "en": "A pet was detected",
+        "nl": "Er is een huisdier gedetecteerd",
+        "de": "Ein Haustier wurde erkannt",
+        "fr": "Un animal a été détecté",
+        "da": "Der blev registreret et kæledyr",
+        "es": "Se ha detectado una mascota",
+        "it": "È stato rilevato un animale domestico",
+        "no": "Et kjæledyr ble oppdaget",
+        "sv": "Ett husdjur upptäcktes",
+        "pl": "Wykryto zwierzę domowe",
+        "ru": "Обнаружено домашнее животное",
+        "ko": "반려동물이 감지됨"
+      },
+      "$filter": "capabilities=eufy_detect_pet"
     },
     {
       "id": "eufy_camera_sound_detected",
@@ -148,7 +170,8 @@
         "pl": "Wykryto dźwięk",
         "ru": "Обнаружен звук",
         "ko": "소리가 감지됨"
-      }
+      },
+      "$filter": "capabilities=eufy_detect_sound"
     },
     {
       "id": "eufy_camera_stranger_detected",
@@ -165,7 +188,8 @@
         "pl": "Wykryto nieznaną osobę",
         "ru": "Обнаружен неизвестный человек",
         "ko": "알 수 없는 사람이 감지됨"
-      }
+      },
+      "$filter": "capabilities=eufy_detect_stranger"
     },
     {
       "id": "eufy_camera_vehicle_detected",
@@ -182,7 +206,8 @@
         "pl": "Wykryto pojazd",
         "ru": "Обнаружен автомобиль",
         "ko": "차량이 감지됨"
-      }
+      },
+      "$filter": "capabilities=eufy_detect_vehicle"
     },
     {
       "id": "eufy_camera_any_detection",
@@ -247,7 +272,8 @@
             "ko": "personDetected"
           }
         }
-      ]
+      ],
+      "$filter": "capabilities=alarm_motion"
     },
     {
       "id": "eufy_camera_battery_powersource_became",

@@ -49,7 +49,8 @@
         "pl": "Wykryto płacz",
         "ru": "Обнаружен плач",
         "ko": "울음이 감지됨"
-      }
+      },
+      "$filter": "capabilities=eufy_detect_crying"
     },
     {
       "id": "eufy_sensor_dog_detected",
@@ -66,7 +67,8 @@
         "pl": "Wykryto psa",
         "ru": "Обнаружена собака",
         "ko": "개가 감지됨"
-      }
+      },
+      "$filter": "capabilities=eufy_detect_dog"
     },
     {
       "id": "eufy_sensor_motion",
@@ -83,7 +85,26 @@
         "pl": "Wykryto ruch",
         "ru": "Обнаружено движение",
         "ko": "동작이 감지됨"
-      }
+      },
+      "$filter": "capabilities=alarm_motion"
+    },
+    {
+      "id": "eufy_sensor_pet_detection",
+      "title": {
+        "en": "A pet was detected",
+        "nl": "Er is een huisdier gedetecteerd",
+        "de": "Ein Haustier wurde erkannt",
+        "fr": "Un animal a été détecté",
+        "da": "Der blev registreret et kæledyr",
+        "es": "Se ha detectado una mascota",
+        "it": "È stato rilevato un animale domestico",
+        "no": "Et kjæledyr ble oppdaget",
+        "sv": "Ett husdjur upptäcktes",
+        "pl": "Wykryto zwierzę domowe",
+        "ru": "Обнаружено домашнее животное",
+        "ko": "반려동물이 감지됨"
+      },
+      "$filter": "capabilities=eufy_detect_pet"
     },
     {
       "id": "eufy_sensor_sound_detected",
@@ -100,7 +121,8 @@
         "pl": "Wykryto dźwięk",
         "ru": "Обнаружен звук",
         "ko": "소리가 감지됨"
-      }
+      },
+      "$filter": "capabilities=eufy_detect_sound"
     },
     {
       "id": "eufy_sensor_vehicle_detected",
@@ -117,7 +139,8 @@
         "pl": "Wykryto pojazd",
         "ru": "Обнаружен автомобиль",
         "ko": "차량이 감지됨"
-      }
+      },
+      "$filter": "capabilities=eufy_detect_vehicle"
     },
     {
       "id": "eufy_sensor_any_detection",
@@ -182,7 +205,8 @@
             "ko": "personDetected"
           }
         }
-      ]
+      ],
+      "$filter": "capabilities=alarm_motion"
     },
     {
       "id": "eufy_sensor_contact_alarmsoundtype_became",
