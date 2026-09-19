@@ -1,8 +1,9 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { lastAlive, reachability, silenceReason } from '../lib/availability.js';
+import { everAlive, lastAlive, reachability, silenceReason } from '../lib/availability.js';
 import { CODECS } from '../lib/routing.js';
 
+const MINUTE = 60_000;
 const HOUR = 3_600_000;
 const DAY = 24 * HOUR;
 const NOW = 1_700_000_000_000;
@@ -57,6 +58,37 @@ test('lastAlive picks the newest usable stamp and ignores the rest', () => {
   assert.equal(lastAlive(NaN, Infinity, NOW - HOUR), NOW - HOUR);
   assert.equal(lastAlive(), undefined);
   assert.equal(lastAlive(undefined, NaN), undefined);
+});
+
+test('a stamp that falls back to an older one does not withdraw a device just seen', () => {
+  // The reported bug, in one sequence: a standalone camera whose cloud record had not moved in days
+  // but which reported over its realtime wire several times an hour. Every report published it, and
+  // every cloud refresh took it away again — a tile that flapped for as long as it stayed paired.
+  const stale = NOW - 5 * DAY;
+  let alive = everAlive(undefined, NOW, stale);
+  assert.equal(reachability('camera', alive, NOW).reachable, false);
+
+  alive = everAlive(alive, NOW, NOW - MINUTE); // the realtime report
+  assert.equal(reachability('camera', alive, NOW).reachable, true);
+
+  alive = everAlive(alive, NOW, stale); // the cloud refresh that dropped it
+  assert.equal(reachability('camera', alive, NOW).reachable, true);
+});
+
+test('a remembered stamp still ages out when the device stops reporting', () => {
+  const alive = everAlive(undefined, NOW, NOW);
+  assert.equal(reachability('camera', alive, NOW + HOUR).reachable, true);
+  assert.equal(reachability('camera', alive, NOW + 3 * DAY).reachable, false);
+});
+
+test('everAlive clamps a stamp from the future rather than remembering it', () => {
+  assert.equal(everAlive(undefined, NOW, NOW + DAY), NOW);
+  assert.equal(everAlive(NOW + DAY, NOW), NOW);
+});
+
+test('everAlive with nothing to remember answers nothing', () => {
+  assert.equal(everAlive(undefined, NOW), undefined);
+  assert.equal(everAlive(undefined, NOW, NaN), undefined);
 });
 
 test('a station with nothing to vouch for it is judged on its own stamp, as before', () => {
