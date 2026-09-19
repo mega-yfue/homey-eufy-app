@@ -5921,6 +5921,269 @@
       }
     },
     {
+      "id": "eufy_vacuum_set_clean_param",
+      "title": {
+        "en": "Set cleaning options",
+        "nl": "Reinigingsopties instellen",
+        "de": "Reinigungsoptionen einstellen",
+        "fr": "Régler les options de nettoyage",
+        "da": "Indstil rengøringsindstillinger",
+        "es": "Ajustar opciones de limpieza",
+        "it": "Imposta le opzioni di pulizia",
+        "no": "Still inn rengjøringsalternativer",
+        "sv": "Ställ in städalternativ",
+        "pl": "Ustaw opcje sprzątania",
+        "ru": "Задать параметры уборки",
+        "ko": "청소 옵션 설정"
+      },
+      "titleFormatted": {
+        "en": "Clean by [[cleanType]] at [[cleanExtent]] intensity, water level [[mopLevel]]",
+        "nl": "Reinig met [[cleanType]] op intensiteit [[cleanExtent]], waterniveau [[mopLevel]]",
+        "de": "Mit [[cleanType]] bei Intensität [[cleanExtent]] reinigen, Wasserstand [[mopLevel]]",
+        "fr": "Nettoyer en [[cleanType]] à l'intensité [[cleanExtent]], niveau d'eau [[mopLevel]]",
+        "da": "Rengør med [[cleanType]] ved intensitet [[cleanExtent]], vandniveau [[mopLevel]]",
+        "es": "Limpiar con [[cleanType]] a intensidad [[cleanExtent]], nivel de agua [[mopLevel]]",
+        "it": "Pulisci con [[cleanType]] a intensità [[cleanExtent]], livello acqua [[mopLevel]]",
+        "no": "Rengjør med [[cleanType]] på intensitet [[cleanExtent]], vannivå [[mopLevel]]",
+        "sv": "Städa med [[cleanType]] på intensitet [[cleanExtent]], vattennivå [[mopLevel]]",
+        "pl": "Sprzątaj w trybie [[cleanType]] z intensywnością [[cleanExtent]], poziom wody [[mopLevel]]",
+        "ru": "Уборка в режиме [[cleanType]] с интенсивностью [[cleanExtent]], уровень воды [[mopLevel]]",
+        "ko": "[[cleanType]](으)로 [[cleanExtent]] 강도로 청소, 물 양 [[mopLevel]]"
+      },
+      "args": [
+        {
+          "name": "cleanType",
+          "type": "dropdown",
+          "title": {
+            "en": "Cleaning type",
+            "nl": "Type reiniging",
+            "de": "Reinigungsart",
+            "fr": "Type de nettoyage",
+            "da": "Rengøringstype",
+            "es": "Tipo de limpieza",
+            "it": "Tipo di pulizia",
+            "no": "Rengjøringstype",
+            "sv": "Städtyp",
+            "pl": "Typ sprzątania",
+            "ru": "Тип уборки",
+            "ko": "청소 유형"
+          },
+          "values": [
+            {
+              "id": "sweep",
+              "label": {
+                "en": "Sweep",
+                "nl": "Vegen",
+                "de": "Kehren",
+                "fr": "Balayage",
+                "da": "Fejning",
+                "es": "Barrido",
+                "it": "Spazzata",
+                "no": "Feiing",
+                "sv": "Sopning",
+                "pl": "Zamiatanie",
+                "ru": "Подметание",
+                "ko": "쓸기"
+              }
+            },
+            {
+              "id": "mop",
+              "label": {
+                "en": "Mop",
+                "nl": "Dweilen",
+                "de": "Wischen",
+                "fr": "Serpillière",
+                "da": "Moppning",
+                "es": "Fregado",
+                "it": "Lavaggio",
+                "no": "Mopping",
+                "sv": "Moppning",
+                "pl": "Mycie",
+                "ru": "Влажная уборка",
+                "ko": "물걸레질"
+              }
+            },
+            {
+              "id": "sweepAndMop",
+              "label": {
+                "en": "Sweep and mop",
+                "nl": "Vegen en dweilen",
+                "de": "Kehren und wischen",
+                "fr": "Balayer et laver",
+                "da": "Fej og mop",
+                "es": "Barrer y fregar",
+                "it": "Spazzare e lavare",
+                "no": "Feie og moppe",
+                "sv": "Sopa och moppa",
+                "pl": "Zamiataj i myj",
+                "ru": "Подметание и мытьё",
+                "ko": "쓸기 및 물걸레질"
+              }
+            },
+            {
+              "id": "sweepThenMop",
+              "label": {
+                "en": "Sweep then mop",
+                "nl": "Eerst vegen, dan dweilen",
+                "de": "Erst kehren, dann wischen",
+                "fr": "Balayer puis laver",
+                "da": "Fej først, mop derefter",
+                "es": "Barrer y luego fregar",
+                "it": "Prima spazzare, poi lavare",
+                "no": "Feie først, moppe etterpå",
+                "sv": "Sopa först, moppa sedan",
+                "pl": "Najpierw zamiataj, potem myj",
+                "ru": "Сначала подметание, затем мытьё",
+                "ko": "쓸기 후 물걸레질"
+              }
+            }
+          ]
+        },
+        {
+          "name": "cleanExtent",
+          "type": "dropdown",
+          "title": {
+            "en": "Cleaning intensity",
+            "nl": "Reinigingsintensiteit",
+            "de": "Reinigungsintensität",
+            "fr": "Intensité de nettoyage",
+            "da": "Rengøringsintensitet",
+            "es": "Intensidad de limpieza",
+            "it": "Intensità di pulizia",
+            "no": "Rengjøringsintensitet",
+            "sv": "Städintensitet",
+            "pl": "Intensywność sprzątania",
+            "ru": "Интенсивность уборки",
+            "ko": "청소 강도"
+          },
+          "values": [
+            {
+              "id": "normal",
+              "label": {
+                "en": "Normal",
+                "nl": "Normaal",
+                "de": "Normal",
+                "fr": "Normal",
+                "da": "Normal",
+                "es": "Normal",
+                "it": "Normale",
+                "no": "Normal",
+                "sv": "Normal",
+                "pl": "Normalny",
+                "ru": "Обычный",
+                "ko": "보통"
+              }
+            },
+            {
+              "id": "narrow",
+              "label": {
+                "en": "Narrow",
+                "nl": "Smal",
+                "de": "Schmal",
+                "fr": "Étroit",
+                "da": "Smal",
+                "es": "Estrecho",
+                "it": "Stretto",
+                "no": "Smal",
+                "sv": "Smal",
+                "pl": "Wąski",
+                "ru": "Узкий",
+                "ko": "좁게"
+              }
+            },
+            {
+              "id": "quick",
+              "label": {
+                "en": "Quick",
+                "nl": "Snel",
+                "de": "Schnell",
+                "fr": "Rapide",
+                "da": "Hurtig",
+                "es": "Rápido",
+                "it": "Rapido",
+                "no": "Rask",
+                "sv": "Snabb",
+                "pl": "Szybki",
+                "ru": "Быстрая",
+                "ko": "빠름"
+              }
+            }
+          ]
+        },
+        {
+          "name": "mopLevel",
+          "type": "dropdown",
+          "title": {
+            "en": "Water level",
+            "nl": "Waterniveau",
+            "de": "Wasserstand",
+            "fr": "Niveau d'eau",
+            "da": "Vandniveau",
+            "es": "Nivel de agua",
+            "it": "Livello dell'acqua",
+            "no": "Vannivå",
+            "sv": "Vattennivå",
+            "pl": "Poziom wody",
+            "ru": "Уровень воды",
+            "ko": "물 양"
+          },
+          "values": [
+            {
+              "id": "low",
+              "label": {
+                "en": "Low",
+                "nl": "Laag",
+                "de": "Niedrig",
+                "fr": "Faible",
+                "da": "Lav",
+                "es": "Baja",
+                "it": "Bassa",
+                "no": "Lav",
+                "sv": "Låg",
+                "pl": "Niska",
+                "ru": "Низкая",
+                "ko": "낮음"
+              }
+            },
+            {
+              "id": "middle",
+              "label": {
+                "en": "Middle",
+                "nl": "Midden",
+                "de": "Mitte",
+                "fr": "Milieu",
+                "da": "Midten",
+                "es": "Centro",
+                "it": "Centro",
+                "no": "Midten",
+                "sv": "Mitten",
+                "pl": "Środek",
+                "ru": "Середина",
+                "ko": "가운데"
+              }
+            },
+            {
+              "id": "high",
+              "label": {
+                "en": "High",
+                "nl": "Hoog",
+                "de": "Hoch",
+                "fr": "Élevé",
+                "da": "Høj",
+                "es": "Alta",
+                "it": "Alta",
+                "no": "Høy",
+                "sv": "Hög",
+                "pl": "Wysoka",
+                "ru": "Высокая",
+                "ko": "높음"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "eufy_vacuum_start_scene",
       "title": {
         "en": "Run a cleaning scene",

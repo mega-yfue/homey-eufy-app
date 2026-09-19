@@ -310,6 +310,9 @@ interface ArgSpec {
 const ACTION_ARG_TITLES: Readonly<Record<string, string>> = {
   'siren.trigger.seconds': 'For how long (seconds)',
   'locate.locate.on': 'Beep (uncheck to stop)',
+  'vacuum_clean.setCleanParam.cleanType': 'Cleaning type',
+  'vacuum_clean.setCleanParam.cleanExtent': 'Cleaning intensity',
+  'vacuum_clean.setCleanParam.mopLevel': 'Water level',
 };
 
 /**
@@ -326,7 +329,7 @@ function flowArgFor(key: string, arg: ArgSpec): FlowArg {
       name: arg.name,
       type: 'dropdown',
       title,
-      values: arg.values.map((v) => ({ id: String(v), label: { en: arg.labels?.[String(v)] ?? String(v) } })),
+      values: arg.values.map((v) => ({ id: String(v), label: { en: arg.labels?.[String(v)] ?? humanise(String(v)) } })),
     };
   }
   if (arg.kind === 'boolean') return { name: arg.name, type: 'checkbox', title };
@@ -459,6 +462,13 @@ export const ACTION_TITLES: Readonly<Record<string, ActionCopy>> = {
   'siren.stop': { title: 'Stop the alarm' },
   'locate.locate': { title: 'Find the robot', titleFormatted: 'Find the robot: [[on]]' },
   'vacuum_clean.resumeCleaning': { title: 'Resume cleaning' },
+  // The robot's cleaning settings, all three in one card because the SDK sends them in one message —
+  // the device's `CleanParam` carries the type, the intensity and the water level together, so a card
+  // per setting would be three cards each quietly restating the other two.
+  'vacuum_clean.setCleanParam': {
+    title: 'Set cleaning options',
+    titleFormatted: 'Clean by [[cleanType]] at [[cleanExtent]] intensity, water level [[mopLevel]]',
+  },
   // Play a gallery light-effect by its catalog id. The SDK takes a numeric `lightId` it publishes no
   // argument for, so the app carries its own field and passes the value straight through (see
   // `effect`), filled from the live gallery by name. Verified on T8L02; on any other model the SDK
@@ -548,6 +558,9 @@ const TILE_ACTION_TITLES: Readonly<Record<string, Readonly<Record<string, Action
     // gates `scenes()` on the robot's scene data point, and a mower never reports it. So the picker
     // would open empty and the card could never be completed. Withdrawn rather than renamed.
     'vacuum_clean.startScene': null,
+    // Sweeping, mopping and a water level are a robot vacuum's settings; a mower has none of them and
+    // the data point they travel on is not one it reports. Every option on the card would be a lie.
+    'vacuum_clean.setCleanParam': null,
   },
 };
 
