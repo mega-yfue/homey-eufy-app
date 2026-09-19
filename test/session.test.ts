@@ -1,27 +1,38 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { AuthState, Session, type SessionHost } from '../lib/session.js';
+import { AuthState, Session, reauthDelayMs, type SessionHost } from '../lib/session.js';
+
+/** A rejection as the SDK raises one: the message, plus the rate it asks to be re-authenticated at. */
+function rejection(retryAfterMs = 0, contended = false) {
+  return Object.assign(new Error('/app/house/get_house_list failed (401/401): token error'), {
+    retryAfterMs,
+    contended,
+  });
+}
 
 /** Homey's settings, app logging and timers, as much as Session touches. */
 function host() {
   const store: Record<string, unknown> = {};
   const timers: (() => void)[] = [];
+  const delays: number[] = [];
   const errors: unknown[][] = [];
   const logs: unknown[][] = [];
   const app: SessionHost & {
     timers: typeof timers;
+    delays: typeof delays;
     errors: typeof errors;
     logs: typeof logs;
     store: typeof store;
   } = {
     store,
     timers,
+    delays,
     errors,
     logs,
     homey: {
       settings: { get: (k) => store[k], set: (k, v) => { store[k] = v; } },
       // Captured rather than run, so a backoff can be inspected without waiting for it.
-      setTimeout: (fn: () => void) => { timers.push(fn); return timers.length; },
+      setTimeout: (fn: () => void, ms: number) => { timers.push(fn); delays.push(ms); return timers.length; },
     },
     log: (...a) => void logs.push(a),
     error: (...a) => void errors.push(a),
@@ -308,4 +319,76 @@ test('a flapping broker is counted, not repeated line by line', async () => {
   }
   const flapping = app.logs.map((l) => String(l[0])).filter((l) => l.startsWith('[realtime]'));
   assert.equal(flapping.length, 2, `twenty cycles must not be twenty pairs of lines:\n${flapping.join('\n')}`);
+});
+
+test('an ordinary expiry is re-authenticated on the app\'s own short ladder', () => {
+  // Nothing to hold off for: the SDK spent no replacement, so the wait it reports is zero and the first
+  // rejection of a session that had been working is worth answering quickly.
+  const app = host();
+  const c = client([{ status: 'ok' }]);
+  const s = session(app, c);
+  void s.login(CREDS);
+
+  c.fire('sessionExpired', rejection());
+  assert.equal(s.state, AuthState.Reauth);
+  assert.deepEqual(app.delays, [5_000]);
+});
+
+test('a displaced session waits as long as the SDK asks, not the app\'s five seconds', () => {
+  // The failure this pins: a session another client keeps displacing was re-established every five
+  // seconds, from outside the SDK's own hold-off — which is the login war that hold-off exists to stop,
+  // and repeated logins are what make the cloud start demanding captchas.
+  const app = host();
+  const c = client([{ status: 'ok' }]);
+  const s = session(app, c);
+  void s.login(CREDS);
+
+  c.fire('sessionExpired', rejection(600_000, true));
+
+  assert.deepEqual(app.delays, [600_000]);
+  const line = app.logs.map((l) => String(l[0])).find((l) => l.includes('another client'));
+  assert.ok(line, app.logs.map((l) => String(l[0])).join('\n'));
+  assert.ok(line.includes('600s'), line);
+});
+
+test('every call rejected on one dead token is one re-authentication, not one each', async () => {
+  // A device-list refresh fires several calls at once and each is rejected, so the same rejection
+  // reaches the app several times over. One timer, one login.
+  const app = host();
+  const c = client([{ status: 'ok' }]);
+  const s = session(app, c);
+  await s.login(CREDS);
+
+  c.fire('sessionExpired', rejection());
+  c.fire('sessionExpired', rejection());
+  c.fire('sessionExpired', rejection());
+
+  assert.deepEqual(app.delays, [5_000]);
+  app.timers[0]!();
+  await new Promise((r) => setImmediate(r));
+  assert.deepEqual(c.calls, ['login', 'login'], 'the burst spent one login, not three');
+});
+
+test('a session rejected again right after it was re-established waits longer', async () => {
+  const app = host();
+  const c = client([{ status: 'ok' }]);
+  const s = session(app, c);
+  await s.login(CREDS);
+
+  c.fire('sessionExpired', rejection());
+  app.timers[0]!();
+  await new Promise((r) => setImmediate(r));
+  c.fire('sessionExpired', rejection());
+
+  assert.deepEqual(app.delays, [5_000, 15_000], 'the ladder never advanced, so it retried at five seconds forever');
+});
+
+test('the wait is the longer of the app\'s ladder and what the rejection asks for', () => {
+  assert.equal(reauthDelayMs(1), 5_000);
+  assert.equal(reauthDelayMs(2), 15_000);
+  assert.equal(reauthDelayMs(3), 60_000);
+  assert.equal(reauthDelayMs(4), 300_000);
+  assert.equal(reauthDelayMs(9), 300_000, 'the ladder caps rather than running off its end');
+  assert.equal(reauthDelayMs(1, 1_800_000), 1_800_000, "the SDK's hold-off wins when it is longer");
+  assert.equal(reauthDelayMs(4, 1_000), 300_000, 'and the ladder wins when it is');
 });

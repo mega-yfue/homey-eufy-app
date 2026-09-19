@@ -179,8 +179,9 @@ That advice is a workaround for the wrong diagnosis.
 The eufy cloud binds an auth token to a **device identity**, not to the account alone. The SDK's own
 contended-session error names both the cause and the fix:
 
-> another client may be signed in with the same account and device identity, and each login displaces
-> the other's session; **give each client its own `openudid`**
+> another client signed in on this account keeps displacing this session — the cloud holds about one
+> session per account and device identity, so each login ends the other's; where the other client is
+> another SDK install, **give each its own `openudid`**
 
 `openudid` is a `MegaClientConfig` option — "stable per-install device id (the auth token binds to
 it)" — and it **defaults to a value derived from the email**. That default is precisely why two SDK
@@ -194,7 +195,11 @@ Two consequences:
 
 - **Drop the separate-account advice.** It solved a symptom at real cost to the user.
 - **The `sessionExpired` event still matters**, because a token can expire for ordinary reasons. Silent
-  re-login stays; it is just no longer the common path.
+  re-login stays; it is just no longer the common path. It re-logins at the rate the rejection asks for
+  — `SessionExpiredError.retryAfterMs`, the remainder of the SDK's own hold-off on replacing a token —
+  and not on the app's short ladder, which answered a displaced session with a login every five seconds
+  for as long as the app was up. See
+  [`session-displacement.md`](../investigations/session-displacement.md).
 
 If `openudid` isolation does not hold up on a real account, the advice comes back — but it is a
 finding to make, not an assumption to ship.
