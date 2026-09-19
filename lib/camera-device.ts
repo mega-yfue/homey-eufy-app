@@ -51,6 +51,7 @@ import { EufyDeviceBase } from './device-base.js';
 import { WAIT_ARG, isDetection, type ClientQuestion } from './flow.js';
 import { EventImageWatch, MAX_WAIT_SECONDS, waitSecondsFrom } from './event-image.js';
 import { LastGoodImage } from './last-good-image.js';
+import { SnapshotImageSource } from './snapshot-image.js';
 import {
   PLACEHOLDER_DISABLED_JPEG,
   PLACEHOLDER_OFFLINE_JPEG,
@@ -171,8 +172,9 @@ export class EufyCameraDevice extends EufyDeviceBase {
    * Register the event and snapshot images.
    *
    * Neither producer opens a camera. The Event image reads a push thumbnail the SDK already holds,
-   * and the Snapshot image serves the last still a *Take a snapshot* press produced — falling back to
-   * the same push thumbnail until one has been taken, so the tile is never blank.
+   * and the Snapshot image serves the last still a *Take a snapshot* press produced — borrowing that
+   * same push thumbnail ONCE, so the tile does not start blank without the two images then moving
+   * together on every detection. See lib/snapshot-image.ts.
    */
   private async setupImages(): Promise<void> {
     const camera = this.camera();
@@ -187,13 +189,16 @@ export class EufyCameraDevice extends EufyDeviceBase {
       });
     }
     if (this.canSnapshot(camera) && !this.snapshotImage) {
-      this.snapshotImage = await this.registerImage('snapshot', 'Snapshot', async () => {
-        if (this.lastStill) return this.lastStill;
-        // Nothing taken yet. The push thumbnail is free and is a picture of the same camera, which
-        // beats an empty tile until the card is run.
-        if (camera.snapshotStored) return camera.snapshotStored();
-        throw new Error(this.homey.__('error.action_unavailable'));
+      // Nothing taken yet. The push thumbnail is free and is a picture of the same camera, which beats
+      // an empty tile until the card is run — but it is the EVENT image's picture, so it is borrowed
+      // for the first render only. Reading it on every render is what made a detection refresh this
+      // tile too, which is not what a snapshot is.
+      const source = new SnapshotImageSource({
+        taken: () => this.lastStill,
+        stored: camera.snapshotStored ? () => camera.snapshotStored!() : undefined,
+        unavailable: () => new Error(this.homey.__('error.action_unavailable')),
       });
+      this.snapshotImage = await this.registerImage('snapshot', 'Snapshot', () => source.read());
     }
   }
 
@@ -408,7 +413,7 @@ export class EufyCameraDevice extends EufyDeviceBase {
    * good picture — or a "No image" placeholder if none — rather than a broken image. Homey calls the
    * stream on every render, so the wrapper's cache is shared across them.
    */
-  private async registerImage(id: string, title: string, produce: () => Promise<Buffer>): Promise<unknown> {
+  private async registerImage(id: string, title: string, produce: () => Promise<unknown>): Promise<unknown> {
     const cache = new LastGoodImage({
       produce,
       placeholder: () => this.placeholderFor(),

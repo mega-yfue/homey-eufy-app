@@ -160,8 +160,16 @@ no thumbnail answers no rather than hanging — which is why it is a condition a
 producer that captured live would open a P2P stream every time a dashboard rendered — on a battery
 camera, repeatedly, for nobody. Instead the Snapshot image serves the last still taken, and a **Take a
 snapshot** press is what takes a new one: the button on the tile (`eufy_snapshot`) and the Flow card
-of the same name, running the same work. Until one is taken it falls back to the push thumbnail, so
-the tile is never blank.
+of the same name, running the same work. Until one is taken it borrows the push thumbnail ONCE, so the
+tile does not start blank.
+
+**Borrowed once, not followed** (`lib/snapshot-image.ts`). Reading the retained thumbnail on every
+render is what tied the two images together: it is the Event image's picture, so every detection that
+replaced it also replaced what the Snapshot tile drew next, and the Snapshot image was a second Event
+image wearing another name. The first render that finds a usable thumbnail keeps the tile from
+starting blank; after it, this image answers only with stills the button produced. Nothing is pinned
+to hold the seed — the source simply refuses, and the last-good cache below keeps serving the picture
+the tile already has.
 
 The button is installed from evidence like every other capability — the `camera` capability has to
 publish `live`, the pull a still is decoded from — and it is MOMENTARY: `getable: false`, no Insights,
