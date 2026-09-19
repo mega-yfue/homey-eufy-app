@@ -1197,6 +1197,36 @@ export interface CatalogRead {
   select: string;
 }
 
+/**
+ * Reads whose WRITABLE domain is narrower on a given unit than the scale the capability names.
+ *
+ * A robot's suction is the case. `SuctionLevel` is a fixed value→label scale shared by every RoboVac —
+ * `2` means Turbo whichever robot reports it — so the capability, the condition and the trigger all
+ * carry the whole scale, and a level a robot merely reports is still named correctly. WHICH levels a
+ * robot can be SET to is a per-SKU fact: the SDK reads the model's own `get_product_data_point` range
+ * for the data point and publishes it on the bound capability, and an X10 Omni's range is the four
+ * levels its own app offers, not the six the scale names.
+ *
+ * So the set-action card renders as an autocomplete rather than a dropdown: a dropdown's options are
+ * baked into the manifest and are the same for every device in the tile, while an autocomplete is
+ * filled per device, at the moment the Flow is being built — the only place Homey lets a card's
+ * options depend on which device the card is pointed at. A robot whose catalog does not name a range
+ * offers the whole scale, exactly as the dropdown did.
+ *
+ * Keyed `<capability>.<property>`, and the value is the field on the BOUND capability that names the
+ * accepted values — read live, because it is per unit and the manifest cannot carry it. Narrowing the
+ * capability's own picker is deliberately NOT done from here: its domain is what the device may
+ * REPORT, and a robot can report a level it cannot be set to.
+ */
+export const DEVICE_DOMAINS: Readonly<Record<string, string>> = {
+  'suction.suction': 'supportedLevels',
+};
+
+/** The bound field naming what THIS device accepts for a read, where one exists. See {@link DEVICE_DOMAINS}. */
+export function deviceDomainFor(capability: string, property: string): string | undefined {
+  return DEVICE_DOMAINS[`${capability}.${property}`];
+}
+
 /** The Homey shape a looked-up read takes, shared by the generator and the binding. */
 export const LOOKUP_SHAPE: Shape = { type: 'enum', uiComponent: 'picker', insights: false };
 
@@ -1288,13 +1318,13 @@ export function effectLabels(
  * compared equal and kept rendering its identical rows. The separators are control characters so they
  * cannot occur inside a catalog id or a vendor name.
  */
-export function domainKey(values: readonly { id?: string; title?: { en: string } }[]): string {
+export function domainKey(values: readonly { id?: string; title?: { en?: string } }[]): string {
   return values.map((v) => `${v.id}\u0001${v.title?.en ?? ''}`).join('\u0000');
 }
 
 /** {@link domainKey} of the domain already installed in a capability's options, which may carry none. */
 export function installedDomain(
-  options: { values?: readonly { id?: string; title?: { en: string } }[] } | undefined,
+  options: { values?: readonly { id?: string; title?: { en?: string } }[] } | undefined,
 ): string {
   return domainKey(options?.values ?? []);
 }

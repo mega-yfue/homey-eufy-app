@@ -21,6 +21,7 @@ import {
   actionArguments,
   capabilitiesFor,
   capabilityDiff,
+  deviceDomainFor,
   domainKey,
   installedDomain,
   readValue,
@@ -49,6 +50,7 @@ import { writeUnprefixed, type Logger } from './log.js';
 import { runGuarded } from './op-guard.js';
 import { sceneChoices, type SceneChoice } from './scenes.js';
 import { SingleFlight } from './single-flight.js';
+import { accepts, chosenValue, narrowedOptions, valueChoices, type ValueChoice } from './value-domain.js';
 import { withTimeout, type TimeoutClock } from './with-timeout.js';
 import { DETECTION_CLEAR_SETTING, RETIRED_PREFERENCES } from './preferences.js';
 import type { Tile } from './routing.js';
@@ -566,8 +568,19 @@ export class EufyDeviceBase extends Homey.Device {
    * fewer values than its read reports has no capability listener at all — the capability is read-only,
    * since its picker lists everything the value can hold — and its Flow card writes through here
    * instead. See {@link setValue} and `Binding.setValues`.
+   *
+   * Being the one write path is also why a per-unit domain is checked here (`DEVICE_DOMAINS` in
+   * lib/capability-map): every route to the device passes through, so a level this robot does not offer
+   * is refused whether it came from the tile's picker — which still carries what the robot can REPORT —
+   * or from a Flow built when the robot named a different set. A device that named none accepts the
+   * whole scale.
    */
   private async writeBound(id: string, binding: Binding, value: unknown): Promise<void> {
+    const field = deviceDomainFor(binding.capability, binding.property);
+    if (field && !accepts(this.boundField(binding.capability, field), value)) {
+      this.log(`write ${id} = ${String(value)}: this device does not offer that value`);
+      throw new Error(this.homey.__('error.action_unavailable'));
+    }
     if (binding.command) return this.command(id, binding, value);
     if (binding.lookup) return this.select(id, binding, value);
 
@@ -727,6 +740,111 @@ export class EufyDeviceBase extends Homey.Device {
   }
 
   /**
+   * A FIELD on a bound capability — a fact the SDK states about this unit rather than a reading.
+   *
+   * `suction().supportedLevels` is the one: the levels the model's own data-point catalog names, which
+   * is not a device param and so has no entry in the property namespace and no getter to call. Absent
+   * where the capability is not installed or the SDK named nothing, which every caller reads as "no
+   * opinion" rather than "nothing is supported".
+   */
+  private boundField(capability: string, field: string): unknown {
+    if (!this.dev) return undefined;
+    const detail = this.dev.describe().details.find((d) => d.capability === capability);
+    const bound = detail?.accessor ? this.boundCapability(detail.accessor) : undefined;
+    return bound?.[field];
+  }
+
+  /**
+   * The options this device offers for a value card whose accepted set is a per-unit fact.
+   *
+   * What fills the suction card's autocomplete. A dropdown could not do this: its options live in the
+   * manifest and are the same for every robot in the tile, so an X10 Omni was offered BoostIQ and
+   * MaxPro — two of the six levels the scale names and neither of them on its own menu. The list is
+   * read off this device, so each robot is offered its own; one whose catalog names no range is offered
+   * the whole scale, exactly as the dropdown showed.
+   */
+  async valueChoices(card: ValueCard, query: string): Promise<ValueChoice[]> {
+    const domain = card.setValues ?? card.values ?? [];
+    const supported = card.deviceValues ? this.boundField(card.capability, card.deviceValues) : undefined;
+    return valueChoices(domain, supported, query, (option) => this.optionLabel(card.capabilityId, option));
+  }
+
+  /**
+   * What one option of a value capability is called, in the language this Homey is set to.
+   *
+   * An autocomplete's rows are built at runtime, so they carry no translation of their own — while the
+   * capability's own definition in the manifest carries every language the app ships, put there by the
+   * generator. Reading the label back from there is what keeps the picker reading Dutch on a Dutch
+   * Homey now that the options are supplied rather than declared. The card's English is the fallback,
+   * for a capability the manifest does not name the option in.
+   */
+  private optionLabel(capabilityId: string, option: { id: string; label: string }): string {
+    const title = this.manifestOptions(capabilityId).find((v) => v.id === option.id)?.title;
+    return title?.[this.homey.i18n.getLanguage()] ?? title?.en ?? option.label;
+  }
+
+  /**
+   * A capability's option domain as the MANIFEST declares it — every option, in every language.
+   *
+   * The generated capability definition is the one place the app's own translations of a vendor scale
+   * live, and Homey hands the whole manifest back at runtime. Both narrowings read it: the card's
+   * autocomplete takes one label out ({@link optionLabel}), and the tile's picker takes the whole
+   * translated entry, because a per-device domain replaces the declared one and has to carry the same
+   * words ({@link syncDeviceDomain}).
+   */
+  private manifestOptions(capabilityId: string): readonly { id?: string; title?: Record<string, string> }[] {
+    return (this.homey.manifest?.capabilities?.[capabilityId]?.values ?? []) as readonly {
+      id?: string;
+      title?: Record<string, string>;
+    }[];
+  }
+
+  /**
+   * Every value this device has published for a capability with a per-unit domain.
+   *
+   * Bounded by that capability's own scale — six ids for suction — and the reason a narrowed picker can
+   * always hold what the device reports. See {@link syncDeviceDomain}.
+   */
+  private everReported?: Set<string>;
+
+  /**
+   * Narrow a capability's PICKER to what this device can be set to, keeping what it can report.
+   *
+   * The tile's counterpart to the Flow card's autocomplete, and the same fact behind both: an X10
+   * Omni's data-point catalog names four suction levels while the scale names six, so its picker
+   * carried two rows that move the control and not the robot. `values` is a documented enum capability
+   * option and `setCapabilityOptions` is what sets a device's own — the same mechanism a light's effect
+   * gallery uses ({@link syncCatalogOptions}), narrowing instead of widening.
+   *
+   * The value being published is kept whatever the catalog says, and stays kept for as long as the app
+   * runs. Homey REJECTS an enum value outside the installed domain, and the scale is what a robot may
+   * report however few levels its menu offers — a robot boosting on carpet reports BoostIQ. Dropping
+   * that row would leave the reading unpublishable and the tile stuck on a stale level; remembering it
+   * also stops the domain flapping as the robot enters and leaves the state.
+   *
+   * Installed BEFORE the value, for the same reason the effect gallery is: the only symptom of an
+   * option domain that arrives second is a picker that never fills in.
+   */
+  private async syncDeviceDomain(id: string, binding: Binding, reported: string): Promise<void> {
+    const field = deviceDomainFor(binding.capability, binding.property);
+    if (!field) return;
+    (this.everReported ??= new Set()).add(reported);
+    const values = narrowedOptions(
+      this.manifestOptions(id),
+      this.boundField(binding.capability, field),
+      this.everReported,
+    );
+    if (!values) return;
+    if (installedDomain(this.capabilityOptions(id)) === domainKey(values)) return;
+    try {
+      this.log(`${id}: this device offers ${values.length} of ${this.manifestOptions(id).length} values`);
+      await this.setCapabilityOptions(id, { values });
+    } catch (err) {
+      this.error(`could not narrow ${id} to what this device offers`, err);
+    }
+  }
+
+  /**
    * Bring a command capability to the value asked for, by running the SDK verb that causes it.
    *
    * The device's CURRENT value for the same property goes to the resolver, because the right verb
@@ -883,6 +1001,10 @@ export class EufyDeviceBase extends Homey.Device {
     // Asynchronous, which is why it is not a `read` transform: those are pure functions of the value.
     const value = binding.lookup ? await this.lookedUp(binding, raw) : binding.read ? binding.read(raw as never) : raw;
     if (value === undefined) return;
+    // The picker's own domain, where this device names a narrower one than the capability declares —
+    // before the value, because Homey rejects one outside the installed domain.
+    await this.syncDeviceDomain(id, binding, String(value));
+
     const previous = this.getCapabilityValue(id);
     if (previous === value) return;
     await this.setCapabilityValue(id, value as never).catch((err: unknown) => {
@@ -1131,16 +1253,21 @@ export class EufyDeviceBase extends Homey.Device {
   /**
    * Set a value capability from its Flow card — the same path a tile's own picker or slider takes.
    *
-   * The card's argument arrives as Homey rendered it: a dropdown hands back the option id as a STRING
-   * and a number field a number, while the capability wants whatever its own declared type is. An enum
-   * capability's values ARE strings (they are JSON object keys), so a dropdown needs no conversion;
-   * a number one is coerced, because a number field's value can still arrive as text.
+   * The card's argument arrives as Homey rendered it: a dropdown hands back the option id as a STRING,
+   * an autocomplete the whole chosen row, and a number field a number, while the capability wants
+   * whatever its own declared type is. An enum capability's values ARE strings (they are JSON object
+   * keys), so a picked id needs no conversion; a number one is coerced, because a number field's value
+   * can still arrive as text.
    *
    * A device that does not carry the capability refuses rather than writing nothing: the card exists
    * for the whole tile, and only some of its devices report the property behind it.
    */
-  async setValue(card: ValueCard, raw: unknown): Promise<void> {
+  async setValue(card: ValueCard, chosen: unknown): Promise<void> {
     if (!this.hasCapability(card.capabilityId)) throw new Error(this.homey.__('error.action_unavailable'));
+
+    // An autocomplete argument arrives as the whole chosen row; a dropdown, and a Flow built before the
+    // card's argument became an autocomplete, as the id itself. See `chosenValue`.
+    const raw = chosenValue(chosen);
 
     // A NARROWED write has no capability listener to trigger: the capability is read-only, because its
     // picker lists every value the device can REPORT and only some of those can be sent. So the card

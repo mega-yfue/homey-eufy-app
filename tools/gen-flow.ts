@@ -205,7 +205,8 @@ function actionsForTile(tile: Tile): ActionCard[] {
  *
  * A named domain renders as a dropdown of the vendor's own labels, so the card reads "Set Suction to
  * Turbo" rather than "Set Suction to 2"; everything else is a number field carrying whatever bounds
- * the property declares.
+ * the property declares. A value whose ACCEPTED set is per device renders as an autocomplete the
+ * device fills in instead — see {@link deviceArg}.
  */
 function valueActionCard(value: ValueCard): ActionCard {
   const name = value.title;
@@ -216,8 +217,24 @@ function valueActionCard(value: ValueCard): ActionCard {
     // The SETTER's domain where it is narrower than the read's — so every option the card offers is one
     // the device accepts, rather than the full set of values the capability can hold. See
     // `ValueCard.setValues`; the condition and trigger below keep the read's domain.
-    args: [valueArg(value, value.setValues ?? value.values)],
+    args: [value.deviceValues ? deviceArg(value) : valueArg(value, value.setValues ?? value.values)],
   };
+}
+
+/**
+ * The SET argument for a value whose accepted set is a PER-DEVICE fact — a robot's suction levels.
+ *
+ * An autocomplete rather than a dropdown, because a dropdown's options are baked into the manifest and
+ * are then the same for every device in the tile, while an autocomplete is the one argument Homey
+ * fills at runtime with the card's own device in hand. The driver supplies the list (see driver-base),
+ * so an X10 Omni offers the four levels its own menu has and a robot whose catalog names no range
+ * offers the whole scale.
+ *
+ * The condition and the trigger keep their dropdowns: they ask what the device REPORTS, which is the
+ * whole scale whatever this unit can be set to.
+ */
+function deviceArg(value: ValueCard): FlowArg {
+  return { name: VALUE_ARG, type: 'autocomplete', title: { en: value.title } };
 }
 
 /** One value card's argument: a domain as a dropdown, or a number field with the property's range. */

@@ -11,6 +11,7 @@ import {
   toggleActionId, toggleConditionId, triggerIdFor, valueCapabilitiesForTile, valueCardFor,
 } from '../lib/flow.js';
 import {
+  DEVICE_DOMAINS,
   LOOKUPS,
   PTZ_CAPABILITY,
   STANDARD,
@@ -721,6 +722,51 @@ test('the robot gets a suction card naming the vendor levels, not a raw wire num
   assert.equal(suction.actionId, 'eufy_vacuum_suction_suction_set_value');
   assert.equal(suction.conditionId, 'eufy_vacuum_suction_suction_equals');
   assert.equal(suction.triggerId, 'eufy_vacuum_suction_suction_became');
+});
+
+test('the suction SET card is filled by the robot, while its condition and trigger keep the scale', () => {
+  // An X10 Omni's own menu is four levels; the scale names six. A dropdown is baked into the manifest
+  // and is the same for every robot in the tile, so the set card takes an autocomplete the device fills
+  // in (see lib/value-domain). The condition and the trigger ask what the robot REPORTS — the whole
+  // scale, whichever levels this one can be set to — so those stay dropdowns.
+  const suction = valueCapabilitiesForTile('vacuum').find((v) => v.capabilityId === 'eufy_suction_suction');
+  assert.equal(suction?.deviceValues, 'supportedLevels', 'the bound field naming what this robot accepts');
+
+  const cards = JSON.parse(readFileSync('drivers/vacuum/driver.flow.compose.json', 'utf8')) as {
+    triggers: Card[];
+    conditions: Card[];
+    actions: Card[];
+  };
+  const arg = (cards: Card[], id: string) => cards.find((c) => c.id === id)?.args?.find((a) => a.name === 'value');
+
+  assert.equal(arg(cards.actions, suction!.actionId!)?.type, 'autocomplete');
+  assert.equal(arg(cards.actions, suction!.actionId!)?.values, undefined, 'and no baked-in options');
+  for (const [cards_, id] of [
+    [cards.conditions, suction!.conditionId!],
+    [cards.triggers, suction!.triggerId!],
+  ] as const) {
+    assert.equal(arg(cards_, id)?.type, 'dropdown');
+    assert.deepEqual(arg(cards_, id)?.values?.map((v) => v.id), ['0', '1', '2', '3', '4', '5']);
+  }
+});
+
+/** As much of a generated Flow card as a test that reads the compose file asks about. */
+interface Card {
+  id: string;
+  args?: { name: string; type: string; values?: { id: string }[] }[];
+}
+
+test('only a value whose accepted set is a per-device fact takes an autocomplete', () => {
+  // The narrowing is stated once, in `DEVICE_DOMAINS`, and every other value card keeps the dropdown
+  // its domain earns — a card whose options are the same on every device has no reason to be filled in
+  // at runtime, and an autocomplete is a worse control than a dropdown when the list is fixed.
+  for (const tile of TILES) {
+    for (const value of valueCapabilitiesForTile(tile)) {
+      if (!value.deviceValues) continue;
+      assert.ok(DEVICE_DOMAINS[`${value.capability}.${value.property}`], `${value.capabilityId} is declared`);
+      assert.ok(value.actionId, `${value.capabilityId} has a set card to narrow`);
+    }
+  }
 });
 
 test('a state with a decoded domain gets a condition and a trigger, and no set card', () => {

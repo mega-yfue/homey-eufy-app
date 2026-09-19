@@ -37,6 +37,7 @@ import {
   valueCapabilitiesForTile,
   type AutocompleteSource,
   type OfferedAction,
+  type ValueCard,
 } from './flow.js';
 import { capabilitiesFor } from './capability-map.js';
 import { writeUnprefixed, type Logger } from './log.js';
@@ -227,7 +228,13 @@ export class EufyDriverBase extends Homey.Driver {
     // cards do: the action writes it (running the listener the device already registered), the
     // condition reads it back, and the trigger is fired by the device when the value moves.
     for (const value of valueCapabilitiesForTile(tile)) {
-      if (value.actionId) bind(value.actionId, (device, values) => device.setValue(value, values[VALUE_ARG]));
+      if (value.actionId) {
+        // A value whose accepted set is a per-unit fact carries an autocomplete instead of a dropdown,
+        // filled from the device the card is pointed at — the only argument Homey offers that can
+        // differ between two devices of the same tile. See `DEVICE_DOMAINS` in lib/capability-map.
+        if (value.deviceValues) this.bindValueChoices(value);
+        bind(value.actionId, (device, values) => device.setValue(value, values[VALUE_ARG]));
+      }
       if (value.conditionId) {
         try {
           this.homey.flow
@@ -286,6 +293,29 @@ export class EufyDriverBase extends Homey.Driver {
         );
     } catch (err) {
       this.error(`no flow card "${cardId}" for autocomplete — run \`npm run gen:flow\``, err);
+    }
+  }
+
+  /**
+   * Fill a set-action card's option list from the DEVICE the card is pointed at.
+   *
+   * A robot's suction levels are the case: the scale is shared but which levels a given robot offers is
+   * a per-SKU fact, so the card's argument is an autocomplete and the rows come off the device
+   * (`valueChoices`) rather than out of the manifest. Sibling of {@link bindAutocomplete}, which fills a
+   * RAW-value argument from a catalog; this one narrows a domain the card already has. A missing card is
+   * a stale compose file — logged, not thrown, so one bad card cannot stop the tile's devices starting.
+   */
+  private bindValueChoices(value: ValueCard): void {
+    try {
+      this.homey.flow
+        .getActionCard(value.actionId!)
+        .registerArgumentAutocompleteListener(
+          VALUE_ARG,
+          async (query: string, args: { device?: EufyDeviceBase }) =>
+            (await args?.device?.valueChoices(value, String(query ?? ''))) ?? [],
+        );
+    } catch (err) {
+      this.error(`no flow card "${value.actionId}" for autocomplete — run \`npm run gen:flow\``, err);
     }
   }
 
