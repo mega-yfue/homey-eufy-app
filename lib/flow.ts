@@ -34,7 +34,7 @@ import {
   writeOnlyMembers,
 } from './capability-map.js';
 import { titleForCapability } from './titles.js';
-import { detectionMarkerFor } from './detection.js';
+import { detectionMarkerFor, presentedDetection } from './detection.js';
 import { MAX_WAIT_SECONDS, MIN_WAIT_SECONDS } from './event-image.js';
 
 /** `personDetected` → `person_detected` — an SDK name as a Homey identifier. */
@@ -49,9 +49,14 @@ function snake(name: string): string {
  * not per driver — and most of these events are emitted by several tiles (a battery alert comes from
  * cameras, locks, keypads and sensors alike). Namespacing by tile is what lets each driver declare
  * only the cards its devices can fire.
+ *
+ * The event is the one it is PRESENTED as, so a detection the app folds into another lands on that
+ * one's card rather than getting a second. Resolving it here rather than at each call site is what
+ * keeps the generator and the runtime on the same id by construction: one writes the card, the other
+ * fires it, and neither can pick a name the other did not.
  */
 export function triggerIdFor(tile: string, event: string): string {
-  return `eufy_${tile}_${snake(event)}`;
+  return `eufy_${tile}_${snake(presentedDetection(event))}`;
 }
 
 /** The generic card every detection also fires, with the kind of detection as a token. */
@@ -72,7 +77,6 @@ export const EVENT_TITLES: Readonly<Record<string, string>> = {
   strangerDetected: 'An unrecognised person was detected',
   petDetection: 'A pet was detected',
   vehicleDetected: 'A vehicle was detected',
-  dogDetected: 'A dog was detected',
   soundDetected: 'A sound was detected',
   cryingDetected: 'Crying was detected',
   doorbellPress: 'The doorbell was pressed',
@@ -93,6 +97,9 @@ export const EVENT_TITLES: Readonly<Record<string, string>> = {
  *
  * State changes (a lock turning, a battery reading, guard mode) are deliberately excluded: "something
  * was detected" should mean the camera saw something, not that a number moved.
+ *
+ * Listed by the SDK's own name, including one the app presents as another: `dogDetected` has no card
+ * of its own but is still a detection, and the generic card reports it under the name it is shown as.
  */
 export const DETECTION_EVENTS: readonly string[] = [
   'motion',
@@ -150,7 +157,8 @@ export function eventsOf(capability: string): string[] {
  */
 export function cardEventsForTile(tile: Tile): string[] {
   const events = new Set<string>();
-  for (const capability of TILE_CAPABILITIES[tile] ?? []) for (const e of eventsOf(capability)) events.add(e);
+  for (const capability of TILE_CAPABILITIES[tile] ?? [])
+    for (const e of eventsOf(capability)) events.add(presentedDetection(e));
   return [...events].sort();
 }
 
@@ -180,7 +188,7 @@ function triggerCardsFor(tile: Tile): TileTriggerCards {
  * which on a property that moves often is a steady stream of log noise for a card nobody declared.
  */
 export function hasTriggerCard(tile: Tile, event: string): boolean {
-  return triggerCardsFor(tile).events.has(event);
+  return triggerCardsFor(tile).events.has(presentedDetection(event));
 }
 
 /** Whether the generic "any detection" card exists for this tile — see {@link anyDetectionIdFor}. */

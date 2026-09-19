@@ -15,6 +15,10 @@ A standalone Indoor Cam is offered **Vehicle detection** and **Dog detection** F
 can ever fire on that unit: eufy's own indoor product has neither feature. The same camera is offered
 no **Pet detection** card, which it does have.
 
+"Dog detection" was the deeper mistake of the two. eufy's app has **one Pet detection switch**, so a
+second row and a second card for it is a surface the vendor does not have — see *One switch, one
+card* below.
+
 ## Why the app believed it could
 
 `lib/capability-map.ts` installs a detection capability from `describe().details[].events`
@@ -83,6 +87,25 @@ is `{ modelHints: [/doorbell/i] }`, so a camera that is not a doorbell decoded n
 now a `motion` row. **Moved, not added:** a doorbell holds both capabilities, and a contested id it
 matches twice emits one push as two events — which `decode-event.spec.ts` now holds.
 
+## One switch, one card
+
+The SDK is right to separate a pet (3106) from a dog (3108/3109/3110, with a lick/poop
+discriminator): that is what the wire distinguishes, and an SDK carries what the wire says. eufy's own
+app does not expose the split — one **Pet detection** switch governs it — so a camera that has the
+feature reports it under whichever id its family speaks, and a caller rendering both gets two sensor
+rows and two Flow cards for one thing the user can see.
+
+`PRESENTED_AS` in `lib/detection.ts` folds `dogDetected` into `petDetection`, in the single place that
+the capability (`alarmIdsFor`), the card (`triggerIdFor`), the card's filter (`detectionMarkerFor`)
+and the generic card's token all ask. So a Flow built on "a pet was detected" fires whichever id the
+camera speaks, and `hasTriggerCard` still answers true for the folded name — otherwise `fireTriggers`
+would drop the event rather than route it.
+
+`eufy_detect_dog` is **retired, not deleted**: Homey validates a device's whole capability array on
+every add and every remove, so an id the app no longer defines fails the very `removeCapability` that
+would clear it. It is frozen in `RETIRED` in `tools/gen-capabilities.ts` — without an icon, as every
+retired definition is — and the reconcile sheds it from paired devices on the next connect.
+
 ## What shipped here
 
 Each detection trigger card carries `$filter: capabilities=<its own detection capability>`
@@ -106,6 +129,9 @@ Synthetic records through `Device.fromRecord` + `bindActions`, reading `describe
 | station-attached camera, reports 1298 | + vehicle, dog |
 | station-attached camera, no 1298 | + dog |
 | standalone motion sensor | motion |
+
+Those are the SDK's names. `dogDetected` reaches this app as a **pet**: one capability, one card, and
+`alarmIdsForEvents(['petDetection', 'dogDetected'])` answers `['eufy_detect_pet']`.
 
 And `decodeEvent` on push 3106 answers exactly one `petDetection` for a camera, for a doorbell, and
 for a device holding both capabilities.

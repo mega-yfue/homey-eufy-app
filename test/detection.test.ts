@@ -8,6 +8,7 @@ import {
   alarmIdsFor,
   alarmIdsForEvents,
   detectionMarkerFor,
+  presentedDetection,
   clearSecondsFrom,
   DEFAULT_CLEAR_SECONDS,
 } from '../lib/detection.js';
@@ -180,4 +181,39 @@ test('an event that lights nothing has no marker to be filtered by', () => {
   // stays offered on every doorbell rather than being narrowed off all of them.
   assert.equal(detectionMarkerFor('doorbellPress'), undefined);
   assert.equal(detectionMarkerFor('batteryAlert'), undefined);
+});
+
+test('a dog detection is presented as a pet, because the vendor offers one switch for both', () => {
+  assert.equal(presentedDetection('dogDetected'), 'petDetection');
+  assert.deepEqual(alarmIdsFor('dogDetected'), ['eufy_detect_pet']);
+  assert.deepEqual(alarmIdsForEvents(['dogDetected']), ['eufy_detect_pet']);
+  assert.equal(detectionMarkerFor('dogDetected'), 'eufy_detect_pet');
+});
+
+test('a camera reporting both pet ids installs one capability, not two', () => {
+  assert.deepEqual(alarmIdsForEvents(['petDetection', 'dogDetected']), ['eufy_detect_pet']);
+});
+
+test('the retired dog capability is no longer one a device can be given', () => {
+  assert.ok(!DETECTION_ALARM_IDS.includes('eufy_detect_dog'));
+  assert.ok(!Object.keys(DETECTION_CAPABILITIES).includes('eufy_detect_dog'));
+});
+
+test('a dog push raises the pet alarm on a device that carries it', () => {
+  const written: [string, boolean][] = [];
+  const latch = new AlarmLatch({
+    set: async (id, value) => void written.push([id, value]),
+    has: (id) => id === 'eufy_detect_pet',
+    clearSeconds: () => 30,
+  });
+  latch.trip('dogDetected');
+  assert.deepEqual(written, [['eufy_detect_pet', true]]);
+  assert.deepEqual(latch.held, ['eufy_detect_pet']);
+  latch.dispose();
+});
+
+test('an event nothing is folded into is presented as itself', () => {
+  for (const e of ['motion', 'personDetected', 'vehicleDetected', 'petDetection']) {
+    assert.equal(presentedDetection(e), e);
+  }
 });

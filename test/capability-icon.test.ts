@@ -24,6 +24,9 @@ const RETIRED = new Set([
   // lib/preferences.ts.
   'eufy_live_video',
   'eufy_detection_clear',
+  // Also not an SDK change: the dog detections are presented as a pet, because eufy's own app offers
+  // one switch for them. See PRESENTED_AS in lib/detection.ts.
+  'eufy_detect_dog',
   'eufy_camera_videoquality',
   'eufy_person_detection_persondetected',
   'eufy_person_detection_persondetection',

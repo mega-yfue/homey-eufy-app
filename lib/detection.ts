@@ -42,7 +42,6 @@ export const DETECTION_ALARMS: readonly DetectionAlarm[] = [
   { event: 'personDetected', ids: ['alarm_motion', 'eufy_detect_person'] },
   { event: 'strangerDetected', ids: ['eufy_detect_stranger'] },
   { event: 'petDetection', ids: ['eufy_detect_pet'] },
-  { event: 'dogDetected', ids: ['eufy_detect_dog'] },
   { event: 'vehicleDetected', ids: ['eufy_detect_vehicle'] },
   { event: 'soundDetected', ids: ['eufy_detect_sound'] },
   { event: 'cryingDetected', ids: ['eufy_detect_crying'] },
@@ -62,10 +61,6 @@ export const DETECTION_CAPABILITIES: Readonly<Record<string, string>> = {
   eufy_detect_person: 'Person detected',
   eufy_detect_stranger: 'Stranger detected',
   eufy_detect_pet: 'Pet detected',
-  // The vendor's own "dog" detection, titled for what the rows actually mean to somebody reading
-  // their tile — a pet went past. Renamed on the generated capability first (commit 8ac10fb); this is
-  // the source saying the same thing, so `gen:capabilities --check` agrees with what shipped.
-  eufy_detect_dog: 'Dog detected',
   eufy_detect_vehicle: 'Vehicle detected',
   eufy_detect_sound: 'Sound detected',
   eufy_detect_crying: 'Crying detected',
@@ -73,6 +68,28 @@ export const DETECTION_CAPABILITIES: Readonly<Record<string, string>> = {
   eufy_detect_package_taken: 'Package taken',
   eufy_detect_package_stranded: 'Package waiting',
 };
+
+/**
+ * The detection an SDK event is PRESENTED as, where the vendor offers one control for two of them.
+ *
+ * eufy's own app has a single **Pet detection** switch, and a camera that has it reports a pet under
+ * whichever id its family speaks: 3106 in the indoor and doorbell vocabularies, 3108-3110 in the
+ * HB3-paired one — which the SDK names `dogDetected`, with a lick/poop discriminator, because that is
+ * genuinely what the wire distinguishes. Keeping that split here would put two sensor rows and two
+ * Flow cards behind one switch the user can see, which is a surface the vendor does not have.
+ *
+ * So the app folds the second into the first, and does it in ONE place: everything downstream —
+ * the capability, the card, the card's filter, the generic card's token — asks this first, so a Flow
+ * built on "a pet was detected" fires whichever id the camera happens to speak.
+ *
+ * The SDK is right to keep them apart; it carries what the wire says. This is the presentation of it.
+ */
+const PRESENTED_AS: Readonly<Record<string, string>> = { dogDetected: 'petDetection' };
+
+/** The detection an event is shown as — itself, unless {@link PRESENTED_AS} folds it into another. */
+export function presentedDetection(event: string): string {
+  return PRESENTED_AS[event] ?? event;
+}
 
 const BY_EVENT = new Map(DETECTION_ALARMS.map((a) => [a.event, a]));
 
@@ -83,7 +100,7 @@ export const DETECTION_ALARM_IDS: readonly string[] = [
 
 /** The capabilities one event lights up, or none if it is not a detection. */
 export function alarmIdsFor(event: string): readonly string[] {
-  return BY_EVENT.get(event)?.ids ?? [];
+  return BY_EVENT.get(presentedDetection(event))?.ids ?? [];
 }
 
 /**
@@ -104,9 +121,10 @@ export function detectionMarkerFor(event: string): string | undefined {
 
 /** Every capability a device emitting these events should carry. Order is stable for tests. */
 export function alarmIdsForEvents(events: readonly string[]): string[] {
+  const presented = new Set(events.map(presentedDetection));
   const ids: string[] = [];
   for (const alarm of DETECTION_ALARMS) {
-    if (!events.includes(alarm.event)) continue;
+    if (!presented.has(alarm.event)) continue;
     for (const id of alarm.ids) if (!ids.includes(id)) ids.push(id);
   }
   return ids;

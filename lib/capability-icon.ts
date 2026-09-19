@@ -30,15 +30,12 @@ interface IconRule {
  * glyph draws: every volume is a speaker whether it belongs to a siren, a doorbell or a vacuum, and
  * every hours-remaining reading is the part it counts down.
  *
- * Two detections share one glyph on purpose: the SDK reports a pet (push id 3106) and a dog
- * (3108/3109/3110) as separate events, which is the wire's own distinction and is kept, but nothing
- * draws "dog" as opposed to "pet" at this size. A shared glyph beside two different titles is honest;
- * inventing a distinction the art cannot carry is not.
- *
- * That glyph is a DOG, and it is this app's own (`assets/capability-glyphs/`) because Bootstrap Icons
- * has no animal at all. It has been a **heart** and then the set's **bird** for exactly that reason,
- * and both are the one case where the nearest available symbol was worse than none: a row reading
- * "Dog detected" beside a love-heart describes how the camera felt, not what it saw.
+ * The pet glyph is a DOG, and it is this app's own (`assets/capability-glyphs/`) because Bootstrap
+ * Icons has no animal at all. It has been a **heart** and then the set's **bird** for exactly that
+ * reason, and both are the one case where the nearest available symbol was worse than none: a row
+ * reading "Pet detected" beside a love-heart describes how the camera felt, not what it saw. A dog
+ * standing for every pet is the same compromise in the honest direction — the art is specific where
+ * the title is general, rather than the other way round.
  */
 const RULES: readonly IconRule[] = [
   // Identity and addressing, before anything that would claim them by keyword.
@@ -55,8 +52,8 @@ const RULES: readonly IconRule[] = [
   { icon: 'person-exclamation', when: /^eufy_detect_stranger$/ },
   { icon: 'person', when: /^eufy_detect_person$/ },
   // `dog` is this app's own, because bootstrap-icons has no animal and its bird — which stood in
-  // here — reads as a bird. See the module doc: one glyph for both pet detections.
-  { icon: 'dog', when: /^eufy_detect_(pet|dog)$/ },
+  // here — reads as a bird. See the module doc.
+  { icon: 'dog', when: /^eufy_detect_pet$/ },
   { icon: 'car-front', when: /^eufy_detect_vehicle$/ },
   { icon: 'emoji-frown', when: /^eufy_detect_crying$/ },
   { icon: 'soundwave', when: /^eufy_detect_sound$/ },

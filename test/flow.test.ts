@@ -25,6 +25,7 @@ import {
   isWithheld,
 } from '../lib/capability-map.js';
 import { TILES, TILE_CAPABILITIES } from '../lib/routing.js';
+import { presentedDetection } from '../lib/detection.js';
 
 /** Every event any SDK capability emits. */
 const allEvents = [
@@ -45,17 +46,36 @@ test('card ids are valid Homey identifiers', () => {
   }
 });
 
+/** The events that get a card of their own — one folded into another shares that one's. */
+const cardEvents = [...new Set(allEvents.map(presentedDetection))];
+
 test('no two events collide on one id within a tile', () => {
+  // Over the PRESENTED names: two detections sharing one card is what the fold is for, and two that
+  // do not share one must still never land on the same id.
   for (const tile of TILES) {
-    const ids = allEvents.map((e) => triggerIdFor(tile, e));
+    const ids = cardEvents.map((e) => triggerIdFor(tile, e));
     assert.equal(new Set(ids).size, ids.length, `collision in ${tile}`);
     assert.ok(!ids.includes(anyDetectionIdFor(tile)), 'an event collides with the generic card');
   }
 });
 
-test('every SDK event has a hand-written title', () => {
-  // A missing one still gets a card, but reads worse. This is the nudge to write it.
-  const missing = allEvents.filter((e) => !EVENT_TITLES[e]);
+test('a folded detection lands on the card of the one it is presented as', () => {
+  assert.equal(presentedDetection('dogDetected'), 'petDetection');
+  assert.equal(triggerIdFor('camera', 'dogDetected'), triggerIdFor('camera', 'petDetection'));
+  assert.ok(!cardEventsForTile('camera').includes('dogDetected'), 'a folded event kept a card of its own');
+  assert.ok(cardEventsForTile('camera').includes('petDetection'));
+});
+
+test('a folded detection still fires the card it was folded into', () => {
+  // `fireTriggers` asks this before it fires, so answering false would drop the event entirely.
+  assert.ok(hasTriggerCard('camera', 'dogDetected'));
+  assert.ok(isDetection('dogDetected'), 'a folded detection is still a detection for the generic card');
+});
+
+test('every SDK event that gets a card has a hand-written title', () => {
+  // A missing one still gets a card, but reads worse. This is the nudge to write it. An event folded
+  // into another needs none: it has no card of its own to put one on.
+  const missing = cardEvents.filter((e) => !EVENT_TITLES[e]);
   assert.deepEqual(missing, [], `events with no title: ${missing.join(', ')}`);
 });
 
