@@ -19,7 +19,7 @@ import { RepeatFilter } from './log-repeat.js';
 import { createHash } from 'node:crypto';
 import { normaliseCountry } from './region.js';
 
-import type { EufyMega as EufyMegaClient, LoginResult } from '@mega-yfue/eufy-sdk';
+import type { EufyMega as EufyMegaClient, LoginResult, SessionExpiredError } from '@mega-yfue/eufy-sdk';
 import type { SettingsStore } from './identity.js';
 
 export const AuthState = {
@@ -97,6 +97,35 @@ const SETTINGS = { email: 'email', password: 'password', country: 'country', bou
 /** Backoff after a failed login. The cloud answers rapid retries with a captcha or a cooldown. */
 const BACKOFF_MS = [5_000, 15_000, 60_000, 300_000] as const;
 
+/**
+ * How long a session must last for the next rejection to count as the first one again.
+ *
+ * Mirrors the SDK's own stability window. A token that served calls for ten minutes was not being
+ * displaced, so the rejection that ends it starts the ladder over rather than inheriting a wait from a
+ * run of rejections hours ago.
+ */
+const SESSION_STABLE_MS = 10 * 60_000;
+
+/**
+ * How long to wait before re-establishing a session the cloud rejected.
+ *
+ * `expiries` is how many rejections have arrived in a row, the first being 1. `retryAfterMs` is the wait
+ * the SDK put on the rejection: the remainder of its own hold-off on replacing a token, which grows with
+ * every session spent — this app's logins included, so a loop here cannot outrun it.
+ *
+ * The longer of the two wins, because each covers what the other cannot. The ladder alone would answer a
+ * session being displaced by another client with a login every five seconds, which is what makes the
+ * cloud start demanding captchas. The SDK's number alone is zero for the first rejection of a token that
+ * had been working — an ordinary expiry, and the case worth retrying quickly.
+ *
+ * Pure, and exported, because it is the whole rate at which this app signs in and is worth testing
+ * without a cloud to sign in to.
+ */
+export function reauthDelayMs(expiries: number, retryAfterMs = 0): number {
+  const step = Math.min(Math.max(expiries, 1), BACKOFF_MS.length) - 1;
+  return Math.max(BACKOFF_MS[step] ?? BACKOFF_MS[0], retryAfterMs);
+}
+
 export class Session {
   private readonly app: SessionHost;
   private readonly homey: SessionHost['homey'];
@@ -112,6 +141,11 @@ export class Session {
   challenge: Omit<AuthStatus, 'state'> | undefined;
   eufy: EufyMegaClient | undefined;
   private failures = 0;
+  /** Rejections in a row, and when the last one arrived — see {@link reauthDelayMs}. */
+  private expiries = 0;
+  private lastExpiryAt = 0;
+  /** Whether a re-authentication is already waiting on its timer. */
+  private retryPending = false;
   private readonly listeners = new Set<(status: AuthStatus) => void>();
 
   /**
@@ -312,13 +346,7 @@ export class Session {
       ...this.app.clientOptions(),
     });
 
-    // A kicked or expired session is not an error the user must act on — retry it quietly and only
-    // surface a challenge if the cloud actually demands one.
-    this.eufy.on('sessionExpired', (err: Error) => {
-      this.app.log('[session] expired, re-authenticating', err?.message);
-      this.set(AuthState.Reauth);
-      this.retry();
-    });
+    this.eufy.on('sessionExpired', (err) => this.expired(err));
 
     this.eufy.on('error', (err: Error) => this.app.error('[sdk]', err?.message ?? err));
 
@@ -376,10 +404,46 @@ export class Session {
     return this.status();
   }
 
-  /** Re-drive a login after a backoff. Never loops tightly: failed logins provoke captcha cooldowns. */
-  private retry(): void {
-    const delay = BACKOFF_MS[Math.min(this.failures, BACKOFF_MS.length - 1)] ?? BACKOFF_MS[0];
+  /**
+   * A session the cloud rejected: re-established quietly, at the rate the rejection asks for.
+   *
+   * Not an error the user must act on — the credentials are held, so a challenge is surfaced only if the
+   * cloud demands one. What it must not be is fast. Every call in flight on a dead token is rejected, and
+   * the SDK reports each, so a device-list refresh raises the same rejection several times over; a
+   * rejection arriving while a re-authentication is already waiting is therefore that same one reaching
+   * this again, and it neither counts against the ladder nor gets a timer of its own.
+   */
+  private expired(err: SessionExpiredError): void {
+    if (this.retryPending) return;
+    const delay = reauthDelayMs(this.noteExpiry(), err?.retryAfterMs ?? 0);
+    this.app.log(
+      err?.contended
+        ? `[session] the cloud signed this session out — another client is signed in on this eufy account; ` +
+            `re-authenticating in ${Math.round(delay / 1000)}s (${err.message})`
+        : `[session] expired, re-authenticating in ${Math.round(delay / 1000)}s (${err?.message})`,
+    );
+    this.set(AuthState.Reauth);
+    this.retry(delay);
+  }
+
+  /**
+   * Count this rejection, answering how many have arrived in a row.
+   *
+   * A session that lasted {@link SESSION_STABLE_MS} was working, so the rejection that ends it is a first
+   * one however many preceded it.
+   */
+  private noteExpiry(): number {
+    const now = Date.now();
+    this.expiries = now - this.lastExpiryAt > SESSION_STABLE_MS ? 1 : this.expiries + 1;
+    this.lastExpiryAt = now;
+    return this.expiries;
+  }
+
+  /** Re-drive a login after `delay`. Never loops tightly: rapid logins provoke captcha cooldowns. */
+  private retry(delay: number): void {
+    this.retryPending = true;
     this.homey.setTimeout(() => {
+      this.retryPending = false;
       this.login().catch((err: unknown) => this.app.error('[session] retry failed', err));
     }, delay);
   }
@@ -393,5 +457,6 @@ export class Session {
     this.listeners.clear();
     this.eufy = undefined;
     this.builtWith = undefined;
+    this.retryPending = false;
   }
 }
