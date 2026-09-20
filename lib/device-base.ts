@@ -1424,9 +1424,21 @@ export class EufyDeviceBase extends Homey.Device {
    */
   private lastClaim?: PersonClaim;
 
+  /**
+   * The keys of the last push that identified nobody, and only those.
+   *
+   * Kept for the same reason {@link lastClaim} is kept rather than the payload: a list of key names
+   * is bounded and carries no image, url or serial, and it is the whole of what
+   * `FaceRoster.noteUnclaimedPush` needs to say which field a camera actually populates. Dropped the
+   * moment a push does make a claim, so it never describes an older push than the token being built.
+   */
+  private unclaimedKeys?: string[];
+
   /** A raw push arrived. See {@link lastClaim}. */
   async onEufyPush(push: unknown): Promise<void> {
-    this.lastClaim = personClaimFrom((push as { payload?: unknown } | undefined)?.payload);
+    const seen = new Set<string>();
+    this.lastClaim = personClaimFrom((push as { payload?: unknown } | undefined)?.payload, seen);
+    this.unclaimedKeys = this.lastClaim ? undefined : [...seen];
   }
 
   /** A semantic event arrived for this device. */
@@ -1499,6 +1511,11 @@ export class EufyDeviceBase extends Homey.Device {
   private async tokensFor(event: string): Promise<Record<string, unknown>> {
     if (event !== 'personDetected') return {};
     const person = await this.eufyApp.faces.nameFor(this.lastClaim);
+    // A blank tag is the right token and a dead end to debug: it is what a camera that recognised
+    // nobody gives, and also what one reporting an identity under a key this app does not read
+    // gives. Reported once, with the keys the push did carry, so the two can be told apart off a
+    // real device rather than guessed at here.
+    if (!person) this.eufyApp.faces.noteUnclaimedPush(this.unclaimedKeys);
     return { person: person ?? '' };
   }
 

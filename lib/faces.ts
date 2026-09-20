@@ -23,6 +23,20 @@
  *     roster plausibly uses, rather than assuming one. When it finds ids but no name field it logs
  *     the keys it did see, once — which is how the real shape gets pinned down on hardware instead
  *     of guessed here.
+ *
+ * Both now report the same way. A push that identifies nobody hands its own keys to
+ * {@link FaceRoster.noteUnclaimedPush}, because a camera reporting an id under a key
+ * {@link personClaimFrom} does not read produces exactly the blank token an unrecognised person
+ * does, and nothing else tells the two apart.
+ *
+ * **A HomeBase account gets `Person <id>` and there is nothing this repo can do about it.** The SDK
+ * is explicit that `get_faces` "returns an empty roster for accounts whose faces live on the
+ * HomeBase — the P2P database path carries the real roster", and that path is
+ * `P2PSession.requestFaces()`: a `CMD_DATABASE` query of `person_basic_info` answering
+ * `{person_id, name, relation, group_id, …}`. It is verified there and it is unreachable from here —
+ * `P2PSession` is not exported and no facade method wraps it. So the name of an enrolled face on
+ * such an account is an SDK fact this app cannot yet ask for, and the fallback below is the honest
+ * answer until `eufy-sdk` publishes one.
  */
 
 /** What a push claimed about who was seen. */
@@ -40,6 +54,16 @@ function idOf(value: unknown): number | undefined {
   return undefined;
 }
 
+/** Name fields a face roster plausibly uses. Tried in order; see the module note on the shape. */
+const NAME_FIELDS = ['ai_user_name', 'nick_name', 'nickname', 'user_name', 'name', 'person_name'];
+
+/** The first {@link NAME_FIELDS} entry this record fills in, if any. */
+function nameOf(record: Record<string, unknown> | null | undefined): string | undefined {
+  if (!record) return undefined;
+  const field = NAME_FIELDS.find((f) => typeof record[f] === 'string' && (record[f] as string).trim());
+  return field ? (record[field] as string).trim() : undefined;
+}
+
 /**
  * What a push says about the person, or `undefined` when it says nothing.
  *
@@ -47,10 +71,21 @@ function idOf(value: unknown): number | undefined {
  * so a non-numeric string there is taken as one, and a numeric one as an id. Every other field is an
  * id. Ids are collected from all of them because which one a device populates is exactly what is not
  * established; duplicates are dropped and order is kept.
+ *
+ * `ai_faces` and `familiar_faces` are the two ARRAY forms the SDK declares, and neither element shape
+ * is verified (`familiar_faces` is `unknown[]` outright) — so both are walked the way
+ * {@link namesFromRoster} walks the roster: take an id from whichever id field an entry fills in, and
+ * a name from {@link NAME_FIELDS}, rather than assuming one spelling. A name found there is READ, not
+ * guessed; an entry that matches nothing contributes nothing, which is the same failure as today.
+ *
+ * `seenKeys`, when given, collects the payload's own keys whenever the push named nobody — the push
+ * twin of the roster's shape report. The identity fields are unverified and a device that populates
+ * one this does not read is indistinguishable from a device that identified nobody; the keys are the
+ * difference, and the only way to learn the real shape off hardware rather than guess it here.
  */
-export function personClaimFrom(payload: unknown): PersonClaim | undefined {
+export function personClaimFrom(payload: unknown, seenKeys?: Set<string>): PersonClaim | undefined {
   const p = payload as Record<string, unknown> | null | undefined;
-  if (!p) return undefined;
+  if (!p || typeof p !== 'object') return undefined;
 
   let name: string | undefined;
   const ids: number[] = [];
@@ -68,16 +103,23 @@ export function personClaimFrom(payload: unknown): PersonClaim | undefined {
   add(p.person_id);
   add(p.face_id);
   if (Array.isArray(p.face_ids)) for (const v of p.face_ids) add(v);
-  if (Array.isArray(p.ai_faces)) {
-    for (const face of p.ai_faces) add((face as Record<string, unknown> | null)?.face_id);
+  for (const key of ['ai_faces', 'familiar_faces']) {
+    if (!Array.isArray(p[key])) continue;
+    for (const entry of p[key] as unknown[]) {
+      const face = entry as Record<string, unknown> | null;
+      add(face?.face_id);
+      add(face?.person_id);
+      add(face?.ai_user_id);
+      name ??= nameOf(face);
+    }
   }
 
-  if (!name && ids.length === 0) return undefined;
+  if (!name && ids.length === 0) {
+    for (const key of Object.keys(p)) seenKeys?.add(key);
+    return undefined;
+  }
   return { ids, ...(name ? { name } : {}) };
 }
-
-/** Name fields a face roster plausibly uses. Tried in order; see the module note on the shape. */
-const NAME_FIELDS = ['ai_user_name', 'nick_name', 'nickname', 'user_name', 'name', 'person_name'];
 
 /**
  * Pull `id → name` pairs out of whatever `get_faces` answered.
@@ -98,8 +140,8 @@ export function namesFromRoster(response: unknown, seenKeys?: Set<string>): Map<
     const record = node as Record<string, unknown>;
     const id = idOf(record.ai_user_id);
     if (id !== undefined) {
-      const field = NAME_FIELDS.find((f) => typeof record[f] === 'string' && (record[f] as string).trim());
-      if (field) names.set(id, (record[field] as string).trim());
+      const name = nameOf(record);
+      if (name) names.set(id, name);
       else for (const key of Object.keys(record)) seenKeys?.add(key);
     }
     for (const value of Object.values(record)) walk(value, depth + 1);
@@ -168,12 +210,20 @@ export class FaceRoster {
   }
 
   private async refresh(): Promise<void> {
+    // A load already in flight IS the refresh, whatever the clock says. The rate limit is below it
+    // rather than above it because the two say different things: the limit exists to stop a second
+    // REQUEST, not to hand a caller the unnamed fallback while the very roster it is waiting for is
+    // already arriving. Checked first — as it was — it returned before the coalescing it was meant
+    // to work with could be reached, so of two cameras seeing the same new face in the same tick,
+    // one got "Alex" and the other "Person 12".
+    if (this.loading) return this.loading;
+
     const now = this.opts.now?.() ?? Date.now();
     if (now - this.lastFetchAt < (this.opts.minRefreshMs ?? DEFAULT_MIN_REFRESH_MS)) return;
     this.lastFetchAt = now;
 
     // Coalesced: two cameras seeing the same new face at once must not both fetch the roster.
-    this.loading ??= this.load().finally(() => {
+    this.loading = this.load().finally(() => {
       this.loading = undefined;
     });
     await this.loading;
@@ -194,6 +244,25 @@ export class FaceRoster {
       this.opts.log?.('face roster unavailable', err);
     }
   }
+
+  /**
+   * A `personDetected` push that identified nobody, reported ONCE with the keys it did carry.
+   *
+   * The twin of the roster's shape report in {@link load}, and it exists for the same reason: the
+   * identity fields on `PushPayload` are declared unverified, so "this camera reports no id" and
+   * "this camera reports one under a key {@link personClaimFrom} does not read" produce the same
+   * blank token and nothing tells them apart. The keys do, and they are all a fix needs.
+   *
+   * Once per app run rather than per push: a camera that names nobody names nobody every time, and
+   * the second line says nothing the first did not.
+   */
+  noteUnclaimedPush(keys: readonly string[] | undefined): void {
+    if (this.warnedPushShape || !keys?.length) return;
+    this.warnedPushShape = true;
+    this.opts.log?.('a person detection carried no id this app reads; push keys were', keys.join(', '));
+  }
+
+  private warnedPushShape = false;
 
   /** What the roster currently holds. Tests, and a caller that wants to log it. */
   get size(): number {
