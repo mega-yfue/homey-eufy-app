@@ -40,8 +40,10 @@ import {
 import { colorWrite } from './color.js';
 import { personClaimFrom, type PersonClaim } from './faces.js';
 import {
+  PERSON_TOKEN,
   VALUE_ARG,
   anyDetectionIdFor,
+  clientTriggersFor,
   hasAnyDetectionCard,
   hasTriggerCard,
   isDetection,
@@ -49,6 +51,7 @@ import {
   valueCardFor,
   type ClientAction,
   type ClientQuestion,
+  type ClientTriggerKind,
   type ValueCard,
 } from './flow.js';
 import { lockedFromEvent } from './lock.js';
@@ -1469,7 +1472,8 @@ export class EufyDeviceBase extends Homey.Device {
   }
 
   /**
-   * Fire the Flow cards for one semantic event: its own, and the generic detection card.
+   * Fire the Flow cards for one semantic event: its own, the generic detection card, and any client
+   * trigger that rides it.
    *
    * Guarded by what the generator actually produced. The SDK emits generic events beside the semantic
    * ones — `propertyChanged`, and a light's whole-state `smartLightState` — that get no trigger card by
@@ -1482,7 +1486,8 @@ export class EufyDeviceBase extends Homey.Device {
     const tile = this.tile;
     const specific = hasTriggerCard(tile, event);
     const generic = isDetection(event) && hasAnyDetectionCard(tile);
-    if (!specific && !generic) return;
+    const client = clientTriggersFor(tile, event).filter((t) => this.clientTriggerFires(t.kind));
+    if (!specific && !generic && !client.length) return;
 
     const fire = async (id: string, tokens: Record<string, unknown>): Promise<void> => {
       try {
@@ -1494,10 +1499,32 @@ export class EufyDeviceBase extends Homey.Device {
 
     const tokens = await this.tokensFor(event);
     if (specific) await fire(triggerIdFor(tile, event), tokens);
+    // The narrowed cards, with the same tokens as the event's own: a client trigger is that event
+    // seen through a distinction the semantic name does not carry, not a different occasion.
+    for (const trigger of client) await fire(trigger.id, tokens);
     // Only `type` here: the generic card declares that and nothing else, and a token a card did not
     // declare is at best ignored and at worst a rejected trigger. The name is the one the detection is
     // PRESENTED as, so a Flow comparing the token against a kind sees what its card is called.
     if (generic) await fire(anyDetectionIdFor(tile), { type: presentedDetection(event) });
+  }
+
+  /**
+   * Whether the narrowing a client trigger declares holds for the detection in hand.
+   *
+   * The runtime half of {@link CLIENT_TRIGGERS}: the table is manifest copy and cannot see a device,
+   * so the decision lives here and the two meet on the kind.
+   *
+   * `knownPerson` asks whether the push named WHO, which is the fact `personDetected` folds away —
+   * an `IDENTITY_PERSON_DETECTION` carries the identity fields {@link lastClaim} is read from and a
+   * bare face detection carries none. It deliberately does not ask whether the roster could put a
+   * NAME to the id: the camera recognising an enrolled face is the fact the card is about, and an
+   * account whose faces live on the HomeBase has no names to look up at all (see lib/faces.ts).
+   */
+  private clientTriggerFires(kind: ClientTriggerKind): boolean {
+    switch (kind) {
+      case 'knownPerson':
+        return this.lastClaim !== undefined;
+    }
   }
 
   /**
@@ -1516,7 +1543,7 @@ export class EufyDeviceBase extends Homey.Device {
     // gives. Reported once, with the keys the push did carry, so the two can be told apart off a
     // real device rather than guessed at here.
     if (!person) this.eufyApp.faces.noteUnclaimedPush(this.unclaimedKeys);
-    return { person: person ?? '' };
+    return { [PERSON_TOKEN]: person ?? '' };
   }
 
   /** The SDK re-resolved this device and it gained capabilities. */

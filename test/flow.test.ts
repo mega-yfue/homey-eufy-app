@@ -4,9 +4,11 @@ import { execSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { CAPABILITY_MODULES, EufyMega } from '@mega-yfue/eufy-sdk';
 import {
-  ACTION_TITLES, ANY_DETECTION_FILTER, CLIENT_ACTIONS, CLIENT_CONDITIONS, DETECTION_EVENTS, EVENT_TITLES,
+  ACTION_TITLES, ANY_DETECTION_FILTER, CLIENT_ACTIONS, CLIENT_CONDITIONS, CLIENT_TRIGGERS,
+  DETECTION_EVENTS, EVENT_TITLES, PERSON_TOKEN,
   actionIdFor, anyDetectionIdFor,
-  cardEventsForTile, clientActionsFor, clientConditionsFor, conditionIdFor, detectionCardFilter,
+  cardEventsForTile, clientActionsFor, clientConditionsFor, clientTriggersFor, conditionIdFor,
+  detectionCardFilter,
   EFFECT_ARG_NAME, SCENE_ARG_NAME, WAIT_ARG, hasAnyDetectionCard, hasTriggerCard,
   humanise, isDetection, offeredActions, titleFor, toggleCapabilitiesForTile,
   toggleActionId, toggleConditionId, triggerIdFor, valueCapabilitiesForTile, valueCardFor,
@@ -159,14 +161,15 @@ test('the card-event set is exactly the events the generator wrote triggers for'
   // One source of truth for both halves: the runtime fires `cardEventsForTile`, the generator writes
   // from it, so they cannot drift. Proven against the generated files. Value triggers are the other
   // half of the trigger surface — driven by a capability moving rather than by an SDK event — and are
-  // held against their own table below.
+  // held against their own table below; client triggers are the third, held against theirs.
   for (const tile of TILES) {
     const file = `drivers/${tile}/driver.flow.compose.json`;
     const valueTriggers = new Set(valueCapabilitiesForTile(tile).map((v) => v.triggerId));
+    const clientTriggers = new Set(clientTriggersFor(tile).map((t) => t.id));
     const generated = existsSync(file)
       ? ((JSON.parse(readFileSync(file, 'utf8')) as { triggers?: { id: string }[] }).triggers ?? [])
           .map((c) => c.id)
-          .filter((id) => id !== anyDetectionIdFor(tile) && !valueTriggers.has(id))
+          .filter((id) => id !== anyDetectionIdFor(tile) && !valueTriggers.has(id) && !clientTriggers.has(id))
       : [];
     const fromEvents = cardEventsForTile(tile).map((e) => triggerIdFor(tile, e)).sort();
     assert.deepEqual([...generated].sort(), fromEvents, `${tile} card events drift from the generated file`);
@@ -1102,6 +1105,58 @@ test('the generic card is narrowed by a capability every detecting device in its
       cardEventsForTile(tile).includes('motion'),
       `${tile} offers the generic detection card but nothing there installs alarm_motion`,
     );
+  }
+});
+
+test('the known-person card rides the person event and is offered where person detection is', () => {
+  // `personDetected` is two things the wire keeps apart: an IDENTITY_PERSON_DETECTION that names an
+  // enrolled face, and a bare FACE_DETECTION that says only that somebody is there. The SDK's one
+  // semantic name cannot express the difference, so the card this app fires itself does.
+  const triggers = CLIENT_TRIGGERS.filter((t) => t.kind === 'knownPerson');
+  assert.deepEqual(triggers.flatMap((t) => t.tiles).sort(), ['camera', 'doorbell']);
+  for (const trigger of triggers) {
+    assert.equal(trigger.event, 'personDetected', 'a client trigger must ride a real SDK event');
+    const tile = trigger.tiles[0]!;
+    assert.ok(cardEventsForTile(tile).includes(trigger.event), `${tile} declares no card for ${trigger.event}`);
+    // The same narrowing its own event's card carries, so the two appear on exactly the same devices.
+    assert.equal(trigger.filter, detectionCardFilter('personDetected'));
+  }
+  // And it only fires on that event: asking for any other one answers nothing.
+  assert.deepEqual(clientTriggersFor('camera', 'motion'), []);
+  assert.deepEqual(clientTriggersFor('camera', 'strangerDetected'), []);
+  assert.equal(clientTriggersFor('camera', 'personDetected').length, 1);
+  // A tile with no person detection offers none at all.
+  assert.deepEqual(clientTriggersFor('sensor'), []);
+});
+
+test('a client trigger is in the generated cards, and names the token the device fills', () => {
+  // PERSON_TOKEN is the one name both halves use — the card declares it here, `tokensFor` fills it
+  // in device-base. A token a card did not declare is at best ignored and at worst a rejected
+  // trigger, so the two agreeing is the whole contract.
+  for (const trigger of CLIENT_TRIGGERS) {
+    const tile = trigger.tiles[0]!;
+    const parsed = JSON.parse(readFileSync(`drivers/${tile}/driver.flow.compose.json`, 'utf8')) as {
+      triggers: { id: string; $filter?: string; tokens?: { name: string }[] }[];
+    };
+    const card = parsed.triggers.find((c) => c.id === trigger.id);
+    assert.ok(card, `${tile} declares no card for ${trigger.id} — run \`npm run gen:flow\``);
+    assert.equal(card.$filter, trigger.filter);
+    assert.deepEqual(card.tokens?.map((t) => t.name), trigger.tokens?.map((t) => t.name));
+    // The event's own card carries the same token, because the client card is that event narrowed.
+    const own = parsed.triggers.find((c) => c.id === triggerIdFor(tile, trigger.event));
+    assert.deepEqual(own?.tokens?.map((t) => t.name), [PERSON_TOKEN]);
+  }
+});
+
+test('no client trigger collides with an event card', () => {
+  // `triggerIdFor` builds both, so a client trigger named after a future SDK event would silently
+  // take that event's card over.
+  for (const tile of TILES) {
+    const events = new Set(cardEvents.map((e) => triggerIdFor(tile, e)));
+    for (const trigger of clientTriggersFor(tile)) {
+      assert.ok(!events.has(trigger.id), `${trigger.id} collides with an SDK event's card`);
+      assert.notEqual(trigger.id, anyDetectionIdFor(tile));
+    }
   }
 });
 

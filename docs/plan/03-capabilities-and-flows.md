@@ -391,6 +391,17 @@ Two mechanisms make this cheap:
   `lib/detection.ts` folds the second into the first, in one place that the capability, the card, the
   card's filter and the generic card's token all ask. `eufy_detect_dog` is **retired**, not deleted —
   a shipped capability id never is.
+- **And one SDK event can be two cards here**, which is the same problem from the other end.
+  `personDetected` is `IDENTITY_PERSON_DETECTION` (3111), which names an enrolled face, AND a plain
+  `FACE_DETECTION`, which says only that somebody is there — so "A person was detected" fires for the
+  household and the stranger alike, and a Flow that should only greet the household cannot be built
+  from it. The distinction survives in the PUSH (3111 carries the identity fields `personClaimFrom`
+  reads; a bare face detection carries none), so `CLIENT_TRIGGERS` in `lib/flow.ts` declares "A known
+  person was detected" and `fireTriggers` fires it alongside the event's own card when the push named
+  somebody. The trigger twin of `CLIENT_CONDITIONS`, and meant to stay as short: a card there must
+  ride a real event rather than invent an occasion to fire, and the generator writes it from the same
+  table the runtime dispatches on. The unrecognised half already had a card — `strangerDetected` is
+  3112 and is its own semantic event.
 
 Detection triggers that carry a picture expose it as an **image token**, which is what makes "send me
 a photo when someone is at the door" a two-card Flow.

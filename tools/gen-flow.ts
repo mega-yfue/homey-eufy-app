@@ -18,11 +18,13 @@ import { fileURLToPath } from 'node:url';
 import { TILES, type Tile } from '../lib/routing.js';
 import {
   ANY_DETECTION_FILTER,
+  PERSON_TOKEN,
   VALUE_ARG,
   anyDetectionIdFor,
   cardEventsForTile,
   clientActionsFor,
   clientConditionsFor,
+  clientTriggersFor,
   detectionCardFilter,
   isDetection,
   offeredActions,
@@ -132,7 +134,7 @@ interface FlowCards {
  */
 const EVENT_TOKENS: Readonly<Record<string, TriggerCard['tokens']>> = {
   personDetected: [
-    { name: 'person', type: 'string', title: { en: 'Person' }, example: { en: 'Alex' } },
+    { name: PERSON_TOKEN, type: 'string', title: { en: 'Person' }, example: { en: 'Alex' } },
   ],
 };
 
@@ -140,9 +142,10 @@ const EVENT_TOKENS: Readonly<Record<string, TriggerCard['tokens']>> = {
 const EVENT_HINTS: Readonly<Record<string, { en: string }>> = {
   personDetected: {
     en:
-      'The Person token is the name of the recognised face, when the camera reports one and the ' +
-      'account has it enrolled. It is empty for a person the camera did not recognise — use ' +
-      '"An unrecognised person was detected" for that case.',
+      'Fires for anybody the camera sees, recognised or not. The Person token is the name of the ' +
+      'recognised face, and is empty when the camera did not recognise one — use "A known person ' +
+      'was detected" to fire only for an enrolled face, and "An unrecognised person was detected" ' +
+      'for only the other kind.',
   },
 };
 
@@ -169,6 +172,28 @@ function cardsForTile(tile: Tile): TriggerCard[] {
         { name: 'type', type: 'string', title: { en: 'Detection' }, example: { en: 'personDetected' } },
       ],
       $filter: ANY_DETECTION_FILTER,
+    });
+  }
+
+  // And the cards this app fires itself, narrowing an event the SDK reports more coarsely than the
+  // wire draws it. Their copy lives in lib/flow.ts beside the other hand-written cards, not in the
+  // per-event tables above, because there is no event of their own to key it by.
+  for (const trigger of clientTriggersFor(tile)) {
+    cards.push({
+      id: trigger.id,
+      title: { en: trigger.title },
+      hint: { en: trigger.hint },
+      ...(trigger.tokens
+        ? {
+            tokens: trigger.tokens.map((t) => ({
+              name: t.name,
+              type: t.type,
+              title: { en: t.title },
+              ...(t.example ? { example: { en: t.example } } : {}),
+            })),
+          }
+        : {}),
+      ...(trigger.filter ? { $filter: trigger.filter } : {}),
     });
   }
   return cards;
