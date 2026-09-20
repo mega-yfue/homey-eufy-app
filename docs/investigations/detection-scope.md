@@ -136,6 +136,46 @@ Those are the SDK's names. `dogDetected` reaches this app as a **pet**: one capa
 And `decodeEvent` on push 3106 answers exactly one `petDetection` for a camera, for a doorbell, and
 for a device holding both capabilities.
 
+**No row names a person.** That is not the gate working; it is the follow-up below, and the table
+recorded it a release before anyone read it that way.
+
+## The person cards the narrowing then took away
+
+**Status: fixed here.** Once each detection card carried `$filter: capabilities=<its own detection
+capability>`, "A person was detected" and "An unrecognised person was detected" disappeared from the
+Flow picker on every camera and doorbell — and existing Flows built on them lost their device. The
+sensor rows and Insights for both had already gone, quietly, at the SDK bump before it.
+
+The filter was right and the marker was unreachable. `eufy_detect_person` is installed from
+`describe().details[].events`, and `person_detection` is in `details` on no device:
+
+- `describeBound` walks the **bound objects** — `if (!obj) continue` — and `buildActions` builds one
+  only for a module with `members` or `actions`: `if ((!m.actions && !m.members) …) continue`.
+- eufy-sdk #123 ("carry only what is read") dropped `person_detection`'s two properties, correctly:
+  no owned camera reports a detection-enable or detected-state param, and push events were already
+  the capability's whole read surface. With them went its `members`, and with those its binding.
+- So the capability is named in `describe().capabilities` and in no descriptor at all. Its
+  `personDetected` and `strangerDetected` reached `alarmIdsForEvents` by no route, and the two
+  capabilities were installed on nothing. `video`, `snapshot` and `storage` bind nothing either;
+  `person_detection` is the only one of the four that emits an event, so it is the only one this
+  cost anything.
+
+`capabilitiesFor` now falls back to the module's own `events[].emit` (`eventsOf`) for a capability
+the manifest names but no descriptor mentions. It reads no param and re-derives no device fact:
+`describe().capabilities` is the SDK saying this unit has the capability, and the module is the SDK
+saying what that capability emits. Scoped strictly to capabilities `details` does not mention, so
+where there IS a descriptor its per-device list — the `claim` narrowing above — still wins.
+
+`test/flow.test.ts` now asks the question the picker asks, per tile: build the maximal device the way
+`describe()` builds a real one, **leaving out the capabilities that bind nothing**, and assert every
+detection card's marker is a capability that device gets. That fails on the old code naming the card
+and the marker.
+
+The remaining honest gap is `strangerDetected`, whose only id is `HB3PairedDevicePushEvent
+.STRANGER_PERSON_DETECTION`: a standalone camera is offered a card it probably cannot fire. That is a
+`claim` for the SDK to make (`homeBaseAttached`, exactly as `dogDetected` does), not a gate to invent
+here — see *What shipped in the SDK*.
+
 ## What to check on hardware
 
 **Does an Indoor Cam report param 1298?** The gate turns on it, and nothing here can answer it. If it

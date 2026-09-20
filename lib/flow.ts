@@ -22,6 +22,7 @@ import {
   STANDARD,
   customIdFor,
   deviceDomainFor,
+  eventsOf,
   hasWriteRoute,
   isOfferedOnTile,
   isTileHidden,
@@ -133,20 +134,6 @@ export function titleFor(event: string): string {
 }
 
 // ── which events get a card ──
-
-/**
- * Every event a capability emits, from the module's own inbound mappings.
- *
- * A capability declares the events it decodes in `events[].emit`; those, and only those, get a per-tile
- * trigger card. The `emits` list some modules also carry (`smart_light`'s `smartLightState`) is a
- * different thing — a whole-state sync pushed on every change, not a "when …" a Flow reaches for — and
- * is deliberately NOT a card.
- */
-export function eventsOf(capability: string): string[] {
-  const module = (CAPABILITY_MODULES as Readonly<Record<string, { events?: readonly { emit?: string }[] }>>)[capability];
-  const emitted = (module?.events ?? []).map((e) => e.emit).filter((e): e is string => Boolean(e));
-  return [...new Set(emitted)];
-}
 
 /**
  * The events a tile declares a per-event trigger card for — the SDK events its capabilities emit.

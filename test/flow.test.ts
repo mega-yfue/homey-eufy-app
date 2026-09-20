@@ -7,12 +7,14 @@ import {
   ACTION_TITLES, ANY_DETECTION_FILTER, CLIENT_ACTIONS, CLIENT_CONDITIONS, DETECTION_EVENTS, EVENT_TITLES,
   actionIdFor, anyDetectionIdFor,
   cardEventsForTile, clientActionsFor, clientConditionsFor, conditionIdFor, detectionCardFilter,
-  EFFECT_ARG_NAME, SCENE_ARG_NAME, WAIT_ARG, eventsOf, hasAnyDetectionCard, hasTriggerCard,
+  EFFECT_ARG_NAME, SCENE_ARG_NAME, WAIT_ARG, hasAnyDetectionCard, hasTriggerCard,
   humanise, isDetection, offeredActions, titleFor, toggleCapabilitiesForTile,
   toggleActionId, toggleConditionId, triggerIdFor, valueCapabilitiesForTile, valueCardFor,
 } from '../lib/flow.js';
 import {
   DEVICE_DOMAINS,
+  capabilitiesFor,
+  eventsOf,
   LOOKUPS,
   PTZ_CAPABILITY,
   STANDARD,
@@ -1048,6 +1050,43 @@ test('every detection trigger card is narrowed to the devices that carry that de
       const card = (parsed.triggers ?? []).find((c) => c.id === triggerIdFor(tile, event));
       assert.ok(card, `${tile} declares no card for ${event}`);
       assert.equal(card.$filter, want, `${triggerIdFor(tile, event)} is not narrowed to its detection`);
+    }
+  }
+});
+
+test('a detection card is narrowed to a capability a device of its tile can actually carry', () => {
+  // The other half of the filter's contract, and the half that broke. A marker no device can be
+  // given is not a narrowing, it is a card declared in the manifest that reaches nobody — which is
+  // exactly what happened to "A person was detected" once `person_detection` stopped describing
+  // itself.
+  //
+  // The manifest here is the MAXIMAL device of each tile, assembled the way `describe()` assembles a
+  // real one: a descriptor per capability the tile can hold, minus the ones that bind nothing. A
+  // module with no members and no actions is bound to no object, and `describeBound` walks the bound
+  // objects — so those capabilities are named in `describe().capabilities` and appear in no
+  // descriptor at all. Leave them out here and this asks the question the Flow picker asks.
+  const binds = (capability: string) => {
+    const m = (CAPABILITY_MODULES as Record<string, { members?: unknown; actions?: unknown }>)[capability];
+    return Boolean(m?.members) || Boolean(m?.actions);
+  };
+  for (const tile of TILES) {
+    const caps = TILE_CAPABILITIES[tile];
+    const installed = new Set(
+      capabilitiesFor(
+        {
+          capabilities: caps,
+          details: caps
+            .filter(binds)
+            .map((capability) => ({ capability, reads: [], actions: [], events: eventsOf(capability) })),
+        } as never,
+        tile,
+      ).capabilities,
+    );
+    for (const event of cardEventsForTile(tile)) {
+      const filter = detectionCardFilter(event);
+      if (!filter) continue;
+      const marker = filter.replace('capabilities=', '');
+      assert.ok(installed.has(marker), `${triggerIdFor(tile, event)} is filtered on ${marker}, which no ${tile} gets`);
     }
   }
 });

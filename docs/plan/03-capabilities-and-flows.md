@@ -366,6 +366,15 @@ did not anticipate:
   either of the two ids the vendor puts behind one switch (see below). The tile table stays over-inclusive on purpose, because it says what a
   DRIVER may declare and the generator has no device in front of it. See
   [`investigations/detection-scope.md`](../investigations/detection-scope.md).
+- **A filter is only as good as the capability behind it.** A marker no device can be given turns the
+  narrowing into a card that reaches nobody, and `describe().details` has one blind spot that does
+  exactly that: it is built from the LIVE BOUND OBJECTS, so a capability module with no members and
+  no actions binds to nothing and appears in no descriptor — only in `describe().capabilities`.
+  `person_detection` is that module (a person is a push event; no owned camera reports a param for
+  it), and reading `details` alone therefore installed `eufy_detect_person` on nothing at all. So
+  `capabilitiesFor` reads the events of a capability the device HAS but that no descriptor mentions
+  straight off the module (`eventsOf`), and only then — where there IS a descriptor, its per-device
+  event list still wins, or the `claim` narrowing above would be undone by a static list.
 
 Two mechanisms make this cheap:
 
