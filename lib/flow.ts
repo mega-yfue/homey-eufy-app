@@ -22,6 +22,7 @@ import {
   STANDARD,
   customIdFor,
   deviceDomainFor,
+  eventsOf,
   hasWriteRoute,
   isOfferedOnTile,
   isTileHidden,
@@ -133,20 +134,6 @@ export function titleFor(event: string): string {
 }
 
 // ── which events get a card ──
-
-/**
- * Every event a capability emits, from the module's own inbound mappings.
- *
- * A capability declares the events it decodes in `events[].emit`; those, and only those, get a per-tile
- * trigger card. The `emits` list some modules also carry (`smart_light`'s `smartLightState`) is a
- * different thing — a whole-state sync pushed on every change, not a "when …" a Flow reaches for — and
- * is deliberately NOT a card.
- */
-export function eventsOf(capability: string): string[] {
-  const module = (CAPABILITY_MODULES as Readonly<Record<string, { events?: readonly { emit?: string }[] }>>)[capability];
-  const emitted = (module?.events ?? []).map((e) => e.emit).filter((e): e is string => Boolean(e));
-  return [...new Set(emitted)];
-}
 
 /**
  * The events a tile declares a per-event trigger card for — the SDK events its capabilities emit.
@@ -769,6 +756,85 @@ export const CLIENT_CONDITIONS: readonly ClientCondition[] = [
 /** The questions one tile offers as condition cards. */
 export function clientConditionsFor(tile: Tile): ClientCondition[] {
   return CLIENT_CONDITIONS.filter((c) => c.tiles.includes(tile));
+}
+
+// ── triggers this app narrows for itself ──
+
+/** The token carrying the recognised person's name. Named once: the card declares it, the device fills it. */
+export const PERSON_TOKEN = 'person';
+
+/**
+ * The narrowing `EufyDeviceBase.fireTriggers` applies to decide whether a client trigger fires.
+ *
+ * A discriminant rather than a predicate on the table, for the same reason {@link ClientQuestion} is
+ * one: the table is manifest copy that the GENERATOR reads with no device in front of it, and the
+ * decision needs the device's last push. The two halves meet on this name.
+ */
+export type ClientTriggerKind = 'knownPerson';
+
+/**
+ * A trigger card this app fires itself, riding an SDK event it narrows.
+ *
+ * The trigger half of {@link CLIENT_CONDITIONS}: every other trigger in the manifest is one SDK
+ * event's card ({@link cardEventsForTile}), and these are the exceptions — a card for a distinction
+ * the wire makes that the SDK's semantic event does not carry. Like that table, it is meant to stay
+ * short, and a card here must ride a real event rather than invent an occasion to fire.
+ */
+export interface ClientTrigger {
+  id: string;
+  /** The discriminant the runtime dispatches on. */
+  kind: ClientTriggerKind;
+  /** The SDK event that can fire it. The card never fires on anything else. */
+  event: string;
+  tiles: readonly Tile[];
+  title: string;
+  hint: string;
+  /** Tokens the card carries, same shape as any other trigger's. */
+  tokens?: readonly { name: string; type: string; title: string; example?: string }[];
+  /** The device-argument narrowing, as {@link detectionCardFilter} spells one. */
+  filter?: string;
+}
+
+export const CLIENT_TRIGGERS: readonly ClientTrigger[] = [
+  /**
+   * A person the account has ENROLLED, told apart from a person at all.
+   *
+   * eufy distinguishes three things and the SDK carries two of them. `STRANGER_PERSON_DETECTION`
+   * (3112) is somebody unrecognised and has its own semantic event, `strangerDetected`, so the card
+   * for "not one of us" already exists. The other two collapse: `IDENTITY_PERSON_DETECTION` (3111),
+   * which names an enrolled face, and a plain `FACE_DETECTION`, which says only that a person was
+   * seen, BOTH arrive as `personDetected` — so "A person was detected" fires for the household and
+   * the stranger alike, and a Flow that should only greet the household cannot be built from it.
+   *
+   * The distinction is in the push rather than the event: 3111 carries the identity fields
+   * `personClaimFrom` reads and a bare face detection carries none. That claim is what this card
+   * fires on — the camera said WHO, whether or not the roster can put a name to the id. An account
+   * whose faces live on the HomeBase gets `Person 12` in the token and still gets the trigger,
+   * because the camera recognising somebody is the fact the card is about (see lib/faces.ts).
+   *
+   * Not a filter on the existing card, and not a replacement for it: "A person was detected" stays
+   * the card for "somebody is there", which is what most Flows want and the only thing a camera that
+   * reports no identity can say.
+   */
+  ...(['camera', 'doorbell'] as const).map((tile) => ({
+    id: triggerIdFor(tile, 'knownPersonDetected'),
+    kind: 'knownPerson' as const,
+    event: 'personDetected',
+    tiles: [tile],
+    title: 'A known person was detected',
+    hint:
+      'Fires only when the camera recognised an enrolled face. A person it did not recognise fires ' +
+      '"An unrecognised person was detected" instead, and "A person was detected" fires for both. ' +
+      'The Person token is the name, or "Person" and the id where the account keeps its faces on ' +
+      'the HomeBase.',
+    tokens: [{ name: PERSON_TOKEN, type: 'string', title: 'Person', example: 'Alex' }],
+    filter: detectionCardFilter('personDetected'),
+  })),
+];
+
+/** The client triggers one tile offers, optionally only those riding one event. */
+export function clientTriggersFor(tile: Tile, event?: string): ClientTrigger[] {
+  return CLIENT_TRIGGERS.filter((t) => t.tiles.includes(tile) && (event === undefined || t.event === event));
 }
 
 // ── toggle capabilities (writable booleans) ──

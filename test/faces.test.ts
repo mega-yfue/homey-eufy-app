@@ -100,6 +100,65 @@ test('an unknown id does not become one request per detection', async () => {
   assert.equal(calls, 2, 'and it does try again later, in case the face was just enrolled');
 });
 
+test('two cameras seeing the same new face both get the name', async () => {
+  // The coalescing case, and it used to name one of them and call the other `Person 12`. The rate
+  // limit was checked BEFORE the in-flight load was joined, so the second caller returned the
+  // fallback while the roster it needed was already on the wire.
+  let calls = 0;
+  let release = (): void => {};
+  const roster = new FaceRoster({
+    fetch: async () => {
+      calls += 1;
+      await new Promise<void>((resolve) => {
+        release = resolve;
+      });
+      return [{ ai_user_id: 12, name: 'Alex' }];
+    },
+    now: () => 0,
+  });
+
+  const both = Promise.all([roster.nameFor({ ids: [12] }), roster.nameFor({ ids: [12] })]);
+  release();
+  assert.deepEqual(await both, ['Alex', 'Alex']);
+  assert.equal(calls, 1, 'and still only one request');
+});
+
+test('a push carrying an identity this app cannot read is reported once, with its keys', async () => {
+  // The blank token is indistinguishable from an honest "nobody was recognised", so the keys are
+  // the only way to learn which field a camera actually populates. Once per run: a camera that
+  // names nobody names nobody every time.
+  const logged: unknown[][] = [];
+  const roster = new FaceRoster({ fetch: async () => [], log: (...args) => logged.push(args) });
+  const seen = new Set<string>();
+  assert.equal(personClaimFrom({ event_type: 3111, who_was_it: 12 }, seen), undefined);
+  assert.deepEqual([...seen], ['event_type', 'who_was_it']);
+
+  roster.noteUnclaimedPush([...seen]);
+  roster.noteUnclaimedPush([...seen]);
+  assert.equal(logged.length, 1);
+  assert.match(String(logged[0]?.[1]), /who_was_it/);
+
+  // A push that made a claim reports nothing, and neither does one with no keys to report.
+  const quiet = new FaceRoster({ fetch: async () => [], log: (...args) => logged.push(args) });
+  quiet.noteUnclaimedPush(undefined);
+  quiet.noteUnclaimedPush([]);
+  assert.equal(logged.length, 1);
+});
+
+test('an identity inside a face array is read, whichever array and whichever field', () => {
+  // `ai_faces` and `familiar_faces` are the two array forms the SDK declares, and `familiar_faces`
+  // is `unknown[]` outright — so both are walked for an id under any of the spellings, and for a
+  // name under the same list the roster uses. A name found there is read, not invented.
+  assert.deepEqual(personClaimFrom({ familiar_faces: [{ person_id: 4 }] }), { ids: [4] });
+  assert.deepEqual(personClaimFrom({ familiar_faces: [{ ai_user_id: 5, nick_name: 'Robin' }] }), {
+    ids: [5],
+    name: 'Robin',
+  });
+  assert.deepEqual(personClaimFrom({ ai_faces: [{ face_id: 9, person_name: 'Sam' }] }), { ids: [9], name: 'Sam' });
+  // An entry that matches nothing contributes nothing, rather than a made-up id.
+  assert.equal(personClaimFrom({ familiar_faces: [{ shape: 'unknown' }] }), undefined);
+});
+
 test('a roster that will not load leaves the detection intact', async () => {
   const logged: unknown[] = [];
   const roster = new FaceRoster({

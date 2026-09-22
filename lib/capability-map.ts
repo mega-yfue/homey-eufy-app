@@ -335,6 +335,25 @@ export function drivableWithoutRead(capability: string): DrivableMember[] {
   return out;
 }
 
+/**
+ * Every event a capability emits, from the module's own inbound mappings.
+ *
+ * A capability declares the events it decodes in `events[].emit`; those, and only those, get a per-tile
+ * trigger card. The `emits` list some modules also carry (`smart_light`'s `smartLightState`) is a
+ * different thing — a whole-state sync pushed on every change, not a "when …" a Flow reaches for — and
+ * is deliberately NOT a card.
+ *
+ * The module's DECLARATION, not this device's evidence — `describe().details[].events` is the
+ * per-device answer and is what {@link capabilitiesFor} reads first. This is the fallback for the one
+ * case that answer cannot cover: a capability that binds no surface at all, and so is described by
+ * nothing. See the surface-less block in {@link capabilitiesFor}.
+ */
+export function eventsOf(capability: string): string[] {
+  const module = (CAPABILITY_MODULES as Readonly<Record<string, { events?: readonly { emit?: string }[] }>>)[capability];
+  const emitted = (module?.events ?? []).map((e) => e.emit).filter((e): e is string => Boolean(e));
+  return [...new Set(emitted)];
+}
+
 export function writeOnlyMembers(capability: string): WriteOnlyMember[] {
   const members = (CAPABILITY_MODULES as Readonly<Record<string, { members?: Record<string, RawMember> }>>)[capability]
     ?.members;
@@ -1444,13 +1463,17 @@ const PTZ_SOURCE = { capability: 'ptz', actions: ['left', 'right', 'up', 'down']
  * dropped, first-wins, because two SDK properties mapping to one Homey capability means the table
  * above is wrong, not that the device has two of that thing.
  *
- * @param manifest the result of `device.describe()`
+ * @param manifest the result of `device.describe()`. `details` is the substance; `capabilities` is
+ *   read only for the ones that describe no detail at all — a module that binds no surface, whose
+ *   detections would otherwise reach this app by no route. See the surface-less block below.
  * @param tile the pairing tile the device is paired under, for the properties whose meaning is
  *   confined to some of them ({@link TILE_SCOPED}). Omitted keeps every property, which is what a
  *   caller holding a bare manifest and no device wants.
  */
 export function capabilitiesFor(
-  manifest: Pick<DeviceManifest, 'details'> | { details?: readonly Detail[] },
+  manifest:
+    | Pick<DeviceManifest, 'details' | 'capabilities'>
+    | { details?: readonly Detail[]; capabilities?: readonly string[] },
   tile?: Tile,
 ): {
   capabilities: string[];
@@ -1575,6 +1598,30 @@ export function capabilitiesFor(
     // binding: there is no property to publish from, and `refresh()` must not touch what the latch
     // owns. See lib/detection.ts.
     for (const id of alarmIdsForEvents(detail.events ?? [])) {
+      if (bindings.has(id) || capabilities.includes(id)) continue;
+      capabilities.push(id);
+    }
+  }
+
+  // The detections of a capability the device HAS but that describes nothing.
+  //
+  // `describe().details` is built from the LIVE BOUND OBJECTS, so a module with no members and no
+  // actions is bound to nothing and contributes no descriptor — and its events therefore reach the
+  // loop above through no route at all. `person_detection` is that module: a person is a push event
+  // and no owned camera reports a detection-enable or detected-state param, so when the SDK stopped
+  // carrying the two guessed properties the whole capability fell out of `details`, taking
+  // `personDetected` and `strangerDetected` with it. That is what took `eufy_detect_person` off every
+  // camera and doorbell — and with it the sensor row, Insights, and (since each detection card is
+  // filtered on its own capability) the "A person was detected" Flow card.
+  //
+  // This reads no param and re-derives no device fact. `describe().capabilities` is the SDK saying
+  // this unit has the capability, and the module's `events[].emit` is the SDK saying what that
+  // capability emits. Restricted to capabilities `details` does not mention, so wherever there IS a
+  // descriptor its per-device event list still wins — the static list must never override evidence.
+  const described = new Set(details.map((d) => d.capability));
+  for (const capability of manifest.capabilities ?? []) {
+    if (described.has(capability)) continue;
+    for (const id of alarmIdsForEvents(eventsOf(capability))) {
       if (bindings.has(id) || capabilities.includes(id)) continue;
       capabilities.push(id);
     }

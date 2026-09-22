@@ -457,6 +457,44 @@ test('a device that emits detections gets a capability for each, with no binding
   assert.equal(bindings.size, 0);
 });
 
+test('a capability that binds no surface still installs the detections it emits', () => {
+  // `person_detection` has no members and no actions: a person is a push event, and no owned camera
+  // reports a detection-enable or detected-state param for the SDK to model. `describe().details` is
+  // built from the LIVE BOUND OBJECTS, so a module with nothing to bind lands in no descriptor at
+  // all — it is named in `describe().capabilities` and nowhere else. Read `details` alone and
+  // `personDetected` reaches this app by no route, which is what took `eufy_detect_person` off every
+  // camera and doorbell, and with it the sensor row, Insights, and the "A person was detected" Flow
+  // card (each detection card is filtered on its own capability — see detectionCardFilter).
+  const { capabilities, bindings } = capabilitiesFor({
+    capabilities: ['motion', 'person_detection'],
+    details: [{ capability: 'motion', reads: [], actions: [], events: ['motion'] }],
+  } as never);
+  assert.deepEqual(capabilities, ['alarm_motion', 'eufy_detect_person', 'eufy_detect_stranger']);
+  // Fed by events like every other detection, so no binding — see lib/detection.ts.
+  assert.equal(bindings.size, 0);
+});
+
+test('a described capability keeps the event list the SDK gave THIS device', () => {
+  // The fallback above is for a capability `details` does not mention, and only that. Where there is
+  // a descriptor its event list is the SDK's per-device evidence, and the module's static
+  // declaration must never widen it: `motion`'s module declares vehicle and dog alongside the rest,
+  // and a unit the SDK describes as classifying neither must not be handed them anyway. That gate is
+  // the whole reason an indoor cam stopped being offered a vehicle card.
+  const { capabilities } = capabilitiesFor({
+    capabilities: ['motion'],
+    details: [{ capability: 'motion', reads: [], actions: [], events: ['motion'] }],
+  } as never);
+  assert.ok(CAPABILITY_MODULES.motion.events?.some((e) => e.emit === 'vehicleDetected'));
+  assert.deepEqual(capabilities, ['alarm_motion']);
+});
+
+test('a manifest that names no capabilities is unchanged by the fallback', () => {
+  // Every test above passes `{ details }` and nothing else, and a caller holding a bare manifest may
+  // too. Absent, the fallback contributes nothing rather than throwing.
+  assert.deepEqual(capabilitiesFor({ details: [] }).capabilities, []);
+  assert.deepEqual(capabilitiesFor({ capabilities: [], details: [] } as never).capabilities, []);
+});
+
 test('a withheld capability keeps its definition, so a device carrying one can shed it', async () => {
   // The migration trap: Homey validates a device's WHOLE capability array on every add and every
   // remove, so an id the app no longer defines fails all of them — including the removeCapability
