@@ -392,3 +392,40 @@ test('the wait is the longer of the app\'s ladder and what the rejection asks fo
   assert.equal(reauthDelayMs(1, 1_800_000), 1_800_000, "the SDK's hold-off wins when it is longer");
   assert.equal(reauthDelayMs(4, 1_000), 300_000, 'and the ladder wins when it is');
 });
+
+/** A `SessionExpiredError` as it reaches the process: the SDK's own class, known only by its name. */
+function stray(retryAfterMs = 0, contended = false) {
+  return Object.assign(rejection(retryAfterMs, contended), { name: 'SessionExpiredError' });
+}
+
+test('a session rejection nobody awaited joins the re-authentication ladder instead of crashing', async () => {
+  // The failure this pins: the SDK's background device refresh rejects a promise nothing holds, so a
+  // dead token surfaced as an unhandled `SessionExpiredError` — a crash report per stale read, and a
+  // session the app never learned was gone.
+  const app = host();
+  const c = client([{ status: 'ok' }]);
+  const s = session(app, c);
+  await s.login(CREDS);
+
+  assert.equal(s.strayRejection(stray(600_000, true)), true);
+  assert.equal(s.strayRejection(stray()), true, 'the rest of the burst is absorbed too');
+
+  assert.equal(s.state, AuthState.Reauth);
+  assert.deepEqual(app.delays, [600_000], 'one re-authentication, at the rate the SDK asked for');
+});
+
+test('any other unhandled rejection is left to crash', async () => {
+  const s = session(host(), client([{ status: 'ok' }]));
+  await s.login(CREDS);
+  assert.equal(s.strayRejection(new Error('a real bug')), false);
+  assert.equal(s.strayRejection('not even an error'), false);
+  assert.equal(s.state, AuthState.Ok);
+});
+
+test('a stray rejection before sign-in is absorbed without starting a re-authentication', () => {
+  const app = host();
+  const s = session(app, client([{ status: 'ok' }]));
+  assert.equal(s.strayRejection(stray()), true);
+  assert.equal(s.state, AuthState.Fresh);
+  assert.deepEqual(app.delays, []);
+});

@@ -427,6 +427,27 @@ export class Session {
   }
 
   /**
+   * Take a session rejection nobody awaited, answering whether it was one.
+   *
+   * The SDK's read-through cache refreshes a device in the background — a read of a stale property
+   * fires it and does not wait — and that refresh does not route its failure through `sessionExpired`:
+   * it rejects a promise nothing holds. On a dead token that is a `SessionExpiredError` as an unhandled
+   * rejection, which Homey treats as a crash, and the reported stack is the SDK's own
+   * (`_Device.refresh [as refresher]`). So the app catches it at the process and hands it here, where it
+   * joins the same ladder the event feeds — a burst of these is still one re-authentication.
+   *
+   * Recognised by name rather than `instanceof`: the class is the SDK's, and this must hold however the
+   * SDK's copy is loaded. Anything else answers false, for the caller to treat as the crash it is.
+   */
+  strayRejection(reason: unknown): boolean {
+    if (!(reason instanceof Error) || reason.name !== 'SessionExpiredError') return false;
+    // Only a signed-in session has a token to lose. A rejection from a client already being replaced
+    // is that replacement's business, not a new expiry.
+    if (this.state === AuthState.Ok) this.expired(reason as SessionExpiredError);
+    return true;
+  }
+
+  /**
    * Count this rejection, answering how many have arrived in a row.
    *
    * A session that lasted {@link SESSION_STABLE_MS} was working, so the rejection that ends it is a first
