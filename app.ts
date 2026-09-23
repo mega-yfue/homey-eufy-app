@@ -102,6 +102,14 @@ export class EufyApp extends Homey.App {
   session!: Session;
   private refreshTimer?: ReturnType<typeof setInterval>;
 
+  /**
+   * The process-level catch for a session rejection the SDK leaves unawaited. See
+   * {@link Session.strayRejection}; anything else is rethrown, so it still crashes and still reports.
+   */
+  private readonly onUnhandledRejection = (reason: unknown): void => {
+    if (!this.session?.strayRejection(reason)) throw reason;
+  };
+
   /** Serves live video for cameras whose station will not. See lib/live-egress.ts. */
   liveEgress?: LiveEgress;
 
@@ -118,6 +126,7 @@ export class EufyApp extends Homey.App {
       app: this as unknown as SessionHost,
       sessionPath: path.join("/userdata", "eufy-session.json"),
     });
+    process.on("unhandledRejection", this.onUnhandledRejection);
 
     // Re-attach the event fan-out whenever a login produces a client, including after a re-auth.
     this.session.onChange((status) => {
@@ -681,6 +690,7 @@ export class EufyApp extends Homey.App {
   }
 
   override async onUninit(): Promise<void> {
+    process.off("unhandledRejection", this.onUnhandledRejection);
     // The egress owns a listening socket and however many P2P pulls are live; an app that goes away
     // without closing them leaves cameras streaming to nobody.
     this.liveEgress?.close();
