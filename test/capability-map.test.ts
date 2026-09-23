@@ -550,11 +550,24 @@ test('a latched detection capability settles, rather than looking missing on eve
   assert.equal(bindings.size, 0);
 
   // What the device carries once the adds have landed — this is what must compare equal.
-  assert.deepEqual(capabilityDiff(capabilities, capabilities), { add: [], remove: [] });
+  assert.deepEqual(capabilityDiff(capabilities, capabilities), { add: [] });
   // And what the old comparison did: bindings vs wanted, which never converges.
   assert.deepEqual(capabilityDiff(bindings.keys(), capabilities), {
     add: ['alarm_motion', 'eufy_detect_pet'],
-    remove: [],
+  });
+});
+
+test('a capability once installed stays, however little the device has reported yet', () => {
+  // The regression this pins: a robot vacuum restarting describes only the handful of data points its
+  // secure-MQTT wire has delivered so far, and a full diff against that stripped every other control
+  // off the tile — twenty-two of them on one Omni X10 Pro — only for them to trickle back over the
+  // following minutes. Missing from a pass is "not arrived yet", never "gone".
+  const installed = ['vacuumcleaner_state', 'measure_battery', 'eufy_vacuum_clean_childlock', 'eufy_vacuum_clean_petmode'];
+  assert.deepEqual(capabilityDiff(installed, ['measure_battery']), { add: [] });
+  assert.deepEqual(capabilityDiff(installed, []), { add: [] });
+  // What does arrive is still added, once.
+  assert.deepEqual(capabilityDiff(installed, ['measure_battery', 'eufy_vacuum_clean_aisee', 'eufy_vacuum_clean_aisee']), {
+    add: ['eufy_vacuum_clean_aisee'],
   });
 });
 

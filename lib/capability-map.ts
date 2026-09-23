@@ -1730,19 +1730,19 @@ export function capabilitiesFor(
 }
 
 /**
- * The diff between what Homey has installed and what the device actually reports.
+ * What Homey should ADD to bring a device up to what it reports. Never what it should take away.
+ *
+ * Absence is not evidence. The manifest is built from what the device has reported SO FAR, and on a
+ * cold start that is a fraction of the picture — a robot vacuum's data points arrive over secure MQTT
+ * in pieces, so the first pass describes a handful of them. Reconciling that as a full diff stripped
+ * a robot of twenty-two capabilities on every restart and made the owner watch them come back one at
+ * a time. So a capability, once installed, stays: the SDK only ever widens a device, and an id this
+ * app retires is taken off explicitly (`RETIRED_PREFERENCES` in lib/preferences.ts), never by a diff.
  *
  * Extracted so it can be tested without a Homey to run against — the reconciliation policy is the
- * part worth getting right, and `addCapability`/`removeCapability` are just how it is applied.
+ * part worth getting right, and `addCapability` is just how it is applied.
  */
-export function capabilityDiff(
-  current: Iterable<string>,
-  wanted: Iterable<string>,
-): { add: string[]; remove: string[] } {
+export function capabilityDiff(current: Iterable<string>, wanted: Iterable<string>): { add: string[] } {
   const have = new Set(current);
-  const want = new Set(wanted);
-  return {
-    add: [...want].filter((id) => !have.has(id)),
-    remove: [...have].filter((id) => !want.has(id)),
-  };
+  return { add: [...new Set(wanted)].filter((id) => !have.has(id)) };
 }

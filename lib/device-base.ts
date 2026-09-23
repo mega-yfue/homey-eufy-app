@@ -429,9 +429,10 @@ export class EufyDeviceBase extends Homey.Device {
   /**
    * Install the difference between what Homey has and what this unit exposes.
    *
-   * Only the difference is applied: `addCapability`/`removeCapability` are expensive and a no-op init
-   * is the common case. Capabilities only ever widen in the SDK, so a removal here means the mapping
-   * table changed between app versions, not that the device lost a feature — worth a log line.
+   * Only ADDS are applied, and only the missing ones: `addCapability` is expensive and a no-op init is
+   * the common case. Nothing is ever removed here. The manifest is what the device has reported so far,
+   * and on a cold start that is a fraction of it — so a capability the manifest does not mention yet
+   * is one still to arrive, not one the device lost. See {@link capabilityDiff}.
    *
    * Never called directly — {@link reconcileCapabilities} owns when this runs and how often.
    */
@@ -443,15 +444,12 @@ export class EufyDeviceBase extends Homey.Device {
     //
     // `describe()` reads the capability objects the SDK has BOUND, and a device can be between
     // bindings: the client was just rebuilt by a re-login, or `rebindReads` is replacing the action
-    // map after a report widened the evidence. Taken at face value, an empty `details` reconciles to
-    // an empty capability set and this strips the tile bare — every reading, every control and the
-    // live-video preference with them — and the next pass has to put them all back. That is a device
-    // that empties itself for no reason the user can see, and `syncCapabilities` runs this on every
-    // refresh, so it is not a one-off.
+    // map after a report widened the evidence. The capabilities themselves are safe — nothing is ever
+    // removed by a reconcile (see `capabilityDiff`) — but taken at face value an empty `details` would
+    // replace the bindings with nothing, leaving every installed control with no reading behind it.
+    // So the bindings are left alone, and the tile says it is waiting on the device.
     //
-    // A device that genuinely has nothing is unaffected: it has nothing to keep. The bindings are left
-    // alone too — they describe what is installed, and half-updating them against a set this refused
-    // to apply would be worse than either.
+    // A device that genuinely has nothing is unaffected: it has nothing to keep.
     if (!manifest.details.length && this.getCapabilities().length) {
       this.log('the SDK described no capabilities on this pass; keeping the ones already installed');
       await this.warnUndescribed(true);
@@ -465,15 +463,7 @@ export class EufyDeviceBase extends Homey.Device {
 
     if (skipped.length) this.log('unrenderable properties skipped:', skipped.join(', '));
 
-    const { add, remove } = capabilityDiff(this.getCapabilities(), capabilities);
-
-    // REMOVE FIRST. Homey validates the device's whole capability array on every add and every
-    // remove, so one id this app no longer defines fails all of them — shedding what is going before
-    // asking for what is arriving means a device carrying something stale can still move.
-    for (const id of remove) {
-      this.log('removing capability', id, '(no longer offered)');
-      await this.removeCapability(id).catch((err: unknown) => this.error(`removeCapability ${id}`, err));
-    }
+    const { add } = capabilityDiff(this.getCapabilities(), capabilities);
     for (const id of add) {
       this.log('adding capability', id);
       await this.addCapability(id).catch((err: unknown) => this.error(`addCapability ${id}`, err));
@@ -483,7 +473,7 @@ export class EufyDeviceBase extends Homey.Device {
     // derived from evidence that arrives over time, so "which controls does this unit have, and when
     // did it get them" is the first question behind every report of a missing row — and answering it
     // from a log beats asking someone to describe a tile.
-    if (add.length || remove.length) this.log('capabilities now:', this.getCapabilities().join(', '));
+    if (add.length) this.log('capabilities now:', this.getCapabilities().join(', '));
 
     this.registerWriteListeners();
     this.registerColorListener();
@@ -1134,7 +1124,7 @@ export class EufyDeviceBase extends Homey.Device {
    *
    * Called on every refresh, so it must be cheap in the common case: `describe()` reads property
    * descriptors off the bound object and the comparison is a set difference, with
-   * `addCapability`/`removeCapability` — the expensive part — reached only on a real change.
+   * `addCapability` — the expensive part — reached only on a real change.
    */
   private async syncCapabilities(): Promise<void> {
     if (!this.dev) return;
@@ -1151,16 +1141,16 @@ export class EufyDeviceBase extends Homey.Device {
     // every refresh, forever: this logged "capability set changed", called reconcile, and reconcile —
     // which diffs against `getCapabilities()` and was right — found nothing to do. Hence a steady
     // stream of the message with no add ever following it.
-    const { add, remove } = capabilityDiff(this.getCapabilities(), capabilities);
+    const { add } = capabilityDiff(this.getCapabilities(), capabilities);
     // A capability installed from its setter alone is provisional: the id is already present, so the
     // diff above is empty on the pass where its READ finally arrives, and the binding would keep its
     // setter-only shape forever — a control that works but never shows what the device is doing. The
     // evidence for these reads turns up over time (that is the whole reason they are gated), so the
     // ordinary refresh IS the probe; this is what lets its answer land.
     const upgraded = [...this.bindings].filter(([id, b]) => b.driveOnly && bindings.get(id)?.driveOnly !== true);
-    if (!add.length && !remove.length && !upgraded.length) return;
+    if (!add.length && !upgraded.length) return;
     if (upgraded.length) this.log('now readable, not just drivable:', upgraded.map(([id]) => id).join(', '));
-    else this.log('capability set changed:', { add, remove });
+    else this.log('capabilities arrived:', add.join(', '));
     await this.reconcileCapabilities();
   }
 
