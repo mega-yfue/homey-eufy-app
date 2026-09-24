@@ -27,7 +27,6 @@
     "no_effect": "Ingen"
   },
   "status": {
-    "preparing": "Denne enhed sættes op…",
-    "undescribed": "Venter på den første melding fra denne enhed; betjeningen er endnu ikke forbundet."
+    "preparing": "Denne enhed sættes op…"
   }
 }

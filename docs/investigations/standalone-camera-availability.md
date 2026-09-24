@@ -101,6 +101,26 @@ one cloud poll cycle. That is honest rather than ideal: with no history and a cl
 old, the app genuinely does not know. Persisting it per device would close the window, and is worth
 doing only if the restart flap is what people actually notice.
 
+## The indoor cam: a proof the app had and never asked for
+
+A mains indoor cam reported "unavailable" while it streamed. It lands in the gap the section above
+names. Its cloud params are settings, with no battery or signal reading to move them. It also
+reports over the realtime wire only when something happens. So after a restart, or across a quiet
+couple of days, the only stamp the app had was a stale one.
+
+The proof was already there. The SDK warms a wired standalone camera's P2P session at login and
+keeps it open, because a standalone camera is its own station (`stationSn === sn`). A connected
+session is proof in the present tense that the device finished a handshake. `lib/station-liveness.ts`
+already read that proof, but `updateAvailability()` asked for it only for codec `station`, so a
+HomeBase got it and a standalone camera never did. `answersForItself()` now asks for it for every
+device that is its own station. A camera behind a HomeBase still does not get it, because a session
+to its HomeBase proves the HomeBase and says nothing about the camera.
+
+What still does NOT count, on purpose. A successful HTTP call proves the eufy cloud answered, not
+the device. A command that got an acknowledgement is not counted either: a HomeBase can acknowledge
+for a camera it relays to. The absence of a session is never read as evidence of anything, since
+sessions open on demand.
+
 ## The SDK half
 
 The better fix is one line further up: `lastSeenMs` means "when was this device last seen", and a

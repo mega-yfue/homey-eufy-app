@@ -46,6 +46,24 @@ export interface StationProof {
 }
 
 /**
+ * Whether `sn` is its own station, and so has a session of its own that can vouch for it.
+ *
+ * A HomeBase is, and so is every standalone camera — an indoor cam, a wired floodlight — because the
+ * SDK keys a device with no parent under its own serial. Those standalone units are exactly the ones
+ * whose cloud params sit still: a mains indoor cam has no battery or signal reading moving on its own,
+ * so through `lastSeenMs` alone it goes as silent as an untouched HomeBase and was marked unavailable
+ * while it streamed. Its wired session is warmed at login and kept persistent, the same proof a
+ * HomeBase already had. A device behind a HomeBase answers `false`: an open session to its station
+ * proves the station, not the camera.
+ *
+ * @param codec the SDK codec — a station answers for itself even when its state cannot be read
+ * @param stationSn the station the SDK keys this device's session under, when known
+ */
+export function answersForItself(sn: string, codec: string, stationSn: string | undefined): boolean {
+  return codec === 'station' || stationSn === sn;
+}
+
+/**
  * Whether this key names a session that belongs to `sn`.
  *
  * A station's own session is filed under its serial. A station serving more than one camera at once
