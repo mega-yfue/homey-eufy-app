@@ -421,7 +421,7 @@ for (const [id, title] of Object.entries(DETECTION_CAPABILITIES)) {
 for (const [id, def] of generated) generated.set(id, { ...def, icon: capabilityIconFor(id) });
 
 /*
- * The narrowed pickers of a per-unit domain — one definition per subset of its options.
+ * The narrowed pickers of a per-unit domain — one definition per prefix of its options.
  *
  * A picker renders the `values` of its definition and nothing installed at runtime, so a robot that
  * offers four suction levels needs a definition that names four. Each is the base verbatim — title,

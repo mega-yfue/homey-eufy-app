@@ -692,14 +692,18 @@ const suctionDetail = {
   ],
 };
 
-test('a robot is installed the suction picker naming exactly the levels its catalog offers', () => {
+test('a robot is installed the suction picker covering the levels its catalog offers', () => {
   // Per-device `setCapabilityOptions({ values })` did not narrow the tile's picker, so the narrowing is
-  // a different DEFINITION: the X10 Omni's four levels are their own capability id.
+  // a different DEFINITION: the X10 Omni's Quiet..Max are their own capability id.
   assert.equal(domainVariantId('eufy_suction_suction', LEVELS, [0, 1, 2, 3]), 'eufy_suction_suction_0_1_2_3');
-  // Domain order, whatever order the catalog lists them in.
-  assert.equal(domainVariantId('eufy_suction_suction', LEVELS, [3, 1, 0]), 'eufy_suction_suction_0_1_3');
-  // The whole scale is the base, which is what every robot carried before this.
+  // Whatever order the catalog lists them in.
+  assert.equal(domainVariantId('eufy_suction_suction', LEVELS, [2, 0, 1]), 'eufy_suction_suction_0_1_2');
+  // A set with a gap gets the shortest prefix that holds all of it: every level it offers is on the
+  // picker, and the gap is refused at the write.
+  assert.equal(domainVariantId('eufy_suction_suction', LEVELS, [0, 1, 3]), 'eufy_suction_suction_0_1_2_3');
+  // The whole scale, or anything reaching MaxPro, is the base — what every robot carried before this.
   assert.equal(domainVariantId('eufy_suction_suction', LEVELS, [0, 1, 2, 3, 4, 5]), 'eufy_suction_suction');
+  assert.equal(domainVariantId('eufy_suction_suction', LEVELS, [0, 5]), 'eufy_suction_suction');
   // Levels outside the scale are not options, and a set naming only those narrows nothing.
   assert.equal(domainVariantId('eufy_suction_suction', LEVELS, [0, 1, 97]), 'eufy_suction_suction_0_1');
   assert.equal(domainVariantId('eufy_suction_suction', LEVELS, [97]), 'eufy_suction_suction');
@@ -717,15 +721,16 @@ test('a robot that names no levels keeps the picker it already has', () => {
 });
 
 test('every option set a robot can name has a definition to install', () => {
-  // Total by construction: all proper non-empty subsets, so no catalog falls back to the full scale.
+  // One per prefix, five for six levels — and total: any set a catalog names lands on one of them.
   const variants = domainVariants(LEVELS);
-  assert.equal(variants.length, 2 ** LEVELS.length - 2);
+  assert.deepEqual(variants, [['0'], ['0', '1'], ['0', '1', '2'], ['0', '1', '2', '3'], ['0', '1', '2', '3', '4']]);
   const ids = new Set(variants.map((v) => variantIdFor('eufy_suction_suction', v)));
-  assert.equal(ids.size, variants.length, 'two option sets share an id');
   for (let mask = 1; mask < 2 ** LEVELS.length; mask++) {
-    const offered = LEVELS.filter((_, i) => mask & (1 << i)).map(Number);
-    const id = domainVariantId('eufy_suction_suction', LEVELS, offered);
+    const offered = LEVELS.filter((_, i) => mask & (1 << i));
+    const id = domainVariantId('eufy_suction_suction', LEVELS, offered.map(Number));
     assert.ok(id === 'eufy_suction_suction' || ids.has(id), `no definition for ${id}`);
+    const def = id === 'eufy_suction_suction' ? LEVELS : (variants.find((v) => variantIdFor('eufy_suction_suction', v) === id) ?? []);
+    for (const level of offered) assert.ok(def.includes(level), `${id} leaves off offered level ${level}`);
   }
   // And the generator wrote each of them.
   for (const id of ids) {

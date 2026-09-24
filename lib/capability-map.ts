@@ -1263,8 +1263,8 @@ export function deviceDomainFor(capability: string, property: string): string | 
  * `setCapabilityOptions({ values })` was tried and the tile went on listing all six suction levels on a
  * robot whose own menu has four — the Flow card beside it, filled from the same `supportedLevels`,
  * offered the right four. So the narrowing is done the way Homey does render: the generator writes one
- * definition per subset of the domain ({@link domainVariants}), and a robot installs the one naming
- * exactly what it offers — `eufy_suction_suction_0_1_2_3` for an X10 Omni's Quiet..Max.
+ * definition per prefix of the domain ({@link domainVariants}), and a robot installs the one naming
+ * what it offers — `eufy_suction_suction_0_1_2_3` for an X10 Omni's Quiet..Max.
  *
  * The whole domain answers the base id, which is the definition every robot carried before this and
  * the one a robot whose catalog names the full scale keeps.
@@ -1286,8 +1286,8 @@ export function domainVariantId(
 ): string {
   const ids = acceptedIds(supported);
   if (!ids) return installed.find((id) => variantBaseOf(id) === baseId) ?? baseId;
-  const offered = domain.filter((id) => ids.has(id));
-  return offered.length && offered.length < domain.length ? variantIdFor(baseId, offered) : baseId;
+  const top = domain.reduce((last, id, i) => (ids.has(id) ? i : last), -1);
+  return top >= 0 && top < domain.length - 1 ? variantIdFor(baseId, domain.slice(0, top + 1)) : baseId;
 }
 
 /** The id of the definition whose picker offers exactly `ids` — see {@link domainVariantId}. */
@@ -1296,19 +1296,18 @@ export function variantIdFor(baseId: string, ids: readonly string[]): string {
 }
 
 /**
- * Every narrowed option set a definition is generated for: each proper, non-empty subset of the
- * domain, in the domain's own order.
+ * Every narrowed option set a definition is generated for: each PREFIX of the domain — Quiet..Standard,
+ * Quiet..Turbo, and so on — five for suction's six levels.
  *
- * ALL of them rather than the ranges catalogs have been seen to carry, so {@link domainVariantId} is
- * total — whatever set a model's catalog names, a definition for it exists. Sixty-two for suction's six
- * levels, each a few hundred bytes of app.json.
+ * Prefixes because the scale is ordered by power and the ranges eufy's catalogs carry start at Quiet:
+ * the SDK's T2351 fixture is `[0, 1, 2, 3]`, and `eufy-clean` (behind the `com.eufylife.home` app)
+ * drives every DP-158 robot with exactly Quiet, Standard, Turbo, Max, collapsing an X10's
+ * `MAX_PLUS` onto Max. {@link domainVariantId} is still total over any set: a catalog naming a gap
+ * gets the shortest prefix that covers it, so every level it offers is on the picker, and a level in
+ * the gap is refused by the write like any other level the robot does not offer.
  */
 export function domainVariants(domain: readonly string[]): string[][] {
-  const out: string[][] = [];
-  for (let mask = 1; mask < (1 << domain.length) - 1; mask++) {
-    out.push(domain.filter((_, i) => mask & (1 << i)));
-  }
-  return out;
+  return domain.slice(1).map((_, i) => domain.slice(0, i + 1));
 }
 
 /**

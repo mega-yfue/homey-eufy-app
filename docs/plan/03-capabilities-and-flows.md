@@ -445,9 +445,13 @@ range is offered the whole scale, exactly as the dropdown did.
 with `setCapabilityOptions({ values })` was tried first and did not reach the tile: an X10 Omni's
 picker went on listing all six levels while the set card beside it, filled from the same
 `supportedLevels`, offered the right four. A picker renders its DEFINITION's `values`, so the
-generator writes one definition per subset of the scale (`domainVariants`, 62 for six levels, each the
-base verbatim with fewer options), and the reconcile installs the one naming exactly what the robot
-offers — `eufy_suction_suction_0_1_2_3` — replacing the base or an earlier variant
+generator writes one definition per PREFIX of the scale (`domainVariants`: Quiet..Standard up to
+Quiet..BoostIQ, five for six levels, each the base verbatim with fewer options), and the reconcile
+installs the shortest one covering what the robot offers — `eufy_suction_suction_0_1_2_3` — replacing
+the base or an earlier variant. Prefixes because catalog ranges start at Quiet: the SDK's T2351
+fixture is `[0, 1, 2, 3]`, and `eufy-clean` (behind `com.eufylife.home`) drives every DP-158 robot
+with exactly Quiet, Standard, Turbo, Max. A set with a gap still gets a picker holding every level it
+offers; the gap is refused at the write
 (`domainVariantId`, `supersededVariants` in `lib/capability-map.ts`). The Flow cards are still keyed
 by the base id and find the variant through `variantBaseOf`. A robot that names no set keeps the one
 it carries, so a start whose catalog fetch failed does not put six levels back.
