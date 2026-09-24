@@ -3,6 +3,14 @@
 **Where the work lands:** this repo for the picker, [`eufy-sdk`](https://github.com/mega-yfue/eufy-sdk)
 for the model gate underneath it. Both are written up below.
 
+> **2026-09-24 — evidence against the load-bearing link, from the suction picker.** The same mechanism
+> — `setCapabilityOptions(id, { values })` on a manifest-declared enum — was used to narrow a robot's
+> suction picker, and on hardware the tile kept listing all six levels of the manifest domain while
+> the Flow card beside it offered the robot's four. That is check 1 below failing on a sibling
+> capability. Suction now installs a separate generated definition per level set instead
+> (`domainVariantId` in `lib/capability-map.ts`). The effect picker is untouched and still needs its
+> own T8L02 run, but expect it to render the manifest's seed only.
+
 **Status: built, and resting on one platform fact that has not been seen on hardware.** The
 light-effect picker ships; the load-bearing question is whether Homey's frontend honours an enum capability domain
 installed at runtime with `setCapabilityOptions`, rather than only the one in `app.json`. The

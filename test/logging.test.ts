@@ -165,30 +165,19 @@ test('a narrowed write goes through the binding, and is re-checked on the way', 
   const setValue = base.slice(base.indexOf('async setValue(card: ValueCard'));
   const head = setValue.slice(0, 2400);
   assert.ok(head.includes('binding?.setValues'), 'setValue does not take the narrowed route');
-  assert.ok(head.includes('this.writeBound(card.capabilityId, binding,'), 'the narrowed route does not write');
+  assert.ok(head.includes('this.writeBound(id, binding,'), 'the narrowed route does not write');
   // Re-checked here rather than trusted from the card: a Flow stores the id a user picked when they built
   // it, and a device that installs a narrower setter than the card was generated against would otherwise
   // send a value the SDK refuses — on a fire-and-forget wire, worse than a refusal someone can read.
   assert.ok(
-    head.indexOf('binding.setValues.map(String).includes(String(raw))') < head.indexOf('this.writeBound(card.capabilityId'),
+    head.indexOf('binding.setValues.map(String).includes(String(raw))') < head.indexOf('this.writeBound(id, binding'),
     'the domain is not checked before the write',
   );
 });
 
-test("a per-device domain is installed before the value it has to hold", () => {
-  // Homey REJECTS an enum value outside the installed domain, and the only symptom is a picker that
-  // never fills in. So `publish` narrows the domain first and sets the value after — the same order
-  // the light-effect gallery is installed in, and the reason the narrowing keeps whatever the device
-  // is reporting right now.
+test('a level the device does not offer is refused whichever control sent it', () => {
   const base = readFileSync('lib/device-base.ts', 'utf8');
-  const publish = base.slice(base.indexOf('async publish(id: string, binding: Binding'));
-  const body = publish.slice(0, publish.indexOf('private async fireValueTrigger('));
-  assert.ok(
-    body.indexOf('this.syncDeviceDomain(id, binding,') < body.indexOf('await this.setCapabilityValue(id, value'),
-    'the narrowed domain is installed after the value it has to hold',
-  );
-
-  // And every write goes through one place, so a level the device does not offer is refused whichever
+  // Every write goes through one place, so a level the device does not offer is refused whichever
   // control sent it — the tile's picker as much as a Flow card.
   const write = base.slice(base.indexOf('private async writeBound('));
   const head = write.slice(0, 700);
