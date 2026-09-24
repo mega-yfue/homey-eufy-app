@@ -31,7 +31,7 @@ import {
   type Binding,
   type DeviceDomains,
 } from './capability-map.js';
-import { everAlive, reachability, silenceReason } from './availability.js';
+import { everAlive, reachability, shouldMarkSeen, silenceReason } from './availability.js';
 import { answersForItself, stationProof, type CoveredDevice, type SessionLike, type StationProof } from './station-liveness.js';
 import {
   AlarmLatch,
@@ -1551,6 +1551,7 @@ export class EufyDeviceBase extends Homey.Device {
     this.aliveMs = everAlive(this.aliveMs, now, lastSeenMs, proof?.ms);
     const { reachable, silentMs } = reachability(this.dev.codec, this.aliveMs, now);
     if (reachable) {
+      await this.markSeen(now);
       if (!this.getAvailable()) {
         // Logged only on the transition, so a device that is simply fine says nothing. Worth saying at
         // all because "why is my HomeBase unavailable" is unanswerable from the outside otherwise.
@@ -1565,6 +1566,24 @@ export class EufyDeviceBase extends Homey.Device {
       await this.setUnavailable(reason).catch((err: unknown) => this.error(err));
     }
   }
+
+  /**
+   * Pass a fresh proof of life on to Homey's own `lastSeenAt`, so its app does not show "This device
+   * hasn't been seen for a while" on a device this app knows is up. See {@link SEEN_INTERVAL_MS}.
+   *
+   * `setLastSeenAt` exists from Homey v12.6.1 and is not in the SDK types this repo builds against, so it
+   * is looked up rather than called: on an older Homey there is no banner to prevent either.
+   */
+  private async markSeen(now: number): Promise<void> {
+    if (!shouldMarkSeen(this.aliveMs, this.markedSeenMs, now)) return;
+    const setLastSeenAt = (this as unknown as { setLastSeenAt?: () => Promise<void> }).setLastSeenAt;
+    if (typeof setLastSeenAt !== 'function') return;
+    this.markedSeenMs = now;
+    await setLastSeenAt.call(this).catch((err: unknown) => this.error('setLastSeenAt', err));
+  }
+
+  /** When Homey was last told this device was seen, in this process. */
+  private markedSeenMs?: number;
 
   /**
    * Gather the liveness proof for THIS station that its own cloud params cannot supply.
