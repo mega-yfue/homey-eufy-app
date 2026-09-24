@@ -29,7 +29,7 @@ import {
   type Binding,
 } from './capability-map.js';
 import { everAlive, reachability, silenceReason } from './availability.js';
-import { stationProof, type CoveredDevice, type SessionLike, type StationProof } from './station-liveness.js';
+import { answersForItself, stationProof, type CoveredDevice, type SessionLike, type StationProof } from './station-liveness.js';
 import {
   AlarmLatch,
   DEFAULT_CLEAR_SECONDS,
@@ -1566,10 +1566,10 @@ export class EufyDeviceBase extends Homey.Device {
    * The SDK deliberately reports no `online` boolean, because the right threshold differs per device.
    * lib/availability.js owns that opinion; this only applies it.
    *
-   * A station gets a second look before the threshold decides. Its `lastSeenMs` is the newest stamp
-   * across params that are settings, so a HomeBase nobody has reconfigured this week reads as silent
-   * however healthy it is; {@link stationEvidence} answers with the proof that does not depend on those
-   * params. See lib/station-liveness.ts.
+   * A station — and a standalone camera, which is its own station — gets a second look before the
+   * threshold decides. Its `lastSeenMs` is the newest stamp across params that barely move, so a HomeBase
+   * nobody has reconfigured this week, or a mains indoor cam, reads as silent however healthy it is;
+   * {@link stationEvidence} answers with the proof that does not depend on those params. See lib/station-liveness.ts.
    *
    * What the threshold is applied to is {@link aliveMs} rather than the stamp of the moment, because
    * the SDK's stamp is not monotone and a device with a static cloud record flaps across the threshold
@@ -1583,15 +1583,16 @@ export class EufyDeviceBase extends Homey.Device {
     const eufy = this.eufyApp.client;
     if (!eufy || !this.dev) return;
 
-    let lastSeenMs: number | undefined;
+    let state: ReturnType<EufyMega['deviceState']> | undefined;
     try {
-      lastSeenMs = eufy.deviceState(this.sn)?.lastSeenMs;
+      state = eufy.deviceState(this.sn);
     } catch {
       return; // no state yet — say nothing rather than guess
     }
 
     const now = Date.now();
-    const proof = this.dev.codec === 'station' ? this.stationEvidence() : undefined;
+    const proof = answersForItself(this.sn, this.dev.codec, state?.stationSn) ? this.stationEvidence() : undefined;
+    const lastSeenMs = state?.lastSeenMs;
     this.aliveMs = everAlive(this.aliveMs, now, lastSeenMs, proof?.ms);
     const { reachable, silentMs } = reachability(this.dev.codec, this.aliveMs, now);
     if (reachable) {

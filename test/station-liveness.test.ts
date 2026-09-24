@@ -1,6 +1,6 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { stationProof } from '../lib/station-liveness.js';
+import { answersForItself, stationProof } from '../lib/station-liveness.js';
 import { lastAlive, reachability } from '../lib/availability.js';
 
 const HOUR = 3_600_000;
@@ -111,4 +111,20 @@ test('a HomeBase that really is down still goes unavailable', () => {
   const covered = [{ sn: 'CAM1', stationSn: HB, lastSeenMs: NOW - 30 * HOUR }];
   const proof = stationProof(HB, sessions({ [HB]: false }), covered, NOW);
   assert.equal(reachability('station', lastAlive(NOW - 30 * HOUR, proof?.ms), NOW).reachable, false);
+});
+
+test('a standalone camera is its own station, so its own session can vouch for it', () => {
+  const CAM = 'T8400P0000000000';
+  assert.equal(answersForItself(CAM, 'camera', CAM), true);
+  const proof = stationProof(CAM, sessions({ [CAM]: true }), [], NOW);
+  assert.deepEqual(proof, { source: 'p2p', ms: NOW });
+});
+
+test('a camera behind a HomeBase is not vouched for by the HomeBase session', () => {
+  assert.equal(answersForItself('CAM1', 'camera', HB), false);
+  assert.equal(answersForItself('CAM1', 'camera', undefined), false);
+});
+
+test('a station answers for itself even when its state carries no station key', () => {
+  assert.equal(answersForItself(HB, 'station', undefined), true);
 });
