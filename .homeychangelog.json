@@ -222,5 +222,8 @@
     "pl": "Nowa karta Flow: „Wykryto znaną osobę”, dla twarzy, którą rozpoznaje twoja kamera, a znacznik Osoba podaje teraz imię pewniej, gdy kilka kamer widzi tę samą twarz. Karty osoby i nieznanej osoby wróciły do kamer i dzwonków. Roboty sprzątające nie tracą już na jakiś czas swoich elementów sterowania po ponownym uruchomieniu Homey, a aplikacja nie ulega już awarii, gdy logowanie do eufy wygaśnie w tle. Dzwonki do drzwi dostają kartę Flow do włączania i wyłączania gongu.",
     "ru": "Новая карточка Flow: «Обнаружен знакомый человек» — для лица, которое узнаёт ваша камера, а тег «Человек» теперь надёжнее подставляет имя, когда одно и то же лицо видят несколько камер. Карточки человека и незнакомого человека вернулись на камеры и дверные звонки. Роботы-пылесосы больше не теряют на время свои элементы управления после перезапуска Homey, а приложение больше не падает, когда вход в eufy истекает в фоне. У дверных звонков появилась карточка Flow для включения и выключения сигнала.",
     "ko": "새 Flow 카드: “아는 사람이 감지됨”은 카메라가 알아보는 얼굴에 대한 카드이며, 여러 카메라가 같은 얼굴을 볼 때 사람 태그가 이름을 더 안정적으로 채웁니다. 사람 카드와 모르는 사람 카드가 카메라와 초인종에 돌아왔습니다. 로봇청소기는 Homey 재시작 후 한동안 컨트롤을 잃지 않으며, eufy 로그인이 백그라운드에서 만료되어도 앱이 더 이상 중단되지 않습니다. 초인종에 차임벨을 켜고 끄는 Flow 카드가 생겼습니다."
+  },
+  "0.13.1": {
+    "en": "The suction picker on a robot vacuum's tile now shows only the levels your robot actually has, just like its Flow card. Plug-in indoor cameras no longer turn unavailable while you watch them, and the “waiting for this device to report in” warning that appeared for no reason is gone."
   }
 }
