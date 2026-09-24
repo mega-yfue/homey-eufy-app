@@ -329,5 +329,5 @@ test('a paired device is born with the capabilities this unit actually has', () 
   // From the SAME function the reconcile reads, not a second list that could disagree with it — the
   // first reconcile after pairing then finds nothing to change.
   const base = readFileSync('lib/device-base.ts', 'utf8');
-  assert.ok(base.includes('capabilitiesFor(manifest, this.tile)'), 'the reconcile derives its set elsewhere');
+  assert.ok(base.includes('capabilitiesFor(manifest, this.tile, this.deviceDomains())'), 'the reconcile derives its set elsewhere');
 });

@@ -7,6 +7,11 @@ import {
   capabilityDiff,
   customIdFor,
   domainKey,
+  domainVariantId,
+  domainVariants,
+  supersededVariants,
+  variantBaseOf,
+  variantIdFor,
   effectLabels,
   hasWriteRoute,
   installedDomain,
@@ -660,6 +665,99 @@ test('a labelled number binds as an enum, with the coercion Homey needs on both 
   // Homey enum option ids are strings (they are JSON keys); the SDK stores the number.
   assert.equal(r.read?.(2), '2');
   assert.equal(r.write?.('2'), 2);
+});
+
+// ── a picker narrowed to what THIS robot offers, by installing a narrower definition ──
+
+const LEVELS = ['0', '1', '2', '3', '4', '5'];
+
+/** A robot's suction read, as `describe().details` reports it. */
+const suctionDetail = {
+  details: [
+    {
+      capability: 'suction',
+      accessor: 'suction',
+      reads: [
+        {
+          accessor: 'level',
+          property: 'suction',
+          type: 'number',
+          writable: true,
+          values: [0, 1, 2, 3, 4, 5],
+          labels: { 0: 'Quiet', 1: 'Standard', 2: 'Turbo', 3: 'Max', 4: 'BoostIQ', 5: 'MaxPro' },
+        },
+      ],
+      actions: [],
+    },
+  ],
+};
+
+test('a robot is installed the suction picker naming exactly the levels its catalog offers', () => {
+  // Per-device `setCapabilityOptions({ values })` did not narrow the tile's picker, so the narrowing is
+  // a different DEFINITION: the X10 Omni's four levels are their own capability id.
+  assert.equal(domainVariantId('eufy_suction_suction', LEVELS, [0, 1, 2, 3]), 'eufy_suction_suction_0_1_2_3');
+  // Domain order, whatever order the catalog lists them in.
+  assert.equal(domainVariantId('eufy_suction_suction', LEVELS, [3, 1, 0]), 'eufy_suction_suction_0_1_3');
+  // The whole scale is the base, which is what every robot carried before this.
+  assert.equal(domainVariantId('eufy_suction_suction', LEVELS, [0, 1, 2, 3, 4, 5]), 'eufy_suction_suction');
+  // Levels outside the scale are not options, and a set naming only those narrows nothing.
+  assert.equal(domainVariantId('eufy_suction_suction', LEVELS, [0, 1, 97]), 'eufy_suction_suction_0_1');
+  assert.equal(domainVariantId('eufy_suction_suction', LEVELS, [97]), 'eufy_suction_suction');
+});
+
+test('a robot that names no levels keeps the picker it already has', () => {
+  // The catalog is fetched; a start where the fetch failed must not put six levels back on a picker
+  // that was correctly narrowed on the last one.
+  assert.equal(
+    domainVariantId('eufy_suction_suction', LEVELS, undefined, ['onoff', 'eufy_suction_suction_0_1_2_3']),
+    'eufy_suction_suction_0_1_2_3',
+  );
+  assert.equal(domainVariantId('eufy_suction_suction', LEVELS, [], ['eufy_suction_suction_0_1']), 'eufy_suction_suction_0_1');
+  assert.equal(domainVariantId('eufy_suction_suction', LEVELS, undefined, ['onoff']), 'eufy_suction_suction');
+});
+
+test('every option set a robot can name has a definition to install', () => {
+  // Total by construction: all proper non-empty subsets, so no catalog falls back to the full scale.
+  const variants = domainVariants(LEVELS);
+  assert.equal(variants.length, 2 ** LEVELS.length - 2);
+  const ids = new Set(variants.map((v) => variantIdFor('eufy_suction_suction', v)));
+  assert.equal(ids.size, variants.length, 'two option sets share an id');
+  for (let mask = 1; mask < 2 ** LEVELS.length; mask++) {
+    const offered = LEVELS.filter((_, i) => mask & (1 << i)).map(Number);
+    const id = domainVariantId('eufy_suction_suction', LEVELS, offered);
+    assert.ok(id === 'eufy_suction_suction' || ids.has(id), `no definition for ${id}`);
+  }
+  // And the generator wrote each of them.
+  for (const id of ids) {
+    const def = JSON.parse(readFileSync(`.homeycompose/capabilities/${id}.json`, 'utf8')) as { values: { id: string }[] };
+    assert.equal(id, variantIdFor('eufy_suction_suction', def.values.map((v) => v.id)));
+  }
+});
+
+test('the reconcile installs the variant, and replaces the one it supersedes', () => {
+  const domains = (supported: unknown, installed: string[] = []) => ({ supported: () => supported, installed });
+  const narrowed = capabilitiesFor(suctionDetail, 'vacuum', domains([0, 1, 2, 3]));
+  assert.ok(narrowed.capabilities.includes('eufy_suction_suction_0_1_2_3'));
+  assert.ok(!narrowed.capabilities.includes('eufy_suction_suction'));
+  assert.equal(narrowed.bindings.get('eufy_suction_suction_0_1_2_3')?.property, 'suction');
+  // No device in hand — the pair list — is the base.
+  assert.ok(capabilitiesFor(suctionDetail, 'vacuum').capabilities.includes('eufy_suction_suction'));
+
+  // A robot that came up on the base before its catalog arrived sheds it once the variant is chosen —
+  // and only then: a pass that does not mention suction at all removes nothing.
+  assert.deepEqual(
+    supersededVariants(['onoff', 'eufy_suction_suction'], narrowed.capabilities),
+    ['eufy_suction_suction'],
+  );
+  assert.deepEqual(supersededVariants(['eufy_suction_suction_0_1_2_3'], narrowed.capabilities), []);
+  assert.deepEqual(supersededVariants(['eufy_suction_suction'], ['onoff']), []);
+  assert.deepEqual(supersededVariants(['eufy_suction_boostiq'], narrowed.capabilities), []);
+});
+
+test('a Flow card keyed by the base finds the variant its robot carries', () => {
+  assert.equal(variantBaseOf('eufy_suction_suction_0_1_2_3'), 'eufy_suction_suction');
+  assert.equal(variantBaseOf('eufy_suction_suction'), 'eufy_suction_suction');
+  assert.equal(variantBaseOf('eufy_suction_boostiq'), undefined);
 });
 
 // ── one light-effect picker, over the runtime catalog ──

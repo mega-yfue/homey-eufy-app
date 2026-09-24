@@ -1,0 +1,92 @@
+{
+  "type": "enum",
+  "title": {
+    "en": "Suction",
+    "nl": "Zuigkracht",
+    "de": "Saugkraft",
+    "fr": "Aspiration",
+    "da": "Sugekraft",
+    "es": "Succión",
+    "it": "Aspirazione",
+    "no": "Sugekraft",
+    "sv": "Sugkraft",
+    "pl": "Siła ssania",
+    "ru": "Сила всасывания",
+    "ko": "흡입력"
+  },
+  "getable": true,
+  "setable": true,
+  "uiComponent": "picker",
+  "insights": false,
+  "values": [
+    {
+      "id": "0",
+      "title": {
+        "en": "Quiet",
+        "nl": "Stil",
+        "de": "Leise",
+        "fr": "Silencieux",
+        "da": "Stille",
+        "es": "Silencioso",
+        "it": "Silenzioso",
+        "no": "Stille",
+        "sv": "Tyst",
+        "pl": "Cichy",
+        "ru": "Тихая",
+        "ko": "조용히"
+      }
+    },
+    {
+      "id": "1",
+      "title": {
+        "en": "Standard",
+        "nl": "Standaard",
+        "de": "Standard",
+        "fr": "Standard",
+        "da": "Standard",
+        "es": "Estándar",
+        "it": "Standard",
+        "no": "Standard",
+        "sv": "Standard",
+        "pl": "Standardowy",
+        "ru": "Стандартный",
+        "ko": "표준"
+      }
+    },
+    {
+      "id": "2",
+      "title": {
+        "en": "Turbo",
+        "nl": "Turbo",
+        "de": "Turbo",
+        "fr": "Turbo",
+        "da": "Turbo",
+        "es": "Turbo",
+        "it": "Turbo",
+        "no": "Turbo",
+        "sv": "Turbo",
+        "pl": "Turbo",
+        "ru": "Турбо",
+        "ko": "터보"
+      }
+    },
+    {
+      "id": "4",
+      "title": {
+        "en": "BoostIQ",
+        "nl": "BoostIQ",
+        "de": "BoostIQ",
+        "fr": "BoostIQ",
+        "da": "BoostIQ",
+        "es": "BoostIQ",
+        "it": "BoostIQ",
+        "no": "BoostIQ",
+        "sv": "BoostIQ",
+        "pl": "BoostIQ",
+        "ru": "BoostIQ",
+        "ko": "BoostIQ"
+      }
+    }
+  ],
+  "icon": "/assets/capabilities/wind.svg"
+}

@@ -21,6 +21,7 @@ import { CAPABILITY_MODULES } from '@mega-yfue/eufy-sdk';
 import type { Capability, DeviceManifest, PropertySpec } from '@mega-yfue/eufy-sdk';
 import { DETECTION_ALARM_IDS, alarmIdsForEvents } from './detection.js';
 import type { Tile } from './routing.js';
+import { acceptedIds } from './value-domain.js';
 
 /**
  * What this app needs of a `ReadDescriptor` from `describe().details[].reads[]`.
@@ -1115,6 +1116,14 @@ export function shapeOf(read: Pick<Read, 'type' | 'writable' | 'labels'>): Shape
   return null; // unrenderable — omitted, with a log line at the call site
 }
 
+/** What {@link capabilitiesFor} needs of a device to pick a {@link DEVICE_DOMAINS} read's variant. */
+export interface DeviceDomains {
+  /** The bound-capability field naming what the unit accepts — `suction().supportedLevels`. */
+  supported(capability: string, field: string): unknown;
+  /** The capability ids the device already carries. */
+  installed: readonly string[];
+}
+
 /** The generated capability id for a property with no standard equivalent. */
 export function customIdFor(capability: string, property: string): string {
   return `${CUSTOM_PREFIX}${capability}_${property}`.toLowerCase().replace(/[^a-z0-9_]/g, '_');
@@ -1233,9 +1242,10 @@ export interface CatalogRead {
  * offers the whole scale, exactly as the dropdown did.
  *
  * Keyed `<capability>.<property>`, and the value is the field on the BOUND capability that names the
- * accepted values — read live, because it is per unit and the manifest cannot carry it. Narrowing the
- * capability's own picker is deliberately NOT done from here: its domain is what the device may
- * REPORT, and a robot can report a level it cannot be set to.
+ * accepted values — read live, because it is per unit and the manifest cannot carry it.
+ *
+ * The tile's picker is narrowed too, by giving the device a different CAPABILITY rather than different
+ * options: see {@link domainVariantId}.
  */
 export const DEVICE_DOMAINS: Readonly<Record<string, string>> = {
   'suction.suction': 'supportedLevels',
@@ -1244,6 +1254,97 @@ export const DEVICE_DOMAINS: Readonly<Record<string, string>> = {
 /** The bound field naming what THIS device accepts for a read, where one exists. See {@link DEVICE_DOMAINS}. */
 export function deviceDomainFor(capability: string, property: string): string | undefined {
   return DEVICE_DOMAINS[`${capability}.${property}`];
+}
+
+/**
+ * The capability id a {@link DEVICE_DOMAINS} read is installed under, for the options this unit offers.
+ *
+ * A picker's options are the `values` of its capability DEFINITION. Narrowing them per device with
+ * `setCapabilityOptions({ values })` was tried and the tile went on listing all six suction levels on a
+ * robot whose own menu has four — the Flow card beside it, filled from the same `supportedLevels`,
+ * offered the right four. So the narrowing is done the way Homey does render: the generator writes one
+ * definition per subset of the domain ({@link domainVariants}), and a robot installs the one naming
+ * exactly what it offers — `eufy_suction_suction_0_1_2_3` for an X10 Omni's Quiet..Max.
+ *
+ * The whole domain answers the base id, which is the definition every robot carried before this and
+ * the one a robot whose catalog names the full scale keeps.
+ *
+ * The picker is then what the robot can be SET to, and a level it reports outside that set is one
+ * Homey rejects: `publish` logs it once and the tile keeps the last level. No robot has been seen to
+ * do so — BoostIQ-on-carpet is the separate `boostIq` toggle in the SDK — and that log line is the
+ * evidence to look for if one does.
+ *
+ * A device that names NO set has no opinion, and keeps whichever of these it already carries: the
+ * catalog behind the set is fetched, and a start where the fetch failed must not swap a correctly
+ * narrowed picker back to six levels until the next one succeeds. A device carrying none gets the base.
+ */
+export function domainVariantId(
+  baseId: string,
+  domain: readonly string[],
+  supported: unknown,
+  installed: readonly string[] = [],
+): string {
+  const ids = acceptedIds(supported);
+  if (!ids) return installed.find((id) => variantBaseOf(id) === baseId) ?? baseId;
+  const offered = domain.filter((id) => ids.has(id));
+  return offered.length && offered.length < domain.length ? variantIdFor(baseId, offered) : baseId;
+}
+
+/** The id of the definition whose picker offers exactly `ids` — see {@link domainVariantId}. */
+export function variantIdFor(baseId: string, ids: readonly string[]): string {
+  return `${baseId}_${ids.join('_')}`.toLowerCase().replace(/[^a-z0-9_]/g, '_');
+}
+
+/**
+ * Every narrowed option set a definition is generated for: each proper, non-empty subset of the
+ * domain, in the domain's own order.
+ *
+ * ALL of them rather than the ranges catalogs have been seen to carry, so {@link domainVariantId} is
+ * total — whatever set a model's catalog names, a definition for it exists. Sixty-two for suction's six
+ * levels, each a few hundred bytes of app.json.
+ */
+export function domainVariants(domain: readonly string[]): string[][] {
+  const out: string[][] = [];
+  for (let mask = 1; mask < (1 << domain.length) - 1; mask++) {
+    out.push(domain.filter((_, i) => mask & (1 << i)));
+  }
+  return out;
+}
+
+/**
+ * The base id a capability stands in for, when it is a {@link DEVICE_DOMAINS} read — the base itself
+ * or one of its narrowed variants — and `undefined` for every other id.
+ *
+ * The Flow cards are generated once per tile from the SDK's tables, so they carry the BASE id; a robot
+ * carries a variant. This is how a card finds the capability its device actually has.
+ */
+export function variantBaseOf(id: string): string | undefined {
+  for (const key of Object.keys(DEVICE_DOMAINS)) {
+    const [capability, property] = key.split('.') as [string, string];
+    const base = customIdFor(capability, property);
+    if (id === base || id.startsWith(`${base}_`)) return base;
+  }
+  return undefined;
+}
+
+/**
+ * The installed ids a pass has replaced with another variant of the same base, to take off the device.
+ *
+ * The one exception to a reconcile that only adds, and a narrow one: a robot that came up on the base
+ * before its catalog arrived would otherwise end with two suction pickers once its variant was added.
+ * Only an id whose base the pass installed a DIFFERENT variant for is named — one the pass did not
+ * mention at all is "not described yet", exactly as for every other capability.
+ */
+export function supersededVariants(installed: readonly string[], wanted: readonly string[]): string[] {
+  const chosen = new Map<string, string>();
+  for (const id of wanted) {
+    const base = variantBaseOf(id);
+    if (base) chosen.set(base, id);
+  }
+  return installed.filter((id) => {
+    const base = variantBaseOf(id);
+    return base !== undefined && chosen.has(base) && chosen.get(base) !== id;
+  });
 }
 
 /** The Homey shape a looked-up read takes, shared by the generator and the binding. */
@@ -1469,12 +1570,16 @@ const PTZ_SOURCE = { capability: 'ptz', actions: ['left', 'right', 'up', 'down']
  * @param tile the pairing tile the device is paired under, for the properties whose meaning is
  *   confined to some of them ({@link TILE_SCOPED}). Omitted keeps every property, which is what a
  *   caller holding a bare manifest and no device wants.
+ * @param domains what the unit says it accepts for a {@link DEVICE_DOMAINS} read, and the ids it
+ *   already carries — which decide the variant it is installed under ({@link domainVariantId}).
+ *   Omitted installs the base id, which is what a caller with no device in hand wants.
  */
 export function capabilitiesFor(
   manifest:
     | Pick<DeviceManifest, 'details' | 'capabilities'>
     | { details?: readonly Detail[]; capabilities?: readonly string[] },
   tile?: Tile,
+  domains?: DeviceDomains,
 ): {
   capabilities: string[];
   bindings: Map<string, Binding>;
@@ -1499,6 +1604,16 @@ export function capabilitiesFor(
       if (!resolved) {
         skipped.push(`${detail.capability}.${read.property}`);
         continue;
+      }
+      const field = deviceDomainFor(detail.capability, read.property);
+      if (field && domains && !resolved.standard) {
+        const domain = Object.keys(read.labels ?? {});
+        resolved.id = domainVariantId(
+          resolved.id,
+          domain,
+          domains.supported(detail.capability, field),
+          domains.installed,
+        );
       }
       if (!bindings.has(resolved.id)) {
         // A GENERATED capability whose setter accepts less than its read reports goes read-only, and the

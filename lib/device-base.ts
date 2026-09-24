@@ -26,7 +26,10 @@ import {
   installedDomain,
   readValue,
   resolveAction,
+  supersededVariants,
+  variantBaseOf,
   type Binding,
+  type DeviceDomains,
 } from './capability-map.js';
 import { everAlive, reachability, silenceReason } from './availability.js';
 import { stationProof, type CoveredDevice, type SessionLike, type StationProof } from './station-liveness.js';
@@ -59,7 +62,7 @@ import { writeUnprefixed, type Logger } from './log.js';
 import { runGuarded } from './op-guard.js';
 import { sceneChoices, type SceneChoice } from './scenes.js';
 import { SingleFlight } from './single-flight.js';
-import { accepts, chosenValue, narrowedOptions, valueChoices, type ValueChoice } from './value-domain.js';
+import { accepts, chosenValue, valueChoices, type ValueChoice } from './value-domain.js';
 import { withTimeout, type TimeoutClock } from './with-timeout.js';
 import { DETECTION_CLEAR_SETTING, RETIRED_PREFERENCES } from './preferences.js';
 import type { Tile } from './routing.js';
@@ -456,7 +459,7 @@ export class EufyDeviceBase extends Homey.Device {
       return;
     }
 
-    const { capabilities, bindings, skipped } = capabilitiesFor(manifest, this.tile);
+    const { capabilities, bindings, skipped } = capabilitiesFor(manifest, this.tile, this.deviceDomains());
     this.bindings = bindings;
     await this.warnUndescribed(false);
     this.markUnreflected(manifest);
@@ -469,11 +472,19 @@ export class EufyDeviceBase extends Homey.Device {
       await this.addCapability(id).catch((err: unknown) => this.error(`addCapability ${id}`, err));
     }
 
+    // A picker whose option set changed moves to another variant's id, so the one it replaces goes —
+    // after the add, so the tile is never without one. See `supersededVariants`.
+    const superseded = supersededVariants(this.getCapabilities(), capabilities);
+    for (const id of superseded) {
+      this.log('replacing capability', id, '(this device offers a different set of values)');
+      await this.removeCapability(id).catch((err: unknown) => this.error(`removeCapability ${id}`, err));
+    }
+
     // What the device ended up with, once per pass that changed something. The capability set is
     // derived from evidence that arrives over time, so "which controls does this unit have, and when
     // did it get them" is the first question behind every report of a missing row — and answering it
     // from a log beats asking someone to describe a tile.
-    if (add.length) this.log('capabilities now:', this.getCapabilities().join(', '));
+    if (add.length || superseded.length) this.log('capabilities now:', this.getCapabilities().join(', '));
 
     this.registerWriteListeners();
     this.registerColorListener();
@@ -778,69 +789,36 @@ export class EufyDeviceBase extends Homey.Device {
    * for a capability the manifest does not name the option in.
    */
   private optionLabel(capabilityId: string, option: { id: string; label: string }): string {
-    const title = this.manifestOptions(capabilityId).find((v) => v.id === option.id)?.title;
+    const values = (this.homey.manifest?.capabilities?.[capabilityId]?.values ?? []) as readonly {
+      id?: string;
+      title?: Record<string, string>;
+    }[];
+    const title = values.find((v) => v.id === option.id)?.title;
     return title?.[this.homey.i18n.getLanguage()] ?? title?.en ?? option.label;
   }
 
   /**
-   * A capability's option domain as the MANIFEST declares it — every option, in every language.
-   *
-   * The generated capability definition is the one place the app's own translations of a vendor scale
-   * live, and Homey hands the whole manifest back at runtime. Both narrowings read it: the card's
-   * autocomplete takes one label out ({@link optionLabel}), and the tile's picker takes the whole
-   * translated entry, because a per-device domain replaces the declared one and has to carry the same
-   * words ({@link syncDeviceDomain}).
+   * What {@link capabilitiesFor} needs to install a per-unit domain under the right variant: the
+   * accepted set off the bound capability, and what the device already carries. See
+   * `domainVariantId` in lib/capability-map.
    */
-  private manifestOptions(capabilityId: string): readonly { id?: string; title?: Record<string, string> }[] {
-    return (this.homey.manifest?.capabilities?.[capabilityId]?.values ?? []) as readonly {
-      id?: string;
-      title?: Record<string, string>;
-    }[];
+  private deviceDomains(): DeviceDomains {
+    return {
+      supported: (capability, field) => this.boundField(capability, field),
+      installed: this.getCapabilities(),
+    };
   }
 
   /**
-   * Every value this device has published for a capability with a per-unit domain.
+   * The id this device carries a Flow card's capability under.
    *
-   * Bounded by that capability's own scale — six ids for suction — and the reason a narrowed picker can
-   * always hold what the device reports. See {@link syncDeviceDomain}.
+   * The cards know a per-unit domain by its BASE id, and a robot carries the variant naming its own
+   * levels (`domainVariantId` in lib/capability-map) — so the card asks for one id and the device holds
+   * another. Every other capability answers itself.
    */
-  private everReported?: Set<string>;
-
-  /**
-   * Narrow a capability's PICKER to what this device can be set to, keeping what it can report.
-   *
-   * The tile's counterpart to the Flow card's autocomplete, and the same fact behind both: an X10
-   * Omni's data-point catalog names four suction levels while the scale names six, so its picker
-   * carried two rows that move the control and not the robot. `values` is a documented enum capability
-   * option and `setCapabilityOptions` is what sets a device's own — the same mechanism a light's effect
-   * gallery uses ({@link syncCatalogOptions}), narrowing instead of widening.
-   *
-   * The value being published is kept whatever the catalog says, and stays kept for as long as the app
-   * runs. Homey REJECTS an enum value outside the installed domain, and the scale is what a robot may
-   * report however few levels its menu offers — a robot boosting on carpet reports BoostIQ. Dropping
-   * that row would leave the reading unpublishable and the tile stuck on a stale level; remembering it
-   * also stops the domain flapping as the robot enters and leaves the state.
-   *
-   * Installed BEFORE the value, for the same reason the effect gallery is: the only symptom of an
-   * option domain that arrives second is a picker that never fills in.
-   */
-  private async syncDeviceDomain(id: string, binding: Binding, reported: string): Promise<void> {
-    const field = deviceDomainFor(binding.capability, binding.property);
-    if (!field) return;
-    (this.everReported ??= new Set()).add(reported);
-    const values = narrowedOptions(
-      this.manifestOptions(id),
-      this.boundField(binding.capability, field),
-      this.everReported,
-    );
-    if (!values) return;
-    if (installedDomain(this.capabilityOptions(id)) === domainKey(values)) return;
-    try {
-      this.log(`${id}: this device offers ${values.length} of ${this.manifestOptions(id).length} values`);
-      await this.setCapabilityOptions(id, { values });
-    } catch (err) {
-      this.error(`could not narrow ${id} to what this device offers`, err);
-    }
+  private carried(capabilityId: string): string {
+    if (this.hasCapability(capabilityId)) return capabilityId;
+    return this.getCapabilities().find((id) => variantBaseOf(id) === capabilityId) ?? capabilityId;
   }
 
   /**
@@ -1000,9 +978,6 @@ export class EufyDeviceBase extends Homey.Device {
     // Asynchronous, which is why it is not a `read` transform: those are pure functions of the value.
     const value = binding.lookup ? await this.lookedUp(binding, raw) : binding.read ? binding.read(raw as never) : raw;
     if (value === undefined) return;
-    // The picker's own domain, where this device names a narrower one than the capability declares —
-    // before the value, because Homey rejects one outside the installed domain.
-    await this.syncDeviceDomain(id, binding, String(value));
 
     const previous = this.getCapabilityValue(id);
     if (previous === value) return;
@@ -1038,7 +1013,7 @@ export class EufyDeviceBase extends Homey.Device {
    * — reaching `.trigger()` throws "Invalid Flow Card ID", and these move on every refresh.
    */
   private async fireValueTrigger(capabilityId: string, value: unknown): Promise<void> {
-    const card = valueCardFor(this.tile, capabilityId);
+    const card = valueCardFor(this.tile, variantBaseOf(capabilityId) ?? capabilityId);
     if (!card?.triggerId) return;
     try {
       await this.homey.flow.getDeviceTriggerCard(card.triggerId).trigger(this, {}, { [VALUE_ARG]: String(value) });
@@ -1133,7 +1108,7 @@ export class EufyDeviceBase extends Homey.Device {
     // missing and reports it again on the next refresh, for as long as the run takes.
     if (this.reconciler.busy) return;
     const manifest = this.dev.describe();
-    const { capabilities, bindings } = capabilitiesFor(manifest, this.tile);
+    const { capabilities, bindings } = capabilitiesFor(manifest, this.tile, this.deviceDomains());
     // Against what the DEVICE has, not against `bindings`. Bindings used to be a fair proxy for the
     // installed set — every capability had one — and then detection alarms arrived, which have a
     // capability and deliberately NO binding, because they are fed by events rather than published
@@ -1148,7 +1123,8 @@ export class EufyDeviceBase extends Homey.Device {
     // evidence for these reads turns up over time (that is the whole reason they are gated), so the
     // ordinary refresh IS the probe; this is what lets its answer land.
     const upgraded = [...this.bindings].filter(([id, b]) => b.driveOnly && bindings.get(id)?.driveOnly !== true);
-    if (!add.length && !upgraded.length) return;
+    const superseded = supersededVariants(this.getCapabilities(), capabilities);
+    if (!add.length && !upgraded.length && !superseded.length) return;
     if (upgraded.length) this.log('now readable, not just drivable:', upgraded.map(([id]) => id).join(', '));
     else this.log('capabilities arrived:', add.join(', '));
     await this.reconcileCapabilities();
@@ -1262,7 +1238,8 @@ export class EufyDeviceBase extends Homey.Device {
    * for the whole tile, and only some of its devices report the property behind it.
    */
   async setValue(card: ValueCard, chosen: unknown): Promise<void> {
-    if (!this.hasCapability(card.capabilityId)) throw new Error(this.homey.__('error.action_unavailable'));
+    const id = this.carried(card.capabilityId);
+    if (!this.hasCapability(id)) throw new Error(this.homey.__('error.action_unavailable'));
 
     // An autocomplete argument arrives as the whole chosen row; a dropdown, and a Flow built before the
     // card's argument became an autocomplete, as the id itself. See `chosenValue`.
@@ -1276,22 +1253,22 @@ export class EufyDeviceBase extends Homey.Device {
     // when they built it, and a device that installs a narrower setter than the card was generated
     // against would otherwise send a value the SDK refuses — which on a fire-and-forget wire is worse
     // than a refusal the user can read.
-    const binding = this.bindings.get(card.capabilityId);
+    const binding = this.bindings.get(id);
     if (binding?.setValues) {
       if (!binding.setValues.map(String).includes(String(raw))) {
-        this.log(`write ${card.capabilityId} = ${String(raw)}: this device does not accept that value`);
+        this.log(`write ${id} = ${String(raw)}: this device does not accept that value`);
         throw new Error(this.homey.__('error.action_unavailable'));
       }
-      return this.writeBound(card.capabilityId, binding, String(raw));
+      return this.writeBound(id, binding, String(raw));
     }
 
     if (card.type === 'number') {
       const value = Number(raw);
       if (!Number.isFinite(value)) throw new Error(this.homey.__('error.action_unavailable'));
-      await this.triggerCapabilityListener(card.capabilityId, value);
+      await this.triggerCapabilityListener(id, value);
       return;
     }
-    await this.triggerCapabilityListener(card.capabilityId, String(raw));
+    await this.triggerCapabilityListener(id, String(raw));
   }
 
   /**
@@ -1302,8 +1279,9 @@ export class EufyDeviceBase extends Homey.Device {
    * is not `"2"` would be a card that silently never matches.
    */
   valueIs(capabilityId: string, expected: unknown): boolean {
-    if (!this.hasCapability(capabilityId)) throw new Error(this.homey.__('error.action_unavailable'));
-    return String(this.getCapabilityValue(capabilityId) ?? '') === String(expected ?? '');
+    const id = this.carried(capabilityId);
+    if (!this.hasCapability(id)) throw new Error(this.homey.__('error.action_unavailable'));
+    return String(this.getCapabilityValue(id) ?? '') === String(expected ?? '');
   }
 
   /**

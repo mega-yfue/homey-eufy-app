@@ -1,0 +1,75 @@
+{
+  "type": "enum",
+  "title": {
+    "en": "Suction",
+    "nl": "Zuigkracht",
+    "de": "Saugkraft",
+    "fr": "Aspiration",
+    "da": "Sugekraft",
+    "es": "Succión",
+    "it": "Aspirazione",
+    "no": "Sugekraft",
+    "sv": "Sugkraft",
+    "pl": "Siła ssania",
+    "ru": "Сила всасывания",
+    "ko": "흡입력"
+  },
+  "getable": true,
+  "setable": true,
+  "uiComponent": "picker",
+  "insights": false,
+  "values": [
+    {
+      "id": "0",
+      "title": {
+        "en": "Quiet",
+        "nl": "Stil",
+        "de": "Leise",
+        "fr": "Silencieux",
+        "da": "Stille",
+        "es": "Silencioso",
+        "it": "Silenzioso",
+        "no": "Stille",
+        "sv": "Tyst",
+        "pl": "Cichy",
+        "ru": "Тихая",
+        "ko": "조용히"
+      }
+    },
+    {
+      "id": "3",
+      "title": {
+        "en": "Max",
+        "nl": "Max",
+        "de": "Max",
+        "fr": "Max",
+        "da": "Maks",
+        "es": "Máx",
+        "it": "Max",
+        "no": "Maks",
+        "sv": "Max",
+        "pl": "Maks.",
+        "ru": "Макс.",
+        "ko": "최대"
+      }
+    },
+    {
+      "id": "4",
+      "title": {
+        "en": "BoostIQ",
+        "nl": "BoostIQ",
+        "de": "BoostIQ",
+        "fr": "BoostIQ",
+        "da": "BoostIQ",
+        "es": "BoostIQ",
+        "it": "BoostIQ",
+        "no": "BoostIQ",
+        "sv": "BoostIQ",
+        "pl": "BoostIQ",
+        "ru": "BoostIQ",
+        "ko": "BoostIQ"
+      }
+    }
+  ],
+  "icon": "/assets/capabilities/wind.svg"
+}

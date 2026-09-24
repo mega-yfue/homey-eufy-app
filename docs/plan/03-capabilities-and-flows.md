@@ -441,14 +441,16 @@ device in hand — and the driver answers it from `suction().supportedLevels` on
 (`lib/value-domain.ts` decides, `EufyDeviceBase.valueChoices` reads). A robot whose catalog names no
 range is offered the whole scale, exactly as the dropdown did.
 
-**The tile's own picker is narrowed the same way**, per device, with `setCapabilityOptions` — the
-mechanism a light's effect gallery already uses, narrowing instead of widening. One rail makes that
-safe: Homey REJECTS a capability value outside the installed domain, and the scale is what a robot may
-REPORT however few levels its menu offers (a robot boosting on carpet reports BoostIQ). So every value
-the device has actually shown stays in the domain for as long as the app runs — which keeps the reading
-publishable and stops the domain flapping as the robot enters and leaves the state — and the domain is
-installed *before* the value, since the only symptom of one that arrives second is a picker that never
-fills in.
+**The tile's own picker is narrowed by installing a different capability.** Narrowing it per device
+with `setCapabilityOptions({ values })` was tried first and did not reach the tile: an X10 Omni's
+picker went on listing all six levels while the set card beside it, filled from the same
+`supportedLevels`, offered the right four. A picker renders its DEFINITION's `values`, so the
+generator writes one definition per subset of the scale (`domainVariants`, 62 for six levels, each the
+base verbatim with fewer options), and the reconcile installs the one naming exactly what the robot
+offers — `eufy_suction_suction_0_1_2_3` — replacing the base or an earlier variant
+(`domainVariantId`, `supersededVariants` in `lib/capability-map.ts`). The Flow cards are still keyed
+by the base id and find the variant through `variantBaseOf`. A robot that names no set keeps the one
+it carries, so a start whose catalog fetch failed does not put six levels back.
 
 The write is checked in one place, `writeBound`, because every route to the device passes through it:
 a level this robot does not offer is refused whether it came from a Flow built months ago or from the

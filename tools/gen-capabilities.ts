@@ -42,17 +42,20 @@ import { capabilityIconFor } from '../lib/capability-icon.js';
 import { DETECTION_CAPABILITIES } from '../lib/detection.js';
 import {
   CATALOG_SEED,
+  DEVICE_DOMAINS,
   LOOKUPS,
   LOOKUP_SHAPE,
   STANDARD,
   borrowedProperties,
   customIdFor,
+  domainVariants,
   hasWriteRoute,
   isTileHidden,
   schemaNarrowsWrite,
   PTZ_CAPABILITY,
   SNAPSHOT_CAPABILITY,
   shapeOf,
+  variantIdFor,
   writeOnlyMembers,
   type Read,
 } from '../lib/capability-map.js';
@@ -416,6 +419,31 @@ for (const [id, title] of Object.entries(DETECTION_CAPABILITIES)) {
  * the note above the table), and nothing is assigned one to draw.
  */
 for (const [id, def] of generated) generated.set(id, { ...def, icon: capabilityIconFor(id) });
+
+/*
+ * The narrowed pickers of a per-unit domain — one definition per subset of its options.
+ *
+ * A picker renders the `values` of its definition and nothing installed at runtime, so a robot that
+ * offers four suction levels needs a definition that names four. Each is the base verbatim — title,
+ * icon, translations — with only the options cut down, so the tile reads the same whichever one a
+ * robot carries. See `domainVariantId` in lib/capability-map.ts for which one that is.
+ *
+ * After the icon pass, because a variant is drawn with its base's glyph rather than looked up by an id
+ * the icon table has never heard of.
+ */
+for (const key of Object.keys(DEVICE_DOMAINS)) {
+  const [capability, property] = key.split('.') as [string, string];
+  const base = customIdFor(capability, property);
+  const def = generated.get(base);
+  if (!def?.values) {
+    console.error(`${key} is in DEVICE_DOMAINS but ${base} has no option domain to narrow.`);
+    process.exit(1);
+  }
+  const options = def.values;
+  for (const ids of domainVariants(options.map((v) => v.id))) {
+    generated.set(variantIdFor(base, ids), { ...def, values: options.filter((v) => ids.includes(v.id)) });
+  }
+}
 
 // A retired id the SDK declares again is not retired, and the frozen copy must not shadow the live
 // one: it would pin an installed device to a definition the property has moved on from. Reinstating
