@@ -358,6 +358,9 @@ export class EufyDeviceBase extends Homey.Device {
     // The gate comes down here and not a line earlier: `setAvailable` is the announcement that the
     // surface is finished, so everything that could still change it has to have run first.
     this.preparing = false;
+    // This app sets no warning, so one on the tile is left over from a build that did and would stay
+    // there until something cleared it.
+    await this.unsetWarning().catch((err: unknown) => this.error(err));
     await this.setAvailable().catch((err: unknown) => this.error(err));
   }
 
@@ -447,18 +450,16 @@ export class EufyDeviceBase extends Homey.Device {
     // map after a report widened the evidence. The capabilities themselves are safe — nothing is ever
     // removed by a reconcile (see `capabilityDiff`) — but taken at face value an empty `details` would
     // replace the bindings with nothing, leaving every installed control with no reading behind it.
-    // So the bindings are left alone, and the tile says it is waiting on the device.
+    // So the bindings are left alone until the device describes itself again.
     //
     // A device that genuinely has nothing is unaffected: it has nothing to keep.
     if (!manifest.details.length && this.getCapabilities().length) {
       this.log('the SDK described no capabilities on this pass; keeping the ones already installed');
-      await this.warnUndescribed(true);
       return;
     }
 
     const { capabilities, bindings, skipped } = capabilitiesFor(manifest, this.tile);
     this.bindings = bindings;
-    await this.warnUndescribed(false);
     this.markUnreflected(manifest);
 
     if (skipped.length) this.log('unrenderable properties skipped:', skipped.join(', '));
@@ -493,30 +494,6 @@ export class EufyDeviceBase extends Homey.Device {
     if (!this.hasCapability(id)) return false;
     return Boolean(this.bindings.get(id)?.writable) || Boolean(this.writeListeners?.has(id));
   }
-
-  /**
-   * Say on the TILE that this device is showing controls it cannot currently work.
-   *
-   * The window {@link described} describes, from the side people actually press. Keeping the
-   * capabilities Homey already has is the right call — stripping a tile bare on one empty pass and
-   * rebuilding it on the next is worse — but it leaves a tile that looks finished with nothing behind
-   * it, and a control that silently does nothing is the failure this app's rules exist to prevent.
-   * A dashboard widget can only say it for itself; this says it once, where every surface shows it.
-   *
-   * A WARNING rather than `setUnavailable`, deliberately. The readings on the tile are real, the
-   * device is usually reachable, and marking it unavailable would take Flows down over a window that
-   * closes by itself as soon as the device reports. The banner states the one thing that is wrong.
-   */
-  private async warnUndescribed(on: boolean): Promise<void> {
-    // `setWarning` is a round trip, and `applyCapabilities` runs on every refresh — so this only ever
-    // fires on the edges, not on every pass through a window that can last minutes.
-    if (on === this.warnedUndescribed) return;
-    this.warnedUndescribed = on;
-    const write = on ? this.setWarning(this.homey.__('status.undescribed')) : this.unsetWarning();
-    await write.catch((err: unknown) => this.error('warning', err));
-  }
-
-  private warnedUndescribed = false;
 
   /**
    * Whether this device has described itself to the app since the process started.

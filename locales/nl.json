@@ -27,7 +27,6 @@
     "no_effect": "Geen"
   },
   "status": {
-    "preparing": "Dit apparaat wordt ingesteld…",
-    "undescribed": "Wachten op het eerste bericht van dit apparaat; de bediening werkt nog niet."
+    "preparing": "Dit apparaat wordt ingesteld…"
   }
 }

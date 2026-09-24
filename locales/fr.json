@@ -27,7 +27,6 @@
     "no_effect": "Aucun"
   },
   "status": {
-    "preparing": "Configuration de cet appareil…",
-    "undescribed": "En attente du premier rapport de cet appareil ; les commandes ne sont pas encore connectées."
+    "preparing": "Configuration de cet appareil…"
   }
 }

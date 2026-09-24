@@ -27,7 +27,6 @@
     "no_effect": "Nessuno"
   },
   "status": {
-    "preparing": "Configurazione di questo dispositivo…",
-    "undescribed": "In attesa del primo aggiornamento da questo dispositivo; i comandi non sono ancora collegati."
+    "preparing": "Configurazione di questo dispositivo…"
   }
 }
