@@ -15,8 +15,8 @@
     "ko": "차임벨"
   },
   "getable": true,
-  "setable": false,
-  "uiComponent": "sensor",
+  "setable": true,
+  "uiComponent": "button",
   "insights": true,
   "icon": "/assets/capabilities/bell.svg"
 }
