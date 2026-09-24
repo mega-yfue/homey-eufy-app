@@ -23,7 +23,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: mega-yfue/eufy-sdk
-          ref: beta-0.2.0
+          ref: v0.2.0
           path: eufy-sdk
 
       - uses: actions/setup-node@v4

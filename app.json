@@ -25780,6 +25780,98 @@
         ]
       },
       {
+        "id": "eufy_doorbell_doorbell_chimeswitch_set",
+        "title": {
+          "en": "Turn Chime Switch on or off",
+          "nl": "Gong aan- of uitzetten",
+          "de": "Gong ein- oder ausschalten",
+          "fr": "Allumer ou éteindre Carillon",
+          "da": "Tænd eller sluk Dørklokke",
+          "es": "Encender o apagar Timbre",
+          "it": "Accendi o spegni Campanello",
+          "no": "Slå Ringeklokke på eller av",
+          "sv": "Slå på eller av Ringklocka",
+          "pl": "Włącz lub wyłącz Dzwonek",
+          "ru": "Включить или выключить Звонок",
+          "ko": "차임벨 켜기 또는 끄기"
+        },
+        "titleFormatted": {
+          "en": "Turn Chime Switch [[state]]",
+          "nl": "Zet Gong [[state]]",
+          "de": "Schalte Gong [[state]]",
+          "fr": "Mettre Carillon sur [[state]]",
+          "da": "Slå Dørklokke [[state]]",
+          "es": "Poner Timbre en [[state]]",
+          "it": "Imposta Campanello su [[state]]",
+          "no": "Slå Ringeklokke [[state]]",
+          "sv": "Slå Ringklocka [[state]]",
+          "pl": "Ustaw Dzwonek na [[state]]",
+          "ru": "Установить Звонок: [[state]]",
+          "ko": "차임벨 [[state]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=doorbell"
+          },
+          {
+            "name": "state",
+            "type": "dropdown",
+            "title": {
+              "en": "State",
+              "nl": "Status",
+              "de": "Zustand",
+              "fr": "État",
+              "da": "Tilstand",
+              "es": "Estado",
+              "it": "Stato",
+              "no": "Tilstand",
+              "sv": "Läge",
+              "pl": "Stan",
+              "ru": "Состояние",
+              "ko": "상태"
+            },
+            "values": [
+              {
+                "id": "on",
+                "label": {
+                  "en": "On",
+                  "nl": "Aan",
+                  "de": "Ein",
+                  "fr": "Activé",
+                  "da": "Til",
+                  "es": "Encendido",
+                  "it": "Acceso",
+                  "no": "På",
+                  "sv": "På",
+                  "pl": "Włączone",
+                  "ru": "Включено",
+                  "ko": "켜짐"
+                }
+              },
+              {
+                "id": "off",
+                "label": {
+                  "en": "Off",
+                  "nl": "Uit",
+                  "de": "Aus",
+                  "fr": "Désactivé",
+                  "da": "Fra",
+                  "es": "Apagado",
+                  "it": "Spento",
+                  "no": "Av",
+                  "sv": "Av",
+                  "pl": "Wyłączone",
+                  "ru": "Выключено",
+                  "ko": "꺼짐"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
         "id": "eufy_doorbell_doorbell_dingdongringtone_set_value",
         "title": {
           "en": "Set Dingdong Ringtone",
@@ -35732,8 +35824,8 @@
         "ko": "차임벨"
       },
       "getable": true,
-      "setable": false,
-      "uiComponent": "sensor",
+      "setable": true,
+      "uiComponent": "button",
       "insights": true,
       "icon": "/assets/capabilities/bell.svg"
     },
