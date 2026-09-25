@@ -196,6 +196,57 @@ test('a roster that will not load leaves the detection intact', async () => {
   assert.match(String(logged[1]), /HomeBase case/);
 });
 
+test('an id the listed roster misses is put to the id endpoint before giving up', async () => {
+  // `getFaces` lists ONE group — `ai_group_id: 0`, the SDK's fixed default — while `get_faces_by_ids`
+  // takes ids and no group, so an account whose faces sit elsewhere answers an empty list and a
+  // perfectly good record. Asking only the list called that account's whole household "Person <id>".
+  let asked: readonly number[] | undefined;
+  const roster = new FaceRoster({
+    fetch: async () => [],
+    resolve: async (ids) => {
+      asked = ids;
+      return [{ ai_user_id: 1, nick_name: 'Alex' }];
+    },
+  });
+  assert.equal(await roster.nameFor({ ids: [1] }), 'Alex');
+  assert.deepEqual(asked, [1]);
+  // And it is cached like any other name — the second detection asks nothing.
+  asked = undefined;
+  assert.equal(await roster.nameFor({ ids: [1] }), 'Alex');
+  assert.equal(asked, undefined);
+});
+
+test('an id the endpoint cannot place either is asked once, not once per detection', async () => {
+  // The answer will not change until somebody enrols that face, and the listed roster's own refresh
+  // is what finds it then. Without this, every stranger the camera mis-identifies buys a request.
+  let calls = 0;
+  const roster = new FaceRoster({
+    fetch: async () => [],
+    resolve: async () => {
+      calls += 1;
+      return [];
+    },
+    now: () => 0,
+  });
+  assert.equal(await roster.nameFor({ ids: [7] }), 'Person 7');
+  assert.equal(await roster.nameFor({ ids: [7] }), 'Person 7');
+  assert.equal(await roster.nameFor({ ids: [7] }), 'Person 7');
+  assert.equal(calls, 1);
+});
+
+test('an id endpoint that fails leaves the detection intact', async () => {
+  const logged: string[] = [];
+  const roster = new FaceRoster({
+    fetch: async () => [],
+    resolve: async () => {
+      throw new Error('463');
+    },
+    log: (...a) => logged.push(a.join(' ')),
+  });
+  assert.equal(await roster.nameFor({ ids: [3] }), 'Person 3');
+  assert.ok(logged.some((line) => /face lookup by id unavailable/.test(line)));
+});
+
 test('an id the roster cannot name is reported once, and says which cause it is', async () => {
   // The gap the first pass left. A push that named NOBODY reported its keys; a push that named
   // somebody the roster could not place reported nothing — and that is the case a user actually

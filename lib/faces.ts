@@ -164,6 +164,17 @@ export function namesFromRoster(response: unknown, seenKeys?: Set<string>): Map<
 export interface FaceRosterOptions {
   /** `eufy.api.getFaces()`. Answers the account's enrolled faces, in a shape this does not assume. */
   fetch(): Promise<unknown>;
+  /**
+   * `eufy.api.getFacesByIds()`. Answers the records for SPECIFIC ids — the SDK's own words for it are
+   * "resolve specific AI face ids (e.g. a push `person_id`) → face records", which is this module's
+   * question exactly. Asked only when the listed roster did not hold the id.
+   *
+   * Worth asking separately because the two endpoints do not see the same thing. `getFaces` lists one
+   * GROUP — `ai_group_id: 0`, the SDK's fixed default — while `get_faces_by_ids` takes ids and no
+   * group at all, so an account whose faces sit in another group answers an empty LIST and a perfectly
+   * good RECORD. Optional: a caller that cannot reach the endpoint keeps the listed roster alone.
+   */
+  resolve?(ids: readonly number[]): Promise<unknown>;
   /** No more than one refresh per this many ms, so an unknown id cannot become a request per push. */
   minRefreshMs?: number;
   log?(...args: unknown[]): void;
@@ -207,22 +218,59 @@ export class FaceRoster {
     if (known) return known;
 
     await this.refresh();
-    const named = this.lookup(claim.ids);
-    if (named) return named;
+    const listed = this.lookup(claim.ids);
+    if (listed) return listed;
+
+    // The listed roster does not hold it. Ask about the id ITSELF before giving up — see
+    // `FaceRosterOptions.resolve` for why the two endpoints can disagree.
+    const resolved = await this.askById(claim.ids);
+    if (resolved) return resolved;
+
     this.noteUnnamedId(claim.ids);
     return `Person ${claim.ids[0]}`;
   }
 
   /**
+   * Ask the id endpoint about ids the listed roster did not hold.
+   *
+   * Once per id, not once per detection: an id that comes back with nothing is remembered as asked,
+   * because the answer will not change until somebody enrols that face — at which point the listed
+   * roster's own refresh is the thing that finds it. Without that, a camera reporting an id this
+   * account genuinely has no record of would buy one request per person who walks past.
+   *
+   * Failures are swallowed like the roster's own: a naming lookup must never cost the detection.
+   */
+  private async askById(ids: readonly number[]): Promise<string | undefined> {
+    const unasked = ids.filter((id) => !this.asked.has(id));
+    if (!this.opts.resolve || !unasked.length) return undefined;
+    for (const id of unasked) this.asked.add(id);
+
+    try {
+      for (const [id, name] of namesFromRoster(await this.opts.resolve(unasked))) this.names.set(id, name);
+    } catch (err) {
+      this.opts.log?.('face lookup by id unavailable', err);
+      return undefined;
+    }
+    return this.lookup(ids);
+  }
+
+  /** Ids already put to {@link FaceRosterOptions.resolve}, answered or not. */
+  private readonly asked = new Set<number>();
+
+  /**
    * An id the roster could not name, reported ONCE with the size of the roster that failed to hold it.
+   *
+   * Reported only once BOTH lookups have missed — the listed roster and then the id endpoint — so the
+   * line means "the cloud does not know this face", not "the first place I looked did not".
    *
    * The gap the first pass at this left: a push that named NOBODY reported its keys, and a push that
    * named somebody the roster could not place reported nothing at all — which is the case a user
-   * actually sees, because it is the one that puts "Person 1" on the tile. One line separates its two
-   * causes, and they have different fixes. An EMPTY roster is the HomeBase account the SDK documents,
-   * where the faces are not in the cloud to be fetched and the P2P database path is the answer (see
-   * the module note). A roster with entries that does not hold this id is something else entirely —
-   * the push and `get_faces` disagreeing about the id space — and would be a fix here.
+   * actually sees, because it is the one that puts "Person 1" on the tile. The roster's size
+   * separates what is left into its two causes. EMPTY, with the id endpoint silent too, is the
+   * HomeBase account the SDK documents: the faces are not in the cloud to be fetched at all, and the
+   * P2P database path is the answer (see the module note). A roster with entries that does not hold
+   * this id, which the id endpoint also cannot place, is the push and the cloud disagreeing about the
+   * id space — and that one would be a fix here.
    */
   private noteUnnamedId(ids: readonly number[]): void {
     if (this.warnedUnnamed) return;
@@ -230,6 +278,7 @@ export class FaceRoster {
     this.opts.log?.(
       `face roster holds ${this.names.size} name(s) and none for id(s)`,
       ids.join(', '),
+      this.opts.resolve ? '(asked by id too)' : '(no id lookup wired)',
       this.names.size === 0 ? '— an empty roster is the HomeBase case' : '— the ids disagree',
     );
   }

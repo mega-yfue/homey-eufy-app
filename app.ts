@@ -284,6 +284,11 @@ export class EufyApp extends Homey.App {
         if (!eufy) throw new Error("not signed in");
         return await eufy.api.getFaces();
       },
+      resolve: async (ids) => {
+        const eufy = this.client;
+        if (!eufy) throw new Error("not signed in");
+        return await eufy.api.getFacesByIds([...ids]);
+      },
       log: (...args) => this.log("[faces]", ...args),
     }));
   }
