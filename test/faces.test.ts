@@ -8,13 +8,34 @@ test('a push that names nobody makes no claim', () => {
   assert.equal(personClaimFrom({ device_sn: 'T8000P0000000000', event_type: 3101 }), undefined);
 });
 
+test('a numeric `person` is a detection flag, not a face id', () => {
+  // The "Person 1" report. `person` is an enrichment DESCRIPTOR — the SDK files it under the AI
+  // detection fields beside `pet_type` and `vehicle_types`, shapes it like `crying` and
+  // `sound_detection` which carry 1 for yes, and keeps `person_count` for counting and `person_id`
+  // for identity. Read as an id it minted face 1 out of "yes, a person", so every detection on every
+  // camera came back "Person 1" — wrong, confident and identical for everybody.
+  assert.equal(personClaimFrom({ person: 1 }), undefined);
+  assert.equal(personClaimFrom({ person: 1, event_type: 3101 }), undefined);
+  // And with a real id beside it, the flag contributes nothing to the list.
+  assert.deepEqual(personClaimFrom({ person: 1, person_id: 47 }), { ids: [47] });
+});
+
+test('a `person` naming its own class is the label, not somebody called Person', () => {
+  // `objects` holds "detected object class names", so `person` carrying the class rather than the
+  // human is exactly the shape to expect — and a token reading "person" is the same confident-wrong
+  // answer by the other route.
+  assert.equal(personClaimFrom({ person: 'person' }), undefined);
+  assert.equal(personClaimFrom({ person: 'Person' }), undefined);
+  assert.deepEqual(personClaimFrom({ person: 'Alex' }), { ids: [], name: 'Alex' });
+});
+
 test('an id is read from whichever field the device populated', () => {
   assert.deepEqual(personClaimFrom({ person_id: 12 }), { ids: [12] });
   assert.deepEqual(personClaimFrom({ face_id: 7 }), { ids: [7] });
   assert.deepEqual(personClaimFrom({ face_ids: [3, 4] }), { ids: [3, 4] });
   assert.deepEqual(personClaimFrom({ ai_faces: [{ face_id: 9, confidence: 0.8 }] }), { ids: [9] });
-  // A string holding a number is an id, not a name.
-  assert.deepEqual(personClaimFrom({ person: '12' }), { ids: [12] });
+  // `person` is not among them, whatever it holds — see the flag test above.
+  assert.equal(personClaimFrom({ person: '12' }), undefined);
 });
 
 test('several fields on one push collapse to one ordered list', () => {
@@ -169,5 +190,32 @@ test('a roster that will not load leaves the detection intact', async () => {
   });
   assert.equal(await roster.nameFor({ ids: [12] }), 'Person 12');
   assert.equal(await roster.nameFor(undefined), undefined);
-  assert.equal(logged.length, 1);
+  // Two lines, once each: the roster would not load, and the id it therefore could not name.
+  assert.equal(logged.length, 2);
+  assert.match(String(logged[0]), /unavailable/);
+  assert.match(String(logged[1]), /HomeBase case/);
+});
+
+test('an id the roster cannot name is reported once, and says which cause it is', async () => {
+  // The gap the first pass left. A push that named NOBODY reported its keys; a push that named
+  // somebody the roster could not place reported nothing — and that is the case a user actually
+  // sees, because it is the one that writes "Person 1" on the tile. An empty roster is the
+  // documented HomeBase account; a roster with entries that lacks the id is the push and get_faces
+  // disagreeing about the id space, which would be a fix here.
+  const run = async (entries: unknown[]) => {
+    const logged: string[] = [];
+    const roster = new FaceRoster({ fetch: async () => entries, log: (...a) => logged.push(a.join(' ')) });
+    assert.equal(await roster.nameFor({ ids: [1] }), 'Person 1');
+    assert.equal(await roster.nameFor({ ids: [1] }), 'Person 1');
+    return logged;
+  };
+
+  const empty = await run([]);
+  assert.equal(empty.length, 1, 'once per run, not once per detection');
+  assert.match(empty[0]!, /holds 0 name\(s\)/);
+  assert.match(empty[0]!, /HomeBase case/);
+
+  const mismatched = await run([{ ai_user_id: 90210, name: 'Alex' }]);
+  assert.match(mismatched[0]!, /holds 1 name\(s\)/);
+  assert.match(mismatched[0]!, /ids disagree/);
 });

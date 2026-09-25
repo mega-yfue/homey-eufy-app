@@ -67,10 +67,23 @@ function nameOf(record: Record<string, unknown> | null | undefined): string | un
 /**
  * What a push says about the person, or `undefined` when it says nothing.
  *
- * `person` is typed `string | number` by the SDK and is the one field that might be a name outright —
- * so a non-numeric string there is taken as one, and a numeric one as an id. Every other field is an
- * id. Ids are collected from all of them because which one a device populates is exactly what is not
- * established; duplicates are dropped and order is kept.
+ * The ID fields are `person_id`, `face_id`, `face_ids` and the two face ARRAYS. Which one a device
+ * populates is exactly what is not established, so all of them are read; duplicates are dropped and
+ * order is kept.
+ *
+ * **`person` is NOT one of them**, and reading it as one is what put "Person 1" in the token on every
+ * single detection. It is an enrichment DESCRIPTOR: the SDK files it under "AI detection fields
+ * (person/vehicle/pet/package)" beside `pet_type` and `vehicle_types`, types it `string | number` the
+ * way it types `crying` and `sound_detection` — the fields that carry 1 for yes — and gives counting
+ * its own `person_count` and identity its own `person_id`. A field that meant WHO would not be shaped
+ * like the ones that mean WHETHER, and nothing in the SDK reads it. So a numeric `person` is dropped:
+ * `1` there says a person was in the frame, and minting face id 1 out of it produced a name that was
+ * wrong, confident and identical for everybody.
+ *
+ * A non-numeric STRING is still taken as a name, which is the one thing that field could carry that
+ * no other does — except its own label. `objects` holds "detected object class names", so `person`
+ * naming the class rather than the human is exactly the shape to expect, and a token reading "person"
+ * is the same confident-wrong answer by another route.
  *
  * `ai_faces` and `familiar_faces` are the two ARRAY forms the SDK declares, and neither element shape
  * is verified (`familiar_faces` is `unknown[]` outright) — so both are walked the way
@@ -94,11 +107,8 @@ export function personClaimFrom(payload: unknown, seenKeys?: Set<string>): Perso
     if (id !== undefined && !ids.includes(id)) ids.push(id);
   };
 
-  if (typeof p.person === 'string' && p.person.trim() && idOf(p.person) === undefined) {
-    name = p.person.trim();
-  } else {
-    add(p.person);
-  }
+  const claimed = typeof p.person === 'string' ? p.person.trim() : '';
+  if (claimed && idOf(claimed) === undefined && claimed.toLowerCase() !== 'person') name = claimed;
 
   add(p.person_id);
   add(p.face_id);
@@ -197,8 +207,34 @@ export class FaceRoster {
     if (known) return known;
 
     await this.refresh();
-    return this.lookup(claim.ids) ?? `Person ${claim.ids[0]}`;
+    const named = this.lookup(claim.ids);
+    if (named) return named;
+    this.noteUnnamedId(claim.ids);
+    return `Person ${claim.ids[0]}`;
   }
+
+  /**
+   * An id the roster could not name, reported ONCE with the size of the roster that failed to hold it.
+   *
+   * The gap the first pass at this left: a push that named NOBODY reported its keys, and a push that
+   * named somebody the roster could not place reported nothing at all — which is the case a user
+   * actually sees, because it is the one that puts "Person 1" on the tile. One line separates its two
+   * causes, and they have different fixes. An EMPTY roster is the HomeBase account the SDK documents,
+   * where the faces are not in the cloud to be fetched and the P2P database path is the answer (see
+   * the module note). A roster with entries that does not hold this id is something else entirely —
+   * the push and `get_faces` disagreeing about the id space — and would be a fix here.
+   */
+  private noteUnnamedId(ids: readonly number[]): void {
+    if (this.warnedUnnamed) return;
+    this.warnedUnnamed = true;
+    this.opts.log?.(
+      `face roster holds ${this.names.size} name(s) and none for id(s)`,
+      ids.join(', '),
+      this.names.size === 0 ? '— an empty roster is the HomeBase case' : '— the ids disagree',
+    );
+  }
+
+  private warnedUnnamed = false;
 
   /** The first id with a name behind it. */
   private lookup(ids: readonly number[]): string | undefined {
