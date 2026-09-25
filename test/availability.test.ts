@@ -1,6 +1,6 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { everAlive, lastAlive, reachability, silenceReason } from '../lib/availability.js';
+import { SEEN_INTERVAL_MS, everAlive, lastAlive, reachability, shouldMarkSeen, silenceReason } from '../lib/availability.js';
 import { CODECS } from '../lib/routing.js';
 
 const MINUTE = 60_000;
@@ -95,4 +95,15 @@ test('a station with nothing to vouch for it is judged on its own stamp, as befo
   // lastAlive is the only seam between the two: no corroboration must change no behaviour.
   const own = NOW - 7 * HOUR;
   assert.equal(reachability('station', lastAlive(own, undefined), NOW).reachable, false);
+});
+
+test('Homey is told a device was seen only on a proof about as fresh as the call', () => {
+  assert.equal(shouldMarkSeen(NOW, undefined, NOW), true);
+  assert.equal(shouldMarkSeen(NOW - DAY, undefined, NOW), false, 'a day-old cloud stamp is not seen now');
+  assert.equal(shouldMarkSeen(undefined, undefined, NOW), false);
+});
+
+test('Homey is told at most once per interval', () => {
+  assert.equal(shouldMarkSeen(NOW, NOW - MINUTE, NOW), false);
+  assert.equal(shouldMarkSeen(NOW, NOW - SEEN_INTERVAL_MS, NOW), true);
 });

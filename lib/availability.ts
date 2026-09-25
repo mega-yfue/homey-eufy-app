@@ -114,6 +114,29 @@ export function reachability(
   return { reachable: silentMs <= budgetMs, silentMs, budgetMs };
 }
 
+/**
+ * How often Homey is told a device was seen, at most, and how fresh the proof must be to tell it.
+ *
+ * Homey keeps its own `lastSeenAt` per device and, since v12.6.1, its mobile app shows "This device
+ * hasn't been seen for a while" on a device whose stamp has aged — independently of availability, so a
+ * device this app holds available still carried the banner. `Device#setLastSeenAt()` stamps it with the
+ * moment of the call, which is why only a proof about as recent as the call may trigger one: a cloud
+ * stamp from yesterday is proof the device was alive yesterday, not now.
+ */
+export const SEEN_INTERVAL_MS = 5 * MINUTE;
+
+/**
+ * Whether to tell Homey this device was seen just now.
+ *
+ * @param aliveMs the newest proof of life, from {@link everAlive}
+ * @param lastMarkedMs when Homey was last told, or `undefined` if never in this process
+ * @param now injectable clock, for tests
+ */
+export function shouldMarkSeen(aliveMs: number | undefined, lastMarkedMs: number | undefined, now: number): boolean {
+  if (aliveMs === undefined || now - aliveMs > SEEN_INTERVAL_MS) return false;
+  return lastMarkedMs === undefined || now - lastMarkedMs >= SEEN_INTERVAL_MS;
+}
+
 /** A reason string for `setUnavailable`, in hours because minutes read as noise at these scales. */
 export function silenceReason(silentMs: number): string {
   const hours = Math.floor(silentMs / HOUR);
