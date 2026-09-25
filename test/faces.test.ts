@@ -8,6 +8,37 @@ test('a push that names nobody makes no claim', () => {
   assert.equal(personClaimFrom({ device_sn: 'T8000P0000000000', event_type: 3101 }), undefined);
 });
 
+test('`person_name` on the push is the name, and needs no lookup at all', async () => {
+  // It arrives beside `device_sn` and `event_type` in the same inner payload — `DoorbellPushData
+  // .person_name` in eufy-security-client, which takes it straight to `DevicePersonName` in every
+  // device branch and consults no roster anywhere. This app was resolving ids against `get_faces`
+  // for a name already in its hand.
+  assert.deepEqual(personClaimFrom({ person_name: 'Alex', event_type: 3111 }), { ids: [], name: 'Alex' });
+  assert.deepEqual(personClaimFrom({ person_name: '  Alex  ', person_id: 1 }), { ids: [1], name: 'Alex' });
+  assert.equal(personClaimFrom({ person_name: '   ' }), undefined);
+
+  let calls = 0;
+  const roster = new FaceRoster({
+    fetch: async () => {
+      calls += 1;
+      return [];
+    },
+  });
+  assert.equal(await roster.nameFor(personClaimFrom({ person_name: 'Alex', person_id: 1 })), 'Alex');
+  assert.equal(calls, 0, 'a name on the push costs no request');
+});
+
+test('a top-level name that belongs to the device or the account is not the person', () => {
+  // NAME_FIELDS is right for a face RECORD, where `name` and `nick_name` are the person's. At the top
+  // of a push the same keys are the camera's (`nick_name`, `device_name`) or the account holder's
+  // (`user_name`) — both libraries carry them that way — so reading the list here would have put
+  // "Front Door" in the Person token.
+  assert.equal(personClaimFrom({ nick_name: 'Front Door', device_name: 'Front Door' }), undefined);
+  assert.equal(personClaimFrom({ name: 'Front Door', user_name: 'someone@example.com' }), undefined);
+  // The person's own key still wins where both are present.
+  assert.deepEqual(personClaimFrom({ nick_name: 'Front Door', person_name: 'Alex' }), { ids: [], name: 'Alex' });
+});
+
 test('a numeric `person` is a detection flag, not a face id', () => {
   // The "Person 1" report. `person` is an enrichment DESCRIPTOR — the SDK files it under the AI
   // detection fields beside `pet_type` and `vehicle_types`, shapes it like `crying` and

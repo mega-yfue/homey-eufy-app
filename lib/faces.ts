@@ -67,9 +67,23 @@ function nameOf(record: Record<string, unknown> | null | undefined): string | un
 /**
  * What a push says about the person, or `undefined` when it says nothing.
  *
- * The ID fields are `person_id`, `face_id`, `face_ids` and the two face ARRAYS. Which one a device
- * populates is exactly what is not established, so all of them are read; duplicates are dropped and
- * order is kept.
+ * **`person_name` is the answer where the push carries one**, and no lookup is needed after it: the
+ * name arrives beside `device_sn` and `event_type` in the same inner payload, so there is nothing to
+ * resolve. `eufy-security-client` has read it this way for years — it is `DoorbellPushData
+ * .person_name`, taken straight to its `DevicePersonName` property in every device branch, with no
+ * roster consulted anywhere in that library. The SDK does not declare the field (its `PushPayload`
+ * carries an index signature, so it survives the parse regardless), which is how this app came to
+ * resolve ids against a face roster for a name that was already in its hand.
+ *
+ * The ID fields are `person_id`, `face_id`, `face_ids` and the two face ARRAYS, and they are the
+ * fallback for a push that names nobody. Which one a device populates is exactly what is not
+ * established, so all of them are read; duplicates are dropped and order is kept.
+ *
+ * Only `person_name`, though — NOT {@link NAME_FIELDS}. That list is right for a face RECORD, where
+ * `name` and `nick_name` belong to the person; at the TOP of a push the same keys are the device's
+ * (`nick_name`, `device_name`) or the account holder's (`user_name`), and reading them would put the
+ * camera's own name in the token. The list applies where a record is a person, and here only one key
+ * is.
  *
  * **`person` is NOT one of them**, and reading it as one is what put "Person 1" in the token on every
  * single detection. It is an enrichment DESCRIPTOR: the SDK files it under "AI detection fields
@@ -107,8 +121,11 @@ export function personClaimFrom(payload: unknown, seenKeys?: Set<string>): Perso
     if (id !== undefined && !ids.includes(id)) ids.push(id);
   };
 
+  const named = typeof p.person_name === 'string' ? p.person_name.trim() : '';
+  if (named) name = named;
+
   const claimed = typeof p.person === 'string' ? p.person.trim() : '';
-  if (claimed && idOf(claimed) === undefined && claimed.toLowerCase() !== 'person') name = claimed;
+  if (!name && claimed && idOf(claimed) === undefined && claimed.toLowerCase() !== 'person') name = claimed;
 
   add(p.person_id);
   add(p.face_id);
