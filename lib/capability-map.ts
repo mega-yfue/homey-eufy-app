@@ -81,7 +81,7 @@ export interface Detail {
 
 /** As much of `describe()` as {@link resolveAction} reads. */
 export interface ActionManifest {
-  details: readonly (Detail & { accessor: string })[];
+  details: readonly Detail[];
 }
 
 /**
@@ -169,6 +169,10 @@ export function resolveAction(
   // Args must be STATED. `[]` is the SDK saying "genuinely takes nothing"; `undefined` means nobody
   // has described them yet, which is a different promise and not one a control can be built on.
   if (!detail || !action?.args) return null;
+  // And the object has to be REACHABLE. A capability whose whole surface is inbound events names no
+  // accessor — it is described for its detections alone — so it can carry no callable action, and a
+  // caller must not be handed a name there is nothing behind.
+  if (detail.accessor === undefined) return null;
   return { accessor: detail.accessor, args: action.args };
 }
 
