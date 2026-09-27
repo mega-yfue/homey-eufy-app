@@ -57,6 +57,66 @@ function idOf(value: unknown): number | undefined {
 /** Name fields a face roster plausibly uses. Tried in order; see the module note on the shape. */
 const NAME_FIELDS = ['ai_user_name', 'nick_name', 'nickname', 'user_name', 'name', 'person_name'];
 
+/**
+ * The keys a push carries a recognised person's name under, in the order they are tried.
+ *
+ * Three spellings because three are in use and which one a camera fills in is not established: `f`
+ * then `nick_name` is what one shipping integration on this SDK reads, `person_name` is what another
+ * client reads, and a camera that fills in none of them may still name the person in its notification
+ * text (see {@link nameFromContent}).
+ *
+ * The camera's OWN name is `name`, `device_name` and `n`, and the account holder's is `user_name` —
+ * all deliberately absent here. That is the distinction {@link NAME_FIELDS} cannot draw, because at
+ * the top of a push those keys describe the device while inside a face record they describe the
+ * person; reading the general list here would put the camera's name in the token.
+ */
+const PUSH_NAME_FIELDS = ['f', 'nick_name', 'person_name'];
+
+/** Labels that name the CLASS rather than the human — a placeholder, never somebody's name. */
+const GENERIC_PERSON = /^(someone|stranger|unknown|unknown person|person)$/i;
+
+/** The push ids that mean a person, and so the ones whose notification text names one. */
+const PERSON_EVENT_TYPES = new Set([3102, 3111]);
+
+/**
+ * The name in a person push's notification line: "Front Door: Alex has been spotted" → `Alex`.
+ *
+ * The line the phone displays, and for a camera that fills in no name field it is the only place the
+ * name appears at all. Anchored at the start, with an optional "<camera>: " prefix, and bounded on
+ * both the line and the name so a pathological payload cannot drive the match.
+ *
+ * Gated on the person ids, because the same sentence shape carries a pet or a vehicle on another id
+ * and the subject there is not a person. English only — the sentence is localised, and guessing a
+ * pattern for a language nobody here can check would mine the wrong words out of it.
+ */
+function nameFromContent(p: Record<string, unknown>): string | undefined {
+  const eventType = Number(p.event_type ?? p.a);
+  if (!PERSON_EVENT_TYPES.has(eventType)) return undefined;
+  const content = typeof p.content === 'string' ? p.content.trim() : '';
+  if (!content || content.length > 300) return undefined;
+  const match = /^(?:[^:]{1,100}:\s*)?(.{1,100}?)\s+(?:has been|was)\s+(?:spotted|detected)(?:\b|[.!])/i.exec(
+    content,
+  );
+  return named(match?.[1]);
+}
+
+/** A trimmed name, or nothing for a blank, a number or a {@link GENERIC_PERSON} placeholder. */
+function named(value: unknown): string | undefined {
+  const text = typeof value === 'string' ? value.trim() : '';
+  if (!text || idOf(text) !== undefined || GENERIC_PERSON.test(text)) return undefined;
+  return text;
+}
+
+/** The person's name as the push gives it — a name field, else its notification line. */
+function pushName(p: Record<string, unknown>): string | undefined {
+  for (const field of PUSH_NAME_FIELDS) {
+    const value = named(p[field]);
+    if (value) return value;
+  }
+  // `person` is typed `string | number`; a numeric one is a detection flag, not an id or a name.
+  return named(p.person) ?? nameFromContent(p);
+}
+
 /** The first {@link NAME_FIELDS} entry this record fills in, if any. */
 function nameOf(record: Record<string, unknown> | null | undefined): string | undefined {
   if (!record) return undefined;
@@ -67,13 +127,16 @@ function nameOf(record: Record<string, unknown> | null | undefined): string | un
 /**
  * What a push says about the person, or `undefined` when it says nothing.
  *
- * **`person_name` is the answer where the push carries one**, and no lookup is needed after it: the
+ * **The push names the person, where it names one at all**, and no lookup is needed after it: the
  * name arrives beside `device_sn` and `event_type` in the same inner payload, so there is nothing to
- * resolve. `eufy-security-client` has read it this way for years — it is `DoorbellPushData
- * .person_name`, taken straight to its `DevicePersonName` property in every device branch, with no
- * roster consulted anywhere in that library. The SDK does not declare the field (its `PushPayload`
- * carries an index signature, so it survives the parse regardless), which is how this app came to
- * resolve ids against a face roster for a name that was already in its hand.
+ * resolve. Two shipping integrations read it that way and consult no roster anywhere — one takes
+ * `f`, then `nick_name`; the other takes `person_name`. None of the three is declared on the SDK's
+ * `PushPayload`, whose index signature is what carries them through the parse, which is how this app
+ * came to resolve ids against a face roster for a name already in its hand.
+ *
+ * All three are tried, because which one a camera fills in is exactly what is not established. See
+ * {@link PUSH_NAME_FIELDS} for the order and for the camera's own name fields, which are NOT among
+ * them.
  *
  * The ID fields are `person_id`, `face_id`, `face_ids` and the two face ARRAYS, and they are the
  * fallback for a push that names nobody. Which one a device populates is exactly what is not
@@ -94,10 +157,17 @@ function nameOf(record: Record<string, unknown> | null | undefined): string | un
  * `1` there says a person was in the frame, and minting face id 1 out of it produced a name that was
  * wrong, confident and identical for everybody.
  *
- * A non-numeric STRING is still taken as a name, which is the one thing that field could carry that
- * no other does — except its own label. `objects` holds "detected object class names", so `person`
- * naming the class rather than the human is exactly the shape to expect, and a token reading "person"
- * is the same confident-wrong answer by another route.
+ * A non-numeric STRING in `person` is still taken as a name, which is the one thing that field could
+ * carry that no other does — except its own label. `objects` holds "detected object class names", so
+ * `person` naming the class rather than the human is exactly the shape to expect, and a token reading
+ * "person" is the same confident-wrong answer by another route; {@link GENERIC_PERSON} rejects that
+ * and its siblings wherever a name comes from.
+ *
+ * Last, the push's own notification TEXT. A camera that fills in no name field still says "<name> has
+ * been spotted" in the line the phone displays, and that sentence is the only place the name appears
+ * for such a unit — which is why an integration that reads it gets names where one reading the fields
+ * alone does not. English only, and deliberately: the sentence is localised, and a pattern guessed for
+ * a language nobody here can check would mine the wrong words out of it.
  *
  * `ai_faces` and `familiar_faces` are the two ARRAY forms the SDK declares, and neither element shape
  * is verified (`familiar_faces` is `unknown[]` outright) — so both are walked the way
@@ -121,11 +191,7 @@ export function personClaimFrom(payload: unknown, seenKeys?: Set<string>): Perso
     if (id !== undefined && !ids.includes(id)) ids.push(id);
   };
 
-  const named = typeof p.person_name === 'string' ? p.person_name.trim() : '';
-  if (named) name = named;
-
-  const claimed = typeof p.person === 'string' ? p.person.trim() : '';
-  if (!name && claimed && idOf(claimed) === undefined && claimed.toLowerCase() !== 'person') name = claimed;
+  name = pushName(p);
 
   add(p.person_id);
   add(p.face_id);

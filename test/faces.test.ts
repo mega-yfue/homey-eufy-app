@@ -28,15 +28,61 @@ test('`person_name` on the push is the name, and needs no lookup at all', async 
   assert.equal(calls, 0, 'a name on the push costs no request');
 });
 
-test('a top-level name that belongs to the device or the account is not the person', () => {
-  // NAME_FIELDS is right for a face RECORD, where `name` and `nick_name` are the person's. At the top
-  // of a push the same keys are the camera's (`nick_name`, `device_name`) or the account holder's
-  // (`user_name`) — both libraries carry them that way — so reading the list here would have put
-  // "Front Door" in the Person token.
-  assert.equal(personClaimFrom({ nick_name: 'Front Door', device_name: 'Front Door' }), undefined);
-  assert.equal(personClaimFrom({ name: 'Front Door', user_name: 'someone@example.com' }), undefined);
-  // The person's own key still wins where both are present.
-  assert.deepEqual(personClaimFrom({ nick_name: 'Front Door', person_name: 'Alex' }), { ids: [], name: 'Alex' });
+test('the push names the person under whichever of the three keys the camera fills in', () => {
+  // Which one a camera uses is not established, so all three are read. `f` then `nick_name` is what
+  // one shipping integration on this SDK takes; `person_name` is what another client takes.
+  assert.deepEqual(personClaimFrom({ f: 'Alex' }), { ids: [], name: 'Alex' });
+  assert.deepEqual(personClaimFrom({ nick_name: 'Alex' }), { ids: [], name: 'Alex' });
+  assert.deepEqual(personClaimFrom({ person_name: 'Alex' }), { ids: [], name: 'Alex' });
+  // Order matters only where a push fills in more than one.
+  assert.deepEqual(personClaimFrom({ f: 'Alex', person_name: 'Sam' }), { ids: [], name: 'Alex' });
+});
+
+test('the camera’s own name and the account holder’s are not the person', () => {
+  // The distinction NAME_FIELDS cannot draw: at the top of a push, `name`/`device_name`/`n` are the
+  // CAMERA and `user_name` is the account, while inside a face record those same keys are the
+  // person's. Reading the general list here would put "Front Door" in the Person token.
+  assert.equal(personClaimFrom({ name: 'Front Door', device_name: 'Front Door', n: 'Front Door' }), undefined);
+  assert.equal(personClaimFrom({ user_name: 'someone@example.com' }), undefined);
+});
+
+test('a placeholder label is not a name, wherever it comes from', () => {
+  for (const label of ['Someone', 'stranger', 'Unknown', 'unknown person', 'person']) {
+    assert.equal(personClaimFrom({ f: label }), undefined, label);
+    assert.equal(personClaimFrom({ nick_name: label }), undefined, label);
+  }
+  // And it does not mask a real id sitting beside it.
+  assert.deepEqual(personClaimFrom({ f: 'Someone', person_id: 4 }), { ids: [4] });
+});
+
+test('a person push names the person in its notification line when no field does', () => {
+  // The line the phone displays. For a camera that fills in no name field it is the only place the
+  // name appears at all, which is why an integration reading it gets names where one reading the
+  // fields alone does not.
+  const spotted = (content: string, event_type = 3111) => personClaimFrom({ event_type, content });
+  assert.deepEqual(spotted('Alex has been spotted'), { ids: [], name: 'Alex' });
+  assert.deepEqual(spotted('Front Door: Alex has been spotted.'), { ids: [], name: 'Alex' });
+  assert.deepEqual(spotted('Alex was detected'), { ids: [], name: 'Alex' });
+  assert.deepEqual(spotted('Front Door: Alex was detected', 3102), { ids: [], name: 'Alex' });
+  // `a` is the short spelling of the event type, and carries the same gate.
+  assert.deepEqual(personClaimFrom({ a: 3111, content: 'Alex has been spotted' }), { ids: [], name: 'Alex' });
+});
+
+test('the notification line is read only where it is about a person', () => {
+  // The same sentence shape carries a pet or a vehicle on another id, and the subject there is not a
+  // person — so the gate is the id, not the wording.
+  assert.equal(personClaimFrom({ event_type: 3106, content: 'Rex has been spotted' }), undefined);
+  assert.equal(personClaimFrom({ content: 'Alex has been spotted' }), undefined, 'no id, no reading');
+  // A placeholder subject is still a placeholder.
+  assert.equal(personClaimFrom({ event_type: 3111, content: 'Someone has been spotted' }), undefined);
+  // A line that says nothing of the shape, and one long enough to be worth refusing.
+  assert.equal(personClaimFrom({ event_type: 3111, content: 'Motion at the front door' }), undefined);
+  assert.equal(personClaimFrom({ event_type: 3111, content: `${'x'.repeat(301)} has been spotted` }), undefined);
+});
+
+test('a name field beats the notification line', () => {
+  const claim = personClaimFrom({ event_type: 3111, f: 'Alex', content: 'Sam has been spotted' });
+  assert.deepEqual(claim, { ids: [], name: 'Alex' });
 });
 
 test('a numeric `person` is a detection flag, not a face id', () => {
