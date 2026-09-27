@@ -28,28 +28,27 @@ test('`person_name` on the push is the name, and needs no lookup at all', async 
   assert.equal(calls, 0, 'a name on the push costs no request');
 });
 
-test('the push names the person under whichever of the three keys the camera fills in', () => {
-  // Which one a camera uses is not established, so all three are read. `f` then `nick_name` is what
-  // one shipping integration on this SDK takes; `person_name` is what another client takes.
-  assert.deepEqual(personClaimFrom({ f: 'Alex' }), { ids: [], name: 'Alex' });
-  assert.deepEqual(personClaimFrom({ nick_name: 'Alex' }), { ids: [], name: 'Alex' });
+test('the push names the person under whichever key the camera fills in', () => {
+  // Which one a camera uses is not established, so both are read. `person_name` is what
+  // eufy-security-client takes; `f` is what another integration takes.
   assert.deepEqual(personClaimFrom({ person_name: 'Alex' }), { ids: [], name: 'Alex' });
-  // Order matters only where a push fills in more than one.
-  assert.deepEqual(personClaimFrom({ f: 'Alex', person_name: 'Sam' }), { ids: [], name: 'Alex' });
+  assert.deepEqual(personClaimFrom({ f: 'Alex' }), { ids: [], name: 'Alex' });
+  assert.deepEqual(personClaimFrom({ person_name: 'Alex', f: 'Sam' }), { ids: [], name: 'Alex' });
 });
 
-test('the camera’s own name and the account holder’s are not the person', () => {
-  // The distinction NAME_FIELDS cannot draw: at the top of a push, `name`/`device_name`/`n` are the
-  // CAMERA and `user_name` is the account, while inside a face record those same keys are the
-  // person's. Reading the general list here would put "Front Door" in the Person token.
+test('a device-identity key is never read as the person, `nick_name` included', () => {
+  // `name`/`device_name`/`n` are the CAMERA and `user_name` is the account. `nick_name` sits with
+  // them in the SDK's own identity grouping, and the reference implementation for this hardware
+  // never reads it for a person — so a camera name cannot reach the Person token through it.
   assert.equal(personClaimFrom({ name: 'Front Door', device_name: 'Front Door', n: 'Front Door' }), undefined);
   assert.equal(personClaimFrom({ user_name: 'someone@example.com' }), undefined);
+  assert.equal(personClaimFrom({ nick_name: 'Front Door' }), undefined);
 });
 
 test('a placeholder label is not a name, wherever it comes from', () => {
   for (const label of ['Someone', 'stranger', 'Unknown', 'unknown person', 'person']) {
     assert.equal(personClaimFrom({ f: label }), undefined, label);
-    assert.equal(personClaimFrom({ nick_name: label }), undefined, label);
+    assert.equal(personClaimFrom({ person_name: label }), undefined, label);
   }
   // And it does not mask a real id sitting beside it.
   assert.deepEqual(personClaimFrom({ f: 'Someone', person_id: 4 }), { ids: [4] });

@@ -60,17 +60,24 @@ const NAME_FIELDS = ['ai_user_name', 'nick_name', 'nickname', 'user_name', 'name
 /**
  * The keys a push carries a recognised person's name under, in the order they are tried.
  *
- * Three spellings because three are in use and which one a camera fills in is not established: `f`
- * then `nick_name` is what one shipping integration on this SDK reads, `person_name` is what another
- * client reads, and a camera that fills in none of them may still name the person in its notification
- * text (see {@link nameFromContent}).
+ * Both are read because which one a camera fills in is not established: `person_name` is what
+ * `eufy-security-client` takes, `f` is what another integration takes. A camera that fills in
+ * neither may still name the person in its notification text (see {@link nameFromContent}).
  *
- * The camera's OWN name is `name`, `device_name` and `n`, and the account holder's is `user_name` —
- * all deliberately absent here. That is the distinction {@link NAME_FIELDS} cannot draw, because at
- * the top of a push those keys describe the device while inside a face record they describe the
- * person; reading the general list here would put the camera's name in the token.
+ * `nick_name` is deliberately NOT among them, and that is a correction rather than an oversight. One
+ * integration does read it as the person, but the SDK groups it with `name`, `device_name` and `n` —
+ * the CAMERA's own identity — and the reference implementation for the hardware this app targets
+ * never reads it for a person at all. A camera name in the Person token is the same
+ * confident-wrong answer "Person 1" was, so the doubt resolves against reading it.
+ *
+ * The camera's own keys and the account holder's `user_name` are absent for the same reason. That is
+ * the distinction {@link NAME_FIELDS} cannot draw: at the top of a push those keys describe the
+ * device, while inside a face record the same spellings describe the person.
+ *
+ * None of this is the path for a camera that reports `person_id` alone, which is the common case on
+ * a station-attached fleet — that name lives in the HomeBase's own table, not in the push.
  */
-const PUSH_NAME_FIELDS = ['f', 'nick_name', 'person_name'];
+const PUSH_NAME_FIELDS = ['person_name', 'f'];
 
 /** Labels that name the CLASS rather than the human — a placeholder, never somebody's name. */
 const GENERIC_PERSON = /^(someone|stranger|unknown|unknown person|person)$/i;
