@@ -225,5 +225,8 @@
   },
   "0.13.1": {
     "en": "The suction picker on a robot vacuum's tile now shows only the levels your robot actually has, just like its Flow card. Plug-in indoor cameras no longer turn unavailable while you watch them, and the “waiting for this device to report in” warning that appeared for no reason is gone."
+  },
+  "0.13.2": {
+    "en": "The Person tag now shows the name your camera recognised, instead of “Person 1” for everyone, and “A known person was detected” fires only for faces you have enrolled. Devices that are online no longer show “This device hasn't been seen for a while” in the Homey app."
   }
 }
