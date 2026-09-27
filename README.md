@@ -18,7 +18,7 @@ before the app installs — npm copies the package as `npm pack` would, and the 
 only.
 
 ```bash
-git clone -b beta-0.3.0 git@github.com:mega-yfue/eufy-sdk.git   # as a SIBLING of this repo
+git clone -b beta-0.4.0 git@github.com:mega-yfue/eufy-sdk.git   # as a SIBLING of this repo
 npm --prefix ../eufy-sdk ci && npm --prefix ../eufy-sdk run build
 
 npm install          # copies the SDK in — see .npmrc

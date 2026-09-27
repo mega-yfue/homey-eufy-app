@@ -203,7 +203,7 @@ the object it returns and are not described at all. Both need a declaration in `
 `args: [{ name: "dstZoom", kind: "scalar" }]` for the first, and describing the sub-API for the
 second. Offering either without that would mean this app inventing a signature the SDK did not
 publish, which is the drift the whole derivation exists to prevent. Worth doing, but it lands in the
-SDK first: [ci.yml](../../.github/workflows/ci.yml) pins the SDK to `beta-0.3.0`, so a change on
+SDK first: [ci.yml](../../.github/workflows/ci.yml) pins the SDK to `beta-0.4.0`, so a change on
 another branch turns this repo's CI red until it merges.
 
 6. **The light's effect picker**, which turned the one effect control from a readout into a control.
