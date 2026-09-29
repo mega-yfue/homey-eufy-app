@@ -1,6 +1,6 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { FaceRoster, namesFromRoster, personClaimFrom } from '../lib/faces.js';
+import { FaceRoster, namesFromRoster, namesFromStation, personClaimFrom, stationsOf } from '../lib/faces.js';
 
 test('a push that names nobody makes no claim', () => {
   assert.equal(personClaimFrom(undefined), undefined);
@@ -345,4 +345,170 @@ test('an id the roster cannot name is reported once, and says which cause it is'
   const mismatched = await run([{ ai_user_id: 90210, name: 'Alex' }]);
   assert.match(mismatched[0]!, /holds 1 name\(s\)/);
   assert.match(mismatched[0]!, /ids disagree/);
+});
+
+test("a station's own table names the person the cloud has never heard of", async () => {
+  // The case the whole path exists for, and the one the diagnostics kept reporting: `get_faces`
+  // lists nothing and `get_faces_by_ids` answers 200/10000, because the faces were enrolled on the
+  // HomeBase and never uploaded. `person_basic_info` is where those names actually are.
+  const roster = new FaceRoster({
+    fetch: async () => [],
+    resolve: async () => {
+      throw new Error('/v3/aiassis/get_faces_by_ids failed (200/10000)');
+    },
+    stations: async () => [
+      { age: 0, name: 'Wilfried', person_id: 1, relation: '1' },
+      { age: 0, name: 'Mirjam', person_id: 2, relation: '1' },
+    ],
+    now: () => 0,
+  });
+
+  assert.equal(await roster.nameFor({ ids: [1] }), 'Wilfried');
+  assert.equal(await roster.nameFor({ ids: [2] }), 'Mirjam');
+  assert.equal(roster.size, 2);
+});
+
+test("a station's `stranger<n>` is the station saying it has no name, not a name", async () => {
+  // `person_basic_info` auto-assigns those, so taking one would put "stranger3" on the tile as
+  // confidently as "Person 1" was. The digits are why the plain `stranger` rule did not cover it.
+  const roster = new FaceRoster({
+    fetch: async () => [],
+    stations: async () => [{ name: 'stranger3', person_id: 3 }],
+    now: () => 0,
+  });
+  assert.equal(await roster.nameFor({ ids: [3] }), 'Person 3');
+});
+
+test('the cheap sources are tried first, and the station only when they miss', async () => {
+  let stationReads = 0;
+  const roster = new FaceRoster({
+    fetch: async () => [{ ai_user_id: 1, nick_name: 'Alex' }],
+    stations: async () => {
+      stationReads += 1;
+      return [{ name: 'Wilfried', person_id: 1 }];
+    },
+    now: () => 0,
+  });
+  assert.equal(await roster.nameFor({ ids: [1] }), 'Alex');
+  assert.equal(stationReads, 0, 'a name in the cloud roster costs no P2P read');
+});
+
+test('a detection waits a bounded time on the station, and the read outlives the wait', async () => {
+  // A Flow trigger is what is waiting: `tokensFor` is awaited before the card fires. So the wait is
+  // bounded and the read is not — the name it arrives at late is cached for the next detection.
+  let release: (() => void) | undefined;
+  const roster = new FaceRoster({
+    fetch: async () => [],
+    stations: async () => {
+      await new Promise<void>((resolve) => {
+        release = resolve;
+      });
+      return [{ name: 'Wilfried', person_id: 1 }];
+    },
+    stationWaitMs: 0,
+    now: () => 0,
+  });
+
+  assert.equal(await roster.nameFor({ ids: [1] }), 'Person 1', 'the trigger is not held up');
+  release?.();
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(await roster.nameFor({ ids: [1] }), 'Wilfried', 'and the next detection has it');
+});
+
+test('an unfinished station read does not report the id as unnameable', async () => {
+  // The line latches for the whole run, so reporting it while the read is still in flight would
+  // pin the wrong cause in the log for good.
+  const logged: string[] = [];
+  let release: (() => void) | undefined;
+  const roster = new FaceRoster({
+    fetch: async () => [],
+    stations: async () => {
+      await new Promise<void>((resolve) => {
+        release = resolve;
+      });
+      return [];
+    },
+    stationWaitMs: 0,
+    log: (...a) => logged.push(a.join(' ')),
+    now: () => 0,
+  });
+
+  assert.equal(await roster.nameFor({ ids: [1] }), 'Person 1');
+  assert.ok(!logged.some((line) => /none for id/.test(line)));
+  release?.();
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(await roster.nameFor({ ids: [1] }), 'Person 1');
+  assert.ok(logged.some((line) => /none for id\(s\) 1/.test(line)));
+  assert.ok(logged.some((line) => /stations held 0/.test(line)));
+});
+
+test('one round of station reads serves every camera that missed in the same tick', async () => {
+  // Four cameras seeing one unknown face must open one round of station sessions between them.
+  let reads = 0;
+  const roster = new FaceRoster({
+    fetch: async () => [],
+    stations: async () => {
+      reads += 1;
+      return [{ name: 'Wilfried', person_id: 1 }];
+    },
+    now: () => 0,
+  });
+  const names = await Promise.all([1, 1, 1, 1].map((id) => roster.nameFor({ ids: [id] })));
+  assert.deepEqual(names, ['Wilfried', 'Wilfried', 'Wilfried', 'Wilfried']);
+  assert.equal(reads, 1);
+});
+
+test('a station read that throws leaves the detection intact', async () => {
+  const logged: string[] = [];
+  const roster = new FaceRoster({
+    fetch: async () => [],
+    stations: async () => {
+      throw new Error('no P2P session');
+    },
+    log: (...a) => logged.push(a.join(' ')),
+    now: () => 0,
+  });
+  assert.equal(await roster.nameFor({ ids: [5] }), 'Person 5');
+  assert.ok(logged.some((line) => /station face roster unavailable/.test(line)));
+});
+
+test('a cloud refresh cannot drop a name the station gave', async () => {
+  // The two are held apart on purpose: `load()` REPLACES the cloud map on every refresh, and a
+  // station name swept away by that would come back as `Person <id>` on the next detection.
+  let clock = 0;
+  const roster = new FaceRoster({
+    fetch: async () => [{ ai_user_id: 9, name: 'Sam' }],
+    stations: async () => [{ name: 'Wilfried', person_id: 1 }],
+    minRefreshMs: 10,
+    now: () => clock,
+  });
+  assert.equal(await roster.nameFor({ ids: [1] }), 'Wilfried');
+  clock = 1_000;
+  assert.equal(await roster.nameFor({ ids: [42] }), 'Person 42', 'which refreshes the cloud roster');
+  assert.equal(await roster.nameFor({ ids: [1] }), 'Wilfried');
+});
+
+test('the stations are the parents attached devices name, and a standalone camera is not one', () => {
+  // A standalone unit is its own `stationSn`, and the SDK says a camera session answers -104 to
+  // this query — so asking one buys a P2P connect and a timeout for an answer that cannot come.
+  assert.deepEqual(
+    stationsOf([
+      { sn: 'T8114P0000000001', stationSn: 'T8010P0000000000' },
+      { sn: 'T8114P0000000002', stationSn: 'T8010P0000000000' },
+      { sn: 'T8010P0000000000', stationSn: 'T8010P0000000000' },
+      { sn: 'T8423P0000000003', stationSn: 'T8423P0000000003' },
+      { sn: 'T8600P0000000004' },
+    ]),
+    ['T8010P0000000000'],
+  );
+  assert.deepEqual(stationsOf([]), []);
+});
+
+test('a station row needs both an id and a name to count', () => {
+  assert.deepEqual([...namesFromStation([{ name: 'Alex', person_id: '7' }])], [[7, 'Alex']]);
+  assert.equal(namesFromStation([{ name: 'Alex' }]).size, 0);
+  assert.equal(namesFromStation([{ person_id: 7 }]).size, 0);
+  assert.equal(namesFromStation([{ name: '   ', person_id: 7 }]).size, 0);
+  assert.equal(namesFromStation(undefined).size, 0);
+  assert.equal(namesFromStation({ data: [{ name: 'Alex', person_id: 7 }] }).size, 0);
 });

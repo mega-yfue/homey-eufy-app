@@ -29,14 +29,13 @@
  * {@link personClaimFrom} does not read produces exactly the blank token an unrecognised person
  * does, and nothing else tells the two apart.
  *
- * **A HomeBase account gets `Person <id>` and there is nothing this repo can do about it.** The SDK
- * is explicit that `get_faces` "returns an empty roster for accounts whose faces live on the
- * HomeBase — the P2P database path carries the real roster", and that path is
- * `P2PSession.requestFaces()`: a `CMD_DATABASE` query of `person_basic_info` answering
- * `{person_id, name, relation, group_id, …}`. It is verified there and it is unreachable from here —
- * `P2PSession` is not exported and no facade method wraps it. So the name of an enrolled face on
- * such an account is an SDK fact this app cannot yet ask for, and the fallback below is the honest
- * answer until `eufy-sdk` publishes one.
+ * **An account whose faces live on its HomeBase has no cloud roster at all**, which is the common
+ * case and the one that wrote `Person 1` on every tile: `get_faces` "returns an empty roster for
+ * accounts whose faces live on the HomeBase — the P2P database path carries the real roster", and
+ * `get_faces_by_ids` answers `200/10000` for the same ids. The station's own `person_basic_info`
+ * table is where those names are, and {@link FaceRosterOptions.stations} is the app's way to it.
+ * That read is P2P and slow, so it is the LAST source tried and the wait on it is bounded — see
+ * {@link FaceRoster.nameFor}.
  */
 
 /** What a push claimed about who was seen. */
@@ -79,8 +78,14 @@ const NAME_FIELDS = ['ai_user_name', 'nick_name', 'nickname', 'user_name', 'name
  */
 const PUSH_NAME_FIELDS = ['person_name', 'f'];
 
-/** Labels that name the CLASS rather than the human — a placeholder, never somebody's name. */
-const GENERIC_PERSON = /^(someone|stranger|unknown|unknown person|person)$/i;
+/**
+ * Labels that name the CLASS rather than the human — a placeholder, never somebody's name.
+ *
+ * `stranger<n>` carries the digits because that is the station's OWN placeholder: the SDK says
+ * `person_basic_info` auto-assigns `stranger\d+` to a face nobody has named, so `stranger3` in a
+ * roster row means "unfamiliar", not a person called that.
+ */
+const GENERIC_PERSON = /^(someone|stranger\d*|unknown|unknown person|person)$/i;
 
 /** The push ids that mean a person, and so the ones whose notification text names one. */
 const PERSON_EVENT_TYPES = new Set([3102, 3111]);
@@ -251,6 +256,41 @@ export function namesFromRoster(response: unknown, seenKeys?: Set<string>): Map<
   return names;
 }
 
+/**
+ * Pull `id → name` pairs out of a station's own `person_basic_info` rows.
+ *
+ * Separate from {@link namesFromRoster} because it reads a different table: the station keys a
+ * person by `person_id`, the cloud by `ai_user_id`, and the row shape is STATED here — the SDK types
+ * it — so there is nothing to walk for. A `stranger<n>` row is dropped by {@link GENERIC_PERSON},
+ * which is the station saying it has no name for that face rather than offering one.
+ */
+export function namesFromStation(rows: unknown): Map<number, string> {
+  const names = new Map<number, string>();
+  if (!Array.isArray(rows)) return names;
+  for (const row of rows) {
+    const record = row as Record<string, unknown> | null;
+    const id = idOf(record?.person_id);
+    const name = named(record?.name);
+    if (id !== undefined && name) names.set(id, name);
+  }
+  return names;
+}
+
+/**
+ * The stations on an account: the parents its attached devices name.
+ *
+ * Derived from the topology the records already state rather than from a device class, and it is
+ * the same test the SDK itself makes (`homeBaseAttached: stationSn !== sn`). A standalone camera is
+ * its own `stationSn` and is deliberately left out: the SDK is explicit that a camera session
+ * answers `-104` to this query, so asking one would cost a P2P connect and a timeout for an answer
+ * that cannot arrive.
+ */
+export function stationsOf(devices: readonly { sn: string; stationSn?: string }[]): string[] {
+  const stations = new Set<string>();
+  for (const { sn, stationSn } of devices) if (stationSn && stationSn !== sn) stations.add(stationSn);
+  return [...stations];
+}
+
 export interface FaceRosterOptions {
   /** `eufy.api.getFaces()`. Answers the account's enrolled faces, in a shape this does not assume. */
   fetch(): Promise<unknown>;
@@ -265,13 +305,50 @@ export interface FaceRosterOptions {
    * good RECORD. Optional: a caller that cannot reach the endpoint keeps the listed roster alone.
    */
   resolve?(ids: readonly number[]): Promise<unknown>;
+  /**
+   * The rows every STATION on the account holds in its own `person_basic_info` table, merged.
+   *
+   * The last source and the only one that can answer for an account whose faces were never uploaded
+   * — which is most of them. It is P2P rather than HTTP, so it costs a station connect and a query
+   * where the two cloud endpoints cost a request; {@link FaceRoster.nameFor} bounds what a detection
+   * waits for it. Merged account-wide because faces are: a person enrolled once is recognised by
+   * every camera, whichever base it hangs off.
+   *
+   * Optional, like {@link resolve}: an app whose SDK does not expose the read keeps the cloud paths.
+   */
+  stations?(): Promise<unknown>;
   /** No more than one refresh per this many ms, so an unknown id cannot become a request per push. */
   minRefreshMs?: number;
+  /** How long one detection waits on the station read. Default {@link DEFAULT_STATION_WAIT_MS}. */
+  stationWaitMs?: number;
   log?(...args: unknown[]): void;
   now?(): number;
 }
 
+/**
+ * `false` after `ms` — the losing half of a bounded wait.
+ *
+ * Unref'd: the budget is only a give-up point, never work in its own right, and a pending timer that
+ * holds the event loop open is a Homey app that will not shut down.
+ */
+function waited(ms: number): Promise<false> {
+  return new Promise((resolve) => {
+    setTimeout(() => resolve(false), ms).unref?.();
+  });
+}
+
 const DEFAULT_MIN_REFRESH_MS = 300_000;
+
+/**
+ * How long a detection waits on the station read before answering `Person <id>`.
+ *
+ * A trigger is what is waiting: `tokensFor` is awaited before the Flow card fires, so every ms here
+ * is a doorbell Flow that has not run yet. The station read is a P2P connect plus a query and the
+ * SDK gives it 15 s, which is far past what a Flow can absorb — so the WAIT is bounded and the READ
+ * is not. It carries on in the background and its names are in hand for the next detection, which
+ * is why a first detection after a restart can read `Person 1` and the ones after it a name.
+ */
+const DEFAULT_STATION_WAIT_MS = 2_000;
 
 /**
  * The account's enrolled faces, cached.
@@ -294,10 +371,16 @@ export class FaceRoster {
   /**
    * The best name available for a claim.
    *
-   * A name the push carried wins outright — no request needed. Otherwise the roster is consulted, and
-   * refreshed once if the id is unknown. `Person 12` is the honest fallback for an id with no name
-   * behind it: something WAS recognised, and pretending otherwise loses that. `undefined` means the
-   * push identified nobody at all.
+   * A name the push carried wins outright — no request needed. Otherwise the three sources are tried
+   * cheapest first: the cached cloud roster (refreshed once if the id is unknown), then the cloud id
+   * endpoint, then the stations' own tables. `Person 12` is the honest fallback for an id with no
+   * name behind it: something WAS recognised, and pretending otherwise loses that. `undefined` means
+   * the push identified nobody at all.
+   *
+   * The station read is last because it is the expensive one, and it is the only one that answers
+   * for an account whose faces were never uploaded. A detection waits {@link
+   * DEFAULT_STATION_WAIT_MS} on it and no longer; the read itself is not cut short, so a name it
+   * arrives at late is cached for the next detection rather than thrown away.
    */
   async nameFor(claim: PersonClaim | undefined): Promise<string | undefined> {
     if (!claim) return undefined;
@@ -316,9 +399,62 @@ export class FaceRoster {
     const resolved = await this.askById(claim.ids);
     if (resolved) return resolved;
 
-    this.noteUnnamedId(claim.ids);
+    const settled = await this.askStations();
+    const enrolled = this.lookup(claim.ids);
+    if (enrolled) return enrolled;
+
+    // Only once the station has actually answered: a read still in flight has said nothing yet, and
+    // this line latches, so reporting it now would fix the wrong cause in the log for the whole run.
+    if (settled) this.noteUnnamedId(claim.ids);
     return `Person ${claim.ids[0]}`;
   }
+
+  /**
+   * Read every station's table, and say whether the answer is in.
+   *
+   * `true` means there is nothing more to wait for — the read finished, or no station source is
+   * wired at all. `false` means it is still running: the caller answers without it, and the names
+   * land in {@link stationNames} for the next detection.
+   *
+   * Rate-limited and coalesced exactly as {@link refresh} is, and for the same reason doubled: the
+   * read is far more expensive here, and a fleet of cameras seeing one unknown face in the same tick
+   * must open one round of station sessions between them, not one each.
+   */
+  private async askStations(): Promise<boolean> {
+    if (!this.opts.stations) return true;
+    if (!this.stationLoading) {
+      const now = this.opts.now?.() ?? Date.now();
+      if (now - this.lastStationAt < (this.opts.minRefreshMs ?? DEFAULT_MIN_REFRESH_MS)) return true;
+      this.lastStationAt = now;
+      this.stationLoading = this.loadStations().finally(() => {
+        this.stationLoading = undefined;
+      });
+    }
+    return await Promise.race([this.stationLoading.then(() => true), waited(this.stationWaitMs)]);
+  }
+
+  private get stationWaitMs(): number {
+    return this.opts.stationWaitMs ?? DEFAULT_STATION_WAIT_MS;
+  }
+
+  /** Merged rather than replaced: a station that did not answer must not drop the one that did. */
+  private async loadStations(): Promise<void> {
+    try {
+      const found = namesFromStation(await this.opts.stations?.());
+      for (const [id, name] of found) this.stationNames.set(id, name);
+      // Only when it found something. A read that came back empty is the same line as an SDK with
+      // no station read at all, and a log that says "station roster" for neither helps nobody;
+      // `noteUnnamedId` reports what the stations held on the path where that matters.
+      if (found.size) this.opts.log?.(`station roster: ${found.size} name(s), ${this.stationNames.size} held`);
+    } catch (err) {
+      this.opts.log?.('station face roster unavailable', err);
+    }
+  }
+
+  /** Names read off the stations, kept apart from the cloud's so a cloud refresh cannot drop them. */
+  private readonly stationNames = new Map<number, string>();
+  private lastStationAt = Number.NEGATIVE_INFINITY;
+  private stationLoading?: Promise<void>;
 
   /**
    * Ask the id endpoint about ids the listed roster did not hold.
@@ -356,11 +492,11 @@ export class FaceRoster {
    * The gap the first pass at this left: a push that named NOBODY reported its keys, and a push that
    * named somebody the roster could not place reported nothing at all — which is the case a user
    * actually sees, because it is the one that puts "Person 1" on the tile. The roster's size
-   * separates what is left into its two causes. EMPTY, with the id endpoint silent too, is the
-   * HomeBase account the SDK documents: the faces are not in the cloud to be fetched at all, and the
-   * P2P database path is the answer (see the module note). A roster with entries that does not hold
-   * this id, which the id endpoint also cannot place, is the push and the cloud disagreeing about the
-   * id space — and that one would be a fix here.
+   * separates what is left into its causes. EMPTY, with the id endpoint silent too, is the HomeBase
+   * account the SDK documents: the faces are not in the cloud to be fetched at all, and the station
+   * read is the answer — so the line says whether that read ran and what it held. A roster with
+   * entries that does not hold this id, which neither the id endpoint nor the stations can place, is
+   * the push and the account disagreeing about the id space — and that one would be a fix here.
    */
   private noteUnnamedId(ids: readonly number[]): void {
     if (this.warnedUnnamed) return;
@@ -369,16 +505,19 @@ export class FaceRoster {
       `face roster holds ${this.names.size} name(s) and none for id(s)`,
       ids.join(', '),
       this.opts.resolve ? '(asked by id too)' : '(no id lookup wired)',
-      this.names.size === 0 ? '— an empty roster is the HomeBase case' : '— the ids disagree',
+      this.opts.stations ? `(stations held ${this.stationNames.size})` : '(no station read wired)',
+      this.names.size === 0 && this.stationNames.size === 0
+        ? '— an empty roster is the HomeBase case'
+        : '— the ids disagree',
     );
   }
 
   private warnedUnnamed = false;
 
-  /** The first id with a name behind it. */
+  /** The first id with a name behind it, in either roster. */
   private lookup(ids: readonly number[]): string | undefined {
     for (const id of ids) {
-      const name = this.names.get(id);
+      const name = this.names.get(id) ?? this.stationNames.get(id);
       if (name) return name;
     }
     return undefined;
@@ -439,8 +578,8 @@ export class FaceRoster {
 
   private warnedPushShape = false;
 
-  /** What the roster currently holds. Tests, and a caller that wants to log it. */
+  /** What the roster currently holds, cloud and stations together. Tests, and a caller logging it. */
   get size(): number {
-    return this.names.size;
+    return new Set([...this.names.keys(), ...this.stationNames.keys()]).size;
   }
 }

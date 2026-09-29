@@ -14,7 +14,7 @@ import {
 } from "@mega-yfue/eufy-sdk";
 import { Session, AuthState, type SessionHost } from "./lib/session.js";
 import { Registry } from "./lib/registry.js";
-import { FaceRoster } from "./lib/faces.js";
+import { FaceRoster, stationsOf } from "./lib/faces.js";
 import { memory, memorySuffix } from "./lib/memory.js";
 import { LiveEgress } from "./lib/live-egress.js";
 import { trustedDeviceName } from "./lib/identity.js";
@@ -23,6 +23,21 @@ import { reportedRtspUrl } from "./lib/rtsp.js";
 import { NO_CATALOG_ENTRY, effectLabels, type CapabilityOption } from "./lib/capability-map.js";
 import { LegacyApps } from "./lib/legacy-apps.js";
 import { ReadyGate } from "./lib/ready-gate.js";
+
+/**
+ * `EufyMega.getStationFaces`, bound to one station, or nothing when the SDK does not expose it.
+ *
+ * Declared structurally and checked at runtime rather than called outright, because the app builds
+ * against a pinned SDK ref: the read lands in a later one, and until then an account whose faces
+ * live on its HomeBase keeps the cloud paths and the `Person <id>` fallback instead of failing to
+ * compile. The check goes when the pinned ref carries the method.
+ */
+function stationFaceReader(eufy: EufyMega): ((stationSn: string) => Promise<unknown[]>) | undefined {
+  const { getStationFaces } = eufy as unknown as {
+    getStationFaces?: (stationSn: string) => Promise<unknown[]>;
+  };
+  return typeof getStationFaces === "function" ? (sn) => getStationFaces.call(eufy, sn) : undefined;
+}
 
 /**
  * `homey.dashboards` is not in `homey-apps-sdk-v3-types@0.3.12` though it exists at runtime.
@@ -288,6 +303,25 @@ export class EufyApp extends Homey.App {
         const eufy = this.client;
         if (!eufy) throw new Error("not signed in");
         return await eufy.api.getFacesByIds([...ids]);
+      },
+      stations: async () => {
+        const eufy = this.client;
+        if (!eufy) throw new Error("not signed in");
+        const read = stationFaceReader(eufy);
+        if (!read) return [];
+        const rows: unknown[] = [];
+        // Sequentially: each station is its own P2P session and the SDK allows one table read per
+        // session, so a fleet read in parallel is a fleet of connects at once for no gain.
+        for (const station of stationsOf(await eufy.getDevices())) {
+          try {
+            rows.push(...(await read(station)));
+          } catch (err) {
+            // Serials are not logged: one station refusing its table is the fact, and the next
+            // station's rows still count.
+            this.log("[faces] a station did not answer its roster", err);
+          }
+        }
+        return rows;
       },
       log: (...args) => this.log("[faces]", ...args),
     }));
