@@ -433,6 +433,28 @@ export function borrowedProperties(capability: string): PropertySpec[] {
   return out;
 }
 
+/**
+ * A capability's flat-schema `PropertySpec`s, each carrying the kind its GETTER answers.
+ *
+ * The flat schema describes the STORED property, so a member that decodes its stored payload publishes
+ * the payload's kind there — none at all, for a config blob. `describe().details[].reads[]` publishes
+ * `decodedKind` instead, and {@link shapeOf} decides the shape from it, so the build-time generators read
+ * the same kind here or the capability file and the runtime binding disagree about one property.
+ * `motion.snoozeTime` is the case: the device reports the whole snooze config, the getter answers its
+ * duration in seconds.
+ */
+export function ownedProperties(capability: string): PropertySpec[] {
+  const module = (
+    CAPABILITY_MODULES as Readonly<
+      Record<string, { properties?: readonly PropertySpec[]; members?: Record<string, RawMember> }>
+    >
+  )[capability];
+  return (module?.properties ?? []).map((spec) => {
+    const decodedKind = module?.members?.[spec.name]?.decodedKind;
+    return decodedKind ? ({ ...spec, kind: decodedKind } as PropertySpec) : spec;
+  });
+}
+
 /** A member as read off the SDK's table — only the fields this file renders from. */
 /** A member with a setter but no getter on this unit — see {@link drivableWithoutRead}. */
 interface DrivableMember {
@@ -1094,7 +1116,7 @@ function clamp01(n: unknown): number {
  * same way. A divergence between them should be a deliberate note, not an accident.
  *
  */
-export function shapeOf(read: Pick<Read, 'type' | 'writable' | 'labels'>): Shape | null {
+export function shapeOf(read: Pick<Read, 'type' | 'writable' | 'labels' | 'kind'>): Shape | null {
   const { type, writable } = read;
   // A writable boolean renders as a BUTTON, not a toggle. Both hold state — `volume_mute` is a
   // getable, setable boolean button in Homey's own capability set — but a wall of toggles reads as a
@@ -1115,7 +1137,9 @@ export function shapeOf(read: Pick<Read, 'type' | 'writable' | 'labels'>): Shape
   if (type === 'enum' || Object.keys(read.labels ?? {}).length) {
     return { type: 'enum', uiComponent: writable ? 'picker' : 'sensor', insights: false };
   }
-  if (type === 'number') return { type: 'number', uiComponent: writable ? 'slider' : 'sensor', insights: true };
+  if (type === 'number' || NUMERIC_KINDS.has(read.kind ?? '')) {
+    return { type: 'number', uiComponent: writable ? 'slider' : 'sensor', insights: true };
+  }
   if (type === 'string') return { type: 'string', uiComponent: 'sensor', insights: false };
   return null; // unrenderable — omitted, with a log line at the call site
 }
@@ -1127,6 +1151,21 @@ export interface DeviceDomains {
   /** The capability ids the device already carries. */
   installed: readonly string[];
 }
+
+/**
+ * The SDK value kinds whose value is a number, whatever type stores it. `enum` is not here: a named
+ * domain is a picker.
+ */
+export const NUMERIC_KINDS: ReadonlySet<string> = new Set([
+  'percent',
+  'celsius',
+  'dbm',
+  'seconds',
+  'hours',
+  'megabytes',
+  'degrees',
+  'scalar',
+]);
 
 /** The generated capability id for a property with no standard equivalent. */
 export function customIdFor(capability: string, property: string): string {
@@ -1647,7 +1686,7 @@ export function capabilitiesFor(
       const narrowed = writeIsNarrowed(detail, read);
       const canWrite = Boolean(read.writable) && hasWriteRoute(read.property);
       const writable = canWrite && !narrowed;
-      const shape = shapeOf({ type: read.type, writable });
+      const shape = shapeOf({ type: read.type, writable, kind: read.kind });
       if (bindings.has(customId) || !shape) continue;
       bindings.set(customId, {
         id: customId,

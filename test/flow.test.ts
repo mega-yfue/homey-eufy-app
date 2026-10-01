@@ -23,6 +23,7 @@ import {
   TILE_HIDDEN,
   WITHHELD,
   borrowedProperties,
+  ownedProperties,
   customIdFor,
   isOfferedOnTile,
   isUnexposed,
@@ -913,7 +914,7 @@ test('a named domain keeps equality, not a threshold', () => {
 /**
  * Every custom capability a tile can install, as the two generators between them produce ids.
  *
- * Both `tools/gen-capabilities.ts` and `lib/flow.ts` walk `properties` plus `borrowedProperties`; this
+ * Both `tools/gen-capabilities.ts` and `lib/flow.ts` walk `ownedProperties` plus `borrowedProperties`; this
  * repeats that walk so the spec below compares the same population both of them see.
  *
  * INSTALLS, which is why `isUnexposed` is skipped here as it is in `lib/flow.ts`. An unexposed member is
@@ -925,8 +926,7 @@ test('a named domain keeps equality, not a threshold', () => {
 function installableIds(tile) {
   const out = [];
   for (const capability of TILE_CAPABILITIES[tile]) {
-    const module = CAPABILITY_MODULES[capability];
-    for (const spec of [...(module?.properties ?? []), ...borrowedProperties(capability)]) {
+    for (const spec of [...ownedProperties(capability), ...borrowedProperties(capability)]) {
       if (isWithheld(capability, spec.name) || !isOfferedOnTile(tile, capability, spec.name)) continue;
       if (isUnexposed(capability, spec.name)) continue;
       // A standard Homey capability brings its own translated cards; a looked-up value is a name from
@@ -1009,11 +1009,25 @@ test('every capability a tile installs can be asked about in a Flow, except a ba
   // Pinned so the exemption cannot quietly grow into a hiding place for the next gap.
   assert.deepEqual([...exempt].sort(), [
     'eufy_doorbell_notificationmode',
-    'eufy_motion_snoozetime',
     'eufy_vacuum_clean_donotdisturbend',
     'eufy_vacuum_clean_donotdisturbstart',
     'eufy_vacuum_dock_dockfirmwareversion',
   ]);
+});
+
+test('a snooze duration is a number a Flow can set, though the device stores the whole snooze config', () => {
+  // `motion.snoozeTime` is stored as the config blob the device reports and read as its duration. The
+  // card follows the getter: a number to set, and a threshold to compare against.
+  for (const tile of ['camera', 'doorbell'] as const) {
+    const snooze = valueCapabilitiesForTile(tile).find((v) => v.capabilityId === 'eufy_motion_snoozetime');
+    assert.ok(snooze, `${tile}: snooze has no value card`);
+    assert.equal(snooze.type, 'number');
+    assert.equal(snooze.actionId, `eufy_${tile}_motion_snoozetime_set_value`);
+    assert.ok(snooze.conditionId);
+  }
+  const definition = JSON.parse(readFileSync('.homeycompose/capabilities/eufy_motion_snoozetime.json', 'utf8'));
+  assert.equal(definition.type, 'number');
+  assert.equal(definition.setable, true);
 });
 
 test('a boolean the device only reports gets a condition and no action', () => {

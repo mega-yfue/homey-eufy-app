@@ -47,6 +47,7 @@ import {
   LOOKUP_SHAPE,
   STANDARD,
   borrowedProperties,
+  ownedProperties,
   customIdFor,
   domainVariants,
   hasWriteRoute,
@@ -85,7 +86,7 @@ function definitionFor(capability: string, spec: PropertySpec): CapabilityDefini
   // `setable` capability whose listener can only ever throw — see `hasWriteRoute`.
   const writable = Boolean(spec.writable) && hasWriteRoute(spec.name) && !schemaNarrowsWrite(capability, spec);
   const lookup = LOOKUPS[`${capability}.${spec.name}`];
-  const shape = lookup ? LOOKUP_SHAPE : shapeOf({ type: spec.type, writable, labels: spec.enumValues } as Read);
+  const shape = lookup ? LOOKUP_SHAPE : shapeOf({ type: spec.type, writable, labels: spec.enumValues, kind: spec.kind } as Read);
   if (!shape) return null;
 
   const def: CapabilityDefinition = {
@@ -133,8 +134,8 @@ function titled(id: string, def: CapabilityDefinition): CapabilityDefinition {
 const generated = new Map<string, CapabilityDefinition>();
 const skipped: string[] = [];
 
-for (const [capability, module] of Object.entries(CAPABILITY_MODULES)) {
-  for (const spec of module.properties ?? []) {
+for (const capability of Object.keys(CAPABILITY_MODULES)) {
+  for (const spec of ownedProperties(capability)) {
     // NOT gated on `isUnexposed`, though such a read reaches no device: four already-shipped ids come from
     // unexposed members, and a shipped capability id is never deleted. So the definition stays — inert,
     // installed on nothing — and the gate is applied where it changes what a person sees, in lib/flow.ts.
