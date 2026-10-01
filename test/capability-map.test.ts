@@ -24,6 +24,7 @@ import {
   LOW_BATTERY_PERCENT,
   readValue,
   resolveRead,
+  ownedProperties,
   shapeOf,
   PTZ_CAPABILITY,
   SNAPSHOT_CAPABILITY,
@@ -650,6 +651,23 @@ test('labels make a value an enum picker, so a tile never shows a raw wire numbe
   assert.equal(shapeOf({ type: 'number', writable: false, labels }).uiComponent, 'sensor');
   // Without labels the same property is what it always was.
   assert.equal(shapeOf({ type: 'number', writable: true }).type, 'number');
+});
+
+test('a numeric kind makes a value a number, whatever type stores it', () => {
+  // `motion.snoozeTime` is stored as the snooze config and read as its duration: `describe()` reports
+  // the stored type beside the decoded kind.
+  const snooze = { property: 'snoozeTime', type: 'string', kind: 'seconds', writable: true };
+  assert.deepEqual(shapeOf(snooze), { type: 'number', uiComponent: 'slider', insights: true });
+  const r = resolveRead('motion', snooze);
+  assert.equal(r.id, 'eufy_motion_snoozetime');
+  assert.equal(r.read?.(7200), 7200);
+  // Without a numeric kind a string stays a readout.
+  assert.equal(shapeOf({ type: 'string', writable: true }).type, 'string');
+});
+
+test('ownedProperties carries the kind a decoding getter answers', () => {
+  const snooze = ownedProperties('motion').find((p) => p.name === 'snoozeTime');
+  assert.equal(snooze?.kind, 'seconds');
 });
 
 test('a labelled number binds as an enum, with the coercion Homey needs on both sides', () => {

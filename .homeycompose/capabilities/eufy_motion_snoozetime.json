@@ -1,5 +1,5 @@
 {
-  "type": "string",
+  "type": "number",
   "title": {
     "en": "Snooze Time",
     "nl": "Snoozetijd",
@@ -16,7 +16,7 @@
   },
   "getable": true,
   "setable": true,
-  "uiComponent": "sensor",
-  "insights": false,
+  "uiComponent": "slider",
+  "insights": true,
   "icon": "/assets/capabilities/alarm.svg"
 }

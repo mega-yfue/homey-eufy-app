@@ -16,6 +16,8 @@ import { CAPABILITY_MODULES } from '@mega-yfue/eufy-sdk';
 import { TILE_CAPABILITIES, type Tile } from './routing.js';
 import {
   borrowedProperties,
+  NUMERIC_KINDS,
+  ownedProperties,
   CUSTOM_PREFIX,
   LOOKUPS,
   PTZ_CAPABILITY,
@@ -334,9 +336,6 @@ function flowArgFor(key: string, arg: ArgSpec): FlowArg {
   }
   return { name: arg.name, type: 'text', title };
 }
-
-/** The SDK value kinds that render as a number field. `enum` is not here: it renders as a dropdown. */
-const NUMERIC_KINDS = new Set(['percent', 'celsius', 'dbm', 'seconds', 'hours', 'megabytes', 'degrees', 'scalar']);
 
 /**
  * A card whose ONE argument names an entry in a list that exists only at runtime.
@@ -1104,16 +1103,13 @@ export function valueCapabilitiesForTile(tile: Tile): ValueCard[] {
   const out: ValueCard[] = [];
   const seen = new Set<string>();
   for (const capability of TILE_CAPABILITIES[tile]) {
-    const module = (CAPABILITY_MODULES as Readonly<Record<string, { properties?: readonly PropertySchema[] }>>)[
-      capability
-    ];
     // `properties` plus the BORROWED reads, the same two passes `tools/gen-capabilities.ts` makes.
     // A member that decodes a field out of another member's payload declares no `param` of its own and
     // so publishes no spec in the flat schema — but `describe()` publishes it as an ordinary read and
     // `capabilitiesFor` installs a capability for it. Reading only `properties` here is what left a
     // robot's filter, mop, brush and scraper hours — and every other borrowed reading in the app — as
     // a tile row with no way to ask about it in a Flow.
-    for (const spec of [...(module?.properties ?? []), ...borrowedProperties(capability)]) {
+    for (const spec of [...ownedProperties(capability), ...borrowedProperties(capability)] as PropertySchema[]) {
       if (spec.type === 'bool') continue;
       if (isWithheld(capability, spec.name) || !isOfferedOnTile(tile, capability, spec.name)) continue;
       // A param with no typed getter never reaches a device, so a card asking about it cannot be answered.
@@ -1135,7 +1131,7 @@ export function valueCapabilitiesForTile(tile: Tile): ValueCard[] {
       const canWrite = Boolean(spec.writable) && hasWriteRoute(spec.name);
       const writable = canWrite && !narrowed;
       const setValues = canWrite && narrowed ? narrowedDomain(capability, spec, values) : undefined;
-      const shape = shapeOf({ type: spec.type, writable, labels: spec.enumValues } as never);
+      const shape = shapeOf({ type: spec.type, writable, labels: spec.enumValues, kind: spec.kind } as never);
       if (!shape || shape.type === 'boolean') continue;
       // An enum with no options renders as neither a picker nor a card — the capability generator
       // drops it for the same reason.

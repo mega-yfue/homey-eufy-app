@@ -9919,6 +9919,62 @@
         ]
       },
       {
+        "id": "eufy_camera_motion_snoozetime_equals",
+        "title": {
+          "en": "Snooze Time is !{{above|below}}",
+          "nl": "Snoozetijd is !{{hoger dan|lager dan}}",
+          "de": "Schlummerzeit ist !{{über|unter}}",
+          "fr": "Durée de mise en veille est !{{supérieur à|inférieur à}}",
+          "da": "Snooze-tid er !{{over|under}}",
+          "es": "Tiempo de pausa está !{{por encima de|por debajo de}}",
+          "it": "Tempo di posticipo è !{{sopra|sotto}}",
+          "no": "Slumretid er !{{over|under}}",
+          "sv": "Snooze-tid är !{{över|under}}",
+          "pl": "Czas drzemki jest !{{powyżej|poniżej}}",
+          "ru": "Время отсрочки !{{выше|ниже}}",
+          "ko": "알림 미루기 시간이(가) !{{초과|미만}}"
+        },
+        "titleFormatted": {
+          "en": "Snooze Time is !{{above|below}} [[value]]",
+          "nl": "Snoozetijd is !{{hoger dan|lager dan}} [[value]]",
+          "de": "Schlummerzeit ist !{{über|unter}} [[value]]",
+          "fr": "Durée de mise en veille est !{{supérieur à|inférieur à}} [[value]]",
+          "da": "Snooze-tid er !{{over|under}} [[value]]",
+          "es": "Tiempo de pausa está !{{por encima de|por debajo de}} [[value]]",
+          "it": "Tempo di posticipo è !{{sopra|sotto}} [[value]]",
+          "no": "Slumretid er !{{over|under}} [[value]]",
+          "sv": "Snooze-tid är !{{över|under}} [[value]]",
+          "pl": "Czas drzemki jest !{{powyżej|poniżej}} [[value]]",
+          "ru": "Время отсрочки !{{выше|ниже}} [[value]]",
+          "ko": "알림 미루기 시간이(가) [[value]] !{{초과|미만}}"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=camera"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Snooze Time",
+              "nl": "Snoozetijd",
+              "de": "Schlummerzeit",
+              "fr": "Durée de mise en veille",
+              "da": "Snooze-tid",
+              "es": "Tiempo de pausa",
+              "it": "Tempo di posticipo",
+              "no": "Slumretid",
+              "sv": "Snooze-tid",
+              "pl": "Czas drzemki",
+              "ru": "Время отсрочки",
+              "ko": "알림 미루기 시간"
+            }
+          }
+        ]
+      },
+      {
         "id": "eufy_camera_motion_testmode_is",
         "title": {
           "en": "Test Mode is !{{on|off}}",
@@ -12263,6 +12319,62 @@
             "type": "device",
             "name": "device",
             "filter": "driver_id=doorbell"
+          }
+        ]
+      },
+      {
+        "id": "eufy_doorbell_motion_snoozetime_equals",
+        "title": {
+          "en": "Snooze Time is !{{above|below}}",
+          "nl": "Snoozetijd is !{{hoger dan|lager dan}}",
+          "de": "Schlummerzeit ist !{{über|unter}}",
+          "fr": "Durée de mise en veille est !{{supérieur à|inférieur à}}",
+          "da": "Snooze-tid er !{{over|under}}",
+          "es": "Tiempo de pausa está !{{por encima de|por debajo de}}",
+          "it": "Tempo di posticipo è !{{sopra|sotto}}",
+          "no": "Slumretid er !{{over|under}}",
+          "sv": "Snooze-tid är !{{över|under}}",
+          "pl": "Czas drzemki jest !{{powyżej|poniżej}}",
+          "ru": "Время отсрочки !{{выше|ниже}}",
+          "ko": "알림 미루기 시간이(가) !{{초과|미만}}"
+        },
+        "titleFormatted": {
+          "en": "Snooze Time is !{{above|below}} [[value]]",
+          "nl": "Snoozetijd is !{{hoger dan|lager dan}} [[value]]",
+          "de": "Schlummerzeit ist !{{über|unter}} [[value]]",
+          "fr": "Durée de mise en veille est !{{supérieur à|inférieur à}} [[value]]",
+          "da": "Snooze-tid er !{{over|under}} [[value]]",
+          "es": "Tiempo de pausa está !{{por encima de|por debajo de}} [[value]]",
+          "it": "Tempo di posticipo è !{{sopra|sotto}} [[value]]",
+          "no": "Slumretid er !{{over|under}} [[value]]",
+          "sv": "Snooze-tid är !{{över|under}} [[value]]",
+          "pl": "Czas drzemki jest !{{powyżej|poniżej}} [[value]]",
+          "ru": "Время отсрочки !{{выше|ниже}} [[value]]",
+          "ko": "알림 미루기 시간이(가) [[value]] !{{초과|미만}}"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=doorbell"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Snooze Time",
+              "nl": "Snoozetijd",
+              "de": "Schlummerzeit",
+              "fr": "Durée de mise en veille",
+              "da": "Snooze-tid",
+              "es": "Tiempo de pausa",
+              "it": "Tempo di posticipo",
+              "no": "Slumretid",
+              "sv": "Snooze-tid",
+              "pl": "Czas drzemki",
+              "ru": "Время отсрочки",
+              "ko": "알림 미루기 시간"
+            }
           }
         ]
       },
@@ -17215,6 +17327,62 @@
             "type": "device",
             "name": "device",
             "filter": "driver_id=sensor"
+          }
+        ]
+      },
+      {
+        "id": "eufy_sensor_motion_snoozetime_equals",
+        "title": {
+          "en": "Snooze Time is !{{above|below}}",
+          "nl": "Snoozetijd is !{{hoger dan|lager dan}}",
+          "de": "Schlummerzeit ist !{{über|unter}}",
+          "fr": "Durée de mise en veille est !{{supérieur à|inférieur à}}",
+          "da": "Snooze-tid er !{{over|under}}",
+          "es": "Tiempo de pausa está !{{por encima de|por debajo de}}",
+          "it": "Tempo di posticipo è !{{sopra|sotto}}",
+          "no": "Slumretid er !{{over|under}}",
+          "sv": "Snooze-tid är !{{över|under}}",
+          "pl": "Czas drzemki jest !{{powyżej|poniżej}}",
+          "ru": "Время отсрочки !{{выше|ниже}}",
+          "ko": "알림 미루기 시간이(가) !{{초과|미만}}"
+        },
+        "titleFormatted": {
+          "en": "Snooze Time is !{{above|below}} [[value]]",
+          "nl": "Snoozetijd is !{{hoger dan|lager dan}} [[value]]",
+          "de": "Schlummerzeit ist !{{über|unter}} [[value]]",
+          "fr": "Durée de mise en veille est !{{supérieur à|inférieur à}} [[value]]",
+          "da": "Snooze-tid er !{{over|under}} [[value]]",
+          "es": "Tiempo de pausa está !{{por encima de|por debajo de}} [[value]]",
+          "it": "Tempo di posticipo è !{{sopra|sotto}} [[value]]",
+          "no": "Slumretid er !{{over|under}} [[value]]",
+          "sv": "Snooze-tid är !{{över|under}} [[value]]",
+          "pl": "Czas drzemki jest !{{powyżej|poniżej}} [[value]]",
+          "ru": "Время отсрочки !{{выше|ниже}} [[value]]",
+          "ko": "알림 미루기 시간이(가) [[value]] !{{초과|미만}}"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=sensor"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Snooze Time",
+              "nl": "Snoozetijd",
+              "de": "Schlummerzeit",
+              "fr": "Durée de mise en veille",
+              "da": "Snooze-tid",
+              "es": "Tiempo de pausa",
+              "it": "Tempo di posticipo",
+              "no": "Slumretid",
+              "sv": "Snooze-tid",
+              "pl": "Czas drzemki",
+              "ru": "Время отсрочки",
+              "ko": "알림 미루기 시간"
+            }
           }
         ]
       },
@@ -23896,6 +24064,62 @@
         ]
       },
       {
+        "id": "eufy_camera_motion_snoozetime_set_value",
+        "title": {
+          "en": "Set Snooze Time",
+          "nl": "Snoozetijd instellen",
+          "de": "Schlummerzeit einstellen",
+          "fr": "Régler Durée de mise en veille",
+          "da": "Indstil Snooze-tid",
+          "es": "Ajustar Tiempo de pausa",
+          "it": "Imposta Tempo di posticipo",
+          "no": "Still inn Slumretid",
+          "sv": "Ställ in Snooze-tid",
+          "pl": "Ustaw Czas drzemki",
+          "ru": "Задать Время отсрочки",
+          "ko": "알림 미루기 시간 설정"
+        },
+        "titleFormatted": {
+          "en": "Set Snooze Time to [[value]]",
+          "nl": "Snoozetijd instellen op [[value]]",
+          "de": "Schlummerzeit auf [[value]] einstellen",
+          "fr": "Régler Durée de mise en veille sur [[value]]",
+          "da": "Indstil Snooze-tid til [[value]]",
+          "es": "Ajustar Tiempo de pausa a [[value]]",
+          "it": "Imposta Tempo di posticipo su [[value]]",
+          "no": "Still inn Slumretid til [[value]]",
+          "sv": "Ställ in Snooze-tid på [[value]]",
+          "pl": "Ustaw Czas drzemki na [[value]]",
+          "ru": "Задать Время отсрочки: [[value]]",
+          "ko": "알림 미루기 시간을(를) [[value]](으)로 설정"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=camera"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Snooze Time",
+              "nl": "Snoozetijd",
+              "de": "Schlummerzeit",
+              "fr": "Durée de mise en veille",
+              "da": "Snooze-tid",
+              "es": "Tiempo de pausa",
+              "it": "Tempo di posticipo",
+              "no": "Slumretid",
+              "sv": "Snooze-tid",
+              "pl": "Czas drzemki",
+              "ru": "Время отсрочки",
+              "ko": "알림 미루기 시간"
+            }
+          }
+        ]
+      },
+      {
         "id": "eufy_camera_motion_testmode_set",
         "title": {
           "en": "Turn Test Mode on or off",
@@ -26947,6 +27171,62 @@
         ]
       },
       {
+        "id": "eufy_doorbell_motion_snoozetime_set_value",
+        "title": {
+          "en": "Set Snooze Time",
+          "nl": "Snoozetijd instellen",
+          "de": "Schlummerzeit einstellen",
+          "fr": "Régler Durée de mise en veille",
+          "da": "Indstil Snooze-tid",
+          "es": "Ajustar Tiempo de pausa",
+          "it": "Imposta Tempo di posticipo",
+          "no": "Still inn Slumretid",
+          "sv": "Ställ in Snooze-tid",
+          "pl": "Ustaw Czas drzemki",
+          "ru": "Задать Время отсрочки",
+          "ko": "알림 미루기 시간 설정"
+        },
+        "titleFormatted": {
+          "en": "Set Snooze Time to [[value]]",
+          "nl": "Snoozetijd instellen op [[value]]",
+          "de": "Schlummerzeit auf [[value]] einstellen",
+          "fr": "Régler Durée de mise en veille sur [[value]]",
+          "da": "Indstil Snooze-tid til [[value]]",
+          "es": "Ajustar Tiempo de pausa a [[value]]",
+          "it": "Imposta Tempo di posticipo su [[value]]",
+          "no": "Still inn Slumretid til [[value]]",
+          "sv": "Ställ in Snooze-tid på [[value]]",
+          "pl": "Ustaw Czas drzemki na [[value]]",
+          "ru": "Задать Время отсрочки: [[value]]",
+          "ko": "알림 미루기 시간을(를) [[value]](으)로 설정"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=doorbell"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Snooze Time",
+              "nl": "Snoozetijd",
+              "de": "Schlummerzeit",
+              "fr": "Durée de mise en veille",
+              "da": "Snooze-tid",
+              "es": "Tiempo de pausa",
+              "it": "Tempo di posticipo",
+              "no": "Slumretid",
+              "sv": "Snooze-tid",
+              "pl": "Czas drzemki",
+              "ru": "Время отсрочки",
+              "ko": "알림 미루기 시간"
+            }
+          }
+        ]
+      },
+      {
         "id": "eufy_doorbell_motion_testmode_set",
         "title": {
           "en": "Turn Test Mode on or off",
@@ -28246,6 +28526,62 @@
                 }
               }
             ]
+          }
+        ]
+      },
+      {
+        "id": "eufy_sensor_motion_snoozetime_set_value",
+        "title": {
+          "en": "Set Snooze Time",
+          "nl": "Snoozetijd instellen",
+          "de": "Schlummerzeit einstellen",
+          "fr": "Régler Durée de mise en veille",
+          "da": "Indstil Snooze-tid",
+          "es": "Ajustar Tiempo de pausa",
+          "it": "Imposta Tempo di posticipo",
+          "no": "Still inn Slumretid",
+          "sv": "Ställ in Snooze-tid",
+          "pl": "Ustaw Czas drzemki",
+          "ru": "Задать Время отсрочки",
+          "ko": "알림 미루기 시간 설정"
+        },
+        "titleFormatted": {
+          "en": "Set Snooze Time to [[value]]",
+          "nl": "Snoozetijd instellen op [[value]]",
+          "de": "Schlummerzeit auf [[value]] einstellen",
+          "fr": "Régler Durée de mise en veille sur [[value]]",
+          "da": "Indstil Snooze-tid til [[value]]",
+          "es": "Ajustar Tiempo de pausa a [[value]]",
+          "it": "Imposta Tempo di posticipo su [[value]]",
+          "no": "Still inn Slumretid til [[value]]",
+          "sv": "Ställ in Snooze-tid på [[value]]",
+          "pl": "Ustaw Czas drzemki na [[value]]",
+          "ru": "Задать Время отсрочки: [[value]]",
+          "ko": "알림 미루기 시간을(를) [[value]](으)로 설정"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=sensor"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Snooze Time",
+              "nl": "Snoozetijd",
+              "de": "Schlummerzeit",
+              "fr": "Durée de mise en veille",
+              "da": "Snooze-tid",
+              "es": "Tiempo de pausa",
+              "it": "Tempo di posticipo",
+              "no": "Slumretid",
+              "sv": "Snooze-tid",
+              "pl": "Czas drzemki",
+              "ru": "Время отсрочки",
+              "ko": "알림 미루기 시간"
+            }
           }
         ]
       },
@@ -36695,7 +37031,7 @@
       "icon": "/assets/capabilities/sliders.svg"
     },
     "eufy_motion_snoozetime": {
-      "type": "string",
+      "type": "number",
       "title": {
         "en": "Snooze Time",
         "nl": "Snoozetijd",
@@ -36712,8 +37048,8 @@
       },
       "getable": true,
       "setable": true,
-      "uiComponent": "sensor",
-      "insights": false,
+      "uiComponent": "slider",
+      "insights": true,
       "icon": "/assets/capabilities/alarm.svg"
     },
     "eufy_motion_solosensitivity": {
