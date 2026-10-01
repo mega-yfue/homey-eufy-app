@@ -65,8 +65,9 @@ function report(manifest: DeviceManifest, bound: Record<string, () => unknown>):
       if (isWithheld(detail.capability, read.property)) withheld.push(`${detail.capability}.${read.property}`);
     }
     for (const event of detail.events ?? []) events.add(event);
-    // Reads the SDK says disagree with their own setter — from the LIVE bound object.
-    const get = bound[detail.accessor];
+    // Reads the SDK says disagree with their own setter — from the LIVE bound object. A capability
+    // whose whole surface is inbound events names no accessor and reaches no object to walk.
+    const get = detail.accessor ? bound[detail.accessor] : undefined;
     const surface = typeof get === 'function' ? get() : undefined;
     if (surface && typeof surface === 'object') {
       for (const m of unreflectedMembers(surface)) unreflected.push(`${detail.capability}.${m}`);
