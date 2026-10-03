@@ -64,6 +64,23 @@ export function answersForItself(sn: string, codec: string, stationSn: string | 
 }
 
 /**
+ * Whether the SDK keys `sn`'s session under its own serial — the device is its own station, with no
+ * HomeBase above it. `undefined` while the client has no state for it, which callers read as unknown
+ * rather than as either answer.
+ */
+export function ownsItsSession(
+  client: { deviceState(sn: string): { stationSn: string } } | undefined,
+  sn: string,
+): boolean | undefined {
+  try {
+    const state = client?.deviceState(sn);
+    return state ? state.stationSn === sn : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/**
  * Whether this key names a session that belongs to `sn`.
  *
  * A station's own session is filed under its serial. A station serving more than one camera at once

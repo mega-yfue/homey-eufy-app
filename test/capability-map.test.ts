@@ -27,6 +27,7 @@ import {
   ownedProperties,
   shapeOf,
   PTZ_CAPABILITY,
+  STANDALONE_CAPABILITY,
   SNAPSHOT_CAPABILITY,
   STANDARD,
   TILE_HIDDEN,
@@ -1126,4 +1127,31 @@ test('the marker names the verbs the cards drive, not the capability being prese
   // move — the one thing the marker exists to prevent.
   const { capabilities } = capabilitiesFor({ details: [ptzDetail(['zoom', 'preset'])] }, 'camera');
   assert.equal(capabilities.includes(PTZ_CAPABILITY), false);
+});
+
+// ── the standalone marker ──
+
+test('a camera that is its own station is marked standalone', () => {
+  for (const tile of ['camera', 'doorbell'] as const) {
+    const { capabilities, bindings } = capabilitiesFor({ details: [cameraDetail(['live'])] }, tile, undefined, true);
+    assert.ok(capabilities.includes(STANDALONE_CAPABILITY), `no standalone marker on the ${tile} tile`);
+    assert.equal(bindings.has(STANDALONE_CAPABILITY), false, 'the marker was given a property binding');
+  }
+});
+
+test('a camera behind a HomeBase, or one whose station is unknown, gets no standalone marker', () => {
+  // Unknown is not a yes: a marker installed on a guess would offer a restart the SDK then refuses.
+  for (const standalone of [false, undefined]) {
+    const { capabilities } = capabilitiesFor({ details: [cameraDetail(['live'])] }, 'camera', undefined, standalone);
+    assert.equal(capabilities.includes(STANDALONE_CAPABILITY), false, `marked with standalone=${standalone}`);
+  }
+});
+
+test('the standalone marker stays on the camera tiles, where the restart card is', () => {
+  // A HomeBase is its own station too, and so is a standalone sensor; neither tile has a card that
+  // reads the marker, so carrying it would be an id with nothing behind it.
+  for (const tile of ['station', 'sensor'] as const) {
+    const { capabilities } = capabilitiesFor({ details: [cameraDetail(['live'])] }, tile, undefined, true);
+    assert.equal(capabilities.includes(STANDALONE_CAPABILITY), false, `marked on the ${tile} tile`);
+  }
 });

@@ -21,6 +21,7 @@ import {
   CUSTOM_PREFIX,
   LOOKUPS,
   PTZ_CAPABILITY,
+  STANDALONE_CAPABILITY,
   STANDARD,
   customIdFor,
   deviceDomainFor,
@@ -661,6 +662,11 @@ export interface ClientAction {
   tiles: readonly Tile[];
   title: string;
   hint?: string;
+  /**
+   * A narrowing of the card's device argument beyond its tile, as {@link OfferedAction.filter} spells
+   * one. Absent offers the card on every device in the tile.
+   */
+  filter?: string;
 }
 
 export const CLIENT_ACTIONS: readonly ClientAction[] = [
@@ -694,6 +700,28 @@ export const CLIENT_ACTIONS: readonly ClientAction[] = [
     title: 'Restart the HomeBase',
     hint: 'The hub drops its connection and comes back after a minute or two. Every device behind it is offline until it does.',
   },
+  /**
+   * Restart a camera or doorbell that is its own station.
+   *
+   * The same `EufyMega.reboot` as the HomeBase card. The restart goes to the station that owns the P2P
+   * session, so the SDK accepts a standalone camera and refuses one attached to a HomeBase rather than
+   * restart the base. The card is filtered on {@link STANDALONE_CAPABILITY} so an attached camera is
+   * never offered it; for one of those the HomeBase card is the restart.
+   */
+  ...(
+    [
+      ['camera', 'Restart the camera'],
+      ['doorbell', 'Restart the doorbell'],
+    ] as const
+  ).map(([tile, title]) => ({
+    id: actionIdFor(tile, 'reboot'),
+    method: 'reboot' as const,
+    target: 'client' as const,
+    tiles: [tile],
+    title,
+    hint: 'It drops its connection and comes back after a minute or two.',
+    filter: `capabilities=${STANDALONE_CAPABILITY}`,
+  })),
 ];
 
 /** The client operations one tile offers. */

@@ -54,6 +54,7 @@ import {
   isTileHidden,
   schemaNarrowsWrite,
   PTZ_CAPABILITY,
+  STANDALONE_CAPABILITY,
   SNAPSHOT_CAPABILITY,
   shapeOf,
   variantIdFor,
@@ -385,6 +386,21 @@ generated.set(PTZ_CAPABILITY, {
   title: { en: 'Pan & Tilt' },
   desc: {
     en: 'Marks a camera that can pan and tilt. It has no control of its own — it is what the Pan and Tilt Flow cards are offered on.',
+  },
+  getable: true,
+  setable: false,
+  uiComponent: null,
+  insights: false,
+});
+
+// The standalone marker, the same kind of marker as the pan-tilt one above: no tile row, no value,
+// there so the Restart card can be narrowed to the cameras that are their own station. See
+// STANDALONE_CAPABILITY in lib/capability-map.ts for what installs it.
+generated.set(STANDALONE_CAPABILITY, {
+  type: 'boolean',
+  title: { en: 'Standalone' },
+  desc: {
+    en: 'Marks a camera that connects without a HomeBase. It has no control of its own — it is what the Restart Flow card is offered on.',
   },
   getable: true,
   setable: false,

@@ -1596,6 +1596,21 @@ const SNAPSHOT_SOURCE = { capability: 'camera', action: 'live' } as const;
  */
 export const PTZ_CAPABILITY = 'eufy_ptz';
 
+/**
+ * The marker that says this camera is its own station — it connects without a HomeBase.
+ *
+ * A marker for the same reason {@link PTZ_CAPABILITY} is one: a Flow card's device argument can be
+ * narrowed by capability and nothing else, and the Restart card belongs only on these devices. A
+ * restart goes to the station that owns the P2P session, so on a camera attached to a HomeBase the
+ * SDK refuses it rather than restart the base; without the marker every such camera would be offered
+ * a card that can only fail.
+ *
+ * The evidence is the SDK's own: `deviceState(sn).stationSn` is the station it keys the device's
+ * session under, which is the device itself when it has no parent — the same key its restart is
+ * gated on. No state behind it, so no binding and no tile row.
+ */
+export const STANDALONE_CAPABILITY = 'eufy_standalone';
+
 /** The SDK verbs {@link PTZ_CAPABILITY} is gated on — the four the pan and tilt cards drive. */
 const PTZ_SOURCE = { capability: 'ptz', actions: ['left', 'right', 'up', 'down'] } as const;
 
@@ -1615,6 +1630,9 @@ const PTZ_SOURCE = { capability: 'ptz', actions: ['left', 'right', 'up', 'down']
  * @param domains what the unit says it accepts for a {@link DEVICE_DOMAINS} read, and the ids it
  *   already carries — which decide the variant it is installed under ({@link domainVariantId}).
  *   Omitted installs the base id, which is what a caller with no device in hand wants.
+ * @param standalone whether the SDK keys this device's session under its own serial — see
+ *   {@link STANDALONE_CAPABILITY}. Omitted installs no marker, which is what a caller with no device
+ *   state in hand wants.
  */
 export function capabilitiesFor(
   manifest:
@@ -1622,6 +1640,7 @@ export function capabilitiesFor(
     | { details?: readonly Detail[]; capabilities?: readonly string[] },
   tile?: Tile,
   domains?: DeviceDomains,
+  standalone?: boolean,
 ): {
   capabilities: string[];
   bindings: Map<string, Binding>;
@@ -1870,6 +1889,10 @@ export function capabilitiesFor(
   ) {
     capabilities.push(PTZ_CAPABILITY);
   }
+
+  // The standalone marker. A capability and NO binding, like the pan-tilt marker. See
+  // {@link STANDALONE_CAPABILITY} for what it is for.
+  if (standalone && tile !== undefined && CAMERA_TILES.includes(tile)) capabilities.push(STANDALONE_CAPABILITY);
 
   // Persistent low-battery alarm. eufy reports a battery level but, for most devices, no low-battery
   // flag — so `alarm_battery` is DERIVED from the level (self-clearing when charged) and driven off the

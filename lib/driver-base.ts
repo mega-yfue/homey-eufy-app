@@ -47,6 +47,7 @@ import { withTimeout } from './with-timeout.js';
 import { pairedSerials } from './paired.js';
 import type { LegacyAppStatus } from './legacy-apps.js';
 import type { Tile } from './routing.js';
+import { ownsItsSession } from './station-liveness.js';
 import type { EufyDeviceBase } from './device-base.js';
 import type { EufyApp } from '../app.js';
 
@@ -541,7 +542,7 @@ export class EufyDriverBase extends Homey.Driver {
           name: manifest.name,
           data: { sn },
           store: { model: manifest.model ?? null, modelName: manifest.modelName, codec: manifest.codec },
-          capabilities: capabilitiesFor(manifest, this.id as Tile).capabilities,
+          capabilities: capabilitiesFor(manifest, this.id as Tile, undefined, ownsItsSession(eufy, sn)).capabilities,
           ...(icon ? { icon } : {}),
         });
       } catch (err) {

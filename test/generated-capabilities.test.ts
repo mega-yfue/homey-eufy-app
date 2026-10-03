@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { CAPABILITY_MODULES } from '@mega-yfue/eufy-sdk';
 import {
-  PTZ_CAPABILITY, SNAPSHOT_CAPABILITY, STANDARD, TILE_HIDDEN, capabilitiesFor, customIdFor, writeOnlyMembers,
+  PTZ_CAPABILITY, SNAPSHOT_CAPABILITY, STANDALONE_CAPABILITY, STANDARD, TILE_HIDDEN, capabilitiesFor, customIdFor, writeOnlyMembers,
   type Detail,
 } from '../lib/capability-map.js';
 
@@ -134,23 +134,26 @@ test('the snapshot button is momentary, so it reports no state at all', () => {
 
 test('a read-only boolean stays a sensor — there is nothing to press', () => {
   for (const [id, def] of Object.entries(defs)) {
-    // The pan-tilt marker is the one read-only boolean that is not a reading: nothing publishes a
-    // value into it, so a sensor row would sit blank forever. See the test below.
-    if (def.type !== 'boolean' || def.setable || id === PTZ_CAPABILITY) continue;
+    // The pan-tilt and standalone markers are the read-only booleans that are not readings: nothing
+    // publishes a value into them, so a sensor row would sit blank forever. See the tests below.
+    if (def.type !== 'boolean' || def.setable || id === PTZ_CAPABILITY || id === STANDALONE_CAPABILITY) continue;
     assert.equal(def.uiComponent, 'sensor', `${id} is read-only and should be a sensor`);
   }
 });
 
-test('the pan-tilt marker shows nothing — it is a filter, not a control', () => {
-  // It exists so the pan and tilt Flow cards can be narrowed to the cameras that can actually move;
-  // Homey narrows a card's device argument by capability and by nothing else. Giving it a UI
-  // component would put a permanently empty row on every pan-tilt camera's tile.
-  const def = defs[PTZ_CAPABILITY];
-  assert.ok(def, 'the pan-tilt marker has no generated definition');
-  assert.equal(def.type, 'boolean');
-  assert.equal(def.setable, false, 'a marker nobody should be able to write');
-  assert.equal(def.uiComponent, null, 'the marker was given a tile row');
-  assert.equal(def.insights, false, 'a marker with no value was charted');
+test('the markers show nothing — they are filters, not controls', () => {
+  // They exist so a Flow card can be narrowed to the devices it works on — the pan and tilt cards to
+  // a camera that moves, the restart card to a camera that is its own station; Homey narrows a card's
+  // device argument by capability and by nothing else. A UI component would put a permanently empty
+  // row on the tile.
+  for (const id of [PTZ_CAPABILITY, STANDALONE_CAPABILITY]) {
+    const def = defs[id];
+    assert.ok(def, `${id} has no generated definition`);
+    assert.equal(def.type, 'boolean');
+    assert.equal(def.setable, false, `${id}: a marker nobody should be able to write`);
+    assert.equal(def.uiComponent, null, `${id}: the marker was given a tile row`);
+    assert.equal(def.insights, false, `${id}: a marker with no value was charted`);
+  }
 });
 
 /**

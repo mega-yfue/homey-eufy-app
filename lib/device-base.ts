@@ -33,7 +33,7 @@ import {
   type DeviceDomains,
 } from './capability-map.js';
 import { everAlive, reachability, shouldMarkSeen, silenceReason } from './availability.js';
-import { answersForItself, stationProof, type CoveredDevice, type SessionLike, type StationProof } from './station-liveness.js';
+import { answersForItself, ownsItsSession, stationProof, type CoveredDevice, type SessionLike, type StationProof } from './station-liveness.js';
 import {
   AlarmLatch,
   DEFAULT_CLEAR_SECONDS,
@@ -472,7 +472,7 @@ export class EufyDeviceBase extends Homey.Device {
       return;
     }
 
-    const { capabilities, bindings, skipped } = capabilitiesFor(manifest, this.tile, this.deviceDomains());
+    const { capabilities, bindings, skipped } = capabilitiesFor(manifest, this.tile, this.deviceDomains(), ownsItsSession(this.eufyApp.client, this.sn));
     this.bindings = bindings;
     this.markUnreflected(manifest);
 
@@ -1136,7 +1136,7 @@ export class EufyDeviceBase extends Homey.Device {
     // missing and reports it again on the next refresh, for as long as the run takes.
     if (this.reconciler.busy) return;
     const manifest = this.dev.describe();
-    const { capabilities, bindings } = capabilitiesFor(manifest, this.tile, this.deviceDomains());
+    const { capabilities, bindings } = capabilitiesFor(manifest, this.tile, this.deviceDomains(), ownsItsSession(this.eufyApp.client, this.sn));
     // Against what the DEVICE has, not against `bindings`. Bindings used to be a fair proxy for the
     // installed set — every capability had one — and then detection alarms arrived, which have a
     // capability and deliberately NO binding, because they are fed by events rather than published

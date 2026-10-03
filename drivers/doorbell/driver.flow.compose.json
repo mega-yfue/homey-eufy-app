@@ -6489,6 +6489,38 @@
       ]
     },
     {
+      "id": "eufy_doorbell_reboot",
+      "title": {
+        "en": "Restart the doorbell",
+        "nl": "De deurbel opnieuw opstarten",
+        "de": "Die Türklingel neu starten",
+        "fr": "Redémarrer la sonnette",
+        "da": "Genstart dørklokken",
+        "es": "Reiniciar el timbre",
+        "it": "Riavviare il campanello",
+        "no": "Start dørklokken på nytt",
+        "sv": "Starta om dörrklockan",
+        "pl": "Uruchom ponownie dzwonek",
+        "ru": "Перезапустить дверной звонок",
+        "ko": "초인종 재시작"
+      },
+      "hint": {
+        "en": "It drops its connection and comes back after a minute or two.",
+        "nl": "Het apparaat verbreekt de verbinding en komt na een minuut of twee terug.",
+        "de": "Das Gerät trennt die Verbindung und ist nach ein bis zwei Minuten wieder da.",
+        "fr": "L'appareil coupe sa connexion et revient après une ou deux minutes.",
+        "da": "Enheden mister forbindelsen og er tilbage efter et minut eller to.",
+        "es": "El dispositivo corta su conexión y vuelve al cabo de uno o dos minutos.",
+        "it": "Il dispositivo interrompe la connessione e torna dopo un minuto o due.",
+        "no": "Enheten mister forbindelsen og er tilbake etter ett eller to minutter.",
+        "sv": "Enheten tappar anslutningen och är tillbaka efter en eller två minuter.",
+        "pl": "Urządzenie zrywa połączenie i wraca po minucie lub dwóch.",
+        "ru": "Устройство разрывает соединение и возвращается через минуту-две.",
+        "ko": "연결이 끊겼다가 1~2분 후에 다시 연결됩니다."
+      },
+      "$filter": "capabilities=eufy_standalone"
+    },
+    {
       "id": "eufy_doorbell_right",
       "title": {
         "en": "Pan right",
