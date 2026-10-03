@@ -27319,6 +27319,62 @@
         ]
       },
       {
+        "id": "eufy_doorbell_play_quick_response",
+        "title": {
+          "en": "Play a voice response",
+          "nl": "Een spraakbericht afspelen",
+          "de": "Eine Sprachantwort abspielen",
+          "fr": "Lire une réponse vocale",
+          "da": "Afspil et talesvar",
+          "es": "Reproducir una respuesta de voz",
+          "it": "Riprodurre una risposta vocale",
+          "no": "Spill av et talesvar",
+          "sv": "Spela upp ett röstsvar",
+          "pl": "Odtwórz odpowiedź głosową",
+          "ru": "Воспроизвести голосовой ответ",
+          "ko": "음성 응답 재생"
+        },
+        "titleFormatted": {
+          "en": "Play voice response [[response]]",
+          "nl": "Spraakbericht [[response]] afspelen",
+          "de": "Sprachantwort [[response]] abspielen",
+          "fr": "Lire la réponse vocale [[response]]",
+          "da": "Afspil talesvaret [[response]]",
+          "es": "Reproducir la respuesta de voz [[response]]",
+          "it": "Riprodurre la risposta vocale [[response]]",
+          "no": "Spill av talesvaret [[response]]",
+          "sv": "Spela upp röstsvaret [[response]]",
+          "pl": "Odtwórz odpowiedź głosową [[response]]",
+          "ru": "Воспроизвести голосовой ответ [[response]]",
+          "ko": "음성 응답 [[response]] 재생"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=doorbell"
+          },
+          {
+            "name": "response",
+            "type": "autocomplete",
+            "title": {
+              "en": "Voice response",
+              "nl": "Spraakbericht",
+              "de": "Sprachantwort",
+              "fr": "Réponse vocale",
+              "da": "Talesvar",
+              "es": "Respuesta de voz",
+              "it": "Risposta vocale",
+              "no": "Talesvar",
+              "sv": "Röstsvar",
+              "pl": "Odpowiedź głosowa",
+              "ru": "Голосовой ответ",
+              "ko": "음성 응답"
+            }
+          }
+        ]
+      },
+      {
         "id": "eufy_doorbell_right",
         "title": {
           "en": "Pan right",

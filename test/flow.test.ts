@@ -9,7 +9,7 @@ import {
   actionIdFor, anyDetectionIdFor,
   cardEventsForTile, clientActionsFor, clientConditionsFor, clientTriggersFor, conditionIdFor,
   detectionCardFilter,
-  EFFECT_ARG_NAME, SCENE_ARG_NAME, WAIT_ARG, hasAnyDetectionCard, hasTriggerCard,
+  EFFECT_ARG_NAME, QUICK_RESPONSE_ARG_NAME, SCENE_ARG_NAME, WAIT_ARG, hasAnyDetectionCard, hasTriggerCard,
   humanise, isDetection, offeredActions, titleFor, toggleCapabilitiesForTile,
   toggleActionId, toggleConditionId, triggerIdFor, valueCapabilitiesForTile, valueCardFor,
 } from '../lib/flow.js';
@@ -681,6 +681,23 @@ test('the vacuum tile offers a run-scene card backed by the robot\'s own scene l
   assert.equal(scene!.autocomplete, 'vacuumScenes', 'the arg is filled from the robot, not the account');
   assert.notEqual(scene!.autocomplete, offeredActions('light').find((a) => a.method === 'setEffect')?.autocomplete);
   assert.ok(scene!.titleFormatted?.includes(`[[${SCENE_ARG_NAME}]]`), 'the sentence places the choice');
+});
+
+// ── doorbell quick responses ──
+
+test('the doorbell tile offers a voice-response card backed by the doorbell\'s own list', () => {
+  const play = offeredActions('doorbell').find((a) => a.method === 'playQuickResponse');
+  assert.ok(play, 'the doorbell tile should offer playQuickResponse');
+  assert.equal(play!.capability, 'doorbell');
+  assert.equal(play!.id, 'eufy_doorbell_play_quick_response');
+  // The SDK takes a bare voice id and publishes no argument for it, so the app renders the control
+  // and passes the choice straight through.
+  assert.equal(play!.rawArg, QUICK_RESPONSE_ARG_NAME, 'the voice id is a raw pass-through argument');
+  assert.deepEqual(play!.args.map((a) => a.name), [QUICK_RESPONSE_ARG_NAME]);
+  assert.equal(play!.args[0]!.type, 'autocomplete', 'the response is picked from the doorbell\'s own list');
+  assert.equal(play!.autocomplete, 'quickResponses', 'the arg is filled from the doorbell, not the account');
+  assert.ok(play!.titleFormatted?.includes(`[[${QUICK_RESPONSE_ARG_NAME}]]`), 'the sentence places the choice');
+  assert.equal(offeredActions('camera').find((a) => a.method === 'playQuickResponse'), undefined);
 });
 
 test('the mower is not offered a cleaning scene it could never pick', () => {

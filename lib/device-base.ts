@@ -13,6 +13,7 @@ import {
   unreflectedMembers,
   type Device as EufyDevice,
   type EufyMega,
+  type QuickResponse,
   type VacuumScene,
 } from '@mega-yfue/eufy-sdk';
 import {
@@ -60,6 +61,7 @@ import {
 import { lockedFromEvent } from './lock.js';
 import { writeUnprefixed, type Logger } from './log.js';
 import { runGuarded } from './op-guard.js';
+import { quickResponseChoices, type QuickResponseChoice } from './quick-responses.js';
 import { sceneChoices, type SceneChoice } from './scenes.js';
 import { SingleFlight } from './single-flight.js';
 import { accepts, chosenValue, valueChoices, type ValueChoice } from './value-domain.js';
@@ -77,6 +79,15 @@ import type { EufyApp } from '../app.js';
  * leaving a Flow spinning.
  */
 const OPERATION_TIMEOUT_MS = 20_000;
+
+/**
+ * How long a doorbell's quick-response list is reused before it is asked for again.
+ *
+ * Long enough to cover one session in the Flow editor, where the autocomplete asks on every keystroke
+ * and each ask would otherwise wake the doorbell; short enough that a response recorded in the eufy
+ * app shows up the next time the card is opened.
+ */
+const QUICK_RESPONSE_CACHE_MS = 60_000;
 
 /** How a station's proof of life reads in the log. See lib/station-liveness.ts. */
 const PROOF_WORDING: Readonly<Record<StationProof['source'], string>> = {
@@ -724,6 +735,46 @@ export class EufyDeviceBase extends Homey.Device {
   async sceneChoices(query: string): Promise<SceneChoice[]> {
     const scenes = this.readBound('vacuum_clean', 'scenes') as readonly VacuumScene[] | undefined;
     return sceneChoices(scenes, query);
+  }
+
+  /** The doorbell's last answered quick-response list and when it came — see {@link quickResponseChoices}. */
+  private quickResponseCache?: { at: number; responses: readonly QuickResponse[] };
+  private quickResponsesInFlight?: Promise<readonly QuickResponse[] | undefined>;
+
+  /**
+   * The quick-response rows this doorbell's Flow card offers, filtered by what the user has typed.
+   *
+   * Unlike {@link sceneChoices} this is FETCHED: `doorbell().quickResponses()` is a P2P request the
+   * doorbell answers, and a battery doorbell wakes to do it. Homey asks on every keystroke, so one
+   * answer is held for {@link QUICK_RESPONSE_CACHE_MS} and a fetch in flight is shared. A failed or
+   * timed-out fetch falls back to the last good list, or to nothing, rather than failing the listener.
+   * The member is absent on a doorbell bound without a P2P query, which offers nothing.
+   */
+  async quickResponseChoices(query: string): Promise<QuickResponseChoice[]> {
+    const fresh = this.quickResponseCache && Date.now() - this.quickResponseCache.at < QUICK_RESPONSE_CACHE_MS;
+    if (!fresh) {
+      this.quickResponsesInFlight ??= this.fetchQuickResponses().finally(() => {
+        this.quickResponsesInFlight = undefined;
+      });
+      const responses = await this.quickResponsesInFlight;
+      if (responses) this.quickResponseCache = { at: Date.now(), responses };
+    }
+    return quickResponseChoices(this.quickResponseCache?.responses, query);
+  }
+
+  /** One bounded fetch of the doorbell's quick-response list, or `undefined` where it cannot answer. */
+  private async fetchQuickResponses(): Promise<readonly QuickResponse[] | undefined> {
+    if (!this.dev) return undefined;
+    const detail = this.dev.describe().details.find((d) => d.capability === 'doorbell');
+    const bound = detail?.accessor ? this.boundCapability(detail.accessor) : undefined;
+    const fn = bound?.quickResponses;
+    if (typeof fn !== 'function') return undefined;
+    try {
+      return await this.bounded((fn as () => Promise<QuickResponse[]>).call(bound), 'doorbell.quickResponses');
+    } catch (err) {
+      this.log('quick responses could not be read', err);
+      return undefined;
+    }
   }
 
   /**
