@@ -340,7 +340,7 @@ function flowArgFor(key: string, arg: ArgSpec): FlowArg {
 /**
  * A card whose ONE argument names an entry in a list that exists only at runtime.
  *
- * Two of these now, and they are the same shape for the same reason: the SDK's method takes an id, the
+ * Three of these now, and they are the same shape for the same reason: the SDK's method takes an id, the
  * ids come from somewhere no manifest can describe at build time, and a person should be choosing by
  * name rather than typing a number. What differs is only WHERE the list comes from, which is what
  * {@link source} names — so a third one is a line in this file rather than another code path.
@@ -370,6 +370,16 @@ const LIGHT_EFFECT_PICK: CatalogPick = { arg: 'effect', title: 'Effect', source:
  * driver's autocomplete listener takes the card's `device` rather than going to the app.
  */
 const VACUUM_SCENE_PICK: CatalogPick = { arg: 'scene', title: 'Scene', source: 'vacuumScenes' };
+
+/**
+ * The quick responses a doorbell holds, asked of the DEVICE.
+ *
+ * Per device like the cleaning scenes, but FETCHED rather than read off a report: the doorbell answers
+ * its list over P2P on request, the vendor's shipped replies and the ones recorded in the eufy app
+ * alike. The driver asks the card's device, which caches the answer — see
+ * `EufyDeviceBase.quickResponseChoices`.
+ */
+const QUICK_RESPONSE_PICK: CatalogPick = { arg: 'response', title: 'Voice response', source: 'quickResponses' };
 
 /**
  * A narrowing a capability's cards put on their own device argument, beyond the driver they belong to.
@@ -475,6 +485,14 @@ export const ACTION_TITLES: Readonly<Record<string, ActionCopy>> = {
     titleFormatted: 'Run cleaning scene [[scene]]',
     pick: VACUUM_SCENE_PICK,
   },
+  // Play one of the doorbell's quick responses at the visitor, the shipped ones and the user's own
+  // recordings alike. The SDK takes a bare `voiceId` and publishes no argument for it, so the card picks
+  // from the doorbell's own list by name. The SDK opens a brief live session to play it and tears it down.
+  'doorbell.playQuickResponse': {
+    title: 'Play a voice response',
+    titleFormatted: 'Play voice response [[response]]',
+    pick: QUICK_RESPONSE_PICK,
+  },
 };
 
 /** What a card says: its name in the picker, and its sentence form once an argument is filled in. */
@@ -523,8 +541,11 @@ export const EFFECT_ARG_NAME = LIGHT_EFFECT_PICK.arg;
 /** The name of the cleaning-scene argument, so the generator, the runtime and a test agree on it. */
 export const SCENE_ARG_NAME = VACUUM_SCENE_PICK.arg;
 
+/** The name of the quick-response argument, so the generator, the runtime and a test agree on it. */
+export const QUICK_RESPONSE_ARG_NAME = QUICK_RESPONSE_PICK.arg;
+
 /** The catalog an autocomplete argument is filled from — see {@link OfferedAction.autocomplete}. */
-export type AutocompleteSource = 'lightEffects' | 'vacuumScenes';
+export type AutocompleteSource = 'lightEffects' | 'vacuumScenes' | 'quickResponses';
 
 /**
  * Per-tile overrides for a capability two tiles share but do not read the same way.
