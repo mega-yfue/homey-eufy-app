@@ -19,6 +19,7 @@ import {
   eventsOf,
   LOOKUPS,
   PTZ_CAPABILITY,
+  STANDALONE_CAPABILITY,
   STANDARD,
   TILE_HIDDEN,
   WITHHELD,
@@ -367,13 +368,31 @@ test('the station tile can restart a HomeBase', () => {
   assert.ok(reboot.hint, 'a card that takes the hub offline should say so');
 });
 
-test('restart is offered on the station tile only', () => {
-  // The SDK refuses a serial that is not a HomeBase, and no other tile's devices can be one.
+test('restart is offered on the station tile and the two camera tiles only', () => {
+  // The SDK restarts a HomeBase or a camera that is its own station, and refuses everything else.
+  const restartTiles = ['station', 'camera', 'doorbell'];
   for (const tile of TILES) {
-    if (tile === 'station') continue;
+    if (restartTiles.includes(tile)) continue;
     assert.ok(!clientActionsFor(tile).some((a) => a.method === 'reboot'), `${tile} should not offer restart`);
   }
   assert.deepEqual(clientActionsFor('station').map((a) => a.method), ['reboot']);
+});
+
+test('a camera\'s restart card is offered only on a camera that is its own station', () => {
+  // The restart goes to the station that owns the P2P session, so the SDK refuses a camera attached to
+  // a HomeBase rather than restart the base. The marker keeps the card off those cameras entirely.
+  for (const tile of ['camera', 'doorbell'] as const) {
+    const reboot = clientActionsFor(tile).find((a) => a.method === 'reboot');
+    assert.ok(reboot, `the ${tile} tile should offer restart`);
+    assert.equal(reboot!.id, actionIdFor(tile, 'reboot'));
+    assert.equal(reboot!.target, 'client', 'the restart is the SDK client\'s, as the HomeBase one is');
+    assert.equal(reboot!.filter, `capabilities=${STANDALONE_CAPABILITY}`, `${reboot!.id} is offered on every device`);
+    const file = JSON.parse(readFileSync(`drivers/${tile}/driver.flow.compose.json`, 'utf8')) as {
+      actions: { id: string; $filter?: string }[];
+    };
+    assert.equal(file.actions.find((a) => a.id === reboot!.id)?.$filter, reboot!.filter, 'the filter reached the card');
+  }
+  assert.equal(clientActionsFor('station').find((a) => a.method === 'reboot')!.filter, undefined);
 });
 
 test('a client action’s id collides with nothing else in its tile', () => {
@@ -461,7 +480,10 @@ test('the pan/tilt cards are offered only on a device that can move', () => {
     const file = JSON.parse(readFileSync(`drivers/${tile}/driver.flow.compose.json`, 'utf8')) as {
       actions: { id: string; $filter?: string }[];
     };
-    const filtered = file.actions.filter((a) => a.$filter).map((a) => a.id).sort();
+    const filtered = file.actions
+      .filter((a) => a.$filter === `capabilities=${PTZ_CAPABILITY}`)
+      .map((a) => a.id)
+      .sort();
     assert.deepEqual(filtered, ['down', 'left', 'right', 'up'].map((m) => actionIdFor(tile, m)).sort(), tile);
   }
 });

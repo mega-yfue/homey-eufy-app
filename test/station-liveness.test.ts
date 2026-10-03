@@ -1,6 +1,6 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { answersForItself, stationProof } from '../lib/station-liveness.js';
+import { answersForItself, ownsItsSession, stationProof } from '../lib/station-liveness.js';
 import { lastAlive, reachability } from '../lib/availability.js';
 
 const HOUR = 3_600_000;
@@ -127,4 +127,23 @@ test('a camera behind a HomeBase is not vouched for by the HomeBase session', ()
 
 test('a station answers for itself even when its state carries no station key', () => {
   assert.equal(answersForItself(HB, 'station', undefined), true);
+});
+
+test('a device owns its session when the SDK keys it under its own serial', () => {
+  const SOLO = 'T8000P0000000002';
+  const CHILD = 'T8000P0000000001';
+  const BASE = 'T8000P0000000000';
+  const client = { deviceState: (sn: string) => ({ stationSn: sn === CHILD ? BASE : sn }) };
+  assert.equal(ownsItsSession(client, SOLO), true);
+  assert.equal(ownsItsSession(client, CHILD), false);
+});
+
+test('a device the client has no state for is unknown, not either answer', () => {
+  const throwing = {
+    deviceState: (): { stationSn: string } => {
+      throw new Error('no state');
+    },
+  };
+  assert.equal(ownsItsSession(throwing, 'T8000P0000000002'), undefined);
+  assert.equal(ownsItsSession(undefined, 'T8000P0000000002'), undefined);
 });

@@ -323,11 +323,14 @@ test('a paired device is born with the capabilities this unit actually has', () 
   const driver = readFileSync('lib/driver-base.ts', 'utf8');
   const entry = driver.slice(driver.indexOf('out.push({'), driver.indexOf('out.push({') + 400);
   assert.ok(
-    entry.includes('capabilities: capabilitiesFor(manifest, this.id as Tile).capabilities'),
+    entry.includes('capabilities: capabilitiesFor(manifest, this.id as Tile, undefined, ownsItsSession(eufy, sn)).capabilities'),
     'the pair entry names no capabilities, so a new device starts bare',
   );
   // From the SAME function the reconcile reads, not a second list that could disagree with it — the
   // first reconcile after pairing then finds nothing to change.
   const base = readFileSync('lib/device-base.ts', 'utf8');
-  assert.ok(base.includes('capabilitiesFor(manifest, this.tile, this.deviceDomains())'), 'the reconcile derives its set elsewhere');
+  assert.ok(
+    base.includes('capabilitiesFor(manifest, this.tile, this.deviceDomains(), ownsItsSession(this.eufyApp.client, this.sn))'),
+    'the reconcile derives its set elsewhere',
+  );
 });

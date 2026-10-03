@@ -219,6 +219,7 @@ function actionsForTile(tile: Tile): ActionCard[] {
     id: action.id,
     title: { en: action.title },
     ...(action.hint ? { hint: { en: action.hint } } : {}),
+    ...(action.filter ? { $filter: action.filter } : {}),
   }));
 
   // One SET card per WRITABLE boolean capability, so every toggle — shown on the tile or not — can be
