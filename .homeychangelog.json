@@ -228,5 +228,8 @@
   },
   "0.13.2": {
     "en": "The Person tag now shows the name your camera recognised, instead of “Person 1” for everyone, and “A known person was detected” fires only for faces you have enrolled. Devices that are online no longer show “This device hasn't been seen for a while” in the Homey app."
+  },
+  "0.14.0": {
+    "en": "Cameras, doorbells and sensors get a “Set Snooze Time” Flow card and a matching condition. The Person tag now names people whose faces are enrolled on your HomeBase, not only those stored in the eufy cloud, and no longer shows a camera's name or a placeholder like “stranger1” as a person."
   }
 }
