@@ -28,21 +28,44 @@ test('`person_name` on the push is the name, and needs no lookup at all', async 
   assert.equal(calls, 0, 'a name on the push costs no request');
 });
 
-test('the push names the person under whichever key the camera fills in', () => {
-  // Which one a camera uses is not established, so both are read. `person_name` is what
-  // eufy-security-client takes; `f` is what another integration takes.
+test('the push names the person under whichever key its shape fills in', () => {
+  // Which key carries the name is the push SHAPE's business, so all three are read.
+  // eufy-security-client normalises every one of them onto its single `person_name`.
   assert.deepEqual(personClaimFrom({ person_name: 'Alex' }), { ids: [], name: 'Alex' });
   assert.deepEqual(personClaimFrom({ f: 'Alex' }), { ids: [], name: 'Alex' });
+  assert.deepEqual(personClaimFrom({ nick_name: 'Alex' }), { ids: [], name: 'Alex' });
   assert.deepEqual(personClaimFrom({ person_name: 'Alex', f: 'Sam' }), { ids: [], name: 'Alex' });
+  assert.deepEqual(personClaimFrom({ f: 'Alex', nick_name: 'Sam' }), { ids: [], name: 'Alex' });
 });
 
-test('a device-identity key is never read as the person, `nick_name` included', () => {
-  // `name`/`device_name`/`n` are the CAMERA and `user_name` is the account. `nick_name` sits with
-  // them in the SDK's own identity grouping, and the reference implementation for this hardware
-  // never reads it for a person — so a camera name cannot reach the Person token through it.
+test('a HomeBase 3 push names the person in `nick_name`, beside the device in `name`', () => {
+  // The shape this app's own fleet sends: `name` is the DEVICE, `nick_name` is the PERSON, and
+  // `person_id` sits in the same object. Reading `nick_name` here is what makes the token a name
+  // instead of `Person 1`; reading `name` would make it the camera's.
+  assert.deepEqual(personClaimFrom({ name: 'Front Door', nick_name: 'Alex', person_id: 1 }), {
+    ids: [1],
+    name: 'Alex',
+  });
+});
+
+test('a device-identity key is never read as the person', () => {
+  // `name`/`device_name`/`n` are the CAMERA and `user_name` is the account holder.
   assert.equal(personClaimFrom({ name: 'Front Door', device_name: 'Front Door', n: 'Front Door' }), undefined);
   assert.equal(personClaimFrom({ user_name: 'someone@example.com' }), undefined);
-  assert.equal(personClaimFrom({ nick_name: 'Front Door' }), undefined);
+});
+
+test("a doorbell's Family Recognition event names everyone it recognised", () => {
+  // `objects` is two different things under one key: the `{ names }` form is who was recognised,
+  // a plain array is the detected object CLASSES and names nobody.
+  assert.deepEqual(personClaimFrom({ objects: { names: ['Alex', 'Sam'] } }), { ids: [], name: 'Alex, Sam' });
+  assert.deepEqual(personClaimFrom({ objects: { names: ['Alex'] }, nick_name: 'Sam' }), {
+    ids: [],
+    name: 'Alex',
+  });
+  assert.equal(personClaimFrom({ objects: ['person', 'vehicle'] }), undefined);
+  assert.equal(personClaimFrom({ objects: { names: [] } }), undefined);
+  assert.equal(personClaimFrom({ objects: { names: ['Unknown'] } }), undefined);
+  assert.deepEqual(personClaimFrom({ objects: { names: ['Unknown', 'Alex'] } }), { ids: [], name: 'Alex' });
 });
 
 test('a placeholder label is not a name, wherever it comes from', () => {

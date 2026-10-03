@@ -59,24 +59,27 @@ const NAME_FIELDS = ['ai_user_name', 'nick_name', 'nickname', 'user_name', 'name
 /**
  * The keys a push carries a recognised person's name under, in the order they are tried.
  *
- * Both are read because which one a camera fills in is not established: `person_name` is what
- * `eufy-security-client` takes, `f` is what another integration takes. A camera that fills in
- * neither may still name the person in its notification text (see {@link nameFromContent}).
+ * All three are read because which one is filled in depends on the push SHAPE, not on taste.
+ * `eufy-security-client`, which names people off the push alone, maps every one of them onto its
+ * single `person_name`: `nick_name` for a HomeBase 3 or T8030-attached camera, for a lock and for a
+ * server push, and `f` falling back to `nick_name` for the generic shape.
  *
- * `nick_name` is deliberately NOT among them, and that is a correction rather than an oversight. One
- * integration does read it as the person, but the SDK groups it with `name`, `device_name` and `n` —
- * the CAMERA's own identity — and the reference implementation for the hardware this app targets
- * never reads it for a person at all. A camera name in the Person token is the same
- * confident-wrong answer "Person 1" was, so the doubt resolves against reading it.
+ * `nick_name` was once excluded here, on the reasoning that the SDK groups it with `name`,
+ * `device_name` and `n` — the camera's own identity. That was wrong, and wrong for exactly the
+ * hardware this app runs on: in the HomeBase 3 payload `name` is the DEVICE and `nick_name` is the
+ * PERSON, sitting in the same object as the `person_id` this app already reads out of it. `PushPayload`
+ * is one flat superset of every shape's keys, so its grouping cannot say which of them a given push
+ * means; only a shape that has been read against hardware can.
  *
- * The camera's own keys and the account holder's `user_name` are absent for the same reason. That is
- * the distinction {@link NAME_FIELDS} cannot draw: at the top of a push those keys describe the
- * device, while inside a face record the same spellings describe the person.
+ * The camera's own `name`, `device_name` and `n`, and the account holder's `user_name`, stay out.
+ * That is the distinction {@link NAME_FIELDS} cannot draw: at the top of a push those keys describe
+ * the device, while inside a face record the same spellings describe the person.
  *
- * None of this is the path for a camera that reports `person_id` alone, which is the common case on
- * a station-attached fleet — that name lives in the HomeBase's own table, not in the push.
+ * A push filling in none of them may still name the person in its notification text (see
+ * {@link nameFromContent}), or report `person_id` alone — the common case on a station-attached
+ * fleet, where the name lives in the HomeBase's own table rather than in the push.
  */
-const PUSH_NAME_FIELDS = ['person_name', 'f'];
+const PUSH_NAME_FIELDS = ['person_name', 'f', 'nick_name'];
 
 /**
  * Labels that name the CLASS rather than the human — a placeholder, never somebody's name.
@@ -119,8 +122,35 @@ function named(value: unknown): string | undefined {
   return text;
 }
 
-/** The person's name as the push gives it — a name field, else its notification line. */
+/**
+ * The names a doorbell's "Family Recognition" event lists, joined into one label.
+ *
+ * `objects` carries two different things under the one key, and only one of them is people: a plain
+ * array holds the detected object CLASSES ("person", "vehicle") and names nobody, while
+ * `{ names: [...] }` holds who was recognised. The list is joined rather than reduced to its first
+ * entry because such an event can recognise more than one face at once, which is also how
+ * `eufy-security-client` reads it.
+ */
+function namesFromObjects(p: Record<string, unknown>): string | undefined {
+  const objects = p.objects;
+  if (typeof objects !== 'object' || objects === null || Array.isArray(objects)) return undefined;
+  const list = (objects as { names?: unknown }).names;
+  if (!Array.isArray(list)) return undefined;
+  const names = list.map(named).filter((name): name is string => name !== undefined);
+  return names.length ? names.join(', ') : undefined;
+}
+
+/**
+ * The person's name as the push gives it — the recognised-face list, else a name field, else its
+ * notification line.
+ *
+ * {@link namesFromObjects} goes first because it is the only source that can name SEVERAL people,
+ * and a push carrying it has already decided who was recognised; the scalar fields are the shapes
+ * that name at most one.
+ */
 function pushName(p: Record<string, unknown>): string | undefined {
+  const recognised = namesFromObjects(p);
+  if (recognised) return recognised;
   for (const field of PUSH_NAME_FIELDS) {
     const value = named(p[field]);
     if (value) return value;
@@ -142,11 +172,12 @@ function nameOf(record: Record<string, unknown> | null | undefined): string | un
  * **The push names the person, where it names one at all**, and no lookup is needed after it: the
  * name arrives beside `device_sn` and `event_type` in the same inner payload, so there is nothing to
  * resolve. Two shipping integrations read it that way and consult no roster anywhere — one takes
- * `f`, then `nick_name`; the other takes `person_name`. None of the three is declared on the SDK's
- * `PushPayload`, whose index signature is what carries them through the parse, which is how this app
- * came to resolve ids against a face roster for a name already in its hand.
+ * `f`, then `nick_name`; the other normalises `person_name`, `nick_name` and a doorbell's recognised
+ * `objects.names` onto one field. None of those keys is declared on the SDK's `PushPayload` as a
+ * person's name, and its index signature is what carries them through the parse, which is how this
+ * app came to resolve ids against a face roster for a name already in its hand.
  *
- * All three are tried, because which one a camera fills in is exactly what is not established. See
+ * All of them are tried, because which one is filled in depends on the push shape. See
  * {@link PUSH_NAME_FIELDS} for the order and for the camera's own name fields, which are NOT among
  * them.
  *
@@ -154,11 +185,11 @@ function nameOf(record: Record<string, unknown> | null | undefined): string | un
  * fallback for a push that names nobody. Which one a device populates is exactly what is not
  * established, so all of them are read; duplicates are dropped and order is kept.
  *
- * Only `person_name`, though — NOT {@link NAME_FIELDS}. That list is right for a face RECORD, where
- * `name` and `nick_name` belong to the person; at the TOP of a push the same keys are the device's
- * (`nick_name`, `device_name`) or the account holder's (`user_name`), and reading them would put the
- * camera's own name in the token. The list applies where a record is a person, and here only one key
- * is.
+ * Not {@link NAME_FIELDS} in full, though. That list is right for a face RECORD, where every one of
+ * its keys belongs to the person; at the TOP of a push `name`, `device_name` and `n` are the
+ * device's and `user_name` is the account holder's, and reading those would put the camera's own
+ * name in the token. `nick_name` is the key that sits on both sides of that line, and on the shapes
+ * this app sees it is the person — see {@link PUSH_NAME_FIELDS}.
  *
  * **`person` is NOT one of them**, and reading it as one is what put "Person 1" in the token on every
  * single detection. It is an enrichment DESCRIPTOR: the SDK files it under "AI detection fields
