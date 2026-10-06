@@ -263,7 +263,7 @@ function valueActionCard(value: ValueCard): ActionCard {
 }
 
 /**
- * The SET argument for a value whose accepted set is a PER-DEVICE fact — a robot's suction levels.
+ * The argument for a value whose accepted set is a PER-DEVICE fact — a robot's suction levels.
  *
  * An autocomplete rather than a dropdown, because a dropdown's options are baked into the manifest and
  * are then the same for every device in the tile, while an autocomplete is the one argument Homey
@@ -271,8 +271,7 @@ function valueActionCard(value: ValueCard): ActionCard {
  * so an X10 Omni offers the four levels its own menu has and a robot whose catalog names no range
  * offers the whole scale.
  *
- * The condition and the trigger keep their dropdowns: they ask what the device REPORTS, which is the
- * whole scale whatever this unit can be set to.
+ * The condition and the trigger take the same argument, so all three cards offer one robot's levels.
  */
 function deviceArg(value: ValueCard): FlowArg {
   return { name: VALUE_ARG, type: 'autocomplete', title: { en: value.title } };
@@ -348,7 +347,7 @@ function conditionsForTile(tile: Tile): ConditionCard[] {
               value: `[[${VALUE_ARG}]]`,
             }),
           }),
-      args: [valueArg(value, value.values)],
+      args: [value.deviceValues ? deviceArg(value) : valueArg(value, value.values)],
     }));
   // And the questions that have no capability behind them at all — see `CLIENT_CONDITIONS`.
   const fromClient: ConditionCard[] = clientConditionsFor(tile).map((condition) => ({
@@ -376,7 +375,7 @@ function valueTriggersForTile(tile: Tile): TriggerCard[] {
       id: value.triggerId!,
       title: fill('valueTrigger', value.title),
       titleFormatted: fill('valueTriggerFormatted', value.title, { value: `[[${VALUE_ARG}]]` }),
-      args: [valueArg(value, value.values)],
+      args: [value.deviceValues ? deviceArg(value) : valueArg(value, value.values)],
     }))
     .sort((a, b) => a.id.localeCompare(b.id));
 }

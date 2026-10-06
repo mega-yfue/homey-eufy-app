@@ -430,16 +430,19 @@ the device. A plain unbounded number with no domain gets only the action: "is gr
 comparison this app does not model, and a trigger on every change of a raw reading is noise.
 
 **A domain that is narrower on one device than on another is filled in per device.** Suction is the
-case: the scale is global (`2` is Turbo on every RoboVac, which is why the capability, the condition
-and the trigger all carry the six levels a robot may REPORT), while which levels a robot can be SET to
+case: the scale is global (`2` is Turbo on every RoboVac), while which levels a robot can be SET to
 comes from that SKU's own data-point catalog — an X10 Omni's menu is four. A dropdown cannot say that:
 its options live in the manifest and are identical for every device in the tile, so the set card
 offered BoostIQ and MaxPro to a robot whose answer is to ignore them, on a fire-and-forget wire where
 ignoring looks like success. So a value named in `DEVICE_DOMAINS` (`lib/capability-map.ts`) takes an
-**autocomplete** on its set card instead — the one argument Homey fills at runtime with the card's own
+**autocomplete** on its set, condition and trigger cards instead — the one argument Homey fills at runtime with the card's own
 device in hand — and the driver answers it from `suction().supportedLevels` on that unit
 (`lib/value-domain.ts` decides, `EufyDeviceBase.valueChoices` reads). A robot whose catalog names no
-range is offered the whole scale, exactly as the dropdown did.
+range is offered the whole scale, exactly as the dropdown did. The condition and the trigger kept
+their six-level dropdowns at first, on the reasoning that they ask what a robot REPORTS; once the
+picker carried only the robot's own levels, a level it cannot hold was one those cards could never
+match, so they take the same autocomplete. Their listeners unwrap the chosen row with `chosenValue`,
+which also keeps a Flow built on the old dropdown — holding the bare id — working.
 
 **The tile's own picker is narrowed by installing a different capability.** Narrowing it per device
 with `setCapabilityOptions({ values })` was tried first and did not reach the tile: an X10 Omni's

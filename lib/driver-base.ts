@@ -49,6 +49,7 @@ import type { LegacyAppStatus } from './legacy-apps.js';
 import type { Tile } from './routing.js';
 import { ownsItsSession } from './station-liveness.js';
 import type { EufyDeviceBase } from './device-base.js';
+import { chosenValue } from './value-domain.js';
 import type { EufyApp } from '../app.js';
 
 /**
@@ -233,22 +234,28 @@ export class EufyDriverBase extends Homey.Driver {
         // A value whose accepted set is a per-unit fact carries an autocomplete instead of a dropdown,
         // filled from the device the card is pointed at — the only argument Homey offers that can
         // differ between two devices of the same tile. See `DEVICE_DOMAINS` in lib/capability-map.
-        if (value.deviceValues) this.bindValueChoices(value);
+        if (value.deviceValues) {
+          try {
+            this.bindValueChoices(this.homey.flow.getActionCard(value.actionId), value);
+          } catch (err) {
+            this.error(`no flow card "${value.actionId}" for autocomplete — run \`npm run gen:flow\``, err);
+          }
+        }
         bind(value.actionId, (device, values) => device.setValue(value, values[VALUE_ARG]));
       }
       if (value.conditionId) {
         try {
-          this.homey.flow
-            .getConditionCard(value.conditionId)
-            .registerRunListener(async ({ device, ...args }: { device: EufyDeviceBase }) => {
-              const wanted = (args as Record<string, unknown>)[VALUE_ARG];
-              // A domain is asked about by equality, a number by threshold — which is what the card
-              // says in each case. Branching on the same `values` the generator branched on keeps the
-              // question the listener answers and the question the card asks as one decision.
-              return value.values?.length
-                ? device.valueIs(value.capabilityId, wanted)
-                : device.valueExceeds(value.capabilityId, wanted);
-            });
+          const card = this.homey.flow.getConditionCard(value.conditionId);
+          if (value.deviceValues) this.bindValueChoices(card, value);
+          card.registerRunListener(async ({ device, ...args }: { device: EufyDeviceBase }) => {
+            const wanted = chosenValue((args as Record<string, unknown>)[VALUE_ARG]);
+            // A domain is asked about by equality, a number by threshold — which is what the card
+            // says in each case. Branching on the same `values` the generator branched on keeps the
+            // question the listener answers and the question the card asks as one decision.
+            return value.values?.length
+              ? device.valueIs(value.capabilityId, wanted)
+              : device.valueExceeds(value.capabilityId, wanted);
+          });
         } catch (err) {
           this.error(`no flow condition "${value.conditionId}" — run \`npm run gen:flow\``, err);
         }
@@ -257,11 +264,12 @@ export class EufyDriverBase extends Homey.Driver {
       // the card was set to; the device fires it with the new value as the state.
       if (value.triggerId) {
         try {
-          this.homey.flow
-            .getDeviceTriggerCard(value.triggerId)
-            .registerRunListener(async (args: Record<string, unknown>, state: Record<string, unknown>) =>
-              String(args[VALUE_ARG] ?? '') === String(state[VALUE_ARG] ?? ''),
-            );
+          const card = this.homey.flow.getDeviceTriggerCard(value.triggerId);
+          if (value.deviceValues) this.bindValueChoices(card, value);
+          // `chosenValue`: an autocomplete argument is the whole chosen row, a dropdown the bare id.
+          card.registerRunListener(async (args: Record<string, unknown>, state: Record<string, unknown>) =>
+            String(chosenValue(args[VALUE_ARG]) ?? '') === String(state[VALUE_ARG] ?? ''),
+          );
         } catch (err) {
           this.error(`no flow trigger "${value.triggerId}" — run \`npm run gen:flow\``, err);
         }
@@ -300,26 +308,20 @@ export class EufyDriverBase extends Homey.Driver {
   }
 
   /**
-   * Fill a set-action card's option list from the DEVICE the card is pointed at.
+   * Fill a value card's option list from the DEVICE the card is pointed at.
    *
    * A robot's suction levels are the case: the scale is shared but which levels a given robot offers is
-   * a per-SKU fact, so the card's argument is an autocomplete and the rows come off the device
-   * (`valueChoices`) rather than out of the manifest. Sibling of {@link bindAutocomplete}, which fills a
-   * RAW-value argument from a catalog; this one narrows a domain the card already has. A missing card is
-   * a stale compose file — logged, not thrown, so one bad card cannot stop the tile's devices starting.
+   * a per-SKU fact, so the set, condition and trigger cards all take an autocomplete and the rows come
+   * off the device (`valueChoices`) rather than out of the manifest. Sibling of {@link bindAutocomplete},
+   * which fills a RAW-value argument from a catalog; this one narrows a domain the card already has. The
+   * caller has already looked the card up, so a stale compose file fails there, inside its own guard.
    */
-  private bindValueChoices(value: ValueCard): void {
-    try {
-      this.homey.flow
-        .getActionCard(value.actionId!)
-        .registerArgumentAutocompleteListener(
-          VALUE_ARG,
-          async (query: string, args: { device?: EufyDeviceBase }) =>
-            (await args?.device?.valueChoices(value, String(query ?? ''))) ?? [],
-        );
-    } catch (err) {
-      this.error(`no flow card "${value.actionId}" for autocomplete — run \`npm run gen:flow\``, err);
-    }
+  private bindValueChoices(card: Pick<Homey.FlowCardAction, 'registerArgumentAutocompleteListener'>, value: ValueCard): void {
+    card.registerArgumentAutocompleteListener(
+      VALUE_ARG,
+      async (query: string, args: { device?: EufyDeviceBase }) =>
+        (await args?.device?.valueChoices(value, String(query ?? ''))) ?? [],
+    );
   }
 
   override async onPair(session: PairSession): Promise<void> {
