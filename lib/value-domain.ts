@@ -6,10 +6,9 @@
  * hands it straight to {@link valueChoices}.
  *
  * The case is a robot's suction. The scale a RoboVac reports is global — `2` is Turbo on every one of
- * them — so its condition and trigger cards carry all six levels. WHICH of them a
- * given robot can be SET to is a per-SKU fact the SDK reads off the model's own data-point catalog, and
- * an X10 Omni's menu is four levels, not six. A set-action card offering the other two offers a write
- * the robot will not honour, on a fire-and-forget wire where that looks like success.
+ * them. WHICH of them a given robot offers is a per-SKU fact the SDK reads off the model's own
+ * data-point catalog, and an X10 Omni's menu is four levels, not six. A card offering the other two
+ * offers a write the robot will not honour, or a state it will never report.
  */
 
 /** One option of a value card's named domain: the id the capability holds, and what a person reads. */

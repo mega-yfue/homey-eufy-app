@@ -1052,10 +1052,11 @@ export interface ValueCard {
    * The bound-capability field naming what THIS device accepts, for a value whose writable domain is
    * per unit — see `DEVICE_DOMAINS` in lib/capability-map.
    *
-   * Present only on a card that HAS a set action, because it is the action's argument it changes: the
-   * dropdown of every value the scale names becomes an autocomplete the device fills in, so a robot
-   * that cannot be set to MaxPro is not offered it. The condition and the trigger keep their dropdown
-   * of {@link values} — they ask what the device reports, which is the whole scale.
+   * Every card of the value takes it — set, condition and trigger alike: the dropdown of every value
+   * the scale names becomes an autocomplete the device fills in, so a robot that has no MaxPro is
+   * neither offered it to set nor asked whether it reached it. Its picker is installed with the same
+   * levels (`domainVariantId` in lib/capability-map), so a level left off the cards is one the
+   * capability cannot hold anyway.
    */
   deviceValues?: string;
   /** The set-action card's id, for a writable value. */
@@ -1206,7 +1207,7 @@ export function valueCapabilitiesForTile(tile: Tile): ValueCard[] {
         ...(values ? { values } : {}),
         ...(shape.type === 'number' ? { range: rangeFor(spec) } : {}),
         ...(setValues?.length ? { setValues } : {}),
-        ...(deviceValues && (writable || setValues?.length) ? { deviceValues } : {}),
+        ...(deviceValues && values?.length ? { deviceValues } : {}),
         ...(writable || setValues?.length ? { actionId: valueActionId(tile, capabilityId) } : {}),
         // A condition for anything comparable: equality against a named domain, or a threshold on a
         // number. A TRIGGER stays domain-only — see `valueTriggersForTile` for why a reading moving
