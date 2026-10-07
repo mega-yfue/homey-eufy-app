@@ -107,3 +107,12 @@ test('Homey is told at most once per interval', () => {
   assert.equal(shouldMarkSeen(NOW, NOW - MINUTE, NOW), false);
   assert.equal(shouldMarkSeen(NOW, NOW - SEEN_INTERVAL_MS, NOW), true);
 });
+
+test('a camera that reported a detection yesterday stays reachable while its cloud stamp is days old', () => {
+  // A battery camera whose settings nobody touches: the cloud stamp ages past the budget, but a
+  // detection it sent 18 hours ago is the device reporting, and keeps it reachable.
+  const cloud = NOW - 3 * DAY;
+  const detected = NOW - 18 * HOUR;
+  assert.equal(reachability('camera', everAlive(undefined, NOW, cloud), NOW).reachable, false);
+  assert.equal(reachability('camera', everAlive(undefined, NOW, cloud, detected), NOW).reachable, true);
+});

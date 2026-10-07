@@ -1443,6 +1443,7 @@ export class EufyDeviceBase extends Homey.Device {
   /** A semantic event arrived for this device. */
   async onEufyEvent(event: unknown): Promise<void> {
     const name = (event as { eventName?: string } | undefined)?.eventName;
+    if (name && isDetection(name)) this.detectedMs = Date.now();
     // The latch first: a Flow triggered by the card may read the capability in its condition, and a
     // trigger that fires before the state it describes is a race the user sees as a flaky Flow.
     if (name) this.latch.trip(name);
@@ -1567,6 +1568,17 @@ export class EufyDeviceBase extends Homey.Device {
   private aliveMs?: number;
 
   /**
+   * When this device last sent a detection, in this process.
+   *
+   * A detection is the device reporting: motion, a person or a doorbell press originates on the
+   * camera and reaches the cloud only because the camera is up. It is proof of life the SDK's
+   * `lastSeenMs` does not carry, because that stamp follows the cloud params and a pushed event moves
+   * none of them — so a battery camera whose settings nobody touches reads as silent for days while it
+   * keeps reporting detections, and is called unreachable once the stamp ages past its budget.
+   */
+  private detectedMs?: number;
+
+  /**
    * Apply this app's silence threshold.
    *
    * The SDK deliberately reports no `online` boolean, because the right threshold differs per device.
@@ -1576,6 +1588,7 @@ export class EufyDeviceBase extends Homey.Device {
    * threshold decides. Its `lastSeenMs` is the newest stamp across params that barely move, so a HomeBase
    * nobody has reconfigured this week, or a mains indoor cam, reads as silent however healthy it is;
    * {@link stationEvidence} answers with the proof that does not depend on those params. See lib/station-liveness.ts.
+   * Every device also counts its own last detection, {@link detectedMs}, for the same reason.
    *
    * What the threshold is applied to is {@link aliveMs} rather than the stamp of the moment, because
    * the SDK's stamp is not monotone and a device with a static cloud record flaps across the threshold
@@ -1599,7 +1612,7 @@ export class EufyDeviceBase extends Homey.Device {
     const now = Date.now();
     const proof = answersForItself(this.sn, this.dev.codec, state?.stationSn) ? this.stationEvidence() : undefined;
     const lastSeenMs = state?.lastSeenMs;
-    this.aliveMs = everAlive(this.aliveMs, now, lastSeenMs, proof?.ms);
+    this.aliveMs = everAlive(this.aliveMs, now, lastSeenMs, proof?.ms, this.detectedMs);
     const { reachable, silentMs } = reachability(this.dev.codec, this.aliveMs, now);
     if (reachable) {
       await this.markSeen(now);
