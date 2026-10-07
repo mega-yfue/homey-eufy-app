@@ -20,10 +20,13 @@ jobs:
       # to pass `secrets.SDK_READ_TOKEN`, which is not set on this repository — and checkout treats a
       # token that is supplied-but-empty as missing, so EVERY run failed here with "Input required and
       # not supplied: token" before reaching a single check.
+      #
+      # Pinned to a release TAG, not a beta branch: a beta branch is deleted once its release merges,
+      # and `beta-0.4.0` going away failed every run here at checkout, before a single check.
       - uses: actions/checkout@v4
         with:
           repository: mega-yfue/eufy-sdk
-          ref: beta-0.4.0
+          ref: v0.4.0
           path: eufy-sdk
 
       - uses: actions/setup-node@v4
