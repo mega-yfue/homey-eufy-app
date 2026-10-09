@@ -60,3 +60,34 @@ export function sceneChoices(scenes: readonly VacuumScene[] | undefined, query: 
     .filter((row) => !q || row.name.toLowerCase().includes(q) || String(row.id).includes(q))
     .slice(0, MAX_CHOICES);
 }
+
+/** The robot data point that carries the scene list: `SceneRequest` out, `SceneResponse` back. */
+export const SCENE_DP = 180;
+
+/** The robot models a scene-list query has been checked on. */
+export const SCENE_QUERY_MODELS: ReadonlySet<string> = new Set(['T2351']);
+
+/** Protobuf varint bytes of a non-negative integer. */
+function varint(n: number): number[] {
+  const out: number[] = [];
+  let v = n >>> 0;
+  while (v > 0x7f) {
+    out.push((v & 0x7f) | 0x80);
+    v >>>= 7;
+  }
+  out.push(v);
+  return out;
+}
+
+/**
+ * A `SceneRequest` asking the robot for its scene list, as the base64 DP 180 value.
+ *
+ * The body is `seq` (field 2) alone: `method` is `DEFAULT`, which is zero and so omitted, and no `Param`
+ * names a scene. The value is length-prefixed like every other robot raw DP. A T2351 answers within about
+ * two seconds with this `seq` echoed, `result FAILED` and its full, unchanged list, and ignores a `seq` it
+ * has already answered.
+ */
+export function sceneQuery(seq: number): string {
+  const body = [0x10, ...varint(seq)];
+  return Buffer.from([...varint(body.length), ...body]).toString('base64');
+}
