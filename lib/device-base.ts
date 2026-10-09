@@ -62,7 +62,7 @@ import { lockedFromEvent } from './lock.js';
 import { writeUnprefixed, type Logger } from './log.js';
 import { runGuarded } from './op-guard.js';
 import { quickResponseChoices, type QuickResponseChoice } from './quick-responses.js';
-import { sceneChoices, type SceneChoice } from './scenes.js';
+import { SCENE_DP, SCENE_QUERY_MODELS, sceneChoices, sceneQuery, type SceneChoice } from './scenes.js';
 import { SingleFlight } from './single-flight.js';
 import { accepts, chosenValue, valueChoices, type ValueChoice } from './value-domain.js';
 import { withTimeout, type TimeoutClock } from './with-timeout.js';
@@ -88,6 +88,21 @@ const OPERATION_TIMEOUT_MS = 20_000;
  * app shows up the next time the card is opened.
  */
 const QUICK_RESPONSE_CACHE_MS = 60_000;
+
+/**
+ * How long a scene autocomplete waits for a robot to answer a scene-list query. A T2351 answers within
+ * about two seconds.
+ */
+const SCENE_QUERY_WAIT_MS = 3_000;
+
+/** How often the held scene list is re-read while a scene-list query is outstanding. */
+const SCENE_QUERY_POLL_MS = 250;
+
+/**
+ * The last scene-list `seq` sent, seeded from the clock. A robot ignores a `seq` it has already answered,
+ * so a restarted app must not start again from a number an earlier run used.
+ */
+let sceneQuerySeq = Math.floor(Date.now() / 1000) % 0x7fffffff;
 
 /** How a station's proof of life reads in the log. See lib/station-liveness.ts. */
 const PROOF_WORDING: Readonly<Record<StationProof['source'], string>> = {
@@ -728,13 +743,57 @@ export class EufyDeviceBase extends Homey.Device {
    * The cleaning-scene rows this robot's Flow card offers, filtered by what the user has typed.
    *
    * Per DEVICE, unlike the light-effect catalog: a robot reports its own scenes with its own ids, so the
-   * list is read off this device rather than off the account. Nothing is fetched — `scenes()` decodes the
-   * last scene report the SDK already holds — so an empty answer means this robot has not reported one,
-   * not that a call failed. Which scenes are worth offering and what to call them is `lib/scenes.ts`.
+   * list is read off this device rather than off the account. `scenes()` decodes the last scene report the
+   * SDK already holds; when it holds none, the robot is asked for its list ({@link askForScenes}). Which
+   * scenes are worth offering and what to call them is `lib/scenes.ts`.
    */
   async sceneChoices(query: string): Promise<SceneChoice[]> {
-    const scenes = this.readBound('vacuum_clean', 'scenes') as readonly VacuumScene[] | undefined;
+    const held = this.readBound('vacuum_clean', 'scenes') as readonly VacuumScene[] | undefined;
+    const scenes = held?.length ? held : await this.askForScenes();
     return sceneChoices(scenes, query);
+  }
+
+  private sceneQueryInFlight?: Promise<readonly VacuumScene[] | undefined>;
+
+  /**
+   * Ask the robot for its scene list and answer what it reports, or `undefined` when no list arrives
+   * within {@link SCENE_QUERY_WAIT_MS}.
+   *
+   * A robot publishes DP 180 at boot and when a scene changes, so a robot that stayed powered while
+   * this app started has reported nothing to read. A `SceneRequest` with method `DEFAULT` makes it
+   * publish the list; the answer lands in the SDK's held state like any other report.
+   *
+   * The SDK publishes no verb for this, so the query goes through the client's command sink with a
+   * plain `aiot-dp` write. Sent only to the models in {@link SCENE_QUERY_MODELS}. Concurrent asks
+   * share one query, because the autocomplete calls in on every keystroke.
+   */
+  private askForScenes(): Promise<readonly VacuumScene[] | undefined> {
+    if (!this.dev?.model || !SCENE_QUERY_MODELS.has(this.dev.model)) return Promise.resolve(undefined);
+    this.sceneQueryInFlight ??= this.querySceneList().finally(() => {
+      this.sceneQueryInFlight = undefined;
+    });
+    return this.sceneQueryInFlight;
+  }
+
+  private async querySceneList(): Promise<readonly VacuumScene[] | undefined> {
+    const client = this.eufyApp.client as unknown as {
+      commandSinkFor?: (sn: string) => { dispatch(cmd: { kind: 'aiot-dp'; dp: number; value: string }): Promise<void> };
+    };
+    if (typeof client.commandSinkFor !== 'function') return undefined;
+    try {
+      const sink = client.commandSinkFor.call(client, this.sn);
+      await this.bounded(sink.dispatch({ kind: 'aiot-dp', dp: SCENE_DP, value: sceneQuery(++sceneQuerySeq) }), 'scene query');
+    } catch (err) {
+      this.log('scene query failed', err);
+      return undefined;
+    }
+    const deadline = Date.now() + SCENE_QUERY_WAIT_MS;
+    while (Date.now() < deadline) {
+      await new Promise((resolve) => this.homey.setTimeout(resolve, SCENE_QUERY_POLL_MS));
+      const scenes = this.readBound('vacuum_clean', 'scenes') as readonly VacuumScene[] | undefined;
+      if (scenes?.length) return scenes;
+    }
+    return undefined;
   }
 
   /** The doorbell's last answered quick-response list and when it came — see {@link quickResponseChoices}. */

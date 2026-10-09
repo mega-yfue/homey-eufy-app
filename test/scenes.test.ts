@@ -1,7 +1,7 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import type { VacuumScene } from '@mega-yfue/eufy-sdk';
-import { sceneChoices, sceneLabel } from '../lib/scenes.js';
+import { sceneChoices, sceneLabel, sceneQuery } from '../lib/scenes.js';
 
 /** One scene as the robot reports it, with the fields a picker reads spelled out. */
 const scene = (over: Partial<VacuumScene> & { id: number }): VacuumScene =>
@@ -73,4 +73,9 @@ test('a robot that has not reported its scenes offers nothing rather than failin
 test('the offered list is bounded', () => {
   const many = Array.from({ length: 120 }, (_, i) => scene({ id: i + 1, name: `Scene ${i + 1}` }));
   assert.equal(sceneChoices(many, '').length, 50, "Homey's list is bounded and a long one is slow to read");
+});
+
+test('a scene-list query is a length-prefixed SceneRequest carrying only its seq', () => {
+  assert.deepEqual([...Buffer.from(sceneQuery(7), 'base64')], [0x02, 0x10, 0x07]);
+  assert.deepEqual([...Buffer.from(sceneQuery(300), 'base64')], [0x03, 0x10, 0xac, 0x02], 'a seq past 127 is a varint');
 });
