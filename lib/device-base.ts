@@ -1643,7 +1643,7 @@ export class EufyDeviceBase extends Homey.Device {
    * none of them — so a battery camera whose settings nobody touches reads as silent for days while it
    * keeps reporting detections, and is called unreachable once the stamp ages past its budget.
    */
-  private detectedMs?: number;
+  protected detectedMs?: number;
 
   /**
    * Apply this app's silence threshold.

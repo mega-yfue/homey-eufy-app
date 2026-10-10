@@ -1,0 +1,48 @@
+{
+  "name": {
+    "en": "Voice responses",
+    "nl": "Spraakberichten",
+    "de": "Sprachantworten",
+    "fr": "Réponses vocales",
+    "da": "Talesvar",
+    "es": "Respuestas de voz",
+    "it": "Risposte vocali",
+    "no": "Talesvar",
+    "sv": "Röstsvar",
+    "pl": "Odpowiedzi głosowe",
+    "ru": "Голосовые ответы",
+    "ko": "음성 응답"
+  },
+  "height": 200,
+  "transparent": false,
+  "settings": [
+    {
+      "id": "doorbell",
+      "type": "autocomplete",
+      "title": {
+        "en": "Video doorbell",
+        "nl": "Videodeurbel",
+        "de": "Videotürklingel",
+        "fr": "Sonnette vidéo",
+        "da": "Videodørklokke",
+        "es": "Videoportero",
+        "it": "Videocitofono",
+        "no": "Videoringeklokke",
+        "sv": "Videodörrklocka",
+        "pl": "Wideodomofon",
+        "ru": "Видеодомофон",
+        "ko": "비디오 초인종"
+      }
+    }
+  ],
+  "api": {
+    "getResponses": {
+      "method": "GET",
+      "path": "/"
+    },
+    "playResponse": {
+      "method": "POST",
+      "path": "/"
+    }
+  }
+}

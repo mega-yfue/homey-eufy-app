@@ -1,0 +1,48 @@
+{
+  "name": {
+    "en": "Cleaning scenes",
+    "nl": "Schoonmaakscènes",
+    "de": "Reinigungsszenen",
+    "fr": "Scènes de nettoyage",
+    "da": "Rengøringsscener",
+    "es": "Escenas de limpieza",
+    "it": "Scene di pulizia",
+    "no": "Rengjøringsscener",
+    "sv": "Städscener",
+    "pl": "Sceny sprzątania",
+    "ru": "Сценарии уборки",
+    "ko": "청소 시나리오"
+  },
+  "height": 200,
+  "transparent": false,
+  "settings": [
+    {
+      "id": "vacuum",
+      "type": "autocomplete",
+      "title": {
+        "en": "Robot vacuum",
+        "nl": "Robotstofzuiger",
+        "de": "Saugroboter",
+        "fr": "Aspirateur robot",
+        "da": "Robotstøvsuger",
+        "es": "Robot aspirador",
+        "it": "Robot aspirapolvere",
+        "no": "Robotstøvsuger",
+        "sv": "Robotdammsugare",
+        "pl": "Robot sprzątający",
+        "ru": "Робот-пылесос",
+        "ko": "로봇청소기"
+      }
+    }
+  ],
+  "api": {
+    "getScenes": {
+      "method": "GET",
+      "path": "/"
+    },
+    "startScene": {
+      "method": "POST",
+      "path": "/"
+    }
+  }
+}

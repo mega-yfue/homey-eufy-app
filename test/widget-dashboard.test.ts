@@ -4,6 +4,9 @@ import overview from '../widgets/overview/api.js';
 import lock from '../widgets/lock/api.js';
 import activity from '../widgets/activity/api.js';
 import guard from '../widgets/guard/api.js';
+import snapshot from '../widgets/snapshot/api.js';
+import quickresponse from '../widgets/quickresponse/api.js';
+import scenes from '../widgets/scenes/api.js';
 import { ActivityLog } from '../lib/activity.js';
 
 interface Fake {
@@ -140,4 +143,137 @@ test('the guard widget reports reachability and a sounding alarm beside the mode
     online: false,
     alarm: true,
   });
+});
+
+/** A `homey` around one device literal, for the widgets whose device surface goes past {@link Fake}. */
+function single(device: Record<string, unknown>, record = new ActivityLog()) {
+  const logged: string[] = [];
+  return {
+    homey: {
+      app: {
+        registry: { devices: new Map([['T8000P0000000001', device]]), get: (sn: string) => (sn === 'T8000P0000000001' ? device : undefined) },
+        activity: record,
+        log: (...args: unknown[]) => logged.push(args.join(' ')),
+      },
+    },
+    logged,
+  };
+}
+
+const SN = 'T8000P0000000001';
+const JPEG = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x00, 0xff, 0xd9]);
+
+test('the snapshot widget polls a version and sends the picture only when asked for it', async () => {
+  let taken = 0;
+  let stillReads = 0;
+  const cam = {
+    getName: () => 'Drive',
+    getAvailable: () => true,
+    widgetStillVersion: 'event:5',
+    canTakeSnapshot: true,
+    widgetStill: async () => {
+      stillReads++;
+      return { jpeg: JPEG, source: 'event' as const, at: 5 };
+    },
+    runClientAction: async (method: string) => {
+      assert.equal(method, 'snapshot');
+      taken++;
+    },
+  };
+  const { homey: h, logged } = single(cam);
+  assert.deepEqual(await snapshot.getState({ homey: h, query: { sn: SN } }), {
+    name: 'Drive',
+    online: true,
+    version: 'event:5',
+    canSnapshot: true,
+  });
+  assert.equal(stillReads, 0, 'a poll read the picture');
+
+  const image = await snapshot.getImage({ homey: h, query: { sn: SN } });
+  assert.equal(image?.jpeg, `data:image/jpeg;base64,${JPEG.toString('base64')}`);
+  assert.equal(image?.source, 'event');
+  assert.equal(image?.at, 5);
+
+  await snapshot.takeSnapshot({ homey: h, body: { sn: SN } });
+  assert.equal(taken, 1);
+  assert.deepEqual(logged, ['[widget:snapshot] Drive → snapshot']);
+});
+
+test('a camera that cannot take a still is refused, and one with no picture answers null', async () => {
+  const { homey: h } = single({ getName: () => 'Cam', canTakeSnapshot: false, widgetStill: async () => undefined });
+  assert.equal(await snapshot.getImage({ homey: h, query: { sn: SN } }), null);
+  assert.equal((await snapshot.getState({ homey: h, query: { sn: SN } }))?.canSnapshot, false);
+  await assert.rejects(snapshot.takeSnapshot({ homey: h, body: { sn: SN } }), /cannot take a snapshot/);
+  await assert.rejects(snapshot.takeSnapshot({ homey: h, body: { sn: 'T8000P0000000009' } }), /not paired/);
+});
+
+test('the quick-response widget lists on load, skips the list on a poll, and plays through runRawArg', async () => {
+  let fetches = 0;
+  const played: unknown[][] = [];
+  const bell = {
+    getName: () => 'Door',
+    quickResponseChoices: async (q: string) => {
+      fetches++;
+      assert.equal(q, '');
+      return [{ id: 7, name: 'Leave it at the door' }];
+    },
+    runRawArg: async (...args: unknown[]) => {
+      played.push(args);
+    },
+  };
+  const record = new ActivityLog();
+  record.record({ sn: SN, name: 'Door', tile: 'doorbell', kind: 'doorbellPress' });
+  const { homey: h } = single(bell, record);
+
+  const loaded = await quickresponse.getResponses({ homey: h, query: { sn: SN } });
+  assert.deepEqual(loaded?.responses, [{ id: 7, name: 'Leave it at the door' }]);
+  assert.equal(typeof loaded?.lastRing, 'number');
+
+  const polled = await quickresponse.getResponses({ homey: h, query: { sn: SN, list: '0' } });
+  assert.deepEqual(polled?.responses, []);
+  assert.equal(fetches, 1, 'a poll asked the doorbell for its list');
+
+  await quickresponse.playResponse({ homey: h, body: { sn: SN, id: 7 } });
+  assert.deepEqual(played, [['doorbell', 'playQuickResponse', 7]]);
+  await assert.rejects(quickresponse.playResponse({ homey: h, body: { sn: SN, id: 'x' } }), /Unknown quick response/);
+});
+
+test('a doorbell that never rang in this process says so', async () => {
+  const { homey: h } = single({ getName: () => 'Door', quickResponseChoices: async () => [] });
+  assert.equal((await quickresponse.getResponses({ homey: h, query: { sn: SN } }))?.lastRing, null);
+});
+
+test('the scenes widget lists the robot\'s scenes beside its status and starts one through runRawArg', async () => {
+  let fetches = 0;
+  const started: unknown[][] = [];
+  const caps: Record<string, unknown> = { vacuumcleaner_state: 'docked', eufy_vacuum_clean_activity: 'docked', measure_battery: 99.5 };
+  const bot = {
+    getName: () => 'Robot',
+    hasCapability: (id: string) => id in caps,
+    getCapabilityValue: (id: string) => caps[id],
+    sceneChoices: async () => {
+      fetches++;
+      return [{ id: 2, name: 'Kitchen' }];
+    },
+    runRawArg: async (...args: unknown[]) => {
+      started.push(args);
+    },
+  };
+  const { homey: h, logged } = single(bot);
+  assert.deepEqual(await scenes.getScenes({ homey: h, query: { sn: SN } }), {
+    name: 'Robot',
+    online: true,
+    state: 'docked',
+    activity: 'docked',
+    battery: 100,
+    scenes: [{ id: 2, name: 'Kitchen' }],
+  });
+  await scenes.getScenes({ homey: h, query: { sn: SN, list: '0' } });
+  assert.equal(fetches, 1);
+
+  await scenes.startScene({ homey: h, body: { sn: SN, id: '2' } });
+  assert.deepEqual(started, [['vacuum_clean', 'startScene', 2]]);
+  assert.deepEqual(logged, ['[widget:scenes] Robot → scene 2']);
+  await assert.rejects(scenes.startScene({ homey: h, body: { sn: SN, id: 1.5 } }), /Unknown scene/);
+  await assert.rejects(scenes.startScene({ homey: h, body: { sn: 'T8000P0000000009', id: 2 } }), /not paired/);
 });

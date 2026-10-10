@@ -106,8 +106,9 @@ needs writes the SDK declares read-only. See the investigation for both.
 ## Phase 5 — Finish
 
 **Built:** the widgets, per-device settings, and all twelve locales the old
-security app shipped. **Five ship today — guard mode, the robot vacuum, the smart lock, a device
-overview and a recent-activity timeline.** A camera widget was built
+security app shipped. **Eight ship today — guard mode, the robot vacuum and its cleaning scenes, the
+smart lock, a device overview, a recent-activity timeline, a doorbell's voice responses and a camera
+snapshot.** An earlier camera widget was built
 here too and is gone: camera images are Homey's own image widget, and keeping a second one meant a
 snapshot path maintained for the dashboard alone. What it taught is below; the widget itself is not
 in `widgets/`, and `app.ts` no longer registers a picker for it. Store assets and `README.txt` were already in place, and validation runs at
@@ -142,7 +143,17 @@ takes two taps to unlock, because a stray touch must never open a door. The **ac
 reads `lib/activity.ts`, a bounded in-memory record filled from the events each device already
 receives: repeats on one device within a minute are merged into one counted row, and the record
 starts empty on every app start, which the widget says rather than persisting a write per detection.
-The shared reads all five widgets make live in `lib/widget.ts`.
+The shared reads the widgets make live in `lib/widget.ts`.
+
+The **snapshot** widget is a camera widget again, and it is not the one described above: it has no
+snapshot path of its own. It shows `EufyCameraDevice.widgetStill()` — the last still a *Take a
+snapshot* press produced, else the retained event thumbnail — and its button runs the same
+`runClientAction('snapshot')` as the tile and the Flow card. Its poll reads only a version token; the
+picture travels, as base64 in the API answer, when that token moves. The **voice responses** and
+**cleaning scenes** widgets drive the two Flow cards with live pickers (`playQuickResponse`,
+`startScene`) through `runRawArg`, and read their lists through the same cached device methods those
+pickers use. A doorbell wakes to list its responses, so that list is read when the widget loads and on
+a retry, never on a poll.
 
 **Not built:** a logging setting, and for most of this app's life the reason given for that was false.
 It said the SDK's logger was already wired to the app's log. It was not — no `logger` was ever passed,

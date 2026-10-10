@@ -23,7 +23,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const BRAND = '#005d8e';
 
 /** The widgets that get a drawn preview — every directory under `widgets/`. */
-const WIDGETS = ['guard', 'vacuum', 'lock', 'overview', 'activity'] as const;
+const WIDGETS = ['guard', 'vacuum', 'lock', 'overview', 'activity', 'snapshot', 'quickresponse', 'scenes'] as const;
 type WidgetKind = (typeof WIDGETS)[number];
 
 /**
@@ -43,6 +43,10 @@ function widgetPreview(kind: WidgetKind, dark: boolean): string {
     `<circle cx="196" cy="${y + 44}" r="44" fill="${lit ? BRAND : dim}"/>
          <rect x="272" y="${y + 14}" width="${wide}" height="30" rx="15" fill="${dim}"/>
          <rect x="272" y="${y + 58}" width="${wide - 140}" height="22" rx="11" fill="${dim}"/>`;
+  const tiles = `<rect x="152" y="420" width="348" height="150" rx="28" fill="${BRAND}"/>
+         <rect x="524" y="420" width="348" height="150" rx="28" fill="${dim}"/>
+         <rect x="152" y="594" width="348" height="150" rx="28" fill="${dim}"/>
+         <rect x="524" y="594" width="348" height="150" rx="28" fill="${dim}"/>`;
   const bodies: Record<WidgetKind, string> = {
     // A badge and the station's name over the three modes, Away lit.
     guard: `${row(270, true, 420)}
@@ -73,6 +77,18 @@ function widgetPreview(kind: WidgetKind, dark: boolean): string {
          ${row(380, false, 420)}
          ${row(520, false, 420)}
          ${row(660, false, 420)}`,
+    // A picture filling the card, its name across the top and the round shutter in the corner.
+    snapshot: `<rect x="96" y="200" width="832" height="624" rx="56" fill="${dim}"/>
+         <polygon points="96,700 360,470 560,640 700,540 928,720 928,768 96,768" fill="${BRAND}" opacity="0.55"/>
+         <rect x="152" y="252" width="320" height="40" rx="20" fill="${card}"/>
+         <circle cx="824" cy="720" r="64" fill="${card}"/>`,
+    // The doorbell's badge and name over a two-column grid of replies, one just played.
+    quickresponse: `${row(250, true, 420)}
+         ${tiles}`,
+    // The robot's badge, name and charge over a two-column grid of its scenes, one just started.
+    scenes: `${row(250, true, 340)}
+         <rect x="752" y="280" width="120" height="56" rx="16" fill="${dim}"/>
+         ${tiles}`,
   };
   const body = bodies[kind];
 

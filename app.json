@@ -34593,6 +34593,157 @@
       },
       "id": "overview"
     },
+    "quickresponse": {
+      "name": {
+        "en": "Voice responses",
+        "nl": "Spraakberichten",
+        "de": "Sprachantworten",
+        "fr": "Réponses vocales",
+        "da": "Talesvar",
+        "es": "Respuestas de voz",
+        "it": "Risposte vocali",
+        "no": "Talesvar",
+        "sv": "Röstsvar",
+        "pl": "Odpowiedzi głosowe",
+        "ru": "Голосовые ответы",
+        "ko": "음성 응답"
+      },
+      "height": 200,
+      "transparent": false,
+      "settings": [
+        {
+          "id": "doorbell",
+          "type": "autocomplete",
+          "title": {
+            "en": "Video doorbell",
+            "nl": "Videodeurbel",
+            "de": "Videotürklingel",
+            "fr": "Sonnette vidéo",
+            "da": "Videodørklokke",
+            "es": "Videoportero",
+            "it": "Videocitofono",
+            "no": "Videoringeklokke",
+            "sv": "Videodörrklocka",
+            "pl": "Wideodomofon",
+            "ru": "Видеодомофон",
+            "ko": "비디오 초인종"
+          }
+        }
+      ],
+      "api": {
+        "getResponses": {
+          "method": "GET",
+          "path": "/"
+        },
+        "playResponse": {
+          "method": "POST",
+          "path": "/"
+        }
+      },
+      "id": "quickresponse"
+    },
+    "scenes": {
+      "name": {
+        "en": "Cleaning scenes",
+        "nl": "Schoonmaakscènes",
+        "de": "Reinigungsszenen",
+        "fr": "Scènes de nettoyage",
+        "da": "Rengøringsscener",
+        "es": "Escenas de limpieza",
+        "it": "Scene di pulizia",
+        "no": "Rengjøringsscener",
+        "sv": "Städscener",
+        "pl": "Sceny sprzątania",
+        "ru": "Сценарии уборки",
+        "ko": "청소 시나리오"
+      },
+      "height": 200,
+      "transparent": false,
+      "settings": [
+        {
+          "id": "vacuum",
+          "type": "autocomplete",
+          "title": {
+            "en": "Robot vacuum",
+            "nl": "Robotstofzuiger",
+            "de": "Saugroboter",
+            "fr": "Aspirateur robot",
+            "da": "Robotstøvsuger",
+            "es": "Robot aspirador",
+            "it": "Robot aspirapolvere",
+            "no": "Robotstøvsuger",
+            "sv": "Robotdammsugare",
+            "pl": "Robot sprzątający",
+            "ru": "Робот-пылесос",
+            "ko": "로봇청소기"
+          }
+        }
+      ],
+      "api": {
+        "getScenes": {
+          "method": "GET",
+          "path": "/"
+        },
+        "startScene": {
+          "method": "POST",
+          "path": "/"
+        }
+      },
+      "id": "scenes"
+    },
+    "snapshot": {
+      "name": {
+        "en": "Camera snapshot",
+        "nl": "Camera-momentopname",
+        "de": "Kamera-Schnappschuss",
+        "fr": "Instantané de caméra",
+        "da": "Kamera-øjebliksbillede",
+        "es": "Instantánea de cámara",
+        "it": "Istantanea della telecamera",
+        "no": "Kamera-øyeblikksbilde",
+        "sv": "Kameraögonblicksbild",
+        "pl": "Migawka z kamery",
+        "ru": "Снимок с камеры",
+        "ko": "카메라 스냅샷"
+      },
+      "height": 260,
+      "transparent": false,
+      "settings": [
+        {
+          "id": "camera",
+          "type": "autocomplete",
+          "title": {
+            "en": "Camera",
+            "nl": "Camera",
+            "de": "Kamera",
+            "fr": "Caméra",
+            "da": "Kamera",
+            "es": "Cámara",
+            "it": "Telecamera",
+            "no": "Kamera",
+            "sv": "Kamera",
+            "pl": "Kamera",
+            "ru": "Камера",
+            "ko": "카메라"
+          }
+        }
+      ],
+      "api": {
+        "getState": {
+          "method": "GET",
+          "path": "/"
+        },
+        "getImage": {
+          "method": "GET",
+          "path": "/image"
+        },
+        "takeSnapshot": {
+          "method": "POST",
+          "path": "/"
+        }
+      },
+      "id": "snapshot"
+    },
     "vacuum": {
       "name": {
         "en": "Robot vacuum",
