@@ -6,6 +6,7 @@
   "connectivity": [
     "cloud"
   ],
+  "discovery": "eufy",
   "platforms": [
     "local",
     "cloud"
