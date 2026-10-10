@@ -252,5 +252,8 @@
   },
   "0.18.0": {
     "en": "eufy devices on your network now show up under Discovered Devices in the Homey app. Tap one to sign in and add your eufy devices."
+  },
+  "0.18.1": {
+    "en": "The diagnostic report now records how a camera's live view started, so a live view that stays black can be tracked down."
   }
 }
