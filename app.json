@@ -29913,6 +29913,7 @@
       "connectivity": [
         "cloud"
       ],
+      "discovery": "eufy",
       "platforms": [
         "local",
         "cloud"
@@ -30523,6 +30524,7 @@
       "connectivity": [
         "cloud"
       ],
+      "discovery": "eufy",
       "platforms": [
         "local",
         "cloud"
@@ -30913,6 +30915,7 @@
       "connectivity": [
         "cloud"
       ],
+      "discovery": "eufy",
       "platforms": [
         "local",
         "cloud"
@@ -31523,6 +31526,7 @@
       "connectivity": [
         "cloud"
       ],
+      "discovery": "eufy",
       "platforms": [
         "local",
         "cloud"
@@ -31913,6 +31917,7 @@
       "connectivity": [
         "cloud"
       ],
+      "discovery": "eufy",
       "platforms": [
         "local",
         "cloud"
@@ -32303,6 +32308,7 @@
       "connectivity": [
         "cloud"
       ],
+      "discovery": "eufy",
       "platforms": [
         "local",
         "cloud"
@@ -32693,6 +32699,7 @@
       "connectivity": [
         "cloud"
       ],
+      "discovery": "eufy",
       "platforms": [
         "local",
         "cloud"
@@ -33083,6 +33090,7 @@
       "connectivity": [
         "cloud"
       ],
+      "discovery": "eufy",
       "platforms": [
         "local",
         "cloud"
@@ -33522,6 +33530,7 @@
       "connectivity": [
         "cloud"
       ],
+      "discovery": "eufy",
       "platforms": [
         "local",
         "cloud"
@@ -33912,6 +33921,7 @@
       "connectivity": [
         "cloud"
       ],
+      "discovery": "eufy",
       "platforms": [
         "local",
         "cloud"
@@ -41134,6 +41144,40 @@
       "uiComponent": "sensor",
       "insights": false,
       "icon": "/assets/capabilities/house-door.svg"
+    }
+  },
+  "discovery": {
+    "eufy": {
+      "type": "mac",
+      "mac": {
+        "manufacturer": [
+          [
+            4,
+            23,
+            182
+          ],
+          [
+            16,
+            44,
+            177
+          ],
+          [
+            44,
+            141,
+            72
+          ],
+          [
+            140,
+            133,
+            128
+          ],
+          [
+            144,
+            191,
+            217
+          ]
+        ]
+      }
     }
   }
 }
