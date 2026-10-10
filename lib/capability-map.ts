@@ -1007,6 +1007,7 @@ export const STANDARD: Readonly<Record<string, StandardEntry>> = {
   'lock.rssi': { id: 'measure_signal_strength' },
   'keypad.rssi': { id: 'measure_signal_strength' },
   'vacuum_clean.rssi': { id: 'measure_signal_strength' },
+  'camera.wifiRssi': { id: 'measure_signal_strength' },
 
   // --- detection ---------------------------------------------------------
   // `person_detection` contributes no state property: the device announces a person as a push event,
