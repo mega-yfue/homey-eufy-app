@@ -1,0 +1,380 @@
+<style>
+  /* One visual language across every eufy widget: Homey's own tokens where it supplies them, a
+     fallback that reads in both themes where it does not. Status colours are the same in both. */
+  :root {
+    --fg: var(--homey-text-color, currentColor);
+    --muted: var(--homey-text-color-light, rgba(127, 127, 127, 1));
+    --surface: rgba(127, 127, 127, 0.12);
+    --surface-hover: rgba(127, 127, 127, 0.2);
+    --accent: var(--homey-color-highlight, #2a7ab0);
+    --ok: #2f9e5f;
+    --warn: #e39b0b;
+    --bad: #e0453a;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: var(--homey-font-family, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif);
+    color: var(--fg);
+    -webkit-font-smoothing: antialiased;
+  }
+  [hidden] { display: none !important; }
+  .ico { width: 1em; height: 1em; fill: currentColor; flex: none; display: block; }
+  .badge {
+    display: inline-flex; align-items: center; justify-content: center; flex: none;
+    width: 40px; height: 40px; border-radius: 50%; font-size: 20px;
+    background: var(--surface); color: var(--muted); transition: background .25s, color .25s;
+  }
+  .tone-ok { --tone: var(--ok); }
+  .tone-warn { --tone: var(--warn); }
+  .tone-bad { --tone: var(--bad); }
+  .tone-accent { --tone: var(--accent); }
+  .badge[class*='tone-'] { background: color-mix(in srgb, var(--tone) 18%, transparent); color: var(--tone); }
+  .title { font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sub { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px;
+    font-size: 11px; font-weight: 600; background: var(--surface); color: var(--muted); white-space: nowrap;
+  }
+  .chip[class*='tone-'] { background: color-mix(in srgb, var(--tone) 16%, transparent); color: var(--tone); }
+  .battery { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); white-space: nowrap; }
+  .battery .bar { width: 22px; height: 10px; border-radius: 3px; border: 1.5px solid currentColor; padding: 1px; position: relative; }
+  .battery .bar::after { content: ''; position: absolute; right: -4px; top: 2px; width: 2px; height: 3px; border-radius: 0 1px 1px 0; background: currentColor; }
+  .battery .fill { display: block; height: 100%; border-radius: 1px; background: currentColor; }
+  .battery.low { color: var(--bad); }
+  .note { font-size: 12px; color: var(--muted); min-height: 0; }
+  .note:empty { display: none; }
+  button {
+    font: inherit; color: inherit; border: 0; cursor: pointer; -webkit-tap-highlight-color: transparent;
+    transition: background .2s, color .2s, transform .1s;
+  }
+  button:active:not(:disabled) { transform: scale(.97); }
+  button:disabled { opacity: .45; cursor: default; }
+  .wrap { display: flex; flex-direction: column; gap: 8px; padding: 12px; }
+  .head { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .who { flex: 1; min-width: 0; }
+  .stage { position: relative; width: 100%; }
+  .stage canvas { display: block; width: 100%; }
+  .stage .labels { position: absolute; inset: 0; pointer-events: none; }
+  .stage .labels span {
+    position: absolute; transform: translate(-50%, -50%); padding: 1px 6px; border-radius: 999px;
+    font-size: 10px; font-weight: 600; white-space: nowrap; color: #fff; background: rgba(20, 24, 28, .62);
+  }
+  .empty { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 22px 12px; color: var(--muted); font-size: 13px; text-align: center; }
+  .empty .ico { font-size: 28px; }
+  .legend { display: flex; gap: 12px; flex-wrap: wrap; font-size: 11px; color: var(--muted); }
+  .legend:empty { display: none; }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; }
+</style>
+
+<div class="wrap" id="wrap">
+  <div class="head">
+    <span class="badge" id="badge"></span>
+    <div class="who">
+      <div class="title" id="name">Robot vacuum map</div>
+      <div class="sub" id="status">Pick a robot vacuum in the widget settings.</div>
+    </div>
+    <span id="battery"></span>
+  </div>
+  <div class="stage" id="stage" hidden><canvas id="canvas"></canvas><div class="labels" id="labels"></div></div>
+  <div class="empty" id="empty" hidden><span id="emptyIcon"></span><span id="emptyText"></span></div>
+  <div class="legend" id="legend"></div>
+  <div class="note" id="note"></div>
+</div>
+
+<script type="text/javascript">
+  // Glyphs from bootstrap-icons (MIT), the set lib/capability-icon.ts vendors from.
+  var ICONS = {
+    'robot': '<path d="M6 12.5a.5.5 0 0 1 .5-.5h3a.5.5 0 0 1 0 1h-3a.5.5 0 0 1-.5-.5M3 8.062C3 6.76 4.235 5.765 5.53 5.886a26.6 26.6 0 0 0 4.94 0C11.765 5.765 13 6.76 13 8.062v1.157a.93.93 0 0 1-.765.935c-.845.147-2.34.346-4.235.346s-3.39-.2-4.235-.346A.93.93 0 0 1 3 9.219zm4.542-.827a.25.25 0 0 0-.217.068l-.92.9a25 25 0 0 1-1.871-.183.25.25 0 0 0-.068.495c.55.076 1.232.149 2.02.193a.25.25 0 0 0 .189-.071l.754-.736.847 1.71a.25.25 0 0 0 .404.062l.932-.97a25 25 0 0 0 1.922-.188.25.25 0 0 0-.068-.495c-.538.074-1.207.145-1.98.189a.25.25 0 0 0-.166.076l-.754.785-.842-1.7a.25.25 0 0 0-.182-.135"/><path d="M8.5 1.866a1 1 0 1 0-1 0V3h-2A4.5 4.5 0 0 0 1 7.5V8a1 1 0 0 0-1 1v2a1 1 0 0 0 1 1v1a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-1a1 1 0 0 0 1-1V9a1 1 0 0 0-1-1v-.5A4.5 4.5 0 0 0 10.5 3h-2zM14 7.5V13a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V7.5A3.5 3.5 0 0 1 5.5 4h5A3.5 3.5 0 0 1 14 7.5"/>',
+    'map': '<path fill-rule="evenodd" d="M15.817.113A.5.5 0 0 1 16 .5v14a.5.5 0 0 1-.402.49l-5 1a.5.5 0 0 1-.196 0L5.5 15.01l-4.902.98A.5.5 0 0 1 0 15.5v-14a.5.5 0 0 1 .402-.49l5-1a.5.5 0 0 1 .196 0L10.5.99l4.902-.98a.5.5 0 0 1 .415.103M10 1.91l-4-.8v12.98l4 .8zm1 12.98 4-.8V1.11l-4 .8zm-6-.8V1.11l-4 .8v12.98z"/>',
+    'offline': '<path d="M10.706 3.294A12.6 12.6 0 0 0 8 3C5.259 3 2.723 3.882.663 5.379a.485.485 0 0 0-.048.736.52.52 0 0 0 .668.05A11.45 11.45 0 0 1 8 4q.946 0 1.852.148zM8 6c-1.905 0-3.68.56-5.166 1.526a.48.48 0 0 0-.063.745.525.525 0 0 0 .652.065 8.45 8.45 0 0 1 3.51-1.27zm2.596 1.404.785-.785q.947.362 1.785.907a.482.482 0 0 1 .063.745.525.525 0 0 1-.652.065 8.5 8.5 0 0 0-1.98-.932zM8 10l.933-.933a6.5 6.5 0 0 1 2.013.637c.285.145.326.524.1.75l-.015.015a.53.53 0 0 1-.611.09A5.5 5.5 0 0 0 8 10m4.905-4.905.747-.747q.886.451 1.685 1.03a.485.485 0 0 1 .047.737.52.52 0 0 1-.668.05 11.5 11.5 0 0 0-1.811-1.07M9.02 11.78c.238.14.236.464.04.66l-.707.706a.5.5 0 0 1-.707 0l-.707-.707c-.195-.195-.197-.518.04-.66A2 2 0 0 1 8 11.5c.374 0 .723.102 1.021.28zm4.355-9.905a.53.53 0 0 1 .75.75l-10.75 10.75a.53.53 0 0 1-.75-.75z"/>'
+  };
+  /**
+   * A battery readout: a small cell filled to the level, red when low. Low is the device's own
+   * `alarm_battery` where the API sends it, else the 20% that capability is derived at.
+   */
+  function batteryMarkup(level, low) {
+    if (level === null || level === undefined) return '';
+    var pct = Math.max(0, Math.min(100, level));
+    if (low === undefined) low = pct <= 20;
+    return '<span class="battery' + (low ? ' low' : '') + '"><span class="bar"><span class="fill" style="width:' +
+      pct + '%"></span></span>' + pct + '%</span>';
+  }
+  function icon(path) {
+    return '<svg class="ico" viewBox="0 0 16 16" aria-hidden="true">' + (path || '') + '</svg>';
+  }
+  function errorText(err) { return String((err && err.message) || err); }
+  /** Grow and shrink the widget with its content, so a long list is never cut off. */
+  function fitter(Homey, wrap) {
+    var last = 0;
+    return function fit() {
+      var height = Math.ceil(wrap.getBoundingClientRect().height);
+      if (height === last || !Homey.setHeight) return;
+      last = height;
+      Homey.setHeight(height);
+    };
+  }
+
+  // What the robot itself reported, and the standard-state fallback, as the vacuum widget words them.
+  var ACTIVITY = {
+    cleaning: ['Cleaning', 'tone-accent'],
+    returning: ['Returning to dock', 'tone-warn'],
+    docked: ['Docked', 'tone-ok'],
+    paused: ['Paused', 'tone-warn'],
+    idle: ['Idle', ''],
+    error: ['Needs attention', 'tone-bad'],
+    unknown: ['Unknown', '']
+  };
+  var STATE = {
+    cleaning: ['Cleaning', 'tone-accent'],
+    spot_cleaning: ['Spot cleaning', 'tone-accent'],
+    docked: ['Docked', 'tone-ok'],
+    charging: ['Charging', 'tone-ok'],
+    stopped: ['Stopped', 'tone-warn']
+  };
+
+  /** Room fills, cycled by room order — soft enough for a label to read on, distinct side by side. */
+  var ROOM_COLOURS = ['#7fb3e0', '#f2b880', '#9ed19a', '#d9a3d6', '#f0d77b', '#8fd3cc', '#e6a1a1', '#b5a8e8', '#c7d98c', '#f5b3c8'];
+  /** The cell values lib/vacuum-map.ts writes. */
+  var CELL = { UNKNOWN: 0, WALL: 1, FLOOR: 2, CARPET: 3, ROOM: 4 };
+
+  /** How long a redrawn map is held before a repeat of it is fetched again. */
+  var MAP_REFETCH_MS = 30000;
+
+  function rgb(hex) {
+    var n = parseInt(hex.slice(1), 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  }
+
+  function onHomeyReady(Homey) {
+    var settings = Homey.getSettings();
+    var sn = settings.vacuum && settings.vacuum.id;
+    var wrap = document.getElementById('wrap');
+    var stage = document.getElementById('stage');
+    var canvas = document.getElementById('canvas');
+    var labels = document.getElementById('labels');
+    var empty = document.getElementById('empty');
+    var emptyText = document.getElementById('emptyText');
+    var legend = document.getElementById('legend');
+    var badge = document.getElementById('badge');
+    var status = document.getElementById('status');
+    var battery = document.getElementById('battery');
+    var note = document.getElementById('note');
+    var fit = fitter(Homey, wrap);
+    var map = null;
+    var image = null;
+    var robot = null;
+    var working = false;
+    var shownVersion = null;
+    var fetchedAt = 0;
+    var fetchedChange = null;
+
+    badge.innerHTML = icon(ICONS.robot);
+    document.getElementById('emptyIcon').innerHTML = icon(ICONS.map);
+    if (!sn) { fit(); return Homey.ready(); }
+
+    function showEmpty(text) {
+      stage.hidden = true;
+      legend.innerHTML = '';
+      empty.hidden = false;
+      emptyText.textContent = text;
+      fit();
+    }
+
+    /** The map's cells as a one-pixel-per-cell image, so a redraw of the robot does not repaint them. */
+    function paintImage(m) {
+      var cells = Uint8Array.from(atob(m.cells), function (c) { return c.charCodeAt(0); });
+      var off = document.createElement('canvas');
+      off.width = m.width;
+      off.height = m.height;
+      var ctx = off.getContext('2d');
+      var data = ctx.createImageData(m.width, m.height);
+      var style = getComputedStyle(document.body);
+      var fg = style.color.match(/\d+/g) || [80, 80, 80];
+      var dark = (Number(fg[0]) + Number(fg[1]) + Number(fg[2])) / 3 > 128;
+      var floor = dark ? [70, 76, 84] : [222, 227, 232];
+      var carpet = dark ? [88, 94, 104] : [204, 210, 218];
+      var wall = dark ? [214, 219, 226] : [74, 82, 92];
+      for (var i = 0; i < cells.length; i++) {
+        var v = cells[i];
+        var colour = v === CELL.WALL ? wall : v === CELL.FLOOR ? floor : v === CELL.CARPET ? carpet
+          : v >= CELL.ROOM ? rgb(ROOM_COLOURS[(v - CELL.ROOM) % ROOM_COLOURS.length]) : null;
+        if (!colour) continue;
+        data.data[i * 4] = colour[0];
+        data.data[i * 4 + 1] = colour[1];
+        data.data[i * 4 + 2] = colour[2];
+        data.data[i * 4 + 3] = v >= CELL.ROOM ? (dark ? 200 : 235) : 255;
+      }
+      ctx.putImageData(data, 0, 0);
+      return off;
+    }
+
+    /**
+     * The transform from grid cells to canvas pixels: the vendor app's own drawing — flipped vertically,
+     * turned clockwise by `angle` — scaled to fit the widget's width.
+     */
+    function layout(m, cssWidth) {
+      var a = (m.angle || 0) * Math.PI / 180;
+      var bw = Math.abs(m.width * Math.cos(a)) + Math.abs(m.height * Math.sin(a));
+      var bh = Math.abs(m.width * Math.sin(a)) + Math.abs(m.height * Math.cos(a));
+      var scale = Math.min(cssWidth / bw, (cssWidth * 1.1) / bh);
+      var height = Math.ceil(bh * scale);
+      var matrix = new DOMMatrix()
+        .translate(cssWidth / 2, height / 2)
+        .rotate(m.angle || 0)
+        .scale(scale)
+        .translate(-m.width / 2, -m.height / 2)
+        .multiply(new DOMMatrix([1, 0, 0, -1, 0, m.height]));
+      return { matrix: matrix, height: height, scale: scale };
+    }
+
+    function draw() {
+      if (!map || !image) return;
+      var cssWidth = stage.clientWidth || wrap.clientWidth - 24;
+      var view = layout(map, cssWidth);
+      var ratio = window.devicePixelRatio || 1;
+      canvas.width = Math.round(cssWidth * ratio);
+      canvas.height = Math.round(view.height * ratio);
+      canvas.style.height = view.height + 'px';
+      var ctx = canvas.getContext('2d');
+      ctx.setTransform(new DOMMatrix().scale(ratio).multiply(view.matrix));
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(image, 0, 0);
+
+      var px = 1 / view.scale;
+      function path(points) {
+        ctx.beginPath();
+        points.forEach(function (p, i) { ctx[i ? 'lineTo' : 'moveTo'](p[0] + 0.5, p[1] + 0.5); });
+        ctx.closePath();
+      }
+      ctx.lineWidth = 1.5 * px;
+      map.noGoZones.forEach(function (zone) {
+        path(zone);
+        ctx.fillStyle = 'rgba(224, 69, 58, .22)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(224, 69, 58, .9)';
+        ctx.stroke();
+      });
+      map.noMopZones.forEach(function (zone) {
+        path(zone);
+        ctx.fillStyle = 'rgba(42, 122, 176, .18)';
+        ctx.fill();
+        ctx.setLineDash([4 * px, 3 * px]);
+        ctx.strokeStyle = 'rgba(42, 122, 176, .9)';
+        ctx.stroke();
+        ctx.setLineDash([]);
+      });
+      ctx.lineWidth = 2.5 * px;
+      ctx.strokeStyle = 'rgba(224, 69, 58, .95)';
+      map.virtualWalls.forEach(function (line) {
+        ctx.beginPath();
+        ctx.moveTo(line[0][0] + 0.5, line[0][1] + 0.5);
+        ctx.lineTo(line[1][0] + 0.5, line[1][1] + 0.5);
+        ctx.stroke();
+      });
+      map.docks.forEach(function (d) {
+        ctx.beginPath();
+        ctx.arc(d[0] + 0.5, d[1] + 0.5, 5 * px, 0, Math.PI * 2);
+        ctx.fillStyle = '#2f9e5f';
+        ctx.fill();
+        ctx.lineWidth = 2 * px;
+        ctx.strokeStyle = '#fff';
+        ctx.stroke();
+      });
+      if (robot) {
+        var rx = robot.x - map.origin[0] + 0.5;
+        var ry = robot.y - map.origin[1] + 0.5;
+        if (working) {
+          ctx.beginPath();
+          ctx.arc(rx, ry, 12 * px, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(42, 122, 176, .2)';
+          ctx.fill();
+        }
+        ctx.beginPath();
+        ctx.arc(rx, ry, 7 * px, 0, Math.PI * 2);
+        ctx.fillStyle = '#2a7ab0';
+        ctx.fill();
+        ctx.lineWidth = 2.5 * px;
+        ctx.strokeStyle = '#fff';
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(rx, ry);
+        ctx.lineTo(rx + Math.cos(robot.heading) * 7 * px, ry + Math.sin(robot.heading) * 7 * px);
+        ctx.lineWidth = 2 * px;
+        ctx.stroke();
+      }
+
+      labels.innerHTML = '';
+      map.rooms.forEach(function (room) {
+        var p = view.matrix.transformPoint(new DOMPoint(room.x + 0.5, room.y + 0.5));
+        var el = document.createElement('span');
+        el.textContent = room.name;
+        el.style.left = p.x + 'px';
+        el.style.top = p.y + 'px';
+        labels.appendChild(el);
+      });
+      stage.hidden = false;
+      empty.hidden = true;
+      legend.innerHTML = [
+        map.docks.length ? '<span><i style="background:#2f9e5f"></i>Dock</span>' : '',
+        map.noGoZones.length || map.virtualWalls.length ? '<span><i style="background:rgba(224,69,58,.6)"></i>No-go</span>' : '',
+        map.noMopZones.length ? '<span><i style="background:rgba(42,122,176,.45)"></i>No-mop</span>' : ''
+      ].join('');
+      fit();
+    }
+
+    function loadMap(state) {
+      fetchedAt = Date.now();
+      fetchedChange = state.changedMs;
+      return Homey.api('GET', '/map?sn=' + encodeURIComponent(sn)).then(function (m) {
+        if (!m) {
+          map = null;
+          return showEmpty('The map appears once the robot reports it, usually when it starts cleaning.');
+        }
+        map = m;
+        shownVersion = m.version;
+        image = paintImage(m);
+        draw();
+      });
+    }
+
+    function paint(state) {
+      if (!state) {
+        status.textContent = 'That robot is not paired any more.';
+        battery.innerHTML = '';
+        return showEmpty('');
+      }
+      var shown = ACTIVITY[state.activity] || STATE[state.state] || ['Waiting for the robot…', ''];
+      working = state.online && (state.activity ? state.activity === 'cleaning' : state.state === 'cleaning');
+      document.getElementById('name').textContent = state.name || '';
+      var room = state.robot && state.robot.room;
+      status.textContent = !state.online ? 'Offline' : shown[0] + (room ? ' · ' + room : '');
+      battery.innerHTML = batteryMarkup(state.battery);
+      badge.className = 'badge ' + (state.online ? shown[1] : '');
+      badge.innerHTML = icon(state.online ? ICONS.robot : ICONS.offline);
+      robot = state.robot;
+      if (!state.version) {
+        map = null;
+        shownVersion = null;
+        return showEmpty('The map appears once the robot reports it, usually when it starts cleaning.');
+      }
+      var stale = state.version !== shownVersion ||
+        (state.changedMs !== fetchedChange && Date.now() - fetchedAt > MAP_REFETCH_MS);
+      if (stale) return loadMap(state).catch(function (err) { note.textContent = errorText(err); });
+      draw();
+    }
+
+    function refresh() {
+      Homey.api('GET', '/?sn=' + encodeURIComponent(sn))
+        .then(function (state) { note.textContent = ''; paint(state); })
+        .catch(function (err) { note.textContent = errorText(err); fit(); });
+    }
+
+    window.addEventListener('resize', draw);
+    refresh();
+    // The poll carries the robot's position and the map's version; the map itself travels when it changes.
+    setInterval(refresh, 5000);
+    Homey.ready();
+  }
+</script>

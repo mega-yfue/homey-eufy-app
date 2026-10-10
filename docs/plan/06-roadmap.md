@@ -106,8 +106,8 @@ needs writes the SDK declares read-only. See the investigation for both.
 ## Phase 5 — Finish
 
 **Built:** the widgets, per-device settings, and all twelve locales the old
-security app shipped. **Fourteen ship today** — guard mode; the robot vacuum, its cleaning scenes and the
-robot mower; the smart lock; light effects; a device overview, a battery report and entry sensors; a
+security app shipped. **Fifteen ship today** — guard mode; the robot vacuum, its cleaning scenes, its map
+and the robot mower; the smart lock; light effects; a device overview, a battery report and entry sensors; a
 recent-activity timeline and linked detections; a doorbell's voice responses; a camera snapshot and a
 camera grid. An earlier camera widget was built
 here too and is gone: camera images are Homey's own image widget, and keeping a second one meant a
@@ -165,6 +165,14 @@ widget's settings from the account gallery the *Play a light effect* card uses, 
 shows four cameras' `widgetStill()` pictures on the snapshot widget's version-token bargain, and with
 none chosen shows the four whose last detection is newest. The **mower** widget is the vacuum
 widget's handler: a mower is `vacuum_clean` on another family, mapped to the same capabilities.
+
+The **robot vacuum map** draws the map the SDK assembles from the robot's map stream (its `map`
+event, routed by the registry to `EufyDeviceBase.onEufyMap`). lib/vacuum-map.ts samples the plane down
+to at most 240 cells a side, crops it to the explored area, colours it by room, and places the docks,
+no-go and no-mop zones, virtual walls and the robot on the same grid; the page flips and turns it the
+way the vendor's app does. Only whole planes are drawn — the SDK does not know how an incremental one
+applies. The robot publishes its map while it works, so the widget has nothing to show until a robot
+has run since the app started, and says so.
 
 **Not built:** a logging setting, and for most of this app's life the reason given for that was false.
 It said the SDK's logger was already wired to the app's log. It was not — no `logger` was ever passed,

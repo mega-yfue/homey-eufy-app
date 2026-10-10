@@ -279,6 +279,7 @@ export class EufyApp extends Homey.App {
       ["cameras", "camera3", ["camera", "doorbell"]],
       ["cameras", "camera4", ["camera", "doorbell"]],
       ["mower", "mower", ["mower"]],
+      ["vacuummap", "vacuum", ["vacuum"]],
       ["activity", "device", ["camera", "doorbell", "station", "sensor", "lock", "keypad", "light", "display", "vacuum", "mower"]],
     ] as const) {
       try {

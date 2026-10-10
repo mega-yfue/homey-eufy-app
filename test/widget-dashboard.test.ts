@@ -13,6 +13,8 @@ import battery from '../widgets/battery/api.js';
 import cameras from '../widgets/cameras/api.js';
 import sensors from '../widgets/sensors/api.js';
 import mower from '../widgets/mower/api.js';
+import vacuummap from '../widgets/vacuummap/api.js';
+import type { VacuumMapSnapshot } from '@mega-yfue/eufy-sdk';
 import { ActivityLog } from '../lib/activity.js';
 
 interface Fake {
@@ -408,4 +410,51 @@ test('the mower widget is the vacuum handler pointed at a mower', async () => {
   assert.equal(state?.controllable, true);
   await mower.setState({ homey: h, body: { sn: 'T8000P0000000001', state: 'cleaning' } });
   assert.deepEqual(fake.written, [['vacuumcleaner_state', 'cleaning']]);
+});
+
+test('the map widget polls position and version, and sends the drawn map only when asked', async () => {
+  const W = 8;
+  const H = 8;
+  const cells = Buffer.alloc((W * H) / 4, 0b10101010);
+  const snap = {
+    mapId: 1,
+    plane: {
+      frame: 'full',
+      mapId: 1,
+      name: undefined,
+      releases: 2,
+      index: 0,
+      geometry: { width: W, height: H, resolution: 5, origin: { x: 0, y: 0 }, angle: 0, quality: 'effective', docks: [] },
+      cells,
+    },
+    outline: undefined,
+    rooms: undefined,
+    zones: undefined,
+    description: undefined,
+    pose: { x: 20, y: 10, theta: 0 },
+  } as unknown as VacuumMapSnapshot;
+  const caps: Record<string, unknown> = { vacuumcleaner_state: 'cleaning', measure_battery: 50 };
+  const bot = {
+    getName: () => 'Robot',
+    hasCapability: (id: string) => id in caps,
+    getCapabilityValue: (id: string) => caps[id],
+    robotMap: { snapshot: snap, changedMs: 123 },
+  };
+  const { homey: h } = single(bot);
+  const state = await vacuummap.getState({ homey: h, query: { sn: SN } });
+  assert.equal(state?.version, '1:2:::');
+  assert.equal(state?.changedMs, 123);
+  assert.deepEqual(state?.robot, { x: 4, y: 2, heading: 0, room: null });
+
+  const map = await vacuummap.getMap({ homey: h, query: { sn: SN } });
+  assert.deepEqual([map?.width, map?.height, map?.version], [W, H, '1:2:::']);
+  // Drawn once per change: a second ask answers the same drawing.
+  const again = await vacuummap.getMap({ homey: h, query: { sn: SN } });
+  assert.equal(again?.cells, map?.cells);
+});
+
+test('a robot that has published no map says so', async () => {
+  const { homey: h } = single({ getName: () => 'Robot' });
+  assert.equal((await vacuummap.getState({ homey: h, query: { sn: SN } }))?.version, null);
+  assert.equal(await vacuummap.getMap({ homey: h, query: { sn: SN } }), null);
 });

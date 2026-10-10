@@ -14,6 +14,7 @@ import {
   type Device as EufyDevice,
   type EufyMega,
   type QuickResponse,
+  type VacuumMapSnapshot,
   type VacuumScene,
 } from '@mega-yfue/eufy-sdk';
 import {
@@ -69,6 +70,7 @@ import { withTimeout, type TimeoutClock } from './with-timeout.js';
 import { DETECTION_CLEAR_SETTING, RETIRED_PREFERENCES } from './preferences.js';
 import type { Tile } from './routing.js';
 import { activityKind } from './activity.js';
+import { holdMap } from './vacuum-map.js';
 import type { EufyApp } from '../app.js';
 
 /**
@@ -1608,6 +1610,27 @@ export class EufyDeviceBase extends Homey.Device {
     // real device rather than guessed at here.
     if (!person) this.eufyApp.faces.noteUnclaimedPush(this.unclaimedKeys);
     return { [PERSON_TOKEN]: person ?? '' };
+  }
+
+  /** The robot's map as the app holds it — see lib/vacuum-map.ts `holdMap`. */
+  private heldMap?: VacuumMapSnapshot;
+
+  /** When the drawn map last changed — a new plane, room plane, room list or zone set. */
+  private mapChangedMs?: number;
+
+  /** The SDK announced a change to this robot's map. Held by reference: the SDK's objects, not a copy. */
+  async onEufyMap(info: { map?: VacuumMapSnapshot }): Promise<void> {
+    if (!info?.map) return;
+    const { snapshot, changed } = holdMap(this.heldMap, info.map);
+    this.heldMap = snapshot;
+    if (changed) this.mapChangedMs = Date.now();
+  }
+
+  /** The robot's map as last announced, and when what it draws last changed — `undefined` before any. */
+  get robotMap(): { snapshot: VacuumMapSnapshot; changedMs: number } | undefined {
+    return this.heldMap && this.mapChangedMs !== undefined
+      ? { snapshot: this.heldMap, changedMs: this.mapChangedMs }
+      : undefined;
   }
 
   /** The SDK re-resolved this device and it gained capabilities. */

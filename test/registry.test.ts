@@ -99,6 +99,7 @@ test('each event kind reaches its own handler', () => {
     onEufyCapabilities: () => void calls.push('capabilities'),
     onEufyState: () => void calls.push('state'),
     onEufyAvailability: () => void calls.push('availability'),
+    onEufyMap: () => void calls.push('map'),
   });
   registry.attach(client);
 
@@ -106,7 +107,8 @@ test('each event kind reaches its own handler', () => {
   client.fire('deviceCapabilities', { deviceSn: 'SN-1' });
   client.fire('deviceState', { sn: 'SN-1' });
   client.fire('availability', { deviceSn: 'SN-1' });
-  assert.deepEqual(calls, ['event', 'capabilities', 'state', 'availability']);
+  client.fire('map', { deviceSn: 'SN-1', map: {} });
+  assert.deepEqual(calls, ['event', 'capabilities', 'state', 'availability', 'map']);
 });
 
 test('a device without a given handler is skipped rather than crashing', () => {
@@ -157,8 +159,8 @@ test('re-attaching after a re-login does not double up listeners', () => {
 
   registry.attach(client);
   registry.attach(client);
-  // Five kinds: event, push, deviceCapabilities, deviceState, availability.
-  assert.equal(client.listenerCount(), 5, 'one listener per event kind, not two');
+  // Six kinds: event, push, deviceCapabilities, deviceState, availability, map.
+  assert.equal(client.listenerCount(), 6, 'one listener per event kind, not two');
 
   client.fire('event', { deviceSn: 'SN-1' });
   assert.equal(seen.length, 1);
