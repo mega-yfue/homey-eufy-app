@@ -30,7 +30,7 @@
  * function must go when the SDK stops handing out serials.
  */
 
-import { copyFileSync, existsSync, mkdirSync, readdirSync, statSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -111,9 +111,8 @@ export function modelsWithIcons(): readonly string[] {
  * Put a model's artwork where Homey can read it, and answer the path a pairing entry should carry.
  *
  * Copied on first use rather than at startup, so an install only stages the models it actually owns.
- * Re-copied when the bundled file's size no longer matches the staged one, which is how new artwork
- * from an app update reaches devices paired after it — Homey reads a device's icon once, when the
- * device is added, so a copy already in place is only ever read by a FUTURE pairing.
+ * Re-copied when the bundled bytes no longer match the staged ones, which is how new artwork from an
+ * app update reaches the staged copy — see {@link refreshStagedIcons} for the copies already in place.
  *
  * @param model `describe().model` — a T-code, or a serial that starts with one
  * @param into the staging directory; overridable so a spec need not write to `/userdata`
@@ -127,7 +126,7 @@ export function stageModelIcon(model: string | null | undefined, into: string = 
   const source = join(BUNDLED, file);
   const target = join(into, file);
   try {
-    if (!existsSync(target) || statSync(target).size !== statSync(source).size) {
+    if (!existsSync(target) || !readFileSync(target).equals(readFileSync(source))) {
       mkdirSync(into, { recursive: true });
       copyFileSync(source, target);
     }
@@ -135,4 +134,38 @@ export function stageModelIcon(model: string | null | undefined, into: string = 
     return null;
   }
   return target;
+}
+
+/**
+ * Re-stage every drawing already in the staging directory from the bundled artwork.
+ *
+ * A staged file is only written while pairing, so after an app update the copies that existing
+ * devices were paired with still hold the previous drawing. This brings each one in line with the
+ * bundle; files with no bundled counterpart are left alone. Whether Homey re-reads a paired device's
+ * icon from this path rather than from a copy of its own taken at add time is the host's behaviour,
+ * not this module's.
+ *
+ * @param into the staging directory; overridable so a spec need not write to `/userdata`
+ * @returns the paths that were re-copied; empty when nothing changed or the directory is unreadable
+ */
+export function refreshStagedIcons(into: string = STAGED_DIR): string[] {
+  let staged: string[];
+  try {
+    staged = readdirSync(into);
+  } catch {
+    return [];
+  }
+  const refreshed: string[] = [];
+  for (const file of staged) {
+    if (!file.endsWith('.svg') || ARTWORK.get(file.slice(0, -4).toUpperCase()) !== file) continue;
+    const target = join(into, file);
+    try {
+      if (readFileSync(target).equals(readFileSync(join(BUNDLED, file)))) continue;
+      copyFileSync(join(BUNDLED, file), target);
+      refreshed.push(target);
+    } catch {
+      continue;
+    }
+  }
+  return refreshed;
 }
