@@ -1,0 +1,68 @@
+{
+  "name": {
+    "en": "Recent activity",
+    "nl": "Recente activiteit",
+    "de": "Letzte Aktivität",
+    "fr": "Activité récente",
+    "da": "Seneste aktivitet",
+    "es": "Actividad reciente",
+    "it": "Attività recente",
+    "no": "Nylig aktivitet",
+    "sv": "Senaste aktivitet",
+    "pl": "Ostatnia aktywność",
+    "ru": "Недавние события",
+    "ko": "최근 활동"
+  },
+  "height": 260,
+  "transparent": false,
+  "settings": [
+    {
+      "id": "rows",
+      "type": "dropdown",
+      "value": "10",
+      "title": {
+        "en": "Number of events",
+        "nl": "Aantal gebeurtenissen",
+        "de": "Anzahl der Ereignisse",
+        "fr": "Nombre d'événements",
+        "da": "Antal hændelser",
+        "es": "Número de eventos",
+        "it": "Numero di eventi",
+        "no": "Antall hendelser",
+        "sv": "Antal händelser",
+        "pl": "Liczba zdarzeń",
+        "ru": "Количество событий",
+        "ko": "이벤트 수"
+      },
+      "values": [
+        { "id": "5", "title": { "en": "5", "nl": "5", "de": "5", "fr": "5", "da": "5", "es": "5", "it": "5", "no": "5", "sv": "5", "pl": "5", "ru": "5", "ko": "5" } },
+        { "id": "10", "title": { "en": "10", "nl": "10", "de": "10", "fr": "10", "da": "10", "es": "10", "it": "10", "no": "10", "sv": "10", "pl": "10", "ru": "10", "ko": "10" } },
+        { "id": "20", "title": { "en": "20", "nl": "20", "de": "20", "fr": "20", "da": "20", "es": "20", "it": "20", "no": "20", "sv": "20", "pl": "20", "ru": "20", "ko": "20" } }
+      ]
+    },
+    {
+      "id": "device",
+      "type": "autocomplete",
+      "title": {
+        "en": "Only this device (empty for all)",
+        "nl": "Alleen dit apparaat (leeg voor alle)",
+        "de": "Nur dieses Gerät (leer für alle)",
+        "fr": "Uniquement cet appareil (vide pour tous)",
+        "da": "Kun denne enhed (tom for alle)",
+        "es": "Solo este dispositivo (vacío para todos)",
+        "it": "Solo questo dispositivo (vuoto per tutti)",
+        "no": "Bare denne enheten (tom for alle)",
+        "sv": "Endast denna enhet (tom för alla)",
+        "pl": "Tylko to urządzenie (puste dla wszystkich)",
+        "ru": "Только это устройство (пусто — все)",
+        "ko": "이 기기만 (비워 두면 전체)"
+      }
+    }
+  ],
+  "api": {
+    "getActivity": {
+      "method": "GET",
+      "path": "/"
+    }
+  }
+}

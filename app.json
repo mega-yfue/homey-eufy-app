@@ -34296,6 +34296,123 @@
     }
   ],
   "widgets": {
+    "activity": {
+      "name": {
+        "en": "Recent activity",
+        "nl": "Recente activiteit",
+        "de": "Letzte Aktivität",
+        "fr": "Activité récente",
+        "da": "Seneste aktivitet",
+        "es": "Actividad reciente",
+        "it": "Attività recente",
+        "no": "Nylig aktivitet",
+        "sv": "Senaste aktivitet",
+        "pl": "Ostatnia aktywność",
+        "ru": "Недавние события",
+        "ko": "최근 활동"
+      },
+      "height": 260,
+      "transparent": false,
+      "settings": [
+        {
+          "id": "rows",
+          "type": "dropdown",
+          "value": "10",
+          "title": {
+            "en": "Number of events",
+            "nl": "Aantal gebeurtenissen",
+            "de": "Anzahl der Ereignisse",
+            "fr": "Nombre d'événements",
+            "da": "Antal hændelser",
+            "es": "Número de eventos",
+            "it": "Numero di eventi",
+            "no": "Antall hendelser",
+            "sv": "Antal händelser",
+            "pl": "Liczba zdarzeń",
+            "ru": "Количество событий",
+            "ko": "이벤트 수"
+          },
+          "values": [
+            {
+              "id": "5",
+              "title": {
+                "en": "5",
+                "nl": "5",
+                "de": "5",
+                "fr": "5",
+                "da": "5",
+                "es": "5",
+                "it": "5",
+                "no": "5",
+                "sv": "5",
+                "pl": "5",
+                "ru": "5",
+                "ko": "5"
+              }
+            },
+            {
+              "id": "10",
+              "title": {
+                "en": "10",
+                "nl": "10",
+                "de": "10",
+                "fr": "10",
+                "da": "10",
+                "es": "10",
+                "it": "10",
+                "no": "10",
+                "sv": "10",
+                "pl": "10",
+                "ru": "10",
+                "ko": "10"
+              }
+            },
+            {
+              "id": "20",
+              "title": {
+                "en": "20",
+                "nl": "20",
+                "de": "20",
+                "fr": "20",
+                "da": "20",
+                "es": "20",
+                "it": "20",
+                "no": "20",
+                "sv": "20",
+                "pl": "20",
+                "ru": "20",
+                "ko": "20"
+              }
+            }
+          ]
+        },
+        {
+          "id": "device",
+          "type": "autocomplete",
+          "title": {
+            "en": "Only this device (empty for all)",
+            "nl": "Alleen dit apparaat (leeg voor alle)",
+            "de": "Nur dieses Gerät (leer für alle)",
+            "fr": "Uniquement cet appareil (vide pour tous)",
+            "da": "Kun denne enhed (tom for alle)",
+            "es": "Solo este dispositivo (vacío para todos)",
+            "it": "Solo questo dispositivo (vuoto per tutti)",
+            "no": "Bare denne enheten (tom for alle)",
+            "sv": "Endast denna enhet (tom för alla)",
+            "pl": "Tylko to urządzenie (puste dla wszystkich)",
+            "ru": "Только это устройство (пусто — все)",
+            "ko": "이 기기만 (비워 두면 전체)"
+          }
+        }
+      ],
+      "api": {
+        "getActivity": {
+          "method": "GET",
+          "path": "/"
+        }
+      },
+      "id": "activity"
+    },
     "guard": {
       "name": {
         "en": "Guard mode",
@@ -34311,7 +34428,7 @@
         "ru": "Режим охраны",
         "ko": "경비 모드"
       },
-      "height": 120,
+      "height": 150,
       "transparent": false,
       "settings": [
         {
@@ -34345,6 +34462,137 @@
       },
       "id": "guard"
     },
+    "lock": {
+      "name": {
+        "en": "Smart lock",
+        "nl": "Slim slot",
+        "de": "Smartes Schloss",
+        "fr": "Serrure connectée",
+        "da": "Smartlås",
+        "es": "Cerradura inteligente",
+        "it": "Serratura smart",
+        "no": "Smartlås",
+        "sv": "Smart lås",
+        "pl": "Inteligentny zamek",
+        "ru": "Умный замок",
+        "ko": "스마트 도어록"
+      },
+      "height": 150,
+      "transparent": false,
+      "settings": [
+        {
+          "id": "lock",
+          "type": "autocomplete",
+          "title": {
+            "en": "Smart lock",
+            "nl": "Slim slot",
+            "de": "Smartes Schloss",
+            "fr": "Serrure connectée",
+            "da": "Smartlås",
+            "es": "Cerradura inteligente",
+            "it": "Serratura smart",
+            "no": "Smartlås",
+            "sv": "Smart lås",
+            "pl": "Inteligentny zamek",
+            "ru": "Умный замок",
+            "ko": "스마트 도어록"
+          }
+        }
+      ],
+      "api": {
+        "getLock": {
+          "method": "GET",
+          "path": "/"
+        },
+        "setLock": {
+          "method": "POST",
+          "path": "/"
+        }
+      },
+      "id": "lock"
+    },
+    "overview": {
+      "name": {
+        "en": "Device overview",
+        "nl": "Apparaatoverzicht",
+        "de": "Geräteübersicht",
+        "fr": "Aperçu des appareils",
+        "da": "Enhedsoversigt",
+        "es": "Resumen de dispositivos",
+        "it": "Panoramica dispositivi",
+        "no": "Enhetsoversikt",
+        "sv": "Enhetsöversikt",
+        "pl": "Przegląd urządzeń",
+        "ru": "Обзор устройств",
+        "ko": "기기 개요"
+      },
+      "height": 220,
+      "transparent": false,
+      "settings": [
+        {
+          "id": "show",
+          "type": "dropdown",
+          "value": "all",
+          "title": {
+            "en": "Show",
+            "nl": "Toon",
+            "de": "Anzeigen",
+            "fr": "Afficher",
+            "da": "Vis",
+            "es": "Mostrar",
+            "it": "Mostra",
+            "no": "Vis",
+            "sv": "Visa",
+            "pl": "Pokaż",
+            "ru": "Показывать",
+            "ko": "표시"
+          },
+          "values": [
+            {
+              "id": "all",
+              "title": {
+                "en": "All devices",
+                "nl": "Alle apparaten",
+                "de": "Alle Geräte",
+                "fr": "Tous les appareils",
+                "da": "Alle enheder",
+                "es": "Todos los dispositivos",
+                "it": "Tutti i dispositivi",
+                "no": "Alle enheter",
+                "sv": "Alla enheter",
+                "pl": "Wszystkie urządzenia",
+                "ru": "Все устройства",
+                "ko": "모든 기기"
+              }
+            },
+            {
+              "id": "attention",
+              "title": {
+                "en": "Only devices that need attention",
+                "nl": "Alleen apparaten die aandacht nodig hebben",
+                "de": "Nur Geräte, die Aufmerksamkeit brauchen",
+                "fr": "Uniquement les appareils nécessitant une attention",
+                "da": "Kun enheder, der kræver opmærksomhed",
+                "es": "Solo dispositivos que requieren atención",
+                "it": "Solo dispositivi che richiedono attenzione",
+                "no": "Bare enheter som trenger oppmerksomhet",
+                "sv": "Endast enheter som behöver uppmärksamhet",
+                "pl": "Tylko urządzenia wymagające uwagi",
+                "ru": "Только устройства, требующие внимания",
+                "ko": "주의가 필요한 기기만"
+              }
+            }
+          ]
+        }
+      ],
+      "api": {
+        "getDevices": {
+          "method": "GET",
+          "path": "/"
+        }
+      },
+      "id": "overview"
+    },
     "vacuum": {
       "name": {
         "en": "Robot vacuum",
@@ -34360,7 +34608,7 @@
         "ru": "Робот-пылесос",
         "ko": "로봇청소기"
       },
-      "height": 150,
+      "height": 170,
       "transparent": false,
       "settings": [
         {

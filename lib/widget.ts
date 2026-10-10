@@ -1,0 +1,69 @@
+/**
+ * What a dashboard widget's API handler needs of the app and of a paired device.
+ *
+ * Structural on purpose, like the rest of `lib/`: a widget spec hands over a literal rather than a
+ * Homey device, and every member is optional because the capability set is reconciled from what each
+ * unit reported — a device with no battery reading is a normal device, not an error.
+ *
+ * Every read here is of a value the app already holds. A widget polls for as long as it is on screen,
+ * so it never asks a device anything: a battery camera woken once a minute would be flat in a day.
+ */
+
+import type { EufyApp } from '../app.js';
+
+/** The device surface a widget reads and writes — `EufyDeviceBase`, or a literal in a spec. */
+export interface WidgetDevice {
+  getName?(): string;
+  getAvailable?(): boolean;
+  hasCapability?(id: string): boolean;
+  getCapabilityValue?(id: string): unknown;
+  triggerCapabilityListener?(id: string, value: unknown): Promise<unknown>;
+  /** The device's own answer to "does a write to this capability reach the device". */
+  canWrite?(id: string): boolean;
+  /** Whether the device has described itself to the app yet — see `EufyDeviceBase.described`. */
+  described?: boolean;
+  /** The pairing tile, which is the driver the device belongs to. */
+  driver?: { id?: string };
+}
+
+/** The `homey` a widget handler is called with — only its app is read. */
+export interface WidgetHomey {
+  app: unknown;
+}
+
+function app(homey: WidgetHomey): EufyApp {
+  return homey.app as EufyApp;
+}
+
+/** The paired device with this serial, or `undefined` when there is none. */
+export function widgetDevice(homey: WidgetHomey, sn: string | undefined): WidgetDevice | undefined {
+  if (!sn) return undefined;
+  return app(homey).registry.get(sn) as WidgetDevice | undefined;
+}
+
+/** Every paired device, keyed by serial. */
+export function widgetDevices(homey: WidgetHomey): [string, WidgetDevice][] {
+  return [...app(homey).registry.devices].map(([sn, device]) => [sn, device as WidgetDevice]);
+}
+
+/** One capability value, or `undefined` where this device does not have that capability. */
+export function capabilityValue(device: WidgetDevice, id: string): unknown {
+  if (device.hasCapability && !device.hasCapability(id)) return undefined;
+  return device.getCapabilityValue?.(id);
+}
+
+/** The battery level as a whole percentage, or `null` for a device that reports none. */
+export function batteryLevel(device: WidgetDevice): number | null {
+  const level = capabilityValue(device, 'measure_battery');
+  return typeof level === 'number' ? Math.round(level) : null;
+}
+
+/**
+ * Whether Homey currently shows the device as reachable.
+ *
+ * A device without `getAvailable` reads as reachable: the availability decision is
+ * `EufyDeviceBase.updateAvailability`'s, and a widget has no evidence of its own to overrule it with.
+ */
+export function isOnline(device: WidgetDevice): boolean {
+  return device.getAvailable?.() ?? true;
+}

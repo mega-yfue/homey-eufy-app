@@ -1,0 +1,48 @@
+{
+  "name": {
+    "en": "Smart lock",
+    "nl": "Slim slot",
+    "de": "Smartes Schloss",
+    "fr": "Serrure connectée",
+    "da": "Smartlås",
+    "es": "Cerradura inteligente",
+    "it": "Serratura smart",
+    "no": "Smartlås",
+    "sv": "Smart lås",
+    "pl": "Inteligentny zamek",
+    "ru": "Умный замок",
+    "ko": "스마트 도어록"
+  },
+  "height": 150,
+  "transparent": false,
+  "settings": [
+    {
+      "id": "lock",
+      "type": "autocomplete",
+      "title": {
+        "en": "Smart lock",
+        "nl": "Slim slot",
+        "de": "Smartes Schloss",
+        "fr": "Serrure connectée",
+        "da": "Smartlås",
+        "es": "Cerradura inteligente",
+        "it": "Serratura smart",
+        "no": "Smartlås",
+        "sv": "Smart lås",
+        "pl": "Inteligentny zamek",
+        "ru": "Умный замок",
+        "ko": "스마트 도어록"
+      }
+    }
+  ],
+  "api": {
+    "getLock": {
+      "method": "GET",
+      "path": "/"
+    },
+    "setLock": {
+      "method": "POST",
+      "path": "/"
+    }
+  }
+}

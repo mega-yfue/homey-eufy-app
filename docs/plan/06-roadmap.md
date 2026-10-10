@@ -106,7 +106,8 @@ needs writes the SDK declares read-only. See the investigation for both.
 ## Phase 5 — Finish
 
 **Built:** the widgets, per-device settings, and all twelve locales the old
-security app shipped. **Two ship today — guard mode and the robot vacuum.** A camera widget was built
+security app shipped. **Five ship today — guard mode, the robot vacuum, the smart lock, a device
+overview and a recent-activity timeline.** A camera widget was built
 here too and is gone: camera images are Homey's own image widget, and keeping a second one meant a
 snapshot path maintained for the dashboard alone. What it taught is below; the widget itself is not
 in `widgets/`, and `app.ts` no longer registers a picker for it. Store assets and `README.txt` were already in place, and validation runs at
@@ -133,6 +134,15 @@ writes `vacuumcleaner_state` rather than the SDK's clean verbs so the dashboard,
 all move one value. It shows the robot's own activity beside that: Homey has no `returning`, so the
 standard capability sits on `cleaning` while a robot drives home, and a dashboard is the one place
 where that reads as a robot still working.
+
+The three later widgets keep the same bargain. The **overview** lists every paired device from the
+capability values the app holds — reachability, charge, the alarms and latched detections that are
+true — with what needs attention sorted first. The **lock** writes `locked` through its listener and
+takes two taps to unlock, because a stray touch must never open a door. The **activity** timeline
+reads `lib/activity.ts`, a bounded in-memory record filled from the events each device already
+receives: repeats on one device within a minute are merged into one counted row, and the record
+starts empty on every app start, which the widget says rather than persisting a write per detection.
+The shared reads all five widgets make live in `lib/widget.ts`.
 
 **Not built:** a logging setting, and for most of this app's life the reason given for that was false.
 It said the SDK's logger was already wired to the app's log. It was not — no `logger` was ever passed,

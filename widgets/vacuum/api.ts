@@ -15,17 +15,9 @@
 
 import type { EufyApp } from '../../app.js';
 import { RepeatFilter } from '../../lib/log-repeat.js';
+import { batteryLevel, capabilityValue, isOnline, widgetDevice, type WidgetDevice } from '../../lib/widget.js';
 
-interface Robot {
-  getName?(): string;
-  hasCapability?(id: string): boolean;
-  getCapabilityValue?(id: string): unknown;
-  triggerCapabilityListener?(id: string, value: unknown): Promise<unknown>;
-  /** The device's own answer to "does a write to this capability reach the robot". */
-  canWrite?(id: string): boolean;
-  /** Whether the device has described itself to the app yet — see `EufyDeviceBase.described`. */
-  described?: boolean;
-}
+type Robot = WidgetDevice;
 
 /** Why the buttons are dead, when they are. Three different robots, three different answers. */
 type Blocked = 'no-state' | 'not-ready' | 'no-verbs';
@@ -38,7 +30,6 @@ interface Handler {
 
 const STATE = 'vacuumcleaner_state';
 const ACTIVITY = 'eufy_vacuum_clean_activity';
-const BATTERY = 'measure_battery';
 
 /**
  * The three states the widget offers.
@@ -68,19 +59,7 @@ function report(homey: Handler['homey'], message: string): void {
 }
 
 function robot(homey: Handler['homey'], sn: string | undefined): Robot | undefined {
-  if (!sn) return undefined;
-  return app(homey).registry.get(sn) as Robot | undefined;
-}
-
-/**
- * One capability value, or `undefined` where this robot does not have that capability.
- *
- * Every read here is optional on purpose: the capability set is reconciled from what the unit itself
- * reported, so a robot with no battery reading or no decoded activity is a normal robot, not an error.
- */
-function read(device: Robot, id: string): unknown {
-  if (device.hasCapability && !device.hasCapability(id)) return undefined;
-  return device.getCapabilityValue?.(id);
+  return widgetDevice(homey, sn);
 }
 
 /**
@@ -113,6 +92,7 @@ export default {
     state: string | null;
     activity: string | null;
     battery: number | null;
+    online: boolean;
     controllable: boolean;
     blocked: Blocked | null;
   } | null> {
@@ -122,9 +102,8 @@ export default {
       return null;
     }
 
-    const state = read(device, STATE);
-    const activity = read(device, ACTIVITY);
-    const battery = read(device, BATTERY);
+    const state = capabilityValue(device, STATE);
+    const activity = capabilityValue(device, ACTIVITY);
     // The two states a person sees as "the widget does nothing", each with the reason it happened.
     const why = blocked(device);
     const name = device.getName?.() ?? '';
@@ -139,7 +118,8 @@ export default {
       name: device.getName?.() ?? String(query?.sn),
       state: typeof state === 'string' ? state : null,
       activity: typeof activity === 'string' ? activity : null,
-      battery: typeof battery === 'number' ? Math.round(battery) : null,
+      battery: batteryLevel(device),
+      online: isOnline(device),
       controllable: why === null,
       blocked: why,
     };

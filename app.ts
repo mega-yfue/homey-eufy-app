@@ -25,6 +25,7 @@ import { NO_CATALOG_ENTRY, effectLabels, type CapabilityOption } from "./lib/cap
 import { LegacyApps } from "./lib/legacy-apps.js";
 import { ReadyGate } from "./lib/ready-gate.js";
 import { refreshStagedIcons } from "./lib/model-icon.js";
+import { ActivityLog } from "./lib/activity.js";
 
 /**
  * `homey.dashboards` is not in `homey-apps-sdk-v3-types@0.3.12` though it exists at runtime.
@@ -122,8 +123,12 @@ export class EufyApp extends Homey.App {
    */
   legacyApps!: LegacyApps;
 
+  /** What happened recently across every device, for the activity widget. See lib/activity.ts. */
+  activity!: ActivityLog;
+
   override async onInit(): Promise<void> {
     this.registry = new Registry(this);
+    this.activity = new ActivityLog();
     this.session = new Session({
       app: this as unknown as SessionHost,
       sessionPath: path.join("/userdata", "eufy-session.json"),
@@ -264,6 +269,8 @@ export class EufyApp extends Homey.App {
     for (const [widget, setting, drivers] of [
       ["guard", "station", ["station"]],
       ["vacuum", "vacuum", ["vacuum"]],
+      ["lock", "lock", ["lock"]],
+      ["activity", "device", ["camera", "doorbell", "station", "sensor", "lock", "keypad", "light", "display", "vacuum", "mower"]],
     ] as const) {
       try {
         dashboards
