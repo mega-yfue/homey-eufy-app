@@ -243,5 +243,8 @@
   },
   "0.16.1": {
     "en": "Cameras now show their Wi-Fi signal strength, and no longer log an “Invalid Capability” error on every refresh. The Video Doorbell Dual (T8213) is recognised as a doorbell, and the spotlight on the T8423 floodlight camera can be switched on again."
+  },
+  "0.16.2": {
+    "en": "Devices you paired before the icon refresh now show the new device icons too, without having to re-pair them."
   }
 }
