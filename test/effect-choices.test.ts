@@ -1,6 +1,6 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { favouriteEffectChoices } from '../lib/widget.js';
+import { namedEffectChoices } from '../lib/capability-map.js';
 
 const gallery = [
   { lightId: 10450, name: 'Rainbow', buildable: true, colors: '#FF0000,#00FF00' },
@@ -11,20 +11,20 @@ const gallery = [
   { lightId: 10088, buildable: true },
 ];
 
-test('the favourites picker offers each name once, and nothing but the name', () => {
-  assert.deepEqual(favouriteEffectChoices(gallery, ''), [
+test('an effect picker offers each name once, and nothing but the name', () => {
+  assert.deepEqual(namedEffectChoices(gallery, ''), [
     { id: '10450', name: 'Rainbow' },
     { id: '10044', name: 'Aurora' },
   ]);
 });
 
-test('the favourites picker matches on the name, never on the id', () => {
-  assert.deepEqual(favouriteEffectChoices(gallery, 'aur'), [{ id: '10044', name: 'Aurora' }]);
-  assert.deepEqual(favouriteEffectChoices(gallery, '10044'), []);
+test('an effect picker matches on the name, never on the id', () => {
+  assert.deepEqual(namedEffectChoices(gallery, 'aur'), [{ id: '10044', name: 'Aurora' }]);
+  assert.deepEqual(namedEffectChoices(gallery, '10044'), []);
 });
 
 test('no row text carries a digit or a colour code', () => {
-  for (const row of favouriteEffectChoices(gallery, '')) {
+  for (const row of namedEffectChoices(gallery, '')) {
     assert.deepEqual(Object.keys(row), ['id', 'name']);
     assert.doesNotMatch(row.name, /\d|#/);
   }

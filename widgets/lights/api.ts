@@ -4,9 +4,9 @@
  * Power and brightness are Homey's `onoff` and `dim`, written through their capability listeners so
  * the widget, the tile and any Flow move the same value. An effect is started through
  * `runRawArg('smart_light', 'setEffect', …)` — the path the *Play a light effect* Flow card runs — and
- * the favourites are picked in the widget's settings from the account gallery that card draws on, by
- * name only (`favouriteEffectChoices` in lib/widget.ts). The running effect is read off the light's
- * effect picker capability, whose value is the gallery id.
+ * the favourites are picked in the widget's settings from the same list that card offers
+ * (`EufyApp.lightEffectChoices`). The running effect is read off the light's effect picker
+ * capability, whose value is the gallery id.
  */
 
 import type { EufyApp } from '../../app.js';

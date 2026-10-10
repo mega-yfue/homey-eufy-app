@@ -102,36 +102,3 @@ export function batteryLevel(device: WidgetDevice): number | null {
 export function isOnline(device: WidgetDevice): boolean {
   return device.getAvailable?.() ?? true;
 }
-
-/** How many effects the favourites picker offers at once. */
-const MAX_EFFECT_CHOICES = 50;
-
-/**
- * The light-effect rows the light widget's favourite pickers offer: the gallery's own names and
- * nothing else.
- *
- * The gallery repeats a name across ids and carries entries with no name at all. The Flow card's picker
- * keeps every id and tells the repeats apart by appending the id (`effectLabels`); a favourite is picked
- * by what it is called, so here a name is offered once — its first buildable entry in gallery order —
- * an unnamed entry is not offered, and no row carries the colour list or an id in its text. Matching is
- * on the name alone.
- */
-export function favouriteEffectChoices(
-  effects: readonly { lightId: number; name?: string; buildable?: boolean }[],
-  query: string,
-): { id: string; name: string }[] {
-  const wanted = query.trim().toLowerCase();
-  const seen = new Set<string>();
-  const out: { id: string; name: string }[] = [];
-  for (const effect of effects) {
-    const name = effect.name?.trim();
-    if (!effect.buildable || !name) continue;
-    const key = name.toLowerCase();
-    if (seen.has(key)) continue;
-    seen.add(key);
-    if (wanted && !key.includes(wanted)) continue;
-    out.push({ id: String(effect.lightId), name });
-    if (out.length === MAX_EFFECT_CHOICES) break;
-  }
-  return out;
-}
