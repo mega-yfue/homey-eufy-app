@@ -8,6 +8,7 @@
 import Homey from "homey";
 import path from "node:path";
 import {
+  LIVE_TRACE_MESSAGE,
   listLightEffects,
   type EufyMega,
   type LightEffectSummary,
@@ -557,6 +558,13 @@ export class EufyApp extends Homey.App {
    * session is `ok` it is dropped, so a watched camera cannot bury the log. That is a deliberate
    * trade: the levels that never flood are unconditional, and the one that would is bounded by the
    * state that makes flooding possible.
+   *
+   * The one `debug` line carried after login is the SDK's live-start trace (`LIVE_TRACE_MESSAGE`).
+   * A live view only starts once the session is `ok`, so it is the only record of why a camera that
+   * never sent a frame failed to start: whether the start went out, at which encryption level, and
+   * whether the device acknowledged it. Each record is a bounded, identity-free startup phase, and
+   * the keepalive record that repeats for a stream's lifetime is held by the repeat filter like any
+   * other repeating line.
    */
   private sdkLogger(): { debug: (m: string, ...a: unknown[]) => void; info: (m: string, ...a: unknown[]) => void; warn: (m: string, ...a: unknown[]) => void; error: (m: string, ...a: unknown[]) => void } {
     // Every level lands in Homey's log the same way; what differs is the prefix, and whether a line
@@ -570,7 +578,7 @@ export class EufyApp extends Homey.App {
     const debug = relay("[sdk]");
     return {
       debug: (message, ...args) => {
-        if (this.session?.state !== AuthState.Ok) debug(message, ...args);
+        if (message === LIVE_TRACE_MESSAGE || this.session?.state !== AuthState.Ok) debug(message, ...args);
       },
       info: relay("[sdk]"),
       warn: relay("[sdk] warn:"),
