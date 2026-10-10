@@ -18,13 +18,13 @@ Homey offers three discovery strategies: `mdns-sd`, `ssdp` and `mac`.
 
 Every prefix in the list is registered in the IEEE OUI registry to **Smart Innovation LLC, Shenzhen**.
 
-| Prefix     | Evidence                                                                   |
-| ---------- | -------------------------------------------------------------------------- |
-| `04:17:B6` | Read off a maintainer's Indoor Cam 2K and HomeBase 3 (`arp`, own LAN)      |
-| `8C:85:80` | eufy community reports for indoor cameras and a wired doorbell             |
-| `10:2C:B1` | Same IEEE registrant; not yet observed on a eufy unit                      |
-| `2C:8D:48` | Same IEEE registrant; not yet observed on a eufy unit                      |
-| `90:BF:D9` | Same IEEE registrant; not yet observed on a eufy unit                      |
+| Prefix     | Evidence                                                                                                               |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `04:17:B6` | Read off a maintainer's Indoor Cam 2K and HomeBase 3 (`arp`, own LAN), and matched by Homey's discovery                |
+| `8C:85:80` | eufy community reports for indoor cameras and a wired doorbell, and matched by Homey's discovery on a maintainer's LAN |
+| `10:2C:B1` | Same IEEE registrant; not yet observed on a eufy unit                                                                  |
+| `2C:8D:48` | Same IEEE registrant; not yet observed on a eufy unit                                                                  |
+| `90:BF:D9` | Same IEEE registrant; not yet observed on a eufy unit                                                                  |
 
 ## Excluded on purpose
 
@@ -32,6 +32,12 @@ Every prefix in the list is registered in the IEEE OUI registry to **Smart Innov
   AltoBeam Inc. AltoBeam is a Wi-Fi chip vendor that sells to many brands. Matching its prefix would
   surface the eufy tile for unrelated devices, so it is left out. Products like that one are simply not
   discovered, and they still pair from the brand list.
+
+## Observed on a Homey Pro
+
+Logging `getDiscoveryResults()` while running the app with `homey app run` returned three units on one
+LAN: two under `04:17:B6` and one under `8C:85:80`. So the strategy matches. The _Discovered Devices_
+row still did not show the app while it was only installed from the CLI.
 
 ## Limits
 
