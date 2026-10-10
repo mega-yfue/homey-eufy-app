@@ -336,6 +336,15 @@ test('an argument renders as the control its kind calls for', () => {
   assert.equal(on.type, 'checkbox', 'a `boolean` kind is a checkbox');
 });
 
+test('a cleaning-intensity option reads as the vendor app names it', () => {
+  const card = offeredActions('vacuum').find((a) => a.method === 'setCleanParam')!;
+  const extent = card.args.find((a) => a.name === 'cleanExtent')!;
+  assert.deepEqual(
+    extent.values?.map((v) => [v.id, v.label.en]),
+    [['normal', 'Normal'], ['narrow', 'Deep'], ['quick', 'Quick']],
+  );
+});
+
 test('an argument’s name is the key its value arrives under', () => {
   // Homey hands the run listener `{ device, ...args }` keyed by `name`, and `actionArguments`
   // positions them by the same name. A rendered name that is not the SDK's would silently drop.

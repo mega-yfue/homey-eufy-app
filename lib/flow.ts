@@ -306,20 +306,36 @@ const ACTION_ARG_TITLES: Readonly<Record<string, string>> = {
 };
 
 /**
+ * Option labels, where the SDK's value name is not what the vendor app calls that value.
+ *
+ * A FALLBACK behind the SDK's own `labels`, ahead of {@link humanise}. Keyed `<capability>.<domain>`,
+ * where the domain is the property name, which a setter argument spells the same way. `narrow` is the
+ * denser path the vendor app labels "Deep" ("Diep"), beside "Quick".
+ */
+const VALUE_LABELS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
+  'vacuum_clean.cleanExtent': { narrow: 'Deep' },
+};
+
+/** The dropdown label for one value of a domain: the hand-written one, else the name made readable. */
+function valueLabel(capability: string, domain: string, value: string): string {
+  return VALUE_LABELS[`${capability}.${domain}`]?.[value] ?? humanise(value);
+}
+
+/**
  * Render one published argument as a Homey Flow argument.
  *
  * Driven by the SDK's `kind` vocabulary, which is deliberately OPEN — a kind this version does not
  * model has to degrade to a text field rather than fail to build, the same fallback the SDK asks every
  * caller to write.
  */
-function flowArgFor(key: string, arg: ArgSpec): FlowArg {
+function flowArgFor(capability: string, key: string, arg: ArgSpec): FlowArg {
   const title = { en: ACTION_ARG_TITLES[key] ?? humanise(arg.name) };
   if (arg.values?.length) {
     return {
       name: arg.name,
       type: 'dropdown',
       title,
-      values: arg.values.map((v) => ({ id: String(v), label: { en: arg.labels?.[String(v)] ?? humanise(String(v)) } })),
+      values: arg.values.map((v) => ({ id: String(v), label: { en: arg.labels?.[String(v)] ?? valueLabel(capability, arg.name, String(v)) } })),
     };
   }
   if (arg.kind === 'boolean') return { name: arg.name, type: 'checkbox', title };
@@ -615,7 +631,7 @@ export function offeredActions(tile: Tile): OfferedAction[] {
       const owner = claimed.get(id);
       if (owner) throw new Error(`flow action ${id}: claimed by both ${owner} and ${capability}.${method}`);
       claimed.set(id, `${capability}.${method}`);
-      const methodArgs = args.map((arg) => flowArgFor(`${capability}.${method}.${arg.name}`, arg));
+      const methodArgs = args.map((arg) => flowArgFor(capability, `${capability}.${method}.${arg.name}`, arg));
       out.push({
         capability,
         method,
@@ -1107,7 +1123,7 @@ function domainOf(capability: string, spec: PropertySchema): { id: string; label
     return Object.entries(labels).map(([id, label]) => ({ id: String(id), label: String(label) }));
   }
   const decoded = memberOf(capability, spec.name)?.decodedValues;
-  if (decoded?.length) return decoded.map((v) => ({ id: String(v), label: humanise(String(v)) }));
+  if (decoded?.length) return decoded.map((v) => ({ id: String(v), label: valueLabel(capability, spec.name, String(v)) }));
   return undefined;
 }
 
