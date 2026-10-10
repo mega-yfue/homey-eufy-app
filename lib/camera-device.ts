@@ -50,7 +50,7 @@ import type { Device as EufyDevice } from '@mega-yfue/eufy-sdk';
 import { EufyDeviceBase } from './device-base.js';
 import { WAIT_ARG, isDetection, type ClientQuestion } from './flow.js';
 import { EventImageWatch, MAX_WAIT_SECONDS, waitSecondsFrom } from './event-image.js';
-import { LastGoodImage } from './last-good-image.js';
+import { LastGoodImage, isBoundedJpeg } from './last-good-image.js';
 import { SnapshotImageSource } from './snapshot-image.js';
 import {
   PLACEHOLDER_DISABLED_JPEG,
@@ -115,6 +115,15 @@ const LIVE_VIDEO_STATUS = 'liveVideoStatus';
  * HomeBase 3 refuses the connection outright, which costs nothing at all.
  */
 const RTSP_PROBE_MS = 1_000;
+
+/**
+ * The largest picture {@link EufyCameraDevice.widgetStill} hands over.
+ *
+ * A widget receives the picture as base64 inside a JSON answer, a third larger than the JPEG and
+ * held as one string for the length of the request; a camera still is a few hundred kilobytes, so
+ * 2 MB refuses only a payload that is not one.
+ */
+const WIDGET_STILL_MAX_BYTES = 2 * 1024 * 1024;
 
 /** Where this camera's live video comes from, once one has been registered. */
 type VideoPath = 'rtsp' | 'local';
@@ -296,6 +305,39 @@ export class EufyCameraDevice extends EufyDeviceBase {
   /** The last still taken, served by the Snapshot image. See {@link runClientAction}. */
   private lastStill?: Buffer;
 
+  /** When {@link lastStill} was taken, in epoch milliseconds. */
+  private lastStillAt?: number;
+
+  /**
+   * The picture a dashboard shows for this camera, read without opening it.
+   *
+   * The last still a snapshot produced, else the push thumbnail the SDK retains for the last
+   * detection — the same two pictures the Snapshot and Event images serve, and nothing captured for
+   * the asking. `undefined` when neither exists or the stored one is not a JPEG of at most
+   * {@link WIDGET_STILL_MAX_BYTES}.
+   */
+  async widgetStill(): Promise<{ jpeg: Buffer; source: 'snapshot' | 'event'; at?: number } | undefined> {
+    if (this.lastStill) return { jpeg: this.lastStill, source: 'snapshot', at: this.lastStillAt };
+    const stored = await this.camera()?.snapshotStored?.().catch(() => undefined);
+    if (!isBoundedJpeg(stored, WIDGET_STILL_MAX_BYTES)) return undefined;
+    return { jpeg: stored, source: 'event', at: this.detectedMs };
+  }
+
+  /**
+   * A token that changes whenever {@link widgetStill} may answer a different picture: a new still, or
+   * a new detection while no still has been taken. Comparing it costs nothing, so a dashboard reads
+   * the picture itself only when this moves.
+   */
+  get widgetStillVersion(): string {
+    return this.lastStillAt !== undefined ? `snapshot:${this.lastStillAt}` : `event:${this.detectedMs ?? 0}`;
+  }
+
+  /** Whether this camera can be asked for a fresh still at all — the condition its Snapshot image has. */
+  get canTakeSnapshot(): boolean {
+    const camera = this.camera();
+    return camera !== undefined && this.canSnapshot(camera);
+  }
+
   /**
    * Take a snapshot, on demand.
    *
@@ -306,6 +348,7 @@ export class EufyCameraDevice extends EufyDeviceBase {
   override async runClientAction(method: 'reboot' | 'snapshot'): Promise<void> {
     if (method !== 'snapshot') return super.runClientAction(method);
     this.lastStill = await this.takeSnapshot();
+    this.lastStillAt = Date.now();
     await (this.snapshotImage as { update?: () => Promise<void> } | undefined)?.update?.();
     this.log(`snapshot taken (${this.lastStill.length} bytes)`);
   }

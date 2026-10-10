@@ -1,0 +1,48 @@
+{
+  "name": {
+    "en": "Robot mower",
+    "nl": "Robotmaaier",
+    "de": "Mähroboter",
+    "fr": "Tondeuse robot",
+    "da": "Robotplæneklipper",
+    "es": "Robot cortacésped",
+    "it": "Robot tagliaerba",
+    "no": "Robotgressklipper",
+    "sv": "Robotgräsklippare",
+    "pl": "Robot koszący",
+    "ru": "Робот-газонокосилка",
+    "ko": "로봇 잔디깎이"
+  },
+  "height": 170,
+  "transparent": false,
+  "settings": [
+    {
+      "id": "mower",
+      "type": "autocomplete",
+      "title": {
+        "en": "Robot mower",
+        "nl": "Robotmaaier",
+        "de": "Mähroboter",
+        "fr": "Tondeuse robot",
+        "da": "Robotplæneklipper",
+        "es": "Robot cortacésped",
+        "it": "Robot tagliaerba",
+        "no": "Robotgressklipper",
+        "sv": "Robotgräsklippare",
+        "pl": "Robot koszący",
+        "ru": "Робот-газонокосилка",
+        "ko": "로봇 잔디깎이"
+      }
+    }
+  ],
+  "api": {
+    "getState": {
+      "method": "GET",
+      "path": "/"
+    },
+    "setState": {
+      "method": "POST",
+      "path": "/"
+    }
+  }
+}

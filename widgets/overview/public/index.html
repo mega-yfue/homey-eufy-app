@@ -1,0 +1,234 @@
+<style>
+  /* One visual language across every eufy widget: Homey's own tokens where it supplies them, a
+     fallback that reads in both themes where it does not. Status colours are the same in both. */
+  :root {
+    --fg: var(--homey-text-color, currentColor);
+    --muted: var(--homey-text-color-light, rgba(127, 127, 127, 1));
+    --surface: rgba(127, 127, 127, 0.12);
+    --surface-hover: rgba(127, 127, 127, 0.2);
+    --accent: var(--homey-color-highlight, #2a7ab0);
+    --ok: #2f9e5f;
+    --warn: #e39b0b;
+    --bad: #e0453a;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: var(--homey-font-family, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif);
+    color: var(--fg);
+    -webkit-font-smoothing: antialiased;
+  }
+  [hidden] { display: none !important; }
+  .ico { width: 1em; height: 1em; fill: currentColor; flex: none; display: block; }
+  .badge {
+    display: inline-flex; align-items: center; justify-content: center; flex: none;
+    width: 40px; height: 40px; border-radius: 50%; font-size: 20px;
+    background: var(--surface); color: var(--muted); transition: background .25s, color .25s;
+  }
+  .tone-ok { --tone: var(--ok); }
+  .tone-warn { --tone: var(--warn); }
+  .tone-bad { --tone: var(--bad); }
+  .tone-accent { --tone: var(--accent); }
+  .badge[class*='tone-'] { background: color-mix(in srgb, var(--tone) 18%, transparent); color: var(--tone); }
+  .title { font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sub { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px;
+    font-size: 11px; font-weight: 600; background: var(--surface); color: var(--muted); white-space: nowrap;
+  }
+  .chip[class*='tone-'] { background: color-mix(in srgb, var(--tone) 16%, transparent); color: var(--tone); }
+  .battery { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); white-space: nowrap; }
+  .battery .bar { width: 22px; height: 10px; border-radius: 3px; border: 1.5px solid currentColor; padding: 1px; position: relative; }
+  .battery .bar::after { content: ''; position: absolute; right: -4px; top: 2px; width: 2px; height: 3px; border-radius: 0 1px 1px 0; background: currentColor; }
+  .battery .fill { display: block; height: 100%; border-radius: 1px; background: currentColor; }
+  .battery.low { color: var(--bad); }
+  .note { font-size: 12px; color: var(--muted); min-height: 0; }
+  .note:empty { display: none; }
+  button {
+    font: inherit; color: inherit; border: 0; cursor: pointer; -webkit-tap-highlight-color: transparent;
+    transition: background .2s, color .2s, transform .1s;
+  }
+  button:active:not(:disabled) { transform: scale(.97); }
+  button:disabled { opacity: .45; cursor: default; }
+  .wrap { display: flex; flex-direction: column; gap: 8px; padding: 12px; }
+  .summary { display: flex; align-items: center; gap: 10px; }
+  .summary .who { flex: 1; min-width: 0; }
+  .list { display: flex; flex-direction: column; gap: 2px; }
+  .item { display: flex; align-items: center; gap: 10px; padding: 6px 4px; border-radius: 10px; min-width: 0; }
+  .item + .item { border-top: 1px solid var(--surface); }
+  .item .badge { width: 32px; height: 32px; font-size: 16px; }
+  .item.offline { opacity: .6; }
+  .item .who { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+  .item .name { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .chips { display: flex; gap: 4px; flex-wrap: wrap; }
+  .chips:empty { display: none; }
+</style>
+
+<div class="wrap" id="wrap">
+  <div class="summary">
+    <span class="badge" id="badge"></span>
+    <div class="who">
+      <div class="title" id="headline">eufy</div>
+      <div class="sub" id="subline"></div>
+    </div>
+  </div>
+  <div class="list" id="list"></div>
+  <div class="note" id="note"></div>
+</div>
+
+<script type="text/javascript">
+  // Glyphs from bootstrap-icons (MIT), the set lib/capability-icon.ts vendors from.
+  var ICONS = {
+    'ok': '<path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0m-3.97-3.03a.75.75 0 0 0-1.08.022L7.477 9.417 5.384 7.323a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-.01-1.05z"/>',
+    'alert': '<path d="M8.982 1.566a1.13 1.13 0 0 0-1.96 0L.165 13.233c-.457.778.091 1.767.98 1.767h13.713c.889 0 1.438-.99.98-1.767zM8 5c.535 0 .954.462.9.995l-.35 3.507a.552.552 0 0 1-1.1 0L7.1 5.995A.905.905 0 0 1 8 5m.002 6a1 1 0 1 1 0 2 1 1 0 0 1 0-2"/>',
+    'offline': '<path d="M10.706 3.294A12.6 12.6 0 0 0 8 3C5.259 3 2.723 3.882.663 5.379a.485.485 0 0 0-.048.736.52.52 0 0 0 .668.05A11.45 11.45 0 0 1 8 4q.946 0 1.852.148zM8 6c-1.905 0-3.68.56-5.166 1.526a.48.48 0 0 0-.063.745.525.525 0 0 0 .652.065 8.45 8.45 0 0 1 3.51-1.27zm2.596 1.404.785-.785q.947.362 1.785.907a.482.482 0 0 1 .063.745.525.525 0 0 1-.652.065 8.5 8.5 0 0 0-1.98-.932zM8 10l.933-.933a6.5 6.5 0 0 1 2.013.637c.285.145.326.524.1.75l-.015.015a.53.53 0 0 1-.611.09A5.5 5.5 0 0 0 8 10m4.905-4.905.747-.747q.886.451 1.685 1.03a.485.485 0 0 1 .047.737.52.52 0 0 1-.668.05 11.5 11.5 0 0 0-1.811-1.07M9.02 11.78c.238.14.236.464.04.66l-.707.706a.5.5 0 0 1-.707 0l-.707-.707c-.195-.195-.197-.518.04-.66A2 2 0 0 1 8 11.5c.374 0 .723.102 1.021.28zm4.355-9.905a.53.53 0 0 1 .75.75l-10.75 10.75a.53.53 0 0 1-.75-.75z"/>'
+  };
+  var TILE_ICONS = {
+    'camera': '<path fill-rule="evenodd" d="M0 5a2 2 0 0 1 2-2h7.5a2 2 0 0 1 1.983 1.738l3.11-1.382A1 1 0 0 1 16 4.269v7.462a1 1 0 0 1-1.406.913l-3.111-1.382A2 2 0 0 1 9.5 13H2a2 2 0 0 1-2-2zm11.5 5.175 3.5 1.556V4.269l-3.5 1.556zM2 4a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h7.5a1 1 0 0 0 1-1V5a1 1 0 0 0-1-1z"/>',
+    'doorbell': '<path d="M8 16a2 2 0 0 0 2-2H6a2 2 0 0 0 2 2M8 1.918l-.797.161A4 4 0 0 0 4 6c0 .628-.134 2.197-.459 3.742-.16.767-.376 1.566-.663 2.258h10.244c-.287-.692-.502-1.49-.663-2.258C12.134 8.197 12 6.628 12 6a4 4 0 0 0-3.203-3.92zM14.22 12c.223.447.481.801.78 1H1c.299-.199.557-.553.78-1C2.68 10.2 3 6.88 3 6c0-2.42 1.72-4.44 4.005-4.901a1 1 0 1 1 1.99 0A5 5 0 0 1 13 6c0 .88.32 4.2 1.22 6"/>',
+    'station': '<path d="M4.5 5a.5.5 0 1 0 0-1 .5.5 0 0 0 0 1M3 4.5a.5.5 0 1 1-1 0 .5.5 0 0 1 1 0"/><path d="M0 4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v1a2 2 0 0 1-2 2H8.5v3a1.5 1.5 0 0 1 1.5 1.5h5.5a.5.5 0 0 1 0 1H10A1.5 1.5 0 0 1 8.5 14h-1A1.5 1.5 0 0 1 6 12.5H.5a.5.5 0 0 1 0-1H6A1.5 1.5 0 0 1 7.5 10V7H2a2 2 0 0 1-2-2zm1 0v1a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V4a1 1 0 0 0-1-1H2a1 1 0 0 0-1 1m6 7.5v1a.5.5 0 0 0 .5.5h1a.5.5 0 0 0 .5-.5v-1a.5.5 0 0 0-.5-.5h-1a.5.5 0 0 0-.5.5"/>',
+    'sensor': '<path d="M3.05 3.05a7 7 0 0 0 0 9.9.5.5 0 0 1-.707.707 8 8 0 0 1 0-11.314.5.5 0 0 1 .707.707m2.122 2.122a4 4 0 0 0 0 5.656.5.5 0 1 1-.708.708 5 5 0 0 1 0-7.072.5.5 0 0 1 .708.708m5.656-.708a.5.5 0 0 1 .708 0 5 5 0 0 1 0 7.072.5.5 0 1 1-.708-.708 4 4 0 0 0 0-5.656.5.5 0 0 1 0-.708m2.122-2.12a.5.5 0 0 1 .707 0 8 8 0 0 1 0 11.313.5.5 0 0 1-.707-.707 7 7 0 0 0 0-9.9.5.5 0 0 1 0-.707zM10 8a2 2 0 1 1-4 0 2 2 0 0 1 4 0"/>',
+    'lock': '<path fill-rule="evenodd" d="M8 0a4 4 0 0 1 4 4v2.05a2.5 2.5 0 0 1 2 2.45v5a2.5 2.5 0 0 1-2.5 2.5h-7A2.5 2.5 0 0 1 2 13.5v-5a2.5 2.5 0 0 1 2-2.45V4a4 4 0 0 1 4-4m0 1a3 3 0 0 0-3 3v2h6V4a3 3 0 0 0-3-3"/>',
+    'keypad': '<path d="M4 2v2H2V2zm1 12v-2a1 1 0 0 0-1-1H2a1 1 0 0 0-1 1v2a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1m0-5V7a1 1 0 0 0-1-1H2a1 1 0 0 0-1 1v2a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1m0-5V2a1 1 0 0 0-1-1H2a1 1 0 0 0-1 1v2a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1m5 10v-2a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1v2a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1m0-5V7a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1v2a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1m0-5V2a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1v2a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1M9 2v2H7V2zm5 0v2h-2V2zM4 7v2H2V7zm5 0v2H7V7zm5 0h-2v2h2zM4 12v2H2v-2zm5 0v2H7v-2zm5 0v2h-2v-2zM12 1a1 1 0 0 0-1 1v2a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1zm-1 6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1zm1 4a1 1 0 0 0-1 1v2a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1z"/>',
+    'light': '<path d="M2 6a6 6 0 1 1 10.174 4.31c-.203.196-.359.4-.453.619l-.762 1.769A.5.5 0 0 1 10.5 13a.5.5 0 0 1 0 1 .5.5 0 0 1 0 1l-.224.447a1 1 0 0 1-.894.553H6.618a1 1 0 0 1-.894-.553L5.5 15a.5.5 0 0 1 0-1 .5.5 0 0 1 0-1 .5.5 0 0 1-.46-.302l-.761-1.77a2 2 0 0 0-.453-.618A5.98 5.98 0 0 1 2 6m6-5a5 5 0 0 0-3.479 8.592c.263.254.514.564.676.941L5.83 12h4.342l.632-1.467c.162-.377.413-.687.676-.941A5 5 0 0 0 8 1"/>',
+    'display': '<path d="M0 4s0-2 2-2h12s2 0 2 2v6s0 2-2 2h-4q0 1 .25 1.5H11a.5.5 0 0 1 0 1H5a.5.5 0 0 1 0-1h.75Q6 13 6 12H2s-2 0-2-2zm1.398-.855a.76.76 0 0 0-.254.302A1.5 1.5 0 0 0 1 4.01V10c0 .325.078.502.145.602q.105.156.302.254a1.5 1.5 0 0 0 .538.143L2.01 11H14c.325 0 .502-.078.602-.145a.76.76 0 0 0 .254-.302 1.5 1.5 0 0 0 .143-.538L15 9.99V4c0-.325-.078-.502-.145-.602a.76.76 0 0 0-.302-.254A1.5 1.5 0 0 0 13.99 3H2c-.325 0-.502.078-.602.145"/>',
+    'vacuum': '<path d="M6 12.5a.5.5 0 0 1 .5-.5h3a.5.5 0 0 1 0 1h-3a.5.5 0 0 1-.5-.5M3 8.062C3 6.76 4.235 5.765 5.53 5.886a26.6 26.6 0 0 0 4.94 0C11.765 5.765 13 6.76 13 8.062v1.157a.93.93 0 0 1-.765.935c-.845.147-2.34.346-4.235.346s-3.39-.2-4.235-.346A.93.93 0 0 1 3 9.219zm4.542-.827a.25.25 0 0 0-.217.068l-.92.9a25 25 0 0 1-1.871-.183.25.25 0 0 0-.068.495c.55.076 1.232.149 2.02.193a.25.25 0 0 0 .189-.071l.754-.736.847 1.71a.25.25 0 0 0 .404.062l.932-.97a25 25 0 0 0 1.922-.188.25.25 0 0 0-.068-.495c-.538.074-1.207.145-1.98.189a.25.25 0 0 0-.166.076l-.754.785-.842-1.7a.25.25 0 0 0-.182-.135"/><path d="M8.5 1.866a1 1 0 1 0-1 0V3h-2A4.5 4.5 0 0 0 1 7.5V8a1 1 0 0 0-1 1v2a1 1 0 0 0 1 1v1a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-1a1 1 0 0 0 1-1V9a1 1 0 0 0-1-1v-.5A4.5 4.5 0 0 0 10.5 3h-2zM14 7.5V13a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V7.5A3.5 3.5 0 0 1 5.5 4h5A3.5 3.5 0 0 1 14 7.5"/>',
+    'mower': '<path d="M8.416.223a.5.5 0 0 0-.832 0l-3 4.5A.5.5 0 0 0 5 5.5h.098L3.076 8.735A.5.5 0 0 0 3.5 9.5h.191l-1.638 3.276a.5.5 0 0 0 .447.724H7V16h2v-2.5h4.5a.5.5 0 0 0 .447-.724L12.31 9.5h.191a.5.5 0 0 0 .424-.765L10.902 5.5H11a.5.5 0 0 0 .416-.777zM6.437 4.758A.5.5 0 0 0 6 4.5h-.066L8 1.401 10.066 4.5H10a.5.5 0 0 0-.424.765L11.598 8.5H11.5a.5.5 0 0 0-.447.724L12.69 12.5H3.309l1.638-3.276A.5.5 0 0 0 4.5 8.5h-.098l2.022-3.235a.5.5 0 0 0 .013-.507"/>'
+  };
+  /**
+   * A battery readout: a small cell filled to the level, red when low. Low is the device's own
+   * `alarm_battery` where the API sends it, else the 20% that capability is derived at.
+   */
+  function batteryMarkup(level, low) {
+    if (level === null || level === undefined) return '';
+    var pct = Math.max(0, Math.min(100, level));
+    if (low === undefined) low = pct <= 20;
+    return '<span class="battery' + (low ? ' low' : '') + '"><span class="bar"><span class="fill" style="width:' +
+      pct + '%"></span></span>' + pct + '%</span>';
+  }
+  function icon(path) {
+    return '<svg class="ico" viewBox="0 0 16 16" aria-hidden="true">' + (path || '') + '</svg>';
+  }
+  function errorText(err) { return String((err && err.message) || err); }
+
+  /** What each alert capability is called on a chip, and how loud it is. */
+  var ALERTS = {
+    alarm_smoke: ['Smoke', 'tone-bad'],
+    alarm_co: ['CO', 'tone-bad'],
+    alarm_water: ['Leak', 'tone-bad'],
+    alarm_generic: ['Alarm', 'tone-bad'],
+    alarm_tamper: ['Tamper', 'tone-bad'],
+    alarm_contact: ['Open', 'tone-warn'],
+    alarm_motion: ['Motion', 'tone-accent'],
+    eufy_detect_person: ['Person', 'tone-accent'],
+    eufy_detect_stranger: ['Stranger', 'tone-warn'],
+    eufy_detect_pet: ['Pet', 'tone-accent'],
+    eufy_detect_vehicle: ['Vehicle', 'tone-accent'],
+    eufy_detect_sound: ['Sound', 'tone-accent'],
+    eufy_detect_crying: ['Crying', 'tone-warn'],
+    eufy_detect_package_delivered: ['Package', 'tone-accent'],
+    eufy_detect_package_taken: ['Package taken', 'tone-warn'],
+    eufy_detect_package_stranded: ['Package waiting', 'tone-warn']
+  };
+  var MODES = {
+    disarmed: ['Disarmed', 'tone-ok'],
+    partially_armed: ['Home', 'tone-warn'],
+    armed: ['Away', 'tone-bad']
+  };
+
+  function escape(text) {
+    return String(text).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function chip(label, tone) {
+    return '<span class="chip ' + (tone || '') + '">' + escape(label) + '</span>';
+  }
+
+  /** The loudest tone a row carries, which is what its badge is painted. */
+  function rowTone(device) {
+    if (!device.online) return '';
+    var tones = device.alerts.map(function (id) { return (ALERTS[id] || [])[1]; });
+    if (device.lowBattery) tones.push('tone-bad');
+    if (tones.indexOf('tone-bad') >= 0) return 'tone-bad';
+    if (tones.indexOf('tone-warn') >= 0) return 'tone-warn';
+    if (tones.length) return 'tone-accent';
+    return '';
+  }
+
+  function rowMarkup(device) {
+    var chips = [];
+    if (!device.online) chips.push(chip('Offline'));
+    device.alerts.forEach(function (id) {
+      var alert = ALERTS[id];
+      if (alert) chips.push(chip(alert[0], alert[1]));
+    });
+    if (device.lowBattery) chips.push(chip('Low battery', 'tone-bad'));
+    if (device.mode && MODES[device.mode]) chips.push(chip(MODES[device.mode][0], MODES[device.mode][1]));
+    if (device.locked === true) chips.push(chip('Locked', 'tone-ok'));
+    if (device.locked === false) chips.push(chip('Unlocked', 'tone-warn'));
+    return '<div class="item' + (device.online ? '' : ' offline') + '">' +
+      '<span class="badge ' + rowTone(device) + '">' + icon(device.online ? TILE_ICONS[device.tile] || TILE_ICONS.camera : ICONS.offline) + '</span>' +
+      '<div class="who"><div class="name">' + escape(device.name) + '</div><div class="chips">' + chips.join('') + '</div></div>' +
+      batteryMarkup(device.battery, device.lowBattery) +
+      '</div>';
+  }
+
+  function onHomeyReady(Homey) {
+    var settings = Homey.getSettings();
+    var onlyAttention = settings.show === 'attention';
+    var wrap = document.getElementById('wrap');
+    var list = document.getElementById('list');
+    var badge = document.getElementById('badge');
+    var headline = document.getElementById('headline');
+    var subline = document.getElementById('subline');
+    var note = document.getElementById('note');
+    var lastHeight = 0;
+
+    /** Grow and shrink with the list, so a long fleet is never cut off and a short one leaves no gap. */
+    function fit() {
+      var height = Math.ceil(wrap.getBoundingClientRect().height);
+      if (height === lastHeight || !Homey.setHeight) return;
+      lastHeight = height;
+      Homey.setHeight(height);
+    }
+
+    function paint(result) {
+      var devices = (result && result.devices) || [];
+      var needing = devices.filter(function (d) { return d.attention; });
+      var offline = devices.filter(function (d) { return !d.online; }).length;
+      if (!devices.length) {
+        headline.textContent = 'No devices yet';
+        subline.textContent = 'Pair a eufy device to see it here.';
+        badge.className = 'badge';
+        badge.innerHTML = icon(TILE_ICONS.camera);
+      } else if (!needing.length) {
+        headline.textContent = 'All good';
+        subline.textContent = devices.length + (devices.length === 1 ? ' device' : ' devices') + ', all online';
+        badge.className = 'badge tone-ok';
+        badge.innerHTML = icon(ICONS.ok);
+      } else {
+        headline.textContent = needing.length + (needing.length === 1 ? ' device needs' : ' devices need') + ' attention';
+        subline.textContent = devices.length + (devices.length === 1 ? ' device' : ' devices') + (offline ? ', ' + offline + ' offline' : '');
+        var loudest = needing.map(rowTone);
+        badge.className = 'badge ' + (loudest.indexOf('tone-bad') >= 0 ? 'tone-bad' : 'tone-warn');
+        badge.innerHTML = icon(ICONS.alert);
+      }
+      var shown = onlyAttention ? needing : devices;
+      list.innerHTML = shown.map(rowMarkup).join('');
+      fit();
+    }
+
+    function refresh() {
+      Homey.api('GET', '/')
+        .then(function (result) { note.textContent = ''; paint(result); })
+        .catch(function (err) { note.textContent = errorText(err); fit(); });
+    }
+
+    refresh();
+    // Every value here is one the app already holds, so a short interval wakes no device.
+    setInterval(refresh, 15000);
+    Homey.ready();
+  }
+</script>

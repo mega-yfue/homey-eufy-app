@@ -14,6 +14,7 @@ import {
   type Device as EufyDevice,
   type EufyMega,
   type QuickResponse,
+  type VacuumMapSnapshot,
   type VacuumScene,
 } from '@mega-yfue/eufy-sdk';
 import {
@@ -68,6 +69,8 @@ import { accepts, chosenValue, valueChoices, type ValueChoice } from './value-do
 import { withTimeout, type TimeoutClock } from './with-timeout.js';
 import { DETECTION_CLEAR_SETTING, RETIRED_PREFERENCES } from './preferences.js';
 import type { Tile } from './routing.js';
+import { activityKind } from './activity.js';
+import { holdMap } from './vacuum-map.js';
 import type { EufyApp } from '../app.js';
 
 /**
@@ -1506,6 +1509,7 @@ export class EufyDeviceBase extends Homey.Device {
     // The latch first: a Flow triggered by the card may read the capability in its condition, and a
     // trigger that fires before the state it describes is a race the user sees as a flaky Flow.
     if (name) this.latch.trip(name);
+    if (name) this.recordActivity(name, event);
     if (name) await this.fireTriggers(name);
     // A low-battery alert is state, not a detection: set the persistent alarm at once rather than wait
     // for the next poll. On a device that reports a level, the refresh below reconciles it from the
@@ -1525,6 +1529,12 @@ export class EufyDeviceBase extends Homey.Device {
     await (this.driver as { onEufyEvent?: (d: EufyDeviceBase, e: unknown) => Promise<void> }).onEufyEvent?.(this, event);
     // An event usually means a property moved too; the SDK has already applied it to the device.
     await this.refresh();
+  }
+
+  /** Add the event to the app's activity record, when it is one. See lib/activity.ts. */
+  private recordActivity(name: string, event: unknown): void {
+    const kind = activityKind(name, event);
+    if (kind) this.eufyApp.activity?.record({ sn: this.sn, name: this.getName(), tile: this.tile, kind });
   }
 
   /**
@@ -1602,6 +1612,27 @@ export class EufyDeviceBase extends Homey.Device {
     return { [PERSON_TOKEN]: person ?? '' };
   }
 
+  /** The robot's map as the app holds it — see lib/vacuum-map.ts `holdMap`. */
+  private heldMap?: VacuumMapSnapshot;
+
+  /** When the drawn map last changed — a new plane, room plane, room list or zone set. */
+  private mapChangedMs?: number;
+
+  /** The SDK announced a change to this robot's map. Held by reference: the SDK's objects, not a copy. */
+  async onEufyMap(info: { map?: VacuumMapSnapshot }): Promise<void> {
+    if (!info?.map) return;
+    const { snapshot, changed } = holdMap(this.heldMap, info.map);
+    this.heldMap = snapshot;
+    if (changed) this.mapChangedMs = Date.now();
+  }
+
+  /** The robot's map as last announced, and when what it draws last changed — `undefined` before any. */
+  get robotMap(): { snapshot: VacuumMapSnapshot; changedMs: number } | undefined {
+    return this.heldMap && this.mapChangedMs !== undefined
+      ? { snapshot: this.heldMap, changedMs: this.mapChangedMs }
+      : undefined;
+  }
+
   /** The SDK re-resolved this device and it gained capabilities. */
   async onEufyCapabilities(info: { gained?: readonly string[] }): Promise<void> {
     this.log('capabilities widened:', info?.gained?.join(', '));
@@ -1635,7 +1666,12 @@ export class EufyDeviceBase extends Homey.Device {
    * none of them — so a battery camera whose settings nobody touches reads as silent for days while it
    * keeps reporting detections, and is called unreachable once the stamp ages past its budget.
    */
-  private detectedMs?: number;
+  protected detectedMs?: number;
+
+  /** {@link detectedMs}, for a reader outside the device: when it last reported a detection here. */
+  get lastDetectionMs(): number | undefined {
+    return this.detectedMs;
+  }
 
   /**
    * Apply this app's silence threshold.

@@ -25,13 +25,19 @@ const compose = (id: string) =>
 function registered(): { widget: string; setting: string; drivers: string[] }[] {
   const app = readFileSync('app.ts', 'utf8');
   const table = app.slice(app.indexOf('for (const [widget, setting, drivers] of ['));
-  return [...table.slice(0, table.indexOf('] as const)')).matchAll(/\["(\w+)", "(\w+)", \[([^\]]*)\]\]/g)].map(
+  const devicePickers = [...table.slice(0, table.indexOf('] as const)')).matchAll(/\["(\w+)", "(\w+)", \[([^\]]*)\]\]/g)].map(
     (m) => ({
       widget: m[1]!,
       setting: m[2]!,
       drivers: [...m[3]!.matchAll(/"(\w+)"/g)].map((d) => d[1]!),
     }),
   );
+  // The effect pickers, which offer the account's light gallery rather than a device.
+  const effects = app.slice(app.indexOf('for (const [widget, setting] of ['));
+  const effectPickers = [...effects.slice(0, effects.indexOf('] as const)')).matchAll(/\["(\w+)", "(\w+)"\]/g)].map(
+    (m) => ({ widget: m[1]!, setting: m[2]!, drivers: [] }),
+  );
+  return [...devicePickers, ...effectPickers];
 }
 
 test('the app ships more than the one widget it started with', () => {

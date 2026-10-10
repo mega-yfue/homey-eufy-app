@@ -1,0 +1,164 @@
+{
+  "name": {
+    "en": "Light effects",
+    "nl": "Lichteffecten",
+    "de": "Lichteffekte",
+    "fr": "Effets lumineux",
+    "da": "Lyseffekter",
+    "es": "Efectos de luz",
+    "it": "Effetti luce",
+    "no": "Lyseffekter",
+    "sv": "Ljuseffekter",
+    "pl": "Efekty świetlne",
+    "ru": "Световые эффекты",
+    "ko": "조명 효과"
+  },
+  "height": 220,
+  "transparent": false,
+  "settings": [
+    {
+      "id": "light",
+      "type": "autocomplete",
+      "title": {
+        "en": "Light",
+        "nl": "Licht",
+        "de": "Licht",
+        "fr": "Lumière",
+        "da": "Lys",
+        "es": "Luz",
+        "it": "Luce",
+        "no": "Lys",
+        "sv": "Ljus",
+        "pl": "Światło",
+        "ru": "Свет",
+        "ko": "조명"
+      }
+    },
+    {
+      "id": "effect1",
+      "type": "autocomplete",
+      "title": {
+        "en": "Favourite effect 1",
+        "nl": "Favoriet effect 1",
+        "de": "Lieblingseffekt 1",
+        "fr": "Effet favori 1",
+        "da": "Favoriteffekt 1",
+        "es": "Efecto favorito 1",
+        "it": "Effetto preferito 1",
+        "no": "Favoritteffekt 1",
+        "sv": "Favoriteffekt 1",
+        "pl": "Ulubiony efekt 1",
+        "ru": "Любимый эффект 1",
+        "ko": "즐겨찾는 효과 1"
+      }
+    },
+    {
+      "id": "effect2",
+      "type": "autocomplete",
+      "title": {
+        "en": "Favourite effect 2",
+        "nl": "Favoriet effect 2",
+        "de": "Lieblingseffekt 2",
+        "fr": "Effet favori 2",
+        "da": "Favoriteffekt 2",
+        "es": "Efecto favorito 2",
+        "it": "Effetto preferito 2",
+        "no": "Favoritteffekt 2",
+        "sv": "Favoriteffekt 2",
+        "pl": "Ulubiony efekt 2",
+        "ru": "Любимый эффект 2",
+        "ko": "즐겨찾는 효과 2"
+      }
+    },
+    {
+      "id": "effect3",
+      "type": "autocomplete",
+      "title": {
+        "en": "Favourite effect 3",
+        "nl": "Favoriet effect 3",
+        "de": "Lieblingseffekt 3",
+        "fr": "Effet favori 3",
+        "da": "Favoriteffekt 3",
+        "es": "Efecto favorito 3",
+        "it": "Effetto preferito 3",
+        "no": "Favoritteffekt 3",
+        "sv": "Favoriteffekt 3",
+        "pl": "Ulubiony efekt 3",
+        "ru": "Любимый эффект 3",
+        "ko": "즐겨찾는 효과 3"
+      }
+    },
+    {
+      "id": "effect4",
+      "type": "autocomplete",
+      "title": {
+        "en": "Favourite effect 4",
+        "nl": "Favoriet effect 4",
+        "de": "Lieblingseffekt 4",
+        "fr": "Effet favori 4",
+        "da": "Favoriteffekt 4",
+        "es": "Efecto favorito 4",
+        "it": "Effetto preferito 4",
+        "no": "Favoritteffekt 4",
+        "sv": "Favoriteffekt 4",
+        "pl": "Ulubiony efekt 4",
+        "ru": "Любимый эффект 4",
+        "ko": "즐겨찾는 효과 4"
+      }
+    },
+    {
+      "id": "effect5",
+      "type": "autocomplete",
+      "title": {
+        "en": "Favourite effect 5",
+        "nl": "Favoriet effect 5",
+        "de": "Lieblingseffekt 5",
+        "fr": "Effet favori 5",
+        "da": "Favoriteffekt 5",
+        "es": "Efecto favorito 5",
+        "it": "Effetto preferito 5",
+        "no": "Favoritteffekt 5",
+        "sv": "Favoriteffekt 5",
+        "pl": "Ulubiony efekt 5",
+        "ru": "Любимый эффект 5",
+        "ko": "즐겨찾는 효과 5"
+      }
+    },
+    {
+      "id": "effect6",
+      "type": "autocomplete",
+      "title": {
+        "en": "Favourite effect 6",
+        "nl": "Favoriet effect 6",
+        "de": "Lieblingseffekt 6",
+        "fr": "Effet favori 6",
+        "da": "Favoriteffekt 6",
+        "es": "Efecto favorito 6",
+        "it": "Effetto preferito 6",
+        "no": "Favoritteffekt 6",
+        "sv": "Favoriteffekt 6",
+        "pl": "Ulubiony efekt 6",
+        "ru": "Любимый эффект 6",
+        "ko": "즐겨찾는 효과 6"
+      }
+    }
+  ],
+  "api": {
+    "getLight": {
+      "method": "GET",
+      "path": "/"
+    },
+    "setPower": {
+      "method": "POST",
+      "path": "/power"
+    },
+    "setDim": {
+      "method": "POST",
+      "path": "/dim"
+    },
+    "playEffect": {
+      "method": "POST",
+      "path": "/effect"
+    }
+  }
+}

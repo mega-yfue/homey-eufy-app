@@ -1,0 +1,81 @@
+{
+  "name": {
+    "en": "Device overview",
+    "nl": "Apparaatoverzicht",
+    "de": "Geräteübersicht",
+    "fr": "Aperçu des appareils",
+    "da": "Enhedsoversigt",
+    "es": "Resumen de dispositivos",
+    "it": "Panoramica dispositivi",
+    "no": "Enhetsoversikt",
+    "sv": "Enhetsöversikt",
+    "pl": "Przegląd urządzeń",
+    "ru": "Обзор устройств",
+    "ko": "기기 개요"
+  },
+  "height": 220,
+  "transparent": false,
+  "settings": [
+    {
+      "id": "show",
+      "type": "dropdown",
+      "value": "all",
+      "title": {
+        "en": "Show",
+        "nl": "Toon",
+        "de": "Anzeigen",
+        "fr": "Afficher",
+        "da": "Vis",
+        "es": "Mostrar",
+        "it": "Mostra",
+        "no": "Vis",
+        "sv": "Visa",
+        "pl": "Pokaż",
+        "ru": "Показывать",
+        "ko": "표시"
+      },
+      "values": [
+        {
+          "id": "all",
+          "title": {
+            "en": "All devices",
+            "nl": "Alle apparaten",
+            "de": "Alle Geräte",
+            "fr": "Tous les appareils",
+            "da": "Alle enheder",
+            "es": "Todos los dispositivos",
+            "it": "Tutti i dispositivi",
+            "no": "Alle enheter",
+            "sv": "Alla enheter",
+            "pl": "Wszystkie urządzenia",
+            "ru": "Все устройства",
+            "ko": "모든 기기"
+          }
+        },
+        {
+          "id": "attention",
+          "title": {
+            "en": "Only devices that need attention",
+            "nl": "Alleen apparaten die aandacht nodig hebben",
+            "de": "Nur Geräte, die Aufmerksamkeit brauchen",
+            "fr": "Uniquement les appareils nécessitant une attention",
+            "da": "Kun enheder, der kræver opmærksomhed",
+            "es": "Solo dispositivos que requieren atención",
+            "it": "Solo dispositivi che richiedono attenzione",
+            "no": "Bare enheter som trenger oppmerksomhet",
+            "sv": "Endast enheter som behöver uppmärksamhet",
+            "pl": "Tylko urządzenia wymagające uwagi",
+            "ru": "Только устройства, требующие внимания",
+            "ko": "주의가 필요한 기기만"
+          }
+        }
+      ]
+    }
+  ],
+  "api": {
+    "getDevices": {
+      "method": "GET",
+      "path": "/"
+    }
+  }
+}

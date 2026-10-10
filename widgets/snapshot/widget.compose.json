@@ -1,0 +1,52 @@
+{
+  "name": {
+    "en": "Camera snapshot",
+    "nl": "Camera-momentopname",
+    "de": "Kamera-Schnappschuss",
+    "fr": "Instantané de caméra",
+    "da": "Kamera-øjebliksbillede",
+    "es": "Instantánea de cámara",
+    "it": "Istantanea della telecamera",
+    "no": "Kamera-øyeblikksbilde",
+    "sv": "Kameraögonblicksbild",
+    "pl": "Migawka z kamery",
+    "ru": "Снимок с камеры",
+    "ko": "카메라 스냅샷"
+  },
+  "height": 260,
+  "transparent": false,
+  "settings": [
+    {
+      "id": "camera",
+      "type": "autocomplete",
+      "title": {
+        "en": "Camera",
+        "nl": "Camera",
+        "de": "Kamera",
+        "fr": "Caméra",
+        "da": "Kamera",
+        "es": "Cámara",
+        "it": "Telecamera",
+        "no": "Kamera",
+        "sv": "Kamera",
+        "pl": "Kamera",
+        "ru": "Камера",
+        "ko": "카메라"
+      }
+    }
+  ],
+  "api": {
+    "getState": {
+      "method": "GET",
+      "path": "/"
+    },
+    "getImage": {
+      "method": "GET",
+      "path": "/image"
+    },
+    "takeSnapshot": {
+      "method": "POST",
+      "path": "/"
+    }
+  }
+}

@@ -21,10 +21,11 @@ import { LiveEgress } from "./lib/live-egress.js";
 import { trustedDeviceName } from "./lib/identity.js";
 import { RepeatFilter } from "./lib/log-repeat.js";
 import { reportedRtspUrl } from "./lib/rtsp.js";
-import { NO_CATALOG_ENTRY, effectLabels, type CapabilityOption } from "./lib/capability-map.js";
+import { NO_CATALOG_ENTRY, effectLabels, namedEffectChoices, type CapabilityOption } from "./lib/capability-map.js";
 import { LegacyApps } from "./lib/legacy-apps.js";
 import { ReadyGate } from "./lib/ready-gate.js";
 import { refreshStagedIcons } from "./lib/model-icon.js";
+import { ActivityLog } from "./lib/activity.js";
 
 /**
  * `homey.dashboards` is not in `homey-apps-sdk-v3-types@0.3.12` though it exists at runtime.
@@ -122,8 +123,12 @@ export class EufyApp extends Homey.App {
    */
   legacyApps!: LegacyApps;
 
+  /** What happened recently across every device, for the activity widget. See lib/activity.ts. */
+  activity!: ActivityLog;
+
   override async onInit(): Promise<void> {
     this.registry = new Registry(this);
+    this.activity = new ActivityLog();
     this.session = new Session({
       app: this as unknown as SessionHost,
       sessionPath: path.join("/userdata", "eufy-session.json"),
@@ -264,6 +269,18 @@ export class EufyApp extends Homey.App {
     for (const [widget, setting, drivers] of [
       ["guard", "station", ["station"]],
       ["vacuum", "vacuum", ["vacuum"]],
+      ["lock", "lock", ["lock"]],
+      ["snapshot", "camera", ["camera", "doorbell"]],
+      ["quickresponse", "doorbell", ["doorbell"]],
+      ["scenes", "vacuum", ["vacuum"]],
+      ["lights", "light", ["light"]],
+      ["cameras", "camera1", ["camera", "doorbell"]],
+      ["cameras", "camera2", ["camera", "doorbell"]],
+      ["cameras", "camera3", ["camera", "doorbell"]],
+      ["cameras", "camera4", ["camera", "doorbell"]],
+      ["mower", "mower", ["mower"]],
+      ["vacuummap", "vacuum", ["vacuum"]],
+      ["activity", "device", ["camera", "doorbell", "station", "sensor", "lock", "keypad", "light", "display", "vacuum", "mower"]],
     ] as const) {
       try {
         dashboards
@@ -271,6 +288,25 @@ export class EufyApp extends Homey.App {
           .registerSettingAutocompleteListener(setting, pick([...drivers]));
       } catch (err) {
         this.error(`[app] could not register the ${widget} widget picker`, err);
+      }
+    }
+
+    // The light widget's favourites come from the account's effect gallery, the same list the *Play a
+    // light effect* Flow card offers — not from a device, so they sit outside the table above.
+    for (const [widget, setting] of [
+      ["lights", "effect1"],
+      ["lights", "effect2"],
+      ["lights", "effect3"],
+      ["lights", "effect4"],
+      ["lights", "effect5"],
+      ["lights", "effect6"],
+    ] as const) {
+      try {
+        dashboards
+          .getWidget(widget)
+          .registerSettingAutocompleteListener(setting, (query) => this.lightEffectChoices(query));
+      } catch (err) {
+        this.error(`[app] could not register the ${widget} widget's ${setting} picker`, err);
       }
     }
   }
@@ -355,39 +391,12 @@ export class EufyApp extends Homey.App {
   }
 
   /**
-   * The light-effect autocomplete rows a Flow card offers, filtered by what the user has typed.
-   *
-   * Only BUILDABLE entries: `setEffect` refuses a catalog entry whose definition it cannot turn into
-   * wire fields, so offering one would let the user pick something that then fails. Each row's `id` is
-   * the `lightId` the method takes, and `name` is what the user sees — labelled through
-   * {@link effectLabels}, so a name the gallery repeats across ids is distinguishable here and in the
-   * device picker by the same text rather than by two different conventions.
-   *
-   * The colour swatch rides along as the description where the catalog carries one. It was documented
-   * as doing so long before it did, which mattered once the duplicates showed up: two entries sharing
-   * a name usually differ in their palette, and the swatch is the part of that difference a person can
-   * actually see while choosing.
+   * The light-effect rows the *Play a light effect* Flow card and the light widget's favourites offer,
+   * filtered by what the user has typed: gallery names only, each once — see
+   * {@link namedEffectChoices}.
    */
-  async lightEffectChoices(
-    query: string,
-  ): Promise<{ id: number; name: string; description?: string }[]> {
-    const q = query.trim().toLowerCase();
-    const buildable = (await this.lightEffects()).filter((e) => e.buildable);
-    const labels = effectLabels(buildable);
-    const rows = buildable
-      .map((e) => ({
-        id: e.lightId,
-        name: labels.get(e.lightId) ?? `Effect ${e.lightId}`,
-        ...(e.colors ? { description: e.colors } : {}),
-      }))
-      .filter(
-        (row) =>
-          !q ||
-          row.name.toLowerCase().includes(q) ||
-          String(row.id).includes(q),
-      );
-    // Homey shows a bounded list; keep it snappy and the most-relevant first (name matches, then id).
-    return rows.slice(0, 50);
+  async lightEffectChoices(query: string): Promise<{ id: string; name: string }[]> {
+    return namedEffectChoices(await this.lightEffects(), query);
   }
 
   /** The gallery size the truncation note last went out for — see {@link lightEffectDomain}. */

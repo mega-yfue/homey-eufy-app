@@ -1,0 +1,48 @@
+{
+  "name": {
+    "en": "Robot vacuum map",
+    "nl": "Kaart van de robotstofzuiger",
+    "de": "Saugroboter-Karte",
+    "fr": "Carte de l'aspirateur robot",
+    "da": "Robotstøvsugerkort",
+    "es": "Mapa del robot aspirador",
+    "it": "Mappa del robot aspirapolvere",
+    "no": "Robotstøvsugerkart",
+    "sv": "Robotdammsugarkarta",
+    "pl": "Mapa robota sprzątającego",
+    "ru": "Карта робота-пылесоса",
+    "ko": "로봇청소기 지도"
+  },
+  "height": 320,
+  "transparent": false,
+  "settings": [
+    {
+      "id": "vacuum",
+      "type": "autocomplete",
+      "title": {
+        "en": "Robot vacuum",
+        "nl": "Robotstofzuiger",
+        "de": "Saugroboter",
+        "fr": "Aspirateur robot",
+        "da": "Robotstøvsuger",
+        "es": "Robot aspirador",
+        "it": "Robot aspirapolvere",
+        "no": "Robotstøvsuger",
+        "sv": "Robotdammsugare",
+        "pl": "Robot sprzątający",
+        "ru": "Робот-пылесос",
+        "ko": "로봇청소기"
+      }
+    }
+  ],
+  "api": {
+    "getState": {
+      "method": "GET",
+      "path": "/"
+    },
+    "getMap": {
+      "method": "GET",
+      "path": "/map"
+    }
+  }
+}

@@ -1,0 +1,199 @@
+<style>
+  /* One visual language across every eufy widget: Homey's own tokens where it supplies them, a
+     fallback that reads in both themes where it does not. Status colours are the same in both. */
+  :root {
+    --fg: var(--homey-text-color, currentColor);
+    --muted: var(--homey-text-color-light, rgba(127, 127, 127, 1));
+    --surface: rgba(127, 127, 127, 0.12);
+    --surface-hover: rgba(127, 127, 127, 0.2);
+    --accent: var(--homey-color-highlight, #2a7ab0);
+    --ok: #2f9e5f;
+    --warn: #e39b0b;
+    --bad: #e0453a;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: var(--homey-font-family, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif);
+    color: var(--fg);
+    -webkit-font-smoothing: antialiased;
+  }
+  [hidden] { display: none !important; }
+  .ico { width: 1em; height: 1em; fill: currentColor; flex: none; display: block; }
+  .badge {
+    display: inline-flex; align-items: center; justify-content: center; flex: none;
+    width: 40px; height: 40px; border-radius: 50%; font-size: 20px;
+    background: var(--surface); color: var(--muted); transition: background .25s, color .25s;
+  }
+  .tone-ok { --tone: var(--ok); }
+  .tone-warn { --tone: var(--warn); }
+  .tone-bad { --tone: var(--bad); }
+  .tone-accent { --tone: var(--accent); }
+  .badge[class*='tone-'] { background: color-mix(in srgb, var(--tone) 18%, transparent); color: var(--tone); }
+  .title { font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sub { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px;
+    font-size: 11px; font-weight: 600; background: var(--surface); color: var(--muted); white-space: nowrap;
+  }
+  .chip[class*='tone-'] { background: color-mix(in srgb, var(--tone) 16%, transparent); color: var(--tone); }
+  .battery { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); white-space: nowrap; }
+  .battery .bar { width: 22px; height: 10px; border-radius: 3px; border: 1.5px solid currentColor; padding: 1px; position: relative; }
+  .battery .bar::after { content: ''; position: absolute; right: -4px; top: 2px; width: 2px; height: 3px; border-radius: 0 1px 1px 0; background: currentColor; }
+  .battery .fill { display: block; height: 100%; border-radius: 1px; background: currentColor; }
+  .battery.low { color: var(--bad); }
+  .note { font-size: 12px; color: var(--muted); min-height: 0; }
+  .note:empty { display: none; }
+  button {
+    font: inherit; color: inherit; border: 0; cursor: pointer; -webkit-tap-highlight-color: transparent;
+    transition: background .2s, color .2s, transform .1s;
+  }
+  button:active:not(:disabled) { transform: scale(.97); }
+  button:disabled { opacity: .45; cursor: default; }
+  .wrap { display: flex; flex-direction: column; gap: 8px; padding: 10px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .grid.one { grid-template-columns: 1fr; }
+  .tile { position: relative; aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden; background: var(--surface); }
+  .tile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .35s; }
+  .tile img.shown { opacity: 1; }
+  .tile .empty { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 22px; }
+  .tile .label {
+    position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 8px 5px; display: flex; gap: 6px; align-items: baseline;
+    background: linear-gradient(transparent, rgba(0, 0, 0, .6)); color: #fff; font-size: 11px; text-shadow: 0 1px 2px rgba(0, 0, 0, .5);
+  }
+  .tile .label b { flex: 1; min-width: 0; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tile .label span { opacity: .85; white-space: nowrap; }
+  .tile.offline img { filter: grayscale(1); opacity: .5; }
+  .tile.fresh { box-shadow: 0 0 0 2px var(--warn); }
+  .foot { font-size: 11px; color: var(--muted); }
+  .foot:empty { display: none; }
+  .none { font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 8px; padding: 6px 2px; }
+</style>
+
+<div class="wrap" id="wrap">
+  <div class="grid" id="grid"></div>
+  <div class="foot" id="foot"></div>
+  <div class="note" id="note"></div>
+</div>
+
+<script type="text/javascript">
+  // Glyphs from bootstrap-icons (MIT), the set lib/capability-icon.ts vendors from.
+  var ICONS = {
+    'camera': '<path fill-rule="evenodd" d="M0 5a2 2 0 0 1 2-2h7.5a2 2 0 0 1 1.983 1.738l3.11-1.382A1 1 0 0 1 16 4.269v7.462a1 1 0 0 1-1.406.913l-3.111-1.382A2 2 0 0 1 9.5 13H2a2 2 0 0 1-2-2zm11.5 5.175 3.5 1.556V4.269l-3.5 1.556zM2 4a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h7.5a1 1 0 0 0 1-1V5a1 1 0 0 0-1-1z"/>',
+    'grid': '<path d="M4.502 9a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3"/><path d="M14.002 13a2 2 0 0 1-2 2h-10a2 2 0 0 1-2-2V5A2 2 0 0 1 2 3a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v8a2 2 0 0 1-1.998 2M14 2H4a1 1 0 0 0-1 1h9.002a2 2 0 0 1 2 2v7A1 1 0 0 0 15 11V3a1 1 0 0 0-1-1M2.002 4a1 1 0 0 0-1 1v8l2.646-2.354a.5.5 0 0 1 .63-.062l2.66 1.773 3.71-3.71a.5.5 0 0 1 .577-.094l1.777 1.947V5a1 1 0 0 0-1-1z"/>',
+    'offline': '<path d="M10.706 3.294A12.6 12.6 0 0 0 8 3C5.259 3 2.723 3.882.663 5.379a.485.485 0 0 0-.048.736.52.52 0 0 0 .668.05A11.45 11.45 0 0 1 8 4q.946 0 1.852.148zM8 6c-1.905 0-3.68.56-5.166 1.526a.48.48 0 0 0-.063.745.525.525 0 0 0 .652.065 8.45 8.45 0 0 1 3.51-1.27zm2.596 1.404.785-.785q.947.362 1.785.907a.482.482 0 0 1 .063.745.525.525 0 0 1-.652.065 8.5 8.5 0 0 0-1.98-.932zM8 10l.933-.933a6.5 6.5 0 0 1 2.013.637c.285.145.326.524.1.75l-.015.015a.53.53 0 0 1-.611.09A5.5 5.5 0 0 0 8 10m4.905-4.905.747-.747q.886.451 1.685 1.03a.485.485 0 0 1 .047.737.52.52 0 0 1-.668.05 11.5 11.5 0 0 0-1.811-1.07M9.02 11.78c.238.14.236.464.04.66l-.707.706a.5.5 0 0 1-.707 0l-.707-.707c-.195-.195-.197-.518.04-.66A2 2 0 0 1 8 11.5c.374 0 .723.102 1.021.28zm4.355-9.905a.53.53 0 0 1 .75.75l-10.75 10.75a.53.53 0 0 1-.75-.75z"/>'
+  };
+  function icon(path) {
+    return '<svg class="ico" viewBox="0 0 16 16" aria-hidden="true">' + (path || '') + '</svg>';
+  }
+  function errorText(err) { return String((err && err.message) || err); }
+  /** "just now", "4 min ago", "2 h ago", then the clock time for anything older than a day. */
+  function ago(ms, at) {
+    var s = Math.max(0, Math.round(ms / 1000));
+    if (s < 45) return 'just now';
+    var m = Math.round(s / 60);
+    if (m < 60) return m + ' min ago';
+    var h = Math.round(m / 60);
+    if (h < 24) return h + ' h ago';
+    return new Date(at).toLocaleString([], { weekday: 'short', hour: '2-digit', minute: '2-digit' });
+  }
+  /** Grow and shrink the widget with its content, so a long list is never cut off. */
+  function fitter(Homey, wrap) {
+    var last = 0;
+    return function fit() {
+      var height = Math.ceil(wrap.getBoundingClientRect().height);
+      if (height === last || !Homey.setHeight) return;
+      last = height;
+      Homey.setHeight(height);
+    };
+  }
+
+  /** How long after a detection the tile counts as fresh, and its picture is read again. */
+  var FRESH_MS = 60000;
+  var EVENT_SETTLE_MS = 15000;
+
+  function onHomeyReady(Homey) {
+    var settings = Homey.getSettings();
+    var asked = [1, 2, 3, 4]
+      .map(function (n) { return settings['camera' + n] && settings['camera' + n].id; })
+      .filter(Boolean);
+    var grid = document.getElementById('grid');
+    var foot = document.getElementById('foot');
+    var note = document.getElementById('note');
+    var fit = fitter(Homey, document.getElementById('wrap'));
+    var tiles = {};
+    var order = '';
+    window.addEventListener('resize', fit);
+
+    function tileFor(sn) {
+      if (tiles[sn]) return tiles[sn];
+      var el = document.createElement('div');
+      el.className = 'tile';
+      el.innerHTML = '<div class="empty">' + icon(ICONS.camera) + '</div><img alt=""><div class="label"><b></b><span></span></div>';
+      tiles[sn] = { el: el, img: el.querySelector('img'), name: el.querySelector('b'), when: el.querySelector('span'), version: null };
+      return tiles[sn];
+    }
+
+    function loadImage(sn) {
+      return Homey.api('GET', '/image?sn=' + encodeURIComponent(sn)).then(function (picture) {
+        var tile = tiles[sn];
+        if (!tile || !picture) return;
+        tile.img.onload = function () { tile.img.classList.add('shown'); };
+        tile.img.src = picture.jpeg;
+      });
+    }
+
+    function paint(result) {
+      var cameras = (result && result.cameras) || [];
+      var skew = Date.now() - ((result && result.now) || Date.now());
+      var now = Date.now() - skew;
+      if (!cameras.length) {
+        grid.innerHTML = '<div class="none">' + icon(ICONS.grid) + '<span>No cameras to show yet.</span></div>';
+        foot.textContent = '';
+        tiles = {};
+        order = '';
+        return fit();
+      }
+      var key = cameras.map(function (c) { return c.sn; }).join(',');
+      if (key !== order) {
+        order = key;
+        var kept = {};
+        grid.innerHTML = '';
+        cameras.forEach(function (c) {
+          var tile = tileFor(c.sn);
+          kept[c.sn] = tile;
+          grid.appendChild(tile.el);
+        });
+        tiles = kept;
+      }
+      grid.className = 'grid' + (cameras.length === 1 ? ' one' : '');
+      cameras.forEach(function (c) {
+        var tile = tiles[c.sn];
+        tile.name.textContent = c.name;
+        tile.when.textContent = !c.online ? 'Offline' : c.lastDetection ? ago(now - c.lastDetection, c.lastDetection) : '';
+        tile.el.className = 'tile' + (c.online ? '' : ' offline') +
+          (c.lastDetection && now - c.lastDetection < FRESH_MS ? ' fresh' : '');
+        if (c.version !== tile.version) {
+          var event = c.version && c.version.indexOf('event:') === 0;
+          tile.version = c.version;
+          loadImage(c.sn).catch(function () {});
+          if (event) setTimeout(function () { loadImage(c.sn).catch(function () {}); }, EVENT_SETTLE_MS);
+        }
+      });
+      foot.textContent = asked.length ? '' : 'Showing the most recently active cameras.';
+      fit();
+    }
+
+    function refresh() {
+      Homey.api('GET', '/?sns=' + encodeURIComponent(asked.join(',')))
+        .then(function (result) { note.textContent = ''; paint(result); })
+        .catch(function (err) { note.textContent = errorText(err); fit(); });
+    }
+
+    refresh();
+    // The poll reads version tokens the app holds; a picture travels only when its token moves.
+    setInterval(refresh, 10000);
+    Homey.ready();
+  }
+</script>

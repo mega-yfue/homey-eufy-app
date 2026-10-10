@@ -1,0 +1,174 @@
+<style>
+  /* One visual language across every eufy widget: Homey's own tokens where it supplies them, a
+     fallback that reads in both themes where it does not. Status colours are the same in both. */
+  :root {
+    --fg: var(--homey-text-color, currentColor);
+    --muted: var(--homey-text-color-light, rgba(127, 127, 127, 1));
+    --surface: rgba(127, 127, 127, 0.12);
+    --surface-hover: rgba(127, 127, 127, 0.2);
+    --accent: var(--homey-color-highlight, #2a7ab0);
+    --ok: #2f9e5f;
+    --warn: #e39b0b;
+    --bad: #e0453a;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: var(--homey-font-family, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif);
+    color: var(--fg);
+    -webkit-font-smoothing: antialiased;
+  }
+  [hidden] { display: none !important; }
+  .ico { width: 1em; height: 1em; fill: currentColor; flex: none; display: block; }
+  .badge {
+    display: inline-flex; align-items: center; justify-content: center; flex: none;
+    width: 40px; height: 40px; border-radius: 50%; font-size: 20px;
+    background: var(--surface); color: var(--muted); transition: background .25s, color .25s;
+  }
+  .tone-ok { --tone: var(--ok); }
+  .tone-warn { --tone: var(--warn); }
+  .tone-bad { --tone: var(--bad); }
+  .tone-accent { --tone: var(--accent); }
+  .badge[class*='tone-'] { background: color-mix(in srgb, var(--tone) 18%, transparent); color: var(--tone); }
+  .title { font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sub { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px;
+    font-size: 11px; font-weight: 600; background: var(--surface); color: var(--muted); white-space: nowrap;
+  }
+  .chip[class*='tone-'] { background: color-mix(in srgb, var(--tone) 16%, transparent); color: var(--tone); }
+  .battery { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); white-space: nowrap; }
+  .battery .bar { width: 22px; height: 10px; border-radius: 3px; border: 1.5px solid currentColor; padding: 1px; position: relative; }
+  .battery .bar::after { content: ''; position: absolute; right: -4px; top: 2px; width: 2px; height: 3px; border-radius: 0 1px 1px 0; background: currentColor; }
+  .battery .fill { display: block; height: 100%; border-radius: 1px; background: currentColor; }
+  .battery.low { color: var(--bad); }
+  .note { font-size: 12px; color: var(--muted); min-height: 0; }
+  .note:empty { display: none; }
+  button {
+    font: inherit; color: inherit; border: 0; cursor: pointer; -webkit-tap-highlight-color: transparent;
+    transition: background .2s, color .2s, transform .1s;
+  }
+  button:active:not(:disabled) { transform: scale(.97); }
+  button:disabled { opacity: .45; cursor: default; }
+  .wrap { display: flex; flex-direction: column; gap: 10px; padding: 12px; }
+  .summary { display: flex; align-items: center; gap: 10px; }
+  .summary .who { flex: 1; min-width: 0; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
+  .tile { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: var(--radius); background: var(--surface); min-width: 0; }
+  .tile .ico { font-size: 20px; color: var(--ok); }
+  .tile.open { background: color-mix(in srgb, var(--warn) 16%, transparent); }
+  .tile.open .ico { color: var(--warn); }
+  .tile.offline { opacity: .55; }
+  .tile.offline .ico { color: var(--muted); }
+  .tile .who { min-width: 0; flex: 1; }
+  .tile .name { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tile .state { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tile.open .state { color: var(--warn); font-weight: 600; }
+</style>
+
+<div class="wrap" id="wrap">
+  <div class="summary">
+    <span class="badge" id="badge"></span>
+    <div class="who">
+      <div class="title" id="headline">Entry sensors</div>
+      <div class="sub" id="subline"></div>
+    </div>
+  </div>
+  <div class="grid" id="grid"></div>
+  <div class="note" id="note"></div>
+</div>
+
+<script type="text/javascript">
+  // Glyphs from bootstrap-icons (MIT), the set lib/capability-icon.ts vendors from.
+  var ICONS = {
+    'open': '<path d="M8.5 10c-.276 0-.5-.448-.5-1s.224-1 .5-1 .5.448.5 1-.224 1-.5 1"/><path d="M10.828.122A.5.5 0 0 1 11 .5V1h.5A1.5 1.5 0 0 1 13 2.5V15h1.5a.5.5 0 0 1 0 1h-13a.5.5 0 0 1 0-1H3V1.5a.5.5 0 0 1 .43-.495l7-1a.5.5 0 0 1 .398.117M11.5 2H11v13h1V2.5a.5.5 0 0 0-.5-.5M4 1.934V15h6V1.077z"/>',
+    'closed': '<path d="M3 2a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v13h1.5a.5.5 0 0 1 0 1h-13a.5.5 0 0 1 0-1H3zm1 13h8V2H4z"/><path d="M9 9a1 1 0 1 0 2 0 1 1 0 0 0-2 0"/>',
+    'ok': '<path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0m-3.97-3.03a.75.75 0 0 0-1.08.022L7.477 9.417 5.384 7.323a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-.01-1.05z"/>',
+    'alert': '<path d="M8.982 1.566a1.13 1.13 0 0 0-1.96 0L.165 13.233c-.457.778.091 1.767.98 1.767h13.713c.889 0 1.438-.99.98-1.767zM8 5c.535 0 .954.462.9.995l-.35 3.507a.552.552 0 0 1-1.1 0L7.1 5.995A.905.905 0 0 1 8 5m.002 6a1 1 0 1 1 0 2 1 1 0 0 1 0-2"/>',
+    'offline': '<path d="M10.706 3.294A12.6 12.6 0 0 0 8 3C5.259 3 2.723 3.882.663 5.379a.485.485 0 0 0-.048.736.52.52 0 0 0 .668.05A11.45 11.45 0 0 1 8 4q.946 0 1.852.148zM8 6c-1.905 0-3.68.56-5.166 1.526a.48.48 0 0 0-.063.745.525.525 0 0 0 .652.065 8.45 8.45 0 0 1 3.51-1.27zm2.596 1.404.785-.785q.947.362 1.785.907a.482.482 0 0 1 .063.745.525.525 0 0 1-.652.065 8.5 8.5 0 0 0-1.98-.932zM8 10l.933-.933a6.5 6.5 0 0 1 2.013.637c.285.145.326.524.1.75l-.015.015a.53.53 0 0 1-.611.09A5.5 5.5 0 0 0 8 10m4.905-4.905.747-.747q.886.451 1.685 1.03a.485.485 0 0 1 .047.737.52.52 0 0 1-.668.05 11.5 11.5 0 0 0-1.811-1.07M9.02 11.78c.238.14.236.464.04.66l-.707.706a.5.5 0 0 1-.707 0l-.707-.707c-.195-.195-.197-.518.04-.66A2 2 0 0 1 8 11.5c.374 0 .723.102 1.021.28zm4.355-9.905a.53.53 0 0 1 .75.75l-10.75 10.75a.53.53 0 0 1-.75-.75z"/>'
+  };
+  function icon(path) {
+    return '<svg class="ico" viewBox="0 0 16 16" aria-hidden="true">' + (path || '') + '</svg>';
+  }
+  function errorText(err) { return String((err && err.message) || err); }
+  /** "just now", "4 min ago", "2 h ago", then the clock time for anything older than a day. */
+  function ago(ms, at) {
+    var s = Math.max(0, Math.round(ms / 1000));
+    if (s < 45) return 'just now';
+    var m = Math.round(s / 60);
+    if (m < 60) return m + ' min ago';
+    var h = Math.round(m / 60);
+    if (h < 24) return h + ' h ago';
+    return new Date(at).toLocaleString([], { weekday: 'short', hour: '2-digit', minute: '2-digit' });
+  }
+  /** Grow and shrink the widget with its content, so a long list is never cut off. */
+  function fitter(Homey, wrap) {
+    var last = 0;
+    return function fit() {
+      var height = Math.ceil(wrap.getBoundingClientRect().height);
+      if (height === last || !Homey.setHeight) return;
+      last = height;
+      Homey.setHeight(height);
+    };
+  }
+
+  function escape(text) {
+    return String(text).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function onHomeyReady(Homey) {
+    var grid = document.getElementById('grid');
+    var badge = document.getElementById('badge');
+    var headline = document.getElementById('headline');
+    var subline = document.getElementById('subline');
+    var note = document.getElementById('note');
+    var fit = fitter(Homey, document.getElementById('wrap'));
+
+    function tileMarkup(s, now) {
+      var state = !s.online ? 'Offline' : s.open === true ? 'Open' : s.open === false ? 'Closed' : 'Unknown';
+      if (s.lastOpened && s.online) state += ' · opened ' + ago(now - s.lastOpened, s.lastOpened);
+      return '<div class="tile' + (s.open === true ? ' open' : '') + (s.online ? '' : ' offline') + '">' +
+        icon(!s.online ? ICONS.offline : s.open === true ? ICONS.open : ICONS.closed) +
+        '<div class="who"><div class="name">' + escape(s.name) + '</div><div class="state">' + escape(state) + '</div></div>' +
+        '</div>';
+    }
+
+    function paint(result) {
+      var sensors = (result && result.sensors) || [];
+      var now = (result && result.now) || Date.now();
+      var open = sensors.filter(function (s) { return s.open === true; }).length;
+      var offline = sensors.filter(function (s) { return !s.online; }).length;
+      if (!sensors.length) {
+        headline.textContent = 'No entry sensors';
+        subline.textContent = 'Pair a eufy door or window sensor to see it here.';
+        badge.className = 'badge';
+        badge.innerHTML = icon(ICONS.closed);
+      } else if (!open) {
+        headline.textContent = 'Everything is closed';
+        subline.textContent = sensors.length + (sensors.length === 1 ? ' sensor' : ' sensors') + (offline ? ', ' + offline + ' offline' : '');
+        badge.className = 'badge ' + (offline ? 'tone-warn' : 'tone-ok');
+        badge.innerHTML = icon(offline ? ICONS.alert : ICONS.ok);
+      } else {
+        headline.textContent = open + (open === 1 ? ' is open' : ' are open');
+        subline.textContent = sensors.length + (sensors.length === 1 ? ' sensor' : ' sensors') + (offline ? ', ' + offline + ' offline' : '');
+        badge.className = 'badge tone-warn';
+        badge.innerHTML = icon(ICONS.open);
+      }
+      grid.innerHTML = sensors.map(function (s) { return tileMarkup(s, now); }).join('');
+      fit();
+    }
+
+    function refresh() {
+      Homey.api('GET', '/')
+        .then(function (result) { note.textContent = ''; paint(result); })
+        .catch(function (err) { note.textContent = errorText(err); fit(); });
+    }
+
+    refresh();
+    setInterval(refresh, 10000);
+    Homey.ready();
+  }
+</script>

@@ -1,0 +1,25 @@
+{
+  "name": {
+    "en": "Entry sensors",
+    "nl": "Deur- en raamsensoren",
+    "de": "Tür- und Fenstersensoren",
+    "fr": "Capteurs d'ouverture",
+    "da": "Dør- og vinduessensorer",
+    "es": "Sensores de apertura",
+    "it": "Sensori di apertura",
+    "no": "Dør- og vindussensorer",
+    "sv": "Dörr- och fönstersensorer",
+    "pl": "Czujniki otwarcia",
+    "ru": "Датчики открытия",
+    "ko": "문/창문 센서"
+  },
+  "height": 200,
+  "transparent": false,
+  "settings": [],
+  "api": {
+    "getSensors": {
+      "method": "GET",
+      "path": "/"
+    }
+  }
+}

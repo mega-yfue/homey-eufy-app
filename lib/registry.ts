@@ -28,6 +28,8 @@ export interface EufyEventTarget {
    * and uses it when the event lands, rather than correlating two streams by timing.
    */
   onEufyPush?(push: unknown): unknown;
+  /** The device's map changed — the SDK's `map` event, carrying the whole snapshot it now holds. */
+  onEufyMap?(info: unknown): unknown;
 }
 
 /** The client surface this subscribes to — `EufyMega`, or a fake in a test. */
@@ -79,12 +81,14 @@ export class Registry {
     const onCapabilities = (i: unknown) => this.dispatch('onEufyCapabilities', sn(i, 'deviceSn'), i);
     const onState = (s: unknown) => this.dispatch('onEufyState', sn(s, 'sn'), s);
     const onAvailability = (o: unknown) => this.dispatch('onEufyAvailability', sn(o, 'deviceSn', 'sn'), o);
+    const onMap = (m: unknown) => this.dispatch('onEufyMap', sn(m, 'deviceSn'), m);
 
     eufy.on('event', onEvent);
     eufy.on('push', onPush);
     eufy.on('deviceCapabilities', onCapabilities);
     eufy.on('deviceState', onState);
     eufy.on('availability', onAvailability);
+    eufy.on('map', onMap);
 
     this.unsubscribe = () => {
       eufy.off('event', onEvent);
@@ -92,6 +96,7 @@ export class Registry {
       eufy.off('deviceCapabilities', onCapabilities);
       eufy.off('deviceState', onState);
       eufy.off('availability', onAvailability);
+      eufy.off('map', onMap);
     };
   }
 

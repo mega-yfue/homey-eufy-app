@@ -1468,6 +1468,47 @@ export function effectLabels(
   return labels;
 }
 
+/** How many light effects an effect picker offers at once. Homey's list is bounded, and a long one is slow to read. */
+const MAX_EFFECT_CHOICES = 50;
+
+/**
+ * The light-effect rows an effect picker offers — the *Play a light effect* Flow card's and the light
+ * widget's favourites — by the gallery's own names and nothing else.
+ *
+ * Only BUILDABLE entries: `setEffect` refuses a catalog entry whose definition it cannot turn into
+ * wire fields, so offering one would let the user pick something that then fails.
+ *
+ * The gallery repeats a name across ids (the vendor lists one scene under several tabs) and carries
+ * entries with no name at all. A picker that showed every id would have to tell the repeats apart by a
+ * number or a colour code, and neither means anything to the person choosing. So a name is offered
+ * once, as its first buildable entry in gallery order; an unnamed entry is not offered; no row carries
+ * a description; and matching is on the name alone. The row's `id` is the `lightId` `setEffect` takes,
+ * as a string — the Flow card's run passes it through `Number()`, so a Flow saved against any id of a
+ * repeated name, or before this rule, still plays what it played.
+ *
+ * The device's own effect picker is not built from this: it has to carry every id the light can report
+ * as running, which is why it keeps {@link effectLabels}.
+ */
+export function namedEffectChoices(
+  effects: readonly { lightId: number; name?: string; buildable?: boolean }[],
+  query: string,
+): { id: string; name: string }[] {
+  const wanted = query.trim().toLowerCase();
+  const seen = new Set<string>();
+  const out: { id: string; name: string }[] = [];
+  for (const effect of effects) {
+    const name = effect.name?.trim();
+    if (!effect.buildable || !name) continue;
+    const key = name.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    if (wanted && !key.includes(wanted)) continue;
+    out.push({ id: String(effect.lightId), name });
+    if (out.length === MAX_EFFECT_CHOICES) break;
+  }
+  return out;
+}
+
 /**
  * An option domain as one comparable string — what an installed domain is compared against.
  *

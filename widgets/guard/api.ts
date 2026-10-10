@@ -5,40 +5,36 @@
  * the widget, the device tile and any Flow all move the same value.
  */
 
-import type { EufyApp } from '../../app.js';
-
-interface Station {
-  getName?(): string;
-  getCapabilityValue?(id: string): unknown;
-  triggerCapabilityListener?(id: string, value: unknown): Promise<unknown>;
-}
+import { capabilityValue, isOnline, widgetDevice, type WidgetHomey } from '../../lib/widget.js';
 
 interface Handler {
-  homey: { app: unknown };
+  homey: WidgetHomey;
   query?: Record<string, string | undefined>;
   body?: { sn?: string; mode?: string };
 }
 
 const MODES = ['armed', 'partially_armed', 'disarmed'];
 
-function station(homey: Handler['homey'], sn: string | undefined): Station | undefined {
-  if (!sn) return undefined;
-  return (homey.app as EufyApp).registry.get(sn) as Station | undefined;
-}
-
 export default {
-  async getMode({ homey, query }: Handler): Promise<{ name: string; mode: string | null } | null> {
-    const device = station(homey, query?.sn);
+  async getMode({ homey, query }: Handler): Promise<{
+    name: string;
+    mode: string | null;
+    online: boolean;
+    alarm: boolean;
+  } | null> {
+    const device = widgetDevice(homey, query?.sn);
     if (!device) return null;
-    const mode = device.getCapabilityValue?.('homealarm_state');
+    const mode = capabilityValue(device, 'homealarm_state');
     return {
       name: device.getName?.() ?? String(query?.sn),
       mode: typeof mode === 'string' ? mode : null,
+      online: isOnline(device),
+      alarm: capabilityValue(device, 'alarm_generic') === true,
     };
   },
 
   async setMode({ homey, body }: Handler): Promise<{ ok: true }> {
-    const device = station(homey, body?.sn);
+    const device = widgetDevice(homey, body?.sn);
     if (!device) throw new Error('That HomeBase is not paired any more.');
     if (!body?.mode || !MODES.includes(body.mode)) throw new Error(`Unknown guard mode: ${String(body?.mode)}`);
 

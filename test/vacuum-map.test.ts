@@ -1,0 +1,177 @@
+import { test } from 'vitest';
+import assert from 'node:assert/strict';
+import type { VacuumMapSnapshot, VacuumRoom } from '@mega-yfue/eufy-sdk';
+import { MAP_CELL, MAX_MAP_SIDE, ROOM_BASE, drawMap, drawRobot, holdMap, mapVersion, roomLabels } from '../lib/vacuum-map.js';
+
+/** Two-bit cell values, as `MAP_CELL_VALUES` indexes them. */
+const UNKNOWN = 0;
+const OBSTACLE = 1;
+const FREE = 2;
+const CARPET = 3;
+
+/** Pack a row-major grid of two-bit values the way the SDK's plane is packed: four per byte, low bits first. */
+function pack(values: number[]): Buffer {
+  const out = Buffer.alloc(Math.ceil(values.length / 4));
+  values.forEach((v, i) => (out[i >> 2]! |= v << ((i & 3) * 2)));
+  return out;
+}
+
+function room(id: number, over: Partial<VacuumRoom> = {}): VacuumRoom {
+  return {
+    id,
+    name: undefined,
+    scene: 'unknown',
+    sceneIndex: 1,
+    floor: 'unknown',
+    order: id,
+    settings: { cleanType: undefined, suction: undefined, mopLevel: undefined, cleanExtent: undefined, cleanTimes: undefined },
+    ...over,
+  } as VacuumRoom;
+}
+
+/**
+ * A 12×8 map, 5 cm cells, origin (-30, -20): a ring of unknown, then a wall, then floor split into
+ * room 1 (left) and room 2 (right), with one carpet cell in room 2.
+ */
+function snapshot(over: Partial<VacuumMapSnapshot> = {}): VacuumMapSnapshot {
+  const W = 12;
+  const H = 8;
+  const values: number[] = [];
+  const rooms: number[] = [];
+  for (let r = 0; r < H; r++) {
+    for (let c = 0; c < W; c++) {
+      const edge = r === 0 || c === 0 || r === H - 1 || c === W - 1;
+      const wall = !edge && (r === 1 || c === 1 || r === H - 2 || c === W - 2);
+      values.push(edge ? UNKNOWN : wall ? OBSTACLE : r === 3 && c === 8 ? CARPET : FREE);
+      rooms.push(edge || wall ? 0 : (c < 6 ? 1 : 2) << 2);
+    }
+  }
+  return {
+    mapId: 3,
+    plane: {
+      frame: 'full',
+      mapId: 3,
+      name: 'Ground floor',
+      releases: 7,
+      index: 0,
+      geometry: {
+        width: W,
+        height: H,
+        resolution: 5,
+        origin: { x: -30, y: -20 },
+        angle: 90,
+        quality: 'effective',
+        docks: [{ kind: 'station', pose: { x: -15, y: -10, theta: 0 } }],
+      },
+      cells: pack(values),
+    },
+    outline: { mapId: 3, releases: 7, width: W, height: H, resolution: 5, origin: { x: -30, y: -20 }, cells: Buffer.from(rooms) },
+    rooms: { mapId: 3, releases: 7, customEnabled: false, smartMode: false, rooms: [room(1, { name: 'Lounge' }), room(2, { scene: 'kitchen' })] },
+    zones: {
+      mapId: 3,
+      releases: 2,
+      virtualWalls: [{ from: { x: -20, y: -10 }, to: { x: -20, y: 5 } }],
+      noGoZones: [{ corners: [{ x: 0, y: 0 }, { x: 5, y: 0 }, { x: 5, y: 5 }, { x: 0, y: 5 }] }],
+      noMopZones: [],
+    },
+    description: undefined,
+    pose: { x: 10, y: 0, theta: 157 },
+    ...over,
+  } as VacuumMapSnapshot;
+}
+
+test('the map is cropped to what was explored, with walls, floor, carpet and rooms per cell', () => {
+  const map = drawMap(snapshot())!;
+  // The ring of unknown is inside the margin, so the whole 12×8 grid is kept.
+  assert.deepEqual([map.width, map.height, map.origin], [12, 8, [0, 0]]);
+  const cells = Buffer.from(map.cells, 'base64');
+  const at = (c: number, r: number) => cells[r * map.width + c];
+  assert.equal(at(0, 0), MAP_CELL.UNKNOWN);
+  assert.equal(at(1, 1), MAP_CELL.WALL);
+  assert.equal(at(3, 3), ROOM_BASE + 0, 'room 1 is the first room by order');
+  assert.equal(at(9, 4), ROOM_BASE + 1);
+  assert.equal(map.name, 'Ground floor');
+  assert.equal(map.angle, 90);
+});
+
+test('rooms are labelled at the middle of their cells, and overlays land on the grid', () => {
+  const map = drawMap(snapshot())!;
+  assert.deepEqual(map.rooms.map((r) => r.name), ['Lounge', 'Kitchen']);
+  const lounge = map.rooms[0]!;
+  assert.ok(lounge.x > 2 && lounge.x < 5.5 && lounge.y > 2 && lounge.y < 5, `lounge at ${lounge.x},${lounge.y}`);
+  // World (x, y) → ((x + 30) / 5, (y + 20) / 5).
+  assert.deepEqual(map.docks, [[3, 2]]);
+  assert.deepEqual(map.virtualWalls, [[[2, 2], [2, 5]]]);
+  assert.deepEqual(map.noGoZones[0], [[6, 4], [7, 4], [7, 5], [6, 5]]);
+});
+
+test('the robot is placed on the uncropped grid with its heading and the room it is in', () => {
+  assert.deepEqual(drawRobot(snapshot()), { x: 8, y: 4, heading: 1.57, room: 'Kitchen' });
+  assert.equal(drawRobot(snapshot({ pose: undefined })), undefined);
+  assert.equal(drawRobot(snapshot({ rooms: undefined }))?.room, null);
+});
+
+test('a large plane is reduced to at most the drawn side, keeping a wall that falls in a block', () => {
+  const W = 1000;
+  const H = 500;
+  const values = new Array(W * H).fill(FREE);
+  values[250 * W + 500] = OBSTACLE;
+  const base = snapshot();
+  const big = snapshot({
+    plane: { ...base.plane!, geometry: { ...base.plane!.geometry, width: W, height: H }, cells: pack(values) },
+    outline: undefined,
+  });
+  const map = drawMap(big)!;
+  assert.ok(map.width <= MAX_MAP_SIDE && map.height <= MAX_MAP_SIDE, `${map.width}×${map.height}`);
+  const cells = Buffer.from(map.cells, 'base64');
+  assert.equal(cells.filter((v) => v === MAP_CELL.WALL).length, 1);
+});
+
+test('nothing is drawn without a plane, a resolution or anything explored', () => {
+  assert.equal(drawMap(snapshot({ plane: undefined })), undefined);
+  const base = snapshot();
+  assert.equal(drawMap(snapshot({ plane: { ...base.plane!, geometry: { ...base.plane!.geometry, resolution: undefined } } })), undefined);
+  assert.equal(drawMap(snapshot({ plane: { ...base.plane!, cells: Buffer.alloc(base.plane!.cells.length) } })), undefined);
+});
+
+test('an unnamed room carries its count only when another of its kind is unnamed too', () => {
+  const labels = roomLabels([
+    room(1, { scene: 'bedroom', sceneIndex: 1 }),
+    room(2, { scene: 'bedroom', sceneIndex: 2 }),
+    room(3, { scene: 'kitchen' }),
+    room(4, { name: ' Study nook ', scene: 'study' }),
+  ]);
+  assert.deepEqual([...labels.values()], ['Bedroom 1', 'Bedroom 2', 'Kitchen', 'Study nook']);
+});
+
+test('the version moves with the map, not with the robot', () => {
+  const a = mapVersion(snapshot());
+  assert.equal(mapVersion(snapshot({ pose: { x: 0, y: 0, theta: 0 } })), a);
+  const base = snapshot();
+  assert.notEqual(mapVersion(snapshot({ zones: { ...base.zones!, releases: 3 } })), a);
+  assert.equal(mapVersion(snapshot({ plane: undefined })), null);
+});
+
+test('an incremental plane is not drawn: the last whole one stays until the next', () => {
+  const first = snapshot();
+  const { snapshot: held, changed } = holdMap(undefined, first);
+  assert.equal(changed, true);
+  assert.equal(held.plane, first.plane);
+
+  const partial = snapshot({ plane: { ...first.plane!, frame: 'incremental' }, outline: first.outline, rooms: first.rooms, zones: first.zones });
+  const after = holdMap(held, partial);
+  assert.equal(after.snapshot.plane, first.plane);
+  assert.equal(after.changed, false);
+});
+
+test('a pose alone does not change the drawn map, and another map drops the old plane', () => {
+  const first = snapshot();
+  const { snapshot: held } = holdMap(undefined, first);
+  const moved = holdMap(held, { ...held, pose: { x: 0, y: 0, theta: 0 } });
+  assert.equal(moved.changed, false);
+  assert.deepEqual(moved.snapshot.pose, { x: 0, y: 0, theta: 0 });
+
+  const switched = holdMap(held, { ...held, mapId: 9, plane: undefined, outline: undefined, rooms: undefined, zones: undefined });
+  assert.equal(switched.snapshot.plane, undefined);
+  assert.equal(switched.changed, true);
+});

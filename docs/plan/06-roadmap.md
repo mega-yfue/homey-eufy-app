@@ -106,7 +106,10 @@ needs writes the SDK declares read-only. See the investigation for both.
 ## Phase 5 — Finish
 
 **Built:** the widgets, per-device settings, and all twelve locales the old
-security app shipped. **Two ship today — guard mode and the robot vacuum.** A camera widget was built
+security app shipped. **Fifteen ship today** — guard mode; the robot vacuum, its cleaning scenes, its map
+and the robot mower; the smart lock; light effects; a device overview, a battery report and entry sensors; a
+recent-activity timeline and linked detections; a doorbell's voice responses; a camera snapshot and a
+camera grid. An earlier camera widget was built
 here too and is gone: camera images are Homey's own image widget, and keeping a second one meant a
 snapshot path maintained for the dashboard alone. What it taught is below; the widget itself is not
 in `widgets/`, and `app.ts` no longer registers a picker for it. Store assets and `README.txt` were already in place, and validation runs at
@@ -133,6 +136,43 @@ writes `vacuumcleaner_state` rather than the SDK's clean verbs so the dashboard,
 all move one value. It shows the robot's own activity beside that: Homey has no `returning`, so the
 standard capability sits on `cleaning` while a robot drives home, and a dashboard is the one place
 where that reads as a robot still working.
+
+The three later widgets keep the same bargain. The **overview** lists every paired device from the
+capability values the app holds — reachability, charge, the alarms and latched detections that are
+true — with what needs attention sorted first. The **lock** writes `locked` through its listener and
+takes two taps to unlock, because a stray touch must never open a door. The **activity** timeline
+reads `lib/activity.ts`, a bounded in-memory record filled from the events each device already
+receives: repeats on one device within a minute are merged into one counted row, and the record
+starts empty on every app start, which the widget says rather than persisting a write per detection.
+The shared reads the widgets make live in `lib/widget.ts`.
+
+The **snapshot** widget is a camera widget again, and it is not the one described above: it has no
+snapshot path of its own. It shows `EufyCameraDevice.widgetStill()` — the last still a *Take a
+snapshot* press produced, else the retained event thumbnail — and its button runs the same
+`runClientAction('snapshot')` as the tile and the Flow card. Its poll reads only a version token; the
+picture travels, as base64 in the API answer, when that token moves. The **voice responses** and
+**cleaning scenes** widgets drive the two Flow cards with live pickers (`playQuickResponse`,
+`startScene`) through `runRawArg`, and read their lists through the same cached device methods those
+pickers use. A doorbell wakes to list its responses, so that list is read when the widget loads and on
+a retry, never on a poll.
+
+**Linked detections** groups the activity record into incidents — reports across devices with no gap
+longer than one to five minutes between them (`incidents()` in lib/activity.ts) — and by default shows
+only the ones more than one device took part in. **Light effects** offers six favourites picked in the
+widget's settings from the account gallery the *Play a light effect* card uses, beside `onoff` and
+`dim`. The **battery report** and **entry sensors** are reads of values the app holds; a sensor's
+"last opened" comes from the activity record and so covers this process only. The **camera grid**
+shows four cameras' `widgetStill()` pictures on the snapshot widget's version-token bargain, and with
+none chosen shows the four whose last detection is newest. The **mower** widget is the vacuum
+widget's handler: a mower is `vacuum_clean` on another family, mapped to the same capabilities.
+
+The **robot vacuum map** draws the map the SDK assembles from the robot's map stream (its `map`
+event, routed by the registry to `EufyDeviceBase.onEufyMap`). lib/vacuum-map.ts samples the plane down
+to at most 240 cells a side, crops it to the explored area, colours it by room, and places the docks,
+no-go and no-mop zones, virtual walls and the robot on the same grid; the page flips and turns it the
+way the vendor's app does. Only whole planes are drawn — the SDK does not know how an incremental one
+applies. The robot publishes its map while it works, so the widget has nothing to show until a robot
+has run since the app started, and says so.
 
 **Not built:** a logging setting, and for most of this app's life the reason given for that was false.
 It said the SDK's logger was already wired to the app's log. It was not — no `logger` was ever passed,
