@@ -23,8 +23,11 @@ const DAY = 24 * HOUR;
  */
 const SILENCE_BUDGET_MS: Readonly<Record<string, number>> = {
   station: 6 * HOUR, // mains-powered and always connected
-  camera: 2 * DAY, // battery cameras sleep hard between events
-  doorbell: 2 * DAY,
+  // A battery camera or doorbell behind a HomeBase reports only when it wakes, and its cloud params
+  // move only when its charge does — a quiet one is silent for days while working. A wired one that is
+  // its own station is vouched for by its open session instead (lib/station-liveness.ts).
+  camera: 7 * DAY,
+  doorbell: 7 * DAY,
   lock: 2 * DAY,
   keypad: 7 * DAY, // reports on use, and little else
   sensor: 7 * DAY, // by design near-silent; this is the one that must not flap
