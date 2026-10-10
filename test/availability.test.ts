@@ -25,6 +25,14 @@ test('a battery Smart Display stays reachable through days of silence', () => {
   assert.equal(reachability('display', NOW - 3 * DAY, NOW).reachable, true);
 });
 
+test('a battery camera or doorbell behind a HomeBase stays reachable through days of quiet', () => {
+  // A garage camera that sees no motion: it reports only when it wakes, and its cloud params move
+  // only when its charge does, so three silent days is a working camera, not a missing one.
+  assert.equal(reachability('camera', NOW - 3 * DAY, NOW).reachable, true);
+  assert.equal(reachability('doorbell', NOW - 3 * DAY, NOW).reachable, true);
+  assert.equal(reachability('camera', NOW - 8 * DAY, NOW).reachable, false);
+});
+
 test('a mains-powered station is called unreachable far sooner than a sensor', () => {
   const silence = 12 * HOUR;
   assert.equal(reachability('station', NOW - silence, NOW).reachable, false);
@@ -48,7 +56,7 @@ test('every routable codec has an explicit budget rather than the fallback', () 
   for (const codec of CODECS) {
     const b = reachability(codec, NOW - 1, NOW).budgetMs;
     assert.equal(typeof b, 'number');
-    if (codec === 'sensor' || codec === 'keypad' || codec === 'printer' || codec === 'display') continue; // legitimately the same
+    if (['sensor', 'keypad', 'printer', 'display', 'camera', 'doorbell'].includes(codec)) continue; // legitimately the same
     assert.notEqual(b, fallback, `codec "${codec}" is falling through to the default budget`);
   }
 });
@@ -70,7 +78,7 @@ test('a stamp that falls back to an older one does not withdraw a device just se
   // The reported bug, in one sequence: a standalone camera whose cloud record had not moved in days
   // but which reported over its realtime wire several times an hour. Every report published it, and
   // every cloud refresh took it away again — a tile that flapped for as long as it stayed paired.
-  const stale = NOW - 5 * DAY;
+  const stale = NOW - 10 * DAY;
   let alive = everAlive(undefined, NOW, stale);
   assert.equal(reachability('camera', alive, NOW).reachable, false);
 
@@ -84,7 +92,7 @@ test('a stamp that falls back to an older one does not withdraw a device just se
 test('a remembered stamp still ages out when the device stops reporting', () => {
   const alive = everAlive(undefined, NOW, NOW);
   assert.equal(reachability('camera', alive, NOW + HOUR).reachable, true);
-  assert.equal(reachability('camera', alive, NOW + 3 * DAY).reachable, false);
+  assert.equal(reachability('camera', alive, NOW + 8 * DAY).reachable, false);
 });
 
 test('everAlive clamps a stamp from the future rather than remembering it', () => {
@@ -117,7 +125,7 @@ test('Homey is told at most once per interval', () => {
 test('a camera that reported a detection yesterday stays reachable while its cloud stamp is days old', () => {
   // A battery camera whose settings nobody touches: the cloud stamp ages past the budget, but a
   // detection it sent 18 hours ago is the device reporting, and keeps it reachable.
-  const cloud = NOW - 3 * DAY;
+  const cloud = NOW - 10 * DAY;
   const detected = NOW - 18 * HOUR;
   assert.equal(reachability('camera', everAlive(undefined, NOW, cloud), NOW).reachable, false);
   assert.equal(reachability('camera', everAlive(undefined, NOW, cloud, detected), NOW).reachable, true);
