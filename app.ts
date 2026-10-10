@@ -273,6 +273,12 @@ export class EufyApp extends Homey.App {
       ["snapshot", "camera", ["camera", "doorbell"]],
       ["quickresponse", "doorbell", ["doorbell"]],
       ["scenes", "vacuum", ["vacuum"]],
+      ["lights", "light", ["light"]],
+      ["cameras", "camera1", ["camera", "doorbell"]],
+      ["cameras", "camera2", ["camera", "doorbell"]],
+      ["cameras", "camera3", ["camera", "doorbell"]],
+      ["cameras", "camera4", ["camera", "doorbell"]],
+      ["mower", "mower", ["mower"]],
       ["activity", "device", ["camera", "doorbell", "station", "sensor", "lock", "keypad", "light", "display", "vacuum", "mower"]],
     ] as const) {
       try {
@@ -281,6 +287,27 @@ export class EufyApp extends Homey.App {
           .registerSettingAutocompleteListener(setting, pick([...drivers]));
       } catch (err) {
         this.error(`[app] could not register the ${widget} widget picker`, err);
+      }
+    }
+
+    // The light widget's favourites come from the account's effect gallery, the same list the *Play a
+    // light effect* Flow card offers — not from a device, so they sit outside the table above.
+    for (const [widget, setting] of [
+      ["lights", "effect1"],
+      ["lights", "effect2"],
+      ["lights", "effect3"],
+      ["lights", "effect4"],
+      ["lights", "effect5"],
+      ["lights", "effect6"],
+    ] as const) {
+      try {
+        dashboards
+          .getWidget(widget)
+          .registerSettingAutocompleteListener(setting, async (query) =>
+            (await this.lightEffectChoices(query)).map((effect) => ({ ...effect, id: String(effect.id) })),
+          );
+      } catch (err) {
+        this.error(`[app] could not register the ${widget} widget's ${setting} picker`, err);
       }
     }
   }

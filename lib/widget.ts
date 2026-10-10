@@ -24,6 +24,41 @@ export interface WidgetDevice {
   described?: boolean;
   /** The pairing tile, which is the driver the device belongs to. */
   driver?: { id?: string };
+  /** When the device last reported a detection in this process — see `EufyDeviceBase.lastDetectionMs`. */
+  lastDetectionMs?: number;
+}
+
+/** The camera surface a picture widget reads — `EufyCameraDevice`, or a literal in a spec. */
+export interface WidgetCamera extends WidgetDevice {
+  widgetStill?(): Promise<{ jpeg: Buffer; source: 'snapshot' | 'event'; at?: number } | undefined>;
+  widgetStillVersion?: string;
+  canTakeSnapshot?: boolean;
+  runClientAction?(method: 'snapshot'): Promise<void>;
+}
+
+/** A camera picture as a widget receives it: a data URL, what it shows, and the version it is. */
+export interface WidgetPicture {
+  jpeg: string;
+  source: 'snapshot' | 'event';
+  at: number | null;
+  version: string | null;
+}
+
+/**
+ * The camera's current picture, encoded for a widget — or `null` when it has none.
+ *
+ * Read through `EufyCameraDevice.widgetStill`, which opens nothing; the base64 string is built per
+ * request and held only while the answer is sent.
+ */
+export async function widgetPicture(device: WidgetCamera | undefined): Promise<WidgetPicture | null> {
+  const still = await device?.widgetStill?.();
+  if (!device || !still) return null;
+  return {
+    jpeg: `data:image/jpeg;base64,${still.jpeg.toString('base64')}`,
+    source: still.source,
+    at: still.at ?? null,
+    version: device.widgetStillVersion ?? null,
+  };
 }
 
 /** The `homey` a widget handler is called with — only its app is read. */

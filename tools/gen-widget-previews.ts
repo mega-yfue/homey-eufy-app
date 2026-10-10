@@ -23,7 +23,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const BRAND = '#005d8e';
 
 /** The widgets that get a drawn preview — every directory under `widgets/`. */
-const WIDGETS = ['guard', 'vacuum', 'lock', 'overview', 'activity', 'snapshot', 'quickresponse', 'scenes'] as const;
+const WIDGETS = ['guard', 'vacuum', 'lock', 'overview', 'activity', 'snapshot', 'quickresponse', 'scenes', 'incidents', 'lights', 'battery', 'cameras', 'sensors', 'mower'] as const;
 type WidgetKind = (typeof WIDGETS)[number];
 
 /**
@@ -89,6 +89,50 @@ function widgetPreview(kind: WidgetKind, dark: boolean): string {
     scenes: `${row(250, true, 340)}
          <rect x="752" y="280" width="120" height="56" rx="16" fill="${dim}"/>
          ${tiles}`,
+    // Two incident cards, the newer one linked: a chain of three names joined by arrows.
+    incidents: `<rect x="152" y="250" width="720" height="250" rx="32" fill="${dim}"/>
+         <rect x="152" y="250" width="16" height="250" fill="${BRAND}"/>
+         <rect x="200" y="300" width="160" height="40" rx="20" fill="${card}"/>
+         <rect x="390" y="300" width="160" height="40" rx="20" fill="${card}"/>
+         <rect x="580" y="300" width="160" height="40" rx="20" fill="${card}"/>
+         <rect x="200" y="400" width="120" height="44" rx="22" fill="${BRAND}"/>
+         <rect x="340" y="400" width="120" height="44" rx="22" fill="${BRAND}"/>
+         <rect x="152" y="540" width="720" height="200" rx="32" fill="${dim}"/>`,
+    // A glowing bulb and its power button, the brightness bar, then the favourites with one playing.
+    lights: `<circle cx="196" cy="300" r="44" fill="${BRAND}"/>
+         <rect x="272" y="270" width="340" height="30" rx="15" fill="${dim}"/>
+         <circle cx="828" cy="300" r="44" fill="${BRAND}"/>
+         <rect x="152" y="392" width="720" height="20" rx="10" fill="${dim}"/>
+         <rect x="152" y="392" width="480" height="20" rx="10" fill="${BRAND}"/>
+         <rect x="152" y="460" width="348" height="120" rx="28" fill="${dim}"/>
+         <rect x="524" y="460" width="348" height="120" rx="28" fill="${BRAND}"/>
+         <rect x="152" y="604" width="348" height="120" rx="28" fill="${dim}"/>
+         <rect x="524" y="604" width="348" height="120" rx="28" fill="${dim}"/>`,
+    // A summary, then a meter per device, emptiest first.
+    battery: `${row(240, true, 420)}
+         <rect x="152" y="410" width="720" height="40" rx="20" fill="${dim}"/>
+         <rect x="152" y="410" width="80" height="40" rx="20" fill="${BRAND}"/>
+         <rect x="152" y="500" width="720" height="40" rx="20" fill="${dim}"/>
+         <rect x="152" y="500" width="300" height="40" rx="20" fill="${BRAND}"/>
+         <rect x="152" y="590" width="720" height="40" rx="20" fill="${dim}"/>
+         <rect x="152" y="590" width="480" height="40" rx="20" fill="${BRAND}"/>
+         <rect x="152" y="680" width="720" height="40" rx="20" fill="${dim}"/>
+         <rect x="152" y="680" width="660" height="40" rx="20" fill="${BRAND}"/>`,
+    // Four pictures, the most recent one framed.
+    cameras: `<rect x="140" y="244" width="362" height="256" rx="28" fill="${BRAND}"/>
+         <rect x="522" y="244" width="362" height="256" rx="28" fill="${dim}"/>
+         <rect x="140" y="524" width="362" height="256" rx="28" fill="${dim}"/>
+         <rect x="522" y="524" width="362" height="256" rx="28" fill="${dim}"/>`,
+    // A summary, then a tile per sensor with the open one lit.
+    sensors: `${row(240, true, 420)}
+         ${tiles}`,
+    // The vacuum widget's shape with a strip of lawn under it: the mower working.
+    mower: `<rect x="152" y="744" width="720" height="28" rx="14" fill="${dim}"/>
+         ${row(270, true, 340)}
+         <rect x="752" y="300" width="120" height="56" rx="16" fill="${dim}"/>
+         <rect x="152" y="470" width="224" height="250" rx="32" fill="${BRAND}"/>
+         <rect x="400" y="470" width="224" height="250" rx="32" fill="${dim}"/>
+         <rect x="648" y="470" width="224" height="250" rx="32" fill="${dim}"/>`,
   };
   const body = bodies[kind];
 

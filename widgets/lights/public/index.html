@@ -1,0 +1,247 @@
+<style>
+  /* One visual language across every eufy widget: Homey's own tokens where it supplies them, a
+     fallback that reads in both themes where it does not. Status colours are the same in both. */
+  :root {
+    --fg: var(--homey-text-color, currentColor);
+    --muted: var(--homey-text-color-light, rgba(127, 127, 127, 1));
+    --surface: rgba(127, 127, 127, 0.12);
+    --surface-hover: rgba(127, 127, 127, 0.2);
+    --accent: var(--homey-color-highlight, #2a7ab0);
+    --ok: #2f9e5f;
+    --warn: #e39b0b;
+    --bad: #e0453a;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: var(--homey-font-family, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif);
+    color: var(--fg);
+    -webkit-font-smoothing: antialiased;
+  }
+  [hidden] { display: none !important; }
+  .ico { width: 1em; height: 1em; fill: currentColor; flex: none; display: block; }
+  .badge {
+    display: inline-flex; align-items: center; justify-content: center; flex: none;
+    width: 40px; height: 40px; border-radius: 50%; font-size: 20px;
+    background: var(--surface); color: var(--muted); transition: background .25s, color .25s;
+  }
+  .tone-ok { --tone: var(--ok); }
+  .tone-warn { --tone: var(--warn); }
+  .tone-bad { --tone: var(--bad); }
+  .tone-accent { --tone: var(--accent); }
+  .badge[class*='tone-'] { background: color-mix(in srgb, var(--tone) 18%, transparent); color: var(--tone); }
+  .title { font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sub { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px;
+    font-size: 11px; font-weight: 600; background: var(--surface); color: var(--muted); white-space: nowrap;
+  }
+  .chip[class*='tone-'] { background: color-mix(in srgb, var(--tone) 16%, transparent); color: var(--tone); }
+  .battery { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); white-space: nowrap; }
+  .battery .bar { width: 22px; height: 10px; border-radius: 3px; border: 1.5px solid currentColor; padding: 1px; position: relative; }
+  .battery .bar::after { content: ''; position: absolute; right: -4px; top: 2px; width: 2px; height: 3px; border-radius: 0 1px 1px 0; background: currentColor; }
+  .battery .fill { display: block; height: 100%; border-radius: 1px; background: currentColor; }
+  .battery.low { color: var(--bad); }
+  .note { font-size: 12px; color: var(--muted); min-height: 0; }
+  .note:empty { display: none; }
+  button {
+    font: inherit; color: inherit; border: 0; cursor: pointer; -webkit-tap-highlight-color: transparent;
+    transition: background .2s, color .2s, transform .1s;
+  }
+  button:active:not(:disabled) { transform: scale(.97); }
+  button:disabled { opacity: .45; cursor: default; }
+  .wrap { display: flex; flex-direction: column; gap: 10px; padding: 12px; }
+  .head { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .who { flex: 1; min-width: 0; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 6px; }
+  .grid button {
+    display: flex; align-items: center; gap: 8px; padding: 10px 12px; min-height: 44px; text-align: left;
+    border-radius: var(--radius); background: var(--surface); font-size: 13px; font-weight: 600;
+  }
+  .grid button span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .grid button .ico { font-size: 15px; color: var(--accent); }
+  .grid button:hover:not(:disabled) { background: var(--surface-hover); }
+  .grid button.done { background: var(--ok); color: #fff; }
+  .grid button.done .ico { color: #fff; }
+  .grid button.busy .ico { animation: blink 1s ease-in-out infinite; }
+  @keyframes blink { 50% { opacity: .25; } }
+  .empty { font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .link { background: none; padding: 0; color: var(--accent); font-weight: 600; font-size: 13px; }
+  .head .badge.tone-warn { box-shadow: 0 0 16px color-mix(in srgb, var(--warn) 45%, transparent); }
+  .power {
+    width: 44px; height: 44px; border-radius: 50%; flex: none; font-size: 18px;
+    display: flex; align-items: center; justify-content: center; background: var(--surface);
+  }
+  .power[aria-pressed='true'] { background: var(--warn); color: #fff; }
+  .dim { display: flex; align-items: center; gap: 10px; color: var(--muted); }
+  .dim .ico { font-size: 16px; }
+  .dim input { flex: 1; accent-color: var(--warn); }
+  .dim output { font-size: 12px; min-width: 36px; text-align: right; }
+  .grid button[aria-pressed='true'] { background: var(--accent); color: #fff; }
+  .grid button[aria-pressed='true'] .ico { color: #fff; }
+</style>
+
+<div class="wrap" id="wrap">
+  <div class="head">
+    <span class="badge" id="badge"></span>
+    <div class="who">
+      <div class="title" id="name">Light effects</div>
+      <div class="sub" id="status">Pick a light in the widget settings.</div>
+    </div>
+    <button type="button" class="power" id="power" hidden aria-label="Turn on or off"></button>
+  </div>
+  <div class="dim" id="dimRow" hidden><span id="sun"></span><input type="range" id="dim" min="1" max="100" step="1"><output id="dimOut"></output></div>
+  <div class="grid" id="grid"></div>
+  <div class="note" id="note"></div>
+</div>
+
+<script type="text/javascript">
+  // Glyphs from bootstrap-icons (MIT), the set lib/capability-icon.ts vendors from.
+  var ICONS = {
+    'on': '<path d="M2 6a6 6 0 1 1 10.174 4.31c-.203.196-.359.4-.453.619l-.762 1.769A.5.5 0 0 1 10.5 13h-5a.5.5 0 0 1-.46-.302l-.761-1.77a2 2 0 0 0-.453-.618A5.98 5.98 0 0 1 2 6m3 8.5a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1l-.224.447a1 1 0 0 1-.894.553H6.618a1 1 0 0 1-.894-.553L5.5 15a.5.5 0 0 1-.5-.5"/>',
+    'off': '<path d="M2 6a6 6 0 1 1 10.174 4.31c-.203.196-.359.4-.453.619l-.762 1.769A.5.5 0 0 1 10.5 13a.5.5 0 0 1 0 1 .5.5 0 0 1 0 1l-.224.447a1 1 0 0 1-.894.553H6.618a1 1 0 0 1-.894-.553L5.5 15a.5.5 0 0 1 0-1 .5.5 0 0 1 0-1 .5.5 0 0 1-.46-.302l-.761-1.77a2 2 0 0 0-.453-.618A5.98 5.98 0 0 1 2 6m6-5a5 5 0 0 0-3.479 8.592c.263.254.514.564.676.941L5.83 12h4.342l.632-1.467c.162-.377.413-.687.676-.941A5 5 0 0 0 8 1"/>',
+    'power': '<path d="M7.5 1v7h1V1z"/><path d="M3 8.812a5 5 0 0 1 2.578-4.375l-.485-.874A6 6 0 1 0 11 3.616l-.501.865A5 5 0 1 1 3 8.812"/>',
+    'sun': '<path d="M8 11a3 3 0 1 1 0-6 3 3 0 0 1 0 6m0 1a4 4 0 1 0 0-8 4 4 0 0 0 0 8M8 0a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-1 0v-2A.5.5 0 0 1 8 0m0 13a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-1 0v-2A.5.5 0 0 1 8 13m8-5a.5.5 0 0 1-.5.5h-2a.5.5 0 0 1 0-1h2a.5.5 0 0 1 .5.5M3 8a.5.5 0 0 1-.5.5h-2a.5.5 0 0 1 0-1h2A.5.5 0 0 1 3 8m10.657-5.657a.5.5 0 0 1 0 .707l-1.414 1.415a.5.5 0 1 1-.707-.708l1.414-1.414a.5.5 0 0 1 .707 0m-9.193 9.193a.5.5 0 0 1 0 .707L3.05 13.657a.5.5 0 0 1-.707-.707l1.414-1.414a.5.5 0 0 1 .707 0m9.193 2.121a.5.5 0 0 1-.707 0l-1.414-1.414a.5.5 0 0 1 .707-.707l1.414 1.414a.5.5 0 0 1 0 .707M4.464 4.465a.5.5 0 0 1-.707 0L2.343 3.05a.5.5 0 1 1 .707-.707l1.414 1.414a.5.5 0 0 1 0 .708"/>',
+    'effect': '<path d="M9.5 2.672a.5.5 0 1 0 1 0V.843a.5.5 0 0 0-1 0zm4.5.035A.5.5 0 0 0 13.293 2L12 3.293a.5.5 0 1 0 .707.707zM7.293 4A.5.5 0 1 0 8 3.293L6.707 2A.5.5 0 0 0 6 2.707zm-.621 2.5a.5.5 0 1 0 0-1H4.843a.5.5 0 1 0 0 1zm8.485 0a.5.5 0 1 0 0-1h-1.829a.5.5 0 0 0 0 1zM13.293 10A.5.5 0 1 0 14 9.293L12.707 8a.5.5 0 1 0-.707.707zM9.5 11.157a.5.5 0 0 0 1 0V9.328a.5.5 0 0 0-1 0zm1.854-5.097a.5.5 0 0 0 0-.706l-.708-.708a.5.5 0 0 0-.707 0L8.646 5.94a.5.5 0 0 0 0 .707l.708.708a.5.5 0 0 0 .707 0l1.293-1.293Zm-3 3a.5.5 0 0 0 0-.706l-.708-.708a.5.5 0 0 0-.707 0L.646 13.94a.5.5 0 0 0 0 .707l.708.708a.5.5 0 0 0 .707 0z"/>',
+    'check': '<path d="M12.736 3.97a.733.733 0 0 1 1.047 0c.286.289.29.756.01 1.05L7.88 12.01a.733.733 0 0 1-1.065.02L3.217 8.384a.757.757 0 0 1 0-1.06.733.733 0 0 1 1.047 0l3.052 3.093 5.4-6.425z"/>',
+    'offline': '<path d="M10.706 3.294A12.6 12.6 0 0 0 8 3C5.259 3 2.723 3.882.663 5.379a.485.485 0 0 0-.048.736.52.52 0 0 0 .668.05A11.45 11.45 0 0 1 8 4q.946 0 1.852.148zM8 6c-1.905 0-3.68.56-5.166 1.526a.48.48 0 0 0-.063.745.525.525 0 0 0 .652.065 8.45 8.45 0 0 1 3.51-1.27zm2.596 1.404.785-.785q.947.362 1.785.907a.482.482 0 0 1 .063.745.525.525 0 0 1-.652.065 8.5 8.5 0 0 0-1.98-.932zM8 10l.933-.933a6.5 6.5 0 0 1 2.013.637c.285.145.326.524.1.75l-.015.015a.53.53 0 0 1-.611.09A5.5 5.5 0 0 0 8 10m4.905-4.905.747-.747q.886.451 1.685 1.03a.485.485 0 0 1 .047.737.52.52 0 0 1-.668.05 11.5 11.5 0 0 0-1.811-1.07M9.02 11.78c.238.14.236.464.04.66l-.707.706a.5.5 0 0 1-.707 0l-.707-.707c-.195-.195-.197-.518.04-.66A2 2 0 0 1 8 11.5c.374 0 .723.102 1.021.28zm4.355-9.905a.53.53 0 0 1 .75.75l-10.75 10.75a.53.53 0 0 1-.75-.75z"/>'
+  };
+  function icon(path) {
+    return '<svg class="ico" viewBox="0 0 16 16" aria-hidden="true">' + (path || '') + '</svg>';
+  }
+  function errorText(err) { return String((err && err.message) || err); }
+  /** Grow and shrink the widget with its content, so a long list is never cut off. */
+  function fitter(Homey, wrap) {
+    var last = 0;
+    return function fit() {
+      var height = Math.ceil(wrap.getBoundingClientRect().height);
+      if (height === last || !Homey.setHeight) return;
+      last = height;
+      Homey.setHeight(height);
+    };
+  }
+
+  /** How long a started effect keeps its tick. */
+  var DONE_MS = 2500;
+
+  function onHomeyReady(Homey) {
+    var settings = Homey.getSettings();
+    var sn = settings.light && settings.light.id;
+    var favourites = [1, 2, 3, 4, 5, 6]
+      .map(function (n) { return settings['effect' + n]; })
+      .filter(function (e) { return e && e.id; });
+    var badge = document.getElementById('badge');
+    var status = document.getElementById('status');
+    var power = document.getElementById('power');
+    var dimRow = document.getElementById('dimRow');
+    var dim = document.getElementById('dim');
+    var dimOut = document.getElementById('dimOut');
+    var grid = document.getElementById('grid');
+    var note = document.getElementById('note');
+    var fit = fitter(Homey, document.getElementById('wrap'));
+    var current = null;
+    var dragging = false;
+
+    badge.innerHTML = icon(ICONS.off);
+    power.innerHTML = icon(ICONS.power);
+    document.getElementById('sun').innerHTML = icon(ICONS.sun);
+    if (!sn) { fit(); return Homey.ready(); }
+
+    function paint(state) {
+      current = state;
+      if (!state) {
+        status.textContent = 'That light is not paired any more.';
+        power.hidden = true;
+        dimRow.hidden = true;
+        grid.innerHTML = '';
+        return fit();
+      }
+      document.getElementById('name').textContent = state.name || '';
+      var on = state.on === true;
+      status.textContent = !state.online ? 'Offline' : state.on === null ? 'Unknown' : on ? 'On' + (state.dim !== null ? ' · ' + state.dim + '%' : '') : 'Off';
+      badge.className = 'badge' + (state.online && on ? ' tone-warn' : '');
+      badge.innerHTML = icon(!state.online ? ICONS.offline : on ? ICONS.on : ICONS.off);
+      power.hidden = !state.canPower;
+      power.disabled = !state.online;
+      power.setAttribute('aria-pressed', String(on));
+      dimRow.hidden = !state.canDim || state.dim === null;
+      dim.disabled = !state.online;
+      if (!dragging && state.dim !== null) {
+        dim.value = state.dim;
+        dimOut.textContent = state.dim + '%';
+      }
+      paintEffects(state);
+      fit();
+    }
+
+    function paintEffects(state) {
+      if (!favourites.length) {
+        grid.innerHTML = '<div class="empty">Choose up to six favourite effects in the widget settings.</div>';
+        return;
+      }
+      if (!state.canEffect) {
+        grid.innerHTML = '<div class="empty">This light does not play effects.</div>';
+        return;
+      }
+      if (!grid.querySelector('button')) {
+        grid.innerHTML = '';
+        favourites.forEach(function (effect) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.dataset.id = effect.id;
+          b.innerHTML = icon(ICONS.effect) + '<span></span>';
+          b.lastChild.textContent = effect.name;
+          b.addEventListener('click', function () { play(b, effect.id); });
+          grid.appendChild(b);
+        });
+      }
+      [].forEach.call(grid.querySelectorAll('button'), function (b) {
+        b.setAttribute('aria-pressed', String(state.on === true && String(state.running) === String(b.dataset.id)));
+        if (!b.classList.contains('busy')) b.disabled = !state.online;
+      });
+    }
+
+    function refresh() {
+      return Homey.api('GET', '/?sn=' + encodeURIComponent(sn))
+        .then(paint)
+        .catch(function (err) { note.textContent = errorText(err); fit(); });
+    }
+
+    function send(path, body) {
+      note.textContent = '';
+      Homey.haptics && Homey.haptics('selection');
+      body.sn = sn;
+      return Homey.api('POST', path, body)
+        .catch(function (err) { note.textContent = errorText(err); })
+        .then(function () { setTimeout(refresh, 1500); return refresh(); });
+    }
+
+    function play(button, id) {
+      button.disabled = true;
+      button.classList.add('busy');
+      send('/effect', { id: id }).then(function () {
+        button.classList.remove('busy');
+        button.disabled = !(current && current.online);
+      });
+    }
+
+    power.addEventListener('click', function () {
+      if (!current) return;
+      power.disabled = true;
+      send('/power', { on: current.on !== true });
+    });
+    dim.addEventListener('input', function () {
+      dragging = true;
+      dimOut.textContent = dim.value + '%';
+    });
+    dim.addEventListener('change', function () {
+      dragging = false;
+      send('/dim', { dim: Number(dim.value) });
+    });
+
+    refresh();
+    setInterval(refresh, 15000);
+    Homey.ready();
+  }
+</script>

@@ -1,0 +1,81 @@
+{
+  "name": {
+    "en": "Battery report",
+    "nl": "Batterijoverzicht",
+    "de": "Batteriebericht",
+    "fr": "Rapport de batterie",
+    "da": "Batterirapport",
+    "es": "Informe de batería",
+    "it": "Rapporto batterie",
+    "no": "Batterirapport",
+    "sv": "Batterirapport",
+    "pl": "Raport baterii",
+    "ru": "Отчёт о батареях",
+    "ko": "배터리 보고서"
+  },
+  "height": 220,
+  "transparent": false,
+  "settings": [
+    {
+      "id": "show",
+      "type": "dropdown",
+      "value": "all",
+      "title": {
+        "en": "Show",
+        "nl": "Toon",
+        "de": "Anzeigen",
+        "fr": "Afficher",
+        "da": "Vis",
+        "es": "Mostrar",
+        "it": "Mostra",
+        "no": "Vis",
+        "sv": "Visa",
+        "pl": "Pokaż",
+        "ru": "Показывать",
+        "ko": "표시"
+      },
+      "values": [
+        {
+          "id": "all",
+          "title": {
+            "en": "All devices",
+            "nl": "Alle apparaten",
+            "de": "Alle Geräte",
+            "fr": "Tous les appareils",
+            "da": "Alle enheder",
+            "es": "Todos los dispositivos",
+            "it": "Tutti i dispositivi",
+            "no": "Alle enheter",
+            "sv": "Alla enheter",
+            "pl": "Wszystkie urządzenia",
+            "ru": "Все устройства",
+            "ko": "모든 기기"
+          }
+        },
+        {
+          "id": "low",
+          "title": {
+            "en": "Only low batteries",
+            "nl": "Alleen bijna lege batterijen",
+            "de": "Nur schwache Batterien",
+            "fr": "Uniquement les batteries faibles",
+            "da": "Kun lave batterier",
+            "es": "Solo baterías bajas",
+            "it": "Solo batterie scariche",
+            "no": "Bare lave batterier",
+            "sv": "Endast låga batterier",
+            "pl": "Tylko słabe baterie",
+            "ru": "Только разряженные батареи",
+            "ko": "배터리 부족 기기만"
+          }
+        }
+      ]
+    }
+  ],
+  "api": {
+    "getBatteries": {
+      "method": "GET",
+      "path": "/"
+    }
+  }
+}

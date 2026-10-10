@@ -127,7 +127,7 @@ export default {
 
   async setState({ homey, body }: Handler): Promise<{ ok: true }> {
     const device = robot(homey, body?.sn);
-    if (!device) throw new Error('That robot vacuum is not paired any more.');
+    if (!device) throw new Error('That robot is not paired any more.');
     if (!body?.state || !STATES.includes(body.state)) throw new Error(`Unknown state: ${String(body?.state)}`);
 
     // Through the capability listener, not setCapabilityValue: the listener is what actually commands

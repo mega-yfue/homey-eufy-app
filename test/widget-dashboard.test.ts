@@ -7,6 +7,12 @@ import guard from '../widgets/guard/api.js';
 import snapshot from '../widgets/snapshot/api.js';
 import quickresponse from '../widgets/quickresponse/api.js';
 import scenes from '../widgets/scenes/api.js';
+import incidentsApi from '../widgets/incidents/api.js';
+import lights from '../widgets/lights/api.js';
+import battery from '../widgets/battery/api.js';
+import cameras from '../widgets/cameras/api.js';
+import sensors from '../widgets/sensors/api.js';
+import mower from '../widgets/mower/api.js';
 import { ActivityLog } from '../lib/activity.js';
 
 interface Fake {
@@ -276,4 +282,130 @@ test('the scenes widget lists the robot\'s scenes beside its status and starts o
   assert.deepEqual(logged, ['[widget:scenes] Robot → scene 2']);
   await assert.rejects(scenes.startScene({ homey: h, body: { sn: SN, id: 1.5 } }), /Unknown scene/);
   await assert.rejects(scenes.startScene({ homey: h, body: { sn: 'T8000P0000000009', id: 2 } }), /not paired/);
+});
+
+test('the incidents widget shows linked runs by default and every run on request', async () => {
+  let now = 0;
+  const record = new ActivityLog({ now: () => now });
+  record.record({ sn: 'T8000P0000000001', name: 'Drive', tile: 'camera', kind: 'personDetected' });
+  now = 30_000;
+  record.record({ sn: 'T8000P0000000002', name: 'Old porch name', tile: 'doorbell', kind: 'doorbellPress' });
+  now = 1_000_000;
+  record.record({ sn: 'T8000P0000000003', name: 'Garden', tile: 'camera', kind: 'petDetection' });
+  const { homey: h } = homey({ T8000P0000000002: device({ name: 'Porch' }) }, record);
+
+  const linked = await incidentsApi.getIncidents({ homey: h, query: {} });
+  assert.equal(linked.incidents.length, 1);
+  assert.deepEqual(linked.incidents[0]?.devices.map((d) => d.name), ['Drive', 'Porch']);
+
+  const all = await incidentsApi.getIncidents({ homey: h, query: { show: 'all' } });
+  assert.equal(all.incidents.length, 2);
+  // A 1 s gap is not one the widget offers, so the default holds the first two together.
+  assert.equal((await incidentsApi.getIncidents({ homey: h, query: { gap: '1' } })).incidents.length, 1);
+});
+
+test('the lights widget reads power, brightness and the running effect, and writes each through its path', async () => {
+  const caps: Record<string, unknown> = { onoff: true, dim: 0.42, eufy_smart_light_lightcloudeffectid: '10044' };
+  const writes: unknown[][] = [];
+  const lamp = {
+    getName: () => 'Lamp',
+    hasCapability: (id: string) => id in caps,
+    getCapabilityValue: (id: string) => caps[id],
+    canWrite: (id: string) => id === 'onoff' || id === 'dim',
+    triggerCapabilityListener: async (id: string, value: unknown) => {
+      writes.push([id, value]);
+    },
+    runRawArg: async (...args: unknown[]) => {
+      writes.push(args);
+    },
+  };
+  const { homey: h, logged } = single(lamp);
+  assert.deepEqual(await lights.getLight({ homey: h, query: { sn: SN } }), {
+    name: 'Lamp',
+    online: true,
+    on: true,
+    dim: 42,
+    running: '10044',
+    canPower: true,
+    canDim: true,
+    canEffect: true,
+  });
+  await lights.setPower({ homey: h, body: { sn: SN, on: false } });
+  await lights.setDim({ homey: h, body: { sn: SN, dim: 75 } });
+  await lights.playEffect({ homey: h, body: { sn: SN, id: '10012' } });
+  assert.deepEqual(writes, [['onoff', false], ['dim', 0.75], ['smart_light', 'setEffect', 10012]]);
+  assert.equal(logged.length, 3);
+  await assert.rejects(lights.setDim({ homey: h, body: { sn: SN, dim: 0 } }), /Unknown brightness/);
+  await assert.rejects(lights.setPower({ homey: h, body: { sn: SN, on: 'yes' } }), /Unknown power state/);
+  await assert.rejects(lights.playEffect({ homey: h, body: { sn: 'T8000P0000000009', id: 1 } }), /not paired/);
+});
+
+test('a light control the device did not install is refused rather than sent', async () => {
+  const { homey: h } = single({ getName: () => 'Lamp', canWrite: () => false, triggerCapabilityListener: async () => {} });
+  await assert.rejects(lights.setPower({ homey: h, body: { sn: SN, on: true } }), /can only show it/);
+});
+
+test('the battery report lists only devices with a charge, emptiest first', async () => {
+  const { homey: h } = homey({
+    T8000P0000000001: device({ name: 'Full', capabilities: { measure_battery: 98 } }),
+    T8000P0000000002: device({ name: 'Mains', capabilities: {} }),
+    T8000P0000000003: device({ name: 'Empty', capabilities: { measure_battery: 7.2, alarm_battery: true }, online: false }),
+  });
+  const { devices } = await battery.getBatteries({ homey: h });
+  assert.deepEqual(devices.map((d) => [d.name, d.battery, d.low, d.online]), [['Empty', 7, true, false], ['Full', 98, false, true]]);
+});
+
+test('the camera grid shows the cameras asked for, else the most recently active ones', async () => {
+  const cam = (name: string, lastDetectionMs?: number, tile = 'camera') => ({
+    getName: () => name,
+    driver: { id: tile },
+    lastDetectionMs,
+    widgetStillVersion: `event:${lastDetectionMs ?? 0}`,
+    widgetStill: async () => ({ jpeg: JPEG, source: 'event' as const, at: lastDetectionMs }),
+  });
+  const devices = new Map<string, unknown>([
+    ['T8000P0000000001', cam('Old', 10)],
+    ['T8000P0000000002', cam('New', 500)],
+    ['T8000P0000000003', cam('Bell', 300, 'doorbell')],
+    ['T8000P0000000004', cam('Never')],
+    ['T8000P0000000005', cam('Middle', 200)],
+    ['T8000P0000000006', { getName: () => 'Lock', driver: { id: 'lock' } }],
+  ]);
+  const h = { app: { registry: { devices, get: (sn: string) => devices.get(sn) } } };
+
+  const auto = await cameras.getCameras({ homey: h, query: {} });
+  assert.deepEqual(auto.cameras.map((c) => c.name), ['New', 'Bell', 'Middle', 'Old']);
+
+  const asked = await cameras.getCameras({ homey: h, query: { sns: 'T8000P0000000004,T8000P0000000099,T8000P0000000001' } });
+  assert.deepEqual(asked.cameras.map((c) => c.name), ['Never', 'Old']);
+
+  const picture = await cameras.getImage({ homey: h, query: { sn: 'T8000P0000000002' } });
+  assert.equal(picture?.version, 'event:500');
+});
+
+test('the sensors widget lists contact sensors open first, with when each last opened', async () => {
+  const record = new ActivityLog();
+  record.record({ sn: 'T8000P0000000002', name: 'Back', tile: 'sensor', kind: 'opened' });
+  const { homey: h } = homey(
+    {
+      T8000P0000000001: device({ name: 'Alpha', tile: 'sensor', capabilities: { alarm_contact: false } }),
+      T8000P0000000002: device({ name: 'Back', tile: 'sensor', capabilities: { alarm_contact: true, measure_battery: 50 } }),
+      T8000P0000000003: device({ name: 'Camera', capabilities: { alarm_motion: true } }),
+    },
+    record,
+  );
+  const { sensors: rows } = await sensors.getSensors({ homey: h });
+  assert.deepEqual(rows.map((r) => [r.name, r.open, r.battery]), [['Back', true, 50], ['Alpha', false, null]]);
+  assert.equal(typeof rows[0]?.lastOpened, 'number');
+  assert.equal(rows[1]?.lastOpened, null);
+});
+
+test('the mower widget is the vacuum handler pointed at a mower', async () => {
+  const fake = device({ name: 'Mower', tile: 'mower', capabilities: { vacuumcleaner_state: 'docked', measure_battery: 80 }, writable: true });
+  const { homey: h } = homey({ T8000P0000000001: fake });
+  const state = await mower.getState({ homey: h, query: { sn: 'T8000P0000000001' } });
+  assert.equal(state?.state, 'docked');
+  assert.equal(state?.controllable, true);
+  await mower.setState({ homey: h, body: { sn: 'T8000P0000000001', state: 'cleaning' } });
+  assert.deepEqual(fake.written, [['vacuumcleaner_state', 'cleaning']]);
 });

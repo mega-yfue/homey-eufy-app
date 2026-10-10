@@ -1,0 +1,153 @@
+{
+  "name": {
+    "en": "Linked detections",
+    "nl": "Gekoppelde detecties",
+    "de": "Verknüpfte Erkennungen",
+    "fr": "Détections liées",
+    "da": "Sammenkædede registreringer",
+    "es": "Detecciones vinculadas",
+    "it": "Rilevamenti collegati",
+    "no": "Koblede registreringer",
+    "sv": "Länkade detektioner",
+    "pl": "Powiązane wykrycia",
+    "ru": "Связанные обнаружения",
+    "ko": "연결된 감지"
+  },
+  "height": 260,
+  "transparent": false,
+  "settings": [
+    {
+      "id": "show",
+      "type": "dropdown",
+      "value": "linked",
+      "title": {
+        "en": "Show",
+        "nl": "Toon",
+        "de": "Anzeigen",
+        "fr": "Afficher",
+        "da": "Vis",
+        "es": "Mostrar",
+        "it": "Mostra",
+        "no": "Vis",
+        "sv": "Visa",
+        "pl": "Pokaż",
+        "ru": "Показывать",
+        "ko": "표시"
+      },
+      "values": [
+        {
+          "id": "linked",
+          "title": {
+            "en": "Only detections on several devices",
+            "nl": "Alleen detecties op meerdere apparaten",
+            "de": "Nur Erkennungen auf mehreren Geräten",
+            "fr": "Uniquement les détections sur plusieurs appareils",
+            "da": "Kun registreringer på flere enheder",
+            "es": "Solo detecciones en varios dispositivos",
+            "it": "Solo rilevamenti su più dispositivi",
+            "no": "Bare registreringer på flere enheter",
+            "sv": "Endast detektioner på flera enheter",
+            "pl": "Tylko wykrycia na kilku urządzeniach",
+            "ru": "Только обнаружения на нескольких устройствах",
+            "ko": "여러 기기의 감지만"
+          }
+        },
+        {
+          "id": "all",
+          "title": {
+            "en": "All detections",
+            "nl": "Alle detecties",
+            "de": "Alle Erkennungen",
+            "fr": "Toutes les détections",
+            "da": "Alle registreringer",
+            "es": "Todas las detecciones",
+            "it": "Tutti i rilevamenti",
+            "no": "Alle registreringer",
+            "sv": "Alla detektioner",
+            "pl": "Wszystkie wykrycia",
+            "ru": "Все обнаружения",
+            "ko": "모든 감지"
+          }
+        }
+      ]
+    },
+    {
+      "id": "gap",
+      "type": "dropdown",
+      "value": "120",
+      "title": {
+        "en": "Group detections within",
+        "nl": "Detecties groeperen binnen",
+        "de": "Erkennungen gruppieren innerhalb von",
+        "fr": "Regrouper les détections en",
+        "da": "Gruppér registreringer inden for",
+        "es": "Agrupar detecciones en",
+        "it": "Raggruppa rilevamenti entro",
+        "no": "Grupper registreringer innen",
+        "sv": "Gruppera detektioner inom",
+        "pl": "Grupuj wykrycia w ciągu",
+        "ru": "Объединять обнаружения в пределах",
+        "ko": "감지 묶음 간격"
+      },
+      "values": [
+        {
+          "id": "60",
+          "title": {
+            "en": "1 minute",
+            "nl": "1 minuut",
+            "de": "1 Minute",
+            "fr": "Une minute",
+            "da": "1 minut",
+            "es": "1 minuto",
+            "it": "1 minuto",
+            "no": "1 minutt",
+            "sv": "1 minut",
+            "pl": "1 minuta",
+            "ru": "1 минута",
+            "ko": "1분"
+          }
+        },
+        {
+          "id": "120",
+          "title": {
+            "en": "2 minutes",
+            "nl": "2 minuten",
+            "de": "2 Minuten",
+            "fr": "Deux minutes",
+            "da": "2 minutter",
+            "es": "2 minutos",
+            "it": "2 minuti",
+            "no": "2 minutter",
+            "sv": "2 minuter",
+            "pl": "2 minuty",
+            "ru": "2 минуты",
+            "ko": "2분"
+          }
+        },
+        {
+          "id": "300",
+          "title": {
+            "en": "5 minutes",
+            "nl": "5 minuten",
+            "de": "5 Minuten",
+            "fr": "Cinq minutes",
+            "da": "5 minutter",
+            "es": "5 minutos",
+            "it": "5 minuti",
+            "no": "5 minutter",
+            "sv": "5 minuter",
+            "pl": "5 minut",
+            "ru": "5 минут",
+            "ko": "5분"
+          }
+        }
+      ]
+    }
+  ],
+  "api": {
+    "getIncidents": {
+      "method": "GET",
+      "path": "/"
+    }
+  }
+}

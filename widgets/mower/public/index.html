@@ -1,0 +1,243 @@
+<style>
+  /* One visual language across every eufy widget: Homey's own tokens where it supplies them, a
+     fallback that reads in both themes where it does not. Status colours are the same in both. */
+  :root {
+    --fg: var(--homey-text-color, currentColor);
+    --muted: var(--homey-text-color-light, rgba(127, 127, 127, 1));
+    --surface: rgba(127, 127, 127, 0.12);
+    --surface-hover: rgba(127, 127, 127, 0.2);
+    --accent: var(--homey-color-highlight, #2a7ab0);
+    --ok: #2f9e5f;
+    --warn: #e39b0b;
+    --bad: #e0453a;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: var(--homey-font-family, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif);
+    color: var(--fg);
+    -webkit-font-smoothing: antialiased;
+  }
+  [hidden] { display: none !important; }
+  .ico { width: 1em; height: 1em; fill: currentColor; flex: none; display: block; }
+  .badge {
+    display: inline-flex; align-items: center; justify-content: center; flex: none;
+    width: 40px; height: 40px; border-radius: 50%; font-size: 20px;
+    background: var(--surface); color: var(--muted); transition: background .25s, color .25s;
+  }
+  .tone-ok { --tone: var(--ok); }
+  .tone-warn { --tone: var(--warn); }
+  .tone-bad { --tone: var(--bad); }
+  .tone-accent { --tone: var(--accent); }
+  .badge[class*='tone-'] { background: color-mix(in srgb, var(--tone) 18%, transparent); color: var(--tone); }
+  .title { font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sub { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px;
+    font-size: 11px; font-weight: 600; background: var(--surface); color: var(--muted); white-space: nowrap;
+  }
+  .chip[class*='tone-'] { background: color-mix(in srgb, var(--tone) 16%, transparent); color: var(--tone); }
+  .battery { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); white-space: nowrap; }
+  .battery .bar { width: 22px; height: 10px; border-radius: 3px; border: 1.5px solid currentColor; padding: 1px; position: relative; }
+  .battery .bar::after { content: ''; position: absolute; right: -4px; top: 2px; width: 2px; height: 3px; border-radius: 0 1px 1px 0; background: currentColor; }
+  .battery .fill { display: block; height: 100%; border-radius: 1px; background: currentColor; }
+  .battery.low { color: var(--bad); }
+  .note { font-size: 12px; color: var(--muted); min-height: 0; }
+  .note:empty { display: none; }
+  button {
+    font: inherit; color: inherit; border: 0; cursor: pointer; -webkit-tap-highlight-color: transparent;
+    transition: background .2s, color .2s, transform .1s;
+  }
+  button:active:not(:disabled) { transform: scale(.97); }
+  button:disabled { opacity: .45; cursor: default; }
+  .wrap { display: flex; flex-direction: column; gap: 10px; padding: 12px; height: 100vh; }
+  .head { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .who { flex: 1; min-width: 0; }
+  .badge.working { animation: ring 1.8s ease-out infinite; }
+  @keyframes ring {
+    from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--tone, var(--accent)) 45%, transparent); }
+    to { box-shadow: 0 0 0 10px transparent; }
+  }
+  .acts { display: flex; gap: 6px; flex: 1; min-height: 44px; }
+  .acts button {
+    flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+    border-radius: var(--radius); background: var(--surface); font-size: 12px; font-weight: 600;
+  }
+  .acts button .ico { font-size: 18px; }
+  .acts button:hover:not(:disabled) { background: var(--surface-hover); }
+  .acts button[aria-pressed='true'] { background: var(--accent); color: #fff; }
+</style>
+
+<div class="wrap">
+  <div class="head">
+    <span class="badge" id="badge"></span>
+    <div class="who">
+      <div class="title" id="name">Robot mower</div>
+      <div class="sub" id="status">Pick a robot mower in the widget settings.</div>
+    </div>
+    <span id="battery"></span>
+  </div>
+  <div class="acts" id="acts" hidden>
+    <button type="button" data-state="cleaning" data-icon="clean">Mow</button>
+    <button type="button" data-state="stopped" data-icon="pause">Pause</button>
+    <button type="button" data-state="docked" data-icon="dock">Dock</button>
+  </div>
+  <div class="note" id="note"></div>
+</div>
+
+<script type="text/javascript">
+  // Glyphs from bootstrap-icons (MIT), the set lib/capability-icon.ts vendors from.
+  var ICONS = {
+    'mower': '<path d="M8.416.223a.5.5 0 0 0-.832 0l-3 4.5A.5.5 0 0 0 5 5.5h.098L3.076 8.735A.5.5 0 0 0 3.5 9.5h.191l-1.638 3.276a.5.5 0 0 0 .447.724H7V16h2v-2.5h4.5a.5.5 0 0 0 .447-.724L12.31 9.5h.191a.5.5 0 0 0 .424-.765L10.902 5.5H11a.5.5 0 0 0 .416-.777zM6.437 4.758A.5.5 0 0 0 6 4.5h-.066L8 1.401 10.066 4.5H10a.5.5 0 0 0-.424.765L11.598 8.5H11.5a.5.5 0 0 0-.447.724L12.69 12.5H3.309l1.638-3.276A.5.5 0 0 0 4.5 8.5h-.098l2.022-3.235a.5.5 0 0 0 .013-.507"/>',
+    'clean': '<path d="m11.596 8.697-6.363 3.692c-.54.313-1.233-.066-1.233-.697V4.308c0-.63.692-1.01 1.233-.696l6.363 3.692a.802.802 0 0 1 0 1.393"/>',
+    'pause': '<path d="M5.5 3.5A1.5 1.5 0 0 1 7 5v6a1.5 1.5 0 0 1-3 0V5a1.5 1.5 0 0 1 1.5-1.5m5 0A1.5 1.5 0 0 1 12 5v6a1.5 1.5 0 0 1-3 0V5a1.5 1.5 0 0 1 1.5-1.5"/>',
+    'dock': '<path d="M6.5 14.5v-3.505c0-.245.25-.495.5-.495h2c.25 0 .5.25.5.5v3.5a.5.5 0 0 0 .5.5h4a.5.5 0 0 0 .5-.5v-7a.5.5 0 0 0-.146-.354L13 5.793V2.5a.5.5 0 0 0-.5-.5h-1a.5.5 0 0 0-.5.5v1.293L8.354 1.146a.5.5 0 0 0-.708 0l-6 6A.5.5 0 0 0 1.5 7.5v7a.5.5 0 0 0 .5.5h4a.5.5 0 0 0 .5-.5"/>',
+    'offline': '<path d="M10.706 3.294A12.6 12.6 0 0 0 8 3C5.259 3 2.723 3.882.663 5.379a.485.485 0 0 0-.048.736.52.52 0 0 0 .668.05A11.45 11.45 0 0 1 8 4q.946 0 1.852.148zM8 6c-1.905 0-3.68.56-5.166 1.526a.48.48 0 0 0-.063.745.525.525 0 0 0 .652.065 8.45 8.45 0 0 1 3.51-1.27zm2.596 1.404.785-.785q.947.362 1.785.907a.482.482 0 0 1 .063.745.525.525 0 0 1-.652.065 8.5 8.5 0 0 0-1.98-.932zM8 10l.933-.933a6.5 6.5 0 0 1 2.013.637c.285.145.326.524.1.75l-.015.015a.53.53 0 0 1-.611.09A5.5 5.5 0 0 0 8 10m4.905-4.905.747-.747q.886.451 1.685 1.03a.485.485 0 0 1 .047.737.52.52 0 0 1-.668.05 11.5 11.5 0 0 0-1.811-1.07M9.02 11.78c.238.14.236.464.04.66l-.707.706a.5.5 0 0 1-.707 0l-.707-.707c-.195-.195-.197-.518.04-.66A2 2 0 0 1 8 11.5c.374 0 .723.102 1.021.28zm4.355-9.905a.53.53 0 0 1 .75.75l-10.75 10.75a.53.53 0 0 1-.75-.75z"/>'
+  };
+  /**
+   * A battery readout: a small cell filled to the level, red when low. Low is the device's own
+   * `alarm_battery` where the API sends it, else the 20% that capability is derived at.
+   */
+  function batteryMarkup(level, low) {
+    if (level === null || level === undefined) return '';
+    var pct = Math.max(0, Math.min(100, level));
+    if (low === undefined) low = pct <= 20;
+    return '<span class="battery' + (low ? ' low' : '') + '"><span class="bar"><span class="fill" style="width:' +
+      pct + '%"></span></span>' + pct + '%</span>';
+  }
+  function icon(path) {
+    return '<svg class="ico" viewBox="0 0 16 16" aria-hidden="true">' + (path || '') + '</svg>';
+  }
+  function errorText(err) { return String((err && err.message) || err); }
+
+  // What the robot itself reported, which is more than `vacuumcleaner_state` can say, and the tone
+  // its badge takes for it.
+  var ACTIVITY = {
+    cleaning: ['Mowing', 'tone-accent'],
+    returning: ['Returning to dock', 'tone-warn'],
+    docked: ['Docked', 'tone-ok'],
+    paused: ['Paused', 'tone-warn'],
+    idle: ['Idle', ''],
+    error: ['Needs attention', 'tone-bad'],
+    unknown: ['Unknown', '']
+  };
+  // The fallback, for a robot whose decoded activity the SDK did not install.
+  var STATE = {
+    cleaning: ['Mowing', 'tone-accent'],
+    spot_cleaning: ['Spot mowing', 'tone-accent'],
+    docked: ['Docked', 'tone-ok'],
+    charging: ['Charging', 'tone-ok'],
+    stopped: ['Stopped', 'tone-warn']
+  };
+  // Which button an activity lights. A mower on its way home lights *Dock* — that is the button that
+  // sent it, and calling it "cleaning" because the standard capability still says so would be a lie.
+  var PRESSED = {
+    cleaning: 'cleaning',
+    returning: 'docked',
+    docked: 'docked',
+    paused: 'stopped',
+    idle: 'stopped'
+  };
+
+  // Why the buttons are dead, when they are. A widget that does nothing has to say so itself — and
+  // the reasons need different answers from the person reading it, so they are worded apart.
+  var BLOCKED = {
+    'no-state': 'This mower has not told Homey what it is doing, so there is nothing to command.',
+    'not-ready': 'Waiting for this mower to report in — its controls come back on their own.',
+    'no-verbs': 'This mower has not reported its commands, so Homey can only show its state.'
+  };
+  var UNPAIRED = 'That mower is not paired any more.';
+
+  function onHomeyReady(Homey) {
+    var settings = Homey.getSettings();
+    var sn = settings.mower && settings.mower.id;
+    var acts = document.getElementById('acts');
+    var badge = document.getElementById('badge');
+    var status = document.getElementById('status');
+    var battery = document.getElementById('battery');
+    var note = document.getElementById('note');
+    var buttons = [].slice.call(acts.querySelectorAll('button'));
+
+    badge.innerHTML = icon(ICONS.mower);
+    buttons.forEach(function (b) {
+      b.innerHTML = icon(ICONS[b.dataset.icon]) + '<span>' + b.textContent + '</span>';
+    });
+
+    if (!sn) return Homey.ready();
+    acts.hidden = false;
+
+    // Whether the note currently holds an explanation this function put there, so a press's error
+    // message is not wiped by the next poll and an explanation that stopped being true is.
+    var explained = false;
+    function explain(text) {
+      note.textContent = text;
+      explained = true;
+    }
+
+    function paint(state) {
+      // Null is the answer for a serial nobody is paired to any more — a widget outlives the mower it
+      // points at, and leaving the last reading on screen would show a mower working that is gone.
+      if (!state) {
+        status.textContent = '';
+        battery.innerHTML = '';
+        badge.className = 'badge';
+        explain(UNPAIRED);
+        buttons.forEach(function (b) { b.disabled = true; });
+        return;
+      }
+      var shown = ACTIVITY[state.activity] || STATE[state.state] || ['Waiting for the mower…', ''];
+      document.getElementById('name').textContent = state.name || '';
+      battery.innerHTML = batteryMarkup(state.battery);
+      status.textContent = state.online === false ? 'Offline' : shown[0];
+      badge.className = 'badge ' + (state.online === false ? '' : shown[1]) +
+        (state.activity === 'cleaning' || (!state.activity && state.state === 'cleaning') ? ' working' : '');
+      badge.innerHTML = icon(state.online === false ? ICONS.offline : ICONS.mower);
+      var pressed = PRESSED[state.activity] || state.state;
+      buttons.forEach(function (b) {
+        b.setAttribute('aria-pressed', String(b.dataset.state === pressed));
+        b.disabled = !state.controllable;
+      });
+      // Three buttons that refuse to move is the one state a dashboard cannot explain by itself.
+      if (state.blocked) explain(BLOCKED[state.blocked] || '');
+      else if (explained) {
+        note.textContent = '';
+        explained = false;
+      }
+    }
+
+    function refresh() {
+      Homey.api('GET', '/?sn=' + encodeURIComponent(sn))
+        .then(paint)
+        .catch(function (err) { note.textContent = errorText(err); });
+    }
+
+    buttons.forEach(function (button) {
+      button.addEventListener('click', function () {
+        note.textContent = '';
+        explained = false;
+        buttons.forEach(function (b) {
+          b.disabled = true;
+          b.setAttribute('aria-pressed', String(b === button));
+        });
+        Homey.haptics && Homey.haptics('selection');
+        Homey.api('POST', '/', { sn: sn, state: button.dataset.state })
+          // Read twice: the command resolves as soon as the robot has it, and what the robot then DOES
+          // arrives on its own report a few seconds later. Without the second read the widget sits on
+          // the old activity until the next poll.
+          .then(function () { setTimeout(refresh, 4000); })
+          .catch(function (err) { note.textContent = errorText(err); })
+          .then(function () {
+            buttons.forEach(function (b) { b.disabled = false; });
+            refresh();
+          });
+      });
+    });
+
+    refresh();
+    // A robot's state moves while it works, and this reads capability values the app already holds —
+    // no device is woken for it.
+    setInterval(refresh, 15000);
+    Homey.ready();
+  }
+</script>

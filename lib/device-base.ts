@@ -1645,6 +1645,11 @@ export class EufyDeviceBase extends Homey.Device {
    */
   protected detectedMs?: number;
 
+  /** {@link detectedMs}, for a reader outside the device: when it last reported a detection here. */
+  get lastDetectionMs(): number | undefined {
+    return this.detectedMs;
+  }
+
   /**
    * Apply this app's silence threshold.
    *

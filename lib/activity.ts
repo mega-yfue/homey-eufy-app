@@ -47,6 +47,8 @@ export interface ActivityEntry {
   kind: string;
   /** When it last happened, in epoch milliseconds. */
   at: number;
+  /** When this row's first report arrived — earlier than {@link at} once repeats were merged in. */
+  firstAt: number;
   /** How many reports this row stands for — more than one when repeats were merged into it. */
   count: number;
 }
@@ -106,7 +108,7 @@ export class ActivityLog {
       this.entries.unshift({ ...previous, name: entry.name, at, count: previous.count + 1 });
       return;
     }
-    this.entries.unshift({ ...entry, at, count: 1 });
+    this.entries.unshift({ ...entry, at, firstAt: at, count: 1 });
     if (this.entries.length > this.capacity) this.entries.length = this.capacity;
   }
 
@@ -114,4 +116,53 @@ export class ActivityLog {
   recent(limit = this.capacity): ActivityEntry[] {
     return this.entries.slice(0, Math.max(0, limit)).map((e) => ({ ...e }));
   }
+}
+
+/**
+ * How close together two reports have to be to count as one incident.
+ *
+ * Someone walking from the drive to the front door takes well under a minute to pass the next camera;
+ * two minutes holds a slower path together without fusing a delivery with the next one.
+ */
+export const DEFAULT_INCIDENT_GAP_MS = 120_000;
+
+/** A run of activity rows with no gap longer than the incident gap between them. */
+export interface Incident {
+  /** When the first report in the run arrived. */
+  start: number;
+  /** When the last report in the run arrived. */
+  end: number;
+  /** Every device that reported, in the order it first did. */
+  devices: { sn: string; name: string; tile: string }[];
+  /** Every kind reported, in the order it first was. */
+  kinds: string[];
+  /** How many reports the run stands for, merged repeats included. */
+  count: number;
+  /** Whether more than one device reported — the incidents a single camera cannot show by itself. */
+  linked: boolean;
+}
+
+/**
+ * Group activity rows into incidents: chains of reports, across devices, each starting no more than
+ * `gapMs` after the chain so far last heard something. Newest incident first.
+ *
+ * A low battery is not part of anything happening at the door, so `batteryLow` rows are left out. A
+ * merged row spans `firstAt` to `at`, and the chain is extended by the whole span.
+ */
+export function incidents(entries: readonly ActivityEntry[], gapMs = DEFAULT_INCIDENT_GAP_MS): Incident[] {
+  const rows = entries.filter((e) => e.kind !== 'batteryLow').sort((a, b) => a.firstAt - b.firstAt);
+  const out: Incident[] = [];
+  let current: Incident | undefined;
+  for (const row of rows) {
+    if (!current || row.firstAt - current.end > gapMs) {
+      current = { start: row.firstAt, end: row.at, devices: [], kinds: [], count: 0, linked: false };
+      out.push(current);
+    }
+    current.end = Math.max(current.end, row.at);
+    current.count += row.count;
+    if (!current.devices.some((d) => d.sn === row.sn)) current.devices.push({ sn: row.sn, name: row.name, tile: row.tile });
+    if (!current.kinds.includes(row.kind)) current.kinds.push(row.kind);
+    current.linked = current.devices.length > 1;
+  }
+  return out.reverse();
 }

@@ -34413,6 +34413,191 @@
       },
       "id": "activity"
     },
+    "battery": {
+      "name": {
+        "en": "Battery report",
+        "nl": "Batterijoverzicht",
+        "de": "Batteriebericht",
+        "fr": "Rapport de batterie",
+        "da": "Batterirapport",
+        "es": "Informe de batería",
+        "it": "Rapporto batterie",
+        "no": "Batterirapport",
+        "sv": "Batterirapport",
+        "pl": "Raport baterii",
+        "ru": "Отчёт о батареях",
+        "ko": "배터리 보고서"
+      },
+      "height": 220,
+      "transparent": false,
+      "settings": [
+        {
+          "id": "show",
+          "type": "dropdown",
+          "value": "all",
+          "title": {
+            "en": "Show",
+            "nl": "Toon",
+            "de": "Anzeigen",
+            "fr": "Afficher",
+            "da": "Vis",
+            "es": "Mostrar",
+            "it": "Mostra",
+            "no": "Vis",
+            "sv": "Visa",
+            "pl": "Pokaż",
+            "ru": "Показывать",
+            "ko": "표시"
+          },
+          "values": [
+            {
+              "id": "all",
+              "title": {
+                "en": "All devices",
+                "nl": "Alle apparaten",
+                "de": "Alle Geräte",
+                "fr": "Tous les appareils",
+                "da": "Alle enheder",
+                "es": "Todos los dispositivos",
+                "it": "Tutti i dispositivi",
+                "no": "Alle enheter",
+                "sv": "Alla enheter",
+                "pl": "Wszystkie urządzenia",
+                "ru": "Все устройства",
+                "ko": "모든 기기"
+              }
+            },
+            {
+              "id": "low",
+              "title": {
+                "en": "Only low batteries",
+                "nl": "Alleen bijna lege batterijen",
+                "de": "Nur schwache Batterien",
+                "fr": "Uniquement les batteries faibles",
+                "da": "Kun lave batterier",
+                "es": "Solo baterías bajas",
+                "it": "Solo batterie scariche",
+                "no": "Bare lave batterier",
+                "sv": "Endast låga batterier",
+                "pl": "Tylko słabe baterie",
+                "ru": "Только разряженные батареи",
+                "ko": "배터리 부족 기기만"
+              }
+            }
+          ]
+        }
+      ],
+      "api": {
+        "getBatteries": {
+          "method": "GET",
+          "path": "/"
+        }
+      },
+      "id": "battery"
+    },
+    "cameras": {
+      "name": {
+        "en": "Camera grid",
+        "nl": "Cameraraster",
+        "de": "Kameraraster",
+        "fr": "Grille de caméras",
+        "da": "Kameragitter",
+        "es": "Cuadrícula de cámaras",
+        "it": "Griglia telecamere",
+        "no": "Kamerarutenett",
+        "sv": "Kamerarutnät",
+        "pl": "Siatka kamer",
+        "ru": "Сетка камер",
+        "ko": "카메라 그리드"
+      },
+      "height": 260,
+      "transparent": false,
+      "settings": [
+        {
+          "id": "camera1",
+          "type": "autocomplete",
+          "title": {
+            "en": "Camera 1",
+            "nl": "Camera 1",
+            "de": "Kamera 1",
+            "fr": "Caméra 1",
+            "da": "Kamera 1",
+            "es": "Cámara 1",
+            "it": "Telecamera 1",
+            "no": "Kamera 1",
+            "sv": "Kamera 1",
+            "pl": "Kamera 1",
+            "ru": "Камера 1",
+            "ko": "카메라 1"
+          }
+        },
+        {
+          "id": "camera2",
+          "type": "autocomplete",
+          "title": {
+            "en": "Camera 2",
+            "nl": "Camera 2",
+            "de": "Kamera 2",
+            "fr": "Caméra 2",
+            "da": "Kamera 2",
+            "es": "Cámara 2",
+            "it": "Telecamera 2",
+            "no": "Kamera 2",
+            "sv": "Kamera 2",
+            "pl": "Kamera 2",
+            "ru": "Камера 2",
+            "ko": "카메라 2"
+          }
+        },
+        {
+          "id": "camera3",
+          "type": "autocomplete",
+          "title": {
+            "en": "Camera 3",
+            "nl": "Camera 3",
+            "de": "Kamera 3",
+            "fr": "Caméra 3",
+            "da": "Kamera 3",
+            "es": "Cámara 3",
+            "it": "Telecamera 3",
+            "no": "Kamera 3",
+            "sv": "Kamera 3",
+            "pl": "Kamera 3",
+            "ru": "Камера 3",
+            "ko": "카메라 3"
+          }
+        },
+        {
+          "id": "camera4",
+          "type": "autocomplete",
+          "title": {
+            "en": "Camera 4",
+            "nl": "Camera 4",
+            "de": "Kamera 4",
+            "fr": "Caméra 4",
+            "da": "Kamera 4",
+            "es": "Cámara 4",
+            "it": "Telecamera 4",
+            "no": "Kamera 4",
+            "sv": "Kamera 4",
+            "pl": "Kamera 4",
+            "ru": "Камера 4",
+            "ko": "카메라 4"
+          }
+        }
+      ],
+      "api": {
+        "getCameras": {
+          "method": "GET",
+          "path": "/"
+        },
+        "getImage": {
+          "method": "GET",
+          "path": "/image"
+        }
+      },
+      "id": "cameras"
+    },
     "guard": {
       "name": {
         "en": "Guard mode",
@@ -34462,6 +34647,325 @@
       },
       "id": "guard"
     },
+    "incidents": {
+      "name": {
+        "en": "Linked detections",
+        "nl": "Gekoppelde detecties",
+        "de": "Verknüpfte Erkennungen",
+        "fr": "Détections liées",
+        "da": "Sammenkædede registreringer",
+        "es": "Detecciones vinculadas",
+        "it": "Rilevamenti collegati",
+        "no": "Koblede registreringer",
+        "sv": "Länkade detektioner",
+        "pl": "Powiązane wykrycia",
+        "ru": "Связанные обнаружения",
+        "ko": "연결된 감지"
+      },
+      "height": 260,
+      "transparent": false,
+      "settings": [
+        {
+          "id": "show",
+          "type": "dropdown",
+          "value": "linked",
+          "title": {
+            "en": "Show",
+            "nl": "Toon",
+            "de": "Anzeigen",
+            "fr": "Afficher",
+            "da": "Vis",
+            "es": "Mostrar",
+            "it": "Mostra",
+            "no": "Vis",
+            "sv": "Visa",
+            "pl": "Pokaż",
+            "ru": "Показывать",
+            "ko": "표시"
+          },
+          "values": [
+            {
+              "id": "linked",
+              "title": {
+                "en": "Only detections on several devices",
+                "nl": "Alleen detecties op meerdere apparaten",
+                "de": "Nur Erkennungen auf mehreren Geräten",
+                "fr": "Uniquement les détections sur plusieurs appareils",
+                "da": "Kun registreringer på flere enheder",
+                "es": "Solo detecciones en varios dispositivos",
+                "it": "Solo rilevamenti su più dispositivi",
+                "no": "Bare registreringer på flere enheter",
+                "sv": "Endast detektioner på flera enheter",
+                "pl": "Tylko wykrycia na kilku urządzeniach",
+                "ru": "Только обнаружения на нескольких устройствах",
+                "ko": "여러 기기의 감지만"
+              }
+            },
+            {
+              "id": "all",
+              "title": {
+                "en": "All detections",
+                "nl": "Alle detecties",
+                "de": "Alle Erkennungen",
+                "fr": "Toutes les détections",
+                "da": "Alle registreringer",
+                "es": "Todas las detecciones",
+                "it": "Tutti i rilevamenti",
+                "no": "Alle registreringer",
+                "sv": "Alla detektioner",
+                "pl": "Wszystkie wykrycia",
+                "ru": "Все обнаружения",
+                "ko": "모든 감지"
+              }
+            }
+          ]
+        },
+        {
+          "id": "gap",
+          "type": "dropdown",
+          "value": "120",
+          "title": {
+            "en": "Group detections within",
+            "nl": "Detecties groeperen binnen",
+            "de": "Erkennungen gruppieren innerhalb von",
+            "fr": "Regrouper les détections en",
+            "da": "Gruppér registreringer inden for",
+            "es": "Agrupar detecciones en",
+            "it": "Raggruppa rilevamenti entro",
+            "no": "Grupper registreringer innen",
+            "sv": "Gruppera detektioner inom",
+            "pl": "Grupuj wykrycia w ciągu",
+            "ru": "Объединять обнаружения в пределах",
+            "ko": "감지 묶음 간격"
+          },
+          "values": [
+            {
+              "id": "60",
+              "title": {
+                "en": "1 minute",
+                "nl": "1 minuut",
+                "de": "1 Minute",
+                "fr": "Une minute",
+                "da": "1 minut",
+                "es": "1 minuto",
+                "it": "1 minuto",
+                "no": "1 minutt",
+                "sv": "1 minut",
+                "pl": "1 minuta",
+                "ru": "1 минута",
+                "ko": "1분"
+              }
+            },
+            {
+              "id": "120",
+              "title": {
+                "en": "2 minutes",
+                "nl": "2 minuten",
+                "de": "2 Minuten",
+                "fr": "Deux minutes",
+                "da": "2 minutter",
+                "es": "2 minutos",
+                "it": "2 minuti",
+                "no": "2 minutter",
+                "sv": "2 minuter",
+                "pl": "2 minuty",
+                "ru": "2 минуты",
+                "ko": "2분"
+              }
+            },
+            {
+              "id": "300",
+              "title": {
+                "en": "5 minutes",
+                "nl": "5 minuten",
+                "de": "5 Minuten",
+                "fr": "Cinq minutes",
+                "da": "5 minutter",
+                "es": "5 minutos",
+                "it": "5 minuti",
+                "no": "5 minutter",
+                "sv": "5 minuter",
+                "pl": "5 minut",
+                "ru": "5 минут",
+                "ko": "5분"
+              }
+            }
+          ]
+        }
+      ],
+      "api": {
+        "getIncidents": {
+          "method": "GET",
+          "path": "/"
+        }
+      },
+      "id": "incidents"
+    },
+    "lights": {
+      "name": {
+        "en": "Light effects",
+        "nl": "Lichteffecten",
+        "de": "Lichteffekte",
+        "fr": "Effets lumineux",
+        "da": "Lyseffekter",
+        "es": "Efectos de luz",
+        "it": "Effetti luce",
+        "no": "Lyseffekter",
+        "sv": "Ljuseffekter",
+        "pl": "Efekty świetlne",
+        "ru": "Световые эффекты",
+        "ko": "조명 효과"
+      },
+      "height": 220,
+      "transparent": false,
+      "settings": [
+        {
+          "id": "light",
+          "type": "autocomplete",
+          "title": {
+            "en": "Light",
+            "nl": "Licht",
+            "de": "Licht",
+            "fr": "Lumière",
+            "da": "Lys",
+            "es": "Luz",
+            "it": "Luce",
+            "no": "Lys",
+            "sv": "Ljus",
+            "pl": "Światło",
+            "ru": "Свет",
+            "ko": "조명"
+          }
+        },
+        {
+          "id": "effect1",
+          "type": "autocomplete",
+          "title": {
+            "en": "Favourite effect 1",
+            "nl": "Favoriet effect 1",
+            "de": "Lieblingseffekt 1",
+            "fr": "Effet favori 1",
+            "da": "Favoriteffekt 1",
+            "es": "Efecto favorito 1",
+            "it": "Effetto preferito 1",
+            "no": "Favoritteffekt 1",
+            "sv": "Favoriteffekt 1",
+            "pl": "Ulubiony efekt 1",
+            "ru": "Любимый эффект 1",
+            "ko": "즐겨찾는 효과 1"
+          }
+        },
+        {
+          "id": "effect2",
+          "type": "autocomplete",
+          "title": {
+            "en": "Favourite effect 2",
+            "nl": "Favoriet effect 2",
+            "de": "Lieblingseffekt 2",
+            "fr": "Effet favori 2",
+            "da": "Favoriteffekt 2",
+            "es": "Efecto favorito 2",
+            "it": "Effetto preferito 2",
+            "no": "Favoritteffekt 2",
+            "sv": "Favoriteffekt 2",
+            "pl": "Ulubiony efekt 2",
+            "ru": "Любимый эффект 2",
+            "ko": "즐겨찾는 효과 2"
+          }
+        },
+        {
+          "id": "effect3",
+          "type": "autocomplete",
+          "title": {
+            "en": "Favourite effect 3",
+            "nl": "Favoriet effect 3",
+            "de": "Lieblingseffekt 3",
+            "fr": "Effet favori 3",
+            "da": "Favoriteffekt 3",
+            "es": "Efecto favorito 3",
+            "it": "Effetto preferito 3",
+            "no": "Favoritteffekt 3",
+            "sv": "Favoriteffekt 3",
+            "pl": "Ulubiony efekt 3",
+            "ru": "Любимый эффект 3",
+            "ko": "즐겨찾는 효과 3"
+          }
+        },
+        {
+          "id": "effect4",
+          "type": "autocomplete",
+          "title": {
+            "en": "Favourite effect 4",
+            "nl": "Favoriet effect 4",
+            "de": "Lieblingseffekt 4",
+            "fr": "Effet favori 4",
+            "da": "Favoriteffekt 4",
+            "es": "Efecto favorito 4",
+            "it": "Effetto preferito 4",
+            "no": "Favoritteffekt 4",
+            "sv": "Favoriteffekt 4",
+            "pl": "Ulubiony efekt 4",
+            "ru": "Любимый эффект 4",
+            "ko": "즐겨찾는 효과 4"
+          }
+        },
+        {
+          "id": "effect5",
+          "type": "autocomplete",
+          "title": {
+            "en": "Favourite effect 5",
+            "nl": "Favoriet effect 5",
+            "de": "Lieblingseffekt 5",
+            "fr": "Effet favori 5",
+            "da": "Favoriteffekt 5",
+            "es": "Efecto favorito 5",
+            "it": "Effetto preferito 5",
+            "no": "Favoritteffekt 5",
+            "sv": "Favoriteffekt 5",
+            "pl": "Ulubiony efekt 5",
+            "ru": "Любимый эффект 5",
+            "ko": "즐겨찾는 효과 5"
+          }
+        },
+        {
+          "id": "effect6",
+          "type": "autocomplete",
+          "title": {
+            "en": "Favourite effect 6",
+            "nl": "Favoriet effect 6",
+            "de": "Lieblingseffekt 6",
+            "fr": "Effet favori 6",
+            "da": "Favoriteffekt 6",
+            "es": "Efecto favorito 6",
+            "it": "Effetto preferito 6",
+            "no": "Favoritteffekt 6",
+            "sv": "Favoriteffekt 6",
+            "pl": "Ulubiony efekt 6",
+            "ru": "Любимый эффект 6",
+            "ko": "즐겨찾는 효과 6"
+          }
+        }
+      ],
+      "api": {
+        "getLight": {
+          "method": "GET",
+          "path": "/"
+        },
+        "setPower": {
+          "method": "POST",
+          "path": "/power"
+        },
+        "setDim": {
+          "method": "POST",
+          "path": "/dim"
+        },
+        "playEffect": {
+          "method": "POST",
+          "path": "/effect"
+        }
+      },
+      "id": "lights"
+    },
     "lock": {
       "name": {
         "en": "Smart lock",
@@ -34510,6 +35014,55 @@
         }
       },
       "id": "lock"
+    },
+    "mower": {
+      "name": {
+        "en": "Robot mower",
+        "nl": "Robotmaaier",
+        "de": "Mähroboter",
+        "fr": "Tondeuse robot",
+        "da": "Robotplæneklipper",
+        "es": "Robot cortacésped",
+        "it": "Robot tagliaerba",
+        "no": "Robotgressklipper",
+        "sv": "Robotgräsklippare",
+        "pl": "Robot koszący",
+        "ru": "Робот-газонокосилка",
+        "ko": "로봇 잔디깎이"
+      },
+      "height": 170,
+      "transparent": false,
+      "settings": [
+        {
+          "id": "mower",
+          "type": "autocomplete",
+          "title": {
+            "en": "Robot mower",
+            "nl": "Robotmaaier",
+            "de": "Mähroboter",
+            "fr": "Tondeuse robot",
+            "da": "Robotplæneklipper",
+            "es": "Robot cortacésped",
+            "it": "Robot tagliaerba",
+            "no": "Robotgressklipper",
+            "sv": "Robotgräsklippare",
+            "pl": "Robot koszący",
+            "ru": "Робот-газонокосилка",
+            "ko": "로봇 잔디깎이"
+          }
+        }
+      ],
+      "api": {
+        "getState": {
+          "method": "GET",
+          "path": "/"
+        },
+        "setState": {
+          "method": "POST",
+          "path": "/"
+        }
+      },
+      "id": "mower"
     },
     "overview": {
       "name": {
@@ -34690,6 +35243,32 @@
         }
       },
       "id": "scenes"
+    },
+    "sensors": {
+      "name": {
+        "en": "Entry sensors",
+        "nl": "Deur- en raamsensoren",
+        "de": "Tür- und Fenstersensoren",
+        "fr": "Capteurs d'ouverture",
+        "da": "Dør- og vinduessensorer",
+        "es": "Sensores de apertura",
+        "it": "Sensori di apertura",
+        "no": "Dør- og vindussensorer",
+        "sv": "Dörr- och fönstersensorer",
+        "pl": "Czujniki otwarcia",
+        "ru": "Датчики открытия",
+        "ko": "문/창문 센서"
+      },
+      "height": 200,
+      "transparent": false,
+      "settings": [],
+      "api": {
+        "getSensors": {
+          "method": "GET",
+          "path": "/"
+        }
+      },
+      "id": "sensors"
     },
     "snapshot": {
       "name": {

@@ -1,7 +1,7 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import { LockPushEvent } from '@mega-yfue/eufy-sdk';
-import { ActivityLog, MERGE_WINDOW_MS, activityKind } from '../lib/activity.js';
+import { ActivityLog, MERGE_WINDOW_MS, activityKind, incidents, type ActivityEntry } from '../lib/activity.js';
 
 const SN = 'T8000P0000000000';
 const OTHER = 'T8000P0000000001';
@@ -75,4 +75,44 @@ test('a reader cannot change the record through what it was handed', () => {
   log.record({ sn: SN, name: 'Drive', tile: 'camera', kind: 'motion' });
   log.recent()[0]!.count = 99;
   assert.equal(log.recent()[0]?.count, 1);
+});
+
+function entry(sn: string, kind: string, firstAt: number, at = firstAt, count = 1): ActivityEntry {
+  return { sn, name: sn, tile: 'camera', kind, firstAt, at, count };
+}
+
+test('reports close together across devices are one linked incident', () => {
+  const found = incidents([
+    entry('drive', 'vehicleDetected', 0),
+    entry('porch', 'personDetected', 40_000, 70_000, 3),
+    entry('bell', 'doorbellPress', 150_000),
+    entry('garden', 'petDetection', 1_000_000),
+  ]);
+  assert.equal(found.length, 2);
+  const [newest, linked] = found;
+  assert.deepEqual(newest?.devices.map((d) => d.sn), ['garden']);
+  assert.equal(newest?.linked, false);
+  // The porch row's merged span (40 s to 70 s) is what keeps the doorbell at 150 s inside the gap.
+  assert.deepEqual(linked?.devices.map((d) => d.sn), ['drive', 'porch', 'bell']);
+  assert.deepEqual(linked?.kinds, ['vehicleDetected', 'personDetected', 'doorbellPress']);
+  assert.equal(linked?.count, 5);
+  assert.equal(linked?.start, 0);
+  assert.equal(linked?.end, 150_000);
+  assert.equal(linked?.linked, true);
+});
+
+test('a gap longer than the window starts a new incident, and a low battery joins none', () => {
+  const found = incidents([entry('a', 'motion', 0), entry('b', 'batteryLow', 30_000), entry('b', 'motion', 200_000)], 120_000);
+  assert.equal(found.length, 2);
+  assert.ok(found.every((i) => !i.kinds.includes('batteryLow')));
+  assert.equal(incidents([entry('a', 'motion', 0), entry('b', 'motion', 200_000)], 300_000).length, 1);
+});
+
+test('the record stamps when a merged row first happened', () => {
+  let now = 1000;
+  const log = new ActivityLog({ now: () => now });
+  log.record({ sn: 'a', name: 'A', tile: 'camera', kind: 'motion' });
+  now = 21_000;
+  log.record({ sn: 'a', name: 'A', tile: 'camera', kind: 'motion' });
+  assert.deepEqual([log.recent()[0]?.firstAt, log.recent()[0]?.at], [1000, 21_000]);
 });

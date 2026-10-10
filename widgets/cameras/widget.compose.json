@@ -1,0 +1,102 @@
+{
+  "name": {
+    "en": "Camera grid",
+    "nl": "Cameraraster",
+    "de": "Kameraraster",
+    "fr": "Grille de caméras",
+    "da": "Kameragitter",
+    "es": "Cuadrícula de cámaras",
+    "it": "Griglia telecamere",
+    "no": "Kamerarutenett",
+    "sv": "Kamerarutnät",
+    "pl": "Siatka kamer",
+    "ru": "Сетка камер",
+    "ko": "카메라 그리드"
+  },
+  "height": 260,
+  "transparent": false,
+  "settings": [
+    {
+      "id": "camera1",
+      "type": "autocomplete",
+      "title": {
+        "en": "Camera 1",
+        "nl": "Camera 1",
+        "de": "Kamera 1",
+        "fr": "Caméra 1",
+        "da": "Kamera 1",
+        "es": "Cámara 1",
+        "it": "Telecamera 1",
+        "no": "Kamera 1",
+        "sv": "Kamera 1",
+        "pl": "Kamera 1",
+        "ru": "Камера 1",
+        "ko": "카메라 1"
+      }
+    },
+    {
+      "id": "camera2",
+      "type": "autocomplete",
+      "title": {
+        "en": "Camera 2",
+        "nl": "Camera 2",
+        "de": "Kamera 2",
+        "fr": "Caméra 2",
+        "da": "Kamera 2",
+        "es": "Cámara 2",
+        "it": "Telecamera 2",
+        "no": "Kamera 2",
+        "sv": "Kamera 2",
+        "pl": "Kamera 2",
+        "ru": "Камера 2",
+        "ko": "카메라 2"
+      }
+    },
+    {
+      "id": "camera3",
+      "type": "autocomplete",
+      "title": {
+        "en": "Camera 3",
+        "nl": "Camera 3",
+        "de": "Kamera 3",
+        "fr": "Caméra 3",
+        "da": "Kamera 3",
+        "es": "Cámara 3",
+        "it": "Telecamera 3",
+        "no": "Kamera 3",
+        "sv": "Kamera 3",
+        "pl": "Kamera 3",
+        "ru": "Камера 3",
+        "ko": "카메라 3"
+      }
+    },
+    {
+      "id": "camera4",
+      "type": "autocomplete",
+      "title": {
+        "en": "Camera 4",
+        "nl": "Camera 4",
+        "de": "Kamera 4",
+        "fr": "Caméra 4",
+        "da": "Kamera 4",
+        "es": "Cámara 4",
+        "it": "Telecamera 4",
+        "no": "Kamera 4",
+        "sv": "Kamera 4",
+        "pl": "Kamera 4",
+        "ru": "Камера 4",
+        "ko": "카메라 4"
+      }
+    }
+  ],
+  "api": {
+    "getCameras": {
+      "method": "GET",
+      "path": "/"
+    },
+    "getImage": {
+      "method": "GET",
+      "path": "/image"
+    }
+  }
+}

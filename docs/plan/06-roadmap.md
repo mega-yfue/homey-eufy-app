@@ -106,9 +106,10 @@ needs writes the SDK declares read-only. See the investigation for both.
 ## Phase 5 — Finish
 
 **Built:** the widgets, per-device settings, and all twelve locales the old
-security app shipped. **Eight ship today — guard mode, the robot vacuum and its cleaning scenes, the
-smart lock, a device overview, a recent-activity timeline, a doorbell's voice responses and a camera
-snapshot.** An earlier camera widget was built
+security app shipped. **Fourteen ship today** — guard mode; the robot vacuum, its cleaning scenes and the
+robot mower; the smart lock; light effects; a device overview, a battery report and entry sensors; a
+recent-activity timeline and linked detections; a doorbell's voice responses; a camera snapshot and a
+camera grid. An earlier camera widget was built
 here too and is gone: camera images are Homey's own image widget, and keeping a second one meant a
 snapshot path maintained for the dashboard alone. What it taught is below; the widget itself is not
 in `widgets/`, and `app.ts` no longer registers a picker for it. Store assets and `README.txt` were already in place, and validation runs at
@@ -154,6 +155,16 @@ picture travels, as base64 in the API answer, when that token moves. The **voice
 `startScene`) through `runRawArg`, and read their lists through the same cached device methods those
 pickers use. A doorbell wakes to list its responses, so that list is read when the widget loads and on
 a retry, never on a poll.
+
+**Linked detections** groups the activity record into incidents — reports across devices with no gap
+longer than one to five minutes between them (`incidents()` in lib/activity.ts) — and by default shows
+only the ones more than one device took part in. **Light effects** offers six favourites picked in the
+widget's settings from the account gallery the *Play a light effect* card uses, beside `onoff` and
+`dim`. The **battery report** and **entry sensors** are reads of values the app holds; a sensor's
+"last opened" comes from the activity record and so covers this process only. The **camera grid**
+shows four cameras' `widgetStill()` pictures on the snapshot widget's version-token bargain, and with
+none chosen shows the four whose last detection is newest. The **mower** widget is the vacuum
+widget's handler: a mower is `vacuum_clean` on another family, mapped to the same capabilities.
 
 **Not built:** a logging setting, and for most of this app's life the reason given for that was false.
 It said the SDK's logger was already wired to the app's log. It was not — no `logger` was ever passed,
