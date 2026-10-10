@@ -58,8 +58,12 @@ jobs:
         run: git clone --depth 1 --branch '${{ inputs.sdk_ref }}' https://github.com/mega-yfue/eufy-sdk.git ../eufy-sdk
 
       # The SDK publishes `dist/` only, so it has to be built before npm packs it.
+      #
+      # Installed with npm 11.5.1, the version the SDK's own CI and release pin. A later 11.x skips
+      # the SDK's optional peer `node-datachannel` under `npm ci`, and its build then fails to
+      # typecheck the module that imports it.
       - name: Build the SDK
-        run: cd ../eufy-sdk && npm ci && npm run build
+        run: cd ../eufy-sdk && npx -y npm@11.5.1 ci && npm run build
 
       # Naming the spec rather than a bare `npm install` is load-bearing. The lockfile records the
       # file: dependency's version AND its dependency set, and npm trusts that record instead of
