@@ -246,5 +246,8 @@
   },
   "0.16.2": {
     "en": "Devices you paired before the icon refresh now show the new device icons too, without having to re-pair them."
+  },
+  "0.17.0": {
+    "en": "New dashboard widgets: a device overview, a battery report, entry sensors, recent activity and linked detections across cameras, a camera snapshot with a shutter button and a four-camera grid, doorbell voice responses, a smart lock control, light effects with your favourites, cleaning scenes, a robot mower control and a robot vacuum map. The guard mode and robot vacuum widgets have a new look. The Play a light effect card now lists effects by name only."
   }
 }
