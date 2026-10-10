@@ -1,9 +1,9 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { hasModelIcon, modelsWithIcons, stageModelIcon, STAGED_DIR } from '../lib/model-icon.js';
+import { hasModelIcon, modelsWithIcons, refreshStagedIcons, stageModelIcon, STAGED_DIR } from '../lib/model-icon.js';
 
 const into = () => mkdtempSync(join(tmpdir(), 'eufy-icons-'));
 
@@ -175,4 +175,40 @@ test('a record with no model is drawn from its serial', () => {
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test('a staged drawing of the same size but different bytes is re-copied', () => {
+  const dir = into();
+  try {
+    const [model] = modelsWithIcons();
+    const path = stageModelIcon(model, dir);
+    const bundled = readFileSync(join('assets/icons', `${model}.svg`), 'utf8');
+    writeFileSync(path, bundled.replace(/</, '>'));
+    stageModelIcon(model, dir);
+    assert.equal(readFileSync(path, 'utf8'), bundled);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('refreshing brings stale staged drawings in line and leaves everything else alone', () => {
+  const dir = into();
+  try {
+    const [stale, fresh] = modelsWithIcons();
+    const stalePath = stageModelIcon(stale, dir);
+    const freshPath = stageModelIcon(fresh, dir);
+    writeFileSync(stalePath, '<svg viewBox="0 0 1 1"></svg>');
+    writeFileSync(join(dir, 'T0000.svg'), 'not ours');
+    assert.deepEqual(refreshStagedIcons(dir), [stalePath]);
+    assert.equal(readFileSync(stalePath, 'utf8'), readFileSync(join('assets/icons', `${stale}.svg`), 'utf8'));
+    assert.ok(existsSync(freshPath));
+    assert.equal(readFileSync(join(dir, 'T0000.svg'), 'utf8'), 'not ours');
+    assert.deepEqual(refreshStagedIcons(dir), []);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('refreshing a directory that does not exist answers empty rather than throwing', () => {
+  assert.deepEqual(refreshStagedIcons(join(tmpdir(), 'eufy-icons-missing-0')), []);
 });

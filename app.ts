@@ -24,6 +24,7 @@ import { reportedRtspUrl } from "./lib/rtsp.js";
 import { NO_CATALOG_ENTRY, effectLabels, type CapabilityOption } from "./lib/capability-map.js";
 import { LegacyApps } from "./lib/legacy-apps.js";
 import { ReadyGate } from "./lib/ready-gate.js";
+import { refreshStagedIcons } from "./lib/model-icon.js";
 
 /**
  * `homey.dashboards` is not in `homey-apps-sdk-v3-types@0.3.12` though it exists at runtime.
@@ -128,6 +129,9 @@ export class EufyApp extends Homey.App {
       sessionPath: path.join("/userdata", "eufy-session.json"),
     });
     process.on("unhandledRejection", this.onUnhandledRejection);
+
+    const refreshed = refreshStagedIcons();
+    if (refreshed.length > 0) this.log(`[icons] refreshed ${refreshed.length} staged device icon(s)`);
 
     // Re-attach the event fan-out whenever a login produces a client, including after a re-auth.
     this.session.onChange((status) => {
