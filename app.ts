@@ -26,6 +26,7 @@ import { LegacyApps } from "./lib/legacy-apps.js";
 import { ReadyGate } from "./lib/ready-gate.js";
 import { refreshStagedIcons } from "./lib/model-icon.js";
 import { ActivityLog } from "./lib/activity.js";
+import { favouriteEffectChoices } from "./lib/widget.js";
 
 /**
  * `homey.dashboards` is not in `homey-apps-sdk-v3-types@0.3.12` though it exists at runtime.
@@ -290,8 +291,9 @@ export class EufyApp extends Homey.App {
       }
     }
 
-    // The light widget's favourites come from the account's effect gallery, the same list the *Play a
-    // light effect* Flow card offers — not from a device, so they sit outside the table above.
+    // The light widget's favourites come from the account's effect gallery, the list the *Play a light
+    // effect* Flow card draws on — not from a device, so they sit outside the table above. Offered by
+    // name only; see `favouriteEffectChoices`.
     for (const [widget, setting] of [
       ["lights", "effect1"],
       ["lights", "effect2"],
@@ -304,7 +306,7 @@ export class EufyApp extends Homey.App {
         dashboards
           .getWidget(widget)
           .registerSettingAutocompleteListener(setting, async (query) =>
-            (await this.lightEffectChoices(query)).map((effect) => ({ ...effect, id: String(effect.id) })),
+            favouriteEffectChoices(await this.lightEffects(), query),
           );
       } catch (err) {
         this.error(`[app] could not register the ${widget} widget's ${setting} picker`, err);
