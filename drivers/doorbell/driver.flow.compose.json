@@ -5093,6 +5093,127 @@
       ]
     },
     {
+      "id": "eufy_doorbell_camera_streamingquality_set_value",
+      "title": {
+        "en": "Set Streaming Quality",
+        "nl": "Streamkwaliteit instellen",
+        "de": "Streaming-Qualität einstellen",
+        "fr": "Régler Qualité du streaming",
+        "da": "Indstil Streamingkvalitet",
+        "es": "Ajustar Calidad de la transmisión",
+        "it": "Imposta Qualità dello streaming",
+        "no": "Still inn Strømmekvalitet",
+        "sv": "Ställ in Strömningskvalitet",
+        "pl": "Ustaw Jakość transmisji",
+        "ru": "Задать Качество трансляции",
+        "ko": "스트리밍 화질 설정"
+      },
+      "titleFormatted": {
+        "en": "Set Streaming Quality to [[value]]",
+        "nl": "Streamkwaliteit instellen op [[value]]",
+        "de": "Streaming-Qualität auf [[value]] einstellen",
+        "fr": "Régler Qualité du streaming sur [[value]]",
+        "da": "Indstil Streamingkvalitet til [[value]]",
+        "es": "Ajustar Calidad de la transmisión a [[value]]",
+        "it": "Imposta Qualità dello streaming su [[value]]",
+        "no": "Still inn Strømmekvalitet til [[value]]",
+        "sv": "Ställ in Strömningskvalitet på [[value]]",
+        "pl": "Ustaw Jakość transmisji na [[value]]",
+        "ru": "Задать Качество трансляции: [[value]]",
+        "ko": "스트리밍 화질을(를) [[value]](으)로 설정"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Streaming Quality",
+            "nl": "Streamkwaliteit",
+            "de": "Streaming-Qualität",
+            "fr": "Qualité du streaming",
+            "da": "Streamingkvalitet",
+            "es": "Calidad de la transmisión",
+            "it": "Qualità dello streaming",
+            "no": "Strømmekvalitet",
+            "sv": "Strömningskvalitet",
+            "pl": "Jakość transmisji",
+            "ru": "Качество трансляции",
+            "ko": "스트리밍 화질"
+          },
+          "values": [
+            {
+              "id": "0",
+              "label": {
+                "en": "Auto",
+                "nl": "Automatisch",
+                "de": "Automatisch",
+                "fr": "Automatique",
+                "da": "Automatisk",
+                "es": "Automático",
+                "it": "Automatico",
+                "no": "Automatisk",
+                "sv": "Automatiskt",
+                "pl": "Automatycznie",
+                "ru": "Автоматически",
+                "ko": "자동"
+              }
+            },
+            {
+              "id": "1",
+              "label": {
+                "en": "HD (720P)",
+                "nl": "HD (720P)",
+                "de": "HD (720P)",
+                "fr": "HD (720P)",
+                "da": "HD (720P)",
+                "es": "HD (720P)",
+                "it": "HD (720P)",
+                "no": "HD (720P)",
+                "sv": "HD (720P)",
+                "pl": "HD (720P)",
+                "ru": "HD (720P)",
+                "ko": "HD (720P)"
+              }
+            },
+            {
+              "id": "2",
+              "label": {
+                "en": "Full HD (1080P)",
+                "nl": "Full HD (1080P)",
+                "de": "Full HD (1080P)",
+                "fr": "Full HD (1080P)",
+                "da": "Full HD (1080P)",
+                "es": "Full HD (1080P)",
+                "it": "Full HD (1080P)",
+                "no": "Full HD (1080P)",
+                "sv": "Full HD (1080P)",
+                "pl": "Full HD (1080P)",
+                "ru": "Full HD (1080P)",
+                "ko": "Full HD (1080P)"
+              }
+            },
+            {
+              "id": "3",
+              "label": {
+                "en": "Max",
+                "nl": "Max",
+                "de": "Max",
+                "fr": "Max",
+                "da": "Maks",
+                "es": "Máx",
+                "it": "Max",
+                "no": "Maks",
+                "sv": "Max",
+                "pl": "Maks.",
+                "ru": "Макс.",
+                "ko": "최대"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "eufy_doorbell_camera_watermark_set_value",
       "title": {
         "en": "Set Watermark",
