@@ -11,7 +11,7 @@ import {
   detectionCardFilter,
   EFFECT_ARG_NAME, QUICK_RESPONSE_ARG_NAME, SCENE_ARG_NAME, WAIT_ARG, hasAnyDetectionCard, hasTriggerCard,
   humanise, isDetection, offeredActions, titleFor, toggleCapabilitiesForTile,
-  toggleActionId, toggleConditionId, triggerIdFor, valueCapabilitiesForTile, valueCardFor,
+  toggleActionId, toggleConditionId, triggerIdFor, valueCapabilitiesForTile, valueCardFor, valueEntered,
 } from '../lib/flow.js';
 import {
   DEVICE_DOMAINS,
@@ -1237,4 +1237,20 @@ test('a card with no capability behind it is left unfiltered', () => {
   assert.equal(press?.$filter, undefined);
   const battery = doorbell.triggers.find((c) => c.id === triggerIdFor('doorbell', 'batteryAlert'));
   assert.equal(battery?.$filter, undefined);
+});
+
+test('a value became card fires on a device-confirmed change, including one made from Homey', () => {
+  // Set from Homey: the capability already holds the new value; the device's last report did not.
+  assert.equal(valueEntered('away', 'home', 'home'), true);
+  // Changed on the device or in the vendor app: capability and last report both hold the old value.
+  assert.equal(valueEntered('away', 'away', 'home'), true);
+  // A refresh repeating the last report is not a change, whatever the capability holds.
+  assert.equal(valueEntered('home', 'home', 'home'), false);
+  assert.equal(valueEntered('home', 'away', 'home'), false);
+  // First report after a restart: the persisted value is the baseline.
+  assert.equal(valueEntered(undefined, 'away', 'home'), true);
+  assert.equal(valueEntered(undefined, 'home', 'home'), false);
+  // A capability filling in for the first time is not a change.
+  assert.equal(valueEntered(undefined, null, 'home'), false);
+  assert.equal(valueEntered(undefined, undefined, 'home'), false);
 });
