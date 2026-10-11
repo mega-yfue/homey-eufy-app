@@ -6,7 +6,17 @@
  */
 
 import { DETECTION_ALARM_IDS } from '../../lib/detection.js';
-import { batteryLevel, capabilityValue, isOnline, widgetDevices, type WidgetDevice, type WidgetHomey } from '../../lib/widget.js';
+import {
+  batteryLevel,
+  capabilityOptions,
+  capabilityValue,
+  isOnline,
+  widgetDevices,
+  type CapabilityOption,
+  type WidgetDevice,
+  type WidgetHomey,
+} from '../../lib/widget.js';
+import { GUARD_MODE } from '../guard/api.js';
 
 interface Handler {
   homey: WidgetHomey;
@@ -23,7 +33,7 @@ export interface OverviewRow {
   lowBattery: boolean;
   /** The alarm and detection capabilities that are currently true, in {@link ALERTS} order. */
   alerts: string[];
-  /** A station's guard mode (`homealarm_state`), or `null` for anything else. */
+  /** A station's guard mode, titled as its capability names it, or `null` for anything else. */
   mode: string | null;
   /** A lock's bolt (`locked`), or `null` for anything else. */
   locked: boolean | null;
@@ -48,11 +58,12 @@ export const ALERTS: readonly string[] = [
   ...DETECTION_ALARM_IDS,
 ];
 
-function row(sn: string, device: WidgetDevice): OverviewRow {
+function row(sn: string, device: WidgetDevice, modes: CapabilityOption[]): OverviewRow {
   const online = isOnline(device);
   const alerts = ALERTS.filter((id) => capabilityValue(device, id) === true);
   const lowBattery = capabilityValue(device, 'alarm_battery') === true;
-  const mode = capabilityValue(device, 'homealarm_state');
+  const raw = capabilityValue(device, GUARD_MODE);
+  const mode = raw === null || raw === undefined ? undefined : modes.find((m) => m.id === String(raw))?.title;
   const locked = capabilityValue(device, 'locked');
   return {
     sn,
@@ -70,8 +81,9 @@ function row(sn: string, device: WidgetDevice): OverviewRow {
 
 export default {
   async getDevices({ homey }: Handler): Promise<{ devices: OverviewRow[] }> {
+    const modes = capabilityOptions(homey, GUARD_MODE);
     const devices = widgetDevices(homey)
-      .map(([sn, device]) => row(sn, device))
+      .map(([sn, device]) => row(sn, device, modes))
       .sort((a, b) => Number(b.attention) - Number(a.attention) || a.name.localeCompare(b.name));
     return { devices };
   },

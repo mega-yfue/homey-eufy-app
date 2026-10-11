@@ -13,7 +13,7 @@
     "ru": "Режим охраны",
     "ko": "경비 모드"
   },
-  "height": 150,
+  "height": 170,
   "transparent": false,
   "settings": [
     {
@@ -32,6 +32,177 @@
         "pl": "HomeBase",
         "ru": "HomeBase",
         "ko": "HomeBase"
+      }
+    },
+    {
+      "id": "mode_0",
+      "type": "checkbox",
+      "value": true,
+      "title": {
+        "en": "Show: Away",
+        "nl": "Toon: Afwezig",
+        "de": "Anzeigen: Abwesend",
+        "fr": "Afficher: Absent",
+        "da": "Vis: Ude",
+        "es": "Mostrar: Fuera",
+        "it": "Mostra: Fuori casa",
+        "no": "Vis: Borte",
+        "sv": "Visa: Borta",
+        "pl": "Pokaż: Poza domem",
+        "ru": "Показывать: Не дома",
+        "ko": "표시: 외출"
+      }
+    },
+    {
+      "id": "mode_1",
+      "type": "checkbox",
+      "value": true,
+      "title": {
+        "en": "Show: Home",
+        "nl": "Toon: Thuis",
+        "de": "Anzeigen: Zu Hause",
+        "fr": "Afficher: À la maison",
+        "da": "Vis: Hjemme",
+        "es": "Mostrar: En casa",
+        "it": "Mostra: A casa",
+        "no": "Vis: Hjemme",
+        "sv": "Visa: Hemma",
+        "pl": "Pokaż: W domu",
+        "ru": "Показывать: Дома",
+        "ko": "표시: 재실"
+      }
+    },
+    {
+      "id": "mode_2",
+      "type": "checkbox",
+      "value": false,
+      "title": {
+        "en": "Show: Schedule",
+        "nl": "Toon: Schema",
+        "de": "Anzeigen: Zeitplan",
+        "fr": "Afficher: Programmation",
+        "da": "Vis: Tidsplan",
+        "es": "Mostrar: Programación",
+        "it": "Mostra: Pianificazione",
+        "no": "Vis: Tidsplan",
+        "sv": "Visa: Schema",
+        "pl": "Pokaż: Harmonogram",
+        "ru": "Показывать: Расписание",
+        "ko": "표시: 예약"
+      }
+    },
+    {
+      "id": "mode_3",
+      "type": "checkbox",
+      "value": false,
+      "title": {
+        "en": "Show: Custom1",
+        "nl": "Toon: Aangepast 1",
+        "de": "Anzeigen: Benutzerdefiniert 1",
+        "fr": "Afficher: Personnalisé 1",
+        "da": "Vis: Brugerdefineret 1",
+        "es": "Mostrar: Personalizado 1",
+        "it": "Mostra: Personalizzato 1",
+        "no": "Vis: Egendefinert 1",
+        "sv": "Visa: Anpassad 1",
+        "pl": "Pokaż: Własny 1",
+        "ru": "Показывать: Пользовательский 1",
+        "ko": "표시: 사용자 지정 1"
+      }
+    },
+    {
+      "id": "mode_4",
+      "type": "checkbox",
+      "value": false,
+      "title": {
+        "en": "Show: Custom2",
+        "nl": "Toon: Aangepast 2",
+        "de": "Anzeigen: Benutzerdefiniert 2",
+        "fr": "Afficher: Personnalisé 2",
+        "da": "Vis: Brugerdefineret 2",
+        "es": "Mostrar: Personalizado 2",
+        "it": "Mostra: Personalizzato 2",
+        "no": "Vis: Egendefinert 2",
+        "sv": "Visa: Anpassad 2",
+        "pl": "Pokaż: Własny 2",
+        "ru": "Показывать: Пользовательский 2",
+        "ko": "표시: 사용자 지정 2"
+      }
+    },
+    {
+      "id": "mode_5",
+      "type": "checkbox",
+      "value": false,
+      "title": {
+        "en": "Show: Custom3",
+        "nl": "Toon: Aangepast 3",
+        "de": "Anzeigen: Benutzerdefiniert 3",
+        "fr": "Afficher: Personnalisé 3",
+        "da": "Vis: Brugerdefineret 3",
+        "es": "Mostrar: Personalizado 3",
+        "it": "Mostra: Personalizzato 3",
+        "no": "Vis: Egendefinert 3",
+        "sv": "Visa: Anpassad 3",
+        "pl": "Pokaż: Własny 3",
+        "ru": "Показывать: Пользовательский 3",
+        "ko": "표시: 사용자 지정 3"
+      }
+    },
+    {
+      "id": "mode_6",
+      "type": "checkbox",
+      "value": false,
+      "title": {
+        "en": "Show: Off",
+        "nl": "Toon: Uit",
+        "de": "Anzeigen: Aus",
+        "fr": "Afficher: Désactivé",
+        "da": "Vis: Fra",
+        "es": "Mostrar: Apagado",
+        "it": "Mostra: Spento",
+        "no": "Vis: Av",
+        "sv": "Visa: Av",
+        "pl": "Pokaż: Wyłączone",
+        "ru": "Показывать: Выключено",
+        "ko": "표시: 꺼짐"
+      }
+    },
+    {
+      "id": "mode_47",
+      "type": "checkbox",
+      "value": false,
+      "title": {
+        "en": "Show: Geo",
+        "nl": "Toon: Locatie",
+        "de": "Anzeigen: Standort",
+        "fr": "Afficher: Position",
+        "da": "Vis: Position",
+        "es": "Mostrar: Ubicación",
+        "it": "Mostra: Posizione",
+        "no": "Vis: Posisjon",
+        "sv": "Visa: Plats",
+        "pl": "Pokaż: Lokalizacja",
+        "ru": "Показывать: Геопозиция",
+        "ko": "표시: 위치"
+      }
+    },
+    {
+      "id": "mode_63",
+      "type": "checkbox",
+      "value": true,
+      "title": {
+        "en": "Show: Disarmed",
+        "nl": "Toon: Uitgeschakeld",
+        "de": "Anzeigen: Deaktiviert",
+        "fr": "Afficher: Désarmé",
+        "da": "Vis: Slået fra",
+        "es": "Mostrar: Desactivado",
+        "it": "Mostra: Disattivato",
+        "no": "Vis: Avslått",
+        "sv": "Visa: Avstängt",
+        "pl": "Pokaż: Wyłączony",
+        "ru": "Показывать: Снято с охраны",
+        "ko": "표시: 해제됨"
       }
     }
   ],

@@ -131,11 +131,6 @@
     eufy_detect_package_taken: ['Package taken', 'tone-warn'],
     eufy_detect_package_stranded: ['Package waiting', 'tone-warn']
   };
-  var MODES = {
-    disarmed: ['Disarmed', 'tone-ok'],
-    partially_armed: ['Home', 'tone-warn'],
-    armed: ['Away', 'tone-bad']
-  };
 
   function escape(text) {
     return String(text).replace(/[&<>"']/g, function (c) {
@@ -165,7 +160,7 @@
       if (alert) chips.push(chip(alert[0], alert[1]));
     });
     if (device.lowBattery) chips.push(chip('Low battery', 'tone-bad'));
-    if (device.mode && MODES[device.mode]) chips.push(chip(MODES[device.mode][0], MODES[device.mode][1]));
+    if (device.mode) chips.push(chip(device.mode, 'tone-accent'));
     if (device.locked === true) chips.push(chip('Locked', 'tone-ok'));
     if (device.locked === false) chips.push(chip('Unlocked', 'tone-warn'));
     return '<div class="item' + (device.online ? '' : ' offline') + '">' +
