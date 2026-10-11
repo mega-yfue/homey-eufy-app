@@ -255,5 +255,8 @@
   },
   "0.18.1": {
     "en": "The diagnostic report now records how a camera's live view started, so a live view that stays black can be tracked down."
+  },
+  "0.19.0": {
+    "en": "A doorbell press now has its own sensor. The guard widget follows the HomeBase's own guard mode, and “became” Flow cards also fire when you change a value from Homey. Battery cameras and doorbells may stay quiet for a week before they are marked unavailable, and push notifications keep working after an app restart. Live-view quality can be set again, the PoE S4 (T8E00) is recognised as a camera, and the suction levels of more robot vacuums are read correctly. Refreshed device icons."
   }
 }
