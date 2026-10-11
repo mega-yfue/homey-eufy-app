@@ -9,6 +9,8 @@
  */
 
 import type { VacuumMapPlane, VacuumMapSnapshot } from '@mega-yfue/eufy-sdk';
+import type { EufyApp } from '../../app.js';
+import { RepeatFilter } from '../../lib/log-repeat.js';
 import { drawMap, drawRobot, mapVersion, type DrawnMap, type DrawnRobot } from '../../lib/vacuum-map.js';
 import { batteryLevel, capabilityValue, isOnline, widgetDevice, type WidgetDevice, type WidgetHomey } from '../../lib/widget.js';
 
@@ -20,6 +22,23 @@ interface Handler {
 /** The robot surface this widget reads — `EufyDeviceBase`, or a literal in a spec. */
 interface Robot extends WidgetDevice {
   robotMap?: { snapshot: VacuumMapSnapshot; changedMs: number };
+  /** How many kinds of raw map-stream frame the robot has sent — see `EufyDeviceBase.mapFrameKinds`. */
+  mapFrameKinds?: number;
+}
+
+/**
+ * Why a widget is showing no map, in the app log — at most one line per five minutes for the same
+ * reason, through the same filter the vacuum widget uses, because a dashboard polls every five seconds.
+ */
+const diagnosis = new RepeatFilter();
+
+function reportNoMap(homey: WidgetHomey, device: Robot): void {
+  const name = device.getName?.() ?? '';
+  const message = device.mapFrameKinds
+    ? `[widget:vacuummap] ${name} has sent map frames since the app started, but none became a map to draw`
+    : `[widget:vacuummap] ${name} has sent no map frames since the app started`;
+  const line = diagnosis.admit(message);
+  if (line) (homey.app as EufyApp).log(line);
 }
 
 /**
@@ -57,6 +76,7 @@ export default {
     const device = widgetDevice(homey, query?.sn) as Robot | undefined;
     if (!device) return null;
     const held = device.robotMap;
+    if (!held || !mapVersion(held.snapshot)) reportNoMap(homey, device);
     const state = capabilityValue(device, 'vacuumcleaner_state');
     const activity = capabilityValue(device, 'eufy_vacuum_clean_activity');
     return {

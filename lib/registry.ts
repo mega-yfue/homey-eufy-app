@@ -30,6 +30,8 @@ export interface EufyEventTarget {
   onEufyPush?(push: unknown): unknown;
   /** The device's map changed — the SDK's `map` event, carrying the whole snapshot it now holds. */
   onEufyMap?(info: unknown): unknown;
+  /** One raw frame off the device's map stream — the SDK's `mapFrame` event, before any decode. */
+  onEufyMapFrame?(info: unknown): unknown;
 }
 
 /** The client surface this subscribes to — `EufyMega`, or a fake in a test. */
@@ -82,6 +84,7 @@ export class Registry {
     const onState = (s: unknown) => this.dispatch('onEufyState', sn(s, 'sn'), s);
     const onAvailability = (o: unknown) => this.dispatch('onEufyAvailability', sn(o, 'deviceSn', 'sn'), o);
     const onMap = (m: unknown) => this.dispatch('onEufyMap', sn(m, 'deviceSn'), m);
+    const onMapFrame = (f: unknown) => this.dispatch('onEufyMapFrame', sn(f, 'deviceSn'), f);
 
     eufy.on('event', onEvent);
     eufy.on('push', onPush);
@@ -89,6 +92,7 @@ export class Registry {
     eufy.on('deviceState', onState);
     eufy.on('availability', onAvailability);
     eufy.on('map', onMap);
+    eufy.on('mapFrame', onMapFrame);
 
     this.unsubscribe = () => {
       eufy.off('event', onEvent);
@@ -97,6 +101,7 @@ export class Registry {
       eufy.off('deviceState', onState);
       eufy.off('availability', onAvailability);
       eufy.off('map', onMap);
+      eufy.off('mapFrame', onMapFrame);
     };
   }
 

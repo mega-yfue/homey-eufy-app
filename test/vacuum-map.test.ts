@@ -1,7 +1,18 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import type { VacuumMapSnapshot, VacuumRoom } from '@mega-yfue/eufy-sdk';
-import { MAP_CELL, MAX_MAP_SIDE, ROOM_BASE, drawMap, drawRobot, holdMap, mapVersion, roomLabels } from '../lib/vacuum-map.js';
+import {
+  MAP_CELL,
+  MAX_MAP_SIDE,
+  ROOM_BASE,
+  describeMap,
+  describeMapFrame,
+  drawMap,
+  drawRobot,
+  holdMap,
+  mapVersion,
+  roomLabels,
+} from '../lib/vacuum-map.js';
 
 /** Two-bit cell values, as `MAP_CELL_VALUES` indexes them. */
 const UNKNOWN = 0;
@@ -174,4 +185,30 @@ test('a pose alone does not change the drawn map, and another map drops the old 
   const switched = holdMap(held, { ...held, mapId: 9, plane: undefined, outline: undefined, rooms: undefined, zones: undefined });
   assert.equal(switched.snapshot.plane, undefined);
   assert.equal(switched.changed, true);
+});
+
+test('a raw frame is described once per channel and kind, and a skipped fragment says it is skipped', () => {
+  const start = describeMapFrame({ channelId: 6, offset: 0, len: 40, clearType: 0, dataType: 1, payload: Buffer.alloc(30).toString('base64') });
+  assert.equal(start.key, '6:start');
+  assert.equal(start.line, '[map] first frame on channel 6: offset 0, len 40, clear 0, data 1, 30 bytes');
+  const fragment = describeMapFrame({ channelId: 6, offset: 512, len: 40, clearType: 0, dataType: 1, payload: '' });
+  assert.equal(fragment.key, '6:fragment');
+  assert.match(fragment.line, /offset 512.*0 bytes — a non-zero offset, which the SDK skips without decoding$/);
+});
+
+test('a map line says what came and whether there is anything to draw, and ignores where the robot is', () => {
+  const full = snapshot();
+  const { snapshot: held } = holdMap(undefined, full);
+  assert.equal(
+    describeMap(full, held),
+    '[map] map 3: full plane 12×8 at 5 cm, room plane 12×8, 2 rooms, zones, a position — a map to draw',
+  );
+  assert.equal(describeMap({ ...full, pose: { x: 0, y: 0, theta: 0 } }, held), describeMap(full, held));
+
+  const partial = snapshot({ plane: { ...full.plane!, frame: 'incremental' }, outline: undefined, rooms: undefined, zones: undefined, pose: undefined });
+  const { snapshot: none } = holdMap(undefined, partial);
+  assert.equal(
+    describeMap(partial, none),
+    '[map] map 3: incremental plane 12×8 at 5 cm, no room plane, no room list, no zones, no position — nothing to draw yet',
+  );
 });

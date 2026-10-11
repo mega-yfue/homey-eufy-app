@@ -492,8 +492,16 @@ test('the map widget polls position and version, and sends the drawn map only wh
   assert.equal(again?.cells, map?.cells);
 });
 
-test('a robot that has published no map says so', async () => {
-  const { homey: h } = single({ getName: () => 'Robot' });
-  assert.equal((await vacuummap.getState({ homey: h, query: { sn: SN } }))?.version, null);
-  assert.equal(await vacuummap.getMap({ homey: h, query: { sn: SN } }), null);
+test('a robot that has published no map says so, and says in the log which kind of nothing it is', async () => {
+  const silent = single({ getName: () => 'Robot', mapFrameKinds: 0 });
+  assert.equal((await vacuummap.getState({ homey: silent.homey, query: { sn: SN } }))?.version, null);
+  assert.equal(await vacuummap.getMap({ homey: silent.homey, query: { sn: SN } }), null);
+  assert.deepEqual(silent.logged, ['[widget:vacuummap] Robot has sent no map frames since the app started']);
+  // A dashboard polls every five seconds; the reason is said once, not on every poll.
+  await vacuummap.getState({ homey: silent.homey, query: { sn: SN } });
+  assert.equal(silent.logged.length, 1);
+
+  const skipped = single({ getName: () => 'Other robot', mapFrameKinds: 2 });
+  await vacuummap.getState({ homey: skipped.homey, query: { sn: SN } });
+  assert.deepEqual(skipped.logged, ['[widget:vacuummap] Other robot has sent map frames since the app started, but none became a map to draw']);
 });

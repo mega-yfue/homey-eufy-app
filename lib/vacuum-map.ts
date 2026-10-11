@@ -313,3 +313,62 @@ export function mapVersion(snapshot: VacuumMapSnapshot): string | null {
     snapshot.zones?.releases,
   ].join(':');
 }
+
+/**
+ * One frame off a robot's map stream, as the SDK's `mapFrame` event carries it before any decode —
+ * the fields the diagnostics below read.
+ */
+export interface MapStreamFrame {
+  channelId?: number;
+  offset?: number;
+  len?: number;
+  clearType?: number;
+  dataType?: number;
+  /** The frame's bytes, base64. */
+  payload?: string;
+}
+
+/**
+ * A log line for one raw map-stream frame, and the key it is said once under.
+ *
+ * The SDK decodes only a frame whose `offset` is 0 — what `offset` counts is not known, so a non-zero
+ * one is treated as a fragment and skipped without a word — and decodes only the channels it has a
+ * reader for. Both are silent by design, so a robot whose frames all fail one of them shows no map and
+ * says nothing. Keyed by channel and by whether the frame starts a message: the first of each kind is
+ * what separates "nothing arrives" from "it arrives and is skipped", and a robot cleaning sends the same
+ * kinds over and over.
+ */
+export function describeMapFrame(frame: MapStreamFrame): { key: string; line: string } {
+  const start = frame.offset === 0;
+  const bytes = frame.payload ? Buffer.byteLength(frame.payload, 'base64') : 0;
+  return {
+    key: `${String(frame.channelId)}:${start ? 'start' : 'fragment'}`,
+    line:
+      `[map] first frame on channel ${String(frame.channelId)}: offset ${String(frame.offset)}, ` +
+      `len ${String(frame.len)}, clear ${String(frame.clearType)}, data ${String(frame.dataType)}, ${bytes} bytes` +
+      (start ? '' : ' — a non-zero offset, which the SDK skips without decoding'),
+  };
+}
+
+/**
+ * One line saying what a map announcement carried and what the app now holds to draw.
+ *
+ * The announcement can carry a plane the app does not draw — an `incremental` one, or one with no
+ * resolution — so both are stated: what came, and whether there is a drawable plane after it. Nothing
+ * here carries a position or a name, so the line is the same while the robot moves and changes only
+ * when the map's shape does.
+ */
+export function describeMap(incoming: VacuumMapSnapshot, held: VacuumMapSnapshot): string {
+  const plane = incoming.plane;
+  const came = plane
+    ? `${plane.frame} plane ${plane.geometry.width}×${plane.geometry.height}` +
+      (plane.geometry.resolution ? ` at ${plane.geometry.resolution} cm` : ' with no resolution')
+    : 'no plane';
+  const outline = incoming.outline ? `room plane ${incoming.outline.width}×${incoming.outline.height}` : 'no room plane';
+  const rooms = incoming.rooms ? `${incoming.rooms.rooms.length} rooms` : 'no room list';
+  const drawable = held.plane && drawMap(held) ? 'a map to draw' : 'nothing to draw yet';
+  return (
+    `[map] map ${String(incoming.mapId)}: ${came}, ${outline}, ${rooms}, ` +
+    `${incoming.zones ? 'zones' : 'no zones'}, ${incoming.pose ? 'a position' : 'no position'} — ${drawable}`
+  );
+}

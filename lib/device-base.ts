@@ -71,7 +71,7 @@ import { withTimeout, type TimeoutClock } from './with-timeout.js';
 import { DETECTION_CLEAR_SETTING, RETIRED_PREFERENCES } from './preferences.js';
 import type { Tile } from './routing.js';
 import { activityKind } from './activity.js';
-import { holdMap } from './vacuum-map.js';
+import { describeMap, describeMapFrame, holdMap, type MapStreamFrame } from './vacuum-map.js';
 import type { EufyApp } from '../app.js';
 
 /**
@@ -1629,6 +1629,35 @@ export class EufyDeviceBase extends Homey.Device {
     const { snapshot, changed } = holdMap(this.heldMap, info.map);
     this.heldMap = snapshot;
     if (changed) this.mapChangedMs = Date.now();
+    const line = describeMap(info.map, snapshot);
+    if (line !== this.lastMapLine) {
+      this.lastMapLine = line;
+      this.log(line);
+    }
+  }
+
+  /** The last map line logged, so a robot repeating its map while it works is not logged each time. */
+  private lastMapLine?: string;
+
+  /** The kinds of raw map-stream frame already logged — see lib/vacuum-map.ts `describeMapFrame`. */
+  private mapFramesSeen?: Set<string>;
+
+  /** How many kinds of raw map-stream frame this robot has sent since the app started. */
+  get mapFrameKinds(): number {
+    return this.mapFramesSeen?.size ?? 0;
+  }
+
+  /**
+   * A raw frame arrived on this robot's map stream. Logged once per kind, because the SDK's decode
+   * skips some frames without a word and a robot showing no map otherwise says nothing about why.
+   */
+  async onEufyMapFrame(info: { frame?: MapStreamFrame }): Promise<void> {
+    if (!info?.frame) return;
+    const { key, line } = describeMapFrame(info.frame);
+    this.mapFramesSeen ??= new Set();
+    if (this.mapFramesSeen.has(key)) return;
+    this.mapFramesSeen.add(key);
+    this.log(line);
   }
 
   /** The robot's map as last announced, and when what it draws last changed — `undefined` before any. */
