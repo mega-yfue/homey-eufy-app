@@ -1254,6 +1254,23 @@ function rangeFor(spec: PropertySchema): { min?: number; max?: number; step?: nu
 /** The dropdown argument a value card with a named domain carries. */
 export const VALUE_ARG = 'value';
 
+/**
+ * Whether a device report enters a new value, which is when a value's "became" card fires.
+ *
+ * Measured against the value the DEVICE last reported, not the capability's stored value. Homey commits
+ * a capability as soon as its listener resolves, so a change made from Homey — a tile, an action card —
+ * already holds the new value when the device confirms it, and a comparison against the capability
+ * sees no change there. The device's last report is what the confirmation moved from.
+ *
+ * `stored` is the baseline only before this process has seen a report: a value persisted from before a
+ * restart that differs from the first report is a change made while the app was down. Neither known —
+ * a capability filling in for the first time — is not a change, so nothing fires.
+ */
+export function valueEntered(lastReported: unknown, stored: unknown, value: unknown): boolean {
+  const baseline = lastReported === undefined ? stored : lastReported;
+  return baseline !== null && baseline !== undefined && baseline !== value;
+}
+
 /** The value cards a tile offers, keyed by the capability they operate — memoised, per tile. */
 const tileValueCards = new Map<Tile, ReadonlyMap<string, ValueCard>>();
 

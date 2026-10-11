@@ -54,6 +54,7 @@ import {
   isDetection,
   triggerIdFor,
   valueCardFor,
+  valueEntered,
   type ClientAction,
   type ClientQuestion,
   type ClientTriggerKind,
@@ -1070,30 +1071,31 @@ export class EufyDeviceBase extends Homey.Device {
     if (value === undefined) return;
 
     const previous = this.getCapabilityValue(id);
-    if (previous === value) return;
-    await this.setCapabilityValue(id, value as never).catch((err: unknown) => {
-      // ONCE per capability. A rejection is a property of the mapping, not of the moment: the same
-      // value arrives on every refresh, so logging each one buries the rest of the log — on real
-      // hardware a single mistyped property produced an eight-line stack trace every thirty seconds,
-      // on two devices, forever. The first one says everything the tenth would.
-      if (this.rejected?.has(id)) return;
-      (this.rejected ??= new Set()).add(id);
-      // Name the value AND its type. Homey rejects a value of the wrong type for a capability, and
-      // the only symptom is a control that never fills in — a bare error message does not say which
-      // of the two sides is wrong.
-      this.error(
-        `setCapabilityValue ${id} rejected ${typeof value} ${JSON.stringify(value)}` +
-          ` (from ${binding.capability}.${binding.property} = ${typeof raw} ${JSON.stringify(raw)});` +
-          ' further rejections of this capability are not logged',
-        err,
-      );
-    });
-
-    // A value with a named domain has a "<name> became [[value]]" card; fire it now that the change
-    // has landed. Not on the FIRST value, where `previous` is null: a device coming back after a
-    // restart fills in every capability it has, and firing then would run every such Flow at boot for
-    // states nothing actually entered.
-    if (previous !== null && previous !== undefined) await this.fireValueTrigger(id, value);
+    // A value with a named domain has a "<name> became [[value]]" card, fired once the change has
+    // landed. Whether this report IS a change is judged against the device's last report — see
+    // `valueEntered` — because a change made from Homey has already been committed to the capability.
+    const entered = valueEntered(this.reported.get(id), previous, value);
+    this.reported.set(id, value);
+    if (previous !== value) {
+      await this.setCapabilityValue(id, value as never).catch((err: unknown) => {
+        // ONCE per capability. A rejection is a property of the mapping, not of the moment: the same
+        // value arrives on every refresh, so logging each one buries the rest of the log — on real
+        // hardware a single mistyped property produced an eight-line stack trace every thirty seconds,
+        // on two devices, forever. The first one says everything the tenth would.
+        if (this.rejected?.has(id)) return;
+        (this.rejected ??= new Set()).add(id);
+        // Name the value AND its type. Homey rejects a value of the wrong type for a capability, and
+        // the only symptom is a control that never fills in — a bare error message does not say which
+        // of the two sides is wrong.
+        this.error(
+          `setCapabilityValue ${id} rejected ${typeof value} ${JSON.stringify(value)}` +
+            ` (from ${binding.capability}.${binding.property} = ${typeof raw} ${JSON.stringify(raw)});` +
+            ' further rejections of this capability are not logged',
+          err,
+        );
+      });
+    }
+    if (entered) await this.fireValueTrigger(id, value);
   }
 
   /**
@@ -1183,6 +1185,9 @@ export class EufyDeviceBase extends Homey.Device {
 
   /** Capabilities whose rejection has already been reported — see {@link publish}. */
   private rejected?: Set<string>;
+
+  /** Homey capability id → the value the device last reported for it, this process — see {@link publish}. */
+  private readonly reported = new Map<string, unknown>();
 
   /**
    * Reconcile only when the derived capability set has actually changed.
