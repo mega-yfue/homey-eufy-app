@@ -26,7 +26,6 @@ import { NO_CATALOG_ENTRY, effectLabels, namedEffectChoices, type CapabilityOpti
 import { LegacyApps } from "./lib/legacy-apps.js";
 import { ReadyGate } from "./lib/ready-gate.js";
 import { refreshStagedIcons } from "./lib/model-icon.js";
-import { pickerRows, widgetDevices } from "./lib/widget.js";
 import { ActivityLog } from "./lib/activity.js";
 
 /**
@@ -242,12 +241,26 @@ export class EufyApp extends Homey.App {
       return;
     }
 
-    // From the app's own device index rather than Homey's per-driver device list. A device enters the
-    // index as the first thing its `onInit` does, before it connects, so a paired device is offered
-    // whatever state its bring-up is in — and the picker and the widget it fills read the same place.
-    // Built on the driver list, the picker came up empty for a paired robot vacuum.
-    const pick = (drivers: readonly string[]) => async (query: string) =>
-      pickerRows(widgetDevices({ app: this }), drivers, query);
+    const pick = (drivers: string[]) => async (query: string) => {
+      const wanted = query.trim().toLowerCase();
+      const out: { id: string; name: string }[] = [];
+      for (const id of drivers) {
+        let driver;
+        try {
+          driver = this.homey.drivers.getDriver(id);
+        } catch {
+          continue; // a driver with nothing paired
+        }
+        for (const device of driver.getDevices()) {
+          const sn = (device.getData() as { sn?: string }).sn;
+          const name = device.getName();
+          if (!sn) continue;
+          if (!wanted || name.toLowerCase().includes(wanted))
+            out.push({ id: sn, name });
+        }
+      }
+      return out;
+    };
 
     // One try per widget, not one for all of them. While a stale `getWidget('camera')` was still in
     // here — the camera widget went with the in-app media path — it threw first and took the guard
@@ -273,7 +286,7 @@ export class EufyApp extends Homey.App {
       try {
         dashboards
           .getWidget(widget)
-          .registerSettingAutocompleteListener(setting, pick(drivers));
+          .registerSettingAutocompleteListener(setting, pick([...drivers]));
       } catch (err) {
         this.error(`[app] could not register the ${widget} widget picker`, err);
       }
