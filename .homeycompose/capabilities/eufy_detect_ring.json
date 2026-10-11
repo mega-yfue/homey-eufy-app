@@ -1,0 +1,22 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Doorbell rang",
+    "nl": "Deurbel ging",
+    "de": "Türklingel hat geläutet",
+    "fr": "La sonnette a sonné",
+    "da": "Dørklokken ringede",
+    "es": "Sonó el timbre",
+    "it": "Il campanello ha suonato",
+    "no": "Dørklokken ringte",
+    "sv": "Dörrklockan ringde",
+    "pl": "Dzwonek zadzwonił",
+    "ru": "Звонили в дверь",
+    "ko": "초인종이 울림"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "insights": true,
+  "icon": "/assets/capabilities/bell.svg"
+}

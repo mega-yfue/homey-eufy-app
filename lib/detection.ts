@@ -34,8 +34,9 @@ export interface DetectionAlarm {
  * ALSO gets its own capability, since "someone was there" and "something moved" are different
  * questions and a Flow should be able to ask either.
  *
- * `doorbellPress` is deliberately absent: a press is an instant with no duration, the tile already
- * shows it, and a latched "the doorbell rang recently" sensor is not a thing anyone reaches for.
+ * `doorbellPress` lights a capability of its own on the same terms: a press is an instant, and the
+ * capability says the doorbell rang within the device's clear time — a row on the tile, and a state a
+ * Flow condition or Insights can read, which the trigger card alone is not.
  */
 export const DETECTION_ALARMS: readonly DetectionAlarm[] = [
   { event: 'motion', ids: ['alarm_motion'] },
@@ -45,6 +46,7 @@ export const DETECTION_ALARMS: readonly DetectionAlarm[] = [
   { event: 'vehicleDetected', ids: ['eufy_detect_vehicle'] },
   { event: 'soundDetected', ids: ['eufy_detect_sound'] },
   { event: 'cryingDetected', ids: ['eufy_detect_crying'] },
+  { event: 'doorbellPress', ids: ['eufy_detect_ring'] },
   { event: 'packageDelivered', ids: ['eufy_detect_package_delivered'] },
   { event: 'packageTaken', ids: ['eufy_detect_package_taken'] },
   { event: 'packageStranded', ids: ['eufy_detect_package_stranded'] },
@@ -64,6 +66,7 @@ export const DETECTION_CAPABILITIES: Readonly<Record<string, string>> = {
   eufy_detect_vehicle: 'Vehicle detected',
   eufy_detect_sound: 'Sound detected',
   eufy_detect_crying: 'Crying detected',
+  eufy_detect_ring: 'Doorbell rang',
   eufy_detect_package_delivered: 'Package delivered',
   eufy_detect_package_taken: 'Package taken',
   eufy_detect_package_stranded: 'Package waiting',
@@ -112,8 +115,7 @@ export function alarmIdsFor(event: string): readonly string[] {
  * it by the reconcile, off the events the SDK says the unit emits — so it is the one fact a
  * statically-declared Flow card can be narrowed by. See `detectionCardFilter` in lib/flow.ts.
  *
- * `undefined` for an event that lights nothing: `doorbellPress` is a detection for the generic card's
- * purposes and deliberately carries no capability, so its card stays offered on every doorbell.
+ * `undefined` for an event that lights nothing.
  */
 export function detectionMarkerFor(event: string): string | undefined {
   return alarmIdsFor(event).at(-1);
