@@ -37,8 +37,7 @@ test('every custom detection capability has a title, and every title a detection
 });
 
 test('a detection with a capability is one the Flow layer also knows about', () => {
-  // The two lists are allowed to differ — doorbellPress is a trigger with no sensor — but a
-  // capability for an event no trigger fires would be a detection nothing can ever set.
+  // A capability for an event no trigger fires would be a detection nothing can ever set.
   for (const alarm of DETECTION_ALARMS) {
     assert.ok(DETECTION_EVENTS.includes(alarm.event), `${alarm.event} is not a detection event`);
   }
@@ -47,7 +46,7 @@ test('a detection with a capability is one the Flow layer also knows about', () 
 test('motion and person both mean motion, and person also means person', () => {
   assert.deepEqual(alarmIdsFor('motion'), ['alarm_motion']);
   assert.deepEqual(alarmIdsFor('personDetected'), ['alarm_motion', 'eufy_detect_person']);
-  assert.deepEqual(alarmIdsFor('doorbellPress'), []);
+  assert.deepEqual(alarmIdsFor('doorbellPress'), ['eufy_detect_ring']);
   assert.deepEqual(alarmIdsFor('batteryLevel'), []);
 });
 
@@ -177,10 +176,16 @@ test('a marker is a capability the same event actually installs', () => {
 });
 
 test('an event that lights nothing has no marker to be filtered by', () => {
-  // A doorbell press is an instant with no capability behind it — see DETECTION_ALARMS — so its card
-  // stays offered on every doorbell rather than being narrowed off all of them.
-  assert.equal(detectionMarkerFor('doorbellPress'), undefined);
   assert.equal(detectionMarkerFor('batteryAlert'), undefined);
+});
+
+test('a doorbell press lights its own sensor, and its card is narrowed to the doorbells carrying it', () => {
+  assert.deepEqual(alarmIdsForEvents(['doorbellPress', 'personDetected']), [
+    'alarm_motion',
+    'eufy_detect_person',
+    'eufy_detect_ring',
+  ]);
+  assert.equal(detectionMarkerFor('doorbellPress'), 'eufy_detect_ring');
 });
 
 test('a dog detection is presented as a pet, because the vendor offers one switch for both', () => {

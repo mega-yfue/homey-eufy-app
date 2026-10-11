@@ -50,7 +50,8 @@
         "pl": "Naciśnięto dzwonek",
         "ru": "Нажали кнопку звонка",
         "ko": "초인종을 누름"
-      }
+      },
+      "$filter": "capabilities=eufy_detect_ring"
     },
     {
       "id": "eufy_doorbell_motion",

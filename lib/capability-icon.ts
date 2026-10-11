@@ -57,6 +57,7 @@ const RULES: readonly IconRule[] = [
   { icon: 'car-front', when: /^eufy_detect_vehicle$/ },
   { icon: 'emoji-frown', when: /^eufy_detect_crying$/ },
   { icon: 'soundwave', when: /^eufy_detect_sound$/ },
+  { icon: 'bell', when: /^eufy_detect_ring$/ },
   { icon: 'box-seam', when: /^eufy_detect_package_delivered$/ },
   { icon: 'box-arrow-up', when: /^eufy_detect_package_taken$/ },
   { icon: 'box', when: /^eufy_detect_package_stranded$/ },

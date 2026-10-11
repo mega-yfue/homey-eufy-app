@@ -1229,12 +1229,13 @@ test('no client trigger collides with an event card', () => {
 });
 
 test('a card with no capability behind it is left unfiltered', () => {
-  // A doorbell press, and every non-detection trigger, stay offered on every device in the tile.
+  // Every non-detection trigger stays offered on every device in the tile; a doorbell press is
+  // narrowed like any other detection, to the doorbells carrying its sensor.
   const doorbell = JSON.parse(readFileSync('drivers/doorbell/driver.flow.compose.json', 'utf8')) as {
     triggers: { id: string; $filter?: string }[];
   };
   const press = doorbell.triggers.find((c) => c.id === triggerIdFor('doorbell', 'doorbellPress'));
-  assert.equal(press?.$filter, undefined);
+  assert.equal(press?.$filter, 'capabilities=eufy_detect_ring');
   const battery = doorbell.triggers.find((c) => c.id === triggerIdFor('doorbell', 'batteryAlert'));
   assert.equal(battery?.$filter, undefined);
 });
