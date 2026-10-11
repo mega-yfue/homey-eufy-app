@@ -109,6 +109,24 @@ export function widgetDevices(homey: WidgetHomey): [string, WidgetDevice][] {
   return [...app(homey).registry.devices].map(([sn, device]) => [sn, device as WidgetDevice]);
 }
 
+/**
+ * The rows a widget's device picker offers: the devices paired under any of `drivers`, whose name
+ * contains what was typed, by name. The row's id is the serial, which is what the widget's handlers look
+ * a device up by.
+ */
+export function pickerRows(
+  devices: readonly [string, WidgetDevice][],
+  drivers: readonly string[],
+  query: string,
+): { id: string; name: string }[] {
+  const wanted = query.trim().toLowerCase();
+  return devices
+    .filter(([, device]) => drivers.includes(device.driver?.id ?? ''))
+    .map(([sn, device]) => ({ id: sn, name: device.getName?.() ?? sn }))
+    .filter((row) => !wanted || row.name.toLowerCase().includes(wanted))
+    .sort((a, b) => a.name.localeCompare(b.name));
+}
+
 /** One capability value, or `undefined` where this device does not have that capability. */
 export function capabilityValue(device: WidgetDevice, id: string): unknown {
   if (device.hasCapability && !device.hasCapability(id)) return undefined;

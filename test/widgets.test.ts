@@ -1,6 +1,7 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { pickerRows } from '../lib/widget.js';
 
 /** Every directory under `widgets/` — the widgets this app actually ships. */
 const widgets = readdirSync('widgets', { withFileTypes: true })
@@ -120,4 +121,33 @@ test('a widget asks the device whether a press lands, and the device asks both s
     const api = readFileSync(`widgets/${id}/api.ts`, 'utf8');
     assert.ok(!/\.bindings\b/.test(api), `widgets/${id}/api.ts reaches past canWrite into the bindings`);
   }
+});
+
+test('a picker offers every paired device of its drivers, from the app\'s own index', () => {
+  // The report this pins: a paired robot vacuum missing from the vacuum widget's picker, which was
+  // built on Homey's per-driver device list. The index holds a device from the start of its `onInit`.
+  const robot = (name: string, tile = 'vacuum') => ({ getName: () => name, driver: { id: tile } });
+  const devices: [string, ReturnType<typeof robot>][] = [
+    ['T2110P0000000001', robot('Upstairs')],
+    ['T2110P0000000002', robot('Kitchen robot')],
+    ['T8000P0000000001', robot('Front door', 'doorbell')],
+  ];
+  assert.deepEqual(pickerRows(devices, ['vacuum'], ''), [
+    { id: 'T2110P0000000002', name: 'Kitchen robot' },
+    { id: 'T2110P0000000001', name: 'Upstairs' },
+  ]);
+  assert.deepEqual(pickerRows(devices, ['vacuum'], ' kitch '), [{ id: 'T2110P0000000002', name: 'Kitchen robot' }]);
+  assert.deepEqual(pickerRows(devices, ['camera', 'doorbell'], '').map((r) => r.name), ['Front door']);
+  // A device not yet named answers its serial rather than dropping out.
+  assert.deepEqual(pickerRows([['T2110P0000000003', { driver: { id: 'vacuum' } }]], ['vacuum'], ''), [
+    { id: 'T2110P0000000003', name: 'T2110P0000000003' },
+  ]);
+});
+
+test('the pickers in app.ts read the app\'s device index, not Homey\'s driver lists', () => {
+  const app = readFileSync('app.ts', 'utf8');
+  const register = app.slice(app.indexOf('private registerWidgets(): void {'));
+  const body = register.slice(0, register.indexOf('\n  }\n'));
+  assert.match(body, /pickerRows\(widgetDevices\(\{ app: this \}\)/);
+  assert.ok(!body.includes('getDevices()'), 'a picker is built on getDriver().getDevices() again');
 });
