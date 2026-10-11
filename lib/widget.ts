@@ -61,9 +61,37 @@ export async function widgetPicture(device: WidgetCamera | undefined): Promise<W
   };
 }
 
-/** The `homey` a widget handler is called with — only its app is read. */
+/** The `homey` a widget handler is called with: its app, and the manifest and language it labels by. */
 export interface WidgetHomey {
   app: unknown;
+  manifest?: { capabilities?: Record<string, { values?: readonly { id?: string; title?: Record<string, string> }[] }> };
+  i18n?: { getLanguage(): string };
+}
+
+/** One option of an enum capability, as a widget offers it. */
+export interface CapabilityOption {
+  /** The value the capability holds and its listener takes. */
+  id: string;
+  /** The option's English title — the SDK's own label for it, and stable across languages. */
+  key: string;
+  /** The option's title in this Homey's language. */
+  title: string;
+}
+
+/**
+ * An enum capability's options, as the app's manifest declares them, titled in this Homey's language.
+ *
+ * The manifest carries every language the app ships, so this is what a widget names a value by rather
+ * than a second copy of the words. English is the fallback for a language an option lacks, then the id.
+ */
+export function capabilityOptions(homey: WidgetHomey, capabilityId: string): CapabilityOption[] {
+  const language = homey.i18n?.getLanguage() ?? 'en';
+  return (homey.manifest?.capabilities?.[capabilityId]?.values ?? []).flatMap((value) => {
+    if (typeof value.id !== 'string') return [];
+    const key = value.title?.en ?? value.id;
+    const title = value.title?.[language] ?? key;
+    return [{ id: value.id, key, title: title.charAt(0).toLocaleUpperCase(language) + title.slice(1) }];
+  });
 }
 
 function app(homey: WidgetHomey): EufyApp {
@@ -79,6 +107,24 @@ export function widgetDevice(homey: WidgetHomey, sn: string | undefined): Widget
 /** Every paired device, keyed by serial. */
 export function widgetDevices(homey: WidgetHomey): [string, WidgetDevice][] {
   return [...app(homey).registry.devices].map(([sn, device]) => [sn, device as WidgetDevice]);
+}
+
+/**
+ * The rows a widget's device picker offers: the devices paired under any of `drivers`, whose name
+ * contains what was typed, by name. The row's id is the serial, which is what the widget's handlers look
+ * a device up by.
+ */
+export function pickerRows(
+  devices: readonly [string, WidgetDevice][],
+  drivers: readonly string[],
+  query: string,
+): { id: string; name: string }[] {
+  const wanted = query.trim().toLowerCase();
+  return devices
+    .filter(([, device]) => drivers.includes(device.driver?.id ?? ''))
+    .map(([sn, device]) => ({ id: sn, name: device.getName?.() ?? sn }))
+    .filter((row) => !wanted || row.name.toLowerCase().includes(wanted))
+    .sort((a, b) => a.name.localeCompare(b.name));
 }
 
 /** One capability value, or `undefined` where this device does not have that capability. */

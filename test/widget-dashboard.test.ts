@@ -1,9 +1,11 @@
+import { readFileSync } from 'node:fs';
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import overview from '../widgets/overview/api.js';
 import lock from '../widgets/lock/api.js';
 import activity from '../widgets/activity/api.js';
-import guard from '../widgets/guard/api.js';
+import guard, { GUARD_MODE } from '../widgets/guard/api.js';
+import { capabilityOptions, type WidgetHomey } from '../lib/widget.js';
 import snapshot from '../widgets/snapshot/api.js';
 import quickresponse from '../widgets/quickresponse/api.js';
 import scenes from '../widgets/scenes/api.js';
@@ -32,7 +34,10 @@ function device(over: Partial<Fake> = {}): Fake {
 }
 
 /** A `homey` whose registry holds these devices, as the widget handlers see it. */
-function homey(devices: Record<string, Fake>, record = new ActivityLog()) {
+/** The app's own manifest, so a spec reads the capability options the app actually ships. */
+const MANIFEST = JSON.parse(readFileSync('app.json', 'utf8')) as WidgetHomey['manifest'];
+
+function homey(devices: Record<string, Fake>, record = new ActivityLog(), language = 'en') {
   const logged: string[] = [];
   const bound = new Map(
     Object.entries(devices).map(([sn, fake]) => [
@@ -58,6 +63,8 @@ function homey(devices: Record<string, Fake>, record = new ActivityLog()) {
         activity: record,
         log: (...args: unknown[]) => logged.push(args.join(' ')),
       },
+      manifest: MANIFEST,
+      i18n: { getLanguage: () => language },
     },
     logged,
   };
@@ -69,7 +76,7 @@ test('the overview puts what needs attention first, then the rest by name', asyn
     T8000P0000000002: device({ name: 'Attic', online: false }),
     T8000P0000000003: device({ name: 'Bravo cam', capabilities: { alarm_motion: true, eufy_detect_person: true } }),
     T8000P0000000004: device({ name: 'Alpha', capabilities: { measure_battery: 9.6, alarm_battery: true } }),
-    T8000P0000000005: device({ name: 'Base', tile: 'station', capabilities: { homealarm_state: 'armed' } }),
+    T8000P0000000005: device({ name: 'Base', tile: 'station', capabilities: { [GUARD_MODE]: '0' } }),
   });
   const { devices } = await overview.getDevices({ homey: h });
   assert.deepEqual(
@@ -81,7 +88,7 @@ test('the overview puts what needs attention first, then the rest by name', asyn
   assert.equal(alpha?.lowBattery, true);
   assert.equal(attic?.online, false);
   assert.deepEqual(bravo?.alerts, ['alarm_motion', 'eufy_detect_person']);
-  assert.equal(base?.mode, 'armed');
+  assert.equal(base?.mode, 'Away');
   assert.equal(base?.attention, false);
   assert.equal(base?.tile, 'station');
 });
@@ -141,16 +148,48 @@ test('the activity widget shows the current name, honours its filter and caps it
   assert.equal(nonsense.entries.length, 2);
 });
 
-test('the guard widget reports reachability and a sounding alarm beside the mode', async () => {
+test('the guard widget reports the station\'s own mode, every mode it has, and a sounding alarm', async () => {
   const { homey: h } = homey({
-    T8000P0000000001: device({ name: 'Base', tile: 'station', online: false, capabilities: { homealarm_state: 'armed', alarm_generic: true } }),
+    T8000P0000000001: device({ name: 'Base', tile: 'station', online: false, capabilities: { [GUARD_MODE]: '63', alarm_generic: true } }),
   });
-  assert.deepEqual(await guard.getMode({ homey: h, query: { sn: 'T8000P0000000001' } }), {
-    name: 'Base',
-    mode: 'armed',
-    online: false,
-    alarm: true,
-  });
+  const state = await guard.getMode({ homey: h, query: { sn: 'T8000P0000000001' } });
+  assert.equal(state?.mode, '63');
+  assert.equal(state?.online, false);
+  assert.equal(state?.alarm, true);
+  assert.equal(state?.controllable, false);
+  const keys = state?.modes.map((m) => m.key);
+  assert.deepEqual(keys, ['away', 'home', 'schedule', 'custom1', 'custom2', 'custom3', 'off', 'geo', 'disarmed']);
+  assert.deepEqual(state?.modes.find((m) => m.id === '63'), { id: '63', key: 'disarmed', title: 'Disarmed' });
+});
+
+test('the guard widget names the modes in this Homey\'s language', async () => {
+  const { homey: h } = homey({ T8000P0000000001: device({ tile: 'station', capabilities: { [GUARD_MODE]: '1' } }) }, new ActivityLog(), 'nl');
+  const state = await guard.getMode({ homey: h, query: { sn: 'T8000P0000000001' } });
+  assert.equal(state?.modes.find((m) => m.id === state.mode)?.title, 'Thuis');
+});
+
+test('the guard widget sets any of the station\'s modes through its capability listener, and nothing else', async () => {
+  const station = device({ name: 'Base', tile: 'station', capabilities: { [GUARD_MODE]: '0' }, writable: true });
+  const { homey: h, logged } = homey({ T8000P0000000001: station });
+  await guard.setMode({ homey: h, body: { sn: 'T8000P0000000001', mode: '63' } });
+  assert.deepEqual(station.written, [[GUARD_MODE, '63']]);
+  assert.deepEqual(logged, ['[widget:guard] Base → mode 63']);
+  await assert.rejects(guard.setMode({ homey: h, body: { sn: 'T8000P0000000001', mode: 'armed' } }), /Unknown guard mode/);
+  await assert.rejects(guard.setMode({ homey: h, body: { sn: 'T8000P0000000009', mode: '0' } }), /not paired/);
+
+  const unready = device({ tile: 'station', capabilities: { [GUARD_MODE]: '0' }, writable: false });
+  const { homey: h2 } = homey({ T8000P0000000001: unready });
+  await assert.rejects(guard.setMode({ homey: h2, body: { sn: 'T8000P0000000001', mode: '63' } }), /not reported its guard mode/);
+  assert.deepEqual(unready.written, []);
+});
+
+test('every guard mode the station has can be shown or hidden in the widget settings', () => {
+  const settings = (JSON.parse(readFileSync('widgets/guard/widget.compose.json', 'utf8')) as { settings: { id: string; value?: unknown }[] }).settings;
+  const ids = capabilityOptions({ app: {}, manifest: MANIFEST }, GUARD_MODE).map((m) => `mode_${m.id}`);
+  assert.deepEqual(settings.filter((s) => s.id.startsWith('mode_')).map((s) => s.id).sort(), [...ids].sort());
+  const on = settings.filter((s) => s.value === true).map((s) => s.id);
+  const byKey = new Map(capabilityOptions({ app: {}, manifest: MANIFEST }, GUARD_MODE).map((m) => [`mode_${m.id}`, m.key]));
+  assert.deepEqual(on.map((id) => byKey.get(id)).sort(), ['away', 'disarmed', 'home']);
 });
 
 /** A `homey` around one device literal, for the widgets whose device surface goes past {@link Fake}. */
