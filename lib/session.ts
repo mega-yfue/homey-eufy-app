@@ -13,7 +13,7 @@
  *   ok ──sessionExpired──► reauth ──(automatic)──► ok | require_2fa
  */
 
-import { EufyMega, FileSessionStore, LoginStatus } from '@mega-yfue/eufy-sdk';
+import { EufyMega, FileFcmStore, FileSessionStore, LoginStatus } from '@mega-yfue/eufy-sdk';
 import { openudid } from './identity.js';
 import { RepeatFilter } from './log-repeat.js';
 import { createHash } from 'node:crypto';
@@ -131,6 +131,12 @@ export class Session {
   private readonly homey: SessionHost['homey'];
   private readonly sessionPath: string | undefined;
   /**
+   * Where the SDK persists its push registration — the FCM token and the ids of pushes already seen.
+   * Without it every client registers a fresh token with Google on start, which is several network
+   * round-trips a transient outage can fail, and redelivered pushes are not recognised as seen.
+   */
+  private readonly pushPath: string | undefined;
+  /**
    * How the client is constructed. Injectable so a test can drive the whole state machine against a
    * fake — the real one reaches the network on the first call.
    */
@@ -151,20 +157,24 @@ export class Session {
   /**
    * @param opts.app the Homey App, for settings, timers and logging
    * @param opts.sessionPath where the SDK persists its token
+   * @param opts.pushPath where the SDK persists its push registration
    * @param opts.createClient injectable client factory, for tests
    */
   constructor({
     app,
     sessionPath,
+    pushPath,
     createClient,
   }: {
     app: SessionHost;
     sessionPath?: string;
+    pushPath?: string;
     createClient?: ClientFactory;
   }) {
     this.app = app;
     this.homey = app.homey;
     this.sessionPath = sessionPath;
+    this.pushPath = pushPath;
     this.createClient = createClient ?? ((options) => new EufyMega(options as never) as EufyMegaClient);
   }
 
@@ -302,6 +312,9 @@ export class Session {
    * one asked for, which is worse than failing. The digest is persisted rather than kept in memory for
    * the same reason: settings survive a restart and a field does not, and a restart between changing
    * the credentials and using them would otherwise restore the wrong account silently.
+   *
+   * The push registration goes too: the previous account's cloud still pushes that account's events to
+   * its token, and a fresh token registered to the new account carries only the new account's.
    */
   private async bindTo(creds: Credentials): Promise<void> {
     const wanted = Session.fingerprint(creds);
@@ -310,6 +323,7 @@ export class Session {
         this.app.log('[session] credentials changed — dropping the session held for the previous one');
         new FileSessionStore(this.sessionPath).clear();
       }
+      if (this.pushPath) new FileFcmStore(this.pushPath).clear();
       this.homey.settings.set(SETTINGS.bound, wanted);
     }
     if (this.eufy && this.builtWith === wanted) return;
@@ -343,6 +357,7 @@ export class Session {
       countryCode: creds.country,
       openudid: openudid(this.homey.settings),
       store: this.sessionPath ? new FileSessionStore(this.sessionPath) : undefined,
+      pushStore: this.pushPath ? new FileFcmStore(this.pushPath) : undefined,
       ...this.app.clientOptions(),
     });
 

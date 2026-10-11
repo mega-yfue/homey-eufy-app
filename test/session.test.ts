@@ -1,6 +1,16 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
+import { existsSync, mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { FileFcmStore, type FcmStore, type PersistedPush } from '@mega-yfue/eufy-sdk';
 import { AuthState, Session, reauthDelayMs, type SessionHost } from '../lib/session.js';
+
+/** A push registration shaped like the SDK's, every value synthetic. */
+const PUSH: PersistedPush = {
+  creds: { fid: 'f', androidId: '1', securityToken: '2', fcmToken: 't', refreshToken: 'r', createdAt: 0 },
+  persistentIds: ['p1'],
+};
 
 /** A rejection as the SDK raises one: the message, plus the rate it asks to be re-authenticated at. */
 function rejection(retryAfterMs = 0, contended = false) {
@@ -161,6 +171,32 @@ test('a changed account is recorded, so a restart does not restore the previous 
 
   await new Session({ app, createClient: () => c.impl as never }).login({ email: 'second@example.test', password: 'two' });
   assert.notEqual(app.store.credentialDigest, first, 'a different account was not noticed across a restart');
+});
+
+test('the push registration is persisted, so a restart reconnects instead of registering again', async () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'eufy-push-'));
+  const pushPath = path.join(dir, 'push.json');
+  const app = host();
+  const built: Record<string, unknown>[] = [];
+  const c = client([{ status: 'ok' }]);
+  await new Session({ app, pushPath, createClient: (o) => { built.push(o); return c.impl as never; } }).login(CREDS);
+
+  const store = built[0]?.pushStore as FcmStore | undefined;
+  assert.ok(store, 'the client was built without a push store');
+  store.save(PUSH);
+  assert.deepEqual(new FileFcmStore(pushPath).load(), PUSH, 'the push store does not write to the path it was given');
+});
+
+test('a changed account drops the push registration held for the previous one', async () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'eufy-push-'));
+  const pushPath = path.join(dir, 'push.json');
+  const app = host();
+  const c = client([{ status: 'ok' }]);
+  await new Session({ app, pushPath, createClient: () => c.impl as never }).login({ email: 'first@example.test', password: 'one' });
+  new FileFcmStore(pushPath).save(PUSH);
+
+  await new Session({ app, pushPath, createClient: () => c.impl as never }).login(CREDS);
+  assert.equal(existsSync(pushPath), false, "the previous account's push registration was kept");
 });
 
 test('an openudid is generated and reused, so the token stays bound to it', async () => {
