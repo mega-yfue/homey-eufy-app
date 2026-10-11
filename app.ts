@@ -133,6 +133,7 @@ export class EufyApp extends Homey.App {
     this.session = new Session({
       app: this as unknown as SessionHost,
       sessionPath: path.join("/userdata", "eufy-session.json"),
+      pushPath: path.join("/userdata", "eufy-push.json"),
     });
     process.on("unhandledRejection", this.onUnhandledRejection);
 
