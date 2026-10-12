@@ -87,6 +87,7 @@ function build(
     clock?: TimeoutClock;
     isPowered?: () => boolean | undefined;
     onOwnership?: (owned: boolean) => void;
+    isWatched?: () => boolean | undefined;
   } = {},
 ) {
   const time = opts.time ?? clock();
@@ -96,6 +97,7 @@ function build(
     isPublished: () => cam.isPublished(),
     ...(opts.isPowered ? { isPowered: opts.isPowered } : {}),
     ...(opts.onOwnership ? { onOwnership: opts.onOwnership } : {}),
+    ...(opts.isWatched ? { isWatched: opts.isWatched } : {}),
     idleMs: opts.idleMs,
     now: time.now,
     wait: async () => {},
@@ -815,4 +817,24 @@ test('a reading that predates the app\'s own withdraw is not somebody else\'s pu
   assert.equal(await publication.url(), DEVICE_URL);
   assert.equal(publication.isForeign, false, 'the app read its own withdrawn publication as a NAS\'s');
   assert.equal(calls.publish, 2, 'the camera was not published again, so nothing was serving');
+});
+
+test('a connected viewer holds the publication open, and the idle window counts from when they leave', async () => {
+  const cam = fakeCamera(false);
+  let watching = true;
+  const { publication, time } = build(cam, { idleMs: 3000, isWatched: () => watching });
+
+  await publication.url();
+  time.advance(10_000);
+  await new Promise((r) => setTimeout(r, 1200));
+  assert.equal(cam.calls.withdraw, 0, 'Homey asks once per view; a viewer still connected is still watching');
+
+  watching = false;
+  await new Promise((r) => setTimeout(r, 1200));
+  assert.equal(cam.calls.withdraw, 0, 'the window starts when the viewer leaves, not at the last ask');
+
+  time.advance(4000);
+  await new Promise((r) => setTimeout(r, 1200));
+  assert.equal(cam.calls.withdraw, 1);
+  await publication.release();
 });

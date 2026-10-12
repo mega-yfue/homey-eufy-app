@@ -76,7 +76,15 @@ export interface RtspPublicationOptions {
    * already consuming the stream is never broken.
    */
   reportedUrl?: () => Promise<string | undefined>;
-  /** No request for this long withdraws the publication. Default 5 minutes. */
+  /**
+   * Whether a viewer is connected to the stream right now, or `undefined` where nothing can tell.
+   *
+   * Homey asks for the URL once per view and then pulls the stream on its own connection, so a request
+   * is not a heartbeat. While this answers `true` the publication counts as requested, and its idle
+   * window runs from the moment the last viewer left rather than from the last ask.
+   */
+  isWatched?: () => boolean | undefined;
+  /** No request, and no viewer, for this long withdraws the publication. Default one minute. */
   idleMs?: number;
   /**
    * How long any single SDK operation — publish, withdraw, or the device-URL read — may run before it
@@ -97,10 +105,10 @@ export interface RtspPublicationOptions {
  * How long a camera keeps publishing after the LAST request for its URL — then a switch this app
  * turned on is withdrawn, cycling it off promptly once the stream is gone.
  *
- * Homey re-requests the URL every ~20 s while the native player is streaming (observed live), so the
- * grace only has to outlast a couple of those to never cut an active view; a minute clears that with
- * margin and turns the camera off about a minute after the tile closes rather than lingering for
- * five. A publication the app did NOT turn on is never withdrawn regardless — see `release`.
+ * Homey asks for the URL once per view and does not ask again while the stream plays, so a request
+ * alone would cut an active view a minute in; the window is held open by a connected viewer where
+ * {@link RtspPublicationOptions.isWatched} can see one, and counts from when they leave. A publication
+ * the app did NOT turn on is never withdrawn regardless — see `release`.
  */
 const DEFAULT_IDLE_MS = 60_000;
 
@@ -227,12 +235,12 @@ export class RtspPublication {
   private readonly opts: Required<
     Omit<
       RtspPublicationOptions,
-      'log' | 'isPublished' | 'publishedReadingAt' | 'isPowered' | 'reportedUrl' | 'onOwnership'
+      'log' | 'isPublished' | 'publishedReadingAt' | 'isPowered' | 'reportedUrl' | 'onOwnership' | 'isWatched'
     >
   > &
     Pick<
       RtspPublicationOptions,
-      'log' | 'isPublished' | 'publishedReadingAt' | 'isPowered' | 'reportedUrl' | 'onOwnership'
+      'log' | 'isPublished' | 'publishedReadingAt' | 'isPowered' | 'reportedUrl' | 'onOwnership' | 'isWatched'
     >;
   private published = false;
   /** Whether THIS app turned the switch on — so release() withdraws only what it published. */
@@ -518,7 +526,7 @@ export class RtspPublication {
     this.log(`sending the withdraw again in ${Math.round(delay / 60_000)} min`);
     this.retry = this.opts.clock.setTimeout(() => {
       this.retry = undefined;
-      if (this.opts.now() - this.lastRequestAt < this.opts.idleMs) return void this.scheduleWithdrawRetry();
+      if (this.recentlyWanted()) return void this.scheduleWithdrawRetry();
       void this.release();
     }, delay);
   }
@@ -647,9 +655,18 @@ export class RtspPublication {
     this.sweeper = undefined;
   }
 
+  /**
+   * Whether anybody wants this publication: a viewer connected now, or a request inside the idle
+   * window. A connected viewer moves {@link lastRequestAt}, so the window counts from when they left.
+   */
+  private recentlyWanted(): boolean {
+    if (this.opts.isWatched?.() === true) this.lastRequestAt = this.opts.now();
+    return this.opts.now() - this.lastRequestAt < this.opts.idleMs;
+  }
+
   private async sweep(): Promise<void> {
     if (!this.published) return void this.disarm();
-    if (this.opts.now() - this.lastRequestAt < this.opts.idleMs) return;
+    if (this.recentlyWanted()) return;
     this.log('idle');
     await this.release();
   }

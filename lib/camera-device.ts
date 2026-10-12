@@ -62,6 +62,7 @@ import { LIVE_VIDEO_SETTING, liveVideoFrom, type LiveVideo } from './preferences
 import { isCloud, isVideoUnsupported } from './platform.js';
 import { describeStatus, redactUrl } from './rtsp.js';
 import { RtspPublication, type RtspCapability } from './rtsp-video.js';
+import { RtspRelay } from './rtsp-relay.js';
 import { UnsupportedStreamError, captureStill, type LiveSource } from './snapshot.js';
 import { grabStill, resolveFfmpeg } from './ffmpeg.js';
 import { MAX_DIMENSION } from './still.js';
@@ -534,6 +535,9 @@ export class EufyCameraDevice extends EufyDeviceBase {
   /** This camera's RTSP publication, while one is registered. See lib/rtsp-video.ts. */
   private publication?: RtspPublication;
 
+  /** The loopback relay Homey's player is pointed at, which is how a viewer is seen. See lib/rtsp-relay.ts. */
+  private readonly rtspRelay = new RtspRelay({ log: (...args: unknown[]) => this.log(...args) });
+
   /** The loopback URL this camera is relayed on, while the local path is registered. */
   private localUrl?: string;
 
@@ -707,6 +711,7 @@ export class EufyCameraDevice extends EufyDeviceBase {
     this.switching = undefined;
     await this.publication?.release().catch(() => undefined);
     this.publication = undefined;
+    await this.rtspRelay.close();
     if (previous && videos?.unregisterVideo) {
       await videos.unregisterVideo(previous).catch((err: unknown) =>
         this.error('could not free the previous video handle', err),
@@ -834,9 +839,15 @@ export class EufyCameraDevice extends EufyDeviceBase {
           await this.switchToLocalVideo();
           throw new Error(this.homey.__('error.unreachable'));
         }
-        this.log(`live: ${redactUrl(url)}`);
         void this.publishRtspUrl(url);
-        return { url };
+        // Homey gets the RELAY's address, so its connection — the only sign of a viewer — is one this
+        // app can count. A relay that cannot listen falls back to the station's own URL.
+        const served = await this.rtspRelay.serve(url).catch((err: unknown) => {
+          this.error('could not start the RTSP relay; serving the station directly', err);
+          return url;
+        });
+        this.log(`live: ${redactUrl(served)}`);
+        return { url: served };
       });
       await this.registerVideo(video);
 
@@ -912,6 +923,7 @@ export class EufyCameraDevice extends EufyDeviceBase {
       }
       await this.publication?.release();
       this.publication = undefined;
+      await this.rtspRelay.close();
       // Best-effort, and after the replacement is in: a handle this app can no longer reach is a leak,
       // but failing to free it must not undo a switch that already succeeded.
       if (previous && videos.unregisterVideo) {
@@ -960,6 +972,9 @@ export class EufyCameraDevice extends EufyDeviceBase {
       // the vendor app already publishes keeps its credentials untouched. `rtsp-video.ts` re-verifies
       // it with a DESCRIBE before serving, since the embedded pair regenerates on every publish toggle.
       reportedUrl: () => this.eufyApp.reportedRtspUrlFor(this.sn),
+      // A viewer connected to the relay is a viewer watching: Homey asks for the URL once per view,
+      // so without this a playing stream is withdrawn a minute in.
+      isWatched: () => this.rtspRelay.watching,
       // The same question the URL listener asks, asked again where the publish write actually happens.
       // The listener is what produces the right MESSAGE for a viewer; this is what makes "an off camera
       // is never published" true of the object rather than of one call site.
@@ -1173,11 +1188,13 @@ export class EufyCameraDevice extends EufyDeviceBase {
 
   /** Stop publishing when this device goes away — nothing else will. */
   override async onDeleted(): Promise<void> {
+    await this.rtspRelay.close();
     await this.publication?.release();
     await super.onDeleted();
   }
 
   override async onUninit(): Promise<void> {
+    await this.rtspRelay.close();
     await this.publication?.release();
     await super.onUninit();
   }
