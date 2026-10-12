@@ -62,6 +62,7 @@ import { LIVE_VIDEO_SETTING, liveVideoFrom, type LiveVideo } from './preferences
 import { isCloud, isVideoUnsupported } from './platform.js';
 import { describeStatus, redactUrl } from './rtsp.js';
 import { RtspPublication, type RtspCapability } from './rtsp-video.js';
+import { probeGo2rtc } from './go2rtc-probe.js';
 import { UnsupportedStreamError, captureStill, type LiveSource } from './snapshot.js';
 import { grabStill, resolveFfmpeg } from './ffmpeg.js';
 import { MAX_DIMENSION } from './still.js';
@@ -836,6 +837,9 @@ export class EufyCameraDevice extends EufyDeviceBase {
         }
         this.log(`live: ${redactUrl(url)}`);
         void this.publishRtspUrl(url);
+        for (const seconds of [10, 45]) {
+          this.homey.setTimeout(() => void probeGo2rtc(this.homey, (m) => this.log(m), `+${seconds}s`), seconds * 1000);
+        }
         return { url };
       });
       await this.registerVideo(video);
