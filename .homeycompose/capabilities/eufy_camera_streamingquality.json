@@ -15,8 +15,8 @@
     "ko": "스트리밍 화질"
   },
   "getable": true,
-  "setable": false,
-  "uiComponent": "sensor",
+  "setable": true,
+  "uiComponent": "picker",
   "insights": false,
   "values": [
     {
