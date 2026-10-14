@@ -38,8 +38,8 @@ import { answersForItself, ownsItsSession, stationProof, type CoveredDevice, typ
 import {
   AlarmLatch,
   DEFAULT_CLEAR_SECONDS,
-  DETECTION_ALARM_IDS,
   clearSecondsFrom,
+  detectionsToReset,
   presentedDetection,
 } from './detection.js';
 import { colorWrite } from './color.js';
@@ -1836,13 +1836,12 @@ export class EufyDeviceBase extends Homey.Device {
    *
    * Homey PERSISTS capability values, and the timer that would have cleared one does not survive a
    * restart — so an app that stopped between a detection and its clear comes back with a camera
-   * permanently reporting a person, and nothing will ever set it false. A detection is by definition
-   * about the recent past, so on connect the honest value is off.
+   * permanently reporting a person, and nothing will ever set it false. A capability added since the
+   * last detection has no value at all, and only an event writes one. A detection is by definition
+   * about the recent past, so on connect the honest value of both is off. See `detectionsToReset`.
    */
   protected async resetDetections(): Promise<void> {
-    for (const id of DETECTION_ALARM_IDS) {
-      if (!this.hasCapability(id) || this.getCapabilityValue(id) !== true) continue;
-      this.log('clearing a detection left on by a restart:', id);
+    for (const id of detectionsToReset((id) => this.hasCapability(id), (id) => this.getCapabilityValue(id))) {
       await this.setCapabilityValue(id, false).catch((err: unknown) => this.error(`reset ${id}`, err));
     }
   }

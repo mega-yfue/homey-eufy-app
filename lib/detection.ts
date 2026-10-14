@@ -132,6 +132,20 @@ export function alarmIdsForEvents(events: readonly string[]): string[] {
   return ids;
 }
 
+/**
+ * The detection capabilities a device should put down at startup: every one it carries that does not
+ * already read `false`.
+ *
+ * Covers two states. A `true` survived a restart that killed the timer which would have cleared it.
+ * A `null` is a capability Homey has never been given a value for, which is every detection added
+ * before its first event — and since an event is the only thing that ever writes one, it would
+ * otherwise stay valueless until something is detected. Both mean "nothing detected recently", the
+ * one claim a just-connected device can make.
+ */
+export function detectionsToReset(has: (id: string) => boolean, value: (id: string) => unknown): string[] {
+  return DETECTION_ALARM_IDS.filter((id) => has(id) && value(id) !== false);
+}
+
 /** How long a detection stays true when the device has not been told otherwise. */
 export const DEFAULT_CLEAR_SECONDS = 30;
 
