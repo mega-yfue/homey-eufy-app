@@ -10,6 +10,7 @@ import {
   detectionMarkerFor,
   presentedDetection,
   clearSecondsFrom,
+  detectionsToReset,
   DEFAULT_CLEAR_SECONDS,
 } from '../lib/detection.js';
 import { DETECTION_EVENTS } from '../lib/flow.js';
@@ -221,4 +222,16 @@ test('an event nothing is folded into is presented as itself', () => {
   for (const e of ['motion', 'personDetected', 'vehicleDetected', 'petDetection']) {
     assert.equal(presentedDetection(e), e);
   }
+});
+
+test('a restart puts down every detection that does not already read false', () => {
+  // `null` is a capability added before its first event: only an event writes one, so without the
+  // reset it would stay valueless until the camera next detects something.
+  const values: Record<string, unknown> = {
+    alarm_motion: true,
+    eufy_detect_person: null,
+    eufy_detect_stranger: false,
+  };
+  const has = (id: string) => id in values;
+  assert.deepEqual(detectionsToReset(has, (id) => values[id]), ['alarm_motion', 'eufy_detect_person']);
 });
