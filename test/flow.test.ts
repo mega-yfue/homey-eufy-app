@@ -1046,8 +1046,8 @@ test('every capability a tile installs can be asked about in a Flow, except a ba
   // omissions, one symptom, and nothing in the build said a word.
   //
   // A bare STRING with no domain is the one shape deliberately left out. There is no useful question
-  // to ask of it: a dock's firmware version, a do-not-disturb window's "22:00", a packed stats blob.
-  // Equality against any of those is a card that looks usable and never matches.
+  // to ask of it: a firmware version, a time window's "22:00", a packed config blob. Equality against
+  // any of those is a card that looks usable and never matches.
   const exempt = new Set();
   for (const tile of TILES) {
     const carded = new Set([
@@ -1061,12 +1061,7 @@ test('every capability a tile installs can be asked about in a Flow, except a ba
     }
   }
   // Pinned so the exemption cannot quietly grow into a hiding place for the next gap.
-  assert.deepEqual([...exempt].sort(), [
-    'eufy_doorbell_notificationmode',
-    'eufy_vacuum_clean_donotdisturbend',
-    'eufy_vacuum_clean_donotdisturbstart',
-    'eufy_vacuum_dock_dockfirmwareversion',
-  ]);
+  assert.deepEqual([...exempt].sort(), ['eufy_doorbell_notificationmode']);
 });
 
 test('a snooze duration is a number a Flow can set, though the device stores the whole snooze config', () => {

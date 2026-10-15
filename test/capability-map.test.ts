@@ -235,6 +235,68 @@ test('the same device yields its capabilities once the reports arrive', () => {
   assert.ok(!out.capabilities.includes('onoff'));
 });
 
+test('a robot vacuum keeps the readings someone checks and drops the rest', () => {
+  const read = (property: string, type = 'number') => ({ property, type, writable: false });
+  const out = capabilitiesFor(
+    {
+      details: [
+        {
+          capability: 'vacuum_clean',
+          reads: [
+            read('battery'),
+            read('errorCode'),
+            read('sideBrushHours'),
+            read('lifetimeCleanCount'),
+            read('childLock', 'bool'),
+            read('voicePack'),
+            read('mapLayers'),
+            read('wifiSignal'),
+            read('scraperHours'),
+            read('triggerSource', 'string'),
+          ],
+        },
+        { capability: 'vacuum_dock', reads: [read('dockState', 'string'), read('dockFirmwareVersion', 'string')] },
+      ],
+    },
+    'vacuum',
+  );
+  for (const kept of [
+    'measure_battery',
+    'eufy_vacuum_clean_errorcode',
+    'eufy_vacuum_clean_sidebrushhours',
+    'eufy_vacuum_clean_lifetimecleancount',
+    'eufy_vacuum_clean_childlock',
+    'eufy_vacuum_dock_dockstate',
+  ]) {
+    assert.ok(out.capabilities.includes(kept), kept);
+  }
+  for (const dropped of [
+    'eufy_vacuum_clean_voicepack',
+    'eufy_vacuum_clean_maplayers',
+    'eufy_vacuum_clean_wifisignal',
+    'eufy_vacuum_clean_scraperhours',
+    'eufy_vacuum_clean_triggersource',
+    'eufy_vacuum_dock_dockfirmwareversion',
+  ]) {
+    assert.ok(!out.capabilities.includes(dropped), dropped);
+  }
+  // Withheld on purpose, so not reported as an unmapped read.
+  assert.deepEqual(out.skipped, []);
+});
+
+test('both clean lines title the same robot readings alike', () => {
+  for (const [legacy, newer] of [
+    ['eufy_vacuum_clean_workstatus', 'eufy_vacuum_clean_activity'],
+    ['eufy_vacuum_clean_cleaningstrength', 'eufy_suction_suction'],
+    ['eufy_vacuum_clean_mopwater', 'eufy_vacuum_clean_moplevel'],
+    ['eufy_vacuum_clean_loudness', 'eufy_vacuum_clean_volume'],
+  ] as const) {
+    const title = (id: string) =>
+      JSON.parse(readFileSync(`.homeycompose/capabilities/${id}.json`, 'utf8')).title as Record<string, string>;
+    assert.deepEqual(title(legacy), title(newer), `${legacy} vs ${newer}`);
+  }
+});
+
 test('a config blob typed as a string is dropped, not pushed at a text capability', () => {
   // Real hardware: `doorbell.notificationMode` is typed `string` because the device reports the
   // config WHOLE and nothing decodes it — but a param declared JSON-encoded is STORED as a decoded
@@ -278,10 +340,47 @@ test('a setting is withheld from the tile, at both the read and the write-only p
       'rtsp.rtspStream',
       'rtsp.rtspUrl',
       'smart_light.lightEffectId',
+      'vacuum_clean.activeScheduleCount',
+      'vacuum_clean.carpetStrategy',
+      'vacuum_clean.cleanExtent',
+      'vacuum_clean.cleanStrategyVersion',
+      'vacuum_clean.cleanTimes',
+      'vacuum_clean.cruiseContinue',
+      'vacuum_clean.deepMopCorner',
+      'vacuum_clean.defaultVoicePack',
+      'vacuum_clean.dirtyWaterFilterHours',
+      'vacuum_clean.dirtyWaterTankHours',
+      'vacuum_clean.doNotDisturbActive',
+      'vacuum_clean.doNotDisturbEnd',
+      'vacuum_clean.doNotDisturbStart',
+      'vacuum_clean.dustFullRemindMinutes',
       'vacuum_clean.hardwareVersion',
+      'vacuum_clean.hasValidMap',
+      'vacuum_clean.livePhoto',
       'vacuum_clean.macAddress',
+      'vacuum_clean.mapLayers',
+      'vacuum_clean.mopCornerClean',
+      'vacuum_clean.multiMap',
+      'vacuum_clean.poopAvoidance',
+      'vacuum_clean.resumeClean',
+      'vacuum_clean.rssi',
+      'vacuum_clean.sceneCount',
+      'vacuum_clean.scheduleCount',
+      'vacuum_clean.scraperHours',
+      'vacuum_clean.sensorHours',
+      'vacuum_clean.smartFollow',
+      'vacuum_clean.smartMode',
+      'vacuum_clean.suggestRestricted',
+      'vacuum_clean.triggerSource',
+      'vacuum_clean.usableSceneCount',
+      'vacuum_clean.voicePack',
+      'vacuum_clean.voicePackState',
+      'vacuum_clean.voicePackVersion',
+      'vacuum_clean.waterLevelSwitch',
       'vacuum_clean.wifiIp',
+      'vacuum_clean.wifiSignal',
       'vacuum_clean.wifiSsid',
+      'vacuum_dock.dockFirmwareVersion',
     ],
   );
 
