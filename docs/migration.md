@@ -4,8 +4,8 @@ This app replaces two:
 
 | You have | It becomes |
 | --- | --- |
-| **Eufy Security** (`com.eufylife.security`) — cameras, doorbells, HomeBase, sensors | **Eufy** (`com.eufylife`) |
-| **Eufy Clean** (`com.eufylife.home`) — robot vacuums | **Eufy** (`com.eufylife`) |
+| **Eufy Security** (`com.eufylife.security`) — cameras, doorbells, HomeBase, sensors | **Anker Eufy** (`com.eufy`) |
+| **Eufy Clean** (`com.eufylife.home`) — robot vacuums | **Anker Eufy** (`com.eufy`) |
 
 ## The short version
 
@@ -43,7 +43,7 @@ the old app used.
 
 ## Do it in this order
 
-1. **Install Eufy** alongside what you have. Nothing conflicts.
+1. **Install Anker Eufy** alongside what you have. Nothing conflicts.
 2. **Add one device.** Pick a category, choose your country, sign in once. Every other category is
    then available without signing in again.
 3. **Rebuild that device's Flows**, using the old ones beside them as the reference.
@@ -73,7 +73,6 @@ explaining why. Pick where the account was registered, not where you are now.
 
 ## What is not there yet
 
-- Flow **conditions and action cards** for the explicit verbs (pan/tilt, siren, quick response).
 - **Room and zone cleaning** for robot vacuums.
 - **Recording and two-way talk.**
 
