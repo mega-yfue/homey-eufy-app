@@ -836,6 +836,59 @@ export const WITHHELD: ReadonlySet<string> = new Set([
   'vacuum_clean.wifiSsid',
   'vacuum_clean.wifiIp',
   'vacuum_clean.hardwareVersion',
+  // The rest of a robot's readings beyond what someone checks on it. A RoboVac reports some sixty
+  // properties, and every one became a tile row — most blank on any given model, and most never
+  // looked at: the tile keeps status, battery, charging, error, clean mode, suction, mop level, the
+  // dock, the five consumable counters, last and lifetime run totals, and the everyday settings
+  // (child lock, do-not-disturb, pet mode, AI See, volume). Everything below is one of:
+  //
+  //   - map and firmware internals, voice-pack ids, schedule and scene counts — diagnostics with no
+  //     meaning to act on from a tile;
+  //   - the do-not-disturb window's live flag and times, and what started the current job — the
+  //     do-not-disturb switch beside them is the reading kept;
+  //   - consumables only some docks have (scraper, sensors, waste-water tank and filter), blank on
+  //     every other robot, which is what makes two robots' tiles differ row for row;
+  //   - per-run cleaning details and rarely used toggles, configured once in the eufy app.
+  //
+  // WiFi signal goes with them, on both clean lines (`wifiSignal` and the legacy line's `rssi`), for
+  // the same reason as the identity fields above: it says nothing to act on.
+  'vacuum_clean.voicePack',
+  'vacuum_clean.defaultVoicePack',
+  'vacuum_clean.voicePackState',
+  'vacuum_clean.voicePackVersion',
+  'vacuum_clean.scheduleCount',
+  'vacuum_clean.activeScheduleCount',
+  'vacuum_clean.sceneCount',
+  'vacuum_clean.usableSceneCount',
+  'vacuum_clean.hasValidMap',
+  'vacuum_clean.mapLayers',
+  'vacuum_clean.cleanStrategyVersion',
+  'vacuum_clean.wifiSignal',
+  'vacuum_clean.rssi',
+  'vacuum_clean.triggerSource',
+  'vacuum_clean.doNotDisturbActive',
+  'vacuum_clean.doNotDisturbStart',
+  'vacuum_clean.doNotDisturbEnd',
+  'vacuum_clean.scraperHours',
+  'vacuum_clean.sensorHours',
+  'vacuum_clean.dirtyWaterTankHours',
+  'vacuum_clean.dirtyWaterFilterHours',
+  'vacuum_clean.carpetStrategy',
+  'vacuum_clean.cleanExtent',
+  'vacuum_clean.smartMode',
+  'vacuum_clean.mopCornerClean',
+  'vacuum_clean.cleanTimes',
+  'vacuum_clean.resumeClean',
+  'vacuum_clean.cruiseContinue',
+  'vacuum_clean.multiMap',
+  'vacuum_clean.waterLevelSwitch',
+  'vacuum_clean.suggestRestricted',
+  'vacuum_clean.deepMopCorner',
+  'vacuum_clean.dustFullRemindMinutes',
+  'vacuum_clean.poopAvoidance',
+  'vacuum_clean.livePhoto',
+  'vacuum_clean.smartFollow',
+  'vacuum_dock.dockFirmwareVersion',
 ]);
 
 /** Whether this property is withheld from the tile. See {@link WITHHELD}. */
