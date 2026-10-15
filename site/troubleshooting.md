@@ -34,6 +34,8 @@ why it stopped:
 - **This Homey doesn't support video**: you need a Homey Pro 2023 or newer, or a Pro mini.
 - **Another camera on the same HomeBase is streaming**: a HomeBase serves one RTSP stream at a
   time.
+- **Homey and the camera are on different networks** (VLAN, guest network): Homey reaches the
+  camera over your local network, so they need to see each other.
 - **Homey Cloud**: no live video. See [Pro vs Cloud](/pro-vs-cloud).
 
 ## Snapshot stays on the old picture

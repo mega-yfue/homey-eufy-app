@@ -39,8 +39,9 @@ eufy, the same way the eufy app sends them. Nothing is sent anywhere else.
 ### My device isn't in the list when I add it
 
 - Check you picked the right **tile**: a doorbell is under _Doorbells_, not _Cameras_.
-- Check it shows up in the eufy app **on the same account**. A device shared with you from someone
-  else's account shows up only if eufy lists it for your account.
+- Check it shows up in the eufy app **on the same account**. Used a separate account for the old
+  app? Sign in here with your main account, or make sure the device is shared with the account you
+  use.
 - A device that's already added (from any tile) isn't offered again.
 - eufy label printers aren't supported.
 
@@ -66,18 +67,40 @@ HomeBase depends on that HomeBase being online.
 
 ## Detections & notifications
 
-### I'm not getting person detections (or any detections)
+### I'm not getting detections in Homey
 
-The app can only pass on what eufy sends. Go through these in order:
+Homey hears about a detection the same way your phone does: as a push notification from eufy. If
+eufy doesn't send one, Homey can't react. Check these in the eufy app:
 
-1. **Does the eufy app get a notification for it?** If eufy itself doesn't notify, Homey won't hear
-   about it either. Check the detection type is switched on for that camera in the eufy app.
-2. **Is the camera armed for it?** In some guard modes a camera doesn't detect at all. Test in a
-   mode where the eufy app notifies you.
-3. **Does the device have the card?** A camera only gets cards for the detections it reports. See
+1. **Notifications are on for the current security mode.** Each mode (Home, Away, …) has its own
+   per-camera notification settings. A camera that's silent in _Home_ is silent for Homey too.
+2. **Push notifications are on in the camera's own settings.**
+3. **For HomeBase events** (alarm, sensors, keypad), the HomeBase's own notifications are on.
+4. **Notification style is _Include thumbnail_** (or anything with a picture). _Text only_ still
+   triggers the Flow but sends no picture, so the Event image stays empty.
+
+Then check on the Homey side:
+
+5. **Does the device have the card?** A camera only gets cards for the detections it reports. See
    [Detections & Flows](/detections).
-4. **Restarted the app recently?** Detections keep working after a restart, but give it a minute to
-   reconnect.
+6. **Is the country right?** eufy needs the country the account was registered in. If unsure,
+   **Repair** the device and pick it again.
+
+### Can I turn off notifications on my phone but keep them in Homey?
+
+Not from eufy's side. eufy sends notifications to every phone signed in to the account, and
+Homey counts as one. Switch them off on the phone itself instead:
+
+- **Android:** Settings → Apps → eufy → Notifications.
+- **iOS:** see eufy's guide,
+  [disable notifications on one phone](https://support.eufy.com/s/article/How-do-I-disable-eufySecurity-app-notifications-on-my-Phone-but-not-on-other-authorized-users-phones).
+
+### Homey doesn't follow Schedule or Geofencing
+
+When eufy switches the HomeBase's mode by itself, Homey follows: the **Arming Mode** and the
+**Guard mode** widget show what the HomeBase reports. If you combine eufy with other brands,
+consider letting **Homey** decide the mode, with Flows and **Set Arming Mode**, instead of eufy's
+Schedule or Geofencing. Homey then stays the single source of truth for every system in the house.
 
 ### The detection sensor turns off by itself
 
@@ -96,6 +119,18 @@ app. Strangers trigger _An unrecognised person was detected_ instead.
 
 ## Video & images
 
+### The Event image doesn't update
+
+That's by design: it's the picture eufy sends **with a detection**, so it changes only when
+something is detected or the doorbell is pressed. A doorbell press alone doesn't always come with a
+picture. If it never updates, check the notification settings under
+[I'm not getting detections](#i-m-not-getting-detections-in-homey). For a picture of right now,
+use **Take a snapshot**. [Event image vs Snapshot](/video#the-two-pictures).
+
+### Can I change the order of video and pictures on the device?
+
+No. Homey decides the order: video first, then the pictures.
+
 ### Can I watch live video from a battery camera?
 
 **Yes**, on a Homey Pro. The old app couldn't. If your station refuses RTSP (a **HomeBase 3** does),
@@ -110,6 +145,14 @@ set **Live video** to **RTSP, or relay through this app if it fails**.
 
 The app downloads ffmpeg (about 57 MB) the first time. After that, snapshots are quick.
 [More](/video#the-first-snapshot-is-slow).
+
+### The live view says it can't connect
+
+- **Homey and the camera must be on the same network.** Homey reaches the camera or HomeBase on
+  your local network. Separate VLANs or a guest network get in the way.
+- **The camera is off:** switch it on in the eufy app.
+- Check **Live video status** in the device settings. It says what went wrong.
+  [More](/troubleshooting#live-video-doesn-t-start).
 
 ### Can I use the stream in VLC, Blue Iris or my NAS?
 
