@@ -11,7 +11,7 @@
  */
 
 import type { EufyApp } from '../../app.js';
-import { isOnline, widgetDevice, type WidgetDevice, type WidgetHomey } from '../../lib/widget.js';
+import { isOnline, widgetDevice, type WidgetDevice, type WidgetHomey, deviceIconId, widgetIcon } from '../../lib/widget.js';
 
 interface Handler {
   homey: WidgetHomey;
@@ -38,6 +38,8 @@ function lastRing(homey: WidgetHomey, sn: string): number | null {
 export default {
   async getResponses({ homey, query }: Handler): Promise<{
     name: string;
+    /** The device's icon — see `deviceIconId` in lib/widget.ts. */
+    icon: string | null;
     online: boolean;
     lastRing: number | null;
     now: number;
@@ -49,6 +51,7 @@ export default {
     const responses = query?.list === '0' ? [] : ((await device.quickResponseChoices?.('')) ?? []);
     return {
       name: device.getName?.() ?? sn,
+      icon: deviceIconId(device),
       online: isOnline(device),
       lastRing: lastRing(homey, sn),
       now: Date.now(),
@@ -65,5 +68,10 @@ export default {
     (homey.app as EufyApp).log(`[widget:quickresponse] ${device.getName?.() ?? ''} → response ${id}`);
     await device.runRawArg('doorbell', 'playQuickResponse', id);
     return { ok: true };
+  },
+
+  /** A device icon by the id a state answer carried — fetched once per id by the page. */
+  async getIcon({ query }: { query?: Record<string, string | undefined> }): Promise<{ id: string; svg: string } | null> {
+    return widgetIcon(query?.id);
   },
 };

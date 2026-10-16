@@ -5,7 +5,7 @@
  * where it has one, so this report and the tiles cannot disagree. Nothing is asked of any device.
  */
 
-import { batteryLevel, capabilityValue, isOnline, widgetDevices, type WidgetHomey } from '../../lib/widget.js';
+import { batteryLevel, capabilityValue, deviceIconId, isOnline, widgetDevices, widgetIcon, type WidgetHomey } from '../../lib/widget.js';
 
 interface Handler {
   homey: WidgetHomey;
@@ -16,6 +16,8 @@ export interface BatteryRow {
   sn: string;
   name: string;
   tile: string;
+  /** The device's icon — see `deviceIconId` in lib/widget.ts. */
+  icon: string | null;
   battery: number;
   low: boolean;
   online: boolean;
@@ -31,6 +33,7 @@ export default {
         sn,
         name: device.getName?.() ?? sn,
         tile: device.driver?.id ?? '',
+        icon: deviceIconId(device),
         battery,
         low: capabilityValue(device, 'alarm_battery') === true,
         online: isOnline(device),
@@ -38,5 +41,10 @@ export default {
     }
     devices.sort((a, b) => a.battery - b.battery || a.name.localeCompare(b.name));
     return { devices };
+  },
+
+  /** A device icon by the id a row carried — fetched once per id by the page. */
+  async getIcon({ query }: { query?: Record<string, string | undefined> }): Promise<{ id: string; svg: string } | null> {
+    return widgetIcon(query?.id);
   },
 };

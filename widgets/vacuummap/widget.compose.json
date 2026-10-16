@@ -43,6 +43,10 @@
     "getMap": {
       "method": "GET",
       "path": "/map"
+    },
+    "getIcon": {
+      "method": "GET",
+      "path": "/icon"
     }
   }
 }

@@ -8,7 +8,7 @@
  */
 
 import type { EufyApp } from '../../app.js';
-import { capabilityOptions, capabilityValue, isOnline, widgetDevice, type CapabilityOption, type WidgetHomey } from '../../lib/widget.js';
+import { capabilityOptions, capabilityValue, isOnline, widgetDevice, type CapabilityOption, type WidgetHomey, deviceIconId, widgetIcon } from '../../lib/widget.js';
 
 interface Handler {
   homey: WidgetHomey;
@@ -22,6 +22,8 @@ export const GUARD_MODE = 'eufy_arming_armingmode';
 export default {
   async getMode({ homey, query }: Handler): Promise<{
     name: string;
+    /** The device's icon — see `deviceIconId` in lib/widget.ts. */
+    icon: string | null;
     mode: string | null;
     modes: CapabilityOption[];
     online: boolean;
@@ -33,6 +35,7 @@ export default {
     const mode = capabilityValue(device, GUARD_MODE);
     return {
       name: device.getName?.() ?? String(query?.sn),
+      icon: deviceIconId(device),
       mode: mode === null || mode === undefined ? null : String(mode),
       modes: capabilityOptions(homey, GUARD_MODE),
       online: isOnline(device),
@@ -56,5 +59,10 @@ export default {
     (homey.app as EufyApp).log(`[widget:guard] ${device.getName?.() ?? ''} → mode ${mode}`);
     await device.triggerCapabilityListener(GUARD_MODE, mode);
     return { ok: true };
+  },
+
+  /** A device icon by the id a state answer carried — fetched once per id by the page. */
+  async getIcon({ query }: { query?: Record<string, string | undefined> }): Promise<{ id: string; svg: string } | null> {
+    return widgetIcon(query?.id);
   },
 };

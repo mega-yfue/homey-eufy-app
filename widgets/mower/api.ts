@@ -18,4 +18,8 @@ export default {
   async setState(args: Args<'setState'>) {
     return vacuum.setState(args);
   },
+
+  async getIcon(args: Args<'getIcon'>) {
+    return vacuum.getIcon(args);
+  },
 };

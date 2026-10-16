@@ -71,6 +71,11 @@
   .modes button[aria-pressed='true'] { background: var(--tone); color: #fff; }
   .modes button.busy .ico { animation: blink 1s ease-in-out infinite; }
   @keyframes blink { 50% { opacity: .25; } }
+  .dev-ico {
+    display: block; width: 1.25em; height: 1.25em; flex: none; background-color: currentColor;
+    -webkit-mask-position: center; mask-position: center; -webkit-mask-size: contain; mask-size: contain;
+    -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+  }
 </style>
 
 <div class="wrap" id="wrap">
@@ -137,6 +142,28 @@
     return LOOK[mode.key] || ['custom', 'tone-accent'];
   }
 
+  /**
+   * Device icons by id, each fetched once: a model's drawing is the same on every poll, so a state
+   * answer carries only its id. Drawn as a mask in the current colour, which is how Homey renders a
+   * device icon. `iconHost` is set once the page has its Homey, with what to redraw when one arrives.
+   */
+  var deviceIcons = {};
+  var iconHost = null;
+  function deviceIcon(id, fallback) {
+    if (!id || !iconHost) return fallback;
+    if (!(id in deviceIcons)) {
+      deviceIcons[id] = undefined;
+      iconHost.Homey.api('GET', '/icon?id=' + encodeURIComponent(id))
+        .then(function (r) {
+          deviceIcons[id] = (r && r.svg) || null;
+          if (deviceIcons[id]) iconHost.redraw();
+        })
+        .catch(function () { deviceIcons[id] = null; });
+    }
+    var svg = deviceIcons[id];
+    return svg ? '<span class="dev-ico" style="-webkit-mask-image:url(' + svg + ');mask-image:url(' + svg + ')"></span>' : fallback;
+  }
+
   function onHomeyReady(Homey) {
     var settings = Homey.getSettings();
     var sn = settings.station && settings.station.id;
@@ -190,7 +217,11 @@
       });
     }
 
+    var lastDrawn = null;
+    iconHost = { Homey: Homey, redraw: function () { if (lastDrawn) paint(lastDrawn); } };
+
     function paint(state) {
+      lastDrawn = state;
       // Null is a serial nobody is paired to any more: say so rather than leave a stale mode lit.
       if (!state) {
         status.textContent = 'That HomeBase is not paired any more.';
@@ -205,8 +236,8 @@
       status.textContent = !state.online ? 'Offline' : current ? current.title : 'Waiting for the HomeBase…';
       var tone = current ? look(current)[1] : 'tone-accent';
       badge.className = 'badge ' + (!state.online ? '' : state.alarm ? 'tone-bad' : current ? tone : '');
-      badge.innerHTML = icon(!state.online ? ICONS.offline : state.alarm ? ICONS.alarm
-        : current ? ICONS[look(current)[0]] : ICONS.away);
+      badge.innerHTML = !state.online ? icon(ICONS.offline) : state.alarm ? icon(ICONS.alarm)
+        : deviceIcon(state.icon, icon(current ? ICONS[look(current)[0]] : ICONS.away));
       alarm.hidden = !state.alarm;
       alarm.innerHTML = state.alarm ? icon(ICONS.alarm) + '<span>Alarm is sounding</span>' : '';
       build(visible(modes));

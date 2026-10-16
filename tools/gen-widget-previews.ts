@@ -23,7 +23,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const BRAND = '#005d8e';
 
 /** The widgets that get a drawn preview — every directory under `widgets/`. */
-const WIDGETS = ['guard', 'vacuum', 'lock', 'overview', 'activity', 'snapshot', 'quickresponse', 'scenes', 'incidents', 'lights', 'battery', 'cameras', 'sensors', 'mower', 'vacuummap'] as const;
+const WIDGETS = ['guard', 'vacuum', 'lock', 'overview', 'activity', 'snapshot', 'quickresponse', 'scenes', 'incidents', 'lights', 'battery', 'cameras', 'sensors', 'mower', 'vacuummap', 'vacuumsettings'] as const;
 type WidgetKind = (typeof WIDGETS)[number];
 
 /**
@@ -141,6 +141,16 @@ function widgetPreview(kind: WidgetKind, dark: boolean): string {
          <rect x="172" y="580" width="680" height="190" rx="6" fill="${BRAND}" opacity="0.2"/>
          <circle cx="640" cy="465" r="30" fill="${BRAND}"/>
          <circle cx="640" cy="465" r="12" fill="${card}"/>`,
+    // The robot's badge and name over rows of segmented choices, one lit in each, and a switch.
+    vacuumsettings: `${row(210, true, 340)}
+         <rect x="152" y="350" width="720" height="96" rx="24" fill="${dim}"/>
+         <rect x="400" y="362" width="228" height="72" rx="18" fill="${BRAND}"/>
+         <rect x="152" y="476" width="720" height="96" rx="24" fill="${dim}"/>
+         <rect x="164" y="488" width="228" height="72" rx="18" fill="${BRAND}"/>
+         <rect x="152" y="602" width="720" height="96" rx="24" fill="${dim}"/>
+         <rect x="632" y="614" width="228" height="72" rx="18" fill="${BRAND}"/>
+         <rect x="152" y="728" width="300" height="40" rx="20" fill="${dim}"/>
+         <rect x="752" y="720" width="120" height="56" rx="28" fill="${BRAND}"/>`,
   };
   const body = bodies[kind];
 

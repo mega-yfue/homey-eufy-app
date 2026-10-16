@@ -15,7 +15,7 @@
 
 import type { EufyApp } from '../../app.js';
 import { RepeatFilter } from '../../lib/log-repeat.js';
-import { batteryLevel, capabilityValue, isOnline, widgetDevice, type WidgetDevice } from '../../lib/widget.js';
+import { batteryLevel, capabilityValue, isOnline, widgetDevice, type WidgetDevice, deviceIconId, widgetIcon } from '../../lib/widget.js';
 
 type Robot = WidgetDevice;
 
@@ -89,6 +89,8 @@ function blocked(device: Robot): Blocked | null {
 export default {
   async getState({ homey, query }: Handler): Promise<{
     name: string;
+    /** The device's icon — see `deviceIconId` in lib/widget.ts. */
+    icon: string | null;
     state: string | null;
     activity: string | null;
     battery: number | null;
@@ -116,6 +118,7 @@ export default {
     }
     return {
       name: device.getName?.() ?? String(query?.sn),
+      icon: deviceIconId(device),
       state: typeof state === 'string' ? state : null,
       activity: typeof activity === 'string' ? activity : null,
       battery: batteryLevel(device),
@@ -140,5 +143,10 @@ export default {
     app(homey).log(`[widget:vacuum] ${device.getName?.() ?? ''} → ${body.state}`);
     await device.triggerCapabilityListener(STATE, body.state);
     return { ok: true };
+  },
+
+  /** A device icon by the id a state answer carried — fetched once per id by the page. */
+  async getIcon({ query }: { query?: Record<string, string | undefined> }): Promise<{ id: string; svg: string } | null> {
+    return widgetIcon(query?.id);
   },
 };

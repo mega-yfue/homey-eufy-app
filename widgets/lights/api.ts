@@ -10,7 +10,7 @@
  */
 
 import type { EufyApp } from '../../app.js';
-import { capabilityValue, isOnline, widgetDevice, type WidgetDevice, type WidgetHomey } from '../../lib/widget.js';
+import { capabilityValue, isOnline, widgetDevice, type WidgetDevice, type WidgetHomey, deviceIconId, widgetIcon } from '../../lib/widget.js';
 
 interface Handler {
   homey: WidgetHomey;
@@ -47,6 +47,8 @@ function log(homey: WidgetHomey, device: Light, what: string): void {
 export default {
   async getLight({ homey, query }: Handler): Promise<{
     name: string;
+    /** The device's icon — see `deviceIconId` in lib/widget.ts. */
+    icon: string | null;
     online: boolean;
     on: boolean | null;
     dim: number | null;
@@ -62,6 +64,7 @@ export default {
     const running = capabilityValue(device, RUNNING);
     return {
       name: device.getName?.() ?? String(query?.sn),
+      icon: deviceIconId(device),
       online: isOnline(device),
       on: typeof on === 'boolean' ? on : null,
       dim: typeof dim === 'number' ? Math.round(dim * 100) : null,
@@ -97,5 +100,10 @@ export default {
     log(homey, device, `effect ${id}`);
     await device.runRawArg('smart_light', 'setEffect', id);
     return { ok: true };
+  },
+
+  /** A device icon by the id a state answer carried — fetched once per id by the page. */
+  async getIcon({ query }: { query?: Record<string, string | undefined> }): Promise<{ id: string; svg: string } | null> {
+    return widgetIcon(query?.id);
   },
 };

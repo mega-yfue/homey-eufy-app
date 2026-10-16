@@ -63,6 +63,11 @@
   .item .name { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .chips { display: flex; gap: 4px; flex-wrap: wrap; }
   .chips:empty { display: none; }
+  .dev-ico {
+    display: block; width: 1.25em; height: 1.25em; flex: none; background-color: currentColor;
+    -webkit-mask-position: center; mask-position: center; -webkit-mask-size: contain; mask-size: contain;
+    -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+  }
 </style>
 
 <div class="wrap" id="wrap">
@@ -152,6 +157,28 @@
     return '';
   }
 
+  /**
+   * Device icons by id, each fetched once: a model's drawing is the same on every poll, so a state
+   * answer carries only its id. Drawn as a mask in the current colour, which is how Homey renders a
+   * device icon. `iconHost` is set once the page has its Homey, with what to redraw when one arrives.
+   */
+  var deviceIcons = {};
+  var iconHost = null;
+  function deviceIcon(id, fallback) {
+    if (!id || !iconHost) return fallback;
+    if (!(id in deviceIcons)) {
+      deviceIcons[id] = undefined;
+      iconHost.Homey.api('GET', '/icon?id=' + encodeURIComponent(id))
+        .then(function (r) {
+          deviceIcons[id] = (r && r.svg) || null;
+          if (deviceIcons[id]) iconHost.redraw();
+        })
+        .catch(function () { deviceIcons[id] = null; });
+    }
+    var svg = deviceIcons[id];
+    return svg ? '<span class="dev-ico" style="-webkit-mask-image:url(' + svg + ');mask-image:url(' + svg + ')"></span>' : fallback;
+  }
+
   function rowMarkup(device) {
     var chips = [];
     if (!device.online) chips.push(chip('Offline'));
@@ -164,7 +191,7 @@
     if (device.locked === true) chips.push(chip('Locked', 'tone-ok'));
     if (device.locked === false) chips.push(chip('Unlocked', 'tone-warn'));
     return '<div class="item' + (device.online ? '' : ' offline') + '">' +
-      '<span class="badge ' + rowTone(device) + '">' + icon(device.online ? TILE_ICONS[device.tile] || TILE_ICONS.camera : ICONS.offline) + '</span>' +
+      '<span class="badge ' + rowTone(device) + '">' + (device.online ? deviceIcon(device.icon, icon(TILE_ICONS[device.tile] || TILE_ICONS.camera)) : icon(ICONS.offline)) + '</span>' +
       '<div class="who"><div class="name">' + escape(device.name) + '</div><div class="chips">' + chips.join('') + '</div></div>' +
       batteryMarkup(device.battery, device.lowBattery) +
       '</div>';
@@ -189,7 +216,11 @@
       Homey.setHeight(height);
     }
 
+    var lastDrawn = null;
+    iconHost = { Homey: Homey, redraw: function () { if (lastDrawn) paint(lastDrawn); } };
+
     function paint(result) {
+      lastDrawn = result;
       var devices = (result && result.devices) || [];
       var needing = devices.filter(function (d) { return d.attention; });
       var offline = devices.filter(function (d) { return !d.online; }).length;

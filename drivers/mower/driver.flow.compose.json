@@ -484,7 +484,7 @@
               "id": "sweep",
               "label": {
                 "en": "Sweep",
-                "nl": "Vegen",
+                "nl": "Stofzuigen",
                 "de": "Kehren",
                 "fr": "Balayage",
                 "da": "Fejning",
@@ -518,7 +518,7 @@
               "id": "sweepAndMop",
               "label": {
                 "en": "Sweep and mop",
-                "nl": "Vegen en dweilen",
+                "nl": "Stofzuigen en dweilen",
                 "de": "Kehren und wischen",
                 "fr": "Balayer et laver",
                 "da": "Fej og mop",
@@ -535,7 +535,7 @@
               "id": "sweepThenMop",
               "label": {
                 "en": "Sweep then mop",
-                "nl": "Eerst vegen, dan dweilen",
+                "nl": "Eerst stofzuigen, dan dweilen",
                 "de": "Erst kehren, dann wischen",
                 "fr": "Balayer puis laver",
                 "da": "Fej først, mop derefter",
@@ -552,7 +552,7 @@
               "id": "Sweep",
               "label": {
                 "en": "Sweep",
-                "nl": "Vegen",
+                "nl": "Stofzuigen",
                 "de": "Kehren",
                 "fr": "Balayage",
                 "da": "Fejning",
@@ -569,7 +569,7 @@
               "id": "SweepMop",
               "label": {
                 "en": "Sweep mop",
-                "nl": "Vegen + dweilen",
+                "nl": "Stofzuigen + dweilen",
                 "de": "Kehren + wischen",
                 "fr": "Balayage + lavage",
                 "da": "Fejning + moppning",
@@ -1695,7 +1695,7 @@
               "id": "sweep",
               "label": {
                 "en": "Sweep",
-                "nl": "Vegen",
+                "nl": "Stofzuigen",
                 "de": "Kehren",
                 "fr": "Balayage",
                 "da": "Fejning",
@@ -1729,7 +1729,7 @@
               "id": "sweepAndMop",
               "label": {
                 "en": "Sweep and mop",
-                "nl": "Vegen en dweilen",
+                "nl": "Stofzuigen en dweilen",
                 "de": "Kehren und wischen",
                 "fr": "Balayer et laver",
                 "da": "Fej og mop",
@@ -1746,7 +1746,7 @@
               "id": "sweepThenMop",
               "label": {
                 "en": "Sweep then mop",
-                "nl": "Eerst vegen, dan dweilen",
+                "nl": "Eerst stofzuigen, dan dweilen",
                 "de": "Erst kehren, dann wischen",
                 "fr": "Balayer puis laver",
                 "da": "Fej først, mop derefter",
@@ -1763,7 +1763,7 @@
               "id": "Sweep",
               "label": {
                 "en": "Sweep",
-                "nl": "Vegen",
+                "nl": "Stofzuigen",
                 "de": "Kehren",
                 "fr": "Balayage",
                 "da": "Fejning",
@@ -1780,7 +1780,7 @@
               "id": "SweepMop",
               "label": {
                 "en": "Sweep mop",
-                "nl": "Vegen + dweilen",
+                "nl": "Stofzuigen + dweilen",
                 "de": "Kehren + wischen",
                 "fr": "Balayage + lavage",
                 "da": "Fejning + moppning",

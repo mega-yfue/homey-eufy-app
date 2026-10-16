@@ -16,6 +16,7 @@ import cameras from '../widgets/cameras/api.js';
 import sensors from '../widgets/sensors/api.js';
 import mower from '../widgets/mower/api.js';
 import vacuummap from '../widgets/vacuummap/api.js';
+import vacuumsettings from '../widgets/vacuumsettings/api.js';
 import type { VacuumMapSnapshot } from '@mega-yfue/eufy-sdk';
 import { ActivityLog } from '../lib/activity.js';
 
@@ -309,6 +310,7 @@ test('the scenes widget lists the robot\'s scenes beside its status and starts o
   const { homey: h, logged } = single(bot);
   assert.deepEqual(await scenes.getScenes({ homey: h, query: { sn: SN } }), {
     name: 'Robot',
+    icon: null,
     online: true,
     state: 'docked',
     activity: 'docked',
@@ -363,6 +365,7 @@ test('the lights widget reads power, brightness and the running effect, and writ
   const { homey: h, logged } = single(lamp);
   assert.deepEqual(await lights.getLight({ homey: h, query: { sn: SN } }), {
     name: 'Lamp',
+    icon: null,
     online: true,
     on: true,
     dim: 42,
@@ -504,4 +507,116 @@ test('a robot that has published no map says so, and says in the log which kind 
   const skipped = single({ getName: () => 'Other robot', mapFrameKinds: 2 });
   await vacuummap.getState({ homey: skipped.homey, query: { sn: SN } });
   assert.deepEqual(skipped.logged, ['[widget:vacuummap] Other robot has sent map frames since the app started, but none became a map to draw']);
+});
+
+/** A robot as the cleaning-settings widget sees it, recording every write it receives. */
+function cleaningRobot(over: {
+  caps?: Record<string, unknown>;
+  params?: Record<string, string | undefined>;
+  setter?: boolean;
+  writable?: boolean;
+} = {}) {
+  const caps = over.caps ?? { eufy_suction_suction_0_1_2_3: '1', eufy_suction_boostiq: false };
+  const params = over.params ?? { cleanType: 'sweepAndMop', cleanExtent: 'normal', mopLevel: 'middle' };
+  const writes: unknown[][] = [];
+  const robot = {
+    getName: () => 'Robot',
+    getCapabilities: () => Object.keys(caps),
+    hasCapability: (id: string) => id in caps,
+    getCapabilityValue: (id: string) => caps[id],
+    canWrite: (id: string) => id in caps && over.writable !== false,
+    hasAction: (capability: string, method: string) => capability === 'vacuum_clean' && method === 'setCleanParam' && over.setter !== false,
+    boundField: (_capability: string, field: string) => params[field],
+    triggerCapabilityListener: async (id: string, value: unknown) => {
+      writes.push(['listener', id, value]);
+    },
+    runAction: async (capability: string, method: string, values: unknown) => {
+      writes.push(['action', capability, method, values]);
+    },
+  };
+  return { robot, writes };
+}
+
+function settingsHomey(robot: unknown, language = 'en') {
+  const logged: string[] = [];
+  return {
+    homey: {
+      app: { registry: { get: (sn: string) => (sn === SN ? robot : undefined) }, log: (...a: unknown[]) => logged.push(a.join(' ')) },
+      manifest: MANIFEST,
+      i18n: { getLanguage: () => language },
+    },
+    logged,
+  };
+}
+
+test('the settings widget offers this robot\'s own suction levels, Boost IQ and the three cleaning options', async () => {
+  const { robot } = cleaningRobot();
+  const state = await vacuumsettings.getSettings({ homey: settingsHomey(robot).homey, query: { sn: SN } });
+  assert.deepEqual(state?.settings.map((s) => [s.id, s.kind, s.value]), [
+    ['suction', 'enum', '1'],
+    ['boostIq', 'boolean', false],
+    ['cleanType', 'enum', 'sweepAndMop'],
+    ['cleanExtent', 'enum', 'normal'],
+    ['mopLevel', 'enum', 'middle'],
+  ]);
+  const suction = state!.settings[0]!;
+  // The robot's variant names four levels, so four are offered — not the scale's six.
+  assert.deepEqual(suction.options.map((o) => o.title), ['Quiet', 'Standard', 'Turbo', 'Max']);
+  const extent = state!.settings.find((s) => s.id === 'cleanExtent')!;
+  assert.equal(extent.title, 'Cleaning intensity');
+  assert.deepEqual(extent.options.map((o) => o.title), ['Normal', 'Deep', 'Quick']);
+});
+
+test('the settings widget names everything in the Homey\'s language, from the manifest', async () => {
+  const { robot } = cleaningRobot();
+  const state = await vacuumsettings.getSettings({ homey: settingsHomey(robot, 'nl').homey, query: { sn: SN } });
+  assert.equal(state?.settings[0]?.title, 'Zuigkracht');
+  assert.deepEqual(state?.settings.find((s) => s.id === 'cleanExtent')?.options.map((o) => o.title), ['Normaal', 'Diep', 'Snel']);
+});
+
+test('the cleaning options are offered only with the setter installed and all three reported', async () => {
+  for (const over of [{ setter: false }, { params: { cleanType: 'sweep', cleanExtent: 'normal', mopLevel: undefined } }]) {
+    const { robot } = cleaningRobot(over);
+    const state = await vacuumsettings.getSettings({ homey: settingsHomey(robot).homey, query: { sn: SN } });
+    assert.deepEqual(state?.settings.map((s) => s.id), ['suction', 'boostIq'], JSON.stringify(over));
+  }
+  const { robot } = cleaningRobot({ caps: {}, setter: false });
+  assert.deepEqual((await vacuumsettings.getSettings({ homey: settingsHomey(robot).homey, query: { sn: SN } }))?.settings, []);
+});
+
+test('changing one cleaning option restates the other two as the robot reports them', async () => {
+  const { robot, writes } = cleaningRobot();
+  const { homey: h, logged } = settingsHomey(robot);
+  await vacuumsettings.setSetting({ homey: h, body: { sn: SN, id: 'mopLevel', value: 'high' } });
+  assert.deepEqual(writes, [['action', 'vacuum_clean', 'setCleanParam', { cleanType: 'sweepAndMop', cleanExtent: 'normal', mopLevel: 'high' }]]);
+  assert.deepEqual(logged, ['[widget:vacuumsettings] Robot → mopLevel high']);
+});
+
+test('suction and Boost IQ go through the robot\'s own capability listeners', async () => {
+  const { robot, writes } = cleaningRobot();
+  const { homey: h } = settingsHomey(robot);
+  await vacuumsettings.setSetting({ homey: h, body: { sn: SN, id: 'suction', value: '3' } });
+  await vacuumsettings.setSetting({ homey: h, body: { sn: SN, id: 'boostIq', value: true } });
+  assert.deepEqual(writes, [
+    ['listener', 'eufy_suction_suction_0_1_2_3', '3'],
+    ['listener', 'eufy_suction_boostiq', true],
+  ]);
+});
+
+test('the settings widget refuses a value or a setting the robot does not offer', async () => {
+  const { robot, writes } = cleaningRobot();
+  const { homey: h } = settingsHomey(robot);
+  // Level 5 (MaxPro) is on the scale, not on this robot's menu.
+  await assert.rejects(vacuumsettings.setSetting({ homey: h, body: { sn: SN, id: 'suction', value: '5' } }), /Unknown value/);
+  await assert.rejects(vacuumsettings.setSetting({ homey: h, body: { sn: SN, id: 'cleanType', value: 'vacuum' } }), /Unknown value/);
+  await assert.rejects(vacuumsettings.setSetting({ homey: h, body: { sn: SN, id: 'boostIq', value: 'on' } }), /Unknown value/);
+  await assert.rejects(vacuumsettings.setSetting({ homey: h, body: { sn: SN, id: 'volume', value: 1 } }), /does not offer/);
+  await assert.rejects(vacuumsettings.setSetting({ homey: h, body: { sn: 'T8000P0000000009', id: 'suction', value: '1' } }), /not paired/);
+
+  const locked = cleaningRobot({ writable: false });
+  await assert.rejects(
+    vacuumsettings.setSetting({ homey: settingsHomey(locked.robot).homey, body: { sn: SN, id: 'suction', value: '1' } }),
+    /does not offer/,
+  );
+  assert.deepEqual([...writes, ...locked.writes], []);
 });
