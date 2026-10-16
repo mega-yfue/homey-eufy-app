@@ -736,6 +736,11 @@ export class EufyCameraDevice extends EufyDeviceBase {
    * Registering costs a loopback socket and nothing else: `publish()` stores the thunk that opens the
    * camera and hands back a URL, and `lib/live-egress.ts` calls it on the first HTTP request, not
    * here.
+   *
+   * On Homey Cloud this is the only live path there is: the P2P session reaches the station through
+   * eufy's cloud lookup rather than the LAN, which RTSP cannot. Unverified there end to end — whether a
+   * session connects from Athom's datacenter and whether Cloud's frontend pulls a loopback URL are
+   * both open, and the log answers each.
    */
   private async setupLocalVideo(videos: ManagerVideos): Promise<boolean> {
     if (this.liveVideo() !== 'local') {
@@ -751,12 +756,6 @@ export class EufyCameraDevice extends EufyDeviceBase {
     }
     if (!videos.createVideoOther) {
       this.log('this Homey offers no non-RTSP video registration; no live video registered');
-      return false;
-    }
-    if (isCloud(this.homey)) {
-      // The stream would have to cross from the customer's LAN into Athom's datacenter to reach the
-      // app, which is the same wall the RTSP path meets.
-      this.log('Homey Cloud has no P2P route to the camera; no live video registered');
       return false;
     }
     try {
