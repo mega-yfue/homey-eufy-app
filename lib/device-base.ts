@@ -29,6 +29,7 @@ import {
   readValue,
   resolveAction,
   supersededVariants,
+  withheldInstalled,
   variantBaseOf,
   type Binding,
   type DeviceDomains,
@@ -466,9 +467,11 @@ export class EufyDeviceBase extends Homey.Device {
    * Install the difference between what Homey has and what this unit exposes.
    *
    * Only ADDS are applied, and only the missing ones: `addCapability` is expensive and a no-op init is
-   * the common case. Nothing is ever removed here. The manifest is what the device has reported so far,
-   * and on a cold start that is a fraction of it — so a capability the manifest does not mention yet
-   * is one still to arrive, not one the device lost. See {@link capabilityDiff}.
+   * the common case. The manifest is what the device has reported so far, and on a cold start that is a
+   * fraction of it — so a capability the manifest does not mention yet is one still to arrive, not one
+   * the device lost. See {@link capabilityDiff}. Two removals are explicit rather than diffed: a picker
+   * variant replaced by another ({@link supersededVariants}) and a property this app withholds
+   * ({@link withheldInstalled}).
    *
    * Never called directly — {@link reconcileCapabilities} owns when this runs and how often.
    */
@@ -515,7 +518,15 @@ export class EufyDeviceBase extends Homey.Device {
     // derived from evidence that arrives over time, so "which controls does this unit have, and when
     // did it get them" is the first question behind every report of a missing row — and answering it
     // from a log beats asking someone to describe a tile.
-    if (add.length || superseded.length) this.log('capabilities now:', this.getCapabilities().join(', '));
+    const withheld = withheldInstalled(this.getCapabilities(), capabilities);
+    for (const id of withheld) {
+      this.log('removing capability', id, '(no longer shown on this tile)');
+      await this.removeCapability(id).catch((err: unknown) => this.error(`removeCapability ${id}`, err));
+    }
+
+    if (add.length || superseded.length || withheld.length) {
+      this.log('capabilities now:', this.getCapabilities().join(', '));
+    }
 
     this.registerWriteListeners();
     this.registerColorListener();
@@ -1219,7 +1230,8 @@ export class EufyDeviceBase extends Homey.Device {
     // ordinary refresh IS the probe; this is what lets its answer land.
     const upgraded = [...this.bindings].filter(([id, b]) => b.driveOnly && bindings.get(id)?.driveOnly !== true);
     const superseded = supersededVariants(this.getCapabilities(), capabilities);
-    if (!add.length && !upgraded.length && !superseded.length) return;
+    const withheld = withheldInstalled(this.getCapabilities(), capabilities);
+    if (!add.length && !upgraded.length && !superseded.length && !withheld.length) return;
     if (upgraded.length) this.log('now readable, not just drivable:', upgraded.map(([id]) => id).join(', '));
     else this.log('capabilities arrived:', add.join(', '));
     await this.reconcileCapabilities();

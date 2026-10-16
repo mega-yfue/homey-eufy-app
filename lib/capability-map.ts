@@ -1442,6 +1442,27 @@ export function supersededVariants(installed: readonly string[], wanted: readonl
   });
 }
 
+/**
+ * The installed ids of {@link WITHHELD} properties, to take off the device.
+ *
+ * The second exception to a reconcile that only adds, and as narrow as the first: a property this app
+ * withholds is never offered again, so its row on a device paired before it was withheld is not "not
+ * described yet" — it is a row nothing will ever fill or remove. An id the pass still wants is never
+ * named, so a definition that something else installs on purpose survives. The definitions themselves
+ * stay in the manifest (see `RETIRED` in `tools/gen-capabilities.ts`), which is what lets Homey accept
+ * the `removeCapability`.
+ */
+export function withheldInstalled(installed: readonly string[], wanted: readonly string[]): string[] {
+  const keep = new Set(wanted);
+  const withheld = new Set(
+    [...WITHHELD].map((key) => {
+      const dot = key.indexOf('.');
+      return customIdFor(key.slice(0, dot), key.slice(dot + 1));
+    }),
+  );
+  return installed.filter((id) => withheld.has(id) && !keep.has(id));
+}
+
 /** The Homey shape a looked-up read takes, shared by the generator and the binding. */
 export const LOOKUP_SHAPE: Shape = { type: 'enum', uiComponent: 'picker', insights: false };
 
