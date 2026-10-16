@@ -1,0 +1,48 @@
+{
+  "name": {
+    "en": "Cleaning settings",
+    "nl": "Reinigingsinstellingen",
+    "de": "Reinigungseinstellungen",
+    "fr": "Réglages de nettoyage",
+    "da": "Rengøringsindstillinger",
+    "es": "Ajustes de limpieza",
+    "it": "Impostazioni di pulizia",
+    "no": "Rengjøringsinnstillinger",
+    "sv": "Städinställningar",
+    "pl": "Ustawienia sprzątania",
+    "ru": "Настройки уборки",
+    "ko": "청소 설정"
+  },
+  "height": 260,
+  "transparent": false,
+  "settings": [
+    {
+      "id": "vacuum",
+      "type": "autocomplete",
+      "title": {
+        "en": "Robot vacuum",
+        "nl": "Robotstofzuiger",
+        "de": "Saugroboter",
+        "fr": "Aspirateur robot",
+        "da": "Robotstøvsuger",
+        "es": "Robot aspirador",
+        "it": "Robot aspirapolvere",
+        "no": "Robotstøvsuger",
+        "sv": "Robotdammsugare",
+        "pl": "Robot sprzątający",
+        "ru": "Робот-пылесос",
+        "ko": "로봇청소기"
+      }
+    }
+  ],
+  "api": {
+    "getSettings": {
+      "method": "GET",
+      "path": "/"
+    },
+    "setSetting": {
+      "method": "POST",
+      "path": "/"
+    }
+  }
+}
