@@ -74,7 +74,7 @@ in the middle — the app holds the SDK client itself.
 | `lib/identity.ts` | the app's own `openudid`, so it does not sign your phone out of eufy |
 | `lib/routing.ts` | one total, testable table: SDK codec → pairing tile |
 | `lib/device-icon.ts` | the placeholder glyph a device is drawn with, from its capabilities — so a leak sensor does not look like an entry sensor |
-| `lib/model-icon.ts` | the per-model artwork in `assets/icons/`, staged into `/userdata` so a pairing entry can reach it |
+| `lib/model-icon.ts` | the per-model artwork in `assets/icons/`, copied into each driver's `assets/models/` so a pairing entry can reach it |
 | `lib/capability-map.ts` | `describe()` → Homey capabilities, standard-first |
 | `lib/preferences.ts` | the app's own per-device controls — capabilities, not driver settings, because Homey's settings schema is static per driver |
 | `lib/device-base.ts` | capability reconciliation, writes, availability |

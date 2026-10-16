@@ -224,12 +224,16 @@ set. So `listDevices()` names one for every device it offers, from two tiers.
 `assets/icons/<T-code>.svg` is line art of the actual product, keyed by the model code the cloud
 reports. When a device's `describe().model` has a file, that file is its icon.
 
-Homey resolves an entry's `icon` relative to `/drivers/<driver_id>/assets/`, so an app-level tree is
-not reachable from a driver — except through **`/userdata`, the one documented exception**, which
-exists so an app can place an icon at runtime and reference it while pairing (Homey ≥ 12.3.0; this
-app's floor is 12.9.0). `lib/model-icon.ts` copies the model's file to `/userdata/icons/<T-code>.svg`
-on first use and hands back that path. The alternative was copying 65 files into nine driver folders
-at build time, because the bundle is read-only and a driver cannot reach outside its own assets.
+Homey resolves an entry's `icon` relative to `/drivers/<driver_id>/assets/`, and a driver cannot reach
+outside that folder. So `npm run gen:model-icons` copies each drawing into `assets/models/` of every
+driver a device of that model can be paired under — read off the routing table, so a camera code lands
+in the camera and doorbell drivers — and `lib/model-icon.ts` hands back `/models/<T-code>.svg` when
+that driver's copy exists. The copies are generated and CI-checked like the other generated trees.
+
+They are in the bundle because the bundle is the only place that exists everywhere this app runs.
+Staging a copy into `/userdata` at pairing time — the earlier design — does not work on **Homey Cloud,
+which has no `/userdata`**, so every Cloud device was drawn with its driver's icon. Devices paired on a
+Homey Pro under that design keep their `/userdata` path until re-paired.
 
 **The identifier is not always a model code, and that is an SDK defect this repo works around.**
 `DeviceManifest.model` is documented as the T-code, but the SDK assigns the cloud's `device_model`
