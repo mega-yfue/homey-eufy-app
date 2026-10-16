@@ -244,6 +244,9 @@ test('a record left in a legacy file moves into settings and the file is deleted
   assert.deepEqual(app.store.eufyPush, PUSH);
   assert.equal(existsSync(legacyFiles.session), false, 'the legacy session file was left behind');
   assert.equal(existsSync(legacyFiles.push), false, 'the legacy push file was left behind');
+  const lines = app.logs.map((l) => String(l[0]));
+  assert.ok(lines.some((l) => l.includes('migrated the session')), 'the session move was not logged');
+  assert.ok(lines.some((l) => l.includes('migrated the push registration')), 'the push move was not logged');
 });
 
 test('a record already in settings wins over a legacy file, which is still deleted', () => {
@@ -257,6 +260,9 @@ test('a record already in settings wins over a legacy file, which is still delet
   assert.deepEqual(app.store.eufySession, SESSION);
   assert.equal(app.store.eufyPush, undefined, 'a missing legacy file moved something');
   assert.equal(existsSync(legacyFiles.session), false);
+  const lines = app.logs.map((l) => String(l[0]));
+  assert.ok(lines.some((l) => l.includes('deleted the stale')), 'the discarded file was not logged');
+  assert.ok(!lines.some((l) => l.includes('push registration')), 'a missing file was logged');
 });
 
 test('an openudid is generated and reused, so the token stays bound to it', async () => {

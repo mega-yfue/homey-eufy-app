@@ -184,7 +184,7 @@ export interface LegacyFiles {
  * Homey Pro install its token and push registration.
  *
  * A record already in the settings store wins and the file is only deleted. A missing or unreadable
- * file moves nothing.
+ * file moves nothing and logs nothing; every file that held a record logs what happened to it.
  *
  * TODO: remove, with {@link LegacyFiles} and the `legacyFiles` option, in the release after the one
  * that ships the move.
@@ -193,20 +193,33 @@ function adoptLegacyFiles(
   files: LegacyFiles,
   session: SessionStore<PersistedSession>,
   push: SessionStore<PersistedPush>,
+  log: (message: string) => void,
 ): void {
-  adopt(new FileSessionStore<PersistedSession>(files.session), session);
-  adopt(new FileFcmStore(files.push), push);
+  const moves = [
+    ['session', files.session, adopt(new FileSessionStore<PersistedSession>(files.session), session)],
+    ['push registration', files.push, adopt(new FileFcmStore(files.push), push)],
+  ] as const;
+  for (const [what, path, outcome] of moves) {
+    if (outcome === 'moved') log(`[session] migrated the ${what} from ${path} into settings; file deleted`);
+    if (outcome === 'discarded') log(`[session] settings already hold the ${what}; deleted the stale ${path}`);
+  }
 }
 
 /**
  * Move one record from `file` into `settings` unless `settings` already holds one, then delete the file.
  *
+ * Answers `moved` when the record went into settings, `discarded` when settings already held one, and
+ * `undefined` when the file held nothing.
+ *
  * TODO: remove with {@link adoptLegacyFiles}.
  */
-function adopt<T>(file: SessionStore<T>, settings: SessionStore<T>): void {
+function adopt<T>(file: SessionStore<T>, settings: SessionStore<T>): 'moved' | 'discarded' | undefined {
   const record = file.load();
-  if (record && !settings.load()) settings.save(record);
+  if (!record) return undefined;
+  const outcome = settings.load() ? 'discarded' : 'moved';
+  if (outcome === 'moved') settings.save(record);
   file.clear();
+  return outcome;
 }
 
 export class Session {
@@ -257,7 +270,7 @@ export class Session {
     this.homey = app.homey;
     this.sessionStore = new SettingsRecord(app.homey.settings, SETTINGS.session);
     this.pushStore = new SettingsRecord(app.homey.settings, SETTINGS.push);
-    if (legacyFiles) adoptLegacyFiles(legacyFiles, this.sessionStore, this.pushStore);
+    if (legacyFiles) adoptLegacyFiles(legacyFiles, this.sessionStore, this.pushStore, (m) => this.app.log(m));
     this.createClient = createClient ?? ((options) => new EufyMega(options as never) as EufyMegaClient);
   }
 
