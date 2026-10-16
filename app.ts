@@ -129,10 +129,13 @@ export class EufyApp extends Homey.App {
   override async onInit(): Promise<void> {
     this.registry = new Registry(this);
     this.activity = new ActivityLog();
+    // TODO: drop `legacyFiles` in the release after the one that moves the session into settings.
     this.session = new Session({
       app: this as unknown as SessionHost,
-      sessionPath: path.join("/userdata", "eufy-session.json"),
-      pushPath: path.join("/userdata", "eufy-push.json"),
+      legacyFiles: {
+        session: path.join("/userdata", "eufy-session.json"),
+        push: path.join("/userdata", "eufy-push.json"),
+      },
     });
     process.on("unhandledRejection", this.onUnhandledRejection);
 
