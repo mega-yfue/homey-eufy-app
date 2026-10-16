@@ -17,6 +17,7 @@
     "not_signed_in": "Niet ingelogd bij eufy. Repareer dit apparaat om opnieuw in te loggen.",
     "sign_in_failed": "Inloggen bij eufy is mislukt. Controleer je e-mailadres, wachtwoord en of het land klopt met waar het account is geregistreerd.",
     "unreachable": "Dit apparaat is niet bereikbaar.",
+    "not_ready": "Dit apparaat heeft sinds het starten van de app zijn status nog niet doorgegeven. Probeer het opnieuw zodra dat gebeurd is.",
     "camera_off": "Deze camera staat uit. Zet hem aan om live beeld te zien.",
     "action_unavailable": "Dit apparaat ondersteunt die actie niet.",
     "device_timeout": "Het apparaat reageerde niet op tijd.",

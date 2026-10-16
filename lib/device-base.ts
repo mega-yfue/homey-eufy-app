@@ -19,10 +19,12 @@ import {
 } from '@mega-yfue/eufy-sdk';
 import {
   CATALOG_SEED,
+  COMMAND_CAPABILITIES,
   NO_CATALOG_ENTRY,
   actionArguments,
   capabilitiesFor,
   capabilityDiff,
+  commandBindingFor,
   deviceDomainFor,
   domainKey,
   installedDomain,
@@ -187,7 +189,15 @@ export class EufyDeviceBase extends Homey.Device {
   /** Homey capability id → where its value comes from. */
   bindings: Map<string, Binding> = new Map();
   dev?: EufyDevice;
-  private writeListeners?: Set<string>;
+  /**
+   * Capability id → the last writable binding seen for it: what its listener writes through.
+   *
+   * Kept across reconciles rather than read off {@link bindings}, which a pass that described the
+   * device thinly replaces without the entry while the control on the tile stays the same control.
+   */
+  private writeListeners?: Map<string, Binding>;
+  /** Capability ids with a listener registered — see {@link listen}. */
+  private listening?: Set<string>;
 
   /** The app, typed — `this.homey.app` is `unknown` to the Homey types. */
   protected get eufyApp(): EufyApp {
@@ -252,6 +262,7 @@ export class EufyDeviceBase extends Homey.Device {
     await this.setUnavailable(this.homey.__('status.preparing')).catch((err: unknown) => this.error(err));
 
     this.eufyApp.registry.register(this.sn, this);
+    this.registerWriteListeners();
     await this.connect();
   }
 
@@ -491,6 +502,7 @@ export class EufyDeviceBase extends Homey.Device {
     // A device that genuinely has nothing is unaffected: it has nothing to keep.
     if (!manifest.details.length && this.getCapabilities().length) {
       this.log('the SDK described no capabilities on this pass; keeping the ones already installed');
+      this.registerWriteListeners();
       return;
     }
 
@@ -544,7 +556,11 @@ export class EufyDeviceBase extends Homey.Device {
    */
   canWrite(id: string): boolean {
     if (!this.hasCapability(id)) return false;
-    return Boolean(this.bindings.get(id)?.writable) || Boolean(this.writeListeners?.has(id));
+    return (
+      Boolean(this.bindings.get(id)?.writable) ||
+      Boolean(this.writeListeners?.has(id)) ||
+      Boolean(this.dev && COMMAND_CAPABILITIES.has(id) && commandBindingFor(this.dev.describe(), id))
+    );
   }
 
   /**
@@ -576,17 +592,48 @@ export class EufyDeviceBase extends Homey.Device {
    * the device to do something. A robot's `vacuumcleaner_state` is the second kind — which is what
    * makes the tile's picker and Homey's own *Start cleaning* / *Return to dock* / *Stop* Flow cards
    * work, since those set the capability and land here.
+   *
+   * A command capability is listened to as soon as it is INSTALLED, binding or not. Homey keeps the
+   * capabilities from the last run, and a robot whose state lives only on its realtime wire describes
+   * nothing until it next reports — so without this the tile's picker and those Flow cards met no
+   * listener at all and Homey answered "Missing Capability Listener". See {@link writeInstalled}.
    */
   registerWriteListeners(): void {
     for (const [id, binding] of this.bindings) {
-      if (!binding.writable || this.writeListeners?.has(id)) continue;
+      if (!binding.writable) continue;
       // Colour capabilities (`light_hue`/`light_saturation`) are not property writes: they are set
       // together via `setColor`, wired once by `registerColorListener`, not one at a time here.
       if (binding.color) continue;
-      this.writeListeners ??= new Set();
-      this.writeListeners.add(id);
-      this.registerCapabilityListener(id, async (value: unknown) => this.writeBound(id, binding, value));
+      this.writeListeners ??= new Map();
+      this.writeListeners.set(id, binding);
+      this.listen(id);
     }
+    for (const id of COMMAND_CAPABILITIES) {
+      if (this.hasCapability(id)) this.listen(id);
+    }
+  }
+
+  /** Register the one capability listener for `id`, once: Homey keeps a single listener per capability. */
+  private listen(id: string): void {
+    if (this.listening?.has(id)) return;
+    this.listening ??= new Set();
+    this.listening.add(id);
+    this.registerCapabilityListener(id, async (value: unknown) => this.writeInstalled(id, value));
+  }
+
+  /**
+   * A capability listener's write: through the last writable binding for `id`, or — for a command
+   * capability with none yet — through the verbs the device installed, which need no read behind them.
+   *
+   * Refuses with the reason when neither exists: the device is not resolved, has not described itself
+   * since the app started, or installed no verb for this.
+   */
+  private async writeInstalled(id: string, value: unknown): Promise<void> {
+    const binding = this.writeListeners?.get(id) ?? (this.dev && commandBindingFor(this.dev.describe(), id));
+    if (binding) return this.writeBound(id, binding, value);
+    this.log(`write ${id} = ${String(value)}: nothing on this device carries that write yet`);
+    if (!this.dev) throw new Error(this.homey.__('error.unreachable'));
+    throw new Error(this.homey.__(this.described ? 'error.action_unavailable' : 'error.not_ready'));
   }
 
   /**

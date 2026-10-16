@@ -156,9 +156,9 @@ test('a narrowed write goes through the binding, and is re-checked on the way', 
   // `writeBound` the listener uses, so there is one write path rather than two.
   const base = readFileSync('lib/device-base.ts', 'utf8');
   assert.match(base, /private async writeBound\(/, 'the write path is not extracted');
-  const listener = base.slice(base.indexOf('registerCapabilityListener(id,'));
+  const listener = base.slice(base.indexOf('private async writeInstalled('));
   assert.ok(
-    listener.slice(0, 120).includes('this.writeBound(id, binding, value)'),
+    listener.slice(0, 300).includes('this.writeBound(id, binding, value)'),
     'the capability listener no longer shares the write path',
   );
 

@@ -2,7 +2,8 @@ import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import { CAPABILITY_MODULES } from '@mega-yfue/eufy-sdk';
 import {
-  STANDARD, VACUUM_STATE_COMMANDS, actionArguments, capabilitiesFor, resolveAction, resolveRead, type Detail,
+  COMMAND_CAPABILITIES, STANDARD, VACUUM_STATE_COMMANDS, actionArguments, capabilitiesFor, commandBindingFor,
+  resolveAction, resolveRead, type Detail,
 } from '../lib/capability-map.js';
 
 
@@ -230,6 +231,22 @@ test('the state picker is read-only where the SDK confirmed no verb', () => {
   const binding = stateBinding([]);
   assert.equal(binding?.writable, false);
   assert.equal(binding?.command, undefined);
+});
+
+test('the state picker writes through the verbs before the robot re-reports its activity', () => {
+  // Homey keeps `vacuumcleaner_state` from the last run, and the robot's activity arrives only when it
+  // next reports — the window where the tile and the built-in Dock/Stop cards hit no listener.
+  assert.ok(COMMAND_CAPABILITIES.has('vacuumcleaner_state'));
+  const binding = commandBindingFor({ details: [{ capability: 'vacuum_clean', actions: VERBS }] }, 'vacuumcleaner_state');
+  assert.equal(binding?.capability, 'vacuum_clean');
+  assert.equal(binding?.property, 'activity');
+  assert.equal(binding?.command?.('docked', undefined), 'returnToDock');
+  assert.equal(binding?.command?.('stopped', undefined), 'pauseCleaning');
+});
+
+test('and gives no route where the robot published no verb, or has not described itself', () => {
+  assert.equal(commandBindingFor({ details: [{ capability: 'vacuum_clean', actions: [] }] }, 'vacuumcleaner_state'), undefined);
+  assert.equal(commandBindingFor({ details: [] }, 'vacuumcleaner_state'), undefined);
 });
 
 test('each state the robot can be told to reach maps to its verb', () => {

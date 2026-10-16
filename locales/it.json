@@ -17,6 +17,7 @@
     "not_signed_in": "Non hai effettuato l'accesso a eufy. Ripara questo dispositivo per accedere di nuovo.",
     "sign_in_failed": "Accesso a eufy non riuscito. Controlla e-mail, password e che il paese corrisponda all'account.",
     "unreachable": "Impossibile raggiungere questo dispositivo.",
+    "not_ready": "Questo dispositivo non ha ancora comunicato il suo stato dall'avvio dell'app. Riprova quando lo avrà fatto.",
     "camera_off": "Questa telecamera è spenta. Accendila per vedere il video in diretta.",
     "action_unavailable": "Questo dispositivo non supporta questa azione.",
     "device_timeout": "Il dispositivo non ha risposto in tempo.",
