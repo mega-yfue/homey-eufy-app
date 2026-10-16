@@ -26,57 +26,39 @@ jobs:
           ref: beta-0.5.0
           path: eufy-sdk
 
+      # The SDK declares `engines: node >=24.5.0`, and .nvmrc is the version the app documents and
+      # homey-app-publish.yml ships with — so the checks run on that, not on an older pinned major.
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version-file: homey-eufy-app/.nvmrc
 
+      # npm 11.5.1, the version the SDK's own CI and release pin, as homey-app-publish.yml does: a
+      # later 11.x skips the SDK's optional peer `node-datachannel` under `npm ci`, and its build then
+      # fails to typecheck the module that imports it.
       - name: Build the SDK
         working-directory: eufy-sdk
-        run: npm ci && npm run build
+        run: npx -y npm@11.5.1 ci && npm run build
 
       # .npmrc sets install-links=true, so this copies the built SDK in and pulls its production
       # dependencies into the app tree — which is what `homey app validate` needs to resolve.
+      #
+      # The spec is named, as in homey-app-publish.yml, because the lockfile records the file:
+      # dependency's version AND its dependency set and npm trusts that record over the checkout. A
+      # bare install against a newer SDK keeps the older SDK's dependency tree, so CI would check a
+      # tree that is not the one publish ships.
       - name: Install
         working-directory: homey-eufy-app
-        run: npm install --no-audit --no-fund
+        run: npm install '@mega-yfue/eufy-sdk@file:../eufy-sdk' --no-audit --no-fund
 
       - name: App dependency tree is self-contained
         working-directory: homey-eufy-app
         # The exact check the Homey CLI runs before copying an app's production dependencies.
         run: npm ls --parseable --all --omit=dev > /dev/null
 
-      - name: Typecheck
+      # The gate itself, rather than its steps copied out one by one: a hand-kept list here has
+      # drifted from `verify` before (the photo --check once ran locally but never on a
+      # branch). Typecheck, the five generator --checks, the tests and `homey app validate
+      # --level=verified`, exactly as AGENTS.md and homey-app-publish.yml run them.
+      - name: Verify (npm run verify)
         working-directory: homey-eufy-app
-        run: npm run typecheck
-
-      - name: Generated capabilities are in sync
-        working-directory: homey-eufy-app
-        run: npx tsx tools/gen-capabilities.ts --check
-
-      - name: Vendored capability icons are in sync
-        working-directory: homey-eufy-app
-        run: npx tsx tools/gen-capability-icons.ts --check
-
-      - name: Generated Flow cards are in sync
-        working-directory: homey-eufy-app
-        run: npx tsx tools/gen-flow.ts --check
-
-      - name: Shared pair views are in sync
-        working-directory: homey-eufy-app
-        run: npx tsx tools/sync-pair-views.ts --check
-
-      # The fifth --check generator, and the one that was missing here: `npm run verify` has always run
-      # it, so a drifted device image only ever failed on the maintainer's machine, never on a branch.
-      - name: Photographed device images are in sync
-        working-directory: homey-eufy-app
-        run: npx tsx tools/gen-photo-assets.ts --check
-
-      - name: Test
-        working-directory: homey-eufy-app
-        run: npm test
-
-      # `verified` is the strictest level the CLI offers — above debug and publish — and is what an
-      # Athom-verified App Store listing is held to.
-      - name: Validate (verified level)
-        working-directory: homey-eufy-app
-        run: ./node_modules/.bin/homey app validate --level=verified
+        run: npm run verify
