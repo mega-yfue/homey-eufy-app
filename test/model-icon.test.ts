@@ -1,11 +1,10 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { hasModelIcon, modelsWithIcons, refreshStagedIcons, stageModelIcon, STAGED_DIR } from '../lib/model-icon.js';
-
-const into = () => mkdtempSync(join(tmpdir(), 'eufy-icons-'));
+import { hasModelIcon, modelIconPath, modelIconTiles, modelsWithIcons, MODELS_DIR } from '../lib/model-icon.js';
+import { TILES } from '../lib/routing.js';
 
 test('the artwork tree is what the module reports', () => {
   const onDisk = readdirSync('assets/icons')
@@ -39,51 +38,50 @@ test('a model with no artwork is not claimed', () => {
   assert.equal(hasModelIcon(null), false);
   assert.equal(hasModelIcon(undefined), false);
   assert.equal(hasModelIcon(''), false);
-  assert.equal(stageModelIcon('T0000', into()), null);
-  assert.equal(stageModelIcon(null, into()), null);
+  assert.equal(modelIconPath('T0000', 'camera'), null);
+  assert.equal(modelIconPath(null, 'camera'), null);
 });
 
-test('staging puts the artwork where the pairing entry says it is', () => {
-  const dir = into();
-  try {
-    const [model] = modelsWithIcons();
-    const path = stageModelIcon(model, dir);
-    assert.equal(path, join(dir, `${model}.svg`));
-    assert.ok(existsSync(path), 'the path handed to Homey does not exist');
-    assert.equal(readFileSync(path, 'utf8'), readFileSync(join('assets/icons', `${model}.svg`), 'utf8'));
-  } finally {
-    rmSync(dir, { recursive: true, force: true });
+test('the path a pairing entry carries names a file inside that driver\'s assets', () => {
+  // Homey resolves an entry's `icon` relative to `/drivers/<driver_id>/assets/`, and the bundle is
+  // all there is: Homey Cloud has no `/userdata` to stage a copy into.
+  for (const tile of TILES) {
+    for (const model of modelsWithIcons()) {
+      const path = modelIconPath(model, tile);
+      if (path === null) continue;
+      assert.ok(path.startsWith(`/${MODELS_DIR}/`), `${tile}: ${path} is outside the driver's models folder`);
+      const file = join('drivers', tile, 'assets', path);
+      assert.equal(readFileSync(file, 'utf8'), readFileSync(join('assets/icons', path.slice(MODELS_DIR.length + 2)), 'utf8'));
+    }
   }
 });
 
-test('staging twice copies once and answers the same path', () => {
-  const dir = into();
-  try {
-    const [model] = modelsWithIcons();
-    const first = stageModelIcon(model, dir);
-    const stamp = statSync(first).mtimeMs;
-    const second = stageModelIcon(model, dir);
-    assert.equal(second, first);
-    assert.equal(statSync(second).mtimeMs, stamp, 'a staged icon was re-copied for no reason');
-  } finally {
-    rmSync(dir, { recursive: true, force: true });
+test('every drawing reaches each tile its model can be paired under', () => {
+  for (const model of modelsWithIcons()) {
+    const tiles = modelIconTiles(model);
+    assert.ok(tiles.length > 0, `${model} reaches no tile, so it can never be drawn`);
+    for (const tile of tiles) assert.ok(modelIconPath(model, tile), `${model} is not in ${tile}'s models folder`);
   }
 });
 
-test('a staging directory that cannot be written answers null rather than throwing', () => {
-  // A path under a regular file can never be created — the shape of a host that refuses the copy.
-  const dir = into();
-  try {
-    const [model] = modelsWithIcons();
-    stageModelIcon(model, dir);
-    assert.equal(stageModelIcon(model, join(dir, `${model}.svg`, 'nested')), null);
-  } finally {
-    rmSync(dir, { recursive: true, force: true });
-  }
+test('a camera drawing reaches the camera and doorbell tiles and no other', () => {
+  assert.ok(hasModelIcon('T8113'), 'T8113 has no artwork — pick another camera for this test');
+  assert.deepEqual(modelIconTiles('T8113').sort(), ['camera', 'doorbell']);
 });
 
-test('the default staging directory is the one place an app may write', () => {
-  assert.ok(STAGED_DIR.startsWith('/userdata/'), 'a Homey app can only write under /userdata');
+test('a path is only answered for a copy that is in the bundle', () => {
+  // A path to a missing file draws a device with no icon at all; null draws the driver's own.
+  const drivers = mkdtempSync(join(tmpdir(), 'eufy-drivers-'));
+  try {
+    const [model] = modelsWithIcons();
+    assert.equal(modelIconPath(model, 'camera', drivers), null);
+    mkdirSync(join(drivers, 'camera', 'assets', MODELS_DIR), { recursive: true });
+    writeFileSync(join(drivers, 'camera', 'assets', MODELS_DIR, `${model}.svg`), '<svg viewBox="0 0 1 1"></svg>');
+    assert.equal(modelIconPath(model, 'camera', drivers), `/${MODELS_DIR}/${model}.svg`);
+    assert.equal(modelIconPath(model, 'lock', drivers), null);
+  } finally {
+    rmSync(drivers, { recursive: true, force: true });
+  }
 });
 
 /**
@@ -97,34 +95,15 @@ test('a serial resolves to the artwork of the model it starts with', () => {
   // serial rather than the T-code the manifest documents.
   assert.ok(hasModelIcon('T8113'), 'T8113 has no artwork — pick another model for this test');
   assert.ok(hasModelIcon(serialOf('T8113')));
-  const dir = into();
-  try {
-    assert.equal(stageModelIcon(serialOf('T8113'), dir), stageModelIcon('T8113', dir));
-  } finally {
-    rmSync(dir, { recursive: true, force: true });
-  }
-});
-
-test('the staged file is named for the drawing, so no serial is ever written to disk', () => {
-  const dir = into();
-  try {
-    const path = stageModelIcon(serialOf('T8113'), dir);
-    assert.equal(path, join(dir, 'T8113.svg'));
-    assert.deepEqual(readdirSync(dir), ['T8113.svg']);
-  } finally {
-    rmSync(dir, { recursive: true, force: true });
-  }
+  assert.equal(modelIconPath(serialOf('T8113'), 'camera'), modelIconPath('T8113', 'camera'));
+  assert.equal(modelIconPath(serialOf('T8113'), 'camera'), `/${MODELS_DIR}/T8113.svg`);
 });
 
 test('an exact model code never resolves to a shorter code it happens to start with', () => {
   // Exact match runs before any prefix match, so this holds however the tree grows.
   for (const model of modelsWithIcons()) {
-    const dir = into();
-    try {
-      assert.equal(stageModelIcon(model, dir), join(dir, `${model}.svg`), `${model} resolved elsewhere`);
-    } finally {
-      rmSync(dir, { recursive: true, force: true });
-    }
+    const [tile] = modelIconTiles(model);
+    assert.equal(modelIconPath(model, tile), `/${MODELS_DIR}/${model}.svg`, `${model} resolved elsewhere`);
   }
 });
 
@@ -141,8 +120,8 @@ test('a device icon is its own model or its driver, with nothing invented in bet
   // being drawn as a generic spotlight. A picture that is nearly right about a device is worse than the
   // driver's own, which is honestly generic.
   assert.ok(hasModelIcon('T8113'), 'T8113 should be drawn as itself');
-  // No per-tile glyph folders. A driver ships `assets/icon.svg` and nothing else to choose between, so
-  // an unknown model can only fall through to it.
+  // No per-tile glyph folders. A driver ships `assets/icon.svg` and its copies of the model artwork,
+  // nothing else to choose between, so an unknown model can only fall through to it.
   for (const driver of readdirSync('drivers')) {
     const glyphs = join('drivers', driver, 'assets', 'icons');
     assert.ok(!existsSync(glyphs), `${glyphs} is back; a device's fallback is its driver's own icon`);
@@ -150,65 +129,12 @@ test('a device icon is its own model or its driver, with nothing invented in bet
   }
 });
 
-test('an unknown model stages nothing, so its entry carries no icon', () => {
-  // The second tier is an OMITTED field, not a path: `stageModelIcon` answering null is what makes
-  // Homey draw the driver's icon. A path to a missing file would be a device with no icon at all.
-  const dir = into();
-  try {
-    assert.equal(stageModelIcon('T0000', dir), null);
-    assert.equal(stageModelIcon(undefined, dir), null);
-  } finally {
-    rmSync(dir, { recursive: true, force: true });
-  }
-});
-
 test('a record with no model is drawn from its serial', () => {
   // `device_model` is passed through from the cloud, and a record carrying it empty leaves
   // `manifest.model` undefined — which used to cost the device its artwork even though the drawing
   // was in the bundle. A eufy serial begins with the model code, so it answers the same question.
-  const dir = into();
-  try {
-    assert.equal(stageModelIcon(undefined, dir), null, 'no model is still no answer on its own');
-    assert.equal(stageModelIcon(serialOf('T8140'), dir), stageModelIcon('T8140', dir));
-    // And it stays honest: a serial for a model this app does not draw stages nothing.
-    assert.equal(stageModelIcon(serialOf('T0000'), dir), null);
-  } finally {
-    rmSync(dir, { recursive: true, force: true });
-  }
-});
-
-test('a staged drawing of the same size but different bytes is re-copied', () => {
-  const dir = into();
-  try {
-    const [model] = modelsWithIcons();
-    const path = stageModelIcon(model, dir);
-    const bundled = readFileSync(join('assets/icons', `${model}.svg`), 'utf8');
-    writeFileSync(path, bundled.replace(/</, '>'));
-    stageModelIcon(model, dir);
-    assert.equal(readFileSync(path, 'utf8'), bundled);
-  } finally {
-    rmSync(dir, { recursive: true, force: true });
-  }
-});
-
-test('refreshing brings stale staged drawings in line and leaves everything else alone', () => {
-  const dir = into();
-  try {
-    const [stale, fresh] = modelsWithIcons();
-    const stalePath = stageModelIcon(stale, dir);
-    const freshPath = stageModelIcon(fresh, dir);
-    writeFileSync(stalePath, '<svg viewBox="0 0 1 1"></svg>');
-    writeFileSync(join(dir, 'T0000.svg'), 'not ours');
-    assert.deepEqual(refreshStagedIcons(dir), [stalePath]);
-    assert.equal(readFileSync(stalePath, 'utf8'), readFileSync(join('assets/icons', `${stale}.svg`), 'utf8'));
-    assert.ok(existsSync(freshPath));
-    assert.equal(readFileSync(join(dir, 'T0000.svg'), 'utf8'), 'not ours');
-    assert.deepEqual(refreshStagedIcons(dir), []);
-  } finally {
-    rmSync(dir, { recursive: true, force: true });
-  }
-});
-
-test('refreshing a directory that does not exist answers empty rather than throwing', () => {
-  assert.deepEqual(refreshStagedIcons(join(tmpdir(), 'eufy-icons-missing-0')), []);
+  assert.equal(modelIconPath(undefined, 'camera'), null, 'no model is still no answer on its own');
+  assert.equal(modelIconPath(serialOf('T8140'), 'camera'), modelIconPath('T8140', 'camera'));
+  // And it stays honest: a serial for a model this app does not draw answers no path.
+  assert.equal(modelIconPath(serialOf('T0000'), 'camera'), null);
 });

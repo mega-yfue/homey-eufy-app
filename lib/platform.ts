@@ -10,10 +10,11 @@
  * on this Homey". {@link isVideoUnsupported} reads that refusal, which is what lets the media stack
  * discover the answer once instead of stack-tracing it per camera.
  *
- * What genuinely differs is REACHABILITY: live video is eufy's own RTSP server on the local network,
- * and Homey Cloud runs the app in Athom's datacenter with no route to the customer's LAN — so a Cloud
- * install has no live video, while snapshots (which go through the SDK, not the LAN) still work. That
- * is the one media difference this module answers.
+ * What genuinely differs is REACHABILITY: eufy's own RTSP server is on the local network, and Homey
+ * Cloud runs the app in Athom's datacenter with no route to the customer's LAN — so a Cloud install
+ * has no RTSP live video. The P2P relay through this app is not LAN-bound (the SDK reaches a station
+ * through eufy's cloud lookup), so it stays available there. That is the one media difference this
+ * module answers.
  *
  * **That LAN constraint is on the Homey-to-station leg only.** A Homey Pro runs go2rtc, which relays a
  * registered stream out to a viewer who is not on the home network — so a Pro install is not

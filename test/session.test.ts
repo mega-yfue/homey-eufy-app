@@ -3,13 +3,32 @@ import assert from 'node:assert/strict';
 import { existsSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { FileFcmStore, type FcmStore, type PersistedPush } from '@mega-yfue/eufy-sdk';
+import {
+  FileFcmStore,
+  FileSessionStore,
+  type FcmStore,
+  type PersistedPush,
+  type PersistedSession,
+  type SessionStore,
+} from '@mega-yfue/eufy-sdk';
 import { AuthState, Session, reauthDelayMs, type SessionHost } from '../lib/session.js';
 
 /** A push registration shaped like the SDK's, every value synthetic. */
 const PUSH: PersistedPush = {
   creds: { fid: 'f', androidId: '1', securityToken: '2', fcmToken: 't', refreshToken: 'r', createdAt: 0 },
   persistentIds: ['p1'],
+};
+
+/** A persisted session shaped like the SDK's, every value synthetic. */
+const SESSION: PersistedSession = {
+  userId: '0000000000000000000000000000000000000000',
+  authToken: 'token',
+  region: 'eu',
+  openudid: '00000000000000000000000000000000',
+  shareKey: '00000000000000000000000000000000',
+  keyIdent: '00000000000000000000000000000000',
+  tokenExpiresAt: 0,
+  savedAt: 0,
 };
 
 /** A rejection as the SDK raises one: the message, plus the rate it asks to be re-authenticated at. */
@@ -173,30 +192,77 @@ test('a changed account is recorded, so a restart does not restore the previous 
   assert.notEqual(app.store.credentialDigest, first, 'a different account was not noticed across a restart');
 });
 
-test('the push registration is persisted, so a restart reconnects instead of registering again', async () => {
-  const dir = mkdtempSync(path.join(tmpdir(), 'eufy-push-'));
-  const pushPath = path.join(dir, 'push.json');
+test('the push registration is persisted in settings, so a restart reconnects instead of registering again', async () => {
+  // Settings, not a file: Homey Cloud has no `/userdata`.
   const app = host();
   const built: Record<string, unknown>[] = [];
   const c = client([{ status: 'ok' }]);
-  await new Session({ app, pushPath, createClient: (o) => { built.push(o); return c.impl as never; } }).login(CREDS);
+  await new Session({ app, createClient: (o) => { built.push(o); return c.impl as never; } }).login(CREDS);
 
   const store = built[0]?.pushStore as FcmStore | undefined;
   assert.ok(store, 'the client was built without a push store');
   store.save(PUSH);
-  assert.deepEqual(new FileFcmStore(pushPath).load(), PUSH, 'the push store does not write to the path it was given');
+  assert.deepEqual(app.store.eufyPush, PUSH, 'the push store does not write to the settings store');
+  assert.deepEqual(store.load(), PUSH);
 });
 
-test('a changed account drops the push registration held for the previous one', async () => {
-  const dir = mkdtempSync(path.join(tmpdir(), 'eufy-push-'));
-  const pushPath = path.join(dir, 'push.json');
+test('the session token is persisted in settings, so a restart reuses it', async () => {
+  const app = host();
+  const built: Record<string, unknown>[] = [];
+  const c = client([{ status: 'ok' }]);
+  await new Session({ app, createClient: (o) => { built.push(o); return c.impl as never; } }).login(CREDS);
+
+  const store = built[0]?.store as SessionStore | undefined;
+  assert.ok(store, 'the client was built without a session store');
+  store.save(SESSION);
+  assert.deepEqual(app.store.eufySession, SESSION, 'the session store does not write to the settings store');
+  store.clear();
+  assert.equal(store.load(), null, 'a cleared session still loads');
+});
+
+test('a changed account drops the session and push registration held for the previous one', async () => {
   const app = host();
   const c = client([{ status: 'ok' }]);
-  await new Session({ app, pushPath, createClient: () => c.impl as never }).login({ email: 'first@example.test', password: 'one' });
-  new FileFcmStore(pushPath).save(PUSH);
+  await new Session({ app, createClient: () => c.impl as never }).login({ email: 'first@example.test', password: 'one' });
+  app.store.eufySession = SESSION;
+  app.store.eufyPush = PUSH;
 
-  await new Session({ app, pushPath, createClient: () => c.impl as never }).login(CREDS);
-  assert.equal(existsSync(pushPath), false, "the previous account's push registration was kept");
+  await new Session({ app, createClient: () => c.impl as never }).login(CREDS);
+  assert.equal(app.store.eufySession, null, "the previous account's session was kept");
+  assert.equal(app.store.eufyPush, null, "the previous account's push registration was kept");
+});
+
+test('a record left in a legacy file moves into settings and the file is deleted', () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'eufy-legacy-'));
+  const legacyFiles = { session: path.join(dir, 'session.json'), push: path.join(dir, 'push.json') };
+  new FileSessionStore(legacyFiles.session).save(SESSION);
+  new FileFcmStore(legacyFiles.push).save(PUSH);
+  const app = host();
+
+  new Session({ app, legacyFiles, createClient: () => client([{ status: 'ok' }]).impl as never });
+  assert.deepEqual(app.store.eufySession, SESSION);
+  assert.deepEqual(app.store.eufyPush, PUSH);
+  assert.equal(existsSync(legacyFiles.session), false, 'the legacy session file was left behind');
+  assert.equal(existsSync(legacyFiles.push), false, 'the legacy push file was left behind');
+  const lines = app.logs.map((l) => String(l[0]));
+  assert.ok(lines.some((l) => l.includes('migrated the session')), 'the session move was not logged');
+  assert.ok(lines.some((l) => l.includes('migrated the push registration')), 'the push move was not logged');
+});
+
+test('a record already in settings wins over a legacy file, which is still deleted', () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'eufy-legacy-'));
+  const legacyFiles = { session: path.join(dir, 'session.json'), push: path.join(dir, 'push.json') };
+  new FileSessionStore(legacyFiles.session).save({ ...SESSION, authToken: 'stale' });
+  const app = host();
+  app.store.eufySession = SESSION;
+
+  new Session({ app, legacyFiles, createClient: () => client([{ status: 'ok' }]).impl as never });
+  assert.deepEqual(app.store.eufySession, SESSION);
+  assert.equal(app.store.eufyPush, undefined, 'a missing legacy file moved something');
+  assert.equal(existsSync(legacyFiles.session), false);
+  const lines = app.logs.map((l) => String(l[0]));
+  assert.ok(lines.some((l) => l.includes('deleted the stale')), 'the discarded file was not logged');
+  assert.ok(!lines.some((l) => l.includes('push registration')), 'a missing file was logged');
 });
 
 test('an openudid is generated and reused, so the token stays bound to it', async () => {

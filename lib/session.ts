@@ -19,7 +19,14 @@ import { RepeatFilter } from './log-repeat.js';
 import { createHash } from 'node:crypto';
 import { normaliseCountry } from './region.js';
 
-import type { EufyMega as EufyMegaClient, LoginResult, SessionExpiredError } from '@mega-yfue/eufy-sdk';
+import type {
+  EufyMega as EufyMegaClient,
+  LoginResult,
+  PersistedPush,
+  PersistedSession,
+  SessionExpiredError,
+  SessionStore,
+} from '@mega-yfue/eufy-sdk';
 import type { SettingsStore } from './identity.js';
 
 export const AuthState = {
@@ -92,7 +99,42 @@ export function nextPairView(state: AuthStateValue | string | undefined, mode: '
 }
 
 /** Credentials live in app settings, never in `env.json` — that file ships inside the bundle. */
-const SETTINGS = { email: 'email', password: 'password', country: 'country', bound: 'credentialDigest' };
+const SETTINGS = {
+  email: 'email',
+  password: 'password',
+  country: 'country',
+  bound: 'credentialDigest',
+  session: 'eufySession',
+  push: 'eufyPush',
+};
+
+/**
+ * One SDK record kept under one key of Homey's settings store.
+ *
+ * The settings store is the persistence every platform this app runs on has — Homey Cloud has no
+ * `/userdata` — and it survives restarts and app updates. It satisfies both the SDK's
+ * `SessionStore` and its `FcmStore`, which share the same synchronous load / save / clear shape. A
+ * cleared record is stored as `null`, which loads as no record.
+ */
+class SettingsRecord<T extends object> implements SessionStore<T> {
+  constructor(
+    private readonly settings: SettingsStore,
+    private readonly key: string,
+  ) {}
+
+  load(): T | null {
+    const value = this.settings.get(this.key);
+    return typeof value === 'object' && value !== null ? (value as T) : null;
+  }
+
+  save(record: T): void {
+    this.settings.set(this.key, record);
+  }
+
+  clear(): void {
+    this.settings.set(this.key, null);
+  }
+}
 
 /** Backoff after a failed login. The cloud answers rapid retries with a captcha or a cooldown. */
 const BACKOFF_MS = [5_000, 15_000, 60_000, 300_000] as const;
@@ -126,16 +168,71 @@ export function reauthDelayMs(expiries: number, retryAfterMs = 0): number {
   return Math.max(BACKOFF_MS[step] ?? BACKOFF_MS[0], retryAfterMs);
 }
 
+/**
+ * The files this app persisted the token and the push registration to before they moved into the
+ * settings store. Homey Pro has them; Homey Cloud never did.
+ *
+ * TODO: remove with {@link adoptLegacyFiles} in the release after the one that ships the move.
+ */
+export interface LegacyFiles {
+  session: string;
+  push: string;
+}
+
+/**
+ * Move a record left in a legacy file into the settings store, once, so an update does not cost a
+ * Homey Pro install its token and push registration.
+ *
+ * A record already in the settings store wins and the file is only deleted. A missing or unreadable
+ * file moves nothing and logs nothing; every file that held a record logs what happened to it.
+ *
+ * TODO: remove, with {@link LegacyFiles} and the `legacyFiles` option, in the release after the one
+ * that ships the move.
+ */
+function adoptLegacyFiles(
+  files: LegacyFiles,
+  session: SessionStore<PersistedSession>,
+  push: SessionStore<PersistedPush>,
+  log: (message: string) => void,
+): void {
+  const moves = [
+    ['session', files.session, adopt(new FileSessionStore<PersistedSession>(files.session), session)],
+    ['push registration', files.push, adopt(new FileFcmStore(files.push), push)],
+  ] as const;
+  for (const [what, path, outcome] of moves) {
+    if (outcome === 'moved') log(`[session] migrated the ${what} from ${path} into settings; file deleted`);
+    if (outcome === 'discarded') log(`[session] settings already hold the ${what}; deleted the stale ${path}`);
+  }
+}
+
+/**
+ * Move one record from `file` into `settings` unless `settings` already holds one, then delete the file.
+ *
+ * Answers `moved` when the record went into settings, `discarded` when settings already held one, and
+ * `undefined` when the file held nothing.
+ *
+ * TODO: remove with {@link adoptLegacyFiles}.
+ */
+function adopt<T>(file: SessionStore<T>, settings: SessionStore<T>): 'moved' | 'discarded' | undefined {
+  const record = file.load();
+  if (!record) return undefined;
+  const outcome = settings.load() ? 'discarded' : 'moved';
+  if (outcome === 'moved') settings.save(record);
+  file.clear();
+  return outcome;
+}
+
 export class Session {
   private readonly app: SessionHost;
   private readonly homey: SessionHost['homey'];
-  private readonly sessionPath: string | undefined;
+  /** Where the SDK persists its token, so a restart reuses it instead of logging in again. */
+  private readonly sessionStore: SettingsRecord<PersistedSession>;
   /**
    * Where the SDK persists its push registration — the FCM token and the ids of pushes already seen.
    * Without it every client registers a fresh token with Google on start, which is several network
    * round-trips a transient outage can fail, and redelivered pushes are not recognised as seen.
    */
-  private readonly pushPath: string | undefined;
+  private readonly pushStore: SettingsRecord<PersistedPush>;
   /**
    * How the client is constructed. Injectable so a test can drive the whole state machine against a
    * fake — the real one reaches the network on the first call.
@@ -155,26 +252,25 @@ export class Session {
   private readonly listeners = new Set<(status: AuthStatus) => void>();
 
   /**
-   * @param opts.app the Homey App, for settings, timers and logging
-   * @param opts.sessionPath where the SDK persists its token
-   * @param opts.pushPath where the SDK persists its push registration
+   * @param opts.app the Homey App, for settings, timers and logging; the token and the push
+   *   registration persist in its settings store
+   * @param opts.legacyFiles files to move a persisted record out of — see {@link adoptLegacyFiles}
    * @param opts.createClient injectable client factory, for tests
    */
   constructor({
     app,
-    sessionPath,
-    pushPath,
+    legacyFiles,
     createClient,
   }: {
     app: SessionHost;
-    sessionPath?: string;
-    pushPath?: string;
+    legacyFiles?: LegacyFiles;
     createClient?: ClientFactory;
   }) {
     this.app = app;
     this.homey = app.homey;
-    this.sessionPath = sessionPath;
-    this.pushPath = pushPath;
+    this.sessionStore = new SettingsRecord(app.homey.settings, SETTINGS.session);
+    this.pushStore = new SettingsRecord(app.homey.settings, SETTINGS.push);
+    if (legacyFiles) adoptLegacyFiles(legacyFiles, this.sessionStore, this.pushStore, (m) => this.app.log(m));
     this.createClient = createClient ?? ((options) => new EufyMega(options as never) as EufyMegaClient);
   }
 
@@ -319,11 +415,11 @@ export class Session {
   private async bindTo(creds: Credentials): Promise<void> {
     const wanted = Session.fingerprint(creds);
     if (this.homey.settings.get(SETTINGS.bound) !== wanted) {
-      if (this.sessionPath) {
+      if (this.sessionStore.load()) {
         this.app.log('[session] credentials changed — dropping the session held for the previous one');
-        new FileSessionStore(this.sessionPath).clear();
       }
-      if (this.pushPath) new FileFcmStore(this.pushPath).clear();
+      this.sessionStore.clear();
+      this.pushStore.clear();
       this.homey.settings.set(SETTINGS.bound, wanted);
     }
     if (this.eufy && this.builtWith === wanted) return;
@@ -356,8 +452,8 @@ export class Session {
       password: creds.password,
       countryCode: creds.country,
       openudid: openudid(this.homey.settings),
-      store: this.sessionPath ? new FileSessionStore(this.sessionPath) : undefined,
-      pushStore: this.pushPath ? new FileFcmStore(this.pushPath) : undefined,
+      store: this.sessionStore,
+      pushStore: this.pushStore,
       ...this.app.clientOptions(),
     });
 
