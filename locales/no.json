@@ -17,6 +17,7 @@
     "not_signed_in": "Ikke logget inn på eufy. Reparer denne enheten for å logge inn igjen.",
     "sign_in_failed": "Kunne ikke logge inn på eufy. Sjekk e-postadresse, passord og at landet stemmer med kontoen.",
     "unreachable": "Denne enheten kunne ikke nås.",
+    "not_ready": "Denne enheten har ikke rapportert tilstanden sin siden appen startet. Prøv igjen når den har gjort det.",
     "camera_off": "Dette kameraet er slått av. Slå det på for å se direktevideo.",
     "action_unavailable": "Denne enheten støtter ikke den handlingen.",
     "device_timeout": "Enheten svarte ikke i tide.",

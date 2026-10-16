@@ -1618,6 +1618,36 @@ function commandFor(entry: CommandEntry, installed: ReadonlySet<string>): Bindin
 }
 
 /**
+ * The Homey capabilities a write reaches through an SDK verb rather than a stored property.
+ *
+ * Homey declares these setable, so its own tile control and its built-in Flow cards write them
+ * whether or not a listener is registered — and with none, the person gets Homey's bare "Missing
+ * Capability Listener" instead of the robot doing anything.
+ */
+export const COMMAND_CAPABILITIES: ReadonlySet<string> = new Set(
+  Object.values(STANDARD).flatMap((entry) => (entry.command ? [entry.id] : [])),
+);
+
+/**
+ * A command capability's write route, resolved from the verbs alone.
+ *
+ * The verbs are installed by the device's family, while the binding {@link capabilitiesFor} builds also
+ * needs the READ the capability displays — and a robot that has not re-reported its activity since the
+ * app started has the verbs and no such read. Answers `undefined` when the device installed none of the
+ * verbs, exactly as {@link commandFor} does.
+ */
+export function commandBindingFor(manifest: ActionManifest, id: string): Binding | undefined {
+  for (const [key, entry] of Object.entries(STANDARD)) {
+    if (entry.id !== id || !entry.command) continue;
+    const [capability, property] = key.split('.') as [string, string];
+    const detail = manifest.details.find((d) => d.capability === capability);
+    const command = detail && commandFor(entry.command, callableActions(detail));
+    if (command) return { id, standard: true, writable: true, capability, property, command };
+  }
+  return undefined;
+}
+
+/**
  * Bridge the gap between how the SDK stores a value and what Homey will accept.
  *
  * The two disagree in one place that matters, and it fails silently: the SDK coerces an `enum` to a

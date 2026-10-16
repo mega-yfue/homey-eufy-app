@@ -17,6 +17,7 @@
     "not_signed_in": "Brak logowania do eufy. Napraw to urządzenie, aby zalogować się ponownie.",
     "sign_in_failed": "Nie udało się zalogować do eufy. Sprawdź adres e-mail, hasło i czy kraj zgadza się z kontem.",
     "unreachable": "Nie można połączyć się z tym urządzeniem.",
+    "not_ready": "To urządzenie nie zgłosiło jeszcze swojego stanu od uruchomienia aplikacji. Spróbuj ponownie, gdy to zrobi.",
     "camera_off": "Ta kamera jest wyłączona. Włącz ją, aby zobaczyć obraz na żywo.",
     "action_unavailable": "To urządzenie nie obsługuje tej akcji.",
     "device_timeout": "Urządzenie nie odpowiedziało na czas.",
