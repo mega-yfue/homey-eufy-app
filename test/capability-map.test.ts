@@ -10,6 +10,7 @@ import {
   domainVariantId,
   domainVariants,
   supersededVariants,
+  withheldInstalled,
   variantBaseOf,
   variantIdFor,
   effectLabels,
@@ -282,6 +283,26 @@ test('a robot vacuum keeps the readings someone checks and drops the rest', () =
   }
   // Withheld on purpose, so not reported as an unmapped read.
   assert.deepEqual(out.skipped, []);
+});
+
+test('a robot paired before a reading was withheld has that row taken off', () => {
+  const installed = [
+    'vacuumcleaner_state',
+    'measure_battery',
+    'eufy_vacuum_clean_childlock',
+    'eufy_vacuum_clean_voicepack',
+    'eufy_vacuum_clean_maplayers',
+    'eufy_vacuum_dock_dockfirmwareversion',
+  ];
+  // A thin cold-start pass: only the battery has arrived. Absence still removes nothing that is not
+  // withheld — child lock stays — while the withheld rows go regardless of what the pass described.
+  assert.deepEqual(withheldInstalled(installed, ['measure_battery']), [
+    'eufy_vacuum_clean_voicepack',
+    'eufy_vacuum_clean_maplayers',
+    'eufy_vacuum_dock_dockfirmwareversion',
+  ]);
+  // An id the pass wants is never named, whatever the table says.
+  assert.deepEqual(withheldInstalled(['eufy_vacuum_clean_voicepack'], ['eufy_vacuum_clean_voicepack']), []);
 });
 
 test('both clean lines title the same robot readings alike', () => {
