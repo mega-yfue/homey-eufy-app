@@ -34153,6 +34153,375 @@
       "insights": true,
       "icon": "/assets/capabilities/tools.svg"
     },
+    "eufy_mower_battery": {
+      "type": "number",
+      "title": {
+        "en": "Battery",
+        "nl": "Accu",
+        "de": "Akku",
+        "fr": "Batterie",
+        "da": "Batteri",
+        "es": "Batería",
+        "it": "Batteria",
+        "no": "Batteri",
+        "sv": "Batteri",
+        "pl": "Akumulator",
+        "ru": "Аккумулятор",
+        "ko": "배터리"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "units": {
+        "en": "%",
+        "nl": "%",
+        "de": "%",
+        "fr": "%",
+        "da": "%",
+        "es": "%",
+        "it": "%",
+        "no": "%",
+        "sv": "%",
+        "pl": "%",
+        "ru": "%",
+        "ko": "%"
+      },
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "icon": "/assets/capabilities/sliders.svg"
+    },
+    "eufy_mower_birdviewcapture": {
+      "type": "boolean",
+      "title": {
+        "en": "Bird View Capture"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "icon": "/assets/capabilities/sliders.svg"
+    },
+    "eufy_mower_bladeusedtime": {
+      "type": "number",
+      "title": {
+        "en": "Blade Used Time"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "units": {
+        "en": "min",
+        "nl": "min",
+        "de": "Min",
+        "fr": "min",
+        "da": "min",
+        "es": "min",
+        "it": "min",
+        "no": "min",
+        "sv": "min",
+        "pl": "min",
+        "ru": "мин",
+        "ko": "분"
+      },
+      "icon": "/assets/capabilities/stopwatch.svg"
+    },
+    "eufy_mower_cellularenabled": {
+      "type": "boolean",
+      "title": {
+        "en": "Cellular Enabled"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "icon": "/assets/capabilities/sliders.svg"
+    },
+    "eufy_mower_childlock": {
+      "type": "boolean",
+      "title": {
+        "en": "Child Lock",
+        "nl": "Kinderslot",
+        "de": "Kindersicherung",
+        "fr": "Sécurité enfant",
+        "da": "Børnesikring",
+        "es": "Bloqueo infantil",
+        "it": "Blocco bambini",
+        "no": "Barnesikring",
+        "sv": "Barnlås",
+        "pl": "Blokada rodzicielska",
+        "ru": "Блокировка от детей",
+        "ko": "어린이 보호 잠금"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "icon": "/assets/capabilities/lock.svg"
+    },
+    "eufy_mower_cutheight": {
+      "type": "number",
+      "title": {
+        "en": "Cut Height"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "units": {
+        "en": "mm"
+      },
+      "icon": "/assets/capabilities/sliders.svg"
+    },
+    "eufy_mower_edgedistance": {
+      "type": "number",
+      "title": {
+        "en": "Edge Distance"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "units": {
+        "en": "mm"
+      },
+      "icon": "/assets/capabilities/sliders.svg"
+    },
+    "eufy_mower_edgetrim": {
+      "type": "boolean",
+      "title": {
+        "en": "Edge Trim"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "icon": "/assets/capabilities/sliders.svg"
+    },
+    "eufy_mower_gpsantitheft": {
+      "type": "boolean",
+      "title": {
+        "en": "Gps Anti Theft"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "icon": "/assets/capabilities/shield-exclamation.svg"
+    },
+    "eufy_mower_mapsaveprogress": {
+      "type": "number",
+      "title": {
+        "en": "Map Save Progress"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "units": {
+        "en": "%",
+        "nl": "%",
+        "de": "%",
+        "fr": "%",
+        "da": "%",
+        "es": "%",
+        "it": "%",
+        "no": "%",
+        "sv": "%",
+        "pl": "%",
+        "ru": "%",
+        "ko": "%"
+      },
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "icon": "/assets/capabilities/sliders.svg"
+    },
+    "eufy_mower_network": {
+      "type": "string",
+      "title": {
+        "en": "Network"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": false,
+      "icon": "/assets/capabilities/sliders.svg"
+    },
+    "eufy_mower_rainautoreturn": {
+      "type": "boolean",
+      "title": {
+        "en": "Rain Auto Return"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "icon": "/assets/capabilities/sliders.svg"
+    },
+    "eufy_mower_smartnogozones": {
+      "type": "boolean",
+      "title": {
+        "en": "Smart No Go Zones"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "icon": "/assets/capabilities/sliders.svg"
+    },
+    "eufy_mower_sparselawnoptimization": {
+      "type": "boolean",
+      "title": {
+        "en": "Sparse Lawn Optimization"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "icon": "/assets/capabilities/sliders.svg"
+    },
+    "eufy_mower_stationusedtime": {
+      "type": "number",
+      "title": {
+        "en": "Station Used Time"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "units": {
+        "en": "min",
+        "nl": "min",
+        "de": "Min",
+        "fr": "min",
+        "da": "min",
+        "es": "min",
+        "it": "min",
+        "no": "min",
+        "sv": "min",
+        "pl": "min",
+        "ru": "мин",
+        "ko": "분"
+      },
+      "icon": "/assets/capabilities/stopwatch.svg"
+    },
+    "eufy_mower_volume": {
+      "type": "number",
+      "title": {
+        "en": "Volume",
+        "nl": "Volume",
+        "de": "Lautstärke",
+        "fr": "Volume",
+        "da": "Lydstyrke",
+        "es": "Volumen",
+        "it": "Volume",
+        "no": "Volum",
+        "sv": "Volym",
+        "pl": "Głośność",
+        "ru": "Громкость",
+        "ko": "음량"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "units": {
+        "en": "%",
+        "nl": "%",
+        "de": "%",
+        "fr": "%",
+        "da": "%",
+        "es": "%",
+        "it": "%",
+        "no": "%",
+        "sv": "%",
+        "pl": "%",
+        "ru": "%",
+        "ko": "%"
+      },
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "icon": "/assets/capabilities/volume-up.svg"
+    },
+    "eufy_mower_wifisignal": {
+      "type": "number",
+      "title": {
+        "en": "WiFi Signal",
+        "nl": "WiFi-signaal",
+        "de": "WLAN-Signal",
+        "fr": "Signal Wi-Fi",
+        "da": "Wi-Fi-signal",
+        "es": "Señal wifi",
+        "it": "Segnale Wi-Fi",
+        "no": "Wi-Fi-signal",
+        "sv": "Wi-Fi-signal",
+        "pl": "Sygnał Wi-Fi",
+        "ru": "Сигнал Wi-Fi",
+        "ko": "Wi-Fi 신호"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "units": {
+        "en": "%",
+        "nl": "%",
+        "de": "%",
+        "fr": "%",
+        "da": "%",
+        "es": "%",
+        "it": "%",
+        "no": "%",
+        "sv": "%",
+        "pl": "%",
+        "ru": "%",
+        "ko": "%"
+      },
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "icon": "/assets/capabilities/reception-4.svg"
+    },
+    "eufy_mower_workangle": {
+      "type": "number",
+      "title": {
+        "en": "Work Angle"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "units": {
+        "en": "°",
+        "nl": "°",
+        "de": "°",
+        "fr": "°",
+        "da": "°",
+        "es": "°",
+        "it": "°",
+        "no": "°",
+        "sv": "°",
+        "pl": "°",
+        "ru": "°",
+        "ko": "°"
+      },
+      "icon": "/assets/capabilities/sliders.svg"
+    },
+    "eufy_mower_workangleenabled": {
+      "type": "boolean",
+      "title": {
+        "en": "Work Angle Enabled"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "icon": "/assets/capabilities/sliders.svg"
+    },
     "eufy_person_detection_persondetected": {
       "type": "boolean",
       "title": {

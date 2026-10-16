@@ -1,0 +1,14 @@
+{
+  "type": "number",
+  "title": {
+    "en": "Edge Distance"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "insights": true,
+  "units": {
+    "en": "mm"
+  },
+  "icon": "/assets/capabilities/sliders.svg"
+}

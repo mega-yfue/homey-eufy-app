@@ -1,0 +1,22 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Child Lock",
+    "nl": "Kinderslot",
+    "de": "Kindersicherung",
+    "fr": "Sécurité enfant",
+    "da": "Børnesikring",
+    "es": "Bloqueo infantil",
+    "it": "Blocco bambini",
+    "no": "Barnesikring",
+    "sv": "Barnlås",
+    "pl": "Blokada rodzicielska",
+    "ru": "Блокировка от детей",
+    "ko": "어린이 보호 잠금"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "insights": true,
+  "icon": "/assets/capabilities/lock.svg"
+}
