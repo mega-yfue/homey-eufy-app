@@ -1,7 +1,7 @@
 {
   "_comment": "This file is generated. Please edit .homeycompose/app.json instead.",
   "id": "com.eufy",
-  "version": "0.19.0",
+  "version": "0.20.0",
   "compatibility": ">=12.9.0",
   "sdk": 3,
   "brandColor": "#005d8e",
@@ -4355,7 +4355,7 @@
                 "id": "sweep",
                 "label": {
                   "en": "Sweep",
-                  "nl": "Vegen",
+                  "nl": "Stofzuigen",
                   "de": "Kehren",
                   "fr": "Balayage",
                   "da": "Fejning",
@@ -4389,7 +4389,7 @@
                 "id": "sweepAndMop",
                 "label": {
                   "en": "Sweep and mop",
-                  "nl": "Vegen en dweilen",
+                  "nl": "Stofzuigen en dweilen",
                   "de": "Kehren und wischen",
                   "fr": "Balayer et laver",
                   "da": "Fej og mop",
@@ -4406,7 +4406,7 @@
                 "id": "sweepThenMop",
                 "label": {
                   "en": "Sweep then mop",
-                  "nl": "Eerst vegen, dan dweilen",
+                  "nl": "Eerst stofzuigen, dan dweilen",
                   "de": "Erst kehren, dann wischen",
                   "fr": "Balayer puis laver",
                   "da": "Fej først, mop derefter",
@@ -4423,7 +4423,7 @@
                 "id": "Sweep",
                 "label": {
                   "en": "Sweep",
-                  "nl": "Vegen",
+                  "nl": "Stofzuigen",
                   "de": "Kehren",
                   "fr": "Balayage",
                   "da": "Fejning",
@@ -4440,7 +4440,7 @@
                 "id": "SweepMop",
                 "label": {
                   "en": "Sweep mop",
-                  "nl": "Vegen + dweilen",
+                  "nl": "Stofzuigen + dweilen",
                   "de": "Kehren + wischen",
                   "fr": "Balayage + lavage",
                   "da": "Fejning + moppning",
@@ -6589,7 +6589,7 @@
                 "id": "sweep",
                 "label": {
                   "en": "Sweep",
-                  "nl": "Vegen",
+                  "nl": "Stofzuigen",
                   "de": "Kehren",
                   "fr": "Balayage",
                   "da": "Fejning",
@@ -6623,7 +6623,7 @@
                 "id": "sweepAndMop",
                 "label": {
                   "en": "Sweep and mop",
-                  "nl": "Vegen en dweilen",
+                  "nl": "Stofzuigen en dweilen",
                   "de": "Kehren und wischen",
                   "fr": "Balayer et laver",
                   "da": "Fej og mop",
@@ -6640,7 +6640,7 @@
                 "id": "sweepThenMop",
                 "label": {
                   "en": "Sweep then mop",
-                  "nl": "Eerst vegen, dan dweilen",
+                  "nl": "Eerst stofzuigen, dan dweilen",
                   "de": "Erst kehren, dann wischen",
                   "fr": "Balayer puis laver",
                   "da": "Fej først, mop derefter",
@@ -6657,7 +6657,7 @@
                 "id": "Sweep",
                 "label": {
                   "en": "Sweep",
-                  "nl": "Vegen",
+                  "nl": "Stofzuigen",
                   "de": "Kehren",
                   "fr": "Balayage",
                   "da": "Fejning",
@@ -6674,7 +6674,7 @@
                 "id": "SweepMop",
                 "label": {
                   "en": "Sweep mop",
-                  "nl": "Vegen + dweilen",
+                  "nl": "Stofzuigen + dweilen",
                   "de": "Kehren + wischen",
                   "fr": "Balayage + lavage",
                   "da": "Fejning + moppning",
@@ -12525,7 +12525,7 @@
                 "id": "sweep",
                 "label": {
                   "en": "Sweep",
-                  "nl": "Vegen",
+                  "nl": "Stofzuigen",
                   "de": "Kehren",
                   "fr": "Balayage",
                   "da": "Fejning",
@@ -12559,7 +12559,7 @@
                 "id": "sweepAndMop",
                 "label": {
                   "en": "Sweep and mop",
-                  "nl": "Vegen en dweilen",
+                  "nl": "Stofzuigen en dweilen",
                   "de": "Kehren und wischen",
                   "fr": "Balayer et laver",
                   "da": "Fej og mop",
@@ -12576,7 +12576,7 @@
                 "id": "sweepThenMop",
                 "label": {
                   "en": "Sweep then mop",
-                  "nl": "Eerst vegen, dan dweilen",
+                  "nl": "Eerst stofzuigen, dan dweilen",
                   "de": "Erst kehren, dann wischen",
                   "fr": "Balayer puis laver",
                   "da": "Fej først, mop derefter",
@@ -12593,7 +12593,7 @@
                 "id": "Sweep",
                 "label": {
                   "en": "Sweep",
-                  "nl": "Vegen",
+                  "nl": "Stofzuigen",
                   "de": "Kehren",
                   "fr": "Balayage",
                   "da": "Fejning",
@@ -12610,7 +12610,7 @@
                 "id": "SweepMop",
                 "label": {
                   "en": "Sweep mop",
-                  "nl": "Vegen + dweilen",
+                  "nl": "Stofzuigen + dweilen",
                   "de": "Kehren + wischen",
                   "fr": "Balayage + lavage",
                   "da": "Fejning + moppning",
@@ -15934,7 +15934,7 @@
                 "id": "sweep",
                 "label": {
                   "en": "Sweep",
-                  "nl": "Vegen",
+                  "nl": "Stofzuigen",
                   "de": "Kehren",
                   "fr": "Balayage",
                   "da": "Fejning",
@@ -15968,7 +15968,7 @@
                 "id": "sweepAndMop",
                 "label": {
                   "en": "Sweep and mop",
-                  "nl": "Vegen en dweilen",
+                  "nl": "Stofzuigen en dweilen",
                   "de": "Kehren und wischen",
                   "fr": "Balayer et laver",
                   "da": "Fej og mop",
@@ -15985,7 +15985,7 @@
                 "id": "sweepThenMop",
                 "label": {
                   "en": "Sweep then mop",
-                  "nl": "Eerst vegen, dan dweilen",
+                  "nl": "Eerst stofzuigen, dan dweilen",
                   "de": "Erst kehren, dann wischen",
                   "fr": "Balayer puis laver",
                   "da": "Fej først, mop derefter",
@@ -16002,7 +16002,7 @@
                 "id": "Sweep",
                 "label": {
                   "en": "Sweep",
-                  "nl": "Vegen",
+                  "nl": "Stofzuigen",
                   "de": "Kehren",
                   "fr": "Balayage",
                   "da": "Fejning",
@@ -16019,7 +16019,7 @@
                 "id": "SweepMop",
                 "label": {
                   "en": "Sweep mop",
-                  "nl": "Vegen + dweilen",
+                  "nl": "Stofzuigen + dweilen",
                   "de": "Kehren + wischen",
                   "fr": "Balayage + lavage",
                   "da": "Fejning + moppning",
@@ -25210,7 +25210,7 @@
                 "id": "sweep",
                 "label": {
                   "en": "Sweep",
-                  "nl": "Vegen",
+                  "nl": "Stofzuigen",
                   "de": "Kehren",
                   "fr": "Balayage",
                   "da": "Fejning",
@@ -25244,7 +25244,7 @@
                 "id": "sweepAndMop",
                 "label": {
                   "en": "Sweep and mop",
-                  "nl": "Vegen en dweilen",
+                  "nl": "Stofzuigen en dweilen",
                   "de": "Kehren und wischen",
                   "fr": "Balayer et laver",
                   "da": "Fej og mop",
@@ -25261,7 +25261,7 @@
                 "id": "sweepThenMop",
                 "label": {
                   "en": "Sweep then mop",
-                  "nl": "Eerst vegen, dan dweilen",
+                  "nl": "Eerst stofzuigen, dan dweilen",
                   "de": "Erst kehren, dann wischen",
                   "fr": "Balayer puis laver",
                   "da": "Fej først, mop derefter",
@@ -30315,6 +30315,10 @@
         "getBatteries": {
           "method": "GET",
           "path": "/"
+        },
+        "getIcon": {
+          "method": "GET",
+          "path": "/icon"
         }
       },
       "id": "battery"
@@ -30638,6 +30642,10 @@
         "setMode": {
           "method": "POST",
           "path": "/"
+        },
+        "getIcon": {
+          "method": "GET",
+          "path": "/icon"
         }
       },
       "id": "guard"
@@ -30957,6 +30965,10 @@
         "playEffect": {
           "method": "POST",
           "path": "/effect"
+        },
+        "getIcon": {
+          "method": "GET",
+          "path": "/icon"
         }
       },
       "id": "lights"
@@ -31055,6 +31067,10 @@
         "setState": {
           "method": "POST",
           "path": "/"
+        },
+        "getIcon": {
+          "method": "GET",
+          "path": "/icon"
         }
       },
       "id": "mower"
@@ -31137,6 +31153,10 @@
         "getDevices": {
           "method": "GET",
           "path": "/"
+        },
+        "getIcon": {
+          "method": "GET",
+          "path": "/icon"
         }
       },
       "id": "overview"
@@ -31186,6 +31206,10 @@
         "playResponse": {
           "method": "POST",
           "path": "/"
+        },
+        "getIcon": {
+          "method": "GET",
+          "path": "/icon"
         }
       },
       "id": "quickresponse"
@@ -31235,6 +31259,10 @@
         "startScene": {
           "method": "POST",
           "path": "/"
+        },
+        "getIcon": {
+          "method": "GET",
+          "path": "/icon"
         }
       },
       "id": "scenes"
@@ -31363,6 +31391,10 @@
         "setState": {
           "method": "POST",
           "path": "/"
+        },
+        "getIcon": {
+          "method": "GET",
+          "path": "/icon"
         }
       },
       "id": "vacuum"
@@ -31412,9 +31444,66 @@
         "getMap": {
           "method": "GET",
           "path": "/map"
+        },
+        "getIcon": {
+          "method": "GET",
+          "path": "/icon"
         }
       },
       "id": "vacuummap"
+    },
+    "vacuumsettings": {
+      "name": {
+        "en": "Cleaning settings",
+        "nl": "Reinigingsinstellingen",
+        "de": "Reinigungseinstellungen",
+        "fr": "Réglages de nettoyage",
+        "da": "Rengøringsindstillinger",
+        "es": "Ajustes de limpieza",
+        "it": "Impostazioni di pulizia",
+        "no": "Rengjøringsinnstillinger",
+        "sv": "Städinställningar",
+        "pl": "Ustawienia sprzątania",
+        "ru": "Настройки уборки",
+        "ko": "청소 설정"
+      },
+      "height": 260,
+      "transparent": false,
+      "settings": [
+        {
+          "id": "vacuum",
+          "type": "autocomplete",
+          "title": {
+            "en": "Robot vacuum",
+            "nl": "Robotstofzuiger",
+            "de": "Saugroboter",
+            "fr": "Aspirateur robot",
+            "da": "Robotstøvsuger",
+            "es": "Robot aspirador",
+            "it": "Robot aspirapolvere",
+            "no": "Robotstøvsuger",
+            "sv": "Robotdammsugare",
+            "pl": "Robot sprzątający",
+            "ru": "Робот-пылесос",
+            "ko": "로봇청소기"
+          }
+        }
+      ],
+      "api": {
+        "getSettings": {
+          "method": "GET",
+          "path": "/"
+        },
+        "setSetting": {
+          "method": "POST",
+          "path": "/"
+        },
+        "getIcon": {
+          "method": "GET",
+          "path": "/icon"
+        }
+      },
+      "id": "vacuumsettings"
     }
   },
   "capabilities": {
@@ -34063,6 +34152,375 @@
       "uiComponent": null,
       "insights": true,
       "icon": "/assets/capabilities/tools.svg"
+    },
+    "eufy_mower_battery": {
+      "type": "number",
+      "title": {
+        "en": "Battery",
+        "nl": "Accu",
+        "de": "Akku",
+        "fr": "Batterie",
+        "da": "Batteri",
+        "es": "Batería",
+        "it": "Batteria",
+        "no": "Batteri",
+        "sv": "Batteri",
+        "pl": "Akumulator",
+        "ru": "Аккумулятор",
+        "ko": "배터리"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "units": {
+        "en": "%",
+        "nl": "%",
+        "de": "%",
+        "fr": "%",
+        "da": "%",
+        "es": "%",
+        "it": "%",
+        "no": "%",
+        "sv": "%",
+        "pl": "%",
+        "ru": "%",
+        "ko": "%"
+      },
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "icon": "/assets/capabilities/sliders.svg"
+    },
+    "eufy_mower_birdviewcapture": {
+      "type": "boolean",
+      "title": {
+        "en": "Bird View Capture"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "icon": "/assets/capabilities/sliders.svg"
+    },
+    "eufy_mower_bladeusedtime": {
+      "type": "number",
+      "title": {
+        "en": "Blade Used Time"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "units": {
+        "en": "min",
+        "nl": "min",
+        "de": "Min",
+        "fr": "min",
+        "da": "min",
+        "es": "min",
+        "it": "min",
+        "no": "min",
+        "sv": "min",
+        "pl": "min",
+        "ru": "мин",
+        "ko": "분"
+      },
+      "icon": "/assets/capabilities/stopwatch.svg"
+    },
+    "eufy_mower_cellularenabled": {
+      "type": "boolean",
+      "title": {
+        "en": "Cellular Enabled"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "icon": "/assets/capabilities/sliders.svg"
+    },
+    "eufy_mower_childlock": {
+      "type": "boolean",
+      "title": {
+        "en": "Child Lock",
+        "nl": "Kinderslot",
+        "de": "Kindersicherung",
+        "fr": "Sécurité enfant",
+        "da": "Børnesikring",
+        "es": "Bloqueo infantil",
+        "it": "Blocco bambini",
+        "no": "Barnesikring",
+        "sv": "Barnlås",
+        "pl": "Blokada rodzicielska",
+        "ru": "Блокировка от детей",
+        "ko": "어린이 보호 잠금"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "icon": "/assets/capabilities/lock.svg"
+    },
+    "eufy_mower_cutheight": {
+      "type": "number",
+      "title": {
+        "en": "Cut Height"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "units": {
+        "en": "mm"
+      },
+      "icon": "/assets/capabilities/sliders.svg"
+    },
+    "eufy_mower_edgedistance": {
+      "type": "number",
+      "title": {
+        "en": "Edge Distance"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "units": {
+        "en": "mm"
+      },
+      "icon": "/assets/capabilities/sliders.svg"
+    },
+    "eufy_mower_edgetrim": {
+      "type": "boolean",
+      "title": {
+        "en": "Edge Trim"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "icon": "/assets/capabilities/sliders.svg"
+    },
+    "eufy_mower_gpsantitheft": {
+      "type": "boolean",
+      "title": {
+        "en": "Gps Anti Theft"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "icon": "/assets/capabilities/shield-exclamation.svg"
+    },
+    "eufy_mower_mapsaveprogress": {
+      "type": "number",
+      "title": {
+        "en": "Map Save Progress"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "units": {
+        "en": "%",
+        "nl": "%",
+        "de": "%",
+        "fr": "%",
+        "da": "%",
+        "es": "%",
+        "it": "%",
+        "no": "%",
+        "sv": "%",
+        "pl": "%",
+        "ru": "%",
+        "ko": "%"
+      },
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "icon": "/assets/capabilities/sliders.svg"
+    },
+    "eufy_mower_network": {
+      "type": "string",
+      "title": {
+        "en": "Network"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": false,
+      "icon": "/assets/capabilities/sliders.svg"
+    },
+    "eufy_mower_rainautoreturn": {
+      "type": "boolean",
+      "title": {
+        "en": "Rain Auto Return"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "icon": "/assets/capabilities/sliders.svg"
+    },
+    "eufy_mower_smartnogozones": {
+      "type": "boolean",
+      "title": {
+        "en": "Smart No Go Zones"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "icon": "/assets/capabilities/sliders.svg"
+    },
+    "eufy_mower_sparselawnoptimization": {
+      "type": "boolean",
+      "title": {
+        "en": "Sparse Lawn Optimization"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "icon": "/assets/capabilities/sliders.svg"
+    },
+    "eufy_mower_stationusedtime": {
+      "type": "number",
+      "title": {
+        "en": "Station Used Time"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "units": {
+        "en": "min",
+        "nl": "min",
+        "de": "Min",
+        "fr": "min",
+        "da": "min",
+        "es": "min",
+        "it": "min",
+        "no": "min",
+        "sv": "min",
+        "pl": "min",
+        "ru": "мин",
+        "ko": "분"
+      },
+      "icon": "/assets/capabilities/stopwatch.svg"
+    },
+    "eufy_mower_volume": {
+      "type": "number",
+      "title": {
+        "en": "Volume",
+        "nl": "Volume",
+        "de": "Lautstärke",
+        "fr": "Volume",
+        "da": "Lydstyrke",
+        "es": "Volumen",
+        "it": "Volume",
+        "no": "Volum",
+        "sv": "Volym",
+        "pl": "Głośność",
+        "ru": "Громкость",
+        "ko": "음량"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "units": {
+        "en": "%",
+        "nl": "%",
+        "de": "%",
+        "fr": "%",
+        "da": "%",
+        "es": "%",
+        "it": "%",
+        "no": "%",
+        "sv": "%",
+        "pl": "%",
+        "ru": "%",
+        "ko": "%"
+      },
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "icon": "/assets/capabilities/volume-up.svg"
+    },
+    "eufy_mower_wifisignal": {
+      "type": "number",
+      "title": {
+        "en": "WiFi Signal",
+        "nl": "WiFi-signaal",
+        "de": "WLAN-Signal",
+        "fr": "Signal Wi-Fi",
+        "da": "Wi-Fi-signal",
+        "es": "Señal wifi",
+        "it": "Segnale Wi-Fi",
+        "no": "Wi-Fi-signal",
+        "sv": "Wi-Fi-signal",
+        "pl": "Sygnał Wi-Fi",
+        "ru": "Сигнал Wi-Fi",
+        "ko": "Wi-Fi 신호"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "units": {
+        "en": "%",
+        "nl": "%",
+        "de": "%",
+        "fr": "%",
+        "da": "%",
+        "es": "%",
+        "it": "%",
+        "no": "%",
+        "sv": "%",
+        "pl": "%",
+        "ru": "%",
+        "ko": "%"
+      },
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "icon": "/assets/capabilities/reception-4.svg"
+    },
+    "eufy_mower_workangle": {
+      "type": "number",
+      "title": {
+        "en": "Work Angle"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "units": {
+        "en": "°",
+        "nl": "°",
+        "de": "°",
+        "fr": "°",
+        "da": "°",
+        "es": "°",
+        "it": "°",
+        "no": "°",
+        "sv": "°",
+        "pl": "°",
+        "ru": "°",
+        "ko": "°"
+      },
+      "icon": "/assets/capabilities/sliders.svg"
+    },
+    "eufy_mower_workangleenabled": {
+      "type": "boolean",
+      "title": {
+        "en": "Work Angle Enabled"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "icon": "/assets/capabilities/sliders.svg"
     },
     "eufy_person_detection_persondetected": {
       "type": "boolean",

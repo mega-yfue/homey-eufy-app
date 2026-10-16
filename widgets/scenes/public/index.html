@@ -68,6 +68,11 @@
   @keyframes blink { 50% { opacity: .25; } }
   .empty { font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .link { background: none; padding: 0; color: var(--accent); font-weight: 600; font-size: 13px; }
+  .dev-ico {
+    display: block; width: 1.25em; height: 1.25em; flex: none; background-color: currentColor;
+    -webkit-mask-position: center; mask-position: center; -webkit-mask-size: contain; mask-size: contain;
+    -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+  }
 </style>
 
 <div class="wrap" id="wrap">
@@ -138,6 +143,28 @@
   /** How long a started scene keeps its tick. */
   var DONE_MS = 3000;
 
+  /**
+   * Device icons by id, each fetched once: a model's drawing is the same on every poll, so a state
+   * answer carries only its id. Drawn as a mask in the current colour, which is how Homey renders a
+   * device icon. `iconHost` is set once the page has its Homey, with what to redraw when one arrives.
+   */
+  var deviceIcons = {};
+  var iconHost = null;
+  function deviceIcon(id, fallback) {
+    if (!id || !iconHost) return fallback;
+    if (!(id in deviceIcons)) {
+      deviceIcons[id] = undefined;
+      iconHost.Homey.api('GET', '/icon?id=' + encodeURIComponent(id))
+        .then(function (r) {
+          deviceIcons[id] = (r && r.svg) || null;
+          if (deviceIcons[id]) iconHost.redraw();
+        })
+        .catch(function () { deviceIcons[id] = null; });
+    }
+    var svg = deviceIcons[id];
+    return svg ? '<span class="dev-ico" style="-webkit-mask-image:url(' + svg + ');mask-image:url(' + svg + ')"></span>' : fallback;
+  }
+
   function onHomeyReady(Homey) {
     var settings = Homey.getSettings();
     var sn = settings.vacuum && settings.vacuum.id;
@@ -152,14 +179,18 @@
     badge.innerHTML = icon(ICONS.robot);
     if (!sn) { fit(); return Homey.ready(); }
 
+    var lastDrawn = null;
+    iconHost = { Homey: Homey, redraw: function () { if (lastDrawn) paintHead(lastDrawn); } };
+
     function paintHead(state) {
+      lastDrawn = state;
       var shown = ACTIVITY[state.activity] || STATE[state.state] || ['Waiting for the robot…', ''];
       online = state.online;
       document.getElementById('name').textContent = state.name || '';
       status.textContent = state.online ? shown[0] : 'Offline';
       battery.innerHTML = batteryMarkup(state.battery);
       badge.className = 'badge ' + (state.online ? shown[1] : '');
-      badge.innerHTML = icon(state.online ? ICONS.robot : ICONS.offline);
+      badge.innerHTML = state.online ? deviceIcon(state.icon, icon(ICONS.robot)) : icon(ICONS.offline);
       [].forEach.call(grid.querySelectorAll('button[data-id]'), function (b) { b.disabled = !online; });
     }
 

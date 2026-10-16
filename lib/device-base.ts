@@ -852,14 +852,16 @@ export class EufyDeviceBase extends Homey.Device {
   }
 
   /**
-   * A FIELD on a bound capability — a fact the SDK states about this unit rather than a reading.
+   * A member of a bound capability as it stands now — a fact the SDK states about this unit, or a
+   * reading its getter answers.
    *
-   * `suction().supportedLevels` is the one: the levels the model's own data-point catalog names, which
-   * is not a device param and so has no entry in the property namespace and no getter to call. Absent
-   * where the capability is not installed or the SDK named nothing, which every caller reads as "no
-   * opinion" rather than "nothing is supported".
+   * `suction().supportedLevels` is the fact this was written for: the levels the model's own data-point
+   * catalog names, which is not a device param and so has no entry in the property namespace and no
+   * getter to call. A reading such as `vacuumClean().mopLevel` answers through its evidence-gated getter.
+   * Absent where the capability is not installed, the SDK named nothing, or the device has not reported
+   * it — which every caller reads as "no opinion" rather than "nothing is supported".
    */
-  private boundField(capability: string, field: string): unknown {
+  boundField(capability: string, field: string): unknown {
     if (!this.dev) return undefined;
     const detail = this.dev.describe().details.find((d) => d.capability === capability);
     const bound = detail?.accessor ? this.boundCapability(detail.accessor) : undefined;
@@ -1249,6 +1251,17 @@ export class EufyDeviceBase extends Homey.Device {
    * "pan left 3 steps" card calls the one-step method three times. The count is clamped and the
    * refresh runs once at the end rather than after every step.
    */
+  /**
+   * Whether this device installed an SDK action — the test {@link runAction} applies before it calls
+   * one, answered without calling it: the action resolves from `describe()` with its arguments stated,
+   * and the bound capability carries the method.
+   */
+  hasAction(capability: string, method: string): boolean {
+    if (!this.dev) return false;
+    const resolved = resolveAction(this.dev.describe(), capability, method);
+    return Boolean(resolved && typeof this.boundCapability(resolved.accessor)?.[method] === 'function');
+  }
+
   async runAction(
     capability: string,
     method: string,

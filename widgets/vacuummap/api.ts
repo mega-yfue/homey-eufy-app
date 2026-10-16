@@ -12,7 +12,7 @@ import type { VacuumMapPlane, VacuumMapSnapshot } from '@mega-yfue/eufy-sdk';
 import type { EufyApp } from '../../app.js';
 import { RepeatFilter } from '../../lib/log-repeat.js';
 import { drawMap, drawRobot, mapVersion, type DrawnMap, type DrawnRobot } from '../../lib/vacuum-map.js';
-import { batteryLevel, capabilityValue, isOnline, widgetDevice, type WidgetDevice, type WidgetHomey } from '../../lib/widget.js';
+import { batteryLevel, capabilityValue, isOnline, widgetDevice, type WidgetDevice, type WidgetHomey, deviceIconId, widgetIcon } from '../../lib/widget.js';
 
 interface Handler {
   homey: WidgetHomey;
@@ -65,6 +65,8 @@ function drawOnce(snapshot: VacuumMapSnapshot): DrawnMap | undefined {
 export default {
   async getState({ homey, query }: Handler): Promise<{
     name: string;
+    /** The device's icon — see `deviceIconId` in lib/widget.ts. */
+    icon: string | null;
     online: boolean;
     state: string | null;
     activity: string | null;
@@ -81,6 +83,7 @@ export default {
     const activity = capabilityValue(device, 'eufy_vacuum_clean_activity');
     return {
       name: device.getName?.() ?? String(query?.sn),
+      icon: deviceIconId(device),
       online: isOnline(device),
       state: typeof state === 'string' ? state : null,
       activity: typeof activity === 'string' ? activity : null,
@@ -95,5 +98,10 @@ export default {
     const held = (widgetDevice(homey, query?.sn) as Robot | undefined)?.robotMap;
     const map = held && drawOnce(held.snapshot);
     return map ? { ...map, version: mapVersion(held.snapshot) } : null;
+  },
+
+  /** A device icon by the id a state answer carried — fetched once per id by the page. */
+  async getIcon({ query }: { query?: Record<string, string | undefined> }): Promise<{ id: string; svg: string } | null> {
+    return widgetIcon(query?.id);
   },
 };

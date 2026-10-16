@@ -258,5 +258,8 @@
   },
   "0.19.0": {
     "en": "A doorbell press now has its own sensor. The guard widget follows the HomeBase's own guard mode, and “became” Flow cards also fire when you change a value from Homey. Battery cameras and doorbells may stay quiet for a week before they are marked unavailable, and push notifications keep working after an app restart. Live-view quality can be set again, the PoE S4 (T8E00) is recognised as a camera, and the suction levels of more robot vacuums are read correctly. Refreshed device icons."
+  },
+  "0.20.0": {
+    "en": "A doorbell press now has its own sensor, and live-view quality can be set from the tile or a new Flow card. New dashboard widget for a robot vacuum's cleaning settings, and widgets show each device's own icon. The robot vacuum tile only shows what matters, and detections that never fired show as off instead of empty. A live view watched through RTSP no longer stops after a minute, and push notifications keep working after a restart. The E15 robot mower reports its status, and more devices are recognised correctly."
   }
 }

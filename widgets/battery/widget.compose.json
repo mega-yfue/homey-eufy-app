@@ -76,6 +76,10 @@
     "getBatteries": {
       "method": "GET",
       "path": "/"
+    },
+    "getIcon": {
+      "method": "GET",
+      "path": "/icon"
     }
   }
 }

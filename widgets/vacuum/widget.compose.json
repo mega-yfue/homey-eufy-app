@@ -43,6 +43,10 @@
     "setState": {
       "method": "POST",
       "path": "/"
+    },
+    "getIcon": {
+      "method": "GET",
+      "path": "/icon"
     }
   }
 }

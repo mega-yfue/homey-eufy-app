@@ -9,7 +9,10 @@
  * so it never asks a device anything: a battery camera woken once a minute would be flat in a day.
  */
 
+import { readFileSync } from 'node:fs';
 import type { EufyApp } from '../app.js';
+import { modelIconKey, modelIconSvg } from './model-icon.js';
+import { TILES } from './routing.js';
 
 /** The device surface a widget reads and writes — `EufyDeviceBase`, or a literal in a spec. */
 export interface WidgetDevice {
@@ -26,6 +29,15 @@ export interface WidgetDevice {
   driver?: { id?: string };
   /** When the device last reported a detection in this process — see `EufyDeviceBase.lastDetectionMs`. */
   lastDetectionMs?: number;
+  getCapabilities?(): string[];
+  /** Whether the device installed an SDK action — see `EufyDeviceBase.hasAction`. */
+  hasAction?(capability: string, method: string): boolean;
+  /** A member of a bound SDK capability as it stands now — see `EufyDeviceBase.boundField`. */
+  boundField?(capability: string, field: string): unknown;
+  /** The device's store — `model` is the model code it was paired as. */
+  getStore?(): unknown;
+  /** Run an SDK action with named arguments — the path an action Flow card takes. */
+  runAction?(capability: string, method: string, values: Readonly<Record<string, unknown>>): Promise<void>;
 }
 
 /** The camera surface a picture widget reads — `EufyCameraDevice`, or a literal in a spec. */
@@ -61,11 +73,56 @@ export async function widgetPicture(device: WidgetCamera | undefined): Promise<W
   };
 }
 
+/** A translated string as the manifest carries it. */
+type I18n = Record<string, string>;
+
 /** The `homey` a widget handler is called with: its app, and the manifest and language it labels by. */
 export interface WidgetHomey {
   app: unknown;
-  manifest?: { capabilities?: Record<string, { values?: readonly { id?: string; title?: Record<string, string> }[] }> };
+  manifest?: {
+    capabilities?: Record<string, { title?: I18n; values?: readonly { id?: string; title?: I18n }[] }>;
+    flow?: {
+      actions?: readonly {
+        id?: string;
+        args?: readonly { name?: string; title?: I18n; values?: readonly { id?: string; label?: I18n; title?: I18n }[] }[];
+      }[];
+    };
+  };
   i18n?: { getLanguage(): string };
+}
+
+/** A manifest string in this Homey's language, else English, else `fallback`; first letter capitalised. */
+function translated(homey: WidgetHomey, text: I18n | undefined, fallback: string): string {
+  const language = homey.i18n?.getLanguage() ?? 'en';
+  const value = text?.[language] ?? text?.en ?? fallback;
+  return value.charAt(0).toLocaleUpperCase(language) + value.slice(1);
+}
+
+/** A capability's title, as the app's manifest declares it, in this Homey's language. */
+export function capabilityTitle(homey: WidgetHomey, capabilityId: string): string {
+  return translated(homey, homey.manifest?.capabilities?.[capabilityId]?.title, capabilityId);
+}
+
+/**
+ * A Flow action card argument's title and dropdown options, as the app's manifest declares them, in
+ * this Homey's language — so a widget offering the same choice as a card names it the way the card does.
+ * `undefined` when the manifest has no such card or argument.
+ */
+export function flowArgOptions(
+  homey: WidgetHomey,
+  cardId: string,
+  argName: string,
+): { title: string; options: CapabilityOption[] } | undefined {
+  const arg = homey.manifest?.flow?.actions?.find((card) => card.id === cardId)?.args?.find((a) => a.name === argName);
+  if (!arg) return undefined;
+  return {
+    title: translated(homey, arg.title, argName),
+    options: (arg.values ?? []).flatMap((value) =>
+      typeof value.id === 'string'
+        ? [{ id: value.id, key: value.id, title: translated(homey, value.label ?? value.title, value.id) }]
+        : [],
+    ),
+  };
 }
 
 /** One option of an enum capability, as a widget offers it. */
@@ -85,12 +142,10 @@ export interface CapabilityOption {
  * than a second copy of the words. English is the fallback for a language an option lacks, then the id.
  */
 export function capabilityOptions(homey: WidgetHomey, capabilityId: string): CapabilityOption[] {
-  const language = homey.i18n?.getLanguage() ?? 'en';
   return (homey.manifest?.capabilities?.[capabilityId]?.values ?? []).flatMap((value) => {
     if (typeof value.id !== 'string') return [];
     const key = value.title?.en ?? value.id;
-    const title = value.title?.[language] ?? key;
-    return [{ id: value.id, key, title: title.charAt(0).toLocaleUpperCase(language) + title.slice(1) }];
+    return [{ id: value.id, key, title: translated(homey, value.title, key) }];
   });
 }
 
@@ -129,4 +184,42 @@ export function batteryLevel(device: WidgetDevice): number | null {
  */
 export function isOnline(device: WidgetDevice): boolean {
   return device.getAvailable?.() ?? true;
+}
+
+/**
+ * Which icon draws a device: its model's own drawing (`model:T2080`), else its tile's icon
+ * (`tile:vacuum`) — the same two Homey draws the device with, the model's when it was paired with one
+ * and the driver's otherwise. `null` for a device in neither.
+ *
+ * An id rather than the drawing itself: a drawing runs to tens of kilobytes and is the same on every
+ * poll, so a page fetches each id once through {@link widgetIcon}.
+ */
+export function deviceIconId(device: WidgetDevice): string | null {
+  const model = (device.getStore?.() as { model?: unknown } | undefined)?.model;
+  const key = typeof model === 'string' ? modelIconKey(model) : undefined;
+  if (key) return `model:${key}`;
+  const tile = device.driver?.id;
+  return tile && (TILES as readonly string[]).includes(tile) ? `tile:${tile}` : null;
+}
+
+/** The driver icons, resolved from this module so they are found from the build output and the source tree alike. */
+const DRIVERS = new URL('../drivers/', import.meta.url);
+
+/**
+ * The drawing a {@link deviceIconId} names, as an SVG data URL a page can use as a mask — or `null`
+ * for an id that names nothing. Only an id naming bundled artwork or a known tile reaches the
+ * filesystem.
+ */
+export function widgetIcon(id: string | undefined): { id: string; svg: string } | null {
+  if (!id) return null;
+  let svg: string | undefined;
+  if (id.startsWith('model:')) svg = modelIconSvg(id.slice(6));
+  else if (id.startsWith('tile:') && (TILES as readonly string[]).includes(id.slice(5))) {
+    try {
+      svg = readFileSync(new URL(`${id.slice(5)}/assets/icon.svg`, DRIVERS), 'utf8');
+    } catch {
+      svg = undefined;
+    }
+  }
+  return svg ? { id, svg: `data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}` } : null;
 }

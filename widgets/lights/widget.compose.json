@@ -159,6 +159,10 @@
     "playEffect": {
       "method": "POST",
       "path": "/effect"
+    },
+    "getIcon": {
+      "method": "GET",
+      "path": "/icon"
     }
   }
 }

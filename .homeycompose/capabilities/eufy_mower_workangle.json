@@ -1,0 +1,25 @@
+{
+  "type": "number",
+  "title": {
+    "en": "Work Angle"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "insights": true,
+  "units": {
+    "en": "°",
+    "nl": "°",
+    "de": "°",
+    "fr": "°",
+    "da": "°",
+    "es": "°",
+    "it": "°",
+    "no": "°",
+    "sv": "°",
+    "pl": "°",
+    "ru": "°",
+    "ko": "°"
+  },
+  "icon": "/assets/capabilities/sliders.svg"
+}

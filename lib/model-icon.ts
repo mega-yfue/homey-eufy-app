@@ -169,3 +169,27 @@ export function refreshStagedIcons(into: string = STAGED_DIR): string[] {
   }
   return refreshed;
 }
+
+/**
+ * The key of the drawing for a model — the model code its file is named for — or `undefined` where
+ * this app has none. A serial resolves to the model it starts with, as {@link stageModelIcon} does.
+ */
+export function modelIconKey(model: string | null | undefined): string | undefined {
+  const file = artworkFor((model ?? '').trim().toUpperCase());
+  return file?.slice(0, -4).toUpperCase();
+}
+
+/**
+ * The bundled drawing for a {@link modelIconKey}, as SVG text, or `undefined` for a key it does not
+ * name. Read from the bundle on each call: only a key the artwork table holds reaches the filesystem,
+ * so nothing a caller passes can name another file.
+ */
+export function modelIconSvg(key: string): string | undefined {
+  const file = ARTWORK.get(key.toUpperCase());
+  if (!file) return undefined;
+  try {
+    return readFileSync(join(BUNDLED, file), 'utf8');
+  } catch {
+    return undefined;
+  }
+}

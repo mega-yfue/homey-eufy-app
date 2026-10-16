@@ -1,0 +1,25 @@
+{
+  "type": "number",
+  "title": {
+    "en": "Station Used Time"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "insights": true,
+  "units": {
+    "en": "min",
+    "nl": "min",
+    "de": "Min",
+    "fr": "min",
+    "da": "min",
+    "es": "min",
+    "it": "min",
+    "no": "min",
+    "sv": "min",
+    "pl": "min",
+    "ru": "мин",
+    "ko": "분"
+  },
+  "icon": "/assets/capabilities/stopwatch.svg"
+}
