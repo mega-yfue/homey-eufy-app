@@ -80,6 +80,11 @@
   .dim output { font-size: 12px; min-width: 36px; text-align: right; }
   .grid button[aria-pressed='true'] { background: var(--accent); color: #fff; }
   .grid button[aria-pressed='true'] .ico { color: #fff; }
+  .dev-ico {
+    display: block; width: 1.25em; height: 1.25em; flex: none; background-color: currentColor;
+    -webkit-mask-position: center; mask-position: center; -webkit-mask-size: contain; mask-size: contain;
+    -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+  }
 </style>
 
 <div class="wrap" id="wrap">
@@ -125,6 +130,28 @@
   /** How long a started effect keeps its tick. */
   var DONE_MS = 2500;
 
+  /**
+   * Device icons by id, each fetched once: a model's drawing is the same on every poll, so a state
+   * answer carries only its id. Drawn as a mask in the current colour, which is how Homey renders a
+   * device icon. `iconHost` is set once the page has its Homey, with what to redraw when one arrives.
+   */
+  var deviceIcons = {};
+  var iconHost = null;
+  function deviceIcon(id, fallback) {
+    if (!id || !iconHost) return fallback;
+    if (!(id in deviceIcons)) {
+      deviceIcons[id] = undefined;
+      iconHost.Homey.api('GET', '/icon?id=' + encodeURIComponent(id))
+        .then(function (r) {
+          deviceIcons[id] = (r && r.svg) || null;
+          if (deviceIcons[id]) iconHost.redraw();
+        })
+        .catch(function () { deviceIcons[id] = null; });
+    }
+    var svg = deviceIcons[id];
+    return svg ? '<span class="dev-ico" style="-webkit-mask-image:url(' + svg + ');mask-image:url(' + svg + ')"></span>' : fallback;
+  }
+
   function onHomeyReady(Homey) {
     var settings = Homey.getSettings();
     var sn = settings.light && settings.light.id;
@@ -148,7 +175,11 @@
     document.getElementById('sun').innerHTML = icon(ICONS.sun);
     if (!sn) { fit(); return Homey.ready(); }
 
+    var lastDrawn = null;
+    iconHost = { Homey: Homey, redraw: function () { if (lastDrawn) paint(lastDrawn); } };
+
     function paint(state) {
+      lastDrawn = state;
       current = state;
       if (!state) {
         status.textContent = 'That light is not paired any more.';
@@ -161,7 +192,7 @@
       var on = state.on === true;
       status.textContent = !state.online ? 'Offline' : state.on === null ? 'Unknown' : on ? 'On' + (state.dim !== null ? ' · ' + state.dim + '%' : '') : 'Off';
       badge.className = 'badge' + (state.online && on ? ' tone-warn' : '');
-      badge.innerHTML = icon(!state.online ? ICONS.offline : on ? ICONS.on : ICONS.off);
+      badge.innerHTML = !state.online ? icon(ICONS.offline) : deviceIcon(state.icon, icon(on ? ICONS.on : ICONS.off));
       power.hidden = !state.canPower;
       power.disabled = !state.online;
       power.setAttribute('aria-pressed', String(on));

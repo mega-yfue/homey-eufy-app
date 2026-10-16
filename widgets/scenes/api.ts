@@ -9,7 +9,7 @@
  */
 
 import type { EufyApp } from '../../app.js';
-import { batteryLevel, capabilityValue, isOnline, widgetDevice, type WidgetDevice, type WidgetHomey } from '../../lib/widget.js';
+import { batteryLevel, capabilityValue, isOnline, widgetDevice, type WidgetDevice, type WidgetHomey, deviceIconId, widgetIcon } from '../../lib/widget.js';
 
 interface Handler {
   homey: WidgetHomey;
@@ -30,6 +30,8 @@ function robot(homey: WidgetHomey, sn: string | undefined): Robot | undefined {
 export default {
   async getScenes({ homey, query }: Handler): Promise<{
     name: string;
+    /** The device's icon — see `deviceIconId` in lib/widget.ts. */
+    icon: string | null;
     online: boolean;
     state: string | null;
     activity: string | null;
@@ -43,6 +45,7 @@ export default {
     const scenes = query?.list === '0' ? [] : ((await device.sceneChoices?.('')) ?? []);
     return {
       name: device.getName?.() ?? String(query?.sn),
+      icon: deviceIconId(device),
       online: isOnline(device),
       state: typeof state === 'string' ? state : null,
       activity: typeof activity === 'string' ? activity : null,
@@ -60,5 +63,10 @@ export default {
     (homey.app as EufyApp).log(`[widget:scenes] ${device.getName?.() ?? ''} → scene ${id}`);
     await device.runRawArg('vacuum_clean', 'startScene', id);
     return { ok: true };
+  },
+
+  /** A device icon by the id a state answer carried — fetched once per id by the page. */
+  async getIcon({ query }: { query?: Record<string, string | undefined> }): Promise<{ id: string; svg: string } | null> {
+    return widgetIcon(query?.id);
   },
 };

@@ -28,6 +28,8 @@ import {
   type CapabilityOption,
   type WidgetDevice,
   type WidgetHomey,
+  deviceIconId,
+  widgetIcon,
 } from '../../lib/widget.js';
 
 interface Handler {
@@ -118,6 +120,8 @@ export function cleaningSettings(homey: WidgetHomey, device: WidgetDevice): Clea
 export default {
   async getSettings({ homey, query }: Handler): Promise<{
     name: string;
+    /** The device's icon — see `deviceIconId` in lib/widget.ts. */
+    icon: string | null;
     online: boolean;
     settings: CleaningSetting[];
   } | null> {
@@ -125,6 +129,7 @@ export default {
     if (!device) return null;
     return {
       name: device.getName?.() ?? String(query?.sn),
+      icon: deviceIconId(device),
       online: isOnline(device),
       settings: cleaningSettings(homey, device),
     };
@@ -153,5 +158,10 @@ export default {
     if (!current || !device.runAction) throw new Error('This robot has not reported its cleaning options yet.');
     await device.runAction(CLEAN, SET_CLEAN_PARAM, { ...current, [setting.id]: value });
     return { ok: true };
+  },
+
+  /** A device icon by the id a state answer carried — fetched once per id by the page. */
+  async getIcon({ query }: { query?: Record<string, string | undefined> }): Promise<{ id: string; svg: string } | null> {
+    return widgetIcon(query?.id);
   },
 };

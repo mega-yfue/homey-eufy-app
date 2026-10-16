@@ -10,8 +10,10 @@ import {
   batteryLevel,
   capabilityOptions,
   capabilityValue,
+  deviceIconId,
   isOnline,
   widgetDevices,
+  widgetIcon,
   type CapabilityOption,
   type WidgetDevice,
   type WidgetHomey,
@@ -27,6 +29,8 @@ export interface OverviewRow {
   sn: string;
   name: string;
   tile: string;
+  /** The device's icon — see `deviceIconId` in lib/widget.ts. */
+  icon: string | null;
   online: boolean;
   battery: number | null;
   /** `alarm_battery` — derived from the level where the device reports one, reported where it does not. */
@@ -69,6 +73,7 @@ function row(sn: string, device: WidgetDevice, modes: CapabilityOption[]): Overv
     sn,
     name: device.getName?.() ?? sn,
     tile: device.driver?.id ?? '',
+    icon: deviceIconId(device),
     online,
     battery: batteryLevel(device),
     lowBattery,
@@ -86,5 +91,10 @@ export default {
       .map(([sn, device]) => row(sn, device, modes))
       .sort((a, b) => Number(b.attention) - Number(a.attention) || a.name.localeCompare(b.name));
     return { devices };
+  },
+
+  /** A device icon by the id a row carried — fetched once per id by the page. */
+  async getIcon({ query }: { query?: Record<string, string | undefined> }): Promise<{ id: string; svg: string } | null> {
+    return widgetIcon(query?.id);
   },
 };

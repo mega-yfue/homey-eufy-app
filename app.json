@@ -30315,6 +30315,10 @@
         "getBatteries": {
           "method": "GET",
           "path": "/"
+        },
+        "getIcon": {
+          "method": "GET",
+          "path": "/icon"
         }
       },
       "id": "battery"
@@ -30638,6 +30642,10 @@
         "setMode": {
           "method": "POST",
           "path": "/"
+        },
+        "getIcon": {
+          "method": "GET",
+          "path": "/icon"
         }
       },
       "id": "guard"
@@ -30957,6 +30965,10 @@
         "playEffect": {
           "method": "POST",
           "path": "/effect"
+        },
+        "getIcon": {
+          "method": "GET",
+          "path": "/icon"
         }
       },
       "id": "lights"
@@ -31055,6 +31067,10 @@
         "setState": {
           "method": "POST",
           "path": "/"
+        },
+        "getIcon": {
+          "method": "GET",
+          "path": "/icon"
         }
       },
       "id": "mower"
@@ -31137,6 +31153,10 @@
         "getDevices": {
           "method": "GET",
           "path": "/"
+        },
+        "getIcon": {
+          "method": "GET",
+          "path": "/icon"
         }
       },
       "id": "overview"
@@ -31186,6 +31206,10 @@
         "playResponse": {
           "method": "POST",
           "path": "/"
+        },
+        "getIcon": {
+          "method": "GET",
+          "path": "/icon"
         }
       },
       "id": "quickresponse"
@@ -31235,6 +31259,10 @@
         "startScene": {
           "method": "POST",
           "path": "/"
+        },
+        "getIcon": {
+          "method": "GET",
+          "path": "/icon"
         }
       },
       "id": "scenes"
@@ -31363,6 +31391,10 @@
         "setState": {
           "method": "POST",
           "path": "/"
+        },
+        "getIcon": {
+          "method": "GET",
+          "path": "/icon"
         }
       },
       "id": "vacuum"
@@ -31412,6 +31444,10 @@
         "getMap": {
           "method": "GET",
           "path": "/map"
+        },
+        "getIcon": {
+          "method": "GET",
+          "path": "/icon"
         }
       },
       "id": "vacuummap"
@@ -31461,6 +31497,10 @@
         "setSetting": {
           "method": "POST",
           "path": "/"
+        },
+        "getIcon": {
+          "method": "GET",
+          "path": "/icon"
         }
       },
       "id": "vacuumsettings"

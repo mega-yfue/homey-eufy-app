@@ -310,6 +310,7 @@ test('the scenes widget lists the robot\'s scenes beside its status and starts o
   const { homey: h, logged } = single(bot);
   assert.deepEqual(await scenes.getScenes({ homey: h, query: { sn: SN } }), {
     name: 'Robot',
+    icon: null,
     online: true,
     state: 'docked',
     activity: 'docked',
@@ -364,6 +365,7 @@ test('the lights widget reads power, brightness and the running effect, and writ
   const { homey: h, logged } = single(lamp);
   assert.deepEqual(await lights.getLight({ homey: h, query: { sn: SN } }), {
     name: 'Lamp',
+    icon: null,
     online: true,
     on: true,
     dim: 42,

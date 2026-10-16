@@ -67,6 +67,11 @@
   .pct { font-size: 13px; font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
   .pct.low { color: var(--bad); }
   .empty { font-size: 13px; color: var(--muted); padding: 4px 0; }
+  .dev-ico {
+    display: block; width: 1.25em; height: 1.25em; flex: none; background-color: currentColor;
+    -webkit-mask-position: center; mask-position: center; -webkit-mask-size: contain; mask-size: contain;
+    -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+  }
 </style>
 
 <div class="wrap" id="wrap">
@@ -122,10 +127,32 @@
     });
   }
 
+  /**
+   * Device icons by id, each fetched once: a model's drawing is the same on every poll, so a state
+   * answer carries only its id. Drawn as a mask in the current colour, which is how Homey renders a
+   * device icon. `iconHost` is set once the page has its Homey, with what to redraw when one arrives.
+   */
+  var deviceIcons = {};
+  var iconHost = null;
+  function deviceIcon(id, fallback) {
+    if (!id || !iconHost) return fallback;
+    if (!(id in deviceIcons)) {
+      deviceIcons[id] = undefined;
+      iconHost.Homey.api('GET', '/icon?id=' + encodeURIComponent(id))
+        .then(function (r) {
+          deviceIcons[id] = (r && r.svg) || null;
+          if (deviceIcons[id]) iconHost.redraw();
+        })
+        .catch(function () { deviceIcons[id] = null; });
+    }
+    var svg = deviceIcons[id];
+    return svg ? '<span class="dev-ico" style="-webkit-mask-image:url(' + svg + ');mask-image:url(' + svg + ')"></span>' : fallback;
+  }
+
   function rowMarkup(d) {
     var level = d.low ? 'low' : d.battery <= 50 ? 'mid' : '';
     return '<div class="item">' +
-      '<span class="tile">' + icon(TILE_ICONS[d.tile] || TILE_ICONS.camera) + '</span>' +
+      '<span class="tile">' + deviceIcon(d.icon, icon(TILE_ICONS[d.tile] || TILE_ICONS.camera)) + '</span>' +
       '<div class="name">' + escape(d.name) + (d.online ? '' : '<small>Offline — last reading</small>') + '</div>' +
       '<div class="meter ' + level + '"><span style="width:' + Math.max(2, d.battery) + '%"></span></div>' +
       '<div class="pct' + (d.low ? ' low' : '') + '">' + d.battery + '%</div>' +
@@ -142,7 +169,11 @@
     var note = document.getElementById('note');
     var fit = fitter(Homey, document.getElementById('wrap'));
 
+    var lastDrawn = null;
+    iconHost = { Homey: Homey, redraw: function () { if (lastDrawn) paint(lastDrawn); } };
+
     function paint(result) {
+      lastDrawn = result;
       var devices = (result && result.devices) || [];
       var low = devices.filter(function (d) { return d.low; });
       if (!devices.length) {
