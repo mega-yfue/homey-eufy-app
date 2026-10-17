@@ -1,7 +1,7 @@
 /**
  * A robot vacuum's cleaning settings on the dashboard — suction, and the cleaning type, intensity and
  * water level — offering only what this robot has and can be set to, and optionally a button that
- * starts it cleaning.
+ * starts it cleaning and, while it cleans, stops it.
  *
  * Two write paths, each the one the rest of the app already uses for the same setting:
  *
@@ -13,8 +13,9 @@
  *   only where the robot installed that call AND has reported all three: sending a value it never stated
  *   would be inventing it. Their names and options are the card's own, in the Homey's language.
  *
- * The start button is the vacuum widget's own Clean press (`setState` in widgets/vacuum/api.ts), gated
- * the same way, so the two cannot disagree about whether this robot can be started.
+ * The start and stop presses are the vacuum widget's own Clean and Pause presses (`setState` in
+ * widgets/vacuum/api.ts), gated the same way, so the two cannot disagree about whether this robot can be
+ * commanded.
  *
  * Every read is of state the app already holds; nothing is asked of the robot to fill the widget.
  */
@@ -142,7 +143,7 @@ export default {
     icon: string | null;
     online: boolean;
     settings: CleaningSetting[];
-    /** Whether the robot can be started from here, and whether it is cleaning now. */
+    /** Whether the robot can be started and stopped from here, and whether it is cleaning now. */
     start: { available: boolean; cleaning: boolean };
   } | null> {
     const device = widgetDevice(homey, query?.sn);
@@ -159,6 +160,11 @@ export default {
   /** Start the robot cleaning — the vacuum widget's own Clean press. */
   async startCleaning({ homey, body }: Handler): Promise<{ ok: true }> {
     return vacuum.setState({ homey, body: { sn: body?.sn, state: 'cleaning' } });
+  },
+
+  /** Stop the robot where it is — the vacuum widget's own Pause press. */
+  async stopCleaning({ homey, body }: Handler): Promise<{ ok: true }> {
+    return vacuum.setState({ homey, body: { sn: body?.sn, state: 'stopped' } });
   },
 
   async setSetting({ homey, body }: Handler): Promise<{ ok: true }> {

@@ -618,7 +618,7 @@ test('the settings widget refuses a value or a setting the robot does not offer'
   assert.deepEqual([...writes, ...locked.writes], []);
 });
 
-test('the start button is the vacuum widget\'s own Clean press, offered only where it can land', async () => {
+test('the start/stop button is the vacuum widget\'s own Clean and Pause press, offered only where it can land', async () => {
   const caps = { eufy_suction_suction_0_1_2_3: '1', vacuumcleaner_state: 'docked', eufy_vacuum_clean_activity: 'docked' };
   const { robot, writes } = cleaningRobot({ caps });
   const { homey: h, logged } = settingsHomey(robot);
@@ -633,11 +633,14 @@ test('the start button is the vacuum widget\'s own Clean press, offered only whe
     available: true,
     cleaning: true,
   });
+  await vacuumsettings.stopCleaning({ homey: settingsHomey(busy.robot).homey, body: { sn: SN } });
+  assert.deepEqual(busy.writes, [['listener', 'vacuumcleaner_state', 'stopped']]);
 
   // A robot with no cleaning state has nothing to start, and is refused rather than sent a guess.
   const stateless = cleaningRobot();
   const { homey: h2 } = settingsHomey(stateless.robot);
   assert.equal((await vacuumsettings.getSettings({ homey: h2, query: { sn: SN } }))?.start.available, false);
   await assert.rejects(vacuumsettings.startCleaning({ homey: h2, body: { sn: SN } }), /only show its state/);
+  await assert.rejects(vacuumsettings.stopCleaning({ homey: h2, body: { sn: SN } }), /only show its state/);
   assert.deepEqual(stateless.writes, []);
 });
