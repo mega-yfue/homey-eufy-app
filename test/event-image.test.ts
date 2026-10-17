@@ -144,3 +144,16 @@ test('two waiters on one detection both settle on the picture', async () => {
   h.retain(jpeg(0x02));
   assert.deepEqual(await Promise.all([tile, card]), [true, true]);
 });
+
+test('each retained picture is shown once, however many callers ask', async () => {
+  const { watch, retain } = harness(jpeg(1));
+  // A detection decoded as motion and as a person, the picture landing, and a Flow card: all racing.
+  assert.deepEqual(await Promise.all([watch.unshown(), watch.unshown(), watch.unshown()]), [true, false, false]);
+  assert.equal(await watch.unshown(), false);
+  retain(jpeg(2));
+  assert.equal(await watch.unshown(), true);
+  assert.equal(await watch.unshown(), false);
+  // Nothing usable retained is nothing to show.
+  retain(new Error('download failed'));
+  assert.equal(await watch.unshown(), false);
+});

@@ -245,11 +245,11 @@ export class EufyCameraDevice extends EufyDeviceBase {
   /**
    * Refresh the Event image now, and again once the detection's own picture has arrived.
    *
-   * Two refreshes, and both earn their place. The first is immediate, because Homey re-reads an image
-   * only when told to and a tile showing last time's picture until the next redraw is the visible
-   * half of the problem. The first is also ALWAYS TOO EARLY: the SDK emits the detection in the same
-   * tick it starts downloading the thumbnail, so what is retained at that moment is still the
-   * previous event's picture. The second refresh is the one that puts the right picture on the tile.
+   * The first is immediate, because Homey re-reads an image only when told to. It is usually TOO
+   * EARLY: the SDK emits the detection in the same tick it starts downloading the thumbnail, so what is
+   * retained at that moment is still the previous event's picture — which {@link refreshEventImage}
+   * then skips as already shown. The second refresh is the one that puts the right picture on the
+   * tile.
    *
    * The wait is the same one the Flow condition card runs — one mechanism, so what a Flow can ask for
    * and what the tile does on its own cannot drift apart.
@@ -289,10 +289,14 @@ export class EufyCameraDevice extends EufyDeviceBase {
     return fresh;
   }
 
-  /** Tell Homey the Event image changed, so anything showing it re-reads the new thumbnail. */
+  /**
+   * Tell Homey the Event image changed, so anything showing it re-reads the new thumbnail — once per
+   * picture: a thumbnail Homey was already told about is skipped (see `EventImageWatch.unshown`).
+   */
   private async refreshEventImage(): Promise<void> {
     const image = this.eventImage as { update?: () => Promise<void> } | undefined;
     if (!image?.update) return;
+    if (this.eventWatch && !(await this.eventWatch.unshown())) return;
     try {
       await image.update();
       this.log('event image refreshed on detection');

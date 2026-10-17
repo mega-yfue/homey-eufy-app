@@ -87,6 +87,9 @@ export class EventImageWatch {
   /** Whether a detection is still waiting for its picture. */
   private outstanding = false;
 
+  /** The picture Homey was last told to re-read — see {@link unshown}. */
+  private shown?: string;
+
   constructor(options: EventImageWatchOptions) {
     this.opts = {
       sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
@@ -134,6 +137,23 @@ export class EventImageWatch {
       if (left <= 0) return false;
       await this.opts.sleep(Math.min(this.opts.pollMs, left));
     }
+  }
+
+  /**
+   * Whether the picture retained now is one Homey has not yet been told to re-read, marking it told.
+   *
+   * One detection asks for a refresh several times over: once per detection event a push decodes into
+   * (a person is also motion), once more when its picture lands, and once from every Flow condition
+   * card waiting on it. Each refresh makes Homey re-read the image for everything showing it, so all
+   * but the first for one picture copy the same bytes again for nothing. The mark is taken in the same
+   * tick as the look, so of several callers racing on one picture exactly one is answered true. False
+   * when nothing usable is retained.
+   */
+  async unshown(): Promise<boolean> {
+    const seen = await this.look();
+    if (seen === undefined || seen === this.shown) return false;
+    this.shown = seen;
+    return true;
   }
 
   /** Whether a detection is still waiting for its picture. */
