@@ -61,7 +61,7 @@ drift. Change the **source**, rerun the tool, commit both:
 | `.homeycompose/capabilities/*.json` | `npm run gen:capabilities` | the SDK's `CAPABILITY_MODULES` |
 | `drivers/*/driver.flow.compose.json` | `npm run gen:flow` | `CAPABILITY_MODULES` + `lib/flow.ts` copy |
 | `assets/capabilities/*.svg` | `npm run gen:icons` | `lib/capability-icon.ts`, vendored from `bootstrap-icons` |
-| `drivers/*/assets/models/*.svg` | `npm run gen:model-icons` | `assets/icons/` + `modelIconTiles` in `lib/model-icon.ts` |
+| `drivers/*/assets/models/*.svg`, `drivers/*/assets/icon.svg` | `npm run gen:model-icons` | `assets/icons/` + `modelIconTiles` in `lib/model-icon.ts`; a driver icon is the model `DEVICE_PHOTOS` in `tools/artwork.ts` photographs |
 | `.homeycompose/drivers/repair/*` | `npm run sync:views` | the `pair/` views (the source of truth) |
 | widget previews | `npm run gen:widgets` | the shapes in `tools/gen-widget-previews.ts` |
 | store images, photographed driver images | `npm run gen:photo` | `assets/source/` + `tools/artwork.ts` |
