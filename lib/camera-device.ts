@@ -1171,9 +1171,14 @@ export class EufyCameraDevice extends EufyDeviceBase {
    * Carries `publish()` and `withdraw()` — the app turns the switch on for a camera that was off, and
    * off again on idle. It never writes credentials: the URL (with its pair) is read from the device's
    * record, never imposed. Fetched fresh each call.
+   *
+   * A camera the SDK installs no publish switch on — one behind a HomeBase S1 Pro, whose control
+   * channel cannot carry it — has no RTSP here at all, so live video takes the relay instead.
    */
   private rtsp(): RtspCapability | undefined {
-    return (this.dev as (EufyDevice & { rtsp?: () => RtspCapability | undefined }) | undefined)?.rtsp?.();
+    const rtsp = (this.dev as (EufyDevice & { rtsp?: () => Partial<RtspCapability> | undefined }) | undefined)?.rtsp?.();
+    if (typeof rtsp?.publish !== 'function' || typeof rtsp.withdraw !== 'function') return undefined;
+    return rtsp as RtspCapability;
   }
 
   /**

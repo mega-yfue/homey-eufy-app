@@ -1075,6 +1075,14 @@ export interface ValueCard {
    * capability cannot hold anyway.
    */
   deviceValues?: string;
+  /**
+   * A narrowing of every card's device argument to devices that installed this value's own capability.
+   *
+   * For a value the tile shows only where the SDK described it: the cards are declared per DRIVER, so
+   * without this a device that never got the control is still offered cards to drive it. See
+   * {@link FILTERED_VALUES}.
+   */
+  filter?: string;
   /** The set-action card's id, for a writable value. */
   actionId?: string;
   /** The is-condition card's id, for a value with a named domain. */
@@ -1165,6 +1173,15 @@ interface PropertySchema {
  * are all out. A value whose write cannot be reached by name is offered read-only rather than as a
  * control that throws — see `hasWriteRoute`.
  */
+/**
+ * The values whose cards are offered only on a device that has the control, as `capability.property`.
+ *
+ * A station's guard mode is one: its picker is installed from what the SDK describes for that unit,
+ * while the cards were offered on every station — reported from the field as cards to set a mode on a
+ * HomeBase S1 Pro whose tile had no mode control. Filtering on the capability keeps the two in step.
+ */
+const FILTERED_VALUES: ReadonlySet<string> = new Set(['arming.armingMode']);
+
 export function valueCapabilitiesForTile(tile: Tile): ValueCard[] {
   const out: ValueCard[] = [];
   const seen = new Set<string>();
@@ -1224,6 +1241,7 @@ export function valueCapabilitiesForTile(tile: Tile): ValueCard[] {
         ...(shape.type === 'number' ? { range: rangeFor(spec) } : {}),
         ...(setValues?.length ? { setValues } : {}),
         ...(deviceValues && values?.length ? { deviceValues } : {}),
+        ...(FILTERED_VALUES.has(`${capability}.${spec.name}`) ? { filter: `capabilities=${capabilityId}` } : {}),
         ...(writable || setValues?.length ? { actionId: valueActionId(tile, capabilityId) } : {}),
         // A condition for anything comparable: equality against a named domain, or a threshold on a
         // number. A TRIGGER stays domain-only — see `valueTriggersForTile` for why a reading moving

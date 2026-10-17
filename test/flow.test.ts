@@ -404,6 +404,24 @@ test('a camera\'s restart card is offered only on a camera that is its own stati
   assert.equal(clientActionsFor('station').find((a) => a.method === 'reboot')!.filter, undefined);
 });
 
+test('a station\'s guard-mode cards are offered only on a station that has the mode control', () => {
+  // The picker is installed from what the SDK describes for that unit; the cards are declared per
+  // driver. Reported from the field: mode cards on a HomeBase S1 Pro whose tile had no mode control.
+  const mode = valueCapabilitiesForTile('station').find((v) => v.capabilityId === 'eufy_arming_armingmode');
+  assert.ok(mode, 'the station tile should offer guard-mode cards');
+  assert.equal(mode!.filter, 'capabilities=eufy_arming_armingmode');
+  const file = JSON.parse(readFileSync('drivers/station/driver.flow.compose.json', 'utf8')) as Record<
+    'triggers' | 'conditions' | 'actions',
+    { id: string; $filter?: string }[]
+  >;
+  const cards = [
+    file.actions.find((c) => c.id === mode!.actionId),
+    file.conditions.find((c) => c.id === mode!.conditionId),
+    file.triggers.find((c) => c.id === mode!.triggerId),
+  ];
+  for (const card of cards) assert.equal(card?.$filter, mode!.filter, 'the filter reached every guard-mode card');
+});
+
 test('a client action’s id collides with nothing else in its tile', () => {
   for (const tile of TILES) {
     const taken = new Set([

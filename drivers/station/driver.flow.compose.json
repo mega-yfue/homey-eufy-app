@@ -255,7 +255,8 @@
             }
           ]
         }
-      ]
+      ],
+      "$filter": "capabilities=eufy_arming_armingmode"
     },
     {
       "id": "eufy_station_siren_alarmduration_became",
@@ -775,7 +776,8 @@
             }
           ]
         }
-      ]
+      ],
+      "$filter": "capabilities=eufy_arming_armingmode"
     },
     {
       "id": "eufy_station_battery_batteryhealth_equals",
@@ -1366,7 +1368,8 @@
             }
           ]
         }
-      ]
+      ],
+      "$filter": "capabilities=eufy_arming_armingmode"
     },
     {
       "id": "eufy_station_reboot",

@@ -115,6 +115,8 @@ interface ConditionCard {
   titleFormatted?: { en: string };
   hint?: { en: string };
   args?: FlowArg[];
+  /** A narrowing of the card's device argument, as {@link ActionCard.$filter}. See `ValueCard.filter`. */
+  $filter?: string;
 }
 
 /** A driver's whole Flow contribution. A key is omitted rather than written empty. */
@@ -259,6 +261,7 @@ function valueActionCard(value: ValueCard): ActionCard {
     // the device accepts, rather than the full set of values the capability can hold. See
     // `ValueCard.setValues`; the condition and trigger below keep the read's domain.
     args: [value.deviceValues ? deviceArg(value) : valueArg(value, value.setValues ?? value.values)],
+    ...(value.filter ? { $filter: value.filter } : {}),
   };
 }
 
@@ -348,6 +351,7 @@ function conditionsForTile(tile: Tile): ConditionCard[] {
             }),
           }),
       args: [value.deviceValues ? deviceArg(value) : valueArg(value, value.values)],
+      ...(value.filter ? { $filter: value.filter } : {}),
     }));
   // And the questions that have no capability behind them at all — see `CLIENT_CONDITIONS`.
   const fromClient: ConditionCard[] = clientConditionsFor(tile).map((condition) => ({
@@ -376,6 +380,7 @@ function valueTriggersForTile(tile: Tile): TriggerCard[] {
       title: fill('valueTrigger', value.title),
       titleFormatted: fill('valueTriggerFormatted', value.title, { value: `[[${VALUE_ARG}]]` }),
       args: [value.deviceValues ? deviceArg(value) : valueArg(value, value.values)],
+      ...(value.filter ? { $filter: value.filter } : {}),
     }))
     .sort((a, b) => a.id.localeCompare(b.id));
 }
