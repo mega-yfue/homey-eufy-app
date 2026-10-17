@@ -102,6 +102,16 @@ const QUICK_RESPONSE_CACHE_MS = 60_000;
  */
 const SCENE_QUERY_WAIT_MS = 3_000;
 
+/**
+ * The device-store key holding the last scene list the robot reported.
+ *
+ * A robot publishes DP 180 at boot and when a scene changes, and the SDK holds it in memory only, so
+ * after an app restart a robot that stayed powered has reported nothing to read until a scene changes.
+ * The remembered list is what it last said; a scene deleted while the app was down is refused by the
+ * robot when started, and replaced in the list the next time the robot reports.
+ */
+const SCENES_STORE = 'scenes';
+
 /** How often the held scene list is re-read while a scene-list query is outstanding. */
 const SCENE_QUERY_POLL_MS = 250;
 
@@ -806,13 +816,40 @@ export class EufyDeviceBase extends Homey.Device {
    *
    * Per DEVICE, unlike the light-effect catalog: a robot reports its own scenes with its own ids, so the
    * list is read off this device rather than off the account. `scenes()` decodes the last scene report the
-   * SDK already holds; when it holds none, the robot is asked for its list ({@link askForScenes}). Which
-   * scenes are worth offering and what to call them is `lib/scenes.ts`.
+   * SDK already holds; when it holds none, the robot is asked for its list ({@link askForScenes}), and
+   * when that brings nothing either, the last list it reported is answered from the device store
+   * ({@link SCENES_STORE}). Which scenes are worth offering and what to call them is `lib/scenes.ts`.
    */
   async sceneChoices(query: string): Promise<SceneChoice[]> {
     const held = this.readBound('vacuum_clean', 'scenes') as readonly VacuumScene[] | undefined;
     const scenes = held?.length ? held : await this.askForScenes();
-    return sceneChoices(scenes, query);
+    if (scenes?.length) {
+      this.rememberScenes(scenes);
+      return sceneChoices(scenes, query);
+    }
+    const remembered = this.getStoreValue(SCENES_STORE) as readonly VacuumScene[] | undefined;
+    if (!this.scenesMissingLogged) {
+      this.scenesMissingLogged = true;
+      this.log(
+        `[scenes] no scene list reported since the app started (model ${this.dev?.model ?? 'unknown'}); ` +
+          (remembered?.length ? `offering the ${remembered.length} last reported` : 'none remembered either'),
+      );
+    }
+    return sceneChoices(remembered, query);
+  }
+
+  /** Whether the missing scene list has been logged in this process — once, as the widget polls. */
+  private scenesMissingLogged = false;
+
+  /** The scene list last written to the store, as JSON, so an unchanged list is not written again. */
+  private rememberedScenesJson?: string;
+
+  /** Keep the robot's reported scene list in the device store, writing only when it changed. */
+  private rememberScenes(scenes: readonly VacuumScene[]): void {
+    const json = JSON.stringify(scenes);
+    if (json === (this.rememberedScenesJson ??= JSON.stringify(this.getStoreValue(SCENES_STORE) ?? null))) return;
+    this.rememberedScenesJson = json;
+    void this.setStoreValue(SCENES_STORE, JSON.parse(json)).catch((err: unknown) => this.log('could not remember the scene list', err));
   }
 
   private sceneQueryInFlight?: Promise<readonly VacuumScene[] | undefined>;
