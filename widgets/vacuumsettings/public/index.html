@@ -66,15 +66,14 @@
   .seg button[aria-pressed='true'] { background: var(--accent); color: #fff; }
   .seg button.busy { animation: blink 1s ease-in-out infinite; }
   @keyframes blink { 50% { opacity: .5; } }
-  .row.toggle { flex-direction: row; align-items: center; justify-content: space-between; gap: 10px; }
-  .toggle .label { font-size: 14px; font-weight: 600; color: inherit; }
-  .switch { position: relative; width: 46px; height: 28px; border-radius: 14px; background: var(--surface-hover); flex: none; padding: 0; }
-  .switch::after {
-    content: ''; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%;
-    background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .3); transition: transform .2s;
+  .start {
+    display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 48px;
+    border-radius: var(--radius); background: var(--accent); color: #fff; font-size: 14px; font-weight: 700;
   }
-  .switch[aria-checked='true'] { background: var(--accent); }
-  .switch[aria-checked='true']::after { transform: translateX(18px); }
+  .start .ico { font-size: 16px; }
+  .start.running { background: color-mix(in srgb, var(--accent) 22%, transparent); color: var(--accent); }
+  .start.running:hover:not(:disabled) { background: color-mix(in srgb, var(--accent) 32%, transparent); }
+  .start.busy { animation: blink 1s ease-in-out infinite; }
   .empty { font-size: 13px; color: var(--muted); }
   .dev-ico {
     display: block; width: 1.25em; height: 1.25em; flex: none; background-color: currentColor;
@@ -92,12 +91,15 @@
     </div>
   </div>
   <div class="rows" id="rows"></div>
+  <button type="button" class="start" id="start" hidden></button>
   <div class="note" id="note"></div>
 </div>
 
 <script type="text/javascript">
   // Glyphs from bootstrap-icons (MIT), the set lib/capability-icon.ts vendors from.
   var ICONS = {
+    'stop': '<path d="M5 3.5h6A1.5 1.5 0 0 1 12.5 5v6a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 11V5A1.5 1.5 0 0 1 5 3.5"/>',
+    'play': '<path d="m11.596 8.697-6.363 3.692c-.54.313-1.233-.066-1.233-.697V4.308c0-.63.692-1.01 1.233-.696l6.363 3.692a.802.802 0 0 1 0 1.393"/>',
     'robot': '<path d="M6 12.5a.5.5 0 0 1 .5-.5h3a.5.5 0 0 1 0 1h-3a.5.5 0 0 1-.5-.5M3 8.062C3 6.76 4.235 5.765 5.53 5.886a26.6 26.6 0 0 0 4.94 0C11.765 5.765 13 6.76 13 8.062v1.157a.93.93 0 0 1-.765.935c-.845.147-2.34.346-4.235.346s-3.39-.2-4.235-.346A.93.93 0 0 1 3 9.219zm4.542-.827a.25.25 0 0 0-.217.068l-.92.9a25 25 0 0 1-1.871-.183.25.25 0 0 0-.068.495c.55.076 1.232.149 2.02.193a.25.25 0 0 0 .189-.071l.754-.736.847 1.71a.25.25 0 0 0 .404.062l.932-.97a25 25 0 0 0 1.922-.188.25.25 0 0 0-.068-.495c-.538.074-1.207.145-1.98.189a.25.25 0 0 0-.166.076l-.754.785-.842-1.7a.25.25 0 0 0-.182-.135"/><path d="M8.5 1.866a1 1 0 1 0-1 0V3h-2A4.5 4.5 0 0 0 1 7.5V8a1 1 0 0 0-1 1v2a1 1 0 0 0 1 1v1a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-1a1 1 0 0 0 1-1V9a1 1 0 0 0-1-1v-.5A4.5 4.5 0 0 0 10.5 3h-2zM14 7.5V13a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V7.5A3.5 3.5 0 0 1 5.5 4h5A3.5 3.5 0 0 1 14 7.5"/>',
     'offline': '<path d="M10.706 3.294A12.6 12.6 0 0 0 8 3C5.259 3 2.723 3.882.663 5.379a.485.485 0 0 0-.048.736.52.52 0 0 0 .668.05A11.45 11.45 0 0 1 8 4q.946 0 1.852.148zM8 6c-1.905 0-3.68.56-5.166 1.526a.48.48 0 0 0-.063.745.525.525 0 0 0 .652.065 8.45 8.45 0 0 1 3.51-1.27zm2.596 1.404.785-.785q.947.362 1.785.907a.482.482 0 0 1 .063.745.525.525 0 0 1-.652.065 8.5 8.5 0 0 0-1.98-.932zM8 10l.933-.933a6.5 6.5 0 0 1 2.013.637c.285.145.326.524.1.75l-.015.015a.53.53 0 0 1-.611.09A5.5 5.5 0 0 0 8 10m4.905-4.905.747-.747q.886.451 1.685 1.03a.485.485 0 0 1 .047.737.52.52 0 0 1-.668.05 11.5 11.5 0 0 0-1.811-1.07M9.02 11.78c.238.14.236.464.04.66l-.707.706a.5.5 0 0 1-.707 0l-.707-.707c-.195-.195-.197-.518.04-.66A2 2 0 0 1 8 11.5c.374 0 .723.102 1.021.28zm4.355-9.905a.53.53 0 0 1 .75.75l-10.75 10.75a.53.53 0 0 1-.75-.75z"/>'
   };
@@ -149,6 +151,8 @@
     var status = document.getElementById('status');
     var note = document.getElementById('note');
     var fit = fitter(Homey, document.getElementById('wrap'));
+    var start = document.getElementById('start');
+    var startShown = settings.start === true;
     var built = '';
     var busy = null;
     var online = true;
@@ -186,33 +190,20 @@
       list.forEach(function (setting) {
         var row = document.createElement('div');
         row.dataset.id = setting.id;
-        if (setting.kind === 'boolean') {
-          row.className = 'row toggle';
-          row.innerHTML = '<span class="label"></span><button type="button" class="switch" role="switch"></button>';
-          row.firstChild.textContent = setting.title;
-          var sw = row.lastChild;
-          sw.setAttribute('aria-label', setting.title);
-          sw.addEventListener('click', function () {
-            var on = sw.getAttribute('aria-checked') !== 'true';
-            sw.setAttribute('aria-checked', String(on));
-            send(setting, on, sw);
+        row.className = 'row';
+        row.innerHTML = '<span class="label"></span><div class="seg"></div>';
+        row.firstChild.textContent = setting.title;
+        setting.options.forEach(function (option) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.dataset.value = option.id;
+          b.textContent = option.title;
+          b.addEventListener('click', function () {
+            [].forEach.call(b.parentNode.children, function (o) { o.setAttribute('aria-pressed', String(o === b)); });
+            send(setting, option.id, b);
           });
-        } else {
-          row.className = 'row';
-          row.innerHTML = '<span class="label"></span><div class="seg"></div>';
-          row.firstChild.textContent = setting.title;
-          setting.options.forEach(function (option) {
-            var b = document.createElement('button');
-            b.type = 'button';
-            b.dataset.value = option.id;
-            b.textContent = option.title;
-            b.addEventListener('click', function () {
-              [].forEach.call(b.parentNode.children, function (o) { o.setAttribute('aria-pressed', String(o === b)); });
-              send(setting, option.id, b);
-            });
-            row.lastChild.appendChild(b);
-          });
-        }
+          row.lastChild.appendChild(b);
+        });
         rows.appendChild(row);
       });
     }
@@ -230,7 +221,7 @@
       }
       online = state.online;
       document.getElementById('name').textContent = state.name || '';
-      status.textContent = online ? 'Cleaning settings' : 'Offline';
+      status.textContent = !online ? 'Offline' : state.start && state.start.cleaning ? 'Cleaning' : 'Cleaning settings';
       badge.className = 'badge ' + (online ? 'tone-accent' : '');
       badge.innerHTML = online ? deviceIcon(state.icon, icon(ICONS.robot)) : icon(ICONS.offline);
       build(state.settings || []);
@@ -238,19 +229,46 @@
         var row = rows.querySelector('[data-id="' + setting.id + '"]');
         if (!row || busy === setting.id) return;
         var enabled = online && setting.writable && !busy;
-        if (setting.kind === 'boolean') {
-          var sw = row.querySelector('.switch');
-          sw.setAttribute('aria-checked', String(setting.value === true));
-          sw.disabled = !enabled;
-        } else {
-          [].forEach.call(row.querySelectorAll('button'), function (b) {
-            b.setAttribute('aria-pressed', String(b.dataset.value === setting.value));
-            b.disabled = !enabled;
-          });
-        }
+        [].forEach.call(row.querySelectorAll('button'), function (b) {
+          b.setAttribute('aria-pressed', String(b.dataset.value === setting.value));
+          b.disabled = !enabled;
+        });
       });
+      paintStart(state.start);
       fit();
     }
+
+    /** Whether the robot was cleaning at the last answer: the button stops it then, and starts it otherwise. */
+    var cleaning = false;
+
+    /** The start/stop button: shown when the widget's settings ask for it, a stop button while the robot cleans. */
+    function paintStart(run) {
+      start.hidden = !startShown || !run;
+      if (start.hidden || busy === 'start') return;
+      cleaning = run.cleaning;
+      start.className = 'start' + (cleaning ? ' running' : '');
+      start.innerHTML = cleaning
+        ? icon(ICONS.stop) + '<span>Stop cleaning</span>'
+        : icon(ICONS.play) + '<span>Start cleaning</span>';
+      start.disabled = !online || !run.available;
+    }
+
+    start.addEventListener('click', function () {
+      note.textContent = '';
+      busy = 'start';
+      start.disabled = true;
+      start.classList.add('busy');
+      Homey.haptics && Homey.haptics('selection');
+      Homey.api('POST', cleaning ? '/stop' : '/start', { sn: sn })
+        // The robot reports its new state a few seconds after it has the command.
+        .then(function () { setTimeout(refresh, 4000); })
+        .catch(function (err) { note.textContent = errorText(err); })
+        .then(function () {
+          busy = null;
+          start.classList.remove('busy');
+          return refresh();
+        });
+    });
 
     function refresh() {
       return Homey.api('GET', '/?sn=' + encodeURIComponent(sn))

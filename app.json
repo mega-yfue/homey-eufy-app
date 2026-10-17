@@ -31487,6 +31487,25 @@
             "ru": "Робот-пылесос",
             "ko": "로봇청소기"
           }
+        },
+        {
+          "id": "start",
+          "type": "checkbox",
+          "value": false,
+          "title": {
+            "en": "Show a start/stop button",
+            "nl": "Toon een start/stop-knop",
+            "de": "Start/Stopp-Knopf anzeigen",
+            "fr": "Afficher un bouton marche/arrêt",
+            "da": "Vis en start/stop-knap",
+            "es": "Mostrar un botón de inicio/parada",
+            "it": "Mostra un pulsante avvio/arresto",
+            "no": "Vis en start/stopp-knapp",
+            "sv": "Visa en start/stopp-knapp",
+            "pl": "Pokaż przycisk start/stop",
+            "ru": "Показывать кнопку запуска/остановки",
+            "ko": "시작/정지 버튼 표시"
+          }
         }
       ],
       "api": {
@@ -31501,6 +31520,14 @@
         "getIcon": {
           "method": "GET",
           "path": "/icon"
+        },
+        "startCleaning": {
+          "method": "POST",
+          "path": "/start"
+        },
+        "stopCleaning": {
+          "method": "POST",
+          "path": "/stop"
         }
       },
       "id": "vacuumsettings"

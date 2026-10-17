@@ -71,7 +71,7 @@ function robot(homey: Handler['homey'], sn: string | undefined): Robot | undefin
  * decides whether a capability listener was registered, so what the widget greys out is exactly what
  * a press could not have reached. Both answers travel to the page, which says which it is.
  */
-function blocked(device: Robot): Blocked | null {
+export function blocked(device: Robot): Blocked | null {
   if (!device.hasCapability?.(STATE)) return 'no-state';
   // The DEVICE decides this, not the widget. Asking its bindings directly is what made a robot whose
   // tile works report itself uncontrollable here: bindings are rebuilt on every reconcile and a thin
