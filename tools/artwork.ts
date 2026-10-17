@@ -108,6 +108,16 @@ export const DEVICE_PHOTOS: Readonly<Record<string, DevicePhoto>> = {
 };
 
 /**
+ * The model code a render is named for — `security-T8161.webp` answers `T8161`.
+ *
+ * The file name is `<line>-<model>.<ext>`, as the gallery publishes it, so the code is what sits
+ * between the line prefix and the extension.
+ */
+export function photoModel(photo: DevicePhoto): string {
+  return photo.file.replace(/^[a-z]+-/, '').replace(/\.[a-z]+$/, '').toUpperCase();
+}
+
+/**
  * How much of the square a product fills, leaving the rest as margin — per output size.
  *
  * Two numbers rather than one, because the two sizes are drawn differently and only one of them is

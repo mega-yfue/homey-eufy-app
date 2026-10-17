@@ -11,6 +11,10 @@
  *
  * Each `models/` directory is rebuilt rather than added to, so a drawing that stops reaching a tile
  * stops shipping in it.
+ *
+ * A driver's own `icon.svg` is the drawing of the model its photograph shows ({@link DEVICE_PHOTOS}),
+ * so the tile's icon and its image are the same product. A driver whose model has no drawing keeps
+ * the hand-drawn glyph it ships, and this leaves that file alone.
  */
 
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync } from 'node:fs';
@@ -18,6 +22,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { MODELS_DIR, modelIconTiles } from '../lib/model-icon.js';
 import { TILES } from '../lib/routing.js';
+import { DEVICE_PHOTOS, photoModel } from './artwork.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SOURCE = join(ROOT, 'assets', 'icons');
@@ -33,6 +38,13 @@ for (const file of readdirSync(SOURCE)) {
 const outOf = (tile: string) => join(ROOT, 'drivers', tile, 'assets', MODELS_DIR);
 const total = [...wanted.values()].reduce((n, files) => n + files.size, 0);
 
+/** Driver `icon.svg` → the drawing of the model in that driver's photograph, where one exists. */
+const driverIcons = new Map<string, string>();
+for (const [driver, photo] of Object.entries(DEVICE_PHOTOS)) {
+  const from = join(SOURCE, `${photoModel(photo)}.svg`);
+  if (existsSync(from)) driverIcons.set(join(ROOT, 'drivers', driver, 'assets', 'icon.svg'), from);
+}
+
 if (check) {
   const problems: string[] = [];
   for (const [tile, files] of wanted) {
@@ -45,12 +57,15 @@ if (check) {
       else if (!readFileSync(to).equals(readFileSync(from))) problems.push(`changed: ${tile}/${file}`);
     }
   }
+  for (const [to, from] of driverIcons) {
+    if (!existsSync(to) || !readFileSync(to).equals(readFileSync(from))) problems.push(`changed: ${to.slice(ROOT.length + 1)}`);
+  }
   if (problems.length) {
     console.error('Driver model icons are out of date. Run `npm run gen:model-icons`.\n');
     for (const p of problems) console.error(`  ${p}`);
     process.exit(1);
   }
-  console.log(`driver model icons up to date (${total} across ${TILES.length} drivers)`);
+  console.log(`driver model icons up to date (${total} across ${TILES.length} drivers, ${driverIcons.size} driver icons)`);
   process.exit(0);
 }
 
@@ -61,5 +76,6 @@ for (const [tile, files] of wanted) {
   mkdirSync(out, { recursive: true });
   for (const [file, from] of files) copyFileSync(from, join(out, file));
 }
+for (const [to, from] of driverIcons) copyFileSync(from, to);
 
-console.log(`copied ${total} model icons across ${TILES.length} drivers`);
+console.log(`copied ${total} model icons across ${TILES.length} drivers and ${driverIcons.size} driver icons`);
