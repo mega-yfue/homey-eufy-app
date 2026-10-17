@@ -5518,7 +5518,7 @@
           {
             "type": "device",
             "name": "device",
-            "filter": "driver_id=station"
+            "filter": "driver_id=station&capabilities=eufy_arming_armingmode"
           },
           {
             "name": "value",
@@ -14673,7 +14673,7 @@
           {
             "type": "device",
             "name": "device",
-            "filter": "driver_id=station"
+            "filter": "driver_id=station&capabilities=eufy_arming_armingmode"
           },
           {
             "name": "value",
@@ -24449,7 +24449,7 @@
           {
             "type": "device",
             "name": "device",
-            "filter": "driver_id=station"
+            "filter": "driver_id=station&capabilities=eufy_arming_armingmode"
           },
           {
             "name": "value",
