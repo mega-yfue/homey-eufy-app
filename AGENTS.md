@@ -17,7 +17,8 @@ Setup and the dev workflow are in the [README](./README.md). The design record i
   `this.homey.app` is `unknown` to those types; go through the typed `eufyApp` getter on the bases.
 - **Node.js 24** (see `.nvmrc` — the sibling SDK requires ≥ 24.5 to build).
 - Runtime deps: **`@mega-yfue/eufy-sdk`** (a `file:../eufy-sdk` sibling checkout until it is on npm),
-  and nothing else. The snapshot decoder is an `ffmpeg` binary fetched at runtime, not a package.
+  and **`werift`**, the pure-TypeScript WebRTC peer behind Homey Cloud's live video
+  (`lib/webrtc-video.ts`), imported lazily on the first offer. Nothing else. The snapshot decoder is an `ffmpeg` binary fetched at runtime, not a package.
   `.npmrc`'s `install-links=true` is **load-bearing** —
   see the README — and the copy it makes is a snapshot: after changing the SDK, run
   **`npm run sync:sdk`** or the app keeps running the old build.

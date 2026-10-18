@@ -10,13 +10,11 @@
  * on this Homey". {@link isVideoUnsupported} reads that refusal, which is what lets the media stack
  * discover the answer once instead of stack-tracing it per camera.
  *
- * What genuinely differs is REACHABILITY, and it rules out both live paths on Homey Cloud. eufy's own
- * RTSP server is on the local network, and Cloud runs the app in Athom's datacenter with no route to
- * the customer's LAN. The relay through this app needs a P2P session to the station, and that does
- * not connect from the datacenter either (every station timed out on the first Cloud runs; the SDK
- * has no PPCS relay to fall back on). The relay's `127.0.0.1` URL is not the obstacle: Homey's WebRTC
- * proxy fetches it, not the viewer. So a Cloud install has no live video. That is the one media
- * difference this module answers.
+ * What genuinely differs is REACHABILITY. eufy's own RTSP server is on the local network, and Homey
+ * Cloud runs the app in Athom's datacenter with no route to the customer's LAN, so a Cloud camera's
+ * live video is WebRTC answered by this app instead (`lib/webrtc-video.ts`). Its frames still come
+ * from a P2P session to the station, which did not connect from the datacenter on the first Cloud
+ * runs. That is the one media difference this module answers.
  *
  * **That LAN constraint is on the Homey-to-station leg only.** A Homey Pro runs go2rtc, which relays a
  * registered stream out to a viewer who is not on the home network — so a Pro install is not

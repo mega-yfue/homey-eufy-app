@@ -92,16 +92,19 @@ media path this app has still needs something Cloud does not have:
 | | Needs | On Homey Cloud |
 | --- | --- | --- |
 | Live video over RTSP | a LAN route to the station | no — the app runs in Athom's datacenter |
-| Live video over the loopback relay | a P2P session to the station | no — measured, every station's session times out from the datacenter |
+| Live video over the loopback relay | a P2P session to the station | not used — Cloud takes WebRTC instead |
+| Live video over WebRTC (`lib/webrtc-video.ts`) | a P2P session to the station, and ICE to the viewer | **registered, unproven** — see below |
 | Snapshot image | a child `ffmpeg` | no — Cloud spawns nothing, ever |
 | Event image | nothing but a pushed thumbnail | **yes** |
 
-So a **Cloud install has the Event image and nothing else**, and that is stated to the user in the
-camera's Live video status rather than worked around. The relay was tried there: its P2P session did
-not connect (`P2P connect timeout` for every station), so no frame was ever produced. Its loopback URL
-(`http://127.0.0.1:<port>/<id>`) is not known to be a problem — Homey's WebRTC proxy fetches a
-`createVideoOther` URL, not the viewer — but that is untested on Cloud until a session connects,
-which needs the PPCS relay the SDK does not implement. `lib/platform.ts` isolates the difference; nothing else is gated by platform.
+So a Cloud camera registers **WebRTC**: the viewer's app sends an offer, this app answers it with a
+werift peer and sends the camera's H.264 as RTP — the path built and removed on the Homey Pro in
+September 2026 (it streamed there; it went for memory), brought back for Cloud alone. Two things are
+unproven on Cloud and the log answers each. Frames: the relay's P2P session did not connect from the
+datacenter on the first Cloud runs (`P2P connect timeout` for every station), which needs the PPCS
+relay the SDK does not implement. ICE: the peer gathers a server-reflexive candidate from a public STUN
+server; whether the viewer can reach it depends on the datacenter's NAT, and there is no TURN.
+Snapshots stay unavailable on Cloud — the decode needs `ffmpeg`. `lib/platform.ts` isolates the difference; nothing else is gated by platform.
 
 A HomeBase 3 does not serve RTSP either, on current firmware — a device limitation, not a platform one
 (`docs/investigations/nas-test-stream.md`), and the reason the loopback relay exists at all.
