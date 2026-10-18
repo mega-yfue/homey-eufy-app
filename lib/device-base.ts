@@ -112,6 +112,12 @@ const SCENE_QUERY_WAIT_MS = 3_000;
  */
 const SCENES_STORE = 'scenes';
 
+/**
+ * How long a received scene report is answered without asking the robot again. The Flow autocomplete
+ * calls in on every keystroke, and one answer covers a picker being typed into.
+ */
+const SCENE_REPORT_FRESH_MS = 10_000;
+
 /** How often the held scene list is re-read while a scene-list query is outstanding. */
 const SCENE_QUERY_POLL_MS = 250;
 
@@ -821,14 +827,14 @@ export class EufyDeviceBase extends Homey.Device {
    * The cleaning-scene rows this robot's Flow card offers, filtered by what the user has typed.
    *
    * Per DEVICE, unlike the light-effect catalog: a robot reports its own scenes with its own ids, so the
-   * list is read off this device rather than off the account. `scenes()` decodes the last scene report the
-   * SDK already holds; when it holds none, the robot is asked for its list ({@link askForScenes}), and
-   * when that brings nothing either, the last list it reported is answered from the device store
-   * ({@link SCENES_STORE}). Which scenes are worth offering and what to call them is `lib/scenes.ts`.
+   * list is read off this device rather than off the account. Every call asks the robot for its current
+   * list ({@link askForScenes}) and answers that; when the robot does not answer, the last report the SDK
+   * holds is used, and when it holds none, the last list the robot reported is answered from the device
+   * store ({@link SCENES_STORE}). Which scenes are worth offering and what to call them is `lib/scenes.ts`.
    */
   async sceneChoices(query: string): Promise<SceneChoice[]> {
-    const held = this.readBound('vacuum_clean', 'scenes') as readonly VacuumScene[] | undefined;
-    const scenes = held?.length ? held : await this.askForScenes();
+    const fresh = await this.askForScenes();
+    const scenes = fresh?.length ? fresh : (this.readBound('vacuum_clean', 'scenes') as readonly VacuumScene[] | undefined);
     if (scenes?.length) {
       this.rememberScenes(scenes);
       return sceneChoices(scenes, query);
@@ -874,12 +880,13 @@ export class EufyDeviceBase extends Homey.Device {
   private sceneQueryInFlight?: Promise<readonly VacuumScene[] | undefined>;
 
   /**
-   * Ask the robot for its scene list and answer what it reports, or `undefined` when no list arrives
+   * Ask the robot for its scene list and answer what it reports, or `undefined` when no report arrives
    * within {@link SCENE_QUERY_WAIT_MS}.
    *
-   * A robot publishes DP 180 at boot and when a scene changes, so a robot that stayed powered while
-   * this app started has reported nothing to read. A `SceneRequest` with method `DEFAULT` makes it
-   * publish the list; the answer lands in the SDK's held state like any other report.
+   * A robot publishes DP 180 at boot and when a scene changes, and a later report replaces the list the
+   * SDK holds, so the held list says only what the robot said last. A `SceneRequest` with method
+   * `DEFAULT` makes it publish its current list; the answer lands in the SDK's held state like any other
+   * report. A report received within {@link SCENE_REPORT_FRESH_MS} is answered without asking again.
    *
    * The SDK publishes no verb for this, so the query goes through the client's command sink with a
    * plain `aiot-dp` write. Sent to any robot whose `scenes` member is installed — the SDK installs it
@@ -889,17 +896,31 @@ export class EufyDeviceBase extends Homey.Device {
    */
   private askForScenes(): Promise<readonly VacuumScene[] | undefined> {
     if (!this.boundMember('vacuum_clean', 'scenes').fn) return Promise.resolve(undefined);
+    if (Date.now() - (this.sceneReportAt() ?? 0) < SCENE_REPORT_FRESH_MS) {
+      return Promise.resolve(this.readBound('vacuum_clean', 'scenes') as readonly VacuumScene[] | undefined);
+    }
     this.sceneQueryInFlight ??= this.querySceneList().finally(() => {
       this.sceneQueryInFlight = undefined;
     });
     return this.sceneQueryInFlight;
   }
 
+  /** When the SDK last received this robot's DP 180 report, whether or not its value changed. */
+  private sceneReportAt(): number | undefined {
+    if (!this.dev) return undefined;
+    return Object.values(this.dev.getProperties()).find((p) => p.paramType === SCENE_DP)?.ts;
+  }
+
+  /**
+   * Send one `SceneRequest` and wait for a DP 180 report received after it was sent. The robot's answer
+   * echoes the request's fresh `seq`, so it is a new report even when the list itself is unchanged.
+   */
   private async querySceneList(): Promise<readonly VacuumScene[] | undefined> {
     const client = this.eufyApp.client as unknown as {
       commandSinkFor?: (sn: string) => { dispatch(cmd: { kind: 'aiot-dp'; dp: number; value: string }): Promise<void> };
     };
     if (typeof client.commandSinkFor !== 'function') return undefined;
+    const sentAt = Date.now();
     try {
       const sink = client.commandSinkFor.call(client, this.sn);
       await this.bounded(sink.dispatch({ kind: 'aiot-dp', dp: SCENE_DP, value: sceneQuery(++sceneQuerySeq) }), 'scene query');
@@ -910,8 +931,7 @@ export class EufyDeviceBase extends Homey.Device {
     const deadline = Date.now() + SCENE_QUERY_WAIT_MS;
     while (Date.now() < deadline) {
       await new Promise((resolve) => this.homey.setTimeout(resolve, SCENE_QUERY_POLL_MS));
-      const scenes = this.readBound('vacuum_clean', 'scenes') as readonly VacuumScene[] | undefined;
-      if (scenes?.length) return scenes;
+      if ((this.sceneReportAt() ?? 0) >= sentAt) return this.readBound('vacuum_clean', 'scenes') as readonly VacuumScene[] | undefined;
     }
     return undefined;
   }
