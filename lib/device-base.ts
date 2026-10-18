@@ -67,7 +67,7 @@ import { lockedFromEvent } from './lock.js';
 import { writeUnprefixed, type Logger } from './log.js';
 import { runGuarded } from './op-guard.js';
 import { quickResponseChoices, type QuickResponseChoice } from './quick-responses.js';
-import { SCENE_DP, SCENE_QUERY_MODELS, sceneChoices, sceneQuery, type SceneChoice } from './scenes.js';
+import { SCENE_DP, sceneChoices, sceneQuery, type SceneChoice } from './scenes.js';
 import { SingleFlight } from './single-flight.js';
 import { accepts, chosenValue, valueChoices, type ValueChoice } from './value-domain.js';
 import { withTimeout, type TimeoutClock } from './with-timeout.js';
@@ -98,7 +98,7 @@ const QUICK_RESPONSE_CACHE_MS = 60_000;
 
 /**
  * How long a scene autocomplete waits for a robot to answer a scene-list query. A T2351 answers within
- * about two seconds.
+ * about two seconds; a robot that does not answer at all leaves the picker empty after this wait.
  */
 const SCENE_QUERY_WAIT_MS = 3_000;
 
@@ -798,17 +798,23 @@ export class EufyDeviceBase extends Homey.Device {
    * which is the same "nothing to offer" as a robot with no scenes.
    */
   private readBound(capability: string, member: string): unknown {
-    if (!this.dev) return undefined;
-    const detail = this.dev.describe().details.find((d) => d.capability === capability);
-    const bound = detail?.accessor ? this.boundCapability(detail.accessor) : undefined;
-    const fn = bound?.[member];
-    if (typeof fn !== 'function') return undefined;
+    const { bound, fn } = this.boundMember(capability, member);
+    if (!fn) return undefined;
     try {
-      return (fn as () => unknown).call(bound);
+      return fn.call(bound);
     } catch (err) {
       this.log(`read ${capability}.${member} failed`, err);
       return undefined;
     }
+  }
+
+  /** A member of a bound capability and the object it is called on, or no `fn` when it is not installed. */
+  private boundMember(capability: string, member: string): { bound?: Record<string, unknown>; fn?: () => unknown } {
+    if (!this.dev) return {};
+    const detail = this.dev.describe().details.find((d) => d.capability === capability);
+    const bound = detail?.accessor ? this.boundCapability(detail.accessor) : undefined;
+    const fn = bound?.[member];
+    return typeof fn === 'function' ? { bound, fn: fn as () => unknown } : { bound };
   }
 
   /**
@@ -863,11 +869,13 @@ export class EufyDeviceBase extends Homey.Device {
    * publish the list; the answer lands in the SDK's held state like any other report.
    *
    * The SDK publishes no verb for this, so the query goes through the client's command sink with a
-   * plain `aiot-dp` write. Sent only to the models in {@link SCENE_QUERY_MODELS}. Concurrent asks
-   * share one query, because the autocomplete calls in on every keystroke.
+   * plain `aiot-dp` write. Sent to any robot whose `scenes` member is installed — the SDK installs it
+   * only when the device record carries DP 180 — and to no other device. The request reads and changes
+   * nothing, so a robot that does not answer it costs one {@link SCENE_QUERY_WAIT_MS} wait. Concurrent
+   * asks share one query, because the autocomplete calls in on every keystroke.
    */
   private askForScenes(): Promise<readonly VacuumScene[] | undefined> {
-    if (!this.dev?.model || !SCENE_QUERY_MODELS.has(this.dev.model)) return Promise.resolve(undefined);
+    if (!this.boundMember('vacuum_clean', 'scenes').fn) return Promise.resolve(undefined);
     this.sceneQueryInFlight ??= this.querySceneList().finally(() => {
       this.sceneQueryInFlight = undefined;
     });

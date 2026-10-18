@@ -64,9 +64,6 @@ export function sceneChoices(scenes: readonly VacuumScene[] | undefined, query: 
 /** The robot data point that carries the scene list: `SceneRequest` out, `SceneResponse` back. */
 export const SCENE_DP = 180;
 
-/** The robot models a scene-list query has been checked on. */
-export const SCENE_QUERY_MODELS: ReadonlySet<string> = new Set(['T2351']);
-
 /** Protobuf varint bytes of a non-negative integer. */
 function varint(n: number): number[] {
   const out: number[] = [];
