@@ -92,15 +92,16 @@ media path this app has still needs something Cloud does not have:
 | | Needs | On Homey Cloud |
 | --- | --- | --- |
 | Live video over RTSP | a LAN route to the station | no — the app runs in Athom's datacenter |
-| Live video over the loopback relay | a viewer that can open `127.0.0.1` on the app's host | no — measured, the URL is the datacenter's loopback |
+| Live video over the loopback relay | a P2P session to the station | no — measured, every station's session times out from the datacenter |
 | Snapshot image | a child `ffmpeg` | no — Cloud spawns nothing, ever |
 | Event image | nothing but a pushed thumbnail | **yes** |
 
 So a **Cloud install has the Event image and nothing else**, and that is stated to the user in the
-camera's Live video status rather than worked around. The relay was tried there: the registered URL
-came back as `http://127.0.0.1:<port>/<id>`, an address only the datacenter host can open, and no
-picture reached the viewer. Its P2P session did not connect either (`P2P connect timeout` for every
-station), which would need the PPCS relay the SDK does not implement. `lib/platform.ts` isolates the difference; nothing else is gated by platform.
+camera's Live video status rather than worked around. The relay was tried there: its P2P session did
+not connect (`P2P connect timeout` for every station), so no frame was ever produced. Its loopback URL
+(`http://127.0.0.1:<port>/<id>`) is not known to be a problem — Homey's WebRTC proxy fetches a
+`createVideoOther` URL, not the viewer — but that is untested on Cloud until a session connects,
+which needs the PPCS relay the SDK does not implement. `lib/platform.ts` isolates the difference; nothing else is gated by platform.
 
 A HomeBase 3 does not serve RTSP either, on current firmware — a device limitation, not a platform one
 (`docs/investigations/nas-test-stream.md`), and the reason the loopback relay exists at all.

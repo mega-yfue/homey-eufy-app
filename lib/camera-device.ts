@@ -576,18 +576,19 @@ export class EufyCameraDevice extends EufyDeviceBase {
    * without this each pass built another video handle and registered another URL listener against the
    * same device — handles nothing ever released, accumulating for as long as the app stayed up.
    *
-   * Nothing on Homey Cloud. Both paths end in an address only the app's own host can open: RTSP names
-   * the station's LAN address, which the datacenter has no route to, and the relay serves on
-   * `127.0.0.1`, which is the datacenter's loopback and not the viewer's — measured, a Cloud camera's
-   * registered URL is `http://127.0.0.1:<port>/<id>`.
+   * Nothing on Homey Cloud. RTSP names the station's LAN address, which Athom's datacenter has no route
+   * to, and the relay needs a P2P session to the station, which does not connect from there: every
+   * station timed out on the first Cloud runs, and the SDK has no PPCS relay to fall back on. The relay's
+   * loopback URL is not itself the obstacle — Homey's WebRTC proxy fetches it, not the viewer — so this
+   * gate goes when a session can connect.
    */
   private async setupVideo(): Promise<void> {
     if (this.videoPath) return;
     if (isCloud(this.homey)) {
-      this.log('Homey Cloud cannot serve live video to a viewer; nothing registered');
+      this.log('Homey Cloud has no route to the station for live video (no LAN, no P2P session); nothing registered');
       await this.recordVideoStatus(
         "Not available on Homey Cloud. The app runs in Athom's datacenter: it cannot reach the station's" +
-          ' RTSP, and a stream it relays is only on a local address there, which no viewer can open.' +
+          ' RTSP, and the P2P connection a relayed stream needs does not connect from there.' +
           ' Snapshots are unavailable too; the Event image still works.',
       );
       return;
