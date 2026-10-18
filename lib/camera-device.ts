@@ -19,7 +19,9 @@
  *
  * Where it will not — a HomeBase 3 refuses TCP 554 outright — the app can relay the P2P stream itself
  * over loopback (lib/live-egress.ts). That is the one path where video passes through this process,
- * and the only one that costs memory this app does not otherwise need, so it is opt-in per camera.
+ * and the only one that costs memory this app does not otherwise need, so it is opt-in per camera —
+ * except behind a HomeBase S1 Pro, which cannot switch RTSP on at all, so the relay is the only live
+ * video its cameras can have.
  *
  * All three answers live in one per-device control, the `eufy_live_video` capability: off, RTSP only
  * (the default), or RTSP with the relay behind it. A capability rather than a driver setting because
@@ -747,12 +749,14 @@ export class EufyCameraDevice extends EufyDeviceBase {
    * both open, and the log answers each.
    */
   private async setupLocalVideo(videos: ManagerVideos): Promise<boolean> {
-    if (this.liveVideo() !== 'local') {
+    const choice = this.liveVideo();
+    if (choice !== 'local' && !(choice === 'rtsp' && this.rtspUnswitchable())) {
       this.log(
         'this camera has no RTSP, and relaying through the app is not enabled for it (its Live video control)',
       );
       return false;
     }
+    if (choice !== 'local') this.log('its station cannot switch RTSP on; relaying through the app instead');
     const camera = this.camera();
     if (!camera?.live) {
       this.log('this camera has no live source; no live video registered');
@@ -1179,6 +1183,19 @@ export class EufyCameraDevice extends EufyDeviceBase {
     const rtsp = (this.dev as (EufyDevice & { rtsp?: () => Partial<RtspCapability> | undefined }) | undefined)?.rtsp?.();
     if (typeof rtsp?.publish !== 'function' || typeof rtsp.withdraw !== 'function') return undefined;
     return rtsp as RtspCapability;
+  }
+
+  /**
+   * Whether this camera reports RTSP but its station cannot switch it on — a camera behind a HomeBase
+   * S1 Pro, where the SDK installs no publish switch.
+   *
+   * "RTSP only" then names a path that cannot exist, so the relay stands in for it rather than the
+   * camera having no live video at all. A camera that never reported RTSP is not this case: it keeps
+   * the relay opt-in, because the relay is the one path that costs this app memory.
+   */
+  private rtspUnswitchable(): boolean {
+    const rtsp = (this.dev as (EufyDevice & { rtsp?: () => Partial<RtspCapability> | undefined }) | undefined)?.rtsp?.();
+    return rtsp !== undefined && this.rtsp() === undefined;
   }
 
   /**
