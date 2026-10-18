@@ -350,10 +350,12 @@ export class EufyCameraDevice extends EufyDeviceBase {
    *
    * Both surfaces land here — the tile's button and the Flow card — so neither can drift from the
    * other. It captures, keeps the still, and tells Homey the image changed so anything showing it
-   * re-reads, which is the only time a camera is opened for a still.
+   * re-reads, which is the only time a camera is opened for a still. On Homey Cloud, which spawns no
+   * decoder, it refuses at once rather than opening a camera for a still that cannot be decoded.
    */
   override async runClientAction(method: 'reboot' | 'snapshot'): Promise<void> {
     if (method !== 'snapshot') return super.runClientAction(method);
+    if (isCloud(this.homey)) throw new Error(this.homey.__('error.action_unavailable'));
     this.lastStill = await this.takeSnapshot();
     this.lastStillAt = Date.now();
     await (this.snapshotImage as { update?: () => Promise<void> } | undefined)?.update?.();
@@ -369,8 +371,11 @@ export class EufyCameraDevice extends EufyDeviceBase {
    * read was a cgroup, on a host whose kill is a userspace watchdog reading `mem.rss` — and on the
    * reference Homey Pro it could read nothing at all, so it refused every camera rather than measuring
    * anything.
+   *
+   * Never on Homey Cloud: the decode is an `ffmpeg` child, and Cloud spawns nothing.
    */
   private canSnapshot(camera: CameraActions): boolean {
+    if (isCloud(this.homey)) return false;
     // Either route will do. A camera with a published RTSP stream can be captured off it without the
     // SDK binding `live` at all, so gating the image on `live` alone would hide a picture this app
     // can produce.
@@ -570,9 +575,23 @@ export class EufyCameraDevice extends EufyDeviceBase {
    * ONCE per device. `connect()` runs again on every re-login and on every `reconnectDevices`, and
    * without this each pass built another video handle and registered another URL listener against the
    * same device — handles nothing ever released, accumulating for as long as the app stayed up.
+   *
+   * Nothing on Homey Cloud. Both paths end in an address only the app's own host can open: RTSP names
+   * the station's LAN address, which the datacenter has no route to, and the relay serves on
+   * `127.0.0.1`, which is the datacenter's loopback and not the viewer's — measured, a Cloud camera's
+   * registered URL is `http://127.0.0.1:<port>/<id>`.
    */
   private async setupVideo(): Promise<void> {
     if (this.videoPath) return;
+    if (isCloud(this.homey)) {
+      this.log('Homey Cloud cannot serve live video to a viewer; nothing registered');
+      await this.recordVideoStatus(
+        "Not available on Homey Cloud. The app runs in Athom's datacenter: it cannot reach the station's" +
+          ' RTSP, and a stream it relays is only on a local address there, which no viewer can open.' +
+          ' Snapshots are unavailable too; the Event image still works.',
+      );
+      return;
+    }
     if (this.liveVideo() === 'off') {
       this.log('live video is off for this camera (its Live video control); nothing registered');
       await this.recordVideoStatus('Off — no live video is registered for this camera.');
@@ -624,8 +643,8 @@ export class EufyCameraDevice extends EufyDeviceBase {
    */
   private unsupportedHostStatus(): string {
     return (
-      'Not available on this Homey. Live video needs a Homey Pro 2023 or newer, a Homey Pro mini, or' +
-      ` Homey Cloud; this one reports ${this.hostDescription()}. Snapshots and detections are unaffected.`
+      'Not available on this Homey. Live video needs a Homey Pro 2023 or newer or a Homey Pro mini;' +
+      ` this one reports ${this.hostDescription()}. Snapshots and detections are unaffected.`
     );
   }
 
@@ -742,11 +761,6 @@ export class EufyCameraDevice extends EufyDeviceBase {
    * Registering costs a loopback socket and nothing else: `publish()` stores the thunk that opens the
    * camera and hands back a URL, and `lib/live-egress.ts` calls it on the first HTTP request, not
    * here.
-   *
-   * On Homey Cloud this is the only live path there is: the P2P session reaches the station through
-   * eufy's cloud lookup rather than the LAN, which RTSP cannot. Unverified there end to end — whether a
-   * session connects from Athom's datacenter and whether Cloud's frontend pulls a loopback URL are
-   * both open, and the log answers each.
    */
   private async setupLocalVideo(videos: ManagerVideos): Promise<boolean> {
     const choice = this.liveVideo();
@@ -809,13 +823,6 @@ export class EufyCameraDevice extends EufyDeviceBase {
     if (!rtsp) return false;
     if (!videos.createVideoRTSP) {
       this.log('this Homey offers no RTSP video registration');
-      return false;
-    }
-    if (isCloud(this.homey)) {
-      // The app runs in Athom's datacenter with no route to the customer's LAN, so a station address
-      // is unreachable by construction — and RTSP is the only live path, so a Cloud camera has no live
-      // video (snapshots, which go through the SDK, still work).
-      this.log('Homey Cloud has no LAN route to the station; no live video');
       return false;
     }
     // No proof, no memory: the accessor IS the device's own evidence (a device advertises the

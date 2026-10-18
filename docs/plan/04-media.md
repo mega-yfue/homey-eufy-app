@@ -86,20 +86,21 @@ path. See `lib/rtsp-video.ts` and `docs/investigations/nas-test-stream.md`.
 
 ## Platforms
 
-Homey's video API is documented on Homey Pro (2023–2026), Homey Pro mini and **Homey Cloud**. Most
-media paths this app has need something Cloud does not have:
+Homey's video API is documented on Homey Pro (2023–2026), Homey Pro mini and **Homey Cloud**. Every
+media path this app has still needs something Cloud does not have:
 
 | | Needs | On Homey Cloud |
 | --- | --- | --- |
 | Live video over RTSP | a LAN route to the station | no — the app runs in Athom's datacenter |
-| Live video over the loopback relay | a P2P session, which the SDK opens through eufy's cloud lookup | **under test** — enabled, unverified (see below) |
+| Live video over the loopback relay | a viewer that can open `127.0.0.1` on the app's host | no — measured, the URL is the datacenter's loopback |
 | Snapshot image | a child `ffmpeg` | no — Cloud spawns nothing, ever |
 | Event image | nothing but a pushed thumbnail | **yes** |
 
-So a Cloud install has the Event image, and the loopback relay when its camera's **Live video** is
-set to relay through the app. Whether that relay works there is open on two counts: a P2P session
-has to connect from Athom's datacenter (the first Cloud run logged `P2P connect timeout` for every
-station), and Cloud's frontend has to pull a loopback URL. The relay's own log lines answer both. `lib/platform.ts` isolates the difference; nothing else is gated by platform.
+So a **Cloud install has the Event image and nothing else**, and that is stated to the user in the
+camera's Live video status rather than worked around. The relay was tried there: the registered URL
+came back as `http://127.0.0.1:<port>/<id>`, an address only the datacenter host can open, and no
+picture reached the viewer. Its P2P session did not connect either (`P2P connect timeout` for every
+station), which would need the PPCS relay the SDK does not implement. `lib/platform.ts` isolates the difference; nothing else is gated by platform.
 
 A HomeBase 3 does not serve RTSP either, on current firmware — a device limitation, not a platform one
 (`docs/investigations/nas-test-stream.md`), and the reason the loopback relay exists at all.

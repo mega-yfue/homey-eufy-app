@@ -7038,7 +7038,10 @@
         "pl": "Otwiera kamerę na chwilę, robi zdjęcie i aktualizuje nim obraz Migawka.",
         "ru": "Ненадолго открывает камеру, делает снимок и обновляет им изображение «Снимок».",
         "ko": "카메라를 잠시 열어 정지 화면을 찍고 스냅샷 이미지를 갱신합니다."
-      }
+      },
+      "platforms": [
+        "local"
+      ]
     },
     {
       "id": "eufy_doorbell_stop",

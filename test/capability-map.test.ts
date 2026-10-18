@@ -1216,6 +1216,12 @@ test('a device that is not a camera or a doorbell never gets the snapshot button
   assert.equal(capabilities.includes(SNAPSHOT_CAPABILITY), false);
 });
 
+test('a host that cannot decode a still offers no snapshot button', () => {
+  // Homey Cloud spawns no `ffmpeg`, so a press there could only time out.
+  const { capabilities } = capabilitiesFor({ details: [cameraDetail(['live'])] }, 'camera', undefined, undefined, false);
+  assert.equal(capabilities.includes(SNAPSHOT_CAPABILITY), false);
+});
+
 // ── the pan-tilt marker ──
 
 /** A ptz detail as `describe()` reports one: the module's verbs, published with no arguments. */

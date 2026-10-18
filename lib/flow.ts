@@ -682,7 +682,11 @@ export interface ClientAction {
    * A narrowing of the card's device argument beyond its tile, as {@link OfferedAction.filter} spells
    * one. Absent offers the card on every device in the tile.
    */
-  filter?: string;
+  filter?: string;  /**
+   * The Homey platforms the card is offered on, written to the card's `platforms`. Absent offers it
+   * wherever the app runs.
+   */
+  platforms?: readonly ('local' | 'cloud')[];
 }
 
 export const CLIENT_ACTIONS: readonly ClientAction[] = [
@@ -697,6 +701,8 @@ export const CLIENT_ACTIONS: readonly ClientAction[] = [
    * The card is not the only surface any more — the tile carries a button (`eufy_snapshot`) that runs
    * this same method. The card stays because a Flow is the other half of "on demand": a doorbell press
    * or a detection asking for a picture is exactly when nobody is standing at the tile.
+   *
+   * Local only: the still is decoded by an `ffmpeg` child, and Homey Cloud spawns nothing.
    */
   ...(['camera', 'doorbell'] as const).map((tile) => ({
     id: actionIdFor(tile, 'snapshot'),
@@ -705,6 +711,7 @@ export const CLIENT_ACTIONS: readonly ClientAction[] = [
     tiles: [tile],
     title: 'Take a snapshot',
     hint: 'Opens the camera briefly, takes a still, and updates its Snapshot image.',
+    platforms: ['local'] as const,
   })),
   {
     id: actionIdFor('station', 'reboot'),

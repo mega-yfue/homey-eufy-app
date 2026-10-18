@@ -107,6 +107,8 @@ interface ActionCard {
    * keep. See `CAPABILITY_CARD_FILTER` in lib/flow.ts.
    */
   $filter?: string;
+  /** The Homey platforms the card is offered on; absent offers it on every platform the app runs on. */
+  platforms?: ('local' | 'cloud')[];
 }
 
 interface ConditionCard {
@@ -222,6 +224,7 @@ function actionsForTile(tile: Tile): ActionCard[] {
     title: { en: action.title },
     ...(action.hint ? { hint: { en: action.hint } } : {}),
     ...(action.filter ? { $filter: action.filter } : {}),
+    ...(action.platforms ? { platforms: [...action.platforms] } : {}),
   }));
 
   // One SET card per WRITABLE boolean capability, so every toggle — shown on the tile or not — can be

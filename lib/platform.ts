@@ -2,19 +2,20 @@
  * Which Homey this app is running on, and the one media difference that follows from it.
  *
  * Homey's video API — `homey.videos.createVideo*` plus `Device#setCameraVideo` — is documented as
- * available on Homey Pro (2023–2026) and Homey Pro mini since v12.7.0, **and on Homey Cloud**. So
- * live video is not a Pro-only feature and this module does not gate it.
+ * available on Homey Pro (2023–2026) and Homey Pro mini since v12.7.0, **and on Homey Cloud**. The API
+ * is there on Cloud; what this app can hand it is not (see below).
  *
  * It is not, however, on every Homey this app runs on, and a host that lacks it says so only when
  * asked: `homey.videos` is handed out regardless and `createVideo*` throws "Videos are not supported
  * on this Homey". {@link isVideoUnsupported} reads that refusal, which is what lets the media stack
  * discover the answer once instead of stack-tracing it per camera.
  *
- * What genuinely differs is REACHABILITY: eufy's own RTSP server is on the local network, and Homey
- * Cloud runs the app in Athom's datacenter with no route to the customer's LAN — so a Cloud install
- * has no RTSP live video. The P2P relay through this app is not LAN-bound (the SDK reaches a station
- * through eufy's cloud lookup), so it stays available there. That is the one media difference this
- * module answers.
+ * What genuinely differs is REACHABILITY, and it rules out both live paths on Homey Cloud. eufy's own
+ * RTSP server is on the local network, and Cloud runs the app in Athom's datacenter with no route to
+ * the customer's LAN. The relay through this app serves on `127.0.0.1`, which on Cloud is the
+ * datacenter's loopback rather than the viewer's — measured, a Cloud camera's registered URL is
+ * `http://127.0.0.1:<port>/<id>`. So a Cloud install has no live video. That is the one media
+ * difference this module answers.
  *
  * **That LAN constraint is on the Homey-to-station leg only.** A Homey Pro runs go2rtc, which relays a
  * registered stream out to a viewer who is not on the home network — so a Pro install is not
