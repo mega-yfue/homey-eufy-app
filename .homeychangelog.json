@@ -261,5 +261,8 @@
   },
   "0.20.0": {
     "en": "A doorbell press now has its own sensor, and live-view quality can be set from the tile or a new Flow card. New dashboard widget for a robot vacuum's cleaning settings, and widgets show each device's own icon. The robot vacuum tile only shows what matters, and detections that never fired show as off instead of empty. A live view watched through RTSP no longer stops after a minute, and push notifications keep working after a restart. The E15 robot mower reports its status, and more devices are recognised correctly."
+  },
+  "0.21.0": {
+    "en": "Cameras behind a HomeBase S1 Pro now stream live video on Homey Pro, and the standalone T8223 doorbell gets live video too. The cleaning settings widget gets a start/stop button. Robot vacuums remember their scene list across restarts and older Tuya-based RoboVacs refresh their state more reliably. On Homey Cloud the app stays signed in across restarts. Guard-mode cards only appear on stations that support them, the event image refreshes once per picture, and the T90S0 smoke alarm, PoE cameras and the T8410C guard mode are handled correctly. Driver icons now match the model they show."
   }
 }
