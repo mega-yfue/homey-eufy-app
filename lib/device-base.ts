@@ -850,9 +850,22 @@ export class EufyDeviceBase extends Homey.Device {
   /** The scene list last written to the store, as JSON, so an unchanged list is not written again. */
   private rememberedScenesJson?: string;
 
-  /** Keep the robot's reported scene list in the device store, writing only when it changed. */
+  /** The scene list last logged in this process, as JSON, so an unchanged list is logged once. */
+  private loggedScenesJson?: string;
+
+  /**
+   * Keep the robot's reported scene list in the device store, writing only when it changed, and log
+   * each list that differs from the last one logged: per scene its id, type, map and whether it can
+   * run — never its name, which the user typed.
+   */
   private rememberScenes(scenes: readonly VacuumScene[]): void {
     const json = JSON.stringify(scenes);
+    if (json !== this.loggedScenesJson) {
+      this.loggedScenesJson = json;
+      const usable = scenes.filter((s) => s.valid).length;
+      const rows = scenes.map((s) => `${s.id} ${s.type} map ${s.mapId ?? '-'} ${s.valid ? 'ok' : (s.invalidReason ?? 'invalid')}`);
+      this.log(`[scenes] robot reports ${scenes.length} scenes, ${usable} usable: ${rows.join('; ')}`);
+    }
     if (json === (this.rememberedScenesJson ??= JSON.stringify(this.getStoreValue(SCENES_STORE) ?? null))) return;
     this.rememberedScenesJson = json;
     void this.setStoreValue(SCENES_STORE, JSON.parse(json)).catch((err: unknown) => this.log('could not remember the scene list', err));
