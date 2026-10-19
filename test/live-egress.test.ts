@@ -1,5 +1,6 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { get, type IncomingMessage } from 'node:http';
 import { LiveEgress, type EgressFormat } from '../lib/live-egress.js';
 import type { LiveFrame, LiveSource } from '../lib/snapshot.js';
@@ -119,6 +120,24 @@ test('a viewer gets an init segment and then fragments', async () => {
   assert.ok(bytes.includes(Buffer.from('ftyp', 'latin1')), 'no init segment');
   assert.ok(bytes.includes(Buffer.from('avcC', 'latin1')), 'no codec configuration');
   assert.ok(bytes.includes(Buffer.from('moof', 'latin1')), 'no fragment followed');
+  egress.close();
+});
+
+test('an H.265 camera is served as hvc1, so no demuxer has to be named before the first frame', async () => {
+  // A raw demuxer is fixed at registration, before any frame says which codec the camera sends, and a
+  // camera behind a HomeBase S1 Pro sends H.265. The init segment is what names it to the player.
+  const { cam, egress, url } = await serve('fmp4');
+  const body = pull(url, (seen) => seen.includes(Buffer.from('moof', 'latin1')));
+  await new Promise((r) => setTimeout(r, 60));
+
+  const hevc = { keyframe: true, data: readFileSync('test/fixtures/hevc-1080p-keyframe.h265'), width: 1920, height: 1080 };
+  cam.send(hevc);
+  cam.send(hevc);
+  const bytes = await body;
+
+  assert.ok(bytes.includes(Buffer.from('hvc1', 'latin1')), 'the sample entry must name H.265');
+  assert.ok(bytes.includes(Buffer.from('hvcC', 'latin1')), 'no H.265 codec configuration');
+  assert.ok(!bytes.includes(Buffer.from('avc1', 'latin1')), 'an H.265 stream must not be declared H.264');
   egress.close();
 });
 

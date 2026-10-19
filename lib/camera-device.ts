@@ -731,8 +731,9 @@ export class EufyCameraDevice extends EufyDeviceBase {
    *
    * The fallback, and only ever the fallback: a HomeBase 3 refuses TCP 554 outright, so those cameras
    * have no live tile at all and `camera().live()` is the only other source of frames. `lib/live-egress.ts`
-   * turns them into a loopback URL — raw Annex-B, which `createVideoOther`'s `demuxer` option says the
-   * frontend can read, or fMP4 if it cannot.
+   * turns them into a loopback URL serving fragmented MP4. Its init segment carries the codec, so the
+   * registration names no `demuxer`: that option is for raw streams only and is fixed before any frame
+   * arrives, while the codec is the camera's — H.264 behind a HomeBase 3, H.265 behind a HomeBase S1 Pro.
    *
    * Unlike the RTSP path this one puts the app IN the media path, which is why the egress is lazy,
    * shared and lossy rather than a buffer. An app MAY listen on a loopback port — measured — but
@@ -778,7 +779,7 @@ export class EufyCameraDevice extends EufyDeviceBase {
         if (this.switchedOff()) throw new Error(this.homey.__('error.camera_off'));
         return camera.live!() as Promise<LiveSource>;
       });
-      const video = await videos.createVideoOther({ demuxer: 'h264' });
+      const video = await videos.createVideoOther();
       video.registerVideoUrlListener(async () => ({ url }));
       await this.registerVideo(video);
       this.video = video;
