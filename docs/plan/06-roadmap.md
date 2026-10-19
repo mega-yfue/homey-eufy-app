@@ -59,7 +59,8 @@ the closest thing to a device inventory that exists.
 - `lib/live-egress.ts` + `createVideoOther()` where that fails (a HomeBase 3 refuses TCP 554): the
   SDK's `camera().live()` frames re-served over loopback HTTP, lazy, shared and lossy so no video
   accumulates in the heap. **Verified on hardware** — an app may listen on a loopback port, and the
-  frontend demuxes raw Annex-B with `demuxer: 'h264'` and no wrapper. Opt-in per camera, because it is
+  frontend demuxes raw Annex-B with `demuxer: 'h264'` and no wrapper. Served as fMP4 now, so an H.265
+  camera (behind a HomeBase S1 Pro) plays too; fMP4 in the player is unconfirmed on hardware. Opt-in per camera, because it is
   the only media path that costs this app memory.
 - Event image and on-demand snapshot images.
 - Detection alarms: every push detection latched into a capability, cleared on a per-device timer
