@@ -118,22 +118,25 @@ jobs:
 
       # `node-datachannel` (the SDK's WebRTC peer for a HomeBase S1 Pro) loads its native binary from a
       # per-platform optional package, and npm installs only the one for THIS runner: linux-x64-gnu.
-      # A Homey Pro (Early 2023) is linux-arm64 on musl, so the bundle carried no binary it can load and
-      # every S1 Pro live view failed with "could not load 'node-datachannel'". The musl builds are
-      # unpacked beside it after verify, so the runner's own tools are untouched. The lockfile already
-      # lists them as optional members of the tree, so `npm ls` (and with it the Homey CLI's copy of
+      # A Homey Pro (Early 2023) is linux-arm64, so without an arm64 build every S1 Pro live view fails
+      # with "could not load 'node-datachannel'". Which arm64 build it picks is decided at runtime by
+      # `detect-libc` (glibc, or an undetermined libc, selects the gnu build), and the app runtime's
+      # libc is not confirmed. So both arm64 builds ship, and whichever the loader asks for is there. They are unpacked beside the runner's own after verify,
+      # so the runner's tools are untouched, and `npm ls` (and with it the Homey CLI's copy of
       # production dependencies) includes them.
       - name: Bundle the Homey WebRTC binaries
         run: |
           version=$(node -p "require('./node_modules/node-datachannel/package.json').version")
-          for target in linux-arm64-musl linux-x64-musl; do
+          for target in linux-arm64-gnu linux-arm64-musl linux-x64-musl; do
             dir="node_modules/@node-datachannel/$target"
             mkdir -p "$dir"
             tarball=$(npm pack "@node-datachannel/$target@$version" --silent --pack-destination "$RUNNER_TEMP")
             tar -xzf "$RUNNER_TEMP/$tarball" -C "$dir" --strip-components=1
             test -f "$dir/node_datachannel.node"
           done
-          npm ls --parseable --all --omit=dev | grep -q '@node-datachannel/linux-arm64-musl$'
+          for target in linux-arm64-gnu linux-arm64-musl; do
+            npm ls --parseable --all --omit=dev | grep -q "@node-datachannel/$target\$"
+          done
 
       # The app's own pinned CLI, against the node_modules the steps above built — the same binary
       # ci.yml validates with. HOMEY_HEADLESS skips the interactive version/changelog prompts, which

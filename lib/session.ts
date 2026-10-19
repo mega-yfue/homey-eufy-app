@@ -169,6 +169,23 @@ export function reauthDelayMs(expiries: number, retryAfterMs = 0): number {
 }
 
 /**
+ * An SDK error as one log line: its message, then the message of each error it wraps.
+ *
+ * The cause carries what the message alone does not — a native module that will not load is reported
+ * generically, while its cause names the exact platform build the loader looked for.
+ */
+export function withCause(err: unknown): string {
+  const parts: string[] = [];
+  const seen = new Set<unknown>();
+  for (let e: unknown = err; e !== undefined && e !== null && !seen.has(e); e = (e as { cause?: unknown }).cause) {
+    seen.add(e);
+    parts.push(e instanceof Error ? e.message : String(e));
+    if (typeof e !== 'object') break;
+  }
+  return parts.join(' — caused by: ');
+}
+
+/**
  * The files this app persisted the token and the push registration to before they moved into the
  * settings store. Homey Pro has them; Homey Cloud never did.
  *
@@ -459,7 +476,7 @@ export class Session {
 
     this.eufy.on('sessionExpired', (err) => this.expired(err));
 
-    this.eufy.on('error', (err: Error) => this.app.error('[sdk]', err?.message ?? err));
+    this.eufy.on('error', (err: Error) => this.app.error('[sdk]', withCause(err)));
 
     // Whether the realtime channels are actually UP, which nothing else in the log says. The SDK
     // retries a dropped broker connection forever and warns on every attempt; what those warnings
