@@ -32,6 +32,11 @@ export interface EufyEventTarget {
   onEufyMap?(info: unknown): unknown;
   /** One raw frame off the device's map stream — the SDK's `mapFrame` event, before any decode. */
   onEufyMapFrame?(info: unknown): unknown;
+  /**
+   * A write the transport carried but the device never showed applied — the SDK's
+   * `commandUnconfirmed` event, raised once the readback deadline passed without a match.
+   */
+  onEufyUnconfirmed?(info: unknown): unknown;
 }
 
 /** The client surface this subscribes to — `EufyMega`, or a fake in a test. */
@@ -85,6 +90,7 @@ export class Registry {
     const onAvailability = (o: unknown) => this.dispatch('onEufyAvailability', sn(o, 'deviceSn', 'sn'), o);
     const onMap = (m: unknown) => this.dispatch('onEufyMap', sn(m, 'deviceSn'), m);
     const onMapFrame = (f: unknown) => this.dispatch('onEufyMapFrame', sn(f, 'deviceSn'), f);
+    const onUnconfirmed = (u: unknown) => this.dispatch('onEufyUnconfirmed', sn(u, 'sn'), u);
 
     eufy.on('event', onEvent);
     eufy.on('push', onPush);
@@ -93,6 +99,7 @@ export class Registry {
     eufy.on('availability', onAvailability);
     eufy.on('map', onMap);
     eufy.on('mapFrame', onMapFrame);
+    eufy.on('commandUnconfirmed', onUnconfirmed);
 
     this.unsubscribe = () => {
       eufy.off('event', onEvent);
@@ -102,6 +109,7 @@ export class Registry {
       eufy.off('availability', onAvailability);
       eufy.off('map', onMap);
       eufy.off('mapFrame', onMapFrame);
+      eufy.off('commandUnconfirmed', onUnconfirmed);
     };
   }
 

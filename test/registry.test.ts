@@ -162,7 +162,7 @@ test('re-attaching after a re-login does not double up listeners', () => {
   registry.attach(client);
   registry.attach(client);
   // Seven kinds: event, push, deviceCapabilities, deviceState, availability, map, mapFrame.
-  assert.equal(client.listenerCount(), 7, 'one listener per event kind, not two');
+  assert.equal(client.listenerCount(), 8, 'one listener per event kind, not two');
 
   client.fire('event', { deviceSn: 'SN-1' });
   assert.equal(seen.length, 1);
@@ -216,4 +216,16 @@ test('a push is delivered to the device before the events decoded from it', () =
   assert.deepEqual(seen, ['push', 'event']);
 
   registry.detach();
+});
+
+test('a write the device never confirmed reaches the device it was sent to', () => {
+  const registry = new Registry(recorder());
+  const client = fakeClient();
+  const seen: unknown[] = [];
+  registry.register('SN-1', { onEufyUnconfirmed: (u) => void seen.push(u) });
+  registry.attach(client);
+
+  const info = { sn: 'SN-1', property: 'armingMode', param: 1224, expected: 0, observed: 1, timeoutMs: 20000 };
+  client.fire('commandUnconfirmed', info);
+  assert.deepEqual(seen, [info]);
 });

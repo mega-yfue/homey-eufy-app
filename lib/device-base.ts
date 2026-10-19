@@ -1828,6 +1828,23 @@ export class EufyDeviceBase extends Homey.Device {
     await this.updateAvailability();
   }
 
+  /**
+   * A write this device acknowledged on the wire but never showed applied within the SDK's readback
+   * window. Logged, because the write itself already resolved and nothing else says it did not take.
+   */
+  async onEufyUnconfirmed(info: {
+    property?: string;
+    expected?: unknown;
+    observed?: unknown;
+    timeoutMs?: number;
+  }): Promise<void> {
+    const after = info?.timeoutMs === undefined ? '' : ` within ${Math.round(info.timeoutMs / 1000)}s`;
+    const reads = info?.observed === undefined ? 'reported nothing' : `still reads ${String(info.observed)}`;
+    this.log(
+      `write ${info?.property} = ${String(info?.expected)} was not confirmed${after}: the device ${reads}`,
+    );
+  }
+
   async onEufyAvailability(): Promise<void> {
     await this.updateAvailability();
   }

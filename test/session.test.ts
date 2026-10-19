@@ -11,7 +11,7 @@ import {
   type PersistedSession,
   type SessionStore,
 } from '@mega-yfue/eufy-sdk';
-import { AuthState, Session, reauthDelayMs, type SessionHost } from '../lib/session.js';
+import { AuthState, Session, reauthDelayMs, withCause, type SessionHost } from '../lib/session.js';
 
 /** A push registration shaped like the SDK's, every value synthetic. */
 const PUSH: PersistedPush = {
@@ -530,4 +530,25 @@ test('a stray rejection before sign-in is absorbed without starting a re-authent
   assert.equal(s.strayRejection(stray()), true);
   assert.equal(s.state, AuthState.Fresh);
   assert.deepEqual(app.delays, []);
+});
+
+test('an SDK error is logged with the error it wraps, so a generic message still names its cause', () => {
+  const inner = new Error('Attempted to require "@node-datachannel/linux-arm64-gnu"');
+  const outer = new Error("could not load 'node-datachannel'", { cause: inner });
+  assert.equal(
+    withCause(outer),
+    `could not load 'node-datachannel' — caused by: Attempted to require "@node-datachannel/linux-arm64-gnu"`,
+  );
+});
+
+test('an error with no cause logs as its message alone', () => {
+  assert.equal(withCause(new Error('mqtt dropped')), 'mqtt dropped');
+  assert.equal(withCause('a bare string'), 'a bare string');
+});
+
+test('a cause chain that loops back on itself still ends', () => {
+  const a = new Error('a');
+  const b = new Error('b', { cause: a });
+  (a as { cause?: unknown }).cause = b;
+  assert.equal(withCause(a), 'a — caused by: b');
 });
