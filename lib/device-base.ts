@@ -75,6 +75,7 @@ import { DETECTION_CLEAR_SETTING, RETIRED_PREFERENCES } from './preferences.js';
 import type { Tile } from './routing.js';
 import { activityKind } from './activity.js';
 import { describeMap, describeMapFrame, holdMap, type MapStreamFrame } from './vacuum-map.js';
+import { isCloud } from './platform.js';
 import type { EufyApp } from '../app.js';
 
 /**
@@ -522,7 +523,7 @@ export class EufyDeviceBase extends Homey.Device {
       return;
     }
 
-    const { capabilities, bindings, skipped } = capabilitiesFor(manifest, this.tile, this.deviceDomains(), ownsItsSession(this.eufyApp.client, this.sn));
+    const { capabilities, bindings, skipped } = capabilitiesFor(manifest, this.tile, this.deviceDomains(), ownsItsSession(this.eufyApp.client, this.sn), !isCloud(this.homey));
     this.bindings = bindings;
     this.markUnreflected(manifest);
 
@@ -1341,7 +1342,7 @@ export class EufyDeviceBase extends Homey.Device {
     // missing and reports it again on the next refresh, for as long as the run takes.
     if (this.reconciler.busy) return;
     const manifest = this.dev.describe();
-    const { capabilities, bindings } = capabilitiesFor(manifest, this.tile, this.deviceDomains(), ownsItsSession(this.eufyApp.client, this.sn));
+    const { capabilities, bindings } = capabilitiesFor(manifest, this.tile, this.deviceDomains(), ownsItsSession(this.eufyApp.client, this.sn), !isCloud(this.homey));
     // Against what the DEVICE has, not against `bindings`. Bindings used to be a fair proxy for the
     // installed set — every capability had one — and then detection alarms arrived, which have a
     // capability and deliberately NO binding, because they are fed by events rather than published

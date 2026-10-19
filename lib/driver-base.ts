@@ -50,6 +50,7 @@ import type { Tile } from './routing.js';
 import { ownsItsSession } from './station-liveness.js';
 import type { EufyDeviceBase } from './device-base.js';
 import { chosenValue } from './value-domain.js';
+import { isCloud } from './platform.js';
 import type { EufyApp } from '../app.js';
 
 /**
@@ -544,7 +545,7 @@ export class EufyDriverBase extends Homey.Driver {
           name: manifest.name,
           data: { sn },
           store: { model: manifest.model ?? null, modelName: manifest.modelName, codec: manifest.codec },
-          capabilities: capabilitiesFor(manifest, this.id as Tile, undefined, ownsItsSession(eufy, sn)).capabilities,
+          capabilities: capabilitiesFor(manifest, this.id as Tile, undefined, ownsItsSession(eufy, sn), !isCloud(this.homey)).capabilities,
           ...(icon ? { icon } : {}),
         });
       } catch (err) {

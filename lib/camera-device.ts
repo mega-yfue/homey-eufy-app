@@ -69,6 +69,7 @@ import { UnsupportedStreamError, captureStill, type LiveSource } from './snapsho
 import { grabStill, resolveFfmpeg } from './ffmpeg.js';
 import { MAX_DIMENSION } from './still.js';
 import type { LiveEgress } from './live-egress.js';
+import { answerOffer, extractSdp, type WebrtcSession } from './webrtc-video.js';
 import { SNAPSHOT_CAPABILITY, type Binding } from './capability-map.js';
 
 /**
@@ -87,9 +88,22 @@ interface ManagerVideos {
    * sends before anything wraps it.
    */
   createVideoOther?(options?: { demuxer?: string; disableWebRTCProxy?: boolean }): Promise<VideoHandle>;
+  createVideoWebRTC?(): Promise<WebrtcVideoHandle>;
   /** Frees a handle this app registered. Best-effort: it is only used to drop a path being replaced. */
-  unregisterVideo?(video: VideoHandle): Promise<void>;
+  unregisterVideo?(video: VideoHandle | WebrtcVideoHandle): Promise<void>;
 }
+
+/** `createVideoWebRTC`'s handle: the offer comes FROM the viewer's app, this app answers and streams. */
+interface WebrtcVideoHandle {
+  registerOfferListener(listener: (data: unknown) => Promise<{ answerSdp: string; streamId?: string }>): void;
+  registerKeepAliveListener?(listener: (data: unknown) => Promise<void> | void): void;
+}
+
+/**
+ * The STUN server a Homey Cloud peer gathers its server-reflexive candidate from. The app shares no
+ * network with its viewers there, so host candidates alone reach nobody.
+ */
+const CLOUD_ICE_SERVERS = [{ urls: 'stun:stun.l.google.com:19302' }];
 
 
 /**
@@ -129,7 +143,7 @@ const RTSP_PROBE_MS = 1_000;
 const WIDGET_STILL_MAX_BYTES = 2 * 1024 * 1024;
 
 /** Where this camera's live video comes from, once one has been registered. */
-type VideoPath = 'rtsp' | 'local';
+type VideoPath = 'rtsp' | 'local' | 'webrtc';
 
 /** The camera methods the SDK binds, when it binds them. All are optional by contract. */
 interface CameraActions {
@@ -350,10 +364,12 @@ export class EufyCameraDevice extends EufyDeviceBase {
    *
    * Both surfaces land here — the tile's button and the Flow card — so neither can drift from the
    * other. It captures, keeps the still, and tells Homey the image changed so anything showing it
-   * re-reads, which is the only time a camera is opened for a still.
+   * re-reads, which is the only time a camera is opened for a still. On Homey Cloud, which spawns no
+   * decoder, it refuses at once rather than opening a camera for a still that cannot be decoded.
    */
   override async runClientAction(method: 'reboot' | 'snapshot'): Promise<void> {
     if (method !== 'snapshot') return super.runClientAction(method);
+    if (isCloud(this.homey)) throw new Error(this.homey.__('error.action_unavailable'));
     this.lastStill = await this.takeSnapshot();
     this.lastStillAt = Date.now();
     await (this.snapshotImage as { update?: () => Promise<void> } | undefined)?.update?.();
@@ -369,8 +385,11 @@ export class EufyCameraDevice extends EufyDeviceBase {
    * read was a cgroup, on a host whose kill is a userspace watchdog reading `mem.rss` — and on the
    * reference Homey Pro it could read nothing at all, so it refused every camera rather than measuring
    * anything.
+   *
+   * Never on Homey Cloud: the decode is an `ffmpeg` child, and Cloud spawns nothing.
    */
   private canSnapshot(camera: CameraActions): boolean {
+    if (isCloud(this.homey)) return false;
     // Either route will do. A camera with a published RTSP stream can be captured off it without the
     // SDK binding `live` at all, so gating the image on `live` alone would hide a picture this app
     // can produce.
@@ -548,7 +567,7 @@ export class EufyCameraDevice extends EufyDeviceBase {
   private localUrl?: string;
 
   /** The registered handle, kept so a path being replaced can be freed. */
-  private video?: VideoHandle;
+  private video?: VideoHandle | WebrtcVideoHandle;
 
   /** The one RTSP→local switch attempt, shared by every viewer that arrives during it. */
   private switching?: Promise<boolean>;
@@ -570,6 +589,11 @@ export class EufyCameraDevice extends EufyDeviceBase {
    * ONCE per device. `connect()` runs again on every re-login and on every `reconnectDevices`, and
    * without this each pass built another video handle and registered another URL listener against the
    * same device — handles nothing ever released, accumulating for as long as the app stayed up.
+   *
+   * On Homey Cloud, WebRTC only. RTSP names the station's LAN address, which Athom's datacenter has
+   * no route to, so the app answers the viewer's offer itself and is the media endpoint — see
+   * {@link setupWebrtcVideo}. Its frames still come from a P2P session to the station, which did not
+   * connect from the datacenter on the first Cloud runs; the offer then fails and the log says why.
    */
   private async setupVideo(): Promise<void> {
     if (this.videoPath) return;
@@ -591,6 +615,21 @@ export class EufyCameraDevice extends EufyDeviceBase {
     if (EufyCameraDevice.videoUnsupported) {
       this.log(`this Homey refused to register video (${this.hostDescription()}); live stream not registered`);
       await this.recordVideoStatus(this.unsupportedHostStatus());
+      return;
+    }
+
+    if (isCloud(this.homey)) {
+      if (await this.setupWebrtcVideo(videos)) {
+        await this.recordVideoStatus(
+          'Registered: WebRTC, streamed by this app (Homey Cloud). The picture needs a P2P connection to' +
+            ' the station from the datacenter, which is not yet proven; snapshots are unavailable here.',
+        );
+      } else {
+        await this.recordVideoStatus(
+          "Not available on Homey Cloud: WebRTC could not be registered, and the station's RTSP is" +
+            ' unreachable from the datacenter. Snapshots are unavailable too; the Event image still works.',
+        );
+      }
       return;
     }
 
@@ -624,8 +663,8 @@ export class EufyCameraDevice extends EufyDeviceBase {
    */
   private unsupportedHostStatus(): string {
     return (
-      'Not available on this Homey. Live video needs a Homey Pro 2023 or newer, a Homey Pro mini, or' +
-      ` Homey Cloud; this one reports ${this.hostDescription()}. Snapshots and detections are unaffected.`
+      'Not available on this Homey. Live video needs a Homey Pro 2023 or newer or a Homey Pro mini;' +
+      ` this one reports ${this.hostDescription()}. Snapshots and detections are unaffected.`
     );
   }
 
@@ -718,12 +757,90 @@ export class EufyCameraDevice extends EufyDeviceBase {
     await this.publication?.release().catch(() => undefined);
     this.publication = undefined;
     await this.rtspRelay.close();
+    await this.closeWebrtcSessions();
     if (previous && videos?.unregisterVideo) {
       await videos.unregisterVideo(previous).catch((err: unknown) =>
         this.error('could not free the previous video handle', err),
       );
     }
     await this.setupVideo();
+  }
+
+  /** WebRTC sessions in flight, by the streamId handed back to Homey. */
+  private readonly webrtcSessions = new Map<string, WebrtcSession>();
+
+  /**
+   * Register live video over WebRTC, the Homey Cloud path.
+   *
+   * Homey's player sends an SDP OFFER when the viewer opens the tile; this app answers it with a
+   * werift peer and pushes the camera's NALUs as RTP. Nothing is opened until an offer arrives, so
+   * registering costs a handle and nothing else.
+   *
+   * The offer payload's shape is not documented, so the SDP is extracted from every plausible key
+   * rather than destructured, and a payload with none logs its keys. Keep-alives are a bonus signal,
+   * never the lifeline: on a Homey Pro none ever arrived, so a session's liveness is its own peer
+   * connection (see lib/webrtc-video.ts).
+   *
+   * Returns whether it registered.
+   */
+  private async setupWebrtcVideo(videos: ManagerVideos): Promise<boolean> {
+    const camera = this.camera();
+    if (!videos.createVideoWebRTC) {
+      this.log('this Homey offers no WebRTC video registration; no live video registered');
+      return false;
+    }
+    if (!camera?.live) {
+      this.log('this camera has no live source; no live video registered');
+      return false;
+    }
+    try {
+      const video = await videos.createVideoWebRTC();
+      video.registerOfferListener(async (data) => {
+        const offerSdp = extractSdp(data);
+        if (!offerSdp) {
+          const keys = data && typeof data === 'object' ? Object.keys(data).join(', ') : typeof data;
+          this.error(`[webrtc] offer payload carried no SDP (keys: ${keys})`);
+          throw new Error(this.homey.__('error.action_unavailable'));
+        }
+        if (this.switchedOff()) throw new Error(this.homey.__('error.camera_off'));
+        const streamId = `${this.sn}-${Date.now().toString(36)}`;
+        const session = await answerOffer(offerSdp, {
+          open: () => camera.live!(),
+          log: (...args) => this.log(...args),
+          error: (...args) => this.error(...args),
+          iceServers: CLOUD_ICE_SERVERS,
+          onClose: () => this.webrtcSessions.delete(streamId),
+        }).catch((err: unknown) => {
+          this.error('[webrtc] offer failed', err);
+          throw err;
+        });
+        this.webrtcSessions.set(streamId, session);
+        this.log('[webrtc] answering an offer');
+        return { answerSdp: session.answerSdp, streamId };
+      });
+      video.registerKeepAliveListener?.((data) => {
+        const streamId = typeof data === 'string' ? data : (data as { streamId?: unknown } | undefined)?.streamId;
+        const session = typeof streamId === 'string' ? this.webrtcSessions.get(streamId) : undefined;
+        if (session) session.keepAlive();
+        else for (const s of this.webrtcSessions.values()) s.keepAlive();
+      });
+      await this.registerVideo(video);
+      this.video = video;
+      this.videoPath = 'webrtc';
+      this.log('live video registered over WebRTC; the P2P pull opens when a viewer does');
+      return true;
+    } catch (err) {
+      if (this.noteVideoUnsupported(err)) return false;
+      this.error('[webrtc] could not register WebRTC video', err);
+      return false;
+    }
+  }
+
+  /** Close every WebRTC session this camera holds, as its video path is torn down. */
+  private async closeWebrtcSessions(): Promise<void> {
+    const open = [...this.webrtcSessions.values()];
+    this.webrtcSessions.clear();
+    await Promise.all(open.map((session) => session.close().catch(() => undefined)));
   }
 
   /**
@@ -743,11 +860,6 @@ export class EufyCameraDevice extends EufyDeviceBase {
    * Registering costs a loopback socket and nothing else: `publish()` stores the thunk that opens the
    * camera and hands back a URL, and `lib/live-egress.ts` calls it on the first HTTP request, not
    * here.
-   *
-   * On Homey Cloud this is the only live path there is: the P2P session reaches the station through
-   * eufy's cloud lookup rather than the LAN, which RTSP cannot. Unverified there end to end — whether a
-   * session connects from Athom's datacenter and whether Cloud's frontend pulls a loopback URL are
-   * both open, and the log answers each.
    */
   private async setupLocalVideo(videos: ManagerVideos): Promise<boolean> {
     const choice = this.liveVideo();
@@ -810,13 +922,6 @@ export class EufyCameraDevice extends EufyDeviceBase {
     if (!rtsp) return false;
     if (!videos.createVideoRTSP) {
       this.log('this Homey offers no RTSP video registration');
-      return false;
-    }
-    if (isCloud(this.homey)) {
-      // The app runs in Athom's datacenter with no route to the customer's LAN, so a station address
-      // is unreachable by construction — and RTSP is the only live path, so a Cloud camera has no live
-      // video (snapshots, which go through the SDK, still work).
-      this.log('Homey Cloud has no LAN route to the station; no live video');
       return false;
     }
     // No proof, no memory: the accessor IS the device's own evidence (a device advertises the
@@ -1215,12 +1320,14 @@ export class EufyCameraDevice extends EufyDeviceBase {
   /** Stop publishing when this device goes away — nothing else will. */
   override async onDeleted(): Promise<void> {
     await this.rtspRelay.close();
+    await this.closeWebrtcSessions();
     await this.publication?.release();
     await super.onDeleted();
   }
 
   override async onUninit(): Promise<void> {
     await this.rtspRelay.close();
+    await this.closeWebrtcSessions();
     await this.publication?.release();
     await super.onUninit();
   }

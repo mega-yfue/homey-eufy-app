@@ -15,9 +15,9 @@ estimated; the numbers below reproduce with one command.
 | `import 'jmuxer'` | 102 MB | +4 MB |
 
 > The `werift` and `jmuxer` rows are from when the app imported them directly for in-app streaming.
-> That design is gone: the app no longer depends on `jmuxer` at all, and `werift` reaches it only
-> transitively through the SDK barrel (already counted in the `+37 MB`). The app's own baseline is now
-> the SDK import alone.
+> `jmuxer` is gone. `werift` is a direct dependency again, for Homey Cloud's live video only
+> (`lib/webrtc-video.ts`), and imported lazily on the first WebRTC offer — so it costs nothing at
+> startup and nothing at all on a Homey Pro, which never takes that path.
 
 On the consumer that prompted this, profiling shows a **125 MB idle RSS** — bare Node (46) + this
 barrel (37) + the host runtime and app code (~42) — against a platform limit that warns at **150 MB**

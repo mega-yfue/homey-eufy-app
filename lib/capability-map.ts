@@ -1778,6 +1778,9 @@ const PTZ_SOURCE = { capability: 'ptz', actions: ['left', 'right', 'up', 'down']
  * @param standalone whether the SDK keys this device's session under its own serial — see
  *   {@link STANDALONE_CAPABILITY}. Omitted installs no marker, which is what a caller with no device
  *   state in hand wants.
+ * @param decodesStills whether this host can decode a still at all — `false` on Homey Cloud, which
+ *   spawns no `ffmpeg`, so no camera there gets the {@link SNAPSHOT_CAPABILITY} button. Omitted keeps
+ *   the button wherever the device evidences it.
  */
 export function capabilitiesFor(
   manifest:
@@ -1786,6 +1789,7 @@ export function capabilitiesFor(
   tile?: Tile,
   domains?: DeviceDomains,
   standalone?: boolean,
+  decodesStills = true,
 ): {
   capabilities: string[];
   bindings: Map<string, Binding>;
@@ -2013,6 +2017,7 @@ export function capabilitiesFor(
   // it, so `refresh()` has nothing to publish and the press is handled by the listener
   // `EufyCameraDevice` registers. See {@link SNAPSHOT_CAPABILITY} for what gates it.
   if (
+    decodesStills &&
     (tile === undefined || CAMERA_TILES.includes(tile)) &&
     details.some(
       (d) =>
