@@ -1,5 +1,5 @@
 {
-  "type": "number",
+  "type": "string",
   "title": {
     "en": "AI Detect Type",
     "nl": "AI-detectietype",
@@ -16,7 +16,7 @@
   },
   "getable": true,
   "setable": true,
-  "uiComponent": "slider",
-  "insights": true,
+  "uiComponent": "sensor",
+  "insights": false,
   "icon": "/assets/capabilities/cpu.svg"
 }
