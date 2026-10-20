@@ -11,9 +11,10 @@
  * discover the answer once instead of stack-tracing it per camera.
  *
  * What genuinely differs is REACHABILITY. eufy's own RTSP server is on the local network, and Homey
- * Cloud runs the app in Athom's datacenter with no route to the customer's LAN. The relay through this
- * app needs a P2P session to the station, which does not connect from the datacenter either. So a
- * Cloud install has no live video. That is the one media difference this module answers.
+ * Cloud runs the app in Athom's datacenter with no route to the customer's LAN, so a Cloud camera never
+ * tries RTSP. The relay through this app needs only a P2P session to the station, which reaches it from
+ * the datacenter through eufy's PPCS relay where no direct path answers, so on Cloud that relay is the
+ * one live path. That is the one media difference this module answers.
  *
  * **That LAN constraint is on the Homey-to-station leg only.** A Homey Pro runs go2rtc, which relays a
  * registered stream out to a viewer who is not on the home network — so a Pro install is not
