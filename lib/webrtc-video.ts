@@ -41,7 +41,11 @@ export interface OfferExchange {
 }
 
 export interface WebrtcSessionOptions {
-  /** Open the camera's live feed. Called once per session, when the offer arrives. */
+  /**
+   * Open the camera's live feed. Called once per session, AFTER the answer is produced and without
+   * holding it up: a P2P connect can take longer than the player waits for its answer. A feed that
+   * cannot be opened closes the session.
+   */
   open(): Promise<LiveSource>;
   log?(...args: unknown[]): void;
   error?(...args: unknown[]): void;
@@ -140,6 +144,9 @@ export interface WebrtcSession {
 /**
  * Answer an offer and start pumping the camera into the peer.
  *
+ * Resolves with the answer as soon as ICE gathering is done; the camera feed is opened behind it
+ * (see {@link WebrtcSessionOptions.open}), and frames flow once both the feed and the peer are up.
+ *
  * The werift import is dynamic and cached: the stack is a few MB of JS that only a camera someone
  * actually watches should pay for.
  */
@@ -208,17 +215,7 @@ export async function answerOffer(offerSdp: string, opts: WebrtcSessionOptions):
   const answerSdp = pc.localDescription?.sdp;
   if (!answerSdp) throw new Error('no answer SDP was produced');
 
-  let stream: LiveSource;
-  try {
-    stream = await opts.open();
-  } catch (err) {
-    try {
-      await pc.close();
-    } catch {
-      /* already down */
-    }
-    throw err;
-  }
+  let stream: LiveSource | undefined;
 
   let seq = Math.floor(Math.random() * 0xffff);
   const ssrc = Math.floor(Math.random() * 0xffffffff) >>> 0;
@@ -367,8 +364,6 @@ export async function answerOffer(offerSdp: string, opts: WebrtcSessionOptions):
     });
     s.on('stop', () => void reopen());
   };
-  attach(stream);
-
   let lastAliveAt = Date.now();
   let closed = false;
   const close = async (): Promise<void> => {
@@ -378,7 +373,7 @@ export async function answerOffer(offerSdp: string, opts: WebrtcSessionOptions):
     clearInterval(stats);
     sendQueue.length = 0;
     try {
-      stream.stop();
+      stream?.stop();
     } catch {
       /* best effort on the way out */
     }
@@ -411,6 +406,23 @@ export async function answerOffer(offerSdp: string, opts: WebrtcSessionOptions):
     opts.log?.(`[webrtc] connection ${state}${memorySuffix()}`);
     if (state === 'failed' || state === 'closed' || state === 'disconnected') void close();
   });
+
+  void opts
+    .open()
+    .then((opened) => {
+      if (closed) {
+        opened.stop();
+        return;
+      }
+      stream = opened;
+      openedAt = Date.now();
+      attach(opened);
+      opts.log?.('[webrtc] camera feed open');
+    })
+    .catch((err: unknown) => {
+      opts.error?.('[webrtc] could not open the camera feed', err);
+      void close();
+    });
 
   return {
     answerSdp,
