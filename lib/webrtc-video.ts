@@ -401,6 +401,11 @@ export async function answerOffer(offerSdp: string, opts: WebrtcSessionOptions):
   }, Math.max(1000, Math.floor(idleMs / 3)));
   sweeper.unref?.();
 
+  // ICE separately from the peer: `checking` that never reaches `connected` is a viewer that cannot
+  // reach this host's candidates, which the peer-level state alone does not tell apart from a viewer
+  // that never applied the answer.
+  pc.iceConnectionStateChange.subscribe((state) => opts.log?.(`[webrtc] ice ${state}`));
+
   // The peer knows when the player is gone faster than the keep-alive does.
   pc.connectionStateChange.subscribe((state) => {
     opts.log?.(`[webrtc] connection ${state}${memorySuffix()}`);

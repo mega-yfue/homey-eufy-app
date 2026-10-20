@@ -30,6 +30,7 @@ import {
   PTZ_CAPABILITY,
   STANDALONE_CAPABILITY,
   SNAPSHOT_CAPABILITY,
+  hostRefusedInstalled,
   STANDARD,
   TILE_HIDDEN,
   TILE_SCOPED,
@@ -1220,6 +1221,12 @@ test('a host that cannot decode a still offers no snapshot button', () => {
   // Homey Cloud spawns no `ffmpeg`, so a press there could only time out.
   const { capabilities } = capabilitiesFor({ details: [cameraDetail(['live'])] }, 'camera', undefined, undefined, false);
   assert.equal(capabilities.includes(SNAPSHOT_CAPABILITY), false);
+});
+
+test('a snapshot button already installed is taken off a host that cannot decode a still', () => {
+  assert.deepEqual(hostRefusedInstalled(['onoff', SNAPSHOT_CAPABILITY], false), [SNAPSHOT_CAPABILITY]);
+  assert.deepEqual(hostRefusedInstalled(['onoff', SNAPSHOT_CAPABILITY], true), []);
+  assert.deepEqual(hostRefusedInstalled(['onoff'], false), []);
 });
 
 // ── the pan-tilt marker ──

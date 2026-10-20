@@ -1463,6 +1463,18 @@ export function withheldInstalled(installed: readonly string[], wanted: readonly
   return installed.filter((id) => withheld.has(id) && !keep.has(id));
 }
 
+/**
+ * The installed capabilities this HOST cannot serve, to take off the device.
+ *
+ * The third exception to a reconcile that only adds. {@link SNAPSHOT_CAPABILITY} is installed from
+ * device evidence, but a host that cannot decode a still (Homey Cloud spawns no `ffmpeg`) is never
+ * offered it — so a button installed before that gate, or carried over from another host, is one
+ * nothing on this host will ever serve. Named only when it is installed and the host refuses it.
+ */
+export function hostRefusedInstalled(installed: readonly string[], decodesStills: boolean): string[] {
+  return !decodesStills && installed.includes(SNAPSHOT_CAPABILITY) ? [SNAPSHOT_CAPABILITY] : [];
+}
+
 /** The Homey shape a looked-up read takes, shared by the generator and the binding. */
 export const LOOKUP_SHAPE: Shape = { type: 'enum', uiComponent: 'picker', insights: false };
 
