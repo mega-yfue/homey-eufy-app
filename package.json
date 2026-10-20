@@ -26,8 +26,7 @@
     "gen:photo": "tsx tools/gen-photo-assets.ts"
   },
   "dependencies": {
-    "@mega-yfue/eufy-sdk": "file:../eufy-sdk",
-    "werift": "^0.24.4"
+    "@mega-yfue/eufy-sdk": "file:../eufy-sdk"
   },
   "devDependencies": {
     "@tsconfig/node22": "^22.0.6",
