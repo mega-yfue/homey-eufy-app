@@ -4,9 +4,8 @@
  * The map is the SDK's, as the robot last published it (`EufyDeviceBase.robotMap`); lib/vacuum-map.ts
  * reduces it to a grid a page can draw. The poll carries the robot's position and a version token;
  * the drawn map travels only when the token moves, and is computed once per change however many
- * dashboards ask. The robot publishes its map while it works; until it does, a widget with no map to
- * draw asks the device to load the map the cloud last stored (`EufyDeviceBase.loadStoredMap`, itself
- * throttled), and says so in the log.
+ * dashboards ask. Nothing is asked of the robot: it publishes its map while it works, so a robot that
+ * has not run since the app started has no map yet, and the widget says so.
  */
 
 import type { VacuumMapPlane, VacuumMapSnapshot } from '@mega-yfue/eufy-sdk';
@@ -25,8 +24,6 @@ interface Robot extends WidgetDevice {
   robotMap?: { snapshot: VacuumMapSnapshot; changedMs: number };
   /** How many kinds of raw map-stream frame the robot has sent — see `EufyDeviceBase.mapFrameKinds`. */
   mapFrameKinds?: number;
-  /** Load the map the cloud last stored — see `EufyDeviceBase.loadStoredMap`. */
-  loadStoredMap?(): void;
 }
 
 /**
@@ -81,10 +78,7 @@ export default {
     const device = widgetDevice(homey, query?.sn) as Robot | undefined;
     if (!device) return null;
     const held = device.robotMap;
-    if (!held || !mapVersion(held.snapshot)) {
-      reportNoMap(homey, device);
-      device.loadStoredMap?.();
-    }
+    if (!held || !mapVersion(held.snapshot)) reportNoMap(homey, device);
     const state = capabilityValue(device, 'vacuumcleaner_state');
     const activity = capabilityValue(device, 'eufy_vacuum_clean_activity');
     return {

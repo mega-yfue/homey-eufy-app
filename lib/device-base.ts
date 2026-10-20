@@ -120,12 +120,6 @@ const SCENES_STORE = 'scenes';
  */
 const SCENE_REPORT_FRESH_MS = 10_000;
 
-/**
- * How long after asking for a robot's stored map it is asked for again. The cloud's copy changes when
- * the robot uploads a new one — after a run — so the widget's polling is not allowed to ask more often.
- */
-const STORED_MAP_RETRY_MS = 10 * 60_000;
-
 /** How often the held scene list is re-read while a scene-list query is outstanding. */
 const SCENE_QUERY_POLL_MS = 250;
 
@@ -419,7 +413,6 @@ export class EufyDeviceBase extends Homey.Device {
     // reads a detection this app is about to admit it cannot vouch for.
     await this.resetDetections();
     await this.pull();
-    if (this.tile === 'vacuum') this.loadStoredMap();
     // Noted only once the bring-up has actually finished, so `connected` means a device that is UP
     // against this client rather than one that got as far as resolving against it. A run that threw
     // half-way leaves this alone and is retried by the next caller, which is what a device stuck
@@ -1824,28 +1817,6 @@ export class EufyDeviceBase extends Homey.Device {
     if (this.mapFramesSeen.has(key)) return;
     this.mapFramesSeen.add(key);
     this.log(line);
-  }
-
-  /** When {@link loadStoredMap} last asked, so it asks at most once per {@link STORED_MAP_RETRY_MS}. */
-  private storedMapAskedMs?: number;
-
-  /**
-   * Ask the SDK for the robot's map as the cloud last stored it. What it finds arrives on
-   * {@link onEufyMap}, the same way a map the robot publishes while it cleans does, so a robot that has
-   * not run since the app started still has a map to draw. Asks at most once per
-   * {@link STORED_MAP_RETRY_MS}, never waits on the answer, and logs when the cloud has none — it
-   * stores maps for the robot's owner only, so a shared robot is answered nothing.
-   */
-  loadStoredMap(): void {
-    const eufy = this.eufyApp.client;
-    if (!eufy || Date.now() - (this.storedMapAskedMs ?? -Infinity) < STORED_MAP_RETRY_MS) return;
-    this.storedMapAskedMs = Date.now();
-    eufy.loadVacuumMap(this.sn).then(
-      (map) => {
-        if (!map?.plane) this.log('[map] the cloud holds no stored map plane for this robot (it answers only the robot\'s owner)');
-      },
-      (err: unknown) => this.log('[map] could not load the stored map', err),
-    );
   }
 
   /** The robot's map as last announced, and when what it draws last changed — `undefined` before any. */
