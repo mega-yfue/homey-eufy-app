@@ -34,12 +34,15 @@ const PLAYLIST = [
   '',
 ].join('\n');
 
-export async function getHlsProbePlaylist({ homey }: ApiArgs): Promise<string> {
-  homey.app.log('[hls-probe] playlist requested');
-  return PLAYLIST;
-}
+/** Homey loads the app API from this module's default export, one method per route in `app.json`. */
+export default {
+  async getHlsProbePlaylist({ homey }: ApiArgs): Promise<string> {
+    homey.app.log('[hls-probe] playlist requested');
+    return PLAYLIST;
+  },
 
-export async function getHlsProbeSegment({ homey }: ApiArgs): Promise<Buffer> {
-  homey.app.log('[hls-probe] segment requested');
-  return NULL_SEGMENT;
-}
+  async getHlsProbeSegment({ homey }: ApiArgs): Promise<Buffer> {
+    homey.app.log('[hls-probe] segment requested');
+    return NULL_SEGMENT;
+  },
+};
