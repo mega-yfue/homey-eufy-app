@@ -202,7 +202,8 @@ test('a session that never connects is reaped at idleMs', async () => {
   await player.close();
 }, 15_000);
 
-test('a camera that cannot be opened fails the offer and leaves no peer behind', async () => {
+test('the answer does not wait for the camera, and a camera that cannot be opened closes the session', async () => {
+  // A P2P connect can outlast the player's wait for its answer, so the answer comes first.
   const { RTCPeerConnection, RTCRtpCodecParameters } = await import('werift');
   const player = new RTCPeerConnection({
     codecs: {
@@ -219,14 +220,23 @@ test('a camera that cannot be opened fails the offer and leaves no peer behind',
   player.addTransceiver('video', { direction: 'recvonly' });
   await player.setLocalDescription(await player.createOffer());
 
-  await assert.rejects(
-    answerOffer(player.localDescription!.sdp, {
-      open: async () => {
-        throw new Error('P2P connect timeout');
-      },
-    }),
-    /P2P connect timeout/,
-  );
+  let fail!: (err: Error) => void;
+  const opening = new Promise<LiveSource>((_, reject) => (fail = reject));
+  const errors: unknown[][] = [];
+  let closed = 0;
+  const session = await answerOffer(player.localDescription!.sdp, {
+    open: () => opening,
+    error: (...args) => void errors.push(args),
+    onClose: () => void (closed += 1),
+  });
+  assert.match(session.answerSdp, /^v=0/, 'no answer before the camera opened');
+  assert.equal(session.closed, false);
+
+  fail(new Error('P2P connect timeout'));
+  await new Promise((resolve) => setTimeout(resolve, 50));
+  assert.equal(session.closed, true, 'a session whose camera never opened stayed up');
+  assert.equal(closed, 1);
+  assert.ok(errors.some((e) => String(e[0]).includes('could not open the camera feed')), 'the failure was not logged');
   await player.close();
 }, 15_000);
 

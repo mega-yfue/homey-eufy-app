@@ -32,6 +32,7 @@ import {
   resolveAction,
   supersededVariants,
   withheldInstalled,
+  hostRefusedInstalled,
   variantBaseOf,
   type Binding,
   type DeviceDomains,
@@ -497,9 +498,9 @@ export class EufyDeviceBase extends Homey.Device {
    * Only ADDS are applied, and only the missing ones: `addCapability` is expensive and a no-op init is
    * the common case. The manifest is what the device has reported so far, and on a cold start that is a
    * fraction of it — so a capability the manifest does not mention yet is one still to arrive, not one
-   * the device lost. See {@link capabilityDiff}. Two removals are explicit rather than diffed: a picker
-   * variant replaced by another ({@link supersededVariants}) and a property this app withholds
-   * ({@link withheldInstalled}).
+   * the device lost. See {@link capabilityDiff}. Three removals are explicit rather than diffed: a
+   * picker variant replaced by another ({@link supersededVariants}), a property this app withholds
+   * ({@link withheldInstalled}), and a control this Homey cannot serve ({@link hostRefusedInstalled}).
    *
    * Never called directly — {@link reconcileCapabilities} owns when this runs and how often.
    */
@@ -523,7 +524,8 @@ export class EufyDeviceBase extends Homey.Device {
       return;
     }
 
-    const { capabilities, bindings, skipped } = capabilitiesFor(manifest, this.tile, this.deviceDomains(), ownsItsSession(this.eufyApp.client, this.sn), !isCloud(this.homey));
+    const decodesStills = !isCloud(this.homey);
+    const { capabilities, bindings, skipped } = capabilitiesFor(manifest, this.tile, this.deviceDomains(), ownsItsSession(this.eufyApp.client, this.sn), decodesStills);
     this.bindings = bindings;
     this.markUnreflected(manifest);
 
@@ -553,7 +555,13 @@ export class EufyDeviceBase extends Homey.Device {
       await this.removeCapability(id).catch((err: unknown) => this.error(`removeCapability ${id}`, err));
     }
 
-    if (add.length || superseded.length || withheld.length) {
+    const refused = hostRefusedInstalled(this.getCapabilities(), decodesStills);
+    for (const id of refused) {
+      this.log('removing capability', id, '(this Homey cannot serve it)');
+      await this.removeCapability(id).catch((err: unknown) => this.error(`removeCapability ${id}`, err));
+    }
+
+    if (add.length || superseded.length || withheld.length || refused.length) {
       this.log('capabilities now:', this.getCapabilities().join(', '));
     }
 

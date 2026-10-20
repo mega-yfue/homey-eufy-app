@@ -593,7 +593,7 @@ export class EufyCameraDevice extends EufyDeviceBase {
    * On Homey Cloud, WebRTC only. RTSP names the station's LAN address, which Athom's datacenter has
    * no route to, so the app answers the viewer's offer itself and is the media endpoint — see
    * {@link setupWebrtcVideo}. Its frames still come from a P2P session to the station, which did not
-   * connect from the datacenter on the first Cloud runs; the offer then fails and the log says why.
+   * connect from the datacenter on the first Cloud runs; the session then closes and the log says why.
    */
   private async setupVideo(): Promise<void> {
     if (this.videoPath) return;
@@ -796,6 +796,7 @@ export class EufyCameraDevice extends EufyDeviceBase {
     try {
       const video = await videos.createVideoWebRTC();
       video.registerOfferListener(async (data) => {
+        this.log('[webrtc] offer received');
         const offerSdp = extractSdp(data);
         if (!offerSdp) {
           const keys = data && typeof data === 'object' ? Object.keys(data).join(', ') : typeof data;
