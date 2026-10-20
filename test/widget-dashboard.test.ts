@@ -509,6 +509,13 @@ test('a robot that has published no map says so, and says in the log which kind 
   assert.deepEqual(skipped.logged, ['[widget:vacuummap] Other robot has sent map frames since the app started, but none became a map to draw']);
 });
 
+test('a widget with no map to draw asks the robot to load its stored map', async () => {
+  let asked = 0;
+  const robot = single({ getName: () => 'Robot', mapFrameKinds: 0, loadStoredMap: () => void asked++ });
+  await vacuummap.getState({ homey: robot.homey, query: { sn: SN } });
+  assert.equal(asked, 1);
+});
+
 /** A robot as the cleaning-settings widget sees it, recording every write it receives. */
 function cleaningRobot(over: {
   caps?: Record<string, unknown>;
