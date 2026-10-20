@@ -20,6 +20,7 @@
   },
   "include": [
     "app.ts",
+    "api.ts",
     "lib/**/*.ts",
     "drivers/**/*.ts",
     "widgets/**/*.ts"
