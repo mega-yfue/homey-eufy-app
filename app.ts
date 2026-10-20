@@ -20,7 +20,7 @@ import { FaceRoster, stationsOf } from "./lib/faces.js";
 import { memory, memorySuffix } from "./lib/memory.js";
 import { LiveEgress } from "./lib/live-egress.js";
 import { trustedDeviceName } from "./lib/identity.js";
-import { RepeatFilter } from "./lib/log-repeat.js";
+import { RepeatFilter, liveTraceIdentity } from "./lib/log-repeat.js";
 import { reportedRtspUrl } from "./lib/rtsp.js";
 import { NO_CATALOG_ENTRY, effectLabels, namedEffectChoices, type CapabilityOption } from "./lib/capability-map.js";
 import { LegacyApps } from "./lib/legacy-apps.js";
@@ -573,7 +573,8 @@ export class EufyApp extends Homey.App {
     const relay =
       (prefix: string) =>
       (message: string, ...args: unknown[]): void => {
-        const line = this.sdkRepeats.admit(`${prefix} ${message}`, args);
+        const identity = message === LIVE_TRACE_MESSAGE ? liveTraceIdentity(args) : args;
+        const line = this.sdkRepeats.admit(`${prefix} ${message}`, identity);
         if (line !== undefined) this.log(line, ...args);
       };
     const debug = relay("[sdk]");
