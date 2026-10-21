@@ -5415,18 +5415,18 @@
       {
         "id": "eufy_station_alarm",
         "title": {
-          "en": "The alarm went off",
-          "nl": "Het alarm ging af",
-          "de": "Der Alarm wurde ausgelöst",
-          "fr": "L'alarme s'est déclenchée",
-          "da": "Alarmen gik i gang",
-          "es": "La alarma se ha disparado",
-          "it": "L'allarme è scattato",
-          "no": "Alarmen gikk",
-          "sv": "Larmet utlöstes",
-          "pl": "Alarm się włączył",
-          "ru": "Сработала тревога",
-          "ko": "경보가 울림"
+          "en": "The alarm turned on",
+          "nl": "Het alarm ging aan",
+          "de": "Der Alarm wurde eingeschaltet",
+          "fr": "L'alarme s'est activée",
+          "da": "Alarmen blev slået til",
+          "es": "La alarma se ha activado",
+          "it": "L'allarme si è attivato",
+          "no": "Alarmen ble slått på",
+          "sv": "Larmet slogs på",
+          "pl": "Alarm został włączony",
+          "ru": "Тревога включилась",
+          "ko": "경보가 켜짐"
         },
         "args": [
           {
@@ -5475,6 +5475,44 @@
           "pl": "Akumulator jest bliski wyczerpania",
           "ru": "Аккумулятор разряжен",
           "ko": "배터리가 부족함"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=station"
+          }
+        ]
+      },
+      {
+        "id": "eufy_station_alarm_off",
+        "title": {
+          "en": "The alarm turned off",
+          "nl": "Het alarm ging uit",
+          "de": "Der Alarm wurde ausgeschaltet",
+          "fr": "L'alarme s'est désactivée",
+          "da": "Alarmen blev slået fra",
+          "es": "La alarma se ha desactivado",
+          "it": "L'allarme si è disattivato",
+          "no": "Alarmen ble slått av",
+          "sv": "Larmet stängdes av",
+          "pl": "Alarm został wyłączony",
+          "ru": "Тревога выключилась",
+          "ko": "경보가 꺼짐"
+        },
+        "hint": {
+          "en": "Fires when the alarm is stopped.",
+          "nl": "Gaat af wanneer het alarm wordt gestopt.",
+          "de": "Wird ausgelöst, wenn der Alarm gestoppt wird.",
+          "fr": "Se déclenche quand l'alarme est arrêtée.",
+          "da": "Udløses, når alarmen stoppes.",
+          "es": "Se activa cuando se detiene la alarma.",
+          "it": "Si attiva quando l'allarme viene fermato.",
+          "no": "Utløses når alarmen stoppes.",
+          "sv": "Utlöses när larmet stoppas.",
+          "pl": "Uruchamia się, gdy alarm zostanie zatrzymany.",
+          "ru": "Срабатывает, когда тревога остановлена.",
+          "ko": "경보가 중지되면 실행됩니다."
         },
         "args": [
           {

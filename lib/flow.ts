@@ -90,7 +90,7 @@ export const EVENT_TITLES: Readonly<Record<string, string>> = {
   contactState: 'The contact opened or closed',
   lockState: 'The lock changed',
   armingModeChanged: 'The guard mode changed',
-  alarm: 'The alarm went off',
+  alarm: 'The alarm turned on',
   batteryLevel: 'The battery level changed',
   batteryAlert: 'The battery is low',
   cameraEnabled: 'The camera was turned on or off',
@@ -179,6 +179,18 @@ function triggerCardsFor(tile: Tile): TileTriggerCards {
  */
 export function hasTriggerCard(tile: Tile, event: string): boolean {
   return triggerCardsFor(tile).events.has(presentedDetection(event));
+}
+
+/**
+ * Whether an event's own card fires for this occurrence of it.
+ *
+ * `alarm` carries the whole alarm lifecycle in its `phase`, and its card reads "The alarm turned on",
+ * so it fires only for `triggered` — not for the countdown (`delayed`) or the stop (`stopped`).
+ * Every other event's card fires on every occurrence.
+ */
+export function eventCardFires(event: string, payload: unknown): boolean {
+  if (event !== 'alarm') return true;
+  return (payload as { phase?: unknown } | undefined)?.phase === 'triggered';
 }
 
 /** Whether the generic "any detection" card exists for this tile — see {@link anyDetectionIdFor}. */
@@ -841,7 +853,7 @@ export const PERSON_TOKEN = 'person';
  * one: the table is manifest copy that the GENERATOR reads with no device in front of it, and the
  * decision needs the device's last push. The two halves meet on this name.
  */
-export type ClientTriggerKind = 'knownPerson';
+export type ClientTriggerKind = 'knownPerson' | 'alarmOff';
 
 /**
  * A trigger card this app fires itself, riding an SDK event it narrows.
@@ -901,6 +913,22 @@ export const CLIENT_TRIGGERS: readonly ClientTrigger[] = [
     tokens: [{ name: PERSON_TOKEN, type: 'string', title: 'Person', example: 'Alex' }],
     filter: detectionCardFilter('personDetected'),
   })),
+  /**
+   * The alarm stopping, as a card of its own.
+   *
+   * The SDK reports the whole alarm lifecycle as one `alarm` event whose `phase` is `triggered`,
+   * `delayed` for the countdown, or `stopped`. That event's own card is the alarm starting to sound
+   * (see {@link eventCardFires}); this is the other edge. The SDK reads `stopped` only off the stop
+   * code it has seen on the wire, so a stop it cannot name yet fires nothing rather than a wrong card.
+   */
+  {
+    id: triggerIdFor('station', 'alarmOff'),
+    kind: 'alarmOff',
+    event: 'alarm',
+    tiles: ['station'],
+    title: 'The alarm turned off',
+    hint: 'Fires when the alarm is stopped.',
+  },
 ];
 
 /** The client triggers one tile offers, optionally only those riding one event. */

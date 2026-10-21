@@ -7,7 +7,7 @@ import {
   ACTION_TITLES, ANY_DETECTION_FILTER, CLIENT_ACTIONS, CLIENT_CONDITIONS, CLIENT_TRIGGERS,
   DETECTION_EVENTS, EVENT_TITLES, PERSON_TOKEN,
   actionIdFor, anyDetectionIdFor,
-  cardEventsForTile, clientActionsFor, clientConditionsFor, clientTriggersFor, conditionIdFor,
+  cardEventsForTile, eventCardFires, clientActionsFor, clientConditionsFor, clientTriggersFor, conditionIdFor,
   detectionCardFilter,
   EFFECT_ARG_NAME, QUICK_RESPONSE_ARG_NAME, SCENE_ARG_NAME, WAIT_ARG, hasAnyDetectionCard, hasTriggerCard,
   humanise, isDetection, offeredActions, titleFor, toggleCapabilitiesForTile,
@@ -1210,6 +1210,24 @@ test('the known-person card rides the person event and is offered where person d
   assert.deepEqual(clientTriggersFor('sensor'), []);
 });
 
+test('the alarm turned on card fires only when the alarm is triggered', () => {
+  assert.equal(eventCardFires('alarm', { phase: 'triggered' }), true);
+  assert.equal(eventCardFires('alarm', { phase: 'delayed' }), false);
+  assert.equal(eventCardFires('alarm', { phase: 'stopped' }), false);
+  assert.equal(eventCardFires('alarm', {}), false);
+  assert.equal(eventCardFires('motion', undefined), true);
+});
+
+test('the alarm is two cards: its own for the start, a client card for the stop', () => {
+  // One `alarm` event carries the whole lifecycle in its `phase`; the stop is a card of its own.
+  assert.equal(EVENT_TITLES['alarm'], 'The alarm turned on');
+  const triggers = CLIENT_TRIGGERS.filter((t) => t.event === 'alarm');
+  assert.deepEqual(triggers.map((t) => t.id), ['eufy_station_alarm_off']);
+  assert.deepEqual(triggers[0]!.tiles, ['station']);
+  assert.ok(cardEventsForTile('station').includes('alarm'), 'station declares no card for alarm');
+  assert.deepEqual(clientTriggersFor('station', 'armingModeChanged'), []);
+});
+
 test('a client trigger is in the generated cards, and names the token the device fills', () => {
   // PERSON_TOKEN is the one name both halves use — the card declares it here, `tokensFor` fills it
   // in device-base. A token a card did not declare is at best ignored and at worst a rejected
@@ -1223,9 +1241,9 @@ test('a client trigger is in the generated cards, and names the token the device
     assert.ok(card, `${tile} declares no card for ${trigger.id} — run \`npm run gen:flow\``);
     assert.equal(card.$filter, trigger.filter);
     assert.deepEqual(card.tokens?.map((t) => t.name), trigger.tokens?.map((t) => t.name));
-    // The event's own card carries the same token, because the client card is that event narrowed.
+    // The event's own card carries the same tokens, because the client card is that event narrowed.
     const own = parsed.triggers.find((c) => c.id === triggerIdFor(tile, trigger.event));
-    assert.deepEqual(own?.tokens?.map((t) => t.name), [PERSON_TOKEN]);
+    assert.deepEqual(own?.tokens?.map((t) => t.name), trigger.tokens?.map((t) => t.name));
   }
 });
 
