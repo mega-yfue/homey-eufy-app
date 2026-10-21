@@ -1210,7 +1210,7 @@ test('the known-person card rides the person event and is offered where person d
   assert.deepEqual(clientTriggersFor('sensor'), []);
 });
 
-test('the alarm went off card fires only when the alarm is triggered', () => {
+test('the alarm turned on card fires only when the alarm is triggered', () => {
   assert.equal(eventCardFires('alarm', { phase: 'triggered' }), true);
   assert.equal(eventCardFires('alarm', { phase: 'delayed' }), false);
   assert.equal(eventCardFires('alarm', { phase: 'stopped' }), false);
@@ -1218,16 +1218,13 @@ test('the alarm went off card fires only when the alarm is triggered', () => {
   assert.equal(eventCardFires('motion', undefined), true);
 });
 
-test('the alarm on and off cards ride the alarm event on the station tile', () => {
-  // One `alarm` event carries the whole lifecycle in its `phase`; the two edges are cards of their own.
-  const triggers = CLIENT_TRIGGERS.filter((t) => t.kind === 'alarmOn' || t.kind === 'alarmOff');
-  assert.deepEqual(triggers.map((t) => t.id).sort(), ['eufy_station_alarm_off', 'eufy_station_alarm_on']);
-  for (const trigger of triggers) {
-    assert.equal(trigger.event, 'alarm');
-    assert.deepEqual(trigger.tiles, ['station']);
-    assert.ok(cardEventsForTile('station').includes('alarm'), 'station declares no card for alarm');
-  }
-  assert.equal(clientTriggersFor('station', 'alarm').length, 2);
+test('the alarm is two cards: its own for the start, a client card for the stop', () => {
+  // One `alarm` event carries the whole lifecycle in its `phase`; the stop is a card of its own.
+  assert.equal(EVENT_TITLES['alarm'], 'The alarm turned on');
+  const triggers = CLIENT_TRIGGERS.filter((t) => t.event === 'alarm');
+  assert.deepEqual(triggers.map((t) => t.id), ['eufy_station_alarm_off']);
+  assert.deepEqual(triggers[0]!.tiles, ['station']);
+  assert.ok(cardEventsForTile('station').includes('alarm'), 'station declares no card for alarm');
   assert.deepEqual(clientTriggersFor('station', 'armingModeChanged'), []);
 });
 

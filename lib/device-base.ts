@@ -1758,16 +1758,13 @@ export class EufyDeviceBase extends Homey.Device {
    * NAME to the id: the camera recognising an enrolled face is the fact the card is about, and an
    * account whose faces live on the HomeBase has no names to look up at all (see lib/faces.ts).
    *
-   * `alarmOn` and `alarmOff` ask which edge of the alarm the event's own `phase` reports; a countdown
-   * is neither.
+   * `alarmOff` asks whether the alarm event's own `phase` reports the stop.
    */
   private clientTriggerFires(kind: ClientTriggerKind, payload: unknown): boolean {
     const phase = (payload as { phase?: unknown } | undefined)?.phase;
     switch (kind) {
       case 'knownPerson':
         return this.lastClaim !== undefined;
-      case 'alarmOn':
-        return phase === 'triggered';
       case 'alarmOff':
         return phase === 'stopped';
     }
