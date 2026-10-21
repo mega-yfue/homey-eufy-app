@@ -92,7 +92,7 @@ media path this app has still needs something Cloud does not have:
 | | Needs | On Homey Cloud |
 | --- | --- | --- |
 | Live video over RTSP | a LAN route to the station | no — the app runs in Athom's datacenter |
-| Live video over the loopback relay | a P2P session to the station | no — every station's session timed out from the datacenter |
+| Live video over the loopback relay | a viewer that can reach the app's loopback URL | no — the viewer's own app opens the URL and fails ("unable to open the MRL 'http://127.0.0.1:…'"); an HLS playlist from a public app API route did not play either |
 | Live video over WebRTC from the app | a P2P session, and the app encrypting a stream per viewer | not offered — see below |
 | Snapshot image | a child `ffmpeg` | no — Cloud spawns nothing, ever |
 | Event image | nothing but a pushed thumbnail | **yes** |
