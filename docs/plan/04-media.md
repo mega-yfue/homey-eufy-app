@@ -92,20 +92,16 @@ media path this app has still needs something Cloud does not have:
 | | Needs | On Homey Cloud |
 | --- | --- | --- |
 | Live video over RTSP | a LAN route to the station | no — the app runs in Athom's datacenter |
-| Live video over the loopback relay | a P2P session to the station | **yes, opt-in per camera** — the SDK reaches the station through eufy's PPCS relay; registered, unproven on Cloud |
+| Live video over the loopback relay | a P2P session to the station | no — every station's session timed out from the datacenter |
 | Live video over WebRTC from the app | a P2P session, and the app encrypting a stream per viewer | not offered — see below |
 | Snapshot image | a child `ffmpeg` | no — Cloud spawns nothing, ever |
 | Event image | nothing but a pushed thumbnail | **yes** |
 
-So a **Cloud camera has the Event image, plus live video over the loopback relay where its owner
-enables it**. RTSP is never tried there. The relay's P2P session used to time out from the datacenter
-for every station; the SDK now falls back to eufy's PPCS relay servers, the same way the vendor app
-does. The relay stays opt-in, as on a Homey Pro, because it is the one path whose bytes cross this
-process, and on Cloud they also cross eufy's relay and Athom's datacenter. With the default choice
-the camera's Live video status says which choice would register it. Still open on Cloud: whether
-Homey's player pulls the loopback URL there (the egress logs a player that never connects). WebRTC
-answered by the app was built for Cloud (October 2026) and removed again: each viewer costs the app an
-encrypted stream in a process with a memory limit, where the relay's one pull is shared by every viewer. Snapshots are unavailable on Cloud too — the decode needs
+So a **Cloud install has the Event image and nothing else**, and the camera's Live video status says
+so. WebRTC answered by the app was built for Cloud (October 2026) and removed again: the mobile app's
+offer was answered, but every frame would have to come over P2P from the datacenter, each viewer
+costs the app an encrypted stream in a process with a memory limit, and every viewed camera would be
+carried through Athom's datacenter. Snapshots are unavailable on Cloud too — the decode needs
 `ffmpeg`. `lib/platform.ts` isolates the difference; nothing else is gated by platform.
 
 A HomeBase 3 does not serve RTSP either, on current firmware — a device limitation, not a platform one

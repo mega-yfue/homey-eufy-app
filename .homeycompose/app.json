@@ -219,17 +219,5 @@
       "잔디깎이",
       "보안"
     ]
-  },
-  "api": {
-    "getHlsProbePlaylist": {
-      "method": "GET",
-      "path": "/hls-probe/playlist.m3u8",
-      "public": true
-    },
-    "getHlsProbeSegment": {
-      "method": "GET",
-      "path": "/hls-probe/segment.ts",
-      "public": true
-    }
   }
 }

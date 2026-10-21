@@ -576,15 +576,21 @@ export class EufyCameraDevice extends EufyDeviceBase {
    * without this each pass built another video handle and registered another URL listener against the
    * same device — handles nothing ever released, accumulating for as long as the app stayed up.
    *
-   * On Homey Cloud RTSP is skipped — it names the station's LAN address, which Athom's datacenter has no
-   * route to — and the relay through this app is the only path. It stays the opt-in it is on a Homey Pro
-   * (the camera's Live video control set to relay), because it is the one path whose bytes cross this
-   * process; its P2P session reaches the station through the SDK's PPCS relay where no direct path
-   * answers. Streaming WebRTC from the app itself is deliberately not offered: it costs this process an
-   * encrypted stream per viewer.
+   * Nothing on Homey Cloud. RTSP names the station's LAN address, which Athom's datacenter has no route
+   * to, and the local relay needs a P2P session to the station, which does not connect from there.
+   * Streaming WebRTC from the app itself is deliberately not offered: it costs this process an
+   * encrypted stream per viewer and carries every viewed camera through the datacenter.
    */
   private async setupVideo(): Promise<void> {
     if (this.videoPath) return;
+    if (isCloud(this.homey)) {
+      this.log('Homey Cloud: live video is not offered; nothing registered');
+      await this.recordVideoStatus(
+        "Not available on Homey Cloud. The app runs in Athom's datacenter, which has no route to the" +
+          " station's video. Snapshots are unavailable too; the Event image still works.",
+      );
+      return;
+    }
     if (this.liveVideo() === 'off') {
       this.log('live video is off for this camera (its Live video control); nothing registered');
       await this.recordVideoStatus('Off — no live video is registered for this camera.');
@@ -606,10 +612,6 @@ export class EufyCameraDevice extends EufyDeviceBase {
       return;
     }
 
-    if (isCloud(this.homey)) {
-      await this.setupCloudVideo(videos);
-      return;
-    }
     if (await this.setupRtspVideo(videos)) {
       await this.recordVideoStatus("Registered: the camera's own RTSP. Homey pulls straight from the station.");
       return;
@@ -627,35 +629,6 @@ export class EufyCameraDevice extends EufyDeviceBase {
     this.log('neither RTSP nor a local URL could be registered on this camera; no live video');
     await this.recordVideoStatus(
       'Not registered: this camera has no usable RTSP, and relaying through the app is not enabled for it.',
-    );
-  }
-
-  /**
-   * Live video on Homey Cloud: the relay through this app, or nothing.
-   *
-   * RTSP is never tried — the datacenter has no route to the station's LAN — so the default choice
-   * registers nothing here and says which choice would. Only `local` relays, as on a Homey Pro.
-   */
-  private async setupCloudVideo(videos: ManagerVideos): Promise<void> {
-    if (this.liveVideo() !== 'local') {
-      this.log('Homey Cloud: RTSP cannot be reached from here, and relaying through the app is not enabled for this camera (its Live video control)');
-      await this.recordVideoStatus(
-        "Not registered: on Homey Cloud the camera's RTSP cannot be reached. Set Live video to relay" +
-          ' through this app to watch it here. Snapshots are unavailable on Homey Cloud; the Event image still works.',
-      );
-      return;
-    }
-    if (await this.setupLocalVideo(videos)) {
-      await this.recordVideoStatus(
-        'Registered: relayed through this app over P2P, the only live path on Homey Cloud. Snapshots are' +
-          ' unavailable on Homey Cloud; the Event image still works.',
-      );
-      return;
-    }
-    await this.recordVideoStatus(
-      EufyCameraDevice.videoUnsupported
-        ? this.unsupportedHostStatus()
-        : 'Not registered: the relay through this app could not be registered on Homey Cloud.',
     );
   }
 
