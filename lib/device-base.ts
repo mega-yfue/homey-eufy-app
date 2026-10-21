@@ -53,6 +53,7 @@ import {
   VALUE_ARG,
   anyDetectionIdFor,
   clientTriggersFor,
+  eventCardFires,
   hasAnyDetectionCard,
   hasTriggerCard,
   isDetection,
@@ -1681,7 +1682,7 @@ export class EufyDeviceBase extends Homey.Device {
     // trigger that fires before the state it describes is a race the user sees as a flaky Flow.
     if (name) this.latch.trip(name);
     if (name) this.recordActivity(name, event);
-    if (name) await this.fireTriggers(name);
+    if (name) await this.fireTriggers(name, event);
     // A low-battery alert is state, not a detection: set the persistent alarm at once rather than wait
     // for the next poll. On a device that reports a level, the refresh below reconciles it from the
     // real percentage; on one that does not, this is the only signal there is. See lib/capability-map.ts.
@@ -1719,11 +1720,11 @@ export class EufyDeviceBase extends Homey.Device {
    * same `cardEventsForTile` set the generator writes from, so the two cannot drift. The lookup can
    * still throw (a stale compose file), so each is attempted independently and errors are logged.
    */
-  private async fireTriggers(event: string): Promise<void> {
+  private async fireTriggers(event: string, payload: unknown): Promise<void> {
     const tile = this.tile;
-    const specific = hasTriggerCard(tile, event);
+    const specific = hasTriggerCard(tile, event) && eventCardFires(event, payload);
     const generic = isDetection(event) && hasAnyDetectionCard(tile);
-    const client = clientTriggersFor(tile, event).filter((t) => this.clientTriggerFires(t.kind));
+    const client = clientTriggersFor(tile, event).filter((t) => this.clientTriggerFires(t.kind, payload));
     if (!specific && !generic && !client.length) return;
 
     const fire = async (id: string, tokens: Record<string, unknown>): Promise<void> => {
@@ -1756,11 +1757,16 @@ export class EufyDeviceBase extends Homey.Device {
    * bare face detection carries none. It deliberately does not ask whether the roster could put a
    * NAME to the id: the camera recognising an enrolled face is the fact the card is about, and an
    * account whose faces live on the HomeBase has no names to look up at all (see lib/faces.ts).
+   *
+   * `alarmOff` asks whether the alarm event's own `phase` reports the stop.
    */
-  private clientTriggerFires(kind: ClientTriggerKind): boolean {
+  private clientTriggerFires(kind: ClientTriggerKind, payload: unknown): boolean {
+    const phase = (payload as { phase?: unknown } | undefined)?.phase;
     switch (kind) {
       case 'knownPerson':
         return this.lastClaim !== undefined;
+      case 'alarmOff':
+        return phase === 'stopped';
     }
   }
 
