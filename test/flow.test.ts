@@ -7,7 +7,7 @@ import {
   ACTION_TITLES, ANY_DETECTION_FILTER, CLIENT_ACTIONS, CLIENT_CONDITIONS, CLIENT_TRIGGERS,
   DETECTION_EVENTS, EVENT_TITLES, PERSON_TOKEN,
   actionIdFor, anyDetectionIdFor,
-  cardEventsForTile, clientActionsFor, clientConditionsFor, clientTriggersFor, conditionIdFor,
+  cardEventsForTile, eventCardFires, clientActionsFor, clientConditionsFor, clientTriggersFor, conditionIdFor,
   detectionCardFilter,
   EFFECT_ARG_NAME, QUICK_RESPONSE_ARG_NAME, SCENE_ARG_NAME, WAIT_ARG, hasAnyDetectionCard, hasTriggerCard,
   humanise, isDetection, offeredActions, titleFor, toggleCapabilitiesForTile,
@@ -1208,6 +1208,14 @@ test('the known-person card rides the person event and is offered where person d
   assert.equal(clientTriggersFor('camera', 'personDetected').length, 1);
   // A tile with no person detection offers none at all.
   assert.deepEqual(clientTriggersFor('sensor'), []);
+});
+
+test('the alarm went off card fires only when the alarm is triggered', () => {
+  assert.equal(eventCardFires('alarm', { phase: 'triggered' }), true);
+  assert.equal(eventCardFires('alarm', { phase: 'delayed' }), false);
+  assert.equal(eventCardFires('alarm', { phase: 'stopped' }), false);
+  assert.equal(eventCardFires('alarm', {}), false);
+  assert.equal(eventCardFires('motion', undefined), true);
 });
 
 test('the alarm on and off cards ride the alarm event on the station tile', () => {

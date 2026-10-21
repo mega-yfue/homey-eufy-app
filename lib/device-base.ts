@@ -53,6 +53,7 @@ import {
   VALUE_ARG,
   anyDetectionIdFor,
   clientTriggersFor,
+  eventCardFires,
   hasAnyDetectionCard,
   hasTriggerCard,
   isDetection,
@@ -1721,7 +1722,7 @@ export class EufyDeviceBase extends Homey.Device {
    */
   private async fireTriggers(event: string, payload: unknown): Promise<void> {
     const tile = this.tile;
-    const specific = hasTriggerCard(tile, event);
+    const specific = hasTriggerCard(tile, event) && eventCardFires(event, payload);
     const generic = isDetection(event) && hasAnyDetectionCard(tile);
     const client = clientTriggersFor(tile, event).filter((t) => this.clientTriggerFires(t.kind, payload));
     if (!specific && !generic && !client.length) return;

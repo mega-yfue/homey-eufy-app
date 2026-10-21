@@ -181,6 +181,18 @@ export function hasTriggerCard(tile: Tile, event: string): boolean {
   return triggerCardsFor(tile).events.has(presentedDetection(event));
 }
 
+/**
+ * Whether an event's own card fires for this occurrence of it.
+ *
+ * `alarm` carries the whole alarm lifecycle in its `phase`, and its card reads "The alarm went off",
+ * so it fires only for `triggered` — not for the countdown (`delayed`) or the stop (`stopped`).
+ * Every other event's card fires on every occurrence.
+ */
+export function eventCardFires(event: string, payload: unknown): boolean {
+  if (event !== 'alarm') return true;
+  return (payload as { phase?: unknown } | undefined)?.phase === 'triggered';
+}
+
 /** Whether the generic "any detection" card exists for this tile — see {@link anyDetectionIdFor}. */
 export function hasAnyDetectionCard(tile: Tile): boolean {
   return triggerCardsFor(tile).anyDetection;
@@ -905,9 +917,9 @@ export const CLIENT_TRIGGERS: readonly ClientTrigger[] = [
    * The alarm's two edges, told apart.
    *
    * The SDK reports the whole alarm lifecycle as one `alarm` event whose `phase` says which part:
-   * `triggered`, `delayed` for the countdown, or `stopped`. "The alarm went off" is that event, so it
-   * fires on every phase; a Flow that switches a light on with the siren and off again after it needs
-   * the two edges as cards of their own. The SDK reads `stopped` only off the stop code it has seen
+   * `triggered`, `delayed` for the countdown, or `stopped`. "The alarm went off" fires on `triggered`
+   * alone (see {@link eventCardFires}); a Flow that switches a light on with the siren and off again
+   * after it needs both edges as cards of one pair. The SDK reads `stopped` only off the stop code it has seen
    * on the wire, so a stop it cannot name yet fires neither card rather than a wrong one.
    */
   {
