@@ -52,6 +52,68 @@
       }
     },
     {
+      "id": "eufy_station_alarm_on",
+      "title": {
+        "en": "The alarm turned on",
+        "nl": "Het alarm ging aan",
+        "de": "Der Alarm wurde eingeschaltet",
+        "fr": "L'alarme s'est activée",
+        "da": "Alarmen blev slået til",
+        "es": "La alarma se ha activado",
+        "it": "L'allarme si è attivato",
+        "no": "Alarmen ble slått på",
+        "sv": "Larmet slogs på",
+        "pl": "Alarm został włączony",
+        "ru": "Тревога включилась",
+        "ko": "경보가 켜짐"
+      },
+      "hint": {
+        "en": "Fires when the alarm starts sounding, not while it counts down to sounding.",
+        "nl": "Gaat af wanneer het alarm begint te klinken, niet tijdens het aftellen ernaartoe.",
+        "de": "Wird ausgelöst, wenn der Alarm zu ertönen beginnt, nicht während des Countdowns davor.",
+        "fr": "Se déclenche quand l'alarme commence à sonner, pas pendant le compte à rebours qui précède.",
+        "da": "Udløses, når alarmen begynder at lyde, ikke mens den tæller ned til det.",
+        "es": "Se activa cuando la alarma empieza a sonar, no durante la cuenta atrás previa.",
+        "it": "Si attiva quando l'allarme inizia a suonare, non durante il conto alla rovescia che lo precede.",
+        "no": "Utløses når alarmen begynner å lyde, ikke mens den teller ned til det.",
+        "sv": "Utlöses när larmet börjar ljuda, inte medan det räknar ned till det.",
+        "pl": "Uruchamia się, gdy alarm zaczyna wyć, a nie podczas odliczania przed nim.",
+        "ru": "Срабатывает, когда тревога начинает звучать, а не во время обратного отсчёта перед ней.",
+        "ko": "경보가 울리기 시작할 때 실행되며, 울리기 전 카운트다운 중에는 실행되지 않습니다."
+      }
+    },
+    {
+      "id": "eufy_station_alarm_off",
+      "title": {
+        "en": "The alarm turned off",
+        "nl": "Het alarm ging uit",
+        "de": "Der Alarm wurde ausgeschaltet",
+        "fr": "L'alarme s'est désactivée",
+        "da": "Alarmen blev slået fra",
+        "es": "La alarma se ha desactivado",
+        "it": "L'allarme si è disattivato",
+        "no": "Alarmen ble slått av",
+        "sv": "Larmet stängdes av",
+        "pl": "Alarm został wyłączony",
+        "ru": "Тревога выключилась",
+        "ko": "경보가 꺼짐"
+      },
+      "hint": {
+        "en": "Fires when the alarm is stopped.",
+        "nl": "Gaat af wanneer het alarm wordt gestopt.",
+        "de": "Wird ausgelöst, wenn der Alarm gestoppt wird.",
+        "fr": "Se déclenche quand l'alarme est arrêtée.",
+        "da": "Udløses, når alarmen stoppes.",
+        "es": "Se activa cuando se detiene la alarma.",
+        "it": "Si attiva quando l'allarme viene fermato.",
+        "no": "Utløses når alarmen stoppes.",
+        "sv": "Utlöses när larmet stoppas.",
+        "pl": "Uruchamia się, gdy alarm zostanie zatrzymany.",
+        "ru": "Срабатывает, когда тревога остановлена.",
+        "ko": "경보가 중지되면 실행됩니다."
+      }
+    },
+    {
       "id": "eufy_station_arming_armingmode_became",
       "title": {
         "en": "Arming Mode changed",

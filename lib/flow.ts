@@ -841,7 +841,7 @@ export const PERSON_TOKEN = 'person';
  * one: the table is manifest copy that the GENERATOR reads with no device in front of it, and the
  * decision needs the device's last push. The two halves meet on this name.
  */
-export type ClientTriggerKind = 'knownPerson';
+export type ClientTriggerKind = 'knownPerson' | 'alarmOn' | 'alarmOff';
 
 /**
  * A trigger card this app fires itself, riding an SDK event it narrows.
@@ -901,6 +901,31 @@ export const CLIENT_TRIGGERS: readonly ClientTrigger[] = [
     tokens: [{ name: PERSON_TOKEN, type: 'string', title: 'Person', example: 'Alex' }],
     filter: detectionCardFilter('personDetected'),
   })),
+  /**
+   * The alarm's two edges, told apart.
+   *
+   * The SDK reports the whole alarm lifecycle as one `alarm` event whose `phase` says which part:
+   * `triggered`, `delayed` for the countdown, or `stopped`. "The alarm went off" is that event, so it
+   * fires on every phase; a Flow that switches a light on with the siren and off again after it needs
+   * the two edges as cards of their own. The SDK reads `stopped` only off the stop code it has seen
+   * on the wire, so a stop it cannot name yet fires neither card rather than a wrong one.
+   */
+  {
+    id: triggerIdFor('station', 'alarmOn'),
+    kind: 'alarmOn',
+    event: 'alarm',
+    tiles: ['station'],
+    title: 'The alarm turned on',
+    hint: 'Fires when the alarm starts sounding, not while it counts down to sounding.',
+  },
+  {
+    id: triggerIdFor('station', 'alarmOff'),
+    kind: 'alarmOff',
+    event: 'alarm',
+    tiles: ['station'],
+    title: 'The alarm turned off',
+    hint: 'Fires when the alarm is stopped.',
+  },
 ];
 
 /** The client triggers one tile offers, optionally only those riding one event. */

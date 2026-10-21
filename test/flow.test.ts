@@ -1210,6 +1210,19 @@ test('the known-person card rides the person event and is offered where person d
   assert.deepEqual(clientTriggersFor('sensor'), []);
 });
 
+test('the alarm on and off cards ride the alarm event on the station tile', () => {
+  // One `alarm` event carries the whole lifecycle in its `phase`; the two edges are cards of their own.
+  const triggers = CLIENT_TRIGGERS.filter((t) => t.kind === 'alarmOn' || t.kind === 'alarmOff');
+  assert.deepEqual(triggers.map((t) => t.id).sort(), ['eufy_station_alarm_off', 'eufy_station_alarm_on']);
+  for (const trigger of triggers) {
+    assert.equal(trigger.event, 'alarm');
+    assert.deepEqual(trigger.tiles, ['station']);
+    assert.ok(cardEventsForTile('station').includes('alarm'), 'station declares no card for alarm');
+  }
+  assert.equal(clientTriggersFor('station', 'alarm').length, 2);
+  assert.deepEqual(clientTriggersFor('station', 'armingModeChanged'), []);
+});
+
 test('a client trigger is in the generated cards, and names the token the device fills', () => {
   // PERSON_TOKEN is the one name both halves use — the card declares it here, `tokensFor` fills it
   // in device-base. A token a card did not declare is at best ignored and at worst a rejected
@@ -1223,9 +1236,9 @@ test('a client trigger is in the generated cards, and names the token the device
     assert.ok(card, `${tile} declares no card for ${trigger.id} — run \`npm run gen:flow\``);
     assert.equal(card.$filter, trigger.filter);
     assert.deepEqual(card.tokens?.map((t) => t.name), trigger.tokens?.map((t) => t.name));
-    // The event's own card carries the same token, because the client card is that event narrowed.
+    // The event's own card carries the same tokens, because the client card is that event narrowed.
     const own = parsed.triggers.find((c) => c.id === triggerIdFor(tile, trigger.event));
-    assert.deepEqual(own?.tokens?.map((t) => t.name), [PERSON_TOKEN]);
+    assert.deepEqual(own?.tokens?.map((t) => t.name), trigger.tokens?.map((t) => t.name));
   }
 });
 
