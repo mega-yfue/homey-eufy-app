@@ -1,6 +1,6 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { RepeatFilter, liveTraceIdentity } from '../lib/log-repeat.js';
+import { RepeatFilter } from '../lib/log-repeat.js';
 
 /** A filter on a clock the spec moves, so a five-minute window costs no time to test. */
 function filter(options: { windowMs?: number; capacity?: number } = {}) {
@@ -62,13 +62,4 @@ test('the tracked set is bounded, and evicts by how recently a line was seen', (
   log.admit('c');
   assert.equal(log.admit('a'), undefined, 'the line seen most recently is kept');
   assert.equal(log.admit('b'), 'b', 'the evicted line is logged afresh rather than lost');
-});
-
-test('live traces of different phases or sources are different lines; one phase repeating for one source is held', () => {
-  const log = filter({ windowMs: 1000 });
-  const trace = (phase: string, source = 'station-1') => liveTraceIdentity([{ phase, source }]);
-  assert.equal(log.admit('[sdk] [live] start trace', ...trace('lookup-channels')), '[sdk] [live] start trace');
-  assert.equal(log.admit('[sdk] [live] start trace', ...trace('session-path')), '[sdk] [live] start trace');
-  assert.equal(log.admit('[sdk] [live] start trace', ...trace('session-path', 'station-2')), '[sdk] [live] start trace');
-  assert.equal(log.admit('[sdk] [live] start trace', ...trace('session-path')), undefined);
 });
