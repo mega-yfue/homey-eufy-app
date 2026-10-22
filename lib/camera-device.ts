@@ -577,7 +577,9 @@ export class EufyCameraDevice extends EufyDeviceBase {
    * same device — handles nothing ever released, accumulating for as long as the app stayed up.
    *
    * Nothing on Homey Cloud. RTSP names the station's LAN address, which Athom's datacenter has no route
-   * to, and the local relay needs a P2P session to the station, which does not connect from there.
+   * to. The local relay's loopback URL is opened by the viewer's own app there, not by a proxy on the
+   * Homey, so it never reaches the stream — measured: the player failed with "unable to open the MRL
+   * 'http://127.0.0.1:…'". An HLS playlist served from a public app API route did not play either.
    * Streaming WebRTC from the app itself is deliberately not offered: it costs this process an
    * encrypted stream per viewer and carries every viewed camera through the datacenter.
    */
