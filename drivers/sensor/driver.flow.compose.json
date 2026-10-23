@@ -32,7 +32,8 @@
         "pl": "Kontaktron otworzył się lub zamknął",
         "ru": "Датчик открылся или закрылся",
         "ko": "접점이 열리거나 닫힘"
-      }
+      },
+      "highlight": true
     },
     {
       "id": "eufy_sensor_crying_detected",
@@ -68,7 +69,8 @@
         "ru": "Обнаружено движение",
         "ko": "동작이 감지됨"
       },
-      "$filter": "capabilities=alarm_motion"
+      "$filter": "capabilities=alarm_motion",
+      "highlight": true
     },
     {
       "id": "eufy_sensor_pet_detection",
