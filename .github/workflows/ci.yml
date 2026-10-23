@@ -8,6 +8,15 @@ on:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    # beta-0.5.0 is the SDK the app ships against. homey-app is beta-0.5.0 with open SDK pull requests
+    # merged in, so the app is checked against fixes that are still under review. Each leg reports on
+    # its own, and the homey-app leg never fails the run: those fixes are not merged yet, so a change
+    # they would require of the app is a preview, not a regression.
+    continue-on-error: ${{ matrix.sdk_ref == 'homey-app' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        sdk_ref: [beta-0.5.0, homey-app]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -23,7 +32,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: mega-yfue/eufy-sdk
-          ref: beta-0.5.0
+          ref: ${{ matrix.sdk_ref }}
           path: eufy-sdk
 
       # The SDK declares `engines: node >=24.5.0`, and .nvmrc is the version the app documents and

@@ -18,13 +18,17 @@ before the app installs — npm copies the package as `npm pack` would, and the 
 only.
 
 ```bash
-git clone -b beta-0.4.0 git@github.com:mega-yfue/eufy-sdk.git   # as a SIBLING of this repo
+git clone -b homey-app git@github.com:mega-yfue/eufy-sdk.git    # as a SIBLING of this repo
 npm --prefix ../eufy-sdk ci && npm --prefix ../eufy-sdk run build
 
 npm install          # copies the SDK in — see .npmrc
 npm run verify       # typecheck + codegen checks + tests + homey app validate --level=verified
 homey app run        # the Homey CLI runs `npm run build` (tsc) itself
 ```
+
+`homey-app` is the SDK's `beta-0.5.0` with open SDK pull requests merged in, so the app runs against
+fixes that are still under review. The app ships against `beta-0.5.0` itself: clone that branch to
+run exactly what the publish workflow bundles.
 
 `.npmrc` sets `install-links=true`, which is load-bearing: without it npm **symlinks** the SDK, its
 production dependencies never enter this app's `node_modules`, and `homey app run` fails in
