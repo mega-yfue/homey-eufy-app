@@ -291,7 +291,9 @@ export class EufyDeviceBase extends Homey.Device {
    * Serial numbers are what every eufy support thread, wire capture and bug report is keyed on, and
    * Homey shows a device's own id rather than the vendor's. The station serial answers the question
    * behind most of the odd behaviour here — which HomeBase a camera is attached to, and therefore
-   * whether it can serve RTSP at all.
+   * whether it can serve RTSP at all. The model row names the product beside them — the SDK's
+   * `modelName`, with the record's T-code when it states one that differs — so a report carries what
+   * the unit is without decoding its serial prefix.
    *
    * The account answers the other half. This app holds ONE cloud session for the whole install
    * (`app.ts`), so every device here came from whichever account is signed in — and when that is not
@@ -311,9 +313,13 @@ export class EufyDeviceBase extends Homey.Device {
    */
   private async publishIdentity(): Promise<void> {
     const stationSn = (this.dev as (EufyDevice & { stationSn?: string }) | undefined)?.stationSn;
+    const model = this.dev && (this.dev.model && this.dev.model !== this.dev.modelName
+      ? `${this.dev.modelName} (${this.dev.model})`
+      : this.dev.modelName);
     const account = this.eufyApp.session?.account();
     const wanted: Record<string, string> = {
       deviceSn: this.sn,
+      ...(model ? { deviceModel: model } : {}),
       stationSn: stationSn ?? this.sn,
       // Signed out leaves the row alone: the last known account is a better answer than a blank one,
       // and `connect()` has already returned before this on that path anyway.

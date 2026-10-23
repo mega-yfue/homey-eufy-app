@@ -119,6 +119,39 @@
           }
         },
         {
+          "id": "deviceModel",
+          "type": "label",
+          "label": {
+            "en": "Device model",
+            "nl": "Apparaatmodel",
+            "de": "Gerätemodell",
+            "fr": "Modèle de l'appareil",
+            "da": "Enhedsmodel",
+            "es": "Modelo del dispositivo",
+            "it": "Modello del dispositivo",
+            "no": "Enhetsmodell",
+            "sv": "Enhetsmodell",
+            "pl": "Model urządzenia",
+            "ru": "Модель устройства",
+            "ko": "기기 모델"
+          },
+          "value": "",
+          "hint": {
+            "en": "The product this device is, with its eufy model code (T-code) when eufy reports one.",
+            "nl": "Het product dat dit apparaat is, met de eufy-modelcode (T-code) als eufy die doorgeeft.",
+            "de": "Das Produkt, das dieses Gerät ist, mit seinem eufy-Modellcode (T-Code), sofern eufy einen meldet.",
+            "fr": "Le produit qu'est cet appareil, avec son code de modèle eufy (code T) lorsque eufy en indique un.",
+            "da": "Det produkt, enheden er, med dens eufy-modelkode (T-kode), når eufy oplyser en.",
+            "es": "El producto que es este dispositivo, con su código de modelo de eufy (código T) cuando eufy lo indica.",
+            "it": "Il prodotto che è questo dispositivo, con il suo codice modello eufy (codice T) quando eufy lo riporta.",
+            "no": "Produktet denne enheten er, med eufy-modellkoden (T-kode) når eufy oppgir en.",
+            "sv": "Den produkt enheten är, med dess eufy-modellkod (T-kod) när eufy anger en.",
+            "pl": "Produkt, którym jest to urządzenie, wraz z kodem modelu eufy (kod T), jeśli eufy go podaje.",
+            "ru": "Продукт, которым является это устройство, с кодом модели eufy (T-код), если eufy его сообщает.",
+            "ko": "이 기기의 제품명이며, eufy가 알려 주는 경우 eufy 모델 코드(T 코드)도 함께 표시합니다."
+          }
+        },
+        {
           "id": "stationSn",
           "type": "label",
           "label": {
