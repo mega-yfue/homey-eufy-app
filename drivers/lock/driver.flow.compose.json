@@ -32,7 +32,8 @@
         "pl": "Zamek się zmienił",
         "ru": "Состояние замка изменилось",
         "ko": "도어록 상태가 변경됨"
-      }
+      },
+      "highlight": true
     }
   ],
   "conditions": [

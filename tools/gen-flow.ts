@@ -121,6 +121,38 @@ interface ConditionCard {
   $filter?: string;
 }
 
+/**
+ * The cards Homey labels as popular, named by their id after the `eufy_<tile>_` prefix, so one entry
+ * covers every tile that offers the card.
+ *
+ * Homey lists a highlighted card first in a device's Flow picker, so the set stays to the moments most
+ * Flows start from — a ring, a person, motion, a package, a door, the lock, the guard mode, the alarm —
+ * and the actions they most often end in.
+ */
+const HIGHLIGHTED: ReadonlySet<string> = new Set([
+  'doorbell_press',
+  'person_detected',
+  'known_person_detected',
+  'motion',
+  'package_delivered',
+  'contact_state',
+  'lock_state',
+  'alarm',
+  'arming_mode_changed',
+  'arming_armingmode_equals',
+  'arming_armingmode_set_value',
+  'snapshot',
+  'trigger',
+]);
+
+/** A tile's cards with Homey's `highlight` flag on the {@link HIGHLIGHTED} ones. */
+function highlight<T extends { id: string }>(tile: Tile, cards: T[]): (T & { highlight?: true })[] {
+  const prefix = `eufy_${tile}_`;
+  return cards.map((card) =>
+    HIGHLIGHTED.has(card.id.slice(prefix.length)) ? { ...card, highlight: true as const } : card,
+  );
+}
+
 /** A driver's whole Flow contribution. A key is omitted rather than written empty. */
 interface FlowCards {
   triggers?: TriggerCard[];
@@ -390,9 +422,9 @@ function valueTriggersForTile(tile: Tile): TriggerCard[] {
 
 const expected = new Map<string, string>();
 for (const tile of TILES) {
-  const triggers = [...cardsForTile(tile), ...valueTriggersForTile(tile)];
-  const conditions = conditionsForTile(tile);
-  const actions = actionsForTile(tile);
+  const triggers = highlight(tile, [...cardsForTile(tile), ...valueTriggersForTile(tile)]);
+  const conditions = highlight(tile, conditionsForTile(tile));
+  const actions = highlight(tile, actionsForTile(tile));
   if (!triggers.length && !conditions.length && !actions.length) continue;
   const cards: FlowCards = {};
   if (triggers.length) cards.triggers = triggers;
