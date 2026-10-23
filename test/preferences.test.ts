@@ -69,7 +69,7 @@ test('a driver that declares its own settings restates the shared ones', () => {
   for (const tile of TILES) {
     const rows = rowsOf(driver(tile).settings);
     if (!rows.length) continue;
-    for (const shared of ['deviceSn', 'stationSn', 'linkedAccount']) {
+    for (const shared of ['deviceSn', 'deviceModel', 'stationSn', 'linkedAccount']) {
       assert.ok(rows.includes(shared), `drivers/${tile} declares settings but dropped "${shared}"`);
     }
   }
