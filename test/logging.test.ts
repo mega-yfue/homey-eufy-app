@@ -113,8 +113,8 @@ test('nothing but connect() may publish a device that is still coming up', () =>
   // Holding a device unavailable is pointless if anything else can make it available again. `app.ts`
   // refreshes every device on a timer and the SDK pushes state and availability events throughout
   // startup; each of those reaches `updateAvailability`, which calls `setAvailable()` as soon as the
-  // device looks reachable. So the `setUnavailable` that `onInit` opens with was being undone seconds
-  // into a capability set that was still arriving, and the remaining rows landed on a tile the user
+  // device looks reachable. So a device was published seconds into a capability set that was still
+  // arriving, and the remaining rows landed on a tile the user
   // could already touch — which is the thing the settle wait exists to prevent.
   const base = readFileSync('lib/device-base.ts', 'utf8');
   for (const [method, label] of [
@@ -147,6 +147,20 @@ test('nothing but connect() may publish a device that is still coming up', () =>
     'the device is announced available while still marked as coming up',
   );
   assert.equal(body.split('this.preparing = false;').length - 1, 3, 'not every exit from connect lowers the gate');
+});
+
+test('a device coming up says so with a warning, not as unavailable', () => {
+  // Homey draws an unavailable device as a greyed "Unavailable" tile without its reason, so every
+  // device looked broken for the length of an app start. The "setting up" message rides a warning
+  // instead, and every exit from the bring-up clears it.
+  const base = readFileSync('lib/device-base.ts', 'utf8');
+  const init = base.slice(base.indexOf('override async onInit(): Promise<void> {'));
+  const initBody = init.slice(0, init.indexOf('\n  }\n'));
+  assert.ok(initBody.includes("this.setWarning(this.homey.__('status.preparing'))"), 'onInit no longer warns');
+  assert.ok(!initBody.includes('setUnavailable'), 'onInit marks the device unavailable again');
+  const connect = base.slice(base.indexOf('private async bringUp(): Promise<void> {'));
+  const body = connect.slice(0, connect.indexOf('\n  }\n'));
+  assert.equal(body.split('this.unsetWarning()').length - 1, 3, 'not every exit from connect clears the warning');
 });
 
 test('a narrowed write goes through the binding, and is re-checked on the way', () => {
