@@ -1047,7 +1047,6 @@ test('a param the SDK installs no getter for gets no Flow card', () => {
     ['motion', 'motionSensitivity'],
     ['battery', 'batteryPowerStats'],
     ['smart_light', 'lightEffectMode'],
-    ['keypad', 'charging'],
     ['display', 'softwareVersion'],
   ] as const) {
     assert.ok(isUnexposed(capability, property), `${capability}.${property} is exposed now`);

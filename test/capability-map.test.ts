@@ -491,6 +491,20 @@ test('a device with its own low-battery flag is not given a derived one', () => 
   assert.equal(bindings.get('measure_battery')?.derive, undefined, 'the level does not also drive it');
 });
 
+test("a keypad's charging read is Homey's battery_charging_state, with its built-in Flow cards", () => {
+  // The standard capability brings the "charging state changed" trigger and "charging state is"
+  // condition, so the flow generator cards nothing for it; this pins that the keypad installs it.
+  const { capabilities, bindings } = capabilitiesFor({
+    details: [{ capability: 'keypad', reads: [{ property: 'charging', type: 'bool', writable: false }] }],
+  } as never);
+  assert.ok(capabilities.includes('battery_charging_state'));
+  const b = bindings.get('battery_charging_state')!;
+  assert.equal(b.standard, true);
+  assert.equal(b.capability, 'keypad');
+  assert.equal(b.read!(true as never), 'charging');
+  assert.equal(b.read!(false as never), 'discharging');
+});
+
 test('a device with no battery at all gets no low-battery alarm', () => {
   const { capabilities } = capabilitiesFor({
     details: [{ capability: 'contact', reads: [{ property: 'contact', type: 'bool', writable: false }] }],
