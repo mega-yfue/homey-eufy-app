@@ -274,11 +274,11 @@ export class EufyDeviceBase extends Homey.Device {
     this.sn = (this.getData() as { sn: string }).sn;
     this.bindings = new Map();
 
-    // Unavailable until `connect()` says otherwise. Homey starts a device available, so without this
-    // a freshly paired unit is offered the instant it is added — capabilities still arriving, values
-    // still null — and the first thing its owner sees is a tile rearranging itself. See
-    // {@link settleCapabilities}.
-    await this.setUnavailable(this.homey.__('status.preparing')).catch((err: unknown) => this.error(err));
+    // A warning, not unavailability, until `connect()` finishes. Homey draws an unavailable device as
+    // a greyed "Unavailable" tile that hides its reason, which reads as broken to someone who just
+    // restarted the app; a warning carries the "setting up" message onto the device itself. The
+    // `preparing` gate is what keeps the half-built surface from being published, not this.
+    await this.setWarning(this.homey.__('status.preparing')).catch((err: unknown) => this.error(err));
 
     this.eufyApp.registry.register(this.sn, this);
     this.registerWriteListeners();
@@ -390,6 +390,7 @@ export class EufyDeviceBase extends Homey.Device {
       // and holding the gate up would strand the device: `refresh` would refuse it for the life of the
       // process, where before it kept working against whatever was already bound.
       this.preparing = false;
+      await this.unsetWarning().catch((err: unknown) => this.error(err));
       await this.setUnavailable(this.homey.__('error.not_signed_in')).catch((err: unknown) => this.error(err));
       return;
     }
@@ -399,6 +400,7 @@ export class EufyDeviceBase extends Homey.Device {
     } catch (err) {
       this.preparing = false;
       this.error('could not resolve device', err);
+      await this.unsetWarning().catch((err: unknown) => this.error(err));
       await this.setUnavailable(this.homey.__('error.unreachable')).catch((err: unknown) => this.error(err));
       return;
     }
@@ -422,8 +424,7 @@ export class EufyDeviceBase extends Homey.Device {
     // The gate comes down here and not a line earlier: `setAvailable` is the announcement that the
     // surface is finished, so everything that could still change it has to have run first.
     this.preparing = false;
-    // This app sets no warning, so one on the tile is left over from a build that did and would stay
-    // there until something cleared it.
+    // Clears the "setting up" warning `onInit` raised.
     await this.unsetWarning().catch((err: unknown) => this.error(err));
     await this.setAvailable().catch((err: unknown) => this.error(err));
   }
@@ -1127,9 +1128,9 @@ export class EufyDeviceBase extends Homey.Device {
    * The gate is needed because coming up is not a private matter: `app.ts` refreshes every device on
    * a timer, and the SDK pushes state and availability events the whole time. Each of those used to
    * reach {@link updateAvailability}, which calls `setAvailable()` as soon as the device looks
-   * reachable — so the `setUnavailable` that `onInit` opens with was being undone seconds into a
-   * capability set that was still arriving, and the rows then landed on a tile the user could already
-   * touch. Holding the device unavailable is pointless if anything else is free to publish it.
+   * reachable — so a device was published seconds into a capability set that was still arriving, and
+   * the rows then landed on a tile the user could already touch. `onInit` marks the wait with a
+   * warning rather than unavailability, so this gate is the only thing holding the surface back.
    */
   private preparing = true;
 
