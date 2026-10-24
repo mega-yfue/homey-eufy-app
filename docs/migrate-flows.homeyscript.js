@@ -1,5 +1,5 @@
 /**
- * HomeyScript: Eufy old-app → new-app Flow migration v4.2
+ * HomeyScript: Eufy old-app → new-app Flow migration v4.3
  *
  * 1. Change the CONFIGURATION below if needed.
  * 2. Run with softRun = true first: nothing is saved, it only shows what it would do.
@@ -420,6 +420,10 @@ let newDevicesBySn = new Map();
 
 let flowTokens = {};
 
+// Card names (the part after the last ":") the installed NEW app offers, or
+// null when they could not be read.
+let availableCards = null;
+
 
 // ============================================================================
 // BASIC HELPERS
@@ -463,6 +467,43 @@ function replaceAll(value, from, to) {
 // ============================================================================
 // FLOW TOKEN REGISTRY
 // ============================================================================
+
+/**
+ * Reads which Flow cards the installed apps offer, so a card is never pointed
+ * at one the installed version of the NEW app does not have.
+ */
+async function loadAvailableCards() {
+    try {
+        const lists = await Promise.all([
+            Homey.flow.getFlowCardTriggers(),
+            Homey.flow.getFlowCardConditions(),
+            Homey.flow.getFlowCardActions(),
+        ]);
+
+        availableCards = new Set();
+
+        for (const list of lists) {
+            for (const [key, card] of Object.entries(list || {})) {
+                for (const id of [key, card?.id]) {
+                    if (typeof id === 'string') {
+                        availableCards.add(id.split(':').pop());
+                    }
+                }
+            }
+        }
+
+        const own = [...availableCards].filter(name => name.startsWith('eufy_')).length;
+        console.log(`Loaded ${availableCards.size} Flow cards (${own} from ${NEW_APP_ID}).`);
+
+        if (!own) {
+            console.log(`⚠️ No ${NEW_APP_ID} cards found; the card check is off for this run.`);
+            availableCards = null;
+        }
+    } catch (err) {
+        console.log(`⚠️ Could not read the installed Flow cards (${err?.message || err}); the card check is off for this run.`);
+        availableCards = null;
+    }
+}
 
 async function loadFlowTokens() {
     try {
@@ -1059,6 +1100,15 @@ function applyCardMapping(card, migration, suffix, mapping) {
         return fail(`"${target.name}" is a ${driver} in ${NEW_APP_ID}, which has no "${mapping.card}" card. Rebuild this card by hand.`);
     }
 
+    const cardName = `eufy_${driver}_${mapping.card}`;
+
+    if (availableCards && !availableCards.has(cardName)) {
+        return fail(
+            `The installed ${NEW_APP_ID} has no "${cardName}" card. Update ${NEW_APP_ID} and run again, ` +
+            'or rebuild this card by hand.'
+        );
+    }
+
     const beforeArgs = clone(card.args || {});
     let newArgs;
     let invert = false;
@@ -1070,7 +1120,7 @@ function applyCardMapping(card, migration, suffix, mapping) {
         return fail(`Could not convert arguments ${safeJson(beforeArgs)}: ${err.message}`);
     }
 
-    card.id = `homey:device:${target.id}:eufy_${driver}_${mapping.card}`;
+    card.id = `homey:device:${target.id}:${cardName}`;
 
     if (typeof card.uri === 'string') {
         card.uri = replaceAll(card.uri, migration.oldId, target.id);
@@ -1474,7 +1524,7 @@ function printStats(title, stats) {
 
 async function main() {
     console.log('');
-    console.log('▶️ Starting Eufy migration script v4.2');
+    console.log('▶️ Starting Eufy migration script v4.3');
     console.log('');
     console.log(`    Old apps              = ${[...OLD_APP_IDS].join(', ')}`);
     console.log(`    New app               = ${NEW_APP_ID}`);
@@ -1483,6 +1533,7 @@ async function main() {
     console.log(`    Default alarm         = ${defaultAlarmSeconds}s`);
 
     await loadFlowTokens();
+    await loadAvailableCards();
     await prepareMigrations();
 
     if (!resolvedMigrations.length) {
