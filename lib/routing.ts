@@ -137,7 +137,7 @@ export const TILES: readonly Tile[] = RULES.map((r) => r.tile);
  * every battery camera has.
  */
 export const TILE_CAPABILITIES: Readonly<Record<Tile, readonly Capability[]>> = {
-  camera: ['camera', 'video', 'snapshot', 'motion', 'person_detection', 'battery', 'light', 'ptz', 'siren', 'audio', 'rtsp', 'storage', 'info'],
+  camera: ['camera', 'video', 'snapshot', 'motion', 'person_detection', 'battery', 'light', 'ptz', 'siren', 'audio', 'rtsp', 'storage', 'arming', 'info'],
   doorbell: ['camera', 'video', 'snapshot', 'motion', 'person_detection', 'doorbell', 'battery', 'light', 'ptz', 'siren', 'audio', 'rtsp', 'storage', 'info'],
   station: ['arming', 'storage', 'siren', 'battery', 'info'],
   lock: ['lock', 'battery', 'info'],
