@@ -225,6 +225,56 @@
   "flow": {
     "triggers": [
       {
+        "id": "eufy_camera_alarm",
+        "title": {
+          "en": "The alarm turned on",
+          "nl": "Het alarm ging aan",
+          "de": "Der Alarm wurde eingeschaltet",
+          "fr": "L'alarme s'est activée",
+          "da": "Alarmen blev slået til",
+          "es": "La alarma se ha activado",
+          "it": "L'allarme si è attivato",
+          "no": "Alarmen ble slått på",
+          "sv": "Larmet slogs på",
+          "pl": "Alarm został włączony",
+          "ru": "Тревога включилась",
+          "ko": "경보가 켜짐"
+        },
+        "highlight": true,
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=camera"
+          }
+        ]
+      },
+      {
+        "id": "eufy_camera_arming_mode_changed",
+        "title": {
+          "en": "The guard mode changed",
+          "nl": "De beveiligingsmodus is gewijzigd",
+          "de": "Der Sicherheitsmodus wurde geändert",
+          "fr": "Le mode de surveillance a changé",
+          "da": "Vagttilstanden blev ændret",
+          "es": "El modo de vigilancia ha cambiado",
+          "it": "La modalità di sorveglianza è cambiata",
+          "no": "Vaktmodusen ble endret",
+          "sv": "Bevakningsläget ändrades",
+          "pl": "Tryb ochrony został zmieniony",
+          "ru": "Режим охраны изменился",
+          "ko": "경비 모드가 변경됨"
+        },
+        "highlight": true,
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=camera"
+          }
+        ]
+      },
+      {
         "id": "eufy_camera_battery_alert",
         "title": {
           "en": "The battery is low",
@@ -608,6 +658,217 @@
             "type": "device",
             "name": "device",
             "filter": "driver_id=camera&capabilities=eufy_detect_person"
+          }
+        ]
+      },
+      {
+        "id": "eufy_camera_arming_armingmode_became",
+        "title": {
+          "en": "Arming Mode changed",
+          "nl": "Beveiligingsmodus is veranderd",
+          "de": "Sicherheitsmodus hat sich geändert",
+          "fr": "Mode de surveillance a changé",
+          "da": "Vagttilstand blev ændret",
+          "es": "Modo de vigilancia cambió",
+          "it": "Modalità di sorveglianza è cambiato",
+          "no": "Vaktmodus endret seg",
+          "sv": "Bevakningsläge ändrades",
+          "pl": "Tryb ochrony zmieniło się",
+          "ru": "Режим охраны изменилось",
+          "ko": "경비 모드 변경됨"
+        },
+        "titleFormatted": {
+          "en": "Arming Mode became [[value]]",
+          "nl": "Beveiligingsmodus werd [[value]]",
+          "de": "Sicherheitsmodus wurde [[value]]",
+          "fr": "Mode de surveillance est devenu [[value]]",
+          "da": "Vagttilstand blev [[value]]",
+          "es": "Modo de vigilancia pasó a [[value]]",
+          "it": "Modalità di sorveglianza è diventato [[value]]",
+          "no": "Vaktmodus ble [[value]]",
+          "sv": "Bevakningsläge blev [[value]]",
+          "pl": "Tryb ochrony zmieniło się na [[value]]",
+          "ru": "Режим охраны стало [[value]]",
+          "ko": "경비 모드이(가) [[value]](으)로 변경됨"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=camera&capabilities=eufy_arming_armingmode"
+          },
+          {
+            "name": "value",
+            "type": "dropdown",
+            "title": {
+              "en": "Arming Mode",
+              "nl": "Beveiligingsmodus",
+              "de": "Sicherheitsmodus",
+              "fr": "Mode de surveillance",
+              "da": "Vagttilstand",
+              "es": "Modo de vigilancia",
+              "it": "Modalità di sorveglianza",
+              "no": "Vaktmodus",
+              "sv": "Bevakningsläge",
+              "pl": "Tryb ochrony",
+              "ru": "Режим охраны",
+              "ko": "경비 모드"
+            },
+            "values": [
+              {
+                "id": "0",
+                "label": {
+                  "en": "away",
+                  "nl": "afwezig",
+                  "de": "abwesend",
+                  "fr": "absent",
+                  "da": "ude",
+                  "es": "fuera",
+                  "it": "fuori casa",
+                  "no": "borte",
+                  "sv": "borta",
+                  "pl": "poza domem",
+                  "ru": "не дома",
+                  "ko": "외출"
+                }
+              },
+              {
+                "id": "1",
+                "label": {
+                  "en": "home",
+                  "nl": "thuis",
+                  "de": "zu Hause",
+                  "fr": "à la maison",
+                  "da": "hjemme",
+                  "es": "en casa",
+                  "it": "a casa",
+                  "no": "hjemme",
+                  "sv": "hemma",
+                  "pl": "w domu",
+                  "ru": "дома",
+                  "ko": "재실"
+                }
+              },
+              {
+                "id": "2",
+                "label": {
+                  "en": "schedule",
+                  "nl": "schema",
+                  "de": "Zeitplan",
+                  "fr": "programmation",
+                  "da": "tidsplan",
+                  "es": "programación",
+                  "it": "pianificazione",
+                  "no": "tidsplan",
+                  "sv": "schema",
+                  "pl": "harmonogram",
+                  "ru": "расписание",
+                  "ko": "예약"
+                }
+              },
+              {
+                "id": "3",
+                "label": {
+                  "en": "custom1",
+                  "nl": "aangepast 1",
+                  "de": "Benutzerdefiniert 1",
+                  "fr": "Personnalisé 1",
+                  "da": "Brugerdefineret 1",
+                  "es": "Personalizado 1",
+                  "it": "Personalizzato 1",
+                  "no": "Egendefinert 1",
+                  "sv": "Anpassad 1",
+                  "pl": "Własny 1",
+                  "ru": "Пользовательский 1",
+                  "ko": "사용자 지정 1"
+                }
+              },
+              {
+                "id": "4",
+                "label": {
+                  "en": "custom2",
+                  "nl": "aangepast 2",
+                  "de": "Benutzerdefiniert 2",
+                  "fr": "Personnalisé 2",
+                  "da": "Brugerdefineret 2",
+                  "es": "Personalizado 2",
+                  "it": "Personalizzato 2",
+                  "no": "Egendefinert 2",
+                  "sv": "Anpassad 2",
+                  "pl": "Własny 2",
+                  "ru": "Пользовательский 2",
+                  "ko": "사용자 지정 2"
+                }
+              },
+              {
+                "id": "5",
+                "label": {
+                  "en": "custom3",
+                  "nl": "aangepast 3",
+                  "de": "Benutzerdefiniert 3",
+                  "fr": "Personnalisé 3",
+                  "da": "Brugerdefineret 3",
+                  "es": "Personalizado 3",
+                  "it": "Personalizzato 3",
+                  "no": "Egendefinert 3",
+                  "sv": "Anpassad 3",
+                  "pl": "Własny 3",
+                  "ru": "Пользовательский 3",
+                  "ko": "사용자 지정 3"
+                }
+              },
+              {
+                "id": "6",
+                "label": {
+                  "en": "off",
+                  "nl": "uit",
+                  "de": "aus",
+                  "fr": "désactivé",
+                  "da": "fra",
+                  "es": "apagado",
+                  "it": "spento",
+                  "no": "av",
+                  "sv": "av",
+                  "pl": "wyłączone",
+                  "ru": "выключено",
+                  "ko": "꺼짐"
+                }
+              },
+              {
+                "id": "47",
+                "label": {
+                  "en": "geo",
+                  "nl": "locatie",
+                  "de": "Standort",
+                  "fr": "position",
+                  "da": "position",
+                  "es": "ubicación",
+                  "it": "posizione",
+                  "no": "posisjon",
+                  "sv": "plats",
+                  "pl": "lokalizacja",
+                  "ru": "геопозиция",
+                  "ko": "위치"
+                }
+              },
+              {
+                "id": "63",
+                "label": {
+                  "en": "disarmed",
+                  "nl": "uitgeschakeld",
+                  "de": "deaktiviert",
+                  "fr": "désarmé",
+                  "da": "slået fra",
+                  "es": "desactivado",
+                  "it": "disattivato",
+                  "no": "avslått",
+                  "sv": "avstängt",
+                  "pl": "wyłączony",
+                  "ru": "снято с охраны",
+                  "ko": "해제됨"
+                }
+              }
+            ]
           }
         ]
       },
@@ -7544,6 +7805,218 @@
       }
     ],
     "conditions": [
+      {
+        "id": "eufy_camera_arming_armingmode_equals",
+        "title": {
+          "en": "Arming Mode !{{is|is not}}",
+          "nl": "Beveiligingsmodus !{{is|is niet}}",
+          "de": "Sicherheitsmodus !{{ist|ist nicht}}",
+          "fr": "Mode de surveillance !{{est|n’est pas}}",
+          "da": "Vagttilstand !{{er|er ikke}}",
+          "es": "Modo de vigilancia !{{es|no es}}",
+          "it": "Modalità di sorveglianza !{{è|non è}}",
+          "no": "Vaktmodus !{{er|er ikke}}",
+          "sv": "Bevakningsläge !{{är|är inte}}",
+          "pl": "Tryb ochrony !{{jest|nie jest}}",
+          "ru": "Режим охраны !{{равно|не равно}}",
+          "ko": "경비 모드이(가) !{{임|아님}}"
+        },
+        "titleFormatted": {
+          "en": "Arming Mode !{{is|is not}} [[value]]",
+          "nl": "Beveiligingsmodus !{{is|is niet}} [[value]]",
+          "de": "Sicherheitsmodus !{{ist|ist nicht}} [[value]]",
+          "fr": "Mode de surveillance !{{est|n’est pas}} [[value]]",
+          "da": "Vagttilstand !{{er|er ikke}} [[value]]",
+          "es": "Modo de vigilancia !{{es|no es}} [[value]]",
+          "it": "Modalità di sorveglianza !{{è|non è}} [[value]]",
+          "no": "Vaktmodus !{{er|er ikke}} [[value]]",
+          "sv": "Bevakningsläge !{{är|är inte}} [[value]]",
+          "pl": "Tryb ochrony !{{jest|nie jest}} [[value]]",
+          "ru": "Режим охраны !{{равно|не равно}} [[value]]",
+          "ko": "경비 모드이(가) [[value]] !{{임|아님}}"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=camera&capabilities=eufy_arming_armingmode"
+          },
+          {
+            "name": "value",
+            "type": "dropdown",
+            "title": {
+              "en": "Arming Mode",
+              "nl": "Beveiligingsmodus",
+              "de": "Sicherheitsmodus",
+              "fr": "Mode de surveillance",
+              "da": "Vagttilstand",
+              "es": "Modo de vigilancia",
+              "it": "Modalità di sorveglianza",
+              "no": "Vaktmodus",
+              "sv": "Bevakningsläge",
+              "pl": "Tryb ochrony",
+              "ru": "Режим охраны",
+              "ko": "경비 모드"
+            },
+            "values": [
+              {
+                "id": "0",
+                "label": {
+                  "en": "away",
+                  "nl": "afwezig",
+                  "de": "abwesend",
+                  "fr": "absent",
+                  "da": "ude",
+                  "es": "fuera",
+                  "it": "fuori casa",
+                  "no": "borte",
+                  "sv": "borta",
+                  "pl": "poza domem",
+                  "ru": "не дома",
+                  "ko": "외출"
+                }
+              },
+              {
+                "id": "1",
+                "label": {
+                  "en": "home",
+                  "nl": "thuis",
+                  "de": "zu Hause",
+                  "fr": "à la maison",
+                  "da": "hjemme",
+                  "es": "en casa",
+                  "it": "a casa",
+                  "no": "hjemme",
+                  "sv": "hemma",
+                  "pl": "w domu",
+                  "ru": "дома",
+                  "ko": "재실"
+                }
+              },
+              {
+                "id": "2",
+                "label": {
+                  "en": "schedule",
+                  "nl": "schema",
+                  "de": "Zeitplan",
+                  "fr": "programmation",
+                  "da": "tidsplan",
+                  "es": "programación",
+                  "it": "pianificazione",
+                  "no": "tidsplan",
+                  "sv": "schema",
+                  "pl": "harmonogram",
+                  "ru": "расписание",
+                  "ko": "예약"
+                }
+              },
+              {
+                "id": "3",
+                "label": {
+                  "en": "custom1",
+                  "nl": "aangepast 1",
+                  "de": "Benutzerdefiniert 1",
+                  "fr": "Personnalisé 1",
+                  "da": "Brugerdefineret 1",
+                  "es": "Personalizado 1",
+                  "it": "Personalizzato 1",
+                  "no": "Egendefinert 1",
+                  "sv": "Anpassad 1",
+                  "pl": "Własny 1",
+                  "ru": "Пользовательский 1",
+                  "ko": "사용자 지정 1"
+                }
+              },
+              {
+                "id": "4",
+                "label": {
+                  "en": "custom2",
+                  "nl": "aangepast 2",
+                  "de": "Benutzerdefiniert 2",
+                  "fr": "Personnalisé 2",
+                  "da": "Brugerdefineret 2",
+                  "es": "Personalizado 2",
+                  "it": "Personalizzato 2",
+                  "no": "Egendefinert 2",
+                  "sv": "Anpassad 2",
+                  "pl": "Własny 2",
+                  "ru": "Пользовательский 2",
+                  "ko": "사용자 지정 2"
+                }
+              },
+              {
+                "id": "5",
+                "label": {
+                  "en": "custom3",
+                  "nl": "aangepast 3",
+                  "de": "Benutzerdefiniert 3",
+                  "fr": "Personnalisé 3",
+                  "da": "Brugerdefineret 3",
+                  "es": "Personalizado 3",
+                  "it": "Personalizzato 3",
+                  "no": "Egendefinert 3",
+                  "sv": "Anpassad 3",
+                  "pl": "Własny 3",
+                  "ru": "Пользовательский 3",
+                  "ko": "사용자 지정 3"
+                }
+              },
+              {
+                "id": "6",
+                "label": {
+                  "en": "off",
+                  "nl": "uit",
+                  "de": "aus",
+                  "fr": "désactivé",
+                  "da": "fra",
+                  "es": "apagado",
+                  "it": "spento",
+                  "no": "av",
+                  "sv": "av",
+                  "pl": "wyłączone",
+                  "ru": "выключено",
+                  "ko": "꺼짐"
+                }
+              },
+              {
+                "id": "47",
+                "label": {
+                  "en": "geo",
+                  "nl": "locatie",
+                  "de": "Standort",
+                  "fr": "position",
+                  "da": "position",
+                  "es": "ubicación",
+                  "it": "posizione",
+                  "no": "posisjon",
+                  "sv": "plats",
+                  "pl": "lokalizacja",
+                  "ru": "геопозиция",
+                  "ko": "위치"
+                }
+              },
+              {
+                "id": "63",
+                "label": {
+                  "en": "disarmed",
+                  "nl": "uitgeschakeld",
+                  "de": "deaktiviert",
+                  "fr": "désarmé",
+                  "da": "slået fra",
+                  "es": "desactivado",
+                  "it": "disattivato",
+                  "no": "avslått",
+                  "sv": "avstängt",
+                  "pl": "wyłączony",
+                  "ru": "снято с охраны",
+                  "ko": "해제됨"
+                }
+              }
+            ]
+          }
+        ],
+        "highlight": true
+      },
       {
         "id": "eufy_camera_audio_audiorecording_is",
         "title": {
@@ -17696,6 +18169,218 @@
       }
     ],
     "actions": [
+      {
+        "id": "eufy_camera_arming_armingmode_set_value",
+        "title": {
+          "en": "Set Arming Mode",
+          "nl": "Beveiligingsmodus instellen",
+          "de": "Sicherheitsmodus einstellen",
+          "fr": "Régler Mode de surveillance",
+          "da": "Indstil Vagttilstand",
+          "es": "Ajustar Modo de vigilancia",
+          "it": "Imposta Modalità di sorveglianza",
+          "no": "Still inn Vaktmodus",
+          "sv": "Ställ in Bevakningsläge",
+          "pl": "Ustaw Tryb ochrony",
+          "ru": "Задать Режим охраны",
+          "ko": "경비 모드 설정"
+        },
+        "titleFormatted": {
+          "en": "Set Arming Mode to [[value]]",
+          "nl": "Beveiligingsmodus instellen op [[value]]",
+          "de": "Sicherheitsmodus auf [[value]] einstellen",
+          "fr": "Régler Mode de surveillance sur [[value]]",
+          "da": "Indstil Vagttilstand til [[value]]",
+          "es": "Ajustar Modo de vigilancia a [[value]]",
+          "it": "Imposta Modalità di sorveglianza su [[value]]",
+          "no": "Still inn Vaktmodus til [[value]]",
+          "sv": "Ställ in Bevakningsläge på [[value]]",
+          "pl": "Ustaw Tryb ochrony na [[value]]",
+          "ru": "Задать Режим охраны: [[value]]",
+          "ko": "경비 모드을(를) [[value]](으)로 설정"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=camera&capabilities=eufy_arming_armingmode"
+          },
+          {
+            "name": "value",
+            "type": "dropdown",
+            "title": {
+              "en": "Arming Mode",
+              "nl": "Beveiligingsmodus",
+              "de": "Sicherheitsmodus",
+              "fr": "Mode de surveillance",
+              "da": "Vagttilstand",
+              "es": "Modo de vigilancia",
+              "it": "Modalità di sorveglianza",
+              "no": "Vaktmodus",
+              "sv": "Bevakningsläge",
+              "pl": "Tryb ochrony",
+              "ru": "Режим охраны",
+              "ko": "경비 모드"
+            },
+            "values": [
+              {
+                "id": "0",
+                "label": {
+                  "en": "away",
+                  "nl": "afwezig",
+                  "de": "abwesend",
+                  "fr": "absent",
+                  "da": "ude",
+                  "es": "fuera",
+                  "it": "fuori casa",
+                  "no": "borte",
+                  "sv": "borta",
+                  "pl": "poza domem",
+                  "ru": "не дома",
+                  "ko": "외출"
+                }
+              },
+              {
+                "id": "1",
+                "label": {
+                  "en": "home",
+                  "nl": "thuis",
+                  "de": "zu Hause",
+                  "fr": "à la maison",
+                  "da": "hjemme",
+                  "es": "en casa",
+                  "it": "a casa",
+                  "no": "hjemme",
+                  "sv": "hemma",
+                  "pl": "w domu",
+                  "ru": "дома",
+                  "ko": "재실"
+                }
+              },
+              {
+                "id": "2",
+                "label": {
+                  "en": "schedule",
+                  "nl": "schema",
+                  "de": "Zeitplan",
+                  "fr": "programmation",
+                  "da": "tidsplan",
+                  "es": "programación",
+                  "it": "pianificazione",
+                  "no": "tidsplan",
+                  "sv": "schema",
+                  "pl": "harmonogram",
+                  "ru": "расписание",
+                  "ko": "예약"
+                }
+              },
+              {
+                "id": "3",
+                "label": {
+                  "en": "custom1",
+                  "nl": "aangepast 1",
+                  "de": "Benutzerdefiniert 1",
+                  "fr": "Personnalisé 1",
+                  "da": "Brugerdefineret 1",
+                  "es": "Personalizado 1",
+                  "it": "Personalizzato 1",
+                  "no": "Egendefinert 1",
+                  "sv": "Anpassad 1",
+                  "pl": "Własny 1",
+                  "ru": "Пользовательский 1",
+                  "ko": "사용자 지정 1"
+                }
+              },
+              {
+                "id": "4",
+                "label": {
+                  "en": "custom2",
+                  "nl": "aangepast 2",
+                  "de": "Benutzerdefiniert 2",
+                  "fr": "Personnalisé 2",
+                  "da": "Brugerdefineret 2",
+                  "es": "Personalizado 2",
+                  "it": "Personalizzato 2",
+                  "no": "Egendefinert 2",
+                  "sv": "Anpassad 2",
+                  "pl": "Własny 2",
+                  "ru": "Пользовательский 2",
+                  "ko": "사용자 지정 2"
+                }
+              },
+              {
+                "id": "5",
+                "label": {
+                  "en": "custom3",
+                  "nl": "aangepast 3",
+                  "de": "Benutzerdefiniert 3",
+                  "fr": "Personnalisé 3",
+                  "da": "Brugerdefineret 3",
+                  "es": "Personalizado 3",
+                  "it": "Personalizzato 3",
+                  "no": "Egendefinert 3",
+                  "sv": "Anpassad 3",
+                  "pl": "Własny 3",
+                  "ru": "Пользовательский 3",
+                  "ko": "사용자 지정 3"
+                }
+              },
+              {
+                "id": "6",
+                "label": {
+                  "en": "off",
+                  "nl": "uit",
+                  "de": "aus",
+                  "fr": "désactivé",
+                  "da": "fra",
+                  "es": "apagado",
+                  "it": "spento",
+                  "no": "av",
+                  "sv": "av",
+                  "pl": "wyłączone",
+                  "ru": "выключено",
+                  "ko": "꺼짐"
+                }
+              },
+              {
+                "id": "47",
+                "label": {
+                  "en": "geo",
+                  "nl": "locatie",
+                  "de": "Standort",
+                  "fr": "position",
+                  "da": "position",
+                  "es": "ubicación",
+                  "it": "posizione",
+                  "no": "posisjon",
+                  "sv": "plats",
+                  "pl": "lokalizacja",
+                  "ru": "геопозиция",
+                  "ko": "위치"
+                }
+              },
+              {
+                "id": "63",
+                "label": {
+                  "en": "disarmed",
+                  "nl": "uitgeschakeld",
+                  "de": "deaktiviert",
+                  "fr": "désarmé",
+                  "da": "slået fra",
+                  "es": "desactivado",
+                  "it": "disattivato",
+                  "no": "avslått",
+                  "sv": "avstängt",
+                  "pl": "wyłączony",
+                  "ru": "снято с охраны",
+                  "ko": "해제됨"
+                }
+              }
+            ]
+          }
+        ],
+        "highlight": true
+      },
       {
         "id": "eufy_camera_audio_audiorecording_set",
         "title": {
