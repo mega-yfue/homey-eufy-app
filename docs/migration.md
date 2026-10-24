@@ -61,7 +61,7 @@ point most existing Flows at the new devices for you:
 - It handles regular and Advanced Flows, from both Eufy Security and Eufy Clean.
 - Each old card becomes the new card for that kind of device, with its settings converted — a night
   vision switch, a snooze time, an alarm duration, an arming mode. Arming moves to the new
-  **station** device, because that is where arming lives here.
+  **station** device, or stays on a standalone camera, which is its own station.
 - A Flow with a card it cannot convert safely is **left alone** and listed, so you can rebuild that
   card by hand. Nothing is half-migrated.
 

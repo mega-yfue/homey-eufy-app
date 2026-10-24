@@ -1,6 +1,6 @@
 /**
  * HomeyScript
- * Eufy old-app → new-app migration v4.1
+ * Eufy old-app → new-app migration v4.2
  *
  * Migrates Flows from the old apps
  *
@@ -21,7 +21,8 @@
  *     NEW Anker Eufy    : data.sn
  *
  *   Arming cards move to the NEW station device whose serial matches the old
- *   device's station_sn. Devices that can't be paired one-to-one are logged and
+ *   device's station_sn. A standalone camera (its own station) keeps them on
+ *   the camera itself. Devices that can't be paired one-to-one are logged and
  *   left alone.
  *
  *
@@ -43,10 +44,10 @@
  *       NTFY_CRYING_DETECTED       → crying_detected
  *       NTFY_SOUND_DETECTED        → sound_detected
  *       NTFY_PRESS_DOORBELL        → doorbell_press
- *       CMD_SET_ARMING             → station: arming_mode_changed
+ *       CMD_SET_ARMING             → arming_mode_changed  (station or standalone camera)
  *
  *     Conditions
- *       CHECK_ARMING               → station: arming mode is …
+ *       CHECK_ARMING               → arming mode is …     (station or standalone camera)
  *       CMD_SET_FLOODLIGHT_MANUAL_SWITCH → light is on (inverted for "off")
  *
  *     Actions
@@ -54,7 +55,7 @@
  *       CMD_TRIGGER_ALARM          → trigger            (duration carried over)
  *       CMD_SET_HUB_ALARM_CLOSE    → stop
  *       CMD_REBOOT_HUB             → reboot
- *       CMD_SET_ARMING             → station: set arming mode
+ *       CMD_SET_ARMING             → set arming mode      (station or standalone camera)
  *       CMD_IRCUT_SWITCH           → night vision       (OFF → Off, ON → Infrared)
  *       CMD_DEV_LED_SWITCH         → status LED on/off
  *       CMD_SET_FLOODLIGHT_MANUAL_SWITCH → light on/off
@@ -240,7 +241,9 @@ function secondsArg(args, key) {
 //   card     new card name; the full id is eufy_<driver>_<card>
 //   drivers  new drivers that have this card
 //   target   'self' (default): the paired NEW device
-//            'station': the NEW station device of the old device's station_sn
+//            'arming': the NEW station device of the old device's station_sn,
+//            or the paired NEW device itself when it is a standalone camera
+//            that owns its guard mode
 //   args     old args → new args (throw = can't convert → Flow is skipped)
 //   invert   old args → true when the new condition must be inverted
 //   tokens   renamed trigger tokens { old: new }; null = no longer provided
@@ -249,7 +252,8 @@ function secondsArg(args, key) {
 const CAMERAS = ['camera', 'doorbell'];
 const DETECTORS = ['camera', 'doorbell', 'sensor'];
 const SIRENS = ['camera', 'doorbell', 'station'];
-const STATION = ['station'];
+const ARMING = ['station', 'camera'];
+const ARMING_CAPABILITY = 'eufy_arming_armingmode';
 
 const flowCardMappings = {
 
@@ -265,7 +269,7 @@ const flowCardMappings = {
     'trigger_NTFY_CRYING_DETECTED': { card: 'crying_detected', drivers: DETECTORS },
     'trigger_NTFY_SOUND_DETECTED': { card: 'sound_detected', drivers: DETECTORS },
     'trigger_NTFY_PRESS_DOORBELL': { card: 'doorbell_press', drivers: ['doorbell'] },
-    'trigger_CMD_SET_ARMING': { card: 'arming_mode_changed', drivers: STATION, target: 'station', tokens: { user: null } },
+    'trigger_CMD_SET_ARMING': { card: 'arming_mode_changed', drivers: ARMING, target: 'arming', tokens: { user: null } },
 
     // ------------------------------------------------------------------------
     // Conditions
@@ -273,8 +277,8 @@ const flowCardMappings = {
 
     'condition_CHECK_ARMING': {
         card: 'arming_armingmode_equals',
-        drivers: STATION,
-        target: 'station',
+        drivers: ARMING,
+        target: 'arming',
         args: a => ({ value: armingArg(a, 'condition_CHECK_ARM_TYPE') }),
     },
 
@@ -305,8 +309,8 @@ const flowCardMappings = {
 
     'action_CMD_SET_ARMING': {
         card: 'arming_armingmode_set_value',
-        drivers: STATION,
-        target: 'station',
+        drivers: ARMING,
+        target: 'arming',
         args: a => ({ value: armingArg(a, 'action_CMD_SET_ARM_TYPE') }),
     },
 
@@ -536,6 +540,18 @@ function chooseNewDevice(newDevices, oldDevice) {
     const preferred = newDevices.filter(d => (getDriver(d) === 'station') === wantStation);
 
     return preferred.length === 1 ? preferred[0] : null;
+}
+
+/**
+ * Whether a NEW device carries the guard-mode control its arming cards need.
+ * Strict on cameras (only a standalone one has it); a station is assumed to
+ * have it when the device object carries no capabilities list.
+ */
+function hasArming(device) {
+    if (Array.isArray(device?.capabilities)) {
+        return device.capabilities.includes(ARMING_CAPABILITY);
+    }
+    return getDriver(device) === 'station';
 }
 
 /** The NEW station device for an OLD device, by its station_sn. */
@@ -785,8 +801,10 @@ async function prepareMigrations() {
         console.log(`       ${newDevice.driverId}`);
         if (migration.oldAppId === 'com.eufylife.security') {
             console.log(migration.station.device
-                ? `  Station (arming): "${migration.station.device.name}" | ${migration.station.device.id}`
-                : `  Station (arming): none found for ${migration.station.sn || '<no station_sn>'}`);
+                ? `  Arming: station "${migration.station.device.name}" | ${migration.station.device.id}`
+                : hasArming(newDevice)
+                    ? '  Arming: on the camera itself (standalone)'
+                    : `  Arming: no station, and no arming control on the camera (${migration.station.sn || 'no station_sn'})`);
         }
         console.log(`  Image token mappings: ${migration.imageMappings.size}`);
     }
@@ -1009,14 +1027,19 @@ function applyCardMapping(card, migration, suffix, mapping) {
 
     let target = migration.newDevice;
 
-    if (mapping.target === 'station') {
-        target = migration.station.device;
+    if (mapping.target === 'arming') {
+        target = migration.station.device || (hasArming(migration.newDevice) ? migration.newDevice : null);
 
         if (!target) {
             return fail(
-                `Arming lives on the station in ${NEW_APP_ID}, and no NEW station device was found for ` +
-                `${migration.station.sn || 'this device'}. Rebuild this card by hand.`
+                `No NEW device has the guard mode for ${migration.station.sn || 'this device'}: no station ` +
+                `device, and "${migration.newDevice.name}" has no arming control. Update ${NEW_APP_ID} and ` +
+                'let the device connect once, or rebuild this card by hand.'
             );
+        }
+
+        if (!hasArming(target)) {
+            return fail(`"${target.name}" has no arming control in ${NEW_APP_ID}. Rebuild this card by hand.`);
         }
     }
 
@@ -1063,7 +1086,7 @@ function applyCardMapping(card, migration, suffix, mapping) {
         parts.push('condition inverted (old card checked "off")');
     }
     if (target !== migration.newDevice) {
-        parts.push(`moved to station "${target.name}"`);
+        parts.push(`moved to "${target.name}"`);
     }
 
     return { note: parts.join('; ') || null, tokens: mapping.tokens || null };
@@ -1441,7 +1464,7 @@ function printStats(title, stats) {
 
 async function main() {
     console.log('');
-    console.log('▶️ Starting Eufy migration script v4.1');
+    console.log('▶️ Starting Eufy migration script v4.2');
     console.log('');
     console.log(`    Old apps              = ${[...OLD_APP_IDS].join(', ')}`);
     console.log(`    New app               = ${NEW_APP_ID}`);
