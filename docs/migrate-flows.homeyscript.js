@@ -1,6 +1,66 @@
 /**
- * HomeyScript
- * Eufy old-app → new-app migration v4.2
+ * HomeyScript: Eufy old-app → new-app Flow migration v4.2
+ *
+ * 1. Change the CONFIGURATION below if needed.
+ * 2. Run with softRun = true first: nothing is saved, it only shows what it would do.
+ * 3. Set softRun = false and run again to update the Flows.
+ *
+ * How the script works is described below the configuration.
+ */
+
+
+// ============================================================================
+// CONFIGURATION
+// ============================================================================
+
+// true  = diagnostic only (nothing is saved)
+// false = actually update Flows
+const softRun = true;
+
+// Detailed logging of changes in a live run.
+const detailedLog = true;
+
+// "Sound the alarm" duration when the old card had none.
+const defaultAlarmSeconds = 60;
+
+// Old apps to migrate FROM.
+const OLD_APP_IDS = new Set([
+    'com.eufylife.security',
+    'com.eufylife.home',
+]);
+
+// New app to migrate TO.
+const NEW_APP_ID = 'com.eufy';
+
+// Optional: serials to leave out, e.g. ['T8000P0000000000'].
+const skipSerials = new Set([]);
+
+// Fields of an OLD device's data that can hold its serial, in order of
+// preference. The first one whose value matches a NEW device wins.
+const OLD_SERIAL_FIELDS = [
+    'device_sn',
+    'deviceSn',
+    'deviceSN',
+    'sn',
+    'serial',
+    'serialNumber',
+    'deviceId',
+    'device_id',
+    'devId',
+    'id',
+    'station_sn',
+    'stationSn',
+];
+
+// Fields of a NEW device's data that hold its serial.
+const NEW_SERIAL_FIELDS = [
+    'sn',
+    'device_sn',
+];
+
+
+/**
+ * HOW IT WORKS
  *
  * Migrates Flows from the old apps
  *
@@ -81,56 +141,6 @@
  * Keep the old apps ENABLED until all migrations and the final verification
  * are complete. Pair all devices in the new app before running.
  */
-
-
-// ============================================================================
-// CONFIGURATION
-// ============================================================================
-
-// true  = diagnostic only (nothing is saved)
-// false = actually update Flows
-const softRun = true;
-
-// Detailed logging of changes in a live run.
-const detailedLog = true;
-
-// "Sound the alarm" duration when the old card had none.
-const defaultAlarmSeconds = 60;
-
-// Old apps to migrate FROM.
-const OLD_APP_IDS = new Set([
-    'com.eufylife.security',
-    'com.eufylife.home',
-]);
-
-// New app to migrate TO.
-const NEW_APP_ID = 'com.eufy';
-
-// Optional: serials to leave out, e.g. ['T8000P0000000000'].
-const skipSerials = new Set([]);
-
-// Fields of an OLD device's data that can hold its serial, in order of
-// preference. The first one whose value matches a NEW device wins.
-const OLD_SERIAL_FIELDS = [
-    'device_sn',
-    'deviceSn',
-    'deviceSN',
-    'sn',
-    'serial',
-    'serialNumber',
-    'deviceId',
-    'device_id',
-    'devId',
-    'id',
-    'station_sn',
-    'stationSn',
-];
-
-// Fields of a NEW device's data that hold its serial.
-const NEW_SERIAL_FIELDS = [
-    'sn',
-    'device_sn',
-];
 
 
 // ============================================================================
