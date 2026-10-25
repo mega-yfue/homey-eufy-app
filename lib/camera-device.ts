@@ -50,7 +50,7 @@
 
 import type { Device as EufyDevice } from '@mega-yfue/eufy-sdk';
 import { EufyDeviceBase } from './device-base.js';
-import { WAIT_ARG, isDetection, type ClientQuestion } from './flow.js';
+import { IMAGE_WAIT, WAIT_ARG, isDetection, type ClientQuestion } from './flow.js';
 import { EventImageWatch, MAX_WAIT_SECONDS, waitSecondsFrom } from './event-image.js';
 import { LastGoodImage, isBoundedJpeg } from './last-good-image.js';
 import { SnapshotImageSource } from './snapshot-image.js';
@@ -289,6 +289,19 @@ export class EufyCameraDevice extends EufyDeviceBase {
     this.log(`event image ${fresh ? 'arrived' : `did not arrive within ${seconds}s`}`);
     if (fresh) await this.refreshEventImage();
     return fresh;
+  }
+
+  /**
+   * Hold a detection trigger's Flow until the detection's own Event image is retained — the wait the
+   * condition card runs, for a trigger card set to {@link IMAGE_WAIT}. Up to `MAX_WAIT_SECONDS`, then
+   * the Flow runs with whatever picture is retained: the detection still happened.
+   */
+  override async awaitTriggerImage(choice: unknown): Promise<void> {
+    const watch = this.eventWatch;
+    if (choice !== IMAGE_WAIT || !watch) return;
+    const fresh = await watch.caughtUp(MAX_WAIT_SECONDS * 1000);
+    this.log(`trigger ${fresh ? 'waited for its event image' : `ran without a new event image after ${MAX_WAIT_SECONDS}s`}`);
+    if (fresh) await this.refreshEventImage();
   }
 
   /**

@@ -12,6 +12,9 @@ import {
   EFFECT_ARG_NAME, QUICK_RESPONSE_ARG_NAME, SCENE_ARG_NAME, WAIT_ARG, hasAnyDetectionCard, hasTriggerCard,
   humanise, isDetection, offeredActions, titleFor, toggleCapabilitiesForTile,
   toggleActionId, toggleConditionId, triggerIdFor, valueCapabilitiesForTile, valueCardFor, valueEntered,
+  IMAGE_ARG,
+  IMAGE_WAIT,
+  imageTriggerIdsFor,
 } from '../lib/flow.js';
 import {
   DEVICE_DOMAINS,
@@ -688,6 +691,31 @@ test('the camera tiles can wait for the picture a detection is bringing', () => 
   // Nothing else has an Event image to wait for.
   for (const tile of TILES.filter((t) => t !== 'camera' && t !== 'doorbell')) {
     assert.equal(clientConditionsFor(tile).length, 0, `${tile} should offer no client condition`);
+  }
+});
+
+test('every detection trigger on a camera tile can wait for the Event image, and nothing else can', () => {
+  for (const tile of TILES) {
+    const file = `drivers/${tile}/driver.flow.compose.json`;
+    if (!existsSync(file)) continue;
+    const triggers = (JSON.parse(readFileSync(file, 'utf8')) as {
+      triggers?: { id: string; titleFormatted?: { en: string }; args?: { name: string; values?: { id: string }[] }[] }[];
+    }).triggers ?? [];
+    const waiting = new Set(imageTriggerIdsFor(tile));
+    if (tile === 'camera' || tile === 'doorbell') {
+      assert.ok(waiting.has(anyDetectionIdFor(tile)), `${tile}: "Anything was detected" should be able to wait`);
+      assert.ok(waiting.has(triggerIdFor(tile, 'personDetected')), `${tile}: the person card should be able to wait`);
+      assert.ok(!waiting.has(triggerIdFor(tile, 'batteryAlert')), `${tile}: a battery alert brings no picture`);
+    } else {
+      assert.equal(waiting.size, 0, `${tile} has no Event image to wait for`);
+    }
+    for (const card of triggers) {
+      const arg = card.args?.find((a) => a.name === IMAGE_ARG);
+      assert.equal(Boolean(arg), waiting.has(card.id), `${card.id}: the option should be on exactly the waiting cards`);
+      if (!arg) continue;
+      assert.ok(arg.values?.some((v) => v.id === IMAGE_WAIT), `${card.id}: one choice should wait`);
+      assert.ok(card.titleFormatted?.en.includes(`[[${IMAGE_ARG}]]`), `${card.id}: the sentence should place the option`);
+    }
   }
 });
 

@@ -18,6 +18,8 @@ import { fileURLToPath } from 'node:url';
 import { TILES, type Tile } from '../lib/routing.js';
 import {
   ANY_DETECTION_FILTER,
+  IMAGE_ARG,
+  IMAGE_WAIT_ARG,
   PERSON_TOKEN,
   VALUE_ARG,
   anyDetectionIdFor,
@@ -26,6 +28,7 @@ import {
   clientConditionsFor,
   clientTriggersFor,
   detectionCardFilter,
+  imageTriggerIdsFor,
   isDetection,
   offeredActions,
   titleFor,
@@ -63,6 +66,7 @@ const PATTERNS = {
   thresholdConditionFormatted: '{name} is !{{above|below}} {value}',
   valueTrigger: '{name} changed',
   valueTriggerFormatted: '{name} became {value}',
+  imageTriggerFormatted: '{name}, {image}',
 } as const;
 
 type PatternKey = keyof typeof PATTERNS;
@@ -232,7 +236,27 @@ function cardsForTile(tile: Tile): TriggerCard[] {
       ...(trigger.filter ? { $filter: trigger.filter } : {}),
     });
   }
-  return cards;
+  return withImageWait(tile, cards);
+}
+
+/**
+ * The detection cards with their wait-for-the-Event-image option — see `IMAGE_WAIT_ARG` in
+ * lib/flow.ts. The option is a trailing clause on the card's own title, so the sentence reads
+ * "A person was detected, then wait for the Event image" in every language the title is in.
+ */
+function withImageWait(tile: Tile, cards: TriggerCard[]): TriggerCard[] {
+  const waiting = new Set(imageTriggerIdsFor(tile));
+  return cards.map((card) => {
+    if (!waiting.has(card.id)) return card;
+    const { id, title, ...rest } = card;
+    return {
+      id,
+      title,
+      titleFormatted: fill('imageTriggerFormatted', title.en, { image: `[[${IMAGE_ARG}]]` }),
+      ...rest,
+      args: [...(rest.args ?? []), IMAGE_WAIT_ARG],
+    };
+  });
 }
 
 /**

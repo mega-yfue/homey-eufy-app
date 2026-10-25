@@ -314,11 +314,79 @@
           "ru": "Обнаружен плач",
           "ko": "울음이 감지됨"
         },
+        "titleFormatted": {
+          "en": "Crying was detected, [[image]]",
+          "nl": "Er is huilen gedetecteerd, [[image]]",
+          "de": "Weinen wurde erkannt, [[image]]",
+          "fr": "Des pleurs ont été détectés, [[image]]",
+          "da": "Der blev registreret gråd, [[image]]",
+          "es": "Se ha detectado llanto, [[image]]",
+          "it": "È stato rilevato un pianto, [[image]]",
+          "no": "Gråt ble oppdaget, [[image]]",
+          "sv": "Gråt upptäcktes, [[image]]",
+          "pl": "Wykryto płacz, [[image]]",
+          "ru": "Обнаружен плач, [[image]]",
+          "ko": "울음이 감지됨, [[image]]"
+        },
         "args": [
           {
             "type": "device",
             "name": "device",
             "filter": "driver_id=camera&capabilities=eufy_detect_crying"
+          },
+          {
+            "name": "image",
+            "type": "dropdown",
+            "title": {
+              "en": "Wait for the Event image",
+              "nl": "Wachten op de gebeurtenisafbeelding",
+              "de": "Auf das Ereignisbild warten",
+              "fr": "Attendre l'image de l'événement",
+              "da": "Vent på hændelsesbilledet",
+              "es": "Esperar la imagen del evento",
+              "it": "Attendi l'immagine dell'evento",
+              "no": "Vent på hendelsesbildet",
+              "sv": "Vänta på händelsebilden",
+              "pl": "Czekaj na obraz zdarzenia",
+              "ru": "Ждать изображение события",
+              "ko": "이벤트 이미지 기다리기"
+            },
+            "values": [
+              {
+                "id": "wait",
+                "label": {
+                  "en": "then wait for the Event image",
+                  "nl": "wacht dan op de gebeurtenisafbeelding",
+                  "de": "dann auf das Ereignisbild warten",
+                  "fr": "puis attendre l'image de l'événement",
+                  "da": "vent derefter på hændelsesbilledet",
+                  "es": "luego esperar la imagen del evento",
+                  "it": "poi attendi l'immagine dell'evento",
+                  "no": "vent deretter på hendelsesbildet",
+                  "sv": "vänta sedan på händelsebilden",
+                  "pl": "potem czekaj na obraz zdarzenia",
+                  "ru": "затем ждать изображение события",
+                  "ko": "그런 다음 이벤트 이미지 기다리기"
+                }
+              },
+              {
+                "id": "now",
+                "label": {
+                  "en": "don't wait for the Event image",
+                  "nl": "niet wachten op de gebeurtenisafbeelding",
+                  "de": "nicht auf das Ereignisbild warten",
+                  "fr": "ne pas attendre l'image de l'événement",
+                  "da": "vent ikke på hændelsesbilledet",
+                  "es": "no esperar la imagen del evento",
+                  "it": "non attendere l'immagine dell'evento",
+                  "no": "ikke vent på hendelsesbildet",
+                  "sv": "vänta inte på händelsebilden",
+                  "pl": "nie czekaj na obraz zdarzenia",
+                  "ru": "не ждать изображение события",
+                  "ko": "이벤트 이미지 기다리지 않기"
+                }
+              }
+            ]
           }
         ]
       },
@@ -338,14 +406,82 @@
           "ru": "Обнаружено движение",
           "ko": "동작이 감지됨"
         },
-        "highlight": true,
+        "titleFormatted": {
+          "en": "Motion was detected, [[image]]",
+          "nl": "Er is beweging gedetecteerd, [[image]]",
+          "de": "Bewegung wurde erkannt, [[image]]",
+          "fr": "Un mouvement a été détecté, [[image]]",
+          "da": "Der blev registreret bevægelse, [[image]]",
+          "es": "Se ha detectado movimiento, [[image]]",
+          "it": "È stato rilevato un movimento, [[image]]",
+          "no": "Bevegelse ble oppdaget, [[image]]",
+          "sv": "Rörelse upptäcktes, [[image]]",
+          "pl": "Wykryto ruch, [[image]]",
+          "ru": "Обнаружено движение, [[image]]",
+          "ko": "동작이 감지됨, [[image]]"
+        },
         "args": [
           {
             "type": "device",
             "name": "device",
             "filter": "driver_id=camera&capabilities=alarm_motion"
+          },
+          {
+            "name": "image",
+            "type": "dropdown",
+            "title": {
+              "en": "Wait for the Event image",
+              "nl": "Wachten op de gebeurtenisafbeelding",
+              "de": "Auf das Ereignisbild warten",
+              "fr": "Attendre l'image de l'événement",
+              "da": "Vent på hændelsesbilledet",
+              "es": "Esperar la imagen del evento",
+              "it": "Attendi l'immagine dell'evento",
+              "no": "Vent på hendelsesbildet",
+              "sv": "Vänta på händelsebilden",
+              "pl": "Czekaj na obraz zdarzenia",
+              "ru": "Ждать изображение события",
+              "ko": "이벤트 이미지 기다리기"
+            },
+            "values": [
+              {
+                "id": "wait",
+                "label": {
+                  "en": "then wait for the Event image",
+                  "nl": "wacht dan op de gebeurtenisafbeelding",
+                  "de": "dann auf das Ereignisbild warten",
+                  "fr": "puis attendre l'image de l'événement",
+                  "da": "vent derefter på hændelsesbilledet",
+                  "es": "luego esperar la imagen del evento",
+                  "it": "poi attendi l'immagine dell'evento",
+                  "no": "vent deretter på hendelsesbildet",
+                  "sv": "vänta sedan på händelsebilden",
+                  "pl": "potem czekaj na obraz zdarzenia",
+                  "ru": "затем ждать изображение события",
+                  "ko": "그런 다음 이벤트 이미지 기다리기"
+                }
+              },
+              {
+                "id": "now",
+                "label": {
+                  "en": "don't wait for the Event image",
+                  "nl": "niet wachten op de gebeurtenisafbeelding",
+                  "de": "nicht auf das Ereignisbild warten",
+                  "fr": "ne pas attendre l'image de l'événement",
+                  "da": "vent ikke på hændelsesbilledet",
+                  "es": "no esperar la imagen del evento",
+                  "it": "non attendere l'immagine dell'evento",
+                  "no": "ikke vent på hendelsesbildet",
+                  "sv": "vänta inte på händelsebilden",
+                  "pl": "nie czekaj na obraz zdarzenia",
+                  "ru": "не ждать изображение события",
+                  "ko": "이벤트 이미지 기다리지 않기"
+                }
+              }
+            ]
           }
-        ]
+        ],
+        "highlight": true
       },
       {
         "id": "eufy_camera_person_detected",
@@ -362,6 +498,20 @@
           "pl": "Wykryto osobę",
           "ru": "Обнаружен человек",
           "ko": "사람이 감지됨"
+        },
+        "titleFormatted": {
+          "en": "A person was detected, [[image]]",
+          "nl": "Er is een persoon gedetecteerd, [[image]]",
+          "de": "Eine Person wurde erkannt, [[image]]",
+          "fr": "Une personne a été détectée, [[image]]",
+          "da": "Der blev registreret en person, [[image]]",
+          "es": "Se ha detectado una persona, [[image]]",
+          "it": "È stata rilevata una persona, [[image]]",
+          "no": "En person ble oppdaget, [[image]]",
+          "sv": "En person upptäcktes, [[image]]",
+          "pl": "Wykryto osobę, [[image]]",
+          "ru": "Обнаружен человек, [[image]]",
+          "ko": "사람이 감지됨, [[image]]"
         },
         "tokens": [
           {
@@ -411,14 +561,68 @@
           "ru": "Срабатывает для любого человека, которого видит камера, распознанного или нет. Тег «Человек» — это имя распознанного лица; он пуст, если камера никого не распознала. Используйте «Обнаружен известный человек», чтобы срабатывать только на добавленное лицо, и «Обнаружен неизвестный человек» — только для другого случая.",
           "ko": "카메라가 보는 모든 사람에 대해 실행되며, 인식 여부는 상관없습니다. 사람 태그는 인식된 얼굴의 이름이며, 카메라가 얼굴을 인식하지 못하면 비어 있습니다. 등록된 얼굴에만 실행하려면 \"알려진 사람이 감지됨\"을, 그 반대의 경우에만 실행하려면 \"알 수 없는 사람이 감지됨\"을 사용하세요."
         },
-        "highlight": true,
         "args": [
           {
             "type": "device",
             "name": "device",
             "filter": "driver_id=camera&capabilities=eufy_detect_person"
+          },
+          {
+            "name": "image",
+            "type": "dropdown",
+            "title": {
+              "en": "Wait for the Event image",
+              "nl": "Wachten op de gebeurtenisafbeelding",
+              "de": "Auf das Ereignisbild warten",
+              "fr": "Attendre l'image de l'événement",
+              "da": "Vent på hændelsesbilledet",
+              "es": "Esperar la imagen del evento",
+              "it": "Attendi l'immagine dell'evento",
+              "no": "Vent på hendelsesbildet",
+              "sv": "Vänta på händelsebilden",
+              "pl": "Czekaj na obraz zdarzenia",
+              "ru": "Ждать изображение события",
+              "ko": "이벤트 이미지 기다리기"
+            },
+            "values": [
+              {
+                "id": "wait",
+                "label": {
+                  "en": "then wait for the Event image",
+                  "nl": "wacht dan op de gebeurtenisafbeelding",
+                  "de": "dann auf das Ereignisbild warten",
+                  "fr": "puis attendre l'image de l'événement",
+                  "da": "vent derefter på hændelsesbilledet",
+                  "es": "luego esperar la imagen del evento",
+                  "it": "poi attendi l'immagine dell'evento",
+                  "no": "vent deretter på hendelsesbildet",
+                  "sv": "vänta sedan på händelsebilden",
+                  "pl": "potem czekaj na obraz zdarzenia",
+                  "ru": "затем ждать изображение события",
+                  "ko": "그런 다음 이벤트 이미지 기다리기"
+                }
+              },
+              {
+                "id": "now",
+                "label": {
+                  "en": "don't wait for the Event image",
+                  "nl": "niet wachten op de gebeurtenisafbeelding",
+                  "de": "nicht auf das Ereignisbild warten",
+                  "fr": "ne pas attendre l'image de l'événement",
+                  "da": "vent ikke på hændelsesbilledet",
+                  "es": "no esperar la imagen del evento",
+                  "it": "non attendere l'immagine dell'evento",
+                  "no": "ikke vent på hendelsesbildet",
+                  "sv": "vänta inte på händelsebilden",
+                  "pl": "nie czekaj na obraz zdarzenia",
+                  "ru": "не ждать изображение события",
+                  "ko": "이벤트 이미지 기다리지 않기"
+                }
+              }
+            ]
           }
-        ]
+        ],
+        "highlight": true
       },
       {
         "id": "eufy_camera_pet_detection",
@@ -436,11 +640,79 @@
           "ru": "Обнаружено домашнее животное",
           "ko": "반려동물이 감지됨"
         },
+        "titleFormatted": {
+          "en": "A pet was detected, [[image]]",
+          "nl": "Er is een huisdier gedetecteerd, [[image]]",
+          "de": "Ein Haustier wurde erkannt, [[image]]",
+          "fr": "Un animal a été détecté, [[image]]",
+          "da": "Der blev registreret et kæledyr, [[image]]",
+          "es": "Se ha detectado una mascota, [[image]]",
+          "it": "È stato rilevato un animale domestico, [[image]]",
+          "no": "Et kjæledyr ble oppdaget, [[image]]",
+          "sv": "Ett husdjur upptäcktes, [[image]]",
+          "pl": "Wykryto zwierzę domowe, [[image]]",
+          "ru": "Обнаружено домашнее животное, [[image]]",
+          "ko": "반려동물이 감지됨, [[image]]"
+        },
         "args": [
           {
             "type": "device",
             "name": "device",
             "filter": "driver_id=camera&capabilities=eufy_detect_pet"
+          },
+          {
+            "name": "image",
+            "type": "dropdown",
+            "title": {
+              "en": "Wait for the Event image",
+              "nl": "Wachten op de gebeurtenisafbeelding",
+              "de": "Auf das Ereignisbild warten",
+              "fr": "Attendre l'image de l'événement",
+              "da": "Vent på hændelsesbilledet",
+              "es": "Esperar la imagen del evento",
+              "it": "Attendi l'immagine dell'evento",
+              "no": "Vent på hendelsesbildet",
+              "sv": "Vänta på händelsebilden",
+              "pl": "Czekaj na obraz zdarzenia",
+              "ru": "Ждать изображение события",
+              "ko": "이벤트 이미지 기다리기"
+            },
+            "values": [
+              {
+                "id": "wait",
+                "label": {
+                  "en": "then wait for the Event image",
+                  "nl": "wacht dan op de gebeurtenisafbeelding",
+                  "de": "dann auf das Ereignisbild warten",
+                  "fr": "puis attendre l'image de l'événement",
+                  "da": "vent derefter på hændelsesbilledet",
+                  "es": "luego esperar la imagen del evento",
+                  "it": "poi attendi l'immagine dell'evento",
+                  "no": "vent deretter på hendelsesbildet",
+                  "sv": "vänta sedan på händelsebilden",
+                  "pl": "potem czekaj na obraz zdarzenia",
+                  "ru": "затем ждать изображение события",
+                  "ko": "그런 다음 이벤트 이미지 기다리기"
+                }
+              },
+              {
+                "id": "now",
+                "label": {
+                  "en": "don't wait for the Event image",
+                  "nl": "niet wachten op de gebeurtenisafbeelding",
+                  "de": "nicht auf das Ereignisbild warten",
+                  "fr": "ne pas attendre l'image de l'événement",
+                  "da": "vent ikke på hændelsesbilledet",
+                  "es": "no esperar la imagen del evento",
+                  "it": "non attendere l'immagine dell'evento",
+                  "no": "ikke vent på hendelsesbildet",
+                  "sv": "vänta inte på händelsebilden",
+                  "pl": "nie czekaj na obraz zdarzenia",
+                  "ru": "не ждать изображение события",
+                  "ko": "이벤트 이미지 기다리지 않기"
+                }
+              }
+            ]
           }
         ]
       },
@@ -460,11 +732,79 @@
           "ru": "Обнаружен звук",
           "ko": "소리가 감지됨"
         },
+        "titleFormatted": {
+          "en": "A sound was detected, [[image]]",
+          "nl": "Er is geluid gedetecteerd, [[image]]",
+          "de": "Ein Geräusch wurde erkannt, [[image]]",
+          "fr": "Un son a été détecté, [[image]]",
+          "da": "Der blev registreret en lyd, [[image]]",
+          "es": "Se ha detectado un sonido, [[image]]",
+          "it": "È stato rilevato un suono, [[image]]",
+          "no": "En lyd ble oppdaget, [[image]]",
+          "sv": "Ett ljud upptäcktes, [[image]]",
+          "pl": "Wykryto dźwięk, [[image]]",
+          "ru": "Обнаружен звук, [[image]]",
+          "ko": "소리가 감지됨, [[image]]"
+        },
         "args": [
           {
             "type": "device",
             "name": "device",
             "filter": "driver_id=camera&capabilities=eufy_detect_sound"
+          },
+          {
+            "name": "image",
+            "type": "dropdown",
+            "title": {
+              "en": "Wait for the Event image",
+              "nl": "Wachten op de gebeurtenisafbeelding",
+              "de": "Auf das Ereignisbild warten",
+              "fr": "Attendre l'image de l'événement",
+              "da": "Vent på hændelsesbilledet",
+              "es": "Esperar la imagen del evento",
+              "it": "Attendi l'immagine dell'evento",
+              "no": "Vent på hendelsesbildet",
+              "sv": "Vänta på händelsebilden",
+              "pl": "Czekaj na obraz zdarzenia",
+              "ru": "Ждать изображение события",
+              "ko": "이벤트 이미지 기다리기"
+            },
+            "values": [
+              {
+                "id": "wait",
+                "label": {
+                  "en": "then wait for the Event image",
+                  "nl": "wacht dan op de gebeurtenisafbeelding",
+                  "de": "dann auf das Ereignisbild warten",
+                  "fr": "puis attendre l'image de l'événement",
+                  "da": "vent derefter på hændelsesbilledet",
+                  "es": "luego esperar la imagen del evento",
+                  "it": "poi attendi l'immagine dell'evento",
+                  "no": "vent deretter på hendelsesbildet",
+                  "sv": "vänta sedan på händelsebilden",
+                  "pl": "potem czekaj na obraz zdarzenia",
+                  "ru": "затем ждать изображение события",
+                  "ko": "그런 다음 이벤트 이미지 기다리기"
+                }
+              },
+              {
+                "id": "now",
+                "label": {
+                  "en": "don't wait for the Event image",
+                  "nl": "niet wachten op de gebeurtenisafbeelding",
+                  "de": "nicht auf das Ereignisbild warten",
+                  "fr": "ne pas attendre l'image de l'événement",
+                  "da": "vent ikke på hændelsesbilledet",
+                  "es": "no esperar la imagen del evento",
+                  "it": "non attendere l'immagine dell'evento",
+                  "no": "ikke vent på hendelsesbildet",
+                  "sv": "vänta inte på händelsebilden",
+                  "pl": "nie czekaj na obraz zdarzenia",
+                  "ru": "не ждать изображение события",
+                  "ko": "이벤트 이미지 기다리지 않기"
+                }
+              }
+            ]
           }
         ]
       },
@@ -484,11 +824,79 @@
           "ru": "Обнаружен неизвестный человек",
           "ko": "알 수 없는 사람이 감지됨"
         },
+        "titleFormatted": {
+          "en": "An unrecognised person was detected, [[image]]",
+          "nl": "Er is een onbekende persoon gedetecteerd, [[image]]",
+          "de": "Eine unbekannte Person wurde erkannt, [[image]]",
+          "fr": "Une personne inconnue a été détectée, [[image]]",
+          "da": "Der blev registreret en ukendt person, [[image]]",
+          "es": "Se ha detectado una persona desconocida, [[image]]",
+          "it": "È stata rilevata una persona sconosciuta, [[image]]",
+          "no": "En ukjent person ble oppdaget, [[image]]",
+          "sv": "En okänd person upptäcktes, [[image]]",
+          "pl": "Wykryto nieznaną osobę, [[image]]",
+          "ru": "Обнаружен неизвестный человек, [[image]]",
+          "ko": "알 수 없는 사람이 감지됨, [[image]]"
+        },
         "args": [
           {
             "type": "device",
             "name": "device",
             "filter": "driver_id=camera&capabilities=eufy_detect_stranger"
+          },
+          {
+            "name": "image",
+            "type": "dropdown",
+            "title": {
+              "en": "Wait for the Event image",
+              "nl": "Wachten op de gebeurtenisafbeelding",
+              "de": "Auf das Ereignisbild warten",
+              "fr": "Attendre l'image de l'événement",
+              "da": "Vent på hændelsesbilledet",
+              "es": "Esperar la imagen del evento",
+              "it": "Attendi l'immagine dell'evento",
+              "no": "Vent på hendelsesbildet",
+              "sv": "Vänta på händelsebilden",
+              "pl": "Czekaj na obraz zdarzenia",
+              "ru": "Ждать изображение события",
+              "ko": "이벤트 이미지 기다리기"
+            },
+            "values": [
+              {
+                "id": "wait",
+                "label": {
+                  "en": "then wait for the Event image",
+                  "nl": "wacht dan op de gebeurtenisafbeelding",
+                  "de": "dann auf das Ereignisbild warten",
+                  "fr": "puis attendre l'image de l'événement",
+                  "da": "vent derefter på hændelsesbilledet",
+                  "es": "luego esperar la imagen del evento",
+                  "it": "poi attendi l'immagine dell'evento",
+                  "no": "vent deretter på hendelsesbildet",
+                  "sv": "vänta sedan på händelsebilden",
+                  "pl": "potem czekaj na obraz zdarzenia",
+                  "ru": "затем ждать изображение события",
+                  "ko": "그런 다음 이벤트 이미지 기다리기"
+                }
+              },
+              {
+                "id": "now",
+                "label": {
+                  "en": "don't wait for the Event image",
+                  "nl": "niet wachten op de gebeurtenisafbeelding",
+                  "de": "nicht auf das Ereignisbild warten",
+                  "fr": "ne pas attendre l'image de l'événement",
+                  "da": "vent ikke på hændelsesbilledet",
+                  "es": "no esperar la imagen del evento",
+                  "it": "non attendere l'immagine dell'evento",
+                  "no": "ikke vent på hendelsesbildet",
+                  "sv": "vänta inte på händelsebilden",
+                  "pl": "nie czekaj na obraz zdarzenia",
+                  "ru": "не ждать изображение события",
+                  "ko": "이벤트 이미지 기다리지 않기"
+                }
+              }
+            ]
           }
         ]
       },
@@ -508,11 +916,79 @@
           "ru": "Обнаружен автомобиль",
           "ko": "차량이 감지됨"
         },
+        "titleFormatted": {
+          "en": "A vehicle was detected, [[image]]",
+          "nl": "Er is een voertuig gedetecteerd, [[image]]",
+          "de": "Ein Fahrzeug wurde erkannt, [[image]]",
+          "fr": "Un véhicule a été détecté, [[image]]",
+          "da": "Der blev registreret et køretøj, [[image]]",
+          "es": "Se ha detectado un vehículo, [[image]]",
+          "it": "È stato rilevato un veicolo, [[image]]",
+          "no": "Et kjøretøy ble oppdaget, [[image]]",
+          "sv": "Ett fordon upptäcktes, [[image]]",
+          "pl": "Wykryto pojazd, [[image]]",
+          "ru": "Обнаружен автомобиль, [[image]]",
+          "ko": "차량이 감지됨, [[image]]"
+        },
         "args": [
           {
             "type": "device",
             "name": "device",
             "filter": "driver_id=camera&capabilities=eufy_detect_vehicle"
+          },
+          {
+            "name": "image",
+            "type": "dropdown",
+            "title": {
+              "en": "Wait for the Event image",
+              "nl": "Wachten op de gebeurtenisafbeelding",
+              "de": "Auf das Ereignisbild warten",
+              "fr": "Attendre l'image de l'événement",
+              "da": "Vent på hændelsesbilledet",
+              "es": "Esperar la imagen del evento",
+              "it": "Attendi l'immagine dell'evento",
+              "no": "Vent på hendelsesbildet",
+              "sv": "Vänta på händelsebilden",
+              "pl": "Czekaj na obraz zdarzenia",
+              "ru": "Ждать изображение события",
+              "ko": "이벤트 이미지 기다리기"
+            },
+            "values": [
+              {
+                "id": "wait",
+                "label": {
+                  "en": "then wait for the Event image",
+                  "nl": "wacht dan op de gebeurtenisafbeelding",
+                  "de": "dann auf das Ereignisbild warten",
+                  "fr": "puis attendre l'image de l'événement",
+                  "da": "vent derefter på hændelsesbilledet",
+                  "es": "luego esperar la imagen del evento",
+                  "it": "poi attendi l'immagine dell'evento",
+                  "no": "vent deretter på hendelsesbildet",
+                  "sv": "vänta sedan på händelsebilden",
+                  "pl": "potem czekaj na obraz zdarzenia",
+                  "ru": "затем ждать изображение события",
+                  "ko": "그런 다음 이벤트 이미지 기다리기"
+                }
+              },
+              {
+                "id": "now",
+                "label": {
+                  "en": "don't wait for the Event image",
+                  "nl": "niet wachten op de gebeurtenisafbeelding",
+                  "de": "nicht auf das Ereignisbild warten",
+                  "fr": "ne pas attendre l'image de l'événement",
+                  "da": "vent ikke på hændelsesbilledet",
+                  "es": "no esperar la imagen del evento",
+                  "it": "non attendere l'immagine dell'evento",
+                  "no": "ikke vent på hendelsesbildet",
+                  "sv": "vänta inte på händelsebilden",
+                  "pl": "nie czekaj na obraz zdarzenia",
+                  "ru": "не ждать изображение события",
+                  "ko": "이벤트 이미지 기다리지 않기"
+                }
+              }
+            ]
           }
         ]
       },
@@ -531,6 +1007,20 @@
           "pl": "Coś zostało wykryte",
           "ru": "Что-то обнаружено",
           "ko": "무언가 감지됨"
+        },
+        "titleFormatted": {
+          "en": "Anything was detected, [[image]]",
+          "nl": "Er is iets gedetecteerd, [[image]]",
+          "de": "Es wurde etwas erkannt, [[image]]",
+          "fr": "Quelque chose a été détecté, [[image]]",
+          "da": "Der blev registreret noget, [[image]]",
+          "es": "Se ha detectado algo, [[image]]",
+          "it": "È stato rilevato qualcosa, [[image]]",
+          "no": "Noe ble oppdaget, [[image]]",
+          "sv": "Något upptäcktes, [[image]]",
+          "pl": "Coś zostało wykryte, [[image]]",
+          "ru": "Что-то обнаружено, [[image]]",
+          "ko": "무언가 감지됨, [[image]]"
         },
         "hint": {
           "en": "Fires for every detection this device reports. The token says which kind.",
@@ -585,6 +1075,60 @@
             "type": "device",
             "name": "device",
             "filter": "driver_id=camera&capabilities=alarm_motion"
+          },
+          {
+            "name": "image",
+            "type": "dropdown",
+            "title": {
+              "en": "Wait for the Event image",
+              "nl": "Wachten op de gebeurtenisafbeelding",
+              "de": "Auf das Ereignisbild warten",
+              "fr": "Attendre l'image de l'événement",
+              "da": "Vent på hændelsesbilledet",
+              "es": "Esperar la imagen del evento",
+              "it": "Attendi l'immagine dell'evento",
+              "no": "Vent på hendelsesbildet",
+              "sv": "Vänta på händelsebilden",
+              "pl": "Czekaj na obraz zdarzenia",
+              "ru": "Ждать изображение события",
+              "ko": "이벤트 이미지 기다리기"
+            },
+            "values": [
+              {
+                "id": "wait",
+                "label": {
+                  "en": "then wait for the Event image",
+                  "nl": "wacht dan op de gebeurtenisafbeelding",
+                  "de": "dann auf das Ereignisbild warten",
+                  "fr": "puis attendre l'image de l'événement",
+                  "da": "vent derefter på hændelsesbilledet",
+                  "es": "luego esperar la imagen del evento",
+                  "it": "poi attendi l'immagine dell'evento",
+                  "no": "vent deretter på hendelsesbildet",
+                  "sv": "vänta sedan på händelsebilden",
+                  "pl": "potem czekaj na obraz zdarzenia",
+                  "ru": "затем ждать изображение события",
+                  "ko": "그런 다음 이벤트 이미지 기다리기"
+                }
+              },
+              {
+                "id": "now",
+                "label": {
+                  "en": "don't wait for the Event image",
+                  "nl": "niet wachten op de gebeurtenisafbeelding",
+                  "de": "nicht auf das Ereignisbild warten",
+                  "fr": "ne pas attendre l'image de l'événement",
+                  "da": "vent ikke på hændelsesbilledet",
+                  "es": "no esperar la imagen del evento",
+                  "it": "non attendere l'immagine dell'evento",
+                  "no": "ikke vent på hendelsesbildet",
+                  "sv": "vänta inte på händelsebilden",
+                  "pl": "nie czekaj na obraz zdarzenia",
+                  "ru": "не ждать изображение события",
+                  "ko": "이벤트 이미지 기다리지 않기"
+                }
+              }
+            ]
           }
         ]
       },
@@ -603,6 +1147,20 @@
           "pl": "Wykryto znaną osobę",
           "ru": "Обнаружен известный человек",
           "ko": "알려진 사람이 감지됨"
+        },
+        "titleFormatted": {
+          "en": "A known person was detected, [[image]]",
+          "nl": "Er is een bekende persoon gedetecteerd, [[image]]",
+          "de": "Eine bekannte Person wurde erkannt, [[image]]",
+          "fr": "Une personne connue a été détectée, [[image]]",
+          "da": "Der blev registreret en kendt person, [[image]]",
+          "es": "Se ha detectado una persona conocida, [[image]]",
+          "it": "È stata rilevata una persona conosciuta, [[image]]",
+          "no": "En kjent person ble oppdaget, [[image]]",
+          "sv": "En känd person upptäcktes, [[image]]",
+          "pl": "Wykryto znaną osobę, [[image]]",
+          "ru": "Обнаружен известный человек, [[image]]",
+          "ko": "알려진 사람이 감지됨, [[image]]"
         },
         "hint": {
           "en": "Fires only when the camera recognised an enrolled face. A person it did not recognise fires \"An unrecognised person was detected\" instead, and \"A person was detected\" fires for both. The Person token is the name, or \"Person\" and the id where the account keeps its faces on the HomeBase.",
@@ -652,14 +1210,68 @@
             }
           }
         ],
-        "highlight": true,
         "args": [
           {
             "type": "device",
             "name": "device",
             "filter": "driver_id=camera&capabilities=eufy_detect_person"
+          },
+          {
+            "name": "image",
+            "type": "dropdown",
+            "title": {
+              "en": "Wait for the Event image",
+              "nl": "Wachten op de gebeurtenisafbeelding",
+              "de": "Auf das Ereignisbild warten",
+              "fr": "Attendre l'image de l'événement",
+              "da": "Vent på hændelsesbilledet",
+              "es": "Esperar la imagen del evento",
+              "it": "Attendi l'immagine dell'evento",
+              "no": "Vent på hendelsesbildet",
+              "sv": "Vänta på händelsebilden",
+              "pl": "Czekaj na obraz zdarzenia",
+              "ru": "Ждать изображение события",
+              "ko": "이벤트 이미지 기다리기"
+            },
+            "values": [
+              {
+                "id": "wait",
+                "label": {
+                  "en": "then wait for the Event image",
+                  "nl": "wacht dan op de gebeurtenisafbeelding",
+                  "de": "dann auf das Ereignisbild warten",
+                  "fr": "puis attendre l'image de l'événement",
+                  "da": "vent derefter på hændelsesbilledet",
+                  "es": "luego esperar la imagen del evento",
+                  "it": "poi attendi l'immagine dell'evento",
+                  "no": "vent deretter på hendelsesbildet",
+                  "sv": "vänta sedan på händelsebilden",
+                  "pl": "potem czekaj na obraz zdarzenia",
+                  "ru": "затем ждать изображение события",
+                  "ko": "그런 다음 이벤트 이미지 기다리기"
+                }
+              },
+              {
+                "id": "now",
+                "label": {
+                  "en": "don't wait for the Event image",
+                  "nl": "niet wachten op de gebeurtenisafbeelding",
+                  "de": "nicht auf das Ereignisbild warten",
+                  "fr": "ne pas attendre l'image de l'événement",
+                  "da": "vent ikke på hændelsesbilledet",
+                  "es": "no esperar la imagen del evento",
+                  "it": "non attendere l'immagine dell'evento",
+                  "no": "ikke vent på hendelsesbildet",
+                  "sv": "vänta inte på händelsebilden",
+                  "pl": "nie czekaj na obraz zdarzenia",
+                  "ru": "не ждать изображение события",
+                  "ko": "이벤트 이미지 기다리지 않기"
+                }
+              }
+            ]
           }
-        ]
+        ],
+        "highlight": true
       },
       {
         "id": "eufy_camera_arming_armingmode_became",
@@ -2077,11 +2689,79 @@
           "ru": "Обнаружен плач",
           "ko": "울음이 감지됨"
         },
+        "titleFormatted": {
+          "en": "Crying was detected, [[image]]",
+          "nl": "Er is huilen gedetecteerd, [[image]]",
+          "de": "Weinen wurde erkannt, [[image]]",
+          "fr": "Des pleurs ont été détectés, [[image]]",
+          "da": "Der blev registreret gråd, [[image]]",
+          "es": "Se ha detectado llanto, [[image]]",
+          "it": "È stato rilevato un pianto, [[image]]",
+          "no": "Gråt ble oppdaget, [[image]]",
+          "sv": "Gråt upptäcktes, [[image]]",
+          "pl": "Wykryto płacz, [[image]]",
+          "ru": "Обнаружен плач, [[image]]",
+          "ko": "울음이 감지됨, [[image]]"
+        },
         "args": [
           {
             "type": "device",
             "name": "device",
             "filter": "driver_id=doorbell&capabilities=eufy_detect_crying"
+          },
+          {
+            "name": "image",
+            "type": "dropdown",
+            "title": {
+              "en": "Wait for the Event image",
+              "nl": "Wachten op de gebeurtenisafbeelding",
+              "de": "Auf das Ereignisbild warten",
+              "fr": "Attendre l'image de l'événement",
+              "da": "Vent på hændelsesbilledet",
+              "es": "Esperar la imagen del evento",
+              "it": "Attendi l'immagine dell'evento",
+              "no": "Vent på hendelsesbildet",
+              "sv": "Vänta på händelsebilden",
+              "pl": "Czekaj na obraz zdarzenia",
+              "ru": "Ждать изображение события",
+              "ko": "이벤트 이미지 기다리기"
+            },
+            "values": [
+              {
+                "id": "wait",
+                "label": {
+                  "en": "then wait for the Event image",
+                  "nl": "wacht dan op de gebeurtenisafbeelding",
+                  "de": "dann auf das Ereignisbild warten",
+                  "fr": "puis attendre l'image de l'événement",
+                  "da": "vent derefter på hændelsesbilledet",
+                  "es": "luego esperar la imagen del evento",
+                  "it": "poi attendi l'immagine dell'evento",
+                  "no": "vent deretter på hendelsesbildet",
+                  "sv": "vänta sedan på händelsebilden",
+                  "pl": "potem czekaj na obraz zdarzenia",
+                  "ru": "затем ждать изображение события",
+                  "ko": "그런 다음 이벤트 이미지 기다리기"
+                }
+              },
+              {
+                "id": "now",
+                "label": {
+                  "en": "don't wait for the Event image",
+                  "nl": "niet wachten op de gebeurtenisafbeelding",
+                  "de": "nicht auf das Ereignisbild warten",
+                  "fr": "ne pas attendre l'image de l'événement",
+                  "da": "vent ikke på hændelsesbilledet",
+                  "es": "no esperar la imagen del evento",
+                  "it": "non attendere l'immagine dell'evento",
+                  "no": "ikke vent på hendelsesbildet",
+                  "sv": "vänta inte på händelsebilden",
+                  "pl": "nie czekaj na obraz zdarzenia",
+                  "ru": "не ждать изображение события",
+                  "ko": "이벤트 이미지 기다리지 않기"
+                }
+              }
+            ]
           }
         ]
       },
@@ -2101,14 +2781,82 @@
           "ru": "Нажали кнопку звонка",
           "ko": "초인종을 누름"
         },
-        "highlight": true,
+        "titleFormatted": {
+          "en": "The doorbell was pressed, [[image]]",
+          "nl": "Er is aangebeld, [[image]]",
+          "de": "Die Türklingel wurde gedrückt, [[image]]",
+          "fr": "La sonnette a été actionnée, [[image]]",
+          "da": "Der blev ringet på, [[image]]",
+          "es": "Han llamado al timbre, [[image]]",
+          "it": "È stato suonato il campanello, [[image]]",
+          "no": "Det ringte på døren, [[image]]",
+          "sv": "Det ringde på dörren, [[image]]",
+          "pl": "Naciśnięto dzwonek, [[image]]",
+          "ru": "Нажали кнопку звонка, [[image]]",
+          "ko": "초인종을 누름, [[image]]"
+        },
         "args": [
           {
             "type": "device",
             "name": "device",
             "filter": "driver_id=doorbell&capabilities=eufy_detect_ring"
+          },
+          {
+            "name": "image",
+            "type": "dropdown",
+            "title": {
+              "en": "Wait for the Event image",
+              "nl": "Wachten op de gebeurtenisafbeelding",
+              "de": "Auf das Ereignisbild warten",
+              "fr": "Attendre l'image de l'événement",
+              "da": "Vent på hændelsesbilledet",
+              "es": "Esperar la imagen del evento",
+              "it": "Attendi l'immagine dell'evento",
+              "no": "Vent på hendelsesbildet",
+              "sv": "Vänta på händelsebilden",
+              "pl": "Czekaj na obraz zdarzenia",
+              "ru": "Ждать изображение события",
+              "ko": "이벤트 이미지 기다리기"
+            },
+            "values": [
+              {
+                "id": "wait",
+                "label": {
+                  "en": "then wait for the Event image",
+                  "nl": "wacht dan op de gebeurtenisafbeelding",
+                  "de": "dann auf das Ereignisbild warten",
+                  "fr": "puis attendre l'image de l'événement",
+                  "da": "vent derefter på hændelsesbilledet",
+                  "es": "luego esperar la imagen del evento",
+                  "it": "poi attendi l'immagine dell'evento",
+                  "no": "vent deretter på hendelsesbildet",
+                  "sv": "vänta sedan på händelsebilden",
+                  "pl": "potem czekaj na obraz zdarzenia",
+                  "ru": "затем ждать изображение события",
+                  "ko": "그런 다음 이벤트 이미지 기다리기"
+                }
+              },
+              {
+                "id": "now",
+                "label": {
+                  "en": "don't wait for the Event image",
+                  "nl": "niet wachten op de gebeurtenisafbeelding",
+                  "de": "nicht auf das Ereignisbild warten",
+                  "fr": "ne pas attendre l'image de l'événement",
+                  "da": "vent ikke på hændelsesbilledet",
+                  "es": "no esperar la imagen del evento",
+                  "it": "non attendere l'immagine dell'evento",
+                  "no": "ikke vent på hendelsesbildet",
+                  "sv": "vänta inte på händelsebilden",
+                  "pl": "nie czekaj na obraz zdarzenia",
+                  "ru": "не ждать изображение события",
+                  "ko": "이벤트 이미지 기다리지 않기"
+                }
+              }
+            ]
           }
-        ]
+        ],
+        "highlight": true
       },
       {
         "id": "eufy_doorbell_motion",
@@ -2126,14 +2874,82 @@
           "ru": "Обнаружено движение",
           "ko": "동작이 감지됨"
         },
-        "highlight": true,
+        "titleFormatted": {
+          "en": "Motion was detected, [[image]]",
+          "nl": "Er is beweging gedetecteerd, [[image]]",
+          "de": "Bewegung wurde erkannt, [[image]]",
+          "fr": "Un mouvement a été détecté, [[image]]",
+          "da": "Der blev registreret bevægelse, [[image]]",
+          "es": "Se ha detectado movimiento, [[image]]",
+          "it": "È stato rilevato un movimento, [[image]]",
+          "no": "Bevegelse ble oppdaget, [[image]]",
+          "sv": "Rörelse upptäcktes, [[image]]",
+          "pl": "Wykryto ruch, [[image]]",
+          "ru": "Обнаружено движение, [[image]]",
+          "ko": "동작이 감지됨, [[image]]"
+        },
         "args": [
           {
             "type": "device",
             "name": "device",
             "filter": "driver_id=doorbell&capabilities=alarm_motion"
+          },
+          {
+            "name": "image",
+            "type": "dropdown",
+            "title": {
+              "en": "Wait for the Event image",
+              "nl": "Wachten op de gebeurtenisafbeelding",
+              "de": "Auf das Ereignisbild warten",
+              "fr": "Attendre l'image de l'événement",
+              "da": "Vent på hændelsesbilledet",
+              "es": "Esperar la imagen del evento",
+              "it": "Attendi l'immagine dell'evento",
+              "no": "Vent på hendelsesbildet",
+              "sv": "Vänta på händelsebilden",
+              "pl": "Czekaj na obraz zdarzenia",
+              "ru": "Ждать изображение события",
+              "ko": "이벤트 이미지 기다리기"
+            },
+            "values": [
+              {
+                "id": "wait",
+                "label": {
+                  "en": "then wait for the Event image",
+                  "nl": "wacht dan op de gebeurtenisafbeelding",
+                  "de": "dann auf das Ereignisbild warten",
+                  "fr": "puis attendre l'image de l'événement",
+                  "da": "vent derefter på hændelsesbilledet",
+                  "es": "luego esperar la imagen del evento",
+                  "it": "poi attendi l'immagine dell'evento",
+                  "no": "vent deretter på hendelsesbildet",
+                  "sv": "vänta sedan på händelsebilden",
+                  "pl": "potem czekaj na obraz zdarzenia",
+                  "ru": "затем ждать изображение события",
+                  "ko": "그런 다음 이벤트 이미지 기다리기"
+                }
+              },
+              {
+                "id": "now",
+                "label": {
+                  "en": "don't wait for the Event image",
+                  "nl": "niet wachten op de gebeurtenisafbeelding",
+                  "de": "nicht auf das Ereignisbild warten",
+                  "fr": "ne pas attendre l'image de l'événement",
+                  "da": "vent ikke på hændelsesbilledet",
+                  "es": "no esperar la imagen del evento",
+                  "it": "non attendere l'immagine dell'evento",
+                  "no": "ikke vent på hendelsesbildet",
+                  "sv": "vänta inte på händelsebilden",
+                  "pl": "nie czekaj na obraz zdarzenia",
+                  "ru": "не ждать изображение события",
+                  "ko": "이벤트 이미지 기다리지 않기"
+                }
+              }
+            ]
           }
-        ]
+        ],
+        "highlight": true
       },
       {
         "id": "eufy_doorbell_package_delivered",
@@ -2151,14 +2967,82 @@
           "ru": "Доставлена посылка",
           "ko": "택배가 배달됨"
         },
-        "highlight": true,
+        "titleFormatted": {
+          "en": "A package was delivered, [[image]]",
+          "nl": "Er is een pakket bezorgd, [[image]]",
+          "de": "Ein Paket wurde zugestellt, [[image]]",
+          "fr": "Un colis a été livré, [[image]]",
+          "da": "Der blev leveret en pakke, [[image]]",
+          "es": "Se ha entregado un paquete, [[image]]",
+          "it": "È stato consegnato un pacco, [[image]]",
+          "no": "En pakke ble levert, [[image]]",
+          "sv": "Ett paket levererades, [[image]]",
+          "pl": "Dostarczono paczkę, [[image]]",
+          "ru": "Доставлена посылка, [[image]]",
+          "ko": "택배가 배달됨, [[image]]"
+        },
         "args": [
           {
             "type": "device",
             "name": "device",
             "filter": "driver_id=doorbell&capabilities=eufy_detect_package_delivered"
+          },
+          {
+            "name": "image",
+            "type": "dropdown",
+            "title": {
+              "en": "Wait for the Event image",
+              "nl": "Wachten op de gebeurtenisafbeelding",
+              "de": "Auf das Ereignisbild warten",
+              "fr": "Attendre l'image de l'événement",
+              "da": "Vent på hændelsesbilledet",
+              "es": "Esperar la imagen del evento",
+              "it": "Attendi l'immagine dell'evento",
+              "no": "Vent på hendelsesbildet",
+              "sv": "Vänta på händelsebilden",
+              "pl": "Czekaj na obraz zdarzenia",
+              "ru": "Ждать изображение события",
+              "ko": "이벤트 이미지 기다리기"
+            },
+            "values": [
+              {
+                "id": "wait",
+                "label": {
+                  "en": "then wait for the Event image",
+                  "nl": "wacht dan op de gebeurtenisafbeelding",
+                  "de": "dann auf das Ereignisbild warten",
+                  "fr": "puis attendre l'image de l'événement",
+                  "da": "vent derefter på hændelsesbilledet",
+                  "es": "luego esperar la imagen del evento",
+                  "it": "poi attendi l'immagine dell'evento",
+                  "no": "vent deretter på hendelsesbildet",
+                  "sv": "vänta sedan på händelsebilden",
+                  "pl": "potem czekaj na obraz zdarzenia",
+                  "ru": "затем ждать изображение события",
+                  "ko": "그런 다음 이벤트 이미지 기다리기"
+                }
+              },
+              {
+                "id": "now",
+                "label": {
+                  "en": "don't wait for the Event image",
+                  "nl": "niet wachten op de gebeurtenisafbeelding",
+                  "de": "nicht auf das Ereignisbild warten",
+                  "fr": "ne pas attendre l'image de l'événement",
+                  "da": "vent ikke på hændelsesbilledet",
+                  "es": "no esperar la imagen del evento",
+                  "it": "non attendere l'immagine dell'evento",
+                  "no": "ikke vent på hendelsesbildet",
+                  "sv": "vänta inte på händelsebilden",
+                  "pl": "nie czekaj na obraz zdarzenia",
+                  "ru": "не ждать изображение события",
+                  "ko": "이벤트 이미지 기다리지 않기"
+                }
+              }
+            ]
           }
-        ]
+        ],
+        "highlight": true
       },
       {
         "id": "eufy_doorbell_package_stranded",
@@ -2176,11 +3060,79 @@
           "ru": "Посылка всё ещё ждёт",
           "ko": "택배가 아직 놓여 있음"
         },
+        "titleFormatted": {
+          "en": "A package is still waiting, [[image]]",
+          "nl": "Er staat nog een pakket, [[image]]",
+          "de": "Ein Paket wartet noch, [[image]]",
+          "fr": "Un colis attend toujours, [[image]]",
+          "da": "En pakke venter stadig, [[image]]",
+          "es": "Sigue habiendo un paquete esperando, [[image]]",
+          "it": "C'è ancora un pacco in attesa, [[image]]",
+          "no": "En pakke venter fortsatt, [[image]]",
+          "sv": "Ett paket väntar fortfarande, [[image]]",
+          "pl": "Paczka nadal czeka, [[image]]",
+          "ru": "Посылка всё ещё ждёт, [[image]]",
+          "ko": "택배가 아직 놓여 있음, [[image]]"
+        },
         "args": [
           {
             "type": "device",
             "name": "device",
             "filter": "driver_id=doorbell&capabilities=eufy_detect_package_stranded"
+          },
+          {
+            "name": "image",
+            "type": "dropdown",
+            "title": {
+              "en": "Wait for the Event image",
+              "nl": "Wachten op de gebeurtenisafbeelding",
+              "de": "Auf das Ereignisbild warten",
+              "fr": "Attendre l'image de l'événement",
+              "da": "Vent på hændelsesbilledet",
+              "es": "Esperar la imagen del evento",
+              "it": "Attendi l'immagine dell'evento",
+              "no": "Vent på hendelsesbildet",
+              "sv": "Vänta på händelsebilden",
+              "pl": "Czekaj na obraz zdarzenia",
+              "ru": "Ждать изображение события",
+              "ko": "이벤트 이미지 기다리기"
+            },
+            "values": [
+              {
+                "id": "wait",
+                "label": {
+                  "en": "then wait for the Event image",
+                  "nl": "wacht dan op de gebeurtenisafbeelding",
+                  "de": "dann auf das Ereignisbild warten",
+                  "fr": "puis attendre l'image de l'événement",
+                  "da": "vent derefter på hændelsesbilledet",
+                  "es": "luego esperar la imagen del evento",
+                  "it": "poi attendi l'immagine dell'evento",
+                  "no": "vent deretter på hendelsesbildet",
+                  "sv": "vänta sedan på händelsebilden",
+                  "pl": "potem czekaj na obraz zdarzenia",
+                  "ru": "затем ждать изображение события",
+                  "ko": "그런 다음 이벤트 이미지 기다리기"
+                }
+              },
+              {
+                "id": "now",
+                "label": {
+                  "en": "don't wait for the Event image",
+                  "nl": "niet wachten op de gebeurtenisafbeelding",
+                  "de": "nicht auf das Ereignisbild warten",
+                  "fr": "ne pas attendre l'image de l'événement",
+                  "da": "vent ikke på hændelsesbilledet",
+                  "es": "no esperar la imagen del evento",
+                  "it": "non attendere l'immagine dell'evento",
+                  "no": "ikke vent på hendelsesbildet",
+                  "sv": "vänta inte på händelsebilden",
+                  "pl": "nie czekaj na obraz zdarzenia",
+                  "ru": "не ждать изображение события",
+                  "ko": "이벤트 이미지 기다리지 않기"
+                }
+              }
+            ]
           }
         ]
       },
@@ -2200,11 +3152,79 @@
           "ru": "Посылку забрали",
           "ko": "택배를 가져감"
         },
+        "titleFormatted": {
+          "en": "A package was taken, [[image]]",
+          "nl": "Er is een pakket meegenomen, [[image]]",
+          "de": "Ein Paket wurde mitgenommen, [[image]]",
+          "fr": "Un colis a été récupéré, [[image]]",
+          "da": "Der blev hentet en pakke, [[image]]",
+          "es": "Se ha recogido un paquete, [[image]]",
+          "it": "È stato ritirato un pacco, [[image]]",
+          "no": "En pakke ble hentet, [[image]]",
+          "sv": "Ett paket hämtades, [[image]]",
+          "pl": "Odebrano paczkę, [[image]]",
+          "ru": "Посылку забрали, [[image]]",
+          "ko": "택배를 가져감, [[image]]"
+        },
         "args": [
           {
             "type": "device",
             "name": "device",
             "filter": "driver_id=doorbell&capabilities=eufy_detect_package_taken"
+          },
+          {
+            "name": "image",
+            "type": "dropdown",
+            "title": {
+              "en": "Wait for the Event image",
+              "nl": "Wachten op de gebeurtenisafbeelding",
+              "de": "Auf das Ereignisbild warten",
+              "fr": "Attendre l'image de l'événement",
+              "da": "Vent på hændelsesbilledet",
+              "es": "Esperar la imagen del evento",
+              "it": "Attendi l'immagine dell'evento",
+              "no": "Vent på hendelsesbildet",
+              "sv": "Vänta på händelsebilden",
+              "pl": "Czekaj na obraz zdarzenia",
+              "ru": "Ждать изображение события",
+              "ko": "이벤트 이미지 기다리기"
+            },
+            "values": [
+              {
+                "id": "wait",
+                "label": {
+                  "en": "then wait for the Event image",
+                  "nl": "wacht dan op de gebeurtenisafbeelding",
+                  "de": "dann auf das Ereignisbild warten",
+                  "fr": "puis attendre l'image de l'événement",
+                  "da": "vent derefter på hændelsesbilledet",
+                  "es": "luego esperar la imagen del evento",
+                  "it": "poi attendi l'immagine dell'evento",
+                  "no": "vent deretter på hendelsesbildet",
+                  "sv": "vänta sedan på händelsebilden",
+                  "pl": "potem czekaj na obraz zdarzenia",
+                  "ru": "затем ждать изображение события",
+                  "ko": "그런 다음 이벤트 이미지 기다리기"
+                }
+              },
+              {
+                "id": "now",
+                "label": {
+                  "en": "don't wait for the Event image",
+                  "nl": "niet wachten op de gebeurtenisafbeelding",
+                  "de": "nicht auf das Ereignisbild warten",
+                  "fr": "ne pas attendre l'image de l'événement",
+                  "da": "vent ikke på hændelsesbilledet",
+                  "es": "no esperar la imagen del evento",
+                  "it": "non attendere l'immagine dell'evento",
+                  "no": "ikke vent på hendelsesbildet",
+                  "sv": "vänta inte på händelsebilden",
+                  "pl": "nie czekaj na obraz zdarzenia",
+                  "ru": "не ждать изображение события",
+                  "ko": "이벤트 이미지 기다리지 않기"
+                }
+              }
+            ]
           }
         ]
       },
@@ -2223,6 +3243,20 @@
           "pl": "Wykryto osobę",
           "ru": "Обнаружен человек",
           "ko": "사람이 감지됨"
+        },
+        "titleFormatted": {
+          "en": "A person was detected, [[image]]",
+          "nl": "Er is een persoon gedetecteerd, [[image]]",
+          "de": "Eine Person wurde erkannt, [[image]]",
+          "fr": "Une personne a été détectée, [[image]]",
+          "da": "Der blev registreret en person, [[image]]",
+          "es": "Se ha detectado una persona, [[image]]",
+          "it": "È stata rilevata una persona, [[image]]",
+          "no": "En person ble oppdaget, [[image]]",
+          "sv": "En person upptäcktes, [[image]]",
+          "pl": "Wykryto osobę, [[image]]",
+          "ru": "Обнаружен человек, [[image]]",
+          "ko": "사람이 감지됨, [[image]]"
         },
         "tokens": [
           {
@@ -2272,14 +3306,68 @@
           "ru": "Срабатывает для любого человека, которого видит камера, распознанного или нет. Тег «Человек» — это имя распознанного лица; он пуст, если камера никого не распознала. Используйте «Обнаружен известный человек», чтобы срабатывать только на добавленное лицо, и «Обнаружен неизвестный человек» — только для другого случая.",
           "ko": "카메라가 보는 모든 사람에 대해 실행되며, 인식 여부는 상관없습니다. 사람 태그는 인식된 얼굴의 이름이며, 카메라가 얼굴을 인식하지 못하면 비어 있습니다. 등록된 얼굴에만 실행하려면 \"알려진 사람이 감지됨\"을, 그 반대의 경우에만 실행하려면 \"알 수 없는 사람이 감지됨\"을 사용하세요."
         },
-        "highlight": true,
         "args": [
           {
             "type": "device",
             "name": "device",
             "filter": "driver_id=doorbell&capabilities=eufy_detect_person"
+          },
+          {
+            "name": "image",
+            "type": "dropdown",
+            "title": {
+              "en": "Wait for the Event image",
+              "nl": "Wachten op de gebeurtenisafbeelding",
+              "de": "Auf das Ereignisbild warten",
+              "fr": "Attendre l'image de l'événement",
+              "da": "Vent på hændelsesbilledet",
+              "es": "Esperar la imagen del evento",
+              "it": "Attendi l'immagine dell'evento",
+              "no": "Vent på hendelsesbildet",
+              "sv": "Vänta på händelsebilden",
+              "pl": "Czekaj na obraz zdarzenia",
+              "ru": "Ждать изображение события",
+              "ko": "이벤트 이미지 기다리기"
+            },
+            "values": [
+              {
+                "id": "wait",
+                "label": {
+                  "en": "then wait for the Event image",
+                  "nl": "wacht dan op de gebeurtenisafbeelding",
+                  "de": "dann auf das Ereignisbild warten",
+                  "fr": "puis attendre l'image de l'événement",
+                  "da": "vent derefter på hændelsesbilledet",
+                  "es": "luego esperar la imagen del evento",
+                  "it": "poi attendi l'immagine dell'evento",
+                  "no": "vent deretter på hendelsesbildet",
+                  "sv": "vänta sedan på händelsebilden",
+                  "pl": "potem czekaj na obraz zdarzenia",
+                  "ru": "затем ждать изображение события",
+                  "ko": "그런 다음 이벤트 이미지 기다리기"
+                }
+              },
+              {
+                "id": "now",
+                "label": {
+                  "en": "don't wait for the Event image",
+                  "nl": "niet wachten op de gebeurtenisafbeelding",
+                  "de": "nicht auf das Ereignisbild warten",
+                  "fr": "ne pas attendre l'image de l'événement",
+                  "da": "vent ikke på hændelsesbilledet",
+                  "es": "no esperar la imagen del evento",
+                  "it": "non attendere l'immagine dell'evento",
+                  "no": "ikke vent på hendelsesbildet",
+                  "sv": "vänta inte på händelsebilden",
+                  "pl": "nie czekaj na obraz zdarzenia",
+                  "ru": "не ждать изображение события",
+                  "ko": "이벤트 이미지 기다리지 않기"
+                }
+              }
+            ]
           }
-        ]
+        ],
+        "highlight": true
       },
       {
         "id": "eufy_doorbell_pet_detection",
@@ -2297,11 +3385,79 @@
           "ru": "Обнаружено домашнее животное",
           "ko": "반려동물이 감지됨"
         },
+        "titleFormatted": {
+          "en": "A pet was detected, [[image]]",
+          "nl": "Er is een huisdier gedetecteerd, [[image]]",
+          "de": "Ein Haustier wurde erkannt, [[image]]",
+          "fr": "Un animal a été détecté, [[image]]",
+          "da": "Der blev registreret et kæledyr, [[image]]",
+          "es": "Se ha detectado una mascota, [[image]]",
+          "it": "È stato rilevato un animale domestico, [[image]]",
+          "no": "Et kjæledyr ble oppdaget, [[image]]",
+          "sv": "Ett husdjur upptäcktes, [[image]]",
+          "pl": "Wykryto zwierzę domowe, [[image]]",
+          "ru": "Обнаружено домашнее животное, [[image]]",
+          "ko": "반려동물이 감지됨, [[image]]"
+        },
         "args": [
           {
             "type": "device",
             "name": "device",
             "filter": "driver_id=doorbell&capabilities=eufy_detect_pet"
+          },
+          {
+            "name": "image",
+            "type": "dropdown",
+            "title": {
+              "en": "Wait for the Event image",
+              "nl": "Wachten op de gebeurtenisafbeelding",
+              "de": "Auf das Ereignisbild warten",
+              "fr": "Attendre l'image de l'événement",
+              "da": "Vent på hændelsesbilledet",
+              "es": "Esperar la imagen del evento",
+              "it": "Attendi l'immagine dell'evento",
+              "no": "Vent på hendelsesbildet",
+              "sv": "Vänta på händelsebilden",
+              "pl": "Czekaj na obraz zdarzenia",
+              "ru": "Ждать изображение события",
+              "ko": "이벤트 이미지 기다리기"
+            },
+            "values": [
+              {
+                "id": "wait",
+                "label": {
+                  "en": "then wait for the Event image",
+                  "nl": "wacht dan op de gebeurtenisafbeelding",
+                  "de": "dann auf das Ereignisbild warten",
+                  "fr": "puis attendre l'image de l'événement",
+                  "da": "vent derefter på hændelsesbilledet",
+                  "es": "luego esperar la imagen del evento",
+                  "it": "poi attendi l'immagine dell'evento",
+                  "no": "vent deretter på hendelsesbildet",
+                  "sv": "vänta sedan på händelsebilden",
+                  "pl": "potem czekaj na obraz zdarzenia",
+                  "ru": "затем ждать изображение события",
+                  "ko": "그런 다음 이벤트 이미지 기다리기"
+                }
+              },
+              {
+                "id": "now",
+                "label": {
+                  "en": "don't wait for the Event image",
+                  "nl": "niet wachten op de gebeurtenisafbeelding",
+                  "de": "nicht auf das Ereignisbild warten",
+                  "fr": "ne pas attendre l'image de l'événement",
+                  "da": "vent ikke på hændelsesbilledet",
+                  "es": "no esperar la imagen del evento",
+                  "it": "non attendere l'immagine dell'evento",
+                  "no": "ikke vent på hendelsesbildet",
+                  "sv": "vänta inte på händelsebilden",
+                  "pl": "nie czekaj na obraz zdarzenia",
+                  "ru": "не ждать изображение события",
+                  "ko": "이벤트 이미지 기다리지 않기"
+                }
+              }
+            ]
           }
         ]
       },
@@ -2321,11 +3477,79 @@
           "ru": "Обнаружен звук",
           "ko": "소리가 감지됨"
         },
+        "titleFormatted": {
+          "en": "A sound was detected, [[image]]",
+          "nl": "Er is geluid gedetecteerd, [[image]]",
+          "de": "Ein Geräusch wurde erkannt, [[image]]",
+          "fr": "Un son a été détecté, [[image]]",
+          "da": "Der blev registreret en lyd, [[image]]",
+          "es": "Se ha detectado un sonido, [[image]]",
+          "it": "È stato rilevato un suono, [[image]]",
+          "no": "En lyd ble oppdaget, [[image]]",
+          "sv": "Ett ljud upptäcktes, [[image]]",
+          "pl": "Wykryto dźwięk, [[image]]",
+          "ru": "Обнаружен звук, [[image]]",
+          "ko": "소리가 감지됨, [[image]]"
+        },
         "args": [
           {
             "type": "device",
             "name": "device",
             "filter": "driver_id=doorbell&capabilities=eufy_detect_sound"
+          },
+          {
+            "name": "image",
+            "type": "dropdown",
+            "title": {
+              "en": "Wait for the Event image",
+              "nl": "Wachten op de gebeurtenisafbeelding",
+              "de": "Auf das Ereignisbild warten",
+              "fr": "Attendre l'image de l'événement",
+              "da": "Vent på hændelsesbilledet",
+              "es": "Esperar la imagen del evento",
+              "it": "Attendi l'immagine dell'evento",
+              "no": "Vent på hendelsesbildet",
+              "sv": "Vänta på händelsebilden",
+              "pl": "Czekaj na obraz zdarzenia",
+              "ru": "Ждать изображение события",
+              "ko": "이벤트 이미지 기다리기"
+            },
+            "values": [
+              {
+                "id": "wait",
+                "label": {
+                  "en": "then wait for the Event image",
+                  "nl": "wacht dan op de gebeurtenisafbeelding",
+                  "de": "dann auf das Ereignisbild warten",
+                  "fr": "puis attendre l'image de l'événement",
+                  "da": "vent derefter på hændelsesbilledet",
+                  "es": "luego esperar la imagen del evento",
+                  "it": "poi attendi l'immagine dell'evento",
+                  "no": "vent deretter på hendelsesbildet",
+                  "sv": "vänta sedan på händelsebilden",
+                  "pl": "potem czekaj na obraz zdarzenia",
+                  "ru": "затем ждать изображение события",
+                  "ko": "그런 다음 이벤트 이미지 기다리기"
+                }
+              },
+              {
+                "id": "now",
+                "label": {
+                  "en": "don't wait for the Event image",
+                  "nl": "niet wachten op de gebeurtenisafbeelding",
+                  "de": "nicht auf das Ereignisbild warten",
+                  "fr": "ne pas attendre l'image de l'événement",
+                  "da": "vent ikke på hændelsesbilledet",
+                  "es": "no esperar la imagen del evento",
+                  "it": "non attendere l'immagine dell'evento",
+                  "no": "ikke vent på hendelsesbildet",
+                  "sv": "vänta inte på händelsebilden",
+                  "pl": "nie czekaj na obraz zdarzenia",
+                  "ru": "не ждать изображение события",
+                  "ko": "이벤트 이미지 기다리지 않기"
+                }
+              }
+            ]
           }
         ]
       },
@@ -2345,11 +3569,79 @@
           "ru": "Обнаружен неизвестный человек",
           "ko": "알 수 없는 사람이 감지됨"
         },
+        "titleFormatted": {
+          "en": "An unrecognised person was detected, [[image]]",
+          "nl": "Er is een onbekende persoon gedetecteerd, [[image]]",
+          "de": "Eine unbekannte Person wurde erkannt, [[image]]",
+          "fr": "Une personne inconnue a été détectée, [[image]]",
+          "da": "Der blev registreret en ukendt person, [[image]]",
+          "es": "Se ha detectado una persona desconocida, [[image]]",
+          "it": "È stata rilevata una persona sconosciuta, [[image]]",
+          "no": "En ukjent person ble oppdaget, [[image]]",
+          "sv": "En okänd person upptäcktes, [[image]]",
+          "pl": "Wykryto nieznaną osobę, [[image]]",
+          "ru": "Обнаружен неизвестный человек, [[image]]",
+          "ko": "알 수 없는 사람이 감지됨, [[image]]"
+        },
         "args": [
           {
             "type": "device",
             "name": "device",
             "filter": "driver_id=doorbell&capabilities=eufy_detect_stranger"
+          },
+          {
+            "name": "image",
+            "type": "dropdown",
+            "title": {
+              "en": "Wait for the Event image",
+              "nl": "Wachten op de gebeurtenisafbeelding",
+              "de": "Auf das Ereignisbild warten",
+              "fr": "Attendre l'image de l'événement",
+              "da": "Vent på hændelsesbilledet",
+              "es": "Esperar la imagen del evento",
+              "it": "Attendi l'immagine dell'evento",
+              "no": "Vent på hendelsesbildet",
+              "sv": "Vänta på händelsebilden",
+              "pl": "Czekaj na obraz zdarzenia",
+              "ru": "Ждать изображение события",
+              "ko": "이벤트 이미지 기다리기"
+            },
+            "values": [
+              {
+                "id": "wait",
+                "label": {
+                  "en": "then wait for the Event image",
+                  "nl": "wacht dan op de gebeurtenisafbeelding",
+                  "de": "dann auf das Ereignisbild warten",
+                  "fr": "puis attendre l'image de l'événement",
+                  "da": "vent derefter på hændelsesbilledet",
+                  "es": "luego esperar la imagen del evento",
+                  "it": "poi attendi l'immagine dell'evento",
+                  "no": "vent deretter på hendelsesbildet",
+                  "sv": "vänta sedan på händelsebilden",
+                  "pl": "potem czekaj na obraz zdarzenia",
+                  "ru": "затем ждать изображение события",
+                  "ko": "그런 다음 이벤트 이미지 기다리기"
+                }
+              },
+              {
+                "id": "now",
+                "label": {
+                  "en": "don't wait for the Event image",
+                  "nl": "niet wachten op de gebeurtenisafbeelding",
+                  "de": "nicht auf das Ereignisbild warten",
+                  "fr": "ne pas attendre l'image de l'événement",
+                  "da": "vent ikke på hændelsesbilledet",
+                  "es": "no esperar la imagen del evento",
+                  "it": "non attendere l'immagine dell'evento",
+                  "no": "ikke vent på hendelsesbildet",
+                  "sv": "vänta inte på händelsebilden",
+                  "pl": "nie czekaj na obraz zdarzenia",
+                  "ru": "не ждать изображение события",
+                  "ko": "이벤트 이미지 기다리지 않기"
+                }
+              }
+            ]
           }
         ]
       },
@@ -2369,11 +3661,79 @@
           "ru": "Обнаружен автомобиль",
           "ko": "차량이 감지됨"
         },
+        "titleFormatted": {
+          "en": "A vehicle was detected, [[image]]",
+          "nl": "Er is een voertuig gedetecteerd, [[image]]",
+          "de": "Ein Fahrzeug wurde erkannt, [[image]]",
+          "fr": "Un véhicule a été détecté, [[image]]",
+          "da": "Der blev registreret et køretøj, [[image]]",
+          "es": "Se ha detectado un vehículo, [[image]]",
+          "it": "È stato rilevato un veicolo, [[image]]",
+          "no": "Et kjøretøy ble oppdaget, [[image]]",
+          "sv": "Ett fordon upptäcktes, [[image]]",
+          "pl": "Wykryto pojazd, [[image]]",
+          "ru": "Обнаружен автомобиль, [[image]]",
+          "ko": "차량이 감지됨, [[image]]"
+        },
         "args": [
           {
             "type": "device",
             "name": "device",
             "filter": "driver_id=doorbell&capabilities=eufy_detect_vehicle"
+          },
+          {
+            "name": "image",
+            "type": "dropdown",
+            "title": {
+              "en": "Wait for the Event image",
+              "nl": "Wachten op de gebeurtenisafbeelding",
+              "de": "Auf das Ereignisbild warten",
+              "fr": "Attendre l'image de l'événement",
+              "da": "Vent på hændelsesbilledet",
+              "es": "Esperar la imagen del evento",
+              "it": "Attendi l'immagine dell'evento",
+              "no": "Vent på hendelsesbildet",
+              "sv": "Vänta på händelsebilden",
+              "pl": "Czekaj na obraz zdarzenia",
+              "ru": "Ждать изображение события",
+              "ko": "이벤트 이미지 기다리기"
+            },
+            "values": [
+              {
+                "id": "wait",
+                "label": {
+                  "en": "then wait for the Event image",
+                  "nl": "wacht dan op de gebeurtenisafbeelding",
+                  "de": "dann auf das Ereignisbild warten",
+                  "fr": "puis attendre l'image de l'événement",
+                  "da": "vent derefter på hændelsesbilledet",
+                  "es": "luego esperar la imagen del evento",
+                  "it": "poi attendi l'immagine dell'evento",
+                  "no": "vent deretter på hendelsesbildet",
+                  "sv": "vänta sedan på händelsebilden",
+                  "pl": "potem czekaj na obraz zdarzenia",
+                  "ru": "затем ждать изображение события",
+                  "ko": "그런 다음 이벤트 이미지 기다리기"
+                }
+              },
+              {
+                "id": "now",
+                "label": {
+                  "en": "don't wait for the Event image",
+                  "nl": "niet wachten op de gebeurtenisafbeelding",
+                  "de": "nicht auf das Ereignisbild warten",
+                  "fr": "ne pas attendre l'image de l'événement",
+                  "da": "vent ikke på hændelsesbilledet",
+                  "es": "no esperar la imagen del evento",
+                  "it": "non attendere l'immagine dell'evento",
+                  "no": "ikke vent på hendelsesbildet",
+                  "sv": "vänta inte på händelsebilden",
+                  "pl": "nie czekaj na obraz zdarzenia",
+                  "ru": "не ждать изображение события",
+                  "ko": "이벤트 이미지 기다리지 않기"
+                }
+              }
+            ]
           }
         ]
       },
@@ -2392,6 +3752,20 @@
           "pl": "Coś zostało wykryte",
           "ru": "Что-то обнаружено",
           "ko": "무언가 감지됨"
+        },
+        "titleFormatted": {
+          "en": "Anything was detected, [[image]]",
+          "nl": "Er is iets gedetecteerd, [[image]]",
+          "de": "Es wurde etwas erkannt, [[image]]",
+          "fr": "Quelque chose a été détecté, [[image]]",
+          "da": "Der blev registreret noget, [[image]]",
+          "es": "Se ha detectado algo, [[image]]",
+          "it": "È stato rilevato qualcosa, [[image]]",
+          "no": "Noe ble oppdaget, [[image]]",
+          "sv": "Något upptäcktes, [[image]]",
+          "pl": "Coś zostało wykryte, [[image]]",
+          "ru": "Что-то обнаружено, [[image]]",
+          "ko": "무언가 감지됨, [[image]]"
         },
         "hint": {
           "en": "Fires for every detection this device reports. The token says which kind.",
@@ -2446,6 +3820,60 @@
             "type": "device",
             "name": "device",
             "filter": "driver_id=doorbell&capabilities=alarm_motion"
+          },
+          {
+            "name": "image",
+            "type": "dropdown",
+            "title": {
+              "en": "Wait for the Event image",
+              "nl": "Wachten op de gebeurtenisafbeelding",
+              "de": "Auf das Ereignisbild warten",
+              "fr": "Attendre l'image de l'événement",
+              "da": "Vent på hændelsesbilledet",
+              "es": "Esperar la imagen del evento",
+              "it": "Attendi l'immagine dell'evento",
+              "no": "Vent på hendelsesbildet",
+              "sv": "Vänta på händelsebilden",
+              "pl": "Czekaj na obraz zdarzenia",
+              "ru": "Ждать изображение события",
+              "ko": "이벤트 이미지 기다리기"
+            },
+            "values": [
+              {
+                "id": "wait",
+                "label": {
+                  "en": "then wait for the Event image",
+                  "nl": "wacht dan op de gebeurtenisafbeelding",
+                  "de": "dann auf das Ereignisbild warten",
+                  "fr": "puis attendre l'image de l'événement",
+                  "da": "vent derefter på hændelsesbilledet",
+                  "es": "luego esperar la imagen del evento",
+                  "it": "poi attendi l'immagine dell'evento",
+                  "no": "vent deretter på hendelsesbildet",
+                  "sv": "vänta sedan på händelsebilden",
+                  "pl": "potem czekaj na obraz zdarzenia",
+                  "ru": "затем ждать изображение события",
+                  "ko": "그런 다음 이벤트 이미지 기다리기"
+                }
+              },
+              {
+                "id": "now",
+                "label": {
+                  "en": "don't wait for the Event image",
+                  "nl": "niet wachten op de gebeurtenisafbeelding",
+                  "de": "nicht auf das Ereignisbild warten",
+                  "fr": "ne pas attendre l'image de l'événement",
+                  "da": "vent ikke på hændelsesbilledet",
+                  "es": "no esperar la imagen del evento",
+                  "it": "non attendere l'immagine dell'evento",
+                  "no": "ikke vent på hendelsesbildet",
+                  "sv": "vänta inte på händelsebilden",
+                  "pl": "nie czekaj na obraz zdarzenia",
+                  "ru": "не ждать изображение события",
+                  "ko": "이벤트 이미지 기다리지 않기"
+                }
+              }
+            ]
           }
         ]
       },
@@ -2464,6 +3892,20 @@
           "pl": "Wykryto znaną osobę",
           "ru": "Обнаружен известный человек",
           "ko": "알려진 사람이 감지됨"
+        },
+        "titleFormatted": {
+          "en": "A known person was detected, [[image]]",
+          "nl": "Er is een bekende persoon gedetecteerd, [[image]]",
+          "de": "Eine bekannte Person wurde erkannt, [[image]]",
+          "fr": "Une personne connue a été détectée, [[image]]",
+          "da": "Der blev registreret en kendt person, [[image]]",
+          "es": "Se ha detectado una persona conocida, [[image]]",
+          "it": "È stata rilevata una persona conosciuta, [[image]]",
+          "no": "En kjent person ble oppdaget, [[image]]",
+          "sv": "En känd person upptäcktes, [[image]]",
+          "pl": "Wykryto znaną osobę, [[image]]",
+          "ru": "Обнаружен известный человек, [[image]]",
+          "ko": "알려진 사람이 감지됨, [[image]]"
         },
         "hint": {
           "en": "Fires only when the camera recognised an enrolled face. A person it did not recognise fires \"An unrecognised person was detected\" instead, and \"A person was detected\" fires for both. The Person token is the name, or \"Person\" and the id where the account keeps its faces on the HomeBase.",
@@ -2513,14 +3955,68 @@
             }
           }
         ],
-        "highlight": true,
         "args": [
           {
             "type": "device",
             "name": "device",
             "filter": "driver_id=doorbell&capabilities=eufy_detect_person"
+          },
+          {
+            "name": "image",
+            "type": "dropdown",
+            "title": {
+              "en": "Wait for the Event image",
+              "nl": "Wachten op de gebeurtenisafbeelding",
+              "de": "Auf das Ereignisbild warten",
+              "fr": "Attendre l'image de l'événement",
+              "da": "Vent på hændelsesbilledet",
+              "es": "Esperar la imagen del evento",
+              "it": "Attendi l'immagine dell'evento",
+              "no": "Vent på hendelsesbildet",
+              "sv": "Vänta på händelsebilden",
+              "pl": "Czekaj na obraz zdarzenia",
+              "ru": "Ждать изображение события",
+              "ko": "이벤트 이미지 기다리기"
+            },
+            "values": [
+              {
+                "id": "wait",
+                "label": {
+                  "en": "then wait for the Event image",
+                  "nl": "wacht dan op de gebeurtenisafbeelding",
+                  "de": "dann auf das Ereignisbild warten",
+                  "fr": "puis attendre l'image de l'événement",
+                  "da": "vent derefter på hændelsesbilledet",
+                  "es": "luego esperar la imagen del evento",
+                  "it": "poi attendi l'immagine dell'evento",
+                  "no": "vent deretter på hendelsesbildet",
+                  "sv": "vänta sedan på händelsebilden",
+                  "pl": "potem czekaj na obraz zdarzenia",
+                  "ru": "затем ждать изображение события",
+                  "ko": "그런 다음 이벤트 이미지 기다리기"
+                }
+              },
+              {
+                "id": "now",
+                "label": {
+                  "en": "don't wait for the Event image",
+                  "nl": "niet wachten op de gebeurtenisafbeelding",
+                  "de": "nicht auf das Ereignisbild warten",
+                  "fr": "ne pas attendre l'image de l'événement",
+                  "da": "vent ikke på hændelsesbilledet",
+                  "es": "no esperar la imagen del evento",
+                  "it": "non attendere l'immagine dell'evento",
+                  "no": "ikke vent på hendelsesbildet",
+                  "sv": "vänta inte på händelsebilden",
+                  "pl": "nie czekaj na obraz zdarzenia",
+                  "ru": "не ждать изображение события",
+                  "ko": "이벤트 이미지 기다리지 않기"
+                }
+              }
+            ]
           }
-        ]
+        ],
+        "highlight": true
       },
       {
         "id": "eufy_doorbell_battery_powersource_became",
