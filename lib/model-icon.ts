@@ -25,6 +25,10 @@
  * unit misses its `MODEL_REGISTRY` row, falls through `codecFromModel` to the classifier's default,
  * and shows its serial as its `modelName`. None of those can be fixed from this repo, and this
  * function must go when the SDK stops handing out serials.
+ *
+ * A hardware variant is drawn as its base model. The vendor reports a variant of a product as its own
+ * code, the base code plus a letter or two (`T8210C` of `T8210`, `T8410C` of `T8410`), and the drawing
+ * of the base model is the drawing of the variant — see {@link VARIANT_SUFFIX}.
  */
 
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
@@ -79,11 +83,20 @@ const SERIAL_TAIL = 6;
 const SERIAL = /^[A-Z0-9]+$/;
 
 /**
- * The file that draws an identifier, which may be a model code or a serial beginning with one.
+ * The tail that makes a code a hardware variant of a drawn model: one or two letters, as in `T8410C`
+ * or `T8L02X`. Letters only, because a digit continues the model number itself — `T8B00` is a
+ * different product from `T8B0`, not a variant of it.
+ */
+const VARIANT_SUFFIX = /^[A-Z]{1,2}$/;
+
+/**
+ * The file that draws an identifier, which may be a model code, a hardware variant of one, or a serial
+ * beginning with one.
  *
  * Exact match first, so a model code always resolves to its own artwork and never to a shorter code's.
- * Only then the longest artwork key the identifier starts with — longest, because `T8L00` and a
- * hypothetical `T8L0` must not race, and the more specific answer is the right one.
+ * Only then the longest artwork key the identifier starts with, where the rest is a serial's tail or a
+ * {@link VARIANT_SUFFIX} — longest, because `T8L00` and a hypothetical `T8L0` must not race, and the
+ * more specific answer is the right one.
  */
 function artworkFor(identifier: string): string | undefined {
   const exact = ARTWORK.get(identifier);
@@ -93,7 +106,8 @@ function artworkFor(identifier: string): string | undefined {
   let best: string | undefined;
   for (const key of ARTWORK.keys()) {
     if (!identifier.startsWith(key)) continue;
-    if (identifier.length - key.length < SERIAL_TAIL) continue;
+    const tail = identifier.slice(key.length);
+    if (tail.length < SERIAL_TAIL && !VARIANT_SUFFIX.test(tail)) continue;
     if (!best || key.length > best.length) best = key;
   }
   return best === undefined ? undefined : ARTWORK.get(best);
