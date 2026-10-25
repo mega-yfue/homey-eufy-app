@@ -1,0 +1,4 @@
+# Build output of scripts/sync-devices.mjs, copied from the eufy SDK's docs on every dev/build.
+/supported-devices.md
+/device-icons/
+/public/devices/

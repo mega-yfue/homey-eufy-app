@@ -35,6 +35,7 @@ export default defineConfig({
         text: "Start here",
         items: [
           { text: "Get started", link: "/getting-started" },
+          { text: "Supported devices", link: "/supported-devices" },
           { text: "Moving from the old apps", link: "/migration" },
           { text: "Migration script", link: "/migration-script" },
         ],

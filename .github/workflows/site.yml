@@ -41,6 +41,21 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # The Supported devices page is copied from the eufy SDK's device gallery at build time (see
+      # site/scripts/sync-devices.mjs). The SDK is public; only the gallery's three paths are fetched.
+      - name: Check out the eufy SDK's device gallery
+        uses: actions/checkout@v4
+        with:
+          repository: mega-yfue/eufy-sdk
+          ref: main
+          path: _eufy-sdk
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            docs/devices-gallery.md
+            docs/device-icons
+            docs/public/devices
+
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -49,4 +64,6 @@ jobs:
 
       - run: npm ci
       - run: npm run build
+        env:
+          EUFY_SDK_DIR: ${{ github.workspace }}/_eufy-sdk
 

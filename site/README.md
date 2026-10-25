@@ -11,5 +11,9 @@ npm run dev       # live preview
 npm run build     # what CI runs; fails on a dead link
 ```
 
-`migration.md` includes `../docs/migration.md`, so the migration guide has one copy. The app bundle
+`migration.md` includes `../docs/migration.md`, so the migration guide has one copy.
+
+`supported-devices.md` is not in git: `scripts/sync-devices.mjs` copies it, with its photos and icons,
+from the eufy SDK's device gallery before every `dev` and `build`. It looks for the SDK at
+`EUFY_SDK_DIR`, or at `../eufy-sdk` beside this repo — the checkout the app is built against. The app bundle
 never ships this folder (`.homeyignore`).
