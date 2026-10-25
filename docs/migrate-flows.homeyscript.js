@@ -1,5 +1,5 @@
 /**
- * HomeyScript: Eufy old-app → new-app Flow migration v4.5
+ * HomeyScript: Eufy old-app → new-app Flow migration v4.6
  *
  * 1. Change the CONFIGURATION below if needed.
  * 2. Run with softRun = true first: nothing is saved, it only shows what it would do.
@@ -120,6 +120,7 @@ const NEW_SERIAL_FIELDS = [
  *       CMD_DEV_LED_SWITCH         → status LED on/off
  *       CMD_SET_FLOODLIGHT_MANUAL_SWITCH → light on/off
  *       CMD_BAT_DOORBELL_WDR_SWITCH → WDR on/off
+ *       CMD_INDOOR_PAN_TURN        → Turn 360 (Room scan)
  *       CMD_INDOOR_PAN_TURN_PTZ    → pan left/right, tilt up/down (repeat → steps)
  *       CMD_SET_SNOOZE_MODE_CHIME  → snooze time (only when the old card snoozed motion)
  *
@@ -131,8 +132,7 @@ const NEW_SERIAL_FIELDS = [
  *       CMD_SET_SNOOZE_MODE(_HOMEBASE) → snooze time     (seconds; HOMEBASE only when it snoozed motion)
  *
  *   Not mapped (the Flow is skipped and listed with the reason, rebuild by hand):
- *     no card in the new app yet: streaming, recording, 360° turn (room scan),
- *       motion tracking, HomeBase ringtone, HomeBase alarm volume, loitering
+ *     no card in the new app yet: streaming, recording, motion tracking, HomeBase ringtone, HomeBase alarm volume, loitering
  *       trigger, setting the doorbell video quality, the known-face condition
  *     picked by name in the new app: quick response, cleaning scene
  *
@@ -430,6 +430,13 @@ const flowCardMappings = {
         args: a => ({ state: boolArg(a, 'action_CMD_SET_FLOODLIGHT_MANUAL_SWITCH_TYPE') ? 'on' : 'off' }),
     },
 
+    'action_CMD_INDOOR_PAN_TURN': {
+        card: 'rotate360',
+        drivers: CAMERAS,
+        requires: 'eufy_ptz',
+        args: () => ({}),
+    },
+
     'action_CMD_INDOOR_PAN_TURN_PTZ': {
         card: a => directionArg(a, 'action_CMD_INDOOR_PAN_TURN_PTZ_TYPE'),
         drivers: ['camera'],
@@ -494,8 +501,6 @@ const flowCardMappings = {
 const NO_CARD = 'The new app has no card for this yet. Rebuild by hand, or keep this Flow on the old app.';
 
 const UNMAPPED_REASONS = {
-    'action_CMD_INDOOR_PAN_TURN':
-        'The 360° turn (room scan) has no confirmed command in the new app. Use the pan/tilt step cards, or rebuild by hand.',
     'action_CMD_START_STREAM': `Streaming: ${NO_CARD}`,
     'action_CMD_START_STREAM_HLS_RTMP': `Streaming: ${NO_CARD}`,
     'action_CMD_STOP_STREAM': `Streaming: ${NO_CARD}`,
@@ -1701,7 +1706,7 @@ function printStats(title, stats) {
 
 async function main() {
     console.log('');
-    console.log('▶️ Starting Eufy migration script v4.5');
+    console.log('▶️ Starting Eufy migration script v4.6');
     console.log('');
     console.log(`    Old apps              = ${[...OLD_APP_IDS].join(', ')}`);
     console.log(`    New app               = ${NEW_APP_ID}`);
