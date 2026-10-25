@@ -803,6 +803,14 @@ export interface ClientCondition {
   args: FlowArg[];
 }
 
+/**
+ * The tiles whose devices carry an Event image: the cameras, whose detections bring a push thumbnail.
+ *
+ * Shared by the condition card that waits for that picture and the option on the detection trigger
+ * cards that does the same wait, so the two are offered on exactly the same devices.
+ */
+export const EVENT_IMAGE_TILES: readonly Tile[] = ['camera', 'doorbell'];
+
 export const CLIENT_CONDITIONS: readonly ClientCondition[] = [
   /**
    * Wait for the picture the detection is bringing.
@@ -816,7 +824,7 @@ export const CLIENT_CONDITIONS: readonly ClientCondition[] = [
    * A condition rather than an argument on each of the twelve detection triggers: one card, opt-in,
    * on the Flows that attach a picture and out of the way of the ones that do not.
    */
-  ...(['camera', 'doorbell'] as const).map((tile) => ({
+  ...EVENT_IMAGE_TILES.map((tile) => ({
     id: conditionIdFor(tile, 'eventImage'),
     question: 'eventImage' as const,
     tiles: [tile],
@@ -937,6 +945,52 @@ export const CLIENT_TRIGGERS: readonly ClientTrigger[] = [
 /** The client triggers one tile offers, optionally only those riding one event. */
 export function clientTriggersFor(tile: Tile, event?: string): ClientTrigger[] {
   return CLIENT_TRIGGERS.filter((t) => t.tiles.includes(tile) && (event === undefined || t.event === event));
+}
+
+// ── waiting for the Event image on a detection trigger ──
+
+/** The name of the wait-for-the-Event-image argument, so the generator, the runtime and a test agree on it. */
+export const IMAGE_ARG = 'image';
+
+/** The {@link IMAGE_ARG} choice that holds the Flow until the detection's own picture is retained. */
+export const IMAGE_WAIT = 'wait';
+
+/**
+ * The option on a detection trigger card that holds its Flow until the detection's picture arrives.
+ *
+ * The same wait the "A new Event image has arrived" condition runs, folded into the trigger: a Flow
+ * built on one card rather than two. The trigger still fires when no picture comes, once
+ * `MAX_WAIT_SECONDS` have passed, because a detection is not lost for want of a thumbnail — the
+ * condition card is where "no picture" is a branch of its own.
+ *
+ * A choice nobody made is "don't wait", which is how the card behaved before it had the option.
+ */
+export const IMAGE_WAIT_ARG: FlowArg = {
+  name: IMAGE_ARG,
+  type: 'dropdown',
+  title: { en: 'Wait for the Event image' },
+  values: [
+    { id: IMAGE_WAIT, label: { en: 'then wait for the Event image' } },
+    { id: 'now', label: { en: "don't wait for the Event image" } },
+  ],
+};
+
+/**
+ * The trigger cards on a tile that carry {@link IMAGE_WAIT_ARG}: every card a detection fires — its
+ * own, the generic "Anything was detected", and a client trigger riding one — on a tile with an
+ * Event image.
+ */
+export function imageTriggerIdsFor(tile: Tile): string[] {
+  if (!EVENT_IMAGE_TILES.includes(tile)) return [];
+  const events = cardEventsForTile(tile).filter(isDetection);
+  if (!events.length) return [];
+  return [
+    ...events.map((event) => triggerIdFor(tile, event)),
+    anyDetectionIdFor(tile),
+    ...clientTriggersFor(tile)
+      .filter((t) => isDetection(t.event))
+      .map((t) => t.id),
+  ];
 }
 
 // ── toggle capabilities (writable booleans) ──

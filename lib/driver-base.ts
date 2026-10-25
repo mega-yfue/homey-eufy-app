@@ -32,6 +32,8 @@ import {
   VALUE_ARG,
   clientActionsFor,
   clientConditionsFor,
+  imageTriggerIdsFor,
+  IMAGE_ARG,
   offeredActions,
   toggleCapabilitiesForTile,
   valueCapabilitiesForTile,
@@ -204,6 +206,21 @@ export class EufyDriverBase extends Homey.Driver {
           );
       } catch (err) {
         this.error(`no flow condition "${condition.id}" — run \`npm run gen:flow\``, err);
+      }
+    }
+
+    // Detection triggers that can wait for the Event image. The listener answers yes for every Flow —
+    // the option only decides when the Flow starts, never whether it does. See `IMAGE_WAIT_ARG`.
+    for (const id of imageTriggerIdsFor(tile)) {
+      try {
+        this.homey.flow
+          .getDeviceTriggerCard(id)
+          .registerRunListener(async (args: { device: EufyDeviceBase } & Record<string, unknown>) => {
+            await args.device.awaitTriggerImage(args[IMAGE_ARG]);
+            return true;
+          });
+      } catch (err) {
+        this.error(`no flow trigger "${id}" — run \`npm run gen:flow\``, err);
       }
     }
 
