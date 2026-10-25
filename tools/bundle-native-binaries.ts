@@ -8,6 +8,10 @@
  * This unpacks the rest beside the installed one, at the exact versions and integrity hashes the
  * lockfile pins, where `node-datachannel`'s loader resolves `@node-datachannel/<platform>-<arch>`.
  *
+ * Android gets a manifest-only stub instead of its 48 MB build: no Homey runs on Android, and some npm
+ * versions list every optional platform package in `npm ls` whether or not it is on disk, so the Homey
+ * CLI's copy fails with ENOENT on any listed folder that is absent.
+ *
  * Runs as `postinstall`, because every `npm install` prunes the platforms it considers foreign.
  *
  *   npm run bundle:native    re-run by hand
@@ -15,13 +19,14 @@
 
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const ADDON = 'node-datachannel';
+const STUBBED = new Set(['@node-datachannel/android-arm64']);
 
 type LockEntry = { version?: string; integrity?: string };
 type Manifest = { version?: string; optionalDependencies?: Record<string, string> };
@@ -54,7 +59,16 @@ try {
   for (const [name, version] of platforms) {
     const dest = join(ROOT, 'node_modules', name);
     const installed = existsSync(join(dest, 'package.json')) ? readJson<Manifest>(join(dest, 'package.json')) : null;
-    if (installed?.version === version) continue;
+    const hasAddon = existsSync(join(dest, 'node_datachannel.node'));
+
+    if (STUBBED.has(name)) {
+      if (installed?.version === version && !hasAddon) continue;
+      rmSync(dest, { recursive: true, force: true });
+      mkdirSync(dest, { recursive: true });
+      writeFileSync(join(dest, 'package.json'), `${JSON.stringify({ name, version }, null, 2)}\n`);
+      continue;
+    }
+    if (installed?.version === version && hasAddon) continue;
 
     const pinned = lock[`node_modules/${name}`];
     if (pinned?.version !== version || !pinned.integrity) {
@@ -80,4 +94,6 @@ try {
   rmSync(tmp, { recursive: true, force: true });
 }
 
-console.log(`bundle-native: ${platforms.length} ${ADDON} platform builds present (${added} unpacked).`);
+console.log(
+  `bundle-native: ${platforms.length - STUBBED.size} ${ADDON} platform builds present (${added} unpacked), ${STUBBED.size} stubbed.`,
+);
