@@ -476,7 +476,7 @@ test('every generated action card is one of the three tables, and nothing else',
 
 test('a camera and a doorbell both get the four pan/tilt cards, each with a step count', () => {
   for (const tile of ['camera', 'doorbell'] as const) {
-    const ptz = offeredActions(tile).filter((a) => a.capability === 'ptz');
+    const ptz = offeredActions(tile).filter((a) => a.capability === 'ptz' && a.method !== 'rotate360');
     assert.deepEqual(ptz.map((a) => a.method).sort(), ['down', 'left', 'right', 'up'], tile);
     for (const card of ptz) {
       // The SDK verb moves one step; the card carries a repeat count the runtime applies.
@@ -486,6 +486,16 @@ test('a camera and a doorbell both get the four pan/tilt cards, each with a step
       assert.ok(card.titleFormatted?.includes('[[steps]]'), `${card.id} sentence must place the count`);
       assert.match(card.id, new RegExp(`^eufy_${tile}_`));
     }
+  }
+});
+
+test('a camera and a doorbell both get the 360 sweep card, a plain button with no step count', () => {
+  for (const tile of ['camera', 'doorbell'] as const) {
+    const card = offeredActions(tile).find((a) => a.capability === 'ptz' && a.method === 'rotate360');
+    assert.ok(card, `${tile} has no rotate360 card`);
+    assert.equal(card.title, 'Turn 360 (Room scan)');
+    assert.deepEqual(card.args, [], `${card.id} should take no argument`);
+    assert.equal(card.repeat, undefined, `${card.id} should not repeat`);
   }
 });
 
@@ -511,7 +521,11 @@ test('the pan/tilt cards are offered only on a device that can move', () => {
       .filter((a) => a.$filter === `capabilities=${PTZ_CAPABILITY}`)
       .map((a) => a.id)
       .sort();
-    assert.deepEqual(filtered, ['down', 'left', 'right', 'up'].map((m) => actionIdFor(tile, m)).sort(), tile);
+    assert.deepEqual(
+      filtered,
+      ['down', 'left', 'right', 'rotate360', 'up'].map((m) => actionIdFor(tile, m)).sort(),
+      tile,
+    );
   }
 });
 
