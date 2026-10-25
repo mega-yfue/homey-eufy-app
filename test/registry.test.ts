@@ -101,6 +101,7 @@ test('each event kind reaches its own handler', () => {
     onEufyAvailability: () => void calls.push('availability'),
     onEufyMap: () => void calls.push('map'),
     onEufyMapFrame: () => void calls.push('mapFrame'),
+    onEufyBizMessage: () => void calls.push('biz'),
   });
   registry.attach(client);
 
@@ -110,7 +111,11 @@ test('each event kind reaches its own handler', () => {
   client.fire('availability', { deviceSn: 'SN-1' });
   client.fire('map', { deviceSn: 'SN-1', map: {} });
   client.fire('mapFrame', { deviceSn: 'SN-1', frame: {} });
-  assert.deepEqual(calls, ['event', 'capabilities', 'state', 'availability', 'map', 'mapFrame']);
+  client.fire('message', { deviceSn: 'SN-1', topic: 'biz/eufy_home/T2000/SN-1/res', raw: {} });
+  // Only the biz/…/res topic is routed: every other raw MQTT message is not this handler's.
+  client.fire('message', { deviceSn: 'SN-1', topic: 'cmd/eufy_home/T2000/SN-1/res', raw: {} });
+  client.fire('message', { deviceSn: 'SN-1', topic: 'biz/eufy_home/T2000/SN-1/req', raw: {} });
+  assert.deepEqual(calls, ['event', 'capabilities', 'state', 'availability', 'map', 'mapFrame', 'biz']);
 });
 
 test('a device without a given handler is skipped rather than crashing', () => {
@@ -161,8 +166,9 @@ test('re-attaching after a re-login does not double up listeners', () => {
 
   registry.attach(client);
   registry.attach(client);
-  // Seven kinds: event, push, deviceCapabilities, deviceState, availability, map, mapFrame.
-  assert.equal(client.listenerCount(), 8, 'one listener per event kind, not two');
+  // Nine kinds: event, push, deviceCapabilities, deviceState, availability, map, mapFrame,
+  // commandUnconfirmed, message.
+  assert.equal(client.listenerCount(), 9, 'one listener per event kind, not two');
 
   client.fire('event', { deviceSn: 'SN-1' });
   assert.equal(seen.length, 1);

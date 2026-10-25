@@ -137,9 +137,7 @@ export const TILES: readonly Tile[] = RULES.map((r) => r.tile);
  * every battery camera has.
  */
 export const TILE_CAPABILITIES: Readonly<Record<Tile, readonly Capability[]>> = {
-  // `arming` for a standalone camera, which is its own station and owns its own guard mode. The SDK
-  // withholds it from a camera behind a HomeBase, so only a standalone unit is ever given the control.
-  camera: ['camera', 'video', 'snapshot', 'motion', 'person_detection', 'battery', 'light', 'ptz', 'siren', 'audio', 'rtsp', 'storage', 'info', 'arming'],
+  camera: ['camera', 'video', 'snapshot', 'motion', 'person_detection', 'battery', 'light', 'ptz', 'siren', 'audio', 'rtsp', 'storage', 'arming', 'info'],
   doorbell: ['camera', 'video', 'snapshot', 'motion', 'person_detection', 'doorbell', 'battery', 'light', 'ptz', 'siren', 'audio', 'rtsp', 'storage', 'info'],
   station: ['arming', 'storage', 'siren', 'battery', 'info'],
   lock: ['lock', 'battery', 'info'],

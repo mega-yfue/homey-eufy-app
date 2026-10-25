@@ -76,7 +76,7 @@ import { withTimeout, type TimeoutClock } from './with-timeout.js';
 import { DETECTION_CLEAR_SETTING, RETIRED_PREFERENCES } from './preferences.js';
 import type { Tile } from './routing.js';
 import { activityKind } from './activity.js';
-import { describeMap, describeMapFrame, holdMap, type MapStreamFrame } from './vacuum-map.js';
+import { describeBizMessage, describeMap, describeMapFrame, drawMap, holdMap, mapVersion, rememberedMapOf, type MapStreamFrame, type RememberedMap } from './vacuum-map.js';
 import { isCloud } from './platform.js';
 import type { EufyApp } from '../app.js';
 
@@ -114,6 +114,14 @@ const SCENE_QUERY_WAIT_MS = 3_000;
  * robot when started, and replaced in the list the next time the robot reports.
  */
 const SCENES_STORE = 'scenes';
+
+/**
+ * The device-store key the robot's last drawn map is kept under — see lib/vacuum-map.ts
+ * `RememberedMap`. The SDK holds the map in memory only and a robot publishes it while it works, so
+ * after an app restart a docked robot has no map to draw until its next run; the remembered one is
+ * what it showed last. Written when the drawn map changes, replaced by the next one the robot sends.
+ */
+const MAP_STORE = 'map';
 
 /**
  * How long a received scene report is answered without asking the robot again. The Flow autocomplete
@@ -1800,12 +1808,34 @@ export class EufyDeviceBase extends Homey.Device {
     if (!info?.map) return;
     const { snapshot, changed } = holdMap(this.heldMap, info.map);
     this.heldMap = snapshot;
-    if (changed) this.mapChangedMs = Date.now();
+    if (changed) {
+      this.mapChangedMs = Date.now();
+      this.rememberMap(snapshot, this.mapChangedMs);
+    }
     const line = describeMap(info.map, snapshot);
     if (line !== this.lastMapLine) {
       this.lastMapLine = line;
       this.log(line);
     }
+  }
+
+  /** The map version last written to the store, so a map that did not change is not written again. */
+  private rememberedMapVersion?: string;
+
+  /** Keep the drawn map in the device store when it is a different map or revision from the one kept. */
+  private rememberMap(snapshot: VacuumMapSnapshot, changedMs: number): void {
+    const version = mapVersion(snapshot);
+    if (!version || version === (this.rememberedMapVersion ??= this.rememberedMap?.version)) return;
+    const map = drawMap(snapshot);
+    if (!map) return;
+    this.rememberedMapVersion = version;
+    const kept: RememberedMap = { map, version, changedMs };
+    void this.setStoreValue(MAP_STORE, kept).catch((err: unknown) => this.log('could not remember the map', err));
+  }
+
+  /** The robot's last drawn map as the device store keeps it — `undefined` before one was drawn. */
+  get rememberedMap(): RememberedMap | undefined {
+    return rememberedMapOf(this.getStoreValue(MAP_STORE));
   }
 
   /** The last map line logged, so a robot repeating its map while it works is not logged each time. */
@@ -1830,6 +1860,21 @@ export class EufyDeviceBase extends Homey.Device {
     if (this.mapFramesSeen.has(key)) return;
     this.mapFramesSeen.add(key);
     this.log(line);
+  }
+
+  /** Whether the first `biz/…/res` message has been logged — once per process, see {@link onEufyBizMessage}. */
+  private bizMessageLogged = false;
+
+  /**
+   * A raw message arrived on this robot's `biz/…/res` topic. The first one is logged — see
+   * lib/vacuum-map.ts `describeBizMessage` — because the SDK reads only some of them as map frames and
+   * drops the rest silently, so a robot that sends no map frame would otherwise not say whether it sends
+   * nothing or something the SDK does not read.
+   */
+  async onEufyBizMessage(message: { raw?: unknown }): Promise<void> {
+    if (this.bizMessageLogged) return;
+    this.bizMessageLogged = true;
+    this.log(describeBizMessage(message?.raw));
   }
 
   /** The robot's map as last announced, and when what it draws last changed — `undefined` before any. */

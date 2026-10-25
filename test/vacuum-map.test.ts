@@ -5,12 +5,14 @@ import {
   MAP_CELL,
   MAX_MAP_SIDE,
   ROOM_BASE,
+  describeBizMessage,
   describeMap,
   describeMapFrame,
   drawMap,
   drawRobot,
   holdMap,
   mapVersion,
+  rememberedMapOf,
   roomLabels,
 } from '../lib/vacuum-map.js';
 
@@ -211,4 +213,27 @@ test('a map line says what came and whether there is anything to draw, and ignor
     describeMap(partial, none),
     '[map] map 3: incremental plane 12×8 at 5 cm, no room plane, no room list, no zones, no position — nothing to draw yet',
   );
+});
+
+test('a kept map is read back only when it has the shape that was written', () => {
+  const map = { name: null, width: 2, height: 1, origin: [0, 0], cells: 'AgI=', rooms: [], docks: [], noGoZones: [], noMopZones: [], virtualWalls: [], angle: 0 };
+  const kept = { map, version: '6:3:::', changedMs: 42 };
+  assert.deepEqual(rememberedMapOf(kept), kept);
+  assert.equal(rememberedMapOf(undefined), undefined);
+  assert.equal(rememberedMapOf({ ...kept, version: 6 }), undefined);
+  assert.equal(rememberedMapOf({ ...kept, map: { ...map, cells: undefined } }), undefined);
+});
+
+test('the first biz/ message is described by field names, numbers and text lengths, never its bytes', () => {
+  const frame = { protocol: 41, data: { channel_id: 9, clear_type: 0, data_type: 1, offset: 0, len: 3, data: '0a0b0c' } };
+  assert.equal(
+    describeBizMessage({ payload: JSON.stringify(frame) }),
+    '[map] first biz/ message: payload a JSON string {protocol=41, data:object}, data {channel_id=9, clear_type=0, data_type=1, offset=0, len=3, data:6 chars}',
+  );
+  assert.equal(
+    describeBizMessage({ payload: { protocol: 41, data: { channel_id: 9, data: 'abcd' } } }),
+    '[map] first biz/ message: payload an object {protocol=41, data:object}, data {channel_id=9, data:4 chars} — lacks clear_type, data_type, offset, len, so the SDK does not read it as a map frame',
+  );
+  assert.equal(describeBizMessage({ payload: 'not json' }), '[map] first biz/ message: payload a string that is not JSON');
+  assert.equal(describeBizMessage({}), '[map] first biz/ message: payload absent');
 });

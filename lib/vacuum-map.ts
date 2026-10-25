@@ -315,6 +315,25 @@ export function mapVersion(snapshot: VacuumMapSnapshot): string | null {
 }
 
 /**
+ * The last drawn map a device keeps in its store, so the widget has a map to show after an app restart
+ * before the robot publishes again: the drawing, its {@link mapVersion} token and when it last changed.
+ */
+export interface RememberedMap {
+  map: DrawnMap;
+  version: string;
+  changedMs: number;
+}
+
+/** A stored value as a {@link RememberedMap}, or `undefined` when it is not one. */
+export function rememberedMapOf(value: unknown): RememberedMap | undefined {
+  const v = value as Partial<RememberedMap> | undefined;
+  const map = v?.map as Partial<DrawnMap> | undefined;
+  if (typeof v?.version !== 'string' || typeof v.changedMs !== 'number') return undefined;
+  if (!map || typeof map.cells !== 'string' || typeof map.width !== 'number' || typeof map.height !== 'number') return undefined;
+  return v as RememberedMap;
+}
+
+/**
  * One frame off a robot's map stream, as the SDK's `mapFrame` event carries it before any decode —
  * the fields the diagnostics below read.
  */
@@ -348,6 +367,56 @@ export function describeMapFrame(frame: MapStreamFrame): { key: string; line: st
       `len ${String(frame.len)}, clear ${String(frame.clearType)}, data ${String(frame.dataType)}, ${bytes} bytes` +
       (start ? '' : ' — a non-zero offset, which the SDK skips without decoding'),
   };
+}
+
+/**
+ * A log line for the first raw message on a robot's `biz/…/res` topic: what its envelope holds, and
+ * which of the six fields the SDK requires before reading a map frame are absent.
+ *
+ * The SDK reads a message as a map frame only when `payload.protocol` is 41 and `payload.data` carries
+ * `channel_id`, `clear_type`, `data_type`, `offset`, `len` and `data`; anything else is dropped without
+ * a word. Field names, the `protocol` value and numeric fields are stated; a text field is stated by
+ * its length only, so no map bytes and no names reach the log.
+ */
+export function describeBizMessage(raw: unknown): string {
+  const outer = (raw as { payload?: unknown } | null | undefined)?.payload;
+  let payload: Record<string, unknown> | undefined;
+  let form: string;
+  if (typeof outer === 'string') {
+    form = 'a JSON string';
+    try {
+      const parsed: unknown = JSON.parse(outer);
+      payload = parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? (parsed as Record<string, unknown>) : undefined;
+    } catch {
+      form = 'a string that is not JSON';
+    }
+  } else if (outer && typeof outer === 'object' && !Array.isArray(outer)) {
+    form = 'an object';
+    payload = outer as Record<string, unknown>;
+  } else {
+    form = outer === undefined ? 'absent' : typeof outer;
+  }
+  if (!payload) return `[map] first biz/ message: payload ${form}`;
+  const describe = (record: Record<string, unknown>): string =>
+    Object.entries(record)
+      .map(([key, value]) =>
+        typeof value === 'number' || typeof value === 'boolean'
+          ? `${key}=${String(value)}`
+          : typeof value === 'string'
+            ? `${key}:${value.length} chars`
+            : `${key}:${value === null ? 'null' : Array.isArray(value) ? 'array' : typeof value}`,
+      )
+      .join(', ');
+  const data = payload.data;
+  const dataFields = data && typeof data === 'object' && !Array.isArray(data) ? (data as Record<string, unknown>) : undefined;
+  const missing = dataFields
+    ? ['channel_id', 'clear_type', 'data_type', 'offset', 'len', 'data'].filter((key) => !(key in dataFields))
+    : [];
+  return (
+    `[map] first biz/ message: payload ${form} {${describe(payload)}}` +
+    (dataFields ? `, data {${describe(dataFields)}}` : '') +
+    (missing.length ? ` — lacks ${missing.join(', ')}, so the SDK does not read it as a map frame` : '')
+  );
 }
 
 /**

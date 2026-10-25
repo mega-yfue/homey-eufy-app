@@ -107,9 +107,19 @@ test('an exact model code never resolves to a shorter code it happens to start w
   }
 });
 
-test('only a serial-shaped identifier is matched by its prefix', () => {
-  // A short tail is a model code this app does not ship, not a unit of one it does.
-  assert.equal(hasModelIcon('T8113N'), false);
+test('a hardware variant is drawn as its base model', () => {
+  // The vendor reports a variant as the base code plus a letter or two; it is the same product.
+  assert.ok(hasModelIcon('T8410'), 'T8410 has no artwork — pick another model for this test');
+  assert.ok(!modelsWithIcons().includes('T8410C'), 'T8410C has artwork of its own — pick another variant');
+  assert.equal(modelIconPath('T8410C', 'camera'), `/${MODELS_DIR}/T8410.svg`);
+  assert.equal(modelIconPath('t8410c', 'camera'), `/${MODELS_DIR}/T8410.svg`);
+  assert.equal(modelIconPath('T8410XY', 'camera'), `/${MODELS_DIR}/T8410.svg`);
+});
+
+test('only a variant suffix or a serial tail is matched by its prefix', () => {
+  // A digit continues the model number, and a longer tail that is not a serial is another product.
+  assert.equal(hasModelIcon('T81131'), false, 'a digit makes a different model code');
+  assert.equal(hasModelIcon('T8113XYZ'), false, 'three letters are not a variant suffix');
   assert.equal(hasModelIcon('T8113-XL'), false, 'punctuation means a model code, not a serial');
   assert.equal(hasModelIcon('T'), false);
 });

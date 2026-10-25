@@ -481,6 +481,8 @@ test('the map widget polls position and version, and sends the drawn map only wh
     hasCapability: (id: string) => id in caps,
     getCapabilityValue: (id: string) => caps[id],
     robotMap: { snapshot: snap, changedMs: 123 },
+    // A kept map from before a restart: the live one wins over it.
+    rememberedMap: { map: { cells: '', width: 1, height: 1 }, version: 'old', changedMs: 1 },
   };
   const { homey: h } = single(bot);
   const state = await vacuummap.getState({ homey: h, query: { sn: SN } });
@@ -493,6 +495,15 @@ test('the map widget polls position and version, and sends the drawn map only wh
   // Drawn once per change: a second ask answers the same drawing.
   const again = await vacuummap.getMap({ homey: h, query: { sn: SN } });
   assert.equal(again?.cells, map?.cells);
+});
+
+test('a robot with no live map shows the one it kept, without the robot on it, and says nothing in the log', async () => {
+  const map = { name: null, width: 2, height: 1, origin: [0, 0], cells: 'AgI=', rooms: [], docks: [], noGoZones: [], noMopZones: [], virtualWalls: [], angle: 0 };
+  const kept = single({ getName: () => 'Robot', mapFrameKinds: 0, rememberedMap: { map, version: '6:3:::', changedMs: 42 } });
+  const state = await vacuummap.getState({ homey: kept.homey, query: { sn: SN } });
+  assert.deepEqual([state?.version, state?.changedMs, state?.robot], ['6:3:::', 42, null]);
+  assert.deepEqual(await vacuummap.getMap({ homey: kept.homey, query: { sn: SN } }), { ...map, version: '6:3:::' });
+  assert.deepEqual(kept.logged, []);
 });
 
 test('a robot that has published no map says so, and says in the log which kind of nothing it is', async () => {
