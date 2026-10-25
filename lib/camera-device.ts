@@ -50,7 +50,7 @@
 
 import type { Device as EufyDevice } from '@mega-yfue/eufy-sdk';
 import { EufyDeviceBase } from './device-base.js';
-import { IMAGE_WAIT, WAIT_ARG, isDetection, type ClientQuestion } from './flow.js';
+import { WAIT_ARG, isDetection, type ClientQuestion } from './flow.js';
 import { EventImageWatch, MAX_WAIT_SECONDS, waitSecondsFrom } from './event-image.js';
 import { LastGoodImage, isBoundedJpeg } from './last-good-image.js';
 import { SnapshotImageSource } from './snapshot-image.js';
@@ -60,7 +60,7 @@ import {
   PLACEHOLDER_UNAVAILABLE_JPEG,
 } from './placeholder-image.js';
 import { memory } from './memory.js';
-import { LIVE_VIDEO_SETTING, liveVideoFrom, type LiveVideo } from './preferences.js';
+import { EVENT_IMAGE_WAIT_SETTING, LIVE_VIDEO_SETTING, liveVideoFrom, type LiveVideo } from './preferences.js';
 import { isCloud, isVideoUnsupported } from './platform.js';
 import { describeStatus, redactUrl } from './rtsp.js';
 import { RtspPublication, type RtspCapability } from './rtsp-video.js';
@@ -292,15 +292,16 @@ export class EufyCameraDevice extends EufyDeviceBase {
   }
 
   /**
-   * Hold a detection trigger's Flow until the detection's own Event image is retained — the wait the
-   * condition card runs, for a trigger card set to {@link IMAGE_WAIT}. Up to `MAX_WAIT_SECONDS`, then
-   * the Flow runs with whatever picture is retained: the detection still happened.
+   * Hold a detection's Flow cards until the detection's own Event image is retained, when
+   * {@link EVENT_IMAGE_WAIT_SETTING} is on — the wait the condition card runs. Up to
+   * `MAX_WAIT_SECONDS`, then the cards fire with whatever picture is retained: the detection still
+   * happened.
    */
-  override async awaitTriggerImage(choice: unknown): Promise<void> {
+  override async awaitTriggerImage(): Promise<void> {
     const watch = this.eventWatch;
-    if (choice !== IMAGE_WAIT || !watch) return;
+    if (this.getSetting(EVENT_IMAGE_WAIT_SETTING) !== true || !watch) return;
     const fresh = await watch.caughtUp(MAX_WAIT_SECONDS * 1000);
-    this.log(`trigger ${fresh ? 'waited for its event image' : `ran without a new event image after ${MAX_WAIT_SECONDS}s`}`);
+    this.log(`detection cards ${fresh ? 'waited for the event image' : `fired without a new event image after ${MAX_WAIT_SECONDS}s`}`);
     if (fresh) await this.refreshEventImage();
   }
 

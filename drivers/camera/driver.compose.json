@@ -69,6 +69,39 @@
       }
     },
     {
+      "id": "eventImageWait",
+      "type": "checkbox",
+      "label": {
+        "en": "Wait for the Event image",
+        "nl": "Wachten op de gebeurtenisafbeelding",
+        "de": "Auf das Ereignisbild warten",
+        "fr": "Attendre l'image de l'événement",
+        "da": "Vent på hændelsesbilledet",
+        "es": "Esperar la imagen del evento",
+        "it": "Attendi l'immagine dell'evento",
+        "no": "Vent på hendelsesbildet",
+        "sv": "Vänta på händelsebilden",
+        "pl": "Czekaj na obraz zdarzenia",
+        "ru": "Ждать изображение события",
+        "ko": "이벤트 이미지 기다리기"
+      },
+      "hint": {
+        "en": "Holds the Flows of a detection until its own picture has downloaded, so a Flow that sends the Event image sends this detection's picture rather than the previous one. Waits up to 20 seconds; the Flows run either way.",
+        "nl": "Houdt de Flows van een detectie vast tot de eigen afbeelding is gedownload, zodat een Flow die de gebeurtenisafbeelding verstuurt de afbeelding van deze detectie verstuurt in plaats van de vorige. Wacht maximaal 20 seconden; de Flows worden hoe dan ook uitgevoerd.",
+        "de": "Hält die Flows einer Erkennung zurück, bis ihr eigenes Bild heruntergeladen ist, damit ein Flow, der das Ereignisbild sendet, das Bild dieser Erkennung sendet und nicht das vorherige. Wartet bis zu 20 Sekunden; die Flows laufen in jedem Fall.",
+        "fr": "Retient les Flows d'une détection jusqu'au téléchargement de sa propre image, pour qu'un Flow qui envoie l'image de l'événement envoie l'image de cette détection et non la précédente. Attend jusqu'à 20 secondes ; les Flows s'exécutent dans tous les cas.",
+        "da": "Holder en registrerings Flows tilbage, indtil dens eget billede er hentet, så et Flow, der sender hændelsesbilledet, sender billedet fra denne registrering i stedet for det forrige. Venter op til 20 sekunder; Flows kører under alle omstændigheder.",
+        "es": "Retiene los Flows de una detección hasta que se ha descargado su propia imagen, para que un Flow que envía la imagen del evento envíe la imagen de esta detección y no la anterior. Espera hasta 20 segundos; los Flows se ejecutan en cualquier caso.",
+        "it": "Trattiene i Flow di un rilevamento finché la sua immagine non è stata scaricata, così un Flow che invia l'immagine dell'evento invia l'immagine di questo rilevamento e non quella precedente. Attende fino a 20 secondi; i Flow vengono eseguiti in ogni caso.",
+        "no": "Holder en deteksjons Flows tilbake til dens eget bilde er lastet ned, slik at en Flow som sender hendelsesbildet sender bildet fra denne deteksjonen i stedet for det forrige. Venter opptil 20 sekunder; Flows kjøres uansett.",
+        "sv": "Håller tillbaka en detekterings Flows tills dess egen bild har laddats ner, så att ett Flow som skickar händelsebilden skickar bilden från den här detekteringen i stället för den förra. Väntar upp till 20 sekunder; Flows körs oavsett.",
+        "pl": "Wstrzymuje Flow wykrycia, dopóki jego własny obraz nie zostanie pobrany, aby Flow wysyłające obraz zdarzenia wysłało obraz tego wykrycia, a nie poprzedniego. Czeka do 20 sekund; Flow uruchamiają się w każdym przypadku.",
+        "ru": "Задерживает Flow обнаружения, пока не загрузится его собственное изображение, чтобы Flow, отправляющий изображение события, отправил снимок этого обнаружения, а не предыдущего. Ждёт до 20 секунд; Flow выполняются в любом случае.",
+        "ko": "감지의 Flow를 해당 이미지가 다운로드될 때까지 보류하여, 이벤트 이미지를 보내는 Flow가 이전 이미지가 아닌 이번 감지의 이미지를 보내도록 합니다. 최대 20초까지 기다리며, Flow는 어느 경우든 실행됩니다."
+      },
+      "value": false
+    },
+    {
       "type": "group",
       "label": {
         "en": "Advanced",
