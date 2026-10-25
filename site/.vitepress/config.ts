@@ -36,6 +36,7 @@ export default defineConfig({
         items: [
           { text: "Get started", link: "/getting-started" },
           { text: "Moving from the old apps", link: "/migration" },
+          { text: "Migration script", link: "/migration-script" },
         ],
       },
       {

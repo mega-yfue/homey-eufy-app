@@ -53,8 +53,9 @@ the old app used.
 ## Moving Flows with a script
 
 Once your devices are paired here, a [HomeyScript](https://homey.app/a/com.athom.homeyscript/) can
-point most existing Flows at the new devices for you:
-[`migrate-flows.homeyscript.js`](https://github.com/mega-yfue/homey-eufy-app/blob/main/docs/migrate-flows.homeyscript.js).
+point most existing Flows at the new devices for you. The
+[migration script page](https://mega-yfue.github.io/homey-eufy-docs/migration-script) has the script
+to copy and the steps to run it.
 
 - It finds the devices itself. An old device and a new one with the **same serial number** are
   treated as the same unit — there are no ids to fill in.
