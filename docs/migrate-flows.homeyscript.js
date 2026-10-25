@@ -1,5 +1,5 @@
 /**
- * HomeyScript: Eufy old-app → new-app Flow migration v4.4
+ * HomeyScript: Eufy old-app → new-app Flow migration v4.5
  *
  * 1. Change the CONFIGURATION below if needed.
  * 2. Run with softRun = true first: nothing is saved, it only shows what it would do.
@@ -121,13 +121,20 @@ const NEW_SERIAL_FIELDS = [
  *       CMD_SET_FLOODLIGHT_MANUAL_SWITCH → light on/off
  *       CMD_BAT_DOORBELL_WDR_SWITCH → WDR on/off
  *       CMD_INDOOR_PAN_TURN_PTZ    → pan left/right, tilt up/down (repeat → steps)
- *       CMD_SET_SNOOZE_MODE(_HOMEBASE) → snooze time     (seconds carried over)
+ *       CMD_SET_SNOOZE_MODE_CHIME  → snooze time (only when the old card snoozed motion)
  *
- *   Not mapped (the Flow is skipped and listed, rebuild by hand):
- *     streaming, recording, 360° turn (room scan), motion tracking, quick response,
- *     hub ringtone, hub alarm volume, doorbell video quality, chime snooze,
- *     loitering trigger, known-face text condition, and all Eufy Clean custom
- *     cards (clean speed, control mode, clean params, scenes).
+ *     Eufy Clean
+ *       clean speed                → suction (quiet/standard/turbo/max)
+ *       clean params               → set clean parameters (type, extent, mop level)
+ *       control mode               → Homey's start / dock / stop cards, or resume
+ *                                    (STOP pauses in the new app, so STOP and PAUSE match)
+ *       CMD_SET_SNOOZE_MODE(_HOMEBASE) → snooze time     (seconds; HOMEBASE only when it snoozed motion)
+ *
+ *   Not mapped (the Flow is skipped and listed with the reason, rebuild by hand):
+ *     no card in the new app yet: streaming, recording, 360° turn (room scan),
+ *       motion tracking, HomeBase ringtone, HomeBase alarm volume, loitering
+ *       trigger, setting the doorbell video quality, the known-face condition
+ *     picked by name in the new app: quick response, cleaning scene
  *
  *
  * DIAGNOSTIC RUN:
@@ -234,6 +241,29 @@ function armingArg(args, key) {
 
 const PTZ_DIRECTIONS = new Set(['left', 'right', 'up', 'down']);
 
+// Eufy Clean speed → the new suction value (its autocomplete row).
+const CLEAN_SPEEDS = {
+    quiet: { id: '0', name: 'Quiet' },
+    standard: { id: '1', name: 'Standard' },
+    turbo: { id: '2', name: 'Turbo' },
+    max: { id: '3', name: 'Max' },
+};
+
+const CLEAN_TYPES = { SWEEP_AND_MOP: 'sweepAndMop', SWEEP_ONLY: 'sweep', MOP_ONLY: 'mop' };
+const CLEAN_MOP_LEVELS = { HIGH: 'high', MEDIUM: 'middle', LOW: 'low' };
+const CLEAN_EXTENTS = { NORMAL: 'normal', NARROW: 'narrow', QUICK: 'quick' };
+
+// Eufy Clean control mode → the new card. clean/dock/stop are Homey's own
+// vacuum cards; "stop" pauses in the new app, so STOP and PAUSE both land there.
+const CLEAN_CONTROL_CARDS = {
+    AUTO_CLEAN: 'clean',
+    GO_HOME: 'dock',
+    STOP: 'stop',
+    PAUSE: 'stop',
+    PLAY: 'resume_cleaning',
+};
+const HOMEY_VACUUM_CARDS = new Set(['clean', 'dock', 'stop']);
+
 function directionArg(args, key) {
     const raw = String(requireArg(args, key)).trim().toLowerCase();
 
@@ -259,6 +289,30 @@ function stepsArg(args, key) {
     }
 
     return steps;
+}
+
+/** Reads a dropdown and maps it through a table; throws on a value the table lacks. */
+function choiceArg(args, key, table) {
+    const raw = String(requireArg(args, key)).trim();
+    const value = table[raw] ?? table[raw.toUpperCase()] ?? table[raw.toLowerCase()];
+
+    if (value === undefined) {
+        throw new Error(`"${key}" has no new equivalent for "${raw}"`);
+    }
+
+    return value;
+}
+
+/**
+ * The old snooze cards snoozed motion plus a chime or HomeBase flag; the new
+ * card snoozes motion only. Converted only when the old card snoozed motion.
+ */
+function motionSnoozeArgs(args, flagKey) {
+    if (!boolArg(args, 'motion')) {
+        throw new Error('the old card did not snooze motion, and the new card snoozes motion only');
+    }
+
+    return { value: secondsArg(args, 'snooze'), note: boolArg(args, flagKey) ? `${flagKey} snooze not carried over` : null };
 }
 
 function secondsArg(args, key) {
@@ -398,14 +452,67 @@ const flowCardMappings = {
     'action_CMD_SET_SNOOZE_MODE_HOMEBASE': {
         card: 'motion_snoozetime_set_value',
         drivers: DETECTORS,
-        args: a => ({ value: secondsArg(a, 'snooze') }),
+        args: a => motionSnoozeArgs(a, 'homebase'),
+    },
+
+    'action_CMD_SET_SNOOZE_MODE_CHIME': {
+        card: 'motion_snoozetime_set_value',
+        drivers: DETECTORS,
+        args: a => motionSnoozeArgs(a, 'chime'),
+    },
+
+    // ------------------------------------------------------------------------
+    // Eufy Clean (robot vacuums)
+    // ------------------------------------------------------------------------
+
+    'action_measure_clean_speed': {
+        card: 'suction_suction_set_value',
+        drivers: ['vacuum'],
+        args: a => ({ value: choiceArg(a, 'action_measure_clean_speed_type', CLEAN_SPEEDS) }),
+    },
+
+    'action_clean_params': {
+        card: 'set_clean_param',
+        drivers: ['vacuum'],
+        args: a => ({
+            cleanType: choiceArg(a, 'action_clean_params_cleantype', CLEAN_TYPES),
+            cleanExtent: choiceArg(a, 'action_clean_params_cleanextent', CLEAN_EXTENTS),
+            mopLevel: choiceArg(a, 'action_clean_params_mopmode', CLEAN_MOP_LEVELS),
+        }),
+    },
+
+    'action_control_mode': {
+        card: a => choiceArg(a, 'action_control_mode_type', CLEAN_CONTROL_CARDS),
+        homeyCard: name => HOMEY_VACUUM_CARDS.has(name),
+        drivers: ['vacuum'],
+        requires: 'vacuumcleaner_state',
+        args: () => ({}),
     },
 };
 
 // Why a known old card has no mapping, shown instead of the generic reason.
+const NO_CARD = 'The new app has no card for this yet. Rebuild by hand, or keep this Flow on the old app.';
+
 const UNMAPPED_REASONS = {
     'action_CMD_INDOOR_PAN_TURN':
         'The 360° turn (room scan) has no confirmed command in the new app. Use the pan/tilt step cards, or rebuild by hand.',
+    'action_CMD_START_STREAM': `Streaming: ${NO_CARD}`,
+    'action_CMD_START_STREAM_HLS_RTMP': `Streaming: ${NO_CARD}`,
+    'action_CMD_STOP_STREAM': `Streaming: ${NO_CARD}`,
+    'trigger_STREAM_STARTED': `Streaming: ${NO_CARD}`,
+    'action_CMD_RECORD': `Recording: ${NO_CARD}`,
+    'action_CMD_MOTION_TRACKING': `Motion tracking: ${NO_CARD}`,
+    'action_CMD_TRIGGER_RINGTONE_HUB': `Playing a HomeBase ringtone: ${NO_CARD}`,
+    'action_CMD_SET_HUB_ALARM_VOLUME': `HomeBase alarm volume: ${NO_CARD}`,
+    'trigger_NTFY_LOITERING_DETECTION': `Loitering detected: ${NO_CARD}`,
+    'condition_KNOWN_FACE':
+        'The new app has no "known face is …" condition. Use "A known person was detected" and compare its Person tag instead.',
+    'action_CMD_BAT_DOORBELL_VIDEO_QUALITY':
+        'The new app reads the doorbell video quality but has no card to set it. Rebuild by hand.',
+    'action_CMD_DOORBELL_QUICK_RESPONSE':
+        'The new quick-response card picks one of your own recorded responses by name, and the old card only had a number. Pick the response again in the new card.',
+    'action_scenes':
+        'The new "Run a cleaning scene" card picks one of the robot\'s own scenes by name, and the old card only had a number. Pick the scene again in the new card.',
 };
 
 // Legacy custom card ids look like "<device uri>:action_…", ":trigger_…" or
@@ -1158,9 +1265,10 @@ function applyCardMapping(card, migration, suffix, mapping) {
         return fail(`"${target.name}" has no ${mapping.requires} capability in ${NEW_APP_ID}, so the card would not show. Rebuild this card by hand.`);
     }
 
-    const cardName = `eufy_${driver}_${baseName}`;
+    const homeyCard = mapping.homeyCard ? mapping.homeyCard(baseName) : false;
+    const cardName = homeyCard ? baseName : `eufy_${driver}_${baseName}`;
 
-    if (availableCards && !availableCards.has(cardName)) {
+    if (!homeyCard && availableCards && !availableCards.has(cardName)) {
         return fail(
             `The installed ${NEW_APP_ID} has no "${cardName}" card. Update ${NEW_APP_ID} and run again, ` +
             'or rebuild this card by hand.'
@@ -1177,10 +1285,18 @@ function applyCardMapping(card, migration, suffix, mapping) {
         return fail(`Could not convert arguments ${safeJson(beforeArgs)}: ${err.message}`);
     }
 
+    let argNote = null;
+
+    if (newArgs && Object.prototype.hasOwnProperty.call(newArgs, 'note')) {
+        argNote = newArgs.note;
+        delete newArgs.note;
+    }
+
+    const oldCardId = card.id;
     card.id = `homey:device:${target.id}:${cardName}`;
 
     if (typeof card.uri === 'string') {
-        card.uri = replaceAll(card.uri, migration.oldId, target.id);
+        card.uri = replaceAll(replaceAll(card.uri, oldCardId, card.id), migration.oldId, target.id);
     }
     if (typeof card.ownerUri === 'string') {
         card.ownerUri = replaceAll(card.ownerUri, migration.oldId, target.id);
@@ -1201,6 +1317,9 @@ function applyCardMapping(card, migration, suffix, mapping) {
     }
     if (invert) {
         parts.push('condition inverted (old card checked "off")');
+    }
+    if (argNote) {
+        parts.push(argNote);
     }
     if (target !== migration.newDevice) {
         parts.push(`moved to "${target.name}"`);
@@ -1582,7 +1701,7 @@ function printStats(title, stats) {
 
 async function main() {
     console.log('');
-    console.log('▶️ Starting Eufy migration script v4.4');
+    console.log('▶️ Starting Eufy migration script v4.5');
     console.log('');
     console.log(`    Old apps              = ${[...OLD_APP_IDS].join(', ')}`);
     console.log(`    New app               = ${NEW_APP_ID}`);
