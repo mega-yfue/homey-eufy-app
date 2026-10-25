@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { CAPABILITY_MODULES } from '@mega-yfue/eufy-sdk';
 import { valueCapabilitiesForTile } from '../lib/flow.js';
 import {
-  STANDARD, capabilitiesFor, narrowsWrite, schemaNarrowsWrite, schemaSetterValues, writeIsNarrowed,
+  STANDARD, capabilitiesFor, guardModeRefusedInstalled, narrowsWrite, offersGuardMode, schemaNarrowsWrite, schemaSetterValues, writeIsNarrowed,
   writeOnlyMembers, type Detail,
 } from '../lib/capability-map.js';
 
@@ -275,4 +275,40 @@ test('a write-only value is never charted', () => {
   assert.equal(def.setable, true);
   assert.equal(def.uiComponent, 'slider');
   assert.deepEqual([def.min, def.max], [0, 100]);
+});
+
+const HOMEBASE = 'T8010P0000000000';
+const ATTACHED = 'T8113P0000000000';
+const STANDALONE = 'T8410P0000000000';
+
+test('a HomeBase offers the guard mode only once something is attached to it', () => {
+  const alone = [{ sn: HOMEBASE, stationSn: HOMEBASE }];
+  const withCamera = [...alone, { sn: ATTACHED, stationSn: HOMEBASE }];
+  assert.equal(offersGuardMode(HOMEBASE, 'station', true, alone), false);
+  assert.equal(offersGuardMode(HOMEBASE, 'station', true, withCamera), true);
+  // An account list that could not be read decides nothing.
+  assert.equal(offersGuardMode(HOMEBASE, 'station', true, undefined), undefined);
+});
+
+test('a device offers the guard mode only when it is its own station', () => {
+  const devices = [
+    { sn: HOMEBASE, stationSn: HOMEBASE },
+    { sn: ATTACHED, stationSn: HOMEBASE },
+    { sn: STANDALONE, stationSn: STANDALONE },
+  ];
+  assert.equal(offersGuardMode(STANDALONE, 'camera', true, devices), true);
+  assert.equal(offersGuardMode(ATTACHED, 'camera', false, devices), false);
+  assert.equal(offersGuardMode(ATTACHED, 'camera', undefined, devices), undefined);
+});
+
+test('a unit that does not offer the guard mode gets no picker, and loses one it already has', () => {
+  assert.deepEqual(capabilitiesFor({ details: [station] }, undefined, undefined, undefined, true, false).capabilities, []);
+  assert.deepEqual(
+    capabilitiesFor({ details: [station] }, undefined, undefined, undefined, true, true).capabilities,
+    ['eufy_arming_armingmode'],
+  );
+  const installed = ['eufy_arming_armingmode', 'measure_battery'];
+  assert.deepEqual(guardModeRefusedInstalled(installed, false), ['eufy_arming_armingmode']);
+  assert.deepEqual(guardModeRefusedInstalled(installed, undefined), []);
+  assert.deepEqual(guardModeRefusedInstalled(installed, true), []);
 });

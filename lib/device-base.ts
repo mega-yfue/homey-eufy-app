@@ -32,6 +32,8 @@ import {
   resolveAction,
   supersededVariants,
   withheldInstalled,
+  guardModeRefusedInstalled,
+  offersGuardMode,
   hostRefusedInstalled,
   variantBaseOf,
   type Binding,
@@ -216,6 +218,11 @@ export class EufyDeviceBase extends Homey.Device {
   /** Homey capability id → where its value comes from. */
   bindings: Map<string, Binding> = new Map();
   dev?: EufyDevice;
+  /**
+   * Whether this unit's guard mode is offered — see {@link offersGuardMode}. Decided once per bring-up
+   * from the account's topology; `undefined` until then, or when the topology could not be read.
+   */
+  private guardMode?: boolean;
   /**
    * Capability id → the last writable binding seen for it: what its listener writes through.
    *
@@ -419,6 +426,12 @@ export class EufyDeviceBase extends Homey.Device {
       return;
     }
 
+    this.guardMode = offersGuardMode(
+      this.sn,
+      this.dev.codec,
+      ownsItsSession(eufy, this.sn),
+      await this.eufyApp.accountDevices(),
+    );
     await this.adoptPreferences();
     await this.publishIdentity();
     await this.reconcileCapabilities();
@@ -541,7 +554,7 @@ export class EufyDeviceBase extends Homey.Device {
     }
 
     const decodesStills = !isCloud(this.homey);
-    const { capabilities, bindings, skipped } = capabilitiesFor(manifest, this.tile, this.deviceDomains(), ownsItsSession(this.eufyApp.client, this.sn), decodesStills);
+    const { capabilities, bindings, skipped } = capabilitiesFor(manifest, this.tile, this.deviceDomains(), ownsItsSession(this.eufyApp.client, this.sn), decodesStills, this.guardMode);
     this.bindings = bindings;
     this.markUnreflected(manifest);
 
@@ -577,7 +590,13 @@ export class EufyDeviceBase extends Homey.Device {
       await this.removeCapability(id).catch((err: unknown) => this.error(`removeCapability ${id}`, err));
     }
 
-    if (add.length || superseded.length || withheld.length || refused.length) {
+    const unguarded = guardModeRefusedInstalled(this.getCapabilities(), this.guardMode);
+    for (const id of unguarded) {
+      this.log('removing capability', id, '(this unit arms nothing of its own)');
+      await this.removeCapability(id).catch((err: unknown) => this.error(`removeCapability ${id}`, err));
+    }
+
+    if (add.length || superseded.length || withheld.length || refused.length || unguarded.length) {
       this.log('capabilities now:', this.getCapabilities().join(', '));
     }
 
@@ -1366,7 +1385,7 @@ export class EufyDeviceBase extends Homey.Device {
     // missing and reports it again on the next refresh, for as long as the run takes.
     if (this.reconciler.busy) return;
     const manifest = this.dev.describe();
-    const { capabilities, bindings } = capabilitiesFor(manifest, this.tile, this.deviceDomains(), ownsItsSession(this.eufyApp.client, this.sn), !isCloud(this.homey));
+    const { capabilities, bindings } = capabilitiesFor(manifest, this.tile, this.deviceDomains(), ownsItsSession(this.eufyApp.client, this.sn), !isCloud(this.homey), this.guardMode);
     // Against what the DEVICE has, not against `bindings`. Bindings used to be a fair proxy for the
     // installed set — every capability had one — and then detection alarms arrived, which have a
     // capability and deliberately NO binding, because they are fed by events rather than published

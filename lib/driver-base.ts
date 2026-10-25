@@ -39,7 +39,7 @@ import {
   type OfferedAction,
   type ValueCard,
 } from './flow.js';
-import { capabilitiesFor } from './capability-map.js';
+import { capabilitiesFor, offersGuardMode } from './capability-map.js';
 import { writeUnprefixed, type Logger } from './log.js';
 import { fetchRegions, normaliseCountry } from './region.js';
 import { modelIconPath } from './model-icon.js';
@@ -541,11 +541,13 @@ export class EufyDriverBase extends Homey.Driver {
         // it names (that is why it does), so the serial answers the same question when the model
         // cannot. Nothing is invented: an identifier that matches no artwork still answers no path.
         const icon = modelIconPath(manifest.model, this.id) ?? modelIconPath(sn, this.id);
+        const standalone = ownsItsSession(eufy, sn);
+        const guardMode = offersGuardMode(sn, manifest.codec, standalone, records);
         out.push({
           name: manifest.name,
           data: { sn },
           store: { model: manifest.model ?? null, modelName: manifest.modelName, codec: manifest.codec },
-          capabilities: capabilitiesFor(manifest, this.id as Tile, undefined, ownsItsSession(eufy, sn), !isCloud(this.homey)).capabilities,
+          capabilities: capabilitiesFor(manifest, this.id as Tile, undefined, standalone, !isCloud(this.homey), guardMode).capabilities,
           ...(icon ? { icon } : {}),
         });
       } catch (err) {
