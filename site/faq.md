@@ -109,8 +109,8 @@ That's on purpose: eufy never says when a detection ends, so the app clears it a
 
 ### My notification shows the wrong (previous) picture
 
-Add the condition **A new Event image has arrived** before you send the picture.
-[Example Flow](/detections#sending-the-right-picture).
+Turn on **Wait for the Event image** in the camera's settings, or add the condition **A new Event
+image has arrived** before you send the picture. [How each works](/detections#sending-the-right-picture).
 
 ### The Person token is empty
 

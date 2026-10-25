@@ -49,8 +49,28 @@ Read the sensor as "seen in the last N seconds":
 The detection arrives **before** its thumbnail. If your Flow sends the camera's **Event image** at
 once, it sends the picture from the _previous_ detection.
 
-Put the condition **A new Event image has arrived** between the trigger and the send. It waits (up
-to 10 seconds by default, 20 at most) for the new picture, then lets the Flow continue:
+There are two ways to send the right one.
+
+### The Wait for the Event image setting
+
+Turn on **Wait for the Event image** in the camera's or doorbell's settings. Every detection card on
+that device then waits for the detection's own picture before its Flows start. It waits up to 20
+seconds, and the Flows run either way. Your Flows don't change:
+
+```
+WHEN   A person was detected            (Front door)
+THEN   Send push notification with image → Front door · Event image
+```
+
+The setting is off by default, so detection Flows start straight away. It applies to every
+detection card on the device, including _Anything was detected_ and _A known person was detected_.
+Each of those cards has an **(i)** hint in the Flow editor that points to this setting.
+
+### The A new Event image has arrived condition
+
+To wait in only some Flows, leave the setting off and put the condition **A new Event image has
+arrived** between the trigger and the send. It waits (up to 10 seconds by default, 20 at most) for
+the new picture, then lets the Flow continue:
 
 ```
 WHEN   A person was detected            (Front door)

@@ -61,13 +61,14 @@ A good first Flow sends a picture when someone is at the door:
 - **Then** send a push notification with the camera's **Event image**
 
 The middle card matters, because the detection arrives before its picture does. Without it you
-send the *previous* picture. See [Detections & Flows](/detections#sending-the-right-picture).
+send the *previous* picture. Instead of the middle card, you can turn on **Wait for the Event
+image** in the device's settings. See [Detections & Flows](/detections#sending-the-right-picture).
 
 ## 4. Explore
 
 - Open a camera tile and tap the video to watch [live](/video#live-video).
 - Add the **Guard mode** widget to your dashboard to arm your HomeBase in one tap.
-- Look at a device's settings. **Detection reset time** and **Live video** are the two you might
-  want to change.
+- Look at a device's settings. **Detection reset time**, **Wait for the Event image** and **Live
+  video** are the ones you might want to change.
 
 Stuck? Try the [FAQ](/faq) and [Troubleshooting](/troubleshooting).

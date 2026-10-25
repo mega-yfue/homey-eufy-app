@@ -314,79 +314,25 @@
           "ru": "Обнаружен плач",
           "ko": "울음이 감지됨"
         },
-        "titleFormatted": {
-          "en": "Crying was detected, [[image]]",
-          "nl": "Er is huilen gedetecteerd, [[image]]",
-          "de": "Weinen wurde erkannt, [[image]]",
-          "fr": "Des pleurs ont été détectés, [[image]]",
-          "da": "Der blev registreret gråd, [[image]]",
-          "es": "Se ha detectado llanto, [[image]]",
-          "it": "È stato rilevato un pianto, [[image]]",
-          "no": "Gråt ble oppdaget, [[image]]",
-          "sv": "Gråt upptäcktes, [[image]]",
-          "pl": "Wykryto płacz, [[image]]",
-          "ru": "Обнаружен плач, [[image]]",
-          "ko": "울음이 감지됨, [[image]]"
+        "hint": {
+          "en": "To send the picture of this detection rather than the previous one, turn on \"Wait for the Event image\" in the device settings.",
+          "nl": "Zet \"Wachten op de gebeurtenisafbeelding\" aan in de apparaatinstellingen om de afbeelding van deze detectie te versturen in plaats van de vorige.",
+          "de": "Um das Bild dieser Erkennung statt des vorherigen zu senden, schalte „Auf das Ereignisbild warten“ in den Geräteeinstellungen ein.",
+          "fr": "Pour envoyer l'image de cette détection plutôt que la précédente, activez « Attendre l'image de l'événement » dans les paramètres de l'appareil.",
+          "da": "For at sende billedet fra denne registrering i stedet for det forrige skal du slå \"Vent på hændelsesbilledet\" til i enhedsindstillingerne.",
+          "es": "Para enviar la imagen de esta detección en lugar de la anterior, activa «Esperar la imagen del evento» en los ajustes del dispositivo.",
+          "it": "Per inviare l'immagine di questo rilevamento invece di quella precedente, attiva «Attendi l'immagine dell'evento» nelle impostazioni del dispositivo.",
+          "no": "For å sende bildet fra denne deteksjonen i stedet for det forrige, slå på «Vent på hendelsesbildet» i enhetsinnstillingene.",
+          "sv": "För att skicka bilden från den här detekteringen i stället för den förra, slå på ”Vänta på händelsebilden” i enhetsinställningarna.",
+          "pl": "Aby wysłać obraz tego wykrycia zamiast poprzedniego, włącz „Czekaj na obraz zdarzenia” w ustawieniach urządzenia.",
+          "ru": "Чтобы отправить снимок этого обнаружения, а не предыдущего, включите «Ждать изображение события» в настройках устройства.",
+          "ko": "이전 이미지가 아닌 이번 감지의 이미지를 보내려면 기기 설정에서 \"이벤트 이미지 기다리기\"를 켜세요."
         },
         "args": [
           {
             "type": "device",
             "name": "device",
             "filter": "driver_id=camera&capabilities=eufy_detect_crying"
-          },
-          {
-            "name": "image",
-            "type": "dropdown",
-            "title": {
-              "en": "Wait for the Event image",
-              "nl": "Wachten op de gebeurtenisafbeelding",
-              "de": "Auf das Ereignisbild warten",
-              "fr": "Attendre l'image de l'événement",
-              "da": "Vent på hændelsesbilledet",
-              "es": "Esperar la imagen del evento",
-              "it": "Attendi l'immagine dell'evento",
-              "no": "Vent på hendelsesbildet",
-              "sv": "Vänta på händelsebilden",
-              "pl": "Czekaj na obraz zdarzenia",
-              "ru": "Ждать изображение события",
-              "ko": "이벤트 이미지 기다리기"
-            },
-            "values": [
-              {
-                "id": "wait",
-                "label": {
-                  "en": "then wait for the Event image",
-                  "nl": "wacht dan op de gebeurtenisafbeelding",
-                  "de": "dann auf das Ereignisbild warten",
-                  "fr": "puis attendre l'image de l'événement",
-                  "da": "vent derefter på hændelsesbilledet",
-                  "es": "luego esperar la imagen del evento",
-                  "it": "poi attendi l'immagine dell'evento",
-                  "no": "vent deretter på hendelsesbildet",
-                  "sv": "vänta sedan på händelsebilden",
-                  "pl": "potem czekaj na obraz zdarzenia",
-                  "ru": "затем ждать изображение события",
-                  "ko": "그런 다음 이벤트 이미지 기다리기"
-                }
-              },
-              {
-                "id": "now",
-                "label": {
-                  "en": "don't wait for the Event image",
-                  "nl": "niet wachten op de gebeurtenisafbeelding",
-                  "de": "nicht auf das Ereignisbild warten",
-                  "fr": "ne pas attendre l'image de l'événement",
-                  "da": "vent ikke på hændelsesbilledet",
-                  "es": "no esperar la imagen del evento",
-                  "it": "non attendere l'immagine dell'evento",
-                  "no": "ikke vent på hendelsesbildet",
-                  "sv": "vänta inte på händelsebilden",
-                  "pl": "nie czekaj na obraz zdarzenia",
-                  "ru": "не ждать изображение события",
-                  "ko": "이벤트 이미지 기다리지 않기"
-                }
-              }
-            ]
           }
         ]
       },
@@ -406,82 +352,28 @@
           "ru": "Обнаружено движение",
           "ko": "동작이 감지됨"
         },
-        "titleFormatted": {
-          "en": "Motion was detected, [[image]]",
-          "nl": "Er is beweging gedetecteerd, [[image]]",
-          "de": "Bewegung wurde erkannt, [[image]]",
-          "fr": "Un mouvement a été détecté, [[image]]",
-          "da": "Der blev registreret bevægelse, [[image]]",
-          "es": "Se ha detectado movimiento, [[image]]",
-          "it": "È stato rilevato un movimento, [[image]]",
-          "no": "Bevegelse ble oppdaget, [[image]]",
-          "sv": "Rörelse upptäcktes, [[image]]",
-          "pl": "Wykryto ruch, [[image]]",
-          "ru": "Обнаружено движение, [[image]]",
-          "ko": "동작이 감지됨, [[image]]"
+        "hint": {
+          "en": "To send the picture of this detection rather than the previous one, turn on \"Wait for the Event image\" in the device settings.",
+          "nl": "Zet \"Wachten op de gebeurtenisafbeelding\" aan in de apparaatinstellingen om de afbeelding van deze detectie te versturen in plaats van de vorige.",
+          "de": "Um das Bild dieser Erkennung statt des vorherigen zu senden, schalte „Auf das Ereignisbild warten“ in den Geräteeinstellungen ein.",
+          "fr": "Pour envoyer l'image de cette détection plutôt que la précédente, activez « Attendre l'image de l'événement » dans les paramètres de l'appareil.",
+          "da": "For at sende billedet fra denne registrering i stedet for det forrige skal du slå \"Vent på hændelsesbilledet\" til i enhedsindstillingerne.",
+          "es": "Para enviar la imagen de esta detección en lugar de la anterior, activa «Esperar la imagen del evento» en los ajustes del dispositivo.",
+          "it": "Per inviare l'immagine di questo rilevamento invece di quella precedente, attiva «Attendi l'immagine dell'evento» nelle impostazioni del dispositivo.",
+          "no": "For å sende bildet fra denne deteksjonen i stedet for det forrige, slå på «Vent på hendelsesbildet» i enhetsinnstillingene.",
+          "sv": "För att skicka bilden från den här detekteringen i stället för den förra, slå på ”Vänta på händelsebilden” i enhetsinställningarna.",
+          "pl": "Aby wysłać obraz tego wykrycia zamiast poprzedniego, włącz „Czekaj na obraz zdarzenia” w ustawieniach urządzenia.",
+          "ru": "Чтобы отправить снимок этого обнаружения, а не предыдущего, включите «Ждать изображение события» в настройках устройства.",
+          "ko": "이전 이미지가 아닌 이번 감지의 이미지를 보내려면 기기 설정에서 \"이벤트 이미지 기다리기\"를 켜세요."
         },
+        "highlight": true,
         "args": [
           {
             "type": "device",
             "name": "device",
             "filter": "driver_id=camera&capabilities=alarm_motion"
-          },
-          {
-            "name": "image",
-            "type": "dropdown",
-            "title": {
-              "en": "Wait for the Event image",
-              "nl": "Wachten op de gebeurtenisafbeelding",
-              "de": "Auf das Ereignisbild warten",
-              "fr": "Attendre l'image de l'événement",
-              "da": "Vent på hændelsesbilledet",
-              "es": "Esperar la imagen del evento",
-              "it": "Attendi l'immagine dell'evento",
-              "no": "Vent på hendelsesbildet",
-              "sv": "Vänta på händelsebilden",
-              "pl": "Czekaj na obraz zdarzenia",
-              "ru": "Ждать изображение события",
-              "ko": "이벤트 이미지 기다리기"
-            },
-            "values": [
-              {
-                "id": "wait",
-                "label": {
-                  "en": "then wait for the Event image",
-                  "nl": "wacht dan op de gebeurtenisafbeelding",
-                  "de": "dann auf das Ereignisbild warten",
-                  "fr": "puis attendre l'image de l'événement",
-                  "da": "vent derefter på hændelsesbilledet",
-                  "es": "luego esperar la imagen del evento",
-                  "it": "poi attendi l'immagine dell'evento",
-                  "no": "vent deretter på hendelsesbildet",
-                  "sv": "vänta sedan på händelsebilden",
-                  "pl": "potem czekaj na obraz zdarzenia",
-                  "ru": "затем ждать изображение события",
-                  "ko": "그런 다음 이벤트 이미지 기다리기"
-                }
-              },
-              {
-                "id": "now",
-                "label": {
-                  "en": "don't wait for the Event image",
-                  "nl": "niet wachten op de gebeurtenisafbeelding",
-                  "de": "nicht auf das Ereignisbild warten",
-                  "fr": "ne pas attendre l'image de l'événement",
-                  "da": "vent ikke på hændelsesbilledet",
-                  "es": "no esperar la imagen del evento",
-                  "it": "non attendere l'immagine dell'evento",
-                  "no": "ikke vent på hendelsesbildet",
-                  "sv": "vänta inte på händelsebilden",
-                  "pl": "nie czekaj na obraz zdarzenia",
-                  "ru": "не ждать изображение события",
-                  "ko": "이벤트 이미지 기다리지 않기"
-                }
-              }
-            ]
           }
-        ],
-        "highlight": true
+        ]
       },
       {
         "id": "eufy_camera_person_detected",
@@ -499,19 +391,19 @@
           "ru": "Обнаружен человек",
           "ko": "사람이 감지됨"
         },
-        "titleFormatted": {
-          "en": "A person was detected, [[image]]",
-          "nl": "Er is een persoon gedetecteerd, [[image]]",
-          "de": "Eine Person wurde erkannt, [[image]]",
-          "fr": "Une personne a été détectée, [[image]]",
-          "da": "Der blev registreret en person, [[image]]",
-          "es": "Se ha detectado una persona, [[image]]",
-          "it": "È stata rilevata una persona, [[image]]",
-          "no": "En person ble oppdaget, [[image]]",
-          "sv": "En person upptäcktes, [[image]]",
-          "pl": "Wykryto osobę, [[image]]",
-          "ru": "Обнаружен человек, [[image]]",
-          "ko": "사람이 감지됨, [[image]]"
+        "hint": {
+          "en": "Fires for anybody the camera sees, recognised or not. The Person token is the name of the recognised face, and is empty when the camera did not recognise one — use \"A known person was detected\" to fire only for an enrolled face, and \"An unrecognised person was detected\" for only the other kind. To send the picture of this detection rather than the previous one, turn on \"Wait for the Event image\" in the device settings.",
+          "nl": "Wordt geactiveerd bij iedereen die de camera ziet, herkend of niet. De tag Persoon is de naam van het herkende gezicht en is leeg als de camera er geen herkende — gebruik \"Er is een bekende persoon gedetecteerd\" om alleen bij een bekend gezicht te starten, en \"Er is een onbekende persoon gedetecteerd\" voor alleen het andere geval. Zet \"Wachten op de gebeurtenisafbeelding\" aan in de apparaatinstellingen om de afbeelding van deze detectie te versturen in plaats van de vorige.",
+          "de": "Wird bei jeder Person ausgelöst, die die Kamera sieht, erkannt oder nicht. Das Tag Person ist der Name des erkannten Gesichts und ist leer, wenn die Kamera keines erkannt hat — verwende \"Eine bekannte Person wurde erkannt\", um nur bei einem hinterlegten Gesicht auszulösen, und \"Eine unbekannte Person wurde erkannt\" nur für den anderen Fall. Um das Bild dieser Erkennung statt des vorherigen zu senden, schalte „Auf das Ereignisbild warten“ in den Geräteeinstellungen ein.",
+          "fr": "Se déclenche pour toute personne que la caméra voit, reconnue ou non. Le tag Personne est le nom du visage reconnu, et il est vide lorsque la caméra n'en a reconnu aucun — utilisez « Une personne connue a été détectée » pour ne déclencher que sur un visage enregistré, et « Une personne inconnue a été détectée » pour l'autre cas uniquement. Pour envoyer l'image de cette détection plutôt que la précédente, activez « Attendre l'image de l'événement » dans les paramètres de l'appareil.",
+          "da": "Udløses for enhver, kameraet ser, genkendt eller ej. Tagget Person er navnet på det genkendte ansigt og er tomt, når kameraet ikke genkendte et — brug »Der blev registreret en kendt person« for kun at udløse ved et registreret ansigt, og »Der blev registreret en ukendt person« for kun det andet tilfælde. For at sende billedet fra denne registrering i stedet for det forrige skal du slå \"Vent på hændelsesbilledet\" til i enhedsindstillingerne.",
+          "es": "Se activa con cualquier persona que la cámara vea, reconocida o no. La etiqueta Persona es el nombre del rostro reconocido y está vacía cuando la cámara no reconoció ninguno; usa «Se ha detectado una persona conocida» para activarse solo con un rostro registrado, y «Se ha detectado una persona desconocida» solo para el otro caso. Para enviar la imagen de esta detección en lugar de la anterior, activa «Esperar la imagen del evento» en los ajustes del dispositivo.",
+          "it": "Si attiva per chiunque la telecamera veda, riconosciuto o no. Il tag Persona è il nome del volto riconosciuto ed è vuoto quando la telecamera non ne ha riconosciuto uno: usa «È stata rilevata una persona conosciuta» per attivarsi solo con un volto registrato e «È stata rilevata una persona sconosciuta» solo per l'altro caso. Per inviare l'immagine di questo rilevamento invece di quella precedente, attiva «Attendi l'immagine dell'evento» nelle impostazioni del dispositivo.",
+          "no": "Utløses for alle kameraet ser, gjenkjent eller ikke. Taggen Person er navnet på det gjenkjente ansiktet og er tom når kameraet ikke kjente igjen noe — bruk «En kjent person ble oppdaget» for å utløse bare ved et registrert ansikt, og «En ukjent person ble oppdaget» for bare det andre tilfellet. For å sende bildet fra denne deteksjonen i stedet for det forrige, slå på «Vent på hendelsesbildet» i enhetsinnstillingene.",
+          "sv": "Utlöses för alla kameran ser, igenkända eller inte. Taggen Person är namnet på det igenkända ansiktet och är tom när kameran inte kände igen något — använd ”En känd person upptäcktes” för att bara utlösa vid ett registrerat ansikte, och ”En okänd person upptäcktes” för bara det andra fallet. För att skicka bilden från den här detekteringen i stället för den förra, slå på ”Vänta på händelsebilden” i enhetsinställningarna.",
+          "pl": "Uruchamia się dla każdego, kogo zobaczy kamera, rozpoznanego lub nie. Tag Osoba to imię rozpoznanej twarzy i jest pusty, gdy kamera żadnej nie rozpoznała — użyj „Wykryto znaną osobę”, aby uruchamiać tylko przy zapisanej twarzy, a „Wykryto nieznaną osobę” tylko dla drugiego przypadku. Aby wysłać obraz tego wykrycia zamiast poprzedniego, włącz „Czekaj na obraz zdarzenia” w ustawieniach urządzenia.",
+          "ru": "Срабатывает для любого человека, которого видит камера, распознанного или нет. Тег «Человек» — это имя распознанного лица; он пуст, если камера никого не распознала. Используйте «Обнаружен известный человек», чтобы срабатывать только на добавленное лицо, и «Обнаружен неизвестный человек» — только для другого случая. Чтобы отправить снимок этого обнаружения, а не предыдущего, включите «Ждать изображение события» в настройках устройства.",
+          "ko": "카메라가 보는 모든 사람에 대해 실행되며, 인식 여부는 상관없습니다. 사람 태그는 인식된 얼굴의 이름이며, 카메라가 얼굴을 인식하지 못하면 비어 있습니다. 등록된 얼굴에만 실행하려면 \"알려진 사람이 감지됨\"을, 그 반대의 경우에만 실행하려면 \"알 수 없는 사람이 감지됨\"을 사용하세요. 이전 이미지가 아닌 이번 감지의 이미지를 보내려면 기기 설정에서 \"이벤트 이미지 기다리기\"를 켜세요."
         },
         "tokens": [
           {
@@ -547,82 +439,14 @@
             }
           }
         ],
-        "hint": {
-          "en": "Fires for anybody the camera sees, recognised or not. The Person token is the name of the recognised face, and is empty when the camera did not recognise one — use \"A known person was detected\" to fire only for an enrolled face, and \"An unrecognised person was detected\" for only the other kind.",
-          "nl": "Wordt geactiveerd bij iedereen die de camera ziet, herkend of niet. De tag Persoon is de naam van het herkende gezicht en is leeg als de camera er geen herkende — gebruik \"Er is een bekende persoon gedetecteerd\" om alleen bij een bekend gezicht te starten, en \"Er is een onbekende persoon gedetecteerd\" voor alleen het andere geval.",
-          "de": "Wird bei jeder Person ausgelöst, die die Kamera sieht, erkannt oder nicht. Das Tag Person ist der Name des erkannten Gesichts und ist leer, wenn die Kamera keines erkannt hat — verwende \"Eine bekannte Person wurde erkannt\", um nur bei einem hinterlegten Gesicht auszulösen, und \"Eine unbekannte Person wurde erkannt\" nur für den anderen Fall.",
-          "fr": "Se déclenche pour toute personne que la caméra voit, reconnue ou non. Le tag Personne est le nom du visage reconnu, et il est vide lorsque la caméra n'en a reconnu aucun — utilisez « Une personne connue a été détectée » pour ne déclencher que sur un visage enregistré, et « Une personne inconnue a été détectée » pour l'autre cas uniquement.",
-          "da": "Udløses for enhver, kameraet ser, genkendt eller ej. Tagget Person er navnet på det genkendte ansigt og er tomt, når kameraet ikke genkendte et — brug »Der blev registreret en kendt person« for kun at udløse ved et registreret ansigt, og »Der blev registreret en ukendt person« for kun det andet tilfælde.",
-          "es": "Se activa con cualquier persona que la cámara vea, reconocida o no. La etiqueta Persona es el nombre del rostro reconocido y está vacía cuando la cámara no reconoció ninguno; usa «Se ha detectado una persona conocida» para activarse solo con un rostro registrado, y «Se ha detectado una persona desconocida» solo para el otro caso.",
-          "it": "Si attiva per chiunque la telecamera veda, riconosciuto o no. Il tag Persona è il nome del volto riconosciuto ed è vuoto quando la telecamera non ne ha riconosciuto uno: usa «È stata rilevata una persona conosciuta» per attivarsi solo con un volto registrato e «È stata rilevata una persona sconosciuta» solo per l'altro caso.",
-          "no": "Utløses for alle kameraet ser, gjenkjent eller ikke. Taggen Person er navnet på det gjenkjente ansiktet og er tom når kameraet ikke kjente igjen noe — bruk «En kjent person ble oppdaget» for å utløse bare ved et registrert ansikt, og «En ukjent person ble oppdaget» for bare det andre tilfellet.",
-          "sv": "Utlöses för alla kameran ser, igenkända eller inte. Taggen Person är namnet på det igenkända ansiktet och är tom när kameran inte kände igen något — använd ”En känd person upptäcktes” för att bara utlösa vid ett registrerat ansikte, och ”En okänd person upptäcktes” för bara det andra fallet.",
-          "pl": "Uruchamia się dla każdego, kogo zobaczy kamera, rozpoznanego lub nie. Tag Osoba to imię rozpoznanej twarzy i jest pusty, gdy kamera żadnej nie rozpoznała — użyj „Wykryto znaną osobę”, aby uruchamiać tylko przy zapisanej twarzy, a „Wykryto nieznaną osobę” tylko dla drugiego przypadku.",
-          "ru": "Срабатывает для любого человека, которого видит камера, распознанного или нет. Тег «Человек» — это имя распознанного лица; он пуст, если камера никого не распознала. Используйте «Обнаружен известный человек», чтобы срабатывать только на добавленное лицо, и «Обнаружен неизвестный человек» — только для другого случая.",
-          "ko": "카메라가 보는 모든 사람에 대해 실행되며, 인식 여부는 상관없습니다. 사람 태그는 인식된 얼굴의 이름이며, 카메라가 얼굴을 인식하지 못하면 비어 있습니다. 등록된 얼굴에만 실행하려면 \"알려진 사람이 감지됨\"을, 그 반대의 경우에만 실행하려면 \"알 수 없는 사람이 감지됨\"을 사용하세요."
-        },
+        "highlight": true,
         "args": [
           {
             "type": "device",
             "name": "device",
             "filter": "driver_id=camera&capabilities=eufy_detect_person"
-          },
-          {
-            "name": "image",
-            "type": "dropdown",
-            "title": {
-              "en": "Wait for the Event image",
-              "nl": "Wachten op de gebeurtenisafbeelding",
-              "de": "Auf das Ereignisbild warten",
-              "fr": "Attendre l'image de l'événement",
-              "da": "Vent på hændelsesbilledet",
-              "es": "Esperar la imagen del evento",
-              "it": "Attendi l'immagine dell'evento",
-              "no": "Vent på hendelsesbildet",
-              "sv": "Vänta på händelsebilden",
-              "pl": "Czekaj na obraz zdarzenia",
-              "ru": "Ждать изображение события",
-              "ko": "이벤트 이미지 기다리기"
-            },
-            "values": [
-              {
-                "id": "wait",
-                "label": {
-                  "en": "then wait for the Event image",
-                  "nl": "wacht dan op de gebeurtenisafbeelding",
-                  "de": "dann auf das Ereignisbild warten",
-                  "fr": "puis attendre l'image de l'événement",
-                  "da": "vent derefter på hændelsesbilledet",
-                  "es": "luego esperar la imagen del evento",
-                  "it": "poi attendi l'immagine dell'evento",
-                  "no": "vent deretter på hendelsesbildet",
-                  "sv": "vänta sedan på händelsebilden",
-                  "pl": "potem czekaj na obraz zdarzenia",
-                  "ru": "затем ждать изображение события",
-                  "ko": "그런 다음 이벤트 이미지 기다리기"
-                }
-              },
-              {
-                "id": "now",
-                "label": {
-                  "en": "don't wait for the Event image",
-                  "nl": "niet wachten op de gebeurtenisafbeelding",
-                  "de": "nicht auf das Ereignisbild warten",
-                  "fr": "ne pas attendre l'image de l'événement",
-                  "da": "vent ikke på hændelsesbilledet",
-                  "es": "no esperar la imagen del evento",
-                  "it": "non attendere l'immagine dell'evento",
-                  "no": "ikke vent på hendelsesbildet",
-                  "sv": "vänta inte på händelsebilden",
-                  "pl": "nie czekaj na obraz zdarzenia",
-                  "ru": "не ждать изображение события",
-                  "ko": "이벤트 이미지 기다리지 않기"
-                }
-              }
-            ]
           }
-        ],
-        "highlight": true
+        ]
       },
       {
         "id": "eufy_camera_pet_detection",
@@ -640,79 +464,25 @@
           "ru": "Обнаружено домашнее животное",
           "ko": "반려동물이 감지됨"
         },
-        "titleFormatted": {
-          "en": "A pet was detected, [[image]]",
-          "nl": "Er is een huisdier gedetecteerd, [[image]]",
-          "de": "Ein Haustier wurde erkannt, [[image]]",
-          "fr": "Un animal a été détecté, [[image]]",
-          "da": "Der blev registreret et kæledyr, [[image]]",
-          "es": "Se ha detectado una mascota, [[image]]",
-          "it": "È stato rilevato un animale domestico, [[image]]",
-          "no": "Et kjæledyr ble oppdaget, [[image]]",
-          "sv": "Ett husdjur upptäcktes, [[image]]",
-          "pl": "Wykryto zwierzę domowe, [[image]]",
-          "ru": "Обнаружено домашнее животное, [[image]]",
-          "ko": "반려동물이 감지됨, [[image]]"
+        "hint": {
+          "en": "To send the picture of this detection rather than the previous one, turn on \"Wait for the Event image\" in the device settings.",
+          "nl": "Zet \"Wachten op de gebeurtenisafbeelding\" aan in de apparaatinstellingen om de afbeelding van deze detectie te versturen in plaats van de vorige.",
+          "de": "Um das Bild dieser Erkennung statt des vorherigen zu senden, schalte „Auf das Ereignisbild warten“ in den Geräteeinstellungen ein.",
+          "fr": "Pour envoyer l'image de cette détection plutôt que la précédente, activez « Attendre l'image de l'événement » dans les paramètres de l'appareil.",
+          "da": "For at sende billedet fra denne registrering i stedet for det forrige skal du slå \"Vent på hændelsesbilledet\" til i enhedsindstillingerne.",
+          "es": "Para enviar la imagen de esta detección en lugar de la anterior, activa «Esperar la imagen del evento» en los ajustes del dispositivo.",
+          "it": "Per inviare l'immagine di questo rilevamento invece di quella precedente, attiva «Attendi l'immagine dell'evento» nelle impostazioni del dispositivo.",
+          "no": "For å sende bildet fra denne deteksjonen i stedet for det forrige, slå på «Vent på hendelsesbildet» i enhetsinnstillingene.",
+          "sv": "För att skicka bilden från den här detekteringen i stället för den förra, slå på ”Vänta på händelsebilden” i enhetsinställningarna.",
+          "pl": "Aby wysłać obraz tego wykrycia zamiast poprzedniego, włącz „Czekaj na obraz zdarzenia” w ustawieniach urządzenia.",
+          "ru": "Чтобы отправить снимок этого обнаружения, а не предыдущего, включите «Ждать изображение события» в настройках устройства.",
+          "ko": "이전 이미지가 아닌 이번 감지의 이미지를 보내려면 기기 설정에서 \"이벤트 이미지 기다리기\"를 켜세요."
         },
         "args": [
           {
             "type": "device",
             "name": "device",
             "filter": "driver_id=camera&capabilities=eufy_detect_pet"
-          },
-          {
-            "name": "image",
-            "type": "dropdown",
-            "title": {
-              "en": "Wait for the Event image",
-              "nl": "Wachten op de gebeurtenisafbeelding",
-              "de": "Auf das Ereignisbild warten",
-              "fr": "Attendre l'image de l'événement",
-              "da": "Vent på hændelsesbilledet",
-              "es": "Esperar la imagen del evento",
-              "it": "Attendi l'immagine dell'evento",
-              "no": "Vent på hendelsesbildet",
-              "sv": "Vänta på händelsebilden",
-              "pl": "Czekaj na obraz zdarzenia",
-              "ru": "Ждать изображение события",
-              "ko": "이벤트 이미지 기다리기"
-            },
-            "values": [
-              {
-                "id": "wait",
-                "label": {
-                  "en": "then wait for the Event image",
-                  "nl": "wacht dan op de gebeurtenisafbeelding",
-                  "de": "dann auf das Ereignisbild warten",
-                  "fr": "puis attendre l'image de l'événement",
-                  "da": "vent derefter på hændelsesbilledet",
-                  "es": "luego esperar la imagen del evento",
-                  "it": "poi attendi l'immagine dell'evento",
-                  "no": "vent deretter på hendelsesbildet",
-                  "sv": "vänta sedan på händelsebilden",
-                  "pl": "potem czekaj na obraz zdarzenia",
-                  "ru": "затем ждать изображение события",
-                  "ko": "그런 다음 이벤트 이미지 기다리기"
-                }
-              },
-              {
-                "id": "now",
-                "label": {
-                  "en": "don't wait for the Event image",
-                  "nl": "niet wachten op de gebeurtenisafbeelding",
-                  "de": "nicht auf das Ereignisbild warten",
-                  "fr": "ne pas attendre l'image de l'événement",
-                  "da": "vent ikke på hændelsesbilledet",
-                  "es": "no esperar la imagen del evento",
-                  "it": "non attendere l'immagine dell'evento",
-                  "no": "ikke vent på hendelsesbildet",
-                  "sv": "vänta inte på händelsebilden",
-                  "pl": "nie czekaj na obraz zdarzenia",
-                  "ru": "не ждать изображение события",
-                  "ko": "이벤트 이미지 기다리지 않기"
-                }
-              }
-            ]
           }
         ]
       },
@@ -732,79 +502,25 @@
           "ru": "Обнаружен звук",
           "ko": "소리가 감지됨"
         },
-        "titleFormatted": {
-          "en": "A sound was detected, [[image]]",
-          "nl": "Er is geluid gedetecteerd, [[image]]",
-          "de": "Ein Geräusch wurde erkannt, [[image]]",
-          "fr": "Un son a été détecté, [[image]]",
-          "da": "Der blev registreret en lyd, [[image]]",
-          "es": "Se ha detectado un sonido, [[image]]",
-          "it": "È stato rilevato un suono, [[image]]",
-          "no": "En lyd ble oppdaget, [[image]]",
-          "sv": "Ett ljud upptäcktes, [[image]]",
-          "pl": "Wykryto dźwięk, [[image]]",
-          "ru": "Обнаружен звук, [[image]]",
-          "ko": "소리가 감지됨, [[image]]"
+        "hint": {
+          "en": "To send the picture of this detection rather than the previous one, turn on \"Wait for the Event image\" in the device settings.",
+          "nl": "Zet \"Wachten op de gebeurtenisafbeelding\" aan in de apparaatinstellingen om de afbeelding van deze detectie te versturen in plaats van de vorige.",
+          "de": "Um das Bild dieser Erkennung statt des vorherigen zu senden, schalte „Auf das Ereignisbild warten“ in den Geräteeinstellungen ein.",
+          "fr": "Pour envoyer l'image de cette détection plutôt que la précédente, activez « Attendre l'image de l'événement » dans les paramètres de l'appareil.",
+          "da": "For at sende billedet fra denne registrering i stedet for det forrige skal du slå \"Vent på hændelsesbilledet\" til i enhedsindstillingerne.",
+          "es": "Para enviar la imagen de esta detección en lugar de la anterior, activa «Esperar la imagen del evento» en los ajustes del dispositivo.",
+          "it": "Per inviare l'immagine di questo rilevamento invece di quella precedente, attiva «Attendi l'immagine dell'evento» nelle impostazioni del dispositivo.",
+          "no": "For å sende bildet fra denne deteksjonen i stedet for det forrige, slå på «Vent på hendelsesbildet» i enhetsinnstillingene.",
+          "sv": "För att skicka bilden från den här detekteringen i stället för den förra, slå på ”Vänta på händelsebilden” i enhetsinställningarna.",
+          "pl": "Aby wysłać obraz tego wykrycia zamiast poprzedniego, włącz „Czekaj na obraz zdarzenia” w ustawieniach urządzenia.",
+          "ru": "Чтобы отправить снимок этого обнаружения, а не предыдущего, включите «Ждать изображение события» в настройках устройства.",
+          "ko": "이전 이미지가 아닌 이번 감지의 이미지를 보내려면 기기 설정에서 \"이벤트 이미지 기다리기\"를 켜세요."
         },
         "args": [
           {
             "type": "device",
             "name": "device",
             "filter": "driver_id=camera&capabilities=eufy_detect_sound"
-          },
-          {
-            "name": "image",
-            "type": "dropdown",
-            "title": {
-              "en": "Wait for the Event image",
-              "nl": "Wachten op de gebeurtenisafbeelding",
-              "de": "Auf das Ereignisbild warten",
-              "fr": "Attendre l'image de l'événement",
-              "da": "Vent på hændelsesbilledet",
-              "es": "Esperar la imagen del evento",
-              "it": "Attendi l'immagine dell'evento",
-              "no": "Vent på hendelsesbildet",
-              "sv": "Vänta på händelsebilden",
-              "pl": "Czekaj na obraz zdarzenia",
-              "ru": "Ждать изображение события",
-              "ko": "이벤트 이미지 기다리기"
-            },
-            "values": [
-              {
-                "id": "wait",
-                "label": {
-                  "en": "then wait for the Event image",
-                  "nl": "wacht dan op de gebeurtenisafbeelding",
-                  "de": "dann auf das Ereignisbild warten",
-                  "fr": "puis attendre l'image de l'événement",
-                  "da": "vent derefter på hændelsesbilledet",
-                  "es": "luego esperar la imagen del evento",
-                  "it": "poi attendi l'immagine dell'evento",
-                  "no": "vent deretter på hendelsesbildet",
-                  "sv": "vänta sedan på händelsebilden",
-                  "pl": "potem czekaj na obraz zdarzenia",
-                  "ru": "затем ждать изображение события",
-                  "ko": "그런 다음 이벤트 이미지 기다리기"
-                }
-              },
-              {
-                "id": "now",
-                "label": {
-                  "en": "don't wait for the Event image",
-                  "nl": "niet wachten op de gebeurtenisafbeelding",
-                  "de": "nicht auf das Ereignisbild warten",
-                  "fr": "ne pas attendre l'image de l'événement",
-                  "da": "vent ikke på hændelsesbilledet",
-                  "es": "no esperar la imagen del evento",
-                  "it": "non attendere l'immagine dell'evento",
-                  "no": "ikke vent på hendelsesbildet",
-                  "sv": "vänta inte på händelsebilden",
-                  "pl": "nie czekaj na obraz zdarzenia",
-                  "ru": "не ждать изображение события",
-                  "ko": "이벤트 이미지 기다리지 않기"
-                }
-              }
-            ]
           }
         ]
       },
@@ -824,79 +540,25 @@
           "ru": "Обнаружен неизвестный человек",
           "ko": "알 수 없는 사람이 감지됨"
         },
-        "titleFormatted": {
-          "en": "An unrecognised person was detected, [[image]]",
-          "nl": "Er is een onbekende persoon gedetecteerd, [[image]]",
-          "de": "Eine unbekannte Person wurde erkannt, [[image]]",
-          "fr": "Une personne inconnue a été détectée, [[image]]",
-          "da": "Der blev registreret en ukendt person, [[image]]",
-          "es": "Se ha detectado una persona desconocida, [[image]]",
-          "it": "È stata rilevata una persona sconosciuta, [[image]]",
-          "no": "En ukjent person ble oppdaget, [[image]]",
-          "sv": "En okänd person upptäcktes, [[image]]",
-          "pl": "Wykryto nieznaną osobę, [[image]]",
-          "ru": "Обнаружен неизвестный человек, [[image]]",
-          "ko": "알 수 없는 사람이 감지됨, [[image]]"
+        "hint": {
+          "en": "To send the picture of this detection rather than the previous one, turn on \"Wait for the Event image\" in the device settings.",
+          "nl": "Zet \"Wachten op de gebeurtenisafbeelding\" aan in de apparaatinstellingen om de afbeelding van deze detectie te versturen in plaats van de vorige.",
+          "de": "Um das Bild dieser Erkennung statt des vorherigen zu senden, schalte „Auf das Ereignisbild warten“ in den Geräteeinstellungen ein.",
+          "fr": "Pour envoyer l'image de cette détection plutôt que la précédente, activez « Attendre l'image de l'événement » dans les paramètres de l'appareil.",
+          "da": "For at sende billedet fra denne registrering i stedet for det forrige skal du slå \"Vent på hændelsesbilledet\" til i enhedsindstillingerne.",
+          "es": "Para enviar la imagen de esta detección en lugar de la anterior, activa «Esperar la imagen del evento» en los ajustes del dispositivo.",
+          "it": "Per inviare l'immagine di questo rilevamento invece di quella precedente, attiva «Attendi l'immagine dell'evento» nelle impostazioni del dispositivo.",
+          "no": "For å sende bildet fra denne deteksjonen i stedet for det forrige, slå på «Vent på hendelsesbildet» i enhetsinnstillingene.",
+          "sv": "För att skicka bilden från den här detekteringen i stället för den förra, slå på ”Vänta på händelsebilden” i enhetsinställningarna.",
+          "pl": "Aby wysłać obraz tego wykrycia zamiast poprzedniego, włącz „Czekaj na obraz zdarzenia” w ustawieniach urządzenia.",
+          "ru": "Чтобы отправить снимок этого обнаружения, а не предыдущего, включите «Ждать изображение события» в настройках устройства.",
+          "ko": "이전 이미지가 아닌 이번 감지의 이미지를 보내려면 기기 설정에서 \"이벤트 이미지 기다리기\"를 켜세요."
         },
         "args": [
           {
             "type": "device",
             "name": "device",
             "filter": "driver_id=camera&capabilities=eufy_detect_stranger"
-          },
-          {
-            "name": "image",
-            "type": "dropdown",
-            "title": {
-              "en": "Wait for the Event image",
-              "nl": "Wachten op de gebeurtenisafbeelding",
-              "de": "Auf das Ereignisbild warten",
-              "fr": "Attendre l'image de l'événement",
-              "da": "Vent på hændelsesbilledet",
-              "es": "Esperar la imagen del evento",
-              "it": "Attendi l'immagine dell'evento",
-              "no": "Vent på hendelsesbildet",
-              "sv": "Vänta på händelsebilden",
-              "pl": "Czekaj na obraz zdarzenia",
-              "ru": "Ждать изображение события",
-              "ko": "이벤트 이미지 기다리기"
-            },
-            "values": [
-              {
-                "id": "wait",
-                "label": {
-                  "en": "then wait for the Event image",
-                  "nl": "wacht dan op de gebeurtenisafbeelding",
-                  "de": "dann auf das Ereignisbild warten",
-                  "fr": "puis attendre l'image de l'événement",
-                  "da": "vent derefter på hændelsesbilledet",
-                  "es": "luego esperar la imagen del evento",
-                  "it": "poi attendi l'immagine dell'evento",
-                  "no": "vent deretter på hendelsesbildet",
-                  "sv": "vänta sedan på händelsebilden",
-                  "pl": "potem czekaj na obraz zdarzenia",
-                  "ru": "затем ждать изображение события",
-                  "ko": "그런 다음 이벤트 이미지 기다리기"
-                }
-              },
-              {
-                "id": "now",
-                "label": {
-                  "en": "don't wait for the Event image",
-                  "nl": "niet wachten op de gebeurtenisafbeelding",
-                  "de": "nicht auf das Ereignisbild warten",
-                  "fr": "ne pas attendre l'image de l'événement",
-                  "da": "vent ikke på hændelsesbilledet",
-                  "es": "no esperar la imagen del evento",
-                  "it": "non attendere l'immagine dell'evento",
-                  "no": "ikke vent på hendelsesbildet",
-                  "sv": "vänta inte på händelsebilden",
-                  "pl": "nie czekaj na obraz zdarzenia",
-                  "ru": "не ждать изображение события",
-                  "ko": "이벤트 이미지 기다리지 않기"
-                }
-              }
-            ]
           }
         ]
       },
@@ -916,79 +578,25 @@
           "ru": "Обнаружен автомобиль",
           "ko": "차량이 감지됨"
         },
-        "titleFormatted": {
-          "en": "A vehicle was detected, [[image]]",
-          "nl": "Er is een voertuig gedetecteerd, [[image]]",
-          "de": "Ein Fahrzeug wurde erkannt, [[image]]",
-          "fr": "Un véhicule a été détecté, [[image]]",
-          "da": "Der blev registreret et køretøj, [[image]]",
-          "es": "Se ha detectado un vehículo, [[image]]",
-          "it": "È stato rilevato un veicolo, [[image]]",
-          "no": "Et kjøretøy ble oppdaget, [[image]]",
-          "sv": "Ett fordon upptäcktes, [[image]]",
-          "pl": "Wykryto pojazd, [[image]]",
-          "ru": "Обнаружен автомобиль, [[image]]",
-          "ko": "차량이 감지됨, [[image]]"
+        "hint": {
+          "en": "To send the picture of this detection rather than the previous one, turn on \"Wait for the Event image\" in the device settings.",
+          "nl": "Zet \"Wachten op de gebeurtenisafbeelding\" aan in de apparaatinstellingen om de afbeelding van deze detectie te versturen in plaats van de vorige.",
+          "de": "Um das Bild dieser Erkennung statt des vorherigen zu senden, schalte „Auf das Ereignisbild warten“ in den Geräteeinstellungen ein.",
+          "fr": "Pour envoyer l'image de cette détection plutôt que la précédente, activez « Attendre l'image de l'événement » dans les paramètres de l'appareil.",
+          "da": "For at sende billedet fra denne registrering i stedet for det forrige skal du slå \"Vent på hændelsesbilledet\" til i enhedsindstillingerne.",
+          "es": "Para enviar la imagen de esta detección en lugar de la anterior, activa «Esperar la imagen del evento» en los ajustes del dispositivo.",
+          "it": "Per inviare l'immagine di questo rilevamento invece di quella precedente, attiva «Attendi l'immagine dell'evento» nelle impostazioni del dispositivo.",
+          "no": "For å sende bildet fra denne deteksjonen i stedet for det forrige, slå på «Vent på hendelsesbildet» i enhetsinnstillingene.",
+          "sv": "För att skicka bilden från den här detekteringen i stället för den förra, slå på ”Vänta på händelsebilden” i enhetsinställningarna.",
+          "pl": "Aby wysłać obraz tego wykrycia zamiast poprzedniego, włącz „Czekaj na obraz zdarzenia” w ustawieniach urządzenia.",
+          "ru": "Чтобы отправить снимок этого обнаружения, а не предыдущего, включите «Ждать изображение события» в настройках устройства.",
+          "ko": "이전 이미지가 아닌 이번 감지의 이미지를 보내려면 기기 설정에서 \"이벤트 이미지 기다리기\"를 켜세요."
         },
         "args": [
           {
             "type": "device",
             "name": "device",
             "filter": "driver_id=camera&capabilities=eufy_detect_vehicle"
-          },
-          {
-            "name": "image",
-            "type": "dropdown",
-            "title": {
-              "en": "Wait for the Event image",
-              "nl": "Wachten op de gebeurtenisafbeelding",
-              "de": "Auf das Ereignisbild warten",
-              "fr": "Attendre l'image de l'événement",
-              "da": "Vent på hændelsesbilledet",
-              "es": "Esperar la imagen del evento",
-              "it": "Attendi l'immagine dell'evento",
-              "no": "Vent på hendelsesbildet",
-              "sv": "Vänta på händelsebilden",
-              "pl": "Czekaj na obraz zdarzenia",
-              "ru": "Ждать изображение события",
-              "ko": "이벤트 이미지 기다리기"
-            },
-            "values": [
-              {
-                "id": "wait",
-                "label": {
-                  "en": "then wait for the Event image",
-                  "nl": "wacht dan op de gebeurtenisafbeelding",
-                  "de": "dann auf das Ereignisbild warten",
-                  "fr": "puis attendre l'image de l'événement",
-                  "da": "vent derefter på hændelsesbilledet",
-                  "es": "luego esperar la imagen del evento",
-                  "it": "poi attendi l'immagine dell'evento",
-                  "no": "vent deretter på hendelsesbildet",
-                  "sv": "vänta sedan på händelsebilden",
-                  "pl": "potem czekaj na obraz zdarzenia",
-                  "ru": "затем ждать изображение события",
-                  "ko": "그런 다음 이벤트 이미지 기다리기"
-                }
-              },
-              {
-                "id": "now",
-                "label": {
-                  "en": "don't wait for the Event image",
-                  "nl": "niet wachten op de gebeurtenisafbeelding",
-                  "de": "nicht auf das Ereignisbild warten",
-                  "fr": "ne pas attendre l'image de l'événement",
-                  "da": "vent ikke på hændelsesbilledet",
-                  "es": "no esperar la imagen del evento",
-                  "it": "non attendere l'immagine dell'evento",
-                  "no": "ikke vent på hendelsesbildet",
-                  "sv": "vänta inte på händelsebilden",
-                  "pl": "nie czekaj na obraz zdarzenia",
-                  "ru": "не ждать изображение события",
-                  "ko": "이벤트 이미지 기다리지 않기"
-                }
-              }
-            ]
           }
         ]
       },
@@ -1008,33 +616,19 @@
           "ru": "Что-то обнаружено",
           "ko": "무언가 감지됨"
         },
-        "titleFormatted": {
-          "en": "Anything was detected, [[image]]",
-          "nl": "Er is iets gedetecteerd, [[image]]",
-          "de": "Es wurde etwas erkannt, [[image]]",
-          "fr": "Quelque chose a été détecté, [[image]]",
-          "da": "Der blev registreret noget, [[image]]",
-          "es": "Se ha detectado algo, [[image]]",
-          "it": "È stato rilevato qualcosa, [[image]]",
-          "no": "Noe ble oppdaget, [[image]]",
-          "sv": "Något upptäcktes, [[image]]",
-          "pl": "Coś zostało wykryte, [[image]]",
-          "ru": "Что-то обнаружено, [[image]]",
-          "ko": "무언가 감지됨, [[image]]"
-        },
         "hint": {
-          "en": "Fires for every detection this device reports. The token says which kind.",
-          "nl": "Wordt uitgevoerd bij elke detectie die dit apparaat meldt. De tag geeft aan welk soort.",
-          "de": "Wird bei jeder Erkennung ausgelöst, die dieses Gerät meldet. Das Tag nennt die Art.",
-          "fr": "Se déclenche à chaque détection signalée par cet appareil. Le tag indique laquelle.",
-          "da": "Udløses ved hver registrering, denne enhed melder. Tagget angiver hvilken slags.",
-          "es": "Se activa con cada detección que informa este dispositivo. La etiqueta indica de qué tipo.",
-          "it": "Si attiva a ogni rilevamento segnalato da questo dispositivo. Il tag indica di che tipo si tratta.",
-          "no": "Utløses ved hver deteksjon denne enheten melder. Taggen sier hvilken type.",
-          "sv": "Utlöses vid varje detektering som enheten rapporterar. Taggen anger vilken sort.",
-          "pl": "Uruchamia się przy każdym wykryciu zgłoszonym przez to urządzenie. Tag mówi, jakiego rodzaju.",
-          "ru": "Срабатывает при каждом обнаружении, о котором сообщает устройство. Тег указывает, какого рода.",
-          "ko": "이 기기가 보고하는 모든 감지에서 실행됩니다. 태그가 종류를 알려 줍니다."
+          "en": "Fires for every detection this device reports. The token says which kind. To send the picture of this detection rather than the previous one, turn on \"Wait for the Event image\" in the device settings.",
+          "nl": "Wordt uitgevoerd bij elke detectie die dit apparaat meldt. De tag geeft aan welk soort. Zet \"Wachten op de gebeurtenisafbeelding\" aan in de apparaatinstellingen om de afbeelding van deze detectie te versturen in plaats van de vorige.",
+          "de": "Wird bei jeder Erkennung ausgelöst, die dieses Gerät meldet. Das Tag nennt die Art. Um das Bild dieser Erkennung statt des vorherigen zu senden, schalte „Auf das Ereignisbild warten“ in den Geräteeinstellungen ein.",
+          "fr": "Se déclenche à chaque détection signalée par cet appareil. Le tag indique laquelle. Pour envoyer l'image de cette détection plutôt que la précédente, activez « Attendre l'image de l'événement » dans les paramètres de l'appareil.",
+          "da": "Udløses ved hver registrering, denne enhed melder. Tagget angiver hvilken slags. For at sende billedet fra denne registrering i stedet for det forrige skal du slå \"Vent på hændelsesbilledet\" til i enhedsindstillingerne.",
+          "es": "Se activa con cada detección que informa este dispositivo. La etiqueta indica de qué tipo. Para enviar la imagen de esta detección en lugar de la anterior, activa «Esperar la imagen del evento» en los ajustes del dispositivo.",
+          "it": "Si attiva a ogni rilevamento segnalato da questo dispositivo. Il tag indica di che tipo si tratta. Per inviare l'immagine di questo rilevamento invece di quella precedente, attiva «Attendi l'immagine dell'evento» nelle impostazioni del dispositivo.",
+          "no": "Utløses ved hver deteksjon denne enheten melder. Taggen sier hvilken type. For å sende bildet fra denne deteksjonen i stedet for det forrige, slå på «Vent på hendelsesbildet» i enhetsinnstillingene.",
+          "sv": "Utlöses vid varje detektering som enheten rapporterar. Taggen anger vilken sort. För att skicka bilden från den här detekteringen i stället för den förra, slå på ”Vänta på händelsebilden” i enhetsinställningarna.",
+          "pl": "Uruchamia się przy każdym wykryciu zgłoszonym przez to urządzenie. Tag mówi, jakiego rodzaju. Aby wysłać obraz tego wykrycia zamiast poprzedniego, włącz „Czekaj na obraz zdarzenia” w ustawieniach urządzenia.",
+          "ru": "Срабатывает при каждом обнаружении, о котором сообщает устройство. Тег указывает, какого рода. Чтобы отправить снимок этого обнаружения, а не предыдущего, включите «Ждать изображение события» в настройках устройства.",
+          "ko": "이 기기가 보고하는 모든 감지에서 실행됩니다. 태그가 종류를 알려 줍니다. 이전 이미지가 아닌 이번 감지의 이미지를 보내려면 기기 설정에서 \"이벤트 이미지 기다리기\"를 켜세요."
         },
         "tokens": [
           {
@@ -1075,60 +669,6 @@
             "type": "device",
             "name": "device",
             "filter": "driver_id=camera&capabilities=alarm_motion"
-          },
-          {
-            "name": "image",
-            "type": "dropdown",
-            "title": {
-              "en": "Wait for the Event image",
-              "nl": "Wachten op de gebeurtenisafbeelding",
-              "de": "Auf das Ereignisbild warten",
-              "fr": "Attendre l'image de l'événement",
-              "da": "Vent på hændelsesbilledet",
-              "es": "Esperar la imagen del evento",
-              "it": "Attendi l'immagine dell'evento",
-              "no": "Vent på hendelsesbildet",
-              "sv": "Vänta på händelsebilden",
-              "pl": "Czekaj na obraz zdarzenia",
-              "ru": "Ждать изображение события",
-              "ko": "이벤트 이미지 기다리기"
-            },
-            "values": [
-              {
-                "id": "wait",
-                "label": {
-                  "en": "then wait for the Event image",
-                  "nl": "wacht dan op de gebeurtenisafbeelding",
-                  "de": "dann auf das Ereignisbild warten",
-                  "fr": "puis attendre l'image de l'événement",
-                  "da": "vent derefter på hændelsesbilledet",
-                  "es": "luego esperar la imagen del evento",
-                  "it": "poi attendi l'immagine dell'evento",
-                  "no": "vent deretter på hendelsesbildet",
-                  "sv": "vänta sedan på händelsebilden",
-                  "pl": "potem czekaj na obraz zdarzenia",
-                  "ru": "затем ждать изображение события",
-                  "ko": "그런 다음 이벤트 이미지 기다리기"
-                }
-              },
-              {
-                "id": "now",
-                "label": {
-                  "en": "don't wait for the Event image",
-                  "nl": "niet wachten op de gebeurtenisafbeelding",
-                  "de": "nicht auf das Ereignisbild warten",
-                  "fr": "ne pas attendre l'image de l'événement",
-                  "da": "vent ikke på hændelsesbilledet",
-                  "es": "no esperar la imagen del evento",
-                  "it": "non attendere l'immagine dell'evento",
-                  "no": "ikke vent på hendelsesbildet",
-                  "sv": "vänta inte på händelsebilden",
-                  "pl": "nie czekaj na obraz zdarzenia",
-                  "ru": "не ждать изображение события",
-                  "ko": "이벤트 이미지 기다리지 않기"
-                }
-              }
-            ]
           }
         ]
       },
@@ -1148,33 +688,19 @@
           "ru": "Обнаружен известный человек",
           "ko": "알려진 사람이 감지됨"
         },
-        "titleFormatted": {
-          "en": "A known person was detected, [[image]]",
-          "nl": "Er is een bekende persoon gedetecteerd, [[image]]",
-          "de": "Eine bekannte Person wurde erkannt, [[image]]",
-          "fr": "Une personne connue a été détectée, [[image]]",
-          "da": "Der blev registreret en kendt person, [[image]]",
-          "es": "Se ha detectado una persona conocida, [[image]]",
-          "it": "È stata rilevata una persona conosciuta, [[image]]",
-          "no": "En kjent person ble oppdaget, [[image]]",
-          "sv": "En känd person upptäcktes, [[image]]",
-          "pl": "Wykryto znaną osobę, [[image]]",
-          "ru": "Обнаружен известный человек, [[image]]",
-          "ko": "알려진 사람이 감지됨, [[image]]"
-        },
         "hint": {
-          "en": "Fires only when the camera recognised an enrolled face. A person it did not recognise fires \"An unrecognised person was detected\" instead, and \"A person was detected\" fires for both. The Person token is the name, or \"Person\" and the id where the account keeps its faces on the HomeBase.",
-          "nl": "Wordt alleen geactiveerd als de camera een bekend gezicht heeft herkend. Een persoon die de camera niet herkent, activeert in plaats daarvan \"Er is een onbekende persoon gedetecteerd\", en \"Er is een persoon gedetecteerd\" wordt bij beide geactiveerd. De tag Persoon bevat de naam, of \"Person\" met het id als het account de gezichten op de HomeBase bewaart.",
-          "de": "Wird nur ausgelöst, wenn die Kamera ein hinterlegtes Gesicht erkannt hat. Eine Person, die sie nicht erkennt, löst stattdessen \"Eine unbekannte Person wurde erkannt\" aus, und \"Eine Person wurde erkannt\" löst bei beiden aus. Das Tag Person enthält den Namen, oder \"Person\" und die ID, wenn das Konto seine Gesichter auf der HomeBase speichert.",
-          "fr": "Ne se déclenche que lorsque la caméra a reconnu un visage enregistré. Une personne qu'elle n'a pas reconnue déclenche « Une personne inconnue a été détectée » à la place, et « Une personne a été détectée » se déclenche dans les deux cas. Le tag Personne contient le nom, ou « Person » suivi de l'identifiant lorsque le compte conserve ses visages sur la HomeBase.",
-          "da": "Udløses kun, når kameraet har genkendt et registreret ansigt. En person, det ikke genkendte, udløser i stedet »Der blev registreret en ukendt person«, og »Der blev registreret en person« udløses ved begge. Tagget Person indeholder navnet, eller »Person« og id'et, når kontoen opbevarer sine ansigter på HomeBase.",
-          "es": "Solo se activa cuando la cámara ha reconocido un rostro registrado. Una persona que no reconoce activa «Se ha detectado una persona desconocida» en su lugar, y «Se ha detectado una persona» se activa con ambas. La etiqueta Persona contiene el nombre, o «Person» y el identificador cuando la cuenta guarda sus rostros en el HomeBase.",
-          "it": "Si attiva solo quando la telecamera ha riconosciuto un volto registrato. Una persona che non riconosce attiva invece «È stata rilevata una persona sconosciuta», mentre «È stata rilevata una persona» si attiva per entrambe. Il tag Persona contiene il nome, oppure «Person» e l'identificativo quando l'account conserva i volti sull'HomeBase.",
-          "no": "Utløses bare når kameraet har gjenkjent et registrert ansikt. En person det ikke kjente igjen, utløser «En ukjent person ble oppdaget» i stedet, og «En person ble oppdaget» utløses ved begge. Taggen Person inneholder navnet, eller «Person» og id-en når kontoen oppbevarer ansiktene sine på HomeBase.",
-          "sv": "Utlöses bara när kameran har känt igen ett registrerat ansikte. En person den inte kände igen utlöser ”En okänd person upptäcktes” i stället, och ”En person upptäcktes” utlöses vid båda. Taggen Person innehåller namnet, eller ”Person” och id:t när kontot förvarar sina ansikten på HomeBase.",
-          "pl": "Uruchamia się tylko wtedy, gdy kamera rozpoznała zapisaną twarz. Osoba, której nie rozpoznała, uruchamia zamiast tego „Wykryto nieznaną osobę”, a „Wykryto osobę” uruchamia się w obu przypadkach. Tag Osoba zawiera imię albo „Person” i identyfikator, gdy konto przechowuje twarze na HomeBase.",
-          "ru": "Срабатывает только когда камера распознала добавленное лицо. Человек, которого она не распознала, вместо этого запускает «Обнаружен неизвестный человек», а «Обнаружен человек» срабатывает в обоих случаях. Тег «Человек» содержит имя либо «Person» и идентификатор, если учётная запись хранит лица на HomeBase.",
-          "ko": "카메라가 등록된 얼굴을 인식했을 때만 실행됩니다. 인식하지 못한 사람은 대신 \"알 수 없는 사람이 감지됨\"을 실행하며, \"사람이 감지됨\"은 두 경우 모두 실행됩니다. 사람 태그에는 이름이 들어가며, 계정이 얼굴을 HomeBase에 보관하는 경우에는 \"Person\"과 ID가 들어갑니다."
+          "en": "Fires only when the camera recognised an enrolled face. A person it did not recognise fires \"An unrecognised person was detected\" instead, and \"A person was detected\" fires for both. The Person token is the name, or \"Person\" and the id where the account keeps its faces on the HomeBase. To send the picture of this detection rather than the previous one, turn on \"Wait for the Event image\" in the device settings.",
+          "nl": "Wordt alleen geactiveerd als de camera een bekend gezicht heeft herkend. Een persoon die de camera niet herkent, activeert in plaats daarvan \"Er is een onbekende persoon gedetecteerd\", en \"Er is een persoon gedetecteerd\" wordt bij beide geactiveerd. De tag Persoon bevat de naam, of \"Person\" met het id als het account de gezichten op de HomeBase bewaart. Zet \"Wachten op de gebeurtenisafbeelding\" aan in de apparaatinstellingen om de afbeelding van deze detectie te versturen in plaats van de vorige.",
+          "de": "Wird nur ausgelöst, wenn die Kamera ein hinterlegtes Gesicht erkannt hat. Eine Person, die sie nicht erkennt, löst stattdessen \"Eine unbekannte Person wurde erkannt\" aus, und \"Eine Person wurde erkannt\" löst bei beiden aus. Das Tag Person enthält den Namen, oder \"Person\" und die ID, wenn das Konto seine Gesichter auf der HomeBase speichert. Um das Bild dieser Erkennung statt des vorherigen zu senden, schalte „Auf das Ereignisbild warten“ in den Geräteeinstellungen ein.",
+          "fr": "Ne se déclenche que lorsque la caméra a reconnu un visage enregistré. Une personne qu'elle n'a pas reconnue déclenche « Une personne inconnue a été détectée » à la place, et « Une personne a été détectée » se déclenche dans les deux cas. Le tag Personne contient le nom, ou « Person » suivi de l'identifiant lorsque le compte conserve ses visages sur la HomeBase. Pour envoyer l'image de cette détection plutôt que la précédente, activez « Attendre l'image de l'événement » dans les paramètres de l'appareil.",
+          "da": "Udløses kun, når kameraet har genkendt et registreret ansigt. En person, det ikke genkendte, udløser i stedet »Der blev registreret en ukendt person«, og »Der blev registreret en person« udløses ved begge. Tagget Person indeholder navnet, eller »Person« og id'et, når kontoen opbevarer sine ansigter på HomeBase. For at sende billedet fra denne registrering i stedet for det forrige skal du slå \"Vent på hændelsesbilledet\" til i enhedsindstillingerne.",
+          "es": "Solo se activa cuando la cámara ha reconocido un rostro registrado. Una persona que no reconoce activa «Se ha detectado una persona desconocida» en su lugar, y «Se ha detectado una persona» se activa con ambas. La etiqueta Persona contiene el nombre, o «Person» y el identificador cuando la cuenta guarda sus rostros en el HomeBase. Para enviar la imagen de esta detección en lugar de la anterior, activa «Esperar la imagen del evento» en los ajustes del dispositivo.",
+          "it": "Si attiva solo quando la telecamera ha riconosciuto un volto registrato. Una persona che non riconosce attiva invece «È stata rilevata una persona sconosciuta», mentre «È stata rilevata una persona» si attiva per entrambe. Il tag Persona contiene il nome, oppure «Person» e l'identificativo quando l'account conserva i volti sull'HomeBase. Per inviare l'immagine di questo rilevamento invece di quella precedente, attiva «Attendi l'immagine dell'evento» nelle impostazioni del dispositivo.",
+          "no": "Utløses bare når kameraet har gjenkjent et registrert ansikt. En person det ikke kjente igjen, utløser «En ukjent person ble oppdaget» i stedet, og «En person ble oppdaget» utløses ved begge. Taggen Person inneholder navnet, eller «Person» og id-en når kontoen oppbevarer ansiktene sine på HomeBase. For å sende bildet fra denne deteksjonen i stedet for det forrige, slå på «Vent på hendelsesbildet» i enhetsinnstillingene.",
+          "sv": "Utlöses bara när kameran har känt igen ett registrerat ansikte. En person den inte kände igen utlöser ”En okänd person upptäcktes” i stället, och ”En person upptäcktes” utlöses vid båda. Taggen Person innehåller namnet, eller ”Person” och id:t när kontot förvarar sina ansikten på HomeBase. För att skicka bilden från den här detekteringen i stället för den förra, slå på ”Vänta på händelsebilden” i enhetsinställningarna.",
+          "pl": "Uruchamia się tylko wtedy, gdy kamera rozpoznała zapisaną twarz. Osoba, której nie rozpoznała, uruchamia zamiast tego „Wykryto nieznaną osobę”, a „Wykryto osobę” uruchamia się w obu przypadkach. Tag Osoba zawiera imię albo „Person” i identyfikator, gdy konto przechowuje twarze na HomeBase. Aby wysłać obraz tego wykrycia zamiast poprzedniego, włącz „Czekaj na obraz zdarzenia” w ustawieniach urządzenia.",
+          "ru": "Срабатывает только когда камера распознала добавленное лицо. Человек, которого она не распознала, вместо этого запускает «Обнаружен неизвестный человек», а «Обнаружен человек» срабатывает в обоих случаях. Тег «Человек» содержит имя либо «Person» и идентификатор, если учётная запись хранит лица на HomeBase. Чтобы отправить снимок этого обнаружения, а не предыдущего, включите «Ждать изображение события» в настройках устройства.",
+          "ko": "카메라가 등록된 얼굴을 인식했을 때만 실행됩니다. 인식하지 못한 사람은 대신 \"알 수 없는 사람이 감지됨\"을 실행하며, \"사람이 감지됨\"은 두 경우 모두 실행됩니다. 사람 태그에는 이름이 들어가며, 계정이 얼굴을 HomeBase에 보관하는 경우에는 \"Person\"과 ID가 들어갑니다. 이전 이미지가 아닌 이번 감지의 이미지를 보내려면 기기 설정에서 \"이벤트 이미지 기다리기\"를 켜세요."
         },
         "tokens": [
           {
@@ -1210,68 +736,14 @@
             }
           }
         ],
+        "highlight": true,
         "args": [
           {
             "type": "device",
             "name": "device",
             "filter": "driver_id=camera&capabilities=eufy_detect_person"
-          },
-          {
-            "name": "image",
-            "type": "dropdown",
-            "title": {
-              "en": "Wait for the Event image",
-              "nl": "Wachten op de gebeurtenisafbeelding",
-              "de": "Auf das Ereignisbild warten",
-              "fr": "Attendre l'image de l'événement",
-              "da": "Vent på hændelsesbilledet",
-              "es": "Esperar la imagen del evento",
-              "it": "Attendi l'immagine dell'evento",
-              "no": "Vent på hendelsesbildet",
-              "sv": "Vänta på händelsebilden",
-              "pl": "Czekaj na obraz zdarzenia",
-              "ru": "Ждать изображение события",
-              "ko": "이벤트 이미지 기다리기"
-            },
-            "values": [
-              {
-                "id": "wait",
-                "label": {
-                  "en": "then wait for the Event image",
-                  "nl": "wacht dan op de gebeurtenisafbeelding",
-                  "de": "dann auf das Ereignisbild warten",
-                  "fr": "puis attendre l'image de l'événement",
-                  "da": "vent derefter på hændelsesbilledet",
-                  "es": "luego esperar la imagen del evento",
-                  "it": "poi attendi l'immagine dell'evento",
-                  "no": "vent deretter på hendelsesbildet",
-                  "sv": "vänta sedan på händelsebilden",
-                  "pl": "potem czekaj na obraz zdarzenia",
-                  "ru": "затем ждать изображение события",
-                  "ko": "그런 다음 이벤트 이미지 기다리기"
-                }
-              },
-              {
-                "id": "now",
-                "label": {
-                  "en": "don't wait for the Event image",
-                  "nl": "niet wachten op de gebeurtenisafbeelding",
-                  "de": "nicht auf das Ereignisbild warten",
-                  "fr": "ne pas attendre l'image de l'événement",
-                  "da": "vent ikke på hændelsesbilledet",
-                  "es": "no esperar la imagen del evento",
-                  "it": "non attendere l'immagine dell'evento",
-                  "no": "ikke vent på hendelsesbildet",
-                  "sv": "vänta inte på händelsebilden",
-                  "pl": "nie czekaj na obraz zdarzenia",
-                  "ru": "не ждать изображение события",
-                  "ko": "이벤트 이미지 기다리지 않기"
-                }
-              }
-            ]
           }
-        ],
-        "highlight": true
+        ]
       },
       {
         "id": "eufy_camera_arming_armingmode_became",
@@ -2689,79 +2161,25 @@
           "ru": "Обнаружен плач",
           "ko": "울음이 감지됨"
         },
-        "titleFormatted": {
-          "en": "Crying was detected, [[image]]",
-          "nl": "Er is huilen gedetecteerd, [[image]]",
-          "de": "Weinen wurde erkannt, [[image]]",
-          "fr": "Des pleurs ont été détectés, [[image]]",
-          "da": "Der blev registreret gråd, [[image]]",
-          "es": "Se ha detectado llanto, [[image]]",
-          "it": "È stato rilevato un pianto, [[image]]",
-          "no": "Gråt ble oppdaget, [[image]]",
-          "sv": "Gråt upptäcktes, [[image]]",
-          "pl": "Wykryto płacz, [[image]]",
-          "ru": "Обнаружен плач, [[image]]",
-          "ko": "울음이 감지됨, [[image]]"
+        "hint": {
+          "en": "To send the picture of this detection rather than the previous one, turn on \"Wait for the Event image\" in the device settings.",
+          "nl": "Zet \"Wachten op de gebeurtenisafbeelding\" aan in de apparaatinstellingen om de afbeelding van deze detectie te versturen in plaats van de vorige.",
+          "de": "Um das Bild dieser Erkennung statt des vorherigen zu senden, schalte „Auf das Ereignisbild warten“ in den Geräteeinstellungen ein.",
+          "fr": "Pour envoyer l'image de cette détection plutôt que la précédente, activez « Attendre l'image de l'événement » dans les paramètres de l'appareil.",
+          "da": "For at sende billedet fra denne registrering i stedet for det forrige skal du slå \"Vent på hændelsesbilledet\" til i enhedsindstillingerne.",
+          "es": "Para enviar la imagen de esta detección en lugar de la anterior, activa «Esperar la imagen del evento» en los ajustes del dispositivo.",
+          "it": "Per inviare l'immagine di questo rilevamento invece di quella precedente, attiva «Attendi l'immagine dell'evento» nelle impostazioni del dispositivo.",
+          "no": "For å sende bildet fra denne deteksjonen i stedet for det forrige, slå på «Vent på hendelsesbildet» i enhetsinnstillingene.",
+          "sv": "För att skicka bilden från den här detekteringen i stället för den förra, slå på ”Vänta på händelsebilden” i enhetsinställningarna.",
+          "pl": "Aby wysłać obraz tego wykrycia zamiast poprzedniego, włącz „Czekaj na obraz zdarzenia” w ustawieniach urządzenia.",
+          "ru": "Чтобы отправить снимок этого обнаружения, а не предыдущего, включите «Ждать изображение события» в настройках устройства.",
+          "ko": "이전 이미지가 아닌 이번 감지의 이미지를 보내려면 기기 설정에서 \"이벤트 이미지 기다리기\"를 켜세요."
         },
         "args": [
           {
             "type": "device",
             "name": "device",
             "filter": "driver_id=doorbell&capabilities=eufy_detect_crying"
-          },
-          {
-            "name": "image",
-            "type": "dropdown",
-            "title": {
-              "en": "Wait for the Event image",
-              "nl": "Wachten op de gebeurtenisafbeelding",
-              "de": "Auf das Ereignisbild warten",
-              "fr": "Attendre l'image de l'événement",
-              "da": "Vent på hændelsesbilledet",
-              "es": "Esperar la imagen del evento",
-              "it": "Attendi l'immagine dell'evento",
-              "no": "Vent på hendelsesbildet",
-              "sv": "Vänta på händelsebilden",
-              "pl": "Czekaj na obraz zdarzenia",
-              "ru": "Ждать изображение события",
-              "ko": "이벤트 이미지 기다리기"
-            },
-            "values": [
-              {
-                "id": "wait",
-                "label": {
-                  "en": "then wait for the Event image",
-                  "nl": "wacht dan op de gebeurtenisafbeelding",
-                  "de": "dann auf das Ereignisbild warten",
-                  "fr": "puis attendre l'image de l'événement",
-                  "da": "vent derefter på hændelsesbilledet",
-                  "es": "luego esperar la imagen del evento",
-                  "it": "poi attendi l'immagine dell'evento",
-                  "no": "vent deretter på hendelsesbildet",
-                  "sv": "vänta sedan på händelsebilden",
-                  "pl": "potem czekaj na obraz zdarzenia",
-                  "ru": "затем ждать изображение события",
-                  "ko": "그런 다음 이벤트 이미지 기다리기"
-                }
-              },
-              {
-                "id": "now",
-                "label": {
-                  "en": "don't wait for the Event image",
-                  "nl": "niet wachten op de gebeurtenisafbeelding",
-                  "de": "nicht auf das Ereignisbild warten",
-                  "fr": "ne pas attendre l'image de l'événement",
-                  "da": "vent ikke på hændelsesbilledet",
-                  "es": "no esperar la imagen del evento",
-                  "it": "non attendere l'immagine dell'evento",
-                  "no": "ikke vent på hendelsesbildet",
-                  "sv": "vänta inte på händelsebilden",
-                  "pl": "nie czekaj na obraz zdarzenia",
-                  "ru": "не ждать изображение события",
-                  "ko": "이벤트 이미지 기다리지 않기"
-                }
-              }
-            ]
           }
         ]
       },
@@ -2781,82 +2199,28 @@
           "ru": "Нажали кнопку звонка",
           "ko": "초인종을 누름"
         },
-        "titleFormatted": {
-          "en": "The doorbell was pressed, [[image]]",
-          "nl": "Er is aangebeld, [[image]]",
-          "de": "Die Türklingel wurde gedrückt, [[image]]",
-          "fr": "La sonnette a été actionnée, [[image]]",
-          "da": "Der blev ringet på, [[image]]",
-          "es": "Han llamado al timbre, [[image]]",
-          "it": "È stato suonato il campanello, [[image]]",
-          "no": "Det ringte på døren, [[image]]",
-          "sv": "Det ringde på dörren, [[image]]",
-          "pl": "Naciśnięto dzwonek, [[image]]",
-          "ru": "Нажали кнопку звонка, [[image]]",
-          "ko": "초인종을 누름, [[image]]"
+        "hint": {
+          "en": "To send the picture of this detection rather than the previous one, turn on \"Wait for the Event image\" in the device settings.",
+          "nl": "Zet \"Wachten op de gebeurtenisafbeelding\" aan in de apparaatinstellingen om de afbeelding van deze detectie te versturen in plaats van de vorige.",
+          "de": "Um das Bild dieser Erkennung statt des vorherigen zu senden, schalte „Auf das Ereignisbild warten“ in den Geräteeinstellungen ein.",
+          "fr": "Pour envoyer l'image de cette détection plutôt que la précédente, activez « Attendre l'image de l'événement » dans les paramètres de l'appareil.",
+          "da": "For at sende billedet fra denne registrering i stedet for det forrige skal du slå \"Vent på hændelsesbilledet\" til i enhedsindstillingerne.",
+          "es": "Para enviar la imagen de esta detección en lugar de la anterior, activa «Esperar la imagen del evento» en los ajustes del dispositivo.",
+          "it": "Per inviare l'immagine di questo rilevamento invece di quella precedente, attiva «Attendi l'immagine dell'evento» nelle impostazioni del dispositivo.",
+          "no": "For å sende bildet fra denne deteksjonen i stedet for det forrige, slå på «Vent på hendelsesbildet» i enhetsinnstillingene.",
+          "sv": "För att skicka bilden från den här detekteringen i stället för den förra, slå på ”Vänta på händelsebilden” i enhetsinställningarna.",
+          "pl": "Aby wysłać obraz tego wykrycia zamiast poprzedniego, włącz „Czekaj na obraz zdarzenia” w ustawieniach urządzenia.",
+          "ru": "Чтобы отправить снимок этого обнаружения, а не предыдущего, включите «Ждать изображение события» в настройках устройства.",
+          "ko": "이전 이미지가 아닌 이번 감지의 이미지를 보내려면 기기 설정에서 \"이벤트 이미지 기다리기\"를 켜세요."
         },
+        "highlight": true,
         "args": [
           {
             "type": "device",
             "name": "device",
             "filter": "driver_id=doorbell&capabilities=eufy_detect_ring"
-          },
-          {
-            "name": "image",
-            "type": "dropdown",
-            "title": {
-              "en": "Wait for the Event image",
-              "nl": "Wachten op de gebeurtenisafbeelding",
-              "de": "Auf das Ereignisbild warten",
-              "fr": "Attendre l'image de l'événement",
-              "da": "Vent på hændelsesbilledet",
-              "es": "Esperar la imagen del evento",
-              "it": "Attendi l'immagine dell'evento",
-              "no": "Vent på hendelsesbildet",
-              "sv": "Vänta på händelsebilden",
-              "pl": "Czekaj na obraz zdarzenia",
-              "ru": "Ждать изображение события",
-              "ko": "이벤트 이미지 기다리기"
-            },
-            "values": [
-              {
-                "id": "wait",
-                "label": {
-                  "en": "then wait for the Event image",
-                  "nl": "wacht dan op de gebeurtenisafbeelding",
-                  "de": "dann auf das Ereignisbild warten",
-                  "fr": "puis attendre l'image de l'événement",
-                  "da": "vent derefter på hændelsesbilledet",
-                  "es": "luego esperar la imagen del evento",
-                  "it": "poi attendi l'immagine dell'evento",
-                  "no": "vent deretter på hendelsesbildet",
-                  "sv": "vänta sedan på händelsebilden",
-                  "pl": "potem czekaj na obraz zdarzenia",
-                  "ru": "затем ждать изображение события",
-                  "ko": "그런 다음 이벤트 이미지 기다리기"
-                }
-              },
-              {
-                "id": "now",
-                "label": {
-                  "en": "don't wait for the Event image",
-                  "nl": "niet wachten op de gebeurtenisafbeelding",
-                  "de": "nicht auf das Ereignisbild warten",
-                  "fr": "ne pas attendre l'image de l'événement",
-                  "da": "vent ikke på hændelsesbilledet",
-                  "es": "no esperar la imagen del evento",
-                  "it": "non attendere l'immagine dell'evento",
-                  "no": "ikke vent på hendelsesbildet",
-                  "sv": "vänta inte på händelsebilden",
-                  "pl": "nie czekaj na obraz zdarzenia",
-                  "ru": "не ждать изображение события",
-                  "ko": "이벤트 이미지 기다리지 않기"
-                }
-              }
-            ]
           }
-        ],
-        "highlight": true
+        ]
       },
       {
         "id": "eufy_doorbell_motion",
@@ -2874,82 +2238,28 @@
           "ru": "Обнаружено движение",
           "ko": "동작이 감지됨"
         },
-        "titleFormatted": {
-          "en": "Motion was detected, [[image]]",
-          "nl": "Er is beweging gedetecteerd, [[image]]",
-          "de": "Bewegung wurde erkannt, [[image]]",
-          "fr": "Un mouvement a été détecté, [[image]]",
-          "da": "Der blev registreret bevægelse, [[image]]",
-          "es": "Se ha detectado movimiento, [[image]]",
-          "it": "È stato rilevato un movimento, [[image]]",
-          "no": "Bevegelse ble oppdaget, [[image]]",
-          "sv": "Rörelse upptäcktes, [[image]]",
-          "pl": "Wykryto ruch, [[image]]",
-          "ru": "Обнаружено движение, [[image]]",
-          "ko": "동작이 감지됨, [[image]]"
+        "hint": {
+          "en": "To send the picture of this detection rather than the previous one, turn on \"Wait for the Event image\" in the device settings.",
+          "nl": "Zet \"Wachten op de gebeurtenisafbeelding\" aan in de apparaatinstellingen om de afbeelding van deze detectie te versturen in plaats van de vorige.",
+          "de": "Um das Bild dieser Erkennung statt des vorherigen zu senden, schalte „Auf das Ereignisbild warten“ in den Geräteeinstellungen ein.",
+          "fr": "Pour envoyer l'image de cette détection plutôt que la précédente, activez « Attendre l'image de l'événement » dans les paramètres de l'appareil.",
+          "da": "For at sende billedet fra denne registrering i stedet for det forrige skal du slå \"Vent på hændelsesbilledet\" til i enhedsindstillingerne.",
+          "es": "Para enviar la imagen de esta detección en lugar de la anterior, activa «Esperar la imagen del evento» en los ajustes del dispositivo.",
+          "it": "Per inviare l'immagine di questo rilevamento invece di quella precedente, attiva «Attendi l'immagine dell'evento» nelle impostazioni del dispositivo.",
+          "no": "For å sende bildet fra denne deteksjonen i stedet for det forrige, slå på «Vent på hendelsesbildet» i enhetsinnstillingene.",
+          "sv": "För att skicka bilden från den här detekteringen i stället för den förra, slå på ”Vänta på händelsebilden” i enhetsinställningarna.",
+          "pl": "Aby wysłać obraz tego wykrycia zamiast poprzedniego, włącz „Czekaj na obraz zdarzenia” w ustawieniach urządzenia.",
+          "ru": "Чтобы отправить снимок этого обнаружения, а не предыдущего, включите «Ждать изображение события» в настройках устройства.",
+          "ko": "이전 이미지가 아닌 이번 감지의 이미지를 보내려면 기기 설정에서 \"이벤트 이미지 기다리기\"를 켜세요."
         },
+        "highlight": true,
         "args": [
           {
             "type": "device",
             "name": "device",
             "filter": "driver_id=doorbell&capabilities=alarm_motion"
-          },
-          {
-            "name": "image",
-            "type": "dropdown",
-            "title": {
-              "en": "Wait for the Event image",
-              "nl": "Wachten op de gebeurtenisafbeelding",
-              "de": "Auf das Ereignisbild warten",
-              "fr": "Attendre l'image de l'événement",
-              "da": "Vent på hændelsesbilledet",
-              "es": "Esperar la imagen del evento",
-              "it": "Attendi l'immagine dell'evento",
-              "no": "Vent på hendelsesbildet",
-              "sv": "Vänta på händelsebilden",
-              "pl": "Czekaj na obraz zdarzenia",
-              "ru": "Ждать изображение события",
-              "ko": "이벤트 이미지 기다리기"
-            },
-            "values": [
-              {
-                "id": "wait",
-                "label": {
-                  "en": "then wait for the Event image",
-                  "nl": "wacht dan op de gebeurtenisafbeelding",
-                  "de": "dann auf das Ereignisbild warten",
-                  "fr": "puis attendre l'image de l'événement",
-                  "da": "vent derefter på hændelsesbilledet",
-                  "es": "luego esperar la imagen del evento",
-                  "it": "poi attendi l'immagine dell'evento",
-                  "no": "vent deretter på hendelsesbildet",
-                  "sv": "vänta sedan på händelsebilden",
-                  "pl": "potem czekaj na obraz zdarzenia",
-                  "ru": "затем ждать изображение события",
-                  "ko": "그런 다음 이벤트 이미지 기다리기"
-                }
-              },
-              {
-                "id": "now",
-                "label": {
-                  "en": "don't wait for the Event image",
-                  "nl": "niet wachten op de gebeurtenisafbeelding",
-                  "de": "nicht auf das Ereignisbild warten",
-                  "fr": "ne pas attendre l'image de l'événement",
-                  "da": "vent ikke på hændelsesbilledet",
-                  "es": "no esperar la imagen del evento",
-                  "it": "non attendere l'immagine dell'evento",
-                  "no": "ikke vent på hendelsesbildet",
-                  "sv": "vänta inte på händelsebilden",
-                  "pl": "nie czekaj na obraz zdarzenia",
-                  "ru": "не ждать изображение события",
-                  "ko": "이벤트 이미지 기다리지 않기"
-                }
-              }
-            ]
           }
-        ],
-        "highlight": true
+        ]
       },
       {
         "id": "eufy_doorbell_package_delivered",
@@ -2967,82 +2277,28 @@
           "ru": "Доставлена посылка",
           "ko": "택배가 배달됨"
         },
-        "titleFormatted": {
-          "en": "A package was delivered, [[image]]",
-          "nl": "Er is een pakket bezorgd, [[image]]",
-          "de": "Ein Paket wurde zugestellt, [[image]]",
-          "fr": "Un colis a été livré, [[image]]",
-          "da": "Der blev leveret en pakke, [[image]]",
-          "es": "Se ha entregado un paquete, [[image]]",
-          "it": "È stato consegnato un pacco, [[image]]",
-          "no": "En pakke ble levert, [[image]]",
-          "sv": "Ett paket levererades, [[image]]",
-          "pl": "Dostarczono paczkę, [[image]]",
-          "ru": "Доставлена посылка, [[image]]",
-          "ko": "택배가 배달됨, [[image]]"
+        "hint": {
+          "en": "To send the picture of this detection rather than the previous one, turn on \"Wait for the Event image\" in the device settings.",
+          "nl": "Zet \"Wachten op de gebeurtenisafbeelding\" aan in de apparaatinstellingen om de afbeelding van deze detectie te versturen in plaats van de vorige.",
+          "de": "Um das Bild dieser Erkennung statt des vorherigen zu senden, schalte „Auf das Ereignisbild warten“ in den Geräteeinstellungen ein.",
+          "fr": "Pour envoyer l'image de cette détection plutôt que la précédente, activez « Attendre l'image de l'événement » dans les paramètres de l'appareil.",
+          "da": "For at sende billedet fra denne registrering i stedet for det forrige skal du slå \"Vent på hændelsesbilledet\" til i enhedsindstillingerne.",
+          "es": "Para enviar la imagen de esta detección en lugar de la anterior, activa «Esperar la imagen del evento» en los ajustes del dispositivo.",
+          "it": "Per inviare l'immagine di questo rilevamento invece di quella precedente, attiva «Attendi l'immagine dell'evento» nelle impostazioni del dispositivo.",
+          "no": "For å sende bildet fra denne deteksjonen i stedet for det forrige, slå på «Vent på hendelsesbildet» i enhetsinnstillingene.",
+          "sv": "För att skicka bilden från den här detekteringen i stället för den förra, slå på ”Vänta på händelsebilden” i enhetsinställningarna.",
+          "pl": "Aby wysłać obraz tego wykrycia zamiast poprzedniego, włącz „Czekaj na obraz zdarzenia” w ustawieniach urządzenia.",
+          "ru": "Чтобы отправить снимок этого обнаружения, а не предыдущего, включите «Ждать изображение события» в настройках устройства.",
+          "ko": "이전 이미지가 아닌 이번 감지의 이미지를 보내려면 기기 설정에서 \"이벤트 이미지 기다리기\"를 켜세요."
         },
+        "highlight": true,
         "args": [
           {
             "type": "device",
             "name": "device",
             "filter": "driver_id=doorbell&capabilities=eufy_detect_package_delivered"
-          },
-          {
-            "name": "image",
-            "type": "dropdown",
-            "title": {
-              "en": "Wait for the Event image",
-              "nl": "Wachten op de gebeurtenisafbeelding",
-              "de": "Auf das Ereignisbild warten",
-              "fr": "Attendre l'image de l'événement",
-              "da": "Vent på hændelsesbilledet",
-              "es": "Esperar la imagen del evento",
-              "it": "Attendi l'immagine dell'evento",
-              "no": "Vent på hendelsesbildet",
-              "sv": "Vänta på händelsebilden",
-              "pl": "Czekaj na obraz zdarzenia",
-              "ru": "Ждать изображение события",
-              "ko": "이벤트 이미지 기다리기"
-            },
-            "values": [
-              {
-                "id": "wait",
-                "label": {
-                  "en": "then wait for the Event image",
-                  "nl": "wacht dan op de gebeurtenisafbeelding",
-                  "de": "dann auf das Ereignisbild warten",
-                  "fr": "puis attendre l'image de l'événement",
-                  "da": "vent derefter på hændelsesbilledet",
-                  "es": "luego esperar la imagen del evento",
-                  "it": "poi attendi l'immagine dell'evento",
-                  "no": "vent deretter på hendelsesbildet",
-                  "sv": "vänta sedan på händelsebilden",
-                  "pl": "potem czekaj na obraz zdarzenia",
-                  "ru": "затем ждать изображение события",
-                  "ko": "그런 다음 이벤트 이미지 기다리기"
-                }
-              },
-              {
-                "id": "now",
-                "label": {
-                  "en": "don't wait for the Event image",
-                  "nl": "niet wachten op de gebeurtenisafbeelding",
-                  "de": "nicht auf das Ereignisbild warten",
-                  "fr": "ne pas attendre l'image de l'événement",
-                  "da": "vent ikke på hændelsesbilledet",
-                  "es": "no esperar la imagen del evento",
-                  "it": "non attendere l'immagine dell'evento",
-                  "no": "ikke vent på hendelsesbildet",
-                  "sv": "vänta inte på händelsebilden",
-                  "pl": "nie czekaj na obraz zdarzenia",
-                  "ru": "не ждать изображение события",
-                  "ko": "이벤트 이미지 기다리지 않기"
-                }
-              }
-            ]
           }
-        ],
-        "highlight": true
+        ]
       },
       {
         "id": "eufy_doorbell_package_stranded",
@@ -3060,79 +2316,25 @@
           "ru": "Посылка всё ещё ждёт",
           "ko": "택배가 아직 놓여 있음"
         },
-        "titleFormatted": {
-          "en": "A package is still waiting, [[image]]",
-          "nl": "Er staat nog een pakket, [[image]]",
-          "de": "Ein Paket wartet noch, [[image]]",
-          "fr": "Un colis attend toujours, [[image]]",
-          "da": "En pakke venter stadig, [[image]]",
-          "es": "Sigue habiendo un paquete esperando, [[image]]",
-          "it": "C'è ancora un pacco in attesa, [[image]]",
-          "no": "En pakke venter fortsatt, [[image]]",
-          "sv": "Ett paket väntar fortfarande, [[image]]",
-          "pl": "Paczka nadal czeka, [[image]]",
-          "ru": "Посылка всё ещё ждёт, [[image]]",
-          "ko": "택배가 아직 놓여 있음, [[image]]"
+        "hint": {
+          "en": "To send the picture of this detection rather than the previous one, turn on \"Wait for the Event image\" in the device settings.",
+          "nl": "Zet \"Wachten op de gebeurtenisafbeelding\" aan in de apparaatinstellingen om de afbeelding van deze detectie te versturen in plaats van de vorige.",
+          "de": "Um das Bild dieser Erkennung statt des vorherigen zu senden, schalte „Auf das Ereignisbild warten“ in den Geräteeinstellungen ein.",
+          "fr": "Pour envoyer l'image de cette détection plutôt que la précédente, activez « Attendre l'image de l'événement » dans les paramètres de l'appareil.",
+          "da": "For at sende billedet fra denne registrering i stedet for det forrige skal du slå \"Vent på hændelsesbilledet\" til i enhedsindstillingerne.",
+          "es": "Para enviar la imagen de esta detección en lugar de la anterior, activa «Esperar la imagen del evento» en los ajustes del dispositivo.",
+          "it": "Per inviare l'immagine di questo rilevamento invece di quella precedente, attiva «Attendi l'immagine dell'evento» nelle impostazioni del dispositivo.",
+          "no": "For å sende bildet fra denne deteksjonen i stedet for det forrige, slå på «Vent på hendelsesbildet» i enhetsinnstillingene.",
+          "sv": "För att skicka bilden från den här detekteringen i stället för den förra, slå på ”Vänta på händelsebilden” i enhetsinställningarna.",
+          "pl": "Aby wysłać obraz tego wykrycia zamiast poprzedniego, włącz „Czekaj na obraz zdarzenia” w ustawieniach urządzenia.",
+          "ru": "Чтобы отправить снимок этого обнаружения, а не предыдущего, включите «Ждать изображение события» в настройках устройства.",
+          "ko": "이전 이미지가 아닌 이번 감지의 이미지를 보내려면 기기 설정에서 \"이벤트 이미지 기다리기\"를 켜세요."
         },
         "args": [
           {
             "type": "device",
             "name": "device",
             "filter": "driver_id=doorbell&capabilities=eufy_detect_package_stranded"
-          },
-          {
-            "name": "image",
-            "type": "dropdown",
-            "title": {
-              "en": "Wait for the Event image",
-              "nl": "Wachten op de gebeurtenisafbeelding",
-              "de": "Auf das Ereignisbild warten",
-              "fr": "Attendre l'image de l'événement",
-              "da": "Vent på hændelsesbilledet",
-              "es": "Esperar la imagen del evento",
-              "it": "Attendi l'immagine dell'evento",
-              "no": "Vent på hendelsesbildet",
-              "sv": "Vänta på händelsebilden",
-              "pl": "Czekaj na obraz zdarzenia",
-              "ru": "Ждать изображение события",
-              "ko": "이벤트 이미지 기다리기"
-            },
-            "values": [
-              {
-                "id": "wait",
-                "label": {
-                  "en": "then wait for the Event image",
-                  "nl": "wacht dan op de gebeurtenisafbeelding",
-                  "de": "dann auf das Ereignisbild warten",
-                  "fr": "puis attendre l'image de l'événement",
-                  "da": "vent derefter på hændelsesbilledet",
-                  "es": "luego esperar la imagen del evento",
-                  "it": "poi attendi l'immagine dell'evento",
-                  "no": "vent deretter på hendelsesbildet",
-                  "sv": "vänta sedan på händelsebilden",
-                  "pl": "potem czekaj na obraz zdarzenia",
-                  "ru": "затем ждать изображение события",
-                  "ko": "그런 다음 이벤트 이미지 기다리기"
-                }
-              },
-              {
-                "id": "now",
-                "label": {
-                  "en": "don't wait for the Event image",
-                  "nl": "niet wachten op de gebeurtenisafbeelding",
-                  "de": "nicht auf das Ereignisbild warten",
-                  "fr": "ne pas attendre l'image de l'événement",
-                  "da": "vent ikke på hændelsesbilledet",
-                  "es": "no esperar la imagen del evento",
-                  "it": "non attendere l'immagine dell'evento",
-                  "no": "ikke vent på hendelsesbildet",
-                  "sv": "vänta inte på händelsebilden",
-                  "pl": "nie czekaj na obraz zdarzenia",
-                  "ru": "не ждать изображение события",
-                  "ko": "이벤트 이미지 기다리지 않기"
-                }
-              }
-            ]
           }
         ]
       },
@@ -3152,79 +2354,25 @@
           "ru": "Посылку забрали",
           "ko": "택배를 가져감"
         },
-        "titleFormatted": {
-          "en": "A package was taken, [[image]]",
-          "nl": "Er is een pakket meegenomen, [[image]]",
-          "de": "Ein Paket wurde mitgenommen, [[image]]",
-          "fr": "Un colis a été récupéré, [[image]]",
-          "da": "Der blev hentet en pakke, [[image]]",
-          "es": "Se ha recogido un paquete, [[image]]",
-          "it": "È stato ritirato un pacco, [[image]]",
-          "no": "En pakke ble hentet, [[image]]",
-          "sv": "Ett paket hämtades, [[image]]",
-          "pl": "Odebrano paczkę, [[image]]",
-          "ru": "Посылку забрали, [[image]]",
-          "ko": "택배를 가져감, [[image]]"
+        "hint": {
+          "en": "To send the picture of this detection rather than the previous one, turn on \"Wait for the Event image\" in the device settings.",
+          "nl": "Zet \"Wachten op de gebeurtenisafbeelding\" aan in de apparaatinstellingen om de afbeelding van deze detectie te versturen in plaats van de vorige.",
+          "de": "Um das Bild dieser Erkennung statt des vorherigen zu senden, schalte „Auf das Ereignisbild warten“ in den Geräteeinstellungen ein.",
+          "fr": "Pour envoyer l'image de cette détection plutôt que la précédente, activez « Attendre l'image de l'événement » dans les paramètres de l'appareil.",
+          "da": "For at sende billedet fra denne registrering i stedet for det forrige skal du slå \"Vent på hændelsesbilledet\" til i enhedsindstillingerne.",
+          "es": "Para enviar la imagen de esta detección en lugar de la anterior, activa «Esperar la imagen del evento» en los ajustes del dispositivo.",
+          "it": "Per inviare l'immagine di questo rilevamento invece di quella precedente, attiva «Attendi l'immagine dell'evento» nelle impostazioni del dispositivo.",
+          "no": "For å sende bildet fra denne deteksjonen i stedet for det forrige, slå på «Vent på hendelsesbildet» i enhetsinnstillingene.",
+          "sv": "För att skicka bilden från den här detekteringen i stället för den förra, slå på ”Vänta på händelsebilden” i enhetsinställningarna.",
+          "pl": "Aby wysłać obraz tego wykrycia zamiast poprzedniego, włącz „Czekaj na obraz zdarzenia” w ustawieniach urządzenia.",
+          "ru": "Чтобы отправить снимок этого обнаружения, а не предыдущего, включите «Ждать изображение события» в настройках устройства.",
+          "ko": "이전 이미지가 아닌 이번 감지의 이미지를 보내려면 기기 설정에서 \"이벤트 이미지 기다리기\"를 켜세요."
         },
         "args": [
           {
             "type": "device",
             "name": "device",
             "filter": "driver_id=doorbell&capabilities=eufy_detect_package_taken"
-          },
-          {
-            "name": "image",
-            "type": "dropdown",
-            "title": {
-              "en": "Wait for the Event image",
-              "nl": "Wachten op de gebeurtenisafbeelding",
-              "de": "Auf das Ereignisbild warten",
-              "fr": "Attendre l'image de l'événement",
-              "da": "Vent på hændelsesbilledet",
-              "es": "Esperar la imagen del evento",
-              "it": "Attendi l'immagine dell'evento",
-              "no": "Vent på hendelsesbildet",
-              "sv": "Vänta på händelsebilden",
-              "pl": "Czekaj na obraz zdarzenia",
-              "ru": "Ждать изображение события",
-              "ko": "이벤트 이미지 기다리기"
-            },
-            "values": [
-              {
-                "id": "wait",
-                "label": {
-                  "en": "then wait for the Event image",
-                  "nl": "wacht dan op de gebeurtenisafbeelding",
-                  "de": "dann auf das Ereignisbild warten",
-                  "fr": "puis attendre l'image de l'événement",
-                  "da": "vent derefter på hændelsesbilledet",
-                  "es": "luego esperar la imagen del evento",
-                  "it": "poi attendi l'immagine dell'evento",
-                  "no": "vent deretter på hendelsesbildet",
-                  "sv": "vänta sedan på händelsebilden",
-                  "pl": "potem czekaj na obraz zdarzenia",
-                  "ru": "затем ждать изображение события",
-                  "ko": "그런 다음 이벤트 이미지 기다리기"
-                }
-              },
-              {
-                "id": "now",
-                "label": {
-                  "en": "don't wait for the Event image",
-                  "nl": "niet wachten op de gebeurtenisafbeelding",
-                  "de": "nicht auf das Ereignisbild warten",
-                  "fr": "ne pas attendre l'image de l'événement",
-                  "da": "vent ikke på hændelsesbilledet",
-                  "es": "no esperar la imagen del evento",
-                  "it": "non attendere l'immagine dell'evento",
-                  "no": "ikke vent på hendelsesbildet",
-                  "sv": "vänta inte på händelsebilden",
-                  "pl": "nie czekaj na obraz zdarzenia",
-                  "ru": "не ждать изображение события",
-                  "ko": "이벤트 이미지 기다리지 않기"
-                }
-              }
-            ]
           }
         ]
       },
@@ -3244,19 +2392,19 @@
           "ru": "Обнаружен человек",
           "ko": "사람이 감지됨"
         },
-        "titleFormatted": {
-          "en": "A person was detected, [[image]]",
-          "nl": "Er is een persoon gedetecteerd, [[image]]",
-          "de": "Eine Person wurde erkannt, [[image]]",
-          "fr": "Une personne a été détectée, [[image]]",
-          "da": "Der blev registreret en person, [[image]]",
-          "es": "Se ha detectado una persona, [[image]]",
-          "it": "È stata rilevata una persona, [[image]]",
-          "no": "En person ble oppdaget, [[image]]",
-          "sv": "En person upptäcktes, [[image]]",
-          "pl": "Wykryto osobę, [[image]]",
-          "ru": "Обнаружен человек, [[image]]",
-          "ko": "사람이 감지됨, [[image]]"
+        "hint": {
+          "en": "Fires for anybody the camera sees, recognised or not. The Person token is the name of the recognised face, and is empty when the camera did not recognise one — use \"A known person was detected\" to fire only for an enrolled face, and \"An unrecognised person was detected\" for only the other kind. To send the picture of this detection rather than the previous one, turn on \"Wait for the Event image\" in the device settings.",
+          "nl": "Wordt geactiveerd bij iedereen die de camera ziet, herkend of niet. De tag Persoon is de naam van het herkende gezicht en is leeg als de camera er geen herkende — gebruik \"Er is een bekende persoon gedetecteerd\" om alleen bij een bekend gezicht te starten, en \"Er is een onbekende persoon gedetecteerd\" voor alleen het andere geval. Zet \"Wachten op de gebeurtenisafbeelding\" aan in de apparaatinstellingen om de afbeelding van deze detectie te versturen in plaats van de vorige.",
+          "de": "Wird bei jeder Person ausgelöst, die die Kamera sieht, erkannt oder nicht. Das Tag Person ist der Name des erkannten Gesichts und ist leer, wenn die Kamera keines erkannt hat — verwende \"Eine bekannte Person wurde erkannt\", um nur bei einem hinterlegten Gesicht auszulösen, und \"Eine unbekannte Person wurde erkannt\" nur für den anderen Fall. Um das Bild dieser Erkennung statt des vorherigen zu senden, schalte „Auf das Ereignisbild warten“ in den Geräteeinstellungen ein.",
+          "fr": "Se déclenche pour toute personne que la caméra voit, reconnue ou non. Le tag Personne est le nom du visage reconnu, et il est vide lorsque la caméra n'en a reconnu aucun — utilisez « Une personne connue a été détectée » pour ne déclencher que sur un visage enregistré, et « Une personne inconnue a été détectée » pour l'autre cas uniquement. Pour envoyer l'image de cette détection plutôt que la précédente, activez « Attendre l'image de l'événement » dans les paramètres de l'appareil.",
+          "da": "Udløses for enhver, kameraet ser, genkendt eller ej. Tagget Person er navnet på det genkendte ansigt og er tomt, når kameraet ikke genkendte et — brug »Der blev registreret en kendt person« for kun at udløse ved et registreret ansigt, og »Der blev registreret en ukendt person« for kun det andet tilfælde. For at sende billedet fra denne registrering i stedet for det forrige skal du slå \"Vent på hændelsesbilledet\" til i enhedsindstillingerne.",
+          "es": "Se activa con cualquier persona que la cámara vea, reconocida o no. La etiqueta Persona es el nombre del rostro reconocido y está vacía cuando la cámara no reconoció ninguno; usa «Se ha detectado una persona conocida» para activarse solo con un rostro registrado, y «Se ha detectado una persona desconocida» solo para el otro caso. Para enviar la imagen de esta detección en lugar de la anterior, activa «Esperar la imagen del evento» en los ajustes del dispositivo.",
+          "it": "Si attiva per chiunque la telecamera veda, riconosciuto o no. Il tag Persona è il nome del volto riconosciuto ed è vuoto quando la telecamera non ne ha riconosciuto uno: usa «È stata rilevata una persona conosciuta» per attivarsi solo con un volto registrato e «È stata rilevata una persona sconosciuta» solo per l'altro caso. Per inviare l'immagine di questo rilevamento invece di quella precedente, attiva «Attendi l'immagine dell'evento» nelle impostazioni del dispositivo.",
+          "no": "Utløses for alle kameraet ser, gjenkjent eller ikke. Taggen Person er navnet på det gjenkjente ansiktet og er tom når kameraet ikke kjente igjen noe — bruk «En kjent person ble oppdaget» for å utløse bare ved et registrert ansikt, og «En ukjent person ble oppdaget» for bare det andre tilfellet. For å sende bildet fra denne deteksjonen i stedet for det forrige, slå på «Vent på hendelsesbildet» i enhetsinnstillingene.",
+          "sv": "Utlöses för alla kameran ser, igenkända eller inte. Taggen Person är namnet på det igenkända ansiktet och är tom när kameran inte kände igen något — använd ”En känd person upptäcktes” för att bara utlösa vid ett registrerat ansikte, och ”En okänd person upptäcktes” för bara det andra fallet. För att skicka bilden från den här detekteringen i stället för den förra, slå på ”Vänta på händelsebilden” i enhetsinställningarna.",
+          "pl": "Uruchamia się dla każdego, kogo zobaczy kamera, rozpoznanego lub nie. Tag Osoba to imię rozpoznanej twarzy i jest pusty, gdy kamera żadnej nie rozpoznała — użyj „Wykryto znaną osobę”, aby uruchamiać tylko przy zapisanej twarzy, a „Wykryto nieznaną osobę” tylko dla drugiego przypadku. Aby wysłać obraz tego wykrycia zamiast poprzedniego, włącz „Czekaj na obraz zdarzenia” w ustawieniach urządzenia.",
+          "ru": "Срабатывает для любого человека, которого видит камера, распознанного или нет. Тег «Человек» — это имя распознанного лица; он пуст, если камера никого не распознала. Используйте «Обнаружен известный человек», чтобы срабатывать только на добавленное лицо, и «Обнаружен неизвестный человек» — только для другого случая. Чтобы отправить снимок этого обнаружения, а не предыдущего, включите «Ждать изображение события» в настройках устройства.",
+          "ko": "카메라가 보는 모든 사람에 대해 실행되며, 인식 여부는 상관없습니다. 사람 태그는 인식된 얼굴의 이름이며, 카메라가 얼굴을 인식하지 못하면 비어 있습니다. 등록된 얼굴에만 실행하려면 \"알려진 사람이 감지됨\"을, 그 반대의 경우에만 실행하려면 \"알 수 없는 사람이 감지됨\"을 사용하세요. 이전 이미지가 아닌 이번 감지의 이미지를 보내려면 기기 설정에서 \"이벤트 이미지 기다리기\"를 켜세요."
         },
         "tokens": [
           {
@@ -3292,82 +2440,14 @@
             }
           }
         ],
-        "hint": {
-          "en": "Fires for anybody the camera sees, recognised or not. The Person token is the name of the recognised face, and is empty when the camera did not recognise one — use \"A known person was detected\" to fire only for an enrolled face, and \"An unrecognised person was detected\" for only the other kind.",
-          "nl": "Wordt geactiveerd bij iedereen die de camera ziet, herkend of niet. De tag Persoon is de naam van het herkende gezicht en is leeg als de camera er geen herkende — gebruik \"Er is een bekende persoon gedetecteerd\" om alleen bij een bekend gezicht te starten, en \"Er is een onbekende persoon gedetecteerd\" voor alleen het andere geval.",
-          "de": "Wird bei jeder Person ausgelöst, die die Kamera sieht, erkannt oder nicht. Das Tag Person ist der Name des erkannten Gesichts und ist leer, wenn die Kamera keines erkannt hat — verwende \"Eine bekannte Person wurde erkannt\", um nur bei einem hinterlegten Gesicht auszulösen, und \"Eine unbekannte Person wurde erkannt\" nur für den anderen Fall.",
-          "fr": "Se déclenche pour toute personne que la caméra voit, reconnue ou non. Le tag Personne est le nom du visage reconnu, et il est vide lorsque la caméra n'en a reconnu aucun — utilisez « Une personne connue a été détectée » pour ne déclencher que sur un visage enregistré, et « Une personne inconnue a été détectée » pour l'autre cas uniquement.",
-          "da": "Udløses for enhver, kameraet ser, genkendt eller ej. Tagget Person er navnet på det genkendte ansigt og er tomt, når kameraet ikke genkendte et — brug »Der blev registreret en kendt person« for kun at udløse ved et registreret ansigt, og »Der blev registreret en ukendt person« for kun det andet tilfælde.",
-          "es": "Se activa con cualquier persona que la cámara vea, reconocida o no. La etiqueta Persona es el nombre del rostro reconocido y está vacía cuando la cámara no reconoció ninguno; usa «Se ha detectado una persona conocida» para activarse solo con un rostro registrado, y «Se ha detectado una persona desconocida» solo para el otro caso.",
-          "it": "Si attiva per chiunque la telecamera veda, riconosciuto o no. Il tag Persona è il nome del volto riconosciuto ed è vuoto quando la telecamera non ne ha riconosciuto uno: usa «È stata rilevata una persona conosciuta» per attivarsi solo con un volto registrato e «È stata rilevata una persona sconosciuta» solo per l'altro caso.",
-          "no": "Utløses for alle kameraet ser, gjenkjent eller ikke. Taggen Person er navnet på det gjenkjente ansiktet og er tom når kameraet ikke kjente igjen noe — bruk «En kjent person ble oppdaget» for å utløse bare ved et registrert ansikt, og «En ukjent person ble oppdaget» for bare det andre tilfellet.",
-          "sv": "Utlöses för alla kameran ser, igenkända eller inte. Taggen Person är namnet på det igenkända ansiktet och är tom när kameran inte kände igen något — använd ”En känd person upptäcktes” för att bara utlösa vid ett registrerat ansikte, och ”En okänd person upptäcktes” för bara det andra fallet.",
-          "pl": "Uruchamia się dla każdego, kogo zobaczy kamera, rozpoznanego lub nie. Tag Osoba to imię rozpoznanej twarzy i jest pusty, gdy kamera żadnej nie rozpoznała — użyj „Wykryto znaną osobę”, aby uruchamiać tylko przy zapisanej twarzy, a „Wykryto nieznaną osobę” tylko dla drugiego przypadku.",
-          "ru": "Срабатывает для любого человека, которого видит камера, распознанного или нет. Тег «Человек» — это имя распознанного лица; он пуст, если камера никого не распознала. Используйте «Обнаружен известный человек», чтобы срабатывать только на добавленное лицо, и «Обнаружен неизвестный человек» — только для другого случая.",
-          "ko": "카메라가 보는 모든 사람에 대해 실행되며, 인식 여부는 상관없습니다. 사람 태그는 인식된 얼굴의 이름이며, 카메라가 얼굴을 인식하지 못하면 비어 있습니다. 등록된 얼굴에만 실행하려면 \"알려진 사람이 감지됨\"을, 그 반대의 경우에만 실행하려면 \"알 수 없는 사람이 감지됨\"을 사용하세요."
-        },
+        "highlight": true,
         "args": [
           {
             "type": "device",
             "name": "device",
             "filter": "driver_id=doorbell&capabilities=eufy_detect_person"
-          },
-          {
-            "name": "image",
-            "type": "dropdown",
-            "title": {
-              "en": "Wait for the Event image",
-              "nl": "Wachten op de gebeurtenisafbeelding",
-              "de": "Auf das Ereignisbild warten",
-              "fr": "Attendre l'image de l'événement",
-              "da": "Vent på hændelsesbilledet",
-              "es": "Esperar la imagen del evento",
-              "it": "Attendi l'immagine dell'evento",
-              "no": "Vent på hendelsesbildet",
-              "sv": "Vänta på händelsebilden",
-              "pl": "Czekaj na obraz zdarzenia",
-              "ru": "Ждать изображение события",
-              "ko": "이벤트 이미지 기다리기"
-            },
-            "values": [
-              {
-                "id": "wait",
-                "label": {
-                  "en": "then wait for the Event image",
-                  "nl": "wacht dan op de gebeurtenisafbeelding",
-                  "de": "dann auf das Ereignisbild warten",
-                  "fr": "puis attendre l'image de l'événement",
-                  "da": "vent derefter på hændelsesbilledet",
-                  "es": "luego esperar la imagen del evento",
-                  "it": "poi attendi l'immagine dell'evento",
-                  "no": "vent deretter på hendelsesbildet",
-                  "sv": "vänta sedan på händelsebilden",
-                  "pl": "potem czekaj na obraz zdarzenia",
-                  "ru": "затем ждать изображение события",
-                  "ko": "그런 다음 이벤트 이미지 기다리기"
-                }
-              },
-              {
-                "id": "now",
-                "label": {
-                  "en": "don't wait for the Event image",
-                  "nl": "niet wachten op de gebeurtenisafbeelding",
-                  "de": "nicht auf das Ereignisbild warten",
-                  "fr": "ne pas attendre l'image de l'événement",
-                  "da": "vent ikke på hændelsesbilledet",
-                  "es": "no esperar la imagen del evento",
-                  "it": "non attendere l'immagine dell'evento",
-                  "no": "ikke vent på hendelsesbildet",
-                  "sv": "vänta inte på händelsebilden",
-                  "pl": "nie czekaj na obraz zdarzenia",
-                  "ru": "не ждать изображение события",
-                  "ko": "이벤트 이미지 기다리지 않기"
-                }
-              }
-            ]
           }
-        ],
-        "highlight": true
+        ]
       },
       {
         "id": "eufy_doorbell_pet_detection",
@@ -3385,79 +2465,25 @@
           "ru": "Обнаружено домашнее животное",
           "ko": "반려동물이 감지됨"
         },
-        "titleFormatted": {
-          "en": "A pet was detected, [[image]]",
-          "nl": "Er is een huisdier gedetecteerd, [[image]]",
-          "de": "Ein Haustier wurde erkannt, [[image]]",
-          "fr": "Un animal a été détecté, [[image]]",
-          "da": "Der blev registreret et kæledyr, [[image]]",
-          "es": "Se ha detectado una mascota, [[image]]",
-          "it": "È stato rilevato un animale domestico, [[image]]",
-          "no": "Et kjæledyr ble oppdaget, [[image]]",
-          "sv": "Ett husdjur upptäcktes, [[image]]",
-          "pl": "Wykryto zwierzę domowe, [[image]]",
-          "ru": "Обнаружено домашнее животное, [[image]]",
-          "ko": "반려동물이 감지됨, [[image]]"
+        "hint": {
+          "en": "To send the picture of this detection rather than the previous one, turn on \"Wait for the Event image\" in the device settings.",
+          "nl": "Zet \"Wachten op de gebeurtenisafbeelding\" aan in de apparaatinstellingen om de afbeelding van deze detectie te versturen in plaats van de vorige.",
+          "de": "Um das Bild dieser Erkennung statt des vorherigen zu senden, schalte „Auf das Ereignisbild warten“ in den Geräteeinstellungen ein.",
+          "fr": "Pour envoyer l'image de cette détection plutôt que la précédente, activez « Attendre l'image de l'événement » dans les paramètres de l'appareil.",
+          "da": "For at sende billedet fra denne registrering i stedet for det forrige skal du slå \"Vent på hændelsesbilledet\" til i enhedsindstillingerne.",
+          "es": "Para enviar la imagen de esta detección en lugar de la anterior, activa «Esperar la imagen del evento» en los ajustes del dispositivo.",
+          "it": "Per inviare l'immagine di questo rilevamento invece di quella precedente, attiva «Attendi l'immagine dell'evento» nelle impostazioni del dispositivo.",
+          "no": "For å sende bildet fra denne deteksjonen i stedet for det forrige, slå på «Vent på hendelsesbildet» i enhetsinnstillingene.",
+          "sv": "För att skicka bilden från den här detekteringen i stället för den förra, slå på ”Vänta på händelsebilden” i enhetsinställningarna.",
+          "pl": "Aby wysłać obraz tego wykrycia zamiast poprzedniego, włącz „Czekaj na obraz zdarzenia” w ustawieniach urządzenia.",
+          "ru": "Чтобы отправить снимок этого обнаружения, а не предыдущего, включите «Ждать изображение события» в настройках устройства.",
+          "ko": "이전 이미지가 아닌 이번 감지의 이미지를 보내려면 기기 설정에서 \"이벤트 이미지 기다리기\"를 켜세요."
         },
         "args": [
           {
             "type": "device",
             "name": "device",
             "filter": "driver_id=doorbell&capabilities=eufy_detect_pet"
-          },
-          {
-            "name": "image",
-            "type": "dropdown",
-            "title": {
-              "en": "Wait for the Event image",
-              "nl": "Wachten op de gebeurtenisafbeelding",
-              "de": "Auf das Ereignisbild warten",
-              "fr": "Attendre l'image de l'événement",
-              "da": "Vent på hændelsesbilledet",
-              "es": "Esperar la imagen del evento",
-              "it": "Attendi l'immagine dell'evento",
-              "no": "Vent på hendelsesbildet",
-              "sv": "Vänta på händelsebilden",
-              "pl": "Czekaj na obraz zdarzenia",
-              "ru": "Ждать изображение события",
-              "ko": "이벤트 이미지 기다리기"
-            },
-            "values": [
-              {
-                "id": "wait",
-                "label": {
-                  "en": "then wait for the Event image",
-                  "nl": "wacht dan op de gebeurtenisafbeelding",
-                  "de": "dann auf das Ereignisbild warten",
-                  "fr": "puis attendre l'image de l'événement",
-                  "da": "vent derefter på hændelsesbilledet",
-                  "es": "luego esperar la imagen del evento",
-                  "it": "poi attendi l'immagine dell'evento",
-                  "no": "vent deretter på hendelsesbildet",
-                  "sv": "vänta sedan på händelsebilden",
-                  "pl": "potem czekaj na obraz zdarzenia",
-                  "ru": "затем ждать изображение события",
-                  "ko": "그런 다음 이벤트 이미지 기다리기"
-                }
-              },
-              {
-                "id": "now",
-                "label": {
-                  "en": "don't wait for the Event image",
-                  "nl": "niet wachten op de gebeurtenisafbeelding",
-                  "de": "nicht auf das Ereignisbild warten",
-                  "fr": "ne pas attendre l'image de l'événement",
-                  "da": "vent ikke på hændelsesbilledet",
-                  "es": "no esperar la imagen del evento",
-                  "it": "non attendere l'immagine dell'evento",
-                  "no": "ikke vent på hendelsesbildet",
-                  "sv": "vänta inte på händelsebilden",
-                  "pl": "nie czekaj na obraz zdarzenia",
-                  "ru": "не ждать изображение события",
-                  "ko": "이벤트 이미지 기다리지 않기"
-                }
-              }
-            ]
           }
         ]
       },
@@ -3477,79 +2503,25 @@
           "ru": "Обнаружен звук",
           "ko": "소리가 감지됨"
         },
-        "titleFormatted": {
-          "en": "A sound was detected, [[image]]",
-          "nl": "Er is geluid gedetecteerd, [[image]]",
-          "de": "Ein Geräusch wurde erkannt, [[image]]",
-          "fr": "Un son a été détecté, [[image]]",
-          "da": "Der blev registreret en lyd, [[image]]",
-          "es": "Se ha detectado un sonido, [[image]]",
-          "it": "È stato rilevato un suono, [[image]]",
-          "no": "En lyd ble oppdaget, [[image]]",
-          "sv": "Ett ljud upptäcktes, [[image]]",
-          "pl": "Wykryto dźwięk, [[image]]",
-          "ru": "Обнаружен звук, [[image]]",
-          "ko": "소리가 감지됨, [[image]]"
+        "hint": {
+          "en": "To send the picture of this detection rather than the previous one, turn on \"Wait for the Event image\" in the device settings.",
+          "nl": "Zet \"Wachten op de gebeurtenisafbeelding\" aan in de apparaatinstellingen om de afbeelding van deze detectie te versturen in plaats van de vorige.",
+          "de": "Um das Bild dieser Erkennung statt des vorherigen zu senden, schalte „Auf das Ereignisbild warten“ in den Geräteeinstellungen ein.",
+          "fr": "Pour envoyer l'image de cette détection plutôt que la précédente, activez « Attendre l'image de l'événement » dans les paramètres de l'appareil.",
+          "da": "For at sende billedet fra denne registrering i stedet for det forrige skal du slå \"Vent på hændelsesbilledet\" til i enhedsindstillingerne.",
+          "es": "Para enviar la imagen de esta detección en lugar de la anterior, activa «Esperar la imagen del evento» en los ajustes del dispositivo.",
+          "it": "Per inviare l'immagine di questo rilevamento invece di quella precedente, attiva «Attendi l'immagine dell'evento» nelle impostazioni del dispositivo.",
+          "no": "For å sende bildet fra denne deteksjonen i stedet for det forrige, slå på «Vent på hendelsesbildet» i enhetsinnstillingene.",
+          "sv": "För att skicka bilden från den här detekteringen i stället för den förra, slå på ”Vänta på händelsebilden” i enhetsinställningarna.",
+          "pl": "Aby wysłać obraz tego wykrycia zamiast poprzedniego, włącz „Czekaj na obraz zdarzenia” w ustawieniach urządzenia.",
+          "ru": "Чтобы отправить снимок этого обнаружения, а не предыдущего, включите «Ждать изображение события» в настройках устройства.",
+          "ko": "이전 이미지가 아닌 이번 감지의 이미지를 보내려면 기기 설정에서 \"이벤트 이미지 기다리기\"를 켜세요."
         },
         "args": [
           {
             "type": "device",
             "name": "device",
             "filter": "driver_id=doorbell&capabilities=eufy_detect_sound"
-          },
-          {
-            "name": "image",
-            "type": "dropdown",
-            "title": {
-              "en": "Wait for the Event image",
-              "nl": "Wachten op de gebeurtenisafbeelding",
-              "de": "Auf das Ereignisbild warten",
-              "fr": "Attendre l'image de l'événement",
-              "da": "Vent på hændelsesbilledet",
-              "es": "Esperar la imagen del evento",
-              "it": "Attendi l'immagine dell'evento",
-              "no": "Vent på hendelsesbildet",
-              "sv": "Vänta på händelsebilden",
-              "pl": "Czekaj na obraz zdarzenia",
-              "ru": "Ждать изображение события",
-              "ko": "이벤트 이미지 기다리기"
-            },
-            "values": [
-              {
-                "id": "wait",
-                "label": {
-                  "en": "then wait for the Event image",
-                  "nl": "wacht dan op de gebeurtenisafbeelding",
-                  "de": "dann auf das Ereignisbild warten",
-                  "fr": "puis attendre l'image de l'événement",
-                  "da": "vent derefter på hændelsesbilledet",
-                  "es": "luego esperar la imagen del evento",
-                  "it": "poi attendi l'immagine dell'evento",
-                  "no": "vent deretter på hendelsesbildet",
-                  "sv": "vänta sedan på händelsebilden",
-                  "pl": "potem czekaj na obraz zdarzenia",
-                  "ru": "затем ждать изображение события",
-                  "ko": "그런 다음 이벤트 이미지 기다리기"
-                }
-              },
-              {
-                "id": "now",
-                "label": {
-                  "en": "don't wait for the Event image",
-                  "nl": "niet wachten op de gebeurtenisafbeelding",
-                  "de": "nicht auf das Ereignisbild warten",
-                  "fr": "ne pas attendre l'image de l'événement",
-                  "da": "vent ikke på hændelsesbilledet",
-                  "es": "no esperar la imagen del evento",
-                  "it": "non attendere l'immagine dell'evento",
-                  "no": "ikke vent på hendelsesbildet",
-                  "sv": "vänta inte på händelsebilden",
-                  "pl": "nie czekaj na obraz zdarzenia",
-                  "ru": "не ждать изображение события",
-                  "ko": "이벤트 이미지 기다리지 않기"
-                }
-              }
-            ]
           }
         ]
       },
@@ -3569,79 +2541,25 @@
           "ru": "Обнаружен неизвестный человек",
           "ko": "알 수 없는 사람이 감지됨"
         },
-        "titleFormatted": {
-          "en": "An unrecognised person was detected, [[image]]",
-          "nl": "Er is een onbekende persoon gedetecteerd, [[image]]",
-          "de": "Eine unbekannte Person wurde erkannt, [[image]]",
-          "fr": "Une personne inconnue a été détectée, [[image]]",
-          "da": "Der blev registreret en ukendt person, [[image]]",
-          "es": "Se ha detectado una persona desconocida, [[image]]",
-          "it": "È stata rilevata una persona sconosciuta, [[image]]",
-          "no": "En ukjent person ble oppdaget, [[image]]",
-          "sv": "En okänd person upptäcktes, [[image]]",
-          "pl": "Wykryto nieznaną osobę, [[image]]",
-          "ru": "Обнаружен неизвестный человек, [[image]]",
-          "ko": "알 수 없는 사람이 감지됨, [[image]]"
+        "hint": {
+          "en": "To send the picture of this detection rather than the previous one, turn on \"Wait for the Event image\" in the device settings.",
+          "nl": "Zet \"Wachten op de gebeurtenisafbeelding\" aan in de apparaatinstellingen om de afbeelding van deze detectie te versturen in plaats van de vorige.",
+          "de": "Um das Bild dieser Erkennung statt des vorherigen zu senden, schalte „Auf das Ereignisbild warten“ in den Geräteeinstellungen ein.",
+          "fr": "Pour envoyer l'image de cette détection plutôt que la précédente, activez « Attendre l'image de l'événement » dans les paramètres de l'appareil.",
+          "da": "For at sende billedet fra denne registrering i stedet for det forrige skal du slå \"Vent på hændelsesbilledet\" til i enhedsindstillingerne.",
+          "es": "Para enviar la imagen de esta detección en lugar de la anterior, activa «Esperar la imagen del evento» en los ajustes del dispositivo.",
+          "it": "Per inviare l'immagine di questo rilevamento invece di quella precedente, attiva «Attendi l'immagine dell'evento» nelle impostazioni del dispositivo.",
+          "no": "For å sende bildet fra denne deteksjonen i stedet for det forrige, slå på «Vent på hendelsesbildet» i enhetsinnstillingene.",
+          "sv": "För att skicka bilden från den här detekteringen i stället för den förra, slå på ”Vänta på händelsebilden” i enhetsinställningarna.",
+          "pl": "Aby wysłać obraz tego wykrycia zamiast poprzedniego, włącz „Czekaj na obraz zdarzenia” w ustawieniach urządzenia.",
+          "ru": "Чтобы отправить снимок этого обнаружения, а не предыдущего, включите «Ждать изображение события» в настройках устройства.",
+          "ko": "이전 이미지가 아닌 이번 감지의 이미지를 보내려면 기기 설정에서 \"이벤트 이미지 기다리기\"를 켜세요."
         },
         "args": [
           {
             "type": "device",
             "name": "device",
             "filter": "driver_id=doorbell&capabilities=eufy_detect_stranger"
-          },
-          {
-            "name": "image",
-            "type": "dropdown",
-            "title": {
-              "en": "Wait for the Event image",
-              "nl": "Wachten op de gebeurtenisafbeelding",
-              "de": "Auf das Ereignisbild warten",
-              "fr": "Attendre l'image de l'événement",
-              "da": "Vent på hændelsesbilledet",
-              "es": "Esperar la imagen del evento",
-              "it": "Attendi l'immagine dell'evento",
-              "no": "Vent på hendelsesbildet",
-              "sv": "Vänta på händelsebilden",
-              "pl": "Czekaj na obraz zdarzenia",
-              "ru": "Ждать изображение события",
-              "ko": "이벤트 이미지 기다리기"
-            },
-            "values": [
-              {
-                "id": "wait",
-                "label": {
-                  "en": "then wait for the Event image",
-                  "nl": "wacht dan op de gebeurtenisafbeelding",
-                  "de": "dann auf das Ereignisbild warten",
-                  "fr": "puis attendre l'image de l'événement",
-                  "da": "vent derefter på hændelsesbilledet",
-                  "es": "luego esperar la imagen del evento",
-                  "it": "poi attendi l'immagine dell'evento",
-                  "no": "vent deretter på hendelsesbildet",
-                  "sv": "vänta sedan på händelsebilden",
-                  "pl": "potem czekaj na obraz zdarzenia",
-                  "ru": "затем ждать изображение события",
-                  "ko": "그런 다음 이벤트 이미지 기다리기"
-                }
-              },
-              {
-                "id": "now",
-                "label": {
-                  "en": "don't wait for the Event image",
-                  "nl": "niet wachten op de gebeurtenisafbeelding",
-                  "de": "nicht auf das Ereignisbild warten",
-                  "fr": "ne pas attendre l'image de l'événement",
-                  "da": "vent ikke på hændelsesbilledet",
-                  "es": "no esperar la imagen del evento",
-                  "it": "non attendere l'immagine dell'evento",
-                  "no": "ikke vent på hendelsesbildet",
-                  "sv": "vänta inte på händelsebilden",
-                  "pl": "nie czekaj na obraz zdarzenia",
-                  "ru": "не ждать изображение события",
-                  "ko": "이벤트 이미지 기다리지 않기"
-                }
-              }
-            ]
           }
         ]
       },
@@ -3661,79 +2579,25 @@
           "ru": "Обнаружен автомобиль",
           "ko": "차량이 감지됨"
         },
-        "titleFormatted": {
-          "en": "A vehicle was detected, [[image]]",
-          "nl": "Er is een voertuig gedetecteerd, [[image]]",
-          "de": "Ein Fahrzeug wurde erkannt, [[image]]",
-          "fr": "Un véhicule a été détecté, [[image]]",
-          "da": "Der blev registreret et køretøj, [[image]]",
-          "es": "Se ha detectado un vehículo, [[image]]",
-          "it": "È stato rilevato un veicolo, [[image]]",
-          "no": "Et kjøretøy ble oppdaget, [[image]]",
-          "sv": "Ett fordon upptäcktes, [[image]]",
-          "pl": "Wykryto pojazd, [[image]]",
-          "ru": "Обнаружен автомобиль, [[image]]",
-          "ko": "차량이 감지됨, [[image]]"
+        "hint": {
+          "en": "To send the picture of this detection rather than the previous one, turn on \"Wait for the Event image\" in the device settings.",
+          "nl": "Zet \"Wachten op de gebeurtenisafbeelding\" aan in de apparaatinstellingen om de afbeelding van deze detectie te versturen in plaats van de vorige.",
+          "de": "Um das Bild dieser Erkennung statt des vorherigen zu senden, schalte „Auf das Ereignisbild warten“ in den Geräteeinstellungen ein.",
+          "fr": "Pour envoyer l'image de cette détection plutôt que la précédente, activez « Attendre l'image de l'événement » dans les paramètres de l'appareil.",
+          "da": "For at sende billedet fra denne registrering i stedet for det forrige skal du slå \"Vent på hændelsesbilledet\" til i enhedsindstillingerne.",
+          "es": "Para enviar la imagen de esta detección en lugar de la anterior, activa «Esperar la imagen del evento» en los ajustes del dispositivo.",
+          "it": "Per inviare l'immagine di questo rilevamento invece di quella precedente, attiva «Attendi l'immagine dell'evento» nelle impostazioni del dispositivo.",
+          "no": "For å sende bildet fra denne deteksjonen i stedet for det forrige, slå på «Vent på hendelsesbildet» i enhetsinnstillingene.",
+          "sv": "För att skicka bilden från den här detekteringen i stället för den förra, slå på ”Vänta på händelsebilden” i enhetsinställningarna.",
+          "pl": "Aby wysłać obraz tego wykrycia zamiast poprzedniego, włącz „Czekaj na obraz zdarzenia” w ustawieniach urządzenia.",
+          "ru": "Чтобы отправить снимок этого обнаружения, а не предыдущего, включите «Ждать изображение события» в настройках устройства.",
+          "ko": "이전 이미지가 아닌 이번 감지의 이미지를 보내려면 기기 설정에서 \"이벤트 이미지 기다리기\"를 켜세요."
         },
         "args": [
           {
             "type": "device",
             "name": "device",
             "filter": "driver_id=doorbell&capabilities=eufy_detect_vehicle"
-          },
-          {
-            "name": "image",
-            "type": "dropdown",
-            "title": {
-              "en": "Wait for the Event image",
-              "nl": "Wachten op de gebeurtenisafbeelding",
-              "de": "Auf das Ereignisbild warten",
-              "fr": "Attendre l'image de l'événement",
-              "da": "Vent på hændelsesbilledet",
-              "es": "Esperar la imagen del evento",
-              "it": "Attendi l'immagine dell'evento",
-              "no": "Vent på hendelsesbildet",
-              "sv": "Vänta på händelsebilden",
-              "pl": "Czekaj na obraz zdarzenia",
-              "ru": "Ждать изображение события",
-              "ko": "이벤트 이미지 기다리기"
-            },
-            "values": [
-              {
-                "id": "wait",
-                "label": {
-                  "en": "then wait for the Event image",
-                  "nl": "wacht dan op de gebeurtenisafbeelding",
-                  "de": "dann auf das Ereignisbild warten",
-                  "fr": "puis attendre l'image de l'événement",
-                  "da": "vent derefter på hændelsesbilledet",
-                  "es": "luego esperar la imagen del evento",
-                  "it": "poi attendi l'immagine dell'evento",
-                  "no": "vent deretter på hendelsesbildet",
-                  "sv": "vänta sedan på händelsebilden",
-                  "pl": "potem czekaj na obraz zdarzenia",
-                  "ru": "затем ждать изображение события",
-                  "ko": "그런 다음 이벤트 이미지 기다리기"
-                }
-              },
-              {
-                "id": "now",
-                "label": {
-                  "en": "don't wait for the Event image",
-                  "nl": "niet wachten op de gebeurtenisafbeelding",
-                  "de": "nicht auf das Ereignisbild warten",
-                  "fr": "ne pas attendre l'image de l'événement",
-                  "da": "vent ikke på hændelsesbilledet",
-                  "es": "no esperar la imagen del evento",
-                  "it": "non attendere l'immagine dell'evento",
-                  "no": "ikke vent på hendelsesbildet",
-                  "sv": "vänta inte på händelsebilden",
-                  "pl": "nie czekaj na obraz zdarzenia",
-                  "ru": "не ждать изображение события",
-                  "ko": "이벤트 이미지 기다리지 않기"
-                }
-              }
-            ]
           }
         ]
       },
@@ -3753,33 +2617,19 @@
           "ru": "Что-то обнаружено",
           "ko": "무언가 감지됨"
         },
-        "titleFormatted": {
-          "en": "Anything was detected, [[image]]",
-          "nl": "Er is iets gedetecteerd, [[image]]",
-          "de": "Es wurde etwas erkannt, [[image]]",
-          "fr": "Quelque chose a été détecté, [[image]]",
-          "da": "Der blev registreret noget, [[image]]",
-          "es": "Se ha detectado algo, [[image]]",
-          "it": "È stato rilevato qualcosa, [[image]]",
-          "no": "Noe ble oppdaget, [[image]]",
-          "sv": "Något upptäcktes, [[image]]",
-          "pl": "Coś zostało wykryte, [[image]]",
-          "ru": "Что-то обнаружено, [[image]]",
-          "ko": "무언가 감지됨, [[image]]"
-        },
         "hint": {
-          "en": "Fires for every detection this device reports. The token says which kind.",
-          "nl": "Wordt uitgevoerd bij elke detectie die dit apparaat meldt. De tag geeft aan welk soort.",
-          "de": "Wird bei jeder Erkennung ausgelöst, die dieses Gerät meldet. Das Tag nennt die Art.",
-          "fr": "Se déclenche à chaque détection signalée par cet appareil. Le tag indique laquelle.",
-          "da": "Udløses ved hver registrering, denne enhed melder. Tagget angiver hvilken slags.",
-          "es": "Se activa con cada detección que informa este dispositivo. La etiqueta indica de qué tipo.",
-          "it": "Si attiva a ogni rilevamento segnalato da questo dispositivo. Il tag indica di che tipo si tratta.",
-          "no": "Utløses ved hver deteksjon denne enheten melder. Taggen sier hvilken type.",
-          "sv": "Utlöses vid varje detektering som enheten rapporterar. Taggen anger vilken sort.",
-          "pl": "Uruchamia się przy każdym wykryciu zgłoszonym przez to urządzenie. Tag mówi, jakiego rodzaju.",
-          "ru": "Срабатывает при каждом обнаружении, о котором сообщает устройство. Тег указывает, какого рода.",
-          "ko": "이 기기가 보고하는 모든 감지에서 실행됩니다. 태그가 종류를 알려 줍니다."
+          "en": "Fires for every detection this device reports. The token says which kind. To send the picture of this detection rather than the previous one, turn on \"Wait for the Event image\" in the device settings.",
+          "nl": "Wordt uitgevoerd bij elke detectie die dit apparaat meldt. De tag geeft aan welk soort. Zet \"Wachten op de gebeurtenisafbeelding\" aan in de apparaatinstellingen om de afbeelding van deze detectie te versturen in plaats van de vorige.",
+          "de": "Wird bei jeder Erkennung ausgelöst, die dieses Gerät meldet. Das Tag nennt die Art. Um das Bild dieser Erkennung statt des vorherigen zu senden, schalte „Auf das Ereignisbild warten“ in den Geräteeinstellungen ein.",
+          "fr": "Se déclenche à chaque détection signalée par cet appareil. Le tag indique laquelle. Pour envoyer l'image de cette détection plutôt que la précédente, activez « Attendre l'image de l'événement » dans les paramètres de l'appareil.",
+          "da": "Udløses ved hver registrering, denne enhed melder. Tagget angiver hvilken slags. For at sende billedet fra denne registrering i stedet for det forrige skal du slå \"Vent på hændelsesbilledet\" til i enhedsindstillingerne.",
+          "es": "Se activa con cada detección que informa este dispositivo. La etiqueta indica de qué tipo. Para enviar la imagen de esta detección en lugar de la anterior, activa «Esperar la imagen del evento» en los ajustes del dispositivo.",
+          "it": "Si attiva a ogni rilevamento segnalato da questo dispositivo. Il tag indica di che tipo si tratta. Per inviare l'immagine di questo rilevamento invece di quella precedente, attiva «Attendi l'immagine dell'evento» nelle impostazioni del dispositivo.",
+          "no": "Utløses ved hver deteksjon denne enheten melder. Taggen sier hvilken type. For å sende bildet fra denne deteksjonen i stedet for det forrige, slå på «Vent på hendelsesbildet» i enhetsinnstillingene.",
+          "sv": "Utlöses vid varje detektering som enheten rapporterar. Taggen anger vilken sort. För att skicka bilden från den här detekteringen i stället för den förra, slå på ”Vänta på händelsebilden” i enhetsinställningarna.",
+          "pl": "Uruchamia się przy każdym wykryciu zgłoszonym przez to urządzenie. Tag mówi, jakiego rodzaju. Aby wysłać obraz tego wykrycia zamiast poprzedniego, włącz „Czekaj na obraz zdarzenia” w ustawieniach urządzenia.",
+          "ru": "Срабатывает при каждом обнаружении, о котором сообщает устройство. Тег указывает, какого рода. Чтобы отправить снимок этого обнаружения, а не предыдущего, включите «Ждать изображение события» в настройках устройства.",
+          "ko": "이 기기가 보고하는 모든 감지에서 실행됩니다. 태그가 종류를 알려 줍니다. 이전 이미지가 아닌 이번 감지의 이미지를 보내려면 기기 설정에서 \"이벤트 이미지 기다리기\"를 켜세요."
         },
         "tokens": [
           {
@@ -3820,60 +2670,6 @@
             "type": "device",
             "name": "device",
             "filter": "driver_id=doorbell&capabilities=alarm_motion"
-          },
-          {
-            "name": "image",
-            "type": "dropdown",
-            "title": {
-              "en": "Wait for the Event image",
-              "nl": "Wachten op de gebeurtenisafbeelding",
-              "de": "Auf das Ereignisbild warten",
-              "fr": "Attendre l'image de l'événement",
-              "da": "Vent på hændelsesbilledet",
-              "es": "Esperar la imagen del evento",
-              "it": "Attendi l'immagine dell'evento",
-              "no": "Vent på hendelsesbildet",
-              "sv": "Vänta på händelsebilden",
-              "pl": "Czekaj na obraz zdarzenia",
-              "ru": "Ждать изображение события",
-              "ko": "이벤트 이미지 기다리기"
-            },
-            "values": [
-              {
-                "id": "wait",
-                "label": {
-                  "en": "then wait for the Event image",
-                  "nl": "wacht dan op de gebeurtenisafbeelding",
-                  "de": "dann auf das Ereignisbild warten",
-                  "fr": "puis attendre l'image de l'événement",
-                  "da": "vent derefter på hændelsesbilledet",
-                  "es": "luego esperar la imagen del evento",
-                  "it": "poi attendi l'immagine dell'evento",
-                  "no": "vent deretter på hendelsesbildet",
-                  "sv": "vänta sedan på händelsebilden",
-                  "pl": "potem czekaj na obraz zdarzenia",
-                  "ru": "затем ждать изображение события",
-                  "ko": "그런 다음 이벤트 이미지 기다리기"
-                }
-              },
-              {
-                "id": "now",
-                "label": {
-                  "en": "don't wait for the Event image",
-                  "nl": "niet wachten op de gebeurtenisafbeelding",
-                  "de": "nicht auf das Ereignisbild warten",
-                  "fr": "ne pas attendre l'image de l'événement",
-                  "da": "vent ikke på hændelsesbilledet",
-                  "es": "no esperar la imagen del evento",
-                  "it": "non attendere l'immagine dell'evento",
-                  "no": "ikke vent på hendelsesbildet",
-                  "sv": "vänta inte på händelsebilden",
-                  "pl": "nie czekaj na obraz zdarzenia",
-                  "ru": "не ждать изображение события",
-                  "ko": "이벤트 이미지 기다리지 않기"
-                }
-              }
-            ]
           }
         ]
       },
@@ -3893,33 +2689,19 @@
           "ru": "Обнаружен известный человек",
           "ko": "알려진 사람이 감지됨"
         },
-        "titleFormatted": {
-          "en": "A known person was detected, [[image]]",
-          "nl": "Er is een bekende persoon gedetecteerd, [[image]]",
-          "de": "Eine bekannte Person wurde erkannt, [[image]]",
-          "fr": "Une personne connue a été détectée, [[image]]",
-          "da": "Der blev registreret en kendt person, [[image]]",
-          "es": "Se ha detectado una persona conocida, [[image]]",
-          "it": "È stata rilevata una persona conosciuta, [[image]]",
-          "no": "En kjent person ble oppdaget, [[image]]",
-          "sv": "En känd person upptäcktes, [[image]]",
-          "pl": "Wykryto znaną osobę, [[image]]",
-          "ru": "Обнаружен известный человек, [[image]]",
-          "ko": "알려진 사람이 감지됨, [[image]]"
-        },
         "hint": {
-          "en": "Fires only when the camera recognised an enrolled face. A person it did not recognise fires \"An unrecognised person was detected\" instead, and \"A person was detected\" fires for both. The Person token is the name, or \"Person\" and the id where the account keeps its faces on the HomeBase.",
-          "nl": "Wordt alleen geactiveerd als de camera een bekend gezicht heeft herkend. Een persoon die de camera niet herkent, activeert in plaats daarvan \"Er is een onbekende persoon gedetecteerd\", en \"Er is een persoon gedetecteerd\" wordt bij beide geactiveerd. De tag Persoon bevat de naam, of \"Person\" met het id als het account de gezichten op de HomeBase bewaart.",
-          "de": "Wird nur ausgelöst, wenn die Kamera ein hinterlegtes Gesicht erkannt hat. Eine Person, die sie nicht erkennt, löst stattdessen \"Eine unbekannte Person wurde erkannt\" aus, und \"Eine Person wurde erkannt\" löst bei beiden aus. Das Tag Person enthält den Namen, oder \"Person\" und die ID, wenn das Konto seine Gesichter auf der HomeBase speichert.",
-          "fr": "Ne se déclenche que lorsque la caméra a reconnu un visage enregistré. Une personne qu'elle n'a pas reconnue déclenche « Une personne inconnue a été détectée » à la place, et « Une personne a été détectée » se déclenche dans les deux cas. Le tag Personne contient le nom, ou « Person » suivi de l'identifiant lorsque le compte conserve ses visages sur la HomeBase.",
-          "da": "Udløses kun, når kameraet har genkendt et registreret ansigt. En person, det ikke genkendte, udløser i stedet »Der blev registreret en ukendt person«, og »Der blev registreret en person« udløses ved begge. Tagget Person indeholder navnet, eller »Person« og id'et, når kontoen opbevarer sine ansigter på HomeBase.",
-          "es": "Solo se activa cuando la cámara ha reconocido un rostro registrado. Una persona que no reconoce activa «Se ha detectado una persona desconocida» en su lugar, y «Se ha detectado una persona» se activa con ambas. La etiqueta Persona contiene el nombre, o «Person» y el identificador cuando la cuenta guarda sus rostros en el HomeBase.",
-          "it": "Si attiva solo quando la telecamera ha riconosciuto un volto registrato. Una persona che non riconosce attiva invece «È stata rilevata una persona sconosciuta», mentre «È stata rilevata una persona» si attiva per entrambe. Il tag Persona contiene il nome, oppure «Person» e l'identificativo quando l'account conserva i volti sull'HomeBase.",
-          "no": "Utløses bare når kameraet har gjenkjent et registrert ansikt. En person det ikke kjente igjen, utløser «En ukjent person ble oppdaget» i stedet, og «En person ble oppdaget» utløses ved begge. Taggen Person inneholder navnet, eller «Person» og id-en når kontoen oppbevarer ansiktene sine på HomeBase.",
-          "sv": "Utlöses bara när kameran har känt igen ett registrerat ansikte. En person den inte kände igen utlöser ”En okänd person upptäcktes” i stället, och ”En person upptäcktes” utlöses vid båda. Taggen Person innehåller namnet, eller ”Person” och id:t när kontot förvarar sina ansikten på HomeBase.",
-          "pl": "Uruchamia się tylko wtedy, gdy kamera rozpoznała zapisaną twarz. Osoba, której nie rozpoznała, uruchamia zamiast tego „Wykryto nieznaną osobę”, a „Wykryto osobę” uruchamia się w obu przypadkach. Tag Osoba zawiera imię albo „Person” i identyfikator, gdy konto przechowuje twarze na HomeBase.",
-          "ru": "Срабатывает только когда камера распознала добавленное лицо. Человек, которого она не распознала, вместо этого запускает «Обнаружен неизвестный человек», а «Обнаружен человек» срабатывает в обоих случаях. Тег «Человек» содержит имя либо «Person» и идентификатор, если учётная запись хранит лица на HomeBase.",
-          "ko": "카메라가 등록된 얼굴을 인식했을 때만 실행됩니다. 인식하지 못한 사람은 대신 \"알 수 없는 사람이 감지됨\"을 실행하며, \"사람이 감지됨\"은 두 경우 모두 실행됩니다. 사람 태그에는 이름이 들어가며, 계정이 얼굴을 HomeBase에 보관하는 경우에는 \"Person\"과 ID가 들어갑니다."
+          "en": "Fires only when the camera recognised an enrolled face. A person it did not recognise fires \"An unrecognised person was detected\" instead, and \"A person was detected\" fires for both. The Person token is the name, or \"Person\" and the id where the account keeps its faces on the HomeBase. To send the picture of this detection rather than the previous one, turn on \"Wait for the Event image\" in the device settings.",
+          "nl": "Wordt alleen geactiveerd als de camera een bekend gezicht heeft herkend. Een persoon die de camera niet herkent, activeert in plaats daarvan \"Er is een onbekende persoon gedetecteerd\", en \"Er is een persoon gedetecteerd\" wordt bij beide geactiveerd. De tag Persoon bevat de naam, of \"Person\" met het id als het account de gezichten op de HomeBase bewaart. Zet \"Wachten op de gebeurtenisafbeelding\" aan in de apparaatinstellingen om de afbeelding van deze detectie te versturen in plaats van de vorige.",
+          "de": "Wird nur ausgelöst, wenn die Kamera ein hinterlegtes Gesicht erkannt hat. Eine Person, die sie nicht erkennt, löst stattdessen \"Eine unbekannte Person wurde erkannt\" aus, und \"Eine Person wurde erkannt\" löst bei beiden aus. Das Tag Person enthält den Namen, oder \"Person\" und die ID, wenn das Konto seine Gesichter auf der HomeBase speichert. Um das Bild dieser Erkennung statt des vorherigen zu senden, schalte „Auf das Ereignisbild warten“ in den Geräteeinstellungen ein.",
+          "fr": "Ne se déclenche que lorsque la caméra a reconnu un visage enregistré. Une personne qu'elle n'a pas reconnue déclenche « Une personne inconnue a été détectée » à la place, et « Une personne a été détectée » se déclenche dans les deux cas. Le tag Personne contient le nom, ou « Person » suivi de l'identifiant lorsque le compte conserve ses visages sur la HomeBase. Pour envoyer l'image de cette détection plutôt que la précédente, activez « Attendre l'image de l'événement » dans les paramètres de l'appareil.",
+          "da": "Udløses kun, når kameraet har genkendt et registreret ansigt. En person, det ikke genkendte, udløser i stedet »Der blev registreret en ukendt person«, og »Der blev registreret en person« udløses ved begge. Tagget Person indeholder navnet, eller »Person« og id'et, når kontoen opbevarer sine ansigter på HomeBase. For at sende billedet fra denne registrering i stedet for det forrige skal du slå \"Vent på hændelsesbilledet\" til i enhedsindstillingerne.",
+          "es": "Solo se activa cuando la cámara ha reconocido un rostro registrado. Una persona que no reconoce activa «Se ha detectado una persona desconocida» en su lugar, y «Se ha detectado una persona» se activa con ambas. La etiqueta Persona contiene el nombre, o «Person» y el identificador cuando la cuenta guarda sus rostros en el HomeBase. Para enviar la imagen de esta detección en lugar de la anterior, activa «Esperar la imagen del evento» en los ajustes del dispositivo.",
+          "it": "Si attiva solo quando la telecamera ha riconosciuto un volto registrato. Una persona che non riconosce attiva invece «È stata rilevata una persona sconosciuta», mentre «È stata rilevata una persona» si attiva per entrambe. Il tag Persona contiene il nome, oppure «Person» e l'identificativo quando l'account conserva i volti sull'HomeBase. Per inviare l'immagine di questo rilevamento invece di quella precedente, attiva «Attendi l'immagine dell'evento» nelle impostazioni del dispositivo.",
+          "no": "Utløses bare når kameraet har gjenkjent et registrert ansikt. En person det ikke kjente igjen, utløser «En ukjent person ble oppdaget» i stedet, og «En person ble oppdaget» utløses ved begge. Taggen Person inneholder navnet, eller «Person» og id-en når kontoen oppbevarer ansiktene sine på HomeBase. For å sende bildet fra denne deteksjonen i stedet for det forrige, slå på «Vent på hendelsesbildet» i enhetsinnstillingene.",
+          "sv": "Utlöses bara när kameran har känt igen ett registrerat ansikte. En person den inte kände igen utlöser ”En okänd person upptäcktes” i stället, och ”En person upptäcktes” utlöses vid båda. Taggen Person innehåller namnet, eller ”Person” och id:t när kontot förvarar sina ansikten på HomeBase. För att skicka bilden från den här detekteringen i stället för den förra, slå på ”Vänta på händelsebilden” i enhetsinställningarna.",
+          "pl": "Uruchamia się tylko wtedy, gdy kamera rozpoznała zapisaną twarz. Osoba, której nie rozpoznała, uruchamia zamiast tego „Wykryto nieznaną osobę”, a „Wykryto osobę” uruchamia się w obu przypadkach. Tag Osoba zawiera imię albo „Person” i identyfikator, gdy konto przechowuje twarze na HomeBase. Aby wysłać obraz tego wykrycia zamiast poprzedniego, włącz „Czekaj na obraz zdarzenia” w ustawieniach urządzenia.",
+          "ru": "Срабатывает только когда камера распознала добавленное лицо. Человек, которого она не распознала, вместо этого запускает «Обнаружен неизвестный человек», а «Обнаружен человек» срабатывает в обоих случаях. Тег «Человек» содержит имя либо «Person» и идентификатор, если учётная запись хранит лица на HomeBase. Чтобы отправить снимок этого обнаружения, а не предыдущего, включите «Ждать изображение события» в настройках устройства.",
+          "ko": "카메라가 등록된 얼굴을 인식했을 때만 실행됩니다. 인식하지 못한 사람은 대신 \"알 수 없는 사람이 감지됨\"을 실행하며, \"사람이 감지됨\"은 두 경우 모두 실행됩니다. 사람 태그에는 이름이 들어가며, 계정이 얼굴을 HomeBase에 보관하는 경우에는 \"Person\"과 ID가 들어갑니다. 이전 이미지가 아닌 이번 감지의 이미지를 보내려면 기기 설정에서 \"이벤트 이미지 기다리기\"를 켜세요."
         },
         "tokens": [
           {
@@ -3955,68 +2737,14 @@
             }
           }
         ],
+        "highlight": true,
         "args": [
           {
             "type": "device",
             "name": "device",
             "filter": "driver_id=doorbell&capabilities=eufy_detect_person"
-          },
-          {
-            "name": "image",
-            "type": "dropdown",
-            "title": {
-              "en": "Wait for the Event image",
-              "nl": "Wachten op de gebeurtenisafbeelding",
-              "de": "Auf das Ereignisbild warten",
-              "fr": "Attendre l'image de l'événement",
-              "da": "Vent på hændelsesbilledet",
-              "es": "Esperar la imagen del evento",
-              "it": "Attendi l'immagine dell'evento",
-              "no": "Vent på hendelsesbildet",
-              "sv": "Vänta på händelsebilden",
-              "pl": "Czekaj na obraz zdarzenia",
-              "ru": "Ждать изображение события",
-              "ko": "이벤트 이미지 기다리기"
-            },
-            "values": [
-              {
-                "id": "wait",
-                "label": {
-                  "en": "then wait for the Event image",
-                  "nl": "wacht dan op de gebeurtenisafbeelding",
-                  "de": "dann auf das Ereignisbild warten",
-                  "fr": "puis attendre l'image de l'événement",
-                  "da": "vent derefter på hændelsesbilledet",
-                  "es": "luego esperar la imagen del evento",
-                  "it": "poi attendi l'immagine dell'evento",
-                  "no": "vent deretter på hendelsesbildet",
-                  "sv": "vänta sedan på händelsebilden",
-                  "pl": "potem czekaj na obraz zdarzenia",
-                  "ru": "затем ждать изображение события",
-                  "ko": "그런 다음 이벤트 이미지 기다리기"
-                }
-              },
-              {
-                "id": "now",
-                "label": {
-                  "en": "don't wait for the Event image",
-                  "nl": "niet wachten op de gebeurtenisafbeelding",
-                  "de": "nicht auf das Ereignisbild warten",
-                  "fr": "ne pas attendre l'image de l'événement",
-                  "da": "vent ikke på hændelsesbilledet",
-                  "es": "no esperar la imagen del evento",
-                  "it": "non attendere l'immagine dell'evento",
-                  "no": "ikke vent på hendelsesbildet",
-                  "sv": "vänta inte på händelsebilden",
-                  "pl": "nie czekaj na obraz zdarzenia",
-                  "ru": "не ждать изображение события",
-                  "ko": "이벤트 이미지 기다리지 않기"
-                }
-              }
-            ]
           }
-        ],
-        "highlight": true
+        ]
       },
       {
         "id": "eufy_doorbell_battery_powersource_became",
@@ -28316,6 +27044,39 @@
           }
         },
         {
+          "id": "eventImageWait",
+          "type": "checkbox",
+          "label": {
+            "en": "Wait for the Event image",
+            "nl": "Wachten op de gebeurtenisafbeelding",
+            "de": "Auf das Ereignisbild warten",
+            "fr": "Attendre l'image de l'événement",
+            "da": "Vent på hændelsesbilledet",
+            "es": "Esperar la imagen del evento",
+            "it": "Attendi l'immagine dell'evento",
+            "no": "Vent på hendelsesbildet",
+            "sv": "Vänta på händelsebilden",
+            "pl": "Czekaj na obraz zdarzenia",
+            "ru": "Ждать изображение события",
+            "ko": "이벤트 이미지 기다리기"
+          },
+          "hint": {
+            "en": "Holds the Flows of a detection until its own picture has downloaded, so a Flow that sends the Event image sends this detection's picture rather than the previous one. Waits up to 20 seconds; the Flows run either way.",
+            "nl": "Houdt de Flows van een detectie vast tot de eigen afbeelding is gedownload, zodat een Flow die de gebeurtenisafbeelding verstuurt de afbeelding van deze detectie verstuurt in plaats van de vorige. Wacht maximaal 20 seconden; de Flows worden hoe dan ook uitgevoerd.",
+            "de": "Hält die Flows einer Erkennung zurück, bis ihr eigenes Bild heruntergeladen ist, damit ein Flow, der das Ereignisbild sendet, das Bild dieser Erkennung sendet und nicht das vorherige. Wartet bis zu 20 Sekunden; die Flows laufen in jedem Fall.",
+            "fr": "Retient les Flows d'une détection jusqu'au téléchargement de sa propre image, pour qu'un Flow qui envoie l'image de l'événement envoie l'image de cette détection et non la précédente. Attend jusqu'à 20 secondes ; les Flows s'exécutent dans tous les cas.",
+            "da": "Holder en registrerings Flows tilbage, indtil dens eget billede er hentet, så et Flow, der sender hændelsesbilledet, sender billedet fra denne registrering i stedet for det forrige. Venter op til 20 sekunder; Flows kører under alle omstændigheder.",
+            "es": "Retiene los Flows de una detección hasta que se ha descargado su propia imagen, para que un Flow que envía la imagen del evento envíe la imagen de esta detección y no la anterior. Espera hasta 20 segundos; los Flows se ejecutan en cualquier caso.",
+            "it": "Trattiene i Flow di un rilevamento finché la sua immagine non è stata scaricata, così un Flow che invia l'immagine dell'evento invia l'immagine di questo rilevamento e non quella precedente. Attende fino a 20 secondi; i Flow vengono eseguiti in ogni caso.",
+            "no": "Holder en deteksjons Flows tilbake til dens eget bilde er lastet ned, slik at en Flow som sender hendelsesbildet sender bildet fra denne deteksjonen i stedet for det forrige. Venter opptil 20 sekunder; Flows kjøres uansett.",
+            "sv": "Håller tillbaka en detekterings Flows tills dess egen bild har laddats ner, så att ett Flow som skickar händelsebilden skickar bilden från den här detekteringen i stället för den förra. Väntar upp till 20 sekunder; Flows körs oavsett.",
+            "pl": "Wstrzymuje Flow wykrycia, dopóki jego własny obraz nie zostanie pobrany, aby Flow wysyłające obraz zdarzenia wysłało obraz tego wykrycia, a nie poprzedniego. Czeka do 20 sekund; Flow uruchamiają się w każdym przypadku.",
+            "ru": "Задерживает Flow обнаружения, пока не загрузится его собственное изображение, чтобы Flow, отправляющий изображение события, отправил снимок этого обнаружения, а не предыдущего. Ждёт до 20 секунд; Flow выполняются в любом случае.",
+            "ko": "감지의 Flow를 해당 이미지가 다운로드될 때까지 보류하여, 이벤트 이미지를 보내는 Flow가 이전 이미지가 아닌 이번 감지의 이미지를 보내도록 합니다. 최대 20초까지 기다리며, Flow는 어느 경우든 실행됩니다."
+          },
+          "value": false
+        },
+        {
           "type": "group",
           "label": {
             "en": "Advanced",
@@ -29382,6 +28143,39 @@
             "ru": "секунды",
             "ko": "초"
           }
+        },
+        {
+          "id": "eventImageWait",
+          "type": "checkbox",
+          "label": {
+            "en": "Wait for the Event image",
+            "nl": "Wachten op de gebeurtenisafbeelding",
+            "de": "Auf das Ereignisbild warten",
+            "fr": "Attendre l'image de l'événement",
+            "da": "Vent på hændelsesbilledet",
+            "es": "Esperar la imagen del evento",
+            "it": "Attendi l'immagine dell'evento",
+            "no": "Vent på hendelsesbildet",
+            "sv": "Vänta på händelsebilden",
+            "pl": "Czekaj na obraz zdarzenia",
+            "ru": "Ждать изображение события",
+            "ko": "이벤트 이미지 기다리기"
+          },
+          "hint": {
+            "en": "Holds the Flows of a detection until its own picture has downloaded, so a Flow that sends the Event image sends this detection's picture rather than the previous one. Waits up to 20 seconds; the Flows run either way.",
+            "nl": "Houdt de Flows van een detectie vast tot de eigen afbeelding is gedownload, zodat een Flow die de gebeurtenisafbeelding verstuurt de afbeelding van deze detectie verstuurt in plaats van de vorige. Wacht maximaal 20 seconden; de Flows worden hoe dan ook uitgevoerd.",
+            "de": "Hält die Flows einer Erkennung zurück, bis ihr eigenes Bild heruntergeladen ist, damit ein Flow, der das Ereignisbild sendet, das Bild dieser Erkennung sendet und nicht das vorherige. Wartet bis zu 20 Sekunden; die Flows laufen in jedem Fall.",
+            "fr": "Retient les Flows d'une détection jusqu'au téléchargement de sa propre image, pour qu'un Flow qui envoie l'image de l'événement envoie l'image de cette détection et non la précédente. Attend jusqu'à 20 secondes ; les Flows s'exécutent dans tous les cas.",
+            "da": "Holder en registrerings Flows tilbage, indtil dens eget billede er hentet, så et Flow, der sender hændelsesbilledet, sender billedet fra denne registrering i stedet for det forrige. Venter op til 20 sekunder; Flows kører under alle omstændigheder.",
+            "es": "Retiene los Flows de una detección hasta que se ha descargado su propia imagen, para que un Flow que envía la imagen del evento envíe la imagen de esta detección y no la anterior. Espera hasta 20 segundos; los Flows se ejecutan en cualquier caso.",
+            "it": "Trattiene i Flow di un rilevamento finché la sua immagine non è stata scaricata, così un Flow che invia l'immagine dell'evento invia l'immagine di questo rilevamento e non quella precedente. Attende fino a 20 secondi; i Flow vengono eseguiti in ogni caso.",
+            "no": "Holder en deteksjons Flows tilbake til dens eget bilde er lastet ned, slik at en Flow som sender hendelsesbildet sender bildet fra denne deteksjonen i stedet for det forrige. Venter opptil 20 sekunder; Flows kjøres uansett.",
+            "sv": "Håller tillbaka en detekterings Flows tills dess egen bild har laddats ner, så att ett Flow som skickar händelsebilden skickar bilden från den här detekteringen i stället för den förra. Väntar upp till 20 sekunder; Flows körs oavsett.",
+            "pl": "Wstrzymuje Flow wykrycia, dopóki jego własny obraz nie zostanie pobrany, aby Flow wysyłające obraz zdarzenia wysłało obraz tego wykrycia, a nie poprzedniego. Czeka do 20 sekund; Flow uruchamiają się w każdym przypadku.",
+            "ru": "Задерживает Flow обнаружения, пока не загрузится его собственное изображение, чтобы Flow, отправляющий изображение события, отправил снимок этого обнаружения, а не предыдущего. Ждёт до 20 секунд; Flow выполняются в любом случае.",
+            "ko": "감지의 Flow를 해당 이미지가 다운로드될 때까지 보류하여, 이벤트 이미지를 보내는 Flow가 이전 이미지가 아닌 이번 감지의 이미지를 보내도록 합니다. 최대 20초까지 기다리며, Flow는 어느 경우든 실행됩니다."
+          },
+          "value": false
         },
         {
           "type": "group",

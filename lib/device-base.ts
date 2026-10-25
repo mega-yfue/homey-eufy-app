@@ -1496,13 +1496,13 @@ export class EufyDeviceBase extends Homey.Device {
   }
 
   /**
-   * Hold a detection trigger's Flow until the detection's own Event image is retained, when the card
-   * was set to — see `IMAGE_WAIT_ARG` in lib/flow.ts. Always lets the Flow run: the wait only decides
-   * WHEN it starts.
+   * Hold a detection's Flow cards until the detection's own Event image is retained, when the device
+   * is set to — see `EVENT_IMAGE_WAIT_SETTING` in lib/preferences.ts. Never stops the cards firing:
+   * the wait only decides WHEN they fire.
    *
-   * The floor, for a device with no Event image: nothing to wait for, so the Flow runs at once.
+   * The floor, for a device with no Event image: nothing to wait for, so the cards fire at once.
    */
-  async awaitTriggerImage(_choice: unknown): Promise<void> {}
+  async awaitTriggerImage(): Promise<void> {}
 
   /**
    * Set a writable-boolean capability from a Flow action.
@@ -1718,8 +1718,8 @@ export class EufyDeviceBase extends Homey.Device {
     // trigger that fires before the state it describes is a race the user sees as a flaky Flow.
     if (name) this.latch.trip(name);
     if (name) this.recordActivity(name, event);
-    // Started here and awaited last: a card set to wait for the Event image holds its Flow for up to
-    // MAX_WAIT_SECONDS, and the state updates below must not wait with it.
+    // Started here and awaited last: a device set to wait for the Event image holds its cards for up
+    // to MAX_WAIT_SECONDS, and the state updates below must not wait with them.
     const fired = name
       ? this.fireTriggers(name, event).catch((err: unknown) => this.error(`flow triggers for ${name}`, err))
       : undefined;
@@ -1776,19 +1776,16 @@ export class EufyDeviceBase extends Homey.Device {
       }
     };
 
-    // Fired together rather than in turn: a card set to wait for the Event image holds its run
-    // listener until the picture lands, and that must not delay the cards set not to.
     const tokens = await this.tokensFor(event);
-    await Promise.all([
-      ...(specific ? [fire(triggerIdFor(tile, event), tokens)] : []),
-      // The narrowed cards, with the same tokens as the event's own: a client trigger is that event
-      // seen through a distinction the semantic name does not carry, not a different occasion.
-      ...client.map((trigger) => fire(trigger.id, tokens)),
-      // Only `type` here: the generic card declares that and nothing else, and a token a card did not
-      // declare is at best ignored and at worst a rejected trigger. The name is the one the detection
-      // is PRESENTED as, so a Flow comparing the token against a kind sees what its card is called.
-      ...(generic ? [fire(anyDetectionIdFor(tile), { type: presentedDetection(event) })] : []),
-    ]);
+    if (isDetection(event)) await this.awaitTriggerImage();
+    if (specific) await fire(triggerIdFor(tile, event), tokens);
+    // The narrowed cards, with the same tokens as the event's own: a client trigger is that event
+    // seen through a distinction the semantic name does not carry, not a different occasion.
+    for (const trigger of client) await fire(trigger.id, tokens);
+    // Only `type` here: the generic card declares that and nothing else, and a token a card did not
+    // declare is at best ignored and at worst a rejected trigger. The name is the one the detection is
+    // PRESENTED as, so a Flow comparing the token against a kind sees what its card is called.
+    if (generic) await fire(anyDetectionIdFor(tile), { type: presentedDetection(event) });
   }
 
   /**

@@ -41,6 +41,11 @@ announced and its end never is, so the sensor is held on for a while and then cl
 setting on each device (*Detection reset time*, 30 seconds by default) rather than the fixed window
 the old app used.
 
+A detection here fires **before** its picture has downloaded. A migrated Flow that sends the camera's
+image straight from the trigger would send the *previous* detection's picture. Turn on **Wait for the
+Event image** in the camera's or doorbell's settings, and its detection Flows wait for the new
+picture without any change to the Flows themselves.
+
 ## Do it in this order
 
 1. **Install Anker Eufy** alongside what you have. Nothing conflicts.

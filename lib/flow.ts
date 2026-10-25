@@ -949,36 +949,20 @@ export function clientTriggersFor(tile: Tile, event?: string): ClientTrigger[] {
 
 // ── waiting for the Event image on a detection trigger ──
 
-/** The name of the wait-for-the-Event-image argument, so the generator, the runtime and a test agree on it. */
-export const IMAGE_ARG = 'image';
-
-/** The {@link IMAGE_ARG} choice that holds the Flow until the detection's own picture is retained. */
-export const IMAGE_WAIT = 'wait';
-
 /**
- * The option on a detection trigger card that holds its Flow until the detection's picture arrives.
- *
- * The same wait the "A new Event image has arrived" condition runs, folded into the trigger: a Flow
- * built on one card rather than two. The trigger still fires when no picture comes, once
- * `MAX_WAIT_SECONDS` have passed, because a detection is not lost for want of a thumbnail — the
- * condition card is where "no picture" is a branch of its own.
- *
- * A choice nobody made is "don't wait", which is how the card behaved before it had the option.
+ * The line a detection card's info hint gains on a tile with an Event image, pointing at the device
+ * setting that holds the Flow until the detection's own picture is retained (`EVENT_IMAGE_WAIT_SETTING`
+ * in lib/preferences.ts). The wait is a setting rather than an argument so the card's sentence stays
+ * the detection alone.
  */
-export const IMAGE_WAIT_ARG: FlowArg = {
-  name: IMAGE_ARG,
-  type: 'dropdown',
-  title: { en: 'Wait for the Event image' },
-  values: [
-    { id: IMAGE_WAIT, label: { en: 'then wait for the Event image' } },
-    { id: 'now', label: { en: "don't wait for the Event image" } },
-  ],
-};
+export const IMAGE_WAIT_HINT =
+  'To send the picture of this detection rather than the previous one, turn on "Wait for the Event ' +
+  'image" in the device settings.';
 
 /**
- * The trigger cards on a tile that carry {@link IMAGE_WAIT_ARG}: every card a detection fires — its
- * own, the generic "Anything was detected", and a client trigger riding one — on a tile with an
- * Event image.
+ * The trigger cards on a tile that the Event-image wait applies to: every card a detection fires — its
+ * own, the generic "Anything was detected", and a client trigger riding one — on a tile with an Event
+ * image. Each carries {@link IMAGE_WAIT_HINT}.
  */
 export function imageTriggerIdsFor(tile: Tile): string[] {
   if (!EVENT_IMAGE_TILES.includes(tile)) return [];

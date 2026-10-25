@@ -1,9 +1,10 @@
 /**
- * The two per-device choices this app owns, as driver settings.
+ * The per-device choices this app owns, as driver settings.
  *
  * These are not device state — nothing in `describe()` reports them, and nothing is written to the
  * hardware when one moves. They are choices about how THIS APP treats a device: where its live
- * picture comes from, how long a detection stays latched.
+ * picture comes from, how long a detection stays latched, whether a detection's Flows wait for its
+ * picture.
  *
  * **They were briefly capabilities, and this records why they are settings again**, because the
  * argument that moved them is sound and simply does not apply to these two.
@@ -43,6 +44,18 @@ export const LIVE_VIDEO_SETTING = 'liveVideo';
 
 /** How long a detection stays latched — a setting on the camera, doorbell and sensor tiles. */
 export const DETECTION_CLEAR_SETTING = 'detectionClearSeconds';
+
+/**
+ * Whether a detection's Flow cards wait for the detection's own Event image before they fire — a
+ * checkbox on the camera and doorbell tiles, off by default.
+ *
+ * A detection fires in the same tick the SDK starts downloading its thumbnail, so a Flow that sends
+ * the Event image straight from the trigger sends the previous detection's picture. On, the cards
+ * hold until the new picture is retained, for up to `MAX_WAIT_SECONDS` in lib/event-image.ts, and
+ * fire either way. A setting rather than a card argument, so the card's sentence stays the detection
+ * alone; every card it applies to says so in its hint (`IMAGE_WAIT_HINT` in lib/flow.ts).
+ */
+export const EVENT_IMAGE_WAIT_SETTING = 'eventImageWait';
 
 /**
  * The capabilities these two were briefly held in, and the one thing left to do with them.
