@@ -1,5 +1,5 @@
 /**
- * HomeyScript: Eufy old-app → new-app Flow migration v4.3
+ * HomeyScript: Eufy old-app → new-app Flow migration v4.4
  *
  * 1. Change the CONFIGURATION below if needed.
  * 2. Run with softRun = true first: nothing is saved, it only shows what it would do.
@@ -120,10 +120,11 @@ const NEW_SERIAL_FIELDS = [
  *       CMD_DEV_LED_SWITCH         → status LED on/off
  *       CMD_SET_FLOODLIGHT_MANUAL_SWITCH → light on/off
  *       CMD_BAT_DOORBELL_WDR_SWITCH → WDR on/off
+ *       CMD_INDOOR_PAN_TURN_PTZ    → pan left/right, tilt up/down (repeat → steps)
  *       CMD_SET_SNOOZE_MODE(_HOMEBASE) → snooze time     (seconds carried over)
  *
  *   Not mapped (the Flow is skipped and listed, rebuild by hand):
- *     streaming, recording, PTZ / pan turn, motion tracking, quick response,
+ *     streaming, recording, 360° turn (room scan), motion tracking, quick response,
  *     hub ringtone, hub alarm volume, doorbell video quality, chime snooze,
  *     loitering trigger, known-face text condition, and all Eufy Clean custom
  *     cards (clean speed, control mode, clean params, scenes).
@@ -231,6 +232,35 @@ function armingArg(args, key) {
     return value;
 }
 
+const PTZ_DIRECTIONS = new Set(['left', 'right', 'up', 'down']);
+
+function directionArg(args, key) {
+    const raw = String(requireArg(args, key)).trim().toLowerCase();
+
+    if (!PTZ_DIRECTIONS.has(raw)) {
+        throw new Error(`"${raw}" is not a pan/tilt step (left, right, up, down)`);
+    }
+
+    return raw;
+}
+
+/** The old "repeat" count as the new 1–10 "steps"; absent means one step. */
+function stepsArg(args, key) {
+    const raw = unwrapValue(args?.[key]);
+
+    if (raw === undefined || raw === null || raw === '') {
+        return 1;
+    }
+
+    const steps = Number(raw);
+
+    if (!Number.isInteger(steps) || steps < 1 || steps > 10) {
+        throw new Error(`"${key}" must be 1–10 steps, got ${safeJson(raw)}`);
+    }
+
+    return steps;
+}
+
 function secondsArg(args, key) {
     const seconds = Number(requireArg(args, key));
 
@@ -249,6 +279,9 @@ function secondsArg(args, key) {
 // Key: the old card suffix (homey:device:<old uuid>:<suffix>).
 //
 //   card     new card name; the full id is eufy_<driver>_<card>
+//            (a function of the old args when the old card's argument
+//            picks the new card)
+//   requires capability the NEW device must carry for the card to show
 //   drivers  new drivers that have this card
 //   target   'self' (default): the paired NEW device
 //            'arming': the NEW station device of the old device's station_sn,
@@ -343,6 +376,13 @@ const flowCardMappings = {
         args: a => ({ state: boolArg(a, 'action_CMD_SET_FLOODLIGHT_MANUAL_SWITCH_TYPE') ? 'on' : 'off' }),
     },
 
+    'action_CMD_INDOOR_PAN_TURN_PTZ': {
+        card: a => directionArg(a, 'action_CMD_INDOOR_PAN_TURN_PTZ_TYPE'),
+        drivers: ['camera'],
+        requires: 'eufy_ptz',
+        args: a => ({ steps: stepsArg(a, 'repeat') }),
+    },
+
     'action_CMD_BAT_DOORBELL_WDR_SWITCH': {
         card: 'doorbell_wdrswitch_set',
         drivers: ['doorbell'],
@@ -360,6 +400,12 @@ const flowCardMappings = {
         drivers: DETECTORS,
         args: a => ({ value: secondsArg(a, 'snooze') }),
     },
+};
+
+// Why a known old card has no mapping, shown instead of the generic reason.
+const UNMAPPED_REASONS = {
+    'action_CMD_INDOOR_PAN_TURN':
+        'The 360° turn (room scan) has no confirmed command in the new app. Use the pan/tilt step cards, or rebuild by hand.',
 };
 
 // Legacy custom card ids look like "<device uri>:action_…", ":trigger_…" or
@@ -1095,12 +1141,24 @@ function applyCardMapping(card, migration, suffix, mapping) {
     }
 
     const driver = getDriver(target);
+    const beforeArgs = clone(card.args || {});
+    let baseName;
 
-    if (!mapping.drivers.includes(driver)) {
-        return fail(`"${target.name}" is a ${driver} in ${NEW_APP_ID}, which has no "${mapping.card}" card. Rebuild this card by hand.`);
+    try {
+        baseName = typeof mapping.card === 'function' ? mapping.card(beforeArgs) : mapping.card;
+    } catch (err) {
+        return fail(`Could not convert arguments ${safeJson(beforeArgs)}: ${err.message}`);
     }
 
-    const cardName = `eufy_${driver}_${mapping.card}`;
+    if (!mapping.drivers.includes(driver)) {
+        return fail(`"${target.name}" is a ${driver} in ${NEW_APP_ID}, which has no "${baseName}" card. Rebuild this card by hand.`);
+    }
+
+    if (mapping.requires && Array.isArray(target.capabilities) && !target.capabilities.includes(mapping.requires)) {
+        return fail(`"${target.name}" has no ${mapping.requires} capability in ${NEW_APP_ID}, so the card would not show. Rebuild this card by hand.`);
+    }
+
+    const cardName = `eufy_${driver}_${baseName}`;
 
     if (availableCards && !availableCards.has(cardName)) {
         return fail(
@@ -1109,7 +1167,6 @@ function applyCardMapping(card, migration, suffix, mapping) {
         );
     }
 
-    const beforeArgs = clone(card.args || {});
     let newArgs;
     let invert = false;
 
@@ -1182,7 +1239,8 @@ function migrateCard(card) {
                 unmapped: {
                     id: card.id,
                     suffix,
-                    reason: `No equivalent card in ${NEW_APP_ID} (old app: ${migration.oldAppId}). Rebuild this card by hand.`,
+                    reason: UNMAPPED_REASONS[suffix]
+                        || `No equivalent card in ${NEW_APP_ID} (old app: ${migration.oldAppId}). Rebuild this card by hand.`,
                 },
             };
         }
@@ -1524,7 +1582,7 @@ function printStats(title, stats) {
 
 async function main() {
     console.log('');
-    console.log('▶️ Starting Eufy migration script v4.3');
+    console.log('▶️ Starting Eufy migration script v4.4');
     console.log('');
     console.log(`    Old apps              = ${[...OLD_APP_IDS].join(', ')}`);
     console.log(`    New app               = ${NEW_APP_ID}`);
