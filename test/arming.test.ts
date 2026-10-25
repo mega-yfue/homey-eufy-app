@@ -135,6 +135,14 @@ test('one SET card reaches every guard mode, and it is the only one', () => {
   assert.equal(valueCapabilitiesForTile('station').find((v) => v.capabilityId === 'homealarm_state'), undefined);
 });
 
+test('a standalone camera can set its guard mode from a Flow, and an attached one is not offered the card', () => {
+  // A standalone Indoor Cam or SoloCam is its own station; the SDK withholds `arming` from one behind a
+  // HomeBase. The camera tile used to install the picker with no Flow card beside it.
+  const card = valueCapabilitiesForTile('camera').find((v) => v.capabilityId === 'eufy_arming_armingmode');
+  assert.ok(card?.actionId && card.conditionId && card.triggerId, 'the camera tile should offer the guard-mode cards');
+  assert.equal(card!.filter, 'capabilities=eufy_arming_armingmode', 'only a camera that has the control gets the cards');
+});
+
 /**
  * A HomeBase whose cloud record has NOT carried param 1224 yet: the `arming` capability is claimed by the
  * station CODEC, `setMode` installs unconditionally, and the guard-mode READ is gated on the param.

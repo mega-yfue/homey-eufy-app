@@ -21,7 +21,7 @@ Add one camera, rebuild one Flow, and take as long as you like.
 | | |
 | --- | --- |
 | Devices | **Re-pair.** No cross-app handover exists. |
-| Flows | **Rebuild.** Card ids belong to an app. |
+| Flows | **Rebuild**, or move most of them with the [migration script](#moving-flows-with-a-script). Card ids belong to an app. |
 | Insights history | **Does not transfer.** New device, new log. |
 | Your language | **Kept** — all twelve languages the old app had. |
 | Your eufy account | **Nothing to change.** See the note about signing in below. |
@@ -49,6 +49,25 @@ the old app used.
 3. **Rebuild that device's Flows**, using the old ones beside them as the reference.
 4. **Repeat at your own pace.**
 5. **Remove the old app** when nothing you care about is left in it.
+
+## Moving Flows with a script
+
+Once your devices are paired here, a [HomeyScript](https://homey.app/a/com.athom.homeyscript/) can
+point most existing Flows at the new devices for you:
+[`migrate-flows.homeyscript.js`](https://github.com/mega-yfue/homey-eufy-app/blob/main/docs/migrate-flows.homeyscript.js).
+
+- It finds the devices itself. An old device and a new one with the **same serial number** are
+  treated as the same unit — there are no ids to fill in.
+- It handles regular and Advanced Flows, from both Eufy Security and Eufy Clean.
+- Each old card becomes the new card for that kind of device, with its settings converted — a night
+  vision switch, a snooze time, an alarm duration, an arming mode. Arming moves to the new
+  **station** device, or stays on a standalone camera, which is its own station.
+- A Flow with a card it cannot convert safely is **left alone** and listed, so you can rebuild that
+  card by hand. Nothing is half-migrated.
+
+Run it with `softRun = true` first (the default). That run changes nothing: it shows which devices
+it paired and every change it would make. Set `softRun = false` to apply. Keep the old apps enabled
+until the final check at the end of the run reports no old devices left in any Flow.
 
 ## Signing in
 
