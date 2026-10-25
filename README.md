@@ -26,6 +26,10 @@ npm run verify       # typecheck + codegen checks + tests + homey app validate -
 homey app run        # the Homey CLI runs `npm run build` (tsc) itself
 ```
 
+`npm run dev` runs the publish workflow's build path in one go: a clean install and build of
+`../eufy-sdk`, an install that re-resolves the SDK against that checkout, `bundle:native`, then
+`homey app run`. Arguments after `--` go to `homey app run` (`npm run dev -- --remote`).
+
 `homey-app` is the SDK's `beta-0.5.0` with open SDK pull requests merged in, so the app runs against
 fixes that are still under review. The app ships against `beta-0.5.0` itself: clone that branch to
 run exactly what the publish workflow bundles.

@@ -11,6 +11,7 @@
     "build": "tsc",
     "typecheck": "tsc --noEmit",
     "sync:sdk": "npm --prefix ../eufy-sdk run build && node -e \"require('node:fs').rmSync('node_modules/@mega-yfue',{recursive:true,force:true})\" && npm install --no-audit --no-fund",
+    "dev": "npx -y npm@11.5.1 --prefix ../eufy-sdk ci --no-audit --no-fund && npm --prefix ../eufy-sdk run build && npm install @mega-yfue/eufy-sdk@file:../eufy-sdk --no-audit --no-fund && npm run bundle:native && homey app run",
     "sync:views": "tsx tools/sync-pair-views.ts",
     "sync:regions": "tsx tools/sync-regions.ts",
     "gen:capabilities": "tsx tools/gen-capabilities.ts",
