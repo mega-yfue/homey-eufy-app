@@ -1,7 +1,9 @@
 # site/
 
-The user-facing help site for the Homey app (VitePress), published to GitHub Pages by
-`.github/workflows/site.yml`. It answers the questions users ask; the design record stays in `docs/`.
+The user-facing help site for the Homey app (VitePress). This repo is private, so the public
+[`mega-yfue/homey-eufy-docs`](https://github.com/mega-yfue/homey-eufy-docs) repo builds it from here and
+publishes it at <https://mega-yfue.github.io/homey-eufy-docs/>, nightly and on demand.
+`.github/workflows/site.yml` only checks that it builds. It answers the questions users ask; the design record stays in `docs/`.
 
 ```bash
 cd site && npm ci

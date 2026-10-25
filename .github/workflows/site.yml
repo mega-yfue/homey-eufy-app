@@ -1,8 +1,12 @@
-# Build the user-facing help site (site/, VitePress) and publish it to GitHub Pages.
+# Validate that the user-facing help site (site/, VitePress) still builds.
+#
+# This does NOT publish. This repo is private, so GitHub Pages cannot serve it; the public
+# mega-yfue/homey-eufy-docs repo checks this one out and builds and deploys the site there, nightly
+# and on demand. Nothing here needs Pages permissions or a deploy job.
 #
 # The site is a self-contained npm project: its deps live in site/package.json and never enter the
 # app's dependency tree or the app bundle (.homeyignore drops site/). Pull requests build it so a
-# broken link fails before merge; only main publishes.
+# broken link (`ignoreDeadLinks: false`) fails before merge rather than in the next publish.
 name: site
 
 on:
@@ -44,21 +48,3 @@ jobs:
       - run: npm ci
       - run: npm run build
 
-      - if: github.event_name != 'pull_request'
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: site/.vitepress/dist
-
-  deploy:
-    if: github.event_name != 'pull_request'
-    needs: build
-    runs-on: ubuntu-latest
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@v4
