@@ -20,6 +20,7 @@
 import { CAPABILITY_MODULES } from '@mega-yfue/eufy-sdk';
 import type { Capability, DeviceManifest, PropertySpec } from '@mega-yfue/eufy-sdk';
 import { DETECTION_ALARM_IDS, alarmIdsForEvents } from './detection.js';
+import { stationsOf } from './faces.js';
 import type { Tile } from './routing.js';
 import { acceptedIds } from './value-domain.js';
 
@@ -1475,6 +1476,20 @@ export function hostRefusedInstalled(installed: readonly string[], decodesStills
   return !decodesStills && installed.includes(SNAPSHOT_CAPABILITY) ? [SNAPSHOT_CAPABILITY] : [];
 }
 
+/**
+ * The installed guard-mode picker on a unit that does not offer one, to take off the device.
+ *
+ * The fourth exception to a reconcile that only adds. {@link offersGuardMode} is a TOPOLOGY fact, not
+ * evidence still arriving, so a picker installed before it was asked — on a HomeBase with nothing
+ * attached, or on a camera its HomeBase arms — is one nothing will ever make meaningful. Named only
+ * when the answer is `false`; an unknown answer takes nothing off.
+ */
+export function guardModeRefusedInstalled(installed: readonly string[], guardMode: boolean | undefined): string[] {
+  if (guardMode !== false) return [];
+  const base = customIdFor(GUARD_MODE_SOURCE, 'armingMode');
+  return installed.filter((id) => id === base || id.startsWith(`${base}_`));
+}
+
 /** The Homey shape a looked-up read takes, shared by the generator and the binding. */
 export const LOOKUP_SHAPE: Shape = { type: 'enum', uiComponent: 'picker', insights: false };
 
@@ -1768,6 +1783,37 @@ export const PTZ_CAPABILITY = 'eufy_ptz';
  */
 export const STANDALONE_CAPABILITY = 'eufy_standalone';
 
+/** The SDK capability whose guard-mode picker {@link offersGuardMode} gates. */
+const GUARD_MODE_SOURCE = 'arming';
+
+/**
+ * Whether this unit's guard mode is a control worth showing: a station with at least one device
+ * attached to it, or a device that is its own station.
+ *
+ * A HomeBase with nothing behind it guards nothing, so its picker is a mode with no effect. A device
+ * attached to a HomeBase is armed BY that HomeBase, so a picker on the device itself is a second
+ * control for the station's one mode. A standalone device — the SDK keys its session under its own
+ * serial — is the station, and keeps the picker.
+ *
+ * Attached is the same topology test {@link stationsOf} makes: some OTHER device on the account names
+ * this one as its `stationSn`.
+ *
+ * @param codec the SDK codec — a `station` is judged by what is attached, everything else by
+ *   whether it stands alone
+ * @param standalone whether the SDK keys this device's session under its own serial
+ * @param devices every device on the account, or `undefined` when the list could not be read
+ * @returns `undefined` when the evidence for the answer is missing, which callers read as "don't gate"
+ */
+export function offersGuardMode(
+  sn: string,
+  codec: string | undefined,
+  standalone: boolean | undefined,
+  devices: readonly { sn: string; stationSn?: string }[] | undefined,
+): boolean | undefined {
+  if (codec !== 'station') return standalone;
+  return devices ? stationsOf(devices).includes(sn) : undefined;
+}
+
 /** The SDK verbs {@link PTZ_CAPABILITY} is gated on — the four the pan and tilt cards drive. */
 const PTZ_SOURCE = { capability: 'ptz', actions: ['left', 'right', 'up', 'down'] } as const;
 
@@ -1793,6 +1839,8 @@ const PTZ_SOURCE = { capability: 'ptz', actions: ['left', 'right', 'up', 'down']
  * @param decodesStills whether this host can decode a still at all — `false` on Homey Cloud, which
  *   spawns no `ffmpeg`, so no camera there gets the {@link SNAPSHOT_CAPABILITY} button. Omitted keeps
  *   the button wherever the device evidences it.
+ * @param guardMode whether this unit's guard mode is offered — see {@link offersGuardMode}. Only
+ *   `false` withholds the picker; omitted keeps it wherever the device evidences it.
  */
 export function capabilitiesFor(
   manifest:
@@ -1802,6 +1850,7 @@ export function capabilitiesFor(
   domains?: DeviceDomains,
   standalone?: boolean,
   decodesStills = true,
+  guardMode?: boolean,
 ): {
   capabilities: string[];
   bindings: Map<string, Binding>;
@@ -1813,6 +1862,7 @@ export function capabilitiesFor(
   const details = (manifest.details ?? []) as readonly Detail[];
 
   for (const detail of details) {
+    if (guardMode === false && detail.capability === GUARD_MODE_SOURCE) continue;
     const installed = callableActions(detail);
     const declared = declaredActions(detail);
     for (const read of detail.reads ?? []) {

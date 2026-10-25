@@ -10,6 +10,7 @@ import path from "node:path";
 import {
   LIVE_TRACE_MESSAGE,
   listLightEffects,
+  type EufyDevice,
   type EufyMega,
   type LightEffectSummary,
   type StationFace,
@@ -469,6 +470,29 @@ export class EufyApp extends Homey.App {
     return this.session?.state === AuthState.Ok
       ? this.session.client
       : undefined;
+  }
+
+  /** The account's device list, read once per client — see {@link accountDevices}. */
+  private accountList?: { client: EufyMega; devices: Promise<readonly EufyDevice[] | undefined> };
+
+  /**
+   * Every device on the signed-in account, or `undefined` when the list cannot be read.
+   *
+   * Read once per client and shared: every device asks at bring-up, and `getDevices()` is a cloud
+   * round trip per house. A failed read is not kept, so the next caller asks again.
+   */
+  accountDevices(): Promise<readonly EufyDevice[] | undefined> {
+    const client = this.client;
+    if (!client) return Promise.resolve(undefined);
+    if (this.accountList?.client !== client) {
+      const devices = client.getDevices().catch((err: unknown) => {
+        this.error("[app] could not read the account's devices", err);
+        if (this.accountList?.client === client) this.accountList = undefined;
+        return undefined;
+      });
+      this.accountList = { client, devices };
+    }
+    return this.accountList.devices;
   }
 
   /**
