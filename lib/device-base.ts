@@ -76,7 +76,7 @@ import { withTimeout, type TimeoutClock } from './with-timeout.js';
 import { DETECTION_CLEAR_SETTING, RETIRED_PREFERENCES } from './preferences.js';
 import type { Tile } from './routing.js';
 import { activityKind } from './activity.js';
-import { describeMap, describeMapFrame, drawMap, holdMap, mapVersion, rememberedMapOf, type MapStreamFrame, type RememberedMap } from './vacuum-map.js';
+import { describeBizMessage, describeMap, describeMapFrame, drawMap, holdMap, mapVersion, rememberedMapOf, type MapStreamFrame, type RememberedMap } from './vacuum-map.js';
 import { isCloud } from './platform.js';
 import type { EufyApp } from '../app.js';
 
@@ -1860,6 +1860,21 @@ export class EufyDeviceBase extends Homey.Device {
     if (this.mapFramesSeen.has(key)) return;
     this.mapFramesSeen.add(key);
     this.log(line);
+  }
+
+  /** Whether the first `biz/…/res` message has been logged — once per process, see {@link onEufyBizMessage}. */
+  private bizMessageLogged = false;
+
+  /**
+   * A raw message arrived on this robot's `biz/…/res` topic. The first one is logged — see
+   * lib/vacuum-map.ts `describeBizMessage` — because the SDK reads only some of them as map frames and
+   * drops the rest silently, so a robot that sends no map frame would otherwise not say whether it sends
+   * nothing or something the SDK does not read.
+   */
+  async onEufyBizMessage(message: { raw?: unknown }): Promise<void> {
+    if (this.bizMessageLogged) return;
+    this.bizMessageLogged = true;
+    this.log(describeBizMessage(message?.raw));
   }
 
   /** The robot's map as last announced, and when what it draws last changed — `undefined` before any. */

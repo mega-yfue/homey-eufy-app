@@ -5,6 +5,7 @@ import {
   MAP_CELL,
   MAX_MAP_SIDE,
   ROOM_BASE,
+  describeBizMessage,
   describeMap,
   describeMapFrame,
   drawMap,
@@ -221,4 +222,18 @@ test('a kept map is read back only when it has the shape that was written', () =
   assert.equal(rememberedMapOf(undefined), undefined);
   assert.equal(rememberedMapOf({ ...kept, version: 6 }), undefined);
   assert.equal(rememberedMapOf({ ...kept, map: { ...map, cells: undefined } }), undefined);
+});
+
+test('the first biz/ message is described by field names, numbers and text lengths, never its bytes', () => {
+  const frame = { protocol: 41, data: { channel_id: 9, clear_type: 0, data_type: 1, offset: 0, len: 3, data: '0a0b0c' } };
+  assert.equal(
+    describeBizMessage({ payload: JSON.stringify(frame) }),
+    '[map] first biz/ message: payload a JSON string {protocol=41, data:object}, data {channel_id=9, clear_type=0, data_type=1, offset=0, len=3, data:6 chars}',
+  );
+  assert.equal(
+    describeBizMessage({ payload: { protocol: 41, data: { channel_id: 9, data: 'abcd' } } }),
+    '[map] first biz/ message: payload an object {protocol=41, data:object}, data {channel_id=9, data:4 chars} — lacks clear_type, data_type, offset, len, so the SDK does not read it as a map frame',
+  );
+  assert.equal(describeBizMessage({ payload: 'not json' }), '[map] first biz/ message: payload a string that is not JSON');
+  assert.equal(describeBizMessage({}), '[map] first biz/ message: payload absent');
 });
