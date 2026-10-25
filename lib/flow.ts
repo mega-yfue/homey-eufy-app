@@ -478,7 +478,9 @@ export const ACTION_TITLES: Readonly<Record<string, ActionCopy>> = {
   // Pan and tilt. The SDK's verbs each move exactly ONE step, so the card takes a step COUNT and the
   // runtime repeats the one-step call that many times (see `stepped`). `ptz.rotate(direction, zoom)`
   // drives the same wire with the direction as an argument and a step-SIZE zoom; it is deliberately
-  // not offered beside these — it would be a fifth card doing what four already do.
+  // not offered beside these — it would be a fifth card doing what four already do. `rotate360` is
+  // the exception to the one-step rule: a single call pans a full circle (confirmed on a T8410), so
+  // its card is a plain button with no count.
   'ptz.left': { title: 'Pan left', titleFormatted: 'Pan left [[steps]] step(s)', stepped: true },
   'ptz.right': { title: 'Pan right', titleFormatted: 'Pan right [[steps]] step(s)', stepped: true },
   'ptz.up': { title: 'Tilt up', titleFormatted: 'Tilt up [[steps]] step(s)', stepped: true },
