@@ -5,7 +5,10 @@
   "type": "module",
   "description": "The user-facing help site for the Homey app (VitePress). Self-contained — kept out of the app's dependency tree and out of the app bundle.",
   "scripts": {
+    "sync:devices": "node scripts/sync-devices.mjs",
+    "predev": "npm run sync:devices",
     "dev": "vitepress dev",
+    "prebuild": "npm run sync:devices",
     "build": "vitepress build",
     "preview": "vitepress preview"
   },
