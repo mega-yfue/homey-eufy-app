@@ -315,6 +315,25 @@ export function mapVersion(snapshot: VacuumMapSnapshot): string | null {
 }
 
 /**
+ * The last drawn map a device keeps in its store, so the widget has a map to show after an app restart
+ * before the robot publishes again: the drawing, its {@link mapVersion} token and when it last changed.
+ */
+export interface RememberedMap {
+  map: DrawnMap;
+  version: string;
+  changedMs: number;
+}
+
+/** A stored value as a {@link RememberedMap}, or `undefined` when it is not one. */
+export function rememberedMapOf(value: unknown): RememberedMap | undefined {
+  const v = value as Partial<RememberedMap> | undefined;
+  const map = v?.map as Partial<DrawnMap> | undefined;
+  if (typeof v?.version !== 'string' || typeof v.changedMs !== 'number') return undefined;
+  if (!map || typeof map.cells !== 'string' || typeof map.width !== 'number' || typeof map.height !== 'number') return undefined;
+  return v as RememberedMap;
+}
+
+/**
  * One frame off a robot's map stream, as the SDK's `mapFrame` event carries it before any decode —
  * the fields the diagnostics below read.
  */

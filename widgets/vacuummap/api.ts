@@ -4,14 +4,15 @@
  * The map is the SDK's, as the robot last published it (`EufyDeviceBase.robotMap`); lib/vacuum-map.ts
  * reduces it to a grid a page can draw. The poll carries the robot's position and a version token;
  * the drawn map travels only when the token moves, and is computed once per change however many
- * dashboards ask. Nothing is asked of the robot: it publishes its map while it works, so a robot that
- * has not run since the app started has no map yet, and the widget says so.
+ * dashboards ask. Nothing is asked of the robot: it publishes its map while it works. Until it does
+ * after an app restart, the widget shows the map the device last kept (`EufyDeviceBase.rememberedMap`),
+ * without the robot on it; with neither, it says so.
  */
 
 import type { VacuumMapPlane, VacuumMapSnapshot } from '@mega-yfue/eufy-sdk';
 import type { EufyApp } from '../../app.js';
 import { RepeatFilter } from '../../lib/log-repeat.js';
-import { drawMap, drawRobot, mapVersion, type DrawnMap, type DrawnRobot } from '../../lib/vacuum-map.js';
+import { drawMap, drawRobot, mapVersion, type DrawnMap, type DrawnRobot, type RememberedMap } from '../../lib/vacuum-map.js';
 import { batteryLevel, capabilityValue, isOnline, widgetDevice, type WidgetDevice, type WidgetHomey, deviceIconId, widgetIcon } from '../../lib/widget.js';
 
 interface Handler {
@@ -24,6 +25,8 @@ interface Robot extends WidgetDevice {
   robotMap?: { snapshot: VacuumMapSnapshot; changedMs: number };
   /** How many kinds of raw map-stream frame the robot has sent — see `EufyDeviceBase.mapFrameKinds`. */
   mapFrameKinds?: number;
+  /** The last drawn map the device kept — see `EufyDeviceBase.rememberedMap`. */
+  rememberedMap?: RememberedMap;
 }
 
 /**
@@ -78,7 +81,9 @@ export default {
     const device = widgetDevice(homey, query?.sn) as Robot | undefined;
     if (!device) return null;
     const held = device.robotMap;
-    if (!held || !mapVersion(held.snapshot)) reportNoMap(homey, device);
+    const live = held ? mapVersion(held.snapshot) : null;
+    const kept = live ? undefined : device.rememberedMap;
+    if (!live && !kept) reportNoMap(homey, device);
     const state = capabilityValue(device, 'vacuumcleaner_state');
     const activity = capabilityValue(device, 'eufy_vacuum_clean_activity');
     return {
@@ -88,16 +93,19 @@ export default {
       state: typeof state === 'string' ? state : null,
       activity: typeof activity === 'string' ? activity : null,
       battery: batteryLevel(device),
-      version: held ? mapVersion(held.snapshot) : null,
-      changedMs: held?.changedMs ?? null,
-      robot: (held && drawRobot(held.snapshot)) ?? null,
+      version: live ?? kept?.version ?? null,
+      changedMs: (live ? held?.changedMs : kept?.changedMs) ?? null,
+      robot: (live && held && drawRobot(held.snapshot)) || null,
     };
   },
 
   async getMap({ homey, query }: Handler): Promise<(DrawnMap & { version: string | null }) | null> {
-    const held = (widgetDevice(homey, query?.sn) as Robot | undefined)?.robotMap;
+    const device = widgetDevice(homey, query?.sn) as Robot | undefined;
+    const held = device?.robotMap;
     const map = held && drawOnce(held.snapshot);
-    return map ? { ...map, version: mapVersion(held.snapshot) } : null;
+    if (map) return { ...map, version: mapVersion(held.snapshot) };
+    const kept = device?.rememberedMap;
+    return kept ? { ...kept.map, version: kept.version } : null;
   },
 
   /** A device icon by the id a state answer carried — fetched once per id by the page. */
