@@ -33,6 +33,11 @@ export interface EufyEventTarget {
   /** One raw frame off the device's map stream — the SDK's `mapFrame` event, before any decode. */
   onEufyMapFrame?(info: unknown): unknown;
   /**
+   * One raw MQTT message on the device's `biz/…/res` topic — the SDK's `message` event for that topic,
+   * whether or not the SDK went on to read it as a map frame.
+   */
+  onEufyBizMessage?(message: unknown): unknown;
+  /**
    * A write the transport carried but the device never showed applied — the SDK's
    * `commandUnconfirmed` event, raised once the readback deadline passed without a match.
    */
@@ -91,6 +96,12 @@ export class Registry {
     const onMap = (m: unknown) => this.dispatch('onEufyMap', sn(m, 'deviceSn'), m);
     const onMapFrame = (f: unknown) => this.dispatch('onEufyMapFrame', sn(f, 'deviceSn'), f);
     const onUnconfirmed = (u: unknown) => this.dispatch('onEufyUnconfirmed', sn(u, 'sn'), u);
+    const onMessage = (m: unknown) => {
+      const topic = (m as { topic?: unknown } | null | undefined)?.topic;
+      if (typeof topic === 'string' && topic.startsWith('biz/') && topic.endsWith('/res')) {
+        this.dispatch('onEufyBizMessage', sn(m, 'deviceSn'), m);
+      }
+    };
 
     eufy.on('event', onEvent);
     eufy.on('push', onPush);
@@ -100,6 +111,7 @@ export class Registry {
     eufy.on('map', onMap);
     eufy.on('mapFrame', onMapFrame);
     eufy.on('commandUnconfirmed', onUnconfirmed);
+    eufy.on('message', onMessage);
 
     this.unsubscribe = () => {
       eufy.off('event', onEvent);
@@ -110,6 +122,7 @@ export class Registry {
       eufy.off('map', onMap);
       eufy.off('mapFrame', onMapFrame);
       eufy.off('commandUnconfirmed', onUnconfirmed);
+      eufy.off('message', onMessage);
     };
   }
 
