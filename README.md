@@ -35,6 +35,12 @@ production dependencies never enter this app's `node_modules`, and `homey app ru
 `_copyAppProductionDependencies` with a list of missing packages. Copying it in also stops npm
 treating the SDK as a workspace and demanding its devDependencies.
 
+The SDK's WebRTC addon, `node-datachannel`, ships one optional package per platform, and npm installs
+only the one for the machine running it. `postinstall` (`tools/bundle-native-binaries.ts`, or
+`npm run bundle:native` by hand) unpacks the others from the lockfile's pinned tarballs, so a build
+carries the Linux, macOS and Windows addons whichever OS it was made on. Android, which no Homey runs,
+gets a manifest-only stub.
+
 The tradeoff is that the copy is a snapshot. After changing the SDK, run **`npm run sync:sdk`** —
 rebuild, drop the copy, reinstall — or the app keeps running the old build.
 

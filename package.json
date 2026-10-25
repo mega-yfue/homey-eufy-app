@@ -6,6 +6,8 @@
   "private": true,
   "license": "Apache-2.0",
   "scripts": {
+    "postinstall": "node tools/bundle-native-binaries.ts",
+    "bundle:native": "node tools/bundle-native-binaries.ts",
     "build": "tsc",
     "typecheck": "tsc --noEmit",
     "sync:sdk": "npm --prefix ../eufy-sdk run build && node -e \"require('node:fs').rmSync('node_modules/@mega-yfue',{recursive:true,force:true})\" && npm install --no-audit --no-fund",
