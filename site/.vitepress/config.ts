@@ -46,7 +46,7 @@ export default defineConfig({
           { text: "The big picture", link: "/how-it-works" },
           { text: "Detections & Flows", link: "/detections" },
           { text: "Images & live video", link: "/video" },
-          { text: "Homey Pro vs Homey Cloud", link: "/pro-vs-cloud" },
+          { text: "Pro, Self-Hosted & Cloud", link: "/pro-vs-cloud" },
         ],
       },
       {

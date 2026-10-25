@@ -31,12 +31,13 @@ why it stopped:
 
 - **Station refuses RTSP** (for example a HomeBase 3): choose **RTSP, or relay through this app if it
   fails**.
-- **This Homey doesn't support video**: you need a Homey Pro 2023 or newer, or a Pro mini.
+- **This Homey doesn't support video**: you need a Homey Pro 2023 or newer, a Pro mini or a
+  Self-Hosted Server.
 - **Another camera on the same HomeBase is streaming**: a HomeBase serves one RTSP stream at a
   time.
 - **Homey and the camera are on different networks** (VLAN, guest network): Homey reaches the
   camera over your local network, so they need to see each other.
-- **Homey Cloud**: no live video. See [Pro vs Cloud](/pro-vs-cloud).
+- **Homey Cloud**: no live video. See [Pro, Self-Hosted Server and Cloud](/pro-vs-cloud).
 
 ## Snapshot stays on the old picture
 
