@@ -4,8 +4,9 @@ Five minutes from install to your first device.
 
 ## What you need
 
-- A **Homey Pro** (2023 or newer, or Pro mini) or **Homey Cloud**. Both work. Homey Cloud
-  can't do live video or on-demand snapshots, though. See [Homey Pro vs Homey Cloud](/pro-vs-cloud).
+- A **Homey Pro** (2023 or newer, or Pro mini), a **Homey Self-Hosted Server** or **Homey Cloud**.
+  All three work. Homey Cloud can't do live video or on-demand snapshots, though. See
+  [Homey Pro, Self-Hosted Server and Cloud](/pro-vs-cloud).
 - Your **eufy account**: the e-mail and password you use in the eufy app.
 - The **country the account was registered in**. You'll be asked for it, and it matters more than
   you'd expect. See [Why does the country matter?](/faq#why-does-the-country-matter)
@@ -48,7 +49,8 @@ The sign-in is shared by the whole app. The next time you add a device, from any
 straight to the device list.
 :::
 
-On a Homey Pro, eufy devices on your network may also show up under **Discovered devices**. Tapping
+On a Homey Pro or Self-Hosted Server, eufy devices on your network may also show up under
+**Discovered devices**. Tapping
 one starts the same sign-in. Cameras behind a HomeBase connect through the HomeBase, so they don't
 show up there. Add them from the Cameras tile.
 

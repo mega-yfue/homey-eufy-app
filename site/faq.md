@@ -133,7 +133,7 @@ No. Homey decides the order: video first, then the pictures.
 
 ### Can I watch live video from a battery camera?
 
-**Yes**, on a Homey Pro. The old app couldn't. If your station refuses RTSP (a **HomeBase 3** does),
+**Yes**, on a Homey Pro or Self-Hosted Server. The old app couldn't. If your station refuses RTSP (a **HomeBase 3** does),
 set **Live video** to **RTSP, or relay through this app if it fails**.
 [How live video works](/video#live-video).
 

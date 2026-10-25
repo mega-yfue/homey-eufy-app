@@ -1,6 +1,6 @@
 # Images & live video
 
-A camera tile has two pictures and, on a Homey Pro, live video.
+A camera tile has two pictures and, on a Homey Pro or Self-Hosted Server, live video.
 
 ## The two pictures
 
@@ -67,9 +67,10 @@ watching. Every view wakes the camera, so expect more battery use if you watch a
 
 ### Which Homeys can show video
 
-Live video needs a **Homey Pro (2023 or newer)** or a **Homey Pro mini**. An older Homey Pro has no
-video support at all, and the Live video status says so. Homey Cloud has no route into your home
-network to reach the camera, so it has no live video. See [Homey Pro vs Homey Cloud](/pro-vs-cloud).
+Live video needs a **Homey Pro (2023 or newer)**, a **Homey Pro mini** or a **Homey Self-Hosted
+Server**. An older Homey Pro has no video support at all, and the Live video status says so. Homey
+Cloud has no route into your home network to reach the camera, so it has no live video. See
+[Homey Pro, Self-Hosted Server and Cloud](/pro-vs-cloud).
 
 ## Not there yet
 
