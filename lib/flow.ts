@@ -483,6 +483,7 @@ export const ACTION_TITLES: Readonly<Record<string, ActionCopy>> = {
   'ptz.right': { title: 'Pan right', titleFormatted: 'Pan right [[steps]] step(s)', stepped: true },
   'ptz.up': { title: 'Tilt up', titleFormatted: 'Tilt up [[steps]] step(s)', stepped: true },
   'ptz.down': { title: 'Tilt down', titleFormatted: 'Tilt down [[steps]] step(s)', stepped: true },
+  'ptz.rotate360': { title: 'Turn 360 (Room scan)' },
   'siren.trigger': { title: 'Sound the alarm', titleFormatted: 'Sound the alarm for [[seconds]] seconds' },
   'siren.stop': { title: 'Stop the alarm' },
   'locate.locate': { title: 'Find the robot', titleFormatted: 'Find the robot: [[on]]' },

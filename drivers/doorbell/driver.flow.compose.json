@@ -6703,6 +6703,24 @@
       "$filter": "capabilities=eufy_ptz"
     },
     {
+      "id": "eufy_doorbell_rotate360",
+      "title": {
+        "en": "Turn 360 (Room scan)",
+        "nl": "Draai 360 (Kamer scan)",
+        "de": "Dreh 360 (Raum scannen)",
+        "fr": "Tourner à 360° (balayage de la pièce)",
+        "da": "Drej 360 (rummetscan)",
+        "es": "Gira 360 (escaneo de habitación)",
+        "it": "Ruota 360 (scansione della stanza)",
+        "no": "Drei 360 (romskanning)",
+        "sv": "Vrid 360 (rumsökning)",
+        "pl": "Obróć 360 (skanowanie pokoju)",
+        "ru": "Повернуть на 360 (сканирование комнаты)",
+        "ko": "360도 회전 (방 스캔)"
+      },
+      "$filter": "capabilities=eufy_ptz"
+    },
+    {
       "id": "eufy_doorbell_siren_alarmduration_set_value",
       "title": {
         "en": "Set Alarm Duration",
