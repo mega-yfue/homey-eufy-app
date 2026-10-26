@@ -43,7 +43,9 @@ test('each round is a new, distinct JPEG the app would serve, the size of its ba
   const b = variantJpeg(PLACEHOLDER_UNAVAILABLE_JPEG, 2);
   assert.ok(isBoundedJpeg(a) && isBoundedJpeg(b));
   assert.notDeepEqual(a, b);
-  assert.notEqual(a.buffer, PLACEHOLDER_UNAVAILABLE_JPEG.buffer);
+  const base = Buffer.from(PLACEHOLDER_UNAVAILABLE_JPEG);
+  variantJpeg(PLACEHOLDER_UNAVAILABLE_JPEG, 3).fill(0);
+  assert.deepEqual(PLACEHOLDER_UNAVAILABLE_JPEG, base);
   assert.deepEqual([...a.subarray(0, 4)], [0xff, 0xd8, 0xff, 0xfe]);
   const length = a.readUInt16BE(4);
   assert.equal(a.subarray(6, 4 + length).toString('ascii'), 'eufy-repro 1');
