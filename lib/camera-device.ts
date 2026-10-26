@@ -52,6 +52,7 @@ import type { Device as EufyDevice } from '@mega-yfue/eufy-sdk';
 import { EufyDeviceBase } from './device-base.js';
 import { WAIT_ARG, isDetection, type ClientQuestion } from './flow.js';
 import { EventImageWatch, MAX_WAIT_SECONDS, waitSecondsFrom } from './event-image.js';
+import { reproConfigFrom, reproTargets, runRepro, variantJpeg, type ReproConfig } from './event-image-repro.js';
 import { LastGoodImage, isBoundedJpeg } from './last-good-image.js';
 import { SnapshotImageSource } from './snapshot-image.js';
 import {
@@ -59,7 +60,7 @@ import {
   PLACEHOLDER_OFFLINE_JPEG,
   PLACEHOLDER_UNAVAILABLE_JPEG,
 } from './placeholder-image.js';
-import { memory } from './memory.js';
+import { memory, memorySuffix } from './memory.js';
 import { EVENT_IMAGE_WAIT_SETTING, LIVE_VIDEO_SETTING, liveVideoFrom, type LiveVideo } from './preferences.js';
 import { isCloud, isVideoUnsupported } from './platform.js';
 import { describeStatus, redactUrl } from './rtsp.js';
@@ -128,6 +129,9 @@ const RTSP_PROBE_MS = 1_000;
  */
 const WIDGET_STILL_MAX_BYTES = 2 * 1024 * 1024;
 
+/** How long after a simulated detection its picture lands — a thumbnail download's typical delay. */
+const REPRO_DOWNLOAD_MS = 1_500;
+
 /** Where this camera's live video comes from, once one has been registered. */
 type VideoPath = 'rtsp' | 'local';
 
@@ -149,6 +153,7 @@ export class EufyCameraDevice extends EufyDeviceBase {
     await this.setupVideo();
     await this.setupImages();
     this.registerSnapshotListener();
+    this.startEventImageRepro();
   }
 
   /**
@@ -193,10 +198,11 @@ export class EufyCameraDevice extends EufyDeviceBase {
     if (!camera) return;
 
     if (camera.snapshotStored && !this.eventImage) {
-      this.eventImage = await this.registerImage('event', 'Event', () => camera.snapshotStored!());
+      const stored = () => (this.reproThumbnail ? Promise.resolve(this.reproThumbnail) : camera.snapshotStored!());
+      this.eventImage = await this.registerImage('event', 'Event', stored);
       // Homey's timer, not the process's, so a wait in flight is cleared when the app stops.
       this.eventWatch = new EventImageWatch({
-        read: () => camera.snapshotStored!(),
+        read: stored,
         sleep: (ms) => new Promise((resolve) => this.homey.setTimeout(resolve, ms)),
       });
     }
@@ -320,6 +326,66 @@ export class EufyCameraDevice extends EufyDeviceBase {
       // The thumbnail may not have decoded yet, or the camera may retain none — the next detection or
       // a tile redraw picks it up. Worth a line, not a throw.
       this.log('event image refresh failed', err);
+    }
+  }
+
+  /**
+   * The picture a running reproduction serves in place of the retained push thumbnail. Set only by
+   * {@link startEventImageRepro}, which runs only when `env.json` names this device.
+   */
+  private reproThumbnail?: Buffer;
+
+  private reproStarted = false;
+
+  /**
+   * Drive this camera's Event image through simulated detections, when `env.json` asks for it. See
+   * lib/event-image-repro.ts.
+   *
+   * Once per process, after the images exist. The first picture is the retained push thumbnail when
+   * there is one, so every round is the size a real one is; the placeholder otherwise. A round mirrors
+   * a real detection's order: the watch samples the old picture, the refresh it starts finds nothing
+   * new, and the new picture lands {@link REPRO_DOWNLOAD_MS} later, as a download would.
+   */
+  private startEventImageRepro(): void {
+    const config = reproConfigFrom(this.homey.env);
+    if (this.reproStarted || !config || !reproTargets(config, this.getName(), this.sn)) return;
+    const camera = this.camera();
+    const watch = this.eventWatch;
+    if (!camera?.snapshotStored || !watch) {
+      this.log('[repro] this camera has no Event image to drive');
+      return;
+    }
+    this.reproStarted = true;
+    void this.runEventImageRepro(config, () => camera.snapshotStored!(), watch).catch((err: unknown) =>
+      this.error('[repro] stopped', err),
+    );
+  }
+
+  private async runEventImageRepro(
+    config: ReproConfig,
+    retained: () => Promise<Buffer>,
+    watch: EventImageWatch,
+  ): Promise<void> {
+    const real = await retained().catch(() => undefined);
+    const base = real && isBoundedJpeg(real) ? real : PLACEHOLDER_UNAVAILABLE_JPEG;
+    this.log(`[repro] base picture: ${base === real ? 'the retained thumbnail' : 'the placeholder'}, ${base.length} bytes`);
+    const sleep = (ms: number) => new Promise<void>((resolve) => this.homey.setTimeout(resolve, ms));
+    this.reproThumbnail = variantJpeg(base, 0);
+    if (config.update) await this.refreshEventImage();
+    try {
+      await runRepro(config, {
+        sleep,
+        mark: (line) => this.log(`[repro] ${line}${memorySuffix()}`),
+        fire: async (round) => {
+          await watch.begin();
+          const settled = config.update ? this.settleEventImage() : watch.caughtUp(MAX_WAIT_SECONDS * 1000);
+          await sleep(REPRO_DOWNLOAD_MS);
+          this.reproThumbnail = variantJpeg(base, round);
+          await settled;
+        },
+      });
+    } finally {
+      this.reproThumbnail = undefined;
     }
   }
 
