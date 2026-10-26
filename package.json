@@ -30,6 +30,7 @@
     "gen:flow": "tsx tools/gen-flow.ts",
     "gen:widgets": "tsx tools/gen-widget-previews.ts",
     "probe:device": "tsx tools/probe-device.ts",
+    "watch:usage": "tsx tools/watch-app-usage.ts",
     "gen:photo": "tsx tools/gen-photo-assets.ts"
   },
   "dependencies": {

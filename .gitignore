@@ -151,3 +151,6 @@ drivers/*/repair/
 
 # macOS folder metadata — never part of what ships.
 .DS_Store
+
+# Local run configuration (lib/event-image-repro.ts) — surfaced as homey.env, never committed.
+env.json
