@@ -1,16 +1,17 @@
 /**
- * Materialise every platform build of the SDK's native WebRTC addon into `node_modules`.
+ * Materialise the Linux builds of the SDK's native WebRTC addon into `node_modules`.
  *
  * `node-datachannel` ships its addon as one optional package per platform, and npm installs only the
  * one matching the machine running `npm install`. The Homey CLI copies whatever `node_modules` holds
- * into the build, so an app built on one OS would carry only that OS's addon — and a Homey Pro, a
- * self-hosted server on Linux, Windows or macOS, or the CLI's local Docker runner each need their own.
- * This unpacks the rest beside the installed one, at the exact versions and integrity hashes the
- * lockfile pins, where `node-datachannel`'s loader resolves `@node-datachannel/<platform>-<arch>`.
+ * into the build, so an app built on one OS would carry only that OS's addon. Every Homey app runtime
+ * is Linux: Homey Pro and Self-Hosted Server (any host OS, inside a Linux container) are glibc on x64
+ * or arm64, Homey Cloud is musl. So all four Linux builds ship, unpacked beside the installed one at
+ * the exact versions and integrity hashes the lockfile pins, where `node-datachannel`'s loader
+ * resolves `@node-datachannel/<platform>-<arch>`.
  *
- * Android gets a manifest-only stub instead of its 48 MB build: no Homey runs on Android, and some npm
- * versions list every optional platform package in `npm ls` whether or not it is on disk, so the Homey
- * CLI's copy fails with ENOENT on any listed folder that is absent.
+ * Every other platform gets a manifest-only stub: some npm versions list every optional platform
+ * package in `npm ls` whether or not it is on disk, and the Homey CLI's copy fails with ENOENT on any
+ * listed folder that is absent. The build npm installed for the machine running this is left intact.
  *
  * Runs as `postinstall`, because every `npm install` prunes the platforms it considers foreign.
  *
@@ -26,7 +27,8 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const ADDON = 'node-datachannel';
-const STUBBED = new Set(['@node-datachannel/android-arm64']);
+const BUNDLED_PREFIX = '@node-datachannel/linux-';
+const HOST_PREFIX = `@node-datachannel/${process.platform}-${process.arch}`;
 
 type LockEntry = { version?: string; integrity?: string };
 type Manifest = { version?: string; optionalDependencies?: Record<string, string> };
@@ -61,8 +63,8 @@ try {
     const installed = existsSync(join(dest, 'package.json')) ? readJson<Manifest>(join(dest, 'package.json')) : null;
     const hasAddon = existsSync(join(dest, 'node_datachannel.node'));
 
-    if (STUBBED.has(name)) {
-      if (installed?.version === version && !hasAddon) continue;
+    if (!name.startsWith(BUNDLED_PREFIX)) {
+      if (name.startsWith(HOST_PREFIX) || (installed?.version === version && !hasAddon)) continue;
       rmSync(dest, { recursive: true, force: true });
       mkdirSync(dest, { recursive: true });
       writeFileSync(join(dest, 'package.json'), `${JSON.stringify({ name, version }, null, 2)}\n`);
@@ -94,6 +96,5 @@ try {
   rmSync(tmp, { recursive: true, force: true });
 }
 
-console.log(
-  `bundle-native: ${platforms.length - STUBBED.size} ${ADDON} platform builds present (${added} unpacked), ${STUBBED.size} stubbed.`,
-);
+const bundled = platforms.filter(([name]) => name.startsWith(BUNDLED_PREFIX)).length;
+console.log(`bundle-native: ${bundled} Linux ${ADDON} builds present (${added} unpacked), the rest stubbed.`);
