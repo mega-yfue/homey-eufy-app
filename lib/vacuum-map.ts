@@ -370,15 +370,17 @@ export function describeMapFrame(frame: MapStreamFrame): { key: string; line: st
 }
 
 /**
- * A log line for the first raw message on a robot's `biz/…/res` topic: what its envelope holds, and
- * which of the six fields the SDK requires before reading a map frame are absent.
+ * A log line for a raw message on a robot's `biz/…/res` topic, and the key it is said once under: its
+ * `protocol` value, so the first message of each protocol is logged rather than only the first of all.
  *
  * The SDK reads a message as a map frame only when `payload.protocol` is 41 and `payload.data` carries
  * `channel_id`, `clear_type`, `data_type`, `offset`, `len` and `data`; anything else is dropped without
- * a word. Field names, the `protocol` value and numeric fields are stated; a text field is stated by
- * its length only, so no map bytes and no names reach the log.
+ * a word. The vendor app acts on protocol 41 (map data) and 43 (live photo) and ignores the rest, so a
+ * missing field is named only for a protocol-41 message; any other protocol is stated as not a map
+ * frame. Field names, the `protocol` value and numeric fields are stated; a text field is stated by its
+ * length only, so no map bytes and no names reach the log.
  */
-export function describeBizMessage(raw: unknown): string {
+export function describeBizMessage(raw: unknown): { key: string; line: string } {
   const outer = (raw as { payload?: unknown } | null | undefined)?.payload;
   let payload: Record<string, unknown> | undefined;
   let form: string;
@@ -396,7 +398,7 @@ export function describeBizMessage(raw: unknown): string {
   } else {
     form = outer === undefined ? 'absent' : typeof outer;
   }
-  if (!payload) return `[map] first biz/ message: payload ${form}`;
+  if (!payload) return { key: `payload ${form}`, line: `[map] first biz/ message: payload ${form}` };
   const describe = (record: Record<string, unknown>): string =>
     Object.entries(record)
       .map(([key, value]) =>
@@ -407,16 +409,26 @@ export function describeBizMessage(raw: unknown): string {
             : `${key}:${value === null ? 'null' : Array.isArray(value) ? 'array' : typeof value}`,
       )
       .join(', ');
+  const protocol = String(payload.protocol);
   const data = payload.data;
   const dataFields = data && typeof data === 'object' && !Array.isArray(data) ? (data as Record<string, unknown>) : undefined;
-  const missing = dataFields
-    ? ['channel_id', 'clear_type', 'data_type', 'offset', 'len', 'data'].filter((key) => !(key in dataFields))
-    : [];
-  return (
-    `[map] first biz/ message: payload ${form} {${describe(payload)}}` +
-    (dataFields ? `, data {${describe(dataFields)}}` : '') +
-    (missing.length ? ` — lacks ${missing.join(', ')}, so the SDK does not read it as a map frame` : '')
-  );
+  const missing =
+    protocol !== '41'
+      ? []
+      : ['channel_id', 'clear_type', 'data_type', 'offset', 'len', 'data'].filter((key) => !dataFields || !(key in dataFields));
+  const verdict =
+    protocol !== '41'
+      ? ' — not a map frame, which is protocol 41'
+      : missing.length
+        ? ` — lacks ${missing.join(', ')}, so the SDK does not read it as a map frame`
+        : '';
+  return {
+    key: `protocol ${protocol}`,
+    line:
+      `[map] first biz/ message with protocol ${protocol}: payload ${form} {${describe(payload)}}` +
+      (dataFields ? `, data {${describe(dataFields)}}` : '') +
+      verdict,
+  };
 }
 
 /**
