@@ -356,6 +356,9 @@ export interface MapStreamFrame {
  * says nothing. Keyed by channel and by whether the frame starts a message: the first of each kind is
  * what separates "nothing arrives" from "it arrives and is skipped", and a robot cleaning sends the same
  * kinds over and over.
+ *
+ * A frame that starts a message also states its top-level protobuf layout ({@link messageLayout}),
+ * which says which `stream.proto` message a channel carries without trusting the channel's number.
  */
 export function describeMapFrame(frame: MapStreamFrame): { key: string; line: string } {
   const start = frame.offset === 0;
@@ -365,8 +368,83 @@ export function describeMapFrame(frame: MapStreamFrame): { key: string; line: st
     line:
       `[map] first frame on channel ${String(frame.channelId)}: offset ${String(frame.offset)}, ` +
       `len ${String(frame.len)}, clear ${String(frame.clearType)}, data ${String(frame.dataType)}, ${bytes} bytes` +
-      (start ? '' : ' — a non-zero offset, which the SDK skips without decoding'),
+      (start ? `, fields ${messageLayout(frame.payload ?? '')}` : ' — a non-zero offset, which the SDK skips without decoding'),
   };
+}
+
+/** A varint at `pos`, or `undefined` when the buffer ends inside one or it runs past ten bytes. */
+function readVarint(buf: Buffer, pos: number): { value: bigint; next: number } | undefined {
+  let value = 0n;
+  for (let i = pos, shift = 0n; i < buf.length && i < pos + 10; i++, shift += 7n) {
+    value |= BigInt(buf[i]! & 0x7f) << shift;
+    if (!(buf[i]! & 0x80)) return { value, next: i + 1 };
+  }
+  return undefined;
+}
+
+/** One top-level protobuf field: its number, and its varint value or how many bytes it holds. */
+type LayoutField = { field: number; value?: bigint; bytes?: number; fixed?: 32 | 64; inner?: number[] };
+
+/** A buffer's top-level protobuf fields, or `undefined` when the bytes are not exactly one message. */
+function fieldsOf(buf: Buffer): LayoutField[] | undefined {
+  const out: LayoutField[] = [];
+  let pos = 0;
+  while (pos < buf.length) {
+    const key = readVarint(buf, pos);
+    if (!key || key.value >> 3n === 0n) return undefined;
+    const field = Number(key.value >> 3n);
+    const wire = Number(key.value & 7n);
+    pos = key.next;
+    if (wire === 0) {
+      const v = readVarint(buf, pos);
+      if (!v) return undefined;
+      out.push({ field, value: v.value });
+      pos = v.next;
+    } else if (wire === 2) {
+      const n = readVarint(buf, pos);
+      if (!n || n.next + Number(n.value) > buf.length) return undefined;
+      const body = buf.subarray(n.next, n.next + Number(n.value));
+      const inner = fieldsOf(body);
+      out.push({ field, bytes: body.length, ...(inner?.length ? { inner: [...new Set(inner.map((f) => f.field))] } : {}) });
+      pos = n.next + Number(n.value);
+    } else if (wire === 1 || wire === 5) {
+      const size = wire === 1 ? 8 : 4;
+      if (pos + size > buf.length) return undefined;
+      out.push({ field, fixed: wire === 1 ? 64 : 32 });
+      pos += size;
+    } else {
+      return undefined;
+    }
+  }
+  return out;
+}
+
+/**
+ * The top-level protobuf layout of a map-stream frame's message: each field as `N=value` for a varint,
+ * `N:len{…}` for a length-delimited run (with the field numbers inside it when it reads as a message)
+ * and `N:fixed32`/`N:fixed64` otherwise. The frame is the stream's `varint(len) ++ message`; a payload
+ * that is not exactly one such message says so. Only field numbers, integers and lengths are stated —
+ * never the bytes of a string, a name or a pixel plane.
+ */
+export function messageLayout(payloadBase64: string): string {
+  const buf = Buffer.from(payloadBase64, 'base64');
+  const prefix = readVarint(buf, 0);
+  if (!prefix || prefix.next + Number(prefix.value) !== buf.length) return 'not one length-prefixed message';
+  const fields = fieldsOf(buf.subarray(prefix.next));
+  if (!fields) return 'not a protobuf message';
+  return (
+    '{' +
+    fields
+      .map((f) =>
+        f.value !== undefined
+          ? `${f.field}=${String(f.value)}`
+          : f.fixed
+            ? `${f.field}:fixed${f.fixed}`
+            : `${f.field}:len${String(f.bytes)}${f.inner ? `{${f.inner.join(',')}}` : ''}`,
+      )
+      .join(' ') +
+    '}'
+  );
 }
 
 /**
