@@ -55,9 +55,8 @@ import {
   VALUE_ARG,
   anyDetectionIdFor,
   clientTriggersFor,
-  eventCardFires,
+  eventCardIdsFor,
   hasAnyDetectionCard,
-  hasTriggerCard,
   isDetection,
   triggerIdFor,
   valueCardFor,
@@ -1760,13 +1759,17 @@ export class EufyDeviceBase extends Homey.Device {
    * stream of log noise for a card nobody declared. So only card-backed events reach `.trigger()` — the
    * same `cardEventsForTile` set the generator writes from, so the two cannot drift. The lookup can
    * still throw (a stale compose file), so each is attempted independently and errors are logged.
+   *
+   * Every event that fires at least one card logs the event name and the cards it fired, so a report of
+   * a Flow that did not run says which detection arrived and which cards it reached.
    */
   private async fireTriggers(event: string, payload: unknown): Promise<void> {
     const tile = this.tile;
-    const specific = hasTriggerCard(tile, event) && eventCardFires(event, payload);
+    const own = eventCardIdsFor(tile, event, payload);
     const generic = isDetection(event) && hasAnyDetectionCard(tile);
     const client = clientTriggersFor(tile, event).filter((t) => this.clientTriggerFires(t.kind, payload));
-    if (!specific && !generic && !client.length) return;
+    if (!own.length && !generic && !client.length) return;
+    this.log(`flow: ${event} → ${[...own, ...client.map((t) => t.id), ...(generic ? [anyDetectionIdFor(tile)] : [])].join(', ')}`);
 
     const fire = async (id: string, tokens: Record<string, unknown>): Promise<void> => {
       try {
@@ -1778,7 +1781,7 @@ export class EufyDeviceBase extends Homey.Device {
 
     const tokens = await this.tokensFor(event);
     if (isDetection(event)) await this.awaitTriggerImage();
-    if (specific) await fire(triggerIdFor(tile, event), tokens);
+    for (const id of own) await fire(id, id === triggerIdFor(tile, event) ? tokens : {});
     // The narrowed cards, with the same tokens as the event's own: a client trigger is that event
     // seen through a distinction the semantic name does not carry, not a different occasion.
     for (const trigger of client) await fire(trigger.id, tokens);
