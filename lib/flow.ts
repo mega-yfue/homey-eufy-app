@@ -38,7 +38,7 @@ import {
   writeOnlyMembers,
 } from './capability-map.js';
 import { titleForCapability } from './titles.js';
-import { alarmIdsFor, detectionMarkerFor, presentedDetection } from './detection.js';
+import { detectionMarkerFor, presentedDetection } from './detection.js';
 import { MAX_WAIT_SECONDS, MIN_WAIT_SECONDS } from './event-image.js';
 
 /** `personDetected` → `person_detected` — an SDK name as a Homey identifier. */
@@ -191,27 +191,6 @@ export function hasTriggerCard(tile: Tile, event: string): boolean {
 export function eventCardFires(event: string, payload: unknown): boolean {
   if (event !== 'alarm') return true;
   return (payload as { phase?: unknown } | undefined)?.phase === 'triggered';
-}
-
-/**
- * The per-event trigger cards one occurrence of an event fires on a tile: its own, and "Motion was
- * detected" for every OTHER detection that lights `alarm_motion`.
- *
- * The motion card follows the capability rather than the event name. `personDetected` sets
- * `alarm_motion` (see `DETECTION_ALARMS` in lib/detection.ts), and a camera with AI detection on
- * reports a person under the person id rather than plain motion. A card keyed on the `motion` event
- * alone would not fire while the capability it is filtered on reads true, so "Motion was detected"
- * fires for every detection that trips the device's motion alarm.
- *
- * Only cards the tile declares are returned, which is the same guard {@link hasTriggerCard} is.
- */
-export function eventCardIdsFor(tile: Tile, event: string, payload: unknown): string[] {
-  const ids: string[] = [];
-  if (hasTriggerCard(tile, event) && eventCardFires(event, payload)) ids.push(triggerIdFor(tile, event));
-  if (event !== 'motion' && alarmIdsFor(event).includes('alarm_motion') && hasTriggerCard(tile, 'motion')) {
-    ids.push(triggerIdFor(tile, 'motion'));
-  }
-  return ids;
 }
 
 /** Whether the generic "any detection" card exists for this tile — see {@link anyDetectionIdFor}. */
