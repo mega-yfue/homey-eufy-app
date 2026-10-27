@@ -12,6 +12,7 @@ import {
   drawRobot,
   holdMap,
   mapVersion,
+  messageLayout,
   rememberedMapOf,
   roomLabels,
 } from '../lib/vacuum-map.js';
@@ -192,7 +193,7 @@ test('a pose alone does not change the drawn map, and another map drops the old 
 test('a raw frame is described once per channel and kind, and a skipped fragment says it is skipped', () => {
   const start = describeMapFrame({ channelId: 6, offset: 0, len: 40, clearType: 0, dataType: 1, payload: Buffer.alloc(30).toString('base64') });
   assert.equal(start.key, '6:start');
-  assert.equal(start.line, '[map] first frame on channel 6: offset 0, len 40, clear 0, data 1, 30 bytes');
+  assert.equal(start.line, '[map] first frame on channel 6: offset 0, len 40, clear 0, data 1, 30 bytes, fields not one length-prefixed message');
   const fragment = describeMapFrame({ channelId: 6, offset: 512, len: 40, clearType: 0, dataType: 1, payload: '' });
   assert.equal(fragment.key, '6:fragment');
   assert.match(fragment.line, /offset 512.*0 bytes — a non-zero offset, which the SDK skips without decoding$/);
@@ -241,4 +242,15 @@ test('a biz/ message is described by field names, numbers and text lengths, neve
   });
   assert.equal(describeBizMessage({ payload: 'not json' }).line, '[map] first biz/ message: payload a string that is not JSON');
   assert.equal(describeBizMessage({}).key, 'payload absent');
+});
+
+test('a map frame states its protobuf layout by field number, integer and length, never its bytes', () => {
+  // RoomOutline-shaped: map_id 7, releases 2, width 154, height 90, origin {x, y}, pixels (8 bytes), pixel_size 13860.
+  const origin = [0x08, 0x05, 0x10, 0x03];
+  const body = [0x08, 0x07, 0x10, 0x02, 0x18, 0x9a, 0x01, 0x20, 0x5a, 0x32, origin.length, ...origin, 0x3a, 0x08, 0, 1, 2, 3, 4, 5, 6, 7, 0x40, 0xa4, 0x6c];
+  const payload = Buffer.from([body.length, ...body]).toString('base64');
+  // The pixels' eight bytes happen to read as no message, so they show as a length alone.
+  assert.equal(messageLayout(payload), '{1=7 2=2 3=154 4=90 6:len4{1,2} 7:len8 8=13860}');
+  assert.equal(messageLayout(Buffer.from([5, 0x08, 0x01]).toString('base64')), 'not one length-prefixed message');
+  assert.equal(messageLayout(Buffer.from([2, 0x07, 0x00]).toString('base64')), 'not a protobuf message');
 });
