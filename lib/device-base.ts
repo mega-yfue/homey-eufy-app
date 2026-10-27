@@ -1900,19 +1900,22 @@ export class EufyDeviceBase extends Homey.Device {
     this.log(line);
   }
 
-  /** Whether the first `biz/…/res` message has been logged — once per process, see {@link onEufyBizMessage}. */
-  private bizMessageLogged = false;
+  /** The `biz/…/res` protocols already logged — once each per process, see {@link onEufyBizMessage}. */
+  private bizProtocolsLogged?: Set<string>;
 
   /**
-   * A raw message arrived on this robot's `biz/…/res` topic. The first one is logged — see
-   * lib/vacuum-map.ts `describeBizMessage` — because the SDK reads only some of them as map frames and
-   * drops the rest silently, so a robot that sends no map frame would otherwise not say whether it sends
-   * nothing or something the SDK does not read.
+   * A raw message arrived on this robot's `biz/…/res` topic. The first of each protocol is logged — see
+   * lib/vacuum-map.ts `describeBizMessage` — because the SDK reads only protocol-41 messages carrying
+   * all six frame fields as map frames and drops the rest silently, so a robot that sends no map frame
+   * would otherwise not say whether it sends nothing, other kinds of message, or frames the SDK does not
+   * read.
    */
   async onEufyBizMessage(message: { raw?: unknown }): Promise<void> {
-    if (this.bizMessageLogged) return;
-    this.bizMessageLogged = true;
-    this.log(describeBizMessage(message?.raw));
+    const { key, line } = describeBizMessage(message?.raw);
+    this.bizProtocolsLogged ??= new Set();
+    if (this.bizProtocolsLogged.has(key)) return;
+    this.bizProtocolsLogged.add(key);
+    this.log(line);
   }
 
   /** The robot's map as last announced, and when what it draws last changed — `undefined` before any. */

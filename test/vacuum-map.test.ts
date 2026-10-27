@@ -224,16 +224,21 @@ test('a kept map is read back only when it has the shape that was written', () =
   assert.equal(rememberedMapOf({ ...kept, map: { ...map, cells: undefined } }), undefined);
 });
 
-test('the first biz/ message is described by field names, numbers and text lengths, never its bytes', () => {
+test('a biz/ message is described by field names, numbers and text lengths, never its bytes, keyed by protocol', () => {
   const frame = { protocol: 41, data: { channel_id: 9, clear_type: 0, data_type: 1, offset: 0, len: 3, data: '0a0b0c' } };
+  assert.deepEqual(describeBizMessage({ payload: JSON.stringify(frame) }), {
+    key: 'protocol 41',
+    line: '[map] first biz/ message with protocol 41: payload a JSON string {protocol=41, data:object}, data {channel_id=9, clear_type=0, data_type=1, offset=0, len=3, data:6 chars}',
+  });
   assert.equal(
-    describeBizMessage({ payload: JSON.stringify(frame) }),
-    '[map] first biz/ message: payload a JSON string {protocol=41, data:object}, data {channel_id=9, clear_type=0, data_type=1, offset=0, len=3, data:6 chars}',
+    describeBizMessage({ payload: { protocol: 41, data: { channel_id: 9, data: 'abcd' } } }).line,
+    '[map] first biz/ message with protocol 41: payload an object {protocol=41, data:object}, data {channel_id=9, data:4 chars} — lacks clear_type, data_type, offset, len, so the SDK does not read it as a map frame',
   );
-  assert.equal(
-    describeBizMessage({ payload: { protocol: 41, data: { channel_id: 9, data: 'abcd' } } }),
-    '[map] first biz/ message: payload an object {protocol=41, data:object}, data {channel_id=9, data:4 chars} — lacks clear_type, data_type, offset, len, so the SDK does not read it as a map frame',
-  );
-  assert.equal(describeBizMessage({ payload: 'not json' }), '[map] first biz/ message: payload a string that is not JSON');
-  assert.equal(describeBizMessage({}), '[map] first biz/ message: payload absent');
+  // Another protocol is not a map frame at all, so no field is reported missing from it.
+  assert.deepEqual(describeBizMessage({ payload: { protocol: 44, data: { product_sn: 'T2000', source: 'device' } } }), {
+    key: 'protocol 44',
+    line: '[map] first biz/ message with protocol 44: payload an object {protocol=44, data:object}, data {product_sn:5 chars, source:6 chars} — not a map frame, which is protocol 41',
+  });
+  assert.equal(describeBizMessage({ payload: 'not json' }).line, '[map] first biz/ message: payload a string that is not JSON');
+  assert.equal(describeBizMessage({}).key, 'payload absent');
 });
