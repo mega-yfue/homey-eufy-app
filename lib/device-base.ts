@@ -55,8 +55,9 @@ import {
   VALUE_ARG,
   anyDetectionIdFor,
   clientTriggersFor,
-  eventCardIdsFor,
+  eventCardFires,
   hasAnyDetectionCard,
+  hasTriggerCard,
   isDetection,
   triggerIdFor,
   valueCardFor,
@@ -1765,11 +1766,11 @@ export class EufyDeviceBase extends Homey.Device {
    */
   private async fireTriggers(event: string, payload: unknown): Promise<void> {
     const tile = this.tile;
-    const own = eventCardIdsFor(tile, event, payload);
+    const specific = hasTriggerCard(tile, event) && eventCardFires(event, payload);
     const generic = isDetection(event) && hasAnyDetectionCard(tile);
     const client = clientTriggersFor(tile, event).filter((t) => this.clientTriggerFires(t.kind, payload));
-    if (!own.length && !generic && !client.length) return;
-    this.log(`flow: ${event} → ${[...own, ...client.map((t) => t.id), ...(generic ? [anyDetectionIdFor(tile)] : [])].join(', ')}`);
+    if (!specific && !generic && !client.length) return;
+    this.log(`flow: ${event} → ${[...(specific ? [triggerIdFor(tile, event)] : []), ...client.map((t) => t.id), ...(generic ? [anyDetectionIdFor(tile)] : [])].join(', ')}`);
 
     const fire = async (id: string, tokens: Record<string, unknown>): Promise<void> => {
       try {
@@ -1781,7 +1782,7 @@ export class EufyDeviceBase extends Homey.Device {
 
     const tokens = await this.tokensFor(event);
     if (isDetection(event)) await this.awaitTriggerImage();
-    for (const id of own) await fire(id, id === triggerIdFor(tile, event) ? tokens : {});
+    if (specific) await fire(triggerIdFor(tile, event), tokens);
     // The narrowed cards, with the same tokens as the event's own: a client trigger is that event
     // seen through a distinction the semantic name does not carry, not a different occasion.
     for (const trigger of client) await fire(trigger.id, tokens);
