@@ -41,11 +41,14 @@ import type { Still } from "./still.js";
 const ASSET_BASE =
   "https://github.com/homebridge/ffmpeg-for-homebridge/releases/latest/download";
 
-/** `process.arch` as that project names it in its asset files. */
+/**
+ * `process.arch` as that project names it in its asset files. Every one is a statically linked
+ * executable, so it runs on a glibc and a musl host alike.
+ */
 const ASSET_ARCH: Record<string, string> = {
   arm64: "aarch64",
   x64: "x86_64",
-  arm: "armv7l",
+  arm: "arm32v7",
 };
 
 /** The member of the release tarball that is the binary. */
