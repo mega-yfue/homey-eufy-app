@@ -132,27 +132,14 @@ jobs:
             npm ls --parseable --all --omit=dev | grep -q "$target\$"
           done
 
-      # The musl builds of `node-datachannel` are published with their DWARF debug info, about 12 MB
-      # each, which the glibc builds do not carry; every install ships all four. `--strip-debug` drops
-      # only the `.debug_*` sections — code, the dynamic symbol table and the Node-API exports are left
-      # as they are — so the bundle shrinks by ~24 MB and nothing the loader reads changes. It runs
-      # after the integrity-checked unpack and the tests, on the tree that is about to be published.
-      # `llvm-strip` because one binary handles both x64 and arm64 ELF, which GNU strip on this runner
-      # does not. Each build must still list every dynamic symbol it had, and this runner's own build
-      # must still load.
+      # The musl builds of `node-datachannel` carry ~24 MB of DWARF debug info between them, which
+      # tools/strip-native-binaries.ts removes (see there for why it is safe). --require makes a
+      # missing llvm-strip fail the publish instead of shipping unstripped. Then this runner's own
+      # stripped build must still load.
       - name: Strip debug info from the WebRTC platform binaries
         run: |
           sudo apt-get install -y --no-install-recommends llvm > /dev/null
-          for addon in node_modules/@node-datachannel/linux-*/node_datachannel.node; do
-            before=$(stat -c %s "$addon")
-            symbols=$(llvm-nm -D --defined-only "$addon" | wc -l)
-            llvm-strip --strip-debug "$addon"
-            if [ "$(llvm-nm -D --defined-only "$addon" | wc -l)" != "$symbols" ]; then
-              echo "::error::stripping $addon changed its dynamic symbol table"
-              exit 1
-            fi
-            echo "$addon: $before → $(stat -c %s "$addon") bytes" >> $GITHUB_STEP_SUMMARY
-          done
+          npm run strip:native -- --require
           node -e "import('node-datachannel').then((m) => new m.PeerConnection('probe', { iceServers: [] }).close())"
 
       # The app's own pinned CLI, against the node_modules the steps above built — the same binary

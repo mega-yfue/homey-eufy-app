@@ -46,6 +46,10 @@ so a build carries them whichever OS it was made on. Every Homey app runtime is 
 Self-Hosted Server (inside a Linux container on any host OS) are glibc on x64 or arm64, Homey Cloud is
 musl. The other platforms get a manifest-only stub, apart from the one npm installed for your machine.
 
+The musl builds are published with ~12 MB of debug info each. `npm run strip:native`
+(`tools/strip-native-binaries.ts`) removes it with `llvm-strip` (`apt install llvm` or `brew install llvm`);
+the publish workflow and `npm run dev:remote` run it, and it skips with a warning when `llvm-strip` is missing.
+
 The tradeoff is that the copy is a snapshot. After changing the SDK, run **`npm run sync:sdk`** —
 rebuild, drop the copy, reinstall — or the app keeps running the old build.
 
