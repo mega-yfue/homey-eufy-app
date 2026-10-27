@@ -7,7 +7,7 @@ import {
   ACTION_TITLES, ANY_DETECTION_FILTER, CLIENT_ACTIONS, CLIENT_CONDITIONS, CLIENT_TRIGGERS,
   DETECTION_EVENTS, EVENT_TITLES, PERSON_TOKEN,
   actionIdFor, anyDetectionIdFor,
-  cardEventsForTile, eventCardFires, clientActionsFor, clientConditionsFor, clientTriggersFor, conditionIdFor,
+  cardEventsForTile, eventCardFires, eventCardIdsFor, clientActionsFor, clientConditionsFor, clientTriggersFor, conditionIdFor,
   detectionCardFilter,
   EFFECT_ARG_NAME, QUICK_RESPONSE_ARG_NAME, SCENE_ARG_NAME, WAIT_ARG, hasAnyDetectionCard, hasTriggerCard,
   humanise, isDetection, offeredActions, titleFor, toggleCapabilitiesForTile,
@@ -1255,6 +1255,19 @@ test('the alarm turned on card fires only when the alarm is triggered', () => {
   assert.equal(eventCardFires('alarm', { phase: 'stopped' }), false);
   assert.equal(eventCardFires('alarm', {}), false);
   assert.equal(eventCardFires('motion', undefined), true);
+});
+
+test('a detection that lights alarm_motion fires the motion card beside its own', () => {
+  assert.deepEqual(eventCardIdsFor('camera', 'motion', undefined), ['eufy_camera_motion']);
+  assert.deepEqual(eventCardIdsFor('camera', 'personDetected', undefined), [
+    'eufy_camera_person_detected',
+    'eufy_camera_motion',
+  ]);
+  // A detection with a capability of its own and no claim on alarm_motion keeps to its own card.
+  assert.deepEqual(eventCardIdsFor('camera', 'strangerDetected', undefined), ['eufy_camera_stranger_detected']);
+  assert.deepEqual(eventCardIdsFor('camera', 'petDetection', undefined), ['eufy_camera_pet_detection']);
+  assert.deepEqual(eventCardIdsFor('camera', 'propertyChanged', undefined), []);
+  assert.deepEqual(eventCardIdsFor('station', 'alarm', { phase: 'delayed' }), []);
 });
 
 test('the alarm is two cards: its own for the start, a client card for the stop', () => {
