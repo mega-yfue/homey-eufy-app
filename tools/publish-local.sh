@@ -102,7 +102,8 @@ if [ "$STRIP" = 1 ]; then
 else
   npm run strip:native
 fi
-node -e "import('node-datachannel').then((m) => new m.PeerConnection('probe', { iceServers: [] }).close())"
+# The addon keeps native threads alive after close(); without cleanup() + exit the probe never returns on macOS.
+node -e "import('node-datachannel').then((m) => { new m.PeerConnection('probe', { iceServers: [] }).close(); m.cleanup(); process.exit(0); })"
 
 if [ "$DRY_RUN" = 1 ]; then
   step "Dry run — everything checks out, not publishing"
