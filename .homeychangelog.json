@@ -267,5 +267,8 @@
   },
   "0.22.0": {
     "en": "New HomeBase Flow cards for when the alarm is turned on or off, and “The alarm went off” now only fires when it really goes off. Common Flow cards are marked as popular, and device settings show the model beside the serial. Live view starts more reliably, falls back to a relay when no direct connection is possible, and H.265 cameras play over the relay. The T8224 doorbell gets live video and the T8442 night vision can be set. Robot vacuums read their scene list every time, devices show “setting up” instead of unavailable while the app starts, and the keypad reports charging correctly. Refreshed icons."
+  },
+  "0.23.0": {
+    "en": "New Flow cards: Clean rooms for robot vacuums, Turn 360 for pan/tilt cameras, and guard mode on standalone cameras. Detection triggers can wait for the Event image, “Motion was detected” fires reliably, the robot vacuum map survives a restart, and the Norwegian translations are fixed."
   }
 }

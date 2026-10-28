@@ -10,13 +10,6 @@
 name: site
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - "site/**"
-      - "docs/migration.md" # included into the site
-      - "docs/migrate-flows.homeyscript.js" # shown on the migration script page
-      - ".github/workflows/site.yml"
   pull_request:
     paths:
       - "site/**"
