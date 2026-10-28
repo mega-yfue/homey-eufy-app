@@ -71,7 +71,7 @@ import { lockedFromEvent } from './lock.js';
 import { writeUnprefixed, type Logger } from './log.js';
 import { runGuarded } from './op-guard.js';
 import { quickResponseChoices, type QuickResponseChoice } from './quick-responses.js';
-import { filterRoomChoices, rememberedRoomsOf, roomChoicesOf, roomCleanOf, type RoomChoice } from './rooms.js';
+import { filterRoomChoices, rememberedRoomsOf, roomChoicesOf, roomCleanOf, sceneMapIdOf, type RoomChoice } from './rooms.js';
 import { SCENE_DP, sceneChoices, sceneQuery, type SceneChoice } from './scenes.js';
 import { SingleFlight } from './single-flight.js';
 import { accepts, chosenValue, valueChoices, type ValueChoice } from './value-domain.js';
@@ -866,8 +866,32 @@ export class EufyDeviceBase extends Homey.Device {
    * the map the robot last sent, else the one it sent before the app restarted ({@link ROOMS_STORE}).
    */
   roomChoices(query: string): RoomChoice[] {
-    const held = roomChoicesOf(this.heldMap?.rooms);
-    return filterRoomChoices(held.length ? held : (rememberedRoomsOf(this.getStoreValue(ROOMS_STORE)) ?? []), query);
+    const held = this.heldMap ? this.roomRows(this.heldMap) : [];
+    if (held.length) return filterRoomChoices(held, query);
+    const remembered = rememberedRoomsOf(this.getStoreValue(ROOMS_STORE)) ?? [];
+    if (!this.roomsMissingLogged) {
+      this.roomsMissingLogged = true;
+      const rooms = this.heldMap?.rooms;
+      const why = rooms
+        ? `the room list of ${rooms.rooms.length} rooms names no map, and neither the map nor the scenes name one`
+        : 'no room list arrived on the map stream since the app started';
+      this.log(`[rooms] ${why}; ` + (remembered.length ? `offering the ${remembered.length} last remembered` : 'none remembered either'));
+    }
+    return filterRoomChoices(remembered, query);
+  }
+
+  /** Whether the empty room picker has been logged in this process — once, as the editor calls per keystroke. */
+  private roomsMissingLogged = false;
+
+  /**
+   * The room rows on a map: under the map its room list names, else the map the snapshot names, else
+   * the one map the robot's scenes name.
+   */
+  private roomRows(snapshot: VacuumMapSnapshot): RoomChoice[] {
+    const scenes =
+      (this.readBound('vacuum_clean', 'scenes') as readonly VacuumScene[] | undefined) ??
+      (this.getStoreValue(SCENES_STORE) as readonly VacuumScene[] | undefined);
+    return roomChoicesOf(snapshot.rooms, snapshot.mapId ?? sceneMapIdOf(scenes));
   }
 
   /** The room list last written to the store, as JSON, so an unchanged list is not written again. */
@@ -875,7 +899,7 @@ export class EufyDeviceBase extends Homey.Device {
 
   /** Keep the robot's room list in the device store when it differs from the one kept. */
   private rememberRooms(snapshot: VacuumMapSnapshot): void {
-    const rows = roomChoicesOf(snapshot.rooms);
+    const rows = this.roomRows(snapshot);
     if (!rows.length) return;
     const json = JSON.stringify(rows);
     if (json === (this.rememberedRoomsJson ??= JSON.stringify(this.getStoreValue(ROOMS_STORE) ?? null))) return;

@@ -1,7 +1,7 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import type { VacuumRoom, VacuumRoomParams } from '@mega-yfue/eufy-sdk';
-import { filterRoomChoices, rememberedRoomsOf, roomChoicesOf, roomCleanOf } from '../lib/rooms.js';
+import type { VacuumRoom, VacuumRoomParams, VacuumScene } from '@mega-yfue/eufy-sdk';
+import { filterRoomChoices, rememberedRoomsOf, roomChoicesOf, roomCleanOf, sceneMapIdOf } from '../lib/rooms.js';
 
 /** One room as the robot reports it, with the fields the picker reads spelled out. */
 const room = (over: Partial<VacuumRoom> & { id: number; order: number }): VacuumRoom =>
@@ -48,6 +48,26 @@ test('a room list that names no map offers nothing', () => {
   // `cleanRooms` needs the map; a row without one could only be sent against a guessed floor.
   assert.deepEqual(roomChoicesOf(params([room({ id: 1, order: 1 })], undefined)), []);
   assert.deepEqual(roomChoicesOf(undefined), []);
+});
+
+test('a room list that names no map takes the map the robot reported elsewhere', () => {
+  // The SDK reads a zero map id as no map, so a robot's room list can arrive without one while the map
+  // plane or the scene list names it.
+  assert.deepEqual(roomChoicesOf(params([room({ id: 1, order: 1, name: 'Hall' })], undefined), 4), [
+    { id: 1, name: 'Hall', mapId: 4 },
+  ]);
+  // The room list's own map wins over the fallback.
+  assert.deepEqual(roomChoicesOf(params([room({ id: 1, order: 1, name: 'Hall' })], 3), 4), [
+    { id: 1, name: 'Hall', mapId: 3 },
+  ]);
+});
+
+test('the scenes name a map only when every usable one names the same map', () => {
+  const scene = (mapId: number | undefined, valid = true) => ({ id: 1, mapId, valid }) as VacuumScene;
+  assert.equal(sceneMapIdOf([scene(4), scene(4), scene(undefined)]), 4);
+  assert.equal(sceneMapIdOf([scene(4), scene(5)]), undefined);
+  assert.equal(sceneMapIdOf([scene(4), scene(5, false)]), 4);
+  assert.equal(sceneMapIdOf(undefined), undefined);
 });
 
 test('the picker filters by what has been typed', () => {
