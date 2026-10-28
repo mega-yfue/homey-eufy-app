@@ -1,5 +1,6 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
+import { execSync } from 'node:child_process';
 import { readFileSync, readdirSync } from 'node:fs';
 
 /** Every TypeScript source the app ships, so an invariant can be checked against all of it. */
@@ -13,7 +14,9 @@ function sources() {
   for (const dir of ['lib', ...widgets]) {
     for (const name of readdirSync(dir)) if (name.endsWith('.ts')) files.push(`${dir}/${name}`);
   }
-  for (const driver of readdirSync('drivers')) files.push(`drivers/${driver}/driver.ts`, `drivers/${driver}/device.ts`);
+  // Tracked files, not a listing of `drivers/`: test/pair-routing.test.ts plants probe folders there
+  // while the files run in parallel, and a listing that catches one reads a driver.ts it never had.
+  files.push(...execSync("git ls-files -- 'drivers/*/driver.ts' 'drivers/*/device.ts'").toString().split('\n').filter(Boolean));
   return files.map((file) => [file, readFileSync(file, 'utf8')] as const);
 }
 
