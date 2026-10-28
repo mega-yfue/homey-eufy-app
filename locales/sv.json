@@ -23,7 +23,7 @@
     "device_timeout": "Enheten svarade inte i tid.",
     "check_country": "Om e-postadressen och lösenordet definitivt är rätt, gå tillbaka och kontrollera landet: kontot söks på en regional server som väljs utifrån det, och fel land ger precis detta meddelande.",
     "no_effect_write": "Att stänga av en effekt stöds inte. Välj en annan effekt, eller släck lampan.",
-    "no_room": "Välj minst ett rum.",
+    "no_room": "Välj minst ett rum. Om inga visas, öppna robotens karta i eufy-appen en gång.",
     "rooms_mixed_maps": "De valda rummen ligger på olika kartor. Välj rum från en karta."
   },
   "light": {
@@ -31,5 +31,9 @@
   },
   "status": {
     "preparing": "Den här enheten konfigureras…"
+  },
+  "rooms": {
+    "none_known": "Inga rum kända ännu",
+    "open_map": "Öppna robotens karta i eufy-appen en gång, eller låt den städa en gång."
   }
 }

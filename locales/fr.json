@@ -23,7 +23,7 @@
     "device_timeout": "L’appareil n’a pas répondu à temps.",
     "check_country": "Si l'adresse e-mail et le mot de passe sont certainement corrects, revenez vérifier le pays : le compte est recherché sur un serveur régional choisi à partir de celui-ci, et le mauvais donne ce même message.",
     "no_effect_write": "Désactiver un effet n'est pas pris en charge. Choisissez un autre effet ou éteignez la lumière.",
-    "no_room": "Choisissez au moins une pièce.",
+    "no_room": "Choisissez au moins une pièce. Si aucune n'apparaît, ouvrez une fois la carte du robot dans l'app eufy.",
     "rooms_mixed_maps": "Les pièces choisies sont sur des cartes différentes. Choisissez des pièces d'une seule carte."
   },
   "light": {
@@ -31,5 +31,9 @@
   },
   "status": {
     "preparing": "Configuration de cet appareil…"
+  },
+  "rooms": {
+    "none_known": "Aucune pièce connue pour l'instant",
+    "open_map": "Ouvrez une fois la carte du robot dans l'app eufy, ou laissez-le nettoyer une fois."
   }
 }

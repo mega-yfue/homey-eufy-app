@@ -864,8 +864,12 @@ export class EufyDeviceBase extends Homey.Device {
   /**
    * The room rows this robot's Flow card offers, filtered by what the user has typed: the room list on
    * the map the robot last sent, else the one it sent before the app restarted ({@link ROOMS_STORE}).
+   *
+   * With neither, one row saying how to get them. A docked robot sends its map only when the eufy app
+   * opens it or a clean starts, and nothing here can ask for it. The row carries no room, so a Flow run
+   * with it picked is refused as one with no room picked.
    */
-  roomChoices(query: string): RoomChoice[] {
+  roomChoices(query: string): (RoomChoice | { name: string; description: string })[] {
     const held = this.heldMap ? this.roomRows(this.heldMap) : [];
     if (held.length) return filterRoomChoices(held, query);
     const remembered = rememberedRoomsOf(this.getStoreValue(ROOMS_STORE)) ?? [];
@@ -877,7 +881,8 @@ export class EufyDeviceBase extends Homey.Device {
         : 'no room list arrived on the map stream since the app started';
       this.log(`[rooms] ${why}; ` + (remembered.length ? `offering the ${remembered.length} last remembered` : 'none remembered either'));
     }
-    return filterRoomChoices(remembered, query);
+    if (remembered.length) return filterRoomChoices(remembered, query);
+    return [{ name: this.homey.__('rooms.none_known'), description: this.homey.__('rooms.open_map') }];
   }
 
   /** Whether the empty room picker has been logged in this process — once, as the editor calls per keystroke. */

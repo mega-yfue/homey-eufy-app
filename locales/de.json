@@ -23,7 +23,7 @@
     "device_timeout": "Das Gerät hat nicht rechtzeitig geantwortet.",
     "check_country": "Wenn E-Mail-Adresse und Passwort sicher stimmen, gehen Sie zurück und prüfen Sie das Land: Das Konto wird auf einem daraus gewählten regionalen Server gesucht, und das falsche Land ergibt genau diese Meldung.",
     "no_effect_write": "Einen Effekt auszuschalten wird nicht unterstützt. Wähle einen anderen Effekt oder schalte das Licht aus.",
-    "no_room": "Wähle mindestens einen Raum.",
+    "no_room": "Wähle mindestens einen Raum. Wenn keiner aufgeführt ist, öffne die Karte des Roboters einmal in der eufy-App.",
     "rooms_mixed_maps": "Die gewählten Räume liegen auf verschiedenen Karten. Wähle Räume von einer Karte."
   },
   "light": {
@@ -31,5 +31,9 @@
   },
   "status": {
     "preparing": "Dieses Gerät wird eingerichtet…"
+  },
+  "rooms": {
+    "none_known": "Noch keine Räume bekannt",
+    "open_map": "Öffne die Karte des Roboters einmal in der eufy-App oder lass ihn einmal reinigen."
   }
 }
