@@ -3637,6 +3637,95 @@
   ],
   "actions": [
     {
+      "id": "eufy_vacuum_clean_rooms",
+      "title": {
+        "en": "Clean rooms",
+        "nl": "Kamers schoonmaken",
+        "de": "Räume reinigen",
+        "fr": "Nettoyer des pièces",
+        "da": "Rengør rum",
+        "es": "Limpiar habitaciones",
+        "it": "Pulisci stanze",
+        "no": "Rengjør rom",
+        "sv": "Städa rum",
+        "pl": "Posprzątaj pokoje",
+        "ru": "Убрать комнаты",
+        "ko": "방 청소"
+      },
+      "titleFormatted": {
+        "en": "Clean [[room]], [[room2]] and [[room3]]",
+        "nl": "Maak [[room]], [[room2]] en [[room3]] schoon",
+        "de": "Reinige [[room]], [[room2]] und [[room3]]",
+        "fr": "Nettoyer [[room]], [[room2]] et [[room3]]",
+        "da": "Rengør [[room]], [[room2]] og [[room3]]",
+        "es": "Limpiar [[room]], [[room2]] y [[room3]]",
+        "it": "Pulisci [[room]], [[room2]] e [[room3]]",
+        "no": "Rengjør [[room]], [[room2]] og [[room3]]",
+        "sv": "Städa [[room]], [[room2]] och [[room3]]",
+        "pl": "Posprzątaj [[room]], [[room2]] i [[room3]]",
+        "ru": "Убрать [[room]], [[room2]] и [[room3]]",
+        "ko": "[[room]], [[room2]], [[room3]] 청소"
+      },
+      "args": [
+        {
+          "name": "room",
+          "type": "autocomplete",
+          "title": {
+            "en": "Room",
+            "nl": "Kamer",
+            "de": "Raum",
+            "fr": "Pièce",
+            "da": "Rum",
+            "es": "Habitación",
+            "it": "Stanza",
+            "no": "Rom",
+            "sv": "Rum",
+            "pl": "Pokój",
+            "ru": "Комната",
+            "ko": "방"
+          }
+        },
+        {
+          "name": "room2",
+          "type": "autocomplete",
+          "title": {
+            "en": "Room 2",
+            "nl": "Kamer 2",
+            "de": "Raum 2",
+            "fr": "Pièce 2",
+            "da": "Rum 2",
+            "es": "Habitación 2",
+            "it": "Stanza 2",
+            "no": "Rom 2",
+            "sv": "Rum 2",
+            "pl": "Pokój 2",
+            "ru": "Комната 2",
+            "ko": "방 2"
+          },
+          "required": false
+        },
+        {
+          "name": "room3",
+          "type": "autocomplete",
+          "title": {
+            "en": "Room 3",
+            "nl": "Kamer 3",
+            "de": "Raum 3",
+            "fr": "Pièce 3",
+            "da": "Rum 3",
+            "es": "Habitación 3",
+            "it": "Stanza 3",
+            "no": "Rom 3",
+            "sv": "Rum 3",
+            "pl": "Pokój 3",
+            "ru": "Комната 3",
+            "ko": "방 3"
+          },
+          "required": false
+        }
+      ]
+    },
+    {
       "id": "eufy_vacuum_locate",
       "title": {
         "en": "Find the robot",

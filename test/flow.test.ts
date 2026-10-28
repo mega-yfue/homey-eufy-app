@@ -9,7 +9,7 @@ import {
   actionIdFor, anyDetectionIdFor,
   cardEventsForTile, eventCardFires, clientActionsFor, clientConditionsFor, clientTriggersFor, conditionIdFor,
   detectionCardFilter,
-  EFFECT_ARG_NAME, QUICK_RESPONSE_ARG_NAME, SCENE_ARG_NAME, WAIT_ARG, hasAnyDetectionCard, hasTriggerCard,
+  EFFECT_ARG_NAME, QUICK_RESPONSE_ARG_NAME, ROOM_ARG_NAMES, SCENE_ARG_NAME, WAIT_ARG, hasAnyDetectionCard, hasTriggerCard,
   humanise, isDetection, offeredActions, titleFor, toggleCapabilitiesForTile,
   toggleActionId, toggleConditionId, triggerIdFor, valueCapabilitiesForTile, valueCardFor, valueEntered,
   IMAGE_WAIT_HINT,
@@ -357,9 +357,10 @@ test('an argument’s name is the key its value arrives under', () => {
           action.capability
         ]?.members?.[action.method]?.args ?? []
       ).map((a) => a.name);
-      // A stepped action's repeat count and an effect's raw catalog id are the app's own, not SDK
-      // method arguments — exclude both.
-      const rendered = action.args.map((a) => a.name).filter((n) => n !== action.repeat && n !== action.rawArg);
+      // A stepped action's repeat count and a catalog pick's raw ids are the app's own, not SDK
+      // method arguments — exclude them.
+      const own = new Set([action.repeat, action.rawArg, ...(action.rawArgs ?? [])]);
+      const rendered = action.args.map((a) => a.name).filter((n) => !own.has(n));
       assert.deepEqual(rendered, declared, `${action.id} renders the wrong argument names`);
     }
   }
@@ -772,6 +773,33 @@ test('the vacuum tile offers a run-scene card backed by the robot\'s own scene l
   assert.ok(scene!.titleFormatted?.includes(`[[${SCENE_ARG_NAME}]]`), 'the sentence places the choice');
 });
 
+// ── room cleaning ──
+
+test('the vacuum tile offers a clean-rooms card with up to three rooms picked from the robot\'s map', () => {
+  const clean = offeredActions('vacuum').find((a) => a.method === 'cleanRooms');
+  assert.ok(clean, 'the vacuum tile should offer cleanRooms');
+  assert.equal(clean!.capability, 'vacuum_clean');
+  assert.equal(clean!.id, 'eufy_vacuum_clean_rooms');
+  assert.equal(clean!.autocomplete, 'vacuumRooms', 'the rooms are read off the robot, not the account');
+  assert.deepEqual(ROOM_ARG_NAMES, ['room', 'room2', 'room3']);
+  assert.equal(clean!.rawArg, 'room');
+  assert.deepEqual(clean!.rawArgs, ROOM_ARG_NAMES, 'every slot reaches the run listener');
+  assert.deepEqual(clean!.args.map((a) => a.name), ROOM_ARG_NAMES);
+  for (const arg of clean!.args) assert.equal(arg.type, 'autocomplete');
+  // One room is the least a clean can name; the other two may be left empty.
+  assert.deepEqual(clean!.args.map((a) => a.required), [undefined, false, false]);
+  for (const name of ROOM_ARG_NAMES) assert.ok(clean!.titleFormatted?.includes(`[[${name}]]`), `the sentence places ${name}`);
+});
+
+test('a single-entry pick carries no slot list', () => {
+  const scene = offeredActions('vacuum').find((a) => a.method === 'startScene');
+  assert.equal(scene!.rawArgs, undefined);
+});
+
+test('the mower is not offered a room clean it could never pick', () => {
+  assert.equal(offeredActions('mower').find((a) => a.method === 'cleanRooms'), undefined);
+});
+
 // ── doorbell quick responses ──
 
 test('the doorbell tile offers a voice-response card backed by the doorbell\'s own list', () => {
@@ -810,6 +838,7 @@ test('the SDK still exposes the scene reader and the verb the card pairs it with
   const members = sdk.CAPABILITY_MODULES?.vacuum_clean?.members ?? {};
   assert.ok('scenes' in members, 'vacuum_clean must publish the scenes reader');
   assert.ok('startScene' in members, 'vacuum_clean must publish startScene');
+  assert.ok('cleanRooms' in members, 'vacuum_clean must publish cleanRooms');
   // The built-in scenes carry no name and are labelled off `type`, so the app's label table is only
   // correct while these are the vendor's four.
   assert.deepEqual([...(sdk.SCENE_TYPES ?? [])], ['custom', 'wholeHouseDaily', 'wholeHouseDeep', 'afterDinner', 'petArea']);

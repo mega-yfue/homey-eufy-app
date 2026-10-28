@@ -71,6 +71,7 @@ import { lockedFromEvent } from './lock.js';
 import { writeUnprefixed, type Logger } from './log.js';
 import { runGuarded } from './op-guard.js';
 import { quickResponseChoices, type QuickResponseChoice } from './quick-responses.js';
+import { filterRoomChoices, rememberedRoomsOf, roomChoicesOf, roomCleanOf, type RoomChoice } from './rooms.js';
 import { SCENE_DP, sceneChoices, sceneQuery, type SceneChoice } from './scenes.js';
 import { SingleFlight } from './single-flight.js';
 import { accepts, chosenValue, valueChoices, type ValueChoice } from './value-domain.js';
@@ -124,6 +125,13 @@ const SCENES_STORE = 'scenes';
  * what it showed last. Written when the drawn map changes, replaced by the next one the robot sends.
  */
 const MAP_STORE = 'map';
+
+/**
+ * The device-store key the robot's last room list is kept under, as {@link RoomChoice} rows. Kept for
+ * the same reason as {@link MAP_STORE}: the list arrives on the map stream, which a docked robot does
+ * not send, so after an app restart the room picker would otherwise be empty until the next run.
+ */
+const ROOMS_STORE = 'rooms';
 
 /**
  * How long a received scene report is answered without asking the robot again. The Flow autocomplete
@@ -836,6 +844,43 @@ export class EufyDeviceBase extends Homey.Device {
    */
   async runRawArg(capability: string, method: string, value: unknown): Promise<void> {
     await this.callBound(capability, method, [Number(value)]);
+  }
+
+  /**
+   * Clean the rooms a Flow card picked — `vacuum_clean.cleanRooms(mapId, rooms)`.
+   *
+   * Each picked value is a whole {@link RoomChoice} row, carrying the map its room is on, so the map
+   * sent is the one the rooms were picked from. Refused before anything reaches the wire when no room
+   * was picked, or when the rooms come from two maps: one room-select clean names one map.
+   */
+  async cleanRooms(capability: string, method: string, picked: readonly unknown[]): Promise<void> {
+    const clean = roomCleanOf(picked);
+    if (clean === 'none') throw new Error(this.homey.__('error.no_room'));
+    if (clean === 'mixedMaps') throw new Error(this.homey.__('error.rooms_mixed_maps'));
+    this.log(`clean rooms ${clean.rooms.map((room) => room.id).join(', ')} of map ${clean.mapId}`);
+    await this.callBound(capability, method, [clean.mapId, clean.rooms]);
+  }
+
+  /**
+   * The room rows this robot's Flow card offers, filtered by what the user has typed: the room list on
+   * the map the robot last sent, else the one it sent before the app restarted ({@link ROOMS_STORE}).
+   */
+  roomChoices(query: string): RoomChoice[] {
+    const held = roomChoicesOf(this.heldMap?.rooms);
+    return filterRoomChoices(held.length ? held : (rememberedRoomsOf(this.getStoreValue(ROOMS_STORE)) ?? []), query);
+  }
+
+  /** The room list last written to the store, as JSON, so an unchanged list is not written again. */
+  private rememberedRoomsJson?: string;
+
+  /** Keep the robot's room list in the device store when it differs from the one kept. */
+  private rememberRooms(snapshot: VacuumMapSnapshot): void {
+    const rows = roomChoicesOf(snapshot.rooms);
+    if (!rows.length) return;
+    const json = JSON.stringify(rows);
+    if (json === (this.rememberedRoomsJson ??= JSON.stringify(this.getStoreValue(ROOMS_STORE) ?? null))) return;
+    this.rememberedRoomsJson = json;
+    void this.setStoreValue(ROOMS_STORE, rows).catch((err: unknown) => this.log('could not remember the rooms', err));
   }
 
   /**
@@ -1849,6 +1894,7 @@ export class EufyDeviceBase extends Homey.Device {
     if (changed) {
       this.mapChangedMs = Date.now();
       this.rememberMap(snapshot, this.mapChangedMs);
+      this.rememberRooms(snapshot);
     }
     const line = describeMap(info.map, snapshot);
     if (line !== this.lastMapLine) {
