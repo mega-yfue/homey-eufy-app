@@ -10,6 +10,7 @@ import path from "node:path";
 import {
   LIVE_TRACE_MESSAGE,
   NOTIFY_TRACE_MESSAGE,
+  POLL_CHANGE_TRACE_MESSAGE,
   listLightEffects,
   type EufyDevice,
   type EufyMega,
@@ -592,11 +593,13 @@ export class EufyApp extends Homey.App {
    * the keepalive record that repeats for a stream's lifetime is held by the repeat filter like any
    * other repeating line.
    *
-   * The SDK's device-notify record (`NOTIFY_TRACE_MESSAGE`) is carried too, one line per record and
-   * past the repeat filter. It is the only record of a device state change the SDK cannot decode yet,
-   * so every occurrence and its time is the evidence: the filter fingerprints an object argument by its
-   * kind, which would fold every record into one line per window. The SDK logs it only for a frame
-   * carrying params or a notification nothing decoded, and redacts it to ids, numbers and lengths.
+   * The SDK's device-notify record (`NOTIFY_TRACE_MESSAGE`) and poll-change record
+   * (`POLL_CHANGE_TRACE_MESSAGE`) are carried too, one line per record and past the repeat filter. They
+   * are the only record of a device state change the SDK cannot decode yet, so every occurrence and its
+   * time is the evidence: the filter fingerprints an object argument by its kind, which would fold every
+   * record into one line per window. The SDK logs a notify record only for a frame carrying params or a
+   * notification nothing decoded, a poll record only for the params a cloud poll saw move, and redacts
+   * both to ids, numbers and lengths.
    */
   private sdkLogger(): { debug: (m: string, ...a: unknown[]) => void; info: (m: string, ...a: unknown[]) => void; warn: (m: string, ...a: unknown[]) => void; error: (m: string, ...a: unknown[]) => void } {
     // Every level lands in Homey's log the same way; what differs is the prefix, and whether a line
@@ -610,7 +613,9 @@ export class EufyApp extends Homey.App {
     const debug = relay("[sdk]");
     return {
       debug: (message, ...args) => {
-        if (message === NOTIFY_TRACE_MESSAGE) return this.log(`[sdk] ${message}`, JSON.stringify(args[0]));
+        if (message === NOTIFY_TRACE_MESSAGE || message === POLL_CHANGE_TRACE_MESSAGE) {
+          return this.log(`[sdk] ${message}`, JSON.stringify(args[0]));
+        }
         if (message === LIVE_TRACE_MESSAGE || this.session?.state !== AuthState.Ok) debug(message, ...args);
       },
       info: relay("[sdk]"),
