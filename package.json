@@ -32,7 +32,8 @@
     "gen:widgets": "tsx tools/gen-widget-previews.ts",
     "probe:device": "tsx tools/probe-device.ts",
     "watch:usage": "tsx tools/watch-app-usage.ts",
-    "gen:photo": "tsx tools/gen-photo-assets.ts"
+    "gen:photo": "tsx tools/gen-photo-assets.ts",
+    "publish:local": "bash tools/publish-local.sh"
   },
   "dependencies": {
     "@mega-yfue/eufy-sdk": "file:../eufy-sdk"
