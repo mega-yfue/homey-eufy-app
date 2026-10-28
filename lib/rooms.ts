@@ -7,7 +7,7 @@
  * turn what a Flow stored back into a `cleanRooms(mapId, rooms)` call.
  */
 
-import type { VacuumRoomParams, VacuumRoomTarget } from '@mega-yfue/eufy-sdk';
+import type { VacuumRoomParams, VacuumRoomTarget, VacuumScene } from '@mega-yfue/eufy-sdk';
 import { roomLabels } from './vacuum-map.js';
 
 /**
@@ -27,11 +27,14 @@ const MAX_CHOICES = 50;
 
 /**
  * Every room on the map, in the order the vendor's app lists them, labelled as the drawn map labels
- * them. A room list that names no map offers nothing: `cleanRooms` needs the map, and guessing one
+ * them.
+ *
+ * The map is the one the room list names, else `fallbackMapId` — a map id the robot reported elsewhere
+ * for the map it holds. With neither, nothing is offered: `cleanRooms` needs the map, and guessing one
  * would send these ids against whichever floor the guess landed on.
  */
-export function roomChoicesOf(params: VacuumRoomParams | undefined): RoomChoice[] {
-  const mapId = params?.mapId;
+export function roomChoicesOf(params: VacuumRoomParams | undefined, fallbackMapId?: number): RoomChoice[] {
+  const mapId = params?.mapId ?? fallbackMapId;
   if (!params || mapId === undefined) return [];
   const labels = roomLabels(params.rooms);
   return [...params.rooms]
@@ -41,6 +44,17 @@ export function roomChoicesOf(params: VacuumRoomParams | undefined): RoomChoice[
       name: labels.get(room.id) ?? `Room ${room.id}`,
       mapId,
     }));
+}
+
+/**
+ * The one map the robot's usable scenes name, or `undefined` when they name none or more than one.
+ *
+ * A scene's `mapId` is the map its rooms belong to, as the robot reports it on its scene list, so a
+ * robot whose scenes all name one map holds that map.
+ */
+export function sceneMapIdOf(scenes: readonly VacuumScene[] | undefined): number | undefined {
+  const ids = new Set((scenes ?? []).filter((scene) => scene.valid).flatMap((scene) => (scene.mapId === undefined ? [] : [scene.mapId])));
+  return ids.size === 1 ? [...ids][0] : undefined;
 }
 
 /** The rows matching what the user has typed, by name or id. */
