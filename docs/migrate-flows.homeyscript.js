@@ -1,5 +1,5 @@
 /**
- * HomeyScript: Eufy old-app → new-app Flow migration v4.7
+ * HomeyScript: Eufy old-app → new-app Flow migration v4.8
  *
  * 1. Change the CONFIGURATION below if needed.
  * 2. Run with softRun = true first: nothing is saved, it only shows what it would do.
@@ -77,7 +77,10 @@ const NEW_SERIAL_FIELDS = [
  *   No hard-coded device IDs. OLD and NEW devices are paired by serial number:
  *
  *     OLD Eufy Security : data.device_sn  (a HomeBase stores its station_sn there)
- *     OLD Eufy Clean    : the first serial-like field in its device data
+ *     OLD Eufy Clean    : the first serial-like field in its device data; an
+ *                         older Tuya robot stores none, so it is paired by its
+ *                         model code when it is the only robot of that model
+ *                         in both apps
  *     NEW Anker Eufy    : data.sn
  *
  *   Arming cards move to the NEW station device whose serial matches the old
@@ -826,6 +829,86 @@ function findNewStation(migration) {
     return { device: stations.length === 1 ? stations[0] : null, sn };
 }
 
+const CLEAN_APP_ID = 'com.eufylife.home';
+const CLEAN_DRIVERS = new Set(['vacuum', 'mower']);
+
+/** The model code (`Txxxx`) an old Eufy Clean device stores in its settings. */
+function cleanModelOf(device) {
+    const model = normalizeSn(device?.settings?.deviceModel);
+    return model && /^T[0-9A-Z]{4}/.test(model) ? model.slice(0, 5) : null;
+}
+
+/**
+ * Pairs old Eufy Clean robots that found no serial match, by model code.
+ *
+ * An older Tuya-based robot is stored by the old app under Tuya's own device
+ * id, never its eufy serial, so it cannot match by serial. Its model code is
+ * in its settings, and a new robot's serial begins with that code. A model is
+ * paired only when exactly one unmatched old robot and exactly one unclaimed
+ * new robot have it; anything else is reported, never guessed.
+ *
+ * Answers the new pairs, the old devices it consumed, and adds ambiguous
+ * models to `ambiguous`.
+ */
+function pairCleanByModel(unmatchedOld, claimedNewIds, ambiguous) {
+    const oldByModel = new Map();
+
+    for (const entry of unmatchedOld) {
+        if (entry.appId !== CLEAN_APP_ID) {
+            continue;
+        }
+
+        const model = cleanModelOf(entry.device);
+
+        if (!model) {
+            continue;
+        }
+
+        if (!oldByModel.has(model)) {
+            oldByModel.set(model, []);
+        }
+        oldByModel.get(model).push(entry);
+    }
+
+    const pairs = [];
+    const consumed = new Set();
+
+    for (const [model, olds] of oldByModel) {
+        const news = [...newDevicesBySn.entries()].flatMap(([sn, devices]) => devices
+            .filter(d => CLEAN_DRIVERS.has(getDriver(d)) && sn.startsWith(model) && !claimedNewIds.has(d.id))
+            .map(newDevice => ({ sn, newDevice })));
+
+        if (!news.length) {
+            continue;
+        }
+
+        for (const entry of olds) {
+            consumed.add(entry.device.id);
+        }
+
+        if (olds.length === 1 && news.length === 1) {
+            if (!skipSerials.has(news[0].sn)) {
+                pairs.push({
+                    ...olds[0],
+                    sn: news[0].sn,
+                    matchedOn: `model ${model}, the only robot of that model in both apps`,
+                    newDevice: news[0].newDevice,
+                });
+            }
+            continue;
+        }
+
+        ambiguous.push({
+            sn: model,
+            reason: `${olds.length} old and ${news.length} new robots of model ${model}; pairing by model needs exactly one of each`,
+            oldDevices: olds.map(o => o.device),
+            newDevices: news.map(n => n.newDevice),
+        });
+    }
+
+    return { pairs, consumed };
+}
+
 async function discoverPairs() {
     const devices = await Homey.devices.getDevices();
 
@@ -863,7 +946,7 @@ async function discoverPairs() {
     // Resolve each OLD device to the NEW device sharing its serial.
     const claimsByNewId = new Map();
     const oldWithoutSn = [];
-    const unmatchedOld = [];
+    let unmatchedOld = [];
     const skipped = [];
     const ambiguous = [];
 
@@ -903,7 +986,7 @@ async function discoverPairs() {
         if (!claimsByNewId.has(newDevice.id)) {
             claimsByNewId.set(newDevice.id, []);
         }
-        claimsByNewId.get(newDevice.id).push({ ...entry, sn: hit.sn, field: hit.field, newDevice });
+        claimsByNewId.get(newDevice.id).push({ ...entry, sn: hit.sn, matchedOn: `old data.${hit.field}`, newDevice });
     }
 
     // A NEW device may be claimed by exactly one OLD device.
@@ -922,6 +1005,10 @@ async function discoverPairs() {
             newDevices: [claims[0].newDevice],
         });
     }
+
+    const byModel = pairCleanByModel(unmatchedOld, new Set(claimsByNewId.keys()), ambiguous);
+    pairs.push(...byModel.pairs);
+    unmatchedOld = unmatchedOld.filter(entry => !byModel.consumed.has(entry.device.id));
 
     const pairedNewIds = new Set(pairs.map(p => p.newDevice.id));
     const newOnly = [...newDevicesBySn.values()]
@@ -1027,7 +1114,7 @@ async function prepareMigrations() {
     for (const appId of OLD_APP_IDS) {
         console.log(`  ${appId.padEnd(25)}: ${oldDevices.filter(d => d.appId === appId).length}`);
     }
-    console.log(`Device pairs matched by SN : ${pairs.length}`);
+    console.log(`Device pairs matched       : ${pairs.length}`);
 
     for (const pair of pairs) {
         const oldDevice = pair.device;
@@ -1052,7 +1139,7 @@ async function prepareMigrations() {
         resolvedMigrations.push(migration);
 
         console.log('');
-        console.log(`  SN: ${pair.sn}   (matched on old data.${pair.field})`);
+        console.log(`  SN: ${pair.sn}   (matched on ${pair.matchedOn})`);
         console.log(`  OLD: "${oldDevice.name}" | ${oldDevice.id}`);
         console.log(`       ${oldDevice.driverId}`);
         console.log(`  NEW: "${newDevice.name}" | ${newDevice.id}`);
@@ -1755,7 +1842,7 @@ function printStats(title, stats) {
 
 async function main() {
     console.log('');
-    console.log('▶️ Starting Eufy migration script v4.7');
+    console.log('▶️ Starting Eufy migration script v4.8');
     console.log('');
     console.log(`    Old apps              = ${[...OLD_APP_IDS].join(', ')}`);
     console.log(`    New app               = ${NEW_APP_ID}`);
