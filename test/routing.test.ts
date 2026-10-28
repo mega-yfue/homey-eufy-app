@@ -52,7 +52,11 @@ test('every driver on disk is a tile the table can produce', () => {
   // The catch-all driver was the one exception to this and it is gone: Homey gives a pair session no
   // way to add a device to another driver, so a tile that accepted everything could only make its own
   // devices, and a serial could end up paired twice. Every driver is a category again.
-  const onDisk = readdirSync('drivers', { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name);
+  // `__*-probe` folders are planted for a moment by test/pair-routing.test.ts, which vitest runs in
+  // parallel with this file; they are not drivers.
+  const onDisk = readdirSync('drivers', { withFileTypes: true })
+    .filter((e) => e.isDirectory() && !e.name.startsWith('__'))
+    .map((e) => e.name);
   for (const d of onDisk) assert.ok(TILES.includes(d), `drivers/${d} is not produced by the routing table`);
 });
 
