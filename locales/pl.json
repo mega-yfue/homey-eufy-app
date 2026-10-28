@@ -23,7 +23,7 @@
     "device_timeout": "Urządzenie nie odpowiedziało na czas.",
     "check_country": "Jeśli adres e-mail i hasło na pewno są poprawne, wróć i sprawdź kraj: konto jest wyszukiwane na serwerze regionalnym wybranym na jego podstawie, a niewłaściwy daje dokładnie ten komunikat.",
     "no_effect_write": "Wyłączenie efektu nie jest obsługiwane. Wybierz inny efekt lub zgaś światło.",
-    "no_room": "Wybierz co najmniej jeden pokój.",
+    "no_room": "Wybierz co najmniej jeden pokój. Jeśli żaden nie jest widoczny, otwórz raz mapę robota w aplikacji eufy.",
     "rooms_mixed_maps": "Wybrane pokoje są na różnych mapach. Wybierz pokoje z jednej mapy."
   },
   "light": {
@@ -31,5 +31,9 @@
   },
   "status": {
     "preparing": "Konfigurowanie tego urządzenia…"
+  },
+  "rooms": {
+    "none_known": "Brak znanych pokoi",
+    "open_map": "Otwórz raz mapę robota w aplikacji eufy albo pozwól mu raz posprzątać."
   }
 }

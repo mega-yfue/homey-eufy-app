@@ -23,7 +23,7 @@
     "device_timeout": "Enheden svarede ikke i tide.",
     "check_country": "Hvis e-mailadressen og adgangskoden helt sikkert er rigtige, så gå tilbage og tjek landet: kontoen søges på en regional server valgt ud fra det, og det forkerte giver netop denne besked.",
     "no_effect_write": "Det er ikke muligt at slå en effekt fra. Vælg en anden effekt, eller sluk lyset.",
-    "no_room": "Vælg mindst ét rum.",
+    "no_room": "Vælg mindst ét rum. Hvis der ikke vises nogen, så åbn robottens kort i eufy-appen én gang.",
     "rooms_mixed_maps": "De valgte rum ligger på forskellige kort. Vælg rum fra ét kort."
   },
   "light": {
@@ -31,5 +31,9 @@
   },
   "status": {
     "preparing": "Denne enhed sættes op…"
+  },
+  "rooms": {
+    "none_known": "Ingen rum kendt endnu",
+    "open_map": "Åbn robottens kort i eufy-appen én gang, eller lad den gøre rent én gang."
   }
 }
