@@ -22,7 +22,9 @@
     "action_unavailable": "This device does not support that action.",
     "device_timeout": "The device did not respond in time.",
     "check_country": "If the e-mail address and password are definitely right, go back and check the country: the account is looked up on a regional server chosen from it, and the wrong one gives this same message.",
-    "no_effect_write": "Turning an effect off is not supported. Pick another effect, or switch the light off."
+    "no_effect_write": "Turning an effect off is not supported. Pick another effect, or switch the light off.",
+    "no_room": "Pick at least one room.",
+    "rooms_mixed_maps": "The rooms picked are on different maps. Pick rooms from one map."
   },
   "light": {
     "no_effect": "None"

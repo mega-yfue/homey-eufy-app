@@ -22,7 +22,9 @@
     "action_unavailable": "Dit apparaat ondersteunt die actie niet.",
     "device_timeout": "Het apparaat reageerde niet op tijd.",
     "check_country": "Kloppen het e-mailadres en wachtwoord zeker? Ga dan terug en controleer het land: het account wordt gezocht op een regionale server die daaruit volgt, en de verkeerde geeft precies deze melding.",
-    "no_effect_write": "Een effect uitzetten wordt niet ondersteund. Kies een ander effect of zet het licht uit."
+    "no_effect_write": "Een effect uitzetten wordt niet ondersteund. Kies een ander effect of zet het licht uit.",
+    "no_room": "Kies ten minste één kamer.",
+    "rooms_mixed_maps": "De gekozen kamers staan op verschillende kaarten. Kies kamers van één kaart."
   },
   "light": {
     "no_effect": "Geen"

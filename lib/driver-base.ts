@@ -181,13 +181,18 @@ export class EufyDriverBase extends Homey.Driver {
     for (const action of offeredActions(tile)) {
       // A raw-value card (a light effect, a cleaning scene) whose value comes from an autocomplete needs
       // the live list wired to its argument, so the user picks by name rather than typing an opaque id.
-      if (action.autocomplete && action.rawArg) this.bindAutocomplete(action.id, action.rawArg, action.autocomplete);
+      if (action.autocomplete && action.rawArg) {
+        for (const arg of action.rawArgs ?? [action.rawArg]) this.bindAutocomplete(action.id, arg, action.autocomplete);
+      }
       bind(action.id, (device, values) =>
-        // A catalog action (a light effect, a cleaning scene) passes its one unpublished value straight to
+        // A room clean hands every picked row over whole, because each carries the map its room is on; a
+        // catalog action (a light effect, a cleaning scene) passes its one unpublished value straight to
         // the SDK method; a stepped action (pan/tilt) repeats its one-step method by the `steps` count.
-        action.rawArg
-          ? device.runRawArg(action.capability, action.method, rawArgValue(action, values))
-          : device.runAction(action.capability, action.method, values, action.repeat ? Number(values[action.repeat]) : 1),
+        action.autocomplete === 'vacuumRooms'
+          ? device.cleanRooms(action.capability, action.method, (action.rawArgs ?? []).map((arg) => values[arg]))
+          : action.rawArg
+            ? device.runRawArg(action.capability, action.method, rawArgValue(action, values))
+            : device.runAction(action.capability, action.method, values, action.repeat ? Number(values[action.repeat]) : 1),
       );
     }
     // Operations that are not capabilities — see `CLIENT_ACTIONS`.
@@ -292,7 +297,7 @@ export class EufyDriverBase extends Homey.Driver {
         .registerArgumentAutocompleteListener(
           argName,
           // Two scopes. The light gallery is per ACCOUNT, so the app holds it and the card's device is
-          // irrelevant; a robot's cleaning scenes and a doorbell's quick responses are the device's OWN,
+          // irrelevant; a robot's scenes and rooms and a doorbell's quick responses are the device's OWN,
           // asked of the device the card is pointed at. Homey hands that device in with the args, which
           // is the only reason a per-device catalog can be offered at all. A card with no device yet (or
           // a device that has not answered) offers nothing rather than failing the listener.
@@ -300,6 +305,7 @@ export class EufyDriverBase extends Homey.Driver {
             const q = String(query ?? '');
             if (source === 'lightEffects') return this.eufyApp.lightEffectChoices(q);
             if (source === 'quickResponses') return (await args?.device?.quickResponseChoices(q)) ?? [];
+            if (source === 'vacuumRooms') return args?.device?.roomChoices(q) ?? [];
             return (await args?.device?.sceneChoices(q)) ?? [];
           },
         );

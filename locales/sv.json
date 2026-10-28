@@ -22,7 +22,9 @@
     "action_unavailable": "Den här enheten stöder inte den åtgärden.",
     "device_timeout": "Enheten svarade inte i tid.",
     "check_country": "Om e-postadressen och lösenordet definitivt är rätt, gå tillbaka och kontrollera landet: kontot söks på en regional server som väljs utifrån det, och fel land ger precis detta meddelande.",
-    "no_effect_write": "Att stänga av en effekt stöds inte. Välj en annan effekt, eller släck lampan."
+    "no_effect_write": "Att stänga av en effekt stöds inte. Välj en annan effekt, eller släck lampan.",
+    "no_room": "Välj minst ett rum.",
+    "rooms_mixed_maps": "De valda rummen ligger på olika kartor. Välj rum från en karta."
   },
   "light": {
     "no_effect": "Ingen"

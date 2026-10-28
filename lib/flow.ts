@@ -270,6 +270,12 @@ export interface OfferedAction {
    */
   autocomplete?: AutocompleteSource;
   /**
+   * Every argument of a pick that takes more than one entry, in order — {@link rawArg} first.
+   *
+   * See {@link CatalogPick.slots}. Absent for a pick of one, whose single value is {@link rawArg}.
+   */
+  rawArgs?: string[];
+  /**
    * A further narrowing of the card's DEVICE argument, on top of the driver it belongs to.
    *
    * Present where the capability behind the card is not something every device in the tile has — see
@@ -284,6 +290,8 @@ export interface FlowArg {
   name: string;
   type: 'number' | 'dropdown' | 'checkbox' | 'text' | 'autocomplete';
   title: { en: string };
+  /** `false` for an argument the card runs without. Homey's default is required. */
+  required?: boolean;
   min?: number;
   max?: number;
   step?: number;
@@ -381,6 +389,11 @@ export interface CatalogPick {
   title: string;
   /** The catalog it is filled from. */
   source: AutocompleteSource;
+  /**
+   * How many entries the card takes, when more than one: the first is required and the rest are
+   * optional, each its own autocomplete named {@link arg} with its position appended (`room2`, …).
+   */
+  slots?: number;
 }
 
 /**
@@ -399,6 +412,15 @@ const LIGHT_EFFECT_PICK: CatalogPick = { arg: 'effect', title: 'Effect', source:
  * driver's autocomplete listener takes the card's `device` rather than going to the app.
  */
 const VACUUM_SCENE_PICK: CatalogPick = { arg: 'scene', title: 'Scene', source: 'vacuumScenes' };
+
+/**
+ * The rooms on a robot's map, read off the DEVICE.
+ *
+ * Per device like the scenes, from the room list the robot sends on its map stream. Three slots, so
+ * one card cleans up to three rooms in one run; a Homey autocomplete picks one entry, and two cards in a
+ * row would each start a clean of their own.
+ */
+const VACUUM_ROOM_PICK: CatalogPick = { arg: 'room', title: 'Room', source: 'vacuumRooms', slots: 3 };
 
 /**
  * The quick responses a doorbell holds, asked of the DEVICE.
@@ -517,6 +539,15 @@ export const ACTION_TITLES: Readonly<Record<string, ActionCopy>> = {
     titleFormatted: 'Run cleaning scene [[scene]]',
     pick: VACUUM_SCENE_PICK,
   },
+  // Clean up to three rooms of the robot's map, picked by the names the drawn map shows. The SDK's
+  // `cleanRooms(mapId, rooms)` takes ids it publishes no argument for, and each picked row carries the
+  // map its room belongs to — so a room picked on one floor is never sent against another's map.
+  // Watched on a T2351 in the SDK: the robot cleaned the rooms named.
+  'vacuum_clean.cleanRooms': {
+    title: 'Clean rooms',
+    titleFormatted: 'Clean [[room]], [[room2]] and [[room3]]',
+    pick: VACUUM_ROOM_PICK,
+  },
   // Play one of the doorbell's quick responses at the visitor, the shipped ones and the user's own
   // recordings alike. The SDK takes a bare `voiceId` and publishes no argument for it, so the card picks
   // from the doorbell's own list by name. The SDK opens a brief live session to play it and tears it down.
@@ -557,8 +588,17 @@ const STEPS_ARG: FlowArg = { name: 'steps', type: 'number', title: { en: 'How ma
  * {@link OfferedAction.autocomplete}); the run listener receives the chosen entry as an object and
  * takes its `id`. The user picks "Presidents Day" or "After dinner", never a bare number.
  */
-function pickArg(pick: CatalogPick): FlowArg {
-  return { name: pick.arg, type: 'autocomplete', title: { en: pick.title } };
+function pickArgs(pick: CatalogPick): FlowArg[] {
+  return pickArgNames(pick).map((name, index) =>
+    index === 0
+      ? { name, type: 'autocomplete', title: { en: pick.title } }
+      : { name, type: 'autocomplete', title: { en: `${pick.title} ${index + 1}` }, required: false },
+  );
+}
+
+/** The argument names of a {@link CatalogPick}, one per slot: `room`, `room2`, `room3`. */
+function pickArgNames(pick: CatalogPick): string[] {
+  return Array.from({ length: pick.slots ?? 1 }, (_, index) => (index === 0 ? pick.arg : `${pick.arg}${index + 1}`));
 }
 
 /** The name of the Event-image wait argument, so the generator, the runtime and a test agree on it. */
@@ -576,8 +616,11 @@ export const SCENE_ARG_NAME = VACUUM_SCENE_PICK.arg;
 /** The name of the quick-response argument, so the generator, the runtime and a test agree on it. */
 export const QUICK_RESPONSE_ARG_NAME = QUICK_RESPONSE_PICK.arg;
 
+/** The names of the room arguments, so the generator, the runtime and a test agree on them. */
+export const ROOM_ARG_NAMES = pickArgNames(VACUUM_ROOM_PICK);
+
 /** The catalog an autocomplete argument is filled from — see {@link OfferedAction.autocomplete}. */
-export type AutocompleteSource = 'lightEffects' | 'vacuumScenes' | 'quickResponses';
+export type AutocompleteSource = 'lightEffects' | 'vacuumScenes' | 'vacuumRooms' | 'quickResponses';
 
 /**
  * Per-tile overrides for a capability two tiles share but do not read the same way.
@@ -597,6 +640,9 @@ const TILE_ACTION_TITLES: Readonly<Record<string, Readonly<Record<string, Action
     // gates `scenes()` on the robot's scene data point, and a mower never reports it. So the picker
     // would open empty and the card could never be completed. Withdrawn rather than renamed.
     'vacuum_clean.startScene': null,
+    // Rooms are a floor map's, for the same reason: a mower reports no room list, so the picker
+    // would open empty.
+    'vacuum_clean.cleanRooms': null,
     // Sweeping, mopping and a water level are a robot vacuum's settings; a mower has none of them and
     // the data point they travel on is not one it reports. Every option on the card would be a lie.
     'vacuum_clean.setCleanParam': null,
@@ -656,9 +702,10 @@ export function offeredActions(tile: Tile): OfferedAction[] {
         // A stepped action appends the repeat-count argument the SDK method itself does not take; a
         // catalog action supplies the whole (single) argument the SDK does not publish one for, as an
         // autocomplete filled from a live list.
-        args: copy.pick ? [pickArg(copy.pick)] : copy.stepped ? [...methodArgs, STEPS_ARG] : methodArgs,
+        args: copy.pick ? pickArgs(copy.pick) : copy.stepped ? [...methodArgs, STEPS_ARG] : methodArgs,
         ...(copy.stepped ? { repeat: REPEAT_ARG } : {}),
         ...(copy.pick ? { rawArg: copy.pick.arg, autocomplete: copy.pick.source } : {}),
+        ...(copy.pick && (copy.pick.slots ?? 1) > 1 ? { rawArgs: pickArgNames(copy.pick) } : {}),
         ...(CAPABILITY_CARD_FILTER[capability] ? { filter: CAPABILITY_CARD_FILTER[capability] } : {}),
       });
     }
