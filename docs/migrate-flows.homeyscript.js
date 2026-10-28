@@ -1,5 +1,5 @@
 /**
- * HomeyScript: Eufy old-app → new-app Flow migration v4.6
+ * HomeyScript: Eufy old-app → new-app Flow migration v4.7
  *
  * 1. Change the CONFIGURATION below if needed.
  * 2. Run with softRun = true first: nothing is saved, it only shows what it would do.
@@ -129,12 +129,15 @@ const NEW_SERIAL_FIELDS = [
  *       clean params               → set clean parameters (type, extent, mop level)
  *       control mode               → Homey's start / dock / stop cards, or resume
  *                                    (STOP pauses in the new app, so STOP and PAUSE match)
+ *       scene N                    → Run a cleaning scene, robot scene N + 3, as the old
+ *                                    app sent it; on an older robot it only started
+ *                                    cleaning, so it becomes Homey's start card
  *       CMD_SET_SNOOZE_MODE(_HOMEBASE) → snooze time     (seconds; HOMEBASE only when it snoozed motion)
  *
  *   Not mapped (the Flow is skipped and listed with the reason, rebuild by hand):
  *     no card in the new app yet: streaming, recording, motion tracking, HomeBase ringtone, HomeBase alarm volume, loitering
  *       trigger, setting the doorbell video quality, the known-face condition
- *     picked by name in the new app: quick response, cleaning scene
+ *     picked by name in the new app: quick response
  *
  *
  * DIAGNOSTIC RUN:
@@ -263,6 +266,43 @@ const CLEAN_CONTROL_CARDS = {
     PLAY: 'resume_cleaning',
 };
 const HOMEY_VACUUM_CARDS = new Set(['clean', 'dock', 'stop']);
+
+/**
+ * What the old "Scene N" card did, read from the old device's apiType setting.
+ * On a robot the old app drove through eufy's own protocol ("novel") it
+ * started the robot's scene id N + 3 (Scene 1 is 4, Scene 2 is 5, ...), the
+ * same field the new "Run a cleaning scene" card sets. On an older Tuya robot
+ * ("legacy") it only pressed play, which is Homey's own "Start cleaning".
+ */
+function oldSceneTarget(args, migration) {
+    const raw = String(requireArg(args, 'action_scenes_type'));
+    const match = /^START_SCENE_CLEAN_(\d+)$/.exec(raw);
+
+    if (!match) {
+        throw new Error(`unknown scene "${raw}"`);
+    }
+
+    const n = Number(match[1]);
+    const apiType = migration.oldDevice?.settings?.apiType;
+
+    if (apiType === 'novel') {
+        return {
+            card: 'start_scene',
+            args: { scene: { id: n + 3, name: `Scene ${n} (old app)` } },
+            note: `old Scene ${n} = robot scene ${n + 3}, as the old app sent it; check it is the scene you expect`,
+        };
+    }
+
+    if (apiType === 'legacy') {
+        return {
+            card: 'clean',
+            args: {},
+            note: `old Scene ${n} only started cleaning on this robot`,
+        };
+    }
+
+    throw new Error('the old device does not say how it was driven (no apiType setting), so the scene it ran is unknown');
+}
 
 function directionArg(args, key) {
     const raw = String(requireArg(args, key)).trim().toLowerCase();
@@ -488,6 +528,17 @@ const flowCardMappings = {
         }),
     },
 
+    'action_scenes': {
+        card: (a, m) => oldSceneTarget(a, m).card,
+        homeyCard: name => HOMEY_VACUUM_CARDS.has(name),
+        drivers: ['vacuum'],
+        requires: 'vacuumcleaner_state',
+        args: (a, m) => {
+            const { args, note } = oldSceneTarget(a, m);
+            return { ...args, note };
+        },
+    },
+
     'action_control_mode': {
         card: a => choiceArg(a, 'action_control_mode_type', CLEAN_CONTROL_CARDS),
         homeyCard: name => HOMEY_VACUUM_CARDS.has(name),
@@ -516,8 +567,6 @@ const UNMAPPED_REASONS = {
         'The new app reads the doorbell video quality but has no card to set it. Rebuild by hand.',
     'action_CMD_DOORBELL_QUICK_RESPONSE':
         'The new quick-response card picks one of your own recorded responses by name, and the old card only had a number. Pick the response again in the new card.',
-    'action_scenes':
-        'The new "Run a cleaning scene" card picks one of the robot\'s own scenes by name, and the old card only had a number. Pick the scene again in the new card.',
 };
 
 // Legacy custom card ids look like "<device uri>:action_…", ":trigger_…" or
@@ -1257,7 +1306,7 @@ function applyCardMapping(card, migration, suffix, mapping) {
     let baseName;
 
     try {
-        baseName = typeof mapping.card === 'function' ? mapping.card(beforeArgs) : mapping.card;
+        baseName = typeof mapping.card === 'function' ? mapping.card(beforeArgs, migration) : mapping.card;
     } catch (err) {
         return fail(`Could not convert arguments ${safeJson(beforeArgs)}: ${err.message}`);
     }
@@ -1284,8 +1333,8 @@ function applyCardMapping(card, migration, suffix, mapping) {
     let invert = false;
 
     try {
-        newArgs = mapping.args ? mapping.args(beforeArgs) : undefined;
-        invert = mapping.invert ? mapping.invert(beforeArgs) : false;
+        newArgs = mapping.args ? mapping.args(beforeArgs, migration) : undefined;
+        invert = mapping.invert ? mapping.invert(beforeArgs, migration) : false;
     } catch (err) {
         return fail(`Could not convert arguments ${safeJson(beforeArgs)}: ${err.message}`);
     }
@@ -1706,7 +1755,7 @@ function printStats(title, stats) {
 
 async function main() {
     console.log('');
-    console.log('▶️ Starting Eufy migration script v4.6');
+    console.log('▶️ Starting Eufy migration script v4.7');
     console.log('');
     console.log(`    Old apps              = ${[...OLD_APP_IDS].join(', ')}`);
     console.log(`    New app               = ${NEW_APP_ID}`);
