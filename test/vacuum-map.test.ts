@@ -6,6 +6,7 @@ import {
   MAX_MAP_SIDE,
   ROOM_BASE,
   describeBizMessage,
+  describeBizRequest,
   describeMap,
   describeMapFrame,
   drawMap,
@@ -253,4 +254,27 @@ test('a map frame states its protobuf layout by field number, integer and length
   assert.equal(messageLayout(payload), '{1=7 2=2 3=154 4=90 6:len4{1,2} 7:len8 8=13860}');
   assert.equal(messageLayout(Buffer.from([5, 0x08, 0x01]).toString('base64')), 'not one length-prefixed message');
   assert.equal(messageLayout(Buffer.from([2, 0x07, 0x00]).toString('base64')), 'not a protobuf message');
+});
+
+test('a biz/ request is stated with its values, and identities by length only', () => {
+  const line = describeBizRequest({
+    payload: JSON.stringify({
+      protocol: 40,
+      t: 1700000000000,
+      account_id: '0000000000000000000000000000000000000000',
+      device_sn: 'T2000P0000000000',
+      app_name: 'eufy_home',
+      data: { channel_ids: [2, 4, 5], data: '0a0208', token: 'secret' },
+    }),
+  });
+  assert.equal(
+    line,
+    '[map] biz/ request: {protocol: 40, t: 1700000000000, account_id: <40 chars>, device_sn: <16 chars>, ' +
+      'app_name: <9 chars>, data: {channel_ids: [2, 4, 5], data: "0a0208", token: <6 chars>}}',
+  );
+});
+
+test('a biz/ request that is not JSON is stated by its length', () => {
+  assert.equal(describeBizRequest({ payload: 'nope' }), '[map] biz/ request: payload a string that is not JSON, 4 chars');
+  assert.equal(describeBizRequest({ payload: { data: 'x'.repeat(5000) } }), '[map] biz/ request: {data: <5000 chars>}');
 });
