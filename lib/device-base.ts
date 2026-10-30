@@ -79,7 +79,7 @@ import { withTimeout, type TimeoutClock } from './with-timeout.js';
 import { DETECTION_CLEAR_SETTING, RETIRED_PREFERENCES } from './preferences.js';
 import type { Tile } from './routing.js';
 import { activityKind } from './activity.js';
-import { describeBizMessage, describeMap, describeMapFrame, drawMap, holdMap, mapVersion, rememberedMapOf, type MapStreamFrame, type RememberedMap } from './vacuum-map.js';
+import { describeBizMessage, describeBizRequest, describeMap, describeMapFrame, drawMap, holdMap, mapVersion, rememberedMapOf, type MapStreamFrame, type RememberedMap } from './vacuum-map.js';
 import { isCloud } from './platform.js';
 import type { EufyApp } from '../app.js';
 
@@ -125,6 +125,9 @@ const SCENES_STORE = 'scenes';
  * what it showed last. Written when the drawn map changes, replaced by the next one the robot sends.
  */
 const MAP_STORE = 'map';
+
+/** How many `biz/…/req` messages a robot logs per process — see `EufyDeviceBase.onEufyBizRequest`. */
+const MAX_BIZ_REQUESTS_LOGGED = 40;
 
 /**
  * The device-store key the robot's last room list is kept under, as {@link RoomChoice} rows. Kept for
@@ -1991,6 +1994,23 @@ export class EufyDeviceBase extends Homey.Device {
     if (this.bizProtocolsLogged.has(key)) return;
     this.bizProtocolsLogged.add(key);
     this.log(line);
+  }
+
+  /** How many `biz/…/req` messages have been logged in this process — see {@link onEufyBizRequest}. */
+  private bizRequestsLogged = 0;
+
+  /**
+   * A raw message arrived on this robot's `biz/…/req` topic. Each of the first
+   * {@link MAX_BIZ_REQUESTS_LOGGED} is logged in full apart from identities — see lib/vacuum-map.ts
+   * `describeBizRequest` — because the request that makes a docked robot send its map is not known, and
+   * this is where an exchange the vendor app starts can be read. Every message rather than the first of
+   * each kind: a request and its acknowledgement may share every field but their values, and the order
+   * they come in is part of what is being read. Bounded, so a busy topic cannot fill the log.
+   */
+  async onEufyBizRequest(message: { raw?: unknown }): Promise<void> {
+    if (this.bizRequestsLogged >= MAX_BIZ_REQUESTS_LOGGED) return;
+    this.bizRequestsLogged += 1;
+    this.log(describeBizRequest(message?.raw));
   }
 
   /** The robot's map as last announced, and when what it draws last changed — `undefined` before any. */

@@ -510,6 +510,52 @@ export function describeBizMessage(raw: unknown): { key: string; line: string } 
 }
 
 /**
+ * A text field's key that names an account, a device or a credential. Its value is stated by length
+ * alone: an account id, a serial or a token is PII or a secret, and never what tells one request from
+ * another.
+ */
+const IDENTITY_KEY = /(^|_)(sn|id|account|user|token|key|secret|name|ip|mac)($|_)/i;
+
+/** The longest text value a request line states in full. A protobuf request body fits well inside it. */
+const MAX_REQUEST_TEXT = 4000;
+
+/**
+ * A log line for a raw message on a robot's `biz/…/req` topic, stated in full apart from identities.
+ *
+ * The broker carries business requests to the robot on this topic, and acknowledgements of them. Which
+ * request makes a docked robot send its map is not known: the vendor app sends one when its map is
+ * opened, and the robot then publishes the whole map on `biz/…/res`. This line is how that request is
+ * read off a real exchange. So unlike {@link describeBizMessage} it states VALUES, nested objects
+ * included: numbers and booleans as they are, and text in full up to {@link MAX_REQUEST_TEXT} characters
+ * — except under a key that names an identity ({@link IDENTITY_KEY}), which is stated by length only.
+ */
+export function describeBizRequest(raw: unknown): string {
+  const outer = (raw as { payload?: unknown } | null | undefined)?.payload;
+  let payload: unknown = outer;
+  if (typeof outer === 'string') {
+    try {
+      payload = JSON.parse(outer);
+    } catch {
+      return `[map] biz/ request: payload a string that is not JSON, ${outer.length} chars`;
+    }
+  }
+  const state = (value: unknown, key: string): string => {
+    if (value === null || typeof value === 'number' || typeof value === 'boolean') return String(value);
+    if (typeof value === 'string') {
+      return IDENTITY_KEY.test(key) || value.length > MAX_REQUEST_TEXT ? `<${value.length} chars>` : JSON.stringify(value);
+    }
+    if (Array.isArray(value)) return `[${value.map((item) => state(item, key)).join(', ')}]`;
+    if (typeof value === 'object') {
+      return `{${Object.entries(value as Record<string, unknown>)
+        .map(([inner, v]) => `${inner}: ${state(v, inner)}`)
+        .join(', ')}}`;
+    }
+    return typeof value;
+  };
+  return `[map] biz/ request: ${state(payload, '')}`;
+}
+
+/**
  * One line saying what a map announcement carried and what the app now holds to draw.
  *
  * The announcement can carry a plane the app does not draw — an `incremental` one, or one with no
