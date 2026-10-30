@@ -79,6 +79,7 @@ import { withTimeout, type TimeoutClock } from './with-timeout.js';
 import { DETECTION_CLEAR_SETTING, RETIRED_PREFERENCES } from './preferences.js';
 import type { Tile } from './routing.js';
 import { activityKind } from './activity.js';
+import { describeDpChanges, reportedDps } from './dp-trace.js';
 import { describeBizMessage, describeBizRequest, describeMap, describeMapFrame, drawMap, holdMap, mapVersion, rememberedMapOf, type MapStreamFrame, type RememberedMap } from './vacuum-map.js';
 import { isCloud } from './platform.js';
 import type { EufyApp } from '../app.js';
@@ -128,6 +129,9 @@ const MAP_STORE = 'map';
 
 /** How many `biz/…/req` messages a robot logs per process — see `EufyDeviceBase.onEufyBizRequest`. */
 const MAX_BIZ_REQUESTS_LOGGED = 40;
+
+/** How many data-point lines a robot logs per process — see `EufyDeviceBase.onEufyDpReport`. */
+const MAX_DP_LINES_LOGGED = 300;
 
 /**
  * The device-store key the robot's last room list is kept under, as {@link RoomChoice} rows. Kept for
@@ -2011,6 +2015,28 @@ export class EufyDeviceBase extends Homey.Device {
     if (this.bizRequestsLogged >= MAX_BIZ_REQUESTS_LOGGED) return;
     this.bizRequestsLogged += 1;
     this.log(describeBizRequest(message?.raw));
+  }
+
+  /** Each data point's last value reported on `cmd/…/res`, so only a change is logged. */
+  private readonly lastDps = new Map<string, string>();
+
+  /** How many data-point lines have been logged in this process — see {@link onEufyDpReport}. */
+  private dpLinesLogged = 0;
+
+  /**
+   * A raw message arrived on this robot's `cmd/…/res` topic. Every data point it reports is logged the
+   * first time it is seen and whenever its value changes — see lib/dp-trace.ts `describeDpChanges` —
+   * because the request that makes a docked robot send its map is not known, and the robot reports back
+   * a data point the vendor app writes. Bounded at {@link MAX_DP_LINES_LOGGED} lines, so a robot
+   * reporting while it cleans cannot fill the log.
+   */
+  async onEufyDpReport(message: { raw?: unknown }): Promise<void> {
+    if (this.dpLinesLogged >= MAX_DP_LINES_LOGGED) return;
+    const reported = reportedDps(message?.raw);
+    const line = reported && describeDpChanges(reported, this.lastDps);
+    if (!line) return;
+    this.dpLinesLogged += 1;
+    this.log(line);
   }
 
   /** The robot's map as last announced, and when what it draws last changed — `undefined` before any. */
