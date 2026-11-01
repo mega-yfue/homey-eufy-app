@@ -6,13 +6,11 @@ import {
   MAX_MAP_SIDE,
   ROOM_BASE,
   describeBizMessage,
-  describeRequest,
   describeMap,
   describeMapFrame,
   drawMap,
   drawRobot,
   holdMap,
-  mapWatchWrite,
   mapVersion,
   messageLayout,
   rememberedMapOf,
@@ -255,43 +253,4 @@ test('a map frame states its protobuf layout by field number, integer and length
   assert.equal(messageLayout(payload), '{1=7 2=2 3=154 4=90 6:len4{1,2} 7:len8 8=13860}');
   assert.equal(messageLayout(Buffer.from([5, 0x08, 0x01]).toString('base64')), 'not one length-prefixed message');
   assert.equal(messageLayout(Buffer.from([2, 0x07, 0x00]).toString('base64')), 'not a protobuf message');
-});
-
-test('a biz/ request is stated with its values, and identities by length only', () => {
-  const line = describeRequest(
-    {
-      payload: JSON.stringify({
-        protocol: 40,
-        t: 1700000000000,
-        account_id: '0000000000000000000000000000000000000000',
-        device_sn: 'T2000P0000000000',
-        app_name: 'eufy_home',
-        data: { channel_ids: [2, 4, 5], data: '0a0208', token: 'secret' },
-      }),
-    },
-    'biz',
-  );
-  assert.equal(
-    line,
-    '[map] biz/ request: {protocol: 40, t: 1700000000000, account_id: <40 chars>, device_sn: <16 chars>, ' +
-      'app_name: <9 chars>, data: {channel_ids: [2, 4, 5], data: "0a0208", token: <6 chars>}}',
-  );
-});
-
-test('a DeviceInfo write is stated by length only, as it carries the user id under a bare number', () => {
-  assert.equal(
-    describeRequest({ payload: { protocol: 2, data: { '169': 'abcd', '152': 'CAE=' } } }, 'cmd'),
-    '[map] cmd/ request: {protocol: 2, data: {152: "CAE=", 169: <4 chars>}}',
-  );
-});
-
-test('a biz/ request that is not JSON is stated by its length', () => {
-  assert.equal(describeRequest({ payload: 'nope' }, 'biz'), '[map] biz/ request: payload a string that is not JSON, 4 chars');
-  assert.equal(describeRequest({ payload: { data: 'x'.repeat(5000) } }, 'cmd'), '[map] cmd/ request: {data: <5000 chars>}');
-});
-
-test('the map-watch writes are the bytes the vendor app sends', () => {
-  // The app's own two DP 153 writes, as captured: the time in microseconds, then the same with field 2 = 1.
-  assert.equal(mapWatchWrite(1793563243449, false), 'CQiolYjgx+eXAw==');
-  assert.equal(mapWatchWrite(1793563245024, true), 'CwiApujgx+eXAxAB');
 });

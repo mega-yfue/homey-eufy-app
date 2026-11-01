@@ -37,8 +37,6 @@ export interface EufyEventTarget {
    * whether or not the SDK went on to read it as a map frame.
    */
   onEufyBizMessage?(message: unknown): unknown;
-  onEufyRequest?(message: unknown): unknown;
-  onEufyDpReport?(message: unknown): unknown;
   /**
    * A write the transport carried but the device never showed applied — the SDK's
    * `commandUnconfirmed` event, raised once the readback deadline passed without a match.
@@ -102,12 +100,6 @@ export class Registry {
       const topic = (m as { topic?: unknown } | null | undefined)?.topic;
       if (typeof topic === 'string' && topic.startsWith('biz/') && topic.endsWith('/res')) {
         this.dispatch('onEufyBizMessage', sn(m, 'deviceSn'), m);
-      }
-      if (typeof topic === 'string' && /^(biz|cmd)\/eufy_home\/.*\/req$/.test(topic)) {
-        this.dispatch('onEufyRequest', sn(m, 'deviceSn'), m);
-      }
-      if (typeof topic === 'string' && topic.startsWith('cmd/eufy_home/') && topic.endsWith('/res')) {
-        this.dispatch('onEufyDpReport', sn(m, 'deviceSn'), m);
       }
     };
 
