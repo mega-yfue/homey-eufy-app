@@ -520,23 +520,24 @@ const IDENTITY_KEY = /(^|_)(sn|id|account|user|token|key|secret|name|ip|mac)($|_
 const MAX_REQUEST_TEXT = 4000;
 
 /**
- * A log line for a raw message on a robot's `biz/…/req` topic, stated in full apart from identities.
+ * A log line for a raw message on one of a robot's request topics — `biz/…/req` or `cmd/…/req`, named
+ * by `leg` — stated in full apart from identities.
  *
- * The broker carries business requests to the robot on this topic, and acknowledgements of them. Which
+ * The broker carries requests to the robot on these topics, and acknowledgements of them. Which
  * request makes a docked robot send its map is not known: the vendor app sends one when its map is
  * opened, and the robot then publishes the whole map on `biz/…/res`. This line is how that request is
  * read off a real exchange. So unlike {@link describeBizMessage} it states VALUES, nested objects
  * included: numbers and booleans as they are, and text in full up to {@link MAX_REQUEST_TEXT} characters
  * — except under a key that names an identity ({@link IDENTITY_KEY}), which is stated by length only.
  */
-export function describeBizRequest(raw: unknown): string {
+export function describeRequest(raw: unknown, leg: 'biz' | 'cmd'): string {
   const outer = (raw as { payload?: unknown } | null | undefined)?.payload;
   let payload: unknown = outer;
   if (typeof outer === 'string') {
     try {
       payload = JSON.parse(outer);
     } catch {
-      return `[map] biz/ request: payload a string that is not JSON, ${outer.length} chars`;
+      return `[map] ${leg}/ request: payload a string that is not JSON, ${outer.length} chars`;
     }
   }
   const state = (value: unknown, key: string): string => {
@@ -552,7 +553,7 @@ export function describeBizRequest(raw: unknown): string {
     }
     return typeof value;
   };
-  return `[map] biz/ request: ${state(payload, '')}`;
+  return `[map] ${leg}/ request: ${state(payload, '')}`;
 }
 
 /**

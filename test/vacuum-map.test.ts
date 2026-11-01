@@ -6,7 +6,7 @@ import {
   MAX_MAP_SIDE,
   ROOM_BASE,
   describeBizMessage,
-  describeBizRequest,
+  describeRequest,
   describeMap,
   describeMapFrame,
   drawMap,
@@ -257,16 +257,19 @@ test('a map frame states its protobuf layout by field number, integer and length
 });
 
 test('a biz/ request is stated with its values, and identities by length only', () => {
-  const line = describeBizRequest({
-    payload: JSON.stringify({
-      protocol: 40,
-      t: 1700000000000,
-      account_id: '0000000000000000000000000000000000000000',
-      device_sn: 'T2000P0000000000',
-      app_name: 'eufy_home',
-      data: { channel_ids: [2, 4, 5], data: '0a0208', token: 'secret' },
-    }),
-  });
+  const line = describeRequest(
+    {
+      payload: JSON.stringify({
+        protocol: 40,
+        t: 1700000000000,
+        account_id: '0000000000000000000000000000000000000000',
+        device_sn: 'T2000P0000000000',
+        app_name: 'eufy_home',
+        data: { channel_ids: [2, 4, 5], data: '0a0208', token: 'secret' },
+      }),
+    },
+    'biz',
+  );
   assert.equal(
     line,
     '[map] biz/ request: {protocol: 40, t: 1700000000000, account_id: <40 chars>, device_sn: <16 chars>, ' +
@@ -275,6 +278,6 @@ test('a biz/ request is stated with its values, and identities by length only', 
 });
 
 test('a biz/ request that is not JSON is stated by its length', () => {
-  assert.equal(describeBizRequest({ payload: 'nope' }), '[map] biz/ request: payload a string that is not JSON, 4 chars');
-  assert.equal(describeBizRequest({ payload: { data: 'x'.repeat(5000) } }), '[map] biz/ request: {data: <5000 chars>}');
+  assert.equal(describeRequest({ payload: 'nope' }, 'biz'), '[map] biz/ request: payload a string that is not JSON, 4 chars');
+  assert.equal(describeRequest({ payload: { data: 'x'.repeat(5000) } }, 'cmd'), '[map] cmd/ request: {data: <5000 chars>}');
 });
