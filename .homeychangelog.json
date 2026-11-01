@@ -270,5 +270,8 @@
   },
   "0.23.0": {
     "en": "New Flow cards: Clean rooms for robot vacuums, Turn 360 for pan/tilt cameras, and guard mode on standalone cameras. Detection triggers can wait for the Event image, “Motion was detected” fires reliably, the robot vacuum map survives a restart, and the Norwegian translations are fixed."
+  },
+  "0.24.0": {
+    "en": "Robot vacuums send their map without opening the eufy app, and the Clean rooms picker opens straight away. Lower memory use for event images, all guard modes on the T8410, no phantom spotlight on the S350, and more robust live video. Docs: https://mega-yfue.github.io/homey-eufy-docs"
   }
 }
