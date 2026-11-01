@@ -80,7 +80,7 @@ import { DETECTION_CLEAR_SETTING, RETIRED_PREFERENCES } from './preferences.js';
 import type { Tile } from './routing.js';
 import { activityKind } from './activity.js';
 import { describeDpChanges, reportedDps } from './dp-trace.js';
-import { describeBizMessage, describeRequest, describeMap, describeMapFrame, drawMap, holdMap, mapVersion, rememberedMapOf, type MapStreamFrame, type RememberedMap } from './vacuum-map.js';
+import { MAP_WATCH_DP, mapWatchWrite, describeBizMessage, describeRequest, describeMap, describeMapFrame, drawMap, holdMap, mapVersion, rememberedMapOf, type MapStreamFrame, type RememberedMap } from './vacuum-map.js';
 import { isCloud } from './platform.js';
 import type { EufyApp } from '../app.js';
 
@@ -126,6 +126,12 @@ const SCENES_STORE = 'scenes';
  * what it showed last. Written when the drawn map changes, replaced by the next one the robot sends.
  */
 const MAP_STORE = 'map';
+
+/** How long the room picker waits for a room list after asking the robot for its map. */
+const MAP_WAIT_MS = 4_000;
+
+/** The least time between two asks for the map — the picker calls in on every keystroke. */
+const MAP_ASK_INTERVAL_MS = 30_000;
 
 /** How many request-topic messages a robot logs per process — see `EufyDeviceBase.onEufyRequest`. */
 const MAX_REQUESTS_LOGGED = 40;
@@ -876,8 +882,9 @@ export class EufyDeviceBase extends Homey.Device {
    * opens it or a clean starts, and nothing here can ask for it. The row carries no room, so a Flow run
    * with it picked is refused as one with no room picked.
    */
-  roomChoices(query: string): (RoomChoice | { name: string; description: string })[] {
-    const held = this.heldMap ? this.roomRows(this.heldMap) : [];
+  async roomChoices(query: string): Promise<(RoomChoice | { name: string; description: string })[]> {
+    let held = this.heldMap ? this.roomRows(this.heldMap) : [];
+    if (!held.length && (await this.askForMap())) held = this.heldMap ? this.roomRows(this.heldMap) : [];
     if (held.length) return filterRoomChoices(held, query);
     const remembered = rememberedRoomsOf(this.getStoreValue(ROOMS_STORE)) ?? [];
     if (!this.roomsMissingLogged) {
@@ -890,6 +897,45 @@ export class EufyDeviceBase extends Homey.Device {
     }
     if (remembered.length) return filterRoomChoices(remembered, query);
     return [{ name: this.homey.__('rooms.none_known'), description: this.homey.__('rooms.open_map') }];
+  }
+
+  /** When the map was last asked for — see {@link askForMap}. */
+  private mapAskedAt = 0;
+
+  /**
+   * Ask a docked robot to push its map, the way the vendor app does when its map is opened, and answer
+   * whether a room list arrived within {@link MAP_WAIT_MS}.
+   *
+   * Two DP 153 writes, as lib/vacuum-map.ts `mapWatchWrite` builds them: the time, then the time with
+   * field 2 set. Sent at most once per {@link MAP_ASK_INTERVAL_MS}, as the picker calls in per keystroke.
+   */
+  private async askForMap(): Promise<boolean> {
+    if (Date.now() - this.mapAskedAt < MAP_ASK_INTERVAL_MS) return false;
+    this.mapAskedAt = Date.now();
+    const client = this.eufyApp.client as unknown as {
+      commandSinkFor?: (sn: string) => { dispatch(cmd: { kind: 'aiot-dp'; dp: number; value: string }): Promise<void> };
+    };
+    if (typeof client.commandSinkFor !== 'function') return false;
+    try {
+      const sink = client.commandSinkFor.call(client, this.sn);
+      for (const watching of [false, true]) {
+        await this.bounded(sink.dispatch({ kind: 'aiot-dp', dp: MAP_WATCH_DP, value: mapWatchWrite(Date.now(), watching) }), 'map ask');
+      }
+    } catch (err) {
+      this.log('[rooms] asking for the map failed', err);
+      return false;
+    }
+    this.log('[rooms] asked the robot for its map (DP 153)');
+    const deadline = Date.now() + MAP_WAIT_MS;
+    while (Date.now() < deadline) {
+      await new Promise((resolve) => this.homey.setTimeout(resolve, SCENE_QUERY_POLL_MS));
+      if (this.heldMap?.rooms) {
+        this.log('[rooms] the robot sent its room list');
+        return true;
+      }
+    }
+    this.log(`[rooms] no room list within ${MAP_WAIT_MS / 1000}s of asking`);
+    return false;
   }
 
   /** Whether the empty room picker has been logged in this process — once, as the editor calls per keystroke. */
