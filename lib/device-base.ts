@@ -883,9 +883,9 @@ export class EufyDeviceBase extends Homey.Device {
    * with it picked is refused as one with no room picked.
    */
   async roomChoices(query: string): Promise<(RoomChoice | { name: string; description: string })[]> {
-    let held = this.heldMap ? this.roomRows(this.heldMap) : [];
-    if (!held.length && (await this.askForMap())) held = this.heldMap ? this.roomRows(this.heldMap) : [];
+    const held = this.heldMap ? this.roomRows(this.heldMap) : [];
     if (held.length) return filterRoomChoices(held, query);
+    void this.askForMap();
     const remembered = rememberedRoomsOf(this.getStoreValue(ROOMS_STORE)) ?? [];
     if (!this.roomsMissingLogged) {
       this.roomsMissingLogged = true;
@@ -908,6 +908,9 @@ export class EufyDeviceBase extends Homey.Device {
    *
    * Two DP 153 writes, as lib/vacuum-map.ts `mapWatchWrite` builds them: the time, then the time with
    * field 2 set. Sent at most once per {@link MAP_ASK_INTERVAL_MS}, as the picker calls in per keystroke.
+   * The picker does not wait on it: Homey gives an autocomplete a few seconds to answer, less than two
+   * writes and the wait take, so it answers from what is held and the map arriving is remembered for
+   * the next time it opens.
    */
   private async askForMap(): Promise<boolean> {
     if (Date.now() - this.mapAskedAt < MAP_ASK_INTERVAL_MS) return false;
