@@ -79,8 +79,7 @@ import { withTimeout, type TimeoutClock } from './with-timeout.js';
 import { DETECTION_CLEAR_SETTING, RETIRED_PREFERENCES } from './preferences.js';
 import type { Tile } from './routing.js';
 import { activityKind } from './activity.js';
-import { describeDpChanges, reportedDps } from './dp-trace.js';
-import { MAP_WATCH_DP, mapWatchWrite, describeBizMessage, describeRequest, describeMap, describeMapFrame, drawMap, holdMap, mapVersion, rememberedMapOf, type MapStreamFrame, type RememberedMap } from './vacuum-map.js';
+import { describeBizMessage, describeMap, describeMapFrame, drawMap, holdMap, mapVersion, rememberedMapOf, type MapStreamFrame, type RememberedMap } from './vacuum-map.js';
 import { isCloud } from './platform.js';
 import type { EufyApp } from '../app.js';
 
@@ -132,12 +131,6 @@ const MAP_WAIT_MS = 4_000;
 
 /** The least time between two asks for the map — the picker calls in on every keystroke. */
 const MAP_ASK_INTERVAL_MS = 30_000;
-
-/** How many request-topic messages a robot logs per process — see `EufyDeviceBase.onEufyRequest`. */
-const MAX_REQUESTS_LOGGED = 40;
-
-/** How many data-point lines a robot logs per process — see `EufyDeviceBase.onEufyDpReport`. */
-const MAX_DP_LINES_LOGGED = 300;
 
 /**
  * The device-store key the robot's last room list is kept under, as {@link RoomChoice} rows. Kept for
@@ -878,9 +871,9 @@ export class EufyDeviceBase extends Homey.Device {
    * The room rows this robot's Flow card offers, filtered by what the user has typed: the room list on
    * the map the robot last sent, else the one it sent before the app restarted ({@link ROOMS_STORE}).
    *
-   * With neither, one row saying how to get them. A docked robot sends its map only when the eufy app
-   * opens it or a clean starts, and nothing here can ask for it. The row carries no room, so a Flow run
-   * with it picked is refused as one with no room picked.
+   * With no room list in memory the robot is asked for its map ({@link askForMap}), without waiting on
+   * the answer. With none remembered either, one row saying how to get them; it carries no room, so a
+   * Flow run with it picked is refused as one with no room picked.
    */
   async roomChoices(query: string): Promise<(RoomChoice | { name: string; description: string })[]> {
     const held = this.heldMap ? this.roomRows(this.heldMap) : [];
@@ -903,11 +896,10 @@ export class EufyDeviceBase extends Homey.Device {
   private mapAskedAt = 0;
 
   /**
-   * Ask a docked robot to push its map, the way the vendor app does when its map is opened, and answer
-   * whether a room list arrived within {@link MAP_WAIT_MS}.
+   * Ask a docked robot to push its map — `vacuum_clean.requestMap()` — and answer whether a room list
+   * arrived within {@link MAP_WAIT_MS}. A robot whose SDK binding installed no `requestMap` is not asked.
    *
-   * Two DP 153 writes, as lib/vacuum-map.ts `mapWatchWrite` builds them: the time, then the time with
-   * field 2 set. Sent at most once per {@link MAP_ASK_INTERVAL_MS}, as the picker calls in per keystroke.
+   * Sent at most once per {@link MAP_ASK_INTERVAL_MS}, as the picker calls in per keystroke.
    * The picker does not wait on it: Homey gives an autocomplete a few seconds to answer, less than two
    * writes and the wait take, so it answers from what is held and the map arriving is remembered for
    * the next time it opens.
@@ -915,20 +907,15 @@ export class EufyDeviceBase extends Homey.Device {
   private async askForMap(): Promise<boolean> {
     if (Date.now() - this.mapAskedAt < MAP_ASK_INTERVAL_MS) return false;
     this.mapAskedAt = Date.now();
-    const client = this.eufyApp.client as unknown as {
-      commandSinkFor?: (sn: string) => { dispatch(cmd: { kind: 'aiot-dp'; dp: number; value: string }): Promise<void> };
-    };
-    if (typeof client.commandSinkFor !== 'function') return false;
+    const { bound, fn } = this.boundMember('vacuum_clean', 'requestMap');
+    if (!fn) return false;
     try {
-      const sink = client.commandSinkFor.call(client, this.sn);
-      for (const watching of [false, true]) {
-        await this.bounded(sink.dispatch({ kind: 'aiot-dp', dp: MAP_WATCH_DP, value: mapWatchWrite(Date.now(), watching) }), 'map ask');
-      }
+      await this.bounded(Promise.resolve(fn.call(bound)), 'map ask');
     } catch (err) {
       this.log('[rooms] asking for the map failed', err);
       return false;
     }
-    this.log('[rooms] asked the robot for its map (DP 153)');
+    this.log('[rooms] asked the robot for its map');
     const deadline = Date.now() + MAP_WAIT_MS;
     while (Date.now() < deadline) {
       await new Promise((resolve) => this.homey.setTimeout(resolve, SCENE_QUERY_POLL_MS));
@@ -2046,45 +2033,6 @@ export class EufyDeviceBase extends Homey.Device {
     this.bizProtocolsLogged ??= new Set();
     if (this.bizProtocolsLogged.has(key)) return;
     this.bizProtocolsLogged.add(key);
-    this.log(line);
-  }
-
-  /** How many request-topic messages have been logged in this process — see {@link onEufyRequest}. */
-  private requestsLogged = 0;
-
-  /**
-   * A raw message arrived on one of this robot's request topics, `biz/…/req` or `cmd/…/req`. Each of the
-   * first {@link MAX_REQUESTS_LOGGED} is logged in full apart from identities — see lib/vacuum-map.ts
-   * `describeRequest` — because the request that makes a docked robot send its map is not known, and
-   * this is where an exchange the vendor app starts can be read. Every message rather than the first of
-   * each kind: a request and its acknowledgement may share every field but their values, and the order
-   * they come in is part of what is being read. Bounded, so a busy topic cannot fill the log.
-   */
-  async onEufyRequest(message: { topic?: unknown; raw?: unknown }): Promise<void> {
-    if (this.requestsLogged >= MAX_REQUESTS_LOGGED) return;
-    this.requestsLogged += 1;
-    this.log(describeRequest(message?.raw, String(message?.topic).startsWith('cmd/') ? 'cmd' : 'biz'));
-  }
-
-  /** Each data point's last value reported on `cmd/…/res`, so only a change is logged. */
-  private readonly lastDps = new Map<string, string>();
-
-  /** How many data-point lines have been logged in this process — see {@link onEufyDpReport}. */
-  private dpLinesLogged = 0;
-
-  /**
-   * A raw message arrived on this robot's `cmd/…/res` topic. Every data point it reports is logged the
-   * first time it is seen and whenever its value changes — see lib/dp-trace.ts `describeDpChanges` —
-   * because the request that makes a docked robot send its map is not known, and the robot reports back
-   * a data point the vendor app writes. Bounded at {@link MAX_DP_LINES_LOGGED} lines, so a robot
-   * reporting while it cleans cannot fill the log.
-   */
-  async onEufyDpReport(message: { raw?: unknown }): Promise<void> {
-    if (this.dpLinesLogged >= MAX_DP_LINES_LOGGED) return;
-    const reported = reportedDps(message?.raw);
-    const line = reported && describeDpChanges(reported, this.lastDps);
-    if (!line) return;
-    this.dpLinesLogged += 1;
     this.log(line);
   }
 
