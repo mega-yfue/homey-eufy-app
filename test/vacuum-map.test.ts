@@ -12,6 +12,7 @@ import {
   drawMap,
   drawRobot,
   holdMap,
+  mapWatchWrite,
   mapVersion,
   messageLayout,
   rememberedMapOf,
@@ -277,7 +278,20 @@ test('a biz/ request is stated with its values, and identities by length only', 
   );
 });
 
+test('a DeviceInfo write is stated by length only, as it carries the user id under a bare number', () => {
+  assert.equal(
+    describeRequest({ payload: { protocol: 2, data: { '169': 'abcd', '152': 'CAE=' } } }, 'cmd'),
+    '[map] cmd/ request: {protocol: 2, data: {152: "CAE=", 169: <4 chars>}}',
+  );
+});
+
 test('a biz/ request that is not JSON is stated by its length', () => {
   assert.equal(describeRequest({ payload: 'nope' }, 'biz'), '[map] biz/ request: payload a string that is not JSON, 4 chars');
   assert.equal(describeRequest({ payload: { data: 'x'.repeat(5000) } }, 'cmd'), '[map] cmd/ request: {data: <5000 chars>}');
+});
+
+test('the map-watch writes are the bytes the vendor app sends', () => {
+  // The app's own two DP 153 writes, as captured: the time in microseconds, then the same with field 2 = 1.
+  assert.equal(mapWatchWrite(1793563243449, false), 'CQiolYjgx+eXAw==');
+  assert.equal(mapWatchWrite(1793563245024, true), 'CwiApujgx+eXAxAB');
 });

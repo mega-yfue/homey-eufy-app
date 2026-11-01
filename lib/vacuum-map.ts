@@ -516,6 +516,13 @@ export function describeBizMessage(raw: unknown): { key: string; line: string } 
  */
 const IDENTITY_KEY = /(^|_)(sn|id|account|user|token|key|secret|name|ip|mac)($|_)/i;
 
+/**
+ * Data points whose value carries an identity under no telling key: `DeviceInfo` (DP 169) holds the
+ * robot's WiFi name, IP and MAC when the robot reports it, and the user's id when the vendor app writes
+ * it. Stated by length only.
+ */
+const IDENTITY_DPS: ReadonlySet<string> = new Set(['169']);
+
 /** The longest text value a request line states in full. A protobuf request body fits well inside it. */
 const MAX_REQUEST_TEXT = 4000;
 
@@ -543,7 +550,9 @@ export function describeRequest(raw: unknown, leg: 'biz' | 'cmd'): string {
   const state = (value: unknown, key: string): string => {
     if (value === null || typeof value === 'number' || typeof value === 'boolean') return String(value);
     if (typeof value === 'string') {
-      return IDENTITY_KEY.test(key) || value.length > MAX_REQUEST_TEXT ? `<${value.length} chars>` : JSON.stringify(value);
+      return IDENTITY_KEY.test(key) || IDENTITY_DPS.has(key) || value.length > MAX_REQUEST_TEXT
+        ? `<${value.length} chars>`
+        : JSON.stringify(value);
     }
     if (Array.isArray(value)) return `[${value.map((item) => state(item, key)).join(', ')}]`;
     if (typeof value === 'object') {
@@ -554,6 +563,33 @@ export function describeRequest(raw: unknown, leg: 'biz' | 'cmd'): string {
     return typeof value;
   };
   return `[map] ${leg}/ request: ${state(payload, '')}`;
+}
+
+/** The data point the vendor app writes before a docked robot pushes its whole map — see {@link mapWatchWrite}. */
+export const MAP_WATCH_DP = 153;
+
+/** Protobuf varint bytes of a non-negative integer of any size. */
+function bigVarint(n: bigint): number[] {
+  const out: number[] = [];
+  let v = n;
+  while (v > 0x7fn) {
+    out.push(Number(v & 0x7fn) | 0x80);
+    v >>= 7n;
+  }
+  out.push(Number(v));
+  return out;
+}
+
+/**
+ * One of the two DP 153 writes the vendor app sends when its map is opened, as the base64 value.
+ *
+ * Read off the app's own traffic on `cmd/…/req`: field 1 is the time in MICROseconds, and the second
+ * write adds field 2 = 1. The robot pushed its whole map on `biz/…/res` within a second of the second
+ * write. The body is length-prefixed like every other robot raw DP.
+ */
+export function mapWatchWrite(nowMs: number, watching: boolean): string {
+  const body = [0x08, ...bigVarint(BigInt(Math.floor(nowMs)) * 1000n), ...(watching ? [0x10, 0x01] : [])];
+  return Buffer.from([...bigVarint(BigInt(body.length)), ...body]).toString('base64');
 }
 
 /**
