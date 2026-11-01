@@ -80,7 +80,7 @@ import { DETECTION_CLEAR_SETTING, RETIRED_PREFERENCES } from './preferences.js';
 import type { Tile } from './routing.js';
 import { activityKind } from './activity.js';
 import { describeDpChanges, reportedDps } from './dp-trace.js';
-import { describeBizMessage, describeBizRequest, describeMap, describeMapFrame, drawMap, holdMap, mapVersion, rememberedMapOf, type MapStreamFrame, type RememberedMap } from './vacuum-map.js';
+import { describeBizMessage, describeRequest, describeMap, describeMapFrame, drawMap, holdMap, mapVersion, rememberedMapOf, type MapStreamFrame, type RememberedMap } from './vacuum-map.js';
 import { isCloud } from './platform.js';
 import type { EufyApp } from '../app.js';
 
@@ -127,8 +127,8 @@ const SCENES_STORE = 'scenes';
  */
 const MAP_STORE = 'map';
 
-/** How many `biz/…/req` messages a robot logs per process — see `EufyDeviceBase.onEufyBizRequest`. */
-const MAX_BIZ_REQUESTS_LOGGED = 40;
+/** How many request-topic messages a robot logs per process — see `EufyDeviceBase.onEufyRequest`. */
+const MAX_REQUESTS_LOGGED = 40;
 
 /** How many data-point lines a robot logs per process — see `EufyDeviceBase.onEufyDpReport`. */
 const MAX_DP_LINES_LOGGED = 300;
@@ -2000,21 +2000,21 @@ export class EufyDeviceBase extends Homey.Device {
     this.log(line);
   }
 
-  /** How many `biz/…/req` messages have been logged in this process — see {@link onEufyBizRequest}. */
-  private bizRequestsLogged = 0;
+  /** How many request-topic messages have been logged in this process — see {@link onEufyRequest}. */
+  private requestsLogged = 0;
 
   /**
-   * A raw message arrived on this robot's `biz/…/req` topic. Each of the first
-   * {@link MAX_BIZ_REQUESTS_LOGGED} is logged in full apart from identities — see lib/vacuum-map.ts
-   * `describeBizRequest` — because the request that makes a docked robot send its map is not known, and
+   * A raw message arrived on one of this robot's request topics, `biz/…/req` or `cmd/…/req`. Each of the
+   * first {@link MAX_REQUESTS_LOGGED} is logged in full apart from identities — see lib/vacuum-map.ts
+   * `describeRequest` — because the request that makes a docked robot send its map is not known, and
    * this is where an exchange the vendor app starts can be read. Every message rather than the first of
    * each kind: a request and its acknowledgement may share every field but their values, and the order
    * they come in is part of what is being read. Bounded, so a busy topic cannot fill the log.
    */
-  async onEufyBizRequest(message: { raw?: unknown }): Promise<void> {
-    if (this.bizRequestsLogged >= MAX_BIZ_REQUESTS_LOGGED) return;
-    this.bizRequestsLogged += 1;
-    this.log(describeBizRequest(message?.raw));
+  async onEufyRequest(message: { topic?: unknown; raw?: unknown }): Promise<void> {
+    if (this.requestsLogged >= MAX_REQUESTS_LOGGED) return;
+    this.requestsLogged += 1;
+    this.log(describeRequest(message?.raw, String(message?.topic).startsWith('cmd/') ? 'cmd' : 'biz'));
   }
 
   /** Each data point's last value reported on `cmd/…/res`, so only a change is logged. */
