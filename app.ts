@@ -536,6 +536,8 @@ export class EufyApp extends Homey.App {
    * over it. The device volunteers the URL in its cloud record; this mines the freshest one, checking
    * the camera's own record and its covering station's. The credentials regenerate on every publish
    * toggle, so `rtsp-video.ts` re-verifies whatever this returns before serving it.
+   *
+   * Its log lines carry no serial: the camera that asked logs its own outcome under its name.
    */
   async reportedRtspUrlFor(sn: string): Promise<string | undefined> {
     const eufy = this.client;
@@ -563,11 +565,11 @@ export class EufyApp extends Homey.App {
       this.log(
         url
           ? "[rtsp] reported RTSP URL read from the device record"
-          : `[rtsp] no reported RTSP URL (no P2P push, no record) for ${sn}`,
+          : "[rtsp] no reported RTSP URL (no P2P push, no record)",
       );
       return url;
     } catch (err) {
-      this.error("[app] could not read a reported RTSP URL for", sn, err);
+      this.error("[app] could not read a reported RTSP URL", err);
       return undefined;
     }
   }
@@ -647,21 +649,30 @@ export class EufyApp extends Homey.App {
    * account holder doing it by hand — the one thing the history cannot then tell apart from a Flow.
    */
   clientOptions(): Record<string, unknown> {
-    const configured = this.numberSetting("pollMs");
-    const pollMs =
-      configured !== undefined && configured >= 0
-        ? configured
-        : DEFAULT_POLL_MS;
     const name = trustedDeviceName(this.homey.settings);
     return {
       logger: this.sdkLogger(),
       phoneModel: name,
       accountName: name,
-      pollMs,
+      pollMs: this.pollMs,
       // Tie the SDK's read-through cache to the user's poll interval, so the refresh loop below
       // pushes state often without ever fetching from the cloud more often than they asked for.
-      cacheTtlMs: pollMs > 0 ? pollMs : DEFAULT_POLL_MS,
+      cacheTtlMs: this.readLagMs,
     };
+  }
+
+  /** The cloud poll interval the user set, or the default; `0` turns polling off. */
+  private get pollMs(): number {
+    const configured = this.numberSetting("pollMs");
+    return configured !== undefined && configured >= 0 ? configured : DEFAULT_POLL_MS;
+  }
+
+  /**
+   * The longest a value read through the SDK can trail the device: the lifetime of its read-through
+   * cache, which is the poll interval, or the default interval when polling is off.
+   */
+  get readLagMs(): number {
+    return this.pollMs > 0 ? this.pollMs : DEFAULT_POLL_MS;
   }
 
   /**

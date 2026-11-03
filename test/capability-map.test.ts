@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { CAPABILITY_MODULES } from '@mega-yfue/eufy-sdk';
 import {
+  awaitedWrites,
   capabilitiesFor,
   capabilityDiff,
   customIdFor,
@@ -1301,4 +1302,15 @@ test('the standalone marker stays on the camera tiles, where the restart card is
     const { capabilities } = capabilitiesFor({ details: [cameraDetail(['live'])] }, tile, undefined, true);
     assert.equal(capabilities.includes(STANDALONE_CAPABILITY), false, `marked on the ${tile} tile`);
   }
+});
+
+test('a setable capability Homey kept from the last run is listened to before it is bound', () => {
+  const definitions = JSON.parse(readFileSync(new URL('../app.json', import.meta.url), 'utf8')).capabilities;
+  const installed = ['eufy_camera_streamingquality', 'onoff', 'measure_battery', 'eufy_snapshot'];
+  assert.deepEqual(awaitedWrites(installed, definitions), ['eufy_camera_streamingquality', 'onoff']);
+});
+
+test('a capability nothing defines as setable gets no listener', () => {
+  assert.deepEqual(awaitedWrites(['eufy_camera_streamingquality', 'measure_battery'], {}), []);
+  assert.deepEqual(awaitedWrites(['eufy_camera_streamingquality'], undefined), []);
 });

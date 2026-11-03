@@ -20,6 +20,7 @@ import {
 import {
   CATALOG_SEED,
   COMMAND_CAPABILITIES,
+  awaitedWrites,
   NO_CATALOG_ENTRY,
   actionArguments,
   capabilitiesFor,
@@ -82,6 +83,7 @@ import { activityKind } from './activity.js';
 import { describeBizMessage, describeMap, describeMapFrame, drawMap, holdMap, mapVersion, rememberedMapOf, type MapStreamFrame, type RememberedMap } from './vacuum-map.js';
 import { isCloud } from './platform.js';
 import type { EufyApp } from '../app.js';
+import { WriteHold } from './write-hold.js';
 
 /**
  * How long an SDK operation may run before the app stops waiting on it.
@@ -671,6 +673,8 @@ export class EufyDeviceBase extends Homey.Device {
    * capabilities from the last run, and a robot whose state lives only on its realtime wire describes
    * nothing until it next reports — so without this the tile's picker and those Flow cards met no
    * listener at all and Homey answered "Missing Capability Listener". See {@link writeInstalled}.
+   * Every other installed setable capability is listened to the same way, for the same reason: see
+   * `awaitedWrites` in lib/capability-map.
    */
   registerWriteListeners(): void {
     for (const [id, binding] of this.bindings) {
@@ -685,6 +689,7 @@ export class EufyDeviceBase extends Homey.Device {
     for (const id of COMMAND_CAPABILITIES) {
       if (this.hasCapability(id)) this.listen(id);
     }
+    for (const id of awaitedWrites(this.getCapabilities(), this.homey.manifest?.capabilities)) this.listen(id);
   }
 
   /** Register the one capability listener for `id`, once: Homey keeps a single listener per capability. */
@@ -723,6 +728,9 @@ export class EufyDeviceBase extends Homey.Device {
    * is refused whether it came from the tile's picker — which still carries what the robot can REPORT —
    * or from a Flow built when the robot named a different set. A device that named none accepts the
    * whole scale.
+   *
+   * A property write that lands is held against older reports for as long as a read can trail it, so
+   * the refresh after it cannot flip the control back. See {@link WriteHold}.
    */
   private async writeBound(id: string, binding: Binding, value: unknown): Promise<void> {
     const field = deviceDomainFor(binding.capability, binding.property);
@@ -737,19 +745,40 @@ export class EufyDeviceBase extends Homey.Device {
     // A write-only member has no name in the flat property namespace for `setProperty` to
     // resolve, so its own setter is the only way in.
     if (binding.setter) {
-      return this.runAction(binding.capability, binding.setter.method, { [binding.setter.arg]: outgoing });
+      const { method, arg } = binding.setter;
+      return this.held(id, value, () => this.runAction(binding.capability, method, { [arg]: outgoing }));
     }
 
     this.log(`write ${id} → ${binding.capability}.${binding.property} =`, outgoing);
     const eufy = this.eufyApp.client;
     if (!eufy) throw new Error(this.homey.__('error.not_signed_in'));
-    await this.guardOp(`set:${binding.capability}.${binding.property}`, () =>
-      this.bounded(
-        eufy.setProperty(this.sn, binding.property, outgoing as boolean | number | string),
-        `set ${binding.property}`,
+    await this.held(id, value, () =>
+      this.guardOp(`set:${binding.capability}.${binding.property}`, () =>
+        this.bounded(
+          eufy.setProperty(this.sn, binding.property, outgoing as boolean | number | string),
+          `set ${binding.property}`,
+        ),
       ),
     );
   }
+
+  /**
+   * Run one write with `value` held on `id` from before it is sent, so a refresh that lands while it
+   * is in flight — or the one an action runs after it — cannot publish the value it replaces. A write
+   * that fails releases the hold: nothing changed, so the device's own report stands.
+   */
+  private async held(id: string, value: unknown, write: () => Promise<void>): Promise<void> {
+    this.writeHold.hold(id, value, this.eufyApp.readLagMs);
+    try {
+      await write();
+    } catch (err) {
+      this.writeHold.release(id);
+      throw err;
+    }
+  }
+
+  /** Writes from Homey the device's reports have not caught up with yet. See lib/write-hold.ts. */
+  private readonly writeHold = new WriteHold();
 
   /**
    * Carry a choice made while a preference was a capability into its setting, then take it off.
@@ -1368,6 +1397,7 @@ export class EufyDeviceBase extends Homey.Device {
     // Asynchronous, which is why it is not a `read` transform: those are pure functions of the value.
     const value = binding.lookup ? await this.lookedUp(binding, raw) : binding.read ? binding.read(raw as never) : raw;
     if (value === undefined) return;
+    if (!this.writeHold.admits(id, value)) return;
 
     const previous = this.getCapabilityValue(id);
     // A value with a named domain has a "<name> became [[value]]" card, fired once the change has
@@ -2056,7 +2086,8 @@ export class EufyDeviceBase extends Homey.Device {
 
   /**
    * A write this device acknowledged on the wire but never showed applied within the SDK's readback
-   * window. Logged, because the write itself already resolved and nothing else says it did not take.
+   * window. Logged, because the write itself already resolved and nothing else says it did not take,
+   * and its {@link WriteHold} released: the device has answered, so what it reads is what the tile shows.
    */
   async onEufyUnconfirmed(info: {
     property?: string;
@@ -2069,6 +2100,10 @@ export class EufyDeviceBase extends Homey.Device {
     this.log(
       `write ${info?.property} = ${String(info?.expected)} was not confirmed${after}: the device ${reads}`,
     );
+    for (const [id, binding] of this.bindings) {
+      if (binding.property === info?.property) this.writeHold.release(id);
+    }
+    await this.refresh();
   }
 
   async onEufyAvailability(): Promise<void> {
