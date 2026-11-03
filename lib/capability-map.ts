@@ -1655,6 +1655,33 @@ export const COMMAND_CAPABILITIES: ReadonlySet<string> = new Set(
   Object.values(STANDARD).flatMap((entry) => (entry.command ? [entry.id] : [])),
 );
 
+/** The Homey capabilities a STANDARD mapping writes through. */
+const STANDARD_WRITES: ReadonlySet<string> = new Set(
+  Object.values(STANDARD).flatMap((entry) => (entry.writable ? [entry.id] : [])),
+);
+
+/**
+ * The installed capabilities a press can reach before this run has bound them.
+ *
+ * Homey keeps a device's capabilities from the last run, and a control it declares setable accepts a
+ * press whether or not a listener is registered — with none, the person gets Homey's bare "Missing
+ * Capability Listener". A capability is bound only once the device describes the read behind it,
+ * which can be well after start, or not at all on a run where the cloud has not reported that param.
+ * Every installed setable capability is therefore listened to from the start, and the write path
+ * routes a press once a binding exists and refuses it with a sentence until then.
+ *
+ * Setable is the generated definition's own `setable`, and STANDARD's `writable` for Homey's own ids.
+ * {@link SNAPSHOT_CAPABILITY} is a button with a listener of its own, and is left to it.
+ */
+export function awaitedWrites(
+  installed: readonly string[],
+  definitions: Readonly<Record<string, { setable?: boolean } | undefined>> | undefined,
+): string[] {
+  return installed.filter(
+    (id) => id !== SNAPSHOT_CAPABILITY && (definitions?.[id]?.setable === true || STANDARD_WRITES.has(id)),
+  );
+}
+
 /**
  * A command capability's write route, resolved from the verbs alone.
  *

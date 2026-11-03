@@ -66,6 +66,7 @@ import { isCloud, isVideoUnsupported } from './platform.js';
 import { describeStatus, redactUrl } from './rtsp.js';
 import { RtspPublication, type RtspCapability } from './rtsp-video.js';
 import { RtspRelay } from './rtsp-relay.js';
+import { RepeatFilter } from './log-repeat.js';
 import { UnsupportedStreamError, captureStill, type LiveSource } from './snapshot.js';
 import { grabStill, resolveFfmpeg } from './ffmpeg.js';
 import { MAX_DIMENSION } from './still.js';
@@ -629,6 +630,13 @@ export class EufyCameraDevice extends EufyDeviceBase {
   /** The loopback relay Homey's player is pointed at, which is how a viewer is seen. See lib/rtsp-relay.ts. */
   private readonly rtspRelay = new RtspRelay({ log: (...args: unknown[]) => this.log(...args) });
 
+  /**
+   * Collapses the live-video failure a viewer meets on every request. Homey's player asks for the URL
+   * again on each retry, often twice at once, so one RTSP path that will not answer is otherwise the
+   * same error every few seconds for as long as the tile stays open. See lib/log-repeat.ts.
+   */
+  private readonly liveRepeats = new RepeatFilter();
+
   /** The loopback URL this camera is relayed on, while the local path is registered. */
   private localUrl?: string;
 
@@ -931,7 +939,10 @@ export class EufyCameraDevice extends EufyDeviceBase {
         }
         const url = await publication.url();
         if (!url) {
-          this.error('RTSP is not answering on this camera (no station address, no served path, or nothing listening)');
+          const line = this.liveRepeats.admit(
+            'RTSP is not answering on this camera (no station address, no served path, or nothing listening)',
+          );
+          if (line) this.error(line);
           await this.switchToLocalVideo();
           throw new Error(this.homey.__('error.unreachable'));
         }
