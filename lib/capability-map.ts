@@ -903,7 +903,8 @@ export function isWithheld(capability: string, property: string): boolean {
  * A fourth rule, between "generate a control" and "withhold entirely". A writable boolean renders as
  * a tile button (see {@link shapeOf}), and the device offers many that are settings rather than the
  * controls someone reaches for standing in the room: recording toggles, detection sub-switches, the
- * doorbell chime and WDR options, the locate beep. A wall of them reads as a control panel of
+ * doorbell chime and WDR options, the locate beep. An entry sensor's own buzzer tone and volume are the
+ * same kind of setting in a picker and a slider rather than a button, and are kept off the same way. A wall of them reads as a control panel of
  * switches configured once in the eufy app and never touched from Homey.
  *
  * So they are hidden from the TILE — the generator renders them `uiComponent: null` — but the
@@ -920,6 +921,8 @@ export const TILE_HIDDEN: ReadonlySet<string> = new Set([
   'audio.speaker',
   'battery.recordAutoStop',
   'camera.antiTheftDetection',
+  'contact.alarmSoundType',
+  'contact.alarmVolume',
   'doorbell.mechanicalChimeSwitch',
   'doorbell.wdrSwitch',
   'motion.humanOnlyAtNight',

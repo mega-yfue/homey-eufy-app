@@ -862,10 +862,14 @@ test('setEffect is a verified SDK method member, and setColor is left to the col
   assert.ok(!offered.includes('setColor'), 'setColor has no card — it rides the colour listener');
 });
 
-test('every tile-hidden toggle is reachable as a Flow card from some tile', () => {
-  // The guarantee behind hiding the button: nothing loses its only surface. Each hidden setting must
-  // still appear as a toggle card on at least one tile whose devices can carry it.
-  const reachable = new Set(TILES.flatMap((tile) => toggleCapabilitiesForTile(tile).map((t) => `${t.capability}.${t.property}`)));
+test('every tile-hidden setting is reachable as a Flow card from some tile', () => {
+  // The guarantee behind hiding the control: nothing loses its only surface. Each hidden setting must
+  // still appear as a toggle or value card on at least one tile whose devices can carry it.
+  const reachable = new Set(
+    TILES.flatMap((tile) =>
+      [...toggleCapabilitiesForTile(tile), ...valueCapabilitiesForTile(tile)].map((t) => `${t.capability}.${t.property}`),
+    ),
+  );
   for (const key of TILE_HIDDEN) assert.ok(reachable.has(key), `${key} is hidden but has no Flow card anywhere`);
 });
 
