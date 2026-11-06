@@ -23,18 +23,18 @@
     "ko": "Anker Eufy"
   },
   "description": {
-    "en": "Cameras, doorbells, HomeBases, locks, sensors, robot vacuums, mowers and lights.",
-    "nl": "Camera's, deurbellen, HomeBases, sloten, sensoren, robotstofzuigers, grasmaaiers en verlichting.",
-    "de": "Kameras, Türklingeln, HomeBases, Schlösser, Sensoren, Saugroboter, Mähroboter und Leuchten.",
-    "fr": "Caméras, sonnettes vidéo, HomeBases, serrures, capteurs, aspirateurs robots, tondeuses et éclairages.",
-    "da": "Kameraer, videodørklokker, HomeBase-enheder, låse, sensorer, robotstøvsugere, robotplæneklippere og lys.",
-    "es": "Cámaras, videoporteros, HomeBases, cerraduras, sensores, robots aspiradores, cortacéspedes y luces.",
-    "it": "Telecamere, videocitofoni, HomeBase, serrature, sensori, robot aspirapolvere, tosaerba e luci.",
-    "no": "Kameraer, videoringeklokker, HomeBase-enheter, låser, sensorer, robotstøvsugere, robotgressklippere og lys.",
-    "sv": "Kameror, videodörrklockor, HomeBase-enheter, lås, sensorer, robotdammsugare, robotgräsklippare och lampor.",
-    "pl": "Kamery, wideodomofony, stacje HomeBase, zamki, czujniki, roboty sprzątające, kosiarki i oświetlenie.",
-    "ru": "Камеры, видеодомофоны, станции HomeBase, замки, датчики, роботы-пылесосы, газонокосилки и освещение.",
-    "ko": "카메라, 비디오 초인종, HomeBase, 도어록, 센서, 로봇청소기, 잔디깎이, 조명."
+    "en": "Built with Care",
+    "nl": "Built with Care",
+    "de": "Built with Care",
+    "fr": "Built with Care",
+    "da": "Built with Care",
+    "es": "Built with Care",
+    "it": "Built with Care",
+    "no": "Built with Care",
+    "sv": "Built with Care",
+    "pl": "Built with Care",
+    "ru": "Built with Care",
+    "ko": "Built with Care"
   },
   "category": [
     "security",
