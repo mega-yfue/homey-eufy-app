@@ -16,7 +16,7 @@
   },
   "getable": true,
   "setable": true,
-  "uiComponent": "slider",
+  "uiComponent": null,
   "insights": true,
   "icon": "/assets/capabilities/volume-up.svg"
 }

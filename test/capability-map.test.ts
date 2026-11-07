@@ -431,7 +431,7 @@ test('a setting is withheld from the tile, at both the read and the write-only p
 });
 
 test('a tile-hidden toggle keeps its capability and binding — only its tile button goes', () => {
-  // The ten kept off the tile but on the device, so their Flow cards still operate them. Pinned
+  // The twelve kept off the tile but on the device, so their Flow cards still operate them. Pinned
   // for the same reason WITHHELD is: a regenerate must not quietly move one between the two sets.
   assert.deepEqual(
     [...TILE_HIDDEN].sort(),
@@ -440,6 +440,8 @@ test('a tile-hidden toggle keeps its capability and binding — only its tile bu
       'audio.speaker',
       'battery.recordAutoStop',
       'camera.antiTheftDetection',
+      'contact.alarmSoundType',
+      'contact.alarmVolume',
       'doorbell.mechanicalChimeSwitch',
       'doorbell.wdrSwitch',
       'motion.humanOnlyAtNight',

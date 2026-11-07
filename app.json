@@ -34288,7 +34288,7 @@
       },
       "getable": true,
       "setable": true,
-      "uiComponent": "picker",
+      "uiComponent": null,
       "insights": false,
       "values": [
         {
@@ -34397,7 +34397,7 @@
       },
       "getable": true,
       "setable": true,
-      "uiComponent": "slider",
+      "uiComponent": null,
       "insights": true,
       "icon": "/assets/capabilities/volume-up.svg"
     },
