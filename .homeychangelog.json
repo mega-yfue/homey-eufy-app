@@ -273,5 +273,8 @@
   },
   "0.24.0": {
     "en": "Robot vacuums send their map without opening the eufy app, and the Clean rooms picker opens straight away. Lower memory use for event images, all guard modes on the T8410, no phantom spotlight on the S350, and more robust live video. Docs: https://mega-yfue.github.io/homey-eufy-docs"
+  },
+  "0.25.0": {
+    "en": "Event images are attached to detections again. Cameras behind a HomeBase keep the state you set instead of flipping back, and read their live state from the HomeBase. The HomeBase S1 Pro no longer retries a connection it can never make, and the MiniBase Chime stays available. Every diagnostic report now carries a memory reading. Docs: https://mega-yfue.github.io/homey-eufy-docs"
   }
 }
