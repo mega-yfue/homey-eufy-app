@@ -18,7 +18,7 @@ import {
 import { Session, AuthState, type SessionHost } from "./lib/session.js";
 import { Registry } from "./lib/registry.js";
 import { FaceRoster, stationsOf } from "./lib/faces.js";
-import { memory, memorySuffix } from "./lib/memory.js";
+import { MemoryTrail, memory, memorySuffix } from "./lib/memory.js";
 import { LiveEgress } from "./lib/live-egress.js";
 import { trustedDeviceName } from "./lib/identity.js";
 import { RepeatFilter } from "./lib/log-repeat.js";
@@ -100,6 +100,9 @@ const READY_WAIT_MS = 60_000;
 
 /** Report memory only once it has climbed this much past the last reported high. */
 const MEMORY_STEP_MB = 8;
+
+/** Between high-water marks, report memory this often, so every diagnostic report's log tail holds a reading. */
+const MEMORY_LINE_MS = 30 * 60_000;
 
 export class EufyApp extends Homey.App {
   registry!: Registry;
@@ -188,15 +191,19 @@ export class EufyApp extends Homey.App {
   }
 
   /**
-   * Log memory when it reaches a new high, and only then.
+   * Log memory on a new high-water mark and, between those, once every {@link MEMORY_LINE_MS}.
    *
-   * A Homey Pro app is killed on a memory limit with no indication of what grew, and a periodic line
-   * would bury the log in noise a healthy app has no reason to print. A high-water mark does neither:
-   * a stable app prints a handful of lines during start-up and then goes quiet forever, while one
-   * that leaks prints a staircase — and the staircase is timestamped against everything else in the
-   * log, so what it climbs alongside is visible without a profiler.
+   * A Homey Pro app is killed on a memory limit with no indication of what grew. The high-water marks
+   * print a staircase when something leaks, timestamped against everything else in the log. A
+   * diagnostic report carries only the tail of the log, though, and the marks a stable start-up prints
+   * have scrolled out of it within hours; the periodic line keeps a reading in every tail.
+   *
+   * A high-water line also goes to stderr. That is where "The app has crashed" lands, and a report's
+   * stderr reaches back days where its stdout reaches back hours, so the staircase sits beside the
+   * crashes it explains.
    */
-  private memoryHighWater = 0;
+  private readonly memoryTrail = new MemoryTrail(MEMORY_STEP_MB, MEMORY_LINE_MS);
+  private memoryReadFailed = false;
 
   /**
    * Track whichever number the PLATFORM would kill this app on, not the one that is easiest to read.
@@ -207,23 +214,28 @@ export class EufyApp extends Homey.App {
    * simply not in V8's accounting — see docs/investigations/malloc-arenas.md, and the
    * `MALLOC_ARENA_MAX` reading on the init line above.
    *
-   * So the high-water follows **RSS**, which Athom have confirmed is what the watchdog kills on, then
-   * the cgroup as a stand-in for a host that will not report RSS from inside its own process (this one),
-   * and only then the V8 pair. Every number that was readable goes in the line either way, so the one
-   * that moved is visible rather than inferred.
+   * So the trail follows **RSS**, which Athom have confirmed is what the watchdog kills on, then the
+   * cgroup as a stand-in for a host that will not report RSS from inside its own process (this one),
+   * and only then the V8 pair ({@link trackedMb}). Every number that was readable goes in the line
+   * either way, so the one that moved is visible rather than inferred.
    *
    * None of the three is the watchdog's own reading. `homey api apps get-app-usage --id com.eufy --json`
    * is, and it is the number to compare a line here against when one of these looks wrong.
+   *
+   * Never throws: it runs from the refresh timer, where a throw would end the app. `memory()` does not
+   * throw, and anything else that does is logged once and the reading skipped.
    */
   private noteMemory(): void {
-    const reading = memory();
-    const total =
-      reading.rssMb ??
-      reading.containerMb ??
-      reading.heapMb + reading.externalMb;
-    if (total < this.memoryHighWater + MEMORY_STEP_MB) return;
-    this.memoryHighWater = total;
-    this.log(`[app] memory high-water ${total} MB${memorySuffix(reading)}`);
+    try {
+      const line = this.memoryTrail.note(memory(), Date.now());
+      if (!line) return;
+      this.log(`[app] ${line.text}`);
+      if (line.high) this.error(`[app] ${line.text}`);
+    } catch (err) {
+      if (this.memoryReadFailed) return;
+      this.memoryReadFailed = true;
+      this.error("[app] memory reading failed", err);
+    }
   }
 
   /**

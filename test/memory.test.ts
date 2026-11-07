@@ -1,6 +1,6 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { memory, memorySuffix, memoryUnavailable, resetMemoryProbe, rssMb, useMemorySources } from '../lib/memory.js';
+import { MemoryTrail, memory, memorySuffix, memoryUnavailable, resetMemoryProbe, rssMb, trackedMb, useMemorySources } from '../lib/memory.js';
 
 test('memory is reported where the platform answers', () => {
   resetMemoryProbe();
@@ -156,3 +156,21 @@ test('cgroup v2 with no limit set reports the usage alone', () => {
   }
 });
 
+
+const reading = (total: number) => ({ heapMb: total, externalMb: 0 });
+
+test('the trail prints a new high, then one reading per period, never two back to back', () => {
+  const trail = new MemoryTrail(8, 1_800_000);
+  assert.deepEqual(trail.note(reading(30), 0), { text: 'memory high-water 30 MB — memory: heap 30 MB, video 0 MB', high: true });
+  assert.equal(trail.note(reading(37), 60_000), undefined);
+  assert.deepEqual(trail.note(reading(38), 120_000), { text: 'memory high-water 38 MB — memory: heap 38 MB, video 0 MB', high: true });
+  assert.equal(trail.note(reading(38), 120_000 + 1_799_999), undefined);
+  assert.deepEqual(trail.note(reading(33), 120_000 + 1_800_000), { text: 'memory 33 MB — memory: heap 33 MB, video 0 MB', high: false });
+  assert.equal(trail.note(reading(33), 120_000 + 1_800_001), undefined);
+});
+
+test('the trail follows RSS, then the container charge, before the V8 pair', () => {
+  assert.equal(trackedMb({ rssMb: 120, containerMb: 140, heapMb: 30, externalMb: 5 }), 120);
+  assert.equal(trackedMb({ containerMb: 140, heapMb: 30, externalMb: 5 }), 140);
+  assert.equal(trackedMb({ heapMb: 30, externalMb: 5 }), 35);
+});

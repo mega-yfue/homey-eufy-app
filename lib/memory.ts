@@ -254,3 +254,46 @@ export function resetMemoryProbe(): void {
   rssSource = undefined;
   cgroupSource = undefined;
 }
+
+/** The figure a {@link MemoryTrail} tracks: RSS, else the cgroup charge, else heap plus off-heap. */
+export function trackedMb(reading: Memory): number {
+  return reading.rssMb ?? reading.containerMb ?? reading.heapMb + reading.externalMb;
+}
+
+/** One line a {@link MemoryTrail} decided a reading earns. */
+export interface MemoryLine {
+  text: string;
+  /** True for a new high-water mark, false for the periodic reading. */
+  high: boolean;
+}
+
+/**
+ * Which memory readings are worth a log line: a new high-water mark, `stepMb` past the last one, or
+ * otherwise one reading every `everyMs`.
+ *
+ * The high-water marks alone are printed during start-up and then fall out of the bounded log tail a
+ * diagnostic report carries, so a report filed hours later holds no reading at all. The periodic line
+ * keeps one in every tail. A high-water line resets the period, so the two never print back to back.
+ */
+export class MemoryTrail {
+  private highWater = 0;
+  private lastLineAt = Number.NEGATIVE_INFINITY;
+
+  constructor(
+    private readonly stepMb: number,
+    private readonly everyMs: number,
+  ) {}
+
+  /** The line `reading`, taken at `now` (ms), earns; `undefined` when it earns none. */
+  note(reading: Memory, now: number): MemoryLine | undefined {
+    const total = trackedMb(reading);
+    if (total >= this.highWater + this.stepMb) {
+      this.highWater = total;
+      this.lastLineAt = now;
+      return { text: `memory high-water ${total} MB${memorySuffix(reading)}`, high: true };
+    }
+    if (now - this.lastLineAt < this.everyMs) return undefined;
+    this.lastLineAt = now;
+    return { text: `memory ${total} MB${memorySuffix(reading)}`, high: false };
+  }
+}
