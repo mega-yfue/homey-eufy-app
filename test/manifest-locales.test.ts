@@ -125,6 +125,8 @@ test('no translation is left as its English source', () => {
     // eufy's own product, effect and feature names, this app's name, and the literal value a Flow
     // token carries — none of which are translated in any language.
     'Anker Eufy', 'eufy', 'anker', 'homebase', 'robovac', 'HomeBase', 'HomeBase & hubs',
+    // eufy's brand slogan, which the app description carries in English in every language.
+    'AI-Powered Living, Built with Care',
     'Beacon', 'Boost IQ', 'BoostIQ', 'Chord', 'Circuit', 'Ding', 'Live Photo', 'MaxPro', 'Presto',
     'Turbo', 'Max', 'Smart Displays', 'personDetected',
     // An example name and an example address, which read the same everywhere.
