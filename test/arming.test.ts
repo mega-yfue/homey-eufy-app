@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { CAPABILITY_MODULES } from '@mega-yfue/eufy-sdk';
 import { valueCapabilitiesForTile } from '../lib/flow.js';
 import {
-  STANDARD, capabilitiesFor, guardModeRefusedInstalled, narrowsWrite, offersGuardMode, schemaNarrowsWrite, schemaSetterValues, writeIsNarrowed,
+  STANDARD, capabilitiesFor, guardModeRefusedInstalled, narrowsWrite, shadowedInstalled, offersGuardMode, schemaNarrowsWrite, schemaSetterValues, writeIsNarrowed,
   writeOnlyMembers, type Detail,
 } from '../lib/capability-map.js';
 
@@ -319,4 +319,40 @@ test('a unit that does not offer the guard mode gets no picker, and loses one it
   assert.deepEqual(guardModeRefusedInstalled(installed, false), ['eufy_arming_armingmode']);
   assert.deepEqual(guardModeRefusedInstalled(installed, undefined), []);
   assert.deepEqual(guardModeRefusedInstalled(installed, true), []);
+});
+
+/**
+ * A doorbell as `describe()` reports it: `doorbell` READS `ringtoneVolume` (writable, its write
+ * resolving to `audio`'s member of that name) and `audio` publishes the write-only setter for it.
+ */
+const doorbell: Detail[] = [
+  {
+    capability: 'audio',
+    accessor: 'audio',
+    reads: [],
+    actions: [{ name: 'setRingtoneVolume', args: [{ name: 'ringtoneVolume' }] }],
+  },
+  {
+    capability: 'doorbell',
+    accessor: 'doorbell',
+    reads: [{ accessor: 'ringtoneVolume', property: 'ringtoneVolume', type: 'number', writable: true, kind: 'percent', unit: '%' }],
+    actions: [],
+  },
+];
+
+test('a write-only member the device already reads and writes is one row, not two', () => {
+  const { capabilities, bindings } = capabilitiesFor({ details: doorbell }, 'doorbell');
+  assert.ok(capabilities.includes('eufy_doorbell_ringtonevolume'));
+  assert.ok(!capabilities.includes('eufy_audio_ringtonevolume'));
+  assert.equal(bindings.get('eufy_doorbell_ringtonevolume')!.writable, true);
+  assert.deepEqual(
+    shadowedInstalled(['eufy_audio_ringtonevolume', 'eufy_doorbell_ringtonevolume', 'eufy_audio_promptvolume'], bindings),
+    ['eufy_audio_ringtonevolume'],
+  );
+});
+
+test('the write-only member stays where nothing on the device reads its property', () => {
+  const { capabilities, bindings } = capabilitiesFor({ details: [doorbell[0]!] }, 'doorbell');
+  assert.ok(capabilities.includes('eufy_audio_ringtonevolume'));
+  assert.deepEqual(shadowedInstalled(['eufy_audio_ringtonevolume'], bindings), []);
 });
