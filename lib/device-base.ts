@@ -34,6 +34,7 @@ import {
   supersededVariants,
   withheldInstalled,
   guardModeRefusedInstalled,
+  shadowedInstalled,
   offersGuardMode,
   hostRefusedInstalled,
   variantBaseOf,
@@ -612,7 +613,13 @@ export class EufyDeviceBase extends Homey.Device {
       await this.removeCapability(id).catch((err: unknown) => this.error(`removeCapability ${id}`, err));
     }
 
-    if (add.length || superseded.length || withheld.length || refused.length || unguarded.length) {
+    const shadowed = shadowedInstalled(this.getCapabilities(), bindings);
+    for (const id of shadowed) {
+      this.log('removing capability', id, '(the same control is already on this device)');
+      await this.removeCapability(id).catch((err: unknown) => this.error(`removeCapability ${id}`, err));
+    }
+
+    if (add.length || superseded.length || withheld.length || refused.length || unguarded.length || shadowed.length) {
       this.log('capabilities now:', this.getCapabilities().join(', '));
     }
 

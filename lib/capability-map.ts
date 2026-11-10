@@ -1848,6 +1848,53 @@ export function offersGuardMode(
 const PTZ_SOURCE = { capability: 'ptz', actions: ['left', 'right', 'up', 'down'] } as const;
 
 /**
+ * The properties this device READS and can also write by name, across every capability it describes.
+ *
+ * A write-only member is a control only where nothing else on the device is. The SDK splits some
+ * controls across two modules — a doorbell's `ringtoneVolume` is READ by `doorbell` (1708 leaks onto
+ * non-doorbell cameras, so only that capability may claim the read) and WRITTEN by `audio`'s
+ * write-only member of the same name. The read already becomes a writable row, because `setProperty`
+ * resolves the name to `audio`'s write; installing the write-only member as well gave the same doorbell
+ * two "Ringtone Volume" sliders driving one wire. So the write-only pass skips any member named here.
+ *
+ * Gated the way the reads loop gates a row — withheld and tile-scoped reads never become one — and on
+ * the read being writable at all, so a unit whose read is read-only keeps the write-only control.
+ */
+function writableReadProperties(details: readonly Detail[], tile?: Tile): Set<string> {
+  const out = new Set<string>();
+  for (const detail of details) {
+    for (const read of detail.reads ?? []) {
+      if (!read.writable || !hasWriteRoute(read.property)) continue;
+      if (isWithheld(detail.capability, read.property) || !isOfferedOnTile(tile, detail.capability, read.property)) continue;
+      out.add(read.property);
+    }
+  }
+  return out;
+}
+
+/**
+ * The installed write-only capabilities a READ on this device now carries, to take off the device.
+ *
+ * The fifth exception to a reconcile that only adds — the cleanup half of {@link writableReadProperties}.
+ * A doorbell paired before that rule carries `eufy_audio_ringtonevolume` beside the read's
+ * `eufy_doorbell_ringtonevolume`, and a pass that no longer wants it would otherwise leave it there for
+ * good. Named only when another binding of this pass publishes the same property, so a write-only row
+ * that is merely not described yet is untouched. The definition stays in the manifest — the member
+ * still exists, and other units can still be offered it — which is what lets Homey accept the removal.
+ */
+export function shadowedInstalled(installed: readonly string[], bindings: ReadonlyMap<string, Binding>): string[] {
+  const bound = new Set([...bindings.values()].map((b) => b.property));
+  const shadowed = new Set<string>();
+  for (const capability of Object.keys(CAPABILITY_MODULES)) {
+    for (const wo of writeOnlyMembers(capability)) {
+      const id = customIdFor(wo.capability, wo.member);
+      if (!bindings.has(id) && bound.has(wo.member)) shadowed.add(id);
+    }
+  }
+  return installed.filter((id) => shadowed.has(id));
+}
+
+/**
  * Every Homey capability a device should carry, derived from its manifest.
  *
  * Sub-capabilities (`measure_battery.dock`) are not generated here: a duplicate standard id is
@@ -1890,6 +1937,7 @@ export function capabilitiesFor(
   const bindings = new Map<string, Binding>();
   const skipped: string[] = [];
   const details = (manifest.details ?? []) as readonly Detail[];
+  const controlledByRead = writableReadProperties(details, tile);
 
   for (const detail of details) {
     if (guardMode === false && detail.capability === GUARD_MODE_SOURCE) continue;
@@ -1970,6 +2018,7 @@ export function capabilitiesFor(
     for (const wo of writeOnlyMembers(detail.capability)) {
       if (!setters.has(wo.setter) || isWithheld(wo.capability, wo.member)) continue;
       if (!isOfferedOnTile(tile, wo.capability, wo.member)) continue;
+      if (controlledByRead.has(wo.member)) continue;
       const id = customIdFor(wo.capability, wo.member);
       const shape = shapeOf(wo.read);
       if (bindings.has(id) || !shape) continue;
