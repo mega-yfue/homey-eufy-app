@@ -55,13 +55,19 @@ function openingLine(chunk: Buffer): string | undefined {
  */
 const STREAMED_BYTES = 64 * 1024;
 
+/** How long a station that was streaming may send nothing before {@link StationEnd} `stream-stalled`. */
+const STALL_MS = 3_000;
+
 /**
  * How the station ended what this relay forwards.
  *
  * - `stream-ended`: it reset a connection it had been streaming media on.
  * - `not-serving`: it answered a request with `404`, so the publication's path is not served.
+ * - `stream-stalled`: it stopped sending on a connection it had been streaming media on, while the
+ *   viewer was reading. The connection stays open; a viewer's player notices the same silence only
+ *   later, and then reconnects.
  */
-export type StationEnd = 'stream-ended' | 'not-serving';
+export type StationEnd = 'stream-ended' | 'not-serving' | 'stream-stalled';
 
 export interface RtspRelayOptions {
   log?: (...args: unknown[]) => void;
@@ -69,6 +75,8 @@ export interface RtspRelayOptions {
   onViewers?: (count: number) => void;
   /** Told when the station ends the stream rather than a viewer leaving it. See {@link StationEnd}. */
   onStationEnded?: (why: StationEnd) => void;
+  /** How long a streaming station may be silent before `stream-stalled`. Defaults to {@link STALL_MS}. */
+  stallMs?: number;
 }
 
 /** The longest RTSP text message head waited for. Anything longer is forwarded as it arrives. */
@@ -163,6 +171,12 @@ export class RtspRelay {
   private target?: { host: string; port: number; credentials?: RtspCredentials };
   private readonly viewers = new Set<Socket>();
 
+  /**
+   * While set, the relay is holding: each new viewer is kept here, unread and not yet connected to the
+   * station, with the listener that forgets it if it leaves first. See {@link hold}.
+   */
+  private held?: Map<Socket, () => void>;
+
   constructor(private readonly opts: RtspRelayOptions = {}) {}
 
   private log(...args: unknown[]): void {
@@ -181,6 +195,7 @@ export class RtspRelay {
       : undefined;
     this.target = { host: u.hostname, port: u.port ? Number(u.port) : RTSP_PORT, ...(credentials ? { credentials } : {}) };
     const port = await this.listen();
+    this.releaseHeld();
     u.hostname = '127.0.0.1';
     u.port = String(port);
     return u.toString();
@@ -192,16 +207,33 @@ export class RtspRelay {
   }
 
   /**
-   * Drop every viewer connection and keep listening, so a viewer reconnects to the station as it is
-   * now. A connection the station ended is closed as a viewer leaving, and is not reported to
-   * {@link RtspRelayOptions.onStationEnded}.
+   * Drop every viewer connection, keep listening, and hold each viewer that connects from now until
+   * the next {@link serve}.
+   *
+   * A held viewer counts as watching and is not read, so its first request waits in its socket rather
+   * than reaching a station that is not serving yet; {@link serve} connects it to the station it names,
+   * and {@link close} drops it. A dropped connection is closed as a viewer leaving and is not reported
+   * to {@link RtspRelayOptions.onStationEnded}.
    */
-  dropViewers(): void {
-    for (const socket of [...this.viewers]) socket.destroy();
+  hold(): void {
+    this.held ??= new Map();
+    for (const socket of [...this.viewers]) if (!this.held.has(socket)) socket.destroy();
+  }
+
+  /** Stop holding, and connect every viewer held meanwhile to the current station. */
+  private releaseHeld(): void {
+    const held = this.held;
+    this.held = undefined;
+    if (!held) return;
+    for (const [viewer, forget] of held) {
+      viewer.off('close', forget);
+      if (!viewer.destroyed) this.forward(viewer);
+    }
   }
 
   /** Stop listening and drop every viewer. */
   async close(): Promise<void> {
+    this.held = undefined;
     for (const socket of this.viewers) socket.destroy();
     this.viewers.clear();
     const server = this.server;
@@ -227,8 +259,33 @@ export class RtspRelay {
     return this.listening;
   }
 
+  /** Count a new viewer, and forward it — or keep it unread while the relay is holding. */
+  private accept(viewer: Socket): void {
+    if (!this.target) return void viewer.destroy();
+    viewer.setNoDelay(true);
+    this.viewers.add(viewer);
+    this.opts.onViewers?.(this.viewers.size);
+    const held = this.held;
+    if (!held) {
+      this.log(`viewer connected (${this.viewers.size} open)`);
+      this.forward(viewer);
+      return;
+    }
+    this.log(`viewer connected (${this.viewers.size} open); held until the stream is published again`);
+    viewer.pause();
+    const forget = (): void => {
+      held.delete(viewer);
+      if (!this.viewers.delete(viewer)) return;
+      this.log(`viewer left (${this.viewers.size} open) while held`);
+      this.opts.onViewers?.(this.viewers.size);
+    };
+    held.set(viewer, forget);
+    viewer.on('close', forget).on('error', () => viewer.destroy());
+  }
+
   /**
-   * Pipe one viewer to the station, counting it for exactly as long as either side is open.
+   * Connect a counted viewer to the current station and forward it both ways, counting it for exactly
+   * as long as either side is open.
    *
    * Observes without touching the stream: the leave record names the side that ended the connection
    * and its error, each side's opening line (see {@link openingLine}), the bytes moved each way, and
@@ -238,17 +295,19 @@ export class RtspRelay {
    * A connection the station ended is also reported to {@link RtspRelayOptions.onStationEnded}: a
    * station that resets a stream it was serving, or answers `404`, is not serving the path any more,
    * and a viewer reconnecting to it is answered the same way until it is published again.
+   *
+   * A station that falls silent on a connection it had been streaming media on, for
+   * {@link RtspRelayOptions.stallMs} while the viewer is reading, is reported once as `stream-stalled`.
    */
-  private accept(viewer: Socket): void {
+  private forward(viewer: Socket): void {
     const target = this.target;
     if (!target) return void viewer.destroy();
     const station = connect(target.port, target.host);
-    viewer.setNoDelay(true);
     station.setNoDelay(true);
-    this.viewers.add(viewer);
-    this.log(`viewer connected (${this.viewers.size} open)`);
-    this.opts.onViewers?.(this.viewers.size);
     const openedAt = Date.now();
+    let lastFromStation = openedAt;
+    const stallMs = this.opts.stallMs ?? STALL_MS;
+    let stalled = false;
     const bytes: Record<Side, number> = { viewer: 0, station: 0 };
     const opening: Partial<Record<Side, string>> = {};
     const observe = (side: Side) => (chunk: Buffer) => {
@@ -257,10 +316,23 @@ export class RtspRelay {
     };
     viewer.on('data', observe('viewer'));
     station.on('data', observe('station'));
+    station.on('data', () => (lastFromStation = Date.now()));
+    const watchdog = setInterval(
+      () => {
+        if (stalled || bytes.station <= STREAMED_BYTES || viewer.writableNeedDrain) return;
+        if (Date.now() - lastFromStation < stallMs) return;
+        stalled = true;
+        this.log(`the station sent nothing for ${stallMs} ms on a stream it was serving`);
+        this.opts.onStationEnded?.('stream-stalled');
+      },
+      Math.max(100, Math.floor(stallMs / 3)),
+    );
+    watchdog.unref?.();
     let closed = false;
     const close = (side: Side, err?: Error) => {
       if (closed) return;
       closed = true;
+      clearInterval(watchdog);
       viewer.destroy();
       station.destroy();
       this.viewers.delete(viewer);
@@ -283,6 +355,7 @@ export class RtspRelay {
       viewer.pipe(station);
       station.pipe(viewer);
     }
+    viewer.resume();
   }
 
   /**

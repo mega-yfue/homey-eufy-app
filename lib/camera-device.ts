@@ -695,7 +695,9 @@ export class EufyCameraDevice extends EufyDeviceBase {
    * {@link LIVE_VIDEO_RESTART_SETTING} is on, or end the view.
    *
    * A connected viewer is the player still holding the stream open, which is how a viewer watching
-   * past the camera's time limit looks. A stream the camera ends again within
+   * past the camera's time limit looks. A stall is the earliest sign of that limit, before the player
+   * has noticed; on its own it only restarts, and never ends a view, since a stream that resumes on its
+   * own looks the same until then. A stream the camera ends again within
    * {@link RESTART_SPACING_MS} of being published again is not restarted a second time: a camera that
    * will not serve its stream again would otherwise be published in a loop.
    */
@@ -710,6 +712,7 @@ export class EufyCameraDevice extends EufyDeviceBase {
       await this.restartStream(why);
       return;
     }
+    if (why === 'stream-stalled') return;
     await this.endView(why);
   }
 
@@ -719,8 +722,9 @@ export class EufyCameraDevice extends EufyDeviceBase {
    * eufy cameras end a live stream after about five minutes to save battery, and serve the path again
    * only once published again — under new credentials. The relay keeps its address and authenticates
    * with the new credentials itself, so the player's reconnect gets the restarted stream without asking
-   * for a new URL. Connections still open to the ended stream are dropped once the new one serves, so
-   * the player reconnects to it at once.
+   * for a new URL. The relay drops the connections to the ended stream at once and holds the player's
+   * reconnect until the new stream serves, so the player reconnects once rather than being turned away
+   * while the camera republishes.
    */
   private async restartStream(why: StationEnd): Promise<void> {
     const publication = this.publication;
@@ -728,11 +732,10 @@ export class EufyCameraDevice extends EufyDeviceBase {
     this.restarting = true;
     this.restartedAt = Date.now();
     try {
-      this.log(
-        why === 'stream-ended'
-          ? '[rtsp] the camera ended its stream with a viewer still connected; publishing it again'
-          : '[rtsp] the camera stopped serving its stream with a viewer still connected; publishing it again',
-      );
+      const what =
+        why === 'stream-ended' ? 'ended its stream' : why === 'stream-stalled' ? 'stopped sending its stream' : 'stopped serving its stream';
+      this.log(`[rtsp] the camera ${what} with a viewer still connected; publishing it again`);
+      this.rtspRelay.hold();
       await publication.release();
       const url = await publication.url();
       if (!url) {
@@ -740,8 +743,7 @@ export class EufyCameraDevice extends EufyDeviceBase {
         return;
       }
       await this.rtspRelay.serve(url);
-      this.rtspRelay.dropViewers();
-      this.log('[rtsp] published again; the viewer reconnects on the same address');
+      this.log('[rtsp] published again; held viewers are connected to it');
     } catch (err) {
       this.error('could not publish the stream again', err);
       await this.endView(why);
