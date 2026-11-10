@@ -145,16 +145,38 @@ interface CameraActions {
 }
 
 export class EufyCameraDevice extends EufyDeviceBase {
+  /** The camera's own bring-up while one runs, joined by every concurrent {@link connect}. */
+  private cameraBringUp?: Promise<void>;
+
+  /**
+   * The base bring-up, then the camera's own: reclaim a leftover publication, register video and
+   * images.
+   *
+   * ONE AT A TIME. The base joins concurrent callers of its own part — a device's `onInit` and
+   * `reconnectDevices` arrive together at sign-in — but every caller then returns here, so without
+   * this each of them ran the camera's part too: two reclaims sending the same withdraw, and two
+   * video setups racing past the `videoPath` guard before either had set it. A caller that joined
+   * runs it again only when the client moved on under the run, as the base does.
+   */
   override async connect(): Promise<void> {
-    await super.connect();
-    if (!this.dev) return;
-    await this.reclaimPublication();
-    // Video first: whether this camera publishes over RTSP decides how a still is taken, and
-    // `setupImages` only registers an image when something can produce one.
-    await this.setupVideo();
-    await this.setupImages();
-    this.registerSnapshotListener();
-    this.startEventImageRepro();
+    while (this.cameraBringUp) {
+      await this.cameraBringUp;
+      if (this.connected) return;
+    }
+    this.cameraBringUp = (async () => {
+      await super.connect();
+      if (!this.dev) return;
+      await this.reclaimPublication();
+      // Video first: whether this camera publishes over RTSP decides how a still is taken, and
+      // `setupImages` only registers an image when something can produce one.
+      await this.setupVideo();
+      await this.setupImages();
+      this.registerSnapshotListener();
+      this.startEventImageRepro();
+    })().finally(() => {
+      this.cameraBringUp = undefined;
+    });
+    return this.cameraBringUp;
   }
 
   /**
@@ -627,6 +649,20 @@ export class EufyCameraDevice extends EufyDeviceBase {
   /** This camera's RTSP publication, while one is registered. See lib/rtsp-video.ts. */
   private publication?: RtspPublication;
 
+  /**
+   * The publication that withdrew a switch left on by a previous run, until live video adopts it as
+   * {@link publication}. One object for both, so its ownership and withdraw time carry over.
+   */
+  private reclaimed?: RtspPublication;
+
+  /**
+   * Whether this run has reclaimed already. Once per process: a later `connect` (a re-login) finds
+   * the store still set while a withdraw is unconfirmed, and by then the publication is the live one,
+   * which a second reclaim would withdraw under a viewer. The retry schedule and the next restart
+   * carry an unconfirmed withdraw from here.
+   */
+  private reclaimAttempted = false;
+
   /** The loopback relay Homey's player is pointed at, which is how a viewer is seen. See lib/rtsp-relay.ts. */
   private readonly rtspRelay = new RtspRelay({ log: (...args: unknown[]) => this.log(...args) });
 
@@ -920,7 +956,8 @@ export class EufyCameraDevice extends EufyDeviceBase {
     // resolved fresh from the device and its station at play time. What worked or failed last week
     // is not stored anywhere; the devices are asked again.
     try {
-      const publication = await this.publicationFor(rtsp);
+      const publication = this.reclaimed ?? (await this.publicationFor(rtsp));
+      this.reclaimed = undefined;
       // REGISTERED, not handed out. The URL below is a LAN address, and a LAN address given straight
       // to a client only works for a client on that LAN. Registering it means Homey's own go2rtc —
       // which runs inside the customer's home — pulls it locally and relays it out, so the viewer can
@@ -1051,23 +1088,28 @@ export class EufyCameraDevice extends EufyDeviceBase {
    * refuses to touch it. That is how a camera ends up publishing for good, and on a battery model it
    * is the drain that ends the day.
    *
-   * The store is the only thing that survives to say whose it was. Cleared even when the withdraw
-   * cannot be confirmed: re-withdrawing next time costs nothing, and looping on it forever helps
-   * nobody.
+   * The store is the only thing that survives to say whose it was. The publication's own ownership
+   * callback keeps it: cleared once the withdraw is confirmed, kept while it is not — so a withdraw
+   * sent before the station's session is up is retried, and sent again on the next restart.
+   *
+   * The reclaiming publication is the one live video then adopts ({@link reclaimed}), so a viewer who
+   * arrives while the withdraw is unconfirmed finds the switch owned by this app rather than reading
+   * the camera's report of it as somebody else's publication.
    */
   private async reclaimPublication(): Promise<void> {
-    if (this.getStoreValue(RTSP_OWNED) !== true) return;
+    if (this.reclaimAttempted || this.getStoreValue(RTSP_OWNED) !== true) return;
+    this.reclaimAttempted = true;
     const rtsp = this.rtsp();
     if (!rtsp) {
       await this.setStoreValue(RTSP_OWNED, false).catch(() => undefined);
       return;
     }
     try {
-      await (await this.publicationFor(rtsp)).reclaim();
+      this.reclaimed ??= await this.publicationFor(rtsp);
+      await this.reclaimed.reclaim();
     } catch (err) {
       this.error('could not withdraw the publication left on by a restart', err);
     }
-    await this.setStoreValue(RTSP_OWNED, false).catch(() => undefined);
   }
 
   /** One publication per device, built the same way whether it is being proved or used. */

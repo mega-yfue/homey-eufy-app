@@ -379,7 +379,7 @@ export class EufyDeviceBase extends Homey.Device {
    * there and the device is rebuilt as it always was; signed out it answers false too, because a
    * device cannot be current against a client that is gone.
    */
-  private get connected(): boolean {
+  protected get connected(): boolean {
     const eufy = this.eufyApp.client;
     return eufy !== undefined && this.dev !== undefined && this.connectedTo === eufy;
   }

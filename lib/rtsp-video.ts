@@ -545,27 +545,34 @@ export class RtspPublication {
    * station's single serving slot, and the next thing to want that slot is usually the local pull this
    * app falls back to.
    *
-   * Returns whether the switch can be let go of — `false` means the camera is still publishing, and
-   * {@link release} then keeps it owned so the next attempt is still this app's to make.
+   * Returns whether the switch can be let go of — only when the camera is confirmed off. `false` means
+   * it is still publishing, or that nothing says either way, and {@link release} then keeps it owned
+   * so the next attempt is still this app's to make.
+   *
+   * "Nothing says either way" is `undefined` from {@link stillPublishing}: a station not reachable
+   * yet, or a camera with no served URL and no reading taken since the withdraw. It is not "off". A
+   * withdraw sent before the station's session is up goes nowhere, and the camera then reports
+   * itself published — with ownership dropped, that report reads as somebody else's publication,
+   * which is never withdrawn. Kept owned, the retry schedule and the next restart withdraw it again;
+   * withdrawing a camera that is already off is harmless.
    */
   private async confirmWithdrawn(sentAt: number): Promise<boolean> {
     let last: boolean | undefined;
     for (let attempt = 1; attempt <= WITHDRAW_CONFIRMATIONS; attempt++) {
       last = await this.stillPublishing(sentAt);
-      if (last !== true) {
-        // `undefined` is "nothing says either way", not "off" — an unreachable station, or a camera
-        // with no URL and no reading fresh enough to mean anything. Ownership is cleared either way:
-        // the withdraw was sent and accepted, and re-withdrawing on the next run costs a battery
-        // nothing, where holding a publication nobody admits to owning costs it everything.
+      if (last === false) {
         this.opts.onOwnership?.(false);
-        this.log(last === false ? 'withdrawn' : 'withdraw sent; nothing to confirm it with');
+        this.log('withdrawn');
         return true;
       }
       if (attempt < WITHDRAW_CONFIRMATIONS) await this.opts.wait(WITHDRAW_CONFIRM_SPACING_MS);
     }
     this.log(
-      'withdraw sent, but this camera is still publishing — it stays owned here, so the withdraw is ' +
-        'sent again rather than the publication being read as somebody else\'s',
+      last === undefined
+        ? 'withdraw sent, but nothing confirms the camera stopped publishing — it stays owned here, so ' +
+            'the withdraw is sent again rather than the publication being read as somebody else\'s'
+        : 'withdraw sent, but this camera is still publishing — it stays owned here, so the withdraw is ' +
+            'sent again rather than the publication being read as somebody else\'s',
     );
     return false;
   }
