@@ -34,6 +34,7 @@ import {
   supersededVariants,
   withheldInstalled,
   guardModeRefusedInstalled,
+  modelRefusedInstalled,
   shadowedInstalled,
   offersGuardMode,
   hostRefusedInstalled,
@@ -544,9 +545,12 @@ export class EufyDeviceBase extends Homey.Device {
    * Only ADDS are applied, and only the missing ones: `addCapability` is expensive and a no-op init is
    * the common case. The manifest is what the device has reported so far, and on a cold start that is a
    * fraction of it — so a capability the manifest does not mention yet is one still to arrive, not one
-   * the device lost. See {@link capabilityDiff}. Three removals are explicit rather than diffed: a
+   * the device lost. See {@link capabilityDiff}. Six removals are explicit rather than diffed: a
    * picker variant replaced by another ({@link supersededVariants}), a property this app withholds
-   * ({@link withheldInstalled}), and a control this Homey cannot serve ({@link hostRefusedInstalled}).
+   * ({@link withheldInstalled}), a control this Homey cannot serve ({@link hostRefusedInstalled}), a
+   * guard mode the unit does not offer ({@link guardModeRefusedInstalled}), a capability the SDK refuses
+   * for this model ({@link modelRefusedInstalled}), and a write-only row a read now carries
+   * ({@link shadowedInstalled}).
    *
    * Never called directly — {@link reconcileCapabilities} owns when this runs and how often.
    */
@@ -613,13 +617,19 @@ export class EufyDeviceBase extends Homey.Device {
       await this.removeCapability(id).catch((err: unknown) => this.error(`removeCapability ${id}`, err));
     }
 
+    const refusedByModel = modelRefusedInstalled(this.getCapabilities(), manifest);
+    for (const id of refusedByModel) {
+      this.log('removing capability', id, '(this model does not have it)');
+      await this.removeCapability(id).catch((err: unknown) => this.error(`removeCapability ${id}`, err));
+    }
+
     const shadowed = shadowedInstalled(this.getCapabilities(), bindings);
     for (const id of shadowed) {
       this.log('removing capability', id, '(the same control is already on this device)');
       await this.removeCapability(id).catch((err: unknown) => this.error(`removeCapability ${id}`, err));
     }
 
-    if (add.length || superseded.length || withheld.length || refused.length || unguarded.length || shadowed.length) {
+    if (add.length || superseded.length || withheld.length || refused.length || unguarded.length || refusedByModel.length || shadowed.length) {
       this.log('capabilities now:', this.getCapabilities().join(', '));
     }
 

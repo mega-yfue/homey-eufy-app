@@ -17,7 +17,7 @@
  * stable, rather than the accessor name on the capability object.
  */
 
-import { CAPABILITY_MODULES } from '@mega-yfue/eufy-sdk';
+import { CAPABILITY_MODULES, claimedParams, detectCapabilities } from '@mega-yfue/eufy-sdk';
 import type { Capability, DeviceManifest, PropertySpec } from '@mega-yfue/eufy-sdk';
 import { DETECTION_ALARM_IDS, alarmIdsForEvents } from './detection.js';
 import { stationsOf } from './faces.js';
@@ -1491,6 +1491,56 @@ export function guardModeRefusedInstalled(installed: readonly string[], guardMod
   if (guardMode !== false) return [];
   const base = customIdFor(GUARD_MODE_SOURCE, 'armingMode');
   return installed.filter((id) => id === base || id.startsWith(`${base}_`));
+}
+
+/**
+ * Whether the SDK's own detection hands this capability to a record that reports every param the
+ * module reads or detects on, for the given model.
+ */
+function detectsWithEveryParam(capability: Capability, model: string | undefined, codec: DeviceManifest['codec']): boolean {
+  const detection = (CAPABILITY_MODULES as Readonly<Record<string, { detection?: { evidenceParams?: readonly number[] } }>>)[capability]?.detection;
+  const ids = new Set([...claimedParams([capability]), ...(detection?.evidenceParams ?? [])]);
+  const params = Object.fromEntries([...ids].map((id) => [id, '0']));
+  return detectCapabilities({ model, params }, codec).includes(capability);
+}
+
+/**
+ * The SDK capabilities its detection refuses for this unit's MODEL: ones that every param they read
+ * would give a record with no model, but not a record with this one.
+ *
+ * Absent from `capabilities` alone says nothing — the set widens as evidence arrives. A refusal tied
+ * to the model is final instead: no later report changes the model, and the SDK withholds the
+ * capability whatever params the unit reports (the T8171 and T8416 report spotlight params and have
+ * no spotlight). A capability detected by device type or name, which this record does not carry,
+ * fails both sides of the comparison and is never named.
+ */
+export function modelRefusedCapabilities(manifest: Pick<DeviceManifest, 'model' | 'codec' | 'capabilities'>): Capability[] {
+  if (!manifest.model) return [];
+  const has = new Set(manifest.capabilities);
+  return (Object.keys(CAPABILITY_MODULES) as Capability[]).filter(
+    (c) => !has.has(c) && detectsWithEveryParam(c, undefined, manifest.codec) && !detectsWithEveryParam(c, manifest.model, manifest.codec),
+  );
+}
+
+/**
+ * The installed rows of a capability the SDK refuses for this unit's model, to take off the device.
+ *
+ * The sixth exception to a reconcile that only adds — see {@link modelRefusedCapabilities} for why a
+ * refusal tied to the model is final where an absence is not. A unit paired before the SDK refused
+ * the capability keeps its rows otherwise, with nothing behind them, and every press answers that the
+ * device carries no such write. Only the custom rows of the capability's members and properties are
+ * named, and their picker variants; the definitions stay in the manifest, which is what lets Homey accept the removal.
+ */
+export function modelRefusedInstalled(
+  installed: readonly string[],
+  manifest: Pick<DeviceManifest, 'model' | 'codec' | 'capabilities'>,
+): string[] {
+  const bases = modelRefusedCapabilities(manifest).flatMap((c) => {
+    const module = (CAPABILITY_MODULES as Readonly<Record<string, { members?: Record<string, unknown>; properties?: readonly { name: string }[] }>>)[c];
+    const names = new Set([...Object.keys(module?.members ?? {}), ...(module?.properties ?? []).map((p) => p.name)]);
+    return [...names].map((name) => customIdFor(c, name));
+  });
+  return installed.filter((id) => bases.some((base) => id === base || id.startsWith(`${base}_`)));
 }
 
 /** The Homey shape a looked-up read takes, shared by the generator and the binding. */
