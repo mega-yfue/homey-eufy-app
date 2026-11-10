@@ -279,5 +279,8 @@
   },
   "0.25.1": {
     "en": "The scenes, quick-response, lights and sensors widgets keep their buttons in two columns on narrow dashboards, such as on a tablet, instead of stacking them in one. Docs: https://mega-yfue.github.io/homey-eufy-docs"
+  },
+  "0.26.0": {
+    "en": "RTSP live view ends cleanly when the camera stops its stream after about five minutes, and a new device setting can keep it running past that limit. A detection delivered twice now triggers your Flows once, the Video Doorbell C30/C31 rings as a doorbell, and doorbells show one ringtone volume slider instead of two. Docs: https://mega-yfue.github.io/homey-eufy-docs"
   }
 }
