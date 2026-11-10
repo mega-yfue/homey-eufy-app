@@ -261,6 +261,21 @@ export class RtspPublication {
   private withdrawRetries = 0;
   /** When this app last sent a withdraw, which dates every publish reading older than it as stale. */
   private withdrewAt = 0;
+  /**
+   * Whether the device's "published" reading is known to be stale: set when a withdraw of this app's
+   * was confirmed while the reading did not say unpublished, cleared when a view finds it saying
+   * unpublished.
+   *
+   * A reading's date is not when the device changed it. A refresh of the device record re-stamps every
+   * value it carries, unchanged ones included, and the record keeps saying "published" after the
+   * camera has stopped — so after a confirmed withdraw a "published" reading can arrive dated later
+   * than the withdraw and still be the old one. Read as somebody else's publication, the next view
+   * leaves the camera publishing for good. Until a view has found the reading saying "unpublished", a
+   * "published" one is not evidence of anybody else's publication, and this app owns what it serves.
+   * A publication somebody else turns on after this app's withdraw, with no view in between, is
+   * therefore owned here and withdrawn at its idle window.
+   */
+  private staleOn = false;
   /** The resolve in flight, so two viewers opening at once publish once. */
   private resolving?: Promise<string | undefined>;
 
@@ -454,7 +469,8 @@ export class RtspPublication {
     // Dated against this app's own last withdraw: a reading older than that is the announcement of the
     // publication that withdraw ended, and reading it as a NAS's is how a camera acquires a
     // publication nobody will turn off. Anything that really did publish since was announced since.
-    const mustPublish = this.reportsPublished(this.withdrewAt) !== true;
+    if (this.opts.isPublished?.() === false) this.staleOn = false;
+    const mustPublish = this.staleOn || this.reportsPublished(this.withdrewAt) !== true;
     // Claim ownership and mark published BEFORE the write. A publish that hangs or times out may still
     // have turned the camera on — the overnight battery-drain case — so `release` has to know there is
     // a switch of ours to withdraw. Withdrawing one that never actually went on is harmless. The old
@@ -561,6 +577,7 @@ export class RtspPublication {
     for (let attempt = 1; attempt <= WITHDRAW_CONFIRMATIONS; attempt++) {
       last = await this.stillPublishing(sentAt);
       if (last === false) {
+        this.staleOn = this.opts.isPublished?.() !== false;
         this.opts.onOwnership?.(false);
         this.log('withdrawn');
         return true;

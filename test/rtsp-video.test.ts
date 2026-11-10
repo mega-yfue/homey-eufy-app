@@ -896,3 +896,57 @@ test('a reclaim nothing confirms stays owned, so the camera reporting itself pub
   assert.equal(serving, false);
   assert.deepEqual(owned, [false], 'the confirmed withdrawal did not release ownership');
 });
+
+test('after a confirmed withdraw, a "published" reading re-dated by a refresh is not read as somebody else\'s', async () => {
+  // Reported from the field: a camera was withdrawn and confirmed off; 26 s later the next view found
+  // the device record still saying "published" — re-stamped by a refresh, so dated after the withdraw —
+  // read it as somebody else's publication, and its idle window left the camera publishing.
+  const time = clock();
+  const owned: boolean[] = [];
+  const lines: string[] = [];
+  const calls = { publish: 0, withdraw: 0 };
+  let serving = false;
+  let reported: boolean | undefined = false;
+  let reportedAt = time.now();
+  const refresh = () => (reportedAt = time.now());
+  const publication = new RtspPublication({
+    rtsp: {
+      publish: async () => {
+        calls.publish += 1;
+        serving = true;
+        reported = true;
+        refresh();
+      },
+      withdraw: async () => {
+        calls.withdraw += 1;
+        serving = false;
+      },
+    },
+    reportedUrl: async () => DEVICE_URL,
+    isPublished: () => reported,
+    publishedReadingAt: () => reportedAt,
+    onOwnership: (v) => owned.push(v),
+    now: time.now,
+    wait: async () => {},
+    probe: async () => (serving ? 200 : 404),
+    log: (...args) => lines.push(args.join(' ')),
+  });
+
+  assert.equal(await publication.url(), DEVICE_URL);
+  time.advance(60_000);
+  await publication.release();
+  assert.equal(calls.withdraw, 1);
+  assert.deepEqual(owned, [true, false]);
+
+  // A refresh re-stamps the unchanged "published" reading; then the camera is opened again.
+  time.advance(26_000);
+  refresh();
+  assert.equal(await publication.url(), DEVICE_URL);
+  assert.equal(publication.isForeign, false, 'a stale reading was read as somebody else\'s publication');
+  assert.deepEqual(owned, [true, false, true], 'the app did not own the publication it serves');
+
+  time.advance(60_000);
+  await publication.release();
+  assert.equal(calls.withdraw, 2, 'the idle window left the camera publishing');
+});
+
