@@ -65,7 +65,7 @@ import { EVENT_IMAGE_WAIT_SETTING, LIVE_VIDEO_SETTING, liveVideoFrom, type LiveV
 import { isCloud, isVideoUnsupported } from './platform.js';
 import { describeStatus, redactUrl } from './rtsp.js';
 import { RtspPublication, type RtspCapability } from './rtsp-video.js';
-import { RtspRelay } from './rtsp-relay.js';
+import { RtspRelay, type StationEnd } from './rtsp-relay.js';
 import { RepeatFilter } from './log-repeat.js';
 import { UnsupportedStreamError, captureStill, type LiveSource } from './snapshot.js';
 import { grabStill, resolveFfmpeg } from './ffmpeg.js';
@@ -664,7 +664,39 @@ export class EufyCameraDevice extends EufyDeviceBase {
   private reclaimAttempted = false;
 
   /** The loopback relay Homey's player is pointed at, which is how a viewer is seen. See lib/rtsp-relay.ts. */
-  private readonly rtspRelay = new RtspRelay({ log: (...args: unknown[]) => this.log(...args) });
+  private readonly rtspRelay = new RtspRelay({
+    log: (...args: unknown[]) => this.log(...args),
+    onStationEnded: (why) => void this.endView(why),
+  });
+
+  /** Set while {@link endView} runs, so the reports of one ending end the view once. */
+  private endingView = false;
+
+  /**
+   * End the view the camera ended: close the relay, then withdraw the publication.
+   *
+   * eufy cameras end a live stream after about five minutes to save battery, and do not serve the
+   * path again until it is published again. Homey's player does not ask for a new URL on its own; it
+   * reconnects to the address it has, and every reconnect is answered `404` for as long as the relay
+   * forwards it. Closing the relay refuses those reconnects outright, and withdrawing ends the
+   * publication now rather than at its idle window. Opening the camera again asks the URL listener,
+   * which publishes and serves on a fresh relay port, as on any first view.
+   */
+  private async endView(why: StationEnd): Promise<void> {
+    if (this.endingView) return;
+    this.endingView = true;
+    try {
+      this.log(
+        why === 'stream-ended'
+          ? '[rtsp] the camera ended its stream; closing the relay and withdrawing until the next view'
+          : '[rtsp] the camera is not serving its stream; closing the relay and withdrawing until the next view',
+      );
+      await this.rtspRelay.close();
+      await this.publication?.release().catch((err: unknown) => this.error('could not withdraw an ended stream', err));
+    } finally {
+      this.endingView = false;
+    }
+  }
 
   /**
    * Collapses the live-video failure a viewer meets on every request. Homey's player asks for the URL

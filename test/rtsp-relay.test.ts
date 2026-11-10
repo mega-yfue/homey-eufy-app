@@ -114,3 +114,77 @@ test('a station that resets the connection is named as the side that ended it', 
   await relay.close();
   await new Promise<void>((r) => resets.close(() => r()));
 });
+
+/** A stand-in station that answers each connection with `respond`, then resets it. */
+async function resettingStation(respond: (s: Socket) => void) {
+  const server = createServer((s) => {
+    s.on('error', () => undefined);
+    s.once('data', () => {
+      respond(s);
+      setTimeout(() => s.resetAndDestroy(), 20);
+    });
+  });
+  await new Promise<void>((r) => server.listen(0, '127.0.0.1', () => r()));
+  return {
+    port: (server.address() as AddressInfo).port,
+    close: () => new Promise<void>((r) => server.close(() => r())),
+  };
+}
+
+/** Connect a viewer, send one request, and resolve once the relay has ended its connection. */
+async function oneRequest(port: number): Promise<void> {
+  const viewer = connect(port, '127.0.0.1');
+  viewer.on('error', () => undefined);
+  viewer.resume();
+  const ended = new Promise<void>((r) => viewer.on('close', () => r()));
+  viewer.write('DESCRIBE rtsp://127.0.0.1/live0 RTSP/1.0\r\n\r\n');
+  await ended;
+  await settle();
+}
+
+test('a station answering 404 is reported as not serving the stream', async () => {
+  const station = await resettingStation((s) => s.write('RTSP/1.0 404 Stream Not Found\r\n\r\n'));
+  const ends: string[] = [];
+  const relay = new RtspRelay({ onStationEnded: (why) => ends.push(why) });
+  const served = new URL(await relay.serve(`rtsp://127.0.0.1:${station.port}/live0`));
+  await oneRequest(Number(served.port));
+  assert.deepEqual(ends, ['not-serving']);
+  await relay.close();
+  await station.close();
+});
+
+test('a station resetting a stream it was serving is reported as having ended it', async () => {
+  const station = await resettingStation((s) => {
+    s.write('RTSP/1.0 200 OK\r\n\r\n');
+    s.write(Buffer.alloc(128 * 1024));
+  });
+  const ends: string[] = [];
+  const relay = new RtspRelay({ onStationEnded: (why) => ends.push(why) });
+  const served = new URL(await relay.serve(`rtsp://127.0.0.1:${station.port}/live0`));
+  await oneRequest(Number(served.port));
+  assert.deepEqual(ends, ['stream-ended']);
+  await relay.close();
+  await station.close();
+});
+
+test('a viewer leaving, or a station resetting before any media, reports nothing', async () => {
+  const ends: string[] = [];
+  const echo = await echoStation();
+  const relay = new RtspRelay({ onStationEnded: (why) => ends.push(why) });
+  const served = new URL(await relay.serve(`rtsp://127.0.0.1:${echo.port}/live0`));
+  const viewer = connect(Number(served.port), '127.0.0.1');
+  const reply = new Promise<void>((r) => viewer.once('data', () => r()));
+  viewer.write('OPTIONS');
+  await reply;
+  viewer.destroy();
+  await settle();
+  await relay.close();
+  await echo.close();
+
+  const unauthorized = await resettingStation((s) => s.write('RTSP/1.0 401 Unauthorized\r\n\r\n'));
+  const second = new URL(await relay.serve(`rtsp://127.0.0.1:${unauthorized.port}/live0`));
+  await oneRequest(Number(second.port));
+  assert.deepEqual(ends, []);
+  await relay.close();
+  await unauthorized.close();
+});

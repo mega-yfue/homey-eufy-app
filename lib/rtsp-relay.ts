@@ -47,10 +47,34 @@ function openingLine(chunk: Buffer): string | undefined {
   return line.length > OPENING_LINE_MAX ? `${line.slice(0, OPENING_LINE_MAX)}…` : line;
 }
 
+/**
+ * More than the text exchange that opens an RTSP session ever moves — so a station that has sent this
+ * much on a connection was streaming media on it.
+ */
+const STREAMED_BYTES = 64 * 1024;
+
+/**
+ * How the station ended what this relay forwards.
+ *
+ * - `stream-ended`: it reset a connection it had been streaming media on.
+ * - `not-serving`: it answered a request with `404`, so the publication's path is not served.
+ */
+export type StationEnd = 'stream-ended' | 'not-serving';
+
 export interface RtspRelayOptions {
   log?: (...args: unknown[]) => void;
   /** Told whenever the number of open viewer connections changes. */
   onViewers?: (count: number) => void;
+  /** Told when the station ends the stream rather than a viewer leaving it. See {@link StationEnd}. */
+  onStationEnded?: (why: StationEnd) => void;
+}
+
+/** What a closed connection says about the station's stream, or `undefined` where it says nothing. */
+function stationEnd(side: Side, err: Error | undefined, status: string | undefined, down: number): StationEnd | undefined {
+  if (side !== 'station') return undefined;
+  if (status && /^RTSP\/\d\.\d 404\b/.test(status)) return 'not-serving';
+  if (err && down > STREAMED_BYTES) return 'stream-ended';
+  return undefined;
 }
 
 /** One relay per camera: its own port, so a viewer's request URL never has to be rewritten. */
@@ -118,6 +142,10 @@ export class RtspRelay {
    * and its error, each side's opening line (see {@link openingLine}), the bytes moved each way, and
    * how long the connection lasted. A session that showed nothing and one that played differ in the
    * bytes the station sent; a refused session differs in the station's status line.
+   *
+   * A connection the station ended is also reported to {@link RtspRelayOptions.onStationEnded}: a
+   * station that resets a stream it was serving, or answers `404`, is not serving the path any more,
+   * and a viewer reconnecting to it is answered the same way until it is published again.
    */
   private accept(viewer: Socket): void {
     const target = this.target;
@@ -152,6 +180,8 @@ export class RtspRelay {
           `${bytes.viewer} B up, ${bytes.station} B down in ${Date.now() - openedAt} ms`,
       );
       this.opts.onViewers?.(this.viewers.size);
+      const why = stationEnd(side, err, opening.station, bytes.station);
+      if (why) this.opts.onStationEnded?.(why);
     };
     viewer.on('error', (err) => close('viewer', err)).on('close', () => close('viewer'));
     station.on('error', (err) => close('station', err)).on('close', () => close('station'));
