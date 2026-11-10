@@ -288,26 +288,104 @@ test('after the station is published again with new credentials, a viewer holdin
   await station.close();
 });
 
-test('dropping viewers ends their connections, reports no station end, and keeps the address listening', async () => {
-  const station = await echoStation();
+test('holding drops the open viewers, keeps new ones unread, and connects them to the station served next', async () => {
+  const ended = await echoStation();
   const ends: string[] = [];
   const relay = new RtspRelay({ onStationEnded: (why) => ends.push(why) });
-  const served = new URL(await relay.serve(`rtsp://127.0.0.1:${station.port}/live0`));
+  const served = new URL(await relay.serve(`rtsp://127.0.0.1:${ended.port}/live0`));
   const first = connect(Number(served.port), '127.0.0.1');
   first.resume();
   const dropped = new Promise<void>((r) => first.on('close', () => r()));
   await settle();
-  relay.dropViewers();
+
+  relay.hold();
   await dropped;
   await settle();
-  assert.equal(relay.watching, false);
+  assert.equal(relay.watching, false, 'the connection to the ended stream was kept');
+
+  const waiting = connect(Number(served.port), '127.0.0.1');
+  let answered = '';
+  waiting.on('data', (d) => (answered += d.toString()));
+  waiting.write('OPTIONS');
+  await settle();
+  assert.equal(relay.watching, true, 'a held viewer is not counted as watching');
+  assert.equal(answered, '', 'a held viewer reached a station before it was served again');
+
+  const renewed = await echoStation();
+  const again = new URL(await relay.serve(`rtsp://127.0.0.1:${renewed.port}/live0`));
+  assert.equal(again.port, served.port, 'the address a viewer holds changed');
+  await settle();
+  assert.equal(answered, 'station:OPTIONS', 'the held request was not delivered to the new station');
   assert.deepEqual(ends, []);
 
-  const again = connect(Number(served.port), '127.0.0.1');
-  const reply = new Promise<string>((r) => again.once('data', (d) => r(d.toString())));
-  again.write('OPTIONS');
-  assert.equal(await reply, 'station:OPTIONS', 'the relay stopped listening');
-  again.destroy();
+  waiting.destroy();
+  await relay.close();
+  await ended.close();
+  await renewed.close();
+});
+
+test('a held viewer that leaves before the station is served again is forgotten', async () => {
+  const station = await echoStation();
+  const relay = new RtspRelay();
+  const served = new URL(await relay.serve(`rtsp://127.0.0.1:${station.port}/live0`));
+  relay.hold();
+  const waiting = connect(Number(served.port), '127.0.0.1');
+  await settle();
+  assert.equal(relay.watching, true);
+  waiting.destroy();
+  await settle();
+  assert.equal(relay.watching, false, 'a held viewer that left is still counted');
+  await relay.serve(`rtsp://127.0.0.1:${station.port}/live0`);
+  await relay.close();
+  await station.close();
+});
+
+/** A station that streams `bytes` after the first request, then keeps the connection open and silent. */
+async function fallsSilent(bytes: number) {
+  const sockets = new Set<Socket>();
+  const server = createServer((s) => {
+    sockets.add(s);
+    s.on('error', () => undefined);
+    s.once('data', () => s.write(Buffer.alloc(bytes)));
+  });
+  await new Promise<void>((r) => server.listen(0, '127.0.0.1', () => r()));
+  return {
+    port: (server.address() as AddressInfo).port,
+    close: () =>
+      new Promise<void>((r) => {
+        for (const s of sockets) s.destroy();
+        server.close(() => r());
+      }),
+  };
+}
+
+test('a station that falls silent on a stream it was serving is reported as stalled, once', async () => {
+  const station = await fallsSilent(128 * 1024);
+  const ends: string[] = [];
+  const relay = new RtspRelay({ stallMs: 150, onStationEnded: (why) => ends.push(why) });
+  const served = new URL(await relay.serve(`rtsp://127.0.0.1:${station.port}/live0`));
+  const viewer = connect(Number(served.port), '127.0.0.1');
+  viewer.resume();
+  viewer.write('PLAY');
+  await new Promise((r) => setTimeout(r, 600));
+  assert.deepEqual(ends, ['stream-stalled']);
+  assert.equal(relay.watching, true, 'a stall closed the connection');
+  viewer.destroy();
+  await relay.close();
+  await station.close();
+});
+
+test('silence before any media is not a stall', async () => {
+  const station = await fallsSilent(1024);
+  const ends: string[] = [];
+  const relay = new RtspRelay({ stallMs: 150, onStationEnded: (why) => ends.push(why) });
+  const served = new URL(await relay.serve(`rtsp://127.0.0.1:${station.port}/live0`));
+  const viewer = connect(Number(served.port), '127.0.0.1');
+  viewer.resume();
+  viewer.write('DESCRIBE');
+  await new Promise((r) => setTimeout(r, 600));
+  assert.deepEqual(ends, []);
+  viewer.destroy();
   await relay.close();
   await station.close();
 });
