@@ -838,3 +838,61 @@ test('a connected viewer holds the publication open, and the idle window counts 
   assert.equal(cam.calls.withdraw, 1);
   await publication.release();
 });
+
+test('a reclaim nothing confirms stays owned, so the camera reporting itself published is not read as foreign', async () => {
+  // Reported from the field: at start-up the app withdrew a publication it had left on, before the
+  // station's session was up. The withdraw went nowhere and nothing could confirm it, yet ownership was
+  // dropped. Half a minute later the station connected and reported the doorbell published; the next
+  // viewer read that as somebody else's publication, and the idle window then left it on.
+  const time = clock();
+  const timers = scheduler();
+  const lines: string[] = [];
+  const owned: boolean[] = [];
+  const calls = { publish: 0, withdraw: 0 };
+  let reachable = false;
+  let serving = true;
+  let reported: boolean | undefined;
+  let reportedAt = 0;
+  const publication = new RtspPublication({
+    rtsp: {
+      publish: async () => {
+        calls.publish += 1;
+      },
+      withdraw: async () => {
+        calls.withdraw += 1;
+        if (reachable) serving = false;
+      },
+    },
+    reportedUrl: async () => DEVICE_URL,
+    isPublished: () => reported,
+    publishedReadingAt: () => reportedAt,
+    onOwnership: (v) => owned.push(v),
+    now: time.now,
+    wait: async () => {},
+    clock: timers,
+    probe: async () => (serving ? 200 : 404),
+    log: (...args) => lines.push(args.join(' ')),
+  });
+
+  await publication.reclaim();
+  assert.equal(calls.withdraw, 1);
+  assert.deepEqual(owned, [], 'an unconfirmed withdraw let go of the switch');
+  assert.ok(lines.some((l) => l.includes('nothing confirms the camera stopped publishing')), lines.join('\n'));
+
+  // The station comes up and reports the leftover publication, dated after the withdraw.
+  time.advance(30_000);
+  reachable = true;
+  reported = true;
+  reportedAt = time.now();
+
+  assert.equal(await publication.url(), DEVICE_URL);
+  assert.equal(publication.isForeign, false, 'the app read its own leftover publication as somebody else\'s');
+  assert.equal(calls.publish, 0, 'a camera already publishing was published again');
+
+  // Twenty minutes of watching, then the tile closes and the idle window withdraws it.
+  time.advance(20 * 60_000);
+  await publication.release();
+  assert.equal(calls.withdraw, 2, 'the idle window left the publication on');
+  assert.equal(serving, false);
+  assert.deepEqual(owned, [false], 'the confirmed withdrawal did not release ownership');
+});

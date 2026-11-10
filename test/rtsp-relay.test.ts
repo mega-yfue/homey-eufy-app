@@ -73,3 +73,44 @@ test('a station that drops the connection ends the viewer too, so it is not coun
   assert.equal(relay.watching, false);
   await relay.close();
 });
+
+test('a leaving viewer is logged with the side that ended it, both opening lines, and the bytes each way', async () => {
+  const station = await echoStation();
+  const lines: string[] = [];
+  const relay = new RtspRelay({ log: (...args) => lines.push(args.join(' ')) });
+  const served = new URL(await relay.serve(`rtsp://127.0.0.1:${station.port}/live0`));
+  const viewer = connect(Number(served.port), '127.0.0.1');
+  const reply = new Promise<void>((r) => viewer.once('data', () => r()));
+  viewer.write('DESCRIBE rtsp://user:pass@127.0.0.1/live0 RTSP/1.0\r\nRequire: www.onvif.org/ver20/backchannel\r\n\r\n');
+  await reply;
+  viewer.end();
+  await settle();
+  const left = lines.find((l) => l.includes('viewer left'));
+  assert.ok(left, 'a leave record');
+  assert.match(left, /viewer left \(0 open\): viewer closed;/);
+  assert.match(left, /asked "DESCRIBE rtsp:\/\/\*\*\*@127\.0\.0\.1\/live0 RTSP\/1\.0 \| Require: www\.onvif\.org\/ver20\/backchannel"/);
+  assert.match(left, /answered "station:DESCRIBE rtsp:\/\/\*\*\*@127\.0\.0\.1\/live0 RTSP\/1\.0 \| Require: /);
+  assert.doesNotMatch(left, /pass/);
+  assert.match(left, /\d+ B up, \d+ B down in \d+ ms/);
+  await relay.close();
+  await station.close();
+});
+
+test('a station that resets the connection is named as the side that ended it', async () => {
+  const resets = createServer((s) => s.once('data', () => s.resetAndDestroy()));
+  await new Promise<void>((r) => resets.listen(0, '127.0.0.1', () => r()));
+  const lines: string[] = [];
+  const relay = new RtspRelay({ log: (...args) => lines.push(args.join(' ')) });
+  const served = new URL(await relay.serve(`rtsp://127.0.0.1:${(resets.address() as AddressInfo).port}/live0`));
+  const viewer = connect(Number(served.port), '127.0.0.1');
+  viewer.on('error', () => undefined);
+  const ended = new Promise<void>((r) => viewer.on('close', () => r()));
+  viewer.write('OPTIONS rtsp://127.0.0.1/live0 RTSP/1.0\r\n\r\n');
+  await ended;
+  await settle();
+  const left = lines.find((l) => l.includes('viewer left'));
+  assert.ok(left, 'a leave record');
+  assert.match(left, /: station read ECONNRESET; asked "OPTIONS rtsp:\/\/127\.0\.0\.1\/live0 RTSP\/1\.0", answered nothing; \d+ B up, 0 B down/);
+  await relay.close();
+  await new Promise<void>((r) => resets.close(() => r()));
+});
