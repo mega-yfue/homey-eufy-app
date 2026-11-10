@@ -11,15 +11,41 @@
  * Registering this relay's address instead puts that connection where the app can count it: an open
  * socket here IS a viewer, and {@link RtspRelay.watching} is the evidence the idle sweep withdraws on.
  *
- * It moves bytes and nothing else — no parse, no decode, no rewrite. RTSP over TCP carries its media
- * interleaved on the same connection, so piping both directions is the whole protocol; streams apply
- * their own backpressure, so a slow viewer never becomes this app's memory. Bound to loopback, since
- * Homey's player runs on the same host (measured for the local-video path, `lib/live-egress.ts`).
+ * It moves bytes and nothing else — no decode, no rewrite. It reads each side's opening line and counts
+ * the bytes for the record a leaving viewer logs, and nothing it reads changes what it forwards. RTSP
+ * over TCP carries its media interleaved on the same connection, so piping both directions is the
+ * whole protocol; streams apply their own backpressure, so a slow viewer never becomes this app's
+ * memory. Bound to loopback, since Homey's player runs on the same host (measured for the local-video
+ * path, `lib/live-egress.ts`).
  */
 
 import { createServer, connect, type Server, type Socket } from 'node:net';
 import type { AddressInfo } from 'node:net';
-import { RTSP_PORT } from './rtsp.js';
+import { RTSP_PORT, redactUrl } from './rtsp.js';
+
+/** Which end of a relayed connection something happened on. */
+type Side = 'viewer' | 'station';
+
+/** The longest opening line a leave record carries. RTSP request and status lines are far shorter. */
+const OPENING_LINE_MAX = 160;
+
+/**
+ * The first line of a connection's first chunk, plus a request's `Require:` header, as printable text
+ * with any URL credentials redacted — or `undefined` when the chunk carries no text line.
+ *
+ * Both ends of an RTSP connection open in text: a request line (`DESCRIBE rtsp://… RTSP/1.0`) from the
+ * viewer, a status line (`RTSP/1.0 200 OK`) from the station. Interleaved media follows as `$`-framed
+ * binary, so only the first chunk is read.
+ */
+function openingLine(chunk: Buffer): string | undefined {
+  const text = chunk.subarray(0, 1024).toString('latin1');
+  const lines = text.split('\r\n');
+  const first = lines[0]?.replace(/[^\x20-\x7e]/g, '').trim();
+  if (!first) return undefined;
+  const require = lines.find((l) => /^require:/i.test(l))?.replace(/[^\x20-\x7e]/g, '').trim();
+  const line = redactUrl(require ? `${first} | ${require}` : first);
+  return line.length > OPENING_LINE_MAX ? `${line.slice(0, OPENING_LINE_MAX)}…` : line;
+}
 
 export interface RtspRelayOptions {
   log?: (...args: unknown[]) => void;
@@ -85,7 +111,14 @@ export class RtspRelay {
     return this.listening;
   }
 
-  /** Pipe one viewer to the station, counting it for exactly as long as either side is open. */
+  /**
+   * Pipe one viewer to the station, counting it for exactly as long as either side is open.
+   *
+   * Observes without touching the stream: the leave record names the side that ended the connection
+   * and its error, each side's opening line (see {@link openingLine}), the bytes moved each way, and
+   * how long the connection lasted. A session that showed nothing and one that played differ in the
+   * bytes the station sent; a refused session differs in the station's status line.
+   */
   private accept(viewer: Socket): void {
     const target = this.target;
     if (!target) return void viewer.destroy();
@@ -95,18 +128,33 @@ export class RtspRelay {
     this.viewers.add(viewer);
     this.log(`viewer connected (${this.viewers.size} open)`);
     this.opts.onViewers?.(this.viewers.size);
+    const openedAt = Date.now();
+    const bytes: Record<Side, number> = { viewer: 0, station: 0 };
+    const opening: Partial<Record<Side, string>> = {};
+    const observe = (side: Side) => (chunk: Buffer) => {
+      if (bytes[side] === 0) opening[side] = openingLine(chunk);
+      bytes[side] += chunk.length;
+    };
+    viewer.on('data', observe('viewer'));
+    station.on('data', observe('station'));
     let closed = false;
-    const close = (err?: Error) => {
+    const close = (side: Side, err?: Error) => {
       if (closed) return;
       closed = true;
       viewer.destroy();
       station.destroy();
       this.viewers.delete(viewer);
-      this.log(`viewer left (${this.viewers.size} open)${err ? `: ${err.message}` : ''}`);
+      const ended = `${side} ${err ? err.message : 'closed'}`;
+      const asked = opening.viewer ? `asked "${opening.viewer}"` : 'asked nothing';
+      const answered = opening.station ? `answered "${opening.station}"` : 'answered nothing';
+      this.log(
+        `viewer left (${this.viewers.size} open): ${ended}; ${asked}, ${answered}; ` +
+          `${bytes.viewer} B up, ${bytes.station} B down in ${Date.now() - openedAt} ms`,
+      );
       this.opts.onViewers?.(this.viewers.size);
     };
-    viewer.on('error', close).on('close', () => close());
-    station.on('error', close).on('close', () => close());
+    viewer.on('error', (err) => close('viewer', err)).on('close', () => close('viewer'));
+    station.on('error', (err) => close('station', err)).on('close', () => close('station'));
     viewer.pipe(station);
     station.pipe(viewer);
   }
