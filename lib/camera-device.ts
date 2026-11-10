@@ -61,7 +61,13 @@ import {
   PLACEHOLDER_UNAVAILABLE_JPEG,
 } from './placeholder-image.js';
 import { memory, memorySuffix } from './memory.js';
-import { EVENT_IMAGE_WAIT_SETTING, LIVE_VIDEO_SETTING, liveVideoFrom, type LiveVideo } from './preferences.js';
+import {
+  EVENT_IMAGE_WAIT_SETTING,
+  LIVE_VIDEO_RESTART_SETTING,
+  LIVE_VIDEO_SETTING,
+  liveVideoFrom,
+  type LiveVideo,
+} from './preferences.js';
 import { isCloud, isVideoUnsupported } from './platform.js';
 import { describeStatus, redactUrl } from './rtsp.js';
 import { RtspPublication, type RtspCapability } from './rtsp-video.js';
@@ -685,8 +691,8 @@ export class EufyCameraDevice extends EufyDeviceBase {
   private restartedAt = 0;
 
   /**
-   * The camera ended the stream: publish it again while a viewer is still connected, or end the view
-   * when nobody is.
+   * The camera ended the stream: publish it again while a viewer is still connected and the device's
+   * {@link LIVE_VIDEO_RESTART_SETTING} is on, or end the view.
    *
    * A connected viewer is the player still holding the stream open, which is how a viewer watching
    * past the camera's time limit looks. A stream the camera ends again within
@@ -695,7 +701,12 @@ export class EufyCameraDevice extends EufyDeviceBase {
    */
   private async streamEnded(why: StationEnd): Promise<void> {
     if (this.endingView || this.restarting) return;
-    if (this.publication && this.rtspRelay.watching && Date.now() - this.restartedAt > RESTART_SPACING_MS) {
+    if (
+      this.getSetting(LIVE_VIDEO_RESTART_SETTING) === true &&
+      this.publication &&
+      this.rtspRelay.watching &&
+      Date.now() - this.restartedAt > RESTART_SPACING_MS
+    ) {
       await this.restartStream(why);
       return;
     }

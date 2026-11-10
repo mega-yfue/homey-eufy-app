@@ -6,6 +6,7 @@ import { DEFAULT_CLEAR_SECONDS, clearSecondsFrom } from '../lib/detection.js';
 import {
   DETECTION_CLEAR_SETTING,
   EVENT_IMAGE_WAIT_SETTING,
+  LIVE_VIDEO_RESTART_SETTING,
   LIVE_VIDEO_DEFAULT,
   LIVE_VIDEO_SETTING,
   RETIRED_PREFERENCES,
@@ -56,6 +57,7 @@ test('each preference is declared on exactly the tiles whose devices have it', (
     [LIVE_VIDEO_SETTING]: ['camera', 'doorbell'],
     [DETECTION_CLEAR_SETTING]: ['camera', 'doorbell', 'sensor'],
     [EVENT_IMAGE_WAIT_SETTING]: ['camera', 'doorbell'],
+    [LIVE_VIDEO_RESTART_SETTING]: ['camera', 'doorbell'],
   };
   for (const [setting, tiles] of Object.entries(wanted)) {
     for (const tile of TILES) {
@@ -117,6 +119,14 @@ test('an unset or nonsense live-video value reads as the default, never as off',
 test('waiting for the Event image ships off, so a detection fires its Flows at once', () => {
   for (const tile of ['camera', 'doorbell']) {
     const row = driver(tile).settings.find((r) => r.id === EVENT_IMAGE_WAIT_SETTING);
+    assert.equal(row?.type, 'checkbox');
+    assert.equal(row?.value, false);
+  }
+});
+
+test('restarting a stream past the camera\'s limit ships off, so the camera\'s battery limit holds', () => {
+  for (const tile of ['camera', 'doorbell']) {
+    const row = driver(tile).settings.flatMap((g) => g.children ?? [g]).find((r) => r.id === LIVE_VIDEO_RESTART_SETTING);
     assert.equal(row?.type, 'checkbox');
     assert.equal(row?.value, false);
   }

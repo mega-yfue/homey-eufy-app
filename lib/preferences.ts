@@ -58,6 +58,17 @@ export const DETECTION_CLEAR_SETTING = 'detectionClearSeconds';
 export const EVENT_IMAGE_WAIT_SETTING = 'eventImageWait';
 
 /**
+ * Whether a live stream the camera ends at its time limit is published again while a viewer is still
+ * connected — a checkbox on the camera and doorbell tiles, off by default.
+ *
+ * eufy cameras end a live stream after about five minutes to save battery. Off, the view ends there,
+ * as in the vendor app. On, the stream is published again and the viewer's player reconnects to it, so
+ * a camera stays streaming for as long as its tile is open — the battery cost the limit exists to
+ * avoid. See `streamEnded` in lib/camera-device.ts.
+ */
+export const LIVE_VIDEO_RESTART_SETTING = 'liveVideoRestart';
+
+/**
  * The capabilities these two were briefly held in, and the one thing left to do with them.
  *
  * A shipped capability id is never DELETED (see `AGENTS.md`): Homey validates a device's whole
