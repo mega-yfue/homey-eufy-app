@@ -103,6 +103,12 @@ interface ManagerVideos {
  */
 const PUBLISH_READING_STALE_MS = 120_000;
 
+/**
+ * The least time between two restarts of a stream the camera ended. A camera's own limit is about five
+ * minutes, so a stream ended again sooner than this was not served again at all.
+ */
+const RESTART_SPACING_MS = 60_000;
+
 /** Device store key: whether this app turned this camera's RTSP publish switch on. */
 const RTSP_OWNED = 'rtspOwned';
 
@@ -666,21 +672,81 @@ export class EufyCameraDevice extends EufyDeviceBase {
   /** The loopback relay Homey's player is pointed at, which is how a viewer is seen. See lib/rtsp-relay.ts. */
   private readonly rtspRelay = new RtspRelay({
     log: (...args: unknown[]) => this.log(...args),
-    onStationEnded: (why) => void this.endView(why),
+    onStationEnded: (why) => void this.streamEnded(why),
   });
 
   /** Set while {@link endView} runs, so the reports of one ending end the view once. */
   private endingView = false;
 
+  /** Set while {@link restartStream} runs, so the reports of one ending restart the stream once. */
+  private restarting = false;
+
+  /** When the stream was last published again by {@link restartStream}. */
+  private restartedAt = 0;
+
   /**
-   * End the view the camera ended: close the relay, then withdraw the publication.
+   * The camera ended the stream: publish it again while a viewer is still connected, or end the view
+   * when nobody is.
    *
-   * eufy cameras end a live stream after about five minutes to save battery, and do not serve the
-   * path again until it is published again. Homey's player does not ask for a new URL on its own; it
-   * reconnects to the address it has, and every reconnect is answered `404` for as long as the relay
-   * forwards it. Closing the relay refuses those reconnects outright, and withdrawing ends the
-   * publication now rather than at its idle window. Opening the camera again asks the URL listener,
-   * which publishes and serves on a fresh relay port, as on any first view.
+   * A connected viewer is the player still holding the stream open, which is how a viewer watching
+   * past the camera's time limit looks. A stream the camera ends again within
+   * {@link RESTART_SPACING_MS} of being published again is not restarted a second time: a camera that
+   * will not serve its stream again would otherwise be published in a loop.
+   */
+  private async streamEnded(why: StationEnd): Promise<void> {
+    if (this.endingView || this.restarting) return;
+    if (this.publication && this.rtspRelay.watching && Date.now() - this.restartedAt > RESTART_SPACING_MS) {
+      await this.restartStream(why);
+      return;
+    }
+    await this.endView(why);
+  }
+
+  /**
+   * Withdraw the publication and publish it again, then point the relay at the new URL.
+   *
+   * eufy cameras end a live stream after about five minutes to save battery, and serve the path again
+   * only once published again — under new credentials. The relay keeps its address and authenticates
+   * with the new credentials itself, so the player's reconnect gets the restarted stream without asking
+   * for a new URL. Connections still open to the ended stream are dropped once the new one serves, so
+   * the player reconnects to it at once.
+   */
+  private async restartStream(why: StationEnd): Promise<void> {
+    const publication = this.publication;
+    if (!publication) return;
+    this.restarting = true;
+    this.restartedAt = Date.now();
+    try {
+      this.log(
+        why === 'stream-ended'
+          ? '[rtsp] the camera ended its stream with a viewer still connected; publishing it again'
+          : '[rtsp] the camera stopped serving its stream with a viewer still connected; publishing it again',
+      );
+      await publication.release();
+      const url = await publication.url();
+      if (!url) {
+        await this.endView(why);
+        return;
+      }
+      await this.rtspRelay.serve(url);
+      this.rtspRelay.dropViewers();
+      this.log('[rtsp] published again; the viewer reconnects on the same address');
+    } catch (err) {
+      this.error('could not publish the stream again', err);
+      await this.endView(why);
+    } finally {
+      this.restarting = false;
+    }
+  }
+
+  /**
+   * End a view the camera ended with nobody connected: close the relay, then withdraw the publication.
+   *
+   * Homey's player does not ask for a new URL on its own; it reconnects to the address it has, and
+   * every reconnect is answered `404` for as long as the relay forwards it to a stream that is not
+   * served. Closing the relay refuses those reconnects outright, and withdrawing ends the publication
+   * now rather than at its idle window. Opening the camera again asks the URL listener, which
+   * publishes and serves on a fresh relay port, as on any first view.
    */
   private async endView(why: StationEnd): Promise<void> {
     if (this.endingView) return;
