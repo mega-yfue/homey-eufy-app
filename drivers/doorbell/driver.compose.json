@@ -205,6 +205,39 @@
           ]
         },
         {
+          "id": "liveVideoRestart",
+          "type": "checkbox",
+          "label": {
+            "en": "Keep live video running past the camera's limit",
+            "nl": "Livebeeld laten doorlopen na de limiet van de camera",
+            "de": "Live-Video über das Limit der Kamera hinaus laufen lassen",
+            "fr": "Poursuivre la vidéo en direct au-delà de la limite de la caméra",
+            "da": "Lad livevideo køre videre efter kameraets grænse",
+            "es": "Mantener el vídeo en directo más allá del límite de la cámara",
+            "it": "Mantieni il video in diretta oltre il limite della videocamera",
+            "no": "La direktevideo fortsette etter kameraets grense",
+            "sv": "Låt direktvideo fortsätta efter kamerans gräns",
+            "pl": "Kontynuuj obraz na żywo po limicie kamery",
+            "ru": "Продолжать видео в реальном времени после лимита камеры",
+            "ko": "카메라 제한 이후에도 실시간 영상 계속 재생"
+          },
+          "hint": {
+            "en": "eufy cameras stop a live stream after about five minutes to save battery. On, the stream is started again while the tile is still open, after a short pause (a few seconds on a HomeBase, longer for a battery camera that has to wake), so the camera keeps streaming for as long as it is watched. Off, the picture stops at the limit, as in the eufy app; open the camera again to continue. On a battery camera, leaving the tile open drains the battery.",
+            "nl": "eufy-camera's stoppen een livestream na ongeveer vijf minuten om de batterij te sparen. Aan: de stream wordt opnieuw gestart zolang de tegel open is, na een korte pauze (enkele seconden bij een HomeBase, langer bij een batterijcamera die eerst moet ontwaken), zodat de camera blijft streamen zolang er gekeken wordt. Uit: het beeld stopt bij de limiet, zoals in de eufy-app; open de camera opnieuw om verder te kijken. Bij een batterijcamera loopt de batterij leeg als de tegel open blijft.",
+            "de": "eufy-Kameras beenden einen Livestream nach etwa fünf Minuten, um den Akku zu schonen. Ein: Der Stream wird erneut gestartet, solange die Kachel geöffnet ist, nach einer kurzen Pause (wenige Sekunden bei einer HomeBase, länger bei einer Akkukamera, die erst aufwachen muss), sodass die Kamera streamt, solange zugesehen wird. Aus: Das Bild stoppt am Limit, wie in der eufy-App; öffne die Kamera erneut, um weiterzusehen. Bei einer Akkukamera entlädt eine offen gelassene Kachel den Akku.",
+            "fr": "Les caméras eufy arrêtent un flux en direct après environ cinq minutes pour économiser la batterie. Activé, le flux est relancé tant que la vignette reste ouverte, après une courte pause (quelques secondes avec une HomeBase, plus longtemps pour une caméra sur batterie qui doit se réveiller), afin que la caméra continue de diffuser tant qu'on la regarde. Désactivé, l'image s'arrête à la limite, comme dans l'application eufy ; rouvrez la caméra pour continuer. Sur une caméra à batterie, laisser la vignette ouverte vide la batterie.",
+            "da": "eufy-kameraer stopper en livestream efter cirka fem minutter for at spare på batteriet. Til: streamen startes igen, mens feltet stadig er åbent, efter en kort pause (få sekunder på en HomeBase, længere for et batterikamera, der først skal vågne), så kameraet streamer, så længe der ses med. Fra: billedet stopper ved grænsen, som i eufy-appen; åbn kameraet igen for at fortsætte. På et batterikamera tømmes batteriet, hvis feltet står åbent.",
+            "es": "Las cámaras eufy detienen una transmisión en directo tras unos cinco minutos para ahorrar batería. Activado, la transmisión se reinicia mientras el mosaico sigue abierto, tras una breve pausa (unos segundos con una HomeBase, más en una cámara de batería que tiene que despertarse), de modo que la cámara sigue transmitiendo mientras se mira. Desactivado, la imagen se detiene en el límite, como en la aplicación eufy; vuelve a abrir la cámara para continuar. En una cámara de batería, dejar el mosaico abierto agota la batería.",
+            "it": "Le videocamere eufy interrompono uno streaming in diretta dopo circa cinque minuti per risparmiare la batteria. Attivo: lo streaming viene riavviato finché il riquadro resta aperto, dopo una breve pausa (pochi secondi con una HomeBase, di più per una videocamera a batteria che deve svegliarsi), così la videocamera continua a trasmettere finché la si guarda. Disattivo: l'immagine si ferma al limite, come nell'app eufy; riapri la videocamera per continuare. Su una videocamera a batteria, lasciare il riquadro aperto scarica la batteria.",
+            "no": "eufy-kameraer stopper en direktestrøm etter omtrent fem minutter for å spare batteri. På: strømmen startes på nytt mens flisen fortsatt er åpen, etter en kort pause (noen sekunder på en HomeBase, lenger for et batterikamera som må våkne), slik at kameraet strømmer så lenge det ses på. Av: bildet stopper ved grensen, som i eufy-appen; åpne kameraet på nytt for å fortsette. På et batterikamera tappes batteriet hvis flisen står åpen.",
+            "sv": "eufy-kameror stoppar en direktström efter ungefär fem minuter för att spara batteri. På: strömmen startas igen medan rutan fortfarande är öppen, efter en kort paus (några sekunder med en HomeBase, längre för en batterikamera som måste vakna), så att kameran strömmar så länge någon tittar. Av: bilden stannar vid gränsen, som i eufy-appen; öppna kameran igen för att fortsätta. På en batterikamera laddas batteriet ur om rutan lämnas öppen.",
+            "pl": "Kamery eufy zatrzymują transmisję na żywo po około pięciu minutach, aby oszczędzać baterię. Włączone: transmisja jest uruchamiana ponownie, dopóki kafelek jest otwarty, po krótkiej przerwie (kilka sekund przy HomeBase, dłużej przy kamerze na baterię, która musi się wybudzić), więc kamera nadaje, dopóki ktoś ogląda. Wyłączone: obraz zatrzymuje się na limicie, jak w aplikacji eufy; otwórz kamerę ponownie, aby kontynuować. W kamerze na baterię pozostawienie otwartego kafelka rozładowuje baterię.",
+            "ru": "Камеры eufy останавливают трансляцию примерно через пять минут, чтобы экономить батарею. Включено: трансляция запускается снова, пока плитка открыта, после короткой паузы (несколько секунд с HomeBase, дольше для камеры на батарее, которой нужно проснуться), так что камера транслирует, пока на неё смотрят. Выключено: изображение останавливается на лимите, как в приложении eufy; откройте камеру снова, чтобы продолжить. На камере с батареей открытая плитка разряжает батарею.",
+            "ko": "eufy 카메라는 배터리를 아끼기 위해 약 5분 후 실시간 스트림을 중지합니다. 켜면 타일이 열려 있는 동안 짧은 일시 정지 후(HomeBase에서는 몇 초, 깨어나야 하는 배터리 카메라는 더 오래) 스트림을 다시 시작하여, 보는 동안 카메라가 계속 스트리밍합니다. 끄면 eufy 앱처럼 제한 시점에 영상이 멈추며, 계속하려면 카메라를 다시 여세요. 배터리 카메라에서는 타일을 열어 두면 배터리가 소모됩니다."
+          },
+          "value": false
+        },
+        {
           "id": "liveVideoStatus",
           "type": "label",
           "label": {

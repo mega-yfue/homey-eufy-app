@@ -1,6 +1,7 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import { createServer, connect, type AddressInfo, type Socket } from 'node:net';
+import { createHash } from 'node:crypto';
 import { RtspRelay } from '../lib/rtsp-relay.js';
 
 /** A stand-in station on loopback that echoes what it receives, prefixed. */
@@ -35,8 +36,8 @@ test('the relay keeps the credentials and path, swaps in its own loopback addres
 
   const viewer = connect(Number(served.port), '127.0.0.1');
   const reply = new Promise<string>((r) => viewer.once('data', (d) => r(d.toString())));
-  viewer.write('OPTIONS');
-  assert.equal(await reply, 'station:OPTIONS');
+  viewer.write('OPTIONS rtsp://127.0.0.1/live0 RTSP/1.0\r\nCSeq: 1\r\n\r\n');
+  assert.equal(await reply, 'station:OPTIONS rtsp://127.0.0.1/live0 RTSP/1.0\r\nCSeq: 1\r\n\r\n');
   viewer.destroy();
   await relay.close();
   await station.close();
@@ -113,4 +114,200 @@ test('a station that resets the connection is named as the side that ended it', 
   assert.match(left, /: station read ECONNRESET; asked "OPTIONS rtsp:\/\/127\.0\.0\.1\/live0 RTSP\/1\.0", answered nothing; \d+ B up, 0 B down/);
   await relay.close();
   await new Promise<void>((r) => resets.close(() => r()));
+});
+
+/** A stand-in station that answers each connection with `respond`, then resets it. */
+async function resettingStation(respond: (s: Socket) => void) {
+  const server = createServer((s) => {
+    s.on('error', () => undefined);
+    s.once('data', () => {
+      respond(s);
+      setTimeout(() => s.resetAndDestroy(), 20);
+    });
+  });
+  await new Promise<void>((r) => server.listen(0, '127.0.0.1', () => r()));
+  return {
+    port: (server.address() as AddressInfo).port,
+    close: () => new Promise<void>((r) => server.close(() => r())),
+  };
+}
+
+/** Connect a viewer, send one request, and resolve once the relay has ended its connection. */
+async function oneRequest(port: number): Promise<void> {
+  const viewer = connect(port, '127.0.0.1');
+  viewer.on('error', () => undefined);
+  viewer.resume();
+  const ended = new Promise<void>((r) => viewer.on('close', () => r()));
+  viewer.write('DESCRIBE rtsp://127.0.0.1/live0 RTSP/1.0\r\n\r\n');
+  await ended;
+  await settle();
+}
+
+test('a station answering 404 is reported as not serving the stream', async () => {
+  const station = await resettingStation((s) => s.write('RTSP/1.0 404 Stream Not Found\r\n\r\n'));
+  const ends: string[] = [];
+  const relay = new RtspRelay({ onStationEnded: (why) => ends.push(why) });
+  const served = new URL(await relay.serve(`rtsp://127.0.0.1:${station.port}/live0`));
+  await oneRequest(Number(served.port));
+  assert.deepEqual(ends, ['not-serving']);
+  await relay.close();
+  await station.close();
+});
+
+test('a station resetting a stream it was serving is reported as having ended it', async () => {
+  const station = await resettingStation((s) => {
+    s.write('RTSP/1.0 200 OK\r\n\r\n');
+    s.write(Buffer.alloc(128 * 1024));
+  });
+  const ends: string[] = [];
+  const relay = new RtspRelay({ onStationEnded: (why) => ends.push(why) });
+  const served = new URL(await relay.serve(`rtsp://127.0.0.1:${station.port}/live0`));
+  await oneRequest(Number(served.port));
+  assert.deepEqual(ends, ['stream-ended']);
+  await relay.close();
+  await station.close();
+});
+
+test('a viewer leaving, or a station resetting before any media, reports nothing', async () => {
+  const ends: string[] = [];
+  const echo = await echoStation();
+  const relay = new RtspRelay({ onStationEnded: (why) => ends.push(why) });
+  const served = new URL(await relay.serve(`rtsp://127.0.0.1:${echo.port}/live0`));
+  const viewer = connect(Number(served.port), '127.0.0.1');
+  const reply = new Promise<void>((r) => viewer.once('data', () => r()));
+  viewer.write('OPTIONS');
+  await reply;
+  viewer.destroy();
+  await settle();
+  await relay.close();
+  await echo.close();
+
+  const unauthorized = await resettingStation((s) => s.write('RTSP/1.0 401 Unauthorized\r\n\r\n'));
+  const second = new URL(await relay.serve(`rtsp://127.0.0.1:${unauthorized.port}/live0`));
+  await oneRequest(Number(second.port));
+  assert.deepEqual(ends, []);
+  await relay.close();
+  await unauthorized.close();
+});
+
+/**
+ * A stand-in station that requires Digest with one password at a time, answers every authorised
+ * request `200`, and follows the answer to `PLAY` with one interleaved media frame.
+ */
+async function digestStation(frame: Buffer) {
+  const md5 = (v: string) => createHash('md5').update(v).digest('hex');
+  const state = { password: 'first', unauthorised: 0 };
+  const server = createServer((s) => {
+    s.on('error', () => undefined);
+    let text = '';
+    s.on('data', (d) => {
+      text += d.toString('latin1');
+      let end: number;
+      while ((end = text.indexOf('\r\n\r\n')) >= 0) {
+        const head = text.slice(0, end);
+        text = text.slice(end + 4);
+        const [method, uri] = head.split(' ');
+        const cseq = /^CSeq: (\S+)/im.exec(head)?.[1] ?? '0';
+        const auth = /^Authorization: (.*)$/im.exec(head)?.[1] ?? '';
+        const field = (n: string) => new RegExp(`${n}="([^"]*)"`).exec(auth)?.[1];
+        const expected = md5(`${md5(`user:eufy:${state.password}`)}:n1:${md5(`${method}:${field('uri') ?? ''}`)}`);
+        if (field('uri') !== uri || field('response') !== expected) {
+          state.unauthorised += 1;
+          s.write(`RTSP/1.0 401 Unauthorized\r\nCSeq: ${cseq}\r\nWWW-Authenticate: Digest realm="eufy", nonce="n1"\r\n\r\n`);
+          continue;
+        }
+        s.write(`RTSP/1.0 200 OK\r\nCSeq: ${cseq}\r\n\r\n`);
+        if (method === 'PLAY') s.write(Buffer.concat([Buffer.from([0x24, 0, frame.length >> 8, frame.length & 0xff]), frame]));
+      }
+    });
+  });
+  await new Promise<void>((r) => server.listen(0, '127.0.0.1', () => r()));
+  return {
+    port: (server.address() as AddressInfo).port,
+    state,
+    close: () => new Promise<void>((r) => server.close(() => r())),
+  };
+}
+
+/** A viewer that sends requests one at a time and collects everything the relay sends back. */
+function rtspViewer(port: number) {
+  const viewer = connect(port, '127.0.0.1');
+  viewer.on('error', () => undefined);
+  let received = Buffer.alloc(0);
+  viewer.on('data', (d: Buffer) => (received = Buffer.concat([received, d])));
+  const until = async (done: (b: Buffer) => boolean) => {
+    for (let i = 0; i < 100 && !done(received); i++) await new Promise((r) => setTimeout(r, 10));
+    return received;
+  };
+  return { viewer, received: () => received, until };
+}
+
+test('the relay answers the station\'s challenge itself, so a viewer never sees a 401, and media passes untouched', async () => {
+  const frame = Buffer.from(Array.from({ length: 300 }, (_, i) => i & 0xff));
+  const station = await digestStation(frame);
+  const relay = new RtspRelay();
+  const served = new URL(await relay.serve(`rtsp://user:first@127.0.0.1:${station.port}/live0`));
+  const { viewer, until } = rtspViewer(Number(served.port));
+
+  viewer.write(`DESCRIBE rtsp://127.0.0.1:${served.port}/live0 RTSP/1.0\r\nCSeq: 1\r\n\r\n`);
+  let got = await until((b) => b.includes('CSeq: 1'));
+  assert.match(got.toString('latin1'), /^RTSP\/1\.0 200 OK\r\nCSeq: 1\r\n\r\n$/);
+
+  viewer.write(`PLAY rtsp://127.0.0.1:${served.port}/live0 RTSP/1.0\r\nCSeq: 2\r\n\r\n`);
+  got = await until((b) => b.length >= 38 + 23 + 4 + frame.length);
+  const media = got.subarray(got.indexOf(0x24));
+  assert.deepEqual(media.subarray(4), frame, 'the interleaved frame was altered');
+  assert.equal(station.state.unauthorised, 1, 'only the first request is challenged');
+
+  viewer.destroy();
+  await relay.close();
+  await station.close();
+});
+
+test('after the station is published again with new credentials, a viewer holding the old ones still gets in', async () => {
+  const station = await digestStation(Buffer.from('x'));
+  const relay = new RtspRelay();
+  const old = new URL(await relay.serve(`rtsp://user:first@127.0.0.1:${station.port}/live0`));
+
+  station.state.password = 'second';
+  const renewed = new URL(await relay.serve(`rtsp://user:second@127.0.0.1:${station.port}/live0`));
+  assert.equal(renewed.port, old.port, 'the address a viewer holds changed');
+
+  const { viewer, until } = rtspViewer(Number(old.port));
+  const md5 = (v: string) => createHash('md5').update(v).digest('hex');
+  const stale = md5(`${md5('user:eufy:first')}:n1:${md5(`DESCRIBE:rtsp://x/live0`)}`);
+  viewer.write(
+    `DESCRIBE rtsp://127.0.0.1:${old.port}/live0 RTSP/1.0\r\nCSeq: 7\r\n` +
+      `Authorization: Digest username="user", realm="eufy", nonce="n1", uri="rtsp://x/live0", response="${stale}"\r\n\r\n`,
+  );
+  const got = await until((b) => b.includes('CSeq: 7'));
+  assert.match(got.toString('latin1'), /^RTSP\/1\.0 200 OK/);
+
+  viewer.destroy();
+  await relay.close();
+  await station.close();
+});
+
+test('dropping viewers ends their connections, reports no station end, and keeps the address listening', async () => {
+  const station = await echoStation();
+  const ends: string[] = [];
+  const relay = new RtspRelay({ onStationEnded: (why) => ends.push(why) });
+  const served = new URL(await relay.serve(`rtsp://127.0.0.1:${station.port}/live0`));
+  const first = connect(Number(served.port), '127.0.0.1');
+  first.resume();
+  const dropped = new Promise<void>((r) => first.on('close', () => r()));
+  await settle();
+  relay.dropViewers();
+  await dropped;
+  await settle();
+  assert.equal(relay.watching, false);
+  assert.deepEqual(ends, []);
+
+  const again = connect(Number(served.port), '127.0.0.1');
+  const reply = new Promise<string>((r) => again.once('data', (d) => r(d.toString())));
+  again.write('OPTIONS');
+  assert.equal(await reply, 'station:OPTIONS', 'the relay stopped listening');
+  again.destroy();
+  await relay.close();
+  await station.close();
 });

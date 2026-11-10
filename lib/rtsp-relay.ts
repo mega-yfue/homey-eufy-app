@@ -11,17 +11,19 @@
  * Registering this relay's address instead puts that connection where the app can count it: an open
  * socket here IS a viewer, and {@link RtspRelay.watching} is the evidence the idle sweep withdraws on.
  *
- * It moves bytes and nothing else — no decode, no rewrite. It reads each side's opening line and counts
- * the bytes for the record a leaving viewer logs, and nothing it reads changes what it forwards. RTSP
- * over TCP carries its media interleaved on the same connection, so piping both directions is the
- * whole protocol; streams apply their own backpressure, so a slow viewer never becomes this app's
- * memory. Bound to loopback, since Homey's player runs on the same host (measured for the local-video
- * path, `lib/live-egress.ts`).
+ * It moves bytes and does not decode them. Where the station's URL carries credentials, the relay is
+ * also the one that authenticates: it drops whatever `Authorization` a viewer sends and answers the
+ * station's `401` challenge itself with the credentials of the URL served most recently. A station
+ * regenerates its credentials each time it is published again, and a viewer keeps the address it was
+ * given, so a viewer reconnecting after the station's stream was restarted still gets in. Media
+ * (interleaved `$` frames) is forwarded untouched; only the RTSP text messages are read. Streams apply
+ * their own backpressure, so a slow viewer never becomes this app's memory. Bound to loopback, since
+ * Homey's player runs on the same host (measured for the local-video path, `lib/live-egress.ts`).
  */
 
 import { createServer, connect, type Server, type Socket } from 'node:net';
 import type { AddressInfo } from 'node:net';
-import { RTSP_PORT, redactUrl } from './rtsp.js';
+import { RTSP_PORT, authorizationFor, redactUrl, type RtspCredentials } from './rtsp.js';
 
 /** Which end of a relayed connection something happened on. */
 type Side = 'viewer' | 'station';
@@ -47,17 +49,118 @@ function openingLine(chunk: Buffer): string | undefined {
   return line.length > OPENING_LINE_MAX ? `${line.slice(0, OPENING_LINE_MAX)}…` : line;
 }
 
+/**
+ * More than the text exchange that opens an RTSP session ever moves — so a station that has sent this
+ * much on a connection was streaming media on it.
+ */
+const STREAMED_BYTES = 64 * 1024;
+
+/**
+ * How the station ended what this relay forwards.
+ *
+ * - `stream-ended`: it reset a connection it had been streaming media on.
+ * - `not-serving`: it answered a request with `404`, so the publication's path is not served.
+ */
+export type StationEnd = 'stream-ended' | 'not-serving';
+
 export interface RtspRelayOptions {
   log?: (...args: unknown[]) => void;
   /** Told whenever the number of open viewer connections changes. */
   onViewers?: (count: number) => void;
+  /** Told when the station ends the stream rather than a viewer leaving it. See {@link StationEnd}. */
+  onStationEnded?: (why: StationEnd) => void;
+}
+
+/** The longest RTSP text message head waited for. Anything longer is forwarded as it arrives. */
+const MAX_HEAD = 16 * 1024;
+
+const NO_BYTES = Buffer.alloc(0);
+
+/**
+ * One direction of an RTSP-over-TCP connection, split into what it carries: interleaved frames
+ * (`$`, channel, 16-bit length, payload), handed on as they arrive, and whole text messages (head
+ * through `\r\n\r\n`, then `Content-Length` bytes of body). Bytes that are neither within
+ * {@link MAX_HEAD} are handed on as frames.
+ */
+class RtspSplitter {
+  private pending: Buffer = NO_BYTES;
+  private frameLeft = 0;
+
+  constructor(
+    private readonly onFrame: (bytes: Buffer) => void,
+    private readonly onMessage: (head: string, body: Buffer) => void,
+  ) {}
+
+  push(chunk: Buffer): void {
+    let data = this.pending.length ? Buffer.concat([this.pending, chunk]) : chunk;
+    this.pending = NO_BYTES;
+    while (data.length) {
+      if (this.frameLeft > 0) {
+        const n = Math.min(this.frameLeft, data.length);
+        this.onFrame(data.subarray(0, n));
+        this.frameLeft -= n;
+        data = data.subarray(n);
+        continue;
+      }
+      if (data[0] === 0x24) {
+        if (data.length < 4) break;
+        this.frameLeft = 4 + data.readUInt16BE(2);
+        continue;
+      }
+      const end = data.indexOf('\r\n\r\n');
+      if (end < 0) {
+        if (data.length > MAX_HEAD) {
+          this.onFrame(data);
+          data = NO_BYTES;
+        }
+        break;
+      }
+      const head = data.subarray(0, end + 4).toString('latin1');
+      const length = Number(/^content-length:\s*(\d+)/im.exec(head)?.[1] ?? 0);
+      if (data.length < end + 4 + length) break;
+      this.onMessage(head, data.subarray(end + 4, end + 4 + length));
+      data = data.subarray(end + 4 + length);
+    }
+    if (data.length) this.pending = Buffer.from(data);
+  }
+}
+
+/** A message head's `CSeq`, which pairs a response with its request. */
+function cseqOf(head: string): string | undefined {
+  return /^cseq:\s*(\S+)/im.exec(head)?.[1];
+}
+
+/** The challenge a `401` head offers, preferring Digest — eufy's default — over Basic. */
+function challengeOf(head: string): string | undefined {
+  const offered = [...head.matchAll(/^www-authenticate:\s*(.+?)\r?$/gim)].map((m) => m[1] ?? '');
+  return offered.find((c) => /^digest/i.test(c)) ?? offered[0];
+}
+
+/** Read `source` through `splitter`, holding it while `sink` is full. */
+function feed(source: Socket, sink: Socket, splitter: RtspSplitter): void {
+  source.on('data', (chunk: Buffer) => {
+    splitter.push(chunk);
+    if (sink.writableNeedDrain) {
+      source.pause();
+      sink.once('drain', () => source.resume());
+    }
+  });
+  source.on('end', () => sink.end());
+}
+
+/** What a closed connection says about the station's stream, or `undefined` where it says nothing. */
+function stationEnd(side: Side, err: Error | undefined, status: string | undefined, down: number): StationEnd | undefined {
+  if (side !== 'station') return undefined;
+  if (status && /^RTSP\/\d\.\d 404\b/.test(status)) return 'not-serving';
+  if (err && down > STREAMED_BYTES) return 'stream-ended';
+  return undefined;
 }
 
 /** One relay per camera: its own port, so a viewer's request URL never has to be rewritten. */
 export class RtspRelay {
   private server?: Server;
   private listening?: Promise<number>;
-  private target?: { host: string; port: number };
+  private target?: { host: string; port: number; credentials?: RtspCredentials };
   private readonly viewers = new Set<Socket>();
 
   constructor(private readonly opts: RtspRelayOptions = {}) {}
@@ -68,11 +171,15 @@ export class RtspRelay {
 
   /**
    * The relay's address for a station URL: same credentials and path, host and port replaced by this
-   * relay's. Later connections are piped to the host and port of the URL given most recently.
+   * relay's. Later connections go to the host and port of the URL given most recently, authenticated
+   * with its credentials; the port stays the same for as long as the relay listens.
    */
   async serve(stationUrl: string): Promise<string> {
     const u = new URL(stationUrl);
-    this.target = { host: u.hostname, port: u.port ? Number(u.port) : RTSP_PORT };
+    const credentials = u.username
+      ? { username: decodeURIComponent(u.username), password: decodeURIComponent(u.password) }
+      : undefined;
+    this.target = { host: u.hostname, port: u.port ? Number(u.port) : RTSP_PORT, ...(credentials ? { credentials } : {}) };
     const port = await this.listen();
     u.hostname = '127.0.0.1';
     u.port = String(port);
@@ -82,6 +189,15 @@ export class RtspRelay {
   /** Whether a viewer is connected right now. */
   get watching(): boolean {
     return this.viewers.size > 0;
+  }
+
+  /**
+   * Drop every viewer connection and keep listening, so a viewer reconnects to the station as it is
+   * now. A connection the station ended is closed as a viewer leaving, and is not reported to
+   * {@link RtspRelayOptions.onStationEnded}.
+   */
+  dropViewers(): void {
+    for (const socket of [...this.viewers]) socket.destroy();
   }
 
   /** Stop listening and drop every viewer. */
@@ -118,6 +234,10 @@ export class RtspRelay {
    * and its error, each side's opening line (see {@link openingLine}), the bytes moved each way, and
    * how long the connection lasted. A session that showed nothing and one that played differ in the
    * bytes the station sent; a refused session differs in the station's status line.
+   *
+   * A connection the station ended is also reported to {@link RtspRelayOptions.onStationEnded}: a
+   * station that resets a stream it was serving, or answers `404`, is not serving the path any more,
+   * and a viewer reconnecting to it is answered the same way until it is published again.
    */
   private accept(viewer: Socket): void {
     const target = this.target;
@@ -152,10 +272,72 @@ export class RtspRelay {
           `${bytes.viewer} B up, ${bytes.station} B down in ${Date.now() - openedAt} ms`,
       );
       this.opts.onViewers?.(this.viewers.size);
+      const why = stationEnd(side, err, opening.station, bytes.station);
+      if (why) this.opts.onStationEnded?.(why);
     };
     viewer.on('error', (err) => close('viewer', err)).on('close', () => close('viewer'));
     station.on('error', (err) => close('station', err)).on('close', () => close('station'));
-    viewer.pipe(station);
-    station.pipe(viewer);
+    if (target.credentials) {
+      this.authenticate(viewer, station, target.credentials);
+    } else {
+      viewer.pipe(station);
+      station.pipe(viewer);
+    }
+  }
+
+  /**
+   * Forward one connection both ways, answering the station's challenges with `credentials`.
+   *
+   * A viewer's own `Authorization` is dropped: the credentials it holds are those of the URL it was
+   * given, which a station published again since no longer accepts. Once the station has issued a
+   * challenge, every request is signed for it; a `401` to a request not yet signed is answered by
+   * sending that request again, signed, and is not passed to the viewer. A second `401` to the same
+   * request is passed on.
+   */
+  private authenticate(viewer: Socket, station: Socket, credentials: RtspCredentials): void {
+    let challenge: string | undefined;
+    const requests = new Map<string, { head: string; body: Buffer; answered: boolean }>();
+    const send = (sink: Socket, head: string, body: Buffer): void => {
+      if (!sink.destroyed) sink.write(body.length ? Buffer.concat([Buffer.from(head, 'latin1'), body]) : Buffer.from(head, 'latin1'));
+    };
+    const signed = (head: string): string => {
+      const line = /^(\S+) (\S+) RTSP\/\d\.\d\r\n/.exec(head);
+      const authorization =
+        challenge && line ? authorizationFor(challenge, credentials, line[2] ?? '', line[1] ?? '') : undefined;
+      return authorization ? head.replace('\r\n', `\r\nAuthorization: ${authorization}\r\n`) : head;
+    };
+    const fromViewer = new RtspSplitter(
+      (bytes) => {
+        if (!station.destroyed) station.write(bytes);
+      },
+      (head, body) => {
+        const bare = head.replace(/^authorization:.*\r\n/gim, '');
+        const cseq = cseqOf(bare);
+        if (cseq) requests.set(cseq, { head: bare, body, answered: challenge !== undefined });
+        send(station, signed(bare), body);
+      },
+    );
+    const fromStation = new RtspSplitter(
+      (bytes) => {
+        if (!viewer.destroyed) viewer.write(bytes);
+      },
+      (head, body) => {
+        const cseq = cseqOf(head);
+        const request = cseq ? requests.get(cseq) : undefined;
+        if (request && !request.answered && /^RTSP\/\d\.\d 401\b/.test(head)) {
+          const offered = challengeOf(head);
+          if (offered) {
+            challenge = offered;
+            request.answered = true;
+            send(station, signed(request.head), request.body);
+            return;
+          }
+        }
+        if (cseq) requests.delete(cseq);
+        send(viewer, head, body);
+      },
+    );
+    feed(viewer, station, fromViewer);
+    feed(station, viewer, fromStation);
   }
 }

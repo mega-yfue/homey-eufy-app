@@ -106,16 +106,18 @@ function describeOnce(
 }
 
 /**
- * The Authorization header answering a 401 challenge, or `undefined` for one this cannot answer.
+ * The Authorization header answering a 401 challenge for a `method` on `uri`, or `undefined` for a
+ * challenge this cannot answer.
  *
  * Digest is RFC 2617 MD5 (with and without `qop=auth`) — eufy's own default scheme, so a
  * credential CHECK has to speak it even though this app requests Basic for its own publications: a
  * device-reported URL's embedded pair can only be verified against whatever the device enforces.
  */
-function authorizationFor(
+export function authorizationFor(
   challenge: string | undefined,
   credentials: RtspCredentials,
   uri: string,
+  method = 'DESCRIBE',
 ): string | undefined {
   const md5 = (v: string): string => createHash('md5').update(v).digest('hex');
   if (!challenge || /^basic/i.test(challenge)) {
@@ -129,7 +131,7 @@ function authorizationFor(
   const nonce = field('nonce') ?? '';
   const qop = field('qop')?.split(',')[0]?.trim();
   const ha1 = md5(`${credentials.username}:${realm}:${credentials.password}`);
-  const ha2 = md5(`DESCRIBE:${uri}`);
+  const ha2 = md5(`${method}:${uri}`);
   if (qop === 'auth') {
     const cnonce = randomBytes(8).toString('hex');
     const nc = '00000001';
