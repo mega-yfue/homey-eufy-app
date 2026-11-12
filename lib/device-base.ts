@@ -35,6 +35,8 @@ import {
   withheldInstalled,
   guardModeRefusedInstalled,
   modelRefusedInstalled,
+  unseenInstalled,
+  UNSEEN_AFTER_MS,
   shadowedInstalled,
   offersGuardMode,
   hostRefusedInstalled,
@@ -519,6 +521,12 @@ export class EufyDeviceBase extends Homey.Device {
    */
   private readonly reconciler = new SingleFlight(() => this.applyCapabilities());
 
+  /** Every capability a pass of this run asked for — what {@link unseenInstalled} measures against. */
+  private readonly seenCapabilities = new Set<string>();
+
+  /** When this run's first describing pass landed; the start of the {@link UNSEEN_AFTER_MS} window. */
+  private boundSince?: number;
+
   /**
    * Bring Homey's capability list in line with what this unit actually exposes.
    *
@@ -550,7 +558,8 @@ export class EufyDeviceBase extends Homey.Device {
    * ({@link withheldInstalled}), a control this Homey cannot serve ({@link hostRefusedInstalled}), a
    * guard mode the unit does not offer ({@link guardModeRefusedInstalled}), a capability the SDK refuses
    * for this model ({@link modelRefusedInstalled}), and a write-only row a read now carries
-   * ({@link shadowedInstalled}).
+   * ({@link shadowedInstalled}). One is generic: a row no pass of this run has described once the run
+   * is {@link UNSEEN_AFTER_MS} old ({@link unseenInstalled}).
    *
    * Never called directly — {@link reconcileCapabilities} owns when this runs and how often.
    */
@@ -578,6 +587,15 @@ export class EufyDeviceBase extends Homey.Device {
     const { capabilities, bindings, skipped } = capabilitiesFor(manifest, this.tile, this.deviceDomains(), ownsItsSession(this.eufyApp.client, this.sn), decodesStills, this.guardMode);
     this.bindings = bindings;
     this.markUnreflected(manifest);
+
+    for (const id of capabilities) this.seenCapabilities.add(id);
+    if (this.boundSince === undefined) {
+      this.boundSince = Date.now();
+      // One more pass once the window has passed, so the sweep does not wait for the next refresh.
+      this.homey.setTimeout(() => {
+        this.reconcileCapabilities().catch((err: unknown) => this.error('reconcile after the unseen window', err));
+      }, UNSEEN_AFTER_MS);
+    }
 
     if (skipped.length) this.log('unrenderable properties skipped:', skipped.join(', '));
 
@@ -629,7 +647,13 @@ export class EufyDeviceBase extends Homey.Device {
       await this.removeCapability(id).catch((err: unknown) => this.error(`removeCapability ${id}`, err));
     }
 
-    if (add.length || superseded.length || withheld.length || refused.length || unguarded.length || refusedByModel.length || shadowed.length) {
+    const unseen = unseenInstalled(this.getCapabilities(), this.seenCapabilities, this.boundSince, Date.now());
+    for (const id of unseen) {
+      this.log('removing capability', id, `(not described by the SDK in ${UNSEEN_AFTER_MS / 60_000} minutes of this run)`);
+      await this.removeCapability(id).catch((err: unknown) => this.error(`removeCapability ${id}`, err));
+    }
+
+    if (add.length || superseded.length || withheld.length || refused.length || unguarded.length || refusedByModel.length || shadowed.length || unseen.length) {
       this.log('capabilities now:', this.getCapabilities().join(', '));
     }
 

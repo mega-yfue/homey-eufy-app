@@ -2250,6 +2250,29 @@ export function capabilitiesFor(
   return { capabilities, bindings, skipped };
 }
 
+/** How long a device describes itself in one run before an installed row it never described is taken off. */
+export const UNSEEN_AFTER_MS = 15 * 60_000;
+
+/**
+ * The installed capabilities this run never saw the SDK describe, to take off the device.
+ *
+ * The one generic exception to a reconcile that only adds. A single pass is not evidence — a cold
+ * start describes a fraction of the device (see {@link capabilityDiff}) — but a whole run is: every
+ * row this app installs comes out of {@link capabilitiesFor}, so once a device has been describing
+ * itself for {@link UNSEEN_AFTER_MS}, a row no pass of that run asked for is one the SDK no longer
+ * offers for this unit. `seen` is the union of every pass's wanted set since `boundSince`, the first
+ * pass of the run; nothing is named before the window has passed.
+ */
+export function unseenInstalled(
+  installed: readonly string[],
+  seen: ReadonlySet<string>,
+  boundSince: number | undefined,
+  now: number,
+): string[] {
+  if (boundSince === undefined || now - boundSince < UNSEEN_AFTER_MS) return [];
+  return installed.filter((id) => !seen.has(id));
+}
+
 /**
  * What Homey should ADD to bring a device up to what it reports. Never what it should take away.
  *
@@ -2257,8 +2280,9 @@ export function capabilitiesFor(
  * cold start that is a fraction of the picture — a robot vacuum's data points arrive over secure MQTT
  * in pieces, so the first pass describes a handful of them. Reconciling that as a full diff stripped
  * a robot of twenty-two capabilities on every restart and made the owner watch them come back one at
- * a time. So a capability, once installed, stays: the SDK only ever widens a device, and an id this
- * app retires is taken off explicitly (`RETIRED_PREFERENCES` in lib/preferences.ts), never by a diff.
+ * a time. So a single pass never takes anything away: an id this app retires is taken off explicitly
+ * (`RETIRED_PREFERENCES` in lib/preferences.ts), and a row the SDK stopped offering goes once a whole
+ * run has not described it ({@link unseenInstalled}).
  *
  * Extracted so it can be tested without a Homey to run against — the reconciliation policy is the
  * part worth getting right, and `addCapability` is just how it is applied.
