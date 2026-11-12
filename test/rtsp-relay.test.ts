@@ -2,7 +2,7 @@ import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import { createServer, connect, type AddressInfo, type Socket } from 'node:net';
 import { createHash } from 'node:crypto';
-import { RtspRelay } from '../lib/rtsp-relay.js';
+import { RtspRelay, sdpTracks } from '../lib/rtsp-relay.js';
 
 /** A stand-in station on loopback that echoes what it receives, prefixed. */
 async function echoStation(): Promise<{ port: number; close: () => Promise<void> }> {
@@ -95,6 +95,50 @@ test('a leaving viewer is logged with the side that ended it, both opening lines
   assert.match(left, /\d+ B up, \d+ B down in \d+ ms/);
   await relay.close();
   await station.close();
+});
+
+test('an SDP is read as one entry per media section, its first payload named by its rtpmap', () => {
+  const sdp = [
+    'v=0',
+    'm=video 0 RTP/AVP 96',
+    'a=rtpmap:96 H264/90000',
+    'm=audio 0 RTP/AVP 97 98',
+    'a=rtpmap:98 PCMA/8000',
+    'a=rtpmap:97 MPEG4-GENERIC/16000/1',
+    '',
+  ].join('\r\n');
+  assert.equal(sdpTracks(sdp), 'video H264/90000, audio MPEG4-GENERIC/16000/1');
+  assert.equal(sdpTracks('m=video 0 RTP/AVP 96\r\na=rtpmap:96 H265/90000\r\n'), 'video H265/90000, no audio');
+  assert.equal(sdpTracks('m=audio 0 RTP/AVP 8\r\n'), 'audio payload 8');
+});
+
+test('the tracks the station answers a DESCRIBE with are logged once, and the bytes are forwarded unchanged', async () => {
+  const sdp = 'v=0\r\nm=video 0 RTP/AVP 96\r\na=rtpmap:96 H264/90000\r\nm=audio 0 RTP/AVP 97\r\na=rtpmap:97 MPEG4-GENERIC/16000/1\r\n';
+  const answer = `RTSP/1.0 200 OK\r\nCSeq: 2\r\nContent-Type: application/sdp\r\nContent-Length: ${sdp.length}\r\n\r\n${sdp}`;
+  const server = createServer((s) => {
+    s.on('error', () => undefined);
+    s.on('data', () => {
+      s.write(answer.slice(0, 40));
+      setTimeout(() => s.write(answer.slice(40) + answer), 10);
+    });
+  });
+  await new Promise<void>((r) => server.listen(0, '127.0.0.1', () => r()));
+  const lines: string[] = [];
+  const relay = new RtspRelay({ log: (...args) => lines.push(args.join(' ')) });
+  const served = new URL(await relay.serve(`rtsp://127.0.0.1:${(server.address() as AddressInfo).port}/live0`));
+  const viewer = connect(Number(served.port), '127.0.0.1');
+  let received = '';
+  viewer.on('data', (d) => (received += d.toString('latin1')));
+  viewer.write('DESCRIBE rtsp://127.0.0.1/live0 RTSP/1.0\r\nCSeq: 2\r\n\r\n');
+  await new Promise((r) => setTimeout(r, 60));
+  assert.equal(received, answer + answer);
+  assert.deepEqual(
+    lines.filter((l) => l.includes('offers')),
+    ['[relay] the station offers video H264/90000, audio MPEG4-GENERIC/16000/1'],
+  );
+  viewer.destroy();
+  await relay.close();
+  await new Promise<void>((r) => server.close(() => r()));
 });
 
 test('a station that resets the connection is named as the side that ended it', async () => {

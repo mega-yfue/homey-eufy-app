@@ -133,6 +133,32 @@ class RtspSplitter {
   }
 }
 
+/**
+ * The media an SDP offers, one entry per `m=` section: its media type and the encoding the section's
+ * first payload type maps to in its `a=rtpmap` (`video H264/90000`, `audio MPEG4-GENERIC/16000/1`), or
+ * the bare payload type where no `a=rtpmap` names it. Ends in `no audio` when no section is audio.
+ */
+export function sdpTracks(sdp: string): string {
+  const tracks: string[] = [];
+  let section: { media: string; payload: string; encoding?: string } | undefined;
+  const flush = (): void => {
+    if (section) tracks.push(`${section.media} ${section.encoding ?? `payload ${section.payload}`}`);
+  };
+  for (const line of sdp.split(/\r?\n/)) {
+    const m = /^m=(\S+) \S+ \S+ (\S+)/.exec(line);
+    if (m) {
+      flush();
+      section = { media: m[1] ?? '', payload: m[2] ?? '' };
+      continue;
+    }
+    const map = /^a=rtpmap:(\S+) (\S+)/.exec(line);
+    if (section && !section.encoding && map && map[1] === section.payload) section.encoding = map[2];
+  }
+  flush();
+  if (!tracks.some((t) => t.startsWith('audio '))) tracks.push('no audio');
+  return tracks.join(', ');
+}
+
 /** A message head's `CSeq`, which pairs a response with its request. */
 function cseqOf(head: string): string | undefined {
   return /^cseq:\s*(\S+)/im.exec(head)?.[1];
@@ -298,6 +324,9 @@ export class RtspRelay {
    *
    * A station that falls silent on a connection it had been streaming media on, for
    * {@link RtspRelayOptions.stallMs} while the viewer is reading, is reported once as `stream-stalled`.
+   *
+   * The first SDP the station answers with is logged as the tracks it offers (see {@link sdpTracks}).
+   * It is read from a copy of the station's first {@link STREAMED_BYTES}; what is forwarded is untouched.
    */
   private forward(viewer: Socket): void {
     const target = this.target;
@@ -317,6 +346,18 @@ export class RtspRelay {
     viewer.on('data', observe('viewer'));
     station.on('data', observe('station'));
     station.on('data', () => (lastFromStation = Date.now()));
+    let sniffing = true;
+    const sdp = new RtspSplitter(
+      () => undefined,
+      (head, body) => {
+        if (!sniffing || !/^content-type:\s*application\/sdp/im.test(head)) return;
+        sniffing = false;
+        this.log(`the station offers ${sdpTracks(body.toString('latin1'))}`);
+      },
+    );
+    station.on('data', (chunk: Buffer) => {
+      if (sniffing && bytes.station <= STREAMED_BYTES) sdp.push(chunk);
+    });
     const watchdog = setInterval(
       () => {
         if (stalled || bytes.station <= STREAMED_BYTES || viewer.writableNeedDrain) return;
