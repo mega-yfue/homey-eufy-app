@@ -305,19 +305,35 @@ export class EufyDeviceBase extends Homey.Device {
     return this.driver.id as Tile;
   }
 
+  /**
+   * Register the device and start its bring-up, WITHOUT waiting for it.
+   *
+   * Homey draws a device whose `onInit` has not resolved as a greyed "Device Unavailable" tile with no
+   * reason, so awaiting {@link connect} here — which waits up to the app's login budget and then for
+   * the capability set to settle — held every device in that state for the length of an app start,
+   * and the "setting up" warning raised below could not be seen. Returning promptly lets the warning
+   * show; the `preparing` gate keeps the half-built surface from being published.
+   *
+   * Availability is persisted by Homey across app restarts, so a device left unavailable by the
+   * previous run (a silence, a sign-in that was missing) would still come back greyed out under the
+   * warning. It is cleared here, and the bring-up decides again: every exit from it either announces
+   * the device available or marks it unavailable with the reason, and a bring-up that throws is
+   * marked unreachable here, as the rejected `onInit` it used to be was by Homey.
+   */
   override async onInit(): Promise<void> {
     this.sn = (this.getData() as { sn: string }).sn;
     this.bindings = new Map();
 
-    // A warning, not unavailability, until `connect()` finishes. Homey draws an unavailable device as
-    // a greyed "Unavailable" tile that hides its reason, which reads as broken to someone who just
-    // restarted the app; a warning carries the "setting up" message onto the device itself. The
-    // `preparing` gate is what keeps the half-built surface from being published, not this.
+    await this.setAvailable().catch((err: unknown) => this.error(err));
     await this.setWarning(this.homey.__('status.preparing')).catch((err: unknown) => this.error(err));
 
     this.eufyApp.registry.register(this.sn, this);
     this.registerWriteListeners();
-    await this.connect();
+    void this.connect().catch(async (err: unknown) => {
+      this.error('bring-up failed', err);
+      await this.unsetWarning().catch((e: unknown) => this.error(e));
+      await this.setUnavailable(this.homey.__('error.unreachable')).catch((e: unknown) => this.error(e));
+    });
   }
 
   /**
