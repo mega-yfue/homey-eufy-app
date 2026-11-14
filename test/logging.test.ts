@@ -160,7 +160,15 @@ test('a device coming up says so with a warning, not as unavailable', () => {
   const init = base.slice(base.indexOf('override async onInit(): Promise<void> {'));
   const initBody = init.slice(0, init.indexOf('\n  }\n'));
   assert.ok(initBody.includes("this.setWarning(this.homey.__('status.preparing'))"), 'onInit no longer warns');
-  assert.ok(!initBody.includes('setUnavailable'), 'onInit marks the device unavailable again');
+  assert.ok(!initBody.includes('setUnavailable(this.homey.__(\'status'), 'onInit marks the device unavailable again');
+  // Homey greys out a device as "Device Unavailable" until its onInit resolves, so the bring-up is
+  // started rather than awaited, and the availability a previous run persisted is cleared first.
+  assert.ok(!/await this\.connect\(\)/.test(initBody), 'onInit waits for the bring-up again');
+  assert.ok(initBody.includes('void this.connect()'), 'onInit no longer starts the bring-up');
+  assert.ok(
+    initBody.indexOf('this.setAvailable()') !== -1 && initBody.indexOf('this.setAvailable()') < initBody.indexOf('this.setWarning('),
+    'a device left unavailable by the previous run comes back greyed out under the warning',
+  );
   const connect = base.slice(base.indexOf('private async bringUp(): Promise<void> {'));
   const body = connect.slice(0, connect.indexOf('\n  }\n'));
   assert.equal(body.split('this.unsetWarning()').length - 1, 3, 'not every exit from connect clears the warning');
