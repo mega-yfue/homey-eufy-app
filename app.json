@@ -35589,6 +35589,9 @@
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
+      "options": {
+        "zoneActivity": true
+      },
       "insights": true,
       "insightsTitleTrue": {
         "en": "Crying detected",
@@ -35660,6 +35663,9 @@
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
+      "options": {
+        "zoneActivity": true
+      },
       "insights": true,
       "insightsTitleTrue": {
         "en": "Package delivered",
@@ -35710,6 +35716,9 @@
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
+      "options": {
+        "zoneActivity": true
+      },
       "insights": true,
       "insightsTitleTrue": {
         "en": "Package waiting",
@@ -35760,6 +35769,9 @@
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
+      "options": {
+        "zoneActivity": true
+      },
       "insights": true,
       "insightsTitleTrue": {
         "en": "Package taken",
@@ -35810,6 +35822,9 @@
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
+      "options": {
+        "zoneActivity": true
+      },
       "insights": true,
       "insightsTitleTrue": {
         "en": "Person detected",
@@ -35860,6 +35875,9 @@
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
+      "options": {
+        "zoneActivity": true
+      },
       "insights": true,
       "insightsTitleTrue": {
         "en": "Pet detected",
@@ -35910,6 +35928,9 @@
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
+      "options": {
+        "zoneActivity": true
+      },
       "insights": true,
       "insightsTitleTrue": {
         "en": "Doorbell rang",
@@ -35960,6 +35981,9 @@
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
+      "options": {
+        "zoneActivity": true
+      },
       "insights": true,
       "insightsTitleTrue": {
         "en": "Sound detected",
@@ -36010,6 +36034,9 @@
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
+      "options": {
+        "zoneActivity": true
+      },
       "insights": true,
       "insightsTitleTrue": {
         "en": "Stranger detected",
@@ -36060,6 +36087,9 @@
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
+      "options": {
+        "zoneActivity": true
+      },
       "insights": true,
       "insightsTitleTrue": {
         "en": "Vehicle detected",

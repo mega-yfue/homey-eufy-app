@@ -17,6 +17,9 @@
   "getable": true,
   "setable": false,
   "uiComponent": "sensor",
+  "options": {
+    "zoneActivity": true
+  },
   "insights": true,
   "insightsTitleTrue": {
     "en": "Pet detected",

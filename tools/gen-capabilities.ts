@@ -31,6 +31,8 @@ interface CapabilityDefinition {
   getable: boolean;
   setable: boolean;
   uiComponent: string | null;
+  /** Homey's capability options. `zoneActivity` lets a `true` mark the device's zone active. */
+  options?: { zoneActivity: boolean };
   insights: boolean;
   /** The timeline's line for a change to `true`. Homey renders the change as a blank row without one. */
   insightsTitleTrue?: { en: string };
@@ -454,6 +456,10 @@ generated.set(STANDALONE_CAPABILITY, {
 // `CAPABILITY_MODULES` can find them — Homey still needs a capability file for each, and only
 // `alarm_motion` exists as a standard one. Read-only booleans: the device reports a detection, and
 // nothing a user presses could make one true. See lib/detection.ts.
+//
+// Zone activity, as on Homey's own `alarm_motion`: a detection is activity in the camera's zone. The
+// earlier app's detection sensors carried it, and those sensors had Homey's "… turned off for X
+// minutes" Flow card, which these without it do not.
 for (const [id, title] of Object.entries(DETECTION_CAPABILITIES)) {
   generated.set(id, {
     type: 'boolean',
@@ -461,6 +467,7 @@ for (const [id, title] of Object.entries(DETECTION_CAPABILITIES)) {
     getable: true,
     setable: false,
     uiComponent: 'sensor',
+    options: { zoneActivity: true },
     insights: true,
   });
 }
