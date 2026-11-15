@@ -1,0 +1,50 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Daily Check",
+    "nl": "Dagelijkse controle",
+    "de": "Tägliche Prüfung",
+    "fr": "Vérification quotidienne",
+    "da": "Daglig kontrol",
+    "es": "Comprobación diaria",
+    "it": "Controllo giornaliero",
+    "no": "Daglig kontroll",
+    "sv": "Daglig kontroll",
+    "pl": "Codzienna kontrola",
+    "ru": "Ежедневная проверка",
+    "ko": "일일 점검"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "insights": true,
+  "insightsTitleTrue": {
+    "en": "Daily Check turned on",
+    "nl": "Dagelijkse controle: aan",
+    "de": "Tägliche Prüfung: ein",
+    "fr": "Vérification quotidienne : activé",
+    "da": "Daglig kontrol: til",
+    "es": "Comprobación diaria: activado",
+    "it": "Controllo giornaliero: attivato",
+    "no": "Daglig kontroll: på",
+    "sv": "Daglig kontroll: på",
+    "pl": "Codzienna kontrola: włączono",
+    "ru": "Ежедневная проверка: включено",
+    "ko": "일일 점검 켜짐"
+  },
+  "insightsTitleFalse": {
+    "en": "Daily Check turned off",
+    "nl": "Dagelijkse controle: uit",
+    "de": "Tägliche Prüfung: aus",
+    "fr": "Vérification quotidienne : désactivé",
+    "da": "Daglig kontrol: fra",
+    "es": "Comprobación diaria: desactivado",
+    "it": "Controllo giornaliero: disattivato",
+    "no": "Daglig kontroll: av",
+    "sv": "Daglig kontroll: av",
+    "pl": "Codzienna kontrola: wyłączono",
+    "ru": "Ежедневная проверка: выключено",
+    "ko": "일일 점검 꺼짐"
+  },
+  "icon": "/assets/capabilities/door-open.svg"
+}

@@ -18,5 +18,33 @@
   "setable": false,
   "uiComponent": "sensor",
   "insights": true,
+  "insightsTitleTrue": {
+    "en": "Pet detected",
+    "nl": "Huisdier gedetecteerd",
+    "de": "Haustier erkannt",
+    "fr": "Animal détecté",
+    "da": "Kæledyr registreret",
+    "es": "Mascota detectada",
+    "it": "Animale rilevato",
+    "no": "Kjæledyr oppdaget",
+    "sv": "Husdjur upptäckt",
+    "pl": "Wykryto zwierzę",
+    "ru": "Питомец обнаружен",
+    "ko": "반려동물 감지됨"
+  },
+  "insightsTitleFalse": {
+    "en": "Pet detected (reset)",
+    "nl": "Huisdier gedetecteerd (gereset)",
+    "de": "Haustier erkannt (zurückgesetzt)",
+    "fr": "Animal détecté (réinitialisé)",
+    "da": "Kæledyr registreret (nulstillet)",
+    "es": "Mascota detectada (restablecido)",
+    "it": "Animale rilevato (ripristinato)",
+    "no": "Kjæledyr oppdaget (tilbakestilt)",
+    "sv": "Husdjur upptäckt (återställd)",
+    "pl": "Wykryto zwierzę (zresetowano)",
+    "ru": "Питомец обнаружен (сброшено)",
+    "ko": "반려동물 감지됨 (초기화됨)"
+  },
   "icon": "/assets/capabilities/dog.svg"
 }

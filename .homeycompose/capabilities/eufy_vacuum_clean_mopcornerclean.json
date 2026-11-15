@@ -18,5 +18,33 @@
   "setable": false,
   "uiComponent": "sensor",
   "insights": true,
+  "insightsTitleTrue": {
+    "en": "Mop Corner Clean turned on",
+    "nl": "Hoeken dweilen: aan",
+    "de": "Ecken wischen: ein",
+    "fr": "Lavage des coins : activé",
+    "da": "Moppning af hjørner: til",
+    "es": "Fregado de esquinas: activado",
+    "it": "Lavaggio degli angoli: attivato",
+    "no": "Mopping av hjørner: på",
+    "sv": "Moppning av hörn: på",
+    "pl": "Mycie narożników: włączono",
+    "ru": "Влажная уборка углов: включено",
+    "ko": "모서리 물걸레질 켜짐"
+  },
+  "insightsTitleFalse": {
+    "en": "Mop Corner Clean turned off",
+    "nl": "Hoeken dweilen: uit",
+    "de": "Ecken wischen: aus",
+    "fr": "Lavage des coins : désactivé",
+    "da": "Moppning af hjørner: fra",
+    "es": "Fregado de esquinas: desactivado",
+    "it": "Lavaggio degli angoli: disattivato",
+    "no": "Mopping av hjørner: av",
+    "sv": "Moppning av hörn: av",
+    "pl": "Mycie narożników: wyłączono",
+    "ru": "Влажная уборка углов: выключено",
+    "ko": "모서리 물걸레질 꺼짐"
+  },
   "icon": "/assets/capabilities/droplet.svg"
 }

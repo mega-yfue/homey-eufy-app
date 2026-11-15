@@ -1,0 +1,22 @@
+{
+  "type": "string",
+  "title": {
+    "en": "Daily Check Config",
+    "nl": "Configuratie dagelijkse controle",
+    "de": "Konfiguration tägliche Prüfung",
+    "fr": "Configuration de la vérification quotidienne",
+    "da": "Konfiguration af daglig kontrol",
+    "es": "Configuración de comprobación diaria",
+    "it": "Configurazione controllo giornaliero",
+    "no": "Konfigurasjon av daglig kontroll",
+    "sv": "Konfiguration av daglig kontroll",
+    "pl": "Konfiguracja codziennej kontroli",
+    "ru": "Настройка ежедневной проверки",
+    "ko": "일일 점검 설정"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "insights": false,
+  "icon": "/assets/capabilities/door-open.svg"
+}

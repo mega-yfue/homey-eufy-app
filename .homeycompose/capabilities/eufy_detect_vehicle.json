@@ -18,5 +18,33 @@
   "setable": false,
   "uiComponent": "sensor",
   "insights": true,
+  "insightsTitleTrue": {
+    "en": "Vehicle detected",
+    "nl": "Voertuig gedetecteerd",
+    "de": "Fahrzeug erkannt",
+    "fr": "Véhicule détecté",
+    "da": "Køretøj registreret",
+    "es": "Vehículo detectado",
+    "it": "Veicolo rilevato",
+    "no": "Kjøretøy oppdaget",
+    "sv": "Fordon upptäckt",
+    "pl": "Wykryto pojazd",
+    "ru": "Автомобиль обнаружен",
+    "ko": "차량 감지됨"
+  },
+  "insightsTitleFalse": {
+    "en": "Vehicle detected (reset)",
+    "nl": "Voertuig gedetecteerd (gereset)",
+    "de": "Fahrzeug erkannt (zurückgesetzt)",
+    "fr": "Véhicule détecté (réinitialisé)",
+    "da": "Køretøj registreret (nulstillet)",
+    "es": "Vehículo detectado (restablecido)",
+    "it": "Veicolo rilevato (ripristinato)",
+    "no": "Kjøretøy oppdaget (tilbakestilt)",
+    "sv": "Fordon upptäckt (återställd)",
+    "pl": "Wykryto pojazd (zresetowano)",
+    "ru": "Автомобиль обнаружен (сброшено)",
+    "ko": "차량 감지됨 (초기화됨)"
+  },
   "icon": "/assets/capabilities/car-front.svg"
 }

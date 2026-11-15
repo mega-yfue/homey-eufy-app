@@ -18,5 +18,33 @@
   "setable": true,
   "uiComponent": null,
   "insights": true,
+  "insightsTitleTrue": {
+    "en": "Human Only At Night turned on",
+    "nl": "'s Nachts alleen mensen: aan",
+    "de": "Nachts nur Personen: ein",
+    "fr": "Personnes uniquement la nuit : activé",
+    "da": "Kun personer om natten: til",
+    "es": "Solo personas de noche: activado",
+    "it": "Solo persone di notte: attivato",
+    "no": "Kun persondeteksjon om natten: på",
+    "sv": "Endast personer på natten: på",
+    "pl": "W nocy tylko osoby: włączono",
+    "ru": "Ночью только люди: включено",
+    "ko": "야간에는 사람만 켜짐"
+  },
+  "insightsTitleFalse": {
+    "en": "Human Only At Night turned off",
+    "nl": "'s Nachts alleen mensen: uit",
+    "de": "Nachts nur Personen: aus",
+    "fr": "Personnes uniquement la nuit : désactivé",
+    "da": "Kun personer om natten: fra",
+    "es": "Solo personas de noche: desactivado",
+    "it": "Solo persone di notte: disattivato",
+    "no": "Kun persondeteksjon om natten: av",
+    "sv": "Endast personer på natten: av",
+    "pl": "W nocy tylko osoby: wyłączono",
+    "ru": "Ночью только люди: выключено",
+    "ko": "야간에는 사람만 꺼짐"
+  },
   "icon": "/assets/capabilities/person.svg"
 }

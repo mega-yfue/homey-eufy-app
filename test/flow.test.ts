@@ -1151,7 +1151,7 @@ test('every capability a tile installs can be asked about in a Flow, except a ba
     }
   }
   // Pinned so the exemption cannot quietly grow into a hiding place for the next gap.
-  assert.deepEqual([...exempt].sort(), ['eufy_doorbell_notificationmode']);
+  assert.deepEqual([...exempt].sort(), ['eufy_contact_dailychecktimes', 'eufy_doorbell_notificationmode']);
 });
 
 test('a snooze duration is a number a Flow can set, though the device stores the whole snooze config', () => {

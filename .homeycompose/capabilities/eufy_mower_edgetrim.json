@@ -7,5 +7,11 @@
   "setable": false,
   "uiComponent": "sensor",
   "insights": true,
+  "insightsTitleTrue": {
+    "en": "Edge Trim turned on"
+  },
+  "insightsTitleFalse": {
+    "en": "Edge Trim turned off"
+  },
   "icon": "/assets/capabilities/sliders.svg"
 }

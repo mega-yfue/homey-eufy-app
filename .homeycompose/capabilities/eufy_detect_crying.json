@@ -18,5 +18,33 @@
   "setable": false,
   "uiComponent": "sensor",
   "insights": true,
+  "insightsTitleTrue": {
+    "en": "Crying detected",
+    "nl": "Huilen gedetecteerd",
+    "de": "Weinen erkannt",
+    "fr": "Pleurs détectés",
+    "da": "Gråd registreret",
+    "es": "Llanto detectado",
+    "it": "Pianto rilevato",
+    "no": "Gråt oppdaget",
+    "sv": "Gråt upptäcktes",
+    "pl": "Wykryto płacz",
+    "ru": "Обнаружен плач",
+    "ko": "울음 감지됨"
+  },
+  "insightsTitleFalse": {
+    "en": "Crying detected (reset)",
+    "nl": "Huilen gedetecteerd (gereset)",
+    "de": "Weinen erkannt (zurückgesetzt)",
+    "fr": "Pleurs détectés (réinitialisé)",
+    "da": "Gråd registreret (nulstillet)",
+    "es": "Llanto detectado (restablecido)",
+    "it": "Pianto rilevato (ripristinato)",
+    "no": "Gråt oppdaget (tilbakestilt)",
+    "sv": "Gråt upptäcktes (återställd)",
+    "pl": "Wykryto płacz (zresetowano)",
+    "ru": "Обнаружен плач (сброшено)",
+    "ko": "울음 감지됨 (초기화됨)"
+  },
   "icon": "/assets/capabilities/emoji-frown.svg"
 }

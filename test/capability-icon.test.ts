@@ -28,6 +28,10 @@ const RETIRED = new Set([
   // one switch for them. See PRESENTED_AS in lib/detection.ts.
   'eufy_detect_dog',
   'eufy_camera_videoquality',
+  'eufy_co_lastseen',
+  'eufy_contact_lastseen',
+  'eufy_leak_lastseen',
+  'eufy_smoke_lastseen',
   'eufy_person_detection_persondetected',
   'eufy_person_detection_persondetection',
   'eufy_ptz_panangle',

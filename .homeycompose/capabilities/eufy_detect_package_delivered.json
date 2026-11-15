@@ -18,5 +18,33 @@
   "setable": false,
   "uiComponent": "sensor",
   "insights": true,
+  "insightsTitleTrue": {
+    "en": "Package delivered",
+    "nl": "Pakket bezorgd",
+    "de": "Paket zugestellt",
+    "fr": "Colis livré",
+    "da": "Pakke leveret",
+    "es": "Paquete entregado",
+    "it": "Pacco consegnato",
+    "no": "Pakke levert",
+    "sv": "Paket levererat",
+    "pl": "Paczka dostarczona",
+    "ru": "Посылка доставлена",
+    "ko": "택배 배달됨"
+  },
+  "insightsTitleFalse": {
+    "en": "Package delivered (reset)",
+    "nl": "Pakket bezorgd (gereset)",
+    "de": "Paket zugestellt (zurückgesetzt)",
+    "fr": "Colis livré (réinitialisé)",
+    "da": "Pakke leveret (nulstillet)",
+    "es": "Paquete entregado (restablecido)",
+    "it": "Pacco consegnato (ripristinato)",
+    "no": "Pakke levert (tilbakestilt)",
+    "sv": "Paket levererat (återställd)",
+    "pl": "Paczka dostarczona (zresetowano)",
+    "ru": "Посылка доставлена (сброшено)",
+    "ko": "택배 배달됨 (초기화됨)"
+  },
   "icon": "/assets/capabilities/box-seam.svg"
 }

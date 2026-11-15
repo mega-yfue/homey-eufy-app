@@ -1,0 +1,109 @@
+{
+  "type": "enum",
+  "title": {
+    "en": "Low Temperature Threshold",
+    "nl": "Drempel lage temperatuur",
+    "de": "Schwelle für niedrige Temperatur",
+    "fr": "Seuil de température basse",
+    "da": "Tærskel for lav temperatur",
+    "es": "Umbral de temperatura baja",
+    "it": "Soglia di temperatura bassa",
+    "no": "Terskel for lav temperatur",
+    "sv": "Tröskel för låg temperatur",
+    "pl": "Próg niskiej temperatury",
+    "ru": "Порог низкой температуры",
+    "ko": "저온 임계값"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "insights": false,
+  "values": [
+    {
+      "id": "32",
+      "title": {
+        "en": "32°F",
+        "nl": "32°F",
+        "de": "32°F",
+        "fr": "32°F",
+        "da": "32°F",
+        "es": "32°F",
+        "it": "32°F",
+        "no": "32°F",
+        "sv": "32°F",
+        "pl": "32°F",
+        "ru": "32°F",
+        "ko": "32°F"
+      }
+    },
+    {
+      "id": "33",
+      "title": {
+        "en": "33°F",
+        "nl": "33°F",
+        "de": "33°F",
+        "fr": "33°F",
+        "da": "33°F",
+        "es": "33°F",
+        "it": "33°F",
+        "no": "33°F",
+        "sv": "33°F",
+        "pl": "33°F",
+        "ru": "33°F",
+        "ko": "33°F"
+      }
+    },
+    {
+      "id": "35",
+      "title": {
+        "en": "35°F",
+        "nl": "35°F",
+        "de": "35°F",
+        "fr": "35°F",
+        "da": "35°F",
+        "es": "35°F",
+        "it": "35°F",
+        "no": "35°F",
+        "sv": "35°F",
+        "pl": "35°F",
+        "ru": "35°F",
+        "ko": "35°F"
+      }
+    },
+    {
+      "id": "37",
+      "title": {
+        "en": "37°F",
+        "nl": "37°F",
+        "de": "37°F",
+        "fr": "37°F",
+        "da": "37°F",
+        "es": "37°F",
+        "it": "37°F",
+        "no": "37°F",
+        "sv": "37°F",
+        "pl": "37°F",
+        "ru": "37°F",
+        "ko": "37°F"
+      }
+    },
+    {
+      "id": "40",
+      "title": {
+        "en": "40°F",
+        "nl": "40°F",
+        "de": "40°F",
+        "fr": "40°F",
+        "da": "40°F",
+        "es": "40°F",
+        "it": "40°F",
+        "no": "40°F",
+        "sv": "40°F",
+        "pl": "40°F",
+        "ru": "40°F",
+        "ko": "40°F"
+      }
+    }
+  ],
+  "icon": "/assets/capabilities/droplet.svg"
+}

@@ -18,5 +18,33 @@
   "setable": true,
   "uiComponent": "button",
   "insights": true,
+  "insightsTitleTrue": {
+    "en": "Status LED turned on",
+    "nl": "Status-led: aan",
+    "de": "Status-LED: ein",
+    "fr": "LED d'état : activé",
+    "da": "Status-LED: til",
+    "es": "LED de estado: activado",
+    "it": "LED di stato: attivato",
+    "no": "Status-LED: på",
+    "sv": "Status-LED: på",
+    "pl": "Dioda stanu: włączono",
+    "ru": "Индикатор состояния: включено",
+    "ko": "상태 LED 켜짐"
+  },
+  "insightsTitleFalse": {
+    "en": "Status LED turned off",
+    "nl": "Status-led: uit",
+    "de": "Status-LED: aus",
+    "fr": "LED d'état : désactivé",
+    "da": "Status-LED: fra",
+    "es": "LED de estado: desactivado",
+    "it": "LED di stato: disattivato",
+    "no": "Status-LED: av",
+    "sv": "Status-LED: av",
+    "pl": "Dioda stanu: wyłączono",
+    "ru": "Индикатор состояния: выключено",
+    "ko": "상태 LED 꺼짐"
+  },
   "icon": "/assets/capabilities/lightbulb.svg"
 }

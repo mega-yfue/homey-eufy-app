@@ -18,5 +18,33 @@
   "setable": true,
   "uiComponent": null,
   "insights": true,
+  "insightsTitleTrue": {
+    "en": "Loitering Detection turned on",
+    "nl": "Rondhangdetectie: aan",
+    "de": "Herumlungern-Erkennung: ein",
+    "fr": "Détection de rôdeur : activé",
+    "da": "Registrering af personer, der bliver stående: til",
+    "es": "Detección de merodeo: activado",
+    "it": "Rilevamento di sosta sospetta: attivato",
+    "no": "Deteksjon av langvarig opphold: på",
+    "sv": "Detektering av kringstrykande: på",
+    "pl": "Wykrywanie osób pozostających w pobliżu: włączono",
+    "ru": "Обнаружение задержавшихся: включено",
+    "ko": "배회 감지 켜짐"
+  },
+  "insightsTitleFalse": {
+    "en": "Loitering Detection turned off",
+    "nl": "Rondhangdetectie: uit",
+    "de": "Herumlungern-Erkennung: aus",
+    "fr": "Détection de rôdeur : désactivé",
+    "da": "Registrering af personer, der bliver stående: fra",
+    "es": "Detección de merodeo: desactivado",
+    "it": "Rilevamento di sosta sospetta: disattivato",
+    "no": "Deteksjon av langvarig opphold: av",
+    "sv": "Detektering av kringstrykande: av",
+    "pl": "Wykrywanie osób pozostających w pobliżu: wyłączono",
+    "ru": "Обнаружение задержавшихся: выключено",
+    "ko": "배회 감지 꺼짐"
+  },
   "icon": "/assets/capabilities/person-standing.svg"
 }

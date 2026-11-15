@@ -18,5 +18,33 @@
   "setable": false,
   "uiComponent": "sensor",
   "insights": true,
+  "insightsTitleTrue": {
+    "en": "Do Not Disturb turned on",
+    "nl": "Niet storen: aan",
+    "de": "Nicht stören: ein",
+    "fr": "Ne pas déranger : activé",
+    "da": "Forstyr ikke: til",
+    "es": "No molestar: activado",
+    "it": "Non disturbare: attivato",
+    "no": "Ikke forstyrr: på",
+    "sv": "Stör ej: på",
+    "pl": "Nie przeszkadzać: włączono",
+    "ru": "Не беспокоить: включено",
+    "ko": "방해 금지 켜짐"
+  },
+  "insightsTitleFalse": {
+    "en": "Do Not Disturb turned off",
+    "nl": "Niet storen: uit",
+    "de": "Nicht stören: aus",
+    "fr": "Ne pas déranger : désactivé",
+    "da": "Forstyr ikke: fra",
+    "es": "No molestar: desactivado",
+    "it": "Non disturbare: disattivato",
+    "no": "Ikke forstyrr: av",
+    "sv": "Stör ej: av",
+    "pl": "Nie przeszkadzać: wyłączono",
+    "ru": "Не беспокоить: выключено",
+    "ko": "방해 금지 꺼짐"
+  },
   "icon": "/assets/capabilities/moon.svg"
 }

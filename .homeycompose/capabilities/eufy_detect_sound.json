@@ -18,5 +18,33 @@
   "setable": false,
   "uiComponent": "sensor",
   "insights": true,
+  "insightsTitleTrue": {
+    "en": "Sound detected",
+    "nl": "Geluid gedetecteerd",
+    "de": "Geräusch erkannt",
+    "fr": "Son détecté",
+    "da": "Lyd registreret",
+    "es": "Sonido detectado",
+    "it": "Suono rilevato",
+    "no": "Lyd oppdaget",
+    "sv": "Ljud upptäckt",
+    "pl": "Wykryto dźwięk",
+    "ru": "Звук обнаружен",
+    "ko": "소리 감지됨"
+  },
+  "insightsTitleFalse": {
+    "en": "Sound detected (reset)",
+    "nl": "Geluid gedetecteerd (gereset)",
+    "de": "Geräusch erkannt (zurückgesetzt)",
+    "fr": "Son détecté (réinitialisé)",
+    "da": "Lyd registreret (nulstillet)",
+    "es": "Sonido detectado (restablecido)",
+    "it": "Suono rilevato (ripristinato)",
+    "no": "Lyd oppdaget (tilbakestilt)",
+    "sv": "Ljud upptäckt (återställd)",
+    "pl": "Wykryto dźwięk (zresetowano)",
+    "ru": "Звук обнаружен (сброшено)",
+    "ko": "소리 감지됨 (초기화됨)"
+  },
   "icon": "/assets/capabilities/soundwave.svg"
 }

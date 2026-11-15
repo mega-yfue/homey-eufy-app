@@ -1,0 +1,50 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Bypassed",
+    "nl": "Overbrugd",
+    "de": "Überbrückt",
+    "fr": "Contourné",
+    "da": "Forbigået",
+    "es": "Omitido",
+    "it": "Escluso",
+    "no": "Forbigått",
+    "sv": "Förbikopplad",
+    "pl": "Pominięty",
+    "ru": "Пропущен",
+    "ko": "우회됨"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "insights": true,
+  "insightsTitleTrue": {
+    "en": "Bypassed turned on",
+    "nl": "Overbrugd: aan",
+    "de": "Überbrückt: ein",
+    "fr": "Contourné : activé",
+    "da": "Forbigået: til",
+    "es": "Omitido: activado",
+    "it": "Escluso: attivato",
+    "no": "Forbigått: på",
+    "sv": "Förbikopplad: på",
+    "pl": "Pominięty: włączono",
+    "ru": "Пропущен: включено",
+    "ko": "우회됨 켜짐"
+  },
+  "insightsTitleFalse": {
+    "en": "Bypassed turned off",
+    "nl": "Overbrugd: uit",
+    "de": "Überbrückt: aus",
+    "fr": "Contourné : désactivé",
+    "da": "Forbigået: fra",
+    "es": "Omitido: desactivado",
+    "it": "Escluso: disattivato",
+    "no": "Forbigått: av",
+    "sv": "Förbikopplad: av",
+    "pl": "Pominięty: wyłączono",
+    "ru": "Пропущен: выключено",
+    "ko": "우회됨 꺼짐"
+  },
+  "icon": "/assets/capabilities/door-open.svg"
+}

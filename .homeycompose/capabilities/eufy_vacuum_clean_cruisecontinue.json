@@ -18,5 +18,33 @@
   "setable": false,
   "uiComponent": "sensor",
   "insights": true,
+  "insightsTitleTrue": {
+    "en": "Cruise Continue turned on",
+    "nl": "Cruise voortzetten: aan",
+    "de": "Cruise fortsetzen: ein",
+    "fr": "Poursuivre la ronde : activé",
+    "da": "Fortsæt runden: til",
+    "es": "Continuar el recorrido: activado",
+    "it": "Continua il giro: attivato",
+    "no": "Fortsett runden: på",
+    "sv": "Fortsätt ronden: på",
+    "pl": "Kontynuuj obchód: włączono",
+    "ru": "Продолжить обход: включено",
+    "ko": "순찰 계속 켜짐"
+  },
+  "insightsTitleFalse": {
+    "en": "Cruise Continue turned off",
+    "nl": "Cruise voortzetten: uit",
+    "de": "Cruise fortsetzen: aus",
+    "fr": "Poursuivre la ronde : désactivé",
+    "da": "Fortsæt runden: fra",
+    "es": "Continuar el recorrido: desactivado",
+    "it": "Continua il giro: disattivato",
+    "no": "Fortsett runden: av",
+    "sv": "Fortsätt ronden: av",
+    "pl": "Kontynuuj obchód: wyłączono",
+    "ru": "Продолжить обход: выключено",
+    "ko": "순찰 계속 꺼짐"
+  },
   "icon": "/assets/capabilities/arrow-repeat.svg"
 }

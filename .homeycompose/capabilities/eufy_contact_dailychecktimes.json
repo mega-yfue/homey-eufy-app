@@ -1,0 +1,22 @@
+{
+  "type": "string",
+  "title": {
+    "en": "Daily Check Times",
+    "nl": "Tijden dagelijkse controle",
+    "de": "Zeiten der täglichen Prüfung",
+    "fr": "Heures de vérification quotidienne",
+    "da": "Tidspunkter for daglig kontrol",
+    "es": "Horas de comprobación diaria",
+    "it": "Orari controllo giornaliero",
+    "no": "Tidspunkter for daglig kontroll",
+    "sv": "Tider för daglig kontroll",
+    "pl": "Godziny codziennej kontroli",
+    "ru": "Время ежедневной проверки",
+    "ko": "일일 점검 시간"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "insights": false,
+  "icon": "/assets/capabilities/door-open.svg"
+}

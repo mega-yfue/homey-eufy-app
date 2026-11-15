@@ -17,6 +17,5 @@
   "getable": true,
   "setable": false,
   "uiComponent": "sensor",
-  "insights": true,
-  "icon": "/assets/capabilities/clock-history.svg"
+  "insights": true
 }

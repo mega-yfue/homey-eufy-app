@@ -18,5 +18,33 @@
   "setable": false,
   "uiComponent": "sensor",
   "insights": true,
+  "insightsTitleTrue": {
+    "en": "Smart Mode turned on",
+    "nl": "Slimme modus: aan",
+    "de": "Intelligenter Modus: ein",
+    "fr": "Mode intelligent : activé",
+    "da": "Smart tilstand: til",
+    "es": "Modo inteligente: activado",
+    "it": "Modalità intelligente: attivato",
+    "no": "Smartmodus: på",
+    "sv": "Smart läge: på",
+    "pl": "Tryb inteligentny: włączono",
+    "ru": "Умный режим: включено",
+    "ko": "스마트 모드 켜짐"
+  },
+  "insightsTitleFalse": {
+    "en": "Smart Mode turned off",
+    "nl": "Slimme modus: uit",
+    "de": "Intelligenter Modus: aus",
+    "fr": "Mode intelligent : désactivé",
+    "da": "Smart tilstand: fra",
+    "es": "Modo inteligente: desactivado",
+    "it": "Modalità intelligente: disattivato",
+    "no": "Smartmodus: av",
+    "sv": "Smart läge: av",
+    "pl": "Tryb inteligentny: wyłączono",
+    "ru": "Умный режим: выключено",
+    "ko": "스마트 모드 꺼짐"
+  },
   "icon": "/assets/capabilities/magic.svg"
 }

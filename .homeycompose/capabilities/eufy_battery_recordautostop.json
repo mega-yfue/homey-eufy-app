@@ -18,5 +18,33 @@
   "setable": true,
   "uiComponent": null,
   "insights": true,
+  "insightsTitleTrue": {
+    "en": "Record Auto Stop turned on",
+    "nl": "Opname automatisch stoppen: aan",
+    "de": "Aufnahme automatisch stoppen: ein",
+    "fr": "Arrêt automatique de l'enregistrement : activé",
+    "da": "Automatisk stop af optagelse: til",
+    "es": "Parada automática de la grabación: activado",
+    "it": "Arresto automatico della registrazione: attivato",
+    "no": "Automatisk stopp av opptak: på",
+    "sv": "Automatiskt stopp av inspelning: på",
+    "pl": "Automatyczne zatrzymanie nagrywania: włączono",
+    "ru": "Автоостановка записи: включено",
+    "ko": "녹화 자동 중지 켜짐"
+  },
+  "insightsTitleFalse": {
+    "en": "Record Auto Stop turned off",
+    "nl": "Opname automatisch stoppen: uit",
+    "de": "Aufnahme automatisch stoppen: aus",
+    "fr": "Arrêt automatique de l'enregistrement : désactivé",
+    "da": "Automatisk stop af optagelse: fra",
+    "es": "Parada automática de la grabación: desactivado",
+    "it": "Arresto automatico della registrazione: disattivato",
+    "no": "Automatisk stopp av opptak: av",
+    "sv": "Automatiskt stopp av inspelning: av",
+    "pl": "Automatyczne zatrzymanie nagrywania: wyłączono",
+    "ru": "Автоостановка записи: выключено",
+    "ko": "녹화 자동 중지 꺼짐"
+  },
   "icon": "/assets/capabilities/stop-circle.svg"
 }

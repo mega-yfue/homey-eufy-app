@@ -18,5 +18,33 @@
   "setable": true,
   "uiComponent": "button",
   "insights": true,
+  "insightsTitleTrue": {
+    "en": "Rtsp Stream turned on",
+    "nl": "RTSP-stream: aan",
+    "de": "RTSP-Stream: ein",
+    "fr": "Flux RTSP : activé",
+    "da": "RTSP-stream: til",
+    "es": "Flujo RTSP: activado",
+    "it": "Flusso RTSP: attivato",
+    "no": "RTSP-strøm: på",
+    "sv": "RTSP-ström: på",
+    "pl": "Strumień RTSP: włączono",
+    "ru": "Поток RTSP: включено",
+    "ko": "RTSP 스트림 켜짐"
+  },
+  "insightsTitleFalse": {
+    "en": "Rtsp Stream turned off",
+    "nl": "RTSP-stream: uit",
+    "de": "RTSP-Stream: aus",
+    "fr": "Flux RTSP : désactivé",
+    "da": "RTSP-stream: fra",
+    "es": "Flujo RTSP: desactivado",
+    "it": "Flusso RTSP: disattivato",
+    "no": "RTSP-strøm: av",
+    "sv": "RTSP-ström: av",
+    "pl": "Strumień RTSP: wyłączono",
+    "ru": "Поток RTSP: выключено",
+    "ko": "RTSP 스트림 꺼짐"
+  },
   "icon": "/assets/capabilities/broadcast.svg"
 }

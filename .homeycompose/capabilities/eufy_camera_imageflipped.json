@@ -18,5 +18,33 @@
   "setable": true,
   "uiComponent": "button",
   "insights": true,
+  "insightsTitleTrue": {
+    "en": "Image Flipped turned on",
+    "nl": "Beeld gespiegeld: aan",
+    "de": "Bild gespiegelt: ein",
+    "fr": "Image inversée : activé",
+    "da": "Spejlvendt billede: til",
+    "es": "Imagen invertida: activado",
+    "it": "Immagine capovolta: attivato",
+    "no": "Speilvendt bilde: på",
+    "sv": "Spegelvänd bild: på",
+    "pl": "Obraz odwrócony: włączono",
+    "ru": "Изображение перевёрнуто: включено",
+    "ko": "화면 반전 켜짐"
+  },
+  "insightsTitleFalse": {
+    "en": "Image Flipped turned off",
+    "nl": "Beeld gespiegeld: uit",
+    "de": "Bild gespiegelt: aus",
+    "fr": "Image inversée : désactivé",
+    "da": "Spejlvendt billede: fra",
+    "es": "Imagen invertida: desactivado",
+    "it": "Immagine capovolta: disattivato",
+    "no": "Speilvendt bilde: av",
+    "sv": "Spegelvänd bild: av",
+    "pl": "Obraz odwrócony: wyłączono",
+    "ru": "Изображение перевёрнуто: выключено",
+    "ko": "화면 반전 꺼짐"
+  },
   "icon": "/assets/capabilities/symmetry-vertical.svg"
 }

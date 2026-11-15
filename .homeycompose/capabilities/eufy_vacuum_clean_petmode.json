@@ -18,5 +18,33 @@
   "setable": false,
   "uiComponent": "sensor",
   "insights": true,
+  "insightsTitleTrue": {
+    "en": "Pet Mode turned on",
+    "nl": "Huisdiermodus: aan",
+    "de": "Haustiermodus: ein",
+    "fr": "Mode animal : activé",
+    "da": "Kæledyrstilstand: til",
+    "es": "Modo mascota: activado",
+    "it": "Modalità animali: attivato",
+    "no": "Kjæledyrmodus: på",
+    "sv": "Husdjursläge: på",
+    "pl": "Tryb zwierzęcy: włączono",
+    "ru": "Режим для питомцев: включено",
+    "ko": "반려동물 모드 켜짐"
+  },
+  "insightsTitleFalse": {
+    "en": "Pet Mode turned off",
+    "nl": "Huisdiermodus: uit",
+    "de": "Haustiermodus: aus",
+    "fr": "Mode animal : désactivé",
+    "da": "Kæledyrstilstand: fra",
+    "es": "Modo mascota: desactivado",
+    "it": "Modalità animali: disattivato",
+    "no": "Kjæledyrmodus: av",
+    "sv": "Husdjursläge: av",
+    "pl": "Tryb zwierzęcy: wyłączono",
+    "ru": "Режим для питомцев: выключено",
+    "ko": "반려동물 모드 꺼짐"
+  },
   "icon": "/assets/capabilities/dog.svg"
 }

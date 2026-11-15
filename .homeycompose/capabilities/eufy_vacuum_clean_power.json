@@ -18,5 +18,33 @@
   "setable": true,
   "uiComponent": "button",
   "insights": true,
+  "insightsTitleTrue": {
+    "en": "Power turned on",
+    "nl": "Vermogen: aan",
+    "de": "Leistung: ein",
+    "fr": "Puissance : activé",
+    "da": "Effekt: til",
+    "es": "Potencia: activado",
+    "it": "Potenza: attivato",
+    "no": "Effekt: på",
+    "sv": "Effekt: på",
+    "pl": "Moc: włączono",
+    "ru": "Мощность: включено",
+    "ko": "출력 켜짐"
+  },
+  "insightsTitleFalse": {
+    "en": "Power turned off",
+    "nl": "Vermogen: uit",
+    "de": "Leistung: aus",
+    "fr": "Puissance : désactivé",
+    "da": "Effekt: fra",
+    "es": "Potencia: desactivado",
+    "it": "Potenza: disattivato",
+    "no": "Effekt: av",
+    "sv": "Effekt: av",
+    "pl": "Moc: wyłączono",
+    "ru": "Мощность: выключено",
+    "ko": "출력 꺼짐"
+  },
   "icon": "/assets/capabilities/power.svg"
 }

@@ -137,12 +137,12 @@ export const TILES: readonly Tile[] = RULES.map((r) => r.tile);
  * every battery camera has.
  */
 export const TILE_CAPABILITIES: Readonly<Record<Tile, readonly Capability[]>> = {
-  camera: ['camera', 'video', 'snapshot', 'motion', 'person_detection', 'battery', 'light', 'ptz', 'siren', 'audio', 'rtsp', 'storage', 'arming', 'info'],
-  doorbell: ['camera', 'video', 'snapshot', 'motion', 'person_detection', 'doorbell', 'battery', 'light', 'ptz', 'siren', 'audio', 'rtsp', 'storage', 'info'],
-  station: ['arming', 'storage', 'siren', 'battery', 'info'],
-  lock: ['lock', 'battery', 'info'],
-  keypad: ['keypad', 'battery', 'info'],
-  sensor: ['contact', 'leak', 'smoke', 'co', 'motion', 'battery', 'info'],
+  camera: ['camera', 'video', 'snapshot', 'motion', 'person_detection', 'battery', 'light', 'ptz', 'siren', 'audio', 'rtsp', 'storage', 'arming', 'link', 'info'],
+  doorbell: ['camera', 'video', 'snapshot', 'motion', 'person_detection', 'doorbell', 'battery', 'light', 'ptz', 'siren', 'audio', 'rtsp', 'storage', 'link', 'info'],
+  station: ['arming', 'storage', 'siren', 'battery', 'link', 'info'],
+  lock: ['lock', 'battery', 'link', 'info'],
+  keypad: ['keypad', 'battery', 'link', 'info'],
+  sensor: ['contact', 'leak', 'smoke', 'co', 'motion', 'battery', 'link', 'info'],
   vacuum: ['vacuum_clean', 'vacuum_dock', 'suction', 'locate', 'battery', 'info'],
   mower: ['vacuum_clean', 'battery', 'info'],
   light: ['smart_light', 'info'],

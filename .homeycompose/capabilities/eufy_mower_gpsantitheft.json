@@ -7,5 +7,11 @@
   "setable": false,
   "uiComponent": "sensor",
   "insights": true,
+  "insightsTitleTrue": {
+    "en": "Gps Anti Theft turned on"
+  },
+  "insightsTitleFalse": {
+    "en": "Gps Anti Theft turned off"
+  },
   "icon": "/assets/capabilities/shield-exclamation.svg"
 }

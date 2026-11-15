@@ -18,5 +18,33 @@
   "setable": false,
   "uiComponent": "sensor",
   "insights": true,
+  "insightsTitleTrue": {
+    "en": "Suggest Restricted turned on",
+    "nl": "Verboden zones voorstellen: aan",
+    "de": "Sperrzonen vorschlagen: ein",
+    "fr": "Suggérer des zones interdites : activé",
+    "da": "Foreslå forbudte zoner: til",
+    "es": "Sugerir zonas restringidas: activado",
+    "it": "Suggerire zone vietate: attivato",
+    "no": "Foreslå sperresoner: på",
+    "sv": "Föreslå förbjudna zoner: på",
+    "pl": "Proponuj strefy zakazane: włączono",
+    "ru": "Предлагать запретные зоны: включено",
+    "ko": "금지 구역 제안 켜짐"
+  },
+  "insightsTitleFalse": {
+    "en": "Suggest Restricted turned off",
+    "nl": "Verboden zones voorstellen: uit",
+    "de": "Sperrzonen vorschlagen: aus",
+    "fr": "Suggérer des zones interdites : désactivé",
+    "da": "Foreslå forbudte zoner: fra",
+    "es": "Sugerir zonas restringidas: desactivado",
+    "it": "Suggerire zone vietate: disattivato",
+    "no": "Foreslå sperresoner: av",
+    "sv": "Föreslå förbjudna zoner: av",
+    "pl": "Proponuj strefy zakazane: wyłączono",
+    "ru": "Предлагать запретные зоны: выключено",
+    "ko": "금지 구역 제안 꺼짐"
+  },
   "icon": "/assets/capabilities/slash-circle.svg"
 }

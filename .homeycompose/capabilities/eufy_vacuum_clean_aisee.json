@@ -18,5 +18,33 @@
   "setable": false,
   "uiComponent": "sensor",
   "insights": true,
+  "insightsTitleTrue": {
+    "en": "AI See turned on",
+    "nl": "AI-zicht: aan",
+    "de": "KI-Sicht: ein",
+    "fr": "Vision IA : activé",
+    "da": "AI-syn: til",
+    "es": "Visión con IA: activado",
+    "it": "Visione IA: attivato",
+    "no": "AI-syn: på",
+    "sv": "AI-seende: på",
+    "pl": "Widzenie AI: włączono",
+    "ru": "ИИ-зрение: включено",
+    "ko": "AI 비전 켜짐"
+  },
+  "insightsTitleFalse": {
+    "en": "AI See turned off",
+    "nl": "AI-zicht: uit",
+    "de": "KI-Sicht: aus",
+    "fr": "Vision IA : désactivé",
+    "da": "AI-syn: fra",
+    "es": "Visión con IA: desactivado",
+    "it": "Visione IA: disattivato",
+    "no": "AI-syn: av",
+    "sv": "AI-seende: av",
+    "pl": "Widzenie AI: wyłączono",
+    "ru": "ИИ-зрение: выключено",
+    "ko": "AI 비전 꺼짐"
+  },
   "icon": "/assets/capabilities/eye.svg"
 }
