@@ -303,6 +303,40 @@ test('a player that stops reading is bounded, not buffered', async () => {
   egress.close();
 });
 
+test('a stalled player stays bounded across keyframes, rather than growing by one GOP each', async () => {
+  // Measured on a Homey Pro: a player that stopped reading after the init segment, and the backlog
+  // logged at 4, 4.8, 5.5 … 19 MB, one line per keyframe. Dropping to the next keyframe only bounds
+  // anything if the keyframe is not then written into the same full queue.
+  const { cam, egress, url, lines } = await serve('raw');
+
+  let stalled: IncomingMessage | undefined;
+  const req = get(url, (res) => {
+    stalled = res;
+    res.pause();
+  });
+  req.on('error', () => {});
+  await new Promise((r) => setTimeout(r, 60));
+
+  const megabyte = Buffer.alloc(1024 * 1024);
+  for (let gop = 0; gop < 8; gop++) {
+    cam.send({ ...keyframe(), data: Buffer.concat([keyframe().data, megabyte]) });
+    for (let i = 0; i < 4; i++) {
+      cam.send({ keyframe: false, data: Buffer.concat([DELTA, megabyte]) });
+      await new Promise((r) => setTimeout(r, 5));
+    }
+  }
+
+  const queued = lines.flatMap((l) => /\((\d+) B queued\)/.exec(l)?.[1] ?? []).map(Number);
+  assert.ok(queued.length > 0, `a stalled player was never bounded:\n${lines.join('\n')}`);
+  assert.ok(
+    Math.max(...queued) < 6 * 1024 * 1024,
+    `a stalled player kept being refilled:\n${lines.join('\n')}`,
+  );
+  stalled?.destroy();
+  req.destroy();
+  egress.close();
+});
+
 test('the pull is released the moment the last viewer goes, not lingered on', async () => {
   // A station serves ONE camera at a time and the SDK decides by consumer count: a sibling pull with
   // no consumers is dropped so the camera somebody just asked for can start. Holding the consumer

@@ -67,6 +67,15 @@ const STATS_MS = 30_000;
 const MAX_BACKLOG = 4 * 1024 * 1024;
 
 /**
+ * How far a dropping viewer's queue must drain before a keyframe is written to it again.
+ *
+ * Without this, a player that stops reading altogether is handed every keyframe and the deltas behind
+ * it until the queue trips {@link MAX_BACKLOG} again, so the backlog grows by one group of pictures
+ * per keyframe and is never bounded at all.
+ */
+const RESUME_BACKLOG = 1024 * 1024;
+
+/**
  * How many keyframes the geometry must hold before it is pinned into the init segment.
  *
  * These cameras ramp resolution at startup — 1080p then 2K on some models — and an init segment
@@ -317,10 +326,15 @@ class Feed {
     }
   }
 
-  /** Write, or start dropping to the next keyframe when the socket cannot keep up. */
+  /**
+   * Write, or start dropping when the socket cannot keep up.
+   *
+   * A dropping viewer resumes at the first keyframe that finds its queue drained below
+   * {@link RESUME_BACKLOG}; until then every frame is dropped, keyframes included.
+   */
   private push(viewer: Viewer, chunk: Buffer, keyframe: boolean): void {
     if (viewer.dropping) {
-      if (!keyframe) return;
+      if (!keyframe || viewer.queued() > RESUME_BACKLOG) return;
       viewer.dropping = false;
     }
     viewer.write(chunk);
