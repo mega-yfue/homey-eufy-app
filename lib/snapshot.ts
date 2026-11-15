@@ -105,6 +105,8 @@ export class SnapshotDecoder {
 export interface LiveFrame {
   keyframe: boolean;
   data: Buffer;
+  /** The elementary stream's codec as the SDK sniffed it (`h264`, `h265`, `av1`). */
+  codec?: string;
 }
 
 /** The SDK's battery-budget notice: call `extend()` to keep a watched stream pulling. */

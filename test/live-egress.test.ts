@@ -105,6 +105,25 @@ test('the camera is not opened until someone watches', async () => {
   egress.close();
 });
 
+test('the codec the frames carry is reported once per pull, and again when it changes', async () => {
+  // A raw stream's demuxer is fixed at registration, before any frame arrives; the frames are the only
+  // place a camera states its codec, so the egress is where it is learned.
+  const cam = camera();
+  const heard: string[] = [];
+  const egress = new LiveEgress('raw');
+  const url = await egress.publish(cam.open, (codec) => heard.push(codec));
+  const body = pull(url, (seen) => seen.length > 0);
+  await new Promise((r) => setTimeout(r, 60));
+
+  cam.send({ ...keyframe(), codec: 'h265' });
+  cam.send({ keyframe: false, data: DELTA, codec: 'h265' });
+  cam.send({ ...keyframe(), codec: 'h264' });
+  await body;
+
+  assert.deepEqual(heard, ['h265', 'h264']);
+  egress.close();
+});
+
 test('a viewer gets an init segment and then fragments', async () => {
   const { cam, egress, url } = await serve('fmp4');
   const body = pull(url, (seen) => seen.includes(Buffer.from('moof', 'latin1')));

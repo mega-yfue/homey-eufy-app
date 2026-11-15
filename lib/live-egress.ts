@@ -114,11 +114,14 @@ class Feed {
   private geometry?: { width: number; height: number };
   private held = 0;
   private init?: Buffer;
+  /** The codec last passed to `onCodec`, so it is reported once per pull and again only on a change. */
+  private reported?: string;
 
   constructor(
     private readonly open: () => Promise<LiveSource>,
     private readonly format: EgressFormat,
     private readonly log: (message: string) => void,
+    private readonly onCodec?: (codec: string) => void,
   ) {}
 
   async attach(viewer: Viewer): Promise<void> {
@@ -229,6 +232,7 @@ class Feed {
     this.geometry = undefined;
     this.held = 0;
     this.codec = undefined;
+    this.reported = undefined;
     try {
       this.source?.stop();
     } catch {
@@ -248,6 +252,10 @@ class Feed {
    * garbage, so the NAL types decide (`lib/fmp4.ts`).
    */
   private onFrame(frame: LiveFrame): void {
+    if (frame.codec && frame.codec !== this.reported) {
+      this.reported = frame.codec;
+      this.onCodec?.(frame.codec);
+    }
     if (!this.viewers.size) return;
     const nals = parseAnnexB(frame.data);
     const keyframe = isKeyframe(nals, this.codec);
@@ -482,11 +490,19 @@ export class LiveEgress {
     return freed;
   }
 
-  /** Offer one camera at an unguessable path, and answer the URL to play it from. */
-  async publish(open: () => Promise<LiveSource>): Promise<string> {
+  /**
+   * Offer one camera at an unguessable path, and answer the URL to play it from.
+   *
+   * `onCodec` hears the codec the camera's frames carry: on the first frame of every pull, and again
+   * whenever it changes within one.
+   */
+  async publish(
+    open: () => Promise<LiveSource>,
+    onCodec?: (codec: string) => void,
+  ): Promise<string> {
     const base = await this.listen();
     const path = randomUUID();
-    this.feeds.set(path, new Feed(open, this.format, this.log));
+    this.feeds.set(path, new Feed(open, this.format, this.log, onCodec));
     return `${base}/${path}`;
   }
 

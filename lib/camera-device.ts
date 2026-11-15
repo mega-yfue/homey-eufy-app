@@ -118,6 +118,25 @@ const RESTART_SPACING_MS = 60_000;
 /** Device store key: whether this app turned this camera's RTSP publish switch on. */
 const RTSP_OWNED = 'rtspOwned';
 
+/**
+ * Device store key: the codec this camera's live frames last carried, `h264` or `h265`.
+ *
+ * Homey fixes a raw stream's demuxer when the video is registered, before any frame arrives, and no
+ * device record states the codec ahead of a stream: it is known only from the frames themselves.
+ */
+const LIVE_CODEC = 'liveCodec';
+
+/**
+ * The raw demuxer for a camera whose codec has never been seen: `h265`, what the fleet sends behind
+ * every station but a HomeBase 3. A camera that turns out otherwise is re-registered by its first pull.
+ */
+const DEFAULT_DEMUXER = 'h265';
+
+/** The raw demuxers Homey documents for `createVideoOther` that a camera codec maps onto. */
+function demuxerFor(codec: unknown): 'h264' | 'h265' | undefined {
+  return codec === 'h264' || codec === 'h265' ? codec : undefined;
+}
+
 /** Device setting: the address this camera last published on, shown for a NAS or a player. */
 const RTSP_URL = 'rtspUrl';
 
@@ -787,6 +806,9 @@ export class EufyCameraDevice extends EufyDeviceBase {
   /** The loopback URL this camera is relayed on, while the local path is registered. */
   private localUrl?: string;
 
+  /** The raw demuxer the local path is registered with. */
+  private localDemuxer?: 'h264' | 'h265';
+
   /** The registered handle, kept so a path being replaced can be freed. */
   private video?: VideoHandle;
 
@@ -986,9 +1008,10 @@ export class EufyCameraDevice extends EufyDeviceBase {
    *
    * The fallback, and only ever the fallback: a HomeBase 3 refuses TCP 554 outright, so those cameras
    * have no live tile at all and `camera().live()` is the only other source of frames. `lib/live-egress.ts`
-   * turns them into a loopback URL serving fragmented MP4. Its init segment carries the codec, so the
-   * registration names no `demuxer`: that option is for raw streams only and is fixed before any frame
-   * arrives, while the codec is the camera's — H.264 behind a HomeBase 3, H.265 behind a HomeBase S1 Pro.
+   * turns them into a loopback URL serving the camera's own Annex-B, registered with the raw `demuxer`
+   * for its codec. That demuxer is fixed before any frame arrives while the codec is the camera's —
+   * H.264 behind a HomeBase 3, H.265 behind a HomeBase S1 Pro — so the registration uses the codec this
+   * camera last streamed ({@link LIVE_CODEC}) and {@link matchDemuxer} corrects it from the frames.
    *
    * Unlike the RTSP path this one puts the app IN the media path, which is why the egress is lazy,
    * shared and lossy rather than a buffer. An app MAY listen on a loopback port — measured — but
@@ -1028,13 +1051,15 @@ export class EufyCameraDevice extends EufyDeviceBase {
         // would be opened — and the same rule applies as on the RTSP path: an off camera is not opened.
         if (this.switchedOff()) throw new Error(this.homey.__('error.camera_off'));
         return camera.live!() as Promise<LiveSource>;
-      });
-      const video = await videos.createVideoOther();
+      }, (codec) => void this.matchDemuxer(codec));
+      const demuxer = demuxerFor(this.getStoreValue(LIVE_CODEC)) ?? DEFAULT_DEMUXER;
+      const video = await videos.createVideoOther({ demuxer });
       video.registerVideoUrlListener(async () => ({ url }));
       await this.registerVideo(video);
       this.video = video;
       this.videoPath = 'local';
       this.localUrl = url;
+      this.localDemuxer = demuxer;
       this.log(`live video registered on a local URL (${url.replace(/[^/]+$/, '…')}); the P2P pull opens when a viewer does`);
       return true;
     } catch (err) {
@@ -1138,6 +1163,38 @@ export class EufyCameraDevice extends EufyDeviceBase {
       );
     }
     return true;
+  }
+
+  /**
+   * Re-register the local path when the camera's frames carry a codec other than the demuxer it was
+   * registered with, and remember the codec for the next registration.
+   *
+   * The viewer that revealed the mismatch keeps the registration it opened, which cannot decode what it
+   * is sent; the next one opens the new registration on the same URL. A codec with no raw demuxer
+   * (`av1`) changes nothing.
+   */
+  private async matchDemuxer(codec: string): Promise<void> {
+    const demuxer = demuxerFor(codec);
+    if (!demuxer || demuxer === this.localDemuxer || this.videoPath !== 'local') return;
+    const videos = (this.homey as unknown as { videos?: ManagerVideos }).videos;
+    const url = this.localUrl;
+    if (!videos?.createVideoOther || !url) return;
+    const was = this.localDemuxer;
+    this.localDemuxer = demuxer;
+    try {
+      await this.setStoreValue(LIVE_CODEC, codec);
+      const previous = this.video;
+      const video = await videos.createVideoOther({ demuxer });
+      video.registerVideoUrlListener(async () => ({ url }));
+      await this.registerVideo(video);
+      this.video = video;
+      if (previous && videos.unregisterVideo) {
+        await videos.unregisterVideo(previous).catch((err: unknown) => this.error('could not free the previous video handle', err));
+      }
+      this.log(`[live] this camera sends ${codec}, not ${was}; live video re-registered — reopen the camera to start it`);
+    } catch (err) {
+      this.error(`[live] could not re-register live video for ${codec}`, err);
+    }
   }
 
   /**
