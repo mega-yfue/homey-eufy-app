@@ -18,5 +18,33 @@
   "setable": true,
   "uiComponent": null,
   "insights": true,
+  "insightsTitleTrue": {
+    "en": "Audio Recording turned on",
+    "nl": "Geluidsopname: aan",
+    "de": "Tonaufnahme: ein",
+    "fr": "Enregistrement audio : activé",
+    "da": "Lydoptagelse: til",
+    "es": "Grabación de audio: activado",
+    "it": "Registrazione audio: attivato",
+    "no": "Lydopptak: på",
+    "sv": "Ljudinspelning: på",
+    "pl": "Nagrywanie dźwięku: włączono",
+    "ru": "Запись звука: включено",
+    "ko": "오디오 녹음 켜짐"
+  },
+  "insightsTitleFalse": {
+    "en": "Audio Recording turned off",
+    "nl": "Geluidsopname: uit",
+    "de": "Tonaufnahme: aus",
+    "fr": "Enregistrement audio : désactivé",
+    "da": "Lydoptagelse: fra",
+    "es": "Grabación de audio: desactivado",
+    "it": "Registrazione audio: disattivato",
+    "no": "Lydopptak: av",
+    "sv": "Ljudinspelning: av",
+    "pl": "Nagrywanie dźwięku: wyłączono",
+    "ru": "Запись звука: выключено",
+    "ko": "오디오 녹음 꺼짐"
+  },
   "icon": "/assets/capabilities/mic.svg"
 }

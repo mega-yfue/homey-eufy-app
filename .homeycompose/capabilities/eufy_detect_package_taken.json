@@ -18,5 +18,33 @@
   "setable": false,
   "uiComponent": "sensor",
   "insights": true,
+  "insightsTitleTrue": {
+    "en": "Package taken",
+    "nl": "Pakket meegenomen",
+    "de": "Paket mitgenommen",
+    "fr": "Colis récupéré",
+    "da": "Pakke hentet",
+    "es": "Paquete recogido",
+    "it": "Pacco ritirato",
+    "no": "Pakke hentet",
+    "sv": "Paket hämtat",
+    "pl": "Paczka odebrana",
+    "ru": "Посылку забрали",
+    "ko": "택배 가져감"
+  },
+  "insightsTitleFalse": {
+    "en": "Package taken (reset)",
+    "nl": "Pakket meegenomen (gereset)",
+    "de": "Paket mitgenommen (zurückgesetzt)",
+    "fr": "Colis récupéré (réinitialisé)",
+    "da": "Pakke hentet (nulstillet)",
+    "es": "Paquete recogido (restablecido)",
+    "it": "Pacco ritirato (ripristinato)",
+    "no": "Pakke hentet (tilbakestilt)",
+    "sv": "Paket hämtat (återställd)",
+    "pl": "Paczka odebrana (zresetowano)",
+    "ru": "Посылку забрали (сброшено)",
+    "ko": "택배 가져감 (초기화됨)"
+  },
   "icon": "/assets/capabilities/box-arrow-up.svg"
 }

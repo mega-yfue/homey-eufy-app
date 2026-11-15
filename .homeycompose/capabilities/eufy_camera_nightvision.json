@@ -69,6 +69,23 @@
         "ru": "Цветной",
         "ko": "풀컬러"
       }
+    },
+    {
+      "id": "3",
+      "title": {
+        "en": "Infrared On",
+        "nl": "Infrarood aan",
+        "de": "Infrarot an",
+        "fr": "Infrarouge activé",
+        "da": "Infrarød til",
+        "es": "Infrarrojo activado",
+        "it": "Infrarossi attivi",
+        "no": "Infrarød på",
+        "sv": "Infraröd på",
+        "pl": "Podczerwień włączona",
+        "ru": "ИК включена",
+        "ko": "적외선 켜짐"
+      }
     }
   ],
   "icon": "/assets/capabilities/moon-stars.svg"

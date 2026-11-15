@@ -18,5 +18,33 @@
   "setable": false,
   "uiComponent": "sensor",
   "insights": true,
+  "insightsTitleTrue": {
+    "en": "Stranger detected",
+    "nl": "Onbekende gedetecteerd",
+    "de": "Unbekannte Person erkannt",
+    "fr": "Personne inconnue détectée",
+    "da": "Ukendt person registreret",
+    "es": "Persona desconocida detectada",
+    "it": "Persona sconosciuta rilevata",
+    "no": "Ukjent person oppdaget",
+    "sv": "Okänd person upptäckt",
+    "pl": "Wykryto nieznaną osobę",
+    "ru": "Обнаружен незнакомец",
+    "ko": "낯선 사람 감지됨"
+  },
+  "insightsTitleFalse": {
+    "en": "Stranger detected (reset)",
+    "nl": "Onbekende gedetecteerd (gereset)",
+    "de": "Unbekannte Person erkannt (zurückgesetzt)",
+    "fr": "Personne inconnue détectée (réinitialisé)",
+    "da": "Ukendt person registreret (nulstillet)",
+    "es": "Persona desconocida detectada (restablecido)",
+    "it": "Persona sconosciuta rilevata (ripristinato)",
+    "no": "Ukjent person oppdaget (tilbakestilt)",
+    "sv": "Okänd person upptäckt (återställd)",
+    "pl": "Wykryto nieznaną osobę (zresetowano)",
+    "ru": "Обнаружен незнакомец (сброшено)",
+    "ko": "낯선 사람 감지됨 (초기화됨)"
+  },
   "icon": "/assets/capabilities/person-exclamation.svg"
 }

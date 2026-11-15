@@ -1,0 +1,22 @@
+{
+  "type": "number",
+  "title": {
+    "en": "Last Seen",
+    "nl": "Laatst gezien",
+    "de": "Zuletzt gesehen",
+    "fr": "Vu pour la dernière fois",
+    "da": "Sidst set",
+    "es": "Visto por última vez",
+    "it": "Visto l'ultima volta",
+    "no": "Sist sett",
+    "sv": "Senast sedd",
+    "pl": "Ostatnio widziano",
+    "ru": "Последний раз на связи",
+    "ko": "마지막 확인"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "insights": true,
+  "icon": "/assets/capabilities/clock-history.svg"
+}

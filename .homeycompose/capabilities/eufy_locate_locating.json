@@ -18,5 +18,33 @@
   "setable": false,
   "uiComponent": "sensor",
   "insights": true,
+  "insightsTitleTrue": {
+    "en": "Locating turned on",
+    "nl": "Lokaliseren: aan",
+    "de": "Wird geortet: ein",
+    "fr": "Localisation : activé",
+    "da": "Lokaliserer: til",
+    "es": "Localizando: activado",
+    "it": "Localizzazione: attivato",
+    "no": "Lokaliserer: på",
+    "sv": "Lokaliserar: på",
+    "pl": "Lokalizowanie: włączono",
+    "ru": "Поиск: включено",
+    "ko": "위치 찾는 중 켜짐"
+  },
+  "insightsTitleFalse": {
+    "en": "Locating turned off",
+    "nl": "Lokaliseren: uit",
+    "de": "Wird geortet: aus",
+    "fr": "Localisation : désactivé",
+    "da": "Lokaliserer: fra",
+    "es": "Localizando: desactivado",
+    "it": "Localizzazione: disattivato",
+    "no": "Lokaliserer: av",
+    "sv": "Lokaliserar: av",
+    "pl": "Lokalizowanie: wyłączono",
+    "ru": "Поиск: выключено",
+    "ko": "위치 찾는 중 꺼짐"
+  },
   "icon": "/assets/capabilities/geo-alt.svg"
 }

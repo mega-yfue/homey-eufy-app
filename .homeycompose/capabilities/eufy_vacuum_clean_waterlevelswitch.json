@@ -18,5 +18,33 @@
   "setable": false,
   "uiComponent": "sensor",
   "insights": true,
+  "insightsTitleTrue": {
+    "en": "Water Level Switch turned on",
+    "nl": "Waterniveauschakelaar: aan",
+    "de": "Wasserstandsschalter: ein",
+    "fr": "Interrupteur de niveau d'eau : activé",
+    "da": "Vandstandskontakt: til",
+    "es": "Interruptor de nivel de agua: activado",
+    "it": "Interruttore del livello dell'acqua: attivato",
+    "no": "Vannivåbryter: på",
+    "sv": "Vattennivåbrytare: på",
+    "pl": "Przełącznik poziomu wody: włączono",
+    "ru": "Переключатель уровня воды: включено",
+    "ko": "수위 스위치 켜짐"
+  },
+  "insightsTitleFalse": {
+    "en": "Water Level Switch turned off",
+    "nl": "Waterniveauschakelaar: uit",
+    "de": "Wasserstandsschalter: aus",
+    "fr": "Interrupteur de niveau d'eau : désactivé",
+    "da": "Vandstandskontakt: fra",
+    "es": "Interruptor de nivel de agua: desactivado",
+    "it": "Interruttore del livello dell'acqua: disattivato",
+    "no": "Vannivåbryter: av",
+    "sv": "Vattennivåbrytare: av",
+    "pl": "Przełącznik poziomu wody: wyłączono",
+    "ru": "Переключатель уровня воды: выключено",
+    "ko": "수위 스위치 꺼짐"
+  },
   "icon": "/assets/capabilities/droplet-half.svg"
 }

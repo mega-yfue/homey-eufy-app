@@ -18,5 +18,33 @@
   "setable": false,
   "uiComponent": "sensor",
   "insights": true,
+  "insightsTitleTrue": {
+    "en": "Child Lock turned on",
+    "nl": "Kinderslot: aan",
+    "de": "Kindersicherung: ein",
+    "fr": "Sécurité enfant : activé",
+    "da": "Børnesikring: til",
+    "es": "Bloqueo infantil: activado",
+    "it": "Blocco bambini: attivato",
+    "no": "Barnesikring: på",
+    "sv": "Barnlås: på",
+    "pl": "Blokada rodzicielska: włączono",
+    "ru": "Блокировка от детей: включено",
+    "ko": "어린이 보호 잠금 켜짐"
+  },
+  "insightsTitleFalse": {
+    "en": "Child Lock turned off",
+    "nl": "Kinderslot: uit",
+    "de": "Kindersicherung: aus",
+    "fr": "Sécurité enfant : désactivé",
+    "da": "Børnesikring: fra",
+    "es": "Bloqueo infantil: desactivado",
+    "it": "Blocco bambini: disattivato",
+    "no": "Barnesikring: av",
+    "sv": "Barnlås: av",
+    "pl": "Blokada rodzicielska: wyłączono",
+    "ru": "Блокировка от детей: выключено",
+    "ko": "어린이 보호 잠금 꺼짐"
+  },
   "icon": "/assets/capabilities/lock.svg"
 }

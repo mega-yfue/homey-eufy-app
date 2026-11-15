@@ -1152,6 +1152,23 @@
                   "ru": "Цветной",
                   "ko": "풀컬러"
                 }
+              },
+              {
+                "id": "3",
+                "label": {
+                  "en": "Infrared On",
+                  "nl": "Infrarood aan",
+                  "de": "Infrarot an",
+                  "fr": "Infrarouge activé",
+                  "da": "Infrarød til",
+                  "es": "Infrarrojo activado",
+                  "it": "Infrarossi attivi",
+                  "no": "Infrarød på",
+                  "sv": "Infraröd på",
+                  "pl": "Podczerwień włączona",
+                  "ru": "ИК включена",
+                  "ko": "적외선 켜짐"
+                }
               }
             ]
           }
@@ -2941,6 +2958,23 @@
                   "pl": "Pełny kolor",
                   "ru": "Цветной",
                   "ko": "풀컬러"
+                }
+              },
+              {
+                "id": "3",
+                "label": {
+                  "en": "Infrared On",
+                  "nl": "Infrarood aan",
+                  "de": "Infrarot an",
+                  "fr": "Infrarouge activé",
+                  "da": "Infrarød til",
+                  "es": "Infrarrojo activado",
+                  "it": "Infrarossi attivi",
+                  "no": "Infrarød på",
+                  "sv": "Infraröd på",
+                  "pl": "Podczerwień włączona",
+                  "ru": "ИК включена",
+                  "ko": "적외선 켜짐"
                 }
               }
             ]
@@ -5573,30 +5607,6 @@
         ]
       },
       {
-        "id": "eufy_sensor_crying_detected",
-        "title": {
-          "en": "Crying was detected",
-          "nl": "Er is huilen gedetecteerd",
-          "de": "Weinen wurde erkannt",
-          "fr": "Des pleurs ont été détectés",
-          "da": "Der blev registreret gråd",
-          "es": "Se ha detectado llanto",
-          "it": "È stato rilevato un pianto",
-          "no": "Gråt ble oppdaget",
-          "sv": "Gråt upptäcktes",
-          "pl": "Wykryto płacz",
-          "ru": "Обнаружен плач",
-          "ko": "울음이 감지됨"
-        },
-        "args": [
-          {
-            "type": "device",
-            "name": "device",
-            "filter": "driver_id=sensor&capabilities=eufy_detect_crying"
-          }
-        ]
-      },
-      {
         "id": "eufy_sensor_motion",
         "title": {
           "en": "Motion was detected",
@@ -5642,30 +5652,6 @@
             "type": "device",
             "name": "device",
             "filter": "driver_id=sensor&capabilities=eufy_detect_pet"
-          }
-        ]
-      },
-      {
-        "id": "eufy_sensor_sound_detected",
-        "title": {
-          "en": "A sound was detected",
-          "nl": "Er is geluid gedetecteerd",
-          "de": "Ein Geräusch wurde erkannt",
-          "fr": "Un son a été détecté",
-          "da": "Der blev registreret en lyd",
-          "es": "Se ha detectado un sonido",
-          "it": "È stato rilevato un suono",
-          "no": "En lyd ble oppdaget",
-          "sv": "Ett ljud upptäcktes",
-          "pl": "Wykryto dźwięk",
-          "ru": "Обнаружен звук",
-          "ko": "소리가 감지됨"
-        },
-        "args": [
-          {
-            "type": "device",
-            "name": "device",
-            "filter": "driver_id=sensor&capabilities=eufy_detect_sound"
           }
         ]
       },
@@ -5856,7 +5842,7 @@
               {
                 "id": "2",
                 "label": {
-                  "en": "Classic",
+                  "en": "Classics",
                   "nl": "Klassiek",
                   "de": "Klassisch",
                   "fr": "Classique",
@@ -5902,6 +5888,149 @@
                   "pl": "Ding",
                   "ru": "Ding",
                   "ko": "Ding"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "eufy_sensor_leak_lowtemperaturethreshold_became",
+        "title": {
+          "en": "Low Temperature Threshold changed",
+          "nl": "Drempel lage temperatuur is veranderd",
+          "de": "Schwelle für niedrige Temperatur hat sich geändert",
+          "fr": "Seuil de température basse a changé",
+          "da": "Tærskel for lav temperatur blev ændret",
+          "es": "Umbral de temperatura baja cambió",
+          "it": "Soglia di temperatura bassa è cambiato",
+          "no": "Terskel for lav temperatur endret seg",
+          "sv": "Tröskel för låg temperatur ändrades",
+          "pl": "Próg niskiej temperatury zmieniło się",
+          "ru": "Порог низкой температуры изменилось",
+          "ko": "저온 임계값 변경됨"
+        },
+        "titleFormatted": {
+          "en": "Low Temperature Threshold became [[value]]",
+          "nl": "Drempel lage temperatuur werd [[value]]",
+          "de": "Schwelle für niedrige Temperatur wurde [[value]]",
+          "fr": "Seuil de température basse est devenu [[value]]",
+          "da": "Tærskel for lav temperatur blev [[value]]",
+          "es": "Umbral de temperatura baja pasó a [[value]]",
+          "it": "Soglia di temperatura bassa è diventato [[value]]",
+          "no": "Terskel for lav temperatur ble [[value]]",
+          "sv": "Tröskel för låg temperatur blev [[value]]",
+          "pl": "Próg niskiej temperatury zmieniło się na [[value]]",
+          "ru": "Порог низкой температуры стало [[value]]",
+          "ko": "저온 임계값이(가) [[value]](으)로 변경됨"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=sensor"
+          },
+          {
+            "name": "value",
+            "type": "dropdown",
+            "title": {
+              "en": "Low Temperature Threshold",
+              "nl": "Drempel lage temperatuur",
+              "de": "Schwelle für niedrige Temperatur",
+              "fr": "Seuil de température basse",
+              "da": "Tærskel for lav temperatur",
+              "es": "Umbral de temperatura baja",
+              "it": "Soglia di temperatura bassa",
+              "no": "Terskel for lav temperatur",
+              "sv": "Tröskel för låg temperatur",
+              "pl": "Próg niskiej temperatury",
+              "ru": "Порог низкой температуры",
+              "ko": "저온 임계값"
+            },
+            "values": [
+              {
+                "id": "32",
+                "label": {
+                  "en": "32°F",
+                  "nl": "32°F",
+                  "de": "32°F",
+                  "fr": "32°F",
+                  "da": "32°F",
+                  "es": "32°F",
+                  "it": "32°F",
+                  "no": "32°F",
+                  "sv": "32°F",
+                  "pl": "32°F",
+                  "ru": "32°F",
+                  "ko": "32°F"
+                }
+              },
+              {
+                "id": "33",
+                "label": {
+                  "en": "33°F",
+                  "nl": "33°F",
+                  "de": "33°F",
+                  "fr": "33°F",
+                  "da": "33°F",
+                  "es": "33°F",
+                  "it": "33°F",
+                  "no": "33°F",
+                  "sv": "33°F",
+                  "pl": "33°F",
+                  "ru": "33°F",
+                  "ko": "33°F"
+                }
+              },
+              {
+                "id": "35",
+                "label": {
+                  "en": "35°F",
+                  "nl": "35°F",
+                  "de": "35°F",
+                  "fr": "35°F",
+                  "da": "35°F",
+                  "es": "35°F",
+                  "it": "35°F",
+                  "no": "35°F",
+                  "sv": "35°F",
+                  "pl": "35°F",
+                  "ru": "35°F",
+                  "ko": "35°F"
+                }
+              },
+              {
+                "id": "37",
+                "label": {
+                  "en": "37°F",
+                  "nl": "37°F",
+                  "de": "37°F",
+                  "fr": "37°F",
+                  "da": "37°F",
+                  "es": "37°F",
+                  "it": "37°F",
+                  "no": "37°F",
+                  "sv": "37°F",
+                  "pl": "37°F",
+                  "ru": "37°F",
+                  "ko": "37°F"
+                }
+              },
+              {
+                "id": "40",
+                "label": {
+                  "en": "40°F",
+                  "nl": "40°F",
+                  "de": "40°F",
+                  "fr": "40°F",
+                  "da": "40°F",
+                  "es": "40°F",
+                  "it": "40°F",
+                  "no": "40°F",
+                  "sv": "40°F",
+                  "pl": "40°F",
+                  "ru": "40°F",
+                  "ko": "40°F"
                 }
               }
             ]
@@ -8672,6 +8801,23 @@
                   "ru": "Цветной",
                   "ko": "풀컬러"
                 }
+              },
+              {
+                "id": "3",
+                "label": {
+                  "en": "Infrared On",
+                  "nl": "Infrarood aan",
+                  "de": "Infrarot an",
+                  "fr": "Infrarouge activé",
+                  "da": "Infrarød til",
+                  "es": "Infrarrojo activado",
+                  "it": "Infrarossi attivi",
+                  "no": "Infrarød på",
+                  "sv": "Infraröd på",
+                  "pl": "Podczerwień włączona",
+                  "ru": "ИК включена",
+                  "ko": "적외선 켜짐"
+                }
               }
             ]
           }
@@ -9479,6 +9625,62 @@
             "type": "device",
             "name": "device",
             "filter": "driver_id=camera"
+          }
+        ]
+      },
+      {
+        "id": "eufy_camera_link_lastseen_equals",
+        "title": {
+          "en": "Last Seen is !{{above|below}}",
+          "nl": "Laatst gezien is !{{hoger dan|lager dan}}",
+          "de": "Zuletzt gesehen ist !{{über|unter}}",
+          "fr": "Vu pour la dernière fois est !{{supérieur à|inférieur à}}",
+          "da": "Sidst set er !{{over|under}}",
+          "es": "Visto por última vez está !{{por encima de|por debajo de}}",
+          "it": "Visto l'ultima volta è !{{sopra|sotto}}",
+          "no": "Sist sett er !{{over|under}}",
+          "sv": "Senast sedd är !{{över|under}}",
+          "pl": "Ostatnio widziano jest !{{powyżej|poniżej}}",
+          "ru": "Последний раз на связи !{{выше|ниже}}",
+          "ko": "마지막 확인이(가) !{{초과|미만}}"
+        },
+        "titleFormatted": {
+          "en": "Last Seen is !{{above|below}} [[value]]",
+          "nl": "Laatst gezien is !{{hoger dan|lager dan}} [[value]]",
+          "de": "Zuletzt gesehen ist !{{über|unter}} [[value]]",
+          "fr": "Vu pour la dernière fois est !{{supérieur à|inférieur à}} [[value]]",
+          "da": "Sidst set er !{{over|under}} [[value]]",
+          "es": "Visto por última vez está !{{por encima de|por debajo de}} [[value]]",
+          "it": "Visto l'ultima volta è !{{sopra|sotto}} [[value]]",
+          "no": "Sist sett er !{{over|under}} [[value]]",
+          "sv": "Senast sedd är !{{över|under}} [[value]]",
+          "pl": "Ostatnio widziano jest !{{powyżej|poniżej}} [[value]]",
+          "ru": "Последний раз на связи !{{выше|ниже}} [[value]]",
+          "ko": "마지막 확인이(가) [[value]] !{{초과|미만}}"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=camera"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Last Seen",
+              "nl": "Laatst gezien",
+              "de": "Zuletzt gesehen",
+              "fr": "Vu pour la dernière fois",
+              "da": "Sidst set",
+              "es": "Visto por última vez",
+              "it": "Visto l'ultima volta",
+              "no": "Sist sett",
+              "sv": "Senast sedd",
+              "pl": "Ostatnio widziano",
+              "ru": "Последний раз на связи",
+              "ko": "마지막 확인"
+            }
           }
         ]
       },
@@ -10507,6 +10709,23 @@
                   "pl": "Pełny kolor",
                   "ru": "Цветной",
                   "ko": "풀컬러"
+                }
+              },
+              {
+                "id": "3",
+                "label": {
+                  "en": "Infrared On",
+                  "nl": "Infrarood aan",
+                  "de": "Infrarot an",
+                  "fr": "Infrarouge activé",
+                  "da": "Infrarød til",
+                  "es": "Infrarrojo activado",
+                  "it": "Infrarossi attivi",
+                  "no": "Infrarød på",
+                  "sv": "Infraröd på",
+                  "pl": "Podczerwień włączona",
+                  "ru": "ИК включена",
+                  "ko": "적외선 켜짐"
                 }
               }
             ]
@@ -11887,6 +12106,62 @@
         ]
       },
       {
+        "id": "eufy_doorbell_link_lastseen_equals",
+        "title": {
+          "en": "Last Seen is !{{above|below}}",
+          "nl": "Laatst gezien is !{{hoger dan|lager dan}}",
+          "de": "Zuletzt gesehen ist !{{über|unter}}",
+          "fr": "Vu pour la dernière fois est !{{supérieur à|inférieur à}}",
+          "da": "Sidst set er !{{over|under}}",
+          "es": "Visto por última vez está !{{por encima de|por debajo de}}",
+          "it": "Visto l'ultima volta è !{{sopra|sotto}}",
+          "no": "Sist sett er !{{over|under}}",
+          "sv": "Senast sedd är !{{över|under}}",
+          "pl": "Ostatnio widziano jest !{{powyżej|poniżej}}",
+          "ru": "Последний раз на связи !{{выше|ниже}}",
+          "ko": "마지막 확인이(가) !{{초과|미만}}"
+        },
+        "titleFormatted": {
+          "en": "Last Seen is !{{above|below}} [[value]]",
+          "nl": "Laatst gezien is !{{hoger dan|lager dan}} [[value]]",
+          "de": "Zuletzt gesehen ist !{{über|unter}} [[value]]",
+          "fr": "Vu pour la dernière fois est !{{supérieur à|inférieur à}} [[value]]",
+          "da": "Sidst set er !{{over|under}} [[value]]",
+          "es": "Visto por última vez está !{{por encima de|por debajo de}} [[value]]",
+          "it": "Visto l'ultima volta è !{{sopra|sotto}} [[value]]",
+          "no": "Sist sett er !{{over|under}} [[value]]",
+          "sv": "Senast sedd är !{{över|under}} [[value]]",
+          "pl": "Ostatnio widziano jest !{{powyżej|poniżej}} [[value]]",
+          "ru": "Последний раз на связи !{{выше|ниже}} [[value]]",
+          "ko": "마지막 확인이(가) [[value]] !{{초과|미만}}"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=doorbell"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Last Seen",
+              "nl": "Laatst gezien",
+              "de": "Zuletzt gesehen",
+              "fr": "Vu pour la dernière fois",
+              "da": "Sidst set",
+              "es": "Visto por última vez",
+              "it": "Visto l'ultima volta",
+              "no": "Sist sett",
+              "sv": "Senast sedd",
+              "pl": "Ostatnio widziano",
+              "ru": "Последний раз на связи",
+              "ko": "마지막 확인"
+            }
+          }
+        ]
+      },
+      {
         "id": "eufy_doorbell_motion_humanonlyatnight_is",
         "title": {
           "en": "Human Only At Night is !{{on|off}}",
@@ -12541,6 +12816,62 @@
         ]
       },
       {
+        "id": "eufy_keypad_link_lastseen_equals",
+        "title": {
+          "en": "Last Seen is !{{above|below}}",
+          "nl": "Laatst gezien is !{{hoger dan|lager dan}}",
+          "de": "Zuletzt gesehen ist !{{über|unter}}",
+          "fr": "Vu pour la dernière fois est !{{supérieur à|inférieur à}}",
+          "da": "Sidst set er !{{over|under}}",
+          "es": "Visto por última vez está !{{por encima de|por debajo de}}",
+          "it": "Visto l'ultima volta è !{{sopra|sotto}}",
+          "no": "Sist sett er !{{over|under}}",
+          "sv": "Senast sedd är !{{över|under}}",
+          "pl": "Ostatnio widziano jest !{{powyżej|poniżej}}",
+          "ru": "Последний раз на связи !{{выше|ниже}}",
+          "ko": "마지막 확인이(가) !{{초과|미만}}"
+        },
+        "titleFormatted": {
+          "en": "Last Seen is !{{above|below}} [[value]]",
+          "nl": "Laatst gezien is !{{hoger dan|lager dan}} [[value]]",
+          "de": "Zuletzt gesehen ist !{{über|unter}} [[value]]",
+          "fr": "Vu pour la dernière fois est !{{supérieur à|inférieur à}} [[value]]",
+          "da": "Sidst set er !{{over|under}} [[value]]",
+          "es": "Visto por última vez está !{{por encima de|por debajo de}} [[value]]",
+          "it": "Visto l'ultima volta è !{{sopra|sotto}} [[value]]",
+          "no": "Sist sett er !{{over|under}} [[value]]",
+          "sv": "Senast sedd är !{{över|under}} [[value]]",
+          "pl": "Ostatnio widziano jest !{{powyżej|poniżej}} [[value]]",
+          "ru": "Последний раз на связи !{{выше|ниже}} [[value]]",
+          "ko": "마지막 확인이(가) [[value]] !{{초과|미만}}"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=keypad"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Last Seen",
+              "nl": "Laatst gezien",
+              "de": "Zuletzt gesehen",
+              "fr": "Vu pour la dernière fois",
+              "da": "Sidst set",
+              "es": "Visto por última vez",
+              "it": "Visto l'ultima volta",
+              "no": "Sist sett",
+              "sv": "Senast sedd",
+              "pl": "Ostatnio widziano",
+              "ru": "Последний раз на связи",
+              "ko": "마지막 확인"
+            }
+          }
+        ]
+      },
+      {
         "id": "eufy_light_smart_light_lightcolorgradient_is",
         "title": {
           "en": "Light Color Gradient is !{{on|off}}",
@@ -12676,6 +13007,62 @@
             "min": 0,
             "max": 100,
             "step": 1
+          }
+        ]
+      },
+      {
+        "id": "eufy_lock_link_lastseen_equals",
+        "title": {
+          "en": "Last Seen is !{{above|below}}",
+          "nl": "Laatst gezien is !{{hoger dan|lager dan}}",
+          "de": "Zuletzt gesehen ist !{{über|unter}}",
+          "fr": "Vu pour la dernière fois est !{{supérieur à|inférieur à}}",
+          "da": "Sidst set er !{{over|under}}",
+          "es": "Visto por última vez está !{{por encima de|por debajo de}}",
+          "it": "Visto l'ultima volta è !{{sopra|sotto}}",
+          "no": "Sist sett er !{{over|under}}",
+          "sv": "Senast sedd är !{{över|under}}",
+          "pl": "Ostatnio widziano jest !{{powyżej|poniżej}}",
+          "ru": "Последний раз на связи !{{выше|ниже}}",
+          "ko": "마지막 확인이(가) !{{초과|미만}}"
+        },
+        "titleFormatted": {
+          "en": "Last Seen is !{{above|below}} [[value]]",
+          "nl": "Laatst gezien is !{{hoger dan|lager dan}} [[value]]",
+          "de": "Zuletzt gesehen ist !{{über|unter}} [[value]]",
+          "fr": "Vu pour la dernière fois est !{{supérieur à|inférieur à}} [[value]]",
+          "da": "Sidst set er !{{over|under}} [[value]]",
+          "es": "Visto por última vez está !{{por encima de|por debajo de}} [[value]]",
+          "it": "Visto l'ultima volta è !{{sopra|sotto}} [[value]]",
+          "no": "Sist sett er !{{over|under}} [[value]]",
+          "sv": "Senast sedd är !{{över|under}} [[value]]",
+          "pl": "Ostatnio widziano jest !{{powyżej|poniżej}} [[value]]",
+          "ru": "Последний раз на связи !{{выше|ниже}} [[value]]",
+          "ko": "마지막 확인이(가) [[value]] !{{초과|미만}}"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=lock"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Last Seen",
+              "nl": "Laatst gezien",
+              "de": "Zuletzt gesehen",
+              "fr": "Vu pour la dernière fois",
+              "da": "Sidst set",
+              "es": "Visto por última vez",
+              "it": "Visto l'ultima volta",
+              "no": "Sist sett",
+              "sv": "Senast sedd",
+              "pl": "Ostatnio widziano",
+              "ru": "Последний раз на связи",
+              "ko": "마지막 확인"
+            }
           }
         ]
       },
@@ -14813,62 +15200,6 @@
         ]
       },
       {
-        "id": "eufy_sensor_co_lastseen_equals",
-        "title": {
-          "en": "Last Seen is !{{above|below}}",
-          "nl": "Laatst gezien is !{{hoger dan|lager dan}}",
-          "de": "Zuletzt gesehen ist !{{über|unter}}",
-          "fr": "Vu pour la dernière fois est !{{supérieur à|inférieur à}}",
-          "da": "Sidst set er !{{over|under}}",
-          "es": "Visto por última vez está !{{por encima de|por debajo de}}",
-          "it": "Visto l'ultima volta è !{{sopra|sotto}}",
-          "no": "Sist sett er !{{over|under}}",
-          "sv": "Senast sedd är !{{över|under}}",
-          "pl": "Ostatnio widziano jest !{{powyżej|poniżej}}",
-          "ru": "Последний раз на связи !{{выше|ниже}}",
-          "ko": "마지막 확인이(가) !{{초과|미만}}"
-        },
-        "titleFormatted": {
-          "en": "Last Seen is !{{above|below}} [[value]]",
-          "nl": "Laatst gezien is !{{hoger dan|lager dan}} [[value]]",
-          "de": "Zuletzt gesehen ist !{{über|unter}} [[value]]",
-          "fr": "Vu pour la dernière fois est !{{supérieur à|inférieur à}} [[value]]",
-          "da": "Sidst set er !{{over|under}} [[value]]",
-          "es": "Visto por última vez está !{{por encima de|por debajo de}} [[value]]",
-          "it": "Visto l'ultima volta è !{{sopra|sotto}} [[value]]",
-          "no": "Sist sett er !{{over|under}} [[value]]",
-          "sv": "Senast sedd är !{{över|under}} [[value]]",
-          "pl": "Ostatnio widziano jest !{{powyżej|poniżej}} [[value]]",
-          "ru": "Последний раз на связи !{{выше|ниже}} [[value]]",
-          "ko": "마지막 확인이(가) [[value]] !{{초과|미만}}"
-        },
-        "args": [
-          {
-            "type": "device",
-            "name": "device",
-            "filter": "driver_id=sensor"
-          },
-          {
-            "name": "value",
-            "type": "number",
-            "title": {
-              "en": "Last Seen",
-              "nl": "Laatst gezien",
-              "de": "Zuletzt gesehen",
-              "fr": "Vu pour la dernière fois",
-              "da": "Sidst set",
-              "es": "Visto por última vez",
-              "it": "Visto l'ultima volta",
-              "no": "Sist sett",
-              "sv": "Senast sedd",
-              "pl": "Ostatnio widziano",
-              "ru": "Последний раз на связи",
-              "ko": "마지막 확인"
-            }
-          }
-        ]
-      },
-      {
         "id": "eufy_sensor_contact_alarmsoundtype_equals",
         "title": {
           "en": "Alarm Sound Type !{{is|is not}}",
@@ -14959,7 +15290,7 @@
               {
                 "id": "2",
                 "label": {
-                  "en": "Classic",
+                  "en": "Classics",
                   "nl": "Klassiek",
                   "de": "Klassisch",
                   "fr": "Classique",
@@ -15068,34 +15399,106 @@
         ]
       },
       {
-        "id": "eufy_sensor_contact_lastseen_equals",
+        "id": "eufy_sensor_contact_bypassed_is",
         "title": {
-          "en": "Last Seen is !{{above|below}}",
-          "nl": "Laatst gezien is !{{hoger dan|lager dan}}",
-          "de": "Zuletzt gesehen ist !{{über|unter}}",
-          "fr": "Vu pour la dernière fois est !{{supérieur à|inférieur à}}",
-          "da": "Sidst set er !{{over|under}}",
-          "es": "Visto por última vez está !{{por encima de|por debajo de}}",
-          "it": "Visto l'ultima volta è !{{sopra|sotto}}",
-          "no": "Sist sett er !{{over|under}}",
-          "sv": "Senast sedd är !{{över|under}}",
-          "pl": "Ostatnio widziano jest !{{powyżej|poniżej}}",
-          "ru": "Последний раз на связи !{{выше|ниже}}",
-          "ko": "마지막 확인이(가) !{{초과|미만}}"
+          "en": "Bypassed is !{{on|off}}",
+          "nl": "Overbrugd is !{{aan|uit}}",
+          "de": "Überbrückt ist !{{ein|aus}}",
+          "fr": "Contourné est !{{activé|désactivé}}",
+          "da": "Forbigået er !{{tændt|slukket}}",
+          "es": "Omitido está !{{encendido|apagado}}",
+          "it": "Escluso è !{{acceso|spento}}",
+          "no": "Forbigått er !{{på|av}}",
+          "sv": "Förbikopplad är !{{på|av}}",
+          "pl": "Pominięty jest !{{włączone|wyłączone}}",
+          "ru": "Пропущен !{{включено|выключено}}",
+          "ko": "우회됨이(가) !{{켜짐|꺼짐}}"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=sensor"
+          }
+        ]
+      },
+      {
+        "id": "eufy_sensor_contact_dailycheck_is",
+        "title": {
+          "en": "Daily Check is !{{on|off}}",
+          "nl": "Dagelijkse controle is !{{aan|uit}}",
+          "de": "Tägliche Prüfung ist !{{ein|aus}}",
+          "fr": "Vérification quotidienne est !{{activé|désactivé}}",
+          "da": "Daglig kontrol er !{{tændt|slukket}}",
+          "es": "Comprobación diaria está !{{encendido|apagado}}",
+          "it": "Controllo giornaliero è !{{acceso|spento}}",
+          "no": "Daglig kontroll er !{{på|av}}",
+          "sv": "Daglig kontroll är !{{på|av}}",
+          "pl": "Codzienna kontrola jest !{{włączone|wyłączone}}",
+          "ru": "Ежедневная проверка !{{включено|выключено}}",
+          "ko": "일일 점검이(가) !{{켜짐|꺼짐}}"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=sensor"
+          }
+        ]
+      },
+      {
+        "id": "eufy_sensor_contact_openalert_is",
+        "title": {
+          "en": "Open Alert is !{{on|off}}",
+          "nl": "Open-melding is !{{aan|uit}}",
+          "de": "Offen-Warnung ist !{{ein|aus}}",
+          "fr": "Alerte d'ouverture est !{{activé|désactivé}}",
+          "da": "Åben-advarsel er !{{tændt|slukket}}",
+          "es": "Alerta de apertura está !{{encendido|apagado}}",
+          "it": "Avviso di apertura è !{{acceso|spento}}",
+          "no": "Åpen-varsel er !{{på|av}}",
+          "sv": "Öppen-varning är !{{på|av}}",
+          "pl": "Alert otwarcia jest !{{włączone|wyłączone}}",
+          "ru": "Оповещение об открытии !{{включено|выключено}}",
+          "ko": "열림 알림이(가) !{{켜짐|꺼짐}}"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=sensor"
+          }
+        ]
+      },
+      {
+        "id": "eufy_sensor_contact_openalertminutes_equals",
+        "title": {
+          "en": "Open Alert Minutes is !{{above|below}}",
+          "nl": "Minuten open-melding is !{{hoger dan|lager dan}}",
+          "de": "Minuten bis Offen-Warnung ist !{{über|unter}}",
+          "fr": "Minutes avant l'alerte d'ouverture est !{{supérieur à|inférieur à}}",
+          "da": "Minutter før åben-advarsel er !{{over|under}}",
+          "es": "Minutos de alerta de apertura está !{{por encima de|por debajo de}}",
+          "it": "Minuti avviso di apertura è !{{sopra|sotto}}",
+          "no": "Minutter før åpen-varsel er !{{over|under}}",
+          "sv": "Minuter före öppen-varning är !{{över|under}}",
+          "pl": "Minuty do alertu otwarcia jest !{{powyżej|poniżej}}",
+          "ru": "Минуты до оповещения об открытии !{{выше|ниже}}",
+          "ko": "열림 알림 시간(분)이(가) !{{초과|미만}}"
         },
         "titleFormatted": {
-          "en": "Last Seen is !{{above|below}} [[value]]",
-          "nl": "Laatst gezien is !{{hoger dan|lager dan}} [[value]]",
-          "de": "Zuletzt gesehen ist !{{über|unter}} [[value]]",
-          "fr": "Vu pour la dernière fois est !{{supérieur à|inférieur à}} [[value]]",
-          "da": "Sidst set er !{{over|under}} [[value]]",
-          "es": "Visto por última vez está !{{por encima de|por debajo de}} [[value]]",
-          "it": "Visto l'ultima volta è !{{sopra|sotto}} [[value]]",
-          "no": "Sist sett er !{{over|under}} [[value]]",
-          "sv": "Senast sedd är !{{över|under}} [[value]]",
-          "pl": "Ostatnio widziano jest !{{powyżej|poniżej}} [[value]]",
-          "ru": "Последний раз на связи !{{выше|ниже}} [[value]]",
-          "ko": "마지막 확인이(가) [[value]] !{{초과|미만}}"
+          "en": "Open Alert Minutes is !{{above|below}} [[value]]",
+          "nl": "Minuten open-melding is !{{hoger dan|lager dan}} [[value]]",
+          "de": "Minuten bis Offen-Warnung ist !{{über|unter}} [[value]]",
+          "fr": "Minutes avant l'alerte d'ouverture est !{{supérieur à|inférieur à}} [[value]]",
+          "da": "Minutter før åben-advarsel er !{{over|under}} [[value]]",
+          "es": "Minutos de alerta de apertura está !{{por encima de|por debajo de}} [[value]]",
+          "it": "Minuti avviso di apertura è !{{sopra|sotto}} [[value]]",
+          "no": "Minutter før åpen-varsel er !{{over|under}} [[value]]",
+          "sv": "Minuter före öppen-varning är !{{över|under}} [[value]]",
+          "pl": "Minuty do alertu otwarcia jest !{{powyżej|poniżej}} [[value]]",
+          "ru": "Минуты до оповещения об открытии !{{выше|ниже}} [[value]]",
+          "ko": "열림 알림 시간(분)이(가) [[value]] !{{초과|미만}}"
         },
         "args": [
           {
@@ -15107,24 +15510,191 @@
             "name": "value",
             "type": "number",
             "title": {
-              "en": "Last Seen",
-              "nl": "Laatst gezien",
-              "de": "Zuletzt gesehen",
-              "fr": "Vu pour la dernière fois",
-              "da": "Sidst set",
-              "es": "Visto por última vez",
-              "it": "Visto l'ultima volta",
-              "no": "Sist sett",
-              "sv": "Senast sedd",
-              "pl": "Ostatnio widziano",
-              "ru": "Последний раз на связи",
-              "ko": "마지막 확인"
+              "en": "Open Alert Minutes",
+              "nl": "Minuten open-melding",
+              "de": "Minuten bis Offen-Warnung",
+              "fr": "Minutes avant l'alerte d'ouverture",
+              "da": "Minutter før åben-advarsel",
+              "es": "Minutos de alerta de apertura",
+              "it": "Minuti avviso di apertura",
+              "no": "Minutter før åpen-varsel",
+              "sv": "Minuter före öppen-varning",
+              "pl": "Minuty do alertu otwarcia",
+              "ru": "Минуты до оповещения об открытии",
+              "ko": "열림 알림 시간(분)"
             }
           }
         ]
       },
       {
-        "id": "eufy_sensor_leak_lastseen_equals",
+        "id": "eufy_sensor_leak_lowtemperature_is",
+        "title": {
+          "en": "Low Temperature is !{{on|off}}",
+          "nl": "Lage temperatuur is !{{aan|uit}}",
+          "de": "Niedrige Temperatur ist !{{ein|aus}}",
+          "fr": "Température basse est !{{activé|désactivé}}",
+          "da": "Lav temperatur er !{{tændt|slukket}}",
+          "es": "Temperatura baja está !{{encendido|apagado}}",
+          "it": "Temperatura bassa è !{{acceso|spento}}",
+          "no": "Lav temperatur er !{{på|av}}",
+          "sv": "Låg temperatur är !{{på|av}}",
+          "pl": "Niska temperatura jest !{{włączone|wyłączone}}",
+          "ru": "Низкая температура !{{включено|выключено}}",
+          "ko": "저온이(가) !{{켜짐|꺼짐}}"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=sensor"
+          }
+        ]
+      },
+      {
+        "id": "eufy_sensor_leak_lowtemperaturethreshold_equals",
+        "title": {
+          "en": "Low Temperature Threshold !{{is|is not}}",
+          "nl": "Drempel lage temperatuur !{{is|is niet}}",
+          "de": "Schwelle für niedrige Temperatur !{{ist|ist nicht}}",
+          "fr": "Seuil de température basse !{{est|n’est pas}}",
+          "da": "Tærskel for lav temperatur !{{er|er ikke}}",
+          "es": "Umbral de temperatura baja !{{es|no es}}",
+          "it": "Soglia di temperatura bassa !{{è|non è}}",
+          "no": "Terskel for lav temperatur !{{er|er ikke}}",
+          "sv": "Tröskel för låg temperatur !{{är|är inte}}",
+          "pl": "Próg niskiej temperatury !{{jest|nie jest}}",
+          "ru": "Порог низкой температуры !{{равно|не равно}}",
+          "ko": "저온 임계값이(가) !{{임|아님}}"
+        },
+        "titleFormatted": {
+          "en": "Low Temperature Threshold !{{is|is not}} [[value]]",
+          "nl": "Drempel lage temperatuur !{{is|is niet}} [[value]]",
+          "de": "Schwelle für niedrige Temperatur !{{ist|ist nicht}} [[value]]",
+          "fr": "Seuil de température basse !{{est|n’est pas}} [[value]]",
+          "da": "Tærskel for lav temperatur !{{er|er ikke}} [[value]]",
+          "es": "Umbral de temperatura baja !{{es|no es}} [[value]]",
+          "it": "Soglia di temperatura bassa !{{è|non è}} [[value]]",
+          "no": "Terskel for lav temperatur !{{er|er ikke}} [[value]]",
+          "sv": "Tröskel för låg temperatur !{{är|är inte}} [[value]]",
+          "pl": "Próg niskiej temperatury !{{jest|nie jest}} [[value]]",
+          "ru": "Порог низкой температуры !{{равно|не равно}} [[value]]",
+          "ko": "저온 임계값이(가) [[value]] !{{임|아님}}"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=sensor"
+          },
+          {
+            "name": "value",
+            "type": "dropdown",
+            "title": {
+              "en": "Low Temperature Threshold",
+              "nl": "Drempel lage temperatuur",
+              "de": "Schwelle für niedrige Temperatur",
+              "fr": "Seuil de température basse",
+              "da": "Tærskel for lav temperatur",
+              "es": "Umbral de temperatura baja",
+              "it": "Soglia di temperatura bassa",
+              "no": "Terskel for lav temperatur",
+              "sv": "Tröskel för låg temperatur",
+              "pl": "Próg niskiej temperatury",
+              "ru": "Порог низкой температуры",
+              "ko": "저온 임계값"
+            },
+            "values": [
+              {
+                "id": "32",
+                "label": {
+                  "en": "32°F",
+                  "nl": "32°F",
+                  "de": "32°F",
+                  "fr": "32°F",
+                  "da": "32°F",
+                  "es": "32°F",
+                  "it": "32°F",
+                  "no": "32°F",
+                  "sv": "32°F",
+                  "pl": "32°F",
+                  "ru": "32°F",
+                  "ko": "32°F"
+                }
+              },
+              {
+                "id": "33",
+                "label": {
+                  "en": "33°F",
+                  "nl": "33°F",
+                  "de": "33°F",
+                  "fr": "33°F",
+                  "da": "33°F",
+                  "es": "33°F",
+                  "it": "33°F",
+                  "no": "33°F",
+                  "sv": "33°F",
+                  "pl": "33°F",
+                  "ru": "33°F",
+                  "ko": "33°F"
+                }
+              },
+              {
+                "id": "35",
+                "label": {
+                  "en": "35°F",
+                  "nl": "35°F",
+                  "de": "35°F",
+                  "fr": "35°F",
+                  "da": "35°F",
+                  "es": "35°F",
+                  "it": "35°F",
+                  "no": "35°F",
+                  "sv": "35°F",
+                  "pl": "35°F",
+                  "ru": "35°F",
+                  "ko": "35°F"
+                }
+              },
+              {
+                "id": "37",
+                "label": {
+                  "en": "37°F",
+                  "nl": "37°F",
+                  "de": "37°F",
+                  "fr": "37°F",
+                  "da": "37°F",
+                  "es": "37°F",
+                  "it": "37°F",
+                  "no": "37°F",
+                  "sv": "37°F",
+                  "pl": "37°F",
+                  "ru": "37°F",
+                  "ko": "37°F"
+                }
+              },
+              {
+                "id": "40",
+                "label": {
+                  "en": "40°F",
+                  "nl": "40°F",
+                  "de": "40°F",
+                  "fr": "40°F",
+                  "da": "40°F",
+                  "es": "40°F",
+                  "it": "40°F",
+                  "no": "40°F",
+                  "sv": "40°F",
+                  "pl": "40°F",
+                  "ru": "40°F",
+                  "ko": "40°F"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "eufy_sensor_link_lastseen_equals",
         "title": {
           "en": "Last Seen is !{{above|below}}",
           "nl": "Laatst gezien is !{{hoger dan|lager dan}}",
@@ -15328,62 +15898,6 @@
             "type": "device",
             "name": "device",
             "filter": "driver_id=sensor"
-          }
-        ]
-      },
-      {
-        "id": "eufy_sensor_smoke_lastseen_equals",
-        "title": {
-          "en": "Last Seen is !{{above|below}}",
-          "nl": "Laatst gezien is !{{hoger dan|lager dan}}",
-          "de": "Zuletzt gesehen ist !{{über|unter}}",
-          "fr": "Vu pour la dernière fois est !{{supérieur à|inférieur à}}",
-          "da": "Sidst set er !{{over|under}}",
-          "es": "Visto por última vez está !{{por encima de|por debajo de}}",
-          "it": "Visto l'ultima volta è !{{sopra|sotto}}",
-          "no": "Sist sett er !{{over|under}}",
-          "sv": "Senast sedd är !{{över|under}}",
-          "pl": "Ostatnio widziano jest !{{powyżej|poniżej}}",
-          "ru": "Последний раз на связи !{{выше|ниже}}",
-          "ko": "마지막 확인이(가) !{{초과|미만}}"
-        },
-        "titleFormatted": {
-          "en": "Last Seen is !{{above|below}} [[value]]",
-          "nl": "Laatst gezien is !{{hoger dan|lager dan}} [[value]]",
-          "de": "Zuletzt gesehen ist !{{über|unter}} [[value]]",
-          "fr": "Vu pour la dernière fois est !{{supérieur à|inférieur à}} [[value]]",
-          "da": "Sidst set er !{{over|under}} [[value]]",
-          "es": "Visto por última vez está !{{por encima de|por debajo de}} [[value]]",
-          "it": "Visto l'ultima volta è !{{sopra|sotto}} [[value]]",
-          "no": "Sist sett er !{{over|under}} [[value]]",
-          "sv": "Senast sedd är !{{över|under}} [[value]]",
-          "pl": "Ostatnio widziano jest !{{powyżej|poniżej}} [[value]]",
-          "ru": "Последний раз на связи !{{выше|ниже}} [[value]]",
-          "ko": "마지막 확인이(가) [[value]] !{{초과|미만}}"
-        },
-        "args": [
-          {
-            "type": "device",
-            "name": "device",
-            "filter": "driver_id=sensor"
-          },
-          {
-            "name": "value",
-            "type": "number",
-            "title": {
-              "en": "Last Seen",
-              "nl": "Laatst gezien",
-              "de": "Zuletzt gesehen",
-              "fr": "Vu pour la dernière fois",
-              "da": "Sidst set",
-              "es": "Visto por última vez",
-              "it": "Visto l'ultima volta",
-              "no": "Sist sett",
-              "sv": "Senast sedd",
-              "pl": "Ostatnio widziano",
-              "ru": "Последний раз на связи",
-              "ko": "마지막 확인"
-            }
           }
         ]
       },
@@ -15655,6 +16169,62 @@
             "min": 0,
             "max": 100,
             "step": 1
+          }
+        ]
+      },
+      {
+        "id": "eufy_station_link_lastseen_equals",
+        "title": {
+          "en": "Last Seen is !{{above|below}}",
+          "nl": "Laatst gezien is !{{hoger dan|lager dan}}",
+          "de": "Zuletzt gesehen ist !{{über|unter}}",
+          "fr": "Vu pour la dernière fois est !{{supérieur à|inférieur à}}",
+          "da": "Sidst set er !{{over|under}}",
+          "es": "Visto por última vez está !{{por encima de|por debajo de}}",
+          "it": "Visto l'ultima volta è !{{sopra|sotto}}",
+          "no": "Sist sett er !{{over|under}}",
+          "sv": "Senast sedd är !{{över|under}}",
+          "pl": "Ostatnio widziano jest !{{powyżej|poniżej}}",
+          "ru": "Последний раз на связи !{{выше|ниже}}",
+          "ko": "마지막 확인이(가) !{{초과|미만}}"
+        },
+        "titleFormatted": {
+          "en": "Last Seen is !{{above|below}} [[value]]",
+          "nl": "Laatst gezien is !{{hoger dan|lager dan}} [[value]]",
+          "de": "Zuletzt gesehen ist !{{über|unter}} [[value]]",
+          "fr": "Vu pour la dernière fois est !{{supérieur à|inférieur à}} [[value]]",
+          "da": "Sidst set er !{{over|under}} [[value]]",
+          "es": "Visto por última vez está !{{por encima de|por debajo de}} [[value]]",
+          "it": "Visto l'ultima volta è !{{sopra|sotto}} [[value]]",
+          "no": "Sist sett er !{{over|under}} [[value]]",
+          "sv": "Senast sedd är !{{över|under}} [[value]]",
+          "pl": "Ostatnio widziano jest !{{powyżej|poniżej}} [[value]]",
+          "ru": "Последний раз на связи !{{выше|ниже}} [[value]]",
+          "ko": "마지막 확인이(가) [[value]] !{{초과|미만}}"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=station"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Last Seen",
+              "nl": "Laatst gezien",
+              "de": "Zuletzt gesehen",
+              "fr": "Vu pour la dernière fois",
+              "da": "Sidst set",
+              "es": "Visto por última vez",
+              "it": "Visto l'ultima volta",
+              "no": "Sist sett",
+              "sv": "Senast sedd",
+              "pl": "Ostatnio widziano",
+              "ru": "Последний раз на связи",
+              "ko": "마지막 확인"
+            }
           }
         ]
       },
@@ -19169,6 +19739,23 @@
                   "ru": "Цветной",
                   "ko": "풀컬러"
                 }
+              },
+              {
+                "id": "3",
+                "label": {
+                  "en": "Infrared On",
+                  "nl": "Infrarood aan",
+                  "de": "Infrarot an",
+                  "fr": "Infrarouge activé",
+                  "da": "Infrarød til",
+                  "es": "Infrarrojo activado",
+                  "it": "Infrarossi attivi",
+                  "no": "Infrarød på",
+                  "sv": "Infraröd på",
+                  "pl": "Podczerwień włączona",
+                  "ru": "ИК включена",
+                  "ko": "적외선 켜짐"
+                }
               }
             ]
           }
@@ -21846,6 +22433,23 @@
                   "pl": "Pełny kolor",
                   "ru": "Цветной",
                   "ko": "풀컬러"
+                }
+              },
+              {
+                "id": "3",
+                "label": {
+                  "en": "Infrared On",
+                  "nl": "Infrarood aan",
+                  "de": "Infrarot an",
+                  "fr": "Infrarouge activé",
+                  "da": "Infrarød til",
+                  "es": "Infrarrojo activado",
+                  "it": "Infrarossi attivi",
+                  "no": "Infrarød på",
+                  "sv": "Infraröd på",
+                  "pl": "Podczerwień włączona",
+                  "ru": "ИК включена",
+                  "ko": "적외선 켜짐"
                 }
               }
             ]
@@ -24902,7 +25506,7 @@
               {
                 "id": "2",
                 "label": {
-                  "en": "Classic",
+                  "en": "Classics",
                   "nl": "Klassiek",
                   "de": "Klassisch",
                   "fr": "Classique",
@@ -33308,6 +33912,34 @@
       "setable": true,
       "uiComponent": null,
       "insights": true,
+      "insightsTitleTrue": {
+        "en": "Audio Recording turned on",
+        "nl": "Geluidsopname: aan",
+        "de": "Tonaufnahme: ein",
+        "fr": "Enregistrement audio : activé",
+        "da": "Lydoptagelse: til",
+        "es": "Grabación de audio: activado",
+        "it": "Registrazione audio: attivato",
+        "no": "Lydopptak: på",
+        "sv": "Ljudinspelning: på",
+        "pl": "Nagrywanie dźwięku: włączono",
+        "ru": "Запись звука: включено",
+        "ko": "오디오 녹음 켜짐"
+      },
+      "insightsTitleFalse": {
+        "en": "Audio Recording turned off",
+        "nl": "Geluidsopname: uit",
+        "de": "Tonaufnahme: aus",
+        "fr": "Enregistrement audio : désactivé",
+        "da": "Lydoptagelse: fra",
+        "es": "Grabación de audio: desactivado",
+        "it": "Registrazione audio: disattivato",
+        "no": "Lydopptak: av",
+        "sv": "Ljudinspelning: av",
+        "pl": "Nagrywanie dźwięku: wyłączono",
+        "ru": "Запись звука: выключено",
+        "ko": "오디오 녹음 꺼짐"
+      },
       "icon": "/assets/capabilities/mic.svg"
     },
     "eufy_audio_promptvolume": {
@@ -33408,6 +34040,34 @@
       "setable": true,
       "uiComponent": null,
       "insights": true,
+      "insightsTitleTrue": {
+        "en": "Speaker turned on",
+        "nl": "Luidspreker: aan",
+        "de": "Lautsprecher: ein",
+        "fr": "Haut-parleur : activé",
+        "da": "Højttaler: til",
+        "es": "Altavoz: activado",
+        "it": "Altoparlante: attivato",
+        "no": "Høyttaler: på",
+        "sv": "Högtalare: på",
+        "pl": "Głośnik: włączono",
+        "ru": "Динамик: включено",
+        "ko": "스피커 켜짐"
+      },
+      "insightsTitleFalse": {
+        "en": "Speaker turned off",
+        "nl": "Luidspreker: uit",
+        "de": "Lautsprecher: aus",
+        "fr": "Haut-parleur : désactivé",
+        "da": "Højttaler: fra",
+        "es": "Altavoz: desactivado",
+        "it": "Altoparlante: disattivato",
+        "no": "Høyttaler: av",
+        "sv": "Högtalare: av",
+        "pl": "Głośnik: wyłączono",
+        "ru": "Динамик: выключено",
+        "ko": "스피커 꺼짐"
+      },
       "icon": "/assets/capabilities/speaker.svg"
     },
     "eufy_battery_batteryhealth": {
@@ -33571,6 +34231,34 @@
       "setable": true,
       "uiComponent": null,
       "insights": true,
+      "insightsTitleTrue": {
+        "en": "Record Auto Stop turned on",
+        "nl": "Opname automatisch stoppen: aan",
+        "de": "Aufnahme automatisch stoppen: ein",
+        "fr": "Arrêt automatique de l'enregistrement : activé",
+        "da": "Automatisk stop af optagelse: til",
+        "es": "Parada automática de la grabación: activado",
+        "it": "Arresto automatico della registrazione: attivato",
+        "no": "Automatisk stopp av opptak: på",
+        "sv": "Automatiskt stopp av inspelning: på",
+        "pl": "Automatyczne zatrzymanie nagrywania: włączono",
+        "ru": "Автоостановка записи: включено",
+        "ko": "녹화 자동 중지 켜짐"
+      },
+      "insightsTitleFalse": {
+        "en": "Record Auto Stop turned off",
+        "nl": "Opname automatisch stoppen: uit",
+        "de": "Aufnahme automatisch stoppen: aus",
+        "fr": "Arrêt automatique de l'enregistrement : désactivé",
+        "da": "Automatisk stop af optagelse: fra",
+        "es": "Parada automática de la grabación: desactivado",
+        "it": "Arresto automatico della registrazione: disattivato",
+        "no": "Automatisk stopp av opptak: av",
+        "sv": "Automatiskt stopp av inspelning: av",
+        "pl": "Automatyczne zatrzymanie nagrywania: wyłączono",
+        "ru": "Автоостановка записи: выключено",
+        "ko": "녹화 자동 중지 꺼짐"
+      },
       "icon": "/assets/capabilities/stop-circle.svg"
     },
     "eufy_battery_recordduration": {
@@ -33665,6 +34353,34 @@
       "setable": false,
       "uiComponent": "sensor",
       "insights": true,
+      "insightsTitleTrue": {
+        "en": "Solar Connected24h turned on",
+        "nl": "Zonnepaneel actief (24 u): aan",
+        "de": "Solarpanel aktiv (24 h): ein",
+        "fr": "Panneau solaire actif (24 h) : activé",
+        "da": "Solpanel aktivt (24 t): til",
+        "es": "Panel solar activo (24 h): activado",
+        "it": "Pannello solare attivo (24 h): attivato",
+        "no": "Solcellepanel aktivt (24 t): på",
+        "sv": "Solpanel aktiv (24 h): på",
+        "pl": "Panel słoneczny aktywny (24 h): włączono",
+        "ru": "Солнечная панель активна (24 ч): включено",
+        "ko": "태양광 패널 작동 (24시간) 켜짐"
+      },
+      "insightsTitleFalse": {
+        "en": "Solar Connected24h turned off",
+        "nl": "Zonnepaneel actief (24 u): uit",
+        "de": "Solarpanel aktiv (24 h): aus",
+        "fr": "Panneau solaire actif (24 h) : désactivé",
+        "da": "Solpanel aktivt (24 t): fra",
+        "es": "Panel solar activo (24 h): desactivado",
+        "it": "Pannello solare attivo (24 h): disattivato",
+        "no": "Solcellepanel aktivt (24 t): av",
+        "sv": "Solpanel aktiv (24 h): av",
+        "pl": "Panel słoneczny aktywny (24 h): wyłączono",
+        "ru": "Солнечная панель активна (24 ч): выключено",
+        "ko": "태양광 패널 작동 (24시간) 꺼짐"
+      },
       "icon": "/assets/capabilities/sun.svg"
     },
     "eufy_battery_solarintensity": {
@@ -33731,6 +34447,34 @@
       "setable": true,
       "uiComponent": null,
       "insights": true,
+      "insightsTitleTrue": {
+        "en": "Anti Theft Detection turned on",
+        "nl": "Antidiefstaldetectie: aan",
+        "de": "Diebstahlerkennung: ein",
+        "fr": "Détection antivol : activé",
+        "da": "Tyveriregistrering: til",
+        "es": "Detección antirrobo: activado",
+        "it": "Rilevamento antifurto: attivato",
+        "no": "Tyverideteksjon: på",
+        "sv": "Stöldskyddsdetektering: på",
+        "pl": "Wykrywanie kradzieży: włączono",
+        "ru": "Защита от кражи: включено",
+        "ko": "도난 감지 켜짐"
+      },
+      "insightsTitleFalse": {
+        "en": "Anti Theft Detection turned off",
+        "nl": "Antidiefstaldetectie: uit",
+        "de": "Diebstahlerkennung: aus",
+        "fr": "Détection antivol : désactivé",
+        "da": "Tyveriregistrering: fra",
+        "es": "Detección antirrobo: desactivado",
+        "it": "Rilevamento antifurto: disattivato",
+        "no": "Tyverideteksjon: av",
+        "sv": "Stöldskyddsdetektering: av",
+        "pl": "Wykrywanie kradzieży: wyłączono",
+        "ru": "Защита от кражи: выключено",
+        "ko": "도난 감지 꺼짐"
+      },
       "icon": "/assets/capabilities/shield-exclamation.svg"
     },
     "eufy_camera_imageflipped": {
@@ -33753,6 +34497,34 @@
       "setable": true,
       "uiComponent": "button",
       "insights": true,
+      "insightsTitleTrue": {
+        "en": "Image Flipped turned on",
+        "nl": "Beeld gespiegeld: aan",
+        "de": "Bild gespiegelt: ein",
+        "fr": "Image inversée : activé",
+        "da": "Spejlvendt billede: til",
+        "es": "Imagen invertida: activado",
+        "it": "Immagine capovolta: attivato",
+        "no": "Speilvendt bilde: på",
+        "sv": "Spegelvänd bild: på",
+        "pl": "Obraz odwrócony: włączono",
+        "ru": "Изображение перевёрнуто: включено",
+        "ko": "화면 반전 켜짐"
+      },
+      "insightsTitleFalse": {
+        "en": "Image Flipped turned off",
+        "nl": "Beeld gespiegeld: uit",
+        "de": "Bild gespiegelt: aus",
+        "fr": "Image inversée : désactivé",
+        "da": "Spejlvendt billede: fra",
+        "es": "Imagen invertida: desactivado",
+        "it": "Immagine capovolta: disattivato",
+        "no": "Speilvendt bilde: av",
+        "sv": "Spegelvänd bild: av",
+        "pl": "Obraz odwrócony: wyłączono",
+        "ru": "Изображение перевёрнуто: выключено",
+        "ko": "화면 반전 꺼짐"
+      },
       "icon": "/assets/capabilities/symmetry-vertical.svg"
     },
     "eufy_camera_nightvision": {
@@ -33825,6 +34597,23 @@
             "pl": "Pełny kolor",
             "ru": "Цветной",
             "ko": "풀컬러"
+          }
+        },
+        {
+          "id": "3",
+          "title": {
+            "en": "Infrared On",
+            "nl": "Infrarood aan",
+            "de": "Infrarot an",
+            "fr": "Infrarouge activé",
+            "da": "Infrarød til",
+            "es": "Infrarrojo activado",
+            "it": "Infrarossi attivi",
+            "no": "Infrarød på",
+            "sv": "Infraröd på",
+            "pl": "Podczerwień włączona",
+            "ru": "ИК включена",
+            "ko": "적외선 켜짐"
           }
         }
       ],
@@ -34022,6 +34811,34 @@
       "setable": true,
       "uiComponent": "button",
       "insights": true,
+      "insightsTitleTrue": {
+        "en": "Sound Detection turned on",
+        "nl": "Geluidsdetectie: aan",
+        "de": "Geräuscherkennung: ein",
+        "fr": "Détection sonore : activé",
+        "da": "Lydregistrering: til",
+        "es": "Detección de sonido: activado",
+        "it": "Rilevamento dei suoni: attivato",
+        "no": "Lyddeteksjon: på",
+        "sv": "Ljuddetektering: på",
+        "pl": "Wykrywanie dźwięku: włączono",
+        "ru": "Обнаружение звука: включено",
+        "ko": "소리 감지 켜짐"
+      },
+      "insightsTitleFalse": {
+        "en": "Sound Detection turned off",
+        "nl": "Geluidsdetectie: uit",
+        "de": "Geräuscherkennung: aus",
+        "fr": "Détection sonore : désactivé",
+        "da": "Lydregistrering: fra",
+        "es": "Detección de sonido: desactivado",
+        "it": "Rilevamento dei suoni: disattivato",
+        "no": "Lyddeteksjon: av",
+        "sv": "Ljuddetektering: av",
+        "pl": "Wykrywanie dźwięku: wyłączono",
+        "ru": "Обнаружение звука: выключено",
+        "ko": "소리 감지 꺼짐"
+      },
       "icon": "/assets/capabilities/soundwave.svg"
     },
     "eufy_camera_sounddetectionsensitivity": {
@@ -34124,6 +34941,34 @@
       "setable": true,
       "uiComponent": "button",
       "insights": true,
+      "insightsTitleTrue": {
+        "en": "Status LED turned on",
+        "nl": "Status-led: aan",
+        "de": "Status-LED: ein",
+        "fr": "LED d'état : activé",
+        "da": "Status-LED: til",
+        "es": "LED de estado: activado",
+        "it": "LED di stato: attivato",
+        "no": "Status-LED: på",
+        "sv": "Status-LED: på",
+        "pl": "Dioda stanu: włączono",
+        "ru": "Индикатор состояния: включено",
+        "ko": "상태 LED 켜짐"
+      },
+      "insightsTitleFalse": {
+        "en": "Status LED turned off",
+        "nl": "Status-led: uit",
+        "de": "Status-LED: aus",
+        "fr": "LED d'état : désactivé",
+        "da": "Status-LED: fra",
+        "es": "LED de estado: desactivado",
+        "it": "LED di stato: disattivato",
+        "no": "Status-LED: av",
+        "sv": "Status-LED: av",
+        "pl": "Dioda stanu: wyłączono",
+        "ru": "Индикатор состояния: выключено",
+        "ko": "상태 LED 꺼짐"
+      },
       "icon": "/assets/capabilities/lightbulb.svg"
     },
     "eufy_camera_streamingquality": {
@@ -34333,8 +35178,7 @@
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
-      "insights": true,
-      "icon": "/assets/capabilities/clock-history.svg"
+      "insights": true
     },
     "eufy_contact_alarmsoundtype": {
       "type": "enum",
@@ -34394,7 +35238,7 @@
         {
           "id": "2",
           "title": {
-            "en": "Classic",
+            "en": "Classics",
             "nl": "Klassiek",
             "de": "Klassisch",
             "fr": "Classique",
@@ -34467,6 +35311,150 @@
       "insights": true,
       "icon": "/assets/capabilities/volume-up.svg"
     },
+    "eufy_contact_bypassed": {
+      "type": "boolean",
+      "title": {
+        "en": "Bypassed",
+        "nl": "Overbrugd",
+        "de": "Überbrückt",
+        "fr": "Contourné",
+        "da": "Forbigået",
+        "es": "Omitido",
+        "it": "Escluso",
+        "no": "Forbigått",
+        "sv": "Förbikopplad",
+        "pl": "Pominięty",
+        "ru": "Пропущен",
+        "ko": "우회됨"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "insightsTitleTrue": {
+        "en": "Bypassed turned on",
+        "nl": "Overbrugd: aan",
+        "de": "Überbrückt: ein",
+        "fr": "Contourné : activé",
+        "da": "Forbigået: til",
+        "es": "Omitido: activado",
+        "it": "Escluso: attivato",
+        "no": "Forbigått: på",
+        "sv": "Förbikopplad: på",
+        "pl": "Pominięty: włączono",
+        "ru": "Пропущен: включено",
+        "ko": "우회됨 켜짐"
+      },
+      "insightsTitleFalse": {
+        "en": "Bypassed turned off",
+        "nl": "Overbrugd: uit",
+        "de": "Überbrückt: aus",
+        "fr": "Contourné : désactivé",
+        "da": "Forbigået: fra",
+        "es": "Omitido: desactivado",
+        "it": "Escluso: disattivato",
+        "no": "Forbigått: av",
+        "sv": "Förbikopplad: av",
+        "pl": "Pominięty: wyłączono",
+        "ru": "Пропущен: выключено",
+        "ko": "우회됨 꺼짐"
+      },
+      "icon": "/assets/capabilities/door-open.svg"
+    },
+    "eufy_contact_dailycheck": {
+      "type": "boolean",
+      "title": {
+        "en": "Daily Check",
+        "nl": "Dagelijkse controle",
+        "de": "Tägliche Prüfung",
+        "fr": "Vérification quotidienne",
+        "da": "Daglig kontrol",
+        "es": "Comprobación diaria",
+        "it": "Controllo giornaliero",
+        "no": "Daglig kontroll",
+        "sv": "Daglig kontroll",
+        "pl": "Codzienna kontrola",
+        "ru": "Ежедневная проверка",
+        "ko": "일일 점검"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "insightsTitleTrue": {
+        "en": "Daily Check turned on",
+        "nl": "Dagelijkse controle: aan",
+        "de": "Tägliche Prüfung: ein",
+        "fr": "Vérification quotidienne : activé",
+        "da": "Daglig kontrol: til",
+        "es": "Comprobación diaria: activado",
+        "it": "Controllo giornaliero: attivato",
+        "no": "Daglig kontroll: på",
+        "sv": "Daglig kontroll: på",
+        "pl": "Codzienna kontrola: włączono",
+        "ru": "Ежедневная проверка: включено",
+        "ko": "일일 점검 켜짐"
+      },
+      "insightsTitleFalse": {
+        "en": "Daily Check turned off",
+        "nl": "Dagelijkse controle: uit",
+        "de": "Tägliche Prüfung: aus",
+        "fr": "Vérification quotidienne : désactivé",
+        "da": "Daglig kontrol: fra",
+        "es": "Comprobación diaria: desactivado",
+        "it": "Controllo giornaliero: disattivato",
+        "no": "Daglig kontroll: av",
+        "sv": "Daglig kontroll: av",
+        "pl": "Codzienna kontrola: wyłączono",
+        "ru": "Ежедневная проверка: выключено",
+        "ko": "일일 점검 꺼짐"
+      },
+      "icon": "/assets/capabilities/door-open.svg"
+    },
+    "eufy_contact_dailycheckconfig": {
+      "type": "string",
+      "title": {
+        "en": "Daily Check Config",
+        "nl": "Configuratie dagelijkse controle",
+        "de": "Konfiguration tägliche Prüfung",
+        "fr": "Configuration de la vérification quotidienne",
+        "da": "Konfiguration af daglig kontrol",
+        "es": "Configuración de comprobación diaria",
+        "it": "Configurazione controllo giornaliero",
+        "no": "Konfigurasjon av daglig kontroll",
+        "sv": "Konfiguration av daglig kontroll",
+        "pl": "Konfiguracja codziennej kontroli",
+        "ru": "Настройка ежедневной проверки",
+        "ko": "일일 점검 설정"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": false,
+      "icon": "/assets/capabilities/door-open.svg"
+    },
+    "eufy_contact_dailychecktimes": {
+      "type": "string",
+      "title": {
+        "en": "Daily Check Times",
+        "nl": "Tijden dagelijkse controle",
+        "de": "Zeiten der täglichen Prüfung",
+        "fr": "Heures de vérification quotidienne",
+        "da": "Tidspunkter for daglig kontrol",
+        "es": "Horas de comprobación diaria",
+        "it": "Orari controllo giornaliero",
+        "no": "Tidspunkter for daglig kontroll",
+        "sv": "Tider för daglig kontroll",
+        "pl": "Godziny codziennej kontroli",
+        "ru": "Время ежедневной проверки",
+        "ko": "일일 점검 시간"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": false,
+      "icon": "/assets/capabilities/door-open.svg"
+    },
     "eufy_contact_lastseen": {
       "type": "number",
       "title": {
@@ -34486,8 +35474,101 @@
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
+      "insights": true
+    },
+    "eufy_contact_openalert": {
+      "type": "boolean",
+      "title": {
+        "en": "Open Alert",
+        "nl": "Open-melding",
+        "de": "Offen-Warnung",
+        "fr": "Alerte d'ouverture",
+        "da": "Åben-advarsel",
+        "es": "Alerta de apertura",
+        "it": "Avviso di apertura",
+        "no": "Åpen-varsel",
+        "sv": "Öppen-varning",
+        "pl": "Alert otwarcia",
+        "ru": "Оповещение об открытии",
+        "ko": "열림 알림"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
       "insights": true,
-      "icon": "/assets/capabilities/clock-history.svg"
+      "insightsTitleTrue": {
+        "en": "Open Alert turned on",
+        "nl": "Open-melding: aan",
+        "de": "Offen-Warnung: ein",
+        "fr": "Alerte d'ouverture : activé",
+        "da": "Åben-advarsel: til",
+        "es": "Alerta de apertura: activado",
+        "it": "Avviso di apertura: attivato",
+        "no": "Åpen-varsel: på",
+        "sv": "Öppen-varning: på",
+        "pl": "Alert otwarcia: włączono",
+        "ru": "Оповещение об открытии: включено",
+        "ko": "열림 알림 켜짐"
+      },
+      "insightsTitleFalse": {
+        "en": "Open Alert turned off",
+        "nl": "Open-melding: uit",
+        "de": "Offen-Warnung: aus",
+        "fr": "Alerte d'ouverture : désactivé",
+        "da": "Åben-advarsel: fra",
+        "es": "Alerta de apertura: desactivado",
+        "it": "Avviso di apertura: disattivato",
+        "no": "Åpen-varsel: av",
+        "sv": "Öppen-varning: av",
+        "pl": "Alert otwarcia: wyłączono",
+        "ru": "Оповещение об открытии: выключено",
+        "ko": "열림 알림 꺼짐"
+      },
+      "icon": "/assets/capabilities/door-open.svg"
+    },
+    "eufy_contact_openalertconfig": {
+      "type": "string",
+      "title": {
+        "en": "Open Alert Config",
+        "nl": "Configuratie open-melding",
+        "de": "Konfiguration Offen-Warnung",
+        "fr": "Configuration de l'alerte d'ouverture",
+        "da": "Konfiguration af åben-advarsel",
+        "es": "Configuración de alerta de apertura",
+        "it": "Configurazione avviso di apertura",
+        "no": "Konfigurasjon av åpen-varsel",
+        "sv": "Konfiguration av öppen-varning",
+        "pl": "Konfiguracja alertu otwarcia",
+        "ru": "Настройка оповещения об открытии",
+        "ko": "열림 알림 설정"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": false,
+      "icon": "/assets/capabilities/door-open.svg"
+    },
+    "eufy_contact_openalertminutes": {
+      "type": "number",
+      "title": {
+        "en": "Open Alert Minutes",
+        "nl": "Minuten open-melding",
+        "de": "Minuten bis Offen-Warnung",
+        "fr": "Minutes avant l'alerte d'ouverture",
+        "da": "Minutter før åben-advarsel",
+        "es": "Minutos de alerta de apertura",
+        "it": "Minuti avviso di apertura",
+        "no": "Minutter før åpen-varsel",
+        "sv": "Minuter före öppen-varning",
+        "pl": "Minuty do alertu otwarcia",
+        "ru": "Минуты до оповещения об открытии",
+        "ko": "열림 알림 시간(분)"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "icon": "/assets/capabilities/stopwatch.svg"
     },
     "eufy_detect_crying": {
       "type": "boolean",
@@ -34509,6 +35590,34 @@
       "setable": false,
       "uiComponent": "sensor",
       "insights": true,
+      "insightsTitleTrue": {
+        "en": "Crying detected",
+        "nl": "Huilen gedetecteerd",
+        "de": "Weinen erkannt",
+        "fr": "Pleurs détectés",
+        "da": "Gråd registreret",
+        "es": "Llanto detectado",
+        "it": "Pianto rilevato",
+        "no": "Gråt oppdaget",
+        "sv": "Gråt upptäcktes",
+        "pl": "Wykryto płacz",
+        "ru": "Обнаружен плач",
+        "ko": "울음 감지됨"
+      },
+      "insightsTitleFalse": {
+        "en": "Crying detected (reset)",
+        "nl": "Huilen gedetecteerd (gereset)",
+        "de": "Weinen erkannt (zurückgesetzt)",
+        "fr": "Pleurs détectés (réinitialisé)",
+        "da": "Gråd registreret (nulstillet)",
+        "es": "Llanto detectado (restablecido)",
+        "it": "Pianto rilevato (ripristinato)",
+        "no": "Gråt oppdaget (tilbakestilt)",
+        "sv": "Gråt upptäcktes (återställd)",
+        "pl": "Wykryto płacz (zresetowano)",
+        "ru": "Обнаружен плач (сброшено)",
+        "ko": "울음 감지됨 (초기화됨)"
+      },
       "icon": "/assets/capabilities/emoji-frown.svg"
     },
     "eufy_detect_dog": {
@@ -34552,6 +35661,34 @@
       "setable": false,
       "uiComponent": "sensor",
       "insights": true,
+      "insightsTitleTrue": {
+        "en": "Package delivered",
+        "nl": "Pakket bezorgd",
+        "de": "Paket zugestellt",
+        "fr": "Colis livré",
+        "da": "Pakke leveret",
+        "es": "Paquete entregado",
+        "it": "Pacco consegnato",
+        "no": "Pakke levert",
+        "sv": "Paket levererat",
+        "pl": "Paczka dostarczona",
+        "ru": "Посылка доставлена",
+        "ko": "택배 배달됨"
+      },
+      "insightsTitleFalse": {
+        "en": "Package delivered (reset)",
+        "nl": "Pakket bezorgd (gereset)",
+        "de": "Paket zugestellt (zurückgesetzt)",
+        "fr": "Colis livré (réinitialisé)",
+        "da": "Pakke leveret (nulstillet)",
+        "es": "Paquete entregado (restablecido)",
+        "it": "Pacco consegnato (ripristinato)",
+        "no": "Pakke levert (tilbakestilt)",
+        "sv": "Paket levererat (återställd)",
+        "pl": "Paczka dostarczona (zresetowano)",
+        "ru": "Посылка доставлена (сброшено)",
+        "ko": "택배 배달됨 (초기화됨)"
+      },
       "icon": "/assets/capabilities/box-seam.svg"
     },
     "eufy_detect_package_stranded": {
@@ -34574,6 +35711,34 @@
       "setable": false,
       "uiComponent": "sensor",
       "insights": true,
+      "insightsTitleTrue": {
+        "en": "Package waiting",
+        "nl": "Pakket wacht",
+        "de": "Paket wartet",
+        "fr": "Colis en attente",
+        "da": "Pakke venter",
+        "es": "Paquete esperando",
+        "it": "Pacco in attesa",
+        "no": "Pakke venter",
+        "sv": "Paket väntar",
+        "pl": "Paczka czeka",
+        "ru": "Посылка ожидает",
+        "ko": "택배 대기 중"
+      },
+      "insightsTitleFalse": {
+        "en": "Package waiting (reset)",
+        "nl": "Pakket wacht (gereset)",
+        "de": "Paket wartet (zurückgesetzt)",
+        "fr": "Colis en attente (réinitialisé)",
+        "da": "Pakke venter (nulstillet)",
+        "es": "Paquete esperando (restablecido)",
+        "it": "Pacco in attesa (ripristinato)",
+        "no": "Pakke venter (tilbakestilt)",
+        "sv": "Paket väntar (återställd)",
+        "pl": "Paczka czeka (zresetowano)",
+        "ru": "Посылка ожидает (сброшено)",
+        "ko": "택배 대기 중 (초기화됨)"
+      },
       "icon": "/assets/capabilities/box.svg"
     },
     "eufy_detect_package_taken": {
@@ -34596,6 +35761,34 @@
       "setable": false,
       "uiComponent": "sensor",
       "insights": true,
+      "insightsTitleTrue": {
+        "en": "Package taken",
+        "nl": "Pakket meegenomen",
+        "de": "Paket mitgenommen",
+        "fr": "Colis récupéré",
+        "da": "Pakke hentet",
+        "es": "Paquete recogido",
+        "it": "Pacco ritirato",
+        "no": "Pakke hentet",
+        "sv": "Paket hämtat",
+        "pl": "Paczka odebrana",
+        "ru": "Посылку забрали",
+        "ko": "택배 가져감"
+      },
+      "insightsTitleFalse": {
+        "en": "Package taken (reset)",
+        "nl": "Pakket meegenomen (gereset)",
+        "de": "Paket mitgenommen (zurückgesetzt)",
+        "fr": "Colis récupéré (réinitialisé)",
+        "da": "Pakke hentet (nulstillet)",
+        "es": "Paquete recogido (restablecido)",
+        "it": "Pacco ritirato (ripristinato)",
+        "no": "Pakke hentet (tilbakestilt)",
+        "sv": "Paket hämtat (återställd)",
+        "pl": "Paczka odebrana (zresetowano)",
+        "ru": "Посылку забрали (сброшено)",
+        "ko": "택배 가져감 (초기화됨)"
+      },
       "icon": "/assets/capabilities/box-arrow-up.svg"
     },
     "eufy_detect_person": {
@@ -34618,6 +35811,34 @@
       "setable": false,
       "uiComponent": "sensor",
       "insights": true,
+      "insightsTitleTrue": {
+        "en": "Person detected",
+        "nl": "Persoon gedetecteerd",
+        "de": "Person erkannt",
+        "fr": "Personne détectée",
+        "da": "Person registreret",
+        "es": "Persona detectada",
+        "it": "Persona rilevata",
+        "no": "Person oppdaget",
+        "sv": "Person upptäckt",
+        "pl": "Wykryto osobę",
+        "ru": "Человек обнаружен",
+        "ko": "사람 감지됨"
+      },
+      "insightsTitleFalse": {
+        "en": "Person detected (reset)",
+        "nl": "Persoon gedetecteerd (gereset)",
+        "de": "Person erkannt (zurückgesetzt)",
+        "fr": "Personne détectée (réinitialisé)",
+        "da": "Person registreret (nulstillet)",
+        "es": "Persona detectada (restablecido)",
+        "it": "Persona rilevata (ripristinato)",
+        "no": "Person oppdaget (tilbakestilt)",
+        "sv": "Person upptäckt (återställd)",
+        "pl": "Wykryto osobę (zresetowano)",
+        "ru": "Человек обнаружен (сброшено)",
+        "ko": "사람 감지됨 (초기화됨)"
+      },
       "icon": "/assets/capabilities/person.svg"
     },
     "eufy_detect_pet": {
@@ -34640,6 +35861,34 @@
       "setable": false,
       "uiComponent": "sensor",
       "insights": true,
+      "insightsTitleTrue": {
+        "en": "Pet detected",
+        "nl": "Huisdier gedetecteerd",
+        "de": "Haustier erkannt",
+        "fr": "Animal détecté",
+        "da": "Kæledyr registreret",
+        "es": "Mascota detectada",
+        "it": "Animale rilevato",
+        "no": "Kjæledyr oppdaget",
+        "sv": "Husdjur upptäckt",
+        "pl": "Wykryto zwierzę",
+        "ru": "Питомец обнаружен",
+        "ko": "반려동물 감지됨"
+      },
+      "insightsTitleFalse": {
+        "en": "Pet detected (reset)",
+        "nl": "Huisdier gedetecteerd (gereset)",
+        "de": "Haustier erkannt (zurückgesetzt)",
+        "fr": "Animal détecté (réinitialisé)",
+        "da": "Kæledyr registreret (nulstillet)",
+        "es": "Mascota detectada (restablecido)",
+        "it": "Animale rilevato (ripristinato)",
+        "no": "Kjæledyr oppdaget (tilbakestilt)",
+        "sv": "Husdjur upptäckt (återställd)",
+        "pl": "Wykryto zwierzę (zresetowano)",
+        "ru": "Питомец обнаружен (сброшено)",
+        "ko": "반려동물 감지됨 (초기화됨)"
+      },
       "icon": "/assets/capabilities/dog.svg"
     },
     "eufy_detect_ring": {
@@ -34662,6 +35911,34 @@
       "setable": false,
       "uiComponent": "sensor",
       "insights": true,
+      "insightsTitleTrue": {
+        "en": "Doorbell rang",
+        "nl": "Deurbel ging",
+        "de": "Türklingel hat geläutet",
+        "fr": "La sonnette a sonné",
+        "da": "Dørklokken ringede",
+        "es": "Sonó el timbre",
+        "it": "Il campanello ha suonato",
+        "no": "Dørklokken ringte",
+        "sv": "Dörrklockan ringde",
+        "pl": "Dzwonek zadzwonił",
+        "ru": "Звонили в дверь",
+        "ko": "초인종이 울림"
+      },
+      "insightsTitleFalse": {
+        "en": "Doorbell rang (reset)",
+        "nl": "Deurbel ging (gereset)",
+        "de": "Türklingel hat geläutet (zurückgesetzt)",
+        "fr": "La sonnette a sonné (réinitialisé)",
+        "da": "Dørklokken ringede (nulstillet)",
+        "es": "Sonó el timbre (restablecido)",
+        "it": "Il campanello ha suonato (ripristinato)",
+        "no": "Dørklokken ringte (tilbakestilt)",
+        "sv": "Dörrklockan ringde (återställd)",
+        "pl": "Dzwonek zadzwonił (zresetowano)",
+        "ru": "Звонили в дверь (сброшено)",
+        "ko": "초인종이 울림 (초기화됨)"
+      },
       "icon": "/assets/capabilities/bell.svg"
     },
     "eufy_detect_sound": {
@@ -34684,6 +35961,34 @@
       "setable": false,
       "uiComponent": "sensor",
       "insights": true,
+      "insightsTitleTrue": {
+        "en": "Sound detected",
+        "nl": "Geluid gedetecteerd",
+        "de": "Geräusch erkannt",
+        "fr": "Son détecté",
+        "da": "Lyd registreret",
+        "es": "Sonido detectado",
+        "it": "Suono rilevato",
+        "no": "Lyd oppdaget",
+        "sv": "Ljud upptäckt",
+        "pl": "Wykryto dźwięk",
+        "ru": "Звук обнаружен",
+        "ko": "소리 감지됨"
+      },
+      "insightsTitleFalse": {
+        "en": "Sound detected (reset)",
+        "nl": "Geluid gedetecteerd (gereset)",
+        "de": "Geräusch erkannt (zurückgesetzt)",
+        "fr": "Son détecté (réinitialisé)",
+        "da": "Lyd registreret (nulstillet)",
+        "es": "Sonido detectado (restablecido)",
+        "it": "Suono rilevato (ripristinato)",
+        "no": "Lyd oppdaget (tilbakestilt)",
+        "sv": "Ljud upptäckt (återställd)",
+        "pl": "Wykryto dźwięk (zresetowano)",
+        "ru": "Звук обнаружен (сброшено)",
+        "ko": "소리 감지됨 (초기화됨)"
+      },
       "icon": "/assets/capabilities/soundwave.svg"
     },
     "eufy_detect_stranger": {
@@ -34706,6 +36011,34 @@
       "setable": false,
       "uiComponent": "sensor",
       "insights": true,
+      "insightsTitleTrue": {
+        "en": "Stranger detected",
+        "nl": "Onbekende gedetecteerd",
+        "de": "Unbekannte Person erkannt",
+        "fr": "Personne inconnue détectée",
+        "da": "Ukendt person registreret",
+        "es": "Persona desconocida detectada",
+        "it": "Persona sconosciuta rilevata",
+        "no": "Ukjent person oppdaget",
+        "sv": "Okänd person upptäckt",
+        "pl": "Wykryto nieznaną osobę",
+        "ru": "Обнаружен незнакомец",
+        "ko": "낯선 사람 감지됨"
+      },
+      "insightsTitleFalse": {
+        "en": "Stranger detected (reset)",
+        "nl": "Onbekende gedetecteerd (gereset)",
+        "de": "Unbekannte Person erkannt (zurückgesetzt)",
+        "fr": "Personne inconnue détectée (réinitialisé)",
+        "da": "Ukendt person registreret (nulstillet)",
+        "es": "Persona desconocida detectada (restablecido)",
+        "it": "Persona sconosciuta rilevata (ripristinato)",
+        "no": "Ukjent person oppdaget (tilbakestilt)",
+        "sv": "Okänd person upptäckt (återställd)",
+        "pl": "Wykryto nieznaną osobę (zresetowano)",
+        "ru": "Обнаружен незнакомец (сброшено)",
+        "ko": "낯선 사람 감지됨 (초기화됨)"
+      },
       "icon": "/assets/capabilities/person-exclamation.svg"
     },
     "eufy_detect_vehicle": {
@@ -34728,6 +36061,34 @@
       "setable": false,
       "uiComponent": "sensor",
       "insights": true,
+      "insightsTitleTrue": {
+        "en": "Vehicle detected",
+        "nl": "Voertuig gedetecteerd",
+        "de": "Fahrzeug erkannt",
+        "fr": "Véhicule détecté",
+        "da": "Køretøj registreret",
+        "es": "Vehículo detectado",
+        "it": "Veicolo rilevato",
+        "no": "Kjøretøy oppdaget",
+        "sv": "Fordon upptäckt",
+        "pl": "Wykryto pojazd",
+        "ru": "Автомобиль обнаружен",
+        "ko": "차량 감지됨"
+      },
+      "insightsTitleFalse": {
+        "en": "Vehicle detected (reset)",
+        "nl": "Voertuig gedetecteerd (gereset)",
+        "de": "Fahrzeug erkannt (zurückgesetzt)",
+        "fr": "Véhicule détecté (réinitialisé)",
+        "da": "Køretøj registreret (nulstillet)",
+        "es": "Vehículo detectado (restablecido)",
+        "it": "Veicolo rilevato (ripristinato)",
+        "no": "Kjøretøy oppdaget (tilbakestilt)",
+        "sv": "Fordon upptäckt (återställd)",
+        "pl": "Wykryto pojazd (zresetowano)",
+        "ru": "Автомобиль обнаружен (сброшено)",
+        "ko": "차량 감지됨 (초기화됨)"
+      },
       "icon": "/assets/capabilities/car-front.svg"
     },
     "eufy_detection_clear": {
@@ -34824,6 +36185,34 @@
       "setable": true,
       "uiComponent": "button",
       "insights": true,
+      "insightsTitleTrue": {
+        "en": "Chime Switch turned on",
+        "nl": "Gong: aan",
+        "de": "Gong: ein",
+        "fr": "Carillon : activé",
+        "da": "Dørklokke: til",
+        "es": "Timbre: activado",
+        "it": "Campanello: attivato",
+        "no": "Ringeklokke: på",
+        "sv": "Ringklocka: på",
+        "pl": "Dzwonek: włączono",
+        "ru": "Звонок: включено",
+        "ko": "차임벨 켜짐"
+      },
+      "insightsTitleFalse": {
+        "en": "Chime Switch turned off",
+        "nl": "Gong: uit",
+        "de": "Gong: aus",
+        "fr": "Carillon : désactivé",
+        "da": "Dørklokke: fra",
+        "es": "Timbre: desactivado",
+        "it": "Campanello: disattivato",
+        "no": "Ringeklokke: av",
+        "sv": "Ringklocka: av",
+        "pl": "Dzwonek: wyłączono",
+        "ru": "Звонок: выключено",
+        "ko": "차임벨 꺼짐"
+      },
       "icon": "/assets/capabilities/bell.svg"
     },
     "eufy_doorbell_dingdongringtone": {
@@ -35079,6 +36468,34 @@
       "setable": false,
       "uiComponent": "sensor",
       "insights": true,
+      "insightsTitleTrue": {
+        "en": "High Compression Encoding turned on",
+        "nl": "Hoge compressie: aan",
+        "de": "Starke Komprimierung: ein",
+        "fr": "Compression élevée : activé",
+        "da": "Høj komprimering: til",
+        "es": "Compresión alta: activado",
+        "it": "Compressione elevata: attivato",
+        "no": "Høy komprimering: på",
+        "sv": "Hög komprimering: på",
+        "pl": "Wysoka kompresja: włączono",
+        "ru": "Высокая степень сжатия: включено",
+        "ko": "고압축 인코딩 켜짐"
+      },
+      "insightsTitleFalse": {
+        "en": "High Compression Encoding turned off",
+        "nl": "Hoge compressie: uit",
+        "de": "Starke Komprimierung: aus",
+        "fr": "Compression élevée : désactivé",
+        "da": "Høj komprimering: fra",
+        "es": "Compresión alta: desactivado",
+        "it": "Compressione elevata: disattivato",
+        "no": "Høy komprimering: av",
+        "sv": "Hög komprimering: av",
+        "pl": "Wysoka kompresja: wyłączono",
+        "ru": "Высокая степень сжатия: выключено",
+        "ko": "고압축 인코딩 꺼짐"
+      },
       "icon": "/assets/capabilities/file-zip.svg"
     },
     "eufy_doorbell_mechanicalchimeswitch": {
@@ -35101,6 +36518,34 @@
       "setable": true,
       "uiComponent": null,
       "insights": true,
+      "insightsTitleTrue": {
+        "en": "Mechanical Chime Switch turned on",
+        "nl": "Mechanische gong: aan",
+        "de": "Mechanischer Gong: ein",
+        "fr": "Carillon mécanique : activé",
+        "da": "Mekanisk dørklokke: til",
+        "es": "Timbre mecánico: activado",
+        "it": "Campanello meccanico: attivato",
+        "no": "Mekanisk ringeklokke: på",
+        "sv": "Mekanisk ringklocka: på",
+        "pl": "Dzwonek mechaniczny: włączono",
+        "ru": "Механический звонок: включено",
+        "ko": "기계식 차임벨 켜짐"
+      },
+      "insightsTitleFalse": {
+        "en": "Mechanical Chime Switch turned off",
+        "nl": "Mechanische gong: uit",
+        "de": "Mechanischer Gong: aus",
+        "fr": "Carillon mécanique : désactivé",
+        "da": "Mekanisk dørklokke: fra",
+        "es": "Timbre mecánico: desactivado",
+        "it": "Campanello meccanico: disattivato",
+        "no": "Mekanisk ringeklokke: av",
+        "sv": "Mekanisk ringklocka: av",
+        "pl": "Dzwonek mechaniczny: wyłączono",
+        "ru": "Механический звонок: выключено",
+        "ko": "기계식 차임벨 꺼짐"
+      },
       "icon": "/assets/capabilities/bell.svg"
     },
     "eufy_doorbell_notificationmode": {
@@ -35276,6 +36721,34 @@
       "setable": true,
       "uiComponent": null,
       "insights": true,
+      "insightsTitleTrue": {
+        "en": "WDR Switch turned on",
+        "nl": "WDR: aan",
+        "de": "WDR: ein",
+        "fr": "WDR : activé",
+        "da": "WDR: til",
+        "es": "WDR: activado",
+        "it": "WDR: attivato",
+        "no": "WDR: på",
+        "sv": "WDR: på",
+        "pl": "WDR: włączono",
+        "ru": "WDR: включено",
+        "ko": "WDR 켜짐"
+      },
+      "insightsTitleFalse": {
+        "en": "WDR Switch turned off",
+        "nl": "WDR: uit",
+        "de": "WDR: aus",
+        "fr": "WDR : désactivé",
+        "da": "WDR: fra",
+        "es": "WDR: desactivado",
+        "it": "WDR: disattivato",
+        "no": "WDR: av",
+        "sv": "WDR: av",
+        "pl": "WDR: wyłączono",
+        "ru": "WDR: выключено",
+        "ko": "WDR 꺼짐"
+      },
       "icon": "/assets/capabilities/brightness-high.svg"
     },
     "eufy_leak_lastseen": {
@@ -35297,8 +36770,166 @@
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
+      "insights": true
+    },
+    "eufy_leak_lowtemperature": {
+      "type": "boolean",
+      "title": {
+        "en": "Low Temperature",
+        "nl": "Lage temperatuur",
+        "de": "Niedrige Temperatur",
+        "fr": "Température basse",
+        "da": "Lav temperatur",
+        "es": "Temperatura baja",
+        "it": "Temperatura bassa",
+        "no": "Lav temperatur",
+        "sv": "Låg temperatur",
+        "pl": "Niska temperatura",
+        "ru": "Низкая температура",
+        "ko": "저온"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
       "insights": true,
-      "icon": "/assets/capabilities/clock-history.svg"
+      "insightsTitleTrue": {
+        "en": "Low Temperature turned on",
+        "nl": "Lage temperatuur: aan",
+        "de": "Niedrige Temperatur: ein",
+        "fr": "Température basse : activé",
+        "da": "Lav temperatur: til",
+        "es": "Temperatura baja: activado",
+        "it": "Temperatura bassa: attivato",
+        "no": "Lav temperatur: på",
+        "sv": "Låg temperatur: på",
+        "pl": "Niska temperatura: włączono",
+        "ru": "Низкая температура: включено",
+        "ko": "저온 켜짐"
+      },
+      "insightsTitleFalse": {
+        "en": "Low Temperature turned off",
+        "nl": "Lage temperatuur: uit",
+        "de": "Niedrige Temperatur: aus",
+        "fr": "Température basse : désactivé",
+        "da": "Lav temperatur: fra",
+        "es": "Temperatura baja: desactivado",
+        "it": "Temperatura bassa: disattivato",
+        "no": "Lav temperatur: av",
+        "sv": "Låg temperatur: av",
+        "pl": "Niska temperatura: wyłączono",
+        "ru": "Низкая температура: выключено",
+        "ko": "저온 꺼짐"
+      },
+      "icon": "/assets/capabilities/droplet.svg"
+    },
+    "eufy_leak_lowtemperaturethreshold": {
+      "type": "enum",
+      "title": {
+        "en": "Low Temperature Threshold",
+        "nl": "Drempel lage temperatuur",
+        "de": "Schwelle für niedrige Temperatur",
+        "fr": "Seuil de température basse",
+        "da": "Tærskel for lav temperatur",
+        "es": "Umbral de temperatura baja",
+        "it": "Soglia di temperatura bassa",
+        "no": "Terskel for lav temperatur",
+        "sv": "Tröskel för låg temperatur",
+        "pl": "Próg niskiej temperatury",
+        "ru": "Порог низкой температуры",
+        "ko": "저온 임계값"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": false,
+      "values": [
+        {
+          "id": "32",
+          "title": {
+            "en": "32°F",
+            "nl": "32°F",
+            "de": "32°F",
+            "fr": "32°F",
+            "da": "32°F",
+            "es": "32°F",
+            "it": "32°F",
+            "no": "32°F",
+            "sv": "32°F",
+            "pl": "32°F",
+            "ru": "32°F",
+            "ko": "32°F"
+          }
+        },
+        {
+          "id": "33",
+          "title": {
+            "en": "33°F",
+            "nl": "33°F",
+            "de": "33°F",
+            "fr": "33°F",
+            "da": "33°F",
+            "es": "33°F",
+            "it": "33°F",
+            "no": "33°F",
+            "sv": "33°F",
+            "pl": "33°F",
+            "ru": "33°F",
+            "ko": "33°F"
+          }
+        },
+        {
+          "id": "35",
+          "title": {
+            "en": "35°F",
+            "nl": "35°F",
+            "de": "35°F",
+            "fr": "35°F",
+            "da": "35°F",
+            "es": "35°F",
+            "it": "35°F",
+            "no": "35°F",
+            "sv": "35°F",
+            "pl": "35°F",
+            "ru": "35°F",
+            "ko": "35°F"
+          }
+        },
+        {
+          "id": "37",
+          "title": {
+            "en": "37°F",
+            "nl": "37°F",
+            "de": "37°F",
+            "fr": "37°F",
+            "da": "37°F",
+            "es": "37°F",
+            "it": "37°F",
+            "no": "37°F",
+            "sv": "37°F",
+            "pl": "37°F",
+            "ru": "37°F",
+            "ko": "37°F"
+          }
+        },
+        {
+          "id": "40",
+          "title": {
+            "en": "40°F",
+            "nl": "40°F",
+            "de": "40°F",
+            "fr": "40°F",
+            "da": "40°F",
+            "es": "40°F",
+            "it": "40°F",
+            "no": "40°F",
+            "sv": "40°F",
+            "pl": "40°F",
+            "ru": "40°F",
+            "ko": "40°F"
+          }
+        }
+      ],
+      "icon": "/assets/capabilities/droplet.svg"
     },
     "eufy_light_brightness": {
       "type": "number",
@@ -35381,6 +37012,34 @@
       "setable": true,
       "uiComponent": "button",
       "insights": true,
+      "insightsTitleTrue": {
+        "en": "Spotlight turned on",
+        "nl": "Spotlight: aan",
+        "de": "Scheinwerfer: ein",
+        "fr": "Projecteur : activé",
+        "da": "Spot: til",
+        "es": "Foco: activado",
+        "it": "Faretto: attivato",
+        "no": "Kameralys: på",
+        "sv": "Strålkastare: på",
+        "pl": "Reflektor: włączono",
+        "ru": "Прожектор: включено",
+        "ko": "스포트라이트 켜짐"
+      },
+      "insightsTitleFalse": {
+        "en": "Spotlight turned off",
+        "nl": "Spotlight: uit",
+        "de": "Scheinwerfer: aus",
+        "fr": "Projecteur : désactivé",
+        "da": "Spot: fra",
+        "es": "Foco: desactivado",
+        "it": "Faretto: disattivato",
+        "no": "Kameralys: av",
+        "sv": "Strålkastare: av",
+        "pl": "Reflektor: wyłączono",
+        "ru": "Прожектор: выключено",
+        "ko": "스포트라이트 꺼짐"
+      },
       "icon": "/assets/capabilities/lightbulb.svg"
     },
     "eufy_light_spotlightenabled": {
@@ -35403,7 +37062,57 @@
       "setable": true,
       "uiComponent": "button",
       "insights": true,
+      "insightsTitleTrue": {
+        "en": "Spotlight Enabled turned on",
+        "nl": "Spotlight ingeschakeld: aan",
+        "de": "Scheinwerfer aktiviert: ein",
+        "fr": "Projecteur activé : activé",
+        "da": "Spot aktiveret: til",
+        "es": "Foco activado: activado",
+        "it": "Faretto attivo: attivato",
+        "no": "Kameralys aktivert: på",
+        "sv": "Strålkastare aktiverad: på",
+        "pl": "Reflektor włączony: włączono",
+        "ru": "Прожектор включён: включено",
+        "ko": "스포트라이트 사용 켜짐"
+      },
+      "insightsTitleFalse": {
+        "en": "Spotlight Enabled turned off",
+        "nl": "Spotlight ingeschakeld: uit",
+        "de": "Scheinwerfer aktiviert: aus",
+        "fr": "Projecteur activé : désactivé",
+        "da": "Spot aktiveret: fra",
+        "es": "Foco activado: desactivado",
+        "it": "Faretto attivo: disattivato",
+        "no": "Kameralys aktivert: av",
+        "sv": "Strålkastare aktiverad: av",
+        "pl": "Reflektor włączony: wyłączono",
+        "ru": "Прожектор включён: выключено",
+        "ko": "스포트라이트 사용 꺼짐"
+      },
       "icon": "/assets/capabilities/lightbulb.svg"
+    },
+    "eufy_link_lastseen": {
+      "type": "number",
+      "title": {
+        "en": "Last Seen",
+        "nl": "Laatst gezien",
+        "de": "Zuletzt gesehen",
+        "fr": "Vu pour la dernière fois",
+        "da": "Sidst set",
+        "es": "Visto por última vez",
+        "it": "Visto l'ultima volta",
+        "no": "Sist sett",
+        "sv": "Senast sedd",
+        "pl": "Ostatnio widziano",
+        "ru": "Последний раз на связи",
+        "ko": "마지막 확인"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "icon": "/assets/capabilities/clock-history.svg"
     },
     "eufy_live_video": {
       "type": "enum",
@@ -35513,6 +37222,34 @@
       "setable": false,
       "uiComponent": "sensor",
       "insights": true,
+      "insightsTitleTrue": {
+        "en": "Locating turned on",
+        "nl": "Lokaliseren: aan",
+        "de": "Wird geortet: ein",
+        "fr": "Localisation : activé",
+        "da": "Lokaliserer: til",
+        "es": "Localizando: activado",
+        "it": "Localizzazione: attivato",
+        "no": "Lokaliserer: på",
+        "sv": "Lokaliserar: på",
+        "pl": "Lokalizowanie: włączono",
+        "ru": "Поиск: включено",
+        "ko": "위치 찾는 중 켜짐"
+      },
+      "insightsTitleFalse": {
+        "en": "Locating turned off",
+        "nl": "Lokaliseren: uit",
+        "de": "Wird geortet: aus",
+        "fr": "Localisation : désactivé",
+        "da": "Lokaliserer: fra",
+        "es": "Localizando: desactivado",
+        "it": "Localizzazione: disattivato",
+        "no": "Lokaliserer: av",
+        "sv": "Lokaliserar: av",
+        "pl": "Lokalizowanie: wyłączono",
+        "ru": "Поиск: выключено",
+        "ko": "위치 찾는 중 꺼짐"
+      },
       "icon": "/assets/capabilities/geo-alt.svg"
     },
     "eufy_motion_aidetecttype": {
@@ -35557,6 +37294,34 @@
       "setable": true,
       "uiComponent": null,
       "insights": true,
+      "insightsTitleTrue": {
+        "en": "Human Only At Night turned on",
+        "nl": "'s Nachts alleen mensen: aan",
+        "de": "Nachts nur Personen: ein",
+        "fr": "Personnes uniquement la nuit : activé",
+        "da": "Kun personer om natten: til",
+        "es": "Solo personas de noche: activado",
+        "it": "Solo persone di notte: attivato",
+        "no": "Kun persondeteksjon om natten: på",
+        "sv": "Endast personer på natten: på",
+        "pl": "W nocy tylko osoby: włączono",
+        "ru": "Ночью только люди: включено",
+        "ko": "야간에는 사람만 켜짐"
+      },
+      "insightsTitleFalse": {
+        "en": "Human Only At Night turned off",
+        "nl": "'s Nachts alleen mensen: uit",
+        "de": "Nachts nur Personen: aus",
+        "fr": "Personnes uniquement la nuit : désactivé",
+        "da": "Kun personer om natten: fra",
+        "es": "Solo personas de noche: desactivado",
+        "it": "Solo persone di notte: disattivato",
+        "no": "Kun persondeteksjon om natten: av",
+        "sv": "Endast personer på natten: av",
+        "pl": "W nocy tylko osoby: wyłączono",
+        "ru": "Ночью только люди: выключено",
+        "ko": "야간에는 사람만 꺼짐"
+      },
       "icon": "/assets/capabilities/person.svg"
     },
     "eufy_motion_indoorsensitivity": {
@@ -35601,6 +37366,34 @@
       "setable": true,
       "uiComponent": null,
       "insights": true,
+      "insightsTitleTrue": {
+        "en": "Loitering Detection turned on",
+        "nl": "Rondhangdetectie: aan",
+        "de": "Herumlungern-Erkennung: ein",
+        "fr": "Détection de rôdeur : activé",
+        "da": "Registrering af personer, der bliver stående: til",
+        "es": "Detección de merodeo: activado",
+        "it": "Rilevamento di sosta sospetta: attivato",
+        "no": "Deteksjon av langvarig opphold: på",
+        "sv": "Detektering av kringstrykande: på",
+        "pl": "Wykrywanie osób pozostających w pobliżu: włączono",
+        "ru": "Обнаружение задержавшихся: включено",
+        "ko": "배회 감지 켜짐"
+      },
+      "insightsTitleFalse": {
+        "en": "Loitering Detection turned off",
+        "nl": "Rondhangdetectie: uit",
+        "de": "Herumlungern-Erkennung: aus",
+        "fr": "Détection de rôdeur : désactivé",
+        "da": "Registrering af personer, der bliver stående: fra",
+        "es": "Detección de merodeo: desactivado",
+        "it": "Rilevamento di sosta sospetta: disattivato",
+        "no": "Deteksjon av langvarig opphold: av",
+        "sv": "Detektering av kringstrykande: av",
+        "pl": "Wykrywanie osób pozostających w pobliżu: wyłączono",
+        "ru": "Обнаружение задержавшихся: выключено",
+        "ko": "배회 감지 꺼짐"
+      },
       "icon": "/assets/capabilities/person-standing.svg"
     },
     "eufy_motion_motiondetection": {
@@ -35623,6 +37416,34 @@
       "setable": true,
       "uiComponent": null,
       "insights": true,
+      "insightsTitleTrue": {
+        "en": "Motion Detection turned on",
+        "nl": "Bewegingsdetectie: aan",
+        "de": "Bewegungserkennung: ein",
+        "fr": "Détection de mouvement : activé",
+        "da": "Bevægelsesregistrering: til",
+        "es": "Detección de movimiento: activado",
+        "it": "Rilevamento del movimento: attivato",
+        "no": "Bevegelsesdeteksjon: på",
+        "sv": "Rörelsedetektering: på",
+        "pl": "Wykrywanie ruchu: włączono",
+        "ru": "Обнаружение движения: включено",
+        "ko": "동작 감지 켜짐"
+      },
+      "insightsTitleFalse": {
+        "en": "Motion Detection turned off",
+        "nl": "Bewegingsdetectie: uit",
+        "de": "Bewegungserkennung: aus",
+        "fr": "Détection de mouvement : désactivé",
+        "da": "Bevægelsesregistrering: fra",
+        "es": "Detección de movimiento: desactivado",
+        "it": "Rilevamento del movimento: disattivato",
+        "no": "Bevegelsesdeteksjon: av",
+        "sv": "Rörelsedetektering: av",
+        "pl": "Wykrywanie ruchu: wyłączono",
+        "ru": "Обнаружение движения: выключено",
+        "ko": "동작 감지 꺼짐"
+      },
       "icon": "/assets/capabilities/activity.svg"
     },
     "eufy_motion_motionsensitivity": {
@@ -35755,6 +37576,34 @@
       "setable": true,
       "uiComponent": null,
       "insights": true,
+      "insightsTitleTrue": {
+        "en": "Test Mode turned on",
+        "nl": "Testmodus: aan",
+        "de": "Testmodus: ein",
+        "fr": "Mode test : activé",
+        "da": "Testtilstand: til",
+        "es": "Modo de prueba: activado",
+        "it": "Modalità di prova: attivato",
+        "no": "Testmodus: på",
+        "sv": "Testläge: på",
+        "pl": "Tryb testowy: włączono",
+        "ru": "Тестовый режим: включено",
+        "ko": "테스트 모드 켜짐"
+      },
+      "insightsTitleFalse": {
+        "en": "Test Mode turned off",
+        "nl": "Testmodus: uit",
+        "de": "Testmodus: aus",
+        "fr": "Mode test : désactivé",
+        "da": "Testtilstand: fra",
+        "es": "Modo de prueba: desactivado",
+        "it": "Modalità di prova: disattivato",
+        "no": "Testmodus: av",
+        "sv": "Testläge: av",
+        "pl": "Tryb testowy: wyłączono",
+        "ru": "Тестовый режим: выключено",
+        "ko": "테스트 모드 꺼짐"
+      },
       "icon": "/assets/capabilities/tools.svg"
     },
     "eufy_mower_battery": {
@@ -35805,6 +37654,12 @@
       "setable": false,
       "uiComponent": "sensor",
       "insights": true,
+      "insightsTitleTrue": {
+        "en": "Bird View Capture turned on"
+      },
+      "insightsTitleFalse": {
+        "en": "Bird View Capture turned off"
+      },
       "icon": "/assets/capabilities/sliders.svg"
     },
     "eufy_mower_bladeusedtime": {
@@ -35841,6 +37696,12 @@
       "setable": false,
       "uiComponent": "sensor",
       "insights": true,
+      "insightsTitleTrue": {
+        "en": "Cellular Enabled turned on"
+      },
+      "insightsTitleFalse": {
+        "en": "Cellular Enabled turned off"
+      },
       "icon": "/assets/capabilities/sliders.svg"
     },
     "eufy_mower_childlock": {
@@ -35863,6 +37724,34 @@
       "setable": false,
       "uiComponent": "sensor",
       "insights": true,
+      "insightsTitleTrue": {
+        "en": "Child Lock turned on",
+        "nl": "Kinderslot: aan",
+        "de": "Kindersicherung: ein",
+        "fr": "Sécurité enfant : activé",
+        "da": "Børnesikring: til",
+        "es": "Bloqueo infantil: activado",
+        "it": "Blocco bambini: attivato",
+        "no": "Barnesikring: på",
+        "sv": "Barnlås: på",
+        "pl": "Blokada rodzicielska: włączono",
+        "ru": "Блокировка от детей: включено",
+        "ko": "어린이 보호 잠금 켜짐"
+      },
+      "insightsTitleFalse": {
+        "en": "Child Lock turned off",
+        "nl": "Kinderslot: uit",
+        "de": "Kindersicherung: aus",
+        "fr": "Sécurité enfant : désactivé",
+        "da": "Børnesikring: fra",
+        "es": "Bloqueo infantil: desactivado",
+        "it": "Blocco bambini: disattivato",
+        "no": "Barnesikring: av",
+        "sv": "Barnlås: av",
+        "pl": "Blokada rodzicielska: wyłączono",
+        "ru": "Блокировка от детей: выключено",
+        "ko": "어린이 보호 잠금 꺼짐"
+      },
       "icon": "/assets/capabilities/lock.svg"
     },
     "eufy_mower_cutheight": {
@@ -35902,6 +37791,12 @@
       "setable": false,
       "uiComponent": "sensor",
       "insights": true,
+      "insightsTitleTrue": {
+        "en": "Edge Trim turned on"
+      },
+      "insightsTitleFalse": {
+        "en": "Edge Trim turned off"
+      },
       "icon": "/assets/capabilities/sliders.svg"
     },
     "eufy_mower_gpsantitheft": {
@@ -35913,6 +37808,12 @@
       "setable": false,
       "uiComponent": "sensor",
       "insights": true,
+      "insightsTitleTrue": {
+        "en": "Gps Anti Theft turned on"
+      },
+      "insightsTitleFalse": {
+        "en": "Gps Anti Theft turned off"
+      },
       "icon": "/assets/capabilities/shield-exclamation.svg"
     },
     "eufy_mower_mapsaveprogress": {
@@ -35963,6 +37864,12 @@
       "setable": false,
       "uiComponent": "sensor",
       "insights": true,
+      "insightsTitleTrue": {
+        "en": "Rain Auto Return turned on"
+      },
+      "insightsTitleFalse": {
+        "en": "Rain Auto Return turned off"
+      },
       "icon": "/assets/capabilities/sliders.svg"
     },
     "eufy_mower_smartnogozones": {
@@ -35974,6 +37881,12 @@
       "setable": false,
       "uiComponent": "sensor",
       "insights": true,
+      "insightsTitleTrue": {
+        "en": "Smart No Go Zones turned on"
+      },
+      "insightsTitleFalse": {
+        "en": "Smart No Go Zones turned off"
+      },
       "icon": "/assets/capabilities/sliders.svg"
     },
     "eufy_mower_sparselawnoptimization": {
@@ -35985,6 +37898,12 @@
       "setable": false,
       "uiComponent": "sensor",
       "insights": true,
+      "insightsTitleTrue": {
+        "en": "Sparse Lawn Optimization turned on"
+      },
+      "insightsTitleFalse": {
+        "en": "Sparse Lawn Optimization turned off"
+      },
       "icon": "/assets/capabilities/sliders.svg"
     },
     "eufy_mower_stationusedtime": {
@@ -36124,6 +38043,12 @@
       "setable": false,
       "uiComponent": "sensor",
       "insights": true,
+      "insightsTitleTrue": {
+        "en": "Work Angle Enabled turned on"
+      },
+      "insightsTitleFalse": {
+        "en": "Work Angle Enabled turned off"
+      },
       "icon": "/assets/capabilities/sliders.svg"
     },
     "eufy_person_detection_persondetected": {
@@ -36374,6 +38299,34 @@
       "setable": true,
       "uiComponent": "button",
       "insights": true,
+      "insightsTitleTrue": {
+        "en": "Rtsp Stream turned on",
+        "nl": "RTSP-stream: aan",
+        "de": "RTSP-Stream: ein",
+        "fr": "Flux RTSP : activé",
+        "da": "RTSP-stream: til",
+        "es": "Flujo RTSP: activado",
+        "it": "Flusso RTSP: attivato",
+        "no": "RTSP-strøm: på",
+        "sv": "RTSP-ström: på",
+        "pl": "Strumień RTSP: włączono",
+        "ru": "Поток RTSP: включено",
+        "ko": "RTSP 스트림 켜짐"
+      },
+      "insightsTitleFalse": {
+        "en": "Rtsp Stream turned off",
+        "nl": "RTSP-stream: uit",
+        "de": "RTSP-Stream: aus",
+        "fr": "Flux RTSP : désactivé",
+        "da": "RTSP-stream: fra",
+        "es": "Flujo RTSP: desactivado",
+        "it": "Flusso RTSP: disattivato",
+        "no": "RTSP-strøm: av",
+        "sv": "RTSP-ström: av",
+        "pl": "Strumień RTSP: wyłączono",
+        "ru": "Поток RTSP: выключено",
+        "ko": "RTSP 스트림 꺼짐"
+      },
       "icon": "/assets/capabilities/broadcast.svg"
     },
     "eufy_rtsp_rtspurl": {
@@ -36549,6 +38502,34 @@
       "setable": false,
       "uiComponent": "sensor",
       "insights": true,
+      "insightsTitleTrue": {
+        "en": "Do Not Disturb turned on",
+        "nl": "Niet storen: aan",
+        "de": "Nicht stören: ein",
+        "fr": "Ne pas déranger : activé",
+        "da": "Forstyr ikke: til",
+        "es": "No molestar: activado",
+        "it": "Non disturbare: attivato",
+        "no": "Ikke forstyrr: på",
+        "sv": "Stör ej: på",
+        "pl": "Nie przeszkadzać: włączono",
+        "ru": "Не беспокоить: включено",
+        "ko": "방해 금지 켜짐"
+      },
+      "insightsTitleFalse": {
+        "en": "Do Not Disturb turned off",
+        "nl": "Niet storen: uit",
+        "de": "Nicht stören: aus",
+        "fr": "Ne pas déranger : désactivé",
+        "da": "Forstyr ikke: fra",
+        "es": "No molestar: desactivado",
+        "it": "Non disturbare: disattivato",
+        "no": "Ikke forstyrr: av",
+        "sv": "Stör ej: av",
+        "pl": "Nie przeszkadzać: wyłączono",
+        "ru": "Не беспокоить: выключено",
+        "ko": "방해 금지 꺼짐"
+      },
       "icon": "/assets/capabilities/moon.svg"
     },
     "eufy_siren_hubalarmtone": {
@@ -36745,6 +38726,34 @@
       "setable": false,
       "uiComponent": "sensor",
       "insights": true,
+      "insightsTitleTrue": {
+        "en": "Light Color Gradient turned on",
+        "nl": "Kleurverloop: aan",
+        "de": "Farbverlauf: ein",
+        "fr": "Dégradé de couleurs : activé",
+        "da": "Farveovergang: til",
+        "es": "Degradado de color: activado",
+        "it": "Sfumatura di colore: attivato",
+        "no": "Fargeovergang: på",
+        "sv": "Färgövergång: på",
+        "pl": "Gradient koloru: włączono",
+        "ru": "Градиент цвета: включено",
+        "ko": "색상 그라데이션 켜짐"
+      },
+      "insightsTitleFalse": {
+        "en": "Light Color Gradient turned off",
+        "nl": "Kleurverloop: uit",
+        "de": "Farbverlauf: aus",
+        "fr": "Dégradé de couleurs : désactivé",
+        "da": "Farveovergang: fra",
+        "es": "Degradado de color: desactivado",
+        "it": "Sfumatura di colore: disattivato",
+        "no": "Fargeovergang: av",
+        "sv": "Färgövergång: av",
+        "pl": "Gradient koloru: wyłączono",
+        "ru": "Градиент цвета: выключено",
+        "ko": "색상 그라데이션 꺼짐"
+      },
       "icon": "/assets/capabilities/palette.svg"
     },
     "eufy_smart_light_lighteffectid": {
@@ -36832,8 +38841,7 @@
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
-      "insights": true,
-      "icon": "/assets/capabilities/clock-history.svg"
+      "insights": true
     },
     "eufy_snapshot": {
       "type": "boolean",
@@ -37018,6 +39026,34 @@
       "setable": true,
       "uiComponent": "button",
       "insights": true,
+      "insightsTitleTrue": {
+        "en": "Boost IQ turned on",
+        "nl": "Boost IQ: aan",
+        "de": "Boost IQ: ein",
+        "fr": "Boost IQ : activé",
+        "da": "Boost IQ: til",
+        "es": "Boost IQ: activado",
+        "it": "Boost IQ: attivato",
+        "no": "Boost IQ: på",
+        "sv": "Boost IQ: på",
+        "pl": "Boost IQ: włączono",
+        "ru": "Boost IQ: включено",
+        "ko": "Boost IQ 켜짐"
+      },
+      "insightsTitleFalse": {
+        "en": "Boost IQ turned off",
+        "nl": "Boost IQ: uit",
+        "de": "Boost IQ: aus",
+        "fr": "Boost IQ : désactivé",
+        "da": "Boost IQ: fra",
+        "es": "Boost IQ: desactivado",
+        "it": "Boost IQ: disattivato",
+        "no": "Boost IQ: av",
+        "sv": "Boost IQ: av",
+        "pl": "Boost IQ: wyłączono",
+        "ru": "Boost IQ: выключено",
+        "ko": "Boost IQ 꺼짐"
+      },
       "icon": "/assets/capabilities/lightning-charge.svg"
     },
     "eufy_suction_suction": {
@@ -37585,6 +39621,34 @@
       "setable": false,
       "uiComponent": "sensor",
       "insights": true,
+      "insightsTitleTrue": {
+        "en": "AI See turned on",
+        "nl": "AI-zicht: aan",
+        "de": "KI-Sicht: ein",
+        "fr": "Vision IA : activé",
+        "da": "AI-syn: til",
+        "es": "Visión con IA: activado",
+        "it": "Visione IA: attivato",
+        "no": "AI-syn: på",
+        "sv": "AI-seende: på",
+        "pl": "Widzenie AI: włączono",
+        "ru": "ИИ-зрение: включено",
+        "ko": "AI 비전 켜짐"
+      },
+      "insightsTitleFalse": {
+        "en": "AI See turned off",
+        "nl": "AI-zicht: uit",
+        "de": "KI-Sicht: aus",
+        "fr": "Vision IA : désactivé",
+        "da": "AI-syn: fra",
+        "es": "Visión con IA: desactivado",
+        "it": "Visione IA: disattivato",
+        "no": "AI-syn: av",
+        "sv": "AI-seende: av",
+        "pl": "Widzenie AI: wyłączono",
+        "ru": "ИИ-зрение: выключено",
+        "ko": "AI 비전 꺼짐"
+      },
       "icon": "/assets/capabilities/eye.svg"
     },
     "eufy_vacuum_clean_carpetstrategy": {
@@ -37651,6 +39715,34 @@
       "setable": false,
       "uiComponent": "sensor",
       "insights": true,
+      "insightsTitleTrue": {
+        "en": "Child Lock turned on",
+        "nl": "Kinderslot: aan",
+        "de": "Kindersicherung: ein",
+        "fr": "Sécurité enfant : activé",
+        "da": "Børnesikring: til",
+        "es": "Bloqueo infantil: activado",
+        "it": "Blocco bambini: attivato",
+        "no": "Barnesikring: på",
+        "sv": "Barnlås: på",
+        "pl": "Blokada rodzicielska: włączono",
+        "ru": "Блокировка от детей: включено",
+        "ko": "어린이 보호 잠금 켜짐"
+      },
+      "insightsTitleFalse": {
+        "en": "Child Lock turned off",
+        "nl": "Kinderslot: uit",
+        "de": "Kindersicherung: aus",
+        "fr": "Sécurité enfant : désactivé",
+        "da": "Børnesikring: fra",
+        "es": "Bloqueo infantil: desactivado",
+        "it": "Blocco bambini: disattivato",
+        "no": "Barnesikring: av",
+        "sv": "Barnlås: av",
+        "pl": "Blokada rodzicielska: wyłączono",
+        "ru": "Блокировка от детей: выключено",
+        "ko": "어린이 보호 잠금 꺼짐"
+      },
       "icon": "/assets/capabilities/lock.svg"
     },
     "eufy_vacuum_clean_cleanextent": {
@@ -37841,6 +39933,34 @@
       "setable": false,
       "uiComponent": "sensor",
       "insights": true,
+      "insightsTitleTrue": {
+        "en": "Cruise Continue turned on",
+        "nl": "Cruise voortzetten: aan",
+        "de": "Cruise fortsetzen: ein",
+        "fr": "Poursuivre la ronde : activé",
+        "da": "Fortsæt runden: til",
+        "es": "Continuar el recorrido: activado",
+        "it": "Continua il giro: attivato",
+        "no": "Fortsett runden: på",
+        "sv": "Fortsätt ronden: på",
+        "pl": "Kontynuuj obchód: włączono",
+        "ru": "Продолжить обход: включено",
+        "ko": "순찰 계속 켜짐"
+      },
+      "insightsTitleFalse": {
+        "en": "Cruise Continue turned off",
+        "nl": "Cruise voortzetten: uit",
+        "de": "Cruise fortsetzen: aus",
+        "fr": "Poursuivre la ronde : désactivé",
+        "da": "Fortsæt runden: fra",
+        "es": "Continuar el recorrido: desactivado",
+        "it": "Continua il giro: disattivato",
+        "no": "Fortsett runden: av",
+        "sv": "Fortsätt ronden: av",
+        "pl": "Kontynuuj obchód: wyłączono",
+        "ru": "Продолжить обход: выключено",
+        "ko": "순찰 계속 꺼짐"
+      },
       "icon": "/assets/capabilities/arrow-repeat.svg"
     },
     "eufy_vacuum_clean_deepmopcorner": {
@@ -37863,6 +39983,34 @@
       "setable": false,
       "uiComponent": "sensor",
       "insights": true,
+      "insightsTitleTrue": {
+        "en": "Deep Mop Corner turned on",
+        "nl": "Hoeken grondig dweilen: aan",
+        "de": "Ecken gründlich wischen: ein",
+        "fr": "Lavage renforcé des coins : activé",
+        "da": "Grundig moppning af hjørner: til",
+        "es": "Fregado a fondo de esquinas: activado",
+        "it": "Lavaggio profondo degli angoli: attivato",
+        "no": "Grundig mopping av hjørner: på",
+        "sv": "Grundlig moppning av hörn: på",
+        "pl": "Dokładne mycie narożników: włączono",
+        "ru": "Тщательная влажная уборка углов: включено",
+        "ko": "모서리 집중 물걸레질 켜짐"
+      },
+      "insightsTitleFalse": {
+        "en": "Deep Mop Corner turned off",
+        "nl": "Hoeken grondig dweilen: uit",
+        "de": "Ecken gründlich wischen: aus",
+        "fr": "Lavage renforcé des coins : désactivé",
+        "da": "Grundig moppning af hjørner: fra",
+        "es": "Fregado a fondo de esquinas: desactivado",
+        "it": "Lavaggio profondo degli angoli: disattivato",
+        "no": "Grundig mopping av hjørner: av",
+        "sv": "Grundlig moppning av hörn: av",
+        "pl": "Dokładne mycie narożników: wyłączono",
+        "ru": "Тщательная влажная уборка углов: выключено",
+        "ko": "모서리 집중 물걸레질 꺼짐"
+      },
       "icon": "/assets/capabilities/droplet.svg"
     },
     "eufy_vacuum_clean_defaultvoicepack": {
@@ -37979,6 +40127,34 @@
       "setable": false,
       "uiComponent": "sensor",
       "insights": true,
+      "insightsTitleTrue": {
+        "en": "Do Not Disturb turned on",
+        "nl": "Niet storen: aan",
+        "de": "Nicht stören: ein",
+        "fr": "Ne pas déranger : activé",
+        "da": "Forstyr ikke: til",
+        "es": "No molestar: activado",
+        "it": "Non disturbare: attivato",
+        "no": "Ikke forstyrr: på",
+        "sv": "Stör ej: på",
+        "pl": "Nie przeszkadzać: włączono",
+        "ru": "Не беспокоить: включено",
+        "ko": "방해 금지 켜짐"
+      },
+      "insightsTitleFalse": {
+        "en": "Do Not Disturb turned off",
+        "nl": "Niet storen: uit",
+        "de": "Nicht stören: aus",
+        "fr": "Ne pas déranger : désactivé",
+        "da": "Forstyr ikke: fra",
+        "es": "No molestar: desactivado",
+        "it": "Non disturbare: disattivato",
+        "no": "Ikke forstyrr: av",
+        "sv": "Stör ej: av",
+        "pl": "Nie przeszkadzać: wyłączono",
+        "ru": "Не беспокоить: выключено",
+        "ko": "방해 금지 꺼짐"
+      },
       "icon": "/assets/capabilities/moon.svg"
     },
     "eufy_vacuum_clean_donotdisturbactive": {
@@ -38001,6 +40177,34 @@
       "setable": false,
       "uiComponent": "sensor",
       "insights": true,
+      "insightsTitleTrue": {
+        "en": "Do Not Disturb Active turned on",
+        "nl": "Niet storen actief: aan",
+        "de": "Nicht stören aktiv: ein",
+        "fr": "Ne pas déranger actif : activé",
+        "da": "Forstyr ikke aktiv: til",
+        "es": "No molestar activo: activado",
+        "it": "Non disturbare attivo: attivato",
+        "no": "Ikke forstyrr aktiv: på",
+        "sv": "Stör ej aktivt: på",
+        "pl": "Nie przeszkadzać aktywne: włączono",
+        "ru": "Режим «Не беспокоить» активен: включено",
+        "ko": "방해 금지 활성 켜짐"
+      },
+      "insightsTitleFalse": {
+        "en": "Do Not Disturb Active turned off",
+        "nl": "Niet storen actief: uit",
+        "de": "Nicht stören aktiv: aus",
+        "fr": "Ne pas déranger actif : désactivé",
+        "da": "Forstyr ikke aktiv: fra",
+        "es": "No molestar activo: desactivado",
+        "it": "Non disturbare attivo: disattivato",
+        "no": "Ikke forstyrr aktiv: av",
+        "sv": "Stör ej aktivt: av",
+        "pl": "Nie przeszkadzać aktywne: wyłączono",
+        "ru": "Режим «Не беспокоить» активен: выключено",
+        "ko": "방해 금지 활성 꺼짐"
+      },
       "icon": "/assets/capabilities/moon.svg"
     },
     "eufy_vacuum_clean_donotdisturbend": {
@@ -38219,6 +40423,34 @@
       "setable": false,
       "uiComponent": "sensor",
       "insights": true,
+      "insightsTitleTrue": {
+        "en": "Has Valid Map turned on",
+        "nl": "Geldige kaart aanwezig: aan",
+        "de": "Gültige Karte vorhanden: ein",
+        "fr": "Carte valide disponible : activé",
+        "da": "Gyldigt kort findes: til",
+        "es": "Mapa válido disponible: activado",
+        "it": "Mappa valida disponibile: attivato",
+        "no": "Gyldig kart finnes: på",
+        "sv": "Giltig karta finns: på",
+        "pl": "Dostępna prawidłowa mapa: włączono",
+        "ru": "Есть действительная карта: включено",
+        "ko": "유효한 지도 있음 켜짐"
+      },
+      "insightsTitleFalse": {
+        "en": "Has Valid Map turned off",
+        "nl": "Geldige kaart aanwezig: uit",
+        "de": "Gültige Karte vorhanden: aus",
+        "fr": "Carte valide disponible : désactivé",
+        "da": "Gyldigt kort findes: fra",
+        "es": "Mapa válido disponible: desactivado",
+        "it": "Mappa valida disponibile: disattivato",
+        "no": "Gyldig kart finnes: av",
+        "sv": "Giltig karta finns: av",
+        "pl": "Dostępna prawidłowa mapa: wyłączono",
+        "ru": "Есть действительная карта: выключено",
+        "ko": "유효한 지도 있음 꺼짐"
+      },
       "icon": "/assets/capabilities/map.svg"
     },
     "eufy_vacuum_clean_lifetimecleanarea": {
@@ -38321,6 +40553,34 @@
       "setable": false,
       "uiComponent": "sensor",
       "insights": true,
+      "insightsTitleTrue": {
+        "en": "Live Photo turned on",
+        "nl": "Live Photo: aan",
+        "de": "Live Photo: ein",
+        "fr": "Live Photo : activé",
+        "da": "Live Photo: til",
+        "es": "Live Photo: activado",
+        "it": "Live Photo: attivato",
+        "no": "Live Photo: på",
+        "sv": "Live Photo: på",
+        "pl": "Live Photo: włączono",
+        "ru": "Live Photo: включено",
+        "ko": "Live Photo 켜짐"
+      },
+      "insightsTitleFalse": {
+        "en": "Live Photo turned off",
+        "nl": "Live Photo: uit",
+        "de": "Live Photo: aus",
+        "fr": "Live Photo : désactivé",
+        "da": "Live Photo: fra",
+        "es": "Live Photo: desactivado",
+        "it": "Live Photo: disattivato",
+        "no": "Live Photo: av",
+        "sv": "Live Photo: av",
+        "pl": "Live Photo: wyłączono",
+        "ru": "Live Photo: выключено",
+        "ko": "Live Photo 꺼짐"
+      },
       "icon": "/assets/capabilities/camera.svg"
     },
     "eufy_vacuum_clean_loudness": {
@@ -38426,6 +40686,34 @@
       "setable": false,
       "uiComponent": "sensor",
       "insights": true,
+      "insightsTitleTrue": {
+        "en": "Mop Corner Clean turned on",
+        "nl": "Hoeken dweilen: aan",
+        "de": "Ecken wischen: ein",
+        "fr": "Lavage des coins : activé",
+        "da": "Moppning af hjørner: til",
+        "es": "Fregado de esquinas: activado",
+        "it": "Lavaggio degli angoli: attivato",
+        "no": "Mopping av hjørner: på",
+        "sv": "Moppning av hörn: på",
+        "pl": "Mycie narożników: włączono",
+        "ru": "Влажная уборка углов: включено",
+        "ko": "모서리 물걸레질 켜짐"
+      },
+      "insightsTitleFalse": {
+        "en": "Mop Corner Clean turned off",
+        "nl": "Hoeken dweilen: uit",
+        "de": "Ecken wischen: aus",
+        "fr": "Lavage des coins : désactivé",
+        "da": "Moppning af hjørner: fra",
+        "es": "Fregado de esquinas: desactivado",
+        "it": "Lavaggio degli angoli: disattivato",
+        "no": "Mopping av hjørner: av",
+        "sv": "Moppning av hörn: av",
+        "pl": "Mycie narożników: wyłączono",
+        "ru": "Влажная уборка углов: выключено",
+        "ko": "모서리 물걸레질 꺼짐"
+      },
       "icon": "/assets/capabilities/droplet.svg"
     },
     "eufy_vacuum_clean_mophours": {
@@ -38528,6 +40816,34 @@
       "setable": false,
       "uiComponent": "sensor",
       "insights": true,
+      "insightsTitleTrue": {
+        "en": "Multi Map turned on",
+        "nl": "Meerdere kaarten: aan",
+        "de": "Mehrere Karten: ein",
+        "fr": "Cartes multiples : activé",
+        "da": "Flere kort: til",
+        "es": "Varios mapas: activado",
+        "it": "Più mappe: attivato",
+        "no": "Flere kart: på",
+        "sv": "Flera kartor: på",
+        "pl": "Wiele map: włączono",
+        "ru": "Несколько карт: включено",
+        "ko": "다중 지도 켜짐"
+      },
+      "insightsTitleFalse": {
+        "en": "Multi Map turned off",
+        "nl": "Meerdere kaarten: uit",
+        "de": "Mehrere Karten: aus",
+        "fr": "Cartes multiples : désactivé",
+        "da": "Flere kort: fra",
+        "es": "Varios mapas: desactivado",
+        "it": "Più mappe: disattivato",
+        "no": "Flere kart: av",
+        "sv": "Flera kartor: av",
+        "pl": "Wiele map: wyłączono",
+        "ru": "Несколько карт: выключено",
+        "ko": "다중 지도 꺼짐"
+      },
       "icon": "/assets/capabilities/map.svg"
     },
     "eufy_vacuum_clean_petmode": {
@@ -38550,6 +40866,34 @@
       "setable": false,
       "uiComponent": "sensor",
       "insights": true,
+      "insightsTitleTrue": {
+        "en": "Pet Mode turned on",
+        "nl": "Huisdiermodus: aan",
+        "de": "Haustiermodus: ein",
+        "fr": "Mode animal : activé",
+        "da": "Kæledyrstilstand: til",
+        "es": "Modo mascota: activado",
+        "it": "Modalità animali: attivato",
+        "no": "Kjæledyrmodus: på",
+        "sv": "Husdjursläge: på",
+        "pl": "Tryb zwierzęcy: włączono",
+        "ru": "Режим для питомцев: включено",
+        "ko": "반려동물 모드 켜짐"
+      },
+      "insightsTitleFalse": {
+        "en": "Pet Mode turned off",
+        "nl": "Huisdiermodus: uit",
+        "de": "Haustiermodus: aus",
+        "fr": "Mode animal : désactivé",
+        "da": "Kæledyrstilstand: fra",
+        "es": "Modo mascota: desactivado",
+        "it": "Modalità animali: disattivato",
+        "no": "Kjæledyrmodus: av",
+        "sv": "Husdjursläge: av",
+        "pl": "Tryb zwierzęcy: wyłączono",
+        "ru": "Режим для питомцев: выключено",
+        "ko": "반려동물 모드 꺼짐"
+      },
       "icon": "/assets/capabilities/dog.svg"
     },
     "eufy_vacuum_clean_poopavoidance": {
@@ -38572,6 +40916,34 @@
       "setable": false,
       "uiComponent": "sensor",
       "insights": true,
+      "insightsTitleTrue": {
+        "en": "Poop Avoidance turned on",
+        "nl": "Uitwerpselen vermijden: aan",
+        "de": "Kot vermeiden: ein",
+        "fr": "Évitement des déjections : activé",
+        "da": "Undgå efterladenskaber: til",
+        "es": "Evitar excrementos: activado",
+        "it": "Evitamento degli escrementi: attivato",
+        "no": "Unngå avføring: på",
+        "sv": "Undvik avföring: på",
+        "pl": "Omijanie odchodów: włączono",
+        "ru": "Объезд экскрементов: включено",
+        "ko": "배설물 회피 켜짐"
+      },
+      "insightsTitleFalse": {
+        "en": "Poop Avoidance turned off",
+        "nl": "Uitwerpselen vermijden: uit",
+        "de": "Kot vermeiden: aus",
+        "fr": "Évitement des déjections : désactivé",
+        "da": "Undgå efterladenskaber: fra",
+        "es": "Evitar excrementos: desactivado",
+        "it": "Evitamento degli escrementi: disattivato",
+        "no": "Unngå avføring: av",
+        "sv": "Undvik avföring: av",
+        "pl": "Omijanie odchodów: wyłączono",
+        "ru": "Объезд экскрементов: выключено",
+        "ko": "배설물 회피 꺼짐"
+      },
       "icon": "/assets/capabilities/exclamation-octagon.svg"
     },
     "eufy_vacuum_clean_power": {
@@ -38594,6 +40966,34 @@
       "setable": true,
       "uiComponent": "button",
       "insights": true,
+      "insightsTitleTrue": {
+        "en": "Power turned on",
+        "nl": "Vermogen: aan",
+        "de": "Leistung: ein",
+        "fr": "Puissance : activé",
+        "da": "Effekt: til",
+        "es": "Potencia: activado",
+        "it": "Potenza: attivato",
+        "no": "Effekt: på",
+        "sv": "Effekt: på",
+        "pl": "Moc: włączono",
+        "ru": "Мощность: включено",
+        "ko": "출력 켜짐"
+      },
+      "insightsTitleFalse": {
+        "en": "Power turned off",
+        "nl": "Vermogen: uit",
+        "de": "Leistung: aus",
+        "fr": "Puissance : désactivé",
+        "da": "Effekt: fra",
+        "es": "Potencia: desactivado",
+        "it": "Potenza: disattivato",
+        "no": "Effekt: av",
+        "sv": "Effekt: av",
+        "pl": "Moc: wyłączono",
+        "ru": "Мощность: выключено",
+        "ko": "출력 꺼짐"
+      },
       "icon": "/assets/capabilities/power.svg"
     },
     "eufy_vacuum_clean_resumeclean": {
@@ -38616,6 +41016,34 @@
       "setable": false,
       "uiComponent": "sensor",
       "insights": true,
+      "insightsTitleTrue": {
+        "en": "Resume Clean turned on",
+        "nl": "Schoonmaken hervatten: aan",
+        "de": "Reinigung fortsetzen: ein",
+        "fr": "Reprendre le nettoyage : activé",
+        "da": "Genoptag rengøringen: til",
+        "es": "Reanudar la limpieza: activado",
+        "it": "Riprendere la pulizia: attivato",
+        "no": "Fortsett rengjøringen: på",
+        "sv": "Återuppta städningen: på",
+        "pl": "Wznów sprzątanie: włączono",
+        "ru": "Возобновить уборку: включено",
+        "ko": "청소 재개 켜짐"
+      },
+      "insightsTitleFalse": {
+        "en": "Resume Clean turned off",
+        "nl": "Schoonmaken hervatten: uit",
+        "de": "Reinigung fortsetzen: aus",
+        "fr": "Reprendre le nettoyage : désactivé",
+        "da": "Genoptag rengøringen: fra",
+        "es": "Reanudar la limpieza: desactivado",
+        "it": "Riprendere la pulizia: disattivato",
+        "no": "Fortsett rengjøringen: av",
+        "sv": "Återuppta städningen: av",
+        "pl": "Wznów sprzątanie: wyłączono",
+        "ru": "Возобновить уборку: выключено",
+        "ko": "청소 재개 꺼짐"
+      },
       "icon": "/assets/capabilities/play-circle.svg"
     },
     "eufy_vacuum_clean_rollingbrushhours": {
@@ -38826,6 +41254,34 @@
       "setable": false,
       "uiComponent": "sensor",
       "insights": true,
+      "insightsTitleTrue": {
+        "en": "Smart Follow turned on",
+        "nl": "Slim volgen: aan",
+        "de": "Intelligentes Folgen: ein",
+        "fr": "Suivi intelligent : activé",
+        "da": "Smart følgning: til",
+        "es": "Seguimiento inteligente: activado",
+        "it": "Inseguimento intelligente: attivato",
+        "no": "Smart følging: på",
+        "sv": "Smart följning: på",
+        "pl": "Inteligentne śledzenie: włączono",
+        "ru": "Умное слежение: включено",
+        "ko": "스마트 추적 켜짐"
+      },
+      "insightsTitleFalse": {
+        "en": "Smart Follow turned off",
+        "nl": "Slim volgen: uit",
+        "de": "Intelligentes Folgen: aus",
+        "fr": "Suivi intelligent : désactivé",
+        "da": "Smart følgning: fra",
+        "es": "Seguimiento inteligente: desactivado",
+        "it": "Inseguimento intelligente: disattivato",
+        "no": "Smart følging: av",
+        "sv": "Smart följning: av",
+        "pl": "Inteligentne śledzenie: wyłączono",
+        "ru": "Умное слежение: выключено",
+        "ko": "스마트 추적 꺼짐"
+      },
       "icon": "/assets/capabilities/magic.svg"
     },
     "eufy_vacuum_clean_smartmode": {
@@ -38848,6 +41304,34 @@
       "setable": false,
       "uiComponent": "sensor",
       "insights": true,
+      "insightsTitleTrue": {
+        "en": "Smart Mode turned on",
+        "nl": "Slimme modus: aan",
+        "de": "Intelligenter Modus: ein",
+        "fr": "Mode intelligent : activé",
+        "da": "Smart tilstand: til",
+        "es": "Modo inteligente: activado",
+        "it": "Modalità intelligente: attivato",
+        "no": "Smartmodus: på",
+        "sv": "Smart läge: på",
+        "pl": "Tryb inteligentny: włączono",
+        "ru": "Умный режим: включено",
+        "ko": "스마트 모드 켜짐"
+      },
+      "insightsTitleFalse": {
+        "en": "Smart Mode turned off",
+        "nl": "Slimme modus: uit",
+        "de": "Intelligenter Modus: aus",
+        "fr": "Mode intelligent : désactivé",
+        "da": "Smart tilstand: fra",
+        "es": "Modo inteligente: desactivado",
+        "it": "Modalità intelligente: disattivato",
+        "no": "Smartmodus: av",
+        "sv": "Smart läge: av",
+        "pl": "Tryb inteligentny: wyłączono",
+        "ru": "Умный режим: выключено",
+        "ko": "스마트 모드 꺼짐"
+      },
       "icon": "/assets/capabilities/magic.svg"
     },
     "eufy_vacuum_clean_suggestrestricted": {
@@ -38870,6 +41354,34 @@
       "setable": false,
       "uiComponent": "sensor",
       "insights": true,
+      "insightsTitleTrue": {
+        "en": "Suggest Restricted turned on",
+        "nl": "Verboden zones voorstellen: aan",
+        "de": "Sperrzonen vorschlagen: ein",
+        "fr": "Suggérer des zones interdites : activé",
+        "da": "Foreslå forbudte zoner: til",
+        "es": "Sugerir zonas restringidas: activado",
+        "it": "Suggerire zone vietate: attivato",
+        "no": "Foreslå sperresoner: på",
+        "sv": "Föreslå förbjudna zoner: på",
+        "pl": "Proponuj strefy zakazane: włączono",
+        "ru": "Предлагать запретные зоны: включено",
+        "ko": "금지 구역 제안 켜짐"
+      },
+      "insightsTitleFalse": {
+        "en": "Suggest Restricted turned off",
+        "nl": "Verboden zones voorstellen: uit",
+        "de": "Sperrzonen vorschlagen: aus",
+        "fr": "Suggérer des zones interdites : désactivé",
+        "da": "Foreslå forbudte zoner: fra",
+        "es": "Sugerir zonas restringidas: desactivado",
+        "it": "Suggerire zone vietate: disattivato",
+        "no": "Foreslå sperresoner: av",
+        "sv": "Föreslå förbjudna zoner: av",
+        "pl": "Proponuj strefy zakazane: wyłączono",
+        "ru": "Предлагать запретные зоны: выключено",
+        "ko": "금지 구역 제안 꺼짐"
+      },
       "icon": "/assets/capabilities/slash-circle.svg"
     },
     "eufy_vacuum_clean_triggersource": {
@@ -39041,6 +41553,34 @@
       "setable": false,
       "uiComponent": "sensor",
       "insights": true,
+      "insightsTitleTrue": {
+        "en": "Water Level Switch turned on",
+        "nl": "Waterniveauschakelaar: aan",
+        "de": "Wasserstandsschalter: ein",
+        "fr": "Interrupteur de niveau d'eau : activé",
+        "da": "Vandstandskontakt: til",
+        "es": "Interruptor de nivel de agua: activado",
+        "it": "Interruttore del livello dell'acqua: attivato",
+        "no": "Vannivåbryter: på",
+        "sv": "Vattennivåbrytare: på",
+        "pl": "Przełącznik poziomu wody: włączono",
+        "ru": "Переключатель уровня воды: включено",
+        "ko": "수위 스위치 켜짐"
+      },
+      "insightsTitleFalse": {
+        "en": "Water Level Switch turned off",
+        "nl": "Waterniveauschakelaar: uit",
+        "de": "Wasserstandsschalter: aus",
+        "fr": "Interrupteur de niveau d'eau : désactivé",
+        "da": "Vandstandskontakt: fra",
+        "es": "Interruptor de nivel de agua: desactivado",
+        "it": "Interruttore del livello dell'acqua: disattivato",
+        "no": "Vannivåbryter: av",
+        "sv": "Vattennivåbrytare: av",
+        "pl": "Przełącznik poziomu wody: wyłączono",
+        "ru": "Переключатель уровня воды: выключено",
+        "ko": "수위 스위치 꺼짐"
+      },
       "icon": "/assets/capabilities/droplet-half.svg"
     },
     "eufy_vacuum_clean_wifiip": {

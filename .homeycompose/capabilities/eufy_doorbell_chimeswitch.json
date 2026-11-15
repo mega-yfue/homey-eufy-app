@@ -18,5 +18,33 @@
   "setable": true,
   "uiComponent": "button",
   "insights": true,
+  "insightsTitleTrue": {
+    "en": "Chime Switch turned on",
+    "nl": "Gong: aan",
+    "de": "Gong: ein",
+    "fr": "Carillon : activé",
+    "da": "Dørklokke: til",
+    "es": "Timbre: activado",
+    "it": "Campanello: attivato",
+    "no": "Ringeklokke: på",
+    "sv": "Ringklocka: på",
+    "pl": "Dzwonek: włączono",
+    "ru": "Звонок: включено",
+    "ko": "차임벨 켜짐"
+  },
+  "insightsTitleFalse": {
+    "en": "Chime Switch turned off",
+    "nl": "Gong: uit",
+    "de": "Gong: aus",
+    "fr": "Carillon : désactivé",
+    "da": "Dørklokke: fra",
+    "es": "Timbre: desactivado",
+    "it": "Campanello: disattivato",
+    "no": "Ringeklokke: av",
+    "sv": "Ringklocka: av",
+    "pl": "Dzwonek: wyłączono",
+    "ru": "Звонок: выключено",
+    "ko": "차임벨 꺼짐"
+  },
   "icon": "/assets/capabilities/bell.svg"
 }

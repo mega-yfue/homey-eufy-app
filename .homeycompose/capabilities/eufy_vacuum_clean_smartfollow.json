@@ -18,5 +18,33 @@
   "setable": false,
   "uiComponent": "sensor",
   "insights": true,
+  "insightsTitleTrue": {
+    "en": "Smart Follow turned on",
+    "nl": "Slim volgen: aan",
+    "de": "Intelligentes Folgen: ein",
+    "fr": "Suivi intelligent : activé",
+    "da": "Smart følgning: til",
+    "es": "Seguimiento inteligente: activado",
+    "it": "Inseguimento intelligente: attivato",
+    "no": "Smart følging: på",
+    "sv": "Smart följning: på",
+    "pl": "Inteligentne śledzenie: włączono",
+    "ru": "Умное слежение: включено",
+    "ko": "스마트 추적 켜짐"
+  },
+  "insightsTitleFalse": {
+    "en": "Smart Follow turned off",
+    "nl": "Slim volgen: uit",
+    "de": "Intelligentes Folgen: aus",
+    "fr": "Suivi intelligent : désactivé",
+    "da": "Smart følgning: fra",
+    "es": "Seguimiento inteligente: desactivado",
+    "it": "Inseguimento intelligente: disattivato",
+    "no": "Smart følging: av",
+    "sv": "Smart följning: av",
+    "pl": "Inteligentne śledzenie: wyłączono",
+    "ru": "Умное слежение: выключено",
+    "ko": "스마트 추적 꺼짐"
+  },
   "icon": "/assets/capabilities/magic.svg"
 }

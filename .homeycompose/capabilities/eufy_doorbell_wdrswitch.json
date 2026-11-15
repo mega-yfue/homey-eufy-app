@@ -18,5 +18,33 @@
   "setable": true,
   "uiComponent": null,
   "insights": true,
+  "insightsTitleTrue": {
+    "en": "WDR Switch turned on",
+    "nl": "WDR: aan",
+    "de": "WDR: ein",
+    "fr": "WDR : activé",
+    "da": "WDR: til",
+    "es": "WDR: activado",
+    "it": "WDR: attivato",
+    "no": "WDR: på",
+    "sv": "WDR: på",
+    "pl": "WDR: włączono",
+    "ru": "WDR: включено",
+    "ko": "WDR 켜짐"
+  },
+  "insightsTitleFalse": {
+    "en": "WDR Switch turned off",
+    "nl": "WDR: uit",
+    "de": "WDR: aus",
+    "fr": "WDR : désactivé",
+    "da": "WDR: fra",
+    "es": "WDR: desactivado",
+    "it": "WDR: disattivato",
+    "no": "WDR: av",
+    "sv": "WDR: av",
+    "pl": "WDR: wyłączono",
+    "ru": "WDR: выключено",
+    "ko": "WDR 꺼짐"
+  },
   "icon": "/assets/capabilities/brightness-high.svg"
 }

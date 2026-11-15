@@ -1,0 +1,22 @@
+{
+  "type": "string",
+  "title": {
+    "en": "Open Alert Config",
+    "nl": "Configuratie open-melding",
+    "de": "Konfiguration Offen-Warnung",
+    "fr": "Configuration de l'alerte d'ouverture",
+    "da": "Konfiguration af åben-advarsel",
+    "es": "Configuración de alerta de apertura",
+    "it": "Configurazione avviso di apertura",
+    "no": "Konfigurasjon av åpen-varsel",
+    "sv": "Konfiguration av öppen-varning",
+    "pl": "Konfiguracja alertu otwarcia",
+    "ru": "Настройка оповещения об открытии",
+    "ko": "열림 알림 설정"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "insights": false,
+  "icon": "/assets/capabilities/door-open.svg"
+}

@@ -133,6 +133,7 @@ test('no translation is left as its English source', () => {
     'Alex', 'you@example.com',
     // Units and symbols, and the bare numerals a dropdown offers as its choices.
     '%', '°', 's', 'h', 'min', 'MB', '5', '10', '20',
+    '32°F', '33°F', '35°F', '37°F', '40°F',
     // Loanwords and technical terms that several of these languages have taken as they are.
     'App', 'Camera', 'Camera 1', 'Camera 2', 'Camera 3', 'Camera 4', 'Effect', 'Error', 'Full HD (1080P)', 'HD (720P)', 'Keypads', 'Normal', 'Password',
     'Person', 'Privacy', 'Robot', 'Scene', 'Spotlight', 'Standard', 'Volume', 'Water', 'Zone',

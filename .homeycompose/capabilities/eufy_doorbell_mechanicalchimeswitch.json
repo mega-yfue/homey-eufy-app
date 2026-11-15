@@ -18,5 +18,33 @@
   "setable": true,
   "uiComponent": null,
   "insights": true,
+  "insightsTitleTrue": {
+    "en": "Mechanical Chime Switch turned on",
+    "nl": "Mechanische gong: aan",
+    "de": "Mechanischer Gong: ein",
+    "fr": "Carillon mécanique : activé",
+    "da": "Mekanisk dørklokke: til",
+    "es": "Timbre mecánico: activado",
+    "it": "Campanello meccanico: attivato",
+    "no": "Mekanisk ringeklokke: på",
+    "sv": "Mekanisk ringklocka: på",
+    "pl": "Dzwonek mechaniczny: włączono",
+    "ru": "Механический звонок: включено",
+    "ko": "기계식 차임벨 켜짐"
+  },
+  "insightsTitleFalse": {
+    "en": "Mechanical Chime Switch turned off",
+    "nl": "Mechanische gong: uit",
+    "de": "Mechanischer Gong: aus",
+    "fr": "Carillon mécanique : désactivé",
+    "da": "Mekanisk dørklokke: fra",
+    "es": "Timbre mecánico: desactivado",
+    "it": "Campanello meccanico: disattivato",
+    "no": "Mekanisk ringeklokke: av",
+    "sv": "Mekanisk ringklocka: av",
+    "pl": "Dzwonek mechaniczny: wyłączono",
+    "ru": "Механический звонок: выключено",
+    "ko": "기계식 차임벨 꺼짐"
+  },
   "icon": "/assets/capabilities/bell.svg"
 }

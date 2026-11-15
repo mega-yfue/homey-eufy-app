@@ -1,0 +1,50 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Open Alert",
+    "nl": "Open-melding",
+    "de": "Offen-Warnung",
+    "fr": "Alerte d'ouverture",
+    "da": "Åben-advarsel",
+    "es": "Alerta de apertura",
+    "it": "Avviso di apertura",
+    "no": "Åpen-varsel",
+    "sv": "Öppen-varning",
+    "pl": "Alert otwarcia",
+    "ru": "Оповещение об открытии",
+    "ko": "열림 알림"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "insights": true,
+  "insightsTitleTrue": {
+    "en": "Open Alert turned on",
+    "nl": "Open-melding: aan",
+    "de": "Offen-Warnung: ein",
+    "fr": "Alerte d'ouverture : activé",
+    "da": "Åben-advarsel: til",
+    "es": "Alerta de apertura: activado",
+    "it": "Avviso di apertura: attivato",
+    "no": "Åpen-varsel: på",
+    "sv": "Öppen-varning: på",
+    "pl": "Alert otwarcia: włączono",
+    "ru": "Оповещение об открытии: включено",
+    "ko": "열림 알림 켜짐"
+  },
+  "insightsTitleFalse": {
+    "en": "Open Alert turned off",
+    "nl": "Open-melding: uit",
+    "de": "Offen-Warnung: aus",
+    "fr": "Alerte d'ouverture : désactivé",
+    "da": "Åben-advarsel: fra",
+    "es": "Alerta de apertura: desactivado",
+    "it": "Avviso di apertura: disattivato",
+    "no": "Åpen-varsel: av",
+    "sv": "Öppen-varning: av",
+    "pl": "Alert otwarcia: wyłączono",
+    "ru": "Оповещение об открытии: выключено",
+    "ko": "열림 알림 꺼짐"
+  },
+  "icon": "/assets/capabilities/door-open.svg"
+}

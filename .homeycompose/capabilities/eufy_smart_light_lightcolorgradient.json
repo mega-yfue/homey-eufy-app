@@ -18,5 +18,33 @@
   "setable": false,
   "uiComponent": "sensor",
   "insights": true,
+  "insightsTitleTrue": {
+    "en": "Light Color Gradient turned on",
+    "nl": "Kleurverloop: aan",
+    "de": "Farbverlauf: ein",
+    "fr": "Dégradé de couleurs : activé",
+    "da": "Farveovergang: til",
+    "es": "Degradado de color: activado",
+    "it": "Sfumatura di colore: attivato",
+    "no": "Fargeovergang: på",
+    "sv": "Färgövergång: på",
+    "pl": "Gradient koloru: włączono",
+    "ru": "Градиент цвета: включено",
+    "ko": "색상 그라데이션 켜짐"
+  },
+  "insightsTitleFalse": {
+    "en": "Light Color Gradient turned off",
+    "nl": "Kleurverloop: uit",
+    "de": "Farbverlauf: aus",
+    "fr": "Dégradé de couleurs : désactivé",
+    "da": "Farveovergang: fra",
+    "es": "Degradado de color: desactivado",
+    "it": "Sfumatura di colore: disattivato",
+    "no": "Fargeovergang: av",
+    "sv": "Färgövergång: av",
+    "pl": "Gradient koloru: wyłączono",
+    "ru": "Градиент цвета: выключено",
+    "ko": "색상 그라데이션 꺼짐"
+  },
   "icon": "/assets/capabilities/palette.svg"
 }

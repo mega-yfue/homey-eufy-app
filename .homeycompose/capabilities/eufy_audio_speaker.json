@@ -18,5 +18,33 @@
   "setable": true,
   "uiComponent": null,
   "insights": true,
+  "insightsTitleTrue": {
+    "en": "Speaker turned on",
+    "nl": "Luidspreker: aan",
+    "de": "Lautsprecher: ein",
+    "fr": "Haut-parleur : activé",
+    "da": "Højttaler: til",
+    "es": "Altavoz: activado",
+    "it": "Altoparlante: attivato",
+    "no": "Høyttaler: på",
+    "sv": "Högtalare: på",
+    "pl": "Głośnik: włączono",
+    "ru": "Динамик: включено",
+    "ko": "스피커 켜짐"
+  },
+  "insightsTitleFalse": {
+    "en": "Speaker turned off",
+    "nl": "Luidspreker: uit",
+    "de": "Lautsprecher: aus",
+    "fr": "Haut-parleur : désactivé",
+    "da": "Højttaler: fra",
+    "es": "Altavoz: desactivado",
+    "it": "Altoparlante: disattivato",
+    "no": "Høyttaler: av",
+    "sv": "Högtalare: av",
+    "pl": "Głośnik: wyłączono",
+    "ru": "Динамик: выключено",
+    "ko": "스피커 꺼짐"
+  },
   "icon": "/assets/capabilities/speaker.svg"
 }

@@ -18,5 +18,33 @@
   "setable": false,
   "uiComponent": "sensor",
   "insights": true,
+  "insightsTitleTrue": {
+    "en": "High Compression Encoding turned on",
+    "nl": "Hoge compressie: aan",
+    "de": "Starke Komprimierung: ein",
+    "fr": "Compression élevée : activé",
+    "da": "Høj komprimering: til",
+    "es": "Compresión alta: activado",
+    "it": "Compressione elevata: attivato",
+    "no": "Høy komprimering: på",
+    "sv": "Hög komprimering: på",
+    "pl": "Wysoka kompresja: włączono",
+    "ru": "Высокая степень сжатия: включено",
+    "ko": "고압축 인코딩 켜짐"
+  },
+  "insightsTitleFalse": {
+    "en": "High Compression Encoding turned off",
+    "nl": "Hoge compressie: uit",
+    "de": "Starke Komprimierung: aus",
+    "fr": "Compression élevée : désactivé",
+    "da": "Høj komprimering: fra",
+    "es": "Compresión alta: desactivado",
+    "it": "Compressione elevata: disattivato",
+    "no": "Høy komprimering: av",
+    "sv": "Hög komprimering: av",
+    "pl": "Wysoka kompresja: wyłączono",
+    "ru": "Высокая степень сжатия: выключено",
+    "ko": "고압축 인코딩 꺼짐"
+  },
   "icon": "/assets/capabilities/file-zip.svg"
 }

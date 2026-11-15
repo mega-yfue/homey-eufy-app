@@ -18,5 +18,33 @@
   "setable": true,
   "uiComponent": null,
   "insights": true,
+  "insightsTitleTrue": {
+    "en": "Test Mode turned on",
+    "nl": "Testmodus: aan",
+    "de": "Testmodus: ein",
+    "fr": "Mode test : activé",
+    "da": "Testtilstand: til",
+    "es": "Modo de prueba: activado",
+    "it": "Modalità di prova: attivato",
+    "no": "Testmodus: på",
+    "sv": "Testläge: på",
+    "pl": "Tryb testowy: włączono",
+    "ru": "Тестовый режим: включено",
+    "ko": "테스트 모드 켜짐"
+  },
+  "insightsTitleFalse": {
+    "en": "Test Mode turned off",
+    "nl": "Testmodus: uit",
+    "de": "Testmodus: aus",
+    "fr": "Mode test : désactivé",
+    "da": "Testtilstand: fra",
+    "es": "Modo de prueba: desactivado",
+    "it": "Modalità di prova: disattivato",
+    "no": "Testmodus: av",
+    "sv": "Testläge: av",
+    "pl": "Tryb testowy: wyłączono",
+    "ru": "Тестовый режим: выключено",
+    "ko": "테스트 모드 꺼짐"
+  },
   "icon": "/assets/capabilities/tools.svg"
 }

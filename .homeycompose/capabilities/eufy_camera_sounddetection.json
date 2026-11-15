@@ -18,5 +18,33 @@
   "setable": true,
   "uiComponent": "button",
   "insights": true,
+  "insightsTitleTrue": {
+    "en": "Sound Detection turned on",
+    "nl": "Geluidsdetectie: aan",
+    "de": "Geräuscherkennung: ein",
+    "fr": "Détection sonore : activé",
+    "da": "Lydregistrering: til",
+    "es": "Detección de sonido: activado",
+    "it": "Rilevamento dei suoni: attivato",
+    "no": "Lyddeteksjon: på",
+    "sv": "Ljuddetektering: på",
+    "pl": "Wykrywanie dźwięku: włączono",
+    "ru": "Обнаружение звука: включено",
+    "ko": "소리 감지 켜짐"
+  },
+  "insightsTitleFalse": {
+    "en": "Sound Detection turned off",
+    "nl": "Geluidsdetectie: uit",
+    "de": "Geräuscherkennung: aus",
+    "fr": "Détection sonore : désactivé",
+    "da": "Lydregistrering: fra",
+    "es": "Detección de sonido: desactivado",
+    "it": "Rilevamento dei suoni: disattivato",
+    "no": "Lyddeteksjon: av",
+    "sv": "Ljuddetektering: av",
+    "pl": "Wykrywanie dźwięku: wyłączono",
+    "ru": "Обнаружение звука: выключено",
+    "ko": "소리 감지 꺼짐"
+  },
   "icon": "/assets/capabilities/soundwave.svg"
 }

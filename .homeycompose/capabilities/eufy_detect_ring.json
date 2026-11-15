@@ -18,5 +18,33 @@
   "setable": false,
   "uiComponent": "sensor",
   "insights": true,
+  "insightsTitleTrue": {
+    "en": "Doorbell rang",
+    "nl": "Deurbel ging",
+    "de": "Türklingel hat geläutet",
+    "fr": "La sonnette a sonné",
+    "da": "Dørklokken ringede",
+    "es": "Sonó el timbre",
+    "it": "Il campanello ha suonato",
+    "no": "Dørklokken ringte",
+    "sv": "Dörrklockan ringde",
+    "pl": "Dzwonek zadzwonił",
+    "ru": "Звонили в дверь",
+    "ko": "초인종이 울림"
+  },
+  "insightsTitleFalse": {
+    "en": "Doorbell rang (reset)",
+    "nl": "Deurbel ging (gereset)",
+    "de": "Türklingel hat geläutet (zurückgesetzt)",
+    "fr": "La sonnette a sonné (réinitialisé)",
+    "da": "Dørklokken ringede (nulstillet)",
+    "es": "Sonó el timbre (restablecido)",
+    "it": "Il campanello ha suonato (ripristinato)",
+    "no": "Dørklokken ringte (tilbakestilt)",
+    "sv": "Dörrklockan ringde (återställd)",
+    "pl": "Dzwonek zadzwonił (zresetowano)",
+    "ru": "Звонили в дверь (сброшено)",
+    "ko": "초인종이 울림 (초기화됨)"
+  },
   "icon": "/assets/capabilities/bell.svg"
 }

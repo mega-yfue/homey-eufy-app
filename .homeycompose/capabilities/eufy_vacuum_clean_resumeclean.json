@@ -18,5 +18,33 @@
   "setable": false,
   "uiComponent": "sensor",
   "insights": true,
+  "insightsTitleTrue": {
+    "en": "Resume Clean turned on",
+    "nl": "Schoonmaken hervatten: aan",
+    "de": "Reinigung fortsetzen: ein",
+    "fr": "Reprendre le nettoyage : activé",
+    "da": "Genoptag rengøringen: til",
+    "es": "Reanudar la limpieza: activado",
+    "it": "Riprendere la pulizia: attivato",
+    "no": "Fortsett rengjøringen: på",
+    "sv": "Återuppta städningen: på",
+    "pl": "Wznów sprzątanie: włączono",
+    "ru": "Возобновить уборку: включено",
+    "ko": "청소 재개 켜짐"
+  },
+  "insightsTitleFalse": {
+    "en": "Resume Clean turned off",
+    "nl": "Schoonmaken hervatten: uit",
+    "de": "Reinigung fortsetzen: aus",
+    "fr": "Reprendre le nettoyage : désactivé",
+    "da": "Genoptag rengøringen: fra",
+    "es": "Reanudar la limpieza: desactivado",
+    "it": "Riprendere la pulizia: disattivato",
+    "no": "Fortsett rengjøringen: av",
+    "sv": "Återuppta städningen: av",
+    "pl": "Wznów sprzątanie: wyłączono",
+    "ru": "Возобновить уборку: выключено",
+    "ko": "청소 재개 꺼짐"
+  },
   "icon": "/assets/capabilities/play-circle.svg"
 }

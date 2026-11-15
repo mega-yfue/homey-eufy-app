@@ -36,24 +36,6 @@
       "highlight": true
     },
     {
-      "id": "eufy_sensor_crying_detected",
-      "title": {
-        "en": "Crying was detected",
-        "nl": "Er is huilen gedetecteerd",
-        "de": "Weinen wurde erkannt",
-        "fr": "Des pleurs ont été détectés",
-        "da": "Der blev registreret gråd",
-        "es": "Se ha detectado llanto",
-        "it": "È stato rilevato un pianto",
-        "no": "Gråt ble oppdaget",
-        "sv": "Gråt upptäcktes",
-        "pl": "Wykryto płacz",
-        "ru": "Обнаружен плач",
-        "ko": "울음이 감지됨"
-      },
-      "$filter": "capabilities=eufy_detect_crying"
-    },
-    {
       "id": "eufy_sensor_motion",
       "title": {
         "en": "Motion was detected",
@@ -89,24 +71,6 @@
         "ko": "반려동물이 감지됨"
       },
       "$filter": "capabilities=eufy_detect_pet"
-    },
-    {
-      "id": "eufy_sensor_sound_detected",
-      "title": {
-        "en": "A sound was detected",
-        "nl": "Er is geluid gedetecteerd",
-        "de": "Ein Geräusch wurde erkannt",
-        "fr": "Un son a été détecté",
-        "da": "Der blev registreret en lyd",
-        "es": "Se ha detectado un sonido",
-        "it": "È stato rilevato un suono",
-        "no": "En lyd ble oppdaget",
-        "sv": "Ett ljud upptäcktes",
-        "pl": "Wykryto dźwięk",
-        "ru": "Обнаружен звук",
-        "ko": "소리가 감지됨"
-      },
-      "$filter": "capabilities=eufy_detect_sound"
     },
     {
       "id": "eufy_sensor_vehicle_detected",
@@ -278,7 +242,7 @@
             {
               "id": "2",
               "label": {
-                "en": "Classic",
+                "en": "Classics",
                 "nl": "Klassiek",
                 "de": "Klassisch",
                 "fr": "Classique",
@@ -324,6 +288,144 @@
                 "pl": "Ding",
                 "ru": "Ding",
                 "ko": "Ding"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_sensor_leak_lowtemperaturethreshold_became",
+      "title": {
+        "en": "Low Temperature Threshold changed",
+        "nl": "Drempel lage temperatuur is veranderd",
+        "de": "Schwelle für niedrige Temperatur hat sich geändert",
+        "fr": "Seuil de température basse a changé",
+        "da": "Tærskel for lav temperatur blev ændret",
+        "es": "Umbral de temperatura baja cambió",
+        "it": "Soglia di temperatura bassa è cambiato",
+        "no": "Terskel for lav temperatur endret seg",
+        "sv": "Tröskel för låg temperatur ändrades",
+        "pl": "Próg niskiej temperatury zmieniło się",
+        "ru": "Порог низкой температуры изменилось",
+        "ko": "저온 임계값 변경됨"
+      },
+      "titleFormatted": {
+        "en": "Low Temperature Threshold became [[value]]",
+        "nl": "Drempel lage temperatuur werd [[value]]",
+        "de": "Schwelle für niedrige Temperatur wurde [[value]]",
+        "fr": "Seuil de température basse est devenu [[value]]",
+        "da": "Tærskel for lav temperatur blev [[value]]",
+        "es": "Umbral de temperatura baja pasó a [[value]]",
+        "it": "Soglia di temperatura bassa è diventato [[value]]",
+        "no": "Terskel for lav temperatur ble [[value]]",
+        "sv": "Tröskel för låg temperatur blev [[value]]",
+        "pl": "Próg niskiej temperatury zmieniło się na [[value]]",
+        "ru": "Порог низкой температуры стало [[value]]",
+        "ko": "저온 임계값이(가) [[value]](으)로 변경됨"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Low Temperature Threshold",
+            "nl": "Drempel lage temperatuur",
+            "de": "Schwelle für niedrige Temperatur",
+            "fr": "Seuil de température basse",
+            "da": "Tærskel for lav temperatur",
+            "es": "Umbral de temperatura baja",
+            "it": "Soglia di temperatura bassa",
+            "no": "Terskel for lav temperatur",
+            "sv": "Tröskel för låg temperatur",
+            "pl": "Próg niskiej temperatury",
+            "ru": "Порог низкой температуры",
+            "ko": "저온 임계값"
+          },
+          "values": [
+            {
+              "id": "32",
+              "label": {
+                "en": "32°F",
+                "nl": "32°F",
+                "de": "32°F",
+                "fr": "32°F",
+                "da": "32°F",
+                "es": "32°F",
+                "it": "32°F",
+                "no": "32°F",
+                "sv": "32°F",
+                "pl": "32°F",
+                "ru": "32°F",
+                "ko": "32°F"
+              }
+            },
+            {
+              "id": "33",
+              "label": {
+                "en": "33°F",
+                "nl": "33°F",
+                "de": "33°F",
+                "fr": "33°F",
+                "da": "33°F",
+                "es": "33°F",
+                "it": "33°F",
+                "no": "33°F",
+                "sv": "33°F",
+                "pl": "33°F",
+                "ru": "33°F",
+                "ko": "33°F"
+              }
+            },
+            {
+              "id": "35",
+              "label": {
+                "en": "35°F",
+                "nl": "35°F",
+                "de": "35°F",
+                "fr": "35°F",
+                "da": "35°F",
+                "es": "35°F",
+                "it": "35°F",
+                "no": "35°F",
+                "sv": "35°F",
+                "pl": "35°F",
+                "ru": "35°F",
+                "ko": "35°F"
+              }
+            },
+            {
+              "id": "37",
+              "label": {
+                "en": "37°F",
+                "nl": "37°F",
+                "de": "37°F",
+                "fr": "37°F",
+                "da": "37°F",
+                "es": "37°F",
+                "it": "37°F",
+                "no": "37°F",
+                "sv": "37°F",
+                "pl": "37°F",
+                "ru": "37°F",
+                "ko": "37°F"
+              }
+            },
+            {
+              "id": "40",
+              "label": {
+                "en": "40°F",
+                "nl": "40°F",
+                "de": "40°F",
+                "fr": "40°F",
+                "da": "40°F",
+                "es": "40°F",
+                "it": "40°F",
+                "no": "40°F",
+                "sv": "40°F",
+                "pl": "40°F",
+                "ru": "40°F",
+                "ko": "40°F"
               }
             }
           ]
@@ -383,57 +485,6 @@
           "min": 0,
           "max": 100,
           "step": 1
-        }
-      ]
-    },
-    {
-      "id": "eufy_sensor_co_lastseen_equals",
-      "title": {
-        "en": "Last Seen is !{{above|below}}",
-        "nl": "Laatst gezien is !{{hoger dan|lager dan}}",
-        "de": "Zuletzt gesehen ist !{{über|unter}}",
-        "fr": "Vu pour la dernière fois est !{{supérieur à|inférieur à}}",
-        "da": "Sidst set er !{{over|under}}",
-        "es": "Visto por última vez está !{{por encima de|por debajo de}}",
-        "it": "Visto l'ultima volta è !{{sopra|sotto}}",
-        "no": "Sist sett er !{{over|under}}",
-        "sv": "Senast sedd är !{{över|under}}",
-        "pl": "Ostatnio widziano jest !{{powyżej|poniżej}}",
-        "ru": "Последний раз на связи !{{выше|ниже}}",
-        "ko": "마지막 확인이(가) !{{초과|미만}}"
-      },
-      "titleFormatted": {
-        "en": "Last Seen is !{{above|below}} [[value]]",
-        "nl": "Laatst gezien is !{{hoger dan|lager dan}} [[value]]",
-        "de": "Zuletzt gesehen ist !{{über|unter}} [[value]]",
-        "fr": "Vu pour la dernière fois est !{{supérieur à|inférieur à}} [[value]]",
-        "da": "Sidst set er !{{over|under}} [[value]]",
-        "es": "Visto por última vez está !{{por encima de|por debajo de}} [[value]]",
-        "it": "Visto l'ultima volta è !{{sopra|sotto}} [[value]]",
-        "no": "Sist sett er !{{over|under}} [[value]]",
-        "sv": "Senast sedd är !{{över|under}} [[value]]",
-        "pl": "Ostatnio widziano jest !{{powyżej|poniżej}} [[value]]",
-        "ru": "Последний раз на связи !{{выше|ниже}} [[value]]",
-        "ko": "마지막 확인이(가) [[value]] !{{초과|미만}}"
-      },
-      "args": [
-        {
-          "name": "value",
-          "type": "number",
-          "title": {
-            "en": "Last Seen",
-            "nl": "Laatst gezien",
-            "de": "Zuletzt gesehen",
-            "fr": "Vu pour la dernière fois",
-            "da": "Sidst set",
-            "es": "Visto por última vez",
-            "it": "Visto l'ultima volta",
-            "no": "Sist sett",
-            "sv": "Senast sedd",
-            "pl": "Ostatnio widziano",
-            "ru": "Последний раз на связи",
-            "ko": "마지막 확인"
-          }
         }
       ]
     },
@@ -523,7 +574,7 @@
             {
               "id": "2",
               "label": {
-                "en": "Classic",
+                "en": "Classics",
                 "nl": "Klassiek",
                 "de": "Klassisch",
                 "fr": "Classique",
@@ -627,58 +678,264 @@
       ]
     },
     {
-      "id": "eufy_sensor_contact_lastseen_equals",
+      "id": "eufy_sensor_contact_bypassed_is",
       "title": {
-        "en": "Last Seen is !{{above|below}}",
-        "nl": "Laatst gezien is !{{hoger dan|lager dan}}",
-        "de": "Zuletzt gesehen ist !{{über|unter}}",
-        "fr": "Vu pour la dernière fois est !{{supérieur à|inférieur à}}",
-        "da": "Sidst set er !{{over|under}}",
-        "es": "Visto por última vez está !{{por encima de|por debajo de}}",
-        "it": "Visto l'ultima volta è !{{sopra|sotto}}",
-        "no": "Sist sett er !{{over|under}}",
-        "sv": "Senast sedd är !{{över|under}}",
-        "pl": "Ostatnio widziano jest !{{powyżej|poniżej}}",
-        "ru": "Последний раз на связи !{{выше|ниже}}",
-        "ko": "마지막 확인이(가) !{{초과|미만}}"
+        "en": "Bypassed is !{{on|off}}",
+        "nl": "Overbrugd is !{{aan|uit}}",
+        "de": "Überbrückt ist !{{ein|aus}}",
+        "fr": "Contourné est !{{activé|désactivé}}",
+        "da": "Forbigået er !{{tændt|slukket}}",
+        "es": "Omitido está !{{encendido|apagado}}",
+        "it": "Escluso è !{{acceso|spento}}",
+        "no": "Forbigått er !{{på|av}}",
+        "sv": "Förbikopplad är !{{på|av}}",
+        "pl": "Pominięty jest !{{włączone|wyłączone}}",
+        "ru": "Пропущен !{{включено|выключено}}",
+        "ko": "우회됨이(가) !{{켜짐|꺼짐}}"
+      }
+    },
+    {
+      "id": "eufy_sensor_contact_dailycheck_is",
+      "title": {
+        "en": "Daily Check is !{{on|off}}",
+        "nl": "Dagelijkse controle is !{{aan|uit}}",
+        "de": "Tägliche Prüfung ist !{{ein|aus}}",
+        "fr": "Vérification quotidienne est !{{activé|désactivé}}",
+        "da": "Daglig kontrol er !{{tændt|slukket}}",
+        "es": "Comprobación diaria está !{{encendido|apagado}}",
+        "it": "Controllo giornaliero è !{{acceso|spento}}",
+        "no": "Daglig kontroll er !{{på|av}}",
+        "sv": "Daglig kontroll är !{{på|av}}",
+        "pl": "Codzienna kontrola jest !{{włączone|wyłączone}}",
+        "ru": "Ежедневная проверка !{{включено|выключено}}",
+        "ko": "일일 점검이(가) !{{켜짐|꺼짐}}"
+      }
+    },
+    {
+      "id": "eufy_sensor_contact_openalert_is",
+      "title": {
+        "en": "Open Alert is !{{on|off}}",
+        "nl": "Open-melding is !{{aan|uit}}",
+        "de": "Offen-Warnung ist !{{ein|aus}}",
+        "fr": "Alerte d'ouverture est !{{activé|désactivé}}",
+        "da": "Åben-advarsel er !{{tændt|slukket}}",
+        "es": "Alerta de apertura está !{{encendido|apagado}}",
+        "it": "Avviso di apertura è !{{acceso|spento}}",
+        "no": "Åpen-varsel er !{{på|av}}",
+        "sv": "Öppen-varning är !{{på|av}}",
+        "pl": "Alert otwarcia jest !{{włączone|wyłączone}}",
+        "ru": "Оповещение об открытии !{{включено|выключено}}",
+        "ko": "열림 알림이(가) !{{켜짐|꺼짐}}"
+      }
+    },
+    {
+      "id": "eufy_sensor_contact_openalertminutes_equals",
+      "title": {
+        "en": "Open Alert Minutes is !{{above|below}}",
+        "nl": "Minuten open-melding is !{{hoger dan|lager dan}}",
+        "de": "Minuten bis Offen-Warnung ist !{{über|unter}}",
+        "fr": "Minutes avant l'alerte d'ouverture est !{{supérieur à|inférieur à}}",
+        "da": "Minutter før åben-advarsel er !{{over|under}}",
+        "es": "Minutos de alerta de apertura está !{{por encima de|por debajo de}}",
+        "it": "Minuti avviso di apertura è !{{sopra|sotto}}",
+        "no": "Minutter før åpen-varsel er !{{over|under}}",
+        "sv": "Minuter före öppen-varning är !{{över|under}}",
+        "pl": "Minuty do alertu otwarcia jest !{{powyżej|poniżej}}",
+        "ru": "Минуты до оповещения об открытии !{{выше|ниже}}",
+        "ko": "열림 알림 시간(분)이(가) !{{초과|미만}}"
       },
       "titleFormatted": {
-        "en": "Last Seen is !{{above|below}} [[value]]",
-        "nl": "Laatst gezien is !{{hoger dan|lager dan}} [[value]]",
-        "de": "Zuletzt gesehen ist !{{über|unter}} [[value]]",
-        "fr": "Vu pour la dernière fois est !{{supérieur à|inférieur à}} [[value]]",
-        "da": "Sidst set er !{{over|under}} [[value]]",
-        "es": "Visto por última vez está !{{por encima de|por debajo de}} [[value]]",
-        "it": "Visto l'ultima volta è !{{sopra|sotto}} [[value]]",
-        "no": "Sist sett er !{{over|under}} [[value]]",
-        "sv": "Senast sedd är !{{över|under}} [[value]]",
-        "pl": "Ostatnio widziano jest !{{powyżej|poniżej}} [[value]]",
-        "ru": "Последний раз на связи !{{выше|ниже}} [[value]]",
-        "ko": "마지막 확인이(가) [[value]] !{{초과|미만}}"
+        "en": "Open Alert Minutes is !{{above|below}} [[value]]",
+        "nl": "Minuten open-melding is !{{hoger dan|lager dan}} [[value]]",
+        "de": "Minuten bis Offen-Warnung ist !{{über|unter}} [[value]]",
+        "fr": "Minutes avant l'alerte d'ouverture est !{{supérieur à|inférieur à}} [[value]]",
+        "da": "Minutter før åben-advarsel er !{{over|under}} [[value]]",
+        "es": "Minutos de alerta de apertura está !{{por encima de|por debajo de}} [[value]]",
+        "it": "Minuti avviso di apertura è !{{sopra|sotto}} [[value]]",
+        "no": "Minutter før åpen-varsel er !{{over|under}} [[value]]",
+        "sv": "Minuter före öppen-varning är !{{över|under}} [[value]]",
+        "pl": "Minuty do alertu otwarcia jest !{{powyżej|poniżej}} [[value]]",
+        "ru": "Минуты до оповещения об открытии !{{выше|ниже}} [[value]]",
+        "ko": "열림 알림 시간(분)이(가) [[value]] !{{초과|미만}}"
       },
       "args": [
         {
           "name": "value",
           "type": "number",
           "title": {
-            "en": "Last Seen",
-            "nl": "Laatst gezien",
-            "de": "Zuletzt gesehen",
-            "fr": "Vu pour la dernière fois",
-            "da": "Sidst set",
-            "es": "Visto por última vez",
-            "it": "Visto l'ultima volta",
-            "no": "Sist sett",
-            "sv": "Senast sedd",
-            "pl": "Ostatnio widziano",
-            "ru": "Последний раз на связи",
-            "ko": "마지막 확인"
+            "en": "Open Alert Minutes",
+            "nl": "Minuten open-melding",
+            "de": "Minuten bis Offen-Warnung",
+            "fr": "Minutes avant l'alerte d'ouverture",
+            "da": "Minutter før åben-advarsel",
+            "es": "Minutos de alerta de apertura",
+            "it": "Minuti avviso di apertura",
+            "no": "Minutter før åpen-varsel",
+            "sv": "Minuter före öppen-varning",
+            "pl": "Minuty do alertu otwarcia",
+            "ru": "Минуты до оповещения об открытии",
+            "ko": "열림 알림 시간(분)"
           }
         }
       ]
     },
     {
-      "id": "eufy_sensor_leak_lastseen_equals",
+      "id": "eufy_sensor_leak_lowtemperature_is",
+      "title": {
+        "en": "Low Temperature is !{{on|off}}",
+        "nl": "Lage temperatuur is !{{aan|uit}}",
+        "de": "Niedrige Temperatur ist !{{ein|aus}}",
+        "fr": "Température basse est !{{activé|désactivé}}",
+        "da": "Lav temperatur er !{{tændt|slukket}}",
+        "es": "Temperatura baja está !{{encendido|apagado}}",
+        "it": "Temperatura bassa è !{{acceso|spento}}",
+        "no": "Lav temperatur er !{{på|av}}",
+        "sv": "Låg temperatur är !{{på|av}}",
+        "pl": "Niska temperatura jest !{{włączone|wyłączone}}",
+        "ru": "Низкая температура !{{включено|выключено}}",
+        "ko": "저온이(가) !{{켜짐|꺼짐}}"
+      }
+    },
+    {
+      "id": "eufy_sensor_leak_lowtemperaturethreshold_equals",
+      "title": {
+        "en": "Low Temperature Threshold !{{is|is not}}",
+        "nl": "Drempel lage temperatuur !{{is|is niet}}",
+        "de": "Schwelle für niedrige Temperatur !{{ist|ist nicht}}",
+        "fr": "Seuil de température basse !{{est|n’est pas}}",
+        "da": "Tærskel for lav temperatur !{{er|er ikke}}",
+        "es": "Umbral de temperatura baja !{{es|no es}}",
+        "it": "Soglia di temperatura bassa !{{è|non è}}",
+        "no": "Terskel for lav temperatur !{{er|er ikke}}",
+        "sv": "Tröskel för låg temperatur !{{är|är inte}}",
+        "pl": "Próg niskiej temperatury !{{jest|nie jest}}",
+        "ru": "Порог низкой температуры !{{равно|не равно}}",
+        "ko": "저온 임계값이(가) !{{임|아님}}"
+      },
+      "titleFormatted": {
+        "en": "Low Temperature Threshold !{{is|is not}} [[value]]",
+        "nl": "Drempel lage temperatuur !{{is|is niet}} [[value]]",
+        "de": "Schwelle für niedrige Temperatur !{{ist|ist nicht}} [[value]]",
+        "fr": "Seuil de température basse !{{est|n’est pas}} [[value]]",
+        "da": "Tærskel for lav temperatur !{{er|er ikke}} [[value]]",
+        "es": "Umbral de temperatura baja !{{es|no es}} [[value]]",
+        "it": "Soglia di temperatura bassa !{{è|non è}} [[value]]",
+        "no": "Terskel for lav temperatur !{{er|er ikke}} [[value]]",
+        "sv": "Tröskel för låg temperatur !{{är|är inte}} [[value]]",
+        "pl": "Próg niskiej temperatury !{{jest|nie jest}} [[value]]",
+        "ru": "Порог низкой температуры !{{равно|не равно}} [[value]]",
+        "ko": "저온 임계값이(가) [[value]] !{{임|아님}}"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Low Temperature Threshold",
+            "nl": "Drempel lage temperatuur",
+            "de": "Schwelle für niedrige Temperatur",
+            "fr": "Seuil de température basse",
+            "da": "Tærskel for lav temperatur",
+            "es": "Umbral de temperatura baja",
+            "it": "Soglia di temperatura bassa",
+            "no": "Terskel for lav temperatur",
+            "sv": "Tröskel för låg temperatur",
+            "pl": "Próg niskiej temperatury",
+            "ru": "Порог низкой температуры",
+            "ko": "저온 임계값"
+          },
+          "values": [
+            {
+              "id": "32",
+              "label": {
+                "en": "32°F",
+                "nl": "32°F",
+                "de": "32°F",
+                "fr": "32°F",
+                "da": "32°F",
+                "es": "32°F",
+                "it": "32°F",
+                "no": "32°F",
+                "sv": "32°F",
+                "pl": "32°F",
+                "ru": "32°F",
+                "ko": "32°F"
+              }
+            },
+            {
+              "id": "33",
+              "label": {
+                "en": "33°F",
+                "nl": "33°F",
+                "de": "33°F",
+                "fr": "33°F",
+                "da": "33°F",
+                "es": "33°F",
+                "it": "33°F",
+                "no": "33°F",
+                "sv": "33°F",
+                "pl": "33°F",
+                "ru": "33°F",
+                "ko": "33°F"
+              }
+            },
+            {
+              "id": "35",
+              "label": {
+                "en": "35°F",
+                "nl": "35°F",
+                "de": "35°F",
+                "fr": "35°F",
+                "da": "35°F",
+                "es": "35°F",
+                "it": "35°F",
+                "no": "35°F",
+                "sv": "35°F",
+                "pl": "35°F",
+                "ru": "35°F",
+                "ko": "35°F"
+              }
+            },
+            {
+              "id": "37",
+              "label": {
+                "en": "37°F",
+                "nl": "37°F",
+                "de": "37°F",
+                "fr": "37°F",
+                "da": "37°F",
+                "es": "37°F",
+                "it": "37°F",
+                "no": "37°F",
+                "sv": "37°F",
+                "pl": "37°F",
+                "ru": "37°F",
+                "ko": "37°F"
+              }
+            },
+            {
+              "id": "40",
+              "label": {
+                "en": "40°F",
+                "nl": "40°F",
+                "de": "40°F",
+                "fr": "40°F",
+                "da": "40°F",
+                "es": "40°F",
+                "it": "40°F",
+                "no": "40°F",
+                "sv": "40°F",
+                "pl": "40°F",
+                "ru": "40°F",
+                "ko": "40°F"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_sensor_link_lastseen_equals",
       "title": {
         "en": "Last Seen is !{{above|below}}",
         "nl": "Laatst gezien is !{{hoger dan|lager dan}}",
@@ -846,57 +1103,6 @@
         "ru": "Тестовый режим !{{включено|выключено}}",
         "ko": "테스트 모드이(가) !{{켜짐|꺼짐}}"
       }
-    },
-    {
-      "id": "eufy_sensor_smoke_lastseen_equals",
-      "title": {
-        "en": "Last Seen is !{{above|below}}",
-        "nl": "Laatst gezien is !{{hoger dan|lager dan}}",
-        "de": "Zuletzt gesehen ist !{{über|unter}}",
-        "fr": "Vu pour la dernière fois est !{{supérieur à|inférieur à}}",
-        "da": "Sidst set er !{{over|under}}",
-        "es": "Visto por última vez está !{{por encima de|por debajo de}}",
-        "it": "Visto l'ultima volta è !{{sopra|sotto}}",
-        "no": "Sist sett er !{{over|under}}",
-        "sv": "Senast sedd är !{{över|under}}",
-        "pl": "Ostatnio widziano jest !{{powyżej|poniżej}}",
-        "ru": "Последний раз на связи !{{выше|ниже}}",
-        "ko": "마지막 확인이(가) !{{초과|미만}}"
-      },
-      "titleFormatted": {
-        "en": "Last Seen is !{{above|below}} [[value]]",
-        "nl": "Laatst gezien is !{{hoger dan|lager dan}} [[value]]",
-        "de": "Zuletzt gesehen ist !{{über|unter}} [[value]]",
-        "fr": "Vu pour la dernière fois est !{{supérieur à|inférieur à}} [[value]]",
-        "da": "Sidst set er !{{over|under}} [[value]]",
-        "es": "Visto por última vez está !{{por encima de|por debajo de}} [[value]]",
-        "it": "Visto l'ultima volta è !{{sopra|sotto}} [[value]]",
-        "no": "Sist sett er !{{over|under}} [[value]]",
-        "sv": "Senast sedd är !{{över|under}} [[value]]",
-        "pl": "Ostatnio widziano jest !{{powyżej|poniżej}} [[value]]",
-        "ru": "Последний раз на связи !{{выше|ниже}} [[value]]",
-        "ko": "마지막 확인이(가) [[value]] !{{초과|미만}}"
-      },
-      "args": [
-        {
-          "name": "value",
-          "type": "number",
-          "title": {
-            "en": "Last Seen",
-            "nl": "Laatst gezien",
-            "de": "Zuletzt gesehen",
-            "fr": "Vu pour la dernière fois",
-            "da": "Sidst set",
-            "es": "Visto por última vez",
-            "it": "Visto l'ultima volta",
-            "no": "Sist sett",
-            "sv": "Senast sedd",
-            "pl": "Ostatnio widziano",
-            "ru": "Последний раз на связи",
-            "ko": "마지막 확인"
-          }
-        }
-      ]
     }
   ],
   "actions": [
@@ -986,7 +1192,7 @@
             {
               "id": "2",
               "label": {
-                "en": "Classic",
+                "en": "Classics",
                 "nl": "Klassiek",
                 "de": "Klassisch",
                 "fr": "Classique",

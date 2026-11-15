@@ -1,0 +1,22 @@
+{
+  "type": "number",
+  "title": {
+    "en": "Open Alert Minutes",
+    "nl": "Minuten open-melding",
+    "de": "Minuten bis Offen-Warnung",
+    "fr": "Minutes avant l'alerte d'ouverture",
+    "da": "Minutter før åben-advarsel",
+    "es": "Minutos de alerta de apertura",
+    "it": "Minuti avviso di apertura",
+    "no": "Minutter før åpen-varsel",
+    "sv": "Minuter före öppen-varning",
+    "pl": "Minuty do alertu otwarcia",
+    "ru": "Минуты до оповещения об открытии",
+    "ko": "열림 알림 시간(분)"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "insights": true,
+  "icon": "/assets/capabilities/stopwatch.svg"
+}

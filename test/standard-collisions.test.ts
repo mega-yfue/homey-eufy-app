@@ -20,6 +20,9 @@ const SAME_FACT: Readonly<Record<string, string>> = {
   'vacuum_clean.battery + battery.battery':
     'the clean line keeps its own charge param, deliberately not the security one — same question.',
   'keypad.charging + battery.charging': 'both mean "is it charging"; the keypad reports it on its own param.',
+  'keypad.batteryLow + battery.batteryLow':
+    'both mean "the battery is low"; the keypad’s param is unexposed, so only the battery read reaches a device.',
+  'camera.wifiRssi + link.rssi': 'both are this camera’s Wi-Fi signal; the camera reports it on its own param.',
 };
 
 /** Every standard mapping a tile's devices could carry, grouped by the Homey capability it claims. */

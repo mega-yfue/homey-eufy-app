@@ -18,5 +18,33 @@
   "setable": true,
   "uiComponent": "button",
   "insights": true,
+  "insightsTitleTrue": {
+    "en": "Boost IQ turned on",
+    "nl": "Boost IQ: aan",
+    "de": "Boost IQ: ein",
+    "fr": "Boost IQ : activé",
+    "da": "Boost IQ: til",
+    "es": "Boost IQ: activado",
+    "it": "Boost IQ: attivato",
+    "no": "Boost IQ: på",
+    "sv": "Boost IQ: på",
+    "pl": "Boost IQ: włączono",
+    "ru": "Boost IQ: включено",
+    "ko": "Boost IQ 켜짐"
+  },
+  "insightsTitleFalse": {
+    "en": "Boost IQ turned off",
+    "nl": "Boost IQ: uit",
+    "de": "Boost IQ: aus",
+    "fr": "Boost IQ : désactivé",
+    "da": "Boost IQ: fra",
+    "es": "Boost IQ: desactivado",
+    "it": "Boost IQ: disattivato",
+    "no": "Boost IQ: av",
+    "sv": "Boost IQ: av",
+    "pl": "Boost IQ: wyłączono",
+    "ru": "Boost IQ: выключено",
+    "ko": "Boost IQ 꺼짐"
+  },
   "icon": "/assets/capabilities/lightning-charge.svg"
 }

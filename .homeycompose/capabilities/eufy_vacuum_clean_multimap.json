@@ -18,5 +18,33 @@
   "setable": false,
   "uiComponent": "sensor",
   "insights": true,
+  "insightsTitleTrue": {
+    "en": "Multi Map turned on",
+    "nl": "Meerdere kaarten: aan",
+    "de": "Mehrere Karten: ein",
+    "fr": "Cartes multiples : activé",
+    "da": "Flere kort: til",
+    "es": "Varios mapas: activado",
+    "it": "Più mappe: attivato",
+    "no": "Flere kart: på",
+    "sv": "Flera kartor: på",
+    "pl": "Wiele map: włączono",
+    "ru": "Несколько карт: включено",
+    "ko": "다중 지도 켜짐"
+  },
+  "insightsTitleFalse": {
+    "en": "Multi Map turned off",
+    "nl": "Meerdere kaarten: uit",
+    "de": "Mehrere Karten: aus",
+    "fr": "Cartes multiples : désactivé",
+    "da": "Flere kort: fra",
+    "es": "Varios mapas: desactivado",
+    "it": "Più mappe: disattivato",
+    "no": "Flere kart: av",
+    "sv": "Flera kartor: av",
+    "pl": "Wiele map: wyłączono",
+    "ru": "Несколько карт: выключено",
+    "ko": "다중 지도 꺼짐"
+  },
   "icon": "/assets/capabilities/map.svg"
 }

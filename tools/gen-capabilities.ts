@@ -32,6 +32,10 @@ interface CapabilityDefinition {
   setable: boolean;
   uiComponent: string | null;
   insights: boolean;
+  /** The timeline's line for a change to `true`. Homey renders the change as a blank row without one. */
+  insightsTitleTrue?: { en: string };
+  /** The timeline's line for a change to `false`. */
+  insightsTitleFalse?: { en: string };
   units?: { en: string };
   min?: number;
   max?: number;
@@ -358,6 +362,44 @@ const RETIRED: Record<string, CapabilityDefinition> = {
     insights: true,
     units: { en: 'MB' },
   },
+  // eufy-sdk #630: the check-in timestamp every security device reports is one `link.lastSeen`, no
+  // longer a member of each sensor's own capability, so it is `eufy_link_lastseen` now.
+  eufy_contact_lastseen: {
+    type: 'number',
+    title: { en: 'Last Seen' },
+    getable: true,
+    setable: false,
+    uiComponent: 'sensor',
+    insights: true,
+
+  },
+  eufy_co_lastseen: {
+    type: 'number',
+    title: { en: 'Last Seen' },
+    getable: true,
+    setable: false,
+    uiComponent: 'sensor',
+    insights: true,
+
+  },
+  eufy_leak_lastseen: {
+    type: 'number',
+    title: { en: 'Last Seen' },
+    getable: true,
+    setable: false,
+    uiComponent: 'sensor',
+    insights: true,
+
+  },
+  eufy_smoke_lastseen: {
+    type: 'number',
+    title: { en: 'Last Seen' },
+    getable: true,
+    setable: false,
+    uiComponent: 'sensor',
+    insights: true,
+
+  },
 };
 
 // The snapshot button. This app's own control rather than a property of the camera, so no pass over
@@ -423,6 +465,27 @@ for (const [id, title] of Object.entries(DETECTION_CAPABILITIES)) {
   });
 }
 
+
+/*
+ * The timeline's lines for a boolean with Insights.
+ *
+ * Homey logs every change of a capability with Insights on the device's timeline, and a boolean's
+ * entry is its `insightsTitleTrue` or `insightsTitleFalse` — without them the change is a row with a
+ * time and no words. A detection alarm is named for its event ("Person detected"), so its `true` is
+ * that title and its `false` the reset after it; any other boolean reads the way Homey's own do.
+ *
+ * Before the icon pass, so `icon` stays the last key in every file.
+ */
+for (const [id, def] of generated) {
+  if (def.type !== 'boolean' || !def.insights) continue;
+  const name = def.title.en;
+  const detection = id in DETECTION_CAPABILITIES;
+  generated.set(id, {
+    ...def,
+    insightsTitleTrue: { en: detection ? name : `${name} turned on` },
+    insightsTitleFalse: { en: detection ? `${name} (reset)` : `${name} turned off` },
+  });
+}
 
 /*
  * The glyph each definition is drawn with.

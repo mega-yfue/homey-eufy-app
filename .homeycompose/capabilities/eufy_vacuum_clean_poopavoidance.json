@@ -18,5 +18,33 @@
   "setable": false,
   "uiComponent": "sensor",
   "insights": true,
+  "insightsTitleTrue": {
+    "en": "Poop Avoidance turned on",
+    "nl": "Uitwerpselen vermijden: aan",
+    "de": "Kot vermeiden: ein",
+    "fr": "Évitement des déjections : activé",
+    "da": "Undgå efterladenskaber: til",
+    "es": "Evitar excrementos: activado",
+    "it": "Evitamento degli escrementi: attivato",
+    "no": "Unngå avføring: på",
+    "sv": "Undvik avföring: på",
+    "pl": "Omijanie odchodów: włączono",
+    "ru": "Объезд экскрементов: включено",
+    "ko": "배설물 회피 켜짐"
+  },
+  "insightsTitleFalse": {
+    "en": "Poop Avoidance turned off",
+    "nl": "Uitwerpselen vermijden: uit",
+    "de": "Kot vermeiden: aus",
+    "fr": "Évitement des déjections : désactivé",
+    "da": "Undgå efterladenskaber: fra",
+    "es": "Evitar excrementos: desactivado",
+    "it": "Evitamento degli escrementi: disattivato",
+    "no": "Unngå avføring: av",
+    "sv": "Undvik avföring: av",
+    "pl": "Omijanie odchodów: wyłączono",
+    "ru": "Объезд экскрементов: выключено",
+    "ko": "배설물 회피 꺼짐"
+  },
   "icon": "/assets/capabilities/exclamation-octagon.svg"
 }

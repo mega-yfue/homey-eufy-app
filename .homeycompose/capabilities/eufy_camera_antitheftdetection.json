@@ -18,5 +18,33 @@
   "setable": true,
   "uiComponent": null,
   "insights": true,
+  "insightsTitleTrue": {
+    "en": "Anti Theft Detection turned on",
+    "nl": "Antidiefstaldetectie: aan",
+    "de": "Diebstahlerkennung: ein",
+    "fr": "Détection antivol : activé",
+    "da": "Tyveriregistrering: til",
+    "es": "Detección antirrobo: activado",
+    "it": "Rilevamento antifurto: attivato",
+    "no": "Tyverideteksjon: på",
+    "sv": "Stöldskyddsdetektering: på",
+    "pl": "Wykrywanie kradzieży: włączono",
+    "ru": "Защита от кражи: включено",
+    "ko": "도난 감지 켜짐"
+  },
+  "insightsTitleFalse": {
+    "en": "Anti Theft Detection turned off",
+    "nl": "Antidiefstaldetectie: uit",
+    "de": "Diebstahlerkennung: aus",
+    "fr": "Détection antivol : désactivé",
+    "da": "Tyveriregistrering: fra",
+    "es": "Detección antirrobo: desactivado",
+    "it": "Rilevamento antifurto: disattivato",
+    "no": "Tyverideteksjon: av",
+    "sv": "Stöldskyddsdetektering: av",
+    "pl": "Wykrywanie kradzieży: wyłączono",
+    "ru": "Защита от кражи: выключено",
+    "ko": "도난 감지 꺼짐"
+  },
   "icon": "/assets/capabilities/shield-exclamation.svg"
 }

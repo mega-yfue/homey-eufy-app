@@ -1,0 +1,50 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Low Temperature",
+    "nl": "Lage temperatuur",
+    "de": "Niedrige Temperatur",
+    "fr": "Température basse",
+    "da": "Lav temperatur",
+    "es": "Temperatura baja",
+    "it": "Temperatura bassa",
+    "no": "Lav temperatur",
+    "sv": "Låg temperatur",
+    "pl": "Niska temperatura",
+    "ru": "Низкая температура",
+    "ko": "저온"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "insights": true,
+  "insightsTitleTrue": {
+    "en": "Low Temperature turned on",
+    "nl": "Lage temperatuur: aan",
+    "de": "Niedrige Temperatur: ein",
+    "fr": "Température basse : activé",
+    "da": "Lav temperatur: til",
+    "es": "Temperatura baja: activado",
+    "it": "Temperatura bassa: attivato",
+    "no": "Lav temperatur: på",
+    "sv": "Låg temperatur: på",
+    "pl": "Niska temperatura: włączono",
+    "ru": "Низкая температура: включено",
+    "ko": "저온 켜짐"
+  },
+  "insightsTitleFalse": {
+    "en": "Low Temperature turned off",
+    "nl": "Lage temperatuur: uit",
+    "de": "Niedrige Temperatur: aus",
+    "fr": "Température basse : désactivé",
+    "da": "Lav temperatur: fra",
+    "es": "Temperatura baja: desactivado",
+    "it": "Temperatura bassa: disattivato",
+    "no": "Lav temperatur: av",
+    "sv": "Låg temperatur: av",
+    "pl": "Niska temperatura: wyłączono",
+    "ru": "Низкая температура: выключено",
+    "ko": "저온 꺼짐"
+  },
+  "icon": "/assets/capabilities/droplet.svg"
+}

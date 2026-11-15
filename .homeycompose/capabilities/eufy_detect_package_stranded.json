@@ -18,5 +18,33 @@
   "setable": false,
   "uiComponent": "sensor",
   "insights": true,
+  "insightsTitleTrue": {
+    "en": "Package waiting",
+    "nl": "Pakket wacht",
+    "de": "Paket wartet",
+    "fr": "Colis en attente",
+    "da": "Pakke venter",
+    "es": "Paquete esperando",
+    "it": "Pacco in attesa",
+    "no": "Pakke venter",
+    "sv": "Paket väntar",
+    "pl": "Paczka czeka",
+    "ru": "Посылка ожидает",
+    "ko": "택배 대기 중"
+  },
+  "insightsTitleFalse": {
+    "en": "Package waiting (reset)",
+    "nl": "Pakket wacht (gereset)",
+    "de": "Paket wartet (zurückgesetzt)",
+    "fr": "Colis en attente (réinitialisé)",
+    "da": "Pakke venter (nulstillet)",
+    "es": "Paquete esperando (restablecido)",
+    "it": "Pacco in attesa (ripristinato)",
+    "no": "Pakke venter (tilbakestilt)",
+    "sv": "Paket väntar (återställd)",
+    "pl": "Paczka czeka (zresetowano)",
+    "ru": "Посылка ожидает (сброшено)",
+    "ko": "택배 대기 중 (초기화됨)"
+  },
   "icon": "/assets/capabilities/box.svg"
 }

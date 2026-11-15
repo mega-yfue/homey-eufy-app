@@ -1048,6 +1048,7 @@ export const STANDARD: Readonly<Record<string, StandardEntry>> = {
   // getter: the first two restate what `info` already answers, and the third is a `guessed` id, which
   // must not reach a surface where nobody can see the label. So nothing here maps them.
   'display.battery': { id: 'measure_battery' },
+  'battery.batteryLow': { id: 'alarm_battery' },
   'keypad.batteryLow': { id: 'alarm_battery' },
   'battery.charging': {
     id: 'battery_charging_state',
@@ -1060,9 +1061,7 @@ export const STANDARD: Readonly<Record<string, StandardEntry>> = {
   'battery.batteryTemperature': { id: 'measure_temperature' },
 
   // --- signal ------------------------------------------------------------
-  'contact.rssi': { id: 'measure_signal_strength' },
-  'lock.rssi': { id: 'measure_signal_strength' },
-  'keypad.rssi': { id: 'measure_signal_strength' },
+  'link.rssi': { id: 'measure_signal_strength' },
   'vacuum_clean.rssi': { id: 'measure_signal_strength' },
   'camera.wifiRssi': { id: 'measure_signal_strength' },
 
@@ -1070,6 +1069,7 @@ export const STANDARD: Readonly<Record<string, StandardEntry>> = {
   // `person_detection` contributes no state property: the device announces a person as a push event,
   // and the events own `alarm_motion` and `eufy_detect_person` — see lib/detection.ts.
   'contact.contact': { id: 'alarm_contact' },
+  'contact.tampered': { id: 'alarm_tamper' },
   'leak.leakDetected': { id: 'alarm_water' },
   'smoke.smokeDetected': { id: 'alarm_smoke' },
   'co.coDetected': { id: 'alarm_co' },
@@ -2238,7 +2238,7 @@ export function capabilitiesFor(
   // Persistent low-battery alarm. eufy reports a battery level but, for most devices, no low-battery
   // flag — so `alarm_battery` is DERIVED from the level (self-clearing when charged) and driven off the
   // `measure_battery` binding rather than one of its own. Skipped when the device already maps
-  // `alarm_battery` directly (a keypad's `batteryLow`), which is authoritative and needs no synthesis.
+  // `alarm_battery` directly (a sensor's `batteryLow`), which is authoritative and needs no synthesis.
   if (!capabilities.includes('alarm_battery')) {
     const level = bindings.get('measure_battery');
     if (level) {

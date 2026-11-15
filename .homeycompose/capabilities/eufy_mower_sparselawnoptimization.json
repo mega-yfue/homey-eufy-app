@@ -7,5 +7,11 @@
   "setable": false,
   "uiComponent": "sensor",
   "insights": true,
+  "insightsTitleTrue": {
+    "en": "Sparse Lawn Optimization turned on"
+  },
+  "insightsTitleFalse": {
+    "en": "Sparse Lawn Optimization turned off"
+  },
   "icon": "/assets/capabilities/sliders.svg"
 }

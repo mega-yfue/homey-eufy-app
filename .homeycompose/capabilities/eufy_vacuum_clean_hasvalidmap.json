@@ -18,5 +18,33 @@
   "setable": false,
   "uiComponent": "sensor",
   "insights": true,
+  "insightsTitleTrue": {
+    "en": "Has Valid Map turned on",
+    "nl": "Geldige kaart aanwezig: aan",
+    "de": "Gültige Karte vorhanden: ein",
+    "fr": "Carte valide disponible : activé",
+    "da": "Gyldigt kort findes: til",
+    "es": "Mapa válido disponible: activado",
+    "it": "Mappa valida disponibile: attivato",
+    "no": "Gyldig kart finnes: på",
+    "sv": "Giltig karta finns: på",
+    "pl": "Dostępna prawidłowa mapa: włączono",
+    "ru": "Есть действительная карта: включено",
+    "ko": "유효한 지도 있음 켜짐"
+  },
+  "insightsTitleFalse": {
+    "en": "Has Valid Map turned off",
+    "nl": "Geldige kaart aanwezig: uit",
+    "de": "Gültige Karte vorhanden: aus",
+    "fr": "Carte valide disponible : désactivé",
+    "da": "Gyldigt kort findes: fra",
+    "es": "Mapa válido disponible: desactivado",
+    "it": "Mappa valida disponibile: disattivato",
+    "no": "Gyldig kart finnes: av",
+    "sv": "Giltig karta finns: av",
+    "pl": "Dostępna prawidłowa mapa: wyłączono",
+    "ru": "Есть действительная карта: выключено",
+    "ko": "유효한 지도 있음 꺼짐"
+  },
   "icon": "/assets/capabilities/map.svg"
 }

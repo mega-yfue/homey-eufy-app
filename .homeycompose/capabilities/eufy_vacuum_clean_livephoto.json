@@ -18,5 +18,33 @@
   "setable": false,
   "uiComponent": "sensor",
   "insights": true,
+  "insightsTitleTrue": {
+    "en": "Live Photo turned on",
+    "nl": "Live Photo: aan",
+    "de": "Live Photo: ein",
+    "fr": "Live Photo : activé",
+    "da": "Live Photo: til",
+    "es": "Live Photo: activado",
+    "it": "Live Photo: attivato",
+    "no": "Live Photo: på",
+    "sv": "Live Photo: på",
+    "pl": "Live Photo: włączono",
+    "ru": "Live Photo: включено",
+    "ko": "Live Photo 켜짐"
+  },
+  "insightsTitleFalse": {
+    "en": "Live Photo turned off",
+    "nl": "Live Photo: uit",
+    "de": "Live Photo: aus",
+    "fr": "Live Photo : désactivé",
+    "da": "Live Photo: fra",
+    "es": "Live Photo: desactivado",
+    "it": "Live Photo: disattivato",
+    "no": "Live Photo: av",
+    "sv": "Live Photo: av",
+    "pl": "Live Photo: wyłączono",
+    "ru": "Live Photo: выключено",
+    "ko": "Live Photo 꺼짐"
+  },
   "icon": "/assets/capabilities/camera.svg"
 }

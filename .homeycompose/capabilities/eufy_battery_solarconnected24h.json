@@ -18,5 +18,33 @@
   "setable": false,
   "uiComponent": "sensor",
   "insights": true,
+  "insightsTitleTrue": {
+    "en": "Solar Connected24h turned on",
+    "nl": "Zonnepaneel actief (24 u): aan",
+    "de": "Solarpanel aktiv (24 h): ein",
+    "fr": "Panneau solaire actif (24 h) : activé",
+    "da": "Solpanel aktivt (24 t): til",
+    "es": "Panel solar activo (24 h): activado",
+    "it": "Pannello solare attivo (24 h): attivato",
+    "no": "Solcellepanel aktivt (24 t): på",
+    "sv": "Solpanel aktiv (24 h): på",
+    "pl": "Panel słoneczny aktywny (24 h): włączono",
+    "ru": "Солнечная панель активна (24 ч): включено",
+    "ko": "태양광 패널 작동 (24시간) 켜짐"
+  },
+  "insightsTitleFalse": {
+    "en": "Solar Connected24h turned off",
+    "nl": "Zonnepaneel actief (24 u): uit",
+    "de": "Solarpanel aktiv (24 h): aus",
+    "fr": "Panneau solaire actif (24 h) : désactivé",
+    "da": "Solpanel aktivt (24 t): fra",
+    "es": "Panel solar activo (24 h): desactivado",
+    "it": "Pannello solare attivo (24 h): disattivato",
+    "no": "Solcellepanel aktivt (24 t): av",
+    "sv": "Solpanel aktiv (24 h): av",
+    "pl": "Panel słoneczny aktywny (24 h): wyłączono",
+    "ru": "Солнечная панель активна (24 ч): выключено",
+    "ko": "태양광 패널 작동 (24시간) 꺼짐"
+  },
   "icon": "/assets/capabilities/sun.svg"
 }

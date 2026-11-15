@@ -18,5 +18,33 @@
   "setable": true,
   "uiComponent": "button",
   "insights": true,
+  "insightsTitleTrue": {
+    "en": "Spotlight Enabled turned on",
+    "nl": "Spotlight ingeschakeld: aan",
+    "de": "Scheinwerfer aktiviert: ein",
+    "fr": "Projecteur activé : activé",
+    "da": "Spot aktiveret: til",
+    "es": "Foco activado: activado",
+    "it": "Faretto attivo: attivato",
+    "no": "Kameralys aktivert: på",
+    "sv": "Strålkastare aktiverad: på",
+    "pl": "Reflektor włączony: włączono",
+    "ru": "Прожектор включён: включено",
+    "ko": "스포트라이트 사용 켜짐"
+  },
+  "insightsTitleFalse": {
+    "en": "Spotlight Enabled turned off",
+    "nl": "Spotlight ingeschakeld: uit",
+    "de": "Scheinwerfer aktiviert: aus",
+    "fr": "Projecteur activé : désactivé",
+    "da": "Spot aktiveret: fra",
+    "es": "Foco activado: desactivado",
+    "it": "Faretto attivo: disattivato",
+    "no": "Kameralys aktivert: av",
+    "sv": "Strålkastare aktiverad: av",
+    "pl": "Reflektor włączony: wyłączono",
+    "ru": "Прожектор включён: выключено",
+    "ko": "스포트라이트 사용 꺼짐"
+  },
   "icon": "/assets/capabilities/lightbulb.svg"
 }

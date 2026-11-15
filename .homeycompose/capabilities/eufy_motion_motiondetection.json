@@ -18,5 +18,33 @@
   "setable": true,
   "uiComponent": null,
   "insights": true,
+  "insightsTitleTrue": {
+    "en": "Motion Detection turned on",
+    "nl": "Bewegingsdetectie: aan",
+    "de": "Bewegungserkennung: ein",
+    "fr": "Détection de mouvement : activé",
+    "da": "Bevægelsesregistrering: til",
+    "es": "Detección de movimiento: activado",
+    "it": "Rilevamento del movimento: attivato",
+    "no": "Bevegelsesdeteksjon: på",
+    "sv": "Rörelsedetektering: på",
+    "pl": "Wykrywanie ruchu: włączono",
+    "ru": "Обнаружение движения: включено",
+    "ko": "동작 감지 켜짐"
+  },
+  "insightsTitleFalse": {
+    "en": "Motion Detection turned off",
+    "nl": "Bewegingsdetectie: uit",
+    "de": "Bewegungserkennung: aus",
+    "fr": "Détection de mouvement : désactivé",
+    "da": "Bevægelsesregistrering: fra",
+    "es": "Detección de movimiento: desactivado",
+    "it": "Rilevamento del movimento: disattivato",
+    "no": "Bevegelsesdeteksjon: av",
+    "sv": "Rörelsedetektering: av",
+    "pl": "Wykrywanie ruchu: wyłączono",
+    "ru": "Обнаружение движения: выключено",
+    "ko": "동작 감지 꺼짐"
+  },
   "icon": "/assets/capabilities/activity.svg"
 }
