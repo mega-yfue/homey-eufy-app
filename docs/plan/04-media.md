@@ -402,9 +402,13 @@ URL with `createVideoOther`, whose documented `demuxer` option — `'h264' | 'h2
 "only used for raw streams" — says the frontend reads raw Annex-B, which is what the camera already
 sends. But that demuxer is fixed at registration, before a single frame says which codec the camera
 sends, and the codec varies: H.264 behind a HomeBase 3, H.265 behind a HomeBase S1 Pro. Registered as
-`h264`, an S1 Pro camera's tile failed with *"unable to open the MRL 'http/h264://…'"*. So the egress
-serves **fragmented MP4** (`lib/fmp4.ts`), whose init segment names the codec, and the registration
-names no demuxer.
+`h264`, an S1 Pro camera's tile failed with *"unable to open the MRL 'http/h264://…'"*. Fragmented MP4
+(`lib/fmp4.ts`), whose init segment names the codec, was tried next and does not play: on a Homey Pro,
+with an H.265 camera, the player connected, took the init segment and never read again. So the egress
+serves **raw Annex-B** and the demuxer is chosen per camera: the codec its frames last carried, kept in
+the device store, and `h265` for a camera never streamed. A pull whose frames disagree with the
+registration re-registers the same URL with the right demuxer (`matchDemuxer()` in
+`lib/camera-device.ts`), so a camera is wrong at most once, on its first ever view.
 
 Opt-in per camera, and reached only after the RTSP path declines, so a camera whose station serves
 RTSP is untouched. One device setting carries all three answers — off, RTSP only (the default), or
@@ -435,9 +439,8 @@ the retry never reaching the SDK.
 **All three unknowns are closed on hardware: the stream plays in Homey.** `createVideoOther` exists on a Homey Pro
 (the manager offers `createVideoDASH/HLS/Other/RTMP/RTSP/WebRTC`, `getVideo`, `unregisterVideo`,
 `reviveVideo`), **an app may listen on a loopback port**, and **Homey's frontend pulls that URL and
-demuxes raw Annex-B** — `demuxer: 'h264'`, no wrapper. That proof was for raw H.264 only; the egress
-now ships fMP4 for the codec reason above, and fMP4 in Homey's player is still to be confirmed on
-hardware. Raw remains a one-word change in `app.ts`.
+demuxes raw Annex-B** — `demuxer: 'h264'` for an H.264 camera and `demuxer: 'h265'` for an H.265 one,
+both measured, the second from a camera on a different network than the Homey, reached over P2P.
 
 **A battery camera's pull is budgeted, and the budget is a question.** The SDK bounds a continuous
 stream to ~45 s, then fires `budget` with an `extend()` handle and ~10 s of grace before stopping the
