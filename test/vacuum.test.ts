@@ -121,8 +121,8 @@ test('no vacuum capability emits an event, so nothing arrives unprompted', () =>
   }
 });
 
-test('leak, smoke and CO are the same case on the sensor side', () => {
-  for (const cap of ['leak', 'smoke', 'co'] as const) {
+test('leak and smoke are the same case on the sensor side', () => {
+  for (const cap of ['leak', 'smoke'] as const) {
     const events = (CAPABILITY_MODULES[cap]?.events ?? []).map((e) => e.emit).filter(Boolean);
     assert.deepEqual(events, [], `${cap} now emits events`);
   }

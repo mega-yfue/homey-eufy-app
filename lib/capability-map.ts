@@ -1072,7 +1072,6 @@ export const STANDARD: Readonly<Record<string, StandardEntry>> = {
   'contact.tampered': { id: 'alarm_tamper' },
   'leak.leakDetected': { id: 'alarm_water' },
   'smoke.smokeDetected': { id: 'alarm_smoke' },
-  'co.coDetected': { id: 'alarm_co' },
   'siren.siren': { id: 'alarm_generic' },
 
   // --- actuation ---------------------------------------------------------

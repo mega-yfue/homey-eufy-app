@@ -142,7 +142,7 @@ export const TILE_CAPABILITIES: Readonly<Record<Tile, readonly Capability[]>> = 
   station: ['arming', 'storage', 'siren', 'battery', 'link', 'info'],
   lock: ['lock', 'battery', 'link', 'info'],
   keypad: ['keypad', 'battery', 'link', 'info'],
-  sensor: ['contact', 'leak', 'smoke', 'co', 'motion', 'battery', 'link', 'info'],
+  sensor: ['contact', 'leak', 'smoke', 'motion', 'battery', 'link', 'info'],
   vacuum: ['vacuum_clean', 'vacuum_dock', 'suction', 'locate', 'battery', 'info'],
   mower: ['vacuum_clean', 'battery', 'info'],
   light: ['smart_light', 'info'],
