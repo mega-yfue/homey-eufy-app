@@ -180,7 +180,6 @@ const DOMAIN_FALLBACK: Readonly<Record<string, string>> = {
   audio: 'speaker',
   battery: 'battery-half',
   camera: 'camera-video',
-  co: 'exclamation-triangle',
   contact: 'door-open',
   detect: 'bounding-box',
   detection: 'bounding-box',
