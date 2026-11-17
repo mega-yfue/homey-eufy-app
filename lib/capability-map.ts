@@ -1509,9 +1509,10 @@ function detectsWithEveryParam(capability: Capability, model: string | undefined
  *
  * Absent from `capabilities` alone says nothing — the set widens as evidence arrives. A refusal tied
  * to the model is final instead: no later report changes the model, and the SDK withholds the
- * capability whatever params the unit reports (the T8171 and T8416 report spotlight params and have
- * no spotlight). A capability detected by device type or name, which this record does not carry,
- * fails both sides of the comparison and is never named.
+ * capability whatever params the unit reports. A capability detected by device type, name or the
+ * product's thing description, which this record does not carry, fails both sides of the comparison
+ * and is never named: the SDK decides a spotlight from the description, so a T8416's spotlight
+ * params refuse nothing here, and its stale rows go with the run-wide removal instead.
  */
 export function modelRefusedCapabilities(manifest: Pick<DeviceManifest, 'model' | 'codec' | 'capabilities'>): Capability[] {
   if (!manifest.model) return [];
