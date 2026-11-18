@@ -96,6 +96,11 @@ test('printers are deliberately unsupported rather than silently dropped', () =>
   assert.ok(UNSUPPORTED.printer);
 });
 
+test('trackers are deliberately unsupported: they report nothing a tile could show', () => {
+  assert.equal(tileFor({ codec: 'tracker' }, dev([])), null);
+  assert.ok(UNSUPPORTED.tracker);
+});
+
 test('a manifest with no codec routes nowhere instead of throwing', () => {
   assert.equal(tileFor({}, dev([])), null);
   assert.equal(tileFor(null), null);

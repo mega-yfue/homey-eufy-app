@@ -9837,6 +9837,30 @@
         ]
       },
       {
+        "id": "eufy_camera_ptz_motiontracking_is",
+        "title": {
+          "en": "Motion Tracking is !{{on|off}}",
+          "nl": "Bewegingsvolging is !{{aan|uit}}",
+          "de": "Bewegungsverfolgung ist !{{ein|aus}}",
+          "fr": "Suivi de mouvement est !{{activé|désactivé}}",
+          "da": "Bevægelsessporing er !{{tændt|slukket}}",
+          "es": "Seguimiento de movimiento está !{{encendido|apagado}}",
+          "it": "Tracciamento del movimento è !{{acceso|spento}}",
+          "no": "Bevegelsessporing er !{{på|av}}",
+          "sv": "Rörelsespårning är !{{på|av}}",
+          "pl": "Śledzenie ruchu jest !{{włączone|wyłączone}}",
+          "ru": "Отслеживание движения !{{включено|выключено}}",
+          "ko": "동작 추적이(가) !{{켜짐|꺼짐}}"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=camera"
+          }
+        ]
+      },
+      {
         "id": "eufy_camera_rtsp_recordingmode_equals",
         "title": {
           "en": "Recording Mode !{{is|is not}}",
@@ -12304,6 +12328,30 @@
           "pl": "Tryb testowy jest !{{włączone|wyłączone}}",
           "ru": "Тестовый режим !{{включено|выключено}}",
           "ko": "테스트 모드이(가) !{{켜짐|꺼짐}}"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=doorbell"
+          }
+        ]
+      },
+      {
+        "id": "eufy_doorbell_ptz_motiontracking_is",
+        "title": {
+          "en": "Motion Tracking is !{{on|off}}",
+          "nl": "Bewegingsvolging is !{{aan|uit}}",
+          "de": "Bewegungsverfolgung ist !{{ein|aus}}",
+          "fr": "Suivi de mouvement est !{{activé|désactivé}}",
+          "da": "Bevægelsessporing er !{{tændt|slukket}}",
+          "es": "Seguimiento de movimiento está !{{encendido|apagado}}",
+          "it": "Tracciamento del movimento è !{{acceso|spento}}",
+          "no": "Bevegelsessporing er !{{på|av}}",
+          "sv": "Rörelsespårning är !{{på|av}}",
+          "pl": "Śledzenie ruchu jest !{{włączone|wyłączone}}",
+          "ru": "Отслеживание движения !{{включено|выключено}}",
+          "ko": "동작 추적이(가) !{{켜짐|꺼짐}}"
         },
         "args": [
           {
@@ -21240,6 +21288,98 @@
         ]
       },
       {
+        "id": "eufy_camera_ptz_motiontracking_set",
+        "title": {
+          "en": "Turn Motion Tracking on or off",
+          "nl": "Bewegingsvolging aan- of uitzetten",
+          "de": "Bewegungsverfolgung ein- oder ausschalten",
+          "fr": "Allumer ou éteindre Suivi de mouvement",
+          "da": "Tænd eller sluk Bevægelsessporing",
+          "es": "Encender o apagar Seguimiento de movimiento",
+          "it": "Accendi o spegni Tracciamento del movimento",
+          "no": "Slå bevegelsessporing på eller av",
+          "sv": "Slå på eller av Rörelsespårning",
+          "pl": "Włącz lub wyłącz Śledzenie ruchu",
+          "ru": "Включить или выключить Отслеживание движения",
+          "ko": "동작 추적 켜기 또는 끄기"
+        },
+        "titleFormatted": {
+          "en": "Turn Motion Tracking [[state]]",
+          "nl": "Zet Bewegingsvolging [[state]]",
+          "de": "Schalte Bewegungsverfolgung [[state]]",
+          "fr": "Mettre Suivi de mouvement sur [[state]]",
+          "da": "Slå Bevægelsessporing [[state]]",
+          "es": "Poner Seguimiento de movimiento en [[state]]",
+          "it": "Imposta Tracciamento del movimento su [[state]]",
+          "no": "Slå bevegelsessporing [[state]]",
+          "sv": "Slå Rörelsespårning [[state]]",
+          "pl": "Ustaw Śledzenie ruchu na [[state]]",
+          "ru": "Установить Отслеживание движения: [[state]]",
+          "ko": "동작 추적 [[state]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=camera"
+          },
+          {
+            "name": "state",
+            "type": "dropdown",
+            "title": {
+              "en": "State",
+              "nl": "Status",
+              "de": "Zustand",
+              "fr": "État",
+              "da": "Tilstand",
+              "es": "Estado",
+              "it": "Stato",
+              "no": "På/av",
+              "sv": "Läge",
+              "pl": "Stan",
+              "ru": "Состояние",
+              "ko": "상태"
+            },
+            "values": [
+              {
+                "id": "on",
+                "label": {
+                  "en": "On",
+                  "nl": "Aan",
+                  "de": "Ein",
+                  "fr": "Activé",
+                  "da": "Til",
+                  "es": "Encendido",
+                  "it": "Acceso",
+                  "no": "På",
+                  "sv": "På",
+                  "pl": "Włączone",
+                  "ru": "Включено",
+                  "ko": "켜짐"
+                }
+              },
+              {
+                "id": "off",
+                "label": {
+                  "en": "Off",
+                  "nl": "Uit",
+                  "de": "Aus",
+                  "fr": "Désactivé",
+                  "da": "Fra",
+                  "es": "Apagado",
+                  "it": "Spento",
+                  "no": "Av",
+                  "sv": "Av",
+                  "pl": "Wyłączone",
+                  "ru": "Выключено",
+                  "ko": "꺼짐"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
         "id": "eufy_camera_reboot",
         "title": {
           "en": "Restart the camera",
@@ -24609,6 +24749,98 @@
               "ru": "Голосовой ответ",
               "ko": "음성 응답"
             }
+          }
+        ]
+      },
+      {
+        "id": "eufy_doorbell_ptz_motiontracking_set",
+        "title": {
+          "en": "Turn Motion Tracking on or off",
+          "nl": "Bewegingsvolging aan- of uitzetten",
+          "de": "Bewegungsverfolgung ein- oder ausschalten",
+          "fr": "Allumer ou éteindre Suivi de mouvement",
+          "da": "Tænd eller sluk Bevægelsessporing",
+          "es": "Encender o apagar Seguimiento de movimiento",
+          "it": "Accendi o spegni Tracciamento del movimento",
+          "no": "Slå bevegelsessporing på eller av",
+          "sv": "Slå på eller av Rörelsespårning",
+          "pl": "Włącz lub wyłącz Śledzenie ruchu",
+          "ru": "Включить или выключить Отслеживание движения",
+          "ko": "동작 추적 켜기 또는 끄기"
+        },
+        "titleFormatted": {
+          "en": "Turn Motion Tracking [[state]]",
+          "nl": "Zet Bewegingsvolging [[state]]",
+          "de": "Schalte Bewegungsverfolgung [[state]]",
+          "fr": "Mettre Suivi de mouvement sur [[state]]",
+          "da": "Slå Bevægelsessporing [[state]]",
+          "es": "Poner Seguimiento de movimiento en [[state]]",
+          "it": "Imposta Tracciamento del movimento su [[state]]",
+          "no": "Slå bevegelsessporing [[state]]",
+          "sv": "Slå Rörelsespårning [[state]]",
+          "pl": "Ustaw Śledzenie ruchu na [[state]]",
+          "ru": "Установить Отслеживание движения: [[state]]",
+          "ko": "동작 추적 [[state]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=doorbell"
+          },
+          {
+            "name": "state",
+            "type": "dropdown",
+            "title": {
+              "en": "State",
+              "nl": "Status",
+              "de": "Zustand",
+              "fr": "État",
+              "da": "Tilstand",
+              "es": "Estado",
+              "it": "Stato",
+              "no": "På/av",
+              "sv": "Läge",
+              "pl": "Stan",
+              "ru": "Состояние",
+              "ko": "상태"
+            },
+            "values": [
+              {
+                "id": "on",
+                "label": {
+                  "en": "On",
+                  "nl": "Aan",
+                  "de": "Ein",
+                  "fr": "Activé",
+                  "da": "Til",
+                  "es": "Encendido",
+                  "it": "Acceso",
+                  "no": "På",
+                  "sv": "På",
+                  "pl": "Włączone",
+                  "ru": "Включено",
+                  "ko": "켜짐"
+                }
+              },
+              {
+                "id": "off",
+                "label": {
+                  "en": "Off",
+                  "nl": "Uit",
+                  "de": "Aus",
+                  "fr": "Désactivé",
+                  "da": "Fra",
+                  "es": "Apagado",
+                  "it": "Spento",
+                  "no": "Av",
+                  "sv": "Av",
+                  "pl": "Wyłączone",
+                  "ru": "Выключено",
+                  "ko": "꺼짐"
+                }
+              }
+            ]
           }
         ]
       },
@@ -38157,6 +38389,56 @@
       "setable": false,
       "uiComponent": null,
       "insights": false,
+      "icon": "/assets/capabilities/arrows-move.svg"
+    },
+    "eufy_ptz_motiontracking": {
+      "type": "boolean",
+      "title": {
+        "en": "Motion Tracking",
+        "nl": "Bewegingsvolging",
+        "de": "Bewegungsverfolgung",
+        "fr": "Suivi de mouvement",
+        "da": "Bevægelsessporing",
+        "es": "Seguimiento de movimiento",
+        "it": "Tracciamento del movimento",
+        "no": "Bevegelsessporing",
+        "sv": "Rörelsespårning",
+        "pl": "Śledzenie ruchu",
+        "ru": "Отслеживание движения",
+        "ko": "동작 추적"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "button",
+      "insights": true,
+      "insightsTitleTrue": {
+        "en": "Motion Tracking turned on",
+        "nl": "Bewegingsvolging: aan",
+        "de": "Bewegungsverfolgung: ein",
+        "fr": "Suivi de mouvement : activé",
+        "da": "Bevægelsessporing: til",
+        "es": "Seguimiento de movimiento: activado",
+        "it": "Tracciamento del movimento: attivato",
+        "no": "Bevegelsessporing: på",
+        "sv": "Rörelsespårning: på",
+        "pl": "Śledzenie ruchu: włączono",
+        "ru": "Отслеживание движения: включено",
+        "ko": "동작 추적 켜짐"
+      },
+      "insightsTitleFalse": {
+        "en": "Motion Tracking turned off",
+        "nl": "Bewegingsvolging: uit",
+        "de": "Bewegungsverfolgung: aus",
+        "fr": "Suivi de mouvement : désactivé",
+        "da": "Bevægelsessporing: fra",
+        "es": "Seguimiento de movimiento: desactivado",
+        "it": "Tracciamento del movimento: disattivato",
+        "no": "Bevegelsessporing: av",
+        "sv": "Rörelsespårning: av",
+        "pl": "Śledzenie ruchu: wyłączono",
+        "ru": "Отслеживание движения: выключено",
+        "ko": "동작 추적 꺼짐"
+      },
       "icon": "/assets/capabilities/arrows-move.svg"
     },
     "eufy_ptz_panangle": {
