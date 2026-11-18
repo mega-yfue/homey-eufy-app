@@ -285,5 +285,8 @@
   },
   "0.27.0": {
     "en": "Each device now shows the controls its eufy product description lists, so phantom controls disappear and missing ones appear. Night vision, motion detection, spotlights, sirens, entry, water and smoke sensors are read and set the way the eufy app does it. Live view starts on more cameras, detections count as zone activity, and devices show their connection signal. Docs: https://mega-yfue.github.io/homey-eufy-docs"
+  },
+  "0.28.0": {
+    "en": "Camera settings, microphone, speaker and audio recording now match what each camera offers and are set the way the eufy app does it, and pan/tilt cameras get a Motion Tracking switch. Locks, push notifications and station connections are more reliable, the E340/C45 doorbell spotlight works on a HomeBase, and SmartTrack trackers no longer show up as cameras. Docs: https://mega-yfue.github.io/homey-eufy-docs"
   }
 }
