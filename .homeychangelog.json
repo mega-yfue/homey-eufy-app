@@ -288,5 +288,8 @@
   },
   "0.28.0": {
     "en": "Camera settings, microphone, speaker and audio recording now match what each camera offers and are set the way the eufy app does it, and pan/tilt cameras get a Motion Tracking switch. Locks, push notifications and station connections are more reliable, the E340/C45 doorbell spotlight works on a HomeBase, and SmartTrack trackers no longer show up as cameras. Docs: https://mega-yfue.github.io/homey-eufy-docs"
+  },
+  "0.28.1": {
+    "en": "Camera on/off is read and set the way each camera's eufy settings do it, so cameras behind a HomeBase show their real state. Live view connects more reliably on stations that answer with several security keys. Docs: https://mega-yfue.github.io/homey-eufy-docs"
   }
 }
