@@ -1208,17 +1208,31 @@ export class EufyDeviceBase extends Homey.Device {
     return quickResponseChoices(this.quickResponseCache?.responses, query);
   }
 
-  /** One bounded fetch of the doorbell's quick-response list, or `undefined` where it cannot answer. */
+  /**
+   * One bounded fetch of the doorbell's quick-response list, or `undefined` where it cannot answer.
+   *
+   * Every outcome is logged with its elapsed time — no list query bound, a list (its size and how many
+   * are the user's own recordings), or the failure — so a diagnostic report tells an empty answer, a
+   * slow wake and an unbound query apart. Counts only: response names can be the user's own words.
+   */
   private async fetchQuickResponses(): Promise<readonly QuickResponse[] | undefined> {
     if (!this.dev) return undefined;
     const detail = this.dev.describe().details.find((d) => d.capability === 'doorbell');
     const bound = detail?.accessor ? this.boundCapability(detail.accessor) : undefined;
     const fn = bound?.quickResponses;
-    if (typeof fn !== 'function') return undefined;
+    if (typeof fn !== 'function') {
+      this.log(`quick responses: no list query bound (doorbell capability ${detail ? 'present' : 'absent'})`);
+      return undefined;
+    }
+    const started = Date.now();
+    this.log('quick responses: asking the doorbell');
     try {
-      return await this.bounded((fn as () => Promise<QuickResponse[]>).call(bound), 'doorbell.quickResponses');
+      const responses = await this.bounded((fn as () => Promise<QuickResponse[]>).call(bound), 'doorbell.quickResponses');
+      const custom = responses.filter((r) => r.custom).length;
+      this.log(`quick responses: ${responses.length} answered (${custom} custom) in ${Date.now() - started}ms`);
+      return responses;
     } catch (err) {
-      this.log('quick responses could not be read', err);
+      this.log(`quick responses could not be read after ${Date.now() - started}ms`, err);
       return undefined;
     }
   }
