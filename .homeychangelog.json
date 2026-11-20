@@ -291,5 +291,8 @@
   },
   "0.28.1": {
     "en": "Camera on/off is read and set the way each camera's eufy settings do it, so cameras behind a HomeBase show their real state. Live view connects more reliably on stations that answer with several security keys. Docs: https://mega-yfue.github.io/homey-eufy-docs"
+  },
+  "0.28.2": {
+    "en": "Standalone video locks (T85V0, T8531, T85M0) send their commands over eufy's secure connection, as the eufy app does, so locking and unlocking work more reliably. Cameras and stations answer eufy's connection checks while connecting, so connections come up more reliably. Docs: https://mega-yfue.github.io/homey-eufy-docs"
   }
 }
