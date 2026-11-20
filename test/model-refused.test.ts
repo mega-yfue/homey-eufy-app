@@ -4,10 +4,10 @@ import { modelRefusedCapabilities, modelRefusedInstalled } from '../lib/capabili
 
 const S350 = { model: 'T8416', codec: 'camera', capabilities: ['camera', 'ptz'] } as const;
 
-test('an S350 paired with spotlight rows loses them: the SDK refuses a light on its model', () => {
-  assert.deepEqual(modelRefusedCapabilities(S350), ['light']);
+test('an S350 is not refused a light by model: the SDK decides the spotlight from its description', () => {
+  assert.deepEqual(modelRefusedCapabilities(S350), []);
   const installed = ['eufy_camera_enabled', 'eufy_light_light', 'eufy_light_brightness', 'measure_battery'];
-  assert.deepEqual(modelRefusedInstalled(installed, S350), ['eufy_light_light', 'eufy_light_brightness']);
+  assert.deepEqual(modelRefusedInstalled(installed, S350), []);
 });
 
 test('a camera whose spotlight is still to be reported keeps its rows', () => {

@@ -1,0 +1,50 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Motion Tracking",
+    "nl": "Bewegingsvolging",
+    "de": "Bewegungsverfolgung",
+    "fr": "Suivi de mouvement",
+    "da": "Bevægelsessporing",
+    "es": "Seguimiento de movimiento",
+    "it": "Tracciamento del movimento",
+    "no": "Bevegelsessporing",
+    "sv": "Rörelsespårning",
+    "pl": "Śledzenie ruchu",
+    "ru": "Отслеживание движения",
+    "ko": "동작 추적"
+  },
+  "getable": true,
+  "setable": true,
+  "uiComponent": "button",
+  "insights": true,
+  "insightsTitleTrue": {
+    "en": "Motion Tracking turned on",
+    "nl": "Bewegingsvolging: aan",
+    "de": "Bewegungsverfolgung: ein",
+    "fr": "Suivi de mouvement : activé",
+    "da": "Bevægelsessporing: til",
+    "es": "Seguimiento de movimiento: activado",
+    "it": "Tracciamento del movimento: attivato",
+    "no": "Bevegelsessporing: på",
+    "sv": "Rörelsespårning: på",
+    "pl": "Śledzenie ruchu: włączono",
+    "ru": "Отслеживание движения: включено",
+    "ko": "동작 추적 켜짐"
+  },
+  "insightsTitleFalse": {
+    "en": "Motion Tracking turned off",
+    "nl": "Bewegingsvolging: uit",
+    "de": "Bewegungsverfolgung: aus",
+    "fr": "Suivi de mouvement : désactivé",
+    "da": "Bevægelsessporing: fra",
+    "es": "Seguimiento de movimiento: desactivado",
+    "it": "Tracciamento del movimento: disattivato",
+    "no": "Bevegelsessporing: av",
+    "sv": "Rörelsespårning: av",
+    "pl": "Śledzenie ruchu: wyłączono",
+    "ru": "Отслеживание движения: выключено",
+    "ko": "동작 추적 꺼짐"
+  },
+  "icon": "/assets/capabilities/arrows-move.svg"
+}
