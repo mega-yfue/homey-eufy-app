@@ -2254,6 +2254,21 @@ export function capabilitiesFor(
 export const UNSEEN_AFTER_MS = 15 * 60_000;
 
 /**
+ * Whether the SDK holds `sn`'s state from its realtime reports alone.
+ *
+ * Such a device — a robot vacuum, a mower — is restated by nothing: the cloud poll does not carry its
+ * data points, so a read exists only once the device has pushed the parameter behind it, and a robot
+ * sitting on its dock pushes almost none of them. `undefined` client included: a device nothing can be
+ * asked about is not one a quiet run is evidence against.
+ */
+export function describedByReportsAlone(
+  client: { getMqttDevices(): readonly { sn: string }[] } | undefined,
+  sn: string,
+): boolean {
+  return client === undefined || client.getMqttDevices().some((device) => device.sn === sn);
+}
+
+/**
  * The installed capabilities this run never saw the SDK describe, to take off the device.
  *
  * The one generic exception to a reconcile that only adds. A single pass is not evidence — a cold
@@ -2262,14 +2277,21 @@ export const UNSEEN_AFTER_MS = 15 * 60_000;
  * itself for {@link UNSEEN_AFTER_MS}, a row no pass of that run asked for is one the SDK no longer
  * offers for this unit. `seen` is the union of every pass's wanted set since `boundSince`, the first
  * pass of the run; nothing is named before the window has passed.
+ *
+ * A run is evidence only for a device something RESTATES. One described by its reports alone
+ * ({@link describedByReportsAlone}) names nothing here however long the run: a docked robot that
+ * reported one setting in six hours has not lost its state, its battery and its dock, and taking
+ * `vacuumcleaner_state` off it takes Homey's own *Is docked* and *Return to dock* cards out of every
+ * Flow that used them.
  */
 export function unseenInstalled(
   installed: readonly string[],
   seen: ReadonlySet<string>,
   boundSince: number | undefined,
   now: number,
+  reportsAlone: boolean,
 ): string[] {
-  if (boundSince === undefined || now - boundSince < UNSEEN_AFTER_MS) return [];
+  if (reportsAlone || boundSince === undefined || now - boundSince < UNSEEN_AFTER_MS) return [];
   return installed.filter((id) => !seen.has(id));
 }
 
