@@ -112,6 +112,39 @@ export function parseAnnexB(buf: Buffer): Buffer[] {
 }
 
 /**
+ * What an access unit looks like on the wire, as one line for a log: its size, where its first start
+ * code sits and how long that code is, and the two header bytes of every NAL in order.
+ *
+ * Header bytes rather than NAL types, because the type depends on the codec and this is read exactly
+ * when the codec is in doubt: `4001 4201 4401 2601` is an H.265 VPS, SPS, PPS and IDR, `67.. 68.. 65..`
+ * an H.264 SPS, PPS and IDR. A raw demuxer probes the head of the stream for a start code and for
+ * parameter sets ahead of the first picture, and neither is visible from "bytes were written".
+ */
+export function describeAccessUnit(data: Buffer): string {
+  let offset = -1;
+  let codeLen = 0;
+  for (let i = 0; i + 2 < data.length && offset < 0; i++) {
+    if (data[i] !== 0 || data[i + 1] !== 0) continue;
+    if (data[i + 2] === 1) [offset, codeLen] = [i, 3];
+    else if (data[i + 2] === 0 && data[i + 3] === 1) [offset, codeLen] = [i, 4];
+  }
+  const nals = parseAnnexB(data);
+  const shown = nals.slice(0, MAX_DESCRIBED_NALS).map((nal) => nal.subarray(0, 2).toString("hex"));
+  const start =
+    offset < 0
+      ? `no start code (begins ${data.subarray(0, 8).toString("hex")})`
+      : `${codeLen}-byte start code at offset ${offset}`;
+  return (
+    `${data.length} B, ${start}, ${nals.length} NAL(s)` +
+    (shown.length ? ` with headers ${shown.join(" ")}` : "") +
+    (nals.length > shown.length ? " …" : "")
+  );
+}
+
+/** How many NAL headers {@link describeAccessUnit} spells out; a sliced picture can carry dozens. */
+const MAX_DESCRIBED_NALS = 12;
+
+/**
  * The HEVC NAL type, or -1 if this is not a plausible HEVC NAL header.
  *
  * Reading only `(b >> 1) & 0x3f` is a trap: an H.264 P-slice header (0x41) decodes as "type 32", i.e.

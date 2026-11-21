@@ -259,6 +259,11 @@ test('a player that connects and leaves says so once, with what it was sent', as
     lines.some((l) => l.includes('first raw bytes written')),
     lines.join('\n'),
   );
+  // What the player was handed first, since "bytes were written" does not say what it judged.
+  assert.ok(
+    lines.some((l) => /that first frame: .*4-byte start code at offset 0, 3 NAL\(s\) with headers 6742 68ce 6511/.test(l)),
+    lines.join('\n'),
+  );
   egress.close();
 });
 
