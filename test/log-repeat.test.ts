@@ -1,6 +1,6 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { RepeatFilter } from '../lib/log-repeat.js';
+import { RepeatFilter, traceKey } from '../lib/log-repeat.js';
 
 /** A filter on a clock the spec moves, so a five-minute window costs no time to test. */
 function filter(options: { windowMs?: number; capacity?: number } = {}) {
@@ -62,4 +62,19 @@ test('the tracked set is bounded, and evicts by how recently a line was seen', (
   log.admit('c');
   assert.equal(log.admit('a'), undefined, 'the line seen most recently is kept');
   assert.equal(log.admit('b'), 'b', 'the evicted line is logged afresh rather than lost');
+});
+
+test('trace records are told apart by step and station, and still collapse when both match', () => {
+  const repeats = new RepeatFilter({ windowMs: 1000, now: () => 0 });
+  const admit = (record: object) => repeats.admit('[live] start trace', traceKey([record]));
+
+  assert.equal(admit({ phase: 'station-resolved', source: 'station-1' }), '[live] start trace');
+  assert.equal(admit({ phase: 'station-resolved', source: 'station-1', channel: 3 }), undefined, 'same step, same station');
+  assert.equal(admit({ phase: 'session-unreachable', source: 'station-1', waitedMs: 15000 }), '[live] start trace');
+  assert.equal(admit({ phase: 'station-resolved', source: 'station-2' }), '[live] start trace');
+});
+
+test('a trace with no record beside it is keyed like any other line', () => {
+  assert.deepEqual(traceKey(['plain', 1]), ['plain', 1]);
+  assert.deepEqual(traceKey([]), []);
 });
