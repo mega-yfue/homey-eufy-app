@@ -768,12 +768,23 @@ export class EufyDeviceBase extends Homey.Device {
    * A capability listener's write: through the last writable binding for `id`, or — for a command
    * capability with none yet — through the verbs the device installed, which need no read behind them.
    *
-   * Refuses with the reason when neither exists: the device is not resolved, has not described itself
-   * since the app started, or installed no verb for this.
+   * Refuses with the reason when neither exists: the device described the value and installed no write
+   * for it, is not resolved, has not described itself since the app started, or installed no verb for
+   * this.
+   *
+   * The first of those is a standing fact about the unit rather than a moment in its start-up, and it
+   * is told apart because Homey cannot be: a capability's control is drawn from its definition, which
+   * is one per id for every device, so a value this unit only reports still gets the toggle. A camera
+   * behind a station whose control channel does not carry a setting is the common case, and "does not
+   * support that action" reads there as a fault in a device that is working as it can.
    */
   private async writeInstalled(id: string, value: unknown): Promise<void> {
     const binding = this.writeListeners?.get(id) ?? (this.dev && commandBindingFor(this.dev.describe(), id));
     if (binding) return this.writeBound(id, binding, value);
+    if (this.bindings.has(id)) {
+      this.log(`write ${id} = ${String(value)}: this device reports that value and takes no write for it`);
+      throw new Error(this.homey.__('error.read_only'));
+    }
     this.log(`write ${id} = ${String(value)}: nothing on this device carries that write yet`);
     if (!this.dev) throw new Error(this.homey.__('error.unreachable'));
     throw new Error(this.homey.__(this.described ? 'error.action_unavailable' : 'error.not_ready'));

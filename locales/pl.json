@@ -20,6 +20,7 @@
     "not_ready": "To urządzenie nie zgłosiło jeszcze swojego stanu od uruchomienia aplikacji. Spróbuj ponownie, gdy to zrobi.",
     "camera_off": "Ta kamera jest wyłączona. Włącz ją, aby zobaczyć obraz na żywo.",
     "action_unavailable": "To urządzenie nie obsługuje tej akcji.",
+    "read_only": "Homey może pokazać to ustawienie na tym urządzeniu, ale nie może go zmienić. Zmień je w aplikacji eufy.",
     "device_timeout": "Urządzenie nie odpowiedziało na czas.",
     "check_country": "Jeśli adres e-mail i hasło na pewno są poprawne, wróć i sprawdź kraj: konto jest wyszukiwane na serwerze regionalnym wybranym na jego podstawie, a niewłaściwy daje dokładnie ten komunikat.",
     "no_effect_write": "Wyłączenie efektu nie jest obsługiwane. Wybierz inny efekt lub zgaś światło.",
