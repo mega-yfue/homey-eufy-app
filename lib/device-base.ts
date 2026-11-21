@@ -36,6 +36,7 @@ import {
   guardModeRefusedInstalled,
   modelRefusedInstalled,
   unseenInstalled,
+  describedByReportsAlone,
   UNSEEN_AFTER_MS,
   shadowedInstalled,
   offersGuardMode,
@@ -663,7 +664,13 @@ export class EufyDeviceBase extends Homey.Device {
       await this.removeCapability(id).catch((err: unknown) => this.error(`removeCapability ${id}`, err));
     }
 
-    const unseen = unseenInstalled(this.getCapabilities(), this.seenCapabilities, this.boundSince, Date.now());
+    const unseen = unseenInstalled(
+      this.getCapabilities(),
+      this.seenCapabilities,
+      this.boundSince,
+      Date.now(),
+      describedByReportsAlone(this.eufyApp.client, this.sn),
+    );
     for (const id of unseen) {
       this.log('removing capability', id, `(not described by the SDK in ${UNSEEN_AFTER_MS / 60_000} minutes of this run)`);
       await this.removeCapability(id).catch((err: unknown) => this.error(`removeCapability ${id}`, err));
