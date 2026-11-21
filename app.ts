@@ -21,7 +21,7 @@ import { FaceRoster, stationsOf } from "./lib/faces.js";
 import { MemoryTrail, memory, memorySuffix } from "./lib/memory.js";
 import { LiveEgress } from "./lib/live-egress.js";
 import { trustedDeviceName } from "./lib/identity.js";
-import { RepeatFilter } from "./lib/log-repeat.js";
+import { RepeatFilter, traceKey } from "./lib/log-repeat.js";
 import { reportedRtspUrl } from "./lib/rtsp.js";
 import { NO_CATALOG_ENTRY, effectLabels, namedEffectChoices, type CapabilityOption } from "./lib/capability-map.js";
 import { LegacyApps } from "./lib/legacy-apps.js";
@@ -609,15 +609,18 @@ export class EufyApp extends Homey.App {
     // Every level lands in Homey's log the same way; what differs is the prefix, and whether a line
     // that has been said already is said again — see lib/log-repeat.ts.
     const relay =
-      (prefix: string) =>
+      (prefix: string, keyOf: (args: readonly unknown[]) => readonly unknown[] = (args) => args) =>
       (message: string, ...args: unknown[]): void => {
-        const line = this.sdkRepeats.admit(`${prefix} ${message}`, args);
+        const line = this.sdkRepeats.admit(`${prefix} ${message}`, keyOf(args));
         if (line !== undefined) this.log(line, ...args);
       };
     const debug = relay("[sdk]");
+    // Trace records share one message, so they are told apart by step and station — see `traceKey`.
+    const trace = relay("[sdk]", traceKey);
     return {
       debug: (message, ...args) => {
-        if (message === LIVE_TRACE_MESSAGE || this.session?.state !== AuthState.Ok) debug(message, ...args);
+        if (message === LIVE_TRACE_MESSAGE) trace(message, ...args);
+        else if (this.session?.state !== AuthState.Ok) debug(message, ...args);
       },
       info: relay("[sdk]"),
       warn: relay("[sdk] warn:"),
@@ -634,7 +637,7 @@ export class EufyApp extends Homey.App {
    * for every client the session constructs, and a re-login is exactly when a channel that has been
    * failing all along starts over.
    */
-  private readonly sdkRepeats = new RepeatFilter();
+  private readonly sdkRepeats = new RepeatFilter({ capacity: 256 });
 
   /**
    * SDK options this app imposes, merged into the client the session builds.
