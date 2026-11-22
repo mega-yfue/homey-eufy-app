@@ -50,7 +50,7 @@ The musl builds are published with ~12 MB of debug info each. `npm run strip:nat
 (`tools/strip-native-binaries.ts`) removes it with `llvm-strip` (`apt install llvm` or `brew install llvm`);
 the publish workflow and `npm run dev:remote` run it, and it skips with a warning when `llvm-strip` is missing.
 
-The tradeoff is that the copy is a snapshot. After changing the SDK, run **`npm run sync:sdk`** —
+rebuild, drop the copy, reinstall it by its `file:` spec so the lockfile takes the ranges the SDK now declares — or the app keeps running the old build.
 rebuild, drop the copy, reinstall — or the app keeps running the old build.
 
 ## Why a new app

@@ -11,7 +11,7 @@
     "strip:native": "node tools/strip-native-binaries.ts",
     "build": "tsc",
     "typecheck": "tsc --noEmit",
-    "sync:sdk": "npm --prefix ../eufy-sdk run build && node -e \"require('node:fs').rmSync('node_modules/@mega-yfue',{recursive:true,force:true})\" && npm install --no-audit --no-fund",
+    "sync:sdk": "npm --prefix ../eufy-sdk run build && node -e \"require('node:fs').rmSync('node_modules/@mega-yfue',{recursive:true,force:true})\" && npm install --no-audit --no-fund @mega-yfue/eufy-sdk@file:../eufy-sdk",
     "dev:default": "npx -y npm@11.5.1 --prefix ../eufy-sdk ci --no-audit --no-fund && npm run sync:sdk && npm run bundle:native",
     "dev": "npm run dev:default && npm run run:homey",
     "dev:remote": "npm run dev:default && npm run strip:native && npm run run:homey:remote",
