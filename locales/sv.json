@@ -20,6 +20,7 @@
     "not_ready": "Den här enheten har inte rapporterat sin status sedan appen startade. Försök igen när den har gjort det.",
     "camera_off": "Den här kameran är avstängd. Slå på den för att se livevideo.",
     "action_unavailable": "Den här enheten stöder inte den åtgärden.",
+    "read_only": "Homey kan visa den här inställningen på den här enheten, men inte ändra den. Ändra den i eufy-appen.",
     "device_timeout": "Enheten svarade inte i tid.",
     "check_country": "Om e-postadressen och lösenordet definitivt är rätt, gå tillbaka och kontrollera landet: kontot söks på en regional server som väljs utifrån det, och fel land ger precis detta meddelande.",
     "no_effect_write": "Att stänga av en effekt stöds inte. Välj en annan effekt, eller släck lampan.",

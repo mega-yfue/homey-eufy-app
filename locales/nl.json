@@ -20,6 +20,7 @@
     "not_ready": "Dit apparaat heeft sinds het starten van de app zijn status nog niet doorgegeven. Probeer het opnieuw zodra dat gebeurd is.",
     "camera_off": "Deze camera staat uit. Zet hem aan om live beeld te zien.",
     "action_unavailable": "Dit apparaat ondersteunt die actie niet.",
+    "read_only": "Homey kan deze instelling op dit apparaat tonen, maar niet wijzigen. Wijzig hem in de eufy-app.",
     "device_timeout": "Het apparaat reageerde niet op tijd.",
     "check_country": "Kloppen het e-mailadres en wachtwoord zeker? Ga dan terug en controleer het land: het account wordt gezocht op een regionale server die daaruit volgt, en de verkeerde geeft precies deze melding.",
     "no_effect_write": "Een effect uitzetten wordt niet ondersteund. Kies een ander effect of zet het licht uit.",

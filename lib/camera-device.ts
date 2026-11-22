@@ -69,6 +69,7 @@ import {
   type LiveVideo,
 } from './preferences.js';
 import { isCloud, isVideoUnsupported } from './platform.js';
+import { reportedScalars } from './reported-scalars.js';
 import { describeStatus, redactUrl } from './rtsp.js';
 import { RtspPublication, type RtspCapability } from './rtsp-video.js';
 import { RtspRelay, type StationEnd } from './rtsp-relay.js';
@@ -674,6 +675,29 @@ export class EufyCameraDevice extends EufyDeviceBase {
     return this.hasCapability('onoff') && this.getCapabilityValue('onoff') === false;
   }
 
+  /** Whether {@link logReportedState} has run: the record is a cloud read, and one line a run is enough. */
+  private reportedStateLogged = false;
+
+  /**
+   * Log what this camera's cloud record reports, the first time a viewer is refused because it reads
+   * as switched off.
+   *
+   * "Off" is the SDK's reading of the record, and a camera refused here while it is on in the eufy app
+   * is one whose record says something that reading does not expect. The line carries the record's
+   * short numbers and booleans only — see lib/reported-scalars.
+   */
+  private async logReportedState(): Promise<void> {
+    if (this.reportedStateLogged) return;
+    this.reportedStateLogged = true;
+    try {
+      const devices = await this.eufyApp.client?.getDevices();
+      const self = devices?.find((d) => d.sn === this.sn);
+      this.log(`live: refused as switched off; the record reports ${reportedScalars(self?.raw) || 'no scalar values'}`);
+    } catch (err) {
+      this.error('could not read the record behind a switched-off camera', err);
+    }
+  }
+
   /** Which path the registered live video uses, or `undefined` before one is registered. */
   private videoPath?: VideoPath;
 
@@ -1049,7 +1073,10 @@ export class EufyCameraDevice extends EufyDeviceBase {
       const url = await egress.publish(() => {
         // The relay's thunk runs when a viewer arrives, not here, so this is the moment the camera
         // would be opened — and the same rule applies as on the RTSP path: an off camera is not opened.
-        if (this.switchedOff()) throw new Error(this.homey.__('error.camera_off'));
+        if (this.switchedOff()) {
+          void this.logReportedState();
+          throw new Error(this.homey.__('error.camera_off'));
+        }
         return camera.live!() as Promise<LiveSource>;
       }, (codec) => void this.matchDemuxer(codec));
       const demuxer = demuxerFor(this.getStoreValue(LIVE_CODEC)) ?? DEFAULT_DEMUXER;
@@ -1108,6 +1135,7 @@ export class EufyCameraDevice extends EufyDeviceBase {
         // viewer after the camera is switched on again gets the ordinary RTSP path.
         if (this.switchedOff()) {
           this.log('live: the camera is switched off; not publishing it');
+          void this.logReportedState();
           throw new Error(this.homey.__('error.camera_off'));
         }
         const url = await publication.url();

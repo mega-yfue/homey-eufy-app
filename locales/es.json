@@ -20,6 +20,7 @@
     "not_ready": "Este dispositivo aún no ha informado de su estado desde que se inició la app. Inténtalo de nuevo cuando lo haya hecho.",
     "camera_off": "Esta cámara está apagada. Enciéndela para ver el vídeo en directo.",
     "action_unavailable": "Este dispositivo no admite esa acción.",
+    "read_only": "Homey puede mostrar este ajuste en este dispositivo, pero no cambiarlo. Cámbialo en la app de eufy.",
     "device_timeout": "El dispositivo no respondió a tiempo.",
     "check_country": "Si el correo electrónico y la contraseña son correctos, vuelve atrás y comprueba el país: la cuenta se busca en un servidor regional elegido a partir de él, y el equivocado da este mismo mensaje.",
     "no_effect_write": "No se admite desactivar un efecto. Elige otro efecto o apaga la luz.",

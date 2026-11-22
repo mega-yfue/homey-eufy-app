@@ -37,6 +37,7 @@ import {
   Fmp4Session,
   buildInit,
   collectParameterSets,
+  describeAccessUnit,
   detectCodec,
   isKeyframe,
   parseAnnexB,
@@ -268,7 +269,7 @@ class Feed {
           if (!keyframe) continue;
           viewer.primed = true;
         }
-        this.push(viewer, frame.data, keyframe);
+        this.push(viewer, frame.data, keyframe, frame);
       }
       return;
     }
@@ -339,8 +340,12 @@ class Feed {
    *
    * A dropping viewer resumes at the first keyframe that finds its queue drained below
    * {@link RESUME_BACKLOG}; until then every frame is dropped, keyframes included.
+   *
+   * `raw` is the camera's own frame when `chunk` is exactly that, and the first one a viewer is handed
+   * is described in the log: a player that hangs up on its first bytes has judged the head of the
+   * stream, and only the shape of that head says what it saw.
    */
-  private push(viewer: Viewer, chunk: Buffer, keyframe: boolean): void {
+  private push(viewer: Viewer, chunk: Buffer, keyframe: boolean, raw?: LiveFrame): void {
     if (viewer.dropping) {
       if (!keyframe || viewer.queued() > RESUME_BACKLOG) return;
       viewer.dropping = false;
@@ -349,8 +354,13 @@ class Feed {
     viewer.frames++;
     viewer.bytes += chunk.length;
     // The first write is the answer to "does Homey pull this at all"; everything after is noise.
-    if (viewer.frames === 1)
+    if (viewer.frames === 1) {
       this.log(`[live] first ${this.format} bytes written to a viewer`);
+      if (raw)
+        this.log(
+          `[live] that first frame: declared ${raw.codec ?? "no codec"}, ${describeAccessUnit(raw.data)}`,
+        );
+    }
     if (viewer.queued() > MAX_BACKLOG) {
       viewer.dropping = true;
       this.log(
