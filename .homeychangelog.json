@@ -297,5 +297,8 @@
   },
   "0.28.3": {
     "en": "Diagnostic reports now show each step of a camera connection, so a command that times out can be traced to where it waited. Docs: https://mega-yfue.github.io/homey-eufy-docs"
+  },
+  "0.28.4": {
+    "en": "Cameras behind a HomeBase start and stop their RTSP stream again without timing out. A setting that can only be read says so instead of failing. Diagnostic reports now show the first video frame a live view hands to the player, and what a camera reports when it is refused as switched off. Docs: https://mega-yfue.github.io/homey-eufy-docs"
   }
 }
