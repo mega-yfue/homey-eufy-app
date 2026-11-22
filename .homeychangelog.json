@@ -303,5 +303,8 @@
   },
   "0.28.5": {
     "en": "The Bluetooth smart lock can be locked and unlocked again, through its HomeBase as the eufy app does. Commands and live streams use the same framing as the eufy app, motion detection switches more reliably, and RTSP start and stop no longer wait on an answer that never comes. Docs: https://mega-yfue.github.io/homey-eufy-docs"
+  },
+  "0.28.6": {
+    "en": "Internal cleanup of how an RTSP stream is switched on and off; no change in behaviour. Docs: https://mega-yfue.github.io/homey-eufy-docs"
   }
 }
