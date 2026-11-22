@@ -300,5 +300,8 @@
   },
   "0.28.4": {
     "en": "Cameras behind a HomeBase start and stop their RTSP stream again without timing out. A setting that can only be read says so instead of failing. Diagnostic reports now show the first video frame a live view hands to the player, and what a camera reports when it is refused as switched off. Docs: https://mega-yfue.github.io/homey-eufy-docs"
+  },
+  "0.28.5": {
+    "en": "The Bluetooth smart lock can be locked and unlocked again, through its HomeBase as the eufy app does. Commands and live streams use the same framing as the eufy app, motion detection switches more reliably, and RTSP start and stop no longer wait on an answer that never comes. Docs: https://mega-yfue.github.io/homey-eufy-docs"
   }
 }
