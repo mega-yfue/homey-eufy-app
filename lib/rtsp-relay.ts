@@ -24,6 +24,7 @@
 import { createServer, connect, type Server, type Socket } from 'node:net';
 import type { AddressInfo } from 'node:net';
 import { RTSP_PORT, authorizationFor, redactUrl, type RtspCredentials } from './rtsp.js';
+import { MediaTally, sdpSections } from './rtp-tally.js';
 
 /** Which end of a relayed connection something happened on. */
 type Side = 'viewer' | 'station';
@@ -85,10 +86,20 @@ const MAX_HEAD = 16 * 1024;
 const NO_BYTES = Buffer.alloc(0);
 
 /**
+ * How much of an interleaved frame a splitter's `onFrameStart` is given: the `$` header, an RTP header
+ * with its extension, and an aggregation packet's parameter sets fit well within it.
+ */
+const FRAME_START = 256;
+
+/**
  * One direction of an RTSP-over-TCP connection, split into what it carries: interleaved frames
  * (`$`, channel, 16-bit length, payload), handed on as they arrive, and whole text messages (head
  * through `\r\n\r\n`, then `Content-Length` bytes of body). Bytes that are neither within
  * {@link MAX_HEAD} are handed on as frames.
+ *
+ * `onFrameStart` is given each interleaved frame from its `$`: the whole frame, or its first
+ * {@link FRAME_START} bytes where it is longer. A splitter with one waits for those bytes before it
+ * hands the frame on.
  */
 class RtspSplitter {
   private pending: Buffer = NO_BYTES;
@@ -97,6 +108,7 @@ class RtspSplitter {
   constructor(
     private readonly onFrame: (bytes: Buffer) => void,
     private readonly onMessage: (head: string, body: Buffer) => void,
+    private readonly onFrameStart?: (start: Buffer) => void,
   ) {}
 
   push(chunk: Buffer): void {
@@ -112,7 +124,13 @@ class RtspSplitter {
       }
       if (data[0] === 0x24) {
         if (data.length < 4) break;
-        this.frameLeft = 4 + data.readUInt16BE(2);
+        const length = 4 + data.readUInt16BE(2);
+        if (this.onFrameStart) {
+          const start = Math.min(length, FRAME_START);
+          if (data.length < start) break;
+          this.onFrameStart(data.subarray(0, start));
+        }
+        this.frameLeft = length;
         continue;
       }
       const end = data.indexOf('\r\n\r\n');
@@ -136,25 +154,16 @@ class RtspSplitter {
 /**
  * The media an SDP offers, one entry per `m=` section: its media type and the encoding the section's
  * first payload type maps to in its `a=rtpmap` (`video H264/90000`, `audio MPEG4-GENERIC/16000/1`), or
- * the bare payload type where no `a=rtpmap` names it. Ends in `no audio` when no section is audio.
+ * the bare payload type where no `a=rtpmap` names it. A video section's `a=fmtp` follows in brackets:
+ * it is where the profile and any out-of-band parameter sets are declared. Ends in `no audio` when no
+ * section is audio.
  */
 export function sdpTracks(sdp: string): string {
-  const tracks: string[] = [];
-  let section: { media: string; payload: string; encoding?: string } | undefined;
-  const flush = (): void => {
-    if (section) tracks.push(`${section.media} ${section.encoding ?? `payload ${section.payload}`}`);
-  };
-  for (const line of sdp.split(/\r?\n/)) {
-    const m = /^m=(\S+) \S+ \S+ (\S+)/.exec(line);
-    if (m) {
-      flush();
-      section = { media: m[1] ?? '', payload: m[2] ?? '' };
-      continue;
-    }
-    const map = /^a=rtpmap:(\S+) (\S+)/.exec(line);
-    if (section && !section.encoding && map && map[1] === section.payload) section.encoding = map[2];
-  }
-  flush();
+  const tracks = sdpSections(sdp).map((section) => {
+    const payload = section.payloads[0] ?? '';
+    const fmtp = section.media === 'video' ? section.fmtp.get(payload) : undefined;
+    return `${section.media} ${section.rtpmap.get(payload) ?? `payload ${payload}`}${fmtp ? ` [${fmtp}]` : ''}`;
+  });
   if (!tracks.some((t) => t.startsWith('audio '))) tracks.push('no audio');
   return tracks.join(', ');
 }
@@ -325,8 +334,9 @@ export class RtspRelay {
    * A station that falls silent on a connection it had been streaming media on, for
    * {@link RtspRelayOptions.stallMs} while the viewer is reading, is reported once as `stream-stalled`.
    *
-   * The first SDP the station answers with is logged as the tracks it offers (see {@link sdpTracks}).
-   * It is read from a copy of the station's first {@link STREAMED_BYTES}; what is forwarded is untouched.
+   * The first SDP the station answers with is logged as the tracks it offers (see {@link sdpTracks}),
+   * and the leave record is followed by what the media consisted of (see {@link MediaTally}). Both are
+   * read from the station's bytes beside the forwarding; what is forwarded is untouched.
    */
   private forward(viewer: Socket): void {
     const target = this.target;
@@ -346,18 +356,20 @@ export class RtspRelay {
     viewer.on('data', observe('viewer'));
     station.on('data', observe('station'));
     station.on('data', () => (lastFromStation = Date.now()));
-    let sniffing = true;
-    const sdp = new RtspSplitter(
+    let described = false;
+    const tally = new MediaTally();
+    const observed = new RtspSplitter(
       () => undefined,
       (head, body) => {
-        if (!sniffing || !/^content-type:\s*application\/sdp/im.test(head)) return;
-        sniffing = false;
-        this.log(`the station offers ${sdpTracks(body.toString('latin1'))}`);
+        if (described || !/^content-type:\s*application\/sdp/im.test(head)) return;
+        described = true;
+        const sdp = body.toString('latin1');
+        tally.describe(sdp);
+        this.log(`the station offers ${sdpTracks(sdp)}`);
       },
+      (start) => tally.packet(start, Date.now() - openedAt),
     );
-    station.on('data', (chunk: Buffer) => {
-      if (sniffing && bytes.station <= STREAMED_BYTES) sdp.push(chunk);
-    });
+    station.on('data', (chunk: Buffer) => observed.push(chunk));
     const watchdog = setInterval(
       () => {
         if (stalled || bytes.station <= STREAMED_BYTES || viewer.writableNeedDrain) return;
@@ -384,6 +396,8 @@ export class RtspRelay {
         `viewer left (${this.viewers.size} open): ${ended}; ${asked}, ${answered}; ` +
           `${bytes.viewer} B up, ${bytes.station} B down in ${Date.now() - openedAt} ms`,
       );
+      const media = tally.summary();
+      if (media) this.log(`that connection carried ${media}`);
       this.opts.onViewers?.(this.viewers.size);
       const why = stationEnd(side, err, opening.station, bytes.station);
       if (why) this.opts.onStationEnded?.(why);

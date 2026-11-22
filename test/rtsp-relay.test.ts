@@ -110,6 +110,10 @@ test('an SDP is read as one entry per media section, its first payload named by 
   assert.equal(sdpTracks(sdp), 'video H264/90000, audio MPEG4-GENERIC/16000/1');
   assert.equal(sdpTracks('m=video 0 RTP/AVP 96\r\na=rtpmap:96 H265/90000\r\n'), 'video H265/90000, no audio');
   assert.equal(sdpTracks('m=audio 0 RTP/AVP 8\r\n'), 'audio payload 8');
+  assert.equal(
+    sdpTracks('m=video 0 RTP/AVP 96\r\na=rtpmap:96 H264/90000\r\na=fmtp:96 packetization-mode=1;profile-level-id=640032\r\n'),
+    'video H264/90000 [packetization-mode=1;profile-level-id=640032], no audio',
+  );
 });
 
 test('the tracks the station answers a DESCRIBE with are logged once, and the bytes are forwarded unchanged', async () => {
@@ -137,6 +141,40 @@ test('the tracks the station answers a DESCRIBE with are logged once, and the by
     ['[relay] the station offers video H264/90000, audio MPEG4-GENERIC/16000/1'],
   );
   viewer.destroy();
+  await relay.close();
+  await new Promise<void>((r) => server.close(() => r()));
+});
+
+test('the leave record is followed by what the media consisted of, counted across chunk boundaries', async () => {
+  const sdp = 'v=0\r\nm=video 0 RTP/AVP 96\r\na=rtpmap:96 H264/90000\r\n';
+  const answer = Buffer.from(`RTSP/1.0 200 OK\r\nCSeq: 2\r\nContent-Type: application/sdp\r\nContent-Length: ${sdp.length}\r\n\r\n${sdp}`);
+  const packet = (payload: number[]): Buffer =>
+    Buffer.from([0x24, 0, 0, 12 + payload.length, 0x80, 96, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, ...payload]);
+  const media = Buffer.concat([packet([0x67, 0x64, 0x00]), packet([0x68, 0xee, 0x00]), packet([0x65, 0x88, 0x00]), packet([0x41, 0x9a, 0x00])]);
+  const server = createServer((s) => {
+    s.on('error', () => undefined);
+    s.on('data', () => {
+      s.write(Buffer.concat([answer, media.subarray(0, 30)]));
+      setTimeout(() => s.write(media.subarray(30)), 10);
+    });
+  });
+  await new Promise<void>((r) => server.listen(0, '127.0.0.1', () => r()));
+  const lines: string[] = [];
+  const relay = new RtspRelay({ log: (...args) => lines.push(args.join(' ')) });
+  const served = new URL(await relay.serve(`rtsp://127.0.0.1:${(server.address() as AddressInfo).port}/live0`));
+  const viewer = connect(Number(served.port), '127.0.0.1');
+  const received: Buffer[] = [];
+  viewer.on('data', (d) => received.push(d));
+  viewer.write('DESCRIBE rtsp://127.0.0.1/live0 RTSP/1.0\r\nCSeq: 2\r\n\r\n');
+  await new Promise((r) => setTimeout(r, 60));
+  viewer.destroy();
+  await settle();
+  assert.deepEqual(Buffer.concat(received), Buffer.concat([answer, media]));
+  const carried = lines.find((l) => l.includes('carried'));
+  assert.match(
+    carried ?? '',
+    /^\[relay\] that connection carried channel 0 video H264\/90000: 4 packets, 60 B, first payload opens 6764, 1 SPS, 1 PPS, 1 keyframe\(s\), the first after \d+ ms, 1 other picture\(s\)$/,
+  );
   await relay.close();
   await new Promise<void>((r) => server.close(() => r()));
 });
