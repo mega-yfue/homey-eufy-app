@@ -1890,6 +1890,18 @@ export class EufyDeviceBase extends Homey.Device {
     this.unreflected = set;
   }
 
+  /**
+   * Whether capability `id` is bound to a read the SDK names in `unreflectedMembers` on this device.
+   *
+   * `publish` never writes such a read, so the capability's value is the last write from Homey (or
+   * whatever it held before the read was marked), not the device's state. `false` for an id with no
+   * binding, or before the first reconcile has marked anything.
+   */
+  protected untrustedRead(id: string): boolean {
+    const binding = this.bindings.get(id);
+    return binding !== undefined && this.unreflected?.has(`${binding.capability}.${binding.property}`) === true;
+  }
+
   /** Operations the device has said it does not support — asked once, then never again. */
   private blockedOps?: Set<string>;
 
