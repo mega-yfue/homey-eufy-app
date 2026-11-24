@@ -670,9 +670,14 @@ export class EufyCameraDevice extends EufyDeviceBase {
    * anyway.
    *
    * `false` only. A camera with no power switch has no `onoff`, and is treated as on.
+   *
+   * Nor where the SDK lists `camera.enabled` in `unreflectedMembers` (see {@link untrustedRead}): there
+   * `onoff` holds the last write from Homey, not the camera's state, so a camera switched back on in the
+   * eufy app, or by its guard mode, would stay refused here indefinitely. The SDK serves media pulls on
+   * those cameras whatever that reading says, and this follows it.
    */
   private switchedOff(): boolean {
-    return this.hasCapability('onoff') && this.getCapabilityValue('onoff') === false;
+    return this.hasCapability('onoff') && !this.untrustedRead('onoff') && this.getCapabilityValue('onoff') === false;
   }
 
   /** Whether {@link logReportedState} has run: the record is a cloud read, and one line a run is enough. */
@@ -1323,7 +1328,7 @@ export class EufyCameraDevice extends EufyDeviceBase {
       // The same question the URL listener asks, asked again where the publish write actually happens.
       // The listener is what produces the right MESSAGE for a viewer; this is what makes "an off camera
       // is never published" true of the object rather than of one call site.
-      isPowered: () => (this.hasCapability('onoff') ? this.getCapabilityValue('onoff') !== false : undefined),
+      isPowered: () => (this.hasCapability('onoff') ? !this.switchedOff() : undefined),
       // Device truth for the publish switch (param 1145, reported back as `rtspStream`): a publication
       // the vendor app or a NAS setup already turned on keeps its switch — not re-written, not
       // withdrawn, and its credentials are read, never replaced. Only a camera that was OFF is enabled
