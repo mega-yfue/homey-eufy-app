@@ -22624,7 +22624,18 @@
           "ko": "경보 울리기"
         },
         "titleFormatted": {
-          "en": "Sound the alarm: [[types]]"
+          "en": "Sound the alarm: [[types]]",
+          "nl": "Het alarm laten klinken: [[types]]",
+          "de": "Alarm auslösen: [[types]]",
+          "fr": "Déclencher l'alarme : [[types]]",
+          "da": "Udløs alarmen: [[types]]",
+          "es": "Hacer sonar la alarma: [[types]]",
+          "it": "Far suonare l'allarme: [[types]]",
+          "no": "Utløs alarmen: [[types]]",
+          "sv": "Utlös larmet: [[types]]",
+          "pl": "Uruchom alarm: [[types]]",
+          "ru": "Включить тревогу: [[types]]",
+          "ko": "경보 울리기: [[types]]"
         },
         "args": [
           {
@@ -26325,7 +26336,18 @@
           "ko": "경보 울리기"
         },
         "titleFormatted": {
-          "en": "Sound the alarm: [[types]]"
+          "en": "Sound the alarm: [[types]]",
+          "nl": "Het alarm laten klinken: [[types]]",
+          "de": "Alarm auslösen: [[types]]",
+          "fr": "Déclencher l'alarme : [[types]]",
+          "da": "Udløs alarmen: [[types]]",
+          "es": "Hacer sonar la alarma: [[types]]",
+          "it": "Far suonare l'allarme: [[types]]",
+          "no": "Utløs alarmen: [[types]]",
+          "sv": "Utlös larmet: [[types]]",
+          "pl": "Uruchom alarm: [[types]]",
+          "ru": "Включить тревогу: [[types]]",
+          "ko": "경보 울리기: [[types]]"
         },
         "args": [
           {
@@ -27728,7 +27750,18 @@
           "ko": "경보 울리기"
         },
         "titleFormatted": {
-          "en": "Sound the alarm: [[types]]"
+          "en": "Sound the alarm: [[types]]",
+          "nl": "Het alarm laten klinken: [[types]]",
+          "de": "Alarm auslösen: [[types]]",
+          "fr": "Déclencher l'alarme : [[types]]",
+          "da": "Udløs alarmen: [[types]]",
+          "es": "Hacer sonar la alarma: [[types]]",
+          "it": "Far suonare l'allarme: [[types]]",
+          "no": "Utløs alarmen: [[types]]",
+          "sv": "Utlös larmet: [[types]]",
+          "pl": "Uruchom alarm: [[types]]",
+          "ru": "Включить тревогу: [[types]]",
+          "ko": "경보 울리기: [[types]]"
         },
         "args": [
           {
