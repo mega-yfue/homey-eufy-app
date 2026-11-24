@@ -1361,3 +1361,16 @@ test('the whole domain prefers a product\'s text label over the most common tran
   assert.equal(PRODUCT_OPTIONS['camera.nightVision']![11], 'Standard');
   assert.equal(PRODUCT_OPTIONS['camera.nightVision']![104], 'Standard');
 });
+
+test('a per-product list the catalog has not seen gets the smallest picker naming all its options, and is reported', () => {
+  // [0, 8, 10] is no product's list in the catalog; [0, 8, 9, 10] is the smallest one that names all three.
+  const { capabilities, unmatched } = capabilitiesFor(quality({ 0: 'Auto', 8: 'Low', 10: 'High' }), 'doorbell');
+  assert.ok(capabilities.includes('eufy_camera_streamingquality_0_8_9_10'), capabilities.join(', '));
+  assert.deepEqual(unmatched, ['camera.streamingQuality [0,8,10] → eufy_camera_streamingquality_0_8_9_10']);
+});
+
+test('a read with no option list reports it rather than silently taking the whole domain', () => {
+  const { capabilities, unmatched } = capabilitiesFor(quality({}), 'doorbell');
+  assert.ok(capabilities.includes('eufy_camera_streamingquality'));
+  assert.deepEqual(unmatched, ['camera.streamingQuality [] → eufy_camera_streamingquality']);
+});

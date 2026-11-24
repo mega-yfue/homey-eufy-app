@@ -659,13 +659,28 @@ export function productVariants(
 
 /**
  * The capability a {@link PRODUCT_OPTIONS} read is installed under: the variant naming exactly the options
- * this device's description lists (`domain`, the read's labelled values), else the base, whose picker names
- * every option any product has.
+ * this device's description lists (`domain`, the read's labelled values); else the smallest variant naming
+ * all of them, which a description the catalog has not seen can need; else the base, whose picker names every
+ * option any product has. `exact` says whether the device's own list was found.
  */
+export function productVariant(
+  capability: string,
+  property: string,
+  domain: readonly string[],
+): { id: string; exact: boolean } {
+  const wanted = [...new Set(domain.map(Number))].sort((a, b) => a - b);
+  const variants = productVariants(capability, property);
+  const match = variants.find((v) => v.values.join(',') === wanted.join(','));
+  if (match) return { id: match.id, exact: true };
+  const covering = variants
+    .filter((v) => wanted.length && wanted.every((w) => v.values.includes(w)))
+    .sort((a, b) => a.values.length - b.values.length)[0];
+  return { id: covering?.id ?? customIdFor(capability, property), exact: false };
+}
+
+/** The id {@link productVariant} installs. */
 export function productVariantId(capability: string, property: string, domain: readonly string[]): string {
-  const wanted = [...domain].map(Number).sort((a, b) => a - b).join(',');
-  const match = productVariants(capability, property).find((v) => v.values.join(',') === wanted);
-  return match?.id ?? customIdFor(capability, property);
+  return productVariant(capability, property, domain).id;
 }
 
 /** The guard-mode property, keyed as the tables above key it. */
@@ -2212,10 +2227,13 @@ export function capabilitiesFor(
   capabilities: string[];
   bindings: Map<string, Binding>;
   skipped: string[];
+  unmatched: string[];
 } {
   const capabilities: string[] = [];
   const bindings = new Map<string, Binding>();
   const skipped: string[] = [];
+  /** Per-product reads whose option list matched no list in the SDK's catalog, with the list and the id given. */
+  const unmatched: string[] = [];
   const details = (manifest.details ?? []) as readonly Detail[];
   const controlledByRead = writableReadProperties(details, tile);
 
@@ -2236,7 +2254,10 @@ export function capabilitiesFor(
         continue;
       }
       if (PRODUCT_DOMAINS.has(`${detail.capability}.${read.property}`) && !resolved.standard) {
-        resolved.id = productVariantId(detail.capability, read.property, Object.keys(read.labels ?? {}));
+        const domain = Object.keys(read.labels ?? {});
+        const variant = productVariant(detail.capability, read.property, domain);
+        resolved.id = variant.id;
+        if (!variant.exact) unmatched.push(`${detail.capability}.${read.property} [${domain.join(',')}] → ${variant.id}`);
       }
       const field = deviceDomainFor(detail.capability, read.property);
       if (field && domains && !resolved.standard) {
@@ -2480,7 +2501,7 @@ export function capabilitiesFor(
     }
   }
 
-  return { capabilities, bindings, skipped };
+  return { capabilities, bindings, skipped, unmatched };
 }
 
 /** How long a device describes itself in one run before an installed row it never described is taken off. */

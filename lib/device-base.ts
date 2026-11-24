@@ -607,7 +607,7 @@ export class EufyDeviceBase extends Homey.Device {
     }
 
     const decodesStills = !isCloud(this.homey);
-    const { capabilities, bindings, skipped } = capabilitiesFor(manifest, this.tile, this.deviceDomains(), ownsItsSession(this.eufyApp.client, this.sn), decodesStills, this.guardMode);
+    const { capabilities, bindings, skipped, unmatched } = capabilitiesFor(manifest, this.tile, this.deviceDomains(), ownsItsSession(this.eufyApp.client, this.sn), decodesStills, this.guardMode);
     this.bindings = bindings;
     this.markUnreflected(manifest);
 
@@ -621,6 +621,7 @@ export class EufyDeviceBase extends Homey.Device {
     }
 
     if (skipped.length) this.log('unrenderable properties skipped:', skipped.join(', '));
+    if (unmatched.length) this.log('options no catalog list matches:', unmatched.join('; '));
 
     const { add } = capabilityDiff(this.getCapabilities(), capabilities);
     for (const id of add) {
