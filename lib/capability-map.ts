@@ -17,13 +17,12 @@
  * stable, rather than the accessor name on the capability object.
  */
 
-import { CAPABILITY_MODULES, claimedParams, detectCapabilities } from '@mega-yfue/eufy-sdk';
+import { CAPABILITY_MODULES, claimedParams, detectCapabilities, thingCatalog } from '@mega-yfue/eufy-sdk';
 import type { Capability, DeviceManifest, PropertySpec } from '@mega-yfue/eufy-sdk';
 import { DETECTION_ALARM_IDS, alarmIdsForEvents } from './detection.js';
 import { stationsOf } from './faces.js';
 import type { Tile } from './routing.js';
 import { acceptedIds } from './value-domain.js';
-import { PRODUCT_OPTION_DATA } from './product-options.generated.js';
 
 /**
  * What this app needs of a `ReadDescriptor` from `describe().details[].reads[]`.
@@ -489,22 +488,156 @@ export function ownedProperties(capability: string): PropertySpec[] {
     const decodedKind = module?.members?.[spec.name]?.decodedKind;
     const typed = decodedKind ? ({ ...spec, kind: decodedKind } as PropertySpec) : spec;
     const options = PRODUCT_OPTIONS[`${capability}.${spec.name}`];
-    return options && !typed.enumValues ? ({ ...typed, type: 'enum', enumValues: options } as PropertySpec) : typed;
+    return options ? ({ ...typed, type: 'enum', enumValues: options } as PropertySpec) : typed;
   });
+}
+
+/** eufy's misspellings in its own option labels, corrected word by word. */
+const SPELLING: Readonly<Record<string, string>> = { Hight: 'High', UItra: 'Ultra' };
+
+/**
+ * An option label as a picker shows it. eufy's descriptions label some options with text ("Auto",
+ * "2K HD") and some with translation keys ("night_vision_daylike"). A key loses the words every key of its
+ * list starts with (`keyPrefix`) and reads as words; a shouted word ("OFF", "INFRARED") goes to sentence
+ * case, a two-letter abbreviation ("HD") stays; eufy's misspellings are corrected.
+ */
+function readableLabel(label: string, keyPrefix = ''): string {
+  if (isKey(label)) {
+    const words = label.slice(label.startsWith(keyPrefix) ? keyPrefix.length : 0).split('_').join(' ');
+    return words ? words[0]!.toUpperCase() + words.slice(1) : label;
+  }
+  const fixed = label.replace(/\b[A-Za-z]+\b/g, (word) => SPELLING[word] ?? word);
+  return /^[A-Z][A-Z &]{2,}$/.test(fixed) ? fixed[0]! + fixed.slice(1).toLowerCase() : fixed;
+}
+
+/** Whether an option label is a translation key (`night_vision_daylike`) rather than text. */
+function isKey(label: string): boolean {
+  return /^[a-z0-9]+(_[a-z0-9]+)+$/.test(label);
+}
+
+/** The words (`a_b_`) every key-shaped label of a list starts with, so the rest is what tells them apart. */
+function keyPrefixOf(labels: readonly string[]): string {
+  const keys = labels.filter(isKey).map((l) => l.split('_'));
+  if (keys.length < 2) return '';
+  const shared: string[] = [];
+  for (let i = 0; keys.every((k) => k.length > i + 1 && k[i] === keys[0]![i]); i++) shared.push(keys[0]![i]!);
+  return shared.length ? `${shared.join('_')}_` : '';
+}
+
+/** One option list a product's description gives a per-product property, as a picker offers it. */
+interface ProductSet {
+  values: number[];
+  labels: Record<number, string>;
+}
+
+/** A per-product property's whole domain and the lists its products state. */
+interface ProductDomain {
+  options: Record<number, string>;
+  sets: ProductSet[];
+}
+
+/** A member that resolves its options per product from the thing identifiers it declares. */
+interface ProductMember {
+  thing?: readonly string[];
+  enumValuesFor?: unknown;
+  type?: string;
+  property?: string;
+}
+
+/**
+ * The domain of every property whose options the SDK resolves per product, from the SDK's catalog of
+ * eufy's thing descriptions (`thingCatalog`): the members declaring the identifiers they read (`thing`)
+ * and resolving their options per device (`enumValuesFor`).
+ *
+ * A product's list is the first of the member's identifiers its description names, as the SDK reads it:
+ * a list of a later identifier counts only for the products no earlier one covers. Each list keeps the
+ * labels its own products give it, because one value means different things on different products. Two
+ * options of one list can carry the same label (101 and 102 are both `night_vision_infrared` on some
+ * cameras); each then takes the label the same products' other identifier gives the same raw value
+ * (`raw`, the description's `associatedValue`).
+ */
+const PRODUCT_DOMAINS: ReadonlyMap<string, ProductDomain> = (() => {
+  const out = new Map<string, ProductDomain>();
+  for (const [capability, module] of Object.entries(
+    CAPABILITY_MODULES as Readonly<Record<string, { members?: Record<string, ProductMember> }>>,
+  )) {
+    for (const [name, m] of Object.entries(module.members ?? {})) {
+      if (!m?.thing?.length || typeof m.enumValuesFor !== 'function' || m.type === 'bool') continue;
+      const domain = productDomain(m.thing);
+      if (domain) out.set(`${capability}.${m.property ?? name}`, domain);
+    }
+  }
+  return out;
+})();
+
+function productDomain(identifiers: readonly string[]): ProductDomain | undefined {
+  const options: Record<number, string> = {};
+  const sets = new Map<string, ProductSet>();
+  const covered = new Set<string>();
+  for (const identifier of identifiers) {
+    const entry = thingCatalog(identifier);
+    if (!entry?.sets) continue;
+    const prefix = keyPrefixOf(Object.values(entry.options ?? {}));
+    const text = new Map<string, string>();
+    for (const set of entry.sets) {
+      for (const [value, label] of Object.entries(set.labels)) if (!isKey(label) && !text.has(value)) text.set(value, label);
+    }
+    for (const [value, label] of Object.entries(entry.options ?? {})) {
+      if (!/^-?\d+$/.test(value) || Number(value) in options) continue;
+      options[Number(value)] = readableLabel(isKey(label) ? (text.get(value) ?? label) : label, prefix);
+    }
+    for (const set of entry.sets) {
+      if (!set.products.some((p) => !covered.has(p))) continue;
+      const named = set.values.filter((v) => /^-?\d+$/.test(v) && set.labels[v]);
+      if (!named.length) continue;
+      const values = named.map(Number).sort((x, y) => x - y);
+      const key = values.join(',');
+      if (sets.has(key)) continue;
+      const labels: Record<number, string> = Object.fromEntries(named.map((v) => [Number(v), readableLabel(set.labels[v]!, prefix)]));
+      for (const v of named) {
+        const twin = named.some((w) => w !== v && set.labels[w] === set.labels[v]);
+        const alt = twin ? otherLabel(identifiers, identifier, set.products, set.raw?.[v]) : undefined;
+        if (alt) labels[Number(v)] = alt;
+      }
+      sets.set(key, { values, labels });
+    }
+    for (const set of entry.sets) for (const p of set.products) covered.add(p);
+  }
+  return Object.keys(options).length ? { options, sets: [...sets.values()] } : undefined;
+}
+
+/** The label another of `identifiers` gives raw value `raw` on the same products, or `undefined`. */
+function otherLabel(
+  identifiers: readonly string[],
+  own: string,
+  products: readonly string[],
+  raw: string | undefined,
+): string | undefined {
+  if (raw === undefined) return undefined;
+  for (const identifier of identifiers.filter((i) => i !== own)) {
+    const entry = thingCatalog(identifier);
+    const prefix = keyPrefixOf(Object.values(entry?.options ?? {}));
+    for (const set of entry?.sets ?? []) {
+      if (!set.products.some((p) => products.includes(p))) continue;
+      const value = Object.entries(set.raw ?? {}).find(([, r]) => r === raw)?.[0];
+      const label = value === undefined ? undefined : set.labels[value];
+      if (label) return readableLabel(label, prefix);
+    }
+  }
+  return undefined;
 }
 
 /**
  * The options of a property whose domain the SDK resolves per product, from that product's thing
- * description, rather than declaring one: every option any product lists, keyed by the app's own UI value,
- * which is what the SDK reads and writes.
+ * description: every option any product lists, keyed by the app's own UI value, which is what the SDK reads
+ * and writes, under the label a picker shows (a product's text label where the most common one is a key).
  *
  * Homey draws a picker from its capability DEFINITION, which is written at build time and shared by
  * every device, so a per-product domain has no file to land in. This is the base definition's domain; a
- * device is given the variant naming exactly its own ({@link productVariantId}). Generated from eufy's
- * thing descriptions by `tools/gen-product-options.ts`.
+ * device is given the variant naming exactly its own ({@link productVariantId}).
  */
 export const PRODUCT_OPTIONS: Readonly<Record<string, Readonly<Record<number, string>>>> = Object.fromEntries(
-  Object.entries(PRODUCT_OPTION_DATA).map(([key, data]) => [key, data.options]),
+  [...PRODUCT_DOMAINS].map(([key, domain]) => [key, domain.options]),
 );
 
 /**
@@ -515,11 +648,11 @@ export function productVariants(
   capability: string,
   property: string,
 ): { id: string; values: readonly number[]; labels: Readonly<Record<number, string>> }[] {
-  const data = PRODUCT_OPTION_DATA[`${capability}.${property}`];
-  if (!data) return [];
-  const all = Object.keys(data.options).length;
+  const domain = PRODUCT_DOMAINS.get(`${capability}.${property}`);
+  if (!domain) return [];
+  const all = Object.keys(domain.options).length;
   const base = customIdFor(capability, property);
-  return data.sets
+  return domain.sets
     .filter((set) => set.values.length < all)
     .map((set) => ({ id: variantIdFor(base, set.values.map(String)), values: set.values, labels: set.labels }));
 }
@@ -1514,7 +1647,7 @@ export function domainVariants(domain: readonly string[]): string[][] {
  * carries a variant. This is how a card finds the capability its device actually has.
  */
 export function variantBaseOf(id: string): string | undefined {
-  for (const key of [...Object.keys(DEVICE_DOMAINS), ...Object.keys(PRODUCT_OPTION_DATA)]) {
+  for (const key of [...Object.keys(DEVICE_DOMAINS), ...PRODUCT_DOMAINS.keys()]) {
     const [capability, property] = key.split('.') as [string, string];
     const base = customIdFor(capability, property);
     if (id === base || id.startsWith(`${base}_`)) return base;
@@ -2102,7 +2235,7 @@ export function capabilitiesFor(
         skipped.push(`${detail.capability}.${read.property}`);
         continue;
       }
-      if (PRODUCT_OPTION_DATA[`${detail.capability}.${read.property}`] && !resolved.standard) {
+      if (PRODUCT_DOMAINS.has(`${detail.capability}.${read.property}`) && !resolved.standard) {
         resolved.id = productVariantId(detail.capability, read.property, Object.keys(read.labels ?? {}));
       }
       const field = deviceDomainFor(detail.capability, read.property);

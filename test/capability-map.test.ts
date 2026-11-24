@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { CAPABILITY_MODULES } from '@mega-yfue/eufy-sdk';
 import {
+  PRODUCT_OPTIONS,
+  productVariants,
   productVariantId,
   awaitedWrites,
   capabilitiesFor,
@@ -1347,4 +1349,15 @@ test('a per-product variant answers to its base, and replaces the base installed
   const variant = 'eufy_camera_streamingquality_0_8_9_10';
   assert.equal(variantBaseOf(variant), 'eufy_camera_streamingquality');
   assert.deepEqual(supersededVariants(['eufy_camera_streamingquality'], [variant]), ['eufy_camera_streamingquality']);
+});
+
+test('two options of one list labelled alike take the names the product\'s other identifier gives them', () => {
+  // 101 and 102 are both `night_vision_infrared` in the newer list; the older one names raw 3 and raw 1.
+  const set = productVariants('camera', 'nightVision').find((v) => v.values.join(',') === '100,101,102');
+  assert.deepEqual(set?.labels, { 100: 'Off', 101: 'Infrared', 102: 'Auto Night Vision' });
+});
+
+test('the whole domain prefers a product\'s text label over the most common translation key', () => {
+  assert.equal(PRODUCT_OPTIONS['camera.nightVision']![11], 'Standard');
+  assert.equal(PRODUCT_OPTIONS['camera.nightVision']![104], 'Standard');
 });

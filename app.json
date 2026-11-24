@@ -1182,18 +1182,7 @@
               {
                 "id": "7",
                 "label": {
-                  "en": "Default",
-                  "nl": "Standaard",
-                  "de": "Standard",
-                  "fr": "Par défaut",
-                  "da": "Standard",
-                  "es": "Predeterminado",
-                  "it": "Predefinito",
-                  "no": "Standard",
-                  "sv": "Standard",
-                  "pl": "Domyślny",
-                  "ru": "По умолчанию",
-                  "ko": "기본값"
+                  "en": "Spotlights"
                 }
               },
               {
@@ -1223,6 +1212,23 @@
                   "pl": "Podczerwień",
                   "ru": "Инфракрасный",
                   "ko": "적외선"
+                }
+              },
+              {
+                "id": "11",
+                "label": {
+                  "en": "Standard",
+                  "nl": "Standaard",
+                  "de": "Standard",
+                  "fr": "Standard",
+                  "da": "Standard",
+                  "es": "Estándar",
+                  "it": "Standard",
+                  "no": "Standard",
+                  "sv": "Standard",
+                  "pl": "Standardowy",
+                  "ru": "Стандартный",
+                  "ko": "표준"
                 }
               },
               {
@@ -3172,18 +3178,7 @@
               {
                 "id": "7",
                 "label": {
-                  "en": "Default",
-                  "nl": "Standaard",
-                  "de": "Standard",
-                  "fr": "Par défaut",
-                  "da": "Standard",
-                  "es": "Predeterminado",
-                  "it": "Predefinito",
-                  "no": "Standard",
-                  "sv": "Standard",
-                  "pl": "Domyślny",
-                  "ru": "По умолчанию",
-                  "ko": "기본값"
+                  "en": "Spotlights"
                 }
               },
               {
@@ -3213,6 +3208,23 @@
                   "pl": "Podczerwień",
                   "ru": "Инфракрасный",
                   "ko": "적외선"
+                }
+              },
+              {
+                "id": "11",
+                "label": {
+                  "en": "Standard",
+                  "nl": "Standaard",
+                  "de": "Standard",
+                  "fr": "Standard",
+                  "da": "Standard",
+                  "es": "Estándar",
+                  "it": "Standard",
+                  "no": "Standard",
+                  "sv": "Standard",
+                  "pl": "Standardowy",
+                  "ru": "Стандартный",
+                  "ko": "표준"
                 }
               },
               {
@@ -9014,18 +9026,7 @@
               {
                 "id": "7",
                 "label": {
-                  "en": "Default",
-                  "nl": "Standaard",
-                  "de": "Standard",
-                  "fr": "Par défaut",
-                  "da": "Standard",
-                  "es": "Predeterminado",
-                  "it": "Predefinito",
-                  "no": "Standard",
-                  "sv": "Standard",
-                  "pl": "Domyślny",
-                  "ru": "По умолчанию",
-                  "ko": "기본값"
+                  "en": "Spotlights"
                 }
               },
               {
@@ -9055,6 +9056,23 @@
                   "pl": "Podczerwień",
                   "ru": "Инфракрасный",
                   "ko": "적외선"
+                }
+              },
+              {
+                "id": "11",
+                "label": {
+                  "en": "Standard",
+                  "nl": "Standaard",
+                  "de": "Standard",
+                  "fr": "Standard",
+                  "da": "Standard",
+                  "es": "Estándar",
+                  "it": "Standard",
+                  "no": "Standard",
+                  "sv": "Standard",
+                  "pl": "Standardowy",
+                  "ru": "Стандартный",
+                  "ko": "표준"
                 }
               },
               {
@@ -11117,18 +11135,7 @@
               {
                 "id": "7",
                 "label": {
-                  "en": "Default",
-                  "nl": "Standaard",
-                  "de": "Standard",
-                  "fr": "Par défaut",
-                  "da": "Standard",
-                  "es": "Predeterminado",
-                  "it": "Predefinito",
-                  "no": "Standard",
-                  "sv": "Standard",
-                  "pl": "Domyślny",
-                  "ru": "По умолчанию",
-                  "ko": "기본값"
+                  "en": "Spotlights"
                 }
               },
               {
@@ -11158,6 +11165,23 @@
                   "pl": "Podczerwień",
                   "ru": "Инфракрасный",
                   "ko": "적외선"
+                }
+              },
+              {
+                "id": "11",
+                "label": {
+                  "en": "Standard",
+                  "nl": "Standaard",
+                  "de": "Standard",
+                  "fr": "Standard",
+                  "da": "Standard",
+                  "es": "Estándar",
+                  "it": "Standard",
+                  "no": "Standard",
+                  "sv": "Standard",
+                  "pl": "Standardowy",
+                  "ru": "Стандартный",
+                  "ko": "표준"
                 }
               },
               {
@@ -20044,18 +20068,7 @@
               {
                 "id": "7",
                 "label": {
-                  "en": "Default",
-                  "nl": "Standaard",
-                  "de": "Standard",
-                  "fr": "Par défaut",
-                  "da": "Standard",
-                  "es": "Predeterminado",
-                  "it": "Predefinito",
-                  "no": "Standard",
-                  "sv": "Standard",
-                  "pl": "Domyślny",
-                  "ru": "По умолчанию",
-                  "ko": "기본값"
+                  "en": "Spotlights"
                 }
               },
               {
@@ -20085,6 +20098,23 @@
                   "pl": "Podczerwień",
                   "ru": "Инфракрасный",
                   "ko": "적외선"
+                }
+              },
+              {
+                "id": "11",
+                "label": {
+                  "en": "Standard",
+                  "nl": "Standaard",
+                  "de": "Standard",
+                  "fr": "Standard",
+                  "da": "Standard",
+                  "es": "Estándar",
+                  "it": "Standard",
+                  "no": "Standard",
+                  "sv": "Standard",
+                  "pl": "Standardowy",
+                  "ru": "Стандартный",
+                  "ko": "표준"
                 }
               },
               {
@@ -23026,18 +23056,7 @@
               {
                 "id": "7",
                 "label": {
-                  "en": "Default",
-                  "nl": "Standaard",
-                  "de": "Standard",
-                  "fr": "Par défaut",
-                  "da": "Standard",
-                  "es": "Predeterminado",
-                  "it": "Predefinito",
-                  "no": "Standard",
-                  "sv": "Standard",
-                  "pl": "Domyślny",
-                  "ru": "По умолчанию",
-                  "ko": "기본값"
+                  "en": "Spotlights"
                 }
               },
               {
@@ -23067,6 +23086,23 @@
                   "pl": "Podczerwień",
                   "ru": "Инфракрасный",
                   "ko": "적외선"
+                }
+              },
+              {
+                "id": "11",
+                "label": {
+                  "en": "Standard",
+                  "nl": "Standaard",
+                  "de": "Standard",
+                  "fr": "Standard",
+                  "da": "Standard",
+                  "es": "Estándar",
+                  "it": "Standard",
+                  "no": "Standard",
+                  "sv": "Standard",
+                  "pl": "Standardowy",
+                  "ru": "Стандартный",
+                  "ko": "표준"
                 }
               },
               {
@@ -35356,18 +35392,7 @@
         {
           "id": "7",
           "title": {
-            "en": "Default",
-            "nl": "Standaard",
-            "de": "Standard",
-            "fr": "Par défaut",
-            "da": "Standard",
-            "es": "Predeterminado",
-            "it": "Predefinito",
-            "no": "Standard",
-            "sv": "Standard",
-            "pl": "Domyślny",
-            "ru": "По умолчанию",
-            "ko": "기본값"
+            "en": "Spotlights"
           }
         },
         {
@@ -35397,6 +35422,23 @@
             "pl": "Podczerwień",
             "ru": "Инфракрасный",
             "ko": "적외선"
+          }
+        },
+        {
+          "id": "11",
+          "title": {
+            "en": "Standard",
+            "nl": "Standaard",
+            "de": "Standard",
+            "fr": "Standard",
+            "da": "Standard",
+            "es": "Estándar",
+            "it": "Standard",
+            "no": "Standard",
+            "sv": "Standard",
+            "pl": "Standardowy",
+            "ru": "Стандартный",
+            "ko": "표준"
           }
         },
         {
