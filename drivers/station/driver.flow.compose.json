@@ -341,71 +341,49 @@
           },
           "values": [
             {
-              "id": "60",
+              "id": "0",
               "label": {
-                "en": "Min1",
-                "nl": "1 min",
-                "de": "1 Min",
-                "fr": "1 min",
-                "da": "1 min",
-                "es": "1 min",
-                "it": "1 min",
-                "no": "1 min",
-                "sv": "1 min",
-                "pl": "1 min",
-                "ru": "1 мин",
+                "en": "1 minute",
+                "nl": "1 minuut",
+                "de": "1 Minute",
+                "fr": "Une minute",
+                "da": "1 minut",
+                "es": "1 minuto",
+                "it": "1 minuto",
+                "no": "1 minutt",
+                "sv": "1 minut",
+                "pl": "1 minuta",
+                "ru": "1 минута",
                 "ko": "1분"
               }
             },
             {
-              "id": "300",
+              "id": "1",
               "label": {
-                "en": "Min5",
-                "nl": "5 min",
-                "de": "5 Min",
-                "fr": "5 min",
-                "da": "5 min",
-                "es": "5 min",
-                "it": "5 min",
-                "no": "5 min",
-                "sv": "5 min",
-                "pl": "5 min",
-                "ru": "5 мин",
+                "en": "5 minutes",
+                "nl": "5 minuten",
+                "de": "5 Minuten",
+                "fr": "Cinq minutes",
+                "da": "5 minutter",
+                "es": "5 minutos",
+                "it": "5 minuti",
+                "no": "5 minutter",
+                "sv": "5 minuter",
+                "pl": "5 minut",
+                "ru": "5 минут",
                 "ko": "5분"
               }
             },
             {
-              "id": "600",
+              "id": "2",
               "label": {
-                "en": "Min10",
-                "nl": "10 min",
-                "de": "10 Min",
-                "fr": "10 min",
-                "da": "10 min",
-                "es": "10 min",
-                "it": "10 min",
-                "no": "10 min",
-                "sv": "10 min",
-                "pl": "10 min",
-                "ru": "10 мин",
-                "ko": "10분"
+                "en": "10 minutes"
               }
             },
             {
-              "id": "900",
+              "id": "3",
               "label": {
-                "en": "Min15",
-                "nl": "15 min",
-                "de": "15 Min",
-                "fr": "15 min",
-                "da": "15 min",
-                "es": "15 min",
-                "it": "15 min",
-                "no": "15 min",
-                "sv": "15 min",
-                "pl": "15 min",
-                "ru": "15 мин",
-                "ko": "15분"
+                "en": "15 minutes"
               }
             }
           ]
@@ -968,71 +946,49 @@
           },
           "values": [
             {
-              "id": "60",
+              "id": "0",
               "label": {
-                "en": "Min1",
-                "nl": "1 min",
-                "de": "1 Min",
-                "fr": "1 min",
-                "da": "1 min",
-                "es": "1 min",
-                "it": "1 min",
-                "no": "1 min",
-                "sv": "1 min",
-                "pl": "1 min",
-                "ru": "1 мин",
+                "en": "1 minute",
+                "nl": "1 minuut",
+                "de": "1 Minute",
+                "fr": "Une minute",
+                "da": "1 minut",
+                "es": "1 minuto",
+                "it": "1 minuto",
+                "no": "1 minutt",
+                "sv": "1 minut",
+                "pl": "1 minuta",
+                "ru": "1 минута",
                 "ko": "1분"
               }
             },
             {
-              "id": "300",
+              "id": "1",
               "label": {
-                "en": "Min5",
-                "nl": "5 min",
-                "de": "5 Min",
-                "fr": "5 min",
-                "da": "5 min",
-                "es": "5 min",
-                "it": "5 min",
-                "no": "5 min",
-                "sv": "5 min",
-                "pl": "5 min",
-                "ru": "5 мин",
+                "en": "5 minutes",
+                "nl": "5 minuten",
+                "de": "5 Minuten",
+                "fr": "Cinq minutes",
+                "da": "5 minutter",
+                "es": "5 minutos",
+                "it": "5 minuti",
+                "no": "5 minutter",
+                "sv": "5 minuter",
+                "pl": "5 minut",
+                "ru": "5 минут",
                 "ko": "5분"
               }
             },
             {
-              "id": "600",
+              "id": "2",
               "label": {
-                "en": "Min10",
-                "nl": "10 min",
-                "de": "10 Min",
-                "fr": "10 min",
-                "da": "10 min",
-                "es": "10 min",
-                "it": "10 min",
-                "no": "10 min",
-                "sv": "10 min",
-                "pl": "10 min",
-                "ru": "10 мин",
-                "ko": "10분"
+                "en": "10 minutes"
               }
             },
             {
-              "id": "900",
+              "id": "3",
               "label": {
-                "en": "Min15",
-                "nl": "15 min",
-                "de": "15 Min",
-                "fr": "15 min",
-                "da": "15 min",
-                "es": "15 min",
-                "it": "15 min",
-                "no": "15 min",
-                "sv": "15 min",
-                "pl": "15 min",
-                "ru": "15 мин",
-                "ko": "15분"
+                "en": "15 minutes"
               }
             }
           ]
@@ -1333,108 +1289,6 @@
               }
             },
             {
-              "id": "2",
-              "label": {
-                "en": "schedule",
-                "nl": "schema",
-                "de": "Zeitplan",
-                "fr": "programmation",
-                "da": "tidsplan",
-                "es": "programación",
-                "it": "pianificazione",
-                "no": "tidsplan",
-                "sv": "schema",
-                "pl": "harmonogram",
-                "ru": "расписание",
-                "ko": "예약"
-              }
-            },
-            {
-              "id": "3",
-              "label": {
-                "en": "custom1",
-                "nl": "aangepast 1",
-                "de": "Benutzerdefiniert 1",
-                "fr": "Personnalisé 1",
-                "da": "Brugerdefineret 1",
-                "es": "Personalizado 1",
-                "it": "Personalizzato 1",
-                "no": "Egendefinert 1",
-                "sv": "Anpassad 1",
-                "pl": "Własny 1",
-                "ru": "Пользовательский 1",
-                "ko": "사용자 지정 1"
-              }
-            },
-            {
-              "id": "4",
-              "label": {
-                "en": "custom2",
-                "nl": "aangepast 2",
-                "de": "Benutzerdefiniert 2",
-                "fr": "Personnalisé 2",
-                "da": "Brugerdefineret 2",
-                "es": "Personalizado 2",
-                "it": "Personalizzato 2",
-                "no": "Egendefinert 2",
-                "sv": "Anpassad 2",
-                "pl": "Własny 2",
-                "ru": "Пользовательский 2",
-                "ko": "사용자 지정 2"
-              }
-            },
-            {
-              "id": "5",
-              "label": {
-                "en": "custom3",
-                "nl": "aangepast 3",
-                "de": "Benutzerdefiniert 3",
-                "fr": "Personnalisé 3",
-                "da": "Brugerdefineret 3",
-                "es": "Personalizado 3",
-                "it": "Personalizzato 3",
-                "no": "Egendefinert 3",
-                "sv": "Anpassad 3",
-                "pl": "Własny 3",
-                "ru": "Пользовательский 3",
-                "ko": "사용자 지정 3"
-              }
-            },
-            {
-              "id": "6",
-              "label": {
-                "en": "off",
-                "nl": "uit",
-                "de": "aus",
-                "fr": "désactivé",
-                "da": "fra",
-                "es": "apagado",
-                "it": "spento",
-                "no": "av",
-                "sv": "av",
-                "pl": "wyłączone",
-                "ru": "выключено",
-                "ko": "꺼짐"
-              }
-            },
-            {
-              "id": "47",
-              "label": {
-                "en": "geo",
-                "nl": "locatie",
-                "de": "Standort",
-                "fr": "position",
-                "da": "position",
-                "es": "ubicación",
-                "it": "posizione",
-                "no": "posisjon",
-                "sv": "plats",
-                "pl": "lokalizacja",
-                "ru": "геопозиция",
-                "ko": "위치"
-              }
-            },
-            {
               "id": "63",
               "label": {
                 "en": "disarmed",
@@ -1538,71 +1392,49 @@
           },
           "values": [
             {
-              "id": "60",
+              "id": "0",
               "label": {
-                "en": "Min1",
-                "nl": "1 min",
-                "de": "1 Min",
-                "fr": "1 min",
-                "da": "1 min",
-                "es": "1 min",
-                "it": "1 min",
-                "no": "1 min",
-                "sv": "1 min",
-                "pl": "1 min",
-                "ru": "1 мин",
+                "en": "1 minute",
+                "nl": "1 minuut",
+                "de": "1 Minute",
+                "fr": "Une minute",
+                "da": "1 minut",
+                "es": "1 minuto",
+                "it": "1 minuto",
+                "no": "1 minutt",
+                "sv": "1 minut",
+                "pl": "1 minuta",
+                "ru": "1 минута",
                 "ko": "1분"
               }
             },
             {
-              "id": "300",
+              "id": "1",
               "label": {
-                "en": "Min5",
-                "nl": "5 min",
-                "de": "5 Min",
-                "fr": "5 min",
-                "da": "5 min",
-                "es": "5 min",
-                "it": "5 min",
-                "no": "5 min",
-                "sv": "5 min",
-                "pl": "5 min",
-                "ru": "5 мин",
+                "en": "5 minutes",
+                "nl": "5 minuten",
+                "de": "5 Minuten",
+                "fr": "Cinq minutes",
+                "da": "5 minutter",
+                "es": "5 minutos",
+                "it": "5 minuti",
+                "no": "5 minutter",
+                "sv": "5 minuter",
+                "pl": "5 minut",
+                "ru": "5 минут",
                 "ko": "5분"
               }
             },
             {
-              "id": "600",
+              "id": "2",
               "label": {
-                "en": "Min10",
-                "nl": "10 min",
-                "de": "10 Min",
-                "fr": "10 min",
-                "da": "10 min",
-                "es": "10 min",
-                "it": "10 min",
-                "no": "10 min",
-                "sv": "10 min",
-                "pl": "10 min",
-                "ru": "10 мин",
-                "ko": "10분"
+                "en": "10 minutes"
               }
             },
             {
-              "id": "900",
+              "id": "3",
               "label": {
-                "en": "Min15",
-                "nl": "15 min",
-                "de": "15 Min",
-                "fr": "15 min",
-                "da": "15 min",
-                "es": "15 min",
-                "it": "15 min",
-                "no": "15 min",
-                "sv": "15 min",
-                "pl": "15 min",
-                "ru": "15 мин",
-                "ko": "15분"
+                "en": "15 minutes"
               }
             }
           ]
@@ -1834,38 +1666,52 @@
         "ko": "경보 울리기"
       },
       "titleFormatted": {
-        "en": "Sound the alarm for [[seconds]] seconds",
-        "nl": "Het alarm [[seconds]] seconden laten klinken",
-        "de": "Alarm für [[seconds]] Sekunden auslösen",
-        "fr": "Déclencher l'alarme pendant [[seconds]] secondes",
-        "da": "Udløs alarmen i [[seconds]] sekunder",
-        "es": "Hacer sonar la alarma durante [[seconds]] segundos",
-        "it": "Far suonare l'allarme per [[seconds]] secondi",
-        "no": "Utløs alarmen i [[seconds]] sekunder",
-        "sv": "Utlös larmet i [[seconds]] sekunder",
-        "pl": "Uruchom alarm na [[seconds]] sekund",
-        "ru": "Включить тревогу на [[seconds]] секунд",
-        "ko": "경보를 [[seconds]]초 동안 울리기"
+        "en": "Sound the alarm: [[types]]"
       },
       "args": [
         {
-          "name": "seconds",
-          "type": "number",
+          "name": "types",
+          "type": "dropdown",
           "title": {
-            "en": "For how long (seconds)",
-            "nl": "Hoe lang (seconden)",
-            "de": "Wie lange (Sekunden)",
-            "fr": "Pendant combien de temps (secondes)",
-            "da": "Hvor længe (sekunder)",
-            "es": "Durante cuánto tiempo (segundos)",
-            "it": "Per quanto tempo (secondi)",
-            "no": "Hvor lenge (sekunder)",
-            "sv": "Hur länge (sekunder)",
-            "pl": "Jak długo (sekundy)",
-            "ru": "Как долго (секунды)",
-            "ko": "지속 시간 (초)"
+            "en": "Alarm"
           },
-          "min": 1
+          "values": [
+            {
+              "id": "0",
+              "label": {
+                "en": "Sound"
+              }
+            },
+            {
+              "id": "1",
+              "label": {
+                "en": "Light",
+                "nl": "Licht",
+                "de": "Licht",
+                "fr": "Lumière",
+                "da": "Lys",
+                "es": "Luz",
+                "it": "Luce",
+                "no": "Lys",
+                "sv": "Ljus",
+                "pl": "Światło",
+                "ru": "Свет",
+                "ko": "조명"
+              }
+            },
+            {
+              "id": "2",
+              "label": {
+                "en": "Sound and light"
+              }
+            },
+            {
+              "id": "3",
+              "label": {
+                "en": "HomeBase siren"
+              }
+            }
+          ]
         }
       ],
       "highlight": true

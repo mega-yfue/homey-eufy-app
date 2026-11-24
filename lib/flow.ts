@@ -34,6 +34,9 @@ import {
   memberOf,
   schemaNarrowsWrite,
   schemaSetterValues,
+  HOUSE_MODE_KEY,
+  houseModeOf,
+  UNPUBLISHED_ARGS,
   shapeOf,
   writeOnlyMembers,
 } from './capability-map.js';
@@ -318,7 +321,7 @@ interface ArgSpec {
  * Keyed `<capability>.<method>.<arg>`.
  */
 const ACTION_ARG_TITLES: Readonly<Record<string, string>> = {
-  'siren.trigger.seconds': 'For how long (seconds)',
+  'siren.trigger.types': 'Alarm',
   'locate.locate.on': 'Beep (uncheck to stop)',
   'vacuum_clean.setCleanParam.cleanType': 'Cleaning type',
   'vacuum_clean.setCleanParam.cleanExtent': 'Cleaning intensity',
@@ -508,7 +511,7 @@ export const ACTION_TITLES: Readonly<Record<string, ActionCopy>> = {
   'ptz.up': { title: 'Tilt up', titleFormatted: 'Tilt up [[steps]] step(s)', stepped: true },
   'ptz.down': { title: 'Tilt down', titleFormatted: 'Tilt down [[steps]] step(s)', stepped: true },
   'ptz.rotate360': { title: 'Turn 360 (Room scan)' },
-  'siren.trigger': { title: 'Sound the alarm', titleFormatted: 'Sound the alarm for [[seconds]] seconds' },
+  'siren.trigger': { title: 'Sound the alarm', titleFormatted: 'Sound the alarm: [[types]]' },
   'siren.stop': { title: 'Stop the alarm' },
   'locate.locate': { title: 'Find the robot', titleFormatted: 'Find the robot: [[on]]' },
   'vacuum_clean.resumeCleaning': { title: 'Resume cleaning' },
@@ -671,7 +674,7 @@ function methodMembersOf(capability: string): [string, ArgSpec[]][] {
   ];
   return Object.entries(module?.members ?? {})
     .filter(([, member]) => typeof member?.method === 'function')
-    .map(([name, member]) => [name, [...(member.args ?? [])]]);
+    .map(([name, member]) => [name, [...(member.args ?? UNPUBLISHED_ARGS[`${capability}.${name}`] ?? [])]]);
 }
 
 /** A `method()` member, as far as building a card from it needs. */
@@ -1336,7 +1339,13 @@ export function valueCapabilitiesForTile(tile: Tile): ValueCard[] {
       const narrowed = schemaNarrowsWrite(capability, spec);
       const canWrite = Boolean(spec.writable) && hasWriteRoute(spec.name);
       const writable = canWrite && !narrowed;
-      const setValues = canWrite && narrowed ? narrowedDomain(capability, spec, values) : undefined;
+      // Guard mode is set for the house (`houseModeOf`), which takes three of the modes a station reports.
+      const setValues =
+        `${capability}.${spec.name}` === HOUSE_MODE_KEY
+          ? values?.filter((v) => houseModeOf(v.id))
+          : canWrite && narrowed
+            ? narrowedDomain(capability, spec, values)
+            : undefined;
       const shape = shapeOf({ type: spec.type, writable, labels: spec.enumValues, kind: spec.kind } as never);
       if (!shape || shape.type === 'boolean') continue;
       // An enum with no options renders as neither a picker nor a card — the capability generator

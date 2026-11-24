@@ -103,7 +103,7 @@ test('the guard mode resolves to this app\u2019s own capability, not homealarm_s
   const r = resolveRead('arming', read('armingMode', { type: 'enum', writable: true, values: [0, 1, 2, 63] }));
   assert.equal(r.id, 'eufy_arming_armingmode');
   assert.equal(r.standard, false);
-  assert.ok(r.writable, 'every mode it reports can be sent, so the picker moves');
+  assert.equal(r.writable, false, 'the mode is written for the house, not as a property');
   // A picker's option ids are STRINGS and the SDK stores the wire integer, so the coercion is what makes
   // the row fill in at all — the failure this generated capability exists to prevent.
   assert.equal(r.read!(2 as never), '2');

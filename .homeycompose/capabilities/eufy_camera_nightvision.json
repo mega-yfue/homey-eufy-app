@@ -39,6 +39,82 @@
     {
       "id": "1",
       "title": {
+        "en": "Black and white"
+      }
+    },
+    {
+      "id": "2",
+      "title": {
+        "en": "Color"
+      }
+    },
+    {
+      "id": "3",
+      "title": {
+        "en": "Auto",
+        "nl": "Automatisch",
+        "de": "Automatisch",
+        "fr": "Automatique",
+        "da": "Automatisk",
+        "es": "Automático",
+        "it": "Automatico",
+        "no": "Automatisk",
+        "sv": "Automatiskt",
+        "pl": "Automatycznie",
+        "ru": "Автоматически",
+        "ko": "자동"
+      }
+    },
+    {
+      "id": "4",
+      "title": {
+        "en": "Infrared on"
+      }
+    },
+    {
+      "id": "5",
+      "title": {
+        "en": "Optimal infrared"
+      }
+    },
+    {
+      "id": "6",
+      "title": {
+        "en": "Infrared night vision"
+      }
+    },
+    {
+      "id": "7",
+      "title": {
+        "en": "Spotlight",
+        "nl": "Spotlight",
+        "de": "Scheinwerfer",
+        "fr": "Projecteur",
+        "da": "Spot",
+        "es": "Foco",
+        "it": "Faretto",
+        "no": "Kameralys",
+        "sv": "Strålkastare",
+        "pl": "Reflektor",
+        "ru": "Прожектор",
+        "ko": "스포트라이트"
+      }
+    },
+    {
+      "id": "8",
+      "title": {
+        "en": "Daylike"
+      }
+    },
+    {
+      "id": "9",
+      "title": {
+        "en": "Spotlights"
+      }
+    },
+    {
+      "id": "10",
+      "title": {
         "en": "Infrared",
         "nl": "Infrarood",
         "de": "Infrarot",
@@ -54,37 +130,100 @@
       }
     },
     {
-      "id": "2",
+      "id": "11",
       "title": {
-        "en": "Full Color",
-        "nl": "Volledige kleur",
-        "de": "Vollfarbe",
-        "fr": "Couleur",
-        "da": "Fuld farve",
-        "es": "Color",
-        "it": "A colori",
-        "no": "Fullfarge",
-        "sv": "Fullfärg",
-        "pl": "Pełny kolor",
-        "ru": "Цветной",
-        "ko": "풀컬러"
+        "en": "Standard",
+        "nl": "Standaard",
+        "de": "Standard",
+        "fr": "Standard",
+        "da": "Standard",
+        "es": "Estándar",
+        "it": "Standard",
+        "no": "Standard",
+        "sv": "Standard",
+        "pl": "Standardowy",
+        "ru": "Стандартный",
+        "ko": "표준"
       }
     },
     {
-      "id": "3",
+      "id": "100",
       "title": {
-        "en": "Infrared On",
-        "nl": "Infrarood aan",
-        "de": "Infrarot an",
-        "fr": "Infrarouge activé",
-        "da": "Infrarød til",
-        "es": "Infrarrojo activado",
-        "it": "Infrarossi attivi",
-        "no": "Infrarød på",
-        "sv": "Infraröd på",
-        "pl": "Podczerwień włączona",
-        "ru": "ИК включена",
-        "ko": "적외선 켜짐"
+        "en": "Off",
+        "nl": "Uit",
+        "de": "Aus",
+        "fr": "Désactivé",
+        "da": "Fra",
+        "es": "Apagado",
+        "it": "Spento",
+        "no": "Av",
+        "sv": "Av",
+        "pl": "Wyłączone",
+        "ru": "Выключено",
+        "ko": "꺼짐"
+      }
+    },
+    {
+      "id": "101",
+      "title": {
+        "en": "Infrared (auto)"
+      }
+    },
+    {
+      "id": "102",
+      "title": {
+        "en": "Infrared",
+        "nl": "Infrarood",
+        "de": "Infrarot",
+        "fr": "Infrarouge",
+        "da": "Infrarød",
+        "es": "Infrarrojos",
+        "it": "Infrarossi",
+        "no": "Infrarødt",
+        "sv": "Infrarött",
+        "pl": "Podczerwień",
+        "ru": "Инфракрасный",
+        "ko": "적외선"
+      }
+    },
+    {
+      "id": "103",
+      "title": {
+        "en": "Spotlight",
+        "nl": "Spotlight",
+        "de": "Scheinwerfer",
+        "fr": "Projecteur",
+        "da": "Spot",
+        "es": "Foco",
+        "it": "Faretto",
+        "no": "Kameralys",
+        "sv": "Strålkastare",
+        "pl": "Reflektor",
+        "ru": "Прожектор",
+        "ko": "스포트라이트"
+      }
+    },
+    {
+      "id": "104",
+      "title": {
+        "en": "Standard",
+        "nl": "Standaard",
+        "de": "Standard",
+        "fr": "Standard",
+        "da": "Standard",
+        "es": "Estándar",
+        "it": "Standard",
+        "no": "Standard",
+        "sv": "Standard",
+        "pl": "Standardowy",
+        "ru": "Стандартный",
+        "ko": "표준"
+      }
+    },
+    {
+      "id": "105",
+      "title": {
+        "en": "Daylike"
       }
     }
   ],

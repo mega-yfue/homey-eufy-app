@@ -39,52 +39,118 @@
     {
       "id": "1",
       "title": {
-        "en": "HD (720P)",
-        "nl": "HD (720P)",
-        "de": "HD (720P)",
-        "fr": "HD (720P)",
-        "da": "HD (720P)",
-        "es": "HD (720P)",
-        "it": "HD (720P)",
-        "no": "HD (720P)",
-        "sv": "HD (720P)",
-        "pl": "HD (720P)",
-        "ru": "HD (720P)",
-        "ko": "HD (720P)"
+        "en": "3K"
       }
     },
     {
       "id": "2",
       "title": {
-        "en": "Full HD (1080P)",
-        "nl": "Full HD (1080P)",
-        "de": "Full HD (1080P)",
-        "fr": "Full HD (1080P)",
-        "da": "Full HD (1080P)",
-        "es": "Full HD (1080P)",
-        "it": "Full HD (1080P)",
-        "no": "Full HD (1080P)",
-        "sv": "Full HD (1080P)",
-        "pl": "Full HD (1080P)",
-        "ru": "Full HD (1080P)",
-        "ko": "Full HD (1080P)"
+        "en": "Full HD (1080p)"
       }
     },
     {
       "id": "3",
       "title": {
-        "en": "Max",
-        "nl": "Max",
-        "de": "Max",
-        "fr": "Max",
-        "da": "Maks",
-        "es": "Máx",
-        "it": "Max",
-        "no": "Maks",
-        "sv": "Max",
-        "pl": "Maks.",
-        "ru": "Макс.",
-        "ko": "최대"
+        "en": "HD"
+      }
+    },
+    {
+      "id": "4",
+      "title": {
+        "en": "4K"
+      }
+    },
+    {
+      "id": "5",
+      "title": {
+        "en": "2K"
+      }
+    },
+    {
+      "id": "6",
+      "title": {
+        "en": "HD (720p)"
+      }
+    },
+    {
+      "id": "7",
+      "title": {
+        "en": "360p"
+      }
+    },
+    {
+      "id": "8",
+      "title": {
+        "en": "Low",
+        "nl": "Laag",
+        "de": "Niedrig",
+        "fr": "Faible",
+        "da": "Lav",
+        "es": "Baja",
+        "it": "Bassa",
+        "no": "Lav",
+        "sv": "Låg",
+        "pl": "Niska",
+        "ru": "Низкая",
+        "ko": "낮음"
+      }
+    },
+    {
+      "id": "9",
+      "title": {
+        "en": "Medium",
+        "nl": "Gemiddeld",
+        "de": "Mittel",
+        "fr": "Moyen",
+        "da": "Middel",
+        "es": "Media",
+        "it": "Media",
+        "no": "Middels",
+        "sv": "Medel",
+        "pl": "Średnia",
+        "ru": "Средняя",
+        "ko": "중간"
+      }
+    },
+    {
+      "id": "10",
+      "title": {
+        "en": "High",
+        "nl": "Hoog",
+        "de": "Hoch",
+        "fr": "Élevé",
+        "da": "Høj",
+        "es": "Alta",
+        "it": "Alta",
+        "no": "Høy",
+        "sv": "Hög",
+        "pl": "Wysoka",
+        "ru": "Высокая",
+        "ko": "높음"
+      }
+    },
+    {
+      "id": "11",
+      "title": {
+        "en": "Storage saver"
+      }
+    },
+    {
+      "id": "12",
+      "title": {
+        "en": "2K (high resolution)"
+      }
+    },
+    {
+      "id": "13",
+      "title": {
+        "en": "Full HD (1600×1200)"
+      }
+    },
+    {
+      "id": "14",
+      "title": {
+        "en": "Storage saver (1600×1200)"
       }
     }
   ],

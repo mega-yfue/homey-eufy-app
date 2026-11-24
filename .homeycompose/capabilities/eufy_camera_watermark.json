@@ -56,18 +56,7 @@
     {
       "id": "2",
       "title": {
-        "en": "Timestamp + Logo",
-        "nl": "Tijdstempel + logo",
-        "de": "Zeitstempel + Logo",
-        "fr": "Horodatage + logo",
-        "da": "Tidsstempel + logo",
-        "es": "Marca de tiempo + logotipo",
-        "it": "Marca temporale + logo",
-        "no": "Tidsstempel + logo",
-        "sv": "Tidsstämpel + logotyp",
-        "pl": "Znacznik czasu + logo",
-        "ru": "Отметка времени + логотип",
-        "ko": "타임스탬프 + 로고"
+        "en": "Timestamp and logo"
       }
     }
   ],

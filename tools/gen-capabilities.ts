@@ -49,6 +49,7 @@ import { DETECTION_CAPABILITIES } from '../lib/detection.js';
 import {
   CATALOG_SEED,
   DEVICE_DOMAINS,
+  HOUSE_MODE_KEY,
   LOOKUPS,
   LOOKUP_SHAPE,
   STANDARD,
@@ -90,8 +91,11 @@ function rangeOf(spec: PropertySpec): { min?: number; max?: number; step?: numbe
 
 function definitionFor(capability: string, spec: PropertySpec): CapabilityDefinition | null {
   // `writable` here has to mean exactly what the runtime binding will mean by it, or Homey gets a
-  // `setable` capability whose listener can only ever throw — see `hasWriteRoute`.
-  const writable = Boolean(spec.writable) && hasWriteRoute(spec.name) && !schemaNarrowsWrite(capability, spec);
+  // `setable` capability whose listener can only ever throw — see `hasWriteRoute`. Guard mode is
+  // written for the house, not as a property, which `EufyDeviceBase.writeHouseMode` does.
+  const writable =
+    `${capability}.${spec.name}` === HOUSE_MODE_KEY ||
+    (Boolean(spec.writable) && hasWriteRoute(spec.name) && !schemaNarrowsWrite(capability, spec));
   const lookup = LOOKUPS[`${capability}.${spec.name}`];
   const shape = lookup ? LOOKUP_SHAPE : shapeOf({ type: spec.type, writable, labels: spec.enumValues, kind: spec.kind } as Read);
   if (!shape) return null;
@@ -297,6 +301,34 @@ const RETIRED: Record<string, CapabilityDefinition> = {
     setable: true,
     uiComponent: 'sensor',
     insights: false,
+  },
+  // eufy-sdk #685: the doorbell's live-view quality is written by `camera.streamingQuality` on 1705, so
+  // `doorbell.videoQuality` and its `highCompressionEncoding` flag have no property left behind them.
+  eufy_doorbell_videoquality: {
+    type: 'enum',
+    title: { en: 'Video Quality' },
+    getable: true,
+    setable: false,
+    uiComponent: 'sensor',
+    insights: false,
+    values: [
+      { id: '0', title: { en: 'Auto' } },
+      { id: '1', title: { en: 'Low' } },
+      { id: '2', title: { en: 'Medium' } },
+      { id: '3', title: { en: 'High' } },
+    ],
+    icon: '/assets/capabilities/badge-hd.svg',
+  },
+  eufy_doorbell_highcompressionencoding: {
+    type: 'boolean',
+    title: { en: 'High Compression Encoding' },
+    getable: true,
+    setable: false,
+    uiComponent: 'sensor',
+    insights: true,
+    insightsTitleTrue: { en: 'High Compression Encoding turned on' },
+    insightsTitleFalse: { en: 'High Compression Encoding turned off' },
+    icon: '/assets/capabilities/file-zip.svg',
   },
   // eufy-sdk #139: 1017 and 1019 are not a pan and a tilt reading — the corrected `ptz` table drops
   // both. (`rotationSpeed` survives that commit: it moved to 6015, so it is still generated.)

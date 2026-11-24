@@ -67,7 +67,30 @@ export interface ActionArgRef {
   name?: string;
   optional?: boolean;
   values?: readonly (string | number)[];
+  /** The method takes the chosen value inside a one-element array. See {@link UNPUBLISHED_ARGS}. */
+  list?: true;
 }
+
+/**
+ * Arguments for a method the SDK installs without publishing them, keyed `<capability>.<method>`.
+ *
+ * `siren.trigger(types)` takes the alarm types to sound, which its own description states (0 sound,
+ * 1 light, 2 both, 3 the HomeBase siren, of those the device's description lists) and its member does
+ * not publish as `args`. A card offers one type; the method takes a list. `siren.stop(types?)` is called
+ * with none, which stops a sensor siren's ringing or closes the live view's alarm.
+ */
+export const UNPUBLISHED_ARGS: Readonly<Record<string, readonly (ActionArgRef & { name: string; kind: string; labels: Readonly<Record<string, string>> })[]>> = {
+  'siren.trigger': [
+    {
+      name: 'types',
+      kind: 'enum',
+      values: [0, 1, 2, 3],
+      labels: { 0: 'Sound', 1: 'Light', 2: 'Sound and light', 3: 'HomeBase siren' },
+      list: true,
+    },
+  ],
+  'siren.stop': [],
+};
 
 /** One capability's slice of a device manifest, as far as this app reads it. */
 export interface Detail {
@@ -169,12 +192,13 @@ export function resolveAction(
   const action = detail?.actions?.find((a) => a.name === method);
   // Args must be STATED. `[]` is the SDK saying "genuinely takes nothing"; `undefined` means nobody
   // has described them yet, which is a different promise and not one a control can be built on.
-  if (!detail || !action?.args) return null;
+  const args = action?.args ?? (action ? UNPUBLISHED_ARGS[`${capability}.${method}`] : undefined);
+  if (!detail || !args) return null;
   // And the object has to be REACHABLE. A capability whose whole surface is inbound events names no
   // accessor — it is described for its detections alone — so it can carry no callable action, and a
   // caller must not be handed a name there is nothing behind.
   if (detail.accessor === undefined) return null;
-  return { accessor: detail.accessor, args: action.args };
+  return { accessor: detail.accessor, args };
 }
 
 /**
@@ -198,7 +222,8 @@ export function actionArguments(
     }
     // A dropdown hands back its option id as a STRING; a numeric domain wants the number back.
     const numeric = arg.values?.length && arg.values.every((v) => typeof v === 'number');
-    out.push(numeric ? Number(value) : value);
+    const one = numeric ? Number(value) : value;
+    out.push(arg.list ? [one] : one);
   }
   return out;
 }
@@ -349,15 +374,24 @@ export function drivableWithoutRead(capability: string): DrivableMember[] {
  * different thing — a whole-state sync pushed on every change, not a "when …" a Flow reaches for — and
  * is deliberately NOT a card.
  *
+ * A member's `observation.event` is one too: the event the SDK raises when that member's reported value
+ * changes. The guard mode's `armingModeChanged` is raised this way, from the station's reported 1224,
+ * rather than decoded from a push.
+ *
  * The module's DECLARATION, not this device's evidence — `describe().details[].events` is the
  * per-device answer and is what {@link capabilitiesFor} reads first. This is the fallback for the one
  * case that answer cannot cover: a capability that binds no surface at all, and so is described by
  * nothing. See the surface-less block in {@link capabilitiesFor}.
  */
 export function eventsOf(capability: string): string[] {
-  const module = (CAPABILITY_MODULES as Readonly<Record<string, { events?: readonly { emit?: string }[] }>>)[capability];
-  const emitted = (module?.events ?? []).map((e) => e.emit).filter((e): e is string => Boolean(e));
-  return [...new Set(emitted)];
+  const module = (
+    CAPABILITY_MODULES as Readonly<
+      Record<string, { events?: readonly { emit?: string }[]; members?: Record<string, { observation?: { event?: string } }> }>
+    >
+  )[capability];
+  const emitted = (module?.events ?? []).map((e) => e.emit);
+  const observed = Object.values(module?.members ?? {}).map((m) => m?.observation?.event);
+  return [...new Set([...emitted, ...observed].filter((e): e is string => Boolean(e)))];
 }
 
 export function writeOnlyMembers(capability: string): WriteOnlyMember[] {
@@ -452,8 +486,90 @@ export function ownedProperties(capability: string): PropertySpec[] {
   )[capability];
   return (module?.properties ?? []).map((spec) => {
     const decodedKind = module?.members?.[spec.name]?.decodedKind;
-    return decodedKind ? ({ ...spec, kind: decodedKind } as PropertySpec) : spec;
+    const typed = decodedKind ? ({ ...spec, kind: decodedKind } as PropertySpec) : spec;
+    const options = PRODUCT_OPTIONS[`${capability}.${spec.name}`];
+    return options && !typed.enumValues ? ({ ...typed, type: 'enum', enumValues: options } as PropertySpec) : typed;
   });
+}
+
+/**
+ * The options of a property whose domain the SDK resolves per product, from that product's thing
+ * description, rather than declaring one.
+ *
+ * Homey draws a picker from its capability DEFINITION, which is written at build time and shared by
+ * every device, so a per-product domain has no file to land in: the generator skipped these and the
+ * capability every paired camera carried lost its definition. Each table is the union of the values
+ * eufy's thing descriptions list for the property's identifiers (`nightvision_type_new` and
+ * `nightvision_type`, `notification_type`, `watermark_set`, `live_streaming_resolution`,
+ * `record_resolution`, `sensor_alarm_timeout`) across every product, keyed by the app's own UI value,
+ * which is what the SDK reads and writes. A unit offers a subset; a value outside it is refused by the
+ * SDK at write time, as any value outside a device's domain is.
+ */
+export const PRODUCT_OPTIONS: Readonly<Record<string, Readonly<Record<number, string>>>> = {
+  'camera.nightVision': {
+    0: 'Off',
+    1: 'Black and white',
+    2: 'Color',
+    3: 'Auto',
+    4: 'Infrared on',
+    5: 'Optimal infrared',
+    6: 'Infrared night vision',
+    7: 'Spotlight',
+    8: 'Daylike',
+    9: 'Spotlights',
+    10: 'Infrared',
+    11: 'Standard',
+    100: 'Off',
+    101: 'Infrared (auto)',
+    102: 'Infrared',
+    103: 'Spotlight',
+    104: 'Standard',
+    105: 'Daylike',
+  },
+  'camera.notificationStyle': { 0: 'Most efficient', 1: 'Full effect', 2: 'Include thumbnail' },
+  'camera.watermark': { 0: 'Off', 1: 'Timestamp', 2: 'Timestamp and logo' },
+  'camera.streamingQuality': qualityOptions(),
+  'camera.recordingQuality': qualityOptions(),
+  'siren.alarmDuration': { 0: '1 minute', 1: '5 minutes', 2: '10 minutes', 3: '15 minutes' },
+};
+
+/** The guard-mode property, keyed as the tables above key it. */
+export const HOUSE_MODE_KEY = 'arming.armingMode';
+
+/**
+ * The house mode a guard-mode value sets, or `undefined` for one a house cannot be set to.
+ *
+ * The SDK writes guard mode for a whole house (`setHouseMode`), as eufy's app does, and a house takes
+ * away, home or disarmed only: the station's other modes (schedule, the custom ones, geofence) are ones
+ * it can REPORT and the house cannot be set to. Named by the SDK's own label for the value.
+ */
+export function houseModeOf(value: unknown): 'away' | 'home' | 'disarmed' | undefined {
+  const labels = (
+    CAPABILITY_MODULES as Readonly<Record<string, { members?: Record<string, { enumValues?: Record<number, string> }> }>>
+  ).arming?.members?.mode?.enumValues;
+  const label = labels?.[Number(value)];
+  return label === 'away' || label === 'home' || label === 'disarmed' ? label : undefined;
+}
+
+/** The quality tiers `live_streaming_resolution` and `record_resolution` list, one table for both. */
+function qualityOptions(): Record<number, string> {
+  return {
+    0: 'Auto',
+    1: '3K',
+    2: 'Full HD (1080p)',
+    3: 'HD',
+    4: '4K',
+    5: '2K',
+    6: 'HD (720p)',
+    7: '360p',
+    8: 'Low',
+    9: 'Medium',
+    10: 'High',
+    11: 'Storage saver',
+    12: '2K (high resolution)',
+    13: 'Full HD (1600×1200)',
+    14: 'Storage saver (1600×1200)',
+  };
 }
 
 /** A member as read off the SDK's table — only the fields this file renders from. */

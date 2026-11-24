@@ -42,6 +42,9 @@ import {
   offersGuardMode,
   hostRefusedInstalled,
   variantBaseOf,
+  customIdFor,
+  houseModeOf,
+  HOUSE_MODE_KEY,
   type Binding,
   type DeviceDomains,
 } from './capability-map.js';
@@ -99,6 +102,9 @@ import { WriteHold } from './write-hold.js';
  * leaving a Flow spinning.
  */
 const OPERATION_TIMEOUT_MS = 20_000;
+
+/** The station's guard-mode capability, written through {@link EufyDeviceBase.writeHouseMode}. */
+const GUARD_MODE_ID = customIdFor(...(HOUSE_MODE_KEY.split('.') as [string, string]));
 
 /**
  * How long a doorbell's quick-response list is reused before it is asked for again.
@@ -699,6 +705,7 @@ export class EufyDeviceBase extends Homey.Device {
     return (
       Boolean(this.bindings.get(id)?.writable) ||
       Boolean(this.writeListeners?.has(id)) ||
+      id === GUARD_MODE_ID ||
       Boolean(this.dev && COMMAND_CAPABILITIES.has(id) && commandBindingFor(this.dev.describe(), id))
     );
   }
@@ -753,6 +760,7 @@ export class EufyDeviceBase extends Homey.Device {
     for (const id of COMMAND_CAPABILITIES) {
       if (this.hasCapability(id)) this.listen(id);
     }
+    if (this.hasCapability(GUARD_MODE_ID)) this.listen(GUARD_MODE_ID);
     for (const id of awaitedWrites(this.getCapabilities(), this.homey.manifest?.capabilities)) this.listen(id);
   }
 
@@ -779,6 +787,7 @@ export class EufyDeviceBase extends Homey.Device {
    * support that action" reads there as a fault in a device that is working as it can.
    */
   private async writeInstalled(id: string, value: unknown): Promise<void> {
+    if (id === GUARD_MODE_ID) return this.writeHouseMode(id, value);
     const binding = this.writeListeners?.get(id) ?? (this.dev && commandBindingFor(this.dev.describe(), id));
     if (binding) return this.writeBound(id, binding, value);
     if (this.bindings.has(id)) {
@@ -850,6 +859,40 @@ export class EufyDeviceBase extends Homey.Device {
       this.writeHold.release(id);
       throw err;
     }
+  }
+
+  /**
+   * Set the guard mode by setting the mode of the house this station is in, as eufy's app does: the SDK
+   * writes the house's cloud config, then every station of the house that is online and not already in
+   * the mode (`setHouseMode`). So one write moves every station of the house, and the others follow on
+   * their own reports.
+   *
+   * Refuses a mode a house cannot be set to (see {@link houseModeOf}) and a station the device list
+   * places in no house. Fails with the station's own reason when the house write reached it and it
+   * refused; a station left out (offline, or already in the mode) is not a failure.
+   */
+  private async writeHouseMode(id: string, value: unknown): Promise<void> {
+    const mode = houseModeOf(value);
+    if (!mode) {
+      this.log(`write ${id} = ${String(value)}: a house cannot be set to that guard mode`);
+      throw new Error(this.homey.__('error.action_unavailable'));
+    }
+    const eufy = this.eufyApp.client;
+    if (!eufy) throw new Error(this.homey.__('error.not_signed_in'));
+    const houseId = (await eufy.getDevices()).find((d) => d.sn === this.sn)?.houseId;
+    if (houseId === undefined) {
+      this.log(`write ${id} = ${mode}: the device list places this station in no house`);
+      throw new Error(this.homey.__('error.action_unavailable'));
+    }
+    this.log(`write ${id} → house mode ${mode}`);
+    await this.held(id, value, async () => {
+      const results = await this.guardOp(`house:${houseId}`, () =>
+        this.bounded(eufy.setHouseMode(houseId, mode), 'set house mode'),
+      );
+      this.log(`house mode ${mode}:`, results.map((r) => `${r.name ?? r.sn} ${r.result}`).join(', ') || 'no station written');
+      const mine = results.find((r) => r.sn === this.sn);
+      if (mine?.result === 'failed') throw mine.error instanceof Error ? mine.error : new Error(String(mine.error));
+    });
   }
 
   /** Writes from Homey the device's reports have not caught up with yet. See lib/write-hold.ts. */

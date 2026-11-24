@@ -31,6 +31,7 @@ import {
   isOfferedOnTile,
   isUnexposed,
   isWithheld,
+  UNPUBLISHED_ARGS,
 } from '../lib/capability-map.js';
 import { TILES, TILE_CAPABILITIES } from '../lib/routing.js';
 import { presentedDetection } from '../lib/detection.js';
@@ -304,14 +305,24 @@ test('every generated action card has a title', () => {
 
 // ── action arguments ──
 
-test('the alarm card carries the duration the SDK asks for', () => {
-  // `siren.trigger` is a method that takes a positive whole number of seconds, and it is on every
-  // tile whose devices have a siren — a HomeBase, a camera, a doorbell.
+test('the alarm card asks which alarm to sound', () => {
+  // `siren.trigger` takes the alarm types to sound and is on every tile whose devices have a siren — a
+  // HomeBase, a camera, a doorbell. See `UNPUBLISHED_ARGS` in lib/capability-map.
   for (const tile of ['station', 'camera', 'doorbell'] as const) {
     const card = offeredActions(tile).find((a) => a.method === 'trigger')!;
     assert.equal(card.capability, 'siren', `${tile} has no siren trigger card`);
     assert.deepEqual(card.args, [
-      { name: 'seconds', type: 'number', title: { en: 'For how long (seconds)' }, min: 1 },
+      {
+        name: 'types',
+        type: 'dropdown',
+        title: { en: 'Alarm' },
+        values: [
+          { id: '0', label: { en: 'Sound' } },
+          { id: '1', label: { en: 'Light' } },
+          { id: '2', label: { en: 'Sound and light' } },
+          { id: '3', label: { en: 'HomeBase siren' } },
+        ],
+      },
     ]);
   }
 });
@@ -332,8 +343,8 @@ test('a card that takes an argument carries the sentence Homey’s verified leve
 });
 
 test('an argument renders as the control its kind calls for', () => {
-  const seconds = offeredActions('station').find((a) => a.method === 'trigger')!.args[0]!;
-  assert.equal(seconds.type, 'number', 'a `seconds` kind is a number field');
+  const types = offeredActions('station').find((a) => a.method === 'trigger')!.args[0]!;
+  assert.equal(types.type, 'dropdown', 'an argument with a stated domain is a dropdown');
   const on = offeredActions('vacuum').find((a) => a.method === 'locate')!.args[0]!;
   assert.equal(on.type, 'checkbox', 'a `boolean` kind is a checkbox');
 });
@@ -355,7 +366,7 @@ test('an argument’s name is the key its value arrives under', () => {
       const declared = (
         (CAPABILITY_MODULES as Record<string, { members?: Record<string, { args?: { name: string }[] }> }>)[
           action.capability
-        ]?.members?.[action.method]?.args ?? []
+        ]?.members?.[action.method]?.args ?? UNPUBLISHED_ARGS[`${action.capability}.${action.method}`] ?? []
       ).map((a) => a.name);
       // A stepped action's repeat count and a catalog pick's raw ids are the app's own, not SDK
       // method arguments — exclude them.
