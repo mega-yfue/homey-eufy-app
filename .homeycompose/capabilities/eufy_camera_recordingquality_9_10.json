@@ -1,0 +1,58 @@
+{
+  "type": "enum",
+  "title": {
+    "en": "Recording Quality",
+    "nl": "Opnamekwaliteit",
+    "de": "Aufnahmequalität",
+    "fr": "Qualité d'enregistrement",
+    "da": "Optagekvalitet",
+    "es": "Calidad de grabación",
+    "it": "Qualità di registrazione",
+    "no": "Opptakskvalitet",
+    "sv": "Inspelningskvalitet",
+    "pl": "Jakość nagrywania",
+    "ru": "Качество записи",
+    "ko": "녹화 화질"
+  },
+  "getable": true,
+  "setable": true,
+  "uiComponent": "picker",
+  "insights": false,
+  "values": [
+    {
+      "id": "9",
+      "title": {
+        "en": "Medium",
+        "nl": "Gemiddeld",
+        "de": "Mittel",
+        "fr": "Moyen",
+        "da": "Middel",
+        "es": "Media",
+        "it": "Media",
+        "no": "Middels",
+        "sv": "Medel",
+        "pl": "Średnia",
+        "ru": "Средняя",
+        "ko": "중간"
+      }
+    },
+    {
+      "id": "10",
+      "title": {
+        "en": "High",
+        "nl": "Hoog",
+        "de": "Hoch",
+        "fr": "Élevé",
+        "da": "Høj",
+        "es": "Alta",
+        "it": "Alta",
+        "no": "Høy",
+        "sv": "Hög",
+        "pl": "Wysoka",
+        "ru": "Высокая",
+        "ko": "높음"
+      }
+    }
+  ],
+  "icon": "/assets/capabilities/badge-hd.svg"
+}

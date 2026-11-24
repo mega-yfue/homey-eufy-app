@@ -1,0 +1,36 @@
+{
+  "type": "enum",
+  "title": {
+    "en": "Recording Quality",
+    "nl": "Opnamekwaliteit",
+    "de": "Aufnahmequalität",
+    "fr": "Qualité d'enregistrement",
+    "da": "Optagekvalitet",
+    "es": "Calidad de grabación",
+    "it": "Qualità di registrazione",
+    "no": "Opptakskvalitet",
+    "sv": "Inspelningskvalitet",
+    "pl": "Jakość nagrywania",
+    "ru": "Качество записи",
+    "ko": "녹화 화질"
+  },
+  "getable": true,
+  "setable": true,
+  "uiComponent": "picker",
+  "insights": false,
+  "values": [
+    {
+      "id": "12",
+      "title": {
+        "en": "2K HD(2048*1536)"
+      }
+    },
+    {
+      "id": "13",
+      "title": {
+        "en": "full HD(1600*1200)"
+      }
+    }
+  ],
+  "icon": "/assets/capabilities/badge-hd.svg"
+}

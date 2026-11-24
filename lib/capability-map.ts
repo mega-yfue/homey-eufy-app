@@ -23,6 +23,7 @@ import { DETECTION_ALARM_IDS, alarmIdsForEvents } from './detection.js';
 import { stationsOf } from './faces.js';
 import type { Tile } from './routing.js';
 import { acceptedIds } from './value-domain.js';
+import { PRODUCT_OPTION_DATA } from './product-options.generated.js';
 
 /**
  * What this app needs of a `ReadDescriptor` from `describe().details[].reads[]`.
@@ -494,44 +495,45 @@ export function ownedProperties(capability: string): PropertySpec[] {
 
 /**
  * The options of a property whose domain the SDK resolves per product, from that product's thing
- * description, rather than declaring one.
+ * description, rather than declaring one: every option any product lists, keyed by the app's own UI value,
+ * which is what the SDK reads and writes.
  *
  * Homey draws a picker from its capability DEFINITION, which is written at build time and shared by
- * every device, so a per-product domain has no file to land in: the generator skipped these and the
- * capability every paired camera carried lost its definition. Each table is the union of the values
- * eufy's thing descriptions list for the property's identifiers (`nightvision_type_new` and
- * `nightvision_type`, `notification_type`, `watermark_set`, `live_streaming_resolution`,
- * `record_resolution`, `sensor_alarm_timeout`) across every product, keyed by the app's own UI value,
- * which is what the SDK reads and writes. A unit offers a subset; a value outside it is refused by the
- * SDK at write time, as any value outside a device's domain is.
+ * every device, so a per-product domain has no file to land in. This is the base definition's domain; a
+ * device is given the variant naming exactly its own ({@link productVariantId}). Generated from eufy's
+ * thing descriptions by `tools/gen-product-options.ts`.
  */
-export const PRODUCT_OPTIONS: Readonly<Record<string, Readonly<Record<number, string>>>> = {
-  'camera.nightVision': {
-    0: 'Off',
-    1: 'Black and white',
-    2: 'Color',
-    3: 'Auto',
-    4: 'Infrared on',
-    5: 'Optimal infrared',
-    6: 'Infrared night vision',
-    7: 'Spotlight',
-    8: 'Daylike',
-    9: 'Spotlights',
-    10: 'Infrared',
-    11: 'Standard',
-    100: 'Off',
-    101: 'Infrared (auto)',
-    102: 'Infrared',
-    103: 'Spotlight',
-    104: 'Standard',
-    105: 'Daylike',
-  },
-  'camera.notificationStyle': { 0: 'Most efficient', 1: 'Full effect', 2: 'Include thumbnail' },
-  'camera.watermark': { 0: 'Off', 1: 'Timestamp', 2: 'Timestamp and logo' },
-  'camera.streamingQuality': qualityOptions(),
-  'camera.recordingQuality': qualityOptions(),
-  'siren.alarmDuration': { 0: '1 minute', 1: '5 minutes', 2: '10 minutes', 3: '15 minutes' },
-};
+export const PRODUCT_OPTIONS: Readonly<Record<string, Readonly<Record<number, string>>>> = Object.fromEntries(
+  Object.entries(PRODUCT_OPTION_DATA).map(([key, data]) => [key, data.options]),
+);
+
+/**
+ * The narrowed definitions of a {@link PRODUCT_OPTIONS} property: one per option set a product lists, other
+ * than the whole domain, each with the labels the products listing exactly that set give its values.
+ */
+export function productVariants(
+  capability: string,
+  property: string,
+): { id: string; values: readonly number[]; labels: Readonly<Record<number, string>> }[] {
+  const data = PRODUCT_OPTION_DATA[`${capability}.${property}`];
+  if (!data) return [];
+  const all = Object.keys(data.options).length;
+  const base = customIdFor(capability, property);
+  return data.sets
+    .filter((set) => set.values.length < all)
+    .map((set) => ({ id: variantIdFor(base, set.values.map(String)), values: set.values, labels: set.labels }));
+}
+
+/**
+ * The capability a {@link PRODUCT_OPTIONS} read is installed under: the variant naming exactly the options
+ * this device's description lists (`domain`, the read's labelled values), else the base, whose picker names
+ * every option any product has.
+ */
+export function productVariantId(capability: string, property: string, domain: readonly string[]): string {
+  const wanted = [...domain].map(Number).sort((a, b) => a - b).join(',');
+  const match = productVariants(capability, property).find((v) => v.values.join(',') === wanted);
+  return match?.id ?? customIdFor(capability, property);
+}
 
 /** The guard-mode property, keyed as the tables above key it. */
 export const HOUSE_MODE_KEY = 'arming.armingMode';
@@ -549,27 +551,6 @@ export function houseModeOf(value: unknown): 'away' | 'home' | 'disarmed' | unde
   ).arming?.members?.mode?.enumValues;
   const label = labels?.[Number(value)];
   return label === 'away' || label === 'home' || label === 'disarmed' ? label : undefined;
-}
-
-/** The quality tiers `live_streaming_resolution` and `record_resolution` list, one table for both. */
-function qualityOptions(): Record<number, string> {
-  return {
-    0: 'Auto',
-    1: '3K',
-    2: 'Full HD (1080p)',
-    3: 'HD',
-    4: '4K',
-    5: '2K',
-    6: 'HD (720p)',
-    7: '360p',
-    8: 'Low',
-    9: 'Medium',
-    10: 'High',
-    11: 'Storage saver',
-    12: '2K (high resolution)',
-    13: 'Full HD (1600×1200)',
-    14: 'Storage saver (1600×1200)',
-  };
 }
 
 /** A member as read off the SDK's table — only the fields this file renders from. */
@@ -1526,14 +1507,14 @@ export function domainVariants(domain: readonly string[]): string[][] {
 }
 
 /**
- * The base id a capability stands in for, when it is a {@link DEVICE_DOMAINS} read — the base itself
- * or one of its narrowed variants — and `undefined` for every other id.
+ * The base id a capability stands in for, when it is a {@link DEVICE_DOMAINS} or {@link PRODUCT_OPTIONS}
+ * read — the base itself or one of its narrowed variants — and `undefined` for every other id.
  *
  * The Flow cards are generated once per tile from the SDK's tables, so they carry the BASE id; a robot
  * carries a variant. This is how a card finds the capability its device actually has.
  */
 export function variantBaseOf(id: string): string | undefined {
-  for (const key of Object.keys(DEVICE_DOMAINS)) {
+  for (const key of [...Object.keys(DEVICE_DOMAINS), ...Object.keys(PRODUCT_OPTION_DATA)]) {
     const [capability, property] = key.split('.') as [string, string];
     const base = customIdFor(capability, property);
     if (id === base || id.startsWith(`${base}_`)) return base;
@@ -2120,6 +2101,9 @@ export function capabilitiesFor(
       if (!resolved) {
         skipped.push(`${detail.capability}.${read.property}`);
         continue;
+      }
+      if (PRODUCT_OPTION_DATA[`${detail.capability}.${read.property}`] && !resolved.standard) {
+        resolved.id = productVariantId(detail.capability, read.property, Object.keys(read.labels ?? {}));
       }
       const field = deviceDomainFor(detail.capability, read.property);
       if (field && domains && !resolved.standard) {

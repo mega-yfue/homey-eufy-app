@@ -50,6 +50,8 @@ import {
   CATALOG_SEED,
   DEVICE_DOMAINS,
   HOUSE_MODE_KEY,
+  PRODUCT_OPTIONS,
+  productVariants,
   LOOKUPS,
   LOOKUP_SHAPE,
   STANDARD,
@@ -561,6 +563,28 @@ for (const key of Object.keys(DEVICE_DOMAINS)) {
   const options = def.values;
   for (const ids of domainVariants(options.map((v) => v.id))) {
     generated.set(variantIdFor(base, ids), { ...def, values: options.filter((v) => ids.includes(v.id)) });
+  }
+}
+
+/*
+ * The narrowed pickers of a per-product domain — one definition per option set a product lists.
+ *
+ * As the per-unit ones above, each is the base with only its options changed: the set's own values, under
+ * the labels the products listing exactly that set give them, since one raw tier means different things on
+ * different products. See `productVariantId` in lib/capability-map.ts for which one a device carries.
+ */
+for (const key of Object.keys(PRODUCT_OPTIONS)) {
+  const [capability, property] = key.split('.') as [string, string];
+  const def = generated.get(customIdFor(capability, property));
+  if (!def?.values) {
+    console.error(`${key} has product options but its definition has no option domain to narrow.`);
+    process.exit(1);
+  }
+  for (const variant of productVariants(capability, property)) {
+    generated.set(variant.id, {
+      ...def,
+      values: variant.values.map((v) => ({ id: String(v), title: { en: variant.labels[v] ?? String(v) } })),
+    });
   }
 }
 

@@ -22,47 +22,25 @@
     {
       "id": "0",
       "title": {
-        "en": "1 minute",
-        "nl": "1 minuut",
-        "de": "1 Minute",
-        "fr": "Une minute",
-        "da": "1 minut",
-        "es": "1 minuto",
-        "it": "1 minuto",
-        "no": "1 minutt",
-        "sv": "1 minut",
-        "pl": "1 minuta",
-        "ru": "1 минута",
-        "ko": "1분"
+        "en": "1min"
       }
     },
     {
       "id": "1",
       "title": {
-        "en": "5 minutes",
-        "nl": "5 minuten",
-        "de": "5 Minuten",
-        "fr": "Cinq minutes",
-        "da": "5 minutter",
-        "es": "5 minutos",
-        "it": "5 minuti",
-        "no": "5 minutter",
-        "sv": "5 minuter",
-        "pl": "5 minut",
-        "ru": "5 минут",
-        "ko": "5분"
+        "en": "5min"
       }
     },
     {
       "id": "2",
       "title": {
-        "en": "10 minutes"
+        "en": "10min"
       }
     },
     {
       "id": "3",
       "title": {
-        "en": "15 minutes"
+        "en": "15min"
       }
     }
   ],

@@ -1,0 +1,64 @@
+{
+  "type": "enum",
+  "title": {
+    "en": "Night Vision",
+    "nl": "Nachtzicht",
+    "de": "Nachtsicht",
+    "fr": "Vision nocturne",
+    "da": "Nattesyn",
+    "es": "Visión nocturna",
+    "it": "Visione notturna",
+    "no": "Nattsyn",
+    "sv": "Mörkerseende",
+    "pl": "Tryb nocny",
+    "ru": "Ночной режим",
+    "ko": "야간 투시"
+  },
+  "getable": true,
+  "setable": true,
+  "uiComponent": "picker",
+  "insights": false,
+  "values": [
+    {
+      "id": "0",
+      "title": {
+        "en": "Off",
+        "nl": "Uit",
+        "de": "Aus",
+        "fr": "Désactivé",
+        "da": "Fra",
+        "es": "Apagado",
+        "it": "Spento",
+        "no": "Av",
+        "sv": "Av",
+        "pl": "Wyłączone",
+        "ru": "Выключено",
+        "ko": "꺼짐"
+      }
+    },
+    {
+      "id": "3",
+      "title": {
+        "en": "Auto Night Vision"
+      }
+    },
+    {
+      "id": "4",
+      "title": {
+        "en": "Infrared",
+        "nl": "Infrarood",
+        "de": "Infrarot",
+        "fr": "Infrarouge",
+        "da": "Infrarød",
+        "es": "Infrarrojos",
+        "it": "Infrarossi",
+        "no": "Infrarødt",
+        "sv": "Infrarött",
+        "pl": "Podczerwień",
+        "ru": "Инфракрасный",
+        "ko": "적외선"
+      }
+    }
+  ],
+  "icon": "/assets/capabilities/moon-stars.svg"
+}

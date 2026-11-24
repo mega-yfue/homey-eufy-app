@@ -39,7 +39,7 @@
     {
       "id": "1",
       "title": {
-        "en": "Black and white"
+        "en": "Black"
       }
     },
     {
@@ -51,53 +51,53 @@
     {
       "id": "3",
       "title": {
-        "en": "Auto",
-        "nl": "Automatisch",
-        "de": "Automatisch",
-        "fr": "Automatique",
-        "da": "Automatisk",
-        "es": "Automático",
-        "it": "Automatico",
-        "no": "Automatisk",
-        "sv": "Automatiskt",
-        "pl": "Automatycznie",
-        "ru": "Автоматически",
-        "ko": "자동"
+        "en": "Auto Night Vision"
       }
     },
     {
       "id": "4",
       "title": {
-        "en": "Infrared on"
+        "en": "Infrared",
+        "nl": "Infrarood",
+        "de": "Infrarot",
+        "fr": "Infrarouge",
+        "da": "Infrarød",
+        "es": "Infrarrojos",
+        "it": "Infrarossi",
+        "no": "Infrarødt",
+        "sv": "Infrarött",
+        "pl": "Podczerwień",
+        "ru": "Инфракрасный",
+        "ko": "적외선"
       }
     },
     {
       "id": "5",
       "title": {
-        "en": "Optimal infrared"
+        "en": "Optimal Infrared"
       }
     },
     {
       "id": "6",
       "title": {
-        "en": "Infrared night vision"
+        "en": "Infrared Night Vision"
       }
     },
     {
       "id": "7",
       "title": {
-        "en": "Spotlight",
-        "nl": "Spotlight",
-        "de": "Scheinwerfer",
-        "fr": "Projecteur",
-        "da": "Spot",
-        "es": "Foco",
-        "it": "Faretto",
-        "no": "Kameralys",
-        "sv": "Strålkastare",
-        "pl": "Reflektor",
-        "ru": "Прожектор",
-        "ko": "스포트라이트"
+        "en": "Default",
+        "nl": "Standaard",
+        "de": "Standard",
+        "fr": "Par défaut",
+        "da": "Standard",
+        "es": "Predeterminado",
+        "it": "Predefinito",
+        "no": "Standard",
+        "sv": "Standard",
+        "pl": "Domyślny",
+        "ru": "По умолчанию",
+        "ko": "기본값"
       }
     },
     {
@@ -130,23 +130,6 @@
       }
     },
     {
-      "id": "11",
-      "title": {
-        "en": "Standard",
-        "nl": "Standaard",
-        "de": "Standard",
-        "fr": "Standard",
-        "da": "Standard",
-        "es": "Estándar",
-        "it": "Standard",
-        "no": "Standard",
-        "sv": "Standard",
-        "pl": "Standardowy",
-        "ru": "Стандартный",
-        "ko": "표준"
-      }
-    },
-    {
       "id": "100",
       "title": {
         "en": "Off",
@@ -166,7 +149,18 @@
     {
       "id": "101",
       "title": {
-        "en": "Infrared (auto)"
+        "en": "Infrared",
+        "nl": "Infrarood",
+        "de": "Infrarot",
+        "fr": "Infrarouge",
+        "da": "Infrarød",
+        "es": "Infrarrojos",
+        "it": "Infrarossi",
+        "no": "Infrarødt",
+        "sv": "Infrarött",
+        "pl": "Podczerwień",
+        "ru": "Инфракрасный",
+        "ko": "적외선"
       }
     },
     {

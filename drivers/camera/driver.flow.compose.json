@@ -815,7 +815,7 @@
             {
               "id": "1",
               "label": {
-                "en": "Black and white"
+                "en": "Black"
               }
             },
             {
@@ -827,53 +827,53 @@
             {
               "id": "3",
               "label": {
-                "en": "Auto",
-                "nl": "Automatisch",
-                "de": "Automatisch",
-                "fr": "Automatique",
-                "da": "Automatisk",
-                "es": "Automático",
-                "it": "Automatico",
-                "no": "Automatisk",
-                "sv": "Automatiskt",
-                "pl": "Automatycznie",
-                "ru": "Автоматически",
-                "ko": "자동"
+                "en": "Auto Night Vision"
               }
             },
             {
               "id": "4",
               "label": {
-                "en": "Infrared on"
+                "en": "Infrared",
+                "nl": "Infrarood",
+                "de": "Infrarot",
+                "fr": "Infrarouge",
+                "da": "Infrarød",
+                "es": "Infrarrojos",
+                "it": "Infrarossi",
+                "no": "Infrarødt",
+                "sv": "Infrarött",
+                "pl": "Podczerwień",
+                "ru": "Инфракрасный",
+                "ko": "적외선"
               }
             },
             {
               "id": "5",
               "label": {
-                "en": "Optimal infrared"
+                "en": "Optimal Infrared"
               }
             },
             {
               "id": "6",
               "label": {
-                "en": "Infrared night vision"
+                "en": "Infrared Night Vision"
               }
             },
             {
               "id": "7",
               "label": {
-                "en": "Spotlight",
-                "nl": "Spotlight",
-                "de": "Scheinwerfer",
-                "fr": "Projecteur",
-                "da": "Spot",
-                "es": "Foco",
-                "it": "Faretto",
-                "no": "Kameralys",
-                "sv": "Strålkastare",
-                "pl": "Reflektor",
-                "ru": "Прожектор",
-                "ko": "스포트라이트"
+                "en": "Default",
+                "nl": "Standaard",
+                "de": "Standard",
+                "fr": "Par défaut",
+                "da": "Standard",
+                "es": "Predeterminado",
+                "it": "Predefinito",
+                "no": "Standard",
+                "sv": "Standard",
+                "pl": "Domyślny",
+                "ru": "По умолчанию",
+                "ko": "기본값"
               }
             },
             {
@@ -906,23 +906,6 @@
               }
             },
             {
-              "id": "11",
-              "label": {
-                "en": "Standard",
-                "nl": "Standaard",
-                "de": "Standard",
-                "fr": "Standard",
-                "da": "Standard",
-                "es": "Estándar",
-                "it": "Standard",
-                "no": "Standard",
-                "sv": "Standard",
-                "pl": "Standardowy",
-                "ru": "Стандартный",
-                "ko": "표준"
-              }
-            },
-            {
               "id": "100",
               "label": {
                 "en": "Off",
@@ -942,7 +925,18 @@
             {
               "id": "101",
               "label": {
-                "en": "Infrared (auto)"
+                "en": "Infrared",
+                "nl": "Infrarood",
+                "de": "Infrarot",
+                "fr": "Infrarouge",
+                "da": "Infrarød",
+                "es": "Infrarrojos",
+                "it": "Infrarossi",
+                "no": "Infrarødt",
+                "sv": "Infrarött",
+                "pl": "Podczerwień",
+                "ru": "Инфракрасный",
+                "ko": "적외선"
               }
             },
             {
@@ -1058,19 +1052,19 @@
             {
               "id": "0",
               "label": {
-                "en": "Most efficient"
+                "en": "Most Efficient"
               }
             },
             {
               "id": "1",
               "label": {
-                "en": "Full effect"
+                "en": "Full Effect"
               }
             },
             {
               "id": "2",
               "label": {
-                "en": "Include thumbnail"
+                "en": "Include Thumbnail"
               }
             }
           ]
@@ -1146,13 +1140,13 @@
             {
               "id": "1",
               "label": {
-                "en": "3K"
+                "en": "3K HD"
               }
             },
             {
               "id": "2",
               "label": {
-                "en": "Full HD (1080p)"
+                "en": "Full HD(1080P)"
               }
             },
             {
@@ -1164,25 +1158,25 @@
             {
               "id": "4",
               "label": {
-                "en": "4K"
+                "en": "4K Ultra"
               }
             },
             {
               "id": "5",
               "label": {
-                "en": "2K"
+                "en": "2K HD"
               }
             },
             {
               "id": "6",
               "label": {
-                "en": "HD (720p)"
+                "en": "720P"
               }
             },
             {
               "id": "7",
               "label": {
-                "en": "360p"
+                "en": "360P"
               }
             },
             {
@@ -1239,25 +1233,25 @@
             {
               "id": "11",
               "label": {
-                "en": "Storage saver"
+                "en": "Storage Saver(1080P)"
               }
             },
             {
               "id": "12",
               "label": {
-                "en": "2K (high resolution)"
+                "en": "2K HD(2048*1536)"
               }
             },
             {
               "id": "13",
               "label": {
-                "en": "Full HD (1600×1200)"
+                "en": "full HD(1600*1200)"
               }
             },
             {
               "id": "14",
               "label": {
-                "en": "Storage saver (1600×1200)"
+                "en": "storage saver(1600*1200)"
               }
             }
           ]
@@ -1420,13 +1414,13 @@
             {
               "id": "1",
               "label": {
-                "en": "3K"
+                "en": "3K HD"
               }
             },
             {
               "id": "2",
               "label": {
-                "en": "Full HD (1080p)"
+                "en": "Full HD(1080P)"
               }
             },
             {
@@ -1438,25 +1432,25 @@
             {
               "id": "4",
               "label": {
-                "en": "4K"
+                "en": "4K Ultra"
               }
             },
             {
               "id": "5",
               "label": {
-                "en": "2K"
+                "en": "2K HD"
               }
             },
             {
               "id": "6",
               "label": {
-                "en": "HD (720p)"
+                "en": "720P"
               }
             },
             {
               "id": "7",
               "label": {
-                "en": "360p"
+                "en": "360P"
               }
             },
             {
@@ -1479,18 +1473,18 @@
             {
               "id": "9",
               "label": {
-                "en": "Medium",
-                "nl": "Gemiddeld",
-                "de": "Mittel",
-                "fr": "Moyen",
-                "da": "Middel",
-                "es": "Media",
-                "it": "Media",
-                "no": "Middels",
-                "sv": "Medel",
-                "pl": "Średnia",
-                "ru": "Средняя",
-                "ko": "중간"
+                "en": "Middle",
+                "nl": "Midden",
+                "de": "Mitte",
+                "fr": "Milieu",
+                "da": "Midten",
+                "es": "Centro",
+                "it": "Centro",
+                "no": "Midten",
+                "sv": "Mitten",
+                "pl": "Środek",
+                "ru": "Середина",
+                "ko": "가운데"
               }
             },
             {
@@ -1508,30 +1502,6 @@
                 "pl": "Wysoka",
                 "ru": "Высокая",
                 "ko": "높음"
-              }
-            },
-            {
-              "id": "11",
-              "label": {
-                "en": "Storage saver"
-              }
-            },
-            {
-              "id": "12",
-              "label": {
-                "en": "2K (high resolution)"
-              }
-            },
-            {
-              "id": "13",
-              "label": {
-                "en": "Full HD (1600×1200)"
-              }
-            },
-            {
-              "id": "14",
-              "label": {
-                "en": "Storage saver (1600×1200)"
               }
             }
           ]
@@ -1770,47 +1740,25 @@
             {
               "id": "0",
               "label": {
-                "en": "1 minute",
-                "nl": "1 minuut",
-                "de": "1 Minute",
-                "fr": "Une minute",
-                "da": "1 minut",
-                "es": "1 minuto",
-                "it": "1 minuto",
-                "no": "1 minutt",
-                "sv": "1 minut",
-                "pl": "1 minuta",
-                "ru": "1 минута",
-                "ko": "1분"
+                "en": "1min"
               }
             },
             {
               "id": "1",
               "label": {
-                "en": "5 minutes",
-                "nl": "5 minuten",
-                "de": "5 Minuten",
-                "fr": "Cinq minutes",
-                "da": "5 minutter",
-                "es": "5 minutos",
-                "it": "5 minuti",
-                "no": "5 minutter",
-                "sv": "5 minuter",
-                "pl": "5 minut",
-                "ru": "5 минут",
-                "ko": "5분"
+                "en": "5min"
               }
             },
             {
               "id": "2",
               "label": {
-                "en": "10 minutes"
+                "en": "10min"
               }
             },
             {
               "id": "3",
               "label": {
-                "en": "15 minutes"
+                "en": "15min"
               }
             }
           ]
@@ -2564,7 +2512,7 @@
             {
               "id": "1",
               "label": {
-                "en": "Black and white"
+                "en": "Black"
               }
             },
             {
@@ -2576,53 +2524,53 @@
             {
               "id": "3",
               "label": {
-                "en": "Auto",
-                "nl": "Automatisch",
-                "de": "Automatisch",
-                "fr": "Automatique",
-                "da": "Automatisk",
-                "es": "Automático",
-                "it": "Automatico",
-                "no": "Automatisk",
-                "sv": "Automatiskt",
-                "pl": "Automatycznie",
-                "ru": "Автоматически",
-                "ko": "자동"
+                "en": "Auto Night Vision"
               }
             },
             {
               "id": "4",
               "label": {
-                "en": "Infrared on"
+                "en": "Infrared",
+                "nl": "Infrarood",
+                "de": "Infrarot",
+                "fr": "Infrarouge",
+                "da": "Infrarød",
+                "es": "Infrarrojos",
+                "it": "Infrarossi",
+                "no": "Infrarødt",
+                "sv": "Infrarött",
+                "pl": "Podczerwień",
+                "ru": "Инфракрасный",
+                "ko": "적외선"
               }
             },
             {
               "id": "5",
               "label": {
-                "en": "Optimal infrared"
+                "en": "Optimal Infrared"
               }
             },
             {
               "id": "6",
               "label": {
-                "en": "Infrared night vision"
+                "en": "Infrared Night Vision"
               }
             },
             {
               "id": "7",
               "label": {
-                "en": "Spotlight",
-                "nl": "Spotlight",
-                "de": "Scheinwerfer",
-                "fr": "Projecteur",
-                "da": "Spot",
-                "es": "Foco",
-                "it": "Faretto",
-                "no": "Kameralys",
-                "sv": "Strålkastare",
-                "pl": "Reflektor",
-                "ru": "Прожектор",
-                "ko": "스포트라이트"
+                "en": "Default",
+                "nl": "Standaard",
+                "de": "Standard",
+                "fr": "Par défaut",
+                "da": "Standard",
+                "es": "Predeterminado",
+                "it": "Predefinito",
+                "no": "Standard",
+                "sv": "Standard",
+                "pl": "Domyślny",
+                "ru": "По умолчанию",
+                "ko": "기본값"
               }
             },
             {
@@ -2655,23 +2603,6 @@
               }
             },
             {
-              "id": "11",
-              "label": {
-                "en": "Standard",
-                "nl": "Standaard",
-                "de": "Standard",
-                "fr": "Standard",
-                "da": "Standard",
-                "es": "Estándar",
-                "it": "Standard",
-                "no": "Standard",
-                "sv": "Standard",
-                "pl": "Standardowy",
-                "ru": "Стандартный",
-                "ko": "표준"
-              }
-            },
-            {
               "id": "100",
               "label": {
                 "en": "Off",
@@ -2691,7 +2622,18 @@
             {
               "id": "101",
               "label": {
-                "en": "Infrared (auto)"
+                "en": "Infrared",
+                "nl": "Infrarood",
+                "de": "Infrarot",
+                "fr": "Infrarouge",
+                "da": "Infrarød",
+                "es": "Infrarrojos",
+                "it": "Infrarossi",
+                "no": "Infrarødt",
+                "sv": "Infrarött",
+                "pl": "Podczerwień",
+                "ru": "Инфракрасный",
+                "ko": "적외선"
               }
             },
             {
@@ -2807,19 +2749,19 @@
             {
               "id": "0",
               "label": {
-                "en": "Most efficient"
+                "en": "Most Efficient"
               }
             },
             {
               "id": "1",
               "label": {
-                "en": "Full effect"
+                "en": "Full Effect"
               }
             },
             {
               "id": "2",
               "label": {
-                "en": "Include thumbnail"
+                "en": "Include Thumbnail"
               }
             }
           ]
@@ -2895,13 +2837,13 @@
             {
               "id": "1",
               "label": {
-                "en": "3K"
+                "en": "3K HD"
               }
             },
             {
               "id": "2",
               "label": {
-                "en": "Full HD (1080p)"
+                "en": "Full HD(1080P)"
               }
             },
             {
@@ -2913,25 +2855,25 @@
             {
               "id": "4",
               "label": {
-                "en": "4K"
+                "en": "4K Ultra"
               }
             },
             {
               "id": "5",
               "label": {
-                "en": "2K"
+                "en": "2K HD"
               }
             },
             {
               "id": "6",
               "label": {
-                "en": "HD (720p)"
+                "en": "720P"
               }
             },
             {
               "id": "7",
               "label": {
-                "en": "360p"
+                "en": "360P"
               }
             },
             {
@@ -2988,25 +2930,25 @@
             {
               "id": "11",
               "label": {
-                "en": "Storage saver"
+                "en": "Storage Saver(1080P)"
               }
             },
             {
               "id": "12",
               "label": {
-                "en": "2K (high resolution)"
+                "en": "2K HD(2048*1536)"
               }
             },
             {
               "id": "13",
               "label": {
-                "en": "Full HD (1600×1200)"
+                "en": "full HD(1600*1200)"
               }
             },
             {
               "id": "14",
               "label": {
-                "en": "Storage saver (1600×1200)"
+                "en": "storage saver(1600*1200)"
               }
             }
           ]
@@ -3254,13 +3196,13 @@
             {
               "id": "1",
               "label": {
-                "en": "3K"
+                "en": "3K HD"
               }
             },
             {
               "id": "2",
               "label": {
-                "en": "Full HD (1080p)"
+                "en": "Full HD(1080P)"
               }
             },
             {
@@ -3272,25 +3214,25 @@
             {
               "id": "4",
               "label": {
-                "en": "4K"
+                "en": "4K Ultra"
               }
             },
             {
               "id": "5",
               "label": {
-                "en": "2K"
+                "en": "2K HD"
               }
             },
             {
               "id": "6",
               "label": {
-                "en": "HD (720p)"
+                "en": "720P"
               }
             },
             {
               "id": "7",
               "label": {
-                "en": "360p"
+                "en": "360P"
               }
             },
             {
@@ -3313,18 +3255,18 @@
             {
               "id": "9",
               "label": {
-                "en": "Medium",
-                "nl": "Gemiddeld",
-                "de": "Mittel",
-                "fr": "Moyen",
-                "da": "Middel",
-                "es": "Media",
-                "it": "Media",
-                "no": "Middels",
-                "sv": "Medel",
-                "pl": "Średnia",
-                "ru": "Средняя",
-                "ko": "중간"
+                "en": "Middle",
+                "nl": "Midden",
+                "de": "Mitte",
+                "fr": "Milieu",
+                "da": "Midten",
+                "es": "Centro",
+                "it": "Centro",
+                "no": "Midten",
+                "sv": "Mitten",
+                "pl": "Środek",
+                "ru": "Середина",
+                "ko": "가운데"
               }
             },
             {
@@ -3342,30 +3284,6 @@
                 "pl": "Wysoka",
                 "ru": "Высокая",
                 "ko": "높음"
-              }
-            },
-            {
-              "id": "11",
-              "label": {
-                "en": "Storage saver"
-              }
-            },
-            {
-              "id": "12",
-              "label": {
-                "en": "2K (high resolution)"
-              }
-            },
-            {
-              "id": "13",
-              "label": {
-                "en": "Full HD (1600×1200)"
-              }
-            },
-            {
-              "id": "14",
-              "label": {
-                "en": "Storage saver (1600×1200)"
               }
             }
           ]
@@ -3930,47 +3848,25 @@
             {
               "id": "0",
               "label": {
-                "en": "1 minute",
-                "nl": "1 minuut",
-                "de": "1 Minute",
-                "fr": "Une minute",
-                "da": "1 minut",
-                "es": "1 minuto",
-                "it": "1 minuto",
-                "no": "1 minutt",
-                "sv": "1 minut",
-                "pl": "1 minuta",
-                "ru": "1 минута",
-                "ko": "1분"
+                "en": "1min"
               }
             },
             {
               "id": "1",
               "label": {
-                "en": "5 minutes",
-                "nl": "5 minuten",
-                "de": "5 Minuten",
-                "fr": "Cinq minutes",
-                "da": "5 minutter",
-                "es": "5 minutos",
-                "it": "5 minuti",
-                "no": "5 minutter",
-                "sv": "5 minuter",
-                "pl": "5 minut",
-                "ru": "5 минут",
-                "ko": "5분"
+                "en": "5min"
               }
             },
             {
               "id": "2",
               "label": {
-                "en": "10 minutes"
+                "en": "10min"
               }
             },
             {
               "id": "3",
               "label": {
-                "en": "15 minutes"
+                "en": "15min"
               }
             }
           ]
@@ -4797,7 +4693,7 @@
             {
               "id": "1",
               "label": {
-                "en": "Black and white"
+                "en": "Black"
               }
             },
             {
@@ -4809,53 +4705,53 @@
             {
               "id": "3",
               "label": {
-                "en": "Auto",
-                "nl": "Automatisch",
-                "de": "Automatisch",
-                "fr": "Automatique",
-                "da": "Automatisk",
-                "es": "Automático",
-                "it": "Automatico",
-                "no": "Automatisk",
-                "sv": "Automatiskt",
-                "pl": "Automatycznie",
-                "ru": "Автоматически",
-                "ko": "자동"
+                "en": "Auto Night Vision"
               }
             },
             {
               "id": "4",
               "label": {
-                "en": "Infrared on"
+                "en": "Infrared",
+                "nl": "Infrarood",
+                "de": "Infrarot",
+                "fr": "Infrarouge",
+                "da": "Infrarød",
+                "es": "Infrarrojos",
+                "it": "Infrarossi",
+                "no": "Infrarødt",
+                "sv": "Infrarött",
+                "pl": "Podczerwień",
+                "ru": "Инфракрасный",
+                "ko": "적외선"
               }
             },
             {
               "id": "5",
               "label": {
-                "en": "Optimal infrared"
+                "en": "Optimal Infrared"
               }
             },
             {
               "id": "6",
               "label": {
-                "en": "Infrared night vision"
+                "en": "Infrared Night Vision"
               }
             },
             {
               "id": "7",
               "label": {
-                "en": "Spotlight",
-                "nl": "Spotlight",
-                "de": "Scheinwerfer",
-                "fr": "Projecteur",
-                "da": "Spot",
-                "es": "Foco",
-                "it": "Faretto",
-                "no": "Kameralys",
-                "sv": "Strålkastare",
-                "pl": "Reflektor",
-                "ru": "Прожектор",
-                "ko": "스포트라이트"
+                "en": "Default",
+                "nl": "Standaard",
+                "de": "Standard",
+                "fr": "Par défaut",
+                "da": "Standard",
+                "es": "Predeterminado",
+                "it": "Predefinito",
+                "no": "Standard",
+                "sv": "Standard",
+                "pl": "Domyślny",
+                "ru": "По умолчанию",
+                "ko": "기본값"
               }
             },
             {
@@ -4888,23 +4784,6 @@
               }
             },
             {
-              "id": "11",
-              "label": {
-                "en": "Standard",
-                "nl": "Standaard",
-                "de": "Standard",
-                "fr": "Standard",
-                "da": "Standard",
-                "es": "Estándar",
-                "it": "Standard",
-                "no": "Standard",
-                "sv": "Standard",
-                "pl": "Standardowy",
-                "ru": "Стандартный",
-                "ko": "표준"
-              }
-            },
-            {
               "id": "100",
               "label": {
                 "en": "Off",
@@ -4924,7 +4803,18 @@
             {
               "id": "101",
               "label": {
-                "en": "Infrared (auto)"
+                "en": "Infrared",
+                "nl": "Infrarood",
+                "de": "Infrarot",
+                "fr": "Infrarouge",
+                "da": "Infrarød",
+                "es": "Infrarrojos",
+                "it": "Infrarossi",
+                "no": "Infrarødt",
+                "sv": "Infrarött",
+                "pl": "Podczerwień",
+                "ru": "Инфракрасный",
+                "ko": "적외선"
               }
             },
             {
@@ -5040,19 +4930,19 @@
             {
               "id": "0",
               "label": {
-                "en": "Most efficient"
+                "en": "Most Efficient"
               }
             },
             {
               "id": "1",
               "label": {
-                "en": "Full effect"
+                "en": "Full Effect"
               }
             },
             {
               "id": "2",
               "label": {
-                "en": "Include thumbnail"
+                "en": "Include Thumbnail"
               }
             }
           ]
@@ -5128,13 +5018,13 @@
             {
               "id": "1",
               "label": {
-                "en": "3K"
+                "en": "3K HD"
               }
             },
             {
               "id": "2",
               "label": {
-                "en": "Full HD (1080p)"
+                "en": "Full HD(1080P)"
               }
             },
             {
@@ -5146,25 +5036,25 @@
             {
               "id": "4",
               "label": {
-                "en": "4K"
+                "en": "4K Ultra"
               }
             },
             {
               "id": "5",
               "label": {
-                "en": "2K"
+                "en": "2K HD"
               }
             },
             {
               "id": "6",
               "label": {
-                "en": "HD (720p)"
+                "en": "720P"
               }
             },
             {
               "id": "7",
               "label": {
-                "en": "360p"
+                "en": "360P"
               }
             },
             {
@@ -5221,25 +5111,25 @@
             {
               "id": "11",
               "label": {
-                "en": "Storage saver"
+                "en": "Storage Saver(1080P)"
               }
             },
             {
               "id": "12",
               "label": {
-                "en": "2K (high resolution)"
+                "en": "2K HD(2048*1536)"
               }
             },
             {
               "id": "13",
               "label": {
-                "en": "Full HD (1600×1200)"
+                "en": "full HD(1600*1200)"
               }
             },
             {
               "id": "14",
               "label": {
-                "en": "Storage saver (1600×1200)"
+                "en": "storage saver(1600*1200)"
               }
             }
           ]
@@ -5627,13 +5517,13 @@
             {
               "id": "1",
               "label": {
-                "en": "3K"
+                "en": "3K HD"
               }
             },
             {
               "id": "2",
               "label": {
-                "en": "Full HD (1080p)"
+                "en": "Full HD(1080P)"
               }
             },
             {
@@ -5645,25 +5535,25 @@
             {
               "id": "4",
               "label": {
-                "en": "4K"
+                "en": "4K Ultra"
               }
             },
             {
               "id": "5",
               "label": {
-                "en": "2K"
+                "en": "2K HD"
               }
             },
             {
               "id": "6",
               "label": {
-                "en": "HD (720p)"
+                "en": "720P"
               }
             },
             {
               "id": "7",
               "label": {
-                "en": "360p"
+                "en": "360P"
               }
             },
             {
@@ -5686,18 +5576,18 @@
             {
               "id": "9",
               "label": {
-                "en": "Medium",
-                "nl": "Gemiddeld",
-                "de": "Mittel",
-                "fr": "Moyen",
-                "da": "Middel",
-                "es": "Media",
-                "it": "Media",
-                "no": "Middels",
-                "sv": "Medel",
-                "pl": "Średnia",
-                "ru": "Средняя",
-                "ko": "중간"
+                "en": "Middle",
+                "nl": "Midden",
+                "de": "Mitte",
+                "fr": "Milieu",
+                "da": "Midten",
+                "es": "Centro",
+                "it": "Centro",
+                "no": "Midten",
+                "sv": "Mitten",
+                "pl": "Środek",
+                "ru": "Середина",
+                "ko": "가운데"
               }
             },
             {
@@ -5715,30 +5605,6 @@
                 "pl": "Wysoka",
                 "ru": "Высокая",
                 "ko": "높음"
-              }
-            },
-            {
-              "id": "11",
-              "label": {
-                "en": "Storage saver"
-              }
-            },
-            {
-              "id": "12",
-              "label": {
-                "en": "2K (high resolution)"
-              }
-            },
-            {
-              "id": "13",
-              "label": {
-                "en": "Full HD (1600×1200)"
-              }
-            },
-            {
-              "id": "14",
-              "label": {
-                "en": "Storage saver (1600×1200)"
               }
             }
           ]
@@ -6732,47 +6598,25 @@
             {
               "id": "0",
               "label": {
-                "en": "1 minute",
-                "nl": "1 minuut",
-                "de": "1 Minute",
-                "fr": "Une minute",
-                "da": "1 minut",
-                "es": "1 minuto",
-                "it": "1 minuto",
-                "no": "1 minutt",
-                "sv": "1 minut",
-                "pl": "1 minuta",
-                "ru": "1 минута",
-                "ko": "1분"
+                "en": "1min"
               }
             },
             {
               "id": "1",
               "label": {
-                "en": "5 minutes",
-                "nl": "5 minuten",
-                "de": "5 Minuten",
-                "fr": "Cinq minutes",
-                "da": "5 minutter",
-                "es": "5 minutos",
-                "it": "5 minuti",
-                "no": "5 minutter",
-                "sv": "5 minuter",
-                "pl": "5 minut",
-                "ru": "5 минут",
-                "ko": "5분"
+                "en": "5min"
               }
             },
             {
               "id": "2",
               "label": {
-                "en": "10 minutes"
+                "en": "10min"
               }
             },
             {
               "id": "3",
               "label": {
-                "en": "15 minutes"
+                "en": "15min"
               }
             }
           ]

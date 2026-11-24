@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { CAPABILITY_MODULES } from '@mega-yfue/eufy-sdk';
 import {
+  productVariantId,
   awaitedWrites,
   capabilitiesFor,
   capabilityDiff,
@@ -1315,4 +1316,35 @@ test('a setable capability Homey kept from the last run is listened to before it
 test('a capability nothing defines as setable gets no listener', () => {
   assert.deepEqual(awaitedWrites(['eufy_camera_streamingquality', 'measure_battery'], {}), []);
   assert.deepEqual(awaitedWrites(['eufy_camera_streamingquality'], undefined), []);
+});
+
+// ── per-product option domains ──
+
+const quality = (labels: Record<string, string>) => ({
+  details: [
+    {
+      capability: 'camera',
+      accessor: 'camera',
+      reads: [{ accessor: 'streamingQuality', property: 'streamingQuality', type: 'number', writable: true, labels }],
+      actions: [],
+    },
+  ],
+});
+
+test('a per-product domain installs the variant naming exactly the options this device lists', () => {
+  // A doorbell's description lists Auto, Low, Middle and High; the base picker names every tier any product has.
+  const labels = { 0: 'Auto', 8: 'Low', 9: 'Middle', 10: 'High' };
+  const { capabilities } = capabilitiesFor(quality(labels), 'doorbell');
+  assert.ok(capabilities.includes('eufy_camera_streamingquality_0_8_9_10'), capabilities.join(', '));
+  assert.ok(!capabilities.includes('eufy_camera_streamingquality'));
+});
+
+test('a per-product domain no known product lists keeps the base picker', () => {
+  assert.equal(productVariantId('camera', 'streamingQuality', ['0', '3']), 'eufy_camera_streamingquality');
+});
+
+test('a per-product variant answers to its base, and replaces the base installed before it', () => {
+  const variant = 'eufy_camera_streamingquality_0_8_9_10';
+  assert.equal(variantBaseOf(variant), 'eufy_camera_streamingquality');
+  assert.deepEqual(supersededVariants(['eufy_camera_streamingquality'], [variant]), ['eufy_camera_streamingquality']);
 });
