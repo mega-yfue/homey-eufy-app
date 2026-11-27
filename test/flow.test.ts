@@ -31,7 +31,6 @@ import {
   isOfferedOnTile,
   isUnexposed,
   isWithheld,
-  UNPUBLISHED_ARGS,
 } from '../lib/capability-map.js';
 import { TILES, TILE_CAPABILITIES } from '../lib/routing.js';
 import { presentedDetection } from '../lib/detection.js';
@@ -307,7 +306,7 @@ test('every generated action card has a title', () => {
 
 test('the alarm card asks which alarm to sound', () => {
   // `siren.trigger` takes the alarm types to sound and is on every tile whose devices have a siren — a
-  // HomeBase, a camera, a doorbell. See `UNPUBLISHED_ARGS` in lib/capability-map.
+  // HomeBase, a camera, a doorbell. See `ARG_DOMAINS` in lib/capability-map.
   for (const tile of ['station', 'camera', 'doorbell'] as const) {
     const card = offeredActions(tile).find((a) => a.method === 'trigger')!;
     assert.equal(card.capability, 'siren', `${tile} has no siren trigger card`);
@@ -363,16 +362,17 @@ test('an argument’s name is the key its value arrives under', () => {
   // positions them by the same name. A rendered name that is not the SDK's would silently drop.
   for (const tile of TILES) {
     for (const action of offeredActions(tile)) {
-      const declared = (
-        (CAPABILITY_MODULES as Record<string, { members?: Record<string, { args?: { name: string }[] }> }>)[
-          action.capability
-        ]?.members?.[action.method]?.args ?? UNPUBLISHED_ARGS[`${action.capability}.${action.method}`] ?? []
-      ).map((a) => a.name);
+      const args =
+        (
+          CAPABILITY_MODULES as Record<string, { members?: Record<string, { args?: { name: string; optional?: boolean }[] }> }>
+        )[action.capability]?.members?.[action.method]?.args ?? [];
       // A stepped action's repeat count and a catalog pick's raw ids are the app's own, not SDK
       // method arguments — exclude them.
       const own = new Set([action.repeat, action.rawArg, ...(action.rawArgs ?? [])]);
       const rendered = action.args.map((a) => a.name).filter((n) => !own.has(n));
-      assert.deepEqual(rendered, declared, `${action.id} renders the wrong argument names`);
+      // The card names the SDK's arguments in order, and may leave off only trailing optional ones.
+      assert.deepEqual(rendered, args.slice(0, rendered.length).map((a) => a.name), `${action.id} renders the wrong argument names`);
+      assert.ok(args.slice(rendered.length).every((a) => a.optional), `${action.id} leaves off a required argument`);
     }
   }
 });

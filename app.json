@@ -1176,7 +1176,7 @@
               {
                 "id": "6",
                 "label": {
-                  "en": "Infrared Night Vision"
+                  "en": "infrared auto"
                 }
               },
               {
@@ -1849,6 +1849,12 @@
                   "ru": "Высокая",
                   "ko": "높음"
                 }
+              },
+              {
+                "id": "14",
+                "label": {
+                  "en": "2.5K"
+                }
               }
             ]
           }
@@ -1946,6 +1952,18 @@
                 "id": "2",
                 "label": {
                   "en": "Timestamp and logo"
+                }
+              },
+              {
+                "id": "3",
+                "label": {
+                  "en": "logo"
+                }
+              },
+              {
+                "id": "4",
+                "label": {
+                  "en": "name"
                 }
               }
             ]
@@ -3172,7 +3190,7 @@
               {
                 "id": "6",
                 "label": {
-                  "en": "Infrared Night Vision"
+                  "en": "infrared auto"
                 }
               },
               {
@@ -3845,6 +3863,12 @@
                   "ru": "Высокая",
                   "ko": "높음"
                 }
+              },
+              {
+                "id": "14",
+                "label": {
+                  "en": "2.5K"
+                }
               }
             ]
           }
@@ -3942,6 +3966,18 @@
                 "id": "2",
                 "label": {
                   "en": "Timestamp and logo"
+                }
+              },
+              {
+                "id": "3",
+                "label": {
+                  "en": "logo"
+                }
+              },
+              {
+                "id": "4",
+                "label": {
+                  "en": "name"
                 }
               }
             ]
@@ -9020,7 +9056,7 @@
               {
                 "id": "6",
                 "label": {
-                  "en": "Infrared Night Vision"
+                  "en": "infrared auto"
                 }
               },
               {
@@ -9797,6 +9833,12 @@
                   "ru": "Высокая",
                   "ko": "높음"
                 }
+              },
+              {
+                "id": "14",
+                "label": {
+                  "en": "2.5K"
+                }
               }
             ]
           }
@@ -9894,6 +9936,18 @@
                 "id": "2",
                 "label": {
                   "en": "Timestamp and logo"
+                }
+              },
+              {
+                "id": "3",
+                "label": {
+                  "en": "logo"
+                }
+              },
+              {
+                "id": "4",
+                "label": {
+                  "en": "name"
                 }
               }
             ]
@@ -11129,7 +11183,7 @@
               {
                 "id": "6",
                 "label": {
-                  "en": "Infrared Night Vision"
+                  "en": "infrared auto"
                 }
               },
               {
@@ -11906,6 +11960,12 @@
                   "ru": "Высокая",
                   "ko": "높음"
                 }
+              },
+              {
+                "id": "14",
+                "label": {
+                  "en": "2.5K"
+                }
               }
             ]
           }
@@ -12003,6 +12063,18 @@
                 "id": "2",
                 "label": {
                   "en": "Timestamp and logo"
+                }
+              },
+              {
+                "id": "3",
+                "label": {
+                  "en": "logo"
+                }
+              },
+              {
+                "id": "4",
+                "label": {
+                  "en": "name"
                 }
               }
             ]
@@ -20062,7 +20134,7 @@
               {
                 "id": "6",
                 "label": {
-                  "en": "Infrared Night Vision"
+                  "en": "infrared auto"
                 }
               },
               {
@@ -20975,6 +21047,12 @@
                   "ru": "Высокая",
                   "ko": "높음"
                 }
+              },
+              {
+                "id": "14",
+                "label": {
+                  "en": "2.5K"
+                }
               }
             ]
           }
@@ -21072,6 +21150,18 @@
                 "id": "2",
                 "label": {
                   "en": "Timestamp and logo"
+                }
+              },
+              {
+                "id": "3",
+                "label": {
+                  "en": "logo"
+                }
+              },
+              {
+                "id": "4",
+                "label": {
+                  "en": "name"
                 }
               }
             ]
@@ -23050,7 +23140,7 @@
               {
                 "id": "6",
                 "label": {
-                  "en": "Infrared Night Vision"
+                  "en": "infrared auto"
                 }
               },
               {
@@ -23963,6 +24053,12 @@
                   "ru": "Высокая",
                   "ko": "높음"
                 }
+              },
+              {
+                "id": "14",
+                "label": {
+                  "en": "2.5K"
+                }
               }
             ]
           }
@@ -24060,6 +24156,18 @@
                 "id": "2",
                 "label": {
                   "en": "Timestamp and logo"
+                }
+              },
+              {
+                "id": "3",
+                "label": {
+                  "en": "logo"
+                }
+              },
+              {
+                "id": "4",
+                "label": {
+                  "en": "name"
                 }
               }
             ]
@@ -35386,7 +35494,7 @@
         {
           "id": "6",
           "title": {
-            "en": "Infrared Night Vision"
+            "en": "infrared auto"
           }
         },
         {
@@ -35775,6 +35883,53 @@
       ],
       "icon": "/assets/capabilities/moon-stars.svg"
     },
+    "eufy_camera_nightvision_10_11": {
+      "type": "enum",
+      "title": {
+        "en": "Night Vision",
+        "nl": "Nachtzicht",
+        "de": "Nachtsicht",
+        "fr": "Vision nocturne",
+        "da": "Nattesyn",
+        "es": "Visión nocturna",
+        "it": "Visione notturna",
+        "no": "Nattsyn",
+        "sv": "Mörkerseende",
+        "pl": "Tryb nocny",
+        "ru": "Ночной режим",
+        "ko": "야간 투시"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "picker",
+      "insights": false,
+      "values": [
+        {
+          "id": "10",
+          "title": {
+            "en": "Optimal Infrared"
+          }
+        },
+        {
+          "id": "11",
+          "title": {
+            "en": "Standard",
+            "nl": "Standaard",
+            "de": "Standard",
+            "fr": "Standard",
+            "da": "Standard",
+            "es": "Estándar",
+            "it": "Standard",
+            "no": "Standard",
+            "sv": "Standard",
+            "pl": "Standardowy",
+            "ru": "Стандартный",
+            "ko": "표준"
+          }
+        }
+      ],
+      "icon": "/assets/capabilities/moon-stars.svg"
+    },
     "eufy_camera_nightvision_100_101_102": {
       "type": "enum",
       "title": {
@@ -35834,6 +35989,98 @@
           "id": "102",
           "title": {
             "en": "Auto Night Vision"
+          }
+        }
+      ],
+      "icon": "/assets/capabilities/moon-stars.svg"
+    },
+    "eufy_camera_nightvision_100_101_102_103": {
+      "type": "enum",
+      "title": {
+        "en": "Night Vision",
+        "nl": "Nachtzicht",
+        "de": "Nachtsicht",
+        "fr": "Vision nocturne",
+        "da": "Nattesyn",
+        "es": "Visión nocturna",
+        "it": "Visione notturna",
+        "no": "Nattsyn",
+        "sv": "Mörkerseende",
+        "pl": "Tryb nocny",
+        "ru": "Ночной режим",
+        "ko": "야간 투시"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "picker",
+      "insights": false,
+      "values": [
+        {
+          "id": "100",
+          "title": {
+            "en": "Off",
+            "nl": "Uit",
+            "de": "Aus",
+            "fr": "Désactivé",
+            "da": "Fra",
+            "es": "Apagado",
+            "it": "Spento",
+            "no": "Av",
+            "sv": "Av",
+            "pl": "Wyłączone",
+            "ru": "Выключено",
+            "ko": "꺼짐"
+          }
+        },
+        {
+          "id": "101",
+          "title": {
+            "en": "Infrared",
+            "nl": "Infrarood",
+            "de": "Infrarot",
+            "fr": "Infrarouge",
+            "da": "Infrarød",
+            "es": "Infrarrojos",
+            "it": "Infrarossi",
+            "no": "Infrarødt",
+            "sv": "Infrarött",
+            "pl": "Podczerwień",
+            "ru": "Инфракрасный",
+            "ko": "적외선"
+          }
+        },
+        {
+          "id": "102",
+          "title": {
+            "en": "Infrared",
+            "nl": "Infrarood",
+            "de": "Infrarot",
+            "fr": "Infrarouge",
+            "da": "Infrarød",
+            "es": "Infrarrojos",
+            "it": "Infrarossi",
+            "no": "Infrarødt",
+            "sv": "Infrarött",
+            "pl": "Podczerwień",
+            "ru": "Инфракрасный",
+            "ko": "적외선"
+          }
+        },
+        {
+          "id": "103",
+          "title": {
+            "en": "Spotlight",
+            "nl": "Spotlight",
+            "de": "Scheinwerfer",
+            "fr": "Projecteur",
+            "da": "Spot",
+            "es": "Foco",
+            "it": "Faretto",
+            "no": "Kameralys",
+            "sv": "Strålkastare",
+            "pl": "Reflektor",
+            "ru": "Прожектор",
+            "ko": "스포트라이트"
           }
         }
       ],
@@ -36186,6 +36433,70 @@
       ],
       "icon": "/assets/capabilities/moon-stars.svg"
     },
+    "eufy_camera_nightvision_7_10_11": {
+      "type": "enum",
+      "title": {
+        "en": "Night Vision",
+        "nl": "Nachtzicht",
+        "de": "Nachtsicht",
+        "fr": "Vision nocturne",
+        "da": "Nattesyn",
+        "es": "Visión nocturna",
+        "it": "Visione notturna",
+        "no": "Nattsyn",
+        "sv": "Mörkerseende",
+        "pl": "Tryb nocny",
+        "ru": "Ночной режим",
+        "ko": "야간 투시"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "picker",
+      "insights": false,
+      "values": [
+        {
+          "id": "7",
+          "title": {
+            "en": "Spotlights"
+          }
+        },
+        {
+          "id": "10",
+          "title": {
+            "en": "Infrared",
+            "nl": "Infrarood",
+            "de": "Infrarot",
+            "fr": "Infrarouge",
+            "da": "Infrarød",
+            "es": "Infrarrojos",
+            "it": "Infrarossi",
+            "no": "Infrarødt",
+            "sv": "Infrarött",
+            "pl": "Podczerwień",
+            "ru": "Инфракрасный",
+            "ko": "적외선"
+          }
+        },
+        {
+          "id": "11",
+          "title": {
+            "en": "Standard",
+            "nl": "Standaard",
+            "de": "Standard",
+            "fr": "Standard",
+            "da": "Standard",
+            "es": "Estándar",
+            "it": "Standard",
+            "no": "Standard",
+            "sv": "Standard",
+            "pl": "Standardowy",
+            "ru": "Стандартный",
+            "ko": "표준"
+          }
+        }
+      ],
+      "icon": "/assets/capabilities/moon-stars.svg"
+    },
     "eufy_camera_notificationstyle": {
       "type": "enum",
       "title": {
@@ -36223,6 +36534,42 @@
           "id": "2",
           "title": {
             "en": "Include Thumbnail"
+          }
+        }
+      ],
+      "icon": "/assets/capabilities/bell.svg"
+    },
+    "eufy_camera_notificationstyle_0_1": {
+      "type": "enum",
+      "title": {
+        "en": "Notification Style",
+        "nl": "Meldingsstijl",
+        "de": "Benachrichtigungsstil",
+        "fr": "Style de notification",
+        "da": "Notifikationsstil",
+        "es": "Estilo de notificación",
+        "it": "Stile di notifica",
+        "no": "Varslingsstil",
+        "sv": "Aviseringsstil",
+        "pl": "Styl powiadomień",
+        "ru": "Стиль уведомлений",
+        "ko": "알림 스타일"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "picker",
+      "insights": false,
+      "values": [
+        {
+          "id": "0",
+          "title": {
+            "en": "Most Efficient"
+          }
+        },
+        {
+          "id": "1",
+          "title": {
+            "en": "Full Effect"
           }
         }
       ],
@@ -36584,6 +36931,113 @@
       ],
       "icon": "/assets/capabilities/badge-hd.svg"
     },
+    "eufy_camera_recordingquality_0_2_6_14": {
+      "type": "enum",
+      "title": {
+        "en": "Recording Quality",
+        "nl": "Opnamekwaliteit",
+        "de": "Aufnahmequalität",
+        "fr": "Qualité d'enregistrement",
+        "da": "Optagekvalitet",
+        "es": "Calidad de grabación",
+        "it": "Qualità di registrazione",
+        "no": "Opptakskvalitet",
+        "sv": "Inspelningskvalitet",
+        "pl": "Jakość nagrywania",
+        "ru": "Качество записи",
+        "ko": "녹화 화질"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "picker",
+      "insights": false,
+      "values": [
+        {
+          "id": "0",
+          "title": {
+            "en": "Auto",
+            "nl": "Automatisch",
+            "de": "Automatisch",
+            "fr": "Automatique",
+            "da": "Automatisk",
+            "es": "Automático",
+            "it": "Automatico",
+            "no": "Automatisk",
+            "sv": "Automatiskt",
+            "pl": "Automatycznie",
+            "ru": "Автоматически",
+            "ko": "자동"
+          }
+        },
+        {
+          "id": "2",
+          "title": {
+            "en": "Full HD(1080P)"
+          }
+        },
+        {
+          "id": "6",
+          "title": {
+            "en": "720P"
+          }
+        },
+        {
+          "id": "14",
+          "title": {
+            "en": "2.5K"
+          }
+        }
+      ],
+      "icon": "/assets/capabilities/badge-hd.svg"
+    },
+    "eufy_camera_recordingquality_1_2_5_6": {
+      "type": "enum",
+      "title": {
+        "en": "Recording Quality",
+        "nl": "Opnamekwaliteit",
+        "de": "Aufnahmequalität",
+        "fr": "Qualité d'enregistrement",
+        "da": "Optagekvalitet",
+        "es": "Calidad de grabación",
+        "it": "Qualità di registrazione",
+        "no": "Opptakskvalitet",
+        "sv": "Inspelningskvalitet",
+        "pl": "Jakość nagrywania",
+        "ru": "Качество записи",
+        "ko": "녹화 화질"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "picker",
+      "insights": false,
+      "values": [
+        {
+          "id": "1",
+          "title": {
+            "en": "3k"
+          }
+        },
+        {
+          "id": "2",
+          "title": {
+            "en": "Full HD(1080P)"
+          }
+        },
+        {
+          "id": "5",
+          "title": {
+            "en": "2K HD"
+          }
+        },
+        {
+          "id": "6",
+          "title": {
+            "en": "720P"
+          }
+        }
+      ],
+      "icon": "/assets/capabilities/badge-hd.svg"
+    },
     "eufy_camera_recordingquality_1_2_6": {
       "type": "enum",
       "title": {
@@ -36620,7 +37074,7 @@
         {
           "id": "6",
           "title": {
-            "en": "720P"
+            "en": "HD(720P)"
           }
         }
       ],
@@ -36926,19 +37380,19 @@
         {
           "id": "2",
           "title": {
-            "en": "Full HD(1080P)"
+            "en": "full HD(1600*1200)"
           }
         },
         {
           "id": "5",
           "title": {
-            "en": "2K HD"
+            "en": "2K HD(2560*1920)"
           }
         },
         {
           "id": "11",
           "title": {
-            "en": "Storage Saver(1080P)"
+            "en": "storage saver(1600*1200)"
           }
         }
       ],
@@ -36980,7 +37434,7 @@
         {
           "id": "6",
           "title": {
-            "en": "720P"
+            "en": "HD(720P)"
           }
         }
       ],
@@ -37429,6 +37883,211 @@
             "ru": "Высокая",
             "ko": "높음"
           }
+        },
+        {
+          "id": "14",
+          "title": {
+            "en": "2.5K"
+          }
+        }
+      ],
+      "icon": "/assets/capabilities/badge-hd.svg"
+    },
+    "eufy_camera_streamingquality_0_1_2_3_4_5_6_7_8_9_10": {
+      "type": "enum",
+      "title": {
+        "en": "Streaming Quality",
+        "nl": "Streamkwaliteit",
+        "de": "Streaming-Qualität",
+        "fr": "Qualité du streaming",
+        "da": "Streamingkvalitet",
+        "es": "Calidad de la transmisión",
+        "it": "Qualità dello streaming",
+        "no": "Strømmekvalitet",
+        "sv": "Strömningskvalitet",
+        "pl": "Jakość transmisji",
+        "ru": "Качество трансляции",
+        "ko": "스트리밍 화질"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "picker",
+      "insights": false,
+      "values": [
+        {
+          "id": "0",
+          "title": {
+            "en": "Auto",
+            "nl": "Automatisch",
+            "de": "Automatisch",
+            "fr": "Automatique",
+            "da": "Automatisk",
+            "es": "Automático",
+            "it": "Automatico",
+            "no": "Automatisk",
+            "sv": "Automatiskt",
+            "pl": "Automatycznie",
+            "ru": "Автоматически",
+            "ko": "자동"
+          }
+        },
+        {
+          "id": "1",
+          "title": {
+            "en": "3K HD"
+          }
+        },
+        {
+          "id": "2",
+          "title": {
+            "en": "Full HD(1080P)"
+          }
+        },
+        {
+          "id": "3",
+          "title": {
+            "en": "HD"
+          }
+        },
+        {
+          "id": "4",
+          "title": {
+            "en": "4K Ultra"
+          }
+        },
+        {
+          "id": "5",
+          "title": {
+            "en": "2K HD"
+          }
+        },
+        {
+          "id": "6",
+          "title": {
+            "en": "720P"
+          }
+        },
+        {
+          "id": "7",
+          "title": {
+            "en": "360P"
+          }
+        },
+        {
+          "id": "8",
+          "title": {
+            "en": "Low",
+            "nl": "Laag",
+            "de": "Niedrig",
+            "fr": "Faible",
+            "da": "Lav",
+            "es": "Baja",
+            "it": "Bassa",
+            "no": "Lav",
+            "sv": "Låg",
+            "pl": "Niska",
+            "ru": "Низкая",
+            "ko": "낮음"
+          }
+        },
+        {
+          "id": "9",
+          "title": {
+            "en": "Middle",
+            "nl": "Midden",
+            "de": "Mitte",
+            "fr": "Milieu",
+            "da": "Midten",
+            "es": "Centro",
+            "it": "Centro",
+            "no": "Midten",
+            "sv": "Mitten",
+            "pl": "Środek",
+            "ru": "Середина",
+            "ko": "가운데"
+          }
+        },
+        {
+          "id": "10",
+          "title": {
+            "en": "High",
+            "nl": "Hoog",
+            "de": "Hoch",
+            "fr": "Élevé",
+            "da": "Høj",
+            "es": "Alta",
+            "it": "Alta",
+            "no": "Høy",
+            "sv": "Hög",
+            "pl": "Wysoka",
+            "ru": "Высокая",
+            "ko": "높음"
+          }
+        }
+      ],
+      "icon": "/assets/capabilities/badge-hd.svg"
+    },
+    "eufy_camera_streamingquality_0_1_2_5_6": {
+      "type": "enum",
+      "title": {
+        "en": "Streaming Quality",
+        "nl": "Streamkwaliteit",
+        "de": "Streaming-Qualität",
+        "fr": "Qualité du streaming",
+        "da": "Streamingkvalitet",
+        "es": "Calidad de la transmisión",
+        "it": "Qualità dello streaming",
+        "no": "Strømmekvalitet",
+        "sv": "Strömningskvalitet",
+        "pl": "Jakość transmisji",
+        "ru": "Качество трансляции",
+        "ko": "스트리밍 화질"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "picker",
+      "insights": false,
+      "values": [
+        {
+          "id": "0",
+          "title": {
+            "en": "Auto",
+            "nl": "Automatisch",
+            "de": "Automatisch",
+            "fr": "Automatique",
+            "da": "Automatisk",
+            "es": "Automático",
+            "it": "Automatico",
+            "no": "Automatisk",
+            "sv": "Automatiskt",
+            "pl": "Automatycznie",
+            "ru": "Автоматически",
+            "ko": "자동"
+          }
+        },
+        {
+          "id": "1",
+          "title": {
+            "en": "3K HD"
+          }
+        },
+        {
+          "id": "2",
+          "title": {
+            "en": "Full HD(1080P)"
+          }
+        },
+        {
+          "id": "5",
+          "title": {
+            "en": "2K HD"
+          }
+        },
+        {
+          "id": "6",
+          "title": {
+            "en": "720P"
+          }
         }
       ],
       "icon": "/assets/capabilities/badge-hd.svg"
@@ -37486,7 +38145,7 @@
         {
           "id": "6",
           "title": {
-            "en": "720P"
+            "en": "HD(720P)"
           }
         }
       ],
@@ -37611,6 +38270,65 @@
           "id": "6",
           "title": {
             "en": "720P"
+          }
+        }
+      ],
+      "icon": "/assets/capabilities/badge-hd.svg"
+    },
+    "eufy_camera_streamingquality_0_2_6_14": {
+      "type": "enum",
+      "title": {
+        "en": "Streaming Quality",
+        "nl": "Streamkwaliteit",
+        "de": "Streaming-Qualität",
+        "fr": "Qualité du streaming",
+        "da": "Streamingkvalitet",
+        "es": "Calidad de la transmisión",
+        "it": "Qualità dello streaming",
+        "no": "Strømmekvalitet",
+        "sv": "Strömningskvalitet",
+        "pl": "Jakość transmisji",
+        "ru": "Качество трансляции",
+        "ko": "스트리밍 화질"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "picker",
+      "insights": false,
+      "values": [
+        {
+          "id": "0",
+          "title": {
+            "en": "Auto",
+            "nl": "Automatisch",
+            "de": "Automatisch",
+            "fr": "Automatique",
+            "da": "Automatisk",
+            "es": "Automático",
+            "it": "Automatico",
+            "no": "Automatisk",
+            "sv": "Automatiskt",
+            "pl": "Automatycznie",
+            "ru": "Автоматически",
+            "ko": "자동"
+          }
+        },
+        {
+          "id": "2",
+          "title": {
+            "en": "Full HD(1080P)"
+          }
+        },
+        {
+          "id": "6",
+          "title": {
+            "en": "720P"
+          }
+        },
+        {
+          "id": "14",
+          "title": {
+            "en": "2.5K"
           }
         }
       ],
@@ -37751,6 +38469,81 @@
             "pl": "Średnia",
             "ru": "Средняя",
             "ko": "중간"
+          }
+        },
+        {
+          "id": "10",
+          "title": {
+            "en": "High",
+            "nl": "Hoog",
+            "de": "Hoch",
+            "fr": "Élevé",
+            "da": "Høj",
+            "es": "Alta",
+            "it": "Alta",
+            "no": "Høy",
+            "sv": "Hög",
+            "pl": "Wysoka",
+            "ru": "Высокая",
+            "ko": "높음"
+          }
+        }
+      ],
+      "icon": "/assets/capabilities/badge-hd.svg"
+    },
+    "eufy_camera_streamingquality_0_8_10": {
+      "type": "enum",
+      "title": {
+        "en": "Streaming Quality",
+        "nl": "Streamkwaliteit",
+        "de": "Streaming-Qualität",
+        "fr": "Qualité du streaming",
+        "da": "Streamingkvalitet",
+        "es": "Calidad de la transmisión",
+        "it": "Qualità dello streaming",
+        "no": "Strømmekvalitet",
+        "sv": "Strömningskvalitet",
+        "pl": "Jakość transmisji",
+        "ru": "Качество трансляции",
+        "ko": "스트리밍 화질"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "picker",
+      "insights": false,
+      "values": [
+        {
+          "id": "0",
+          "title": {
+            "en": "Auto",
+            "nl": "Automatisch",
+            "de": "Automatisch",
+            "fr": "Automatique",
+            "da": "Automatisk",
+            "es": "Automático",
+            "it": "Automatico",
+            "no": "Automatisk",
+            "sv": "Automatiskt",
+            "pl": "Automatycznie",
+            "ru": "Автоматически",
+            "ko": "자동"
+          }
+        },
+        {
+          "id": "8",
+          "title": {
+            "en": "Low",
+            "nl": "Laag",
+            "de": "Niedrig",
+            "fr": "Faible",
+            "da": "Lav",
+            "es": "Baja",
+            "it": "Bassa",
+            "no": "Lav",
+            "sv": "Låg",
+            "pl": "Niska",
+            "ru": "Низкая",
+            "ko": "낮음"
           }
         },
         {
@@ -38020,6 +38813,275 @@
           "id": "2",
           "title": {
             "en": "Timestamp and logo"
+          }
+        },
+        {
+          "id": "3",
+          "title": {
+            "en": "logo"
+          }
+        },
+        {
+          "id": "4",
+          "title": {
+            "en": "name"
+          }
+        }
+      ],
+      "icon": "/assets/capabilities/textarea-t.svg"
+    },
+    "eufy_camera_watermark_0_1_2": {
+      "type": "enum",
+      "title": {
+        "en": "Watermark",
+        "nl": "Watermerk",
+        "de": "Wasserzeichen",
+        "fr": "Filigrane",
+        "da": "Vandmærke",
+        "es": "Marca de agua",
+        "it": "Filigrana",
+        "no": "Vannmerke",
+        "sv": "Vattenstämpel",
+        "pl": "Znak wodny",
+        "ru": "Водяной знак",
+        "ko": "워터마크"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "picker",
+      "insights": false,
+      "values": [
+        {
+          "id": "0",
+          "title": {
+            "en": "Off",
+            "nl": "Uit",
+            "de": "Aus",
+            "fr": "Désactivé",
+            "da": "Fra",
+            "es": "Apagado",
+            "it": "Spento",
+            "no": "Av",
+            "sv": "Av",
+            "pl": "Wyłączone",
+            "ru": "Выключено",
+            "ko": "꺼짐"
+          }
+        },
+        {
+          "id": "1",
+          "title": {
+            "en": "Timestamp",
+            "nl": "Tijdstempel",
+            "de": "Zeitstempel",
+            "fr": "Horodatage",
+            "da": "Tidsstempel",
+            "es": "Marca de tiempo",
+            "it": "Marca temporale",
+            "no": "Tidsstempel",
+            "sv": "Tidsstämpel",
+            "pl": "Znacznik czasu",
+            "ru": "Отметка времени",
+            "ko": "타임스탬프"
+          }
+        },
+        {
+          "id": "2",
+          "title": {
+            "en": "Timestamp and logo"
+          }
+        }
+      ],
+      "icon": "/assets/capabilities/textarea-t.svg"
+    },
+    "eufy_camera_watermark_0_1_2_3": {
+      "type": "enum",
+      "title": {
+        "en": "Watermark",
+        "nl": "Watermerk",
+        "de": "Wasserzeichen",
+        "fr": "Filigrane",
+        "da": "Vandmærke",
+        "es": "Marca de agua",
+        "it": "Filigrana",
+        "no": "Vannmerke",
+        "sv": "Vattenstämpel",
+        "pl": "Znak wodny",
+        "ru": "Водяной знак",
+        "ko": "워터마크"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "picker",
+      "insights": false,
+      "values": [
+        {
+          "id": "0",
+          "title": {
+            "en": "off",
+            "nl": "uit",
+            "de": "aus",
+            "fr": "désactivé",
+            "da": "fra",
+            "es": "apagado",
+            "it": "spento",
+            "no": "av",
+            "sv": "av",
+            "pl": "wyłączone",
+            "ru": "выключено",
+            "ko": "꺼짐"
+          }
+        },
+        {
+          "id": "1",
+          "title": {
+            "en": "time"
+          }
+        },
+        {
+          "id": "2",
+          "title": {
+            "en": "time and logo"
+          }
+        },
+        {
+          "id": "3",
+          "title": {
+            "en": "log"
+          }
+        }
+      ],
+      "icon": "/assets/capabilities/textarea-t.svg"
+    },
+    "eufy_camera_watermark_0_1_3": {
+      "type": "enum",
+      "title": {
+        "en": "Watermark",
+        "nl": "Watermerk",
+        "de": "Wasserzeichen",
+        "fr": "Filigrane",
+        "da": "Vandmærke",
+        "es": "Marca de agua",
+        "it": "Filigrana",
+        "no": "Vannmerke",
+        "sv": "Vattenstämpel",
+        "pl": "Znak wodny",
+        "ru": "Водяной знак",
+        "ko": "워터마크"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "picker",
+      "insights": false,
+      "values": [
+        {
+          "id": "0",
+          "title": {
+            "en": "Off",
+            "nl": "Uit",
+            "de": "Aus",
+            "fr": "Désactivé",
+            "da": "Fra",
+            "es": "Apagado",
+            "it": "Spento",
+            "no": "Av",
+            "sv": "Av",
+            "pl": "Wyłączone",
+            "ru": "Выключено",
+            "ko": "꺼짐"
+          }
+        },
+        {
+          "id": "1",
+          "title": {
+            "en": "Timestamp",
+            "nl": "Tijdstempel",
+            "de": "Zeitstempel",
+            "fr": "Horodatage",
+            "da": "Tidsstempel",
+            "es": "Marca de tiempo",
+            "it": "Marca temporale",
+            "no": "Tidsstempel",
+            "sv": "Tidsstämpel",
+            "pl": "Znacznik czasu",
+            "ru": "Отметка времени",
+            "ko": "타임스탬프"
+          }
+        },
+        {
+          "id": "3",
+          "title": {
+            "en": "logo"
+          }
+        }
+      ],
+      "icon": "/assets/capabilities/textarea-t.svg"
+    },
+    "eufy_camera_watermark_0_1_3_4": {
+      "type": "enum",
+      "title": {
+        "en": "Watermark",
+        "nl": "Watermerk",
+        "de": "Wasserzeichen",
+        "fr": "Filigrane",
+        "da": "Vandmærke",
+        "es": "Marca de agua",
+        "it": "Filigrana",
+        "no": "Vannmerke",
+        "sv": "Vattenstämpel",
+        "pl": "Znak wodny",
+        "ru": "Водяной знак",
+        "ko": "워터마크"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "picker",
+      "insights": false,
+      "values": [
+        {
+          "id": "0",
+          "title": {
+            "en": "Off",
+            "nl": "Uit",
+            "de": "Aus",
+            "fr": "Désactivé",
+            "da": "Fra",
+            "es": "Apagado",
+            "it": "Spento",
+            "no": "Av",
+            "sv": "Av",
+            "pl": "Wyłączone",
+            "ru": "Выключено",
+            "ko": "꺼짐"
+          }
+        },
+        {
+          "id": "1",
+          "title": {
+            "en": "Timestamp",
+            "nl": "Tijdstempel",
+            "de": "Zeitstempel",
+            "fr": "Horodatage",
+            "da": "Tidsstempel",
+            "es": "Marca de tiempo",
+            "it": "Marca temporale",
+            "no": "Tidsstempel",
+            "sv": "Tidsstämpel",
+            "pl": "Znacznik czasu",
+            "ru": "Отметка времени",
+            "ko": "타임스탬프"
+          }
+        },
+        {
+          "id": "3",
+          "title": {
+            "en": "logo"
+          }
+        },
+        {
+          "id": "4",
+          "title": {
+            "en": "name"
           }
         }
       ],

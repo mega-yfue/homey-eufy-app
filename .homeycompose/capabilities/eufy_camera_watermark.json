@@ -58,6 +58,18 @@
       "title": {
         "en": "Timestamp and logo"
       }
+    },
+    {
+      "id": "3",
+      "title": {
+        "en": "logo"
+      }
+    },
+    {
+      "id": "4",
+      "title": {
+        "en": "name"
+      }
     }
   ],
   "icon": "/assets/capabilities/textarea-t.svg"

@@ -856,7 +856,7 @@
             {
               "id": "6",
               "label": {
-                "en": "Infrared Night Vision"
+                "en": "infrared auto"
               }
             },
             {
@@ -1509,6 +1509,12 @@
                 "ru": "Высокая",
                 "ko": "높음"
               }
+            },
+            {
+              "id": "14",
+              "label": {
+                "en": "2.5K"
+              }
             }
           ]
         }
@@ -1601,6 +1607,18 @@
               "id": "2",
               "label": {
                 "en": "Timestamp and logo"
+              }
+            },
+            {
+              "id": "3",
+              "label": {
+                "en": "logo"
+              }
+            },
+            {
+              "id": "4",
+              "label": {
+                "en": "name"
               }
             }
           ]
@@ -2559,7 +2577,7 @@
             {
               "id": "6",
               "label": {
-                "en": "Infrared Night Vision"
+                "en": "infrared auto"
               }
             },
             {
@@ -3297,6 +3315,12 @@
                 "ru": "Высокая",
                 "ko": "높음"
               }
+            },
+            {
+              "id": "14",
+              "label": {
+                "en": "2.5K"
+              }
             }
           ]
         }
@@ -3389,6 +3413,18 @@
               "id": "2",
               "label": {
                 "en": "Timestamp and logo"
+              }
+            },
+            {
+              "id": "3",
+              "label": {
+                "en": "logo"
+              }
+            },
+            {
+              "id": "4",
+              "label": {
+                "en": "name"
               }
             }
           ]
@@ -4746,7 +4782,7 @@
             {
               "id": "6",
               "label": {
-                "en": "Infrared Night Vision"
+                "en": "infrared auto"
               }
             },
             {
@@ -5624,6 +5660,12 @@
                 "ru": "Высокая",
                 "ko": "높음"
               }
+            },
+            {
+              "id": "14",
+              "label": {
+                "en": "2.5K"
+              }
             }
           ]
         }
@@ -5716,6 +5758,18 @@
               "id": "2",
               "label": {
                 "en": "Timestamp and logo"
+              }
+            },
+            {
+              "id": "3",
+              "label": {
+                "en": "logo"
+              }
+            },
+            {
+              "id": "4",
+              "label": {
+                "en": "name"
               }
             }
           ]

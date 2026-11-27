@@ -1,0 +1,59 @@
+{
+  "type": "enum",
+  "title": {
+    "en": "Recording Quality",
+    "nl": "Opnamekwaliteit",
+    "de": "Aufnahmequalität",
+    "fr": "Qualité d'enregistrement",
+    "da": "Optagekvalitet",
+    "es": "Calidad de grabación",
+    "it": "Qualità di registrazione",
+    "no": "Opptakskvalitet",
+    "sv": "Inspelningskvalitet",
+    "pl": "Jakość nagrywania",
+    "ru": "Качество записи",
+    "ko": "녹화 화질"
+  },
+  "getable": true,
+  "setable": true,
+  "uiComponent": "picker",
+  "insights": false,
+  "values": [
+    {
+      "id": "0",
+      "title": {
+        "en": "Auto",
+        "nl": "Automatisch",
+        "de": "Automatisch",
+        "fr": "Automatique",
+        "da": "Automatisk",
+        "es": "Automático",
+        "it": "Automatico",
+        "no": "Automatisk",
+        "sv": "Automatiskt",
+        "pl": "Automatycznie",
+        "ru": "Автоматически",
+        "ko": "자동"
+      }
+    },
+    {
+      "id": "2",
+      "title": {
+        "en": "Full HD(1080P)"
+      }
+    },
+    {
+      "id": "6",
+      "title": {
+        "en": "720P"
+      }
+    },
+    {
+      "id": "14",
+      "title": {
+        "en": "2.5K"
+      }
+    }
+  ],
+  "icon": "/assets/capabilities/badge-hd.svg"
+}

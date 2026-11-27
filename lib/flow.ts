@@ -36,7 +36,7 @@ import {
   schemaSetterValues,
   HOUSE_MODE_KEY,
   houseModeOf,
-  UNPUBLISHED_ARGS,
+  withArgDomains,
   shapeOf,
   writeOnlyMembers,
 } from './capability-map.js';
@@ -674,7 +674,7 @@ function methodMembersOf(capability: string): [string, ArgSpec[]][] {
   ];
   return Object.entries(module?.members ?? {})
     .filter(([, member]) => typeof member?.method === 'function')
-    .map(([name, member]) => [name, [...(member.args ?? UNPUBLISHED_ARGS[`${capability}.${name}`] ?? [])]]);
+    .map(([name, member]) => [name, withArgDomains(capability, name, member.args ?? [])]);
 }
 
 /** A `method()` member, as far as building a card from it needs. */
@@ -695,7 +695,11 @@ export function offeredActions(tile: Tile): OfferedAction[] {
       const owner = claimed.get(id);
       if (owner) throw new Error(`flow action ${id}: claimed by both ${owner} and ${capability}.${method}`);
       claimed.set(id, `${capability}.${method}`);
-      const methodArgs = args.map((arg) => flowArgFor(capability, `${capability}.${method}.${arg.name}`, arg));
+      // An optional argument with no options to offer and no wording here is left off the card, which then
+      // calls the method without it: `siren.stop(types?)` stops whatever is sounding.
+      const methodArgs = args
+        .filter((arg) => !(arg.optional && !arg.values?.length && !ACTION_ARG_TITLES[`${capability}.${method}.${arg.name}`]))
+        .map((arg) => flowArgFor(capability, `${capability}.${method}.${arg.name}`, arg));
       out.push({
         capability,
         method,

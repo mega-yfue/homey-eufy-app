@@ -1,0 +1,134 @@
+{
+  "type": "enum",
+  "title": {
+    "en": "Streaming Quality",
+    "nl": "Streamkwaliteit",
+    "de": "Streaming-Qualität",
+    "fr": "Qualité du streaming",
+    "da": "Streamingkvalitet",
+    "es": "Calidad de la transmisión",
+    "it": "Qualità dello streaming",
+    "no": "Strømmekvalitet",
+    "sv": "Strömningskvalitet",
+    "pl": "Jakość transmisji",
+    "ru": "Качество трансляции",
+    "ko": "스트리밍 화질"
+  },
+  "getable": true,
+  "setable": true,
+  "uiComponent": "picker",
+  "insights": false,
+  "values": [
+    {
+      "id": "0",
+      "title": {
+        "en": "Auto",
+        "nl": "Automatisch",
+        "de": "Automatisch",
+        "fr": "Automatique",
+        "da": "Automatisk",
+        "es": "Automático",
+        "it": "Automatico",
+        "no": "Automatisk",
+        "sv": "Automatiskt",
+        "pl": "Automatycznie",
+        "ru": "Автоматически",
+        "ko": "자동"
+      }
+    },
+    {
+      "id": "1",
+      "title": {
+        "en": "3K HD"
+      }
+    },
+    {
+      "id": "2",
+      "title": {
+        "en": "Full HD(1080P)"
+      }
+    },
+    {
+      "id": "3",
+      "title": {
+        "en": "HD"
+      }
+    },
+    {
+      "id": "4",
+      "title": {
+        "en": "4K Ultra"
+      }
+    },
+    {
+      "id": "5",
+      "title": {
+        "en": "2K HD"
+      }
+    },
+    {
+      "id": "6",
+      "title": {
+        "en": "720P"
+      }
+    },
+    {
+      "id": "7",
+      "title": {
+        "en": "360P"
+      }
+    },
+    {
+      "id": "8",
+      "title": {
+        "en": "Low",
+        "nl": "Laag",
+        "de": "Niedrig",
+        "fr": "Faible",
+        "da": "Lav",
+        "es": "Baja",
+        "it": "Bassa",
+        "no": "Lav",
+        "sv": "Låg",
+        "pl": "Niska",
+        "ru": "Низкая",
+        "ko": "낮음"
+      }
+    },
+    {
+      "id": "9",
+      "title": {
+        "en": "Middle",
+        "nl": "Midden",
+        "de": "Mitte",
+        "fr": "Milieu",
+        "da": "Midten",
+        "es": "Centro",
+        "it": "Centro",
+        "no": "Midten",
+        "sv": "Mitten",
+        "pl": "Środek",
+        "ru": "Середина",
+        "ko": "가운데"
+      }
+    },
+    {
+      "id": "10",
+      "title": {
+        "en": "High",
+        "nl": "Hoog",
+        "de": "Hoch",
+        "fr": "Élevé",
+        "da": "Høj",
+        "es": "Alta",
+        "it": "Alta",
+        "no": "Høy",
+        "sv": "Hög",
+        "pl": "Wysoka",
+        "ru": "Высокая",
+        "ko": "높음"
+      }
+    }
+  ],
+  "icon": "/assets/capabilities/badge-hd.svg"
+}

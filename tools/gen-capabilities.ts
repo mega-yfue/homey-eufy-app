@@ -304,6 +304,22 @@ const RETIRED: Record<string, CapabilityDefinition> = {
     uiComponent: 'sensor',
     insights: false,
   },
+  // A narrowed night-vision picker the 2026-11-13 descriptions had and the 2026-11-26 ones no longer list
+  // (`[0, 1, 2]`), so no product's option set generates it any more.
+  eufy_camera_nightvision_0_1_2: {
+    type: 'enum',
+    title: { en: 'Night Vision' },
+    getable: true,
+    setable: true,
+    uiComponent: 'picker',
+    insights: false,
+    values: [
+      { id: '0', title: { en: 'Off' } },
+      { id: '1', title: { en: 'Black' } },
+      { id: '2', title: { en: 'Color' } },
+    ],
+    icon: '/assets/capabilities/moon-stars.svg',
+  },
   // eufy-sdk #685: the doorbell's live-view quality is written by `camera.streamingQuality` on 1705, so
   // `doorbell.videoQuality` and its `highCompressionEncoding` flag have no property left behind them.
   eufy_doorbell_videoquality: {

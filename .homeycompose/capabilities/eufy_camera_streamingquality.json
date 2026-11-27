@@ -128,6 +128,12 @@
         "ru": "Высокая",
         "ko": "높음"
       }
+    },
+    {
+      "id": "14",
+      "title": {
+        "en": "2.5K"
+      }
     }
   ],
   "icon": "/assets/capabilities/badge-hd.svg"

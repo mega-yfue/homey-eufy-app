@@ -17,12 +17,13 @@
  * stable, rather than the accessor name on the capability object.
  */
 
-import { CAPABILITY_MODULES, claimedParams, detectCapabilities, thingCatalog } from '@mega-yfue/eufy-sdk';
+import { CAPABILITY_MODULES, claimedParams, detectCapabilities } from '@mega-yfue/eufy-sdk';
 import type { Capability, DeviceManifest, PropertySpec } from '@mega-yfue/eufy-sdk';
 import { DETECTION_ALARM_IDS, alarmIdsForEvents } from './detection.js';
 import { stationsOf } from './faces.js';
 import type { Tile } from './routing.js';
 import { acceptedIds } from './value-domain.js';
+import { PRODUCT_OPTION_DATA } from './product-options.generated.js';
 
 /**
  * What this app needs of a `ReadDescriptor` from `describe().details[].reads[]`.
@@ -67,30 +68,33 @@ export interface ActionArgRef {
   name?: string;
   optional?: boolean;
   values?: readonly (string | number)[];
-  /** The method takes the chosen value inside a one-element array. See {@link UNPUBLISHED_ARGS}. */
-  list?: true;
 }
 
 /**
- * Arguments for a method the SDK installs without publishing them, keyed `<capability>.<method>`.
+ * The options of an SDK-published method argument whose domain the SDK states only in words, keyed
+ * `<capability>.<method>.<argument>`, so a card can offer them as a dropdown.
  *
- * `siren.trigger(types)` takes the alarm types to sound, which its own description states (0 sound,
- * 1 light, 2 both, 3 the HomeBase siren, of those the device's description lists) and its member does
- * not publish as `args`. A card offers one type; the method takes a list. `siren.stop(types?)` is called
- * with none, which stops a sensor siren's ringing or closes the live view's alarm.
+ * `siren.trigger(types)` and `siren.stop(types?)` take "one alarm type the device lists, or a list of them:
+ * 0 sound, 1 light, 2 sound and light, 3 HomeBase sound", published as an `enum` argument with no `values`.
  */
-export const UNPUBLISHED_ARGS: Readonly<Record<string, readonly (ActionArgRef & { name: string; kind: string; labels: Readonly<Record<string, string>> })[]>> = {
-  'siren.trigger': [
-    {
-      name: 'types',
-      kind: 'enum',
-      values: [0, 1, 2, 3],
-      labels: { 0: 'Sound', 1: 'Light', 2: 'Sound and light', 3: 'HomeBase siren' },
-      list: true,
-    },
-  ],
-  'siren.stop': [],
+export const ARG_DOMAINS: Readonly<Record<string, { values: readonly number[]; labels: Readonly<Record<string, string>> }>> = {
+  'siren.trigger.types': {
+    values: [0, 1, 2, 3],
+    labels: { 0: 'Sound', 1: 'Light', 2: 'Sound and light', 3: 'HomeBase siren' },
+  },
 };
+
+/** `args` with each one's {@link ARG_DOMAINS} options where the SDK published none. */
+export function withArgDomains<A extends { name?: string; values?: readonly (string | number)[] }>(
+  capability: string,
+  method: string,
+  args: readonly A[],
+): A[] {
+  return args.map((arg) => {
+    const domain = arg.values?.length ? undefined : ARG_DOMAINS[`${capability}.${method}.${arg.name}`];
+    return domain ? { ...arg, values: domain.values, labels: domain.labels } : arg;
+  });
+}
 
 /** One capability's slice of a device manifest, as far as this app reads it. */
 export interface Detail {
@@ -192,13 +196,12 @@ export function resolveAction(
   const action = detail?.actions?.find((a) => a.name === method);
   // Args must be STATED. `[]` is the SDK saying "genuinely takes nothing"; `undefined` means nobody
   // has described them yet, which is a different promise and not one a control can be built on.
-  const args = action?.args ?? (action ? UNPUBLISHED_ARGS[`${capability}.${method}`] : undefined);
-  if (!detail || !args) return null;
+  if (!detail || !action?.args) return null;
   // And the object has to be REACHABLE. A capability whose whole surface is inbound events names no
   // accessor — it is described for its detections alone — so it can carry no callable action, and a
   // caller must not be handed a name there is nothing behind.
   if (detail.accessor === undefined) return null;
-  return { accessor: detail.accessor, args };
+  return { accessor: detail.accessor, args: withArgDomains(capability, method, action.args) };
 }
 
 /**
@@ -222,8 +225,7 @@ export function actionArguments(
     }
     // A dropdown hands back its option id as a STRING; a numeric domain wants the number back.
     const numeric = arg.values?.length && arg.values.every((v) => typeof v === 'number');
-    const one = numeric ? Number(value) : value;
-    out.push(arg.list ? [one] : one);
+    out.push(numeric ? Number(value) : value);
   }
   return out;
 }
@@ -492,140 +494,14 @@ export function ownedProperties(capability: string): PropertySpec[] {
   });
 }
 
-/** eufy's misspellings in its own option labels, corrected word by word. */
-const SPELLING: Readonly<Record<string, string>> = { Hight: 'High', UItra: 'Ultra' };
-
-/**
- * An option label as a picker shows it. eufy's descriptions label some options with text ("Auto",
- * "2K HD") and some with translation keys ("night_vision_daylike"). A key loses the words every key of its
- * list starts with (`keyPrefix`) and reads as words; a shouted word ("OFF", "INFRARED") goes to sentence
- * case, a two-letter abbreviation ("HD") stays; eufy's misspellings are corrected.
- */
-function readableLabel(label: string, keyPrefix = ''): string {
-  if (isKey(label)) {
-    const words = label.slice(label.startsWith(keyPrefix) ? keyPrefix.length : 0).split('_').join(' ');
-    return words ? words[0]!.toUpperCase() + words.slice(1) : label;
-  }
-  const fixed = label.replace(/\b[A-Za-z]+\b/g, (word) => SPELLING[word] ?? word);
-  return /^[A-Z][A-Z &]{2,}$/.test(fixed) ? fixed[0]! + fixed.slice(1).toLowerCase() : fixed;
-}
-
-/** Whether an option label is a translation key (`night_vision_daylike`) rather than text. */
-function isKey(label: string): boolean {
-  return /^[a-z0-9]+(_[a-z0-9]+)+$/.test(label);
-}
-
-/** The words (`a_b_`) every key-shaped label of a list starts with, so the rest is what tells them apart. */
-function keyPrefixOf(labels: readonly string[]): string {
-  const keys = labels.filter(isKey).map((l) => l.split('_'));
-  if (keys.length < 2) return '';
-  const shared: string[] = [];
-  for (let i = 0; keys.every((k) => k.length > i + 1 && k[i] === keys[0]![i]); i++) shared.push(keys[0]![i]!);
-  return shared.length ? `${shared.join('_')}_` : '';
-}
-
-/** One option list a product's description gives a per-product property, as a picker offers it. */
-interface ProductSet {
-  values: number[];
-  labels: Record<number, string>;
-}
-
-/** A per-product property's whole domain and the lists its products state. */
+/** A per-product property's whole domain and the option lists its products state. */
 interface ProductDomain {
-  options: Record<number, string>;
-  sets: ProductSet[];
+  readonly options: Readonly<Record<number, string>>;
+  readonly sets: readonly { readonly values: readonly number[]; readonly labels: Readonly<Record<number, string>> }[];
 }
 
-/** A member that resolves its options per product from the thing identifiers it declares. */
-interface ProductMember {
-  thing?: readonly string[];
-  enumValuesFor?: unknown;
-  type?: string;
-  property?: string;
-}
-
-/**
- * The domain of every property whose options the SDK resolves per product, from the SDK's catalog of
- * eufy's thing descriptions (`thingCatalog`): the members declaring the identifiers they read (`thing`)
- * and resolving their options per device (`enumValuesFor`).
- *
- * A product's list is the first of the member's identifiers its description names, as the SDK reads it:
- * a list of a later identifier counts only for the products no earlier one covers. Each list keeps the
- * labels its own products give it, because one value means different things on different products. Two
- * options of one list can carry the same label (101 and 102 are both `night_vision_infrared` on some
- * cameras); each then takes the label the same products' other identifier gives the same raw value
- * (`raw`, the description's `associatedValue`).
- */
-const PRODUCT_DOMAINS: ReadonlyMap<string, ProductDomain> = (() => {
-  const out = new Map<string, ProductDomain>();
-  for (const [capability, module] of Object.entries(
-    CAPABILITY_MODULES as Readonly<Record<string, { members?: Record<string, ProductMember> }>>,
-  )) {
-    for (const [name, m] of Object.entries(module.members ?? {})) {
-      if (!m?.thing?.length || typeof m.enumValuesFor !== 'function' || m.type === 'bool') continue;
-      const domain = productDomain(m.thing);
-      if (domain) out.set(`${capability}.${m.property ?? name}`, domain);
-    }
-  }
-  return out;
-})();
-
-function productDomain(identifiers: readonly string[]): ProductDomain | undefined {
-  const options: Record<number, string> = {};
-  const sets = new Map<string, ProductSet>();
-  const covered = new Set<string>();
-  for (const identifier of identifiers) {
-    const entry = thingCatalog(identifier);
-    if (!entry?.sets) continue;
-    const prefix = keyPrefixOf(Object.values(entry.options ?? {}));
-    const text = new Map<string, string>();
-    for (const set of entry.sets) {
-      for (const [value, label] of Object.entries(set.labels)) if (!isKey(label) && !text.has(value)) text.set(value, label);
-    }
-    for (const [value, label] of Object.entries(entry.options ?? {})) {
-      if (!/^-?\d+$/.test(value) || Number(value) in options) continue;
-      options[Number(value)] = readableLabel(isKey(label) ? (text.get(value) ?? label) : label, prefix);
-    }
-    for (const set of entry.sets) {
-      if (!set.products.some((p) => !covered.has(p))) continue;
-      const named = set.values.filter((v) => /^-?\d+$/.test(v) && set.labels[v]);
-      if (!named.length) continue;
-      const values = named.map(Number).sort((x, y) => x - y);
-      const key = values.join(',');
-      if (sets.has(key)) continue;
-      const labels: Record<number, string> = Object.fromEntries(named.map((v) => [Number(v), readableLabel(set.labels[v]!, prefix)]));
-      for (const v of named) {
-        const twin = named.some((w) => w !== v && set.labels[w] === set.labels[v]);
-        const alt = twin ? otherLabel(identifiers, identifier, set.products, set.raw?.[v]) : undefined;
-        if (alt) labels[Number(v)] = alt;
-      }
-      sets.set(key, { values, labels });
-    }
-    for (const set of entry.sets) for (const p of set.products) covered.add(p);
-  }
-  return Object.keys(options).length ? { options, sets: [...sets.values()] } : undefined;
-}
-
-/** The label another of `identifiers` gives raw value `raw` on the same products, or `undefined`. */
-function otherLabel(
-  identifiers: readonly string[],
-  own: string,
-  products: readonly string[],
-  raw: string | undefined,
-): string | undefined {
-  if (raw === undefined) return undefined;
-  for (const identifier of identifiers.filter((i) => i !== own)) {
-    const entry = thingCatalog(identifier);
-    const prefix = keyPrefixOf(Object.values(entry?.options ?? {}));
-    for (const set of entry?.sets ?? []) {
-      if (!set.products.some((p) => products.includes(p))) continue;
-      const value = Object.entries(set.raw ?? {}).find(([, r]) => r === raw)?.[0];
-      const label = value === undefined ? undefined : set.labels[value];
-      if (label) return readableLabel(label, prefix);
-    }
-  }
-  return undefined;
-}
+/** The per-product properties' domains, generated at build time from the SDK's thing catalog. */
+const PRODUCT_DOMAINS: ReadonlyMap<string, ProductDomain> = new Map(Object.entries(PRODUCT_OPTION_DATA));
 
 /**
  * The options of a property whose domain the SDK resolves per product, from that product's thing
@@ -634,7 +510,8 @@ function otherLabel(
  *
  * Homey draws a picker from its capability DEFINITION, which is written at build time and shared by
  * every device, so a per-product domain has no file to land in. This is the base definition's domain; a
- * device is given the variant naming exactly its own ({@link productVariantId}).
+ * device is given the variant naming exactly its own ({@link productVariantId}). Generated from the SDK's
+ * thing catalog by `tools/gen-product-options.ts`.
  */
 export const PRODUCT_OPTIONS: Readonly<Record<string, Readonly<Record<number, string>>>> = Object.fromEntries(
   [...PRODUCT_DOMAINS].map(([key, domain]) => [key, domain.options]),

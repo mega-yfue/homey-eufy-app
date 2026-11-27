@@ -22,19 +22,19 @@
     {
       "id": "2",
       "title": {
-        "en": "Full HD(1080P)"
+        "en": "full HD(1600*1200)"
       }
     },
     {
       "id": "5",
       "title": {
-        "en": "2K HD"
+        "en": "2K HD(2560*1920)"
       }
     },
     {
       "id": "11",
       "title": {
-        "en": "Storage Saver(1080P)"
+        "en": "storage saver(1600*1200)"
       }
     }
   ],

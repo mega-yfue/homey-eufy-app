@@ -58,6 +58,7 @@ drift. Change the **source**, rerun the tool, commit both:
 | Generated | Tool | Source |
 | --- | --- | --- |
 | `app.json` (root) | `homey app …` (Compose) | `.homeycompose/` and `drivers/*/driver.compose.json` |
+| `lib/product-options.generated.ts` | `npm run gen:product-options` | the SDK's thing catalog (`@mega-yfue/eufy-sdk/catalog`) and the `CAPABILITY_MODULES` members that resolve options per product |
 | `.homeycompose/capabilities/*.json` | `npm run gen:capabilities` | the SDK's `CAPABILITY_MODULES` |
 | `drivers/*/driver.flow.compose.json` | `npm run gen:flow` | `CAPABILITY_MODULES` + `lib/flow.ts` copy |
 | `assets/capabilities/*.svg` | `npm run gen:icons` | `lib/capability-icon.ts`, vendored from `bootstrap-icons` |

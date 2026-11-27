@@ -1341,8 +1341,9 @@ test('a per-product domain installs the variant naming exactly the options this 
   assert.ok(!capabilities.includes('eufy_camera_streamingquality'));
 });
 
-test('a per-product domain no known product lists keeps the base picker', () => {
-  assert.equal(productVariantId('camera', 'streamingQuality', ['0', '3']), 'eufy_camera_streamingquality');
+test('a per-product domain no product list covers keeps the base picker', () => {
+  // No product lists both 3 and 14; only the whole domain names them together.
+  assert.equal(productVariantId('camera', 'streamingQuality', ['3', '14']), 'eufy_camera_streamingquality');
 });
 
 test('a per-product variant answers to its base, and replaces the base installed before it', () => {
@@ -1363,10 +1364,10 @@ test('the whole domain prefers a product\'s text label over the most common tran
 });
 
 test('a per-product list the catalog has not seen gets the smallest picker naming all its options, and is reported', () => {
-  // [0, 8, 10] is no product's list in the catalog; [0, 8, 9, 10] is the smallest one that names all three.
-  const { capabilities, unmatched } = capabilitiesFor(quality({ 0: 'Auto', 8: 'Low', 10: 'High' }), 'doorbell');
-  assert.ok(capabilities.includes('eufy_camera_streamingquality_0_8_9_10'), capabilities.join(', '));
-  assert.deepEqual(unmatched, ['camera.streamingQuality [0,8,10] → eufy_camera_streamingquality_0_8_9_10']);
+  // [0, 4, 9] is no product's list in the catalog; [0, 4, 8, 9, 10] is the smallest one that names all three.
+  const { capabilities, unmatched } = capabilitiesFor(quality({ 0: 'Auto', 4: '4K', 9: 'Medium' }), 'doorbell');
+  assert.ok(capabilities.includes('eufy_camera_streamingquality_0_4_8_9_10'), capabilities.join(', '));
+  assert.deepEqual(unmatched, ['camera.streamingQuality [0,4,9] → eufy_camera_streamingquality_0_4_8_9_10']);
 });
 
 test('a read with no option list reports it rather than silently taking the whole domain', () => {

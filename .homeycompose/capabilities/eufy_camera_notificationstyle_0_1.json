@@ -1,0 +1,36 @@
+{
+  "type": "enum",
+  "title": {
+    "en": "Notification Style",
+    "nl": "Meldingsstijl",
+    "de": "Benachrichtigungsstil",
+    "fr": "Style de notification",
+    "da": "Notifikationsstil",
+    "es": "Estilo de notificación",
+    "it": "Stile di notifica",
+    "no": "Varslingsstil",
+    "sv": "Aviseringsstil",
+    "pl": "Styl powiadomień",
+    "ru": "Стиль уведомлений",
+    "ko": "알림 스타일"
+  },
+  "getable": true,
+  "setable": true,
+  "uiComponent": "picker",
+  "insights": false,
+  "values": [
+    {
+      "id": "0",
+      "title": {
+        "en": "Most Efficient"
+      }
+    },
+    {
+      "id": "1",
+      "title": {
+        "en": "Full Effect"
+      }
+    }
+  ],
+  "icon": "/assets/capabilities/bell.svg"
+}
