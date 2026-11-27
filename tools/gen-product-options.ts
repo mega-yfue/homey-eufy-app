@@ -1,6 +1,7 @@
 /**
  * Generate `lib/product-options.generated.ts`: the options of every property whose domain the SDK resolves per
- * product, from the SDK's catalog of eufy's thing descriptions (`@mega-yfue/eufy-sdk/catalog`).
+ * product, and the products able to have each property only a description can give, from the SDK's catalog of
+ * eufy's thing descriptions (`@mega-yfue/eufy-sdk/catalog`).
  *
  *   npx tsx tools/gen-product-options.ts           write the file
  *   npx tsx tools/gen-product-options.ts --check   fail if the file is out of date (CI)
@@ -174,15 +175,37 @@ function domainOf(identifiers: readonly string[]): Domain | undefined {
 interface Member {
   thing?: readonly string[];
   enumValuesFor?: unknown;
+  readAvailable?: unknown;
   type?: string;
   property?: string;
 }
+
+/** Every product some description in the catalog names. */
+const catalogued = new Set<string>();
+for (const variants of Object.values(catalog.properties as Readonly<Record<string, readonly Variant[]>>)) {
+  for (const v of variants) for (const p of v.products) catalogued.add(p);
+}
+
+/**
+ * Per member whose identifiers are its only evidence (a settings-bundle member: its getter and its write both
+ * need the device's description to list one of them), the products whose descriptions list one.
+ */
+const gated: Record<string, string[]> = {};
 
 const out: Record<string, Domain> = {};
 for (const [capability, module] of Object.entries(
   CAPABILITY_MODULES as Readonly<Record<string, { members?: Record<string, Member> }>>,
 )) {
   for (const [name, m] of Object.entries(module.members ?? {})) {
+    if (m?.thing?.length && typeof m.readAvailable === 'function') {
+      const products = new Set<string>();
+      for (const identifier of m.thing) {
+        for (const v of (catalog.properties as Readonly<Record<string, readonly Variant[]>>)[identifier] ?? []) {
+          for (const p of v.products) products.add(p);
+        }
+      }
+      gated[`${capability}.${m.property ?? name}`] = [...products].sort();
+    }
     if (!m?.thing?.length || typeof m.enumValuesFor !== 'function' || m.type === 'bool') continue;
     const domain = domainOf(m.thing);
     if (domain) out[`${capability}.${m.property ?? name}`] = domain;
@@ -207,6 +230,16 @@ export const PRODUCT_OPTION_DATA: Readonly<
     }
   >
 > = ${JSON.stringify(out, null, 2)};
+
+/**
+ * Per property whose only evidence is the product's description listing its identifiers, the products whose
+ * descriptions list one; \`products\` is every product the catalog has a description of. See
+ * \`catalogRefusedInstalled\` in lib/capability-map.ts.
+ */
+export const CATALOG_GATED: {
+  readonly products: readonly string[];
+  readonly members: Readonly<Record<string, readonly string[]>>;
+} = ${JSON.stringify({ products: [...catalogued].sort(), members: gated })};
 `;
 
 if (check) {

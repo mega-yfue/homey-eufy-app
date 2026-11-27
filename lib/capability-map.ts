@@ -23,7 +23,7 @@ import { DETECTION_ALARM_IDS, alarmIdsForEvents } from './detection.js';
 import { stationsOf } from './faces.js';
 import type { Tile } from './routing.js';
 import { acceptedIds } from './value-domain.js';
-import { PRODUCT_OPTION_DATA } from './product-options.generated.js';
+import { CATALOG_GATED, PRODUCT_OPTION_DATA } from './product-options.generated.js';
 
 /**
  * What this app needs of a `ReadDescriptor` from `describe().details[].reads[]`.
@@ -1670,6 +1670,39 @@ export function modelRefusedInstalled(
   return installed.filter((id) => bases.some((base) => id === base || id.startsWith(`${base}_`)));
 }
 
+/** {@link CATALOG_GATED}'s products, by property key. */
+const GATED_PRODUCTS: ReadonlyMap<string, ReadonlySet<string>> = new Map(
+  Object.entries(CATALOG_GATED.members).map(([key, products]) => [key, new Set(products)]),
+);
+const CATALOGUED: ReadonlySet<string> = new Set(CATALOG_GATED.products);
+
+/**
+ * The installed rows of a property this unit's product can never have, to take off the device at once.
+ *
+ * A settings-bundle property exists only where the product's description lists its identifiers, and the
+ * catalog holds every product's description: a product the catalog describes without them is refused the
+ * property whatever the unit reports, so its rows need not wait out {@link UNSEEN_AFTER_MS}. Only the custom
+ * rows of such a property and their picker variants are named, only for a product the catalog has, and
+ * never one in `wanted`, what the SDK offers this pass, which wins over the catalog.
+ */
+export function catalogRefusedInstalled(
+  installed: readonly string[],
+  wanted: readonly string[],
+  model: string | undefined,
+): string[] {
+  if (!model || !CATALOGUED.has(model)) return [];
+  const bases = [...GATED_PRODUCTS]
+    .filter(([, products]) => !products.has(model))
+    .map(([key]) => {
+      const [capability, property] = key.split('.') as [string, string];
+      return customIdFor(capability, property);
+    });
+  const keep = new Set(wanted);
+  return installed.filter(
+    (id) => !keep.has(id) && bases.some((base) => id === base || variantBaseOf(id) === base),
+  );
+}
+
 /** The Homey shape a looked-up read takes, shared by the generator and the binding. */
 export const LOOKUP_SHAPE: Shape = { type: 'enum', uiComponent: 'picker', insights: false };
 
@@ -2389,6 +2422,41 @@ export function capabilitiesFor(
 /** How long a device describes itself in one run before an installed row it never described is taken off. */
 export const UNSEEN_AFTER_MS = 15 * 60_000;
 
+/** The {@link UNSEEN_AFTER_MS} window as a device's store keeps it across restarts. */
+export interface StoredUnseenWindow {
+  /** Every capability a pass of the window asked for. */
+  seen: string[];
+  /** How long the device has been describing itself in the window, summed over the runs it spans. */
+  elapsedMs: number;
+}
+
+/**
+ * The window a run continues: the stored one's seen set, and its start moved back by the time already spent,
+ * so a run cut short by a restart does not begin the window again. A fresh window where nothing is stored, or
+ * what is stored has not this shape.
+ */
+export function resumeUnseenWindow(stored: unknown, now: number): { seen: Set<string>; boundSince: number } {
+  const window = stored as Partial<StoredUnseenWindow> | undefined;
+  const valid =
+    Array.isArray(window?.seen) &&
+    window.seen.every((id) => typeof id === 'string') &&
+    typeof window?.elapsedMs === 'number' &&
+    window.elapsedMs >= 0;
+  return valid
+    ? { seen: new Set(window.seen), boundSince: now - Math.min(window.elapsedMs!, UNSEEN_AFTER_MS) }
+    : { seen: new Set(), boundSince: now };
+}
+
+/** What to store for the window at `now`: the window while it runs, `undefined` once it has passed. */
+export function unseenWindowToStore(
+  seen: ReadonlySet<string>,
+  boundSince: number,
+  now: number,
+): StoredUnseenWindow | undefined {
+  const elapsedMs = now - boundSince;
+  return elapsedMs >= UNSEEN_AFTER_MS ? undefined : { seen: [...seen].sort(), elapsedMs };
+}
+
 /**
  * Whether the SDK holds `sn`'s state from its realtime reports alone.
  *
@@ -2412,7 +2480,8 @@ export function describedByReportsAlone(
  * row this app installs comes out of {@link capabilitiesFor}, so once a device has been describing
  * itself for {@link UNSEEN_AFTER_MS}, a row no pass of that run asked for is one the SDK no longer
  * offers for this unit. `seen` is the union of every pass's wanted set since `boundSince`, the first
- * pass of the run; nothing is named before the window has passed.
+ * pass of the window; nothing is named before the window has passed. A window spans restarts until it
+ * passes ({@link resumeUnseenWindow}), so an app restarted more often than the window still sheds rows.
  *
  * A run is evidence only for a device something RESTATES. One described by its reports alone
  * ({@link describedByReportsAlone}) names nothing here however long the run: a docked robot that

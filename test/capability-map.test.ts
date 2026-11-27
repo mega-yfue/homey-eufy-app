@@ -5,6 +5,10 @@ import { CAPABILITY_MODULES } from '@mega-yfue/eufy-sdk';
 import {
   PRODUCT_OPTIONS,
   productVariants,
+  catalogRefusedInstalled,
+  resumeUnseenWindow,
+  unseenWindowToStore,
+  UNSEEN_AFTER_MS,
   productVariantId,
   awaitedWrites,
   capabilitiesFor,
@@ -40,6 +44,7 @@ import {
   TILE_SCOPED,
   WITHHELD,
 } from '../lib/capability-map.js';
+import { CATALOG_GATED } from '../lib/product-options.generated.js';
 
 const read = (property, over = {}) => ({ property, type: 'number', writable: false, ...over });
 
@@ -1390,4 +1395,37 @@ test('a read with no option list reports it rather than silently taking the whol
   const { capabilities, unmatched } = capabilitiesFor(quality({}), 'doorbell');
   assert.ok(capabilities.includes('eufy_camera_streamingquality'));
   assert.deepEqual(unmatched, ['camera.streamingQuality [] → eufy_camera_streamingquality']);
+});
+
+test('a product whose description has no such setting sheds its rows at once, unless the SDK offers them', () => {
+  const lists = new Set(CATALOG_GATED.members['camera.streamingQuality']);
+  const without = CATALOG_GATED.products.find((p) => !lists.has(p))!;
+  const withIt = [...lists][0]!;
+  const installed = ['eufy_camera_streamingquality', 'eufy_camera_streamingquality_0_8_9_10', 'onoff', 'eufy_snapshot'];
+  assert.deepEqual(catalogRefusedInstalled(installed, [], without), [
+    'eufy_camera_streamingquality',
+    'eufy_camera_streamingquality_0_8_9_10',
+  ]);
+  assert.deepEqual(catalogRefusedInstalled(installed, ['eufy_camera_streamingquality'], without), [
+    'eufy_camera_streamingquality_0_8_9_10',
+  ]);
+  assert.deepEqual(catalogRefusedInstalled(installed, [], withIt), []);
+  assert.deepEqual(catalogRefusedInstalled(installed, [], 'T0000'), [], 'a product the catalog has not seen');
+  assert.deepEqual(catalogRefusedInstalled(installed, [], undefined), []);
+});
+
+test('the unseen window continues across a restart and is cleared once it has passed', () => {
+  const now = 1_000_000_000;
+  const fresh = resumeUnseenWindow(undefined, now);
+  assert.equal(fresh.boundSince, now);
+  assert.equal(fresh.seen.size, 0);
+
+  const stored = unseenWindowToStore(new Set(['b', 'a']), now - 5 * 60_000, now);
+  assert.deepEqual(stored, { seen: ['a', 'b'], elapsedMs: 5 * 60_000 });
+  const resumed = resumeUnseenWindow(stored, now + 1);
+  assert.deepEqual([...resumed.seen], ['a', 'b']);
+  assert.equal(resumed.boundSince, now + 1 - 5 * 60_000);
+
+  assert.equal(unseenWindowToStore(new Set(['a']), now - UNSEEN_AFTER_MS, now), undefined);
+  assert.equal(resumeUnseenWindow({ seen: 'a', elapsedMs: 1 }, now).boundSince, now, 'a malformed store starts afresh');
 });

@@ -35,6 +35,9 @@ import {
   withheldInstalled,
   guardModeRefusedInstalled,
   modelRefusedInstalled,
+  catalogRefusedInstalled,
+  resumeUnseenWindow,
+  unseenWindowToStore,
   unseenInstalled,
   describedByReportsAlone,
   UNSEEN_AFTER_MS,
@@ -151,6 +154,9 @@ const MAP_ASK_INTERVAL_MS = 30_000;
  * not send, so after an app restart the room picker would otherwise be empty until the next run.
  */
 const ROOMS_STORE = 'rooms';
+
+/** The store key of the {@link UNSEEN_AFTER_MS} window while it runs (`StoredUnseenWindow`). */
+const UNSEEN_WINDOW_STORE = 'unseenWindow';
 
 /**
  * How long a received scene report is answered without asking the robot again. The Flow autocomplete
@@ -544,13 +550,19 @@ export class EufyDeviceBase extends Homey.Device {
    */
   private readonly reconciler = new SingleFlight(() => this.applyCapabilities());
 
-  /** Every capability a pass of this run asked for — what {@link unseenInstalled} measures against. */
-  private readonly seenCapabilities = new Set<string>();
+  /** Every capability a pass of the window asked for — what {@link unseenInstalled} measures against. */
+  private seenCapabilities = new Set<string>();
+
+  /** When the window was last written to the store, and how many seen ids it held then. */
+  private storedWindow?: { at: number; seen: number };
 
   /** The unmatched option lists last logged, so a pass that finds the same ones stays quiet. */
   private reportedUnmatched = '';
 
-  /** When this run's first describing pass landed; the start of the {@link UNSEEN_AFTER_MS} window. */
+  /**
+   * When the window's first describing pass landed, moved back by the time earlier runs spent in it; the start
+   * of the {@link UNSEEN_AFTER_MS} window.
+   */
   private boundSince?: number;
 
   /**
@@ -614,14 +626,17 @@ export class EufyDeviceBase extends Homey.Device {
     this.bindings = bindings;
     this.markUnreflected(manifest);
 
-    for (const id of capabilities) this.seenCapabilities.add(id);
     if (this.boundSince === undefined) {
-      this.boundSince = Date.now();
+      const resumed = resumeUnseenWindow(this.getStoreValue(UNSEEN_WINDOW_STORE), Date.now());
+      this.seenCapabilities = resumed.seen;
+      this.boundSince = resumed.boundSince;
       // One more pass once the window has passed, so the sweep does not wait for the next refresh.
       this.homey.setTimeout(() => {
         this.reconcileCapabilities().catch((err: unknown) => this.error('reconcile after the unseen window', err));
-      }, UNSEEN_AFTER_MS);
+      }, Math.max(0, this.boundSince + UNSEEN_AFTER_MS - Date.now()));
     }
+    for (const id of capabilities) this.seenCapabilities.add(id);
+    this.storeUnseenWindow();
 
     if (skipped.length) this.log('unrenderable properties skipped:', skipped.join(', '));
     const reported = unmatched.join('; ');
@@ -676,6 +691,12 @@ export class EufyDeviceBase extends Homey.Device {
       await this.removeCapability(id).catch((err: unknown) => this.error(`removeCapability ${id}`, err));
     }
 
+    const uncatalogued = catalogRefusedInstalled(this.getCapabilities(), capabilities, manifest.model);
+    for (const id of uncatalogued) {
+      this.log('removing capability', id, "(this product's description has no such setting)");
+      await this.removeCapability(id).catch((err: unknown) => this.error(`removeCapability ${id}`, err));
+    }
+
     const unseen = unseenInstalled(
       this.getCapabilities(),
       this.seenCapabilities,
@@ -688,12 +709,32 @@ export class EufyDeviceBase extends Homey.Device {
       await this.removeCapability(id).catch((err: unknown) => this.error(`removeCapability ${id}`, err));
     }
 
-    if (add.length || superseded.length || withheld.length || refused.length || unguarded.length || refusedByModel.length || shadowed.length || unseen.length) {
+    if (add.length || superseded.length || withheld.length || refused.length || unguarded.length || refusedByModel.length || shadowed.length || uncatalogued.length || unseen.length) {
       this.log('capabilities now:', this.getCapabilities().join(', '));
     }
 
     this.registerWriteListeners();
     this.registerColorListener();
+  }
+
+  /**
+   * Write the {@link UNSEEN_AFTER_MS} window to the store, so a restart continues it: when a pass saw an id the
+   * stored window has not, or a minute after the last write; cleared once the window has passed.
+   */
+  private storeUnseenWindow(): void {
+    if (this.boundSince === undefined) return;
+    const now = Date.now();
+    const window = unseenWindowToStore(this.seenCapabilities, this.boundSince, now);
+    const last = this.storedWindow;
+    if (!window) {
+      if (last?.seen === -1) return;
+      this.storedWindow = { at: now, seen: -1 };
+      void this.unsetStoreValue(UNSEEN_WINDOW_STORE).catch((err: unknown) => this.log('could not clear the unseen window', err));
+      return;
+    }
+    if (last && last.seen === window.seen.length && now - last.at < 60_000) return;
+    this.storedWindow = { at: now, seen: window.seen.length };
+    void this.setStoreValue(UNSEEN_WINDOW_STORE, window).catch((err: unknown) => this.log('could not store the unseen window', err));
   }
 
   /**
