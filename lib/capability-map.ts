@@ -538,7 +538,8 @@ export function productVariants(
  * The capability a {@link PRODUCT_OPTIONS} read is installed under: the variant naming exactly the options
  * this device's description lists (`domain`, the read's labelled values); else the smallest variant naming
  * all of them, which a description the catalog has not seen can need; else the base, whose picker names every
- * option any product has. `exact` says whether the device's own list was found.
+ * option any product has. A device listing every option is given the base, and that is a match. `exact`
+ * says whether the device's own list was found.
  */
 export function productVariant(
   capability: string,
@@ -546,6 +547,10 @@ export function productVariant(
   domain: readonly string[],
 ): { id: string; exact: boolean } {
   const wanted = [...new Set(domain.map(Number))].sort((a, b) => a - b);
+  const all = Object.keys(PRODUCT_DOMAINS.get(`${capability}.${property}`)?.options ?? {}).map(Number);
+  if (wanted.length && wanted.join(',') === all.sort((a, b) => a - b).join(',')) {
+    return { id: customIdFor(capability, property), exact: true };
+  }
   const variants = productVariants(capability, property);
   const match = variants.find((v) => v.values.join(',') === wanted.join(','));
   if (match) return { id: match.id, exact: true };

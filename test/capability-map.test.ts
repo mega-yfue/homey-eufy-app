@@ -1346,6 +1346,22 @@ test('a per-product domain no product list covers keeps the base picker', () => 
   assert.equal(productVariantId('camera', 'streamingQuality', ['3', '14']), 'eufy_camera_streamingquality');
 });
 
+test('a product listing every option of a per-product domain takes the base picker, and that is a match', () => {
+  const all = Object.keys(PRODUCT_OPTIONS['camera.notificationStyle']!);
+  assert.equal(productVariantId('camera', 'notificationStyle', all), 'eufy_camera_notificationstyle');
+  const { capabilities, unmatched } = capabilitiesFor(quality(PRODUCT_OPTIONS['camera.streamingQuality']!), 'doorbell');
+  assert.ok(capabilities.includes('eufy_camera_streamingquality'), capabilities.join(', '));
+  assert.deepEqual(unmatched, []);
+});
+
+test('a property a product types bool takes an Off/On picker, as the SDK reads it', () => {
+  for (const property of ['nightVision', 'watermark']) {
+    const set = productVariants('camera', property).find((v) => v.values.join(',') === '0,1');
+    assert.deepEqual(set?.labels, { 0: 'Off', 1: 'On' }, property);
+    assert.equal(productVariantId('camera', property, ['0', '1']), set?.id);
+  }
+});
+
 test('a per-product variant answers to its base, and replaces the base installed before it', () => {
   const variant = 'eufy_camera_streamingquality_0_8_9_10';
   assert.equal(variantBaseOf(variant), 'eufy_camera_streamingquality');

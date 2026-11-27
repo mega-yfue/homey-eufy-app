@@ -13,6 +13,9 @@
  * and each distinct option set a product lists, labelled by the products listing exactly that set, because one
  * value means different things on different products.
  *
+ * A property a product's description types `bool` lists no options; the SDK reads it as 0 Off and 1 On, and so
+ * does the set written for those products.
+ *
  * A product's list is the first of the member's identifiers its description names, as the SDK reads it: a list
  * of a later identifier counts only for the products no earlier one covers. Two options of one list can carry the
  * same label (101 and 102 are both `night_vision_infrared` on some cameras); each then takes the label the same
@@ -63,6 +66,7 @@ function keyPrefixOf(labels: readonly string[]): string {
 
 /** One catalog variant: an option list as some products' descriptions state it. */
 interface Variant {
+  type?: string;
   options?: readonly (readonly [string, string])[];
   wireValues?: Readonly<Record<string, string>>;
   products: readonly string[];
@@ -107,6 +111,16 @@ function otherLabel(identifiers: readonly string[], own: string, products: reado
   return undefined;
 }
 
+/** The options the SDK reads a `bool` property as. */
+const BOOL_OPTIONS: Readonly<Record<number, string>> = { 0: 'Off', 1: 'On' };
+
+/** The products whose description types `identifier` as `bool`. */
+function boolProducts(identifier: string): string[] {
+  return ((catalog.properties as Readonly<Record<string, readonly Variant[]>>)[identifier] ?? [])
+    .filter((v) => v.type === 'bool')
+    .flatMap((v) => v.products);
+}
+
 /** One property's whole domain and the option sets its products state. */
 interface Domain {
   options: Record<number, string>;
@@ -145,7 +159,12 @@ function domainOf(identifiers: readonly string[]): Domain | undefined {
       }
       sets.set(key, { values, labels });
     }
+    const bools = boolProducts(identifier);
+    if (bools.some((p) => !covered.has(p)) && !sets.has('0,1') && Object.keys(options).length) {
+      sets.set('0,1', { values: [0, 1], labels: { ...BOOL_OPTIONS } });
+    }
     for (const v of variants) for (const p of v.products) covered.add(p);
+    for (const p of bools) covered.add(p);
   }
   return Object.keys(options).length
     ? { options, sets: [...sets.values()].sort((a, b) => a.values.join(',').localeCompare(b.values.join(','))) }

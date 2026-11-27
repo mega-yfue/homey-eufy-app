@@ -35643,6 +35643,64 @@
       ],
       "icon": "/assets/capabilities/moon-stars.svg"
     },
+    "eufy_camera_nightvision_0_1": {
+      "type": "enum",
+      "title": {
+        "en": "Night Vision",
+        "nl": "Nachtzicht",
+        "de": "Nachtsicht",
+        "fr": "Vision nocturne",
+        "da": "Nattesyn",
+        "es": "Visión nocturna",
+        "it": "Visione notturna",
+        "no": "Nattsyn",
+        "sv": "Mörkerseende",
+        "pl": "Tryb nocny",
+        "ru": "Ночной режим",
+        "ko": "야간 투시"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "picker",
+      "insights": false,
+      "values": [
+        {
+          "id": "0",
+          "title": {
+            "en": "Off",
+            "nl": "Uit",
+            "de": "Aus",
+            "fr": "Désactivé",
+            "da": "Fra",
+            "es": "Apagado",
+            "it": "Spento",
+            "no": "Av",
+            "sv": "Av",
+            "pl": "Wyłączone",
+            "ru": "Выключено",
+            "ko": "꺼짐"
+          }
+        },
+        {
+          "id": "1",
+          "title": {
+            "en": "On",
+            "nl": "Aan",
+            "de": "Ein",
+            "fr": "Activé",
+            "da": "Til",
+            "es": "Encendido",
+            "it": "Acceso",
+            "no": "På",
+            "sv": "På",
+            "pl": "Włączone",
+            "ru": "Включено",
+            "ko": "켜짐"
+          }
+        }
+      ],
+      "icon": "/assets/capabilities/moon-stars.svg"
+    },
     "eufy_camera_nightvision_0_1_2": {
       "type": "enum",
       "title": {
@@ -38825,6 +38883,64 @@
           "id": "4",
           "title": {
             "en": "name"
+          }
+        }
+      ],
+      "icon": "/assets/capabilities/textarea-t.svg"
+    },
+    "eufy_camera_watermark_0_1": {
+      "type": "enum",
+      "title": {
+        "en": "Watermark",
+        "nl": "Watermerk",
+        "de": "Wasserzeichen",
+        "fr": "Filigrane",
+        "da": "Vandmærke",
+        "es": "Marca de agua",
+        "it": "Filigrana",
+        "no": "Vannmerke",
+        "sv": "Vattenstämpel",
+        "pl": "Znak wodny",
+        "ru": "Водяной знак",
+        "ko": "워터마크"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "picker",
+      "insights": false,
+      "values": [
+        {
+          "id": "0",
+          "title": {
+            "en": "Off",
+            "nl": "Uit",
+            "de": "Aus",
+            "fr": "Désactivé",
+            "da": "Fra",
+            "es": "Apagado",
+            "it": "Spento",
+            "no": "Av",
+            "sv": "Av",
+            "pl": "Wyłączone",
+            "ru": "Выключено",
+            "ko": "꺼짐"
+          }
+        },
+        {
+          "id": "1",
+          "title": {
+            "en": "On",
+            "nl": "Aan",
+            "de": "Ein",
+            "fr": "Activé",
+            "da": "Til",
+            "es": "Encendido",
+            "it": "Acceso",
+            "no": "På",
+            "sv": "På",
+            "pl": "Włączone",
+            "ru": "Включено",
+            "ko": "켜짐"
           }
         }
       ],

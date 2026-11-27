@@ -547,6 +547,9 @@ export class EufyDeviceBase extends Homey.Device {
   /** Every capability a pass of this run asked for — what {@link unseenInstalled} measures against. */
   private readonly seenCapabilities = new Set<string>();
 
+  /** The unmatched option lists last logged, so a pass that finds the same ones stays quiet. */
+  private reportedUnmatched = '';
+
   /** When this run's first describing pass landed; the start of the {@link UNSEEN_AFTER_MS} window. */
   private boundSince?: number;
 
@@ -621,7 +624,9 @@ export class EufyDeviceBase extends Homey.Device {
     }
 
     if (skipped.length) this.log('unrenderable properties skipped:', skipped.join(', '));
-    if (unmatched.length) this.log('options no catalog list matches:', unmatched.join('; '));
+    const reported = unmatched.join('; ');
+    if (reported && reported !== this.reportedUnmatched) this.log('options no catalog list matches:', reported);
+    this.reportedUnmatched = reported;
 
     const { add } = capabilityDiff(this.getCapabilities(), capabilities);
     for (const id of add) {

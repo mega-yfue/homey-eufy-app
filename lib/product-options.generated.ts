@@ -26,6 +26,16 @@ export const PRODUCT_OPTION_DATA: Readonly<
       {
         "values": [
           0,
+          1
+        ],
+        "labels": {
+          "0": "Off",
+          "1": "On"
+        }
+      },
+      {
+        "values": [
+          0,
           1,
           2
         ],
@@ -140,6 +150,16 @@ export const PRODUCT_OPTION_DATA: Readonly<
       "105": "Daylike"
     },
     "sets": [
+      {
+        "values": [
+          0,
+          1
+        ],
+        "labels": {
+          "0": "Off",
+          "1": "On"
+        }
+      },
       {
         "values": [
           0,
