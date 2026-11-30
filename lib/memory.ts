@@ -20,7 +20,8 @@
  */
 
 import { readFileSync } from 'node:fs';
-import { getHeapStatistics } from 'node:v8';
+import { getHeapStatistics, setFlagsFromString } from 'node:v8';
+import { runInNewContext } from 'node:vm';
 
 /** A reading, and where it came from — these are not the same measurement. */
 export interface Memory {
@@ -295,5 +296,62 @@ export class MemoryTrail {
     if (now - this.lastLineAt < this.everyMs) return undefined;
     this.lastLineAt = now;
     return { text: `memory ${total} MB${memorySuffix(reading)}`, high: false };
+  }
+}
+
+/**
+ * V8's own full collection, or `undefined` on a runtime that will not hand one over.
+ *
+ * Node exposes `gc` only under `--expose-gc`, and an app does not choose its host's flags. The flag
+ * can be set on a running isolate, though, and a context created while it is set carries the
+ * function; it is switched off again at once, so nothing else in the process sees a global `gc`.
+ */
+export function collector(): (() => void) | undefined {
+  try {
+    setFlagsFromString('--expose-gc');
+    const gc: unknown = runInNewContext('gc');
+    setFlagsFromString('--no-expose-gc');
+    return typeof gc === 'function' ? () => void (gc as () => void)() : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * When a full collection is worth forcing: once heap plus off-heap has climbed `stepMb` past where
+ * the last collection left it, and never within `minGapMs` of the previous one.
+ *
+ * The host runs Node with a 64 MB old space, so V8 sees no pressure while the heap sits at half of
+ * that, and a released Buffer keeps its off-heap bytes until a collection finds it. Both are resident
+ * pages, counted against a 150 MB RSS limit that a quiet app already sits ~30 MB under. Diagnostic
+ * reports from Homey Pros show the V8 pair 8–12 MB above its post-start figure in the last reading
+ * before "Memory Warning Limit Reached", time after time.
+ *
+ * The floor follows what a collection leaves behind, so memory that is genuinely live raises it
+ * and is not collected against again.
+ */
+export class Reclaim {
+  private floor: number | undefined;
+  private lastAt = Number.NEGATIVE_INFINITY;
+
+  constructor(
+    private readonly stepMb: number,
+    private readonly minGapMs: number,
+  ) {}
+
+  /** Whether `reading`, taken at `now` (ms), calls for a collection. The first reading only sets the floor. */
+  due(reading: Memory, now: number): boolean {
+    const total = reading.heapMb + reading.externalMb;
+    if (this.floor === undefined) {
+      this.floor = total;
+      return false;
+    }
+    return total >= this.floor + this.stepMb && now - this.lastAt >= this.minGapMs;
+  }
+
+  /** Record a collection at `now` (ms) that left `reading` behind. */
+  collected(reading: Memory, now: number): void {
+    this.floor = reading.heapMb + reading.externalMb;
+    this.lastAt = now;
   }
 }

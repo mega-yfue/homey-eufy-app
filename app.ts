@@ -18,7 +18,7 @@ import {
 import { Session, AuthState, type SessionHost } from "./lib/session.js";
 import { Registry } from "./lib/registry.js";
 import { FaceRoster, stationsOf } from "./lib/faces.js";
-import { MemoryTrail, memory, memorySuffix } from "./lib/memory.js";
+import { MemoryTrail, Reclaim, collector, memory, memorySuffix } from "./lib/memory.js";
 import { LiveEgress } from "./lib/live-egress.js";
 import { trustedDeviceName } from "./lib/identity.js";
 import { RepeatFilter, traceKey } from "./lib/log-repeat.js";
@@ -104,10 +104,20 @@ const MEMORY_STEP_MB = 8;
 /** Between high-water marks, report memory this often, so every diagnostic report's log tail holds a reading. */
 const MEMORY_LINE_MS = 30 * 60_000;
 
+/** How often the V8 figures are checked for a climb worth collecting. A reading is in-process and costs nothing. */
+const RECLAIM_CHECK_MS = 5_000;
+
+/** Collect once heap plus off-heap has climbed this far past what the last collection left. */
+const RECLAIM_STEP_MB = 4;
+
+/** Never collect more often than this: a full collection stops the event loop while it runs. */
+const RECLAIM_GAP_MS = 15_000;
+
 export class EufyApp extends Homey.App {
   registry!: Registry;
   session!: Session;
   private refreshTimer?: ReturnType<typeof setInterval>;
+  private reclaimTimer?: ReturnType<typeof setInterval>;
 
   /**
    * The process-level catch for a session rejection the SDK leaves unawaited. See
@@ -188,6 +198,34 @@ export class EufyApp extends Homey.App {
     this.log(
       `Anker Eufy app initialised${memorySuffix()} — MALLOC_ARENA_MAX=${process.env.MALLOC_ARENA_MAX ?? "unset"}`,
     );
+    this.startReclaim();
+  }
+
+  /**
+   * Force a collection whenever heap plus off-heap has climbed, so garbage does not sit in RSS.
+   *
+   * V8 will not collect by itself at these sizes (see {@link Reclaim}), and what it leaves lying is
+   * resident memory the platform's 150 MB limit counts. Started from `onInit`, before login, because
+   * resolving an account is the steepest climb the app makes. Says so once when the runtime will not
+   * hand a collector over, and then does nothing.
+   */
+  private startReclaim(): void {
+    const collect = collector();
+    if (!collect) {
+      this.log("[app] no forced collection on this runtime; memory is left to V8");
+      return;
+    }
+    const reclaim = new Reclaim(RECLAIM_STEP_MB, RECLAIM_GAP_MS);
+    this.reclaimTimer = this.homey.setInterval(() => {
+      try {
+        if (!reclaim.due(memory(), Date.now())) return;
+        collect();
+        reclaim.collected(memory(), Date.now());
+      } catch (err) {
+        this.homey.clearInterval(this.reclaimTimer);
+        this.error("[app] forced collection failed; stopped", err);
+      }
+    }, RECLAIM_CHECK_MS);
   }
 
   /**
@@ -786,6 +824,7 @@ export class EufyApp extends Homey.App {
 
   override async onUninit(): Promise<void> {
     process.off("unhandledRejection", this.onUnhandledRejection);
+    this.homey.clearInterval(this.reclaimTimer);
     // The egress owns a listening socket and however many P2P pulls are live; an app that goes away
     // without closing them leaves cameras streaming to nobody.
     this.liveEgress?.close();
