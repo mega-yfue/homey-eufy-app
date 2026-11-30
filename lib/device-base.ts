@@ -55,7 +55,7 @@ import {
   presentedDetection,
 } from './detection.js';
 import { colorWrite } from './color.js';
-import { personClaimFrom, type PersonClaim } from './faces.js';
+import { personClaimFrom, type SeenPerson } from './faces.js';
 import {
   PERSON_TOKEN,
   VALUE_ARG,
@@ -1932,35 +1932,41 @@ export class EufyDeviceBase extends Homey.Device {
   }
 
   /**
-   * The push that the next semantic events are decoded from.
+   * What the latest push said about who was seen: its claim, or the keys of a push that made none.
    *
-   * Held for exactly as long as it takes those events to arrive: the SDK emits `push` and then every
-   * event decoded from it in ONE synchronous handler, so by the time anything else runs this is the
-   * payload behind the event being handled. Kept as the claim rather than the whole payload — that
-   * is all any card wants, and a whole push retained per device is a push retained forever.
+   * The SDK emits `push` and then every event decoded from it in ONE synchronous handler, so at the
+   * moment an event is DELIVERED this is the push behind it. It stops being that at the handler's
+   * first `await`: one socket read can hold several pushes, and the next one is delivered — and
+   * replaces this — before the first event's continuation runs. So {@link onEufyEvent} takes it
+   * before it awaits anything and hands it down, and nothing later reads the field.
+   *
+   * Replaced whole rather than mutated, which is what lets a holder keep the push it was taken from.
+   * The claim rather than the whole payload: that is all any card wants, and a whole push retained
+   * per device is a push retained forever. The keys are kept on the same terms — a list of key names
+   * is bounded and carries no image, url or serial, and it is the whole of what
+   * `FaceRoster.noteUnclaimedPush` needs to say which field a camera actually populates.
    */
-  private lastClaim?: PersonClaim;
+  private seen: SeenPerson = {};
+
+  /** A raw push arrived. See {@link seen}. */
+  async onEufyPush(push: unknown): Promise<void> {
+    const keys = new Set<string>();
+    const claim = personClaimFrom((push as { payload?: unknown } | undefined)?.payload, keys);
+    this.seen = claim ? { claim } : { unclaimedKeys: [...keys] };
+  }
 
   /**
-   * The keys of the last push that identified nobody, and only those.
+   * What a detection has to have in hand before its state is set and its cards fire.
    *
-   * Kept for the same reason {@link lastClaim} is kept rather than the payload: a list of key names
-   * is bounded and carries no image, url or serial, and it is the whole of what
-   * `FaceRoster.noteUnclaimedPush` needs to say which field a camera actually populates. Dropped the
-   * moment a push does make a claim, so it never describes an older push than the token being built.
+   * The floor, for a device with nothing to prepare.
    */
-  private unclaimedKeys?: string[];
-
-  /** A raw push arrived. See {@link lastClaim}. */
-  async onEufyPush(push: unknown): Promise<void> {
-    const seen = new Set<string>();
-    this.lastClaim = personClaimFrom((push as { payload?: unknown } | undefined)?.payload, seen);
-    this.unclaimedKeys = this.lastClaim ? undefined : [...seen];
-  }
+  protected async beginDetection(): Promise<void> {}
 
   /** A semantic event arrived for this device. */
   async onEufyEvent(event: unknown): Promise<void> {
     const name = (event as { eventName?: string } | undefined)?.eventName;
+    const seen = this.seen;
+    if (name && isDetection(name)) await this.beginDetection();
     if (name && isDetection(name)) this.detectedMs = Date.now();
     // The latch first: a Flow triggered by the card may read the capability in its condition, and a
     // trigger that fires before the state it describes is a race the user sees as a flaky Flow.
@@ -1969,7 +1975,7 @@ export class EufyDeviceBase extends Homey.Device {
     // Started here and awaited last: a device set to wait for the Event image holds its cards for up
     // to MAX_WAIT_SECONDS, and the state updates below must not wait with them.
     const fired = name
-      ? this.fireTriggers(name, event).catch((err: unknown) => this.error(`flow triggers for ${name}`, err))
+      ? this.fireTriggers(name, event, seen).catch((err: unknown) => this.error(`flow triggers for ${name}`, err))
       : undefined;
     // A low-battery alert is state, not a detection: set the persistent alarm at once rather than wait
     // for the next poll. On a device that reports a level, the refresh below reconciles it from the
@@ -2012,11 +2018,11 @@ export class EufyDeviceBase extends Homey.Device {
    * Every event that fires at least one card logs the event name and the cards it fired, so a report of
    * a Flow that did not run says which detection arrived and which cards it reached.
    */
-  private async fireTriggers(event: string, payload: unknown): Promise<void> {
+  private async fireTriggers(event: string, payload: unknown, seen: SeenPerson): Promise<void> {
     const tile = this.tile;
     const specific = hasTriggerCard(tile, event) && eventCardFires(event, payload);
     const generic = isDetection(event) && hasAnyDetectionCard(tile);
-    const client = clientTriggersFor(tile, event).filter((t) => this.clientTriggerFires(t.kind, payload));
+    const client = clientTriggersFor(tile, event).filter((t) => this.clientTriggerFires(t.kind, payload, seen));
     if (!specific && !generic && !client.length) return;
     this.log(`flow: ${event} → ${[...(specific ? [triggerIdFor(tile, event)] : []), ...client.map((t) => t.id), ...(generic ? [anyDetectionIdFor(tile)] : [])].join(', ')}`);
 
@@ -2028,7 +2034,7 @@ export class EufyDeviceBase extends Homey.Device {
       }
     };
 
-    const tokens = await this.tokensFor(event);
+    const tokens = await this.tokensFor(event, seen);
     if (isDetection(event)) await this.awaitTriggerImage();
     if (specific) await fire(triggerIdFor(tile, event), tokens);
     // The narrowed cards, with the same tokens as the event's own: a client trigger is that event
@@ -2047,18 +2053,18 @@ export class EufyDeviceBase extends Homey.Device {
    * so the decision lives here and the two meet on the kind.
    *
    * `knownPerson` asks whether the push named WHO, which is the fact `personDetected` folds away —
-   * an `IDENTITY_PERSON_DETECTION` carries the identity fields {@link lastClaim} is read from and a
+   * an `IDENTITY_PERSON_DETECTION` carries the identity fields {@link seen} is read from and a
    * bare face detection carries none. It deliberately does not ask whether the roster could put a
    * NAME to the id: the camera recognising an enrolled face is the fact the card is about, and an
    * account whose faces live on the HomeBase has no names to look up at all (see lib/faces.ts).
    *
    * `alarmOff` asks whether the alarm event's own `phase` reports the stop.
    */
-  private clientTriggerFires(kind: ClientTriggerKind, payload: unknown): boolean {
+  private clientTriggerFires(kind: ClientTriggerKind, payload: unknown, seen: SeenPerson): boolean {
     const phase = (payload as { phase?: unknown } | undefined)?.phase;
     switch (kind) {
       case 'knownPerson':
-        return this.lastClaim !== undefined;
+        return seen.claim !== undefined;
       case 'alarmOff':
         return phase === 'stopped';
     }
@@ -2072,14 +2078,14 @@ export class EufyDeviceBase extends Homey.Device {
    * declared token to be present — a person the camera did not recognise gives a blank tag, which is
    * what a Flow comparing against a name should see.
    */
-  private async tokensFor(event: string): Promise<Record<string, unknown>> {
+  private async tokensFor(event: string, seen: SeenPerson): Promise<Record<string, unknown>> {
     if (event !== 'personDetected') return {};
-    const person = await this.eufyApp.faces.nameFor(this.lastClaim);
+    const person = await this.eufyApp.faces.nameFor(seen.claim);
     // A blank tag is the right token and a dead end to debug: it is what a camera that recognised
     // nobody gives, and also what one reporting an identity under a key this app does not read
     // gives. Reported once, with the keys the push did carry, so the two can be told apart off a
     // real device rather than guessed at here.
-    if (!person) this.eufyApp.faces.noteUnclaimedPush(this.unclaimedKeys);
+    if (!person) this.eufyApp.faces.noteUnclaimedPush(seen.unclaimedKeys);
     return { [PERSON_TOKEN]: person ?? '' };
   }
 
