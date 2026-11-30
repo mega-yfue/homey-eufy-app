@@ -287,15 +287,11 @@ export class EufyCameraDevice extends EufyDeviceBase {
    * `isDetection` is the same set the generic "Anything was detected" card uses, doorbell press
    * included.
    *
-   * The baseline is taken BEFORE `super`, which is what fires the Flow trigger. A Flow can be asking
-   * "has the new picture arrived?" the moment the card fires, and the answer is a comparison against
-   * the picture that was retained when the detection landed — so that picture has to be sampled
-   * first. See lib/event-image.ts.
+   * The baseline the picture is compared against is {@link beginDetection}'s.
    */
   override async onEufyEvent(event: unknown): Promise<void> {
     const name = (event as { eventName?: string } | undefined)?.eventName;
     const detection = name !== undefined && isDetection(name);
-    if (detection) await this.eventWatch?.begin();
     await super.onEufyEvent(event);
     if (detection) {
       // Not awaited: the settle runs for up to MAX_WAIT_SECONDS, and an event handler that sat there
@@ -303,6 +299,17 @@ export class EufyCameraDevice extends EufyDeviceBase {
       // is fatal on Homey.
       void this.settleEventImage().catch((err: unknown) => this.error('event image settle', err));
     }
+  }
+
+  /**
+   * Sample the picture retained as the detection lands, before the Flow trigger fires.
+   *
+   * A Flow can be asking "has the new picture arrived?" the moment the card fires, and the answer is
+   * a comparison against the picture that was retained when the detection landed — so that picture
+   * has to be sampled first. See lib/event-image.ts.
+   */
+  protected override async beginDetection(): Promise<void> {
+    await this.eventWatch?.begin();
   }
 
   /**
