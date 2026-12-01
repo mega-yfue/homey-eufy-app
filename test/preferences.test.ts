@@ -11,6 +11,7 @@ import {
   LIVE_VIDEO_SETTING,
   RETIRED_PREFERENCES,
   liveVideoFrom,
+  restartDefaultsOn,
 } from '../lib/preferences.js';
 import { TILES } from '../lib/routing.js';
 
@@ -146,5 +147,17 @@ test('the RTSP address stays a setting and never becomes a capability', () => {
   assert.ok(WITHHELD.has('rtsp.rtspUrl'));
   for (const tile of ['camera', 'doorbell']) {
     assert.ok(rowsOf(driver(tile).settings).includes('rtspUrl'), `drivers/${tile} lost the RTSP address`);
+  }
+});
+
+test('restarting past the limit defaults on once, and only for a camera with no battery', () => {
+  // The limit protects a battery. A mains camera whose view ends there just freezes for whoever is
+  // still watching — and once the default has been applied, switching it off must hold.
+  assert.equal(restartDefaultsOn({ battery: false, defaulted: false }), true);
+  assert.equal(restartDefaultsOn({ battery: false, defaulted: true }), false);
+  assert.equal(restartDefaultsOn({ battery: true, defaulted: false }), false);
+  for (const tile of ['camera', 'doorbell']) {
+    const row = driver(tile).settings.flatMap((g) => g.children ?? [g]).find((r) => r.id === LIVE_VIDEO_RESTART_SETTING);
+    assert.equal(row.value, false, `drivers/${tile}: a battery camera must not restart unasked`);
   }
 });

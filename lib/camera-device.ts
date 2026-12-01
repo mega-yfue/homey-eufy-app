@@ -63,9 +63,11 @@ import {
 import { memory, memorySuffix } from './memory.js';
 import {
   EVENT_IMAGE_WAIT_SETTING,
+  LIVE_VIDEO_RESTART_DEFAULTED,
   LIVE_VIDEO_RESTART_SETTING,
   LIVE_VIDEO_SETTING,
   liveVideoFrom,
+  restartDefaultsOn,
   type LiveVideo,
 } from './preferences.js';
 import { isCloud, isVideoUnsupported } from './platform.js';
@@ -198,6 +200,7 @@ export class EufyCameraDevice extends EufyDeviceBase {
     this.cameraBringUp = (async () => {
       await super.connect();
       if (!this.dev) return;
+      await this.defaultStreamRestart();
       await this.reclaimPublication();
       // Video first: whether this camera publishes over RTSP decides how a still is taken, and
       // `setupImages` only registers an image when something can produce one.
@@ -744,6 +747,30 @@ export class EufyCameraDevice extends EufyDeviceBase {
 
   /** When the stream was last published again by {@link restartStream}. */
   private restartedAt = 0;
+
+  /**
+   * Switch {@link LIVE_VIDEO_RESTART_SETTING} on, once, for a camera with no battery.
+   *
+   * The limit a station puts on a stream protects a battery, and a camera on mains has none to
+   * protect: ending its view there only freezes the picture of someone still watching. `measure_battery`
+   * is the SDK's own word on whether this unit has a cell, and it is read after the base has let the
+   * capability set settle. Remembered in the store, so switching the setting off afterwards holds.
+   */
+  private async defaultStreamRestart(): Promise<void> {
+    const present = this.getSettings() as Record<string, unknown>;
+    if (!(LIVE_VIDEO_RESTART_SETTING in present)) return;
+    const defaulted = this.getStoreValue(LIVE_VIDEO_RESTART_DEFAULTED) === true;
+    if (!restartDefaultsOn({ battery: this.hasCapability('measure_battery'), defaulted })) return;
+    try {
+      if (present[LIVE_VIDEO_RESTART_SETTING] !== true) {
+        await this.setSettings({ [LIVE_VIDEO_RESTART_SETTING]: true });
+        this.log('this camera has no battery; live video now restarts past the camera\'s limit by default (its settings)');
+      }
+      await this.setStoreValue(LIVE_VIDEO_RESTART_DEFAULTED, true);
+    } catch (err) {
+      this.error('could not default live video to restarting past the camera\'s limit', err);
+    }
+  }
 
   /**
    * The camera ended the stream: publish it again while a viewer is still connected and the device's
