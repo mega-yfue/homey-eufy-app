@@ -176,9 +176,21 @@ class Feed {
     this.stop("the last viewer left");
   }
 
+  /**
+   * Open the camera pull, and keep it only if somebody is still watching when it lands.
+   *
+   * Opening takes seconds, and every viewer can leave inside them. `stop()` has no source to stop at
+   * that point, so the pull that then arrives is stopped here — otherwise it runs with nobody
+   * watching and nothing left to end it.
+   */
   private async start(): Promise<void> {
     this.log("[live] a viewer arrived; opening the camera pull");
     const source = await this.open();
+    if (!this.viewers.size) {
+      this.starting = undefined;
+      source.stop();
+      return;
+    }
     this.log("[live] pull open; waiting for a keyframe");
     this.source = source;
     source.on("video", (frame) => this.onFrame(frame));
@@ -224,10 +236,16 @@ class Feed {
     );
   }
 
+  /**
+   * Close the pull and drop whoever is watching.
+   *
+   * An open still in flight is left in `starting`: a viewer arriving now shares it rather than
+   * opening a second pull, and {@link start} stops the source itself if nobody is left when it lands.
+   */
   stop(why: string): void {
     if (this.stats) clearInterval(this.stats);
     this.stats = undefined;
-    this.starting = undefined;
+    if (this.source) this.starting = undefined;
     this.init = undefined;
     this.sets = {};
     this.geometry = undefined;
@@ -529,6 +547,13 @@ export class LiveEgress {
   stopFeed(url: string, why: string): void {
     const feed = this.feeds.get(url.slice(url.lastIndexOf('/') + 1));
     if (feed?.running) feed.stop(why);
+  }
+
+  /** Stop the pull behind one published URL and forget it — its camera is gone or was re-registered. */
+  unpublish(url: string): void {
+    const path = url.slice(url.lastIndexOf('/') + 1);
+    this.feeds.get(path)?.stop("the camera was unpublished");
+    this.feeds.delete(path);
   }
 
   /** Stop serving, and close every pull. */
