@@ -365,6 +365,44 @@ test('a kicked session re-authenticates quietly rather than alarming the user', 
   assert.equal(s.state, AuthState.Ok);
 });
 
+test('an unattended login that throws is tried again, on the ladder', async () => {
+  // A Homey that boots before its router: the stored credentials are fine and the network is not.
+  const app = host();
+  app.store.email = CREDS.email;
+  app.store.password = CREDS.password;
+  const c = client([new Error('getaddrinfo ENOTFOUND'), new Error('getaddrinfo ENOTFOUND'), { status: 'ok' }]);
+  const s = session(app, c);
+
+  assert.equal((await s.login()).state, AuthState.Fresh);
+  app.timers[0]!();
+  await new Promise((r) => setImmediate(r));
+  assert.deepEqual(app.delays, [5_000, 15_000]);
+  app.timers[1]!();
+  await new Promise((r) => setImmediate(r));
+  assert.equal(s.state, AuthState.Ok);
+  assert.equal(app.timers.length, 2, 'nothing is scheduled once it is signed in');
+});
+
+test('a login from a pair view that throws is not retried behind the person\'s back', async () => {
+  const app = host();
+  const s = session(app, client([new Error('Email address or password incorrect')]));
+  assert.equal((await s.login(CREDS)).state, AuthState.Fresh);
+  assert.equal(app.timers.length, 0);
+});
+
+test('a pending retry stands down when someone signs in first', async () => {
+  const app = host();
+  app.store.email = CREDS.email;
+  app.store.password = CREDS.password;
+  const c = client([new Error('getaddrinfo ENOTFOUND'), { status: 'ok' }]);
+  const s = session(app, c);
+  await s.login();
+  await s.login(CREDS);
+  app.timers[0]!();
+  await new Promise((r) => setImmediate(r));
+  assert.deepEqual(c.calls, ['login', 'login'], 'the retry logged in a third time over a working session');
+});
+
 test('the retry is deferred, because rapid logins provoke a captcha cooldown', async () => {
   const app = host();
   const c = client([{ status: 'ok' }]);

@@ -31,7 +31,7 @@
  */
 
 import { spawn } from "node:child_process";
-import { chmodSync, createWriteStream, existsSync, mkdirSync } from "node:fs";
+import { chmodSync, createWriteStream, existsSync, mkdirSync, renameSync } from "node:fs";
 import { get } from "node:https";
 import { join } from "node:path";
 import { createGunzip } from "node:zlib";
@@ -247,7 +247,11 @@ export function extractTarMember(
   });
 }
 
-/** Settled once per process: the resolution is the same every time, and downloading twice is not free. */
+/**
+ * Settled once per process: the resolution is the same every time, and downloading twice is not free.
+ * A download that FAILED is forgotten, so the next snapshot asks again rather than a network that was
+ * down once costing every snapshot until the app restarts.
+ */
 let resolved: Promise<string | undefined> | undefined;
 
 /**
@@ -255,8 +259,9 @@ let resolved: Promise<string | undefined> | undefined;
  *
  * Answers `undefined` on any host that cannot have it — an architecture with no published build, no
  * network, or a binary that will not run — which the caller reads as "use the in-process decoder".
- * Proven by running it, not by its presence on disk: a half-written download and a build for the wrong
- * libc both leave a file that exists and cannot execute.
+ * Proven by running it, not by its presence on disk: a build for the wrong libc leaves a file that
+ * exists and cannot execute. The download lands under a `.part` name and is renamed once whole, so
+ * an interrupted one is fetched again rather than found on disk and trusted as the binary.
  */
 export function resolveFfmpeg(
   log: Log = () => {},
@@ -274,8 +279,9 @@ export function resolveFfmpeg(
       try {
         mkdirSync(CACHE_DIR, { recursive: true });
         const started = Date.now();
-        await extractTarMember(url, TAR_MEMBER, binary);
-        chmodSync(binary, 0o755);
+        await extractTarMember(url, TAR_MEMBER, `${binary}.part`);
+        chmodSync(`${binary}.part`, 0o755);
+        renameSync(`${binary}.part`, binary);
         log(
           `[ffmpeg] downloaded in ${((Date.now() - started) / 1000).toFixed(1)}s to ${binary}`,
         );
@@ -283,6 +289,7 @@ export function resolveFfmpeg(
         log(
           `[ffmpeg] download failed: ${err instanceof Error ? err.message : String(err)}`,
         );
+        resolved = undefined;
         return undefined;
       }
     }

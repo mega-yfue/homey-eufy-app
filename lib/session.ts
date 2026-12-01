@@ -352,6 +352,10 @@ export class Session {
    * Passing credentials stores them; omitting them reuses what is stored, which is the app-start path.
    * Returns the resulting status rather than throwing, because every caller — pair view and app boot
    * alike — has to render a challenge as readily as a success.
+   *
+   * A login with stored credentials that THROWS is tried again on the re-auth ladder: nobody is
+   * watching that one, and a Homey that boots before its router otherwise stays signed out until the
+   * app is restarted. One from a pair view is not — the person is there to read the error.
    */
   async login(credentials?: Partial<Credentials>): Promise<AuthStatus> {
     if (credentials) {
@@ -375,7 +379,9 @@ export class Session {
     try {
       return this.apply(await eufy.login());
     } catch (err) {
-      return this.failed(err);
+      const status = this.failed(err);
+      if (!credentials) this.retry(reauthDelayMs(this.failures, (err as { retryAfterMs?: number } | undefined)?.retryAfterMs ?? 0));
+      return status;
     }
   }
 
@@ -588,11 +594,19 @@ export class Session {
     return this.expiries;
   }
 
-  /** Re-drive a login after `delay`. Never loops tightly: rapid logins provoke captcha cooldowns. */
+  /**
+   * Re-drive a login after `delay`. Never loops tightly: rapid logins provoke captcha cooldowns.
+   *
+   * Dropped if the state has moved by then: someone signing in from a pair view in the meantime has
+   * either succeeded or is looking at a challenge a second login would replace.
+   */
   private retry(delay: number): void {
+    if (this.retryPending) return;
     this.retryPending = true;
+    const state = this.state;
     this.homey.setTimeout(() => {
       this.retryPending = false;
+      if (this.state !== state) return;
       this.login().catch((err: unknown) => this.app.error('[session] retry failed', err));
     }, delay);
   }
