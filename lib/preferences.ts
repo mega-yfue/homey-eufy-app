@@ -59,14 +59,34 @@ export const EVENT_IMAGE_WAIT_SETTING = 'eventImageWait';
 
 /**
  * Whether a live stream the camera ends at its time limit is published again while a viewer is still
- * connected — a checkbox on the camera and doorbell tiles, off by default.
+ * connected — a checkbox on the camera and doorbell tiles, shipped off and switched on once for a
+ * camera with no battery ({@link restartDefaultsOn}).
  *
- * eufy cameras end a live stream after about five minutes to save battery. Off, the view ends there,
- * as in the vendor app. On, the stream is published again and the viewer's player reconnects to it, so
- * a camera stays streaming for as long as its tile is open — the battery cost the limit exists to
- * avoid. See `streamEnded` in lib/camera-device.ts.
+ * eufy cameras end a live stream after a few minutes. Off, the view ends there. On, the stream is
+ * published again and the viewer's player reconnects to it, so a camera stays streaming for as long
+ * as its tile is open — the battery cost the limit exists to avoid, and no cost at all to a camera on
+ * mains. See `streamEnded` in lib/camera-device.ts.
  */
 export const LIVE_VIDEO_RESTART_SETTING = 'liveVideoRestart';
+
+/**
+ * Device store key: {@link LIVE_VIDEO_RESTART_SETTING} was switched on for this camera as its default.
+ *
+ * A checkbox cannot say "nobody chose", so the default is applied once and remembered here: a person
+ * who switches it off again is not overruled at the next start.
+ */
+export const LIVE_VIDEO_RESTART_DEFAULTED = 'liveVideoRestartDefaulted';
+
+/**
+ * Whether {@link LIVE_VIDEO_RESTART_SETTING} is to be switched on as this camera's default: it has no
+ * battery to drain, and the default has not been applied to it before.
+ *
+ * A battery camera is never marked, so one the SDK later learns is mains-powered still gets the
+ * default.
+ */
+export function restartDefaultsOn(camera: { battery: boolean; defaulted: boolean }): boolean {
+  return !camera.battery && !camera.defaulted;
+}
 
 /**
  * The capabilities these two were briefly held in, and the one thing left to do with them.

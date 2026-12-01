@@ -63,9 +63,11 @@ import {
 import { memory, memorySuffix } from './memory.js';
 import {
   EVENT_IMAGE_WAIT_SETTING,
+  LIVE_VIDEO_RESTART_DEFAULTED,
   LIVE_VIDEO_RESTART_SETTING,
   LIVE_VIDEO_SETTING,
   liveVideoFrom,
+  restartDefaultsOn,
   type LiveVideo,
 } from './preferences.js';
 import { isCloud, isVideoUnsupported } from './platform.js';
@@ -198,6 +200,7 @@ export class EufyCameraDevice extends EufyDeviceBase {
     this.cameraBringUp = (async () => {
       await super.connect();
       if (!this.dev) return;
+      await this.defaultStreamRestart();
       await this.reclaimPublication();
       // Video first: whether this camera publishes over RTSP decides how a still is taken, and
       // `setupImages` only registers an image when something can produce one.
@@ -287,15 +290,11 @@ export class EufyCameraDevice extends EufyDeviceBase {
    * `isDetection` is the same set the generic "Anything was detected" card uses, doorbell press
    * included.
    *
-   * The baseline is taken BEFORE `super`, which is what fires the Flow trigger. A Flow can be asking
-   * "has the new picture arrived?" the moment the card fires, and the answer is a comparison against
-   * the picture that was retained when the detection landed — so that picture has to be sampled
-   * first. See lib/event-image.ts.
+   * The baseline the picture is compared against is {@link beginDetection}'s.
    */
   override async onEufyEvent(event: unknown): Promise<void> {
     const name = (event as { eventName?: string } | undefined)?.eventName;
     const detection = name !== undefined && isDetection(name);
-    if (detection) await this.eventWatch?.begin();
     await super.onEufyEvent(event);
     if (detection) {
       // Not awaited: the settle runs for up to MAX_WAIT_SECONDS, and an event handler that sat there
@@ -303,6 +302,17 @@ export class EufyCameraDevice extends EufyDeviceBase {
       // is fatal on Homey.
       void this.settleEventImage().catch((err: unknown) => this.error('event image settle', err));
     }
+  }
+
+  /**
+   * Sample the picture retained as the detection lands, before the Flow trigger fires.
+   *
+   * A Flow can be asking "has the new picture arrived?" the moment the card fires, and the answer is
+   * a comparison against the picture that was retained when the detection landed — so that picture
+   * has to be sampled first. See lib/event-image.ts.
+   */
+  protected override async beginDetection(): Promise<void> {
+    await this.eventWatch?.begin();
   }
 
   /**
@@ -737,6 +747,30 @@ export class EufyCameraDevice extends EufyDeviceBase {
 
   /** When the stream was last published again by {@link restartStream}. */
   private restartedAt = 0;
+
+  /**
+   * Switch {@link LIVE_VIDEO_RESTART_SETTING} on, once, for a camera with no battery.
+   *
+   * The limit a station puts on a stream protects a battery, and a camera on mains has none to
+   * protect: ending its view there only freezes the picture of someone still watching. `measure_battery`
+   * is the SDK's own word on whether this unit has a cell, and it is read after the base has let the
+   * capability set settle. Remembered in the store, so switching the setting off afterwards holds.
+   */
+  private async defaultStreamRestart(): Promise<void> {
+    const present = this.getSettings() as Record<string, unknown>;
+    if (!(LIVE_VIDEO_RESTART_SETTING in present)) return;
+    const defaulted = this.getStoreValue(LIVE_VIDEO_RESTART_DEFAULTED) === true;
+    if (!restartDefaultsOn({ battery: this.hasCapability('measure_battery'), defaulted })) return;
+    try {
+      if (present[LIVE_VIDEO_RESTART_SETTING] !== true) {
+        await this.setSettings({ [LIVE_VIDEO_RESTART_SETTING]: true });
+        this.log('this camera has no battery; live video now restarts past the camera\'s limit by default (its settings)');
+      }
+      await this.setStoreValue(LIVE_VIDEO_RESTART_DEFAULTED, true);
+    } catch (err) {
+      this.error('could not default live video to restarting past the camera\'s limit', err);
+    }
+  }
 
   /**
    * The camera ended the stream: publish it again while a viewer is still connected and the device's

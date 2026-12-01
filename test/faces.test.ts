@@ -1,5 +1,6 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { FaceRoster, namesFromRoster, namesFromStation, personClaimFrom, stationsOf } from '../lib/faces.js';
 
 test('a push that names nobody makes no claim', () => {
@@ -534,4 +535,28 @@ test('a station row needs both an id and a name to count', () => {
   assert.equal(namesFromStation([{ name: '   ', person_id: 7 }]).size, 0);
   assert.equal(namesFromStation(undefined).size, 0);
   assert.equal(namesFromStation({ data: [{ name: 'Alex', person_id: 7 }] }).size, 0);
+});
+
+test('a detection takes who its push named before it awaits anything', () => {
+  // One socket read can hold several pushes of one detection, and each is delivered — replacing what
+  // the device holds about who was seen — before the continuation of the event ahead of it runs. An
+  // event that reads the holder after an `await` reads a LATER push's answer: a recognised face
+  // followed in the same read by a push that names nobody fired no "known person" card and left the
+  // Person token blank. So the handler takes the holder first and hands it down, and nothing that
+  // runs after an `await` reads the field.
+  const code = (file: string) =>
+    readFileSync(file, 'utf8')
+      .split('\n')
+      .filter((line) => !/^\s*(\/\/|\*|\/\*)/.test(line))
+      .join('\n');
+  const base = code('lib/device-base.ts');
+  const handler = base.slice(base.indexOf('async onEufyEvent('), base.indexOf('private recordActivity('));
+  const taken = handler.indexOf('const seen = this.seen;');
+  assert.ok(taken >= 0, 'onEufyEvent does not take the push identity');
+  assert.ok(taken < handler.indexOf('await '), 'the push identity is taken after an await');
+  assert.equal(base.match(/this\.seen\b/g)?.length, 2, 'the holder is read somewhere other than at delivery');
+
+  const camera = code('lib/camera-device.ts');
+  const override = camera.slice(camera.indexOf('override async onEufyEvent('));
+  assert.equal(override.indexOf('await '), override.indexOf('await super.onEufyEvent(event)'), 'the camera awaits first');
 });

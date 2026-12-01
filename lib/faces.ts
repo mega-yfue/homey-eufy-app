@@ -46,6 +46,12 @@ export interface PersonClaim {
   name?: string;
 }
 
+/** What one push said about who was seen: its claim, or the keys it carried when it made none. */
+export interface SeenPerson {
+  claim?: PersonClaim;
+  unclaimedKeys?: string[];
+}
+
 /** Read a numeric id out of a field that may be a number, or a string holding one. */
 function idOf(value: unknown): number | undefined {
   if (typeof value === 'number' && Number.isFinite(value)) return value;
