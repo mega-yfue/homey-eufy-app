@@ -145,6 +145,19 @@ test('two waiters on one detection both settle on the picture', async () => {
   assert.deepEqual(await Promise.all([tile, card]), [true, true]);
 });
 
+test('overlapping waiters share one look per poll', async () => {
+  // A doorbell visit: several detection events and a Flow card, all waiting on a picture that never
+  // comes. Uncoordinated, that was one read and one hash per waiter per poll.
+  const h = harness(jpeg(0x01));
+  await h.watch.begin();
+  const baseline = h.looks.length;
+  const waits = [h.watch.caughtUp(2_000), h.watch.caughtUp(2_000), h.watch.caughtUp(2_000)];
+  assert.deepEqual(await Promise.all(waits), [false, false, false]);
+  const looks = h.looks.slice(baseline);
+  assert.equal(new Set(looks).size, looks.length, `two looks in one instant: ${looks.join(', ')}`);
+  assert.ok(looks.length <= 2_000 / POLL_MS + 1, `${looks.length} looks for three waiters`);
+});
+
 test('each retained picture is shown once, however many callers ask', async () => {
   const { watch, retain } = harness(jpeg(1));
   // A detection decoded as motion and as a person, the picture landing, and a Flow card: all racing.

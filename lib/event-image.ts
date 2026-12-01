@@ -119,25 +119,32 @@ export class EventImageWatch {
    * picture retained: a detection that brings no thumbnail is a real answer, not a hang, and it is
    * the answer the card exists to give.
    *
-   * Concurrent callers are deliberately not coordinated. A look reads a buffer the SDK already holds
-   * and hashes it, so two waiters cost two hashes every {@link POLL_MS} — cheaper than the
-   * bookkeeping that would share one, and each still settles the moment the picture lands.
+   * Concurrent callers share one look per {@link POLL_MS}: a doorbell visit is several detection
+   * events and a Flow card or two, each waiting here, and uncoordinated they hashed the same picture
+   * once per waiter per poll. A waiter that arrives between looks waits for the next one.
    */
   async caughtUp(timeoutMs: number): Promise<boolean> {
     const deadline = this.opts.now() + timeoutMs;
     for (;;) {
       if (!this.outstanding) return true;
-      const seen = await this.look();
-      if (seen !== undefined && seen !== this.before) {
-        this.before = seen;
-        this.outstanding = false;
-        return true;
+      const due = this.lookedAt + this.opts.pollMs - this.opts.now();
+      if (due <= 0) {
+        this.lookedAt = this.opts.now();
+        const seen = await this.look();
+        if (seen !== undefined && seen !== this.before) {
+          this.before = seen;
+          this.outstanding = false;
+          return true;
+        }
       }
       const left = deadline - this.opts.now();
       if (left <= 0) return false;
-      await this.opts.sleep(Math.min(this.opts.pollMs, left));
+      await this.opts.sleep(Math.min(due > 0 ? due : this.opts.pollMs, left));
     }
   }
+
+  /** When {@link caughtUp} last looked, for whichever waiter — what makes the poll shared. */
+  private lookedAt = Number.NEGATIVE_INFINITY;
 
   /**
    * Whether the picture retained now is one Homey has not yet been told to re-read, marking it told.

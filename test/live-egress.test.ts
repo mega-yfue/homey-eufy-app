@@ -239,6 +239,39 @@ test('closing stops the pull rather than leaving a camera streaming', async () =
   assert.equal(cam.stops, 1, 'the live consumer must be released');
 });
 
+test('a player that leaves before the pull opens does not leave the camera streaming', async () => {
+  // Opening a camera takes seconds, and a tile closed inside them used to find no source to stop: the
+  // pull then landed with nobody watching and nothing left to end it.
+  const cam = camera();
+  let opened!: () => void;
+  const gate = new Promise<void>((resolve) => (opened = resolve));
+  const egress = new LiveEgress('raw');
+  const url = await egress.publish(async () => {
+    await gate;
+    return cam.open();
+  });
+  const req = get(url).on('error', () => {});
+  await new Promise((r) => setTimeout(r, 60));
+  req.destroy();
+  await new Promise((r) => setTimeout(r, 60));
+  opened();
+  await new Promise((r) => setTimeout(r, 20));
+  assert.equal(cam.opens, 1);
+  assert.equal(cam.stops, 1, 'the pull opened after its only viewer had gone, and was kept');
+  egress.close();
+});
+
+test('unpublish stops the pull and forgets the URL', async () => {
+  const { cam, egress, url } = await serve('raw');
+  void pull(url, 10_000);
+  await new Promise((r) => setTimeout(r, 60));
+  egress.unpublish(url);
+  assert.equal(cam.stops, 1);
+  const status = await new Promise<number | undefined>((resolve) => get(url, (res) => resolve(res.statusCode)));
+  assert.equal(status, 404);
+  egress.close();
+});
+
 test('a player that connects and leaves says so once, with what it was sent', async () => {
   // The three unknowns on a Homey fail identically in a silent log: never pulled, pulled the wrong
   // path, or pulled and refused to demux. Each has to be one distinguishable line — and `res` fires
