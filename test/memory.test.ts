@@ -1,6 +1,6 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { MemoryTrail, memory, memorySuffix, memoryUnavailable, resetMemoryProbe, rssMb, trackedMb, useMemorySources } from '../lib/memory.js';
+import { MemoryTrail, Reclaim, collector, memory, memorySuffix, memoryUnavailable, resetMemoryProbe, rssMb, trackedMb, useMemorySources } from '../lib/memory.js';
 
 test('memory is reported where the platform answers', () => {
   resetMemoryProbe();
@@ -173,4 +173,42 @@ test('the trail follows RSS, then the container charge, before the V8 pair', () 
   assert.equal(trackedMb({ rssMb: 120, containerMb: 140, heapMb: 30, externalMb: 5 }), 120);
   assert.equal(trackedMb({ containerMb: 140, heapMb: 30, externalMb: 5 }), 140);
   assert.equal(trackedMb({ heapMb: 30, externalMb: 5 }), 35);
+});
+
+test('a collection is due once the V8 pair has climbed a step, and not again until it climbs from where that left it', () => {
+  const reclaim = new Reclaim(4, 15_000);
+  const at = (heapMb: number, externalMb: number) => ({ heapMb, externalMb });
+
+  assert.equal(reclaim.due(at(34, 4), 0), false, 'the first reading is the floor');
+  assert.equal(reclaim.due(at(36, 5), 5_000), false, '+3 is under the step');
+  assert.equal(reclaim.due(at(36, 6), 10_000), true, '+4, heap and off-heap together');
+
+  // Live memory: the collection freed nothing, so the floor moves up to it and it is not collected against again.
+  reclaim.collected(at(36, 6), 10_000);
+  assert.equal(reclaim.due(at(37, 6), 60_000), false);
+
+  // Past the step again, but inside the gap: a full collection stops the event loop, so it waits.
+  assert.equal(reclaim.due(at(40, 8), 20_000), false);
+  assert.equal(reclaim.due(at(40, 8), 25_000), true);
+});
+
+test('RSS is not what a collection is judged on — only what V8 can free', () => {
+  const reclaim = new Reclaim(4, 0);
+  reclaim.due({ rssMb: 120, heapMb: 30, externalMb: 4 }, 0);
+  assert.equal(reclaim.due({ rssMb: 149, heapMb: 30, externalMb: 4 }, 1), false);
+});
+
+test('the collector this runtime hands over frees a dropped Buffer, and leaves no global gc behind', () => {
+  const collect = collector();
+  assert.ok(collect, 'Node hands one over');
+  assert.equal((globalThis as { gc?: unknown }).gc, undefined);
+
+  collect();
+  let held: Buffer | undefined = Buffer.alloc(40 * 1024 * 1024);
+  const charged = memory().externalMb;
+  assert.equal(held.length, 40 * 1024 * 1024);
+  held = undefined;
+  collect();
+  const released = charged - memory().externalMb;
+  assert.ok(released >= 35, `expected ~40 MB released, saw ${released}`);
 });
