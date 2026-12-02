@@ -19,12 +19,14 @@
  *
  *  2. **A device the station covers, reporting.** A HomeBase-attached camera reaches the cloud THROUGH
  *     its HomeBase, so the camera's own `lastSeenMs` is also a lower bound on when its station was
- *     last alive.
+ *     last alive — and so is a detection it sent, which travels the same way and moves no cloud param.
  *
  * Only ever positive. The SDK's docs are explicit that the ABSENCE of a P2P session says nothing —
  * sessions open on demand and battery stations detach when idle — and nothing here reads it as
  * evidence of anything: no proof simply leaves the device's own stamp to decide, exactly as before.
  */
+
+import { lastAlive } from './availability.js';
 
 /** The minimum this needs of an SDK P2P session; `getP2pSessions()` returns a map of them. */
 export interface SessionLike {
@@ -37,6 +39,8 @@ export interface CoveredDevice {
   /** The station this device's traffic belongs to. A device with no parent answers its own serial. */
   stationSn?: string;
   lastSeenMs?: number;
+  /** When this device last sent a detection in this process, which `lastSeenMs` does not carry. */
+  detectedMs?: number;
 }
 
 /** Where a station's proof of life came from, and how recent it is. */
@@ -97,6 +101,12 @@ function keyIsFor(key: string, sn: string): boolean {
  * A live session wins over a relayed report because it is true NOW, where the newest report is only a
  * lower bound; when there is no session the newest covered report stands in for one.
  *
+ * A covered device vouches with the newer of its cloud stamp and its last detection. A detection
+ * reaches the cloud through the station and moves no cloud param, so the stamp alone misses it: a
+ * HomeBase S1 Pro with no session open was marked unreachable five minutes after a camera behind it
+ * reported a person, and stayed so until a doorbell's params moved half an hour later — measured in a
+ * user's diagnostics log.
+ *
  * @param sn the station's serial
  * @param sessions the SDK's currently open P2P sessions, or `undefined` when they can't be read
  * @param covered every OTHER device the app knows a state for — those not on this station are ignored
@@ -117,9 +127,7 @@ export function stationProof(
     // Never the station itself: its own stamp is the one being corroborated, and letting it vouch for
     // itself would make every station permanently available.
     if (dev.sn === sn || dev.stationSn !== sn) continue;
-    const ms = dev.lastSeenMs;
-    if (typeof ms !== 'number' || !Number.isFinite(ms)) continue;
-    if (newest === undefined || ms > newest) newest = ms;
+    newest = lastAlive(newest, dev.lastSeenMs, dev.detectedMs);
   }
   // A report stamped in the future is a clock disagreement, not a fresher proof — clamp it, the way
   // reachability() already clamps negative silence.

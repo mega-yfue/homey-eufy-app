@@ -1,0 +1,66 @@
+# The loopback relay and H.265: the player hangs up on its first bytes
+
+**Status: open. Observed in user diagnostics, not reproduced on the maintainers' hardware; the cause
+below is a hypothesis.**
+
+## What the reports show
+
+Every diagnostics report on builds v0.26.0–v0.28.6 that contains a relay session (`[live]` lines from
+`lib/live-egress.ts`) was read, 2026-12-02. Six reports, at least three households.
+
+| Build | Format served | Camera codec | What the player did |
+| --- | --- | --- | --- |
+| v0.26.0 | fMP4 | H.264, 1024x768 | played for minutes, `0 KiB queued` throughout |
+| v0.26.0 | fMP4 | H.265, 1920x1080 | stayed connected, stopped reading: the queue grew until frames were dropped |
+| v0.28.2 | raw | not logged (HomeBase S1 Pro) | left 2–26 ms after the first bytes, six times out of six |
+| v0.28.3 | raw | not logged (HomeBase S1 Pro) | the same, four out of four |
+| v0.28.6 | raw | H.265 (HomeBase S1 Pro, Homey Pro 2023) | the same, three out of three |
+
+The v0.28.6 report carries the first-frame line added in v0.28.4, and the head of the stream is
+well-formed: a 4-byte start code at offset 0, then VPS, SPS, PPS, three prefix SEI and an IDR
+(`4001 4201 4401 4e01 4e01 4e01 2601`). The player connects, waits the 3–4 s the pull takes to deliver
+a keyframe, is handed that access unit and closes the socket within milliseconds — every time. It is
+not a timeout: the hang-up tracks the first write, not the connect.
+
+The Homey mobile app (iOS) then shows *"player is unable to open the MRL
+'http/h26x://127.0.0.1:<port>/<path>'"*.
+
+No report in the set shows an H.265 relay session that played, in either format. `docs/plan/04-media.md`
+records one that did, measured by a maintainer; what differed there (the viewing client, the Homey
+model) is not known.
+
+## What that rules out
+
+- **Not a v0.28.6 regression.** The pattern is identical on v0.28.2, from the same household.
+- **Not a malformed stream head**, by NAL order and start code.
+- **Not the demuxer registration being wrong for the codec** — these cameras are registered `h265`
+  and send H.265.
+
+## Hypothesis
+
+Two different things open the URL, in sequence:
+
+1. Something **on the Homey** — its stream proxy — connects over loopback. This is the "player" the
+   egress logs. It reads enough to learn the codec and hangs up, which is what a proxy does when the
+   viewer it is serving cannot take that codec. An H.264 relay plays through the same path.
+2. The **viewer's own app** then falls back to opening the registered URL itself, with VLC. The URL is
+   loopback, so on a phone it names the phone, and the error above is the result. `docs/plan/04-media.md`
+   already records this fallback for Homey Cloud.
+
+If that is right, the relay as built can only ever play what Homey's proxy will pass on to the viewer
+in hand, and the direct fallback that could play raw H.265 is closed by the loopback bind.
+
+## What would settle it
+
+- The same camera opened from the Homey **web app** in a desktop browser, and from an Android phone:
+  a client that plays it confirms the hang-up depends on the viewer, not the stream.
+- Whether the same household's relay plays when the camera is set to H.264, if it offers the choice.
+
+## Where the work lands
+
+Not decided. The candidates, none built:
+
+- Serve the relay on the Homey's LAN address, so the viewer's direct fallback can reach it. This
+  reverses a deliberate choice in `lib/live-egress.ts` — an unauthenticated camera stream on the LAN,
+  behind an unguessable path — and helps only a viewer on the home network.
+- Ask Athom what the proxy accepts from `createVideoOther`, and whether H.265 is expected to pass.
