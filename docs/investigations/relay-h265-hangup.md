@@ -1,7 +1,7 @@
 # The loopback relay and H.265: the player hangs up on its first bytes
 
-**Status: open. Observed in user diagnostics, not reproduced on the maintainers' hardware; the cause
-below is a hypothesis.**
+**Status: open. Observed in user diagnostics, not reproduced on the maintainers' hardware. That the
+failure depends on the viewing client is confirmed; the mechanism below is still a hypothesis.**
 
 ## What the reports show
 
@@ -50,10 +50,15 @@ Two different things open the URL, in sequence:
 If that is right, the relay as built can only ever play what Homey's proxy will pass on to the viewer
 in hand, and the direct fallback that could play raw H.265 is closed by the loopback bind.
 
-## What would settle it
+## Confirmed: it depends on the viewer
 
-- The same camera opened from the Homey **web app** in a desktop browser, and from an Android phone:
-  a client that plays it confirms the hang-up depends on the viewer, not the stream.
+The household behind the v0.28.6 report opened the same cameras in the Homey web app in a browser
+(2026-12-04) and they play there; the iOS app still fails. Same Homey, same relay, same H.265 stream,
+so the stream is playable and the hang-up follows the client being served.
+
+## What would settle the rest
+
+- The same camera opened from an Android phone, to learn whether it is the iOS app alone.
 - Whether the same household's relay plays when the camera is set to H.264, if it offers the choice.
 
 ## Where the work lands
