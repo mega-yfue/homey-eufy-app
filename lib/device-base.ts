@@ -2320,6 +2320,9 @@ export class EufyDeviceBase extends Homey.Device {
    * synchronously off caches the SDK already holds — no fetch, because this runs on every refresh tick
    * for every station. Anything that throws is dropped rather than propagated: proof that cannot be
    * read is simply proof this station does not have, and the device's own stamp still decides.
+   *
+   * Each covered device is handed over with its last detection ({@link lastDetectionMs}) beside its
+   * cloud stamp, because the stamp does not move for one — see `stationProof()`.
    */
   private stationEvidence(): StationProof | undefined {
     const eufy = this.eufyApp.client;
@@ -2333,11 +2336,12 @@ export class EufyDeviceBase extends Homey.Device {
     }
 
     const covered: CoveredDevice[] = [];
-    for (const sn of this.eufyApp.registry.devices.keys()) {
+    for (const [sn, device] of this.eufyApp.registry.devices) {
       if (sn === this.sn) continue;
       try {
         const state = eufy.deviceState(sn);
-        covered.push({ sn, stationSn: state?.stationSn, lastSeenMs: state?.lastSeenMs });
+        const detectedMs = (device as { lastDetectionMs?: number }).lastDetectionMs;
+        covered.push({ sn, stationSn: state?.stationSn, lastSeenMs: state?.lastSeenMs, detectedMs });
       } catch {
         // A serial the SDK cannot resolve vouches for nothing.
       }
