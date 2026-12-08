@@ -1058,6 +1058,7 @@ export class EufyCameraDevice extends EufyDeviceBase {
     await this.publication?.release().catch(() => undefined);
     this.publication = undefined;
     await this.rtspRelay.close();
+    this.unpublishLocal();
     if (previous && videos?.unregisterVideo) {
       await videos.unregisterVideo(previous).catch((err: unknown) =>
         this.error('could not free the previous video handle', err),
@@ -1588,10 +1589,30 @@ export class EufyCameraDevice extends EufyDeviceBase {
       .setCameraVideo('live', 'Live', video);
   }
 
-  /** Stop publishing when this device goes away — nothing else will. */
+  /** Take this camera's feed out of the app's egress, which otherwise keeps it — and this device — for good. */
+  private unpublishLocal(): void {
+    if (!this.localUrl) return;
+    (this.homey.app as unknown as { liveEgress?: LiveEgress }).liveEgress?.unpublish(this.localUrl);
+    this.localUrl = undefined;
+  }
+
+  /**
+   * Stop publishing when this device goes away — nothing else will.
+   *
+   * The feed, the video and the images are app-wide registrations that hold this device and its last
+   * pictures, so they are handed back too.
+   */
   override async onDeleted(): Promise<void> {
     await this.rtspRelay.close();
     await this.publication?.release();
+    this.unpublishLocal();
+    const videos = (this.homey as unknown as { videos?: ManagerVideos }).videos;
+    if (this.video && videos?.unregisterVideo) {
+      await videos.unregisterVideo(this.video).catch((err: unknown) => this.error('could not free the video handle', err));
+    }
+    for (const image of [this.eventImage, this.snapshotImage]) {
+      if (image) await this.homey.images.unregisterImage(image as never).catch((err: unknown) => this.error('could not free an image', err));
+    }
     await super.onDeleted();
   }
 

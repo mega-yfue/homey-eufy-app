@@ -83,6 +83,21 @@ test('no evidence at all leaves the decision exactly where it was', () => {
   assert.equal(stationProof(HB, new Map(), [], NOW), undefined);
 });
 
+test('a detection from a camera the station covers vouches for it when no cloud stamp moved', () => {
+  const covered = [{ sn: 'CAM1', stationSn: HB, lastSeenMs: NOW - 9 * HOUR, detectedMs: NOW - 5 * 60_000 }];
+  assert.deepEqual(stationProof(HB, undefined, covered, NOW), { source: 'relayed', ms: NOW - 5 * 60_000 });
+});
+
+test('a detection vouches for a station even from a camera with no cloud stamp at all', () => {
+  const covered = [{ sn: 'CAM1', stationSn: HB, detectedMs: NOW - 60_000 }];
+  assert.deepEqual(stationProof(HB, undefined, covered, NOW), { source: 'relayed', ms: NOW - 60_000 });
+});
+
+test('a detection on another station proves nothing about this one', () => {
+  const covered = [{ sn: 'CAM1', stationSn: 'T8010P0000000001', detectedMs: NOW }];
+  assert.equal(stationProof(HB, undefined, covered, NOW), undefined);
+});
+
 test('the bug: a healthy HomeBase whose settings have not moved in a day', () => {
   // What the user sees. The HomeBase's params are settings — a guard mode, a volume — so its
   // `lastSeenMs` is the last time somebody changed one, while the cameras behind it report constantly.
