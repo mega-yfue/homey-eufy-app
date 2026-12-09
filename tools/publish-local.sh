@@ -38,6 +38,8 @@ fail() { printf '\033[1;31merror:\033[0m %s\n' "$*" >&2; exit 1; }
 
 step "Preflight"
 [ -f "$SDK_DIR/package.json" ] || fail "no SDK at $SDK_DIR — clone mega-yfue/eufy-sdk beside the app"
+# Homey bundles env.json into the published app, and it is what switches the event-image repro on.
+[ ! -f env.json ] || fail "env.json is present and would ship with the app — delete it first"
 
 want_node=$(tr -d '[:space:]v' < .nvmrc)
 have_node=$(node -p 'process.versions.node')
