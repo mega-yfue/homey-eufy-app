@@ -391,7 +391,7 @@ export class EufyApp extends Homey.App {
         const rows: StationFace[] = [];
         // Sequentially: each station is its own P2P session and the SDK allows one table read per
         // session, so a fleet read in parallel is a fleet of connects at once for no gain.
-        for (const station of stationsOf(await eufy.getDevices())) {
+        for (const station of stationsOf((await this.accountDevices()) ?? [])) {
           try {
             rows.push(...(await eufy.getStationFaces(station)));
           } catch (err) {
@@ -766,7 +766,8 @@ export class EufyApp extends Homey.App {
       const warmed = [...eufy.getP2pSessions().keys()];
       if (warmed.length === 0) return;
 
-      const devices = await eufy.getDevices();
+      const devices = await this.accountDevices();
+      if (!devices) return;
       const wanted = new Set(
         devices
           .filter((d) => this.registry.get(d.sn))
