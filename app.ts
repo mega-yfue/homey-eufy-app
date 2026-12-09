@@ -5,6 +5,7 @@
  * second client would mean a second cloud session, and the cloud allows one per device identity.
  */
 
+import { MAX_OPTIMIZED_BYTECODE_SIZE } from "./lib/compiler-memory.js";
 import Homey from "homey";
 import path from "node:path";
 import {
@@ -196,7 +197,8 @@ export class EufyApp extends Homey.App {
     // Tripwire for docs/investigations/malloc-arenas.md: prints "unset" today because Homey's
     // env.json never reaches process.env — a value here means the platform started injecting one.
     this.log(
-      `Anker Eufy app initialised${memorySuffix()} — MALLOC_ARENA_MAX=${process.env.MALLOC_ARENA_MAX ?? "unset"}`,
+      `Anker Eufy app initialised${memorySuffix()} — MALLOC_ARENA_MAX=${process.env.MALLOC_ARENA_MAX ?? "unset"}` +
+        ` — optimized bytecode capped at ${MAX_OPTIMIZED_BYTECODE_SIZE} B`,
     );
     this.startReclaim();
   }
