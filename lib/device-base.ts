@@ -463,31 +463,35 @@ export class EufyDeviceBase extends Homey.Device {
       return;
     }
 
-    this.guardMode = offersGuardMode(
-      this.sn,
-      this.dev.codec,
-      ownsItsSession(eufy, this.sn),
-      await this.eufyApp.accountDevices(),
-    );
-    await this.adoptPreferences();
-    await this.publishIdentity();
-    await this.reconcileCapabilities();
-    // Everything a person can see is decided before the device is offered to them: the capability set
-    // is given time to stop moving, the detections are reset, and every bound value is published.
-    // `setAvailable` is the last line for that reason.
-    await this.settleCapabilities();
-    // After reconcile, so a capability added on this pass is included; before refresh, so nothing
-    // reads a detection this app is about to admit it cannot vouch for.
-    await this.resetDetections();
-    await this.pull();
-    // Noted only once the bring-up has actually finished, so `connected` means a device that is UP
-    // against this client rather than one that got as far as resolving against it. A run that threw
-    // half-way leaves this alone and is retried by the next caller, which is what a device stuck
-    // permanently half-built would otherwise cost.
-    this.connectedTo = eufy;
-    // The gate comes down here and not a line earlier: `setAvailable` is the announcement that the
-    // surface is finished, so everything that could still change it has to have run first.
-    this.preparing = false;
+    try {
+      this.guardMode = offersGuardMode(
+        this.sn,
+        this.dev.codec,
+        ownsItsSession(eufy, this.sn),
+        await this.eufyApp.accountDevices(),
+      );
+      await this.adoptPreferences();
+      await this.publishIdentity();
+      await this.reconcileCapabilities();
+      // Everything a person can see is decided before the device is offered to them: the capability set
+      // is given time to stop moving, the detections are reset, and every bound value is published.
+      // `setAvailable` is the last line for that reason.
+      await this.settleCapabilities();
+      // After reconcile, so a capability added on this pass is included; before refresh, so nothing
+      // reads a detection this app is about to admit it cannot vouch for.
+      await this.resetDetections();
+      await this.pull();
+      // Noted only once the bring-up has actually finished, so `connected` means a device that is UP
+      // against this client rather than one that got as far as resolving against it. A run that threw
+      // half-way leaves this alone and is retried by the next caller, which is what a device stuck
+      // permanently half-built would otherwise cost.
+      this.connectedTo = eufy;
+    } finally {
+      // The gate comes down here and not a line earlier: `setAvailable` is the announcement that the
+      // surface is finished, so everything that could still change it has to have run first. In a
+      // `finally`, because a step that throws must not leave `refresh` refused for the life of the process.
+      this.preparing = false;
+    }
     // Clears the "setting up" warning `onInit` raised.
     await this.unsetWarning().catch((err: unknown) => this.error(err));
     await this.setAvailable().catch((err: unknown) => this.error(err));

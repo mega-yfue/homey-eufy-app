@@ -358,6 +358,23 @@ export class Session {
    * app is restarted. One from a pair view is not — the person is there to read the error.
    */
   async login(credentials?: Partial<Credentials>): Promise<AuthStatus> {
+    const previous = credentials && this.credentials();
+    if (!previous) return this.attempt(credentials);
+
+    // A sign-in that FAILS must not cost the one that was working: `attempt` stores what was typed and
+    // `bindTo` drops the token held for anything else, so a mistyped password in Repair took every
+    // device offline. Put the settings back and sign the previous account in again from its token.
+    const before = Object.values(SETTINGS).map((key) => [key, this.homey.settings.get(key)] as const);
+    const status = await this.attempt(credentials);
+    if (status.state === AuthState.Fresh) {
+      for (const [key, value] of before) this.homey.settings.set(key, value ?? null);
+      this.attempt().catch((err: unknown) => this.app.error('[session] could not restore the previous sign-in', err));
+    }
+    return status;
+  }
+
+  /** {@link login}, without the safety net around credentials that replace working ones. */
+  private async attempt(credentials?: Partial<Credentials>): Promise<AuthStatus> {
     if (credentials) {
       if (credentials.email !== undefined) this.homey.settings.set(SETTINGS.email, credentials.email);
       if (credentials.password !== undefined) this.homey.settings.set(SETTINGS.password, credentials.password);
@@ -607,7 +624,7 @@ export class Session {
     this.homey.setTimeout(() => {
       this.retryPending = false;
       if (this.state !== state) return;
-      this.login().catch((err: unknown) => this.app.error('[session] retry failed', err));
+      this.attempt().catch((err: unknown) => this.app.error('[session] retry failed', err));
     }, delay);
   }
 

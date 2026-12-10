@@ -384,8 +384,11 @@ export class EufyDriverBase extends Homey.Driver {
       return { countries, selected: this.homey.settings.get('country') ?? null };
     });
 
+    // Held, not stored: it reaches settings with the sign-in it belongs to, so a dialog closed after
+    // this view cannot leave the next restart signing in against a region nobody confirmed.
+    let country: string | undefined;
     session.setHandler('country', async (code: unknown) => {
-      this.homey.settings.set('country', normaliseCountry(code));
+      country = normaliseCountry(code);
       return true;
     });
 
@@ -402,12 +405,12 @@ export class EufyDriverBase extends Homey.Driver {
      * "Email address or password incorrect" — on a password that is right. Someone reading only the
      * vendor's message checks the password, which is the one thing that was never wrong.
      *
-     * The country was chosen on the previous view and is read from settings by the session — the
+     * The country was chosen on the previous view and is handed over with the credentials — the
      * credentials template has no room for a third field, and the choice has to be made before the
      * sign-in rather than alongside it.
      */
     session.setHandler('login', async ({ username, password }: { username: string; password: string }) => {
-      const status = await auth.login({ email: username, password });
+      const status = await auth.login({ email: username, password, country });
       if (status.state === AuthState.Fresh) {
         throw new Error([status.error, this.homey.__('error.check_country')].filter(Boolean).join(' '));
       }
