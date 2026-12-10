@@ -432,6 +432,30 @@ test('a refused camera can be opened again once the station frees up', async () 
   egress.close();
 });
 
+test('a player that leaves while the station is busy is not retried for', async () => {
+  const first = camera();
+  const egress = new LiveEgress('raw', () => {});
+  const firstUrl = await egress.publish(first.open);
+  const second = camera(() => first.stops === 0);
+  const secondUrl = await egress.publish(async () => {
+    await new Promise((r) => setTimeout(r, 80)); // the refusal takes a moment to come back
+    return second.open();
+  });
+
+  const watcher = get(firstUrl, (res) => res.resume());
+  await new Promise((r) => setTimeout(r, 80));
+  const leaver = get(secondUrl, (res) => res.resume());
+  leaver.on('error', () => {});
+  await new Promise((r) => setTimeout(r, 30));
+  leaver.destroy();
+  await new Promise((r) => setTimeout(r, 200));
+
+  assert.equal(second.opens, 1, 'the pull was reopened for a player that had gone');
+  assert.equal(first.stops, 0, 'a camera someone is watching was stopped for nobody');
+  watcher.destroy();
+  egress.close();
+});
+
 test('opening a second camera stops the first, which is holding the station', async () => {
   // A station serves one camera at a time and the SDK leaves the arbitration to its owner, because
   // only the owner can see who is attached to each pull. The newest request wins: the tile someone

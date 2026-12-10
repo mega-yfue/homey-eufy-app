@@ -474,7 +474,9 @@ export class LiveEgress {
       feed
         .attach(viewer)
         .catch(async (err: unknown) => {
-          if (!isStationBusy(err) || !this.yieldStation(feed)) throw err;
+          // A player that left while the station was refusing gets no retry: its `close` has already
+          // fired, so re-attaching it would hold the pull open for nobody, with nothing to detach it.
+          if (!isStationBusy(err) || res.destroyed || !this.yieldStation(feed)) throw err;
           return feed.attach(viewer);
         })
         .catch((err: unknown) => {

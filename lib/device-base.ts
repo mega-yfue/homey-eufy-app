@@ -1984,7 +1984,7 @@ export class EufyDeviceBase extends Homey.Device {
     // A low-battery alert is state, not a detection: set the persistent alarm at once rather than wait
     // for the next poll. On a device that reports a level, the refresh below reconciles it from the
     // real percentage; on one that does not, this is the only signal there is. See lib/capability-map.ts.
-    if (name === 'batteryAlert' && this.hasCapability('alarm_battery')) {
+    if (name === 'batteryAlert' && eventCardFires(name, event) && this.hasCapability('alarm_battery')) {
       await this.setCapabilityValue('alarm_battery', true).catch((err: unknown) => this.error('alarm_battery', err));
     }
     // Lock state IS the event: a smart lock reports (un)locking as a push, not a param, so this is the

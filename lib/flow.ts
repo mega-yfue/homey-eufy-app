@@ -186,9 +186,11 @@ export function hasTriggerCard(tile: Tile, event: string): boolean {
  *
  * `alarm` carries the whole alarm lifecycle in its `phase`, and its card reads "The alarm turned on",
  * so it fires only for `triggered` — not for the countdown (`delayed`) or the stop (`stopped`).
- * Every other event's card fires on every occurrence.
+ * `batteryAlert` is one event for three states (`low`, `hot`, `full`), and its card reads "The battery
+ * is low", so it fires only for `low`. Every other event's card fires on every occurrence.
  */
 export function eventCardFires(event: string, payload: unknown): boolean {
+  if (event === 'batteryAlert') return (payload as { state?: unknown } | undefined)?.state === 'low';
   if (event !== 'alarm') return true;
   return (payload as { phase?: unknown } | undefined)?.phase === 'triggered';
 }
