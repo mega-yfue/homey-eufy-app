@@ -2109,13 +2109,19 @@ export class EufyDeviceBase extends Homey.Device {
       this.mapChangedMs = Date.now();
       this.rememberMap(snapshot, this.mapChangedMs);
       this.rememberRooms(snapshot);
+      // Drawn once per CHANGED map: a cleaning robot announces on every report, and redrawing the whole
+      // plane each time bought nothing but the same word in the line below.
+      this.mapDrawable = Boolean(snapshot.plane && drawMap(snapshot));
     }
-    const line = describeMap(info.map, snapshot);
+    const line = describeMap(info.map, snapshot, this.mapDrawable);
     if (line !== this.lastMapLine) {
       this.lastMapLine = line;
       this.log(line);
     }
   }
+
+  /** Whether the held map draws — worked out when it changes, see {@link onEufyMap}. */
+  private mapDrawable = false;
 
   /** The map version last written to the store, so a map that did not change is not written again. */
   private rememberedMapVersion?: string;

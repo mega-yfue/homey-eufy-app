@@ -16,7 +16,7 @@ Homey Pro (Node 22)
     │   ├── rtsp-video.ts      live video: publish eufy's own RTSP on demand, idle teardown
     │   ├── rtsp.ts            find and prove the device-reported RTSP URL before use
     │   ├── live-egress.ts     live video where the station refuses RTSP: SDK frames over loopback
-    │   ├── fmp4.ts            Annex-B → fragmented MP4, the egress format: it names its own codec
+    │   ├── annexb.ts          read Annex-B access units: NAL split, keyframe test, log description
     │   ├── snapshot.ts ─── one keyframe → one JPEG, via a child
     │   ├── ffmpeg.ts ───── resolve/fetch the musl static binary, run it, read the JPEG back
     │   └── flow.ts ─────── Flow card registration, driven by the same tables
