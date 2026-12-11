@@ -14,8 +14,6 @@ vitest.config.ts
 # Local toolchain only — never part of what runs on Homey.
 .nvmrc
 
-# jmuxer ships sources and an un-minified build beside the one file that loads.
-node_modules/jmuxer/src/
-node_modules/jmuxer/dist/jmuxer.js
-node_modules/jmuxer/rollup.config.js
-node_modules/jmuxer/eslint.config.mjs
+# Inputs to the generators in tools/ — what they produce is what ships.
+assets/source/
+assets/capability-glyphs/
