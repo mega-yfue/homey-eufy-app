@@ -403,7 +403,7 @@ URL with `createVideoOther`, whose documented `demuxer` option — `'h264' | 'h2
 sends. But that demuxer is fixed at registration, before a single frame says which codec the camera
 sends, and the codec varies: H.264 behind a HomeBase 3, H.265 behind a HomeBase S1 Pro. Registered as
 `h264`, an S1 Pro camera's tile failed with *"unable to open the MRL 'http/h264://…'"*. Fragmented MP4
-(`lib/fmp4.ts`), whose init segment names the codec, was tried next and does not play: on a Homey Pro,
+(a muxer since removed), whose init segment names the codec, was tried next and does not play: on a Homey Pro,
 with an H.265 camera, the player connected, took the init segment and never read again. So the egress
 serves **raw Annex-B** and the demuxer is chosen per camera: the codec its frames last carried, kept in
 the device store, and `h265` for a camera never streamed. A pull whose frames disagree with the

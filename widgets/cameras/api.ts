@@ -24,7 +24,7 @@ function chosen(homey: WidgetHomey, asked: string | undefined): [string, WidgetC
   const sns = (asked ?? '').split(',').filter(Boolean).slice(0, SLOTS);
   if (sns.length) {
     return sns.flatMap((sn) => {
-      const device = widgetDevice(homey, sn) as WidgetCamera | undefined;
+      const device = widgetDevice(homey, sn, 'camera', 'doorbell') as WidgetCamera | undefined;
       return device ? [[sn, device] as [string, WidgetCamera]] : [];
     });
   }
@@ -50,6 +50,6 @@ export default {
   },
 
   async getImage({ homey, query }: Handler): Promise<WidgetPicture | null> {
-    return widgetPicture(widgetDevice(homey, query?.sn) as WidgetCamera | undefined);
+    return widgetPicture(widgetDevice(homey, query?.sn, 'camera', 'doorbell') as WidgetCamera | undefined);
   },
 };

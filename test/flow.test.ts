@@ -1290,6 +1290,12 @@ test('the alarm turned on card fires only when the alarm is triggered', () => {
   assert.equal(eventCardFires('motion', undefined), true);
 });
 
+test('the battery is low card fires only for a low battery, not a hot or a full one', () => {
+  assert.equal(eventCardFires('batteryAlert', { state: 'low' }), true);
+  assert.equal(eventCardFires('batteryAlert', { state: 'full' }), false);
+  assert.equal(eventCardFires('batteryAlert', { state: 'hot' }), false);
+});
+
 test('the alarm is two cards: its own for the start, a client card for the stop', () => {
   // One `alarm` event carries the whole lifecycle in its `phase`; the stop is a card of its own.
   assert.equal(EVENT_TITLES['alarm'], 'The alarm turned on');

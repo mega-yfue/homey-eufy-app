@@ -7,8 +7,8 @@
  * of frames there.
  *
  * This is the smallest thing that turns those frames into a URL: an HTTP server bound to loopback,
- * one path per camera, handing out either the raw Annex-B the camera already sends or the same frames
- * wrapped in fragmented MP4 (`lib/fmp4.ts`). No transcode, no subprocess, no media server.
+ * one path per camera, handing out the raw Annex-B the camera already sends. No transcode, no
+ * subprocess, no media server.
  *
  * **Three rules keep video out of this app's memory**, which is what a media server in-process gets
  * wrong and why one was rejected before:
@@ -17,8 +17,8 @@
  *     An unwatched camera costs nothing, is not woken, and does not hold its station's single serving
  *     slot against a sibling — the SDK arbitrates that by consumer count, so lingering here would
  *     look like watching.
- *   - **Shared.** One pull feeds every viewer. Each gets its own fMP4 timeline — a late joiner starts
- *     at zero rather than being told to seek — but the sample bytes are the same buffer.
+ *   - **Shared.** One pull feeds every viewer: a late joiner starts at the next keyframe, and the
+ *     bytes each is sent are the same buffer.
  *   - **Lossy.** A viewer that cannot keep up has frames dropped until the next keyframe rather than
  *     buffered. A slow socket must not become this app's memory problem, which is the whole reason the
  *     old design was killed.
@@ -33,18 +33,7 @@
 import { createServer, type Server } from "node:http";
 import { randomUUID } from "node:crypto";
 import type { AddressInfo } from "node:net";
-import {
-  Fmp4Session,
-  buildInit,
-  collectParameterSets,
-  describeAccessUnit,
-  detectCodec,
-  isKeyframe,
-  parseAnnexB,
-  toLengthPrefixed,
-  type Codec,
-  type ParameterSets,
-} from "./fmp4.js";
+import { describeAccessUnit, isKeyframe, parseAnnexB } from "./annexb.js";
 import { memory } from "./memory.js";
 import type { LiveFrame, LiveSource } from "./snapshot.js";
 
@@ -57,9 +46,6 @@ import type { LiveFrame, LiveSource } from "./snapshot.js";
 function isStationBusy(err: unknown): boolean {
   return err instanceof Error && err.message.includes("already serving");
 }
-
-/** How the frames reach the player. */
-export type EgressFormat = "fmp4" | "raw";
 
 /** How often a running stream reports what it has actually done, while anyone is watching. */
 const STATS_MS = 30_000;
@@ -76,24 +62,11 @@ const MAX_BACKLOG = 4 * 1024 * 1024;
  */
 const RESUME_BACKLOG = 1024 * 1024;
 
-/**
- * How many keyframes the geometry must hold before it is pinned into the init segment.
- *
- * These cameras ramp resolution at startup — 1080p then 2K on some models — and an init segment
- * states the geometry once. Waiting costs a keyframe of latency; not waiting costs a permanent
- * re-encode, which is the thing this exists to avoid.
- */
-const SETTLE_KEYFRAMES = 2;
-
-/** Milliseconds per frame, used for the fragment duration when the stream states no cadence. */
-const FRAME_MS = 40;
-
 /** One attached viewer. */
 interface Viewer {
   write(chunk: Buffer): boolean;
   queued(): number;
   end(): void;
-  session: Fmp4Session;
   primed: boolean;
   dropping: boolean;
   /** What this viewer was actually sent, so a player that connects and gives up is distinguishable. */
@@ -110,17 +83,11 @@ class Feed {
 
   private stats?: NodeJS.Timeout;
 
-  private codec?: Codec;
-  private sets: ParameterSets = {};
-  private geometry?: { width: number; height: number };
-  private held = 0;
-  private init?: Buffer;
   /** The codec last passed to `onCodec`, so it is reported once per pull and again only on a change. */
   private reported?: string;
 
   constructor(
     private readonly open: () => Promise<LiveSource>,
-    private readonly format: EgressFormat,
     private readonly log: (message: string) => void,
     private readonly onCodec?: (codec: string) => void,
   ) {}
@@ -140,10 +107,6 @@ class Feed {
     } catch (err) {
       this.viewers.delete(viewer);
       throw err;
-    }
-    if (this.format === "fmp4" && this.init) {
-      viewer.write(this.init);
-      viewer.primed = true;
     }
   }
 
@@ -246,11 +209,6 @@ class Feed {
     if (this.stats) clearInterval(this.stats);
     this.stats = undefined;
     if (this.source) this.starting = undefined;
-    this.init = undefined;
-    this.sets = {};
-    this.geometry = undefined;
-    this.held = 0;
-    this.codec = undefined;
     this.reported = undefined;
     try {
       this.source?.stop();
@@ -268,7 +226,7 @@ class Feed {
    * One access unit from the camera.
    *
    * The keyframe flag the stream carries is not trusted: a viewer primed on a delta frame decodes
-   * garbage, so the NAL types decide (`lib/fmp4.ts`).
+   * garbage, so the NAL types decide (`lib/annexb.ts`).
    */
   private onFrame(frame: LiveFrame): void {
     if (frame.codec && frame.codec !== this.reported) {
@@ -277,79 +235,15 @@ class Feed {
     }
     if (!this.viewers.size) return;
     const nals = parseAnnexB(frame.data);
-    const keyframe = isKeyframe(nals, this.codec);
-
-    if (this.format === "raw") {
-      // Annex-B straight through, start codes and parameter sets included: a raw demuxer is handed the
-      // bytes the camera sent. A viewer still has to begin on a keyframe, or it decodes garbage.
-      for (const viewer of [...this.viewers]) {
-        if (!viewer.primed) {
-          if (!keyframe) continue;
-          viewer.primed = true;
-        }
-        this.push(viewer, frame.data, keyframe, frame);
-      }
-      return;
-    }
-
-    this.codec ??= detectCodec(nals);
-    if (!this.codec) return; // nothing identifiable yet — a P-frame before any parameter set
-
-    if (!this.init) {
-      if (!keyframe) return;
-      this.buildInitFrom(nals, frame);
-      if (!this.init) return;
-    }
-
-    const sample = toLengthPrefixed(nals, this.codec);
-    if (!sample.length) return; // a frame that was nothing but parameter sets
+    const keyframe = isKeyframe(nals);
+    // Annex-B straight through, start codes and parameter sets included: a raw demuxer is handed the
+    // bytes the camera sent. A viewer still has to begin on a keyframe, or it decodes garbage.
     for (const viewer of [...this.viewers]) {
       if (!viewer.primed) {
         if (!keyframe) continue;
-        viewer.write(this.init);
         viewer.primed = true;
       }
-      this.push(
-        viewer,
-        viewer.session.fragment(sample, FRAME_MS, keyframe),
-        keyframe,
-      );
-    }
-  }
-
-  /** Collect parameter sets and wait for the geometry to hold before pinning an init segment. */
-  private buildInitFrom(nals: Buffer[], frame: LiveFrame): void {
-    const found = collectParameterSets(nals, this.codec!);
-    this.sets = { ...this.sets, ...found };
-    const size = geometryOf(frame);
-    if (!size) return;
-    if (
-      this.geometry &&
-      this.geometry.width === size.width &&
-      this.geometry.height === size.height
-    ) {
-      this.held += 1;
-    } else {
-      this.geometry = size;
-      this.held = 1;
-    }
-    if (this.held < SETTLE_KEYFRAMES) return;
-    if (!this.sets.sps || !this.sets.pps) return;
-    if (this.codec === "hevc" && !this.sets.vps) return;
-    try {
-      this.init = buildInit({
-        codec: this.codec!,
-        ...this.geometry,
-        ...this.sets,
-      });
-      this.log(
-        `[live] ${this.codec} ${this.geometry.width}x${this.geometry.height} — init segment pinned`,
-      );
-    } catch (err) {
-      this.log(
-        `[live] cannot describe this stream: ${err instanceof Error ? err.message : String(err)}`,
-      );
-      this.stop("undescribable stream");
+      this.push(viewer, frame.data, keyframe);
     }
   }
 
@@ -359,11 +253,10 @@ class Feed {
    * A dropping viewer resumes at the first keyframe that finds its queue drained below
    * {@link RESUME_BACKLOG}; until then every frame is dropped, keyframes included.
    *
-   * `raw` is the camera's own frame when `chunk` is exactly that, and the first one a viewer is handed
-   * is described in the log: a player that hangs up on its first bytes has judged the head of the
-   * stream, and only the shape of that head says what it saw.
+   * The first frame a viewer is handed is described in the log: a player that hangs up on its first
+   * bytes has judged the head of the stream, and only the shape of that head says what it saw.
    */
-  private push(viewer: Viewer, chunk: Buffer, keyframe: boolean, raw?: LiveFrame): void {
+  private push(viewer: Viewer, chunk: Buffer, keyframe: boolean): void {
     if (viewer.dropping) {
       if (!keyframe || viewer.queued() > RESUME_BACKLOG) return;
       viewer.dropping = false;
@@ -373,11 +266,8 @@ class Feed {
     viewer.bytes += chunk.length;
     // The first write is the answer to "does Homey pull this at all"; everything after is noise.
     if (viewer.frames === 1) {
-      this.log(`[live] first ${this.format} bytes written to a viewer`);
-      if (raw)
-        this.log(
-          `[live] that first frame: declared ${raw.codec ?? "no codec"}, ${describeAccessUnit(raw.data)}`,
-        );
+      this.log("[live] first raw bytes written to a viewer");
+      this.log(`[live] that first frame: declared ${this.reported ?? "no codec"}, ${describeAccessUnit(chunk)}`);
     }
     if (viewer.queued() > MAX_BACKLOG) {
       viewer.dropping = true;
@@ -386,22 +276,6 @@ class Feed {
       );
     }
   }
-}
-
-/**
- * The geometry a frame declares.
- *
- * The P2P video header carries width and height, which is why the init segment does not have to
- * decode an SPS to find them. A frame that states neither is not usable as the settling point.
- */
-function geometryOf(
-  frame: LiveFrame,
-): { width: number; height: number } | undefined {
-  const { width, height } = frame as LiveFrame & {
-    width?: number;
-    height?: number;
-  };
-  return width && height ? { width, height } : undefined;
 }
 
 /**
@@ -415,10 +289,7 @@ export class LiveEgress {
   private server?: Server;
   private readonly feeds = new Map<string, Feed>();
 
-  constructor(
-    private readonly format: EgressFormat,
-    private readonly log: (message: string) => void = () => {},
-  ) {}
+  constructor(private readonly log: (message: string) => void = () => {}) {}
 
   /** Start listening, and answer the base URL. Idempotent. */
   async listen(): Promise<string> {
@@ -434,9 +305,9 @@ export class LiveEgress {
         res.writeHead(404).end();
         return;
       }
-      this.log(`[live] a player connected (${this.format})`);
+      this.log("[live] a player connected (raw)");
       res.writeHead(200, {
-        "content-type": this.format === "fmp4" ? "video/mp4" : "video/H264",
+        "content-type": "video/H264",
         "cache-control": "no-store",
         connection: "close",
       });
@@ -449,7 +320,6 @@ export class LiveEgress {
         // well climbed ~10 MB a minute until the watchdog ended the app.
         queued: () => res.writableLength + (res.socket?.writableLength ?? 0),
         end: () => res.end(),
-        session: new Fmp4Session(),
         primed: false,
         dropping: false,
         since: Date.now(),
@@ -457,7 +327,7 @@ export class LiveEgress {
         bytes: 0,
       };
       // How the player LEFT is the useful signal. Connected and gone in a second having taken
-      // megabytes means the frontend would not demux what it was handed — try the other format.
+      // megabytes means the frontend would not demux what it was handed.
       const detach = (): void => {
         if (!feed.has(viewer)) return;
         this.log(
@@ -474,7 +344,9 @@ export class LiveEgress {
       feed
         .attach(viewer)
         .catch(async (err: unknown) => {
-          if (!isStationBusy(err) || !this.yieldStation(feed)) throw err;
+          // A player that left while the station was refusing gets no retry: its `close` has already
+          // fired, so re-attaching it would hold the pull open for nobody, with nothing to detach it.
+          if (!isStationBusy(err) || res.destroyed || !this.yieldStation(feed)) throw err;
           return feed.attach(viewer);
         })
         .catch((err: unknown) => {
@@ -493,7 +365,7 @@ export class LiveEgress {
     });
     server.unref();
     this.server = server;
-    this.log(`[live] serving ${this.format} on ${this.base()}`);
+    this.log(`[live] serving raw on ${this.base()}`);
     return this.base();
   }
 
@@ -530,7 +402,7 @@ export class LiveEgress {
   ): Promise<string> {
     const base = await this.listen();
     const path = randomUUID();
-    this.feeds.set(path, new Feed(open, this.format, this.log, onCodec));
+    this.feeds.set(path, new Feed(open, this.log, onCodec));
     return `${base}/${path}`;
   }
 

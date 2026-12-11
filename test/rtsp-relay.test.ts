@@ -36,7 +36,7 @@ test('the relay keeps the credentials and path, swaps in its own loopback addres
 
   const viewer = connect(Number(served.port), '127.0.0.1');
   const reply = new Promise<string>((r) => viewer.once('data', (d) => r(d.toString())));
-  viewer.write('OPTIONS rtsp://127.0.0.1/live0 RTSP/1.0\r\nCSeq: 1\r\n\r\n');
+  viewer.write(`OPTIONS rtsp://127.0.0.1/live0 RTSP/1.0\r\nCSeq: 1\r\nAuthorization: Basic ${Buffer.from('user:pass').toString('base64')}\r\n\r\n`);
   assert.equal(await reply, 'station:OPTIONS rtsp://127.0.0.1/live0 RTSP/1.0\r\nCSeq: 1\r\n\r\n');
   viewer.destroy();
   await relay.close();
@@ -286,18 +286,38 @@ function rtspViewer(port: number) {
   return { viewer, received: () => received, until };
 }
 
-test('the relay answers the station\'s challenge itself, so a viewer never sees a 401, and media passes untouched', async () => {
+/** The pair of the address the relay handed out, as a viewer that was given that address presents it. */
+const HELD = `Authorization: Basic ${Buffer.from('user:first').toString('base64')}\r\n`;
+
+test('a caller without the pair of a served address is refused by the relay, and the station never hears of it', async () => {
+  const station = await digestStation(Buffer.from('x'));
+  const relay = new RtspRelay();
+  const served = new URL(await relay.serve(`rtsp://user:first@127.0.0.1:${station.port}/live0`));
+  const { viewer, until } = rtspViewer(Number(served.port));
+
+  viewer.write(`DESCRIBE rtsp://127.0.0.1:${served.port}/live0 RTSP/1.0\r\nCSeq: 1\r\n\r\n`);
+  viewer.write(`DESCRIBE rtsp://127.0.0.1:${served.port}/live0 RTSP/1.0\r\nCSeq: 2\r\nAuthorization: Basic ${Buffer.from('user:guess').toString('base64')}\r\n\r\n`);
+  const got = (await until((b) => b.includes('CSeq: 2'))).toString('latin1');
+  assert.equal(got.match(/^RTSP\/1\.0 401 Unauthorized\r\nCSeq: \d\r\nWWW-Authenticate: Basic /gm)?.length, 2);
+  assert.equal(station.state.unauthorised, 0, 'the relay signed for a caller it had no reason to trust');
+
+  viewer.destroy();
+  await relay.close();
+  await station.close();
+});
+
+test('the relay answers the station\'s challenge itself, so a viewer never sees the station\'s 401, and media passes untouched', async () => {
   const frame = Buffer.from(Array.from({ length: 300 }, (_, i) => i & 0xff));
   const station = await digestStation(frame);
   const relay = new RtspRelay();
   const served = new URL(await relay.serve(`rtsp://user:first@127.0.0.1:${station.port}/live0`));
   const { viewer, until } = rtspViewer(Number(served.port));
 
-  viewer.write(`DESCRIBE rtsp://127.0.0.1:${served.port}/live0 RTSP/1.0\r\nCSeq: 1\r\n\r\n`);
+  viewer.write(`DESCRIBE rtsp://127.0.0.1:${served.port}/live0 RTSP/1.0\r\nCSeq: 1\r\n${HELD}\r\n`);
   let got = await until((b) => b.includes('CSeq: 1'));
   assert.match(got.toString('latin1'), /^RTSP\/1\.0 200 OK\r\nCSeq: 1\r\n\r\n$/);
 
-  viewer.write(`PLAY rtsp://127.0.0.1:${served.port}/live0 RTSP/1.0\r\nCSeq: 2\r\n\r\n`);
+  viewer.write(`PLAY rtsp://127.0.0.1:${served.port}/live0 RTSP/1.0\r\nCSeq: 2\r\n${HELD}\r\n`);
   got = await until((b) => b.length >= 38 + 23 + 4 + frame.length);
   const media = got.subarray(got.indexOf(0x24));
   assert.deepEqual(media.subarray(4), frame, 'the interleaved frame was altered');
@@ -318,12 +338,7 @@ test('after the station is published again with new credentials, a viewer holdin
   assert.equal(renewed.port, old.port, 'the address a viewer holds changed');
 
   const { viewer, until } = rtspViewer(Number(old.port));
-  const md5 = (v: string) => createHash('md5').update(v).digest('hex');
-  const stale = md5(`${md5('user:eufy:first')}:n1:${md5(`DESCRIBE:rtsp://x/live0`)}`);
-  viewer.write(
-    `DESCRIBE rtsp://127.0.0.1:${old.port}/live0 RTSP/1.0\r\nCSeq: 7\r\n` +
-      `Authorization: Digest username="user", realm="eufy", nonce="n1", uri="rtsp://x/live0", response="${stale}"\r\n\r\n`,
-  );
+  viewer.write(`DESCRIBE rtsp://127.0.0.1:${old.port}/live0 RTSP/1.0\r\nCSeq: 7\r\n${HELD}\r\n`);
   const got = await until((b) => b.includes('CSeq: 7'));
   assert.match(got.toString('latin1'), /^RTSP\/1\.0 200 OK/);
 

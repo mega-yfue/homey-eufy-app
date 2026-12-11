@@ -189,7 +189,7 @@ export class EufyApp extends Homey.App {
     this.registerWidgets();
     // One egress for every camera that has no station-served RTSP — a port is a visible, shared thing
     // and one is enough. Nothing is opened until a viewer arrives; see lib/live-egress.ts.
-    this.liveEgress = new LiveEgress("raw", (message) => this.log(message));
+    this.liveEgress = new LiveEgress((message) => this.log(message));
 
     // The zero point. Every later reading is only meaningful against what the app costs before a
     // camera has streamed anything.

@@ -1,8 +1,7 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { get, type IncomingMessage } from 'node:http';
-import { LiveEgress, type EgressFormat } from '../lib/live-egress.js';
+import { LiveEgress } from '../lib/live-egress.js';
 import type { LiveFrame, LiveSource } from '../lib/snapshot.js';
 
 /**
@@ -91,16 +90,16 @@ const keyframe = (width = 1920, height = 1080) => ({
   height,
 });
 
-async function serve(format: EgressFormat) {
+async function serve() {
   const cam = camera();
   const lines: string[] = [];
-  const egress = new LiveEgress(format, (message) => lines.push(message));
+  const egress = new LiveEgress((message) => lines.push(message));
   const url = await egress.publish(cam.open);
   return { cam, egress, url, lines };
 }
 
 test('the camera is not opened until someone watches', async () => {
-  const { cam, egress } = await serve('fmp4');
+  const { cam, egress } = await serve();
   assert.equal(cam.opens, 0, 'publishing a URL must not wake a camera');
   egress.close();
 });
@@ -110,7 +109,7 @@ test('the codec the frames carry is reported once per pull, and again when it ch
   // place a camera states its codec, so the egress is where it is learned.
   const cam = camera();
   const heard: string[] = [];
-  const egress = new LiveEgress('raw');
+  const egress = new LiveEgress();
   const url = await egress.publish(cam.open, (codec) => heard.push(codec));
   const body = pull(url, (seen) => seen.length > 0);
   await new Promise((r) => setTimeout(r, 60));
@@ -124,70 +123,13 @@ test('the codec the frames carry is reported once per pull, and again when it ch
   egress.close();
 });
 
-test('a viewer gets an init segment and then fragments', async () => {
-  const { cam, egress, url } = await serve('fmp4');
-  const body = pull(url, (seen) => seen.includes(Buffer.from('moof', 'latin1')));
-  await new Promise((r) => setTimeout(r, 60));
-  assert.equal(cam.opens, 1, 'the first viewer opens the pull');
-
-  // Two keyframes at a settled geometry, then the fragments that follow.
-  cam.send(keyframe());
-  cam.send(keyframe());
-  cam.send({ keyframe: false, data: DELTA });
-  const bytes = await body;
-
-  assert.ok(bytes.includes(Buffer.from('ftyp', 'latin1')), 'no init segment');
-  assert.ok(bytes.includes(Buffer.from('avcC', 'latin1')), 'no codec configuration');
-  assert.ok(bytes.includes(Buffer.from('moof', 'latin1')), 'no fragment followed');
-  egress.close();
-});
-
-test('an H.265 camera is served as hvc1, so no demuxer has to be named before the first frame', async () => {
-  // A raw demuxer is fixed at registration, before any frame says which codec the camera sends, and a
-  // camera behind a HomeBase S1 Pro sends H.265. The init segment is what names it to the player.
-  const { cam, egress, url } = await serve('fmp4');
-  const body = pull(url, (seen) => seen.includes(Buffer.from('moof', 'latin1')));
-  await new Promise((r) => setTimeout(r, 60));
-
-  const hevc = { keyframe: true, data: readFileSync('test/fixtures/hevc-1080p-keyframe.h265'), width: 1920, height: 1080 };
-  cam.send(hevc);
-  cam.send(hevc);
-  const bytes = await body;
-
-  assert.ok(bytes.includes(Buffer.from('hvc1', 'latin1')), 'the sample entry must name H.265');
-  assert.ok(bytes.includes(Buffer.from('hvcC', 'latin1')), 'no H.265 codec configuration');
-  assert.ok(!bytes.includes(Buffer.from('avc1', 'latin1')), 'an H.265 stream must not be declared H.264');
-  egress.close();
-});
-
-test('the geometry has to hold before an init segment is pinned', async () => {
-  // These cameras ramp resolution at startup. An init segment states the geometry once, so pinning
-  // the first one seen means every viewer plays a stream whose header is a lie.
-  const { cam, egress, url } = await serve('fmp4');
-  const body = pull(url, (seen) => seen.includes(Buffer.from('moof', 'latin1')));
-  await new Promise((r) => setTimeout(r, 60));
-
-  cam.send(keyframe(1920, 1080));
-  cam.send(keyframe(2560, 1440)); // the ramp — geometry changed, so the count restarts
-  cam.send(keyframe(2560, 1440));
-  cam.send(keyframe(2560, 1440));
-  const bytes = await body;
-
-  const tkhd = bytes.indexOf(Buffer.from('tkhd', 'latin1'));
-  assert.ok(tkhd > 0, 'no track header');
-  assert.equal(bytes.readUInt32BE(tkhd + 80) >>> 16, 2560, 'the settled width, not the first one seen');
-  egress.close();
-});
-
 test('one pull feeds every viewer', async () => {
-  const { cam, egress, url } = await serve('fmp4');
-  const seenInit = (seen: Buffer) => seen.includes(Buffer.from('ftyp', 'latin1'));
-  const first = pull(url, seenInit);
-  const second = pull(url, seenInit);
+  const { cam, egress, url } = await serve();
+  const first = pull(url, 1);
+  const second = pull(url, 1);
   await new Promise((r) => setTimeout(r, 80));
 
   assert.equal(cam.opens, 1, 'a second viewer must not open a second P2P session');
-  cam.send(keyframe());
   cam.send(keyframe());
   assert.ok((await first).length > 0);
   assert.ok((await second).length > 0);
@@ -195,26 +137,25 @@ test('one pull feeds every viewer', async () => {
 });
 
 test('a viewer joining late is primed on a keyframe, not mid-GOP', async () => {
-  const { cam, egress, url } = await serve('fmp4');
-  const early = pull(url, (seen) => seen.includes(Buffer.from('ftyp', 'latin1')));
+  const { cam, egress, url } = await serve();
+  const early = pull(url, 1);
   await new Promise((r) => setTimeout(r, 60));
-  cam.send(keyframe());
   cam.send(keyframe());
   await early;
 
-  const late = pull(url, (seen) => seen.includes(Buffer.from('ftyp', 'latin1')));
+  const late = pull(url, 1);
   await new Promise((r) => setTimeout(r, 60));
   cam.send({ keyframe: false, data: DELTA }); // must not be the first thing a new viewer sees
   cam.send(keyframe());
   const bytes = await late;
-  assert.ok(bytes.includes(Buffer.from('ftyp', 'latin1')), 'a late viewer must be given the init segment');
+  assert.ok(bytes.subarray(0, 5).equals(SPS.subarray(0, 5)), 'a late viewer was started on a delta frame');
   egress.close();
 });
 
 test('raw passes the camera bytes through untouched, once a keyframe has arrived', async () => {
   // `createVideoOther` documents a `demuxer` of 'h264' or 'h265' for raw streams, which is what the
-  // camera already sends — the container is skippable if the frontend really does that.
-  const { cam, egress, url } = await serve('raw');
+  // camera already sends, so no container is put around it.
+  const { cam, egress, url } = await serve();
   const body = pull(url, 20);
   await new Promise((r) => setTimeout(r, 60));
 
@@ -229,7 +170,7 @@ test('raw passes the camera bytes through untouched, once a keyframe has arrived
 });
 
 test('closing stops the pull rather than leaving a camera streaming', async () => {
-  const { cam, egress, url } = await serve('fmp4');
+  const { cam, egress, url } = await serve();
   void pull(url, 10_000);
   await new Promise((r) => setTimeout(r, 60));
   assert.equal(cam.opens, 1);
@@ -245,7 +186,7 @@ test('a player that leaves before the pull opens does not leave the camera strea
   const cam = camera();
   let opened!: () => void;
   const gate = new Promise<void>((resolve) => (opened = resolve));
-  const egress = new LiveEgress('raw');
+  const egress = new LiveEgress();
   const url = await egress.publish(async () => {
     await gate;
     return cam.open();
@@ -262,7 +203,7 @@ test('a player that leaves before the pull opens does not leave the camera strea
 });
 
 test('unpublish stops the pull and forgets the URL', async () => {
-  const { cam, egress, url } = await serve('raw');
+  const { cam, egress, url } = await serve();
   void pull(url, 10_000);
   await new Promise((r) => setTimeout(r, 60));
   egress.unpublish(url);
@@ -276,7 +217,7 @@ test('a player that connects and leaves says so once, with what it was sent', as
   // The three unknowns on a Homey fail identically in a silent log: never pulled, pulled the wrong
   // path, or pulled and refused to demux. Each has to be one distinguishable line — and `res` fires
   // both `close` and `error` on a bad exit, so the leave must not print twice.
-  const { cam, egress, url, lines } = await serve('raw');
+  const { cam, egress, url, lines } = await serve();
   const body = pull(url, (seen) => seen.length > 0);
   await new Promise((r) => setTimeout(r, 60));
   cam.send(keyframe());
@@ -301,7 +242,7 @@ test('a player that connects and leaves says so once, with what it was sent', as
 });
 
 test('a pull for a path that was never published is not silent', async () => {
-  const { egress, url, lines } = await serve('raw');
+  const { egress, url, lines } = await serve();
   await pull(`${url.replace(/[^/]+$/, '')}not-a-real-path`, () => false);
   assert.ok(
     lines.some((l) => l.includes('404')),
@@ -314,7 +255,7 @@ test('a battery budget is extended while someone is watching, and not when nobod
   // A battery camera's pull is bounded: ~45s, a short grace, then the SDK stops it to save the cell.
   // Unanswered, a watched stream dies every ~55s and the player reconnects into a fresh pull — which
   // is exactly what a Homey Pro logged. The question is "is anyone watching", and only the feed knows.
-  const { cam, egress, url } = await serve('raw');
+  const { cam, egress, url } = await serve();
   const body = pull(url, (seen) => seen.length > 0);
   await new Promise((r) => setTimeout(r, 60));
   cam.send(keyframe());
@@ -332,7 +273,7 @@ test('a player that stops reading is bounded, not buffered', async () => {
   // A slow socket must not become this app's memory problem — the rule the whole egress exists to keep.
   // This covers a reader that stops entirely; a reader that is merely SLOWER than the camera stalls in
   // the socket's own write queue instead, which is why `queued()` reads both buffers.
-  const { cam, egress, url, lines } = await serve('raw');
+  const { cam, egress, url, lines } = await serve();
 
   // Not awaited: headers do not flush until the first frame, so waiting for the response here would
   // deadlock against the frames below. The server has the viewer as soon as the request lands.
@@ -364,7 +305,7 @@ test('a stalled player stays bounded across keyframes, rather than growing by on
   // Measured on a Homey Pro: a player that stopped reading after the init segment, and the backlog
   // logged at 4, 4.8, 5.5 … 19 MB, one line per keyframe. Dropping to the next keyframe only bounds
   // anything if the keyframe is not then written into the same full queue.
-  const { cam, egress, url, lines } = await serve('raw');
+  const { cam, egress, url, lines } = await serve();
 
   let stalled: IncomingMessage | undefined;
   const req = get(url, (res) => {
@@ -399,7 +340,7 @@ test('the pull is released the moment the last viewer goes, not lingered on', as
   // no consumers is dropped so the camera somebody just asked for can start. Holding the consumer
   // through a local grace period made an unwatched camera look watched, and the next camera opened was
   // refused — "the station is already serving channel N to a viewer", 3.6s after the player left.
-  const { cam, egress, url } = await serve('raw');
+  const { cam, egress, url } = await serve();
   const body = pull(url, (seen) => seen.length > 0);
   await new Promise((r) => setTimeout(r, 60));
   cam.send(keyframe());
@@ -417,7 +358,7 @@ test('a refused camera can be opened again once the station frees up', async () 
   // line, just the identical error forever. Hardware showed four refusals in 20s after one failure.
   let busy = true;
   const cam = camera(() => busy);
-  const egress = new LiveEgress('raw', () => {});
+  const egress = new LiveEgress(() => {});
   const url = await egress.publish(cam.open);
 
   await pull(url, () => false); // refused: the station is busy
@@ -432,13 +373,38 @@ test('a refused camera can be opened again once the station frees up', async () 
   egress.close();
 });
 
+test('a player that leaves while the station is busy is not retried for', async () => {
+  const first = camera();
+  const egress = new LiveEgress(() => {});
+  const firstUrl = await egress.publish(first.open);
+  const second = camera(() => first.stops === 0);
+  const secondUrl = await egress.publish(async () => {
+    await new Promise((r) => setTimeout(r, 80)); // the refusal takes a moment to come back
+    return second.open();
+  });
+
+  const watcher = get(firstUrl, (res) => res.resume());
+  watcher.on('error', () => {}); // destroyed at the end; a hang-up is the point, not a failure
+  await new Promise((r) => setTimeout(r, 80));
+  const leaver = get(secondUrl, (res) => res.resume());
+  leaver.on('error', () => {});
+  await new Promise((r) => setTimeout(r, 30));
+  leaver.destroy();
+  await new Promise((r) => setTimeout(r, 200));
+
+  assert.equal(second.opens, 1, 'the pull was reopened for a player that had gone');
+  assert.equal(first.stops, 0, 'a camera someone is watching was stopped for nobody');
+  watcher.destroy();
+  egress.close();
+});
+
 test('opening a second camera stops the first, which is holding the station', async () => {
   // A station serves one camera at a time and the SDK leaves the arbitration to its owner, because
   // only the owner can see who is attached to each pull. The newest request wins: the tile someone
   // just opened is the one being looked at, and the one they left is not.
   const first = camera();
   const lines: string[] = [];
-  const egress = new LiveEgress('raw', (message) => lines.push(message));
+  const egress = new LiveEgress((message) => lines.push(message));
   const firstUrl = await egress.publish(first.open);
 
   // The second camera is refused for as long as the first still holds its pull.
@@ -475,7 +441,7 @@ test('stopFeed closes the pull behind one URL, leaving the others alone', async 
   // still legitimately streaming — so one URL has to be stoppable on its own.
   const first = camera();
   const second = camera();
-  const egress = new LiveEgress('fmp4', () => {});
+  const egress = new LiveEgress(() => {});
   const a = await egress.publish(first.open);
   const b = await egress.publish(second.open);
 
@@ -496,7 +462,7 @@ test('stopFeed closes the pull behind one URL, leaving the others alone', async 
 test('stopFeed is silent about a URL that is not serving', async () => {
   // Registered-but-never-opened is the ordinary case — a camera switched off before anyone watched
   // it — and an unknown URL should not throw either.
-  const { cam, egress, url } = await serve('fmp4');
+  const { cam, egress, url } = await serve();
   egress.stopFeed(url, 'the camera was switched off');
   egress.stopFeed(`${url.slice(0, url.lastIndexOf('/'))}/nonexistent`, 'nothing here');
   assert.equal(cam.stops, 0);
@@ -510,7 +476,7 @@ test('a camera refused while off can be opened once it is switched back on', asy
   // path already documents.
   let off = true;
   const cam = camera();
-  const egress = new LiveEgress('fmp4', () => {});
+  const egress = new LiveEgress(() => {});
   const url = await egress.publish(async () => {
     if (off) throw new Error('this camera is switched off');
     return cam.open();

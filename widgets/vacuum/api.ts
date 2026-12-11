@@ -59,7 +59,7 @@ function report(homey: Handler['homey'], message: string): void {
 }
 
 function robot(homey: Handler['homey'], sn: string | undefined): Robot | undefined {
-  return widgetDevice(homey, sn);
+  return widgetDevice(homey, sn, 'vacuum', 'mower');
 }
 
 /**

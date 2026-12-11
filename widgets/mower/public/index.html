@@ -116,7 +116,7 @@
   }
   function errorText(err) { return String((err && err.message) || err); }
 
-  // What the robot itself reported, which is more than `vacuumcleaner_state` can say, and the tone
+  // What the mower itself reported, which is more than `vacuumcleaner_state` can say, and the tone
   // its badge takes for it.
   var ACTIVITY = {
     cleaning: ['Mowing', 'tone-accent'],
@@ -127,7 +127,7 @@
     error: ['Needs attention', 'tone-bad'],
     unknown: ['Unknown', '']
   };
-  // The fallback, for a robot whose decoded activity the SDK did not install.
+  // The fallback, for a mower whose decoded activity the SDK did not install.
   var STATE = {
     cleaning: ['Mowing', 'tone-accent'],
     spot_cleaning: ['Spot mowing', 'tone-accent'],
@@ -253,7 +253,7 @@
         });
         Homey.haptics && Homey.haptics('selection');
         Homey.api('POST', '/', { sn: sn, state: button.dataset.state })
-          // Read twice: the command resolves as soon as the robot has it, and what the robot then DOES
+          // Read twice: the command resolves as soon as the mower has it, and what the mower then DOES
           // arrives on its own report a few seconds later. Without the second read the widget sits on
           // the old activity until the next poll.
           .then(function () { setTimeout(refresh, 4000); })
@@ -266,7 +266,7 @@
     });
 
     refresh();
-    // A robot's state moves while it works, and this reads capability values the app already holds —
+    // A mower's state moves while it works, and this reads capability values the app already holds —
     // no device is woken for it.
     setInterval(refresh, 15000);
     Homey.ready();

@@ -27,7 +27,7 @@ interface Light extends WidgetDevice {
 const RUNNING = 'eufy_smart_light_lightcloudeffectid';
 
 function light(homey: WidgetHomey, sn: string | undefined): Light {
-  const device = widgetDevice(homey, sn) as Light | undefined;
+  const device = widgetDevice(homey, sn, 'light') as Light | undefined;
   if (!device) throw new Error('That light is not paired any more.');
   return device;
 }
@@ -57,7 +57,7 @@ export default {
     canDim: boolean;
     canEffect: boolean;
   } | null> {
-    const device = widgetDevice(homey, query?.sn) as Light | undefined;
+    const device = widgetDevice(homey, query?.sn, 'light') as Light | undefined;
     if (!device) return null;
     const on = capabilityValue(device, 'onoff');
     const dim = capabilityValue(device, 'dim');

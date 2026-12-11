@@ -512,6 +512,8 @@ export class FaceRoster {
       for (const [id, name] of namesFromRoster(await this.opts.resolve(unasked))) this.names.set(id, name);
     } catch (err) {
       this.opts.log?.('face lookup by id unavailable', err);
+      // A failure is not an answer, so these stay askable.
+      for (const id of unasked) this.asked.delete(id);
       return undefined;
     }
     return this.lookup(ids);
@@ -584,7 +586,9 @@ export class FaceRoster {
     try {
       const seenKeys = new Set<string>();
       const names = namesFromRoster(await this.opts.fetch(), seenKeys);
-      if (names.size) this.names = names;
+      // Merged, not replaced: a name the id endpoint found is not in this list, and its id is never
+      // asked again, so replacing the map turned that person back into "Person <id>" for good.
+      for (const [id, name] of names) this.names.set(id, name);
       if (!names.size && seenKeys.size && !this.warnedShape) {
         // ONCE. The roster answered with entries this does not know how to read a name out of, which
         // is the SDK's untyped response shape showing through — the keys are what a fix needs.

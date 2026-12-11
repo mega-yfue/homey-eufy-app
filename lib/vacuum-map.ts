@@ -517,7 +517,12 @@ export function describeBizMessage(raw: unknown): { key: string; line: string } 
  * here carries a position or a name, so the line is the same while the robot moves and changes only
  * when the map's shape does.
  */
-export function describeMap(incoming: VacuumMapSnapshot, held: VacuumMapSnapshot): string {
+export function describeMap(
+  incoming: VacuumMapSnapshot,
+  held: VacuumMapSnapshot,
+  // Drawing is the costly part; a caller that knows the answer for this held map passes it in.
+  canDraw = Boolean(held.plane && drawMap(held)),
+): string {
   const plane = incoming.plane;
   const came = plane
     ? `${plane.frame} plane ${plane.geometry.width}×${plane.geometry.height}` +
@@ -525,7 +530,7 @@ export function describeMap(incoming: VacuumMapSnapshot, held: VacuumMapSnapshot
     : 'no plane';
   const outline = incoming.outline ? `room plane ${incoming.outline.width}×${incoming.outline.height}` : 'no room plane';
   const rooms = incoming.rooms ? `${incoming.rooms.rooms.length} rooms` : 'no room list';
-  const drawable = held.plane && drawMap(held) ? 'a map to draw' : 'nothing to draw yet';
+  const drawable = canDraw ? 'a map to draw' : 'nothing to draw yet';
   return (
     `[map] map ${String(incoming.mapId)}: ${came}, ${outline}, ${rooms}, ` +
     `${incoming.zones ? 'zones' : 'no zones'}, ${incoming.pose ? 'a position' : 'no position'} — ${drawable}`

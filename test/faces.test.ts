@@ -347,6 +347,26 @@ test('an id endpoint that fails leaves the detection intact', async () => {
   assert.ok(logged.some((line) => /face lookup by id unavailable/.test(line)));
 });
 
+test('a name found by id survives a roster refresh, and a failed lookup is asked again', async () => {
+  let clock = 0;
+  let fail = true;
+  const roster = new FaceRoster({
+    fetch: async () => [{ ai_user_id: 5, nick_name: 'Bob' }],
+    resolve: async () => {
+      if (fail) throw new Error('463');
+      return [{ ai_user_id: 12, nick_name: 'Alex' }];
+    },
+    now: () => clock,
+  });
+  assert.equal(await roster.nameFor({ ids: [12] }), 'Person 12');
+  fail = false;
+  assert.equal(await roster.nameFor({ ids: [12] }), 'Alex', 'one failed lookup cost the id its name for good');
+  // An unknown id much later refreshes the listed roster, which does not hold 12.
+  clock = 24 * 3_600_000;
+  await roster.nameFor({ ids: [99] });
+  assert.equal(await roster.nameFor({ ids: [12] }), 'Alex', 'the refresh dropped a name it did not list');
+});
+
 test('an id the roster cannot name is reported once, and says which cause it is', async () => {
   // The gap the first pass left. A push that named NOBODY reported its keys; a push that named
   // somebody the roster could not place reported nothing — and that is the case a user actually

@@ -146,7 +146,7 @@ export default {
     /** Whether the robot can be started and stopped from here, and whether it is cleaning now. */
     start: { available: boolean; cleaning: boolean };
   } | null> {
-    const device = widgetDevice(homey, query?.sn);
+    const device = widgetDevice(homey, query?.sn, 'vacuum');
     if (!device) return null;
     return {
       name: device.getName?.() ?? String(query?.sn),
@@ -168,7 +168,7 @@ export default {
   },
 
   async setSetting({ homey, body }: Handler): Promise<{ ok: true }> {
-    const device = widgetDevice(homey, body?.sn);
+    const device = widgetDevice(homey, body?.sn, 'vacuum');
     if (!device) throw new Error('That robot is not paired any more.');
     const setting = cleaningSettings(homey, device).find((s) => s.id === body?.id);
     if (!setting || !setting.writable) throw new Error('This robot does not offer that setting.');

@@ -12,7 +12,8 @@
  * socket here IS a viewer, and {@link RtspRelay.watching} is the evidence the idle sweep withdraws on.
  *
  * It moves bytes and does not decode them. Where the station's URL carries credentials, the relay is
- * also the one that authenticates: it drops whatever `Authorization` a viewer sends and answers the
+ * also the one that authenticates: it asks a viewer for the pair of an address it handed out (Basic),
+ * then drops that `Authorization` and answers the
  * station's `401` challenge itself with the credentials of the URL served most recently. A station
  * regenerates its credentials each time it is published again, and a viewer keeps the address it was
  * given, so a viewer reconnecting after the station's stream was restarted still gets in. Media
@@ -198,6 +199,13 @@ export class RtspRelay {
   private readonly viewers = new Set<Socket>();
 
   /**
+   * Every credential pair a served URL has carried, as a Basic token. A viewer must present one: the
+   * relay signs for the station, so without this any process on the host that found the port had the
+   * camera. Kept across {@link serve} calls because a viewer keeps the first address it was given.
+   */
+  private readonly handedOut = new Set<string>();
+
+  /**
    * While set, the relay is holding: each new viewer is kept here, unread and not yet connected to the
    * station, with the listener that forgets it if it leaves first. See {@link hold}.
    */
@@ -220,6 +228,7 @@ export class RtspRelay {
       ? { username: decodeURIComponent(u.username), password: decodeURIComponent(u.password) }
       : undefined;
     this.target = { host: u.hostname, port: u.port ? Number(u.port) : RTSP_PORT, ...(credentials ? { credentials } : {}) };
+    if (credentials) this.handedOut.add(Buffer.from(`${credentials.username}:${credentials.password}`).toString('base64'));
     const port = await this.listen();
     this.releaseHeld();
     u.hostname = '127.0.0.1';
@@ -260,6 +269,7 @@ export class RtspRelay {
   /** Stop listening and drop every viewer. */
   async close(): Promise<void> {
     this.held = undefined;
+    this.handedOut.clear();
     for (const socket of this.viewers) socket.destroy();
     this.viewers.clear();
     const server = this.server;
@@ -402,8 +412,9 @@ export class RtspRelay {
   /**
    * Forward one connection both ways, answering the station's challenges with `credentials`.
    *
-   * A viewer's own `Authorization` is dropped: the credentials it holds are those of the URL it was
-   * given, which a station published again since no longer accepts. Once the station has issued a
+   * A viewer's own `Authorization` is checked against the pairs this relay handed out, then dropped:
+   * the credentials it holds are those of the URL it was given, which a station published again since
+   * no longer accepts. Once the station has issued a
    * challenge, every request is signed for it; a `401` to a request not yet signed is answered by
    * sending that request again, signed, and is not passed to the viewer. A second `401` to the same
    * request is passed on.
@@ -425,6 +436,16 @@ export class RtspRelay {
         if (!station.destroyed) station.write(bytes);
       },
       (head, body) => {
+        // The relay's own door, before the station's: the pair of an address this relay handed out.
+        const given = /^authorization:\s*basic\s+(\S+)/im.exec(head)?.[1];
+        if (!given || !this.handedOut.has(given)) {
+          const cseq = cseqOf(head);
+          return send(
+            viewer,
+            `RTSP/1.0 401 Unauthorized\r\n${cseq ? `CSeq: ${cseq}\r\n` : ''}WWW-Authenticate: Basic realm="homey"\r\n\r\n`,
+            NO_BYTES,
+          );
+        }
         const bare = head.replace(/^authorization:.*\r\n/gim, '');
         const cseq = cseqOf(bare);
         if (cseq) requests.set(cseq, { head: bare, body, answered: challenge !== undefined });

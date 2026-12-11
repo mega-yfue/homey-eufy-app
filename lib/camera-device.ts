@@ -575,6 +575,9 @@ export class EufyCameraDevice extends EufyDeviceBase {
 
     const camera = this.camera();
     if (!camera?.live || this.refused) throw new Error(this.homey.__('error.action_unavailable'));
+    // No decoder is a fact about this MOMENT — a download that failed is tried again next time — so it
+    // must not reach the `refused` latch below, nor wake a camera whose frames nothing can decode.
+    if (!(await resolveFfmpeg((message) => this.log(message)))) throw new Error(this.homey.__('error.action_unavailable'));
 
     // Memory on open and close, as every media path here does — and this one earns it: on a host with a
     // hard limit, this is the first thing anyone will want after an unexplained restart. Read it as the
