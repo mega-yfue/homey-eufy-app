@@ -54,13 +54,14 @@ test('every widget ships the files Homey needs to render it', () => {
   }
 });
 
-test('every API route a widget declares has a handler behind it', () => {
+test('every API route a widget declares has a handler behind it', async () => {
   // The compose file names the handler; `api.ts` exports it. A mismatch is a 404 the dashboard reports
-  // as an empty widget, with nothing in the app log to say why.
+  // as an empty widget, with nothing in the app log to say why. Asked of the module rather than read
+  // out of its source, so a widget that re-exports another's handlers (the mower's) is checked too.
   for (const id of widgets) {
-    const api = readFileSync(`widgets/${id}/api.ts`, 'utf8');
+    const api = ((await import(`../widgets/${id}/api.ts`)) as { default: Record<string, unknown> }).default;
     for (const route of Object.keys(compose(id).api ?? {})) {
-      assert.match(api, new RegExp(`async ${route}\\(`), `widgets/${id}/api.ts does not export ${route}`);
+      assert.equal(typeof api[route], 'function', `widgets/${id}/api.ts does not export ${route}`);
     }
   }
 });

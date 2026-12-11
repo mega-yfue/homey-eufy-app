@@ -6,20 +6,4 @@
  * pointed at a mower — the commands, the reasons a control is dead and the log lines are its.
  */
 
-import vacuum from '../vacuum/api.js';
-
-type Args<K extends keyof typeof vacuum> = Parameters<(typeof vacuum)[K]>[0];
-
-export default {
-  async getState(args: Args<'getState'>) {
-    return vacuum.getState(args);
-  },
-
-  async setState(args: Args<'setState'>) {
-    return vacuum.setState(args);
-  },
-
-  async getIcon(args: Args<'getIcon'>) {
-    return vacuum.getIcon(args);
-  },
-};
+export { default } from '../vacuum/api.js';
