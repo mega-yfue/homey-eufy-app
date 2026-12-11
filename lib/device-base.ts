@@ -1342,7 +1342,8 @@ export class EufyDeviceBase extends Homey.Device {
    * command — is refused, so the picker says so instead of doing something else.
    */
   private async command(id: string, binding: Binding, value: unknown): Promise<void> {
-    const current = this.dev?.getProperties()[binding.property]?.value;
+    // Read as `pull` reads it: the flat namespace holds a decoding member's raw payload, never `paused`.
+    const current = this.dev && readValue(binding, (accessor) => this.boundCapability(accessor), this.dev.getProperties());
     const method = binding.command?.(String(value), current);
     if (!method) {
       this.log(`write ${id} = ${String(value)}: no ${binding.capability} command reaches that state`);

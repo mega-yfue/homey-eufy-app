@@ -422,14 +422,18 @@ export class EufyDriverBase extends Homey.Driver {
     // showView. A push races the view's own listener registration; a pull cannot.
     session.setHandler('captcha_image', async () => auth.challenge?.image ?? null);
 
-    session.setHandler('captcha', async (answer: unknown) => {
-      await auth.solveCaptcha(String(answer ?? '').trim());
+    // The session answers a failure as a status rather than throwing, and `Fresh` is the one that
+    // routes back to the credentials view — so say why here, or the person lands there with no reason.
+    const said = (status: { state: string; error?: string }): true => {
+      if (status.state === AuthState.Fresh) throw new Error(status.error);
       return true;
-    });
+    };
+
+    session.setHandler('captcha', async (answer: unknown) => said(await auth.solveCaptcha(String(answer ?? '').trim())));
 
     // The pincode template hands over an array of digits, one per box.
     session.setHandler('pincode', async (code: unknown) => {
-      await auth.submitCode(Array.isArray(code) ? code.join('') : String(code ?? ''));
+      said(await auth.submitCode(Array.isArray(code) ? code.join('') : String(code ?? '')));
       await this.advance(session, 'loading');
       return true;
     });
