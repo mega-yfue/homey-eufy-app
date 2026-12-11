@@ -443,6 +443,7 @@ test('a player that leaves while the station is busy is not retried for', async 
   });
 
   const watcher = get(firstUrl, (res) => res.resume());
+  watcher.on('error', () => {}); // destroyed at the end; a hang-up is the point, not a failure
   await new Promise((r) => setTimeout(r, 80));
   const leaver = get(secondUrl, (res) => res.resume());
   leaver.on('error', () => {});

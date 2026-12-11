@@ -78,7 +78,7 @@ export default {
     changedMs: number | null;
     robot: DrawnRobot | null;
   } | null> {
-    const device = widgetDevice(homey, query?.sn) as Robot | undefined;
+    const device = widgetDevice(homey, query?.sn, 'vacuum') as Robot | undefined;
     if (!device) return null;
     const held = device.robotMap;
     const live = held ? mapVersion(held.snapshot) : null;
@@ -100,7 +100,7 @@ export default {
   },
 
   async getMap({ homey, query }: Handler): Promise<(DrawnMap & { version: string | null }) | null> {
-    const device = widgetDevice(homey, query?.sn) as Robot | undefined;
+    const device = widgetDevice(homey, query?.sn, 'vacuum') as Robot | undefined;
     const held = device?.robotMap;
     const map = held && drawOnce(held.snapshot);
     if (map) return { ...map, version: mapVersion(held.snapshot) };

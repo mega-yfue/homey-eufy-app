@@ -114,6 +114,15 @@ test('the lock widget reads the bolt and writes through the capability listener'
   assert.deepEqual(logged, ['[widget:lock] Front → unlock']);
 });
 
+test('a widget works only the kind of device its picker offers', async () => {
+  // The serial comes from the caller, so the lock endpoint must not unlock by way of a camera's serial.
+  const cam = device({ capabilities: { locked: true }, writable: true });
+  const { homey: h } = homey({ T8000P0000000001: cam });
+  assert.equal(await lock.getLock({ homey: h, query: { sn: 'T8000P0000000001' } }), null);
+  await assert.rejects(lock.setLock({ homey: h, body: { sn: 'T8000P0000000001', locked: false } }), /not paired/);
+  assert.deepEqual(cam.written, []);
+});
+
 test('the lock widget refuses what it cannot honestly send', async () => {
   const readOnly = device({ tile: 'lock', capabilities: { locked: false }, writable: false });
   const { homey: h } = homey({ T8000P0000000001: readOnly });
@@ -126,7 +135,7 @@ test('the lock widget refuses what it cannot honestly send', async () => {
 });
 
 test('a lock that has not described itself yet says so rather than calling itself verbless', async () => {
-  const { homey: h } = homey({ T8000P0000000001: device({ capabilities: { locked: true }, described: false }) });
+  const { homey: h } = homey({ T8000P0000000001: device({ tile: 'lock', capabilities: { locked: true }, described: false }) });
   assert.equal((await lock.getLock({ homey: h, query: { sn: 'T8000P0000000001' } }))?.blocked, 'not-ready');
 });
 
@@ -215,7 +224,7 @@ test('the snapshot widget polls a version and sends the picture only when asked 
   let taken = 0;
   let stillReads = 0;
   const cam = {
-    getName: () => 'Drive',
+    getName: () => 'Drive', driver: { id: 'camera' },
     getAvailable: () => true,
     widgetStillVersion: 'event:5',
     canTakeSnapshot: true,
@@ -248,7 +257,7 @@ test('the snapshot widget polls a version and sends the picture only when asked 
 });
 
 test('a camera that cannot take a still is refused, and one with no picture answers null', async () => {
-  const { homey: h } = single({ getName: () => 'Cam', canTakeSnapshot: false, widgetStill: async () => undefined });
+  const { homey: h } = single({ getName: () => 'Cam', driver: { id: 'camera' }, canTakeSnapshot: false, widgetStill: async () => undefined });
   assert.equal(await snapshot.getImage({ homey: h, query: { sn: SN } }), null);
   assert.equal((await snapshot.getState({ homey: h, query: { sn: SN } }))?.canSnapshot, false);
   await assert.rejects(snapshot.takeSnapshot({ homey: h, body: { sn: SN } }), /cannot take a snapshot/);
@@ -259,7 +268,7 @@ test('the quick-response widget lists on load, skips the list on a poll, and pla
   let fetches = 0;
   const played: unknown[][] = [];
   const bell = {
-    getName: () => 'Door',
+    getName: () => 'Door', driver: { id: 'doorbell' },
     quickResponseChoices: async (q: string) => {
       fetches++;
       assert.equal(q, '');
@@ -287,7 +296,7 @@ test('the quick-response widget lists on load, skips the list on a poll, and pla
 });
 
 test('a doorbell that never rang in this process says so', async () => {
-  const { homey: h } = single({ getName: () => 'Door', quickResponseChoices: async () => [] });
+  const { homey: h } = single({ getName: () => 'Door', driver: { id: 'doorbell' }, quickResponseChoices: async () => [] });
   assert.equal((await quickresponse.getResponses({ homey: h, query: { sn: SN } }))?.lastRing, null);
 });
 
@@ -296,7 +305,7 @@ test('the scenes widget lists the robot\'s scenes beside its status and starts o
   const started: unknown[][] = [];
   const caps: Record<string, unknown> = { vacuumcleaner_state: 'docked', eufy_vacuum_clean_activity: 'docked', measure_battery: 99.5 };
   const bot = {
-    getName: () => 'Robot',
+    getName: () => 'Robot', driver: { id: 'vacuum' },
     hasCapability: (id: string) => id in caps,
     getCapabilityValue: (id: string) => caps[id],
     sceneChoices: async () => {
@@ -310,7 +319,7 @@ test('the scenes widget lists the robot\'s scenes beside its status and starts o
   const { homey: h, logged } = single(bot);
   assert.deepEqual(await scenes.getScenes({ homey: h, query: { sn: SN } }), {
     name: 'Robot',
-    icon: null,
+    icon: 'tile:vacuum',
     online: true,
     state: 'docked',
     activity: 'docked',
@@ -351,7 +360,7 @@ test('the lights widget reads power, brightness and the running effect, and writ
   const caps: Record<string, unknown> = { onoff: true, dim: 0.42, eufy_smart_light_lightcloudeffectid: '10044' };
   const writes: unknown[][] = [];
   const lamp = {
-    getName: () => 'Lamp',
+    getName: () => 'Lamp', driver: { id: 'light' },
     hasCapability: (id: string) => id in caps,
     getCapabilityValue: (id: string) => caps[id],
     canWrite: (id: string) => id === 'onoff' || id === 'dim',
@@ -365,7 +374,7 @@ test('the lights widget reads power, brightness and the running effect, and writ
   const { homey: h, logged } = single(lamp);
   assert.deepEqual(await lights.getLight({ homey: h, query: { sn: SN } }), {
     name: 'Lamp',
-    icon: null,
+    icon: 'tile:light',
     online: true,
     on: true,
     dim: 42,
@@ -385,7 +394,7 @@ test('the lights widget reads power, brightness and the running effect, and writ
 });
 
 test('a light control the device did not install is refused rather than sent', async () => {
-  const { homey: h } = single({ getName: () => 'Lamp', canWrite: () => false, triggerCapabilityListener: async () => {} });
+  const { homey: h } = single({ getName: () => 'Lamp', driver: { id: 'light' }, canWrite: () => false, triggerCapabilityListener: async () => {} });
   await assert.rejects(lights.setPower({ homey: h, body: { sn: SN, on: true } }), /can only show it/);
 });
 
@@ -477,7 +486,7 @@ test('the map widget polls position and version, and sends the drawn map only wh
   } as unknown as VacuumMapSnapshot;
   const caps: Record<string, unknown> = { vacuumcleaner_state: 'cleaning', measure_battery: 50 };
   const bot = {
-    getName: () => 'Robot',
+    getName: () => 'Robot', driver: { id: 'vacuum' },
     hasCapability: (id: string) => id in caps,
     getCapabilityValue: (id: string) => caps[id],
     robotMap: { snapshot: snap, changedMs: 123 },
@@ -499,7 +508,7 @@ test('the map widget polls position and version, and sends the drawn map only wh
 
 test('a robot with no live map shows the one it kept, without the robot on it, and says nothing in the log', async () => {
   const map = { name: null, width: 2, height: 1, origin: [0, 0], cells: 'AgI=', rooms: [], docks: [], noGoZones: [], noMopZones: [], virtualWalls: [], angle: 0 };
-  const kept = single({ getName: () => 'Robot', mapFrameKinds: 0, rememberedMap: { map, version: '6:3:::', changedMs: 42 } });
+  const kept = single({ getName: () => 'Robot', driver: { id: 'vacuum' }, mapFrameKinds: 0, rememberedMap: { map, version: '6:3:::', changedMs: 42 } });
   const state = await vacuummap.getState({ homey: kept.homey, query: { sn: SN } });
   assert.deepEqual([state?.version, state?.changedMs, state?.robot], ['6:3:::', 42, null]);
   assert.deepEqual(await vacuummap.getMap({ homey: kept.homey, query: { sn: SN } }), { ...map, version: '6:3:::' });
@@ -507,7 +516,7 @@ test('a robot with no live map shows the one it kept, without the robot on it, a
 });
 
 test('a robot that has published no map says so, and says in the log which kind of nothing it is', async () => {
-  const silent = single({ getName: () => 'Robot', mapFrameKinds: 0 });
+  const silent = single({ getName: () => 'Robot', driver: { id: 'vacuum' }, mapFrameKinds: 0 });
   assert.equal((await vacuummap.getState({ homey: silent.homey, query: { sn: SN } }))?.version, null);
   assert.equal(await vacuummap.getMap({ homey: silent.homey, query: { sn: SN } }), null);
   assert.deepEqual(silent.logged, ['[widget:vacuummap] Robot has sent no map frames since the app started']);
@@ -515,7 +524,7 @@ test('a robot that has published no map says so, and says in the log which kind 
   await vacuummap.getState({ homey: silent.homey, query: { sn: SN } });
   assert.equal(silent.logged.length, 1);
 
-  const skipped = single({ getName: () => 'Other robot', mapFrameKinds: 2 });
+  const skipped = single({ getName: () => 'Other robot', driver: { id: 'vacuum' }, mapFrameKinds: 2 });
   await vacuummap.getState({ homey: skipped.homey, query: { sn: SN } });
   assert.deepEqual(skipped.logged, ['[widget:vacuummap] Other robot has sent map frames since the app started, but none became a map to draw']);
 });
@@ -531,7 +540,7 @@ function cleaningRobot(over: {
   const params = over.params ?? { cleanType: 'sweepAndMop', cleanExtent: 'normal', mopLevel: 'middle' };
   const writes: unknown[][] = [];
   const robot = {
-    getName: () => 'Robot',
+    getName: () => 'Robot', driver: { id: 'vacuum' },
     getCapabilities: () => Object.keys(caps),
     hasCapability: (id: string) => id in caps,
     getCapabilityValue: (id: string) => caps[id],

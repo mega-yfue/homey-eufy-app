@@ -32,6 +32,7 @@ function homey(fake: Fake | undefined, sn = 'T0000P0000000000') {
     getCapabilityValue: (id: string) => fake.capabilities[id],
     canWrite: (id: string) => id in fake.capabilities && Boolean(fake.writable),
     described: fake.described ?? true,
+    driver: { id: 'vacuum' },
     triggerCapabilityListener: async (id: string, value: unknown) => {
       fake.written.push([id, value]);
     },
@@ -163,6 +164,7 @@ test('a device that cannot answer the question is not called uncontrollable', as
   void h;
   const bare = {
     getName: () => fake.name,
+    driver: { id: 'vacuum' },
     hasCapability: (id: string) => id in fake.capabilities,
     getCapabilityValue: (id: string) => fake.capabilities[id],
   };

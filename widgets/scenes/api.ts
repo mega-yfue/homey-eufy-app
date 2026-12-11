@@ -24,7 +24,7 @@ interface Robot extends WidgetDevice {
 }
 
 function robot(homey: WidgetHomey, sn: string | undefined): Robot | undefined {
-  return widgetDevice(homey, sn) as Robot | undefined;
+  return widgetDevice(homey, sn, 'vacuum') as Robot | undefined;
 }
 
 export default {

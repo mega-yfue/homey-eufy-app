@@ -153,10 +153,16 @@ function app(homey: WidgetHomey): EufyApp {
   return homey.app as EufyApp;
 }
 
-/** The paired device with this serial, or `undefined` when there is none. */
-export function widgetDevice(homey: WidgetHomey, sn: string | undefined): WidgetDevice | undefined {
+/**
+ * The paired device with this serial, or `undefined` when there is none.
+ *
+ * `tiles` are the drivers the widget's own picker offers (`registerWidgets` in app.ts). The serial
+ * comes from the caller, so without them a lock widget's endpoint would work any device it was named.
+ */
+export function widgetDevice(homey: WidgetHomey, sn: string | undefined, ...tiles: string[]): WidgetDevice | undefined {
   if (!sn) return undefined;
-  return app(homey).registry.get(sn) as WidgetDevice | undefined;
+  const device = app(homey).registry.get(sn) as WidgetDevice | undefined;
+  return !tiles.length || tiles.includes(device?.driver?.id ?? '') ? device : undefined;
 }
 
 /** Every paired device, keyed by serial. */
