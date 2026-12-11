@@ -16,7 +16,7 @@ interface Handler {
 }
 
 function camera(homey: WidgetHomey, sn: string | undefined): WidgetCamera | undefined {
-  return widgetDevice(homey, sn) as WidgetCamera | undefined;
+  return widgetDevice(homey, sn, 'camera', 'doorbell') as WidgetCamera | undefined;
 }
 
 export default {

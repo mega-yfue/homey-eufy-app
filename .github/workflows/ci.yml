@@ -14,6 +14,10 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
+# Nothing here writes: the job builds and checks, on code a pull request brought with it.
+permissions:
+  contents: read
+
 jobs:
   verify:
     runs-on: ubuntu-latest
@@ -34,6 +38,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           path: homey-eufy-app
+          persist-credentials: false
 
       # The app depends on the SDK by path while it is unpublished. Once it is on npm this whole step
       # goes away and the dependency resolves normally.
@@ -47,6 +52,7 @@ jobs:
           repository: mega-yfue/eufy-sdk
           ref: ${{ matrix.sdk_ref }}
           path: eufy-sdk
+          persist-credentials: false
 
       # The SDK declares `engines: node >=24.5.0`, and .nvmrc is the version the app documents and
       # homey-app-publish.yml ships with — so the checks run on that, not on an older pinned major.

@@ -31,15 +31,26 @@
  */
 
 import { spawn } from "node:child_process";
-import { chmodSync, createWriteStream, existsSync, mkdirSync, renameSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { chmodSync, createReadStream, createWriteStream, existsSync, mkdirSync, renameSync } from "node:fs";
 import { get } from "node:https";
 import { join } from "node:path";
 import { createGunzip } from "node:zlib";
 import type { Still } from "./still.js";
 
-/** Where the Alpine builds live. `latest` rather than a pin: a fetch that 404s is a fallback, not a fault. */
+/**
+ * Where the Alpine builds live. PINNED, with {@link ASSET_SHA256} beside it: this file is fetched and
+ * then EXECUTED, so it has to be the one that was looked at. Move the tag and the hashes together.
+ */
 const ASSET_BASE =
-  "https://github.com/homebridge/ffmpeg-for-homebridge/releases/latest/download";
+  "https://github.com/homebridge/ffmpeg-for-homebridge/releases/download/v2.2.2";
+
+/** sha256 of {@link TAR_MEMBER} — the binary itself, not the archive — per asset name. */
+const ASSET_SHA256: Record<string, string> = {
+  aarch64: "4528316b3cedc02547437738a6014a4447008902430c12c52ec114300179be06",
+  x86_64: "e41070944d1ee89838aee073964c0a8cfc08631b73da08424fe27b6300fba353",
+  arm32v7: "0fe86283b3ab1b8fd228dbf7ce7960aaea58363ff31e8a4c667605387aeb8fdf",
+};
 
 /**
  * `process.arch` as that project names it in its asset files. Every one is a statically linked
@@ -280,6 +291,10 @@ export function resolveFfmpeg(
         mkdirSync(CACHE_DIR, { recursive: true });
         const started = Date.now();
         await extractTarMember(url, TAR_MEMBER, `${binary}.part`);
+        // Streamed, not read whole: the binary is ~57 MB on a host that counts every one.
+        const hash = createHash("sha256");
+        for await (const chunk of createReadStream(`${binary}.part`)) hash.update(chunk as Buffer);
+        if (hash.digest("hex") !== ASSET_SHA256[arch]) throw new Error("checksum mismatch — not running it");
         chmodSync(`${binary}.part`, 0o755);
         renameSync(`${binary}.part`, binary);
         log(

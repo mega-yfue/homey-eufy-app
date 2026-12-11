@@ -30,7 +30,7 @@ export default {
     alarm: boolean;
     controllable: boolean;
   } | null> {
-    const device = widgetDevice(homey, query?.sn);
+    const device = widgetDevice(homey, query?.sn, 'station');
     if (!device) return null;
     const mode = capabilityValue(device, GUARD_MODE);
     return {
@@ -45,7 +45,7 @@ export default {
   },
 
   async setMode({ homey, body }: Handler): Promise<{ ok: true }> {
-    const device = widgetDevice(homey, body?.sn);
+    const device = widgetDevice(homey, body?.sn, 'station');
     if (!device) throw new Error('That HomeBase is not paired any more.');
     const mode = String(body?.mode ?? '');
     if (!capabilityOptions(homey, GUARD_MODE).some((option) => option.id === mode)) {

@@ -55,7 +55,10 @@ jobs:
       # A plain clone rather than actions/checkout, because `file:../eufy-sdk` is one level ABOVE the
       # workspace and checkout's `path` may not escape it. No token: the SDK repository is public.
       - name: Clone the SDK beside the app
-        run: git clone --depth 1 --branch '${{ inputs.sdk_ref }}' https://github.com/mega-yfue/eufy-sdk.git ../eufy-sdk
+        # Through the environment, never pasted into the script: a ref is typed by whoever dispatches.
+        env:
+          SDK_REF: ${{ inputs.sdk_ref }}
+        run: git clone --depth 1 --branch "$SDK_REF" https://github.com/mega-yfue/eufy-sdk.git ../eufy-sdk
 
       # The SDK publishes `dist/` only, so it has to be built before npm packs it.
       #
@@ -71,6 +74,8 @@ jobs:
       # OLD ref's tree, which defeats the whole point of the input. Re-resolving against the clone
       # above rewrites that entry. It touches only package-lock.json, never package.json.
       - name: Install
+        env:
+          SDK_REF: ${{ inputs.sdk_ref }}
         run: |
           npm install '@mega-yfue/eufy-sdk@file:../eufy-sdk' --no-audit --no-fund
           npm run bundle:native
@@ -93,7 +98,7 @@ jobs:
           bundled=$(node -p "require('./$sdk/package.json').version")
           source=$(node -p "require('../eufy-sdk/package.json').version")
           if [ "$bundled" != "$source" ]; then
-            echo "::error::bundled SDK $bundled does not match the ${{ inputs.sdk_ref }} checkout $source"
+            echo "::error::bundled SDK $bundled does not match the $SDK_REF checkout $source"
             exit 1
           fi
           # ...and that npm AGREES with what is on disk. A stale lockfile entry makes these diverge
@@ -107,7 +112,7 @@ jobs:
             echo "::error::npm resolved the SDK as $resolved but $bundled is installed — stale lockfile entry"
             exit 1
           fi
-          echo "Bundling @mega-yfue/eufy-sdk $bundled from ${{ inputs.sdk_ref }}." >> $GITHUB_STEP_SUMMARY
+          echo "Bundling @mega-yfue/eufy-sdk $bundled from $SDK_REF." >> $GITHUB_STEP_SUMMARY
 
       # The exact check the Homey CLI runs before copying an app's production dependencies. It is here
       # rather than only in ci.yml because this is the run whose output reaches real Homeys: a tree

@@ -148,6 +148,25 @@ test('a different account rebuilds the client, rather than signing in as the old
   assert.ok(c.calls.includes('disconnect'), 'the replaced client was left open');
 });
 
+test('a failed sign-in as someone else puts the working one back', async () => {
+  // A mistyped password in Repair used to store the typo, drop the token and close the live client.
+  const app = host();
+  const built: Record<string, unknown>[] = [];
+  const c = client([{ status: 'ok' }, new Error('Email address or password incorrect'), { status: 'ok' }]);
+  const s = new Session({ app, createClient: (o) => { built.push(o); return c.impl as never; } });
+
+  await s.login(CREDS);
+  app.store.eufySession = SESSION;
+  const status = await s.login({ ...CREDS, password: 'typo' });
+  await new Promise((resolve) => setImmediate(resolve));
+
+  assert.equal(status.state, AuthState.Fresh, 'the person who typed it still sees the failure');
+  assert.equal(app.store.password, CREDS.password, 'the typo replaced the working password');
+  assert.deepEqual(app.store.eufySession, SESSION, 'the working token was dropped');
+  assert.equal(built.at(-1)?.password, CREDS.password);
+  assert.equal(s.state, AuthState.Ok, 'the previous account was not signed back in');
+});
+
 test('the same credentials reuse the client, so an ordinary retry costs nothing', async () => {
   const app = host();
   const built: Record<string, unknown>[] = [];

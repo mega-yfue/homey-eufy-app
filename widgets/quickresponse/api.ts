@@ -26,7 +26,7 @@ interface Doorbell extends WidgetDevice {
 }
 
 function doorbell(homey: WidgetHomey, sn: string | undefined): Doorbell | undefined {
-  return widgetDevice(homey, sn) as Doorbell | undefined;
+  return widgetDevice(homey, sn, 'doorbell') as Doorbell | undefined;
 }
 
 /** When this doorbell was last pressed in this process, from the activity record — or `null`. */

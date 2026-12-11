@@ -35,7 +35,7 @@ export default {
     controllable: boolean;
     blocked: Blocked | null;
   } | null> {
-    const device = widgetDevice(homey, query?.sn);
+    const device = widgetDevice(homey, query?.sn, 'lock');
     if (!device) return null;
     const locked = capabilityValue(device, LOCKED);
     const why = blocked(device);
@@ -50,7 +50,7 @@ export default {
   },
 
   async setLock({ homey, body }: Handler): Promise<{ ok: true }> {
-    const device = widgetDevice(homey, body?.sn);
+    const device = widgetDevice(homey, body?.sn, 'lock');
     if (!device) throw new Error('That lock is not paired any more.');
     if (typeof body?.locked !== 'boolean') throw new Error(`Unknown lock state: ${String(body?.locked)}`);
     if (blocked(device) !== null || !device.triggerCapabilityListener) {

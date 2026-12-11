@@ -28,7 +28,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: athombv/github-action-homey-app-version@master
+      # Pinned to a commit, not a branch: this job holds `contents: write`, so whatever that branch
+      # becomes would otherwise be able to push here. master as of 2026-12-11.
+      - uses: athombv/github-action-homey-app-version@3342f092b437550e78074797b52fac6467a456e1
         id: update_app_version
         with:
           version: ${{ inputs.version }}
