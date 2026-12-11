@@ -479,8 +479,23 @@ export class EufyApp extends Homey.App {
    * bite would cut by name, not by usefulness.
    */
   async lightEffectDomain(running?: number): Promise<CapabilityOption[]> {
+    const effects = await this.lightEffects();
+    // Built once per catalog: every light asks on every refresh, and the answer only changes with it.
+    if (this.effectDomain?.effects !== effects) this.effectDomain = { effects, offered: this.buildEffectDomain(effects) };
+    const offered = this.effectDomain.offered;
+    // The reported effect last, and only when nothing above already names it.
+    if (running !== undefined && Number.isFinite(running)) {
+      const id = String(running);
+      if (!offered.some((o) => o.id === id)) return [...offered, { id, title: { en: `Effect ${id}` } }];
+    }
+    return offered;
+  }
+
+  private effectDomain?: { effects: LightEffectSummary[]; offered: CapabilityOption[] };
+
+  private buildEffectDomain(effects: LightEffectSummary[]): CapabilityOption[] {
     const seed = [{ id: NO_CATALOG_ENTRY, title: { en: this.homey.__("light.no_effect") } }];
-    const buildable = (await this.lightEffects()).filter((e) => e.buildable);
+    const buildable = effects.filter((e) => e.buildable);
     const labels = effectLabels(buildable);
     const entries = buildable
       .map((e) => ({ id: String(e.lightId), title: { en: labels.get(e.lightId) ?? `Effect ${e.lightId}` } }))
@@ -492,11 +507,6 @@ export class EufyApp extends Homey.App {
     if (entries.length > MAX_EFFECT_OPTIONS && this.truncationNoted !== entries.length) {
       this.truncationNoted = entries.length;
       this.log(`[light] effect catalog has ${entries.length} buildable entries; offering ${MAX_EFFECT_OPTIONS}`);
-    }
-    // The reported effect last, and only when nothing above already names it.
-    if (running !== undefined && Number.isFinite(running)) {
-      const id = String(running);
-      if (!offered.some((o) => o.id === id)) offered.push({ id, title: { en: `Effect ${id}` } });
     }
     return offered;
   }
