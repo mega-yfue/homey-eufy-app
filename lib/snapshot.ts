@@ -81,9 +81,11 @@ export class SnapshotDecoder {
    * @throws {UnsupportedStreamError} if the stream is one no decoder here may be given.
    */
   async feed(au: Buffer): Promise<Still | undefined> {
+    // Every decode is a fresh `ffmpeg`, so a unit without its own parameter sets can never become a
+    // picture — and after a keyframe that yielded none, every delta frame behind it used to spawn one.
+    const sets = extractParamSets(au);
+    if (!sets) return undefined;
     if (!this.encoding) {
-      const sets = extractParamSets(au);
-      if (!sets) return undefined; // no parameter sets yet — nothing to identify, and nothing to decode
       const found = encodingOf(sets);
       if (!found) return undefined;
       this.encoding = found;

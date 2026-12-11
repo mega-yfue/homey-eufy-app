@@ -1,6 +1,8 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { SnapshotDecoder, captureStill, refusalFor, type LiveFrame } from '../lib/snapshot.js';
 import { encodingIn } from '../lib/video-profile.js';
 import { useFfmpeg } from '../lib/ffmpeg.js';
@@ -65,6 +67,23 @@ test('the profiles the old in-process decoders refused are no longer refused', a
 test('AV1 is refused even where there is an ffmpeg, because nothing here demuxes it', () => {
   assert.match(refusalFor({ codec: 'av1', profile: 'Main' }), /OBU/);
   assert.match(refusalFor(undefined), /no parameter sets/);
+});
+
+test('a frame without parameter sets never reaches the decoder, even once the stream is identified', async () => {
+  // A stand-in decoder that only records being started, and never produces a picture.
+  const dir = mkdtempSync(join(tmpdir(), 'snapshot-'));
+  const fake = join(dir, 'ffmpeg');
+  writeFileSync(fake, '#!/bin/sh\necho run >> "$0.runs"\ncat > /dev/null\nexit 1\n', { mode: 0o755 });
+  const runs = () => (existsSync(`${fake}.runs`) ? readFileSync(`${fake}.runs`, 'utf8').trim().split('\n').length : 0);
+  try {
+    const decoder = new SnapshotDecoder(fake);
+    await decoder.feed(KEYFRAME).catch(() => undefined);
+    assert.equal(runs(), 1, 'the keyframe should have been put to the decoder');
+    await decoder.feed(Buffer.from([0, 0, 0, 1, 0x41, 0x9a])).catch(() => undefined);
+    assert.equal(runs(), 1, 'a delta frame started a decoder that could not have decoded it');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
 
 /** A live stream that replays `frames` on the next tick. */
