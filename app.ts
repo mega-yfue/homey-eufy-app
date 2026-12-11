@@ -18,7 +18,7 @@ import {
 import { Session, AuthState, type SessionHost } from "./lib/session.js";
 import { Registry } from "./lib/registry.js";
 import { FaceRoster, stationsOf } from "./lib/faces.js";
-import { MemoryTrail, Reclaim, collector, memory, memorySuffix } from "./lib/memory.js";
+import { MemoryTrail, Reclaim, capYoungGeneration, collector, memory, memorySuffix } from "./lib/memory.js";
 import { LiveEgress } from "./lib/live-egress.js";
 import { trustedDeviceName } from "./lib/identity.js";
 import { RepeatFilter, traceKey } from "./lib/log-repeat.js";
@@ -141,6 +141,7 @@ export class EufyApp extends Homey.App {
   activity!: ActivityLog;
 
   override async onInit(): Promise<void> {
+    if (!capYoungGeneration()) this.log("[app] could not cap the young generation; memory is left to V8");
     this.registry = new Registry(this);
     this.activity = new ActivityLog();
     // TODO: drop `legacyFiles` in the release after the one that moves the session into settings.
@@ -389,7 +390,7 @@ export class EufyApp extends Homey.App {
         const rows: StationFace[] = [];
         // Sequentially: each station is its own P2P session and the SDK allows one table read per
         // session, so a fleet read in parallel is a fleet of connects at once for no gain.
-        for (const station of stationsOf(await eufy.getDevices())) {
+        for (const station of stationsOf((await this.accountDevices()) ?? [])) {
           try {
             rows.push(...(await eufy.getStationFaces(station)));
           } catch (err) {
@@ -764,7 +765,7 @@ export class EufyApp extends Homey.App {
       const warmed = [...eufy.getP2pSessions().keys()];
       if (warmed.length === 0) return;
 
-      const devices = await eufy.getDevices();
+      const devices = (await this.accountDevices()) ?? [];
       const wanted = new Set(
         devices
           .filter((d) => this.registry.get(d.sn))
