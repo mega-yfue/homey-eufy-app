@@ -198,7 +198,8 @@ export class EufyApp extends Homey.App {
     // env.json never reaches process.env — a value here means the platform started injecting one.
     this.log(
       `Anker Eufy app initialised${memorySuffix()} — MALLOC_ARENA_MAX=${process.env.MALLOC_ARENA_MAX ?? "unset"}` +
-        ` — optimized bytecode capped at ${MAX_OPTIMIZED_BYTECODE_SIZE} B`,
+        ` — optimized bytecode capped at ${MAX_OPTIMIZED_BYTECODE_SIZE} B` +
+        ` — Node ${process.version} ${process.arch}, Homey ${this.homey.version}, generation ${(this.homey as { platformVersion?: number }).platformVersion ?? "unreported"}`,
     );
     this.startReclaim();
   }
