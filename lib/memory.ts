@@ -31,6 +31,14 @@ export interface Memory {
   heapMb: number;
   /** Off-heap bytes V8 knows about, in MB — Buffers, so video. Always available. */
   externalMb: number;
+  /**
+   * The highest RSS this process has had, in MB, from `getrusage` — which needs no `/proc`. Minus
+   * `heldMb` it is roughly what lives outside V8: the Node binary and what the allocator keeps.
+   *
+   * shortcut: a peak, and it can start at the size of the process that spawned this one, upgrade to a
+   * live figure if a host ever exposes one.
+   */
+  peakMb?: number;
   /** Heap V8 HOLDS, in MB — at or above `heapMb`; the gap is resident memory a collection did not return. */
   heldMb?: number;
   /**
@@ -169,6 +177,11 @@ export function memory(): Memory {
 
   const rss = residentBytes();
   if (rss !== undefined) reading.rssMb = mb(rss);
+  try {
+    reading.peakMb = Math.round(process.resourceUsage().maxRSS / 1024); // kB on Linux
+  } catch {
+    // not reported here; the line goes without it
+  }
   return reading;
 }
 
@@ -238,7 +251,7 @@ export function rssMb(): number | undefined {
  * and a capture that failed to release one shows up there and nowhere else.
  */
 export function memorySuffix(reading: Memory = memory()): string {
-  const { rssMb: rss, heapMb, externalMb, heldMb, containerMb, limitMb } = reading;
+  const { rssMb: rss, heapMb, externalMb, heldMb, peakMb, containerMb, limitMb } = reading;
   const parts: string[] = [];
   if (rss !== undefined) parts.push(`rss ${rss} MB`);
   if (containerMb !== undefined) {
@@ -246,6 +259,7 @@ export function memorySuffix(reading: Memory = memory()): string {
   }
   parts.push(`heap ${heapMb} MB`, `video ${externalMb} MB`);
   if (heldMb !== undefined) parts.push(`held ${heldMb} MB`);
+  if (peakMb !== undefined) parts.push(`peak rss ${peakMb} MB`);
   return ` — memory: ${parts.join(', ')}`;
 }
 
@@ -260,9 +274,9 @@ export function resetMemoryProbe(): void {
   cgroupSource = undefined;
 }
 
-/** The figure a {@link MemoryTrail} tracks: RSS, else the cgroup charge, else heap plus off-heap. */
+/** The figure a {@link MemoryTrail} tracks: RSS, else the cgroup charge, else peak RSS, else heap plus off-heap. */
 export function trackedMb(reading: Memory): number {
-  return reading.rssMb ?? reading.containerMb ?? reading.heapMb + reading.externalMb;
+  return reading.rssMb ?? reading.containerMb ?? reading.peakMb ?? reading.heapMb + reading.externalMb;
 }
 
 /** One line a {@link MemoryTrail} decided a reading earns. */
