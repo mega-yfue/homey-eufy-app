@@ -1,6 +1,6 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { MemoryTrail, Reclaim, collector, memory, memorySuffix, memoryUnavailable, resetMemoryProbe, rssMb, trackedMb, useMemorySources } from '../lib/memory.js';
+import { sampleHeap, MemoryTrail, Reclaim, collector, memory, memorySuffix, memoryUnavailable, resetMemoryProbe, rssMb, trackedMb, useMemorySources } from '../lib/memory.js';
 
 test('memory is reported where the platform answers', () => {
   resetMemoryProbe();
@@ -221,4 +221,20 @@ test('a reading carries the heap V8 holds, and the line prints it', () => {
   assert.ok(reading.peakMb !== undefined && reading.peakMb >= reading.heldMb);
   assert.match(memorySuffix({ heapMb: 14, externalMb: 2, heldMb: 47, peakMb: 148 }), /held 47 MB, peak rss 148 MB$/);
   assert.equal(trackedMb({ heapMb: 14, externalMb: 2, peakMb: 148 }), 148);
+});
+
+test('sampleHeap names the function whose allocation is still alive', async () => {
+  const kept: string[][] = [];
+  function hoard(): void {
+    for (let i = 0; i < 20_000; i += 1) kept.push(['a'.repeat(10) + i, 'b'.repeat(10) + i]);
+  }
+  const lines = await new Promise<string[]>((resolve) => {
+    void sampleHeap(50, resolve).then((started) => {
+      assert.equal(started, true);
+      hoard();
+    });
+  });
+  assert.ok(kept.length === 20_000);
+  assert.match(lines[0]!, /MB sampled and still alive/);
+  assert.ok(lines.some((line) => /hoard .*memory\.test\.ts:\d+$/.test(line)), lines.join('\n'));
 });

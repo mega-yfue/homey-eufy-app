@@ -18,7 +18,7 @@ import {
 import { Session, AuthState, type SessionHost } from "./lib/session.js";
 import { Registry } from "./lib/registry.js";
 import { FaceRoster, stationsOf } from "./lib/faces.js";
-import { MemoryTrail, Reclaim, capYoungGeneration, collector, memory, memorySuffix } from "./lib/memory.js";
+import { MemoryTrail, Reclaim, capYoungGeneration, collector, memory, memorySuffix, sampleHeap } from "./lib/memory.js";
 import { LiveEgress } from "./lib/live-egress.js";
 import { trustedDeviceName } from "./lib/identity.js";
 import { RepeatFilter, traceKey } from "./lib/log-repeat.js";
@@ -151,6 +151,8 @@ export class EufyApp extends Homey.App {
     this.log(`[app] startup memory${memorySuffix()}`);
     const startupTrace = this.homey.setInterval(() => this.log(`[app] startup memory${memorySuffix()}`), 5_000);
     this.homey.setTimeout(() => this.homey.clearInterval(startupTrace), 120_000);
+    // Which code holds the heap that startup leaves behind.
+    void sampleHeap(60_000, (lines) => lines.forEach((line) => this.log(`[heap] ${line}`)));
     if (!capYoungGeneration()) this.log("[app] could not cap the young generation; memory is left to V8");
     this.registry = new Registry(this);
     this.activity = new ActivityLog();

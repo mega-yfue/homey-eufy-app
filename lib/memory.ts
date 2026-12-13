@@ -390,3 +390,49 @@ export class Reclaim {
     this.lastAt = now;
   }
 }
+
+/** One call frame of a sampled heap profile, as V8's inspector reports it. */
+interface HeapNode {
+  callFrame: { functionName: string; url: string; lineNumber: number };
+  selfSize: number;
+  children: HeapNode[];
+}
+
+/**
+ * Sample heap allocations for `ms`, then hand `report` the functions whose allocations are STILL alive.
+ *
+ * A heap snapshot would say the same and more, but it copies the heap, which this process cannot
+ * afford. Sampling costs almost nothing and needs no debugger attached. Answers false where the
+ * inspector is not available.
+ */
+export async function sampleHeap(ms: number, report: (lines: string[]) => void, top = 25): Promise<boolean> {
+  try {
+    const { Session } = await import('node:inspector');
+    const session = new Session();
+    session.connect();
+    session.post('HeapProfiler.startSampling', { samplingInterval: 32_768 });
+    setTimeout(() => {
+      session.post('HeapProfiler.stopSampling', (err, result) => {
+        session.disconnect();
+        if (err) return report([`heap sampling failed: ${err.message}`]);
+        const bytes = new Map<string, number>();
+        const walk = (node: HeapNode): void => {
+          const { functionName, url, lineNumber } = node.callFrame;
+          const where = `${functionName || '(anonymous)'} ${url.split('/').slice(-2).join('/')}:${lineNumber + 1}`;
+          if (node.selfSize > 0) bytes.set(where, (bytes.get(where) ?? 0) + node.selfSize);
+          node.children.forEach(walk);
+        };
+        walk(result.profile.head as HeapNode);
+        const sorted = [...bytes].sort((a, b) => b[1] - a[1]);
+        const total = sorted.reduce((sum, [, size]) => sum + size, 0);
+        report([
+          `${(total / 1024 / 1024).toFixed(1)} MB sampled and still alive after ${ms / 1000} s, by allocating function:`,
+          ...sorted.slice(0, top).map(([where, size]) => `${(size / 1024 / 1024).toFixed(2)} MB  ${where}`),
+        ]);
+      });
+    }, ms).unref();
+    return true;
+  } catch {
+    return false;
+  }
+}
