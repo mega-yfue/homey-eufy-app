@@ -77,6 +77,7 @@ import { RtspPublication, type RtspCapability } from './rtsp-video.js';
 import { RtspRelay, type StationEnd } from './rtsp-relay.js';
 import { RepeatFilter } from './log-repeat.js';
 import { UnsupportedStreamError, captureStill, type LiveSource } from './snapshot.js';
+import type { StreamHost } from './stream-host.js';
 import { grabStill, resolveFfmpeg } from './ffmpeg.js';
 import { MAX_DIMENSION } from './still.js';
 import type { LiveEgress } from './live-egress.js';
@@ -585,7 +586,10 @@ export class EufyCameraDevice extends EufyDeviceBase {
     // `rssMb` is the only field here that covers both.
     const before = memory();
     try {
-      const still = await captureStill(() => camera.live!(), undefined, (message) => this.log(message));
+      // In the stream worker where there is one, so the pull never touches this process's memory.
+      const remote = await (this.homey.app as unknown as { streamHost?: StreamHost }).streamHost?.capture(this.sn);
+      if (remote && 'unsupported' in remote) throw Object.assign(new UnsupportedStreamError(undefined), { message: remote.unsupported });
+      const still = remote ?? (await captureStill(() => camera.live!(), undefined, (message) => this.log(message)));
       const after = memory();
       this.log(
         `snapshot decoded in-process: ${still.width}×${still.height}, ` +
@@ -655,8 +659,7 @@ export class EufyCameraDevice extends EufyDeviceBase {
     // is off; this covers the one already watching, whose P2P pull would otherwise run until they
     // closed the tile. Both halves, or the guard only holds for whoever was not already looking.
     if (this.localUrl) {
-      const egress = (this.homey.app as unknown as { liveEgress?: LiveEgress }).liveEgress;
-      egress?.stopFeed(this.localUrl, 'the camera was switched off');
+      this.liveHost()?.stopFeed(this.localUrl, 'the camera was switched off');
     }
   }
 
@@ -1113,15 +1116,22 @@ export class EufyCameraDevice extends EufyDeviceBase {
         this.log('the app holds no live egress; no live video registered');
         return false;
       }
-      const url = await egress.publish(() => {
-        // The relay's thunk runs when a viewer arrives, not here, so this is the moment the camera
-        // would be opened — and the same rule applies as on the RTSP path: an off camera is not opened.
-        if (this.switchedOff()) {
-          void this.logReportedState();
-          throw new Error(this.homey.__('error.camera_off'));
-        }
-        return camera.live!() as Promise<LiveSource>;
-      }, (codec) => void this.matchDemuxer(codec));
+      // Runs when a viewer arrives, not here, so this is the moment the camera would be opened — and
+      // the same rule applies as on the RTSP path: an off camera is not opened.
+      const allowed = (): void => {
+        if (!this.switchedOff()) return;
+        void this.logReportedState();
+        throw new Error(this.homey.__('error.camera_off'));
+      };
+      const open = (): Promise<LiveSource> => camera.live!() as Promise<LiveSource>;
+      const onCodec = (codec: string): void => void this.matchDemuxer(codec);
+      const host = (this.homey.app as unknown as { streamHost?: StreamHost }).streamHost;
+      const url = host
+        ? await host.publish({ sn: this.sn, allowed, open, onCodec })
+        : await egress.publish(() => {
+            allowed();
+            return open();
+          }, onCodec);
       const demuxer = demuxerFor(this.getStoreValue(LIVE_CODEC)) ?? DEFAULT_DEMUXER;
       const video = await videos.createVideoOther({ demuxer });
       video.registerVideoUrlListener(async () => ({ url }));
@@ -1595,8 +1605,14 @@ export class EufyCameraDevice extends EufyDeviceBase {
   /** Take this camera's feed out of the app's egress, which otherwise keeps it — and this device — for good. */
   private unpublishLocal(): void {
     if (!this.localUrl) return;
-    (this.homey.app as unknown as { liveEgress?: LiveEgress }).liveEgress?.unpublish(this.localUrl);
+    this.liveHost()?.unpublish(this.localUrl);
     this.localUrl = undefined;
+  }
+
+  /** Whatever serves this camera's local URL: the stream worker's host where there is one, else the app's egress. */
+  private liveHost(): Pick<LiveEgress, 'stopFeed' | 'unpublish'> | undefined {
+    const app = this.homey.app as unknown as { liveEgress?: LiveEgress; streamHost?: StreamHost };
+    return app.streamHost ?? app.liveEgress;
   }
 
   /**

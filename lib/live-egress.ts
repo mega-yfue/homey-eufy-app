@@ -291,8 +291,11 @@ export class LiveEgress {
 
   constructor(private readonly log: (message: string) => void = () => {}) {}
 
-  /** Start listening, and answer the base URL. Idempotent. */
-  async listen(): Promise<string> {
+  /**
+   * Start listening, and answer the base URL. Idempotent. `port` is for a caller that must come up
+   * where an earlier listener was (lib/stream-host.ts); anyone else takes whatever is free.
+   */
+  async listen(port = 0): Promise<string> {
     if (this.server) return this.base();
     // Loaded on first use: most starts never serve a stream, and the module is megabytes to load.
     const { createServer } = await import("node:http");
@@ -365,7 +368,7 @@ export class LiveEgress {
       server.once("error", reject);
       // Loopback only. Nothing outside this Homey has any business reaching a camera stream, and
       // Homey's own proxy runs on the same host.
-      server.listen(0, "127.0.0.1", () => resolve());
+      server.listen(port, "127.0.0.1", () => resolve());
     });
     server.unref();
     this.server = server;
@@ -403,9 +406,9 @@ export class LiveEgress {
   async publish(
     open: () => Promise<LiveSource>,
     onCodec?: (codec: string) => void,
+    path: string = randomUUID(),
   ): Promise<string> {
     const base = await this.listen();
-    const path = randomUUID();
     this.feeds.set(path, new Feed(open, this.log, onCodec));
     return `${base}/${path}`;
   }

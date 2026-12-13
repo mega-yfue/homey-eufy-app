@@ -364,6 +364,19 @@ not pay it at all.
 high-water line when heap-plus-external climbs past its last high. A snapshot decode is the one thing
 that moves it; a stable app prints a handful of lines at start-up and then goes quiet.
 
+## The live pull in a child process — built, opt-in, unproven on hardware
+
+What is still charged to this app is the live pull itself (above). `lib/stream-worker.ts` moves it out:
+a forked Node process with its own SDK client, signed in from the session the app already holds, with
+realtime and polling off. It runs the same `LiveEgress` and the same `captureStill`; the app keeps the
+port and the paths and only answers "may this camera be opened now". `lib/stream-host.ts` starts it,
+restarts it, and after three failures serves the same URLs from this process, as before.
+
+It is **off unless the app setting `streamWorker` is `true`**, because three things have not been seen
+on a Homey: whether an app may fork Node, whether a station accepts the worker's connection beside the
+app's own, and what the two clients do to each other's saved session over days. Homey Cloud never
+starts it. Once on, the worker stays up for as long as any camera is published on a local URL.
+
 ## The child process — measured, and it is what ships
 
 A worker thread shares its parent's RSS, which is the number the watchdog kills on; a child process does
