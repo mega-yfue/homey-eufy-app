@@ -212,3 +212,9 @@ test('the collector this runtime hands over frees a dropped Buffer, and leaves n
   const released = charged - memory().externalMb;
   assert.ok(released >= 35, `expected ~40 MB released, saw ${released}`);
 });
+
+test('a reading carries the heap V8 holds, and the line prints it', () => {
+  const reading = memory();
+  assert.ok(reading.heldMb !== undefined && reading.heldMb >= reading.heapMb);
+  assert.match(memorySuffix({ heapMb: 14, externalMb: 2, heldMb: 47 }), /heap 14 MB, video 2 MB, held 47 MB$/);
+});
