@@ -28,7 +28,6 @@ import { NO_CATALOG_ENTRY, effectLabels, namedEffectChoices, type CapabilityOpti
 import { LegacyApps } from "./lib/legacy-apps.js";
 import { ReadyGate } from "./lib/ready-gate.js";
 import { ActivityLog } from "./lib/activity.js";
-import { trimLanguages } from "./lib/manifest-languages.js";
 import { fork } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { StreamHost } from "./lib/stream-host.js";
@@ -150,13 +149,6 @@ export class EufyApp extends Homey.App {
 
   override async onInit(): Promise<void> {
     if (!capYoungGeneration()) this.log("[app] could not cap the young generation; memory is left to V8");
-    try {
-      const dropped = trimLanguages(this.homey.manifest, this.homey.i18n.getLanguage());
-      this.log(`[app] dropped ${dropped} unused translation(s) from the in-memory manifest`);
-    } catch (err) {
-      // A manifest the platform froze is left whole: this is a saving, never a requirement.
-      this.error("[app] could not trim the manifest", err);
-    }
     this.registry = new Registry(this);
     this.activity = new ActivityLog();
     // TODO: drop `legacyFiles` in the release after the one that moves the session into settings.
