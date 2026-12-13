@@ -220,13 +220,12 @@ export class EufyApp extends Homey.App {
   /**
    * Move live pulls into a child process, whose memory the platform does not count against this app.
    *
-   * Opt-in, by the app setting `streamWorker: true`: it signs a second client in on the same account
-   * and opens its own connection to a station, and neither has been driven on a real Homey yet. With
-   * the setting absent nothing here runs and streams are served as they always were.
-   * shortcut: no settings UI for the switch, add one (in every language) once it is proven on hardware.
+   * On wherever children may run, so everywhere but Homey Cloud. It signs a second client in on the
+   * same account and opens its own connection to a station; a worker that will not start hands the
+   * streams back to this process (lib/stream-host.ts), which is what Homey Cloud always does.
    */
   private startStreamHost(): void {
-    if (this.homey.settings.get("streamWorker") !== true || isCloud(this.homey)) return;
+    if (isCloud(this.homey)) return;
     const names = this.clientOptions();
     this.streamHost = new StreamHost({
       start: () => fork(fileURLToPath(new URL("./lib/stream-worker.js", import.meta.url)), [], { serialization: "advanced" }),
@@ -241,7 +240,7 @@ export class EufyApp extends Homey.App {
     this.homey.settings.on("set", (key: string) => {
       if (key === Session.SESSION_KEY) this.streamHost?.sessionChanged(this.homey.settings.get(key) as object | null);
     });
-    this.log("[stream-worker] enabled; it starts with the first camera that needs it");
+    this.log("[stream-worker] it starts with the first camera that needs a P2P pull");
   }
 
   /**
