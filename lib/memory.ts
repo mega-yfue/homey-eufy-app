@@ -31,6 +31,8 @@ export interface Memory {
   heapMb: number;
   /** Off-heap bytes V8 knows about, in MB — Buffers, so video. Always available. */
   externalMb: number;
+  /** Heap V8 HOLDS, in MB — at or above `heapMb`; the gap is resident memory a collection did not return. */
+  heldMb?: number;
   /**
    * What the cgroup charges this app, in MB — a PROXY for RSS, not the watchdog's own number.
    *
@@ -158,6 +160,7 @@ export function memory(): Memory {
   const heap = getHeapStatistics();
   const reading: Memory = {
     heapMb: mb(heap.used_heap_size),
+    heldMb: mb(heap.total_heap_size),
     // `external_memory` is absent on older V8; 0 is honest there — it is "not reported", and this
     // number is only ever read as a trend.
     externalMb: mb(heap.external_memory ?? 0),
@@ -235,13 +238,14 @@ export function rssMb(): number | undefined {
  * and a capture that failed to release one shows up there and nowhere else.
  */
 export function memorySuffix(reading: Memory = memory()): string {
-  const { rssMb: rss, heapMb, externalMb, containerMb, limitMb } = reading;
+  const { rssMb: rss, heapMb, externalMb, heldMb, containerMb, limitMb } = reading;
   const parts: string[] = [];
   if (rss !== undefined) parts.push(`rss ${rss} MB`);
   if (containerMb !== undefined) {
     parts.push(limitMb !== undefined ? `container ${containerMb}/${limitMb} MB` : `container ${containerMb} MB`);
   }
   parts.push(`heap ${heapMb} MB`, `video ${externalMb} MB`);
+  if (heldMb !== undefined) parts.push(`held ${heldMb} MB`);
   return ` — memory: ${parts.join(', ')}`;
 }
 
@@ -314,6 +318,23 @@ export function collector(): (() => void) | undefined {
     return typeof gc === 'function' ? () => void (gc as () => void)() : undefined;
   } catch {
     return undefined;
+  }
+}
+
+/**
+ * Stop V8 growing its young generation, which it doubles under a burst (to 32 MB) and never returns.
+ *
+ * Measured off-device: a sign-in-sized burst of JSON parsing peaked 40 MB lower with this set, and
+ * ran about 65% slower. `--max-semi-space-size` is ignored on a running isolate; this one is not.
+ * shortcut: freezes the young generation at whatever size it has when called, upgrade to a host
+ * start-up flag (`--max-semi-space-size`) if Athom ever lets an app set one.
+ */
+export function capYoungGeneration(): boolean {
+  try {
+    setFlagsFromString('--semi-space-growth-factor=1');
+    return true;
+  } catch {
+    return false;
   }
 }
 

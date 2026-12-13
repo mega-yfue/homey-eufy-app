@@ -18,7 +18,7 @@ import {
 import { Session, AuthState, type SessionHost } from "./lib/session.js";
 import { Registry } from "./lib/registry.js";
 import { FaceRoster, stationsOf } from "./lib/faces.js";
-import { MemoryTrail, Reclaim, collector, memory, memorySuffix } from "./lib/memory.js";
+import { MemoryTrail, Reclaim, capYoungGeneration, collector, memory, memorySuffix } from "./lib/memory.js";
 import { LiveEgress } from "./lib/live-egress.js";
 import { trustedDeviceName } from "./lib/identity.js";
 import { RepeatFilter, traceKey } from "./lib/log-repeat.js";
@@ -27,6 +27,11 @@ import { NO_CATALOG_ENTRY, effectLabels, namedEffectChoices, type CapabilityOpti
 import { LegacyApps } from "./lib/legacy-apps.js";
 import { ReadyGate } from "./lib/ready-gate.js";
 import { ActivityLog } from "./lib/activity.js";
+import { trimLanguages } from "./lib/manifest-languages.js";
+import { fork } from "node:child_process";
+import { fileURLToPath } from "node:url";
+import { StreamHost } from "./lib/stream-host.js";
+import { isCloud } from "./lib/platform.js";
 
 /**
  * `homey.dashboards` is not in `homey-apps-sdk-v3-types@0.3.12` though it exists at runtime.
@@ -129,6 +134,8 @@ export class EufyApp extends Homey.App {
 
   /** Serves live video for cameras whose station will not. See lib/live-egress.ts. */
   liveEgress?: LiveEgress;
+  /** Present only when live pulls are moved to a child process — see {@link startStreamHost}. */
+  streamHost?: StreamHost;
 
   /**
    * Which eufy apps this one replaces are still on this Homey, so pairing can greet a returning
@@ -141,6 +148,14 @@ export class EufyApp extends Homey.App {
   activity!: ActivityLog;
 
   override async onInit(): Promise<void> {
+    if (!capYoungGeneration()) this.log("[app] could not cap the young generation; memory is left to V8");
+    try {
+      const dropped = trimLanguages(this.homey.manifest, this.homey.i18n.getLanguage());
+      this.log(`[app] dropped ${dropped} unused translation(s) from the in-memory manifest`);
+    } catch (err) {
+      // A manifest the platform froze is left whole: this is a saving, never a requirement.
+      this.error("[app] could not trim the manifest", err);
+    }
     this.registry = new Registry(this);
     this.activity = new ActivityLog();
     // TODO: drop `legacyFiles` in the release after the one that moves the session into settings.
@@ -190,6 +205,7 @@ export class EufyApp extends Homey.App {
     // One egress for every camera that has no station-served RTSP — a port is a visible, shared thing
     // and one is enough. Nothing is opened until a viewer arrives; see lib/live-egress.ts.
     this.liveEgress = new LiveEgress((message) => this.log(message));
+    this.startStreamHost();
 
     // The zero point. Every later reading is only meaningful against what the app costs before a
     // camera has streamed anything.
@@ -199,6 +215,32 @@ export class EufyApp extends Homey.App {
       `Anker Eufy app initialised${memorySuffix()} — MALLOC_ARENA_MAX=${process.env.MALLOC_ARENA_MAX ?? "unset"}`,
     );
     this.startReclaim();
+  }
+
+  /**
+   * Move live pulls into a child process, whose memory the platform does not count against this app.
+   *
+   * On wherever children may run, so everywhere but Homey Cloud. It signs a second client in on the
+   * same account and opens its own connection to a station; a worker that will not start hands the
+   * streams back to this process (lib/stream-host.ts), which is what Homey Cloud always does.
+   */
+  private startStreamHost(): void {
+    if (isCloud(this.homey)) return;
+    const names = this.clientOptions();
+    this.streamHost = new StreamHost({
+      start: () => fork(fileURLToPath(new URL("./lib/stream-worker.js", import.meta.url)), [], { serialization: "advanced" }),
+      init: () => {
+        const init = this.session.workerInit();
+        return init && { ...init, options: { ...init.options, phoneModel: names.phoneModel, accountName: names.accountName } };
+      },
+      saveSession: (record) => this.homey.settings.set(Session.SESSION_KEY, record),
+      inProcess: this.liveEgress!,
+      log: (message) => this.log(message),
+    });
+    this.homey.settings.on("set", (key: string) => {
+      if (key === Session.SESSION_KEY) this.streamHost?.sessionChanged(this.homey.settings.get(key) as object | null);
+    });
+    this.log("[stream-worker] it starts with the first camera that needs a P2P pull");
   }
 
   /**
@@ -389,7 +431,7 @@ export class EufyApp extends Homey.App {
         const rows: StationFace[] = [];
         // Sequentially: each station is its own P2P session and the SDK allows one table read per
         // session, so a fleet read in parallel is a fleet of connects at once for no gain.
-        for (const station of stationsOf(await eufy.getDevices())) {
+        for (const station of stationsOf((await this.accountDevices()) ?? [])) {
           try {
             rows.push(...(await eufy.getStationFaces(station)));
           } catch (err) {
@@ -478,8 +520,23 @@ export class EufyApp extends Homey.App {
    * bite would cut by name, not by usefulness.
    */
   async lightEffectDomain(running?: number): Promise<CapabilityOption[]> {
+    const effects = await this.lightEffects();
+    // Built once per catalog: every light asks on every refresh, and the answer only changes with it.
+    if (this.effectDomain?.effects !== effects) this.effectDomain = { effects, offered: this.buildEffectDomain(effects) };
+    const offered = this.effectDomain.offered;
+    // The reported effect last, and only when nothing above already names it.
+    if (running !== undefined && Number.isFinite(running)) {
+      const id = String(running);
+      if (!offered.some((o) => o.id === id)) return [...offered, { id, title: { en: `Effect ${id}` } }];
+    }
+    return offered;
+  }
+
+  private effectDomain?: { effects: LightEffectSummary[]; offered: CapabilityOption[] };
+
+  private buildEffectDomain(effects: LightEffectSummary[]): CapabilityOption[] {
     const seed = [{ id: NO_CATALOG_ENTRY, title: { en: this.homey.__("light.no_effect") } }];
-    const buildable = (await this.lightEffects()).filter((e) => e.buildable);
+    const buildable = effects.filter((e) => e.buildable);
     const labels = effectLabels(buildable);
     const entries = buildable
       .map((e) => ({ id: String(e.lightId), title: { en: labels.get(e.lightId) ?? `Effect ${e.lightId}` } }))
@@ -491,11 +548,6 @@ export class EufyApp extends Homey.App {
     if (entries.length > MAX_EFFECT_OPTIONS && this.truncationNoted !== entries.length) {
       this.truncationNoted = entries.length;
       this.log(`[light] effect catalog has ${entries.length} buildable entries; offering ${MAX_EFFECT_OPTIONS}`);
-    }
-    // The reported effect last, and only when nothing above already names it.
-    if (running !== undefined && Number.isFinite(running)) {
-      const id = String(running);
-      if (!offered.some((o) => o.id === id)) offered.push({ id, title: { en: `Effect ${id}` } });
     }
     return offered;
   }
@@ -764,7 +816,7 @@ export class EufyApp extends Homey.App {
       const warmed = [...eufy.getP2pSessions().keys()];
       if (warmed.length === 0) return;
 
-      const devices = await eufy.getDevices();
+      const devices = (await this.accountDevices()) ?? [];
       const wanted = new Set(
         devices
           .filter((d) => this.registry.get(d.sn))
@@ -827,6 +879,7 @@ export class EufyApp extends Homey.App {
     this.homey.clearInterval(this.reclaimTimer);
     // The egress owns a listening socket and however many P2P pulls are live; an app that goes away
     // without closing them leaves cameras streaming to nobody.
+    this.streamHost?.close();
     this.liveEgress?.close();
     this.registry?.detach();
     await this.session?.destroy();

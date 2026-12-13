@@ -338,6 +338,23 @@ export class Session {
     return creds && { email: creds.email, country: creds.country };
   }
 
+  /**
+   * What a second client in another process signs in with (lib/stream-worker.ts): the same account,
+   * the same device identity and the session this one holds, so the two share it instead of each
+   * displacing the other.
+   */
+  workerInit(): { options: Record<string, unknown>; session: object | null } | undefined {
+    const creds = this.credentials();
+    if (!creds) return undefined;
+    return {
+      options: { email: creds.email, password: creds.password, countryCode: creds.country, openudid: openudid(this.homey.settings) },
+      session: this.sessionStore.load(),
+    };
+  }
+
+  /** The key the shared session is saved under, for whoever must hear it change. */
+  static readonly SESSION_KEY = SETTINGS.session;
+
   /** Credentials as stored, or `undefined` when the app has never been configured. */
   credentials(): Credentials | undefined {
     const email = this.homey.settings.get(SETTINGS.email);
