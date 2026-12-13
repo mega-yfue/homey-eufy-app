@@ -205,7 +205,7 @@ export class EufyApp extends Homey.App {
     // Tripwire for docs/investigations/malloc-arenas.md: prints "unset" today because Homey's
     // env.json never reaches process.env — a value here means the platform started injecting one.
     this.log(
-      `Anker Eufy app initialised${memorySuffix()} — MALLOC_ARENA_MAX=${process.env.MALLOC_ARENA_MAX ?? "unset"}` +
+      `Anker Eufy app initialised${memorySuffix()} — MALLOC_ARENA_MAX=${process.env.MALLOC_ARENA_MAX ?? "unset"} — libc ${libc()}` +
         ` — optimized bytecode capped at ${MAX_OPTIMIZED_BYTECODE_SIZE} B` +
         ` — Node ${process.version} ${process.arch}, Homey ${this.homey.version}, generation ${(this.homey as { platformVersion?: number }).platformVersion ?? "unreported"}`,
     );
@@ -882,4 +882,14 @@ export class EufyApp extends Homey.App {
 }
 
 // Homey instantiates the default export.
+/** Which C library allocates for this process: glibc keeps freed memory, musl hands it back sooner. */
+function libc(): string {
+  try {
+    const { header } = process.report.getReport() as { header?: { glibcVersionRuntime?: string } };
+    return header?.glibcVersionRuntime ? `glibc ${header.glibcVersionRuntime}` : "not glibc";
+  } catch {
+    return "unknown";
+  }
+}
+
 export default EufyApp;
