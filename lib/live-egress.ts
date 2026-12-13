@@ -30,7 +30,7 @@
  * published at, or connected, took bytes and gave up.
  */
 
-import { createServer, type Server } from "node:http";
+import type { Server } from "node:http";
 import { randomUUID } from "node:crypto";
 import type { AddressInfo } from "node:net";
 import { describeAccessUnit, isKeyframe, parseAnnexB } from "./annexb.js";
@@ -293,6 +293,10 @@ export class LiveEgress {
 
   /** Start listening, and answer the base URL. Idempotent. */
   async listen(): Promise<string> {
+    if (this.server) return this.base();
+    // Loaded on first use: most starts never serve a stream, and the module is megabytes to load.
+    const { createServer } = await import("node:http");
+    // Two callers that both awaited the import must not each bind a port.
     if (this.server) return this.base();
     const server = createServer((req, res) => {
       const feed = this.feeds.get(
