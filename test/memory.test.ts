@@ -217,4 +217,8 @@ test('a reading carries the heap V8 holds, and the line prints it', () => {
   const reading = memory();
   assert.ok(reading.heldMb !== undefined && reading.heldMb >= reading.heapMb);
   assert.match(memorySuffix({ heapMb: 14, externalMb: 2, heldMb: 47 }), /heap 14 MB, video 2 MB, held 47 MB$/);
+  // Peak RSS needs no /proc, so it is there on a host that reports no RSS, and it is what the trail follows.
+  assert.ok(reading.peakMb !== undefined && reading.peakMb >= reading.heldMb);
+  assert.match(memorySuffix({ heapMb: 14, externalMb: 2, heldMb: 47, peakMb: 148 }), /held 47 MB, peak rss 148 MB$/);
+  assert.equal(trackedMb({ heapMb: 14, externalMb: 2, peakMb: 148 }), 148);
 });
