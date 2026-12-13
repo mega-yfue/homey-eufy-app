@@ -879,4 +879,14 @@ export class EufyApp extends Homey.App {
 }
 
 // Homey instantiates the default export.
+/** Which C library allocates for this process: glibc keeps freed memory, musl hands it back sooner. */
+function libc(): string {
+  try {
+    const { header } = process.report.getReport() as { header?: { glibcVersionRuntime?: string } };
+    return header?.glibcVersionRuntime ? `glibc ${header.glibcVersionRuntime}` : "not glibc";
+  } catch {
+    return "unknown";
+  }
+}
+
 export default EufyApp;
