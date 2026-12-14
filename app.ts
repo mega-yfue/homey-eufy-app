@@ -157,10 +157,6 @@ export class EufyApp extends Homey.App {
     void sampleHeap(60_000, (lines) => lines.forEach((line) => this.log(`[heap] ${line}`)));
     if (!capYoungGeneration()) this.log("[app] could not cap the young generation; memory is left to V8");
     // mqtt.js builds 65,536 two-byte Buffers on its first packet: measured 6.6 MB of heap, 10.75 MB of RSS.
-    // shortcut: reaches into the SDK's own dependency, drop once the SDK connects with `writeCache: false`.
-    await import("mqtt-packet")
-      .then((packet) => { packet.default.writeToStream.cacheNumbers = false; })
-      .catch((err: unknown) => this.log("[app] could not turn the MQTT number cache off", err));
     this.registry = new Registry(this);
     this.activity = new ActivityLog();
     // TODO: drop `legacyFiles` in the release after the one that moves the session into settings.
