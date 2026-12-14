@@ -64,9 +64,7 @@ jobs:
             homey-eufy-app/package-lock.json
             eufy-sdk/package-lock.json
 
-      # npm 11.5.1, the version the SDK's own CI and release pin, as homey-app-publish.yml does: a
-      # later 11.x skips the SDK's optional peer `node-datachannel` under `npm ci`, and its build then
-      # fails to typecheck the module that imports it.
+      # npm 11.5.1, the version the SDK's own CI and release pin, as homey-app-publish.yml does.
       - name: Build the SDK
         working-directory: eufy-sdk
         run: npx -y npm@11.5.1 ci && npm run build

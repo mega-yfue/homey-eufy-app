@@ -62,9 +62,7 @@ jobs:
 
       # The SDK publishes `dist/` only, so it has to be built before npm packs it.
       #
-      # Installed with npm 11.5.1, the version the SDK's own CI and release pin. A later 11.x skips
-      # the SDK's optional peer `node-datachannel` under `npm ci`, and its build then fails to
-      # typecheck the module that imports it.
+      # Installed with npm 11.5.1, the version the SDK's own CI and release pin.
       - name: Build the SDK
         run: cd ../eufy-sdk && npx -y npm@11.5.1 ci && npm run build
 
@@ -76,9 +74,7 @@ jobs:
       - name: Install
         env:
           SDK_REF: ${{ inputs.sdk_ref }}
-        run: |
-          npm install '@mega-yfue/eufy-sdk@file:../eufy-sdk' --no-audit --no-fund
-          npm run bundle:native
+        run: npm install '@mega-yfue/eufy-sdk@file:../eufy-sdk' --no-audit --no-fund
 
       # The publish below ships whatever is in node_modules, so prove the SDK actually landed there
       # before anything is uploaded. A symlink means install-links=true did not take effect and the
