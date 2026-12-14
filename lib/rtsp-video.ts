@@ -84,6 +84,8 @@ export interface RtspPublicationOptions {
    * window runs from the moment the last viewer left rather than from the last ask.
    */
   isWatched?: () => boolean | undefined;
+  /** Whether the device can be reached at all. `false` stops the withdraw retries: nothing sent would arrive. */
+  isReachable?: () => boolean | undefined;
   /** No request, and no viewer, for this long withdraws the publication. Default one minute. */
   idleMs?: number;
   /**
@@ -235,12 +237,12 @@ export class RtspPublication {
   private readonly opts: Required<
     Omit<
       RtspPublicationOptions,
-      'log' | 'isPublished' | 'publishedReadingAt' | 'isPowered' | 'reportedUrl' | 'onOwnership' | 'isWatched'
+      'log' | 'isPublished' | 'publishedReadingAt' | 'isPowered' | 'reportedUrl' | 'onOwnership' | 'isWatched' | 'isReachable'
     >
   > &
     Pick<
       RtspPublicationOptions,
-      'log' | 'isPublished' | 'publishedReadingAt' | 'isPowered' | 'reportedUrl' | 'onOwnership' | 'isWatched'
+      'log' | 'isPublished' | 'publishedReadingAt' | 'isPowered' | 'reportedUrl' | 'onOwnership' | 'isWatched' | 'isReachable'
     >;
   private published = false;
   /** Whether THIS app turned the switch on — so release() withdraws only what it published. */
@@ -530,6 +532,10 @@ export class RtspPublication {
    * schedule and the reason it is a schedule are in {@link WITHDRAW_RETRY_DELAYS_MS}.
    */
   private scheduleWithdrawRetry(): void {
+    if (this.opts.isReachable?.() === false) {
+      this.log('the device is unreachable; not retrying the withdraw — the next attach or restart sends it');
+      return;
+    }
     const delay = WITHDRAW_RETRY_DELAYS_MS[this.withdrawRetries];
     if (delay === undefined) {
       this.log(

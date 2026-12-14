@@ -1223,7 +1223,7 @@ export class EufyCameraDevice extends EufyDeviceBase {
       this.video = video;
       this.publication = publication;
       this.videoPath = 'rtsp';
-      this.log("live video over eufy's own RTSP");
+      this.log("live video registered over eufy's own RTSP; the camera is contacted when a viewer opens it");
       return true;
     } catch (err) {
       if (this.noteVideoUnsupported(err)) return false;
@@ -1381,6 +1381,7 @@ export class EufyCameraDevice extends EufyDeviceBase {
       // A viewer connected to the relay is a viewer watching: Homey asks for the URL once per view,
       // so without this a playing stream is withdrawn a minute in.
       isWatched: () => this.rtspRelay.watching,
+      isReachable: () => this.getAvailable(),
       // The same question the URL listener asks, asked again where the publish write actually happens.
       // The listener is what produces the right MESSAGE for a viewer; this is what makes "an off camera
       // is never published" true of the object rather than of one call site.
