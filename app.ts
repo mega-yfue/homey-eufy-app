@@ -5,6 +5,7 @@
  * second client would mean a second cloud session, and the cloud allows one per device identity.
  */
 
+import { bootMemory } from "./lib/boot-mark.js"; // first, so it reads memory before everything else loads
 import Homey from "homey";
 import path from "node:path";
 import {
@@ -148,6 +149,7 @@ export class EufyApp extends Homey.App {
 
   override async onInit(): Promise<void> {
     // Startup is where most of the resident memory arrives; a line every 5 s for two minutes says which step brings it.
+    this.log(`[app] before this app's modules loaded${memorySuffix(bootMemory)}`);
     this.log(`[app] startup memory${memorySuffix()}`);
     const startupTrace = this.homey.setInterval(() => this.log(`[app] startup memory${memorySuffix()}`), 5_000);
     this.homey.setTimeout(() => this.homey.clearInterval(startupTrace), 120_000);
