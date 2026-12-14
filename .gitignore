@@ -154,6 +154,3 @@ drivers/*/repair/
 
 # Local run configuration (lib/event-image-repro.ts) — surfaced as homey.env, never committed.
 env.json
-
-# tools/memory-probe.mjs output: session tokens and heap snapshots
-.memory-probe/
