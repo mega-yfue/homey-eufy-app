@@ -26,6 +26,11 @@ and force-stops around **160 MB** (Homey Pro 2023 and 2026).
 > the barrel import is the largest block an app controls, and there is ~31 MB of discretionary budget
 > in total.
 
+> **Measured on the device 2026-12-14** (Homey Pro 2023, arm64, Node 22): peak RSS is already about
+> **117 MB before this app's modules load**, so before the SDK import. What that 117 MB is made of
+> is unknown, because `/proc` is not readable there. So the import is not the largest block on the
+> device, and trimming it further is low priority.
+
 So 83 MB of the 125 is committed before a
 line of consumer code runs, and the app has about 25 MB of room to do everything else in. That is not
 enough: it crashes at idle, and an in-process snapshot decode (46 MB floor) does not fit at all.

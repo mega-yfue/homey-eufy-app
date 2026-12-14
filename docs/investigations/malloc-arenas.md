@@ -1,6 +1,7 @@
 # The 20–30 MB RSS steps are probably malloc arenas — and only Athom holds the lever
 
-> Status: **live, but its stated MECHANISM is refuted** — the SDK's stream decrypt is synchronous and
+> Status: **downgraded 2026-12-14** — see [the last section](#downgraded-2026-12-14-memory-outside-v8-grows-only-7-to-14-mb-at-start-up).
+> Before that: **live, but its stated MECHANISM is refuted** — the SDK's stream decrypt is synchronous and
 > reaches no threadpool. See [the correction](#correction-2026-09-10-the-decrypt-is-synchronous-so-it-is-not-threadpool-work)
 > at the end before acting on anything above it, including the ask standing with Athom. The pressure
 > is real and reproduced; what causes it is open again. Originally recorded as:
@@ -236,3 +237,19 @@ Per-thread arenas and single-arena fragmentation ratchet differently:
 Measured on a Homey Pro 2026: cold idle **119 MB**, and a single watched stream settles the floor at
 **149 MB**. Stream a second time and read the floor again. Unchanged at ~149 says fragmentation, and
 the app is viable with a high floor; ~180 says arenas, and it is not viable without a platform fix.
+
+## Downgraded 2026-12-14: memory outside V8 grows only 7 to 14 MB at start-up
+
+Measured on a Homey Pro 2023 (glibc 2.36, Node 22) from the app's own start-up log lines. Peak RSS is
+about 117 MB before this app's modules load and settles at 134 to 141 MB within 30 s. The V8 heap takes
+most of that step, so memory outside V8 grows only 7 to 14 MB. That leaves no room for 20–30 MB arena
+blocks at start-up.
+
+What the kills were instead:
+
+- mqtt.js built 65,536 small Buffers on the first packet: 11 to 13 MB. Fixed in the SDK
+  ([eufy-sdk #771](https://github.com/mega-yfue/eufy-sdk/pull/771)).
+- One oversized event picture: about 45 MB in one step. See `event-image-memory.md`.
+
+The allocator may still keep freed memory after a stream. That was not measured again here. It is no
+longer the first suspect, and nothing is asked of Athom for it.
