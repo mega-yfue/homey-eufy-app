@@ -21,7 +21,7 @@ export default defineConfig({
   lastUpdated: true,
   ignoreDeadLinks: false,
   themeConfig: {
-    logo: { src: "/logo.svg", alt: "" },
+    logo: { src: "/homey-eufy.svg", alt: "" },
     outline: [2, 3],
     search: { provider: "local" },
     nav: [
