@@ -1,0 +1,81 @@
+{
+  "type": "enum",
+  "title": {
+    "en": "Night Vision",
+    "nl": "Nachtzicht",
+    "de": "Nachtsicht",
+    "fr": "Vision nocturne",
+    "da": "Nattesyn",
+    "es": "Visión nocturna",
+    "it": "Visione notturna",
+    "no": "Nattsyn",
+    "sv": "Mörkerseende",
+    "pl": "Tryb nocny",
+    "ru": "Ночной режим",
+    "ko": "야간 투시"
+  },
+  "getable": true,
+  "setable": true,
+  "uiComponent": "picker",
+  "insights": false,
+  "values": [
+    {
+      "id": "102",
+      "title": {
+        "en": "Infrared",
+        "nl": "Infrarood",
+        "de": "Infrarot",
+        "fr": "Infrarouge",
+        "da": "Infrarød",
+        "es": "Infrarrojos",
+        "it": "Infrarossi",
+        "no": "Infrarødt",
+        "sv": "Infrarött",
+        "pl": "Podczerwień",
+        "ru": "Инфракрасный",
+        "ko": "적외선"
+      }
+    },
+    {
+      "id": "103",
+      "title": {
+        "en": "Spotlight",
+        "nl": "Spotlight",
+        "de": "Scheinwerfer",
+        "fr": "Projecteur",
+        "da": "Spot",
+        "es": "Foco",
+        "it": "Faretto",
+        "no": "Kameralys",
+        "sv": "Strålkastare",
+        "pl": "Reflektor",
+        "ru": "Прожектор",
+        "ko": "스포트라이트"
+      }
+    },
+    {
+      "id": "104",
+      "title": {
+        "en": "Standard",
+        "nl": "Standaard",
+        "de": "Standard",
+        "fr": "Standard",
+        "da": "Standard",
+        "es": "Estándar",
+        "it": "Standard",
+        "no": "Standard",
+        "sv": "Standard",
+        "pl": "Standardowy",
+        "ru": "Стандартный",
+        "ko": "표준"
+      }
+    },
+    {
+      "id": "105",
+      "title": {
+        "en": "Daylike"
+      }
+    }
+  ],
+  "icon": "/assets/capabilities/moon-stars.svg"
+}

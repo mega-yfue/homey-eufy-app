@@ -1,0 +1,58 @@
+{
+  "type": "enum",
+  "title": {
+    "en": "Watermark",
+    "nl": "Watermerk",
+    "de": "Wasserzeichen",
+    "fr": "Filigrane",
+    "da": "Vandmærke",
+    "es": "Marca de agua",
+    "it": "Filigrana",
+    "no": "Vannmerke",
+    "sv": "Vattenstämpel",
+    "pl": "Znak wodny",
+    "ru": "Водяной знак",
+    "ko": "워터마크"
+  },
+  "getable": true,
+  "setable": true,
+  "uiComponent": "picker",
+  "insights": false,
+  "values": [
+    {
+      "id": "0",
+      "title": {
+        "en": "Off",
+        "nl": "Uit",
+        "de": "Aus",
+        "fr": "Désactivé",
+        "da": "Fra",
+        "es": "Apagado",
+        "it": "Spento",
+        "no": "Av",
+        "sv": "Av",
+        "pl": "Wyłączone",
+        "ru": "Выключено",
+        "ko": "꺼짐"
+      }
+    },
+    {
+      "id": "1",
+      "title": {
+        "en": "On",
+        "nl": "Aan",
+        "de": "Ein",
+        "fr": "Activé",
+        "da": "Til",
+        "es": "Encendido",
+        "it": "Acceso",
+        "no": "På",
+        "sv": "På",
+        "pl": "Włączone",
+        "ru": "Включено",
+        "ko": "켜짐"
+      }
+    }
+  ],
+  "icon": "/assets/capabilities/textarea-t.svg"
+}

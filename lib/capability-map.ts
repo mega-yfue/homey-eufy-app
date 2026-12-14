@@ -23,6 +23,7 @@ import { DETECTION_ALARM_IDS, alarmIdsForEvents } from './detection.js';
 import { stationsOf } from './faces.js';
 import type { Tile } from './routing.js';
 import { acceptedIds } from './value-domain.js';
+import { CATALOG_GATED, PRODUCT_OPTION_DATA } from './product-options.generated.js';
 
 /**
  * What this app needs of a `ReadDescriptor` from `describe().details[].reads[]`.
@@ -67,6 +68,32 @@ export interface ActionArgRef {
   name?: string;
   optional?: boolean;
   values?: readonly (string | number)[];
+}
+
+/**
+ * The options of an SDK-published method argument whose domain the SDK states only in words, keyed
+ * `<capability>.<method>.<argument>`, so a card can offer them as a dropdown.
+ *
+ * `siren.trigger(types)` and `siren.stop(types?)` take "one alarm type the device lists, or a list of them:
+ * 0 sound, 1 light, 2 sound and light, 3 HomeBase sound", published as an `enum` argument with no `values`.
+ */
+export const ARG_DOMAINS: Readonly<Record<string, { values: readonly number[]; labels: Readonly<Record<string, string>> }>> = {
+  'siren.trigger.types': {
+    values: [0, 1, 2, 3],
+    labels: { 0: 'Sound', 1: 'Light', 2: 'Sound and light', 3: 'HomeBase siren' },
+  },
+};
+
+/** `args` with each one's {@link ARG_DOMAINS} options where the SDK published none. */
+export function withArgDomains<A extends { name?: string; values?: readonly (string | number)[] }>(
+  capability: string,
+  method: string,
+  args: readonly A[],
+): A[] {
+  return args.map((arg) => {
+    const domain = arg.values?.length ? undefined : ARG_DOMAINS[`${capability}.${method}.${arg.name}`];
+    return domain ? { ...arg, values: domain.values, labels: domain.labels } : arg;
+  });
 }
 
 /** One capability's slice of a device manifest, as far as this app reads it. */
@@ -174,7 +201,7 @@ export function resolveAction(
   // accessor — it is described for its detections alone — so it can carry no callable action, and a
   // caller must not be handed a name there is nothing behind.
   if (detail.accessor === undefined) return null;
-  return { accessor: detail.accessor, args: action.args };
+  return { accessor: detail.accessor, args: withArgDomains(capability, method, action.args) };
 }
 
 /**
@@ -349,15 +376,24 @@ export function drivableWithoutRead(capability: string): DrivableMember[] {
  * different thing — a whole-state sync pushed on every change, not a "when …" a Flow reaches for — and
  * is deliberately NOT a card.
  *
+ * A member's `observation.event` is one too: the event the SDK raises when that member's reported value
+ * changes. The guard mode's `armingModeChanged` is raised this way, from the station's reported 1224,
+ * rather than decoded from a push.
+ *
  * The module's DECLARATION, not this device's evidence — `describe().details[].events` is the
  * per-device answer and is what {@link capabilitiesFor} reads first. This is the fallback for the one
  * case that answer cannot cover: a capability that binds no surface at all, and so is described by
  * nothing. See the surface-less block in {@link capabilitiesFor}.
  */
 export function eventsOf(capability: string): string[] {
-  const module = (CAPABILITY_MODULES as Readonly<Record<string, { events?: readonly { emit?: string }[] }>>)[capability];
-  const emitted = (module?.events ?? []).map((e) => e.emit).filter((e): e is string => Boolean(e));
-  return [...new Set(emitted)];
+  const module = (
+    CAPABILITY_MODULES as Readonly<
+      Record<string, { events?: readonly { emit?: string }[]; members?: Record<string, { observation?: { event?: string } }> }>
+    >
+  )[capability];
+  const emitted = (module?.events ?? []).map((e) => e.emit);
+  const observed = Object.values(module?.members ?? {}).map((m) => m?.observation?.event);
+  return [...new Set([...emitted, ...observed].filter((e): e is string => Boolean(e)))];
 }
 
 export function writeOnlyMembers(capability: string): WriteOnlyMember[] {
@@ -452,8 +488,99 @@ export function ownedProperties(capability: string): PropertySpec[] {
   )[capability];
   return (module?.properties ?? []).map((spec) => {
     const decodedKind = module?.members?.[spec.name]?.decodedKind;
-    return decodedKind ? ({ ...spec, kind: decodedKind } as PropertySpec) : spec;
+    const typed = decodedKind ? ({ ...spec, kind: decodedKind } as PropertySpec) : spec;
+    const options = PRODUCT_OPTIONS[`${capability}.${spec.name}`];
+    return options ? ({ ...typed, type: 'enum', enumValues: options } as PropertySpec) : typed;
   });
+}
+
+/** A per-product property's whole domain and the option lists its products state. */
+interface ProductDomain {
+  readonly options: Readonly<Record<number, string>>;
+  readonly sets: readonly { readonly values: readonly number[]; readonly labels: Readonly<Record<number, string>> }[];
+}
+
+/** The per-product properties' domains, generated at build time from the SDK's thing catalog. */
+const PRODUCT_DOMAINS: ReadonlyMap<string, ProductDomain> = new Map(Object.entries(PRODUCT_OPTION_DATA));
+
+/**
+ * The options of a property whose domain the SDK resolves per product, from that product's thing
+ * description: every option any product lists, keyed by the app's own UI value, which is what the SDK reads
+ * and writes, under the label a picker shows (a product's text label where the most common one is a key).
+ *
+ * Homey draws a picker from its capability DEFINITION, which is written at build time and shared by
+ * every device, so a per-product domain has no file to land in. This is the base definition's domain; a
+ * device is given the variant naming exactly its own ({@link productVariantId}). Generated from the SDK's
+ * thing catalog by `tools/gen-product-options.ts`.
+ */
+export const PRODUCT_OPTIONS: Readonly<Record<string, Readonly<Record<number, string>>>> = Object.fromEntries(
+  [...PRODUCT_DOMAINS].map(([key, domain]) => [key, domain.options]),
+);
+
+/**
+ * The narrowed definitions of a {@link PRODUCT_OPTIONS} property: one per option set a product lists, other
+ * than the whole domain, each with the labels the products listing exactly that set give its values.
+ */
+export function productVariants(
+  capability: string,
+  property: string,
+): { id: string; values: readonly number[]; labels: Readonly<Record<number, string>> }[] {
+  const domain = PRODUCT_DOMAINS.get(`${capability}.${property}`);
+  if (!domain) return [];
+  const all = Object.keys(domain.options).length;
+  const base = customIdFor(capability, property);
+  return domain.sets
+    .filter((set) => set.values.length < all)
+    .map((set) => ({ id: variantIdFor(base, set.values.map(String)), values: set.values, labels: set.labels }));
+}
+
+/**
+ * The capability a {@link PRODUCT_OPTIONS} read is installed under: the variant naming exactly the options
+ * this device's description lists (`domain`, the read's labelled values); else the smallest variant naming
+ * all of them, which a description the catalog has not seen can need; else the base, whose picker names every
+ * option any product has. A device listing every option is given the base, and that is a match. `exact`
+ * says whether the device's own list was found.
+ */
+export function productVariant(
+  capability: string,
+  property: string,
+  domain: readonly string[],
+): { id: string; exact: boolean } {
+  const wanted = [...new Set(domain.map(Number))].sort((a, b) => a - b);
+  const all = Object.keys(PRODUCT_DOMAINS.get(`${capability}.${property}`)?.options ?? {}).map(Number);
+  if (wanted.length && wanted.join(',') === all.sort((a, b) => a - b).join(',')) {
+    return { id: customIdFor(capability, property), exact: true };
+  }
+  const variants = productVariants(capability, property);
+  const match = variants.find((v) => v.values.join(',') === wanted.join(','));
+  if (match) return { id: match.id, exact: true };
+  const covering = variants
+    .filter((v) => wanted.length && wanted.every((w) => v.values.includes(w)))
+    .sort((a, b) => a.values.length - b.values.length)[0];
+  return { id: covering?.id ?? customIdFor(capability, property), exact: false };
+}
+
+/** The id {@link productVariant} installs. */
+export function productVariantId(capability: string, property: string, domain: readonly string[]): string {
+  return productVariant(capability, property, domain).id;
+}
+
+/** The guard-mode property, keyed as the tables above key it. */
+export const HOUSE_MODE_KEY = 'arming.armingMode';
+
+/**
+ * The house mode a guard-mode value sets, or `undefined` for one a house cannot be set to.
+ *
+ * The SDK writes guard mode for a whole house (`setHouseMode`), as eufy's app does, and a house takes
+ * away, home or disarmed only: the station's other modes (schedule, the custom ones, geofence) are ones
+ * it can REPORT and the house cannot be set to. Named by the SDK's own label for the value.
+ */
+export function houseModeOf(value: unknown): 'away' | 'home' | 'disarmed' | undefined {
+  const labels = (
+    CAPABILITY_MODULES as Readonly<Record<string, { members?: Record<string, { enumValues?: Record<number, string> }> }>>
+  ).arming?.members?.mode?.enumValues;
+  const label = labels?.[Number(value)];
+  return label === 'away' || label === 'home' || label === 'disarmed' ? label : undefined;
 }
 
 /** A member as read off the SDK's table — only the fields this file renders from. */
@@ -1410,14 +1537,14 @@ export function domainVariants(domain: readonly string[]): string[][] {
 }
 
 /**
- * The base id a capability stands in for, when it is a {@link DEVICE_DOMAINS} read — the base itself
- * or one of its narrowed variants — and `undefined` for every other id.
+ * The base id a capability stands in for, when it is a {@link DEVICE_DOMAINS} or {@link PRODUCT_OPTIONS}
+ * read — the base itself or one of its narrowed variants — and `undefined` for every other id.
  *
  * The Flow cards are generated once per tile from the SDK's tables, so they carry the BASE id; a robot
  * carries a variant. This is how a card finds the capability its device actually has.
  */
 export function variantBaseOf(id: string): string | undefined {
-  for (const key of Object.keys(DEVICE_DOMAINS)) {
+  for (const key of [...Object.keys(DEVICE_DOMAINS), ...PRODUCT_DOMAINS.keys()]) {
     const [capability, property] = key.split('.') as [string, string];
     const base = customIdFor(capability, property);
     if (id === base || id.startsWith(`${base}_`)) return base;
@@ -1541,6 +1668,39 @@ export function modelRefusedInstalled(
     return [...names].map((name) => customIdFor(c, name));
   });
   return installed.filter((id) => bases.some((base) => id === base || id.startsWith(`${base}_`)));
+}
+
+/** {@link CATALOG_GATED}'s products, by property key. */
+const GATED_PRODUCTS: ReadonlyMap<string, ReadonlySet<string>> = new Map(
+  Object.entries(CATALOG_GATED.members).map(([key, products]) => [key, new Set(products)]),
+);
+const CATALOGUED: ReadonlySet<string> = new Set(CATALOG_GATED.products);
+
+/**
+ * The installed rows of a property this unit's product can never have, to take off the device at once.
+ *
+ * A settings-bundle property exists only where the product's description lists its identifiers, and the
+ * catalog holds every product's description: a product the catalog describes without them is refused the
+ * property whatever the unit reports, so its rows need not wait out {@link UNSEEN_AFTER_MS}. Only the custom
+ * rows of such a property and their picker variants are named, only for a product the catalog has, and
+ * never one in `wanted`, what the SDK offers this pass, which wins over the catalog.
+ */
+export function catalogRefusedInstalled(
+  installed: readonly string[],
+  wanted: readonly string[],
+  model: string | undefined,
+): string[] {
+  if (!model || !CATALOGUED.has(model)) return [];
+  const bases = [...GATED_PRODUCTS]
+    .filter(([, products]) => !products.has(model))
+    .map(([key]) => {
+      const [capability, property] = key.split('.') as [string, string];
+      return customIdFor(capability, property);
+    });
+  const keep = new Set(wanted);
+  return installed.filter(
+    (id) => !keep.has(id) && bases.some((base) => id === base || variantBaseOf(id) === base),
+  );
 }
 
 /** The Homey shape a looked-up read takes, shared by the generator and the binding. */
@@ -1982,10 +2142,13 @@ export function capabilitiesFor(
   capabilities: string[];
   bindings: Map<string, Binding>;
   skipped: string[];
+  unmatched: string[];
 } {
   const capabilities: string[] = [];
   const bindings = new Map<string, Binding>();
   const skipped: string[] = [];
+  /** Per-product reads whose option list matched no list in the SDK's catalog, with the list and the id given. */
+  const unmatched: string[] = [];
   const details = (manifest.details ?? []) as readonly Detail[];
   const controlledByRead = writableReadProperties(details, tile);
 
@@ -2004,6 +2167,12 @@ export function capabilitiesFor(
       if (!resolved) {
         skipped.push(`${detail.capability}.${read.property}`);
         continue;
+      }
+      if (PRODUCT_DOMAINS.has(`${detail.capability}.${read.property}`) && !resolved.standard) {
+        const domain = Object.keys(read.labels ?? {});
+        const variant = productVariant(detail.capability, read.property, domain);
+        resolved.id = variant.id;
+        if (!variant.exact) unmatched.push(`${detail.capability}.${read.property} [${domain.join(',')}] → ${variant.id}`);
       }
       const field = deviceDomainFor(detail.capability, read.property);
       if (field && domains && !resolved.standard) {
@@ -2247,11 +2416,46 @@ export function capabilitiesFor(
     }
   }
 
-  return { capabilities, bindings, skipped };
+  return { capabilities, bindings, skipped, unmatched };
 }
 
 /** How long a device describes itself in one run before an installed row it never described is taken off. */
 export const UNSEEN_AFTER_MS = 15 * 60_000;
+
+/** The {@link UNSEEN_AFTER_MS} window as a device's store keeps it across restarts. */
+export interface StoredUnseenWindow {
+  /** Every capability a pass of the window asked for. */
+  seen: string[];
+  /** How long the device has been describing itself in the window, summed over the runs it spans. */
+  elapsedMs: number;
+}
+
+/**
+ * The window a run continues: the stored one's seen set, and its start moved back by the time already spent,
+ * so a run cut short by a restart does not begin the window again. A fresh window where nothing is stored, or
+ * what is stored has not this shape.
+ */
+export function resumeUnseenWindow(stored: unknown, now: number): { seen: Set<string>; boundSince: number } {
+  const window = stored as Partial<StoredUnseenWindow> | undefined;
+  const valid =
+    Array.isArray(window?.seen) &&
+    window.seen.every((id) => typeof id === 'string') &&
+    typeof window?.elapsedMs === 'number' &&
+    window.elapsedMs >= 0;
+  return valid
+    ? { seen: new Set(window.seen), boundSince: now - Math.min(window.elapsedMs!, UNSEEN_AFTER_MS) }
+    : { seen: new Set(), boundSince: now };
+}
+
+/** What to store for the window at `now`: the window while it runs, `undefined` once it has passed. */
+export function unseenWindowToStore(
+  seen: ReadonlySet<string>,
+  boundSince: number,
+  now: number,
+): StoredUnseenWindow | undefined {
+  const elapsedMs = now - boundSince;
+  return elapsedMs >= UNSEEN_AFTER_MS ? undefined : { seen: [...seen].sort(), elapsedMs };
+}
 
 /**
  * Whether the SDK holds `sn`'s state from its realtime reports alone.
@@ -2276,7 +2480,8 @@ export function describedByReportsAlone(
  * row this app installs comes out of {@link capabilitiesFor}, so once a device has been describing
  * itself for {@link UNSEEN_AFTER_MS}, a row no pass of that run asked for is one the SDK no longer
  * offers for this unit. `seen` is the union of every pass's wanted set since `boundSince`, the first
- * pass of the run; nothing is named before the window has passed.
+ * pass of the window; nothing is named before the window has passed. A window spans restarts until it
+ * passes ({@link resumeUnseenWindow}), so an app restarted more often than the window still sheds rows.
  *
  * A run is evidence only for a device something RESTATES. One described by its reports alone
  * ({@link describedByReportsAlone}) names nothing here however long the run: a docked robot that

@@ -1,0 +1,123 @@
+{
+  "type": "enum",
+  "title": {
+    "en": "Night Vision",
+    "nl": "Nachtzicht",
+    "de": "Nachtsicht",
+    "fr": "Vision nocturne",
+    "da": "Nattesyn",
+    "es": "Visión nocturna",
+    "it": "Visione notturna",
+    "no": "Nattsyn",
+    "sv": "Mörkerseende",
+    "pl": "Tryb nocny",
+    "ru": "Ночной режим",
+    "ko": "야간 투시"
+  },
+  "getable": true,
+  "setable": true,
+  "uiComponent": "picker",
+  "insights": false,
+  "values": [
+    {
+      "id": "0",
+      "title": {
+        "en": "Off",
+        "nl": "Uit",
+        "de": "Aus",
+        "fr": "Désactivé",
+        "da": "Fra",
+        "es": "Apagado",
+        "it": "Spento",
+        "no": "Av",
+        "sv": "Av",
+        "pl": "Wyłączone",
+        "ru": "Выключено",
+        "ko": "꺼짐"
+      }
+    },
+    {
+      "id": "1",
+      "title": {
+        "en": "Black"
+      }
+    },
+    {
+      "id": "2",
+      "title": {
+        "en": "Color"
+      }
+    },
+    {
+      "id": "3",
+      "title": {
+        "en": "Auto Night Vision"
+      }
+    },
+    {
+      "id": "4",
+      "title": {
+        "en": "On INFRARED"
+      }
+    },
+    {
+      "id": "5",
+      "title": {
+        "en": "Optimal Infrared"
+      }
+    },
+    {
+      "id": "6",
+      "title": {
+        "en": "Infrared Night Vision"
+      }
+    },
+    {
+      "id": "7",
+      "title": {
+        "en": "Default",
+        "nl": "Standaard",
+        "de": "Standard",
+        "fr": "Par défaut",
+        "da": "Standard",
+        "es": "Predeterminado",
+        "it": "Predefinito",
+        "no": "Standard",
+        "sv": "Standard",
+        "pl": "Domyślny",
+        "ru": "По умолчанию",
+        "ko": "기본값"
+      }
+    },
+    {
+      "id": "8",
+      "title": {
+        "en": "Daylike"
+      }
+    },
+    {
+      "id": "9",
+      "title": {
+        "en": "Spotlights"
+      }
+    },
+    {
+      "id": "10",
+      "title": {
+        "en": "Infrared",
+        "nl": "Infrarood",
+        "de": "Infrarot",
+        "fr": "Infrarouge",
+        "da": "Infrarød",
+        "es": "Infrarrojos",
+        "it": "Infrarossi",
+        "no": "Infrarødt",
+        "sv": "Infrarött",
+        "pl": "Podczerwień",
+        "ru": "Инфракрасный",
+        "ko": "적외선"
+      }
+    }
+  ],
+  "icon": "/assets/capabilities/moon-stars.svg"
+}

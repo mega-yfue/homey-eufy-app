@@ -6,6 +6,7 @@
  */
 
 import { bootMemory } from "./lib/boot-mark.js"; // first, so it reads memory before everything else loads
+import { MAX_OPTIMIZED_BYTECODE_SIZE } from "./lib/compiler-memory.js";
 import Homey from "homey";
 import path from "node:path";
 import {
@@ -212,7 +213,9 @@ export class EufyApp extends Homey.App {
     // Tripwire for docs/investigations/malloc-arenas.md: prints "unset" today because Homey's
     // env.json never reaches process.env — a value here means the platform started injecting one.
     this.log(
-      `Anker Eufy app initialised${memorySuffix()} — MALLOC_ARENA_MAX=${process.env.MALLOC_ARENA_MAX ?? "unset"} — libc ${libc()}`,
+      `Anker Eufy app initialised${memorySuffix()} — MALLOC_ARENA_MAX=${process.env.MALLOC_ARENA_MAX ?? "unset"} — libc ${libc()}` +
+        ` — optimized bytecode capped at ${MAX_OPTIMIZED_BYTECODE_SIZE} B` +
+        ` — Node ${process.version} ${process.arch}, Homey ${this.homey.version}, generation ${(this.homey as { platformVersion?: number }).platformVersion ?? "unreported"}`,
     );
     this.startReclaim();
   }

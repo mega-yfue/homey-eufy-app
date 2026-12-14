@@ -3,6 +3,13 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { CAPABILITY_MODULES } from '@mega-yfue/eufy-sdk';
 import {
+  PRODUCT_OPTIONS,
+  productVariants,
+  catalogRefusedInstalled,
+  resumeUnseenWindow,
+  unseenWindowToStore,
+  UNSEEN_AFTER_MS,
+  productVariantId,
   awaitedWrites,
   capabilitiesFor,
   capabilityDiff,
@@ -37,6 +44,7 @@ import {
   TILE_SCOPED,
   WITHHELD,
 } from '../lib/capability-map.js';
+import { CATALOG_GATED } from '../lib/product-options.generated.js';
 
 const read = (property, over = {}) => ({ property, type: 'number', writable: false, ...over });
 
@@ -103,7 +111,7 @@ test('the guard mode resolves to this app\u2019s own capability, not homealarm_s
   const r = resolveRead('arming', read('armingMode', { type: 'enum', writable: true, values: [0, 1, 2, 63] }));
   assert.equal(r.id, 'eufy_arming_armingmode');
   assert.equal(r.standard, false);
-  assert.ok(r.writable, 'every mode it reports can be sent, so the picker moves');
+  assert.equal(r.writable, false, 'the mode is written for the house, not as a property');
   // A picker's option ids are STRINGS and the SDK stores the wire integer, so the coercion is what makes
   // the row fill in at all — the failure this generated capability exists to prevent.
   assert.equal(r.read!(2 as never), '2');
@@ -1315,4 +1323,109 @@ test('a setable capability Homey kept from the last run is listened to before it
 test('a capability nothing defines as setable gets no listener', () => {
   assert.deepEqual(awaitedWrites(['eufy_camera_streamingquality', 'measure_battery'], {}), []);
   assert.deepEqual(awaitedWrites(['eufy_camera_streamingquality'], undefined), []);
+});
+
+// ── per-product option domains ──
+
+const quality = (labels: Record<string, string>) => ({
+  details: [
+    {
+      capability: 'camera',
+      accessor: 'camera',
+      reads: [{ accessor: 'streamingQuality', property: 'streamingQuality', type: 'number', writable: true, labels }],
+      actions: [],
+    },
+  ],
+});
+
+test('a per-product domain installs the variant naming exactly the options this device lists', () => {
+  // A doorbell's description lists Auto, Low, Middle and High; the base picker names every tier any product has.
+  const labels = { 0: 'Auto', 8: 'Low', 9: 'Middle', 10: 'High' };
+  const { capabilities } = capabilitiesFor(quality(labels), 'doorbell');
+  assert.ok(capabilities.includes('eufy_camera_streamingquality_0_8_9_10'), capabilities.join(', '));
+  assert.ok(!capabilities.includes('eufy_camera_streamingquality'));
+});
+
+test('a per-product domain no product list covers keeps the base picker', () => {
+  // No product lists both 3 and 14; only the whole domain names them together.
+  assert.equal(productVariantId('camera', 'streamingQuality', ['3', '14']), 'eufy_camera_streamingquality');
+});
+
+test('a product listing every option of a per-product domain takes the base picker, and that is a match', () => {
+  const all = Object.keys(PRODUCT_OPTIONS['camera.notificationStyle']!);
+  assert.equal(productVariantId('camera', 'notificationStyle', all), 'eufy_camera_notificationstyle');
+  const { capabilities, unmatched } = capabilitiesFor(quality(PRODUCT_OPTIONS['camera.streamingQuality']!), 'doorbell');
+  assert.ok(capabilities.includes('eufy_camera_streamingquality'), capabilities.join(', '));
+  assert.deepEqual(unmatched, []);
+});
+
+test('a property a product types bool takes an Off/On picker, as the SDK reads it', () => {
+  for (const property of ['nightVision', 'watermark']) {
+    const set = productVariants('camera', property).find((v) => v.values.join(',') === '0,1');
+    assert.deepEqual(set?.labels, { 0: 'Off', 1: 'On' }, property);
+    assert.equal(productVariantId('camera', property, ['0', '1']), set?.id);
+  }
+});
+
+test('a per-product variant answers to its base, and replaces the base installed before it', () => {
+  const variant = 'eufy_camera_streamingquality_0_8_9_10';
+  assert.equal(variantBaseOf(variant), 'eufy_camera_streamingquality');
+  assert.deepEqual(supersededVariants(['eufy_camera_streamingquality'], [variant]), ['eufy_camera_streamingquality']);
+});
+
+test('two options of one list labelled alike take the names the product\'s other identifier gives them', () => {
+  // 101 and 102 are both `night_vision_infrared` in the newer list; the older one names raw 3 and raw 1.
+  const set = productVariants('camera', 'nightVision').find((v) => v.values.join(',') === '100,101,102');
+  assert.deepEqual(set?.labels, { 100: 'Off', 101: 'Infrared', 102: 'Auto Night Vision' });
+});
+
+test('the whole domain prefers a product\'s text label over the most common translation key', () => {
+  assert.equal(PRODUCT_OPTIONS['camera.nightVision']![11], 'Standard');
+  assert.equal(PRODUCT_OPTIONS['camera.nightVision']![104], 'Standard');
+});
+
+test('a per-product list the catalog has not seen gets the smallest picker naming all its options, and is reported', () => {
+  // [0, 4, 9] is no product's list in the catalog; [0, 4, 8, 9, 10] is the smallest one that names all three.
+  const { capabilities, unmatched } = capabilitiesFor(quality({ 0: 'Auto', 4: '4K', 9: 'Medium' }), 'doorbell');
+  assert.ok(capabilities.includes('eufy_camera_streamingquality_0_4_8_9_10'), capabilities.join(', '));
+  assert.deepEqual(unmatched, ['camera.streamingQuality [0,4,9] → eufy_camera_streamingquality_0_4_8_9_10']);
+});
+
+test('a read with no option list reports it rather than silently taking the whole domain', () => {
+  const { capabilities, unmatched } = capabilitiesFor(quality({}), 'doorbell');
+  assert.ok(capabilities.includes('eufy_camera_streamingquality'));
+  assert.deepEqual(unmatched, ['camera.streamingQuality [] → eufy_camera_streamingquality']);
+});
+
+test('a product whose description has no such setting sheds its rows at once, unless the SDK offers them', () => {
+  const lists = new Set(CATALOG_GATED.members['camera.streamingQuality']);
+  const without = CATALOG_GATED.products.find((p) => !lists.has(p))!;
+  const withIt = [...lists][0]!;
+  const installed = ['eufy_camera_streamingquality', 'eufy_camera_streamingquality_0_8_9_10', 'onoff', 'eufy_snapshot'];
+  assert.deepEqual(catalogRefusedInstalled(installed, [], without), [
+    'eufy_camera_streamingquality',
+    'eufy_camera_streamingquality_0_8_9_10',
+  ]);
+  assert.deepEqual(catalogRefusedInstalled(installed, ['eufy_camera_streamingquality'], without), [
+    'eufy_camera_streamingquality_0_8_9_10',
+  ]);
+  assert.deepEqual(catalogRefusedInstalled(installed, [], withIt), []);
+  assert.deepEqual(catalogRefusedInstalled(installed, [], 'T0000'), [], 'a product the catalog has not seen');
+  assert.deepEqual(catalogRefusedInstalled(installed, [], undefined), []);
+});
+
+test('the unseen window continues across a restart and is cleared once it has passed', () => {
+  const now = 1_000_000_000;
+  const fresh = resumeUnseenWindow(undefined, now);
+  assert.equal(fresh.boundSince, now);
+  assert.equal(fresh.seen.size, 0);
+
+  const stored = unseenWindowToStore(new Set(['b', 'a']), now - 5 * 60_000, now);
+  assert.deepEqual(stored, { seen: ['a', 'b'], elapsedMs: 5 * 60_000 });
+  const resumed = resumeUnseenWindow(stored, now + 1);
+  assert.deepEqual([...resumed.seen], ['a', 'b']);
+  assert.equal(resumed.boundSince, now + 1 - 5 * 60_000);
+
+  assert.equal(unseenWindowToStore(new Set(['a']), now - UNSEEN_AFTER_MS, now), undefined);
+  assert.equal(resumeUnseenWindow({ seen: 'a', elapsedMs: 1 }, now).boundSince, now, 'a malformed store starts afresh');
 });

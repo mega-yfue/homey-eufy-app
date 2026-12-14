@@ -17,6 +17,8 @@
  * wherever an id satisfies two.
  */
 
+import { variantBaseOf } from './capability-map.js';
+
 /** A rule: the glyph for an id this pattern claims. First match wins, like the routing table. */
 interface IconRule {
   icon: string;
@@ -223,13 +225,14 @@ export function iconNameFor(id: string): string {
 }
 
 /**
- * The `icon` a generated capability definition carries.
+ * The `icon` a generated capability definition carries. A narrowed variant is drawn with its base's glyph
+ * (`eufy_camera_nightvision_100_102` as `eufy_camera_nightvision`), as its definition is the base's.
  *
  * @param id the generated capability id (`eufy_camera_nightvision`)
  * @returns an app-root-relative path, which is how Homey resolves a capability icon
  */
 export function capabilityIconFor(id: string): string {
-  return `${ICON_DIR}/${iconNameFor(id)}.svg`;
+  return `${ICON_DIR}/${iconNameFor(variantBaseOf(id) ?? id)}.svg`;
 }
 
 /**

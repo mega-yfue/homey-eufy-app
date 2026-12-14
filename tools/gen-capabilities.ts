@@ -49,6 +49,9 @@ import { DETECTION_CAPABILITIES } from '../lib/detection.js';
 import {
   CATALOG_SEED,
   DEVICE_DOMAINS,
+  HOUSE_MODE_KEY,
+  PRODUCT_OPTIONS,
+  productVariants,
   LOOKUPS,
   LOOKUP_SHAPE,
   STANDARD,
@@ -90,8 +93,11 @@ function rangeOf(spec: PropertySpec): { min?: number; max?: number; step?: numbe
 
 function definitionFor(capability: string, spec: PropertySpec): CapabilityDefinition | null {
   // `writable` here has to mean exactly what the runtime binding will mean by it, or Homey gets a
-  // `setable` capability whose listener can only ever throw — see `hasWriteRoute`.
-  const writable = Boolean(spec.writable) && hasWriteRoute(spec.name) && !schemaNarrowsWrite(capability, spec);
+  // `setable` capability whose listener can only ever throw — see `hasWriteRoute`. Guard mode is
+  // written for the house, not as a property, which `EufyDeviceBase.writeHouseMode` does.
+  const writable =
+    `${capability}.${spec.name}` === HOUSE_MODE_KEY ||
+    (Boolean(spec.writable) && hasWriteRoute(spec.name) && !schemaNarrowsWrite(capability, spec));
   const lookup = LOOKUPS[`${capability}.${spec.name}`];
   const shape = lookup ? LOOKUP_SHAPE : shapeOf({ type: spec.type, writable, labels: spec.enumValues, kind: spec.kind } as Read);
   if (!shape) return null;
@@ -297,6 +303,50 @@ const RETIRED: Record<string, CapabilityDefinition> = {
     setable: true,
     uiComponent: 'sensor',
     insights: false,
+  },
+  // A narrowed night-vision picker the 2026-11-13 descriptions had and the 2026-11-26 ones no longer list
+  // (`[0, 1, 2]`), so no product's option set generates it any more.
+  eufy_camera_nightvision_0_1_2: {
+    type: 'enum',
+    title: { en: 'Night Vision' },
+    getable: true,
+    setable: true,
+    uiComponent: 'picker',
+    insights: false,
+    values: [
+      { id: '0', title: { en: 'Off' } },
+      { id: '1', title: { en: 'Black' } },
+      { id: '2', title: { en: 'Color' } },
+    ],
+    icon: '/assets/capabilities/moon-stars.svg',
+  },
+  // eufy-sdk #685: the doorbell's live-view quality is written by `camera.streamingQuality` on 1705, so
+  // `doorbell.videoQuality` and its `highCompressionEncoding` flag have no property left behind them.
+  eufy_doorbell_videoquality: {
+    type: 'enum',
+    title: { en: 'Video Quality' },
+    getable: true,
+    setable: false,
+    uiComponent: 'sensor',
+    insights: false,
+    values: [
+      { id: '0', title: { en: 'Auto' } },
+      { id: '1', title: { en: 'Low' } },
+      { id: '2', title: { en: 'Medium' } },
+      { id: '3', title: { en: 'High' } },
+    ],
+    icon: '/assets/capabilities/badge-hd.svg',
+  },
+  eufy_doorbell_highcompressionencoding: {
+    type: 'boolean',
+    title: { en: 'High Compression Encoding' },
+    getable: true,
+    setable: false,
+    uiComponent: 'sensor',
+    insights: true,
+    insightsTitleTrue: { en: 'High Compression Encoding turned on' },
+    insightsTitleFalse: { en: 'High Compression Encoding turned off' },
+    icon: '/assets/capabilities/file-zip.svg',
   },
   // eufy-sdk #139: 1017 and 1019 are not a pan and a tilt reading — the corrected `ptz` table drops
   // both. (`rotationSpeed` survives that commit: it moved to 6015, so it is still generated.)
@@ -529,6 +579,28 @@ for (const key of Object.keys(DEVICE_DOMAINS)) {
   const options = def.values;
   for (const ids of domainVariants(options.map((v) => v.id))) {
     generated.set(variantIdFor(base, ids), { ...def, values: options.filter((v) => ids.includes(v.id)) });
+  }
+}
+
+/*
+ * The narrowed pickers of a per-product domain — one definition per option set a product lists.
+ *
+ * As the per-unit ones above, each is the base with only its options changed: the set's own values, under
+ * the labels the products listing exactly that set give them, since one raw tier means different things on
+ * different products. See `productVariantId` in lib/capability-map.ts for which one a device carries.
+ */
+for (const key of Object.keys(PRODUCT_OPTIONS)) {
+  const [capability, property] = key.split('.') as [string, string];
+  const def = generated.get(customIdFor(capability, property));
+  if (!def?.values) {
+    console.error(`${key} has product options but its definition has no option domain to narrow.`);
+    process.exit(1);
+  }
+  for (const variant of productVariants(capability, property)) {
+    generated.set(variant.id, {
+      ...def,
+      values: variant.values.map((v) => ({ id: String(v), title: { en: variant.labels[v] ?? String(v) } })),
+    });
   }
 }
 

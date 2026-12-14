@@ -20,71 +20,27 @@
   "insights": false,
   "values": [
     {
-      "id": "60",
+      "id": "0",
       "title": {
-        "en": "Min1",
-        "nl": "1 min",
-        "de": "1 Min",
-        "fr": "1 min",
-        "da": "1 min",
-        "es": "1 min",
-        "it": "1 min",
-        "no": "1 min",
-        "sv": "1 min",
-        "pl": "1 min",
-        "ru": "1 мин",
-        "ko": "1분"
+        "en": "1min"
       }
     },
     {
-      "id": "300",
+      "id": "1",
       "title": {
-        "en": "Min5",
-        "nl": "5 min",
-        "de": "5 Min",
-        "fr": "5 min",
-        "da": "5 min",
-        "es": "5 min",
-        "it": "5 min",
-        "no": "5 min",
-        "sv": "5 min",
-        "pl": "5 min",
-        "ru": "5 мин",
-        "ko": "5분"
+        "en": "5min"
       }
     },
     {
-      "id": "600",
+      "id": "2",
       "title": {
-        "en": "Min10",
-        "nl": "10 min",
-        "de": "10 Min",
-        "fr": "10 min",
-        "da": "10 min",
-        "es": "10 min",
-        "it": "10 min",
-        "no": "10 min",
-        "sv": "10 min",
-        "pl": "10 min",
-        "ru": "10 мин",
-        "ko": "10분"
+        "en": "10min"
       }
     },
     {
-      "id": "900",
+      "id": "3",
       "title": {
-        "en": "Min15",
-        "nl": "15 min",
-        "de": "15 Min",
-        "fr": "15 min",
-        "da": "15 min",
-        "es": "15 min",
-        "it": "15 min",
-        "no": "15 min",
-        "sv": "15 min",
-        "pl": "15 min",
-        "ru": "15 мин",
-        "ko": "15분"
+        "en": "15min"
       }
     }
   ],

@@ -1,0 +1,64 @@
+{
+  "type": "enum",
+  "title": {
+    "en": "Watermark",
+    "nl": "Watermerk",
+    "de": "Wasserzeichen",
+    "fr": "Filigrane",
+    "da": "Vandmærke",
+    "es": "Marca de agua",
+    "it": "Filigrana",
+    "no": "Vannmerke",
+    "sv": "Vattenstämpel",
+    "pl": "Znak wodny",
+    "ru": "Водяной знак",
+    "ko": "워터마크"
+  },
+  "getable": true,
+  "setable": true,
+  "uiComponent": "picker",
+  "insights": false,
+  "values": [
+    {
+      "id": "0",
+      "title": {
+        "en": "Off",
+        "nl": "Uit",
+        "de": "Aus",
+        "fr": "Désactivé",
+        "da": "Fra",
+        "es": "Apagado",
+        "it": "Spento",
+        "no": "Av",
+        "sv": "Av",
+        "pl": "Wyłączone",
+        "ru": "Выключено",
+        "ko": "꺼짐"
+      }
+    },
+    {
+      "id": "1",
+      "title": {
+        "en": "Timestamp",
+        "nl": "Tijdstempel",
+        "de": "Zeitstempel",
+        "fr": "Horodatage",
+        "da": "Tidsstempel",
+        "es": "Marca de tiempo",
+        "it": "Marca temporale",
+        "no": "Tidsstempel",
+        "sv": "Tidsstämpel",
+        "pl": "Znacznik czasu",
+        "ru": "Отметка времени",
+        "ko": "타임스탬프"
+      }
+    },
+    {
+      "id": "3",
+      "title": {
+        "en": "logo"
+      }
+    }
+  ],
+  "icon": "/assets/capabilities/textarea-t.svg"
+}

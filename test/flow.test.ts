@@ -304,14 +304,24 @@ test('every generated action card has a title', () => {
 
 // ── action arguments ──
 
-test('the alarm card carries the duration the SDK asks for', () => {
-  // `siren.trigger` is a method that takes a positive whole number of seconds, and it is on every
-  // tile whose devices have a siren — a HomeBase, a camera, a doorbell.
+test('the alarm card asks which alarm to sound', () => {
+  // `siren.trigger` takes the alarm types to sound and is on every tile whose devices have a siren — a
+  // HomeBase, a camera, a doorbell. See `ARG_DOMAINS` in lib/capability-map.
   for (const tile of ['station', 'camera', 'doorbell'] as const) {
     const card = offeredActions(tile).find((a) => a.method === 'trigger')!;
     assert.equal(card.capability, 'siren', `${tile} has no siren trigger card`);
     assert.deepEqual(card.args, [
-      { name: 'seconds', type: 'number', title: { en: 'For how long (seconds)' }, min: 1 },
+      {
+        name: 'types',
+        type: 'dropdown',
+        title: { en: 'Alarm' },
+        values: [
+          { id: '0', label: { en: 'Sound' } },
+          { id: '1', label: { en: 'Light' } },
+          { id: '2', label: { en: 'Sound and light' } },
+          { id: '3', label: { en: 'HomeBase siren' } },
+        ],
+      },
     ]);
   }
 });
@@ -332,8 +342,8 @@ test('a card that takes an argument carries the sentence Homey’s verified leve
 });
 
 test('an argument renders as the control its kind calls for', () => {
-  const seconds = offeredActions('station').find((a) => a.method === 'trigger')!.args[0]!;
-  assert.equal(seconds.type, 'number', 'a `seconds` kind is a number field');
+  const types = offeredActions('station').find((a) => a.method === 'trigger')!.args[0]!;
+  assert.equal(types.type, 'dropdown', 'an argument with a stated domain is a dropdown');
   const on = offeredActions('vacuum').find((a) => a.method === 'locate')!.args[0]!;
   assert.equal(on.type, 'checkbox', 'a `boolean` kind is a checkbox');
 });
@@ -352,16 +362,17 @@ test('an argument’s name is the key its value arrives under', () => {
   // positions them by the same name. A rendered name that is not the SDK's would silently drop.
   for (const tile of TILES) {
     for (const action of offeredActions(tile)) {
-      const declared = (
-        (CAPABILITY_MODULES as Record<string, { members?: Record<string, { args?: { name: string }[] }> }>)[
-          action.capability
-        ]?.members?.[action.method]?.args ?? []
-      ).map((a) => a.name);
+      const args =
+        (
+          CAPABILITY_MODULES as Record<string, { members?: Record<string, { args?: { name: string; optional?: boolean }[] }> }>
+        )[action.capability]?.members?.[action.method]?.args ?? [];
       // A stepped action's repeat count and a catalog pick's raw ids are the app's own, not SDK
       // method arguments — exclude them.
       const own = new Set([action.repeat, action.rawArg, ...(action.rawArgs ?? [])]);
       const rendered = action.args.map((a) => a.name).filter((n) => !own.has(n));
-      assert.deepEqual(rendered, declared, `${action.id} renders the wrong argument names`);
+      // The card names the SDK's arguments in order, and may leave off only trailing optional ones.
+      assert.deepEqual(rendered, args.slice(0, rendered.length).map((a) => a.name), `${action.id} renders the wrong argument names`);
+      assert.ok(args.slice(rendered.length).every((a) => a.optional), `${action.id} leaves off a required argument`);
     }
   }
 });
