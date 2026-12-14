@@ -225,9 +225,18 @@ export function actionArguments(
     }
     // A dropdown hands back its option id as a STRING; a numeric domain wants the number back.
     const numeric = arg.values?.length && arg.values.every((v) => typeof v === 'number');
-    out.push(numeric ? Number(value) : value);
+    out.push(!numeric ? value : Array.isArray(value) ? value.map(Number) : Number(value));
   }
   return out;
+}
+
+/**
+ * The alarm types "Stop the alarm" closes. `siren.stop` takes the types its trigger sounded — a camera
+ * refuses a stop that names none — and the card has no field for them: the ones this device last
+ * sounded, else every type it lists.
+ */
+export function stopAlarmTypes(sounded: unknown, args: readonly ActionArgRef[]): unknown {
+  return sounded ?? args.find((a) => a.name === 'types')?.values;
 }
 
 /** A mapping-table entry: the Homey capability, and how values cross the boundary. */

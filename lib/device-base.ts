@@ -31,6 +31,7 @@ import {
   installedDomain,
   readValue,
   resolveAction,
+  stopAlarmTypes,
   supersededVariants,
   withheldInstalled,
   guardModeRefusedInstalled,
@@ -1762,6 +1763,9 @@ export class EufyDeviceBase extends Homey.Device {
     return Boolean(resolved && typeof this.boundCapability(resolved.accessor)?.[method] === 'function');
   }
 
+  /** The alarm types the last "Sound the alarm" sent, for "Stop the alarm" — see {@link stopAlarmTypes}. */
+  private soundedAlarmTypes?: unknown;
+
   async runAction(
     capability: string,
     method: string,
@@ -1771,6 +1775,10 @@ export class EufyDeviceBase extends Homey.Device {
     if (!this.dev) throw new Error(this.homey.__('error.unreachable'));
 
     const resolved = resolveAction(this.dev.describe(), capability, method);
+    if (capability === 'siren' && method === 'trigger') this.soundedAlarmTypes = values.types;
+    if (resolved && capability === 'siren' && method === 'stop' && values.types === undefined) {
+      values = { ...values, types: stopAlarmTypes(this.soundedAlarmTypes, resolved.args) };
+    }
     const args = resolved && actionArguments(resolved.args, values);
     const bound = resolved ? this.boundCapability(resolved.accessor) : undefined;
     const fn = bound?.[method];
