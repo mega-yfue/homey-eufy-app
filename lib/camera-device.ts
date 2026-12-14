@@ -944,11 +944,7 @@ export class EufyCameraDevice extends EufyDeviceBase {
       return;
     }
 
-    // Test switch, temporary: env.json { "EUFY_FORCE_RELAY": "<device name>" } skips RTSP on that camera,
-    // so its relay through this app (the P2P pull) can be watched. The camera's Live video must allow the relay.
-    const forceRelay = (this.homey.env as Record<string, unknown>).EUFY_FORCE_RELAY === this.getName();
-    if (forceRelay) this.log('EUFY_FORCE_RELAY names this camera; skipping RTSP');
-    if (!forceRelay && (await this.setupRtspVideo(videos))) {
+    if (await this.setupRtspVideo(videos)) {
       await this.recordVideoStatus("Registered: the camera's own RTSP. Homey pulls straight from the station.");
       return;
     }

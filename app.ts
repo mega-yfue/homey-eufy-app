@@ -5,7 +5,6 @@
  * second client would mean a second cloud session, and the cloud allows one per device identity.
  */
 
-import { bootMemory } from "./lib/boot-mark.js"; // first, so it reads memory before everything else loads
 import { MAX_OPTIMIZED_BYTECODE_SIZE } from "./lib/compiler-memory.js";
 import Homey from "homey";
 import path from "node:path";
@@ -20,7 +19,7 @@ import {
 import { Session, AuthState, type SessionHost } from "./lib/session.js";
 import { Registry } from "./lib/registry.js";
 import { FaceRoster, stationsOf } from "./lib/faces.js";
-import { MemoryTrail, Reclaim, capYoungGeneration, collector, memory, memorySuffix, sampleHeap } from "./lib/memory.js";
+import { MemoryTrail, Reclaim, capYoungGeneration, collector, memory, memorySuffix } from "./lib/memory.js";
 import { LiveEgress } from "./lib/live-egress.js";
 import { trustedDeviceName } from "./lib/identity.js";
 import { RepeatFilter, traceKey } from "./lib/log-repeat.js";
@@ -149,17 +148,6 @@ export class EufyApp extends Homey.App {
   activity!: ActivityLog;
 
   override async onInit(): Promise<void> {
-    // Startup is where most of the resident memory arrives; a line every 5 s for two minutes says which step
-    // brings it. After that one line a minute, to catch the later steps of a few MB.
-    this.log(`[app] before this app's modules loaded${memorySuffix(bootMemory)}`);
-    this.log(`[app] startup memory${memorySuffix()}`);
-    const startupTrace = this.homey.setInterval(() => this.log(`[app] startup memory${memorySuffix()}`), 5_000);
-    this.homey.setTimeout(() => {
-      this.homey.clearInterval(startupTrace);
-      this.homey.setInterval(() => this.log(`[app] memory${memorySuffix()}`), 60_000);
-    }, 120_000);
-    // Which code holds the heap that startup leaves behind.
-    void sampleHeap(60_000, (lines) => lines.forEach((line) => this.log(`[heap] ${line}`)));
     if (!capYoungGeneration()) this.log("[app] could not cap the young generation; memory is left to V8");
     this.registry = new Registry(this);
     this.activity = new ActivityLog();
@@ -217,7 +205,7 @@ export class EufyApp extends Homey.App {
     // Tripwire for docs/investigations/malloc-arenas.md: prints "unset" today because Homey's
     // env.json never reaches process.env — a value here means the platform started injecting one.
     this.log(
-      `Anker Eufy app initialised${memorySuffix()} — MALLOC_ARENA_MAX=${process.env.MALLOC_ARENA_MAX ?? "unset"} — libc ${libc()}` +
+      `Anker Eufy app initialised${memorySuffix()} — MALLOC_ARENA_MAX=${process.env.MALLOC_ARENA_MAX ?? "unset"}` +
         ` — optimized bytecode capped at ${MAX_OPTIMIZED_BYTECODE_SIZE} B` +
         ` — Node ${process.version} ${process.arch}, Homey ${this.homey.version}, generation ${(this.homey as { platformVersion?: number }).platformVersion ?? "unreported"}`,
     );
@@ -894,14 +882,4 @@ export class EufyApp extends Homey.App {
 }
 
 // Homey instantiates the default export.
-/** Which C library allocates for this process: glibc keeps freed memory, musl hands it back sooner. */
-function libc(): string {
-  try {
-    const { header } = process.report.getReport() as { header?: { glibcVersionRuntime?: string } };
-    return header?.glibcVersionRuntime ? `glibc ${header.glibcVersionRuntime}` : "not glibc";
-  } catch {
-    return "unknown";
-  }
-}
-
 export default EufyApp;
