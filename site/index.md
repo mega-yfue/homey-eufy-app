@@ -5,7 +5,7 @@ hero:
   text: Your whole eufy household, in one Homey app
   tagline: Cameras, doorbells, HomeBases, locks, sensors, robot vacuums, lawn mowers and lights — one sign-in, built from what your account actually reports.
   image:
-    src: /logo.svg
+    src: /homey-eufy.svg
     alt: ""
   actions:
     - theme: brand
