@@ -1,6 +1,7 @@
 # Does the Event image path hold memory per detection?
 
-> Status: **open — harness written, not yet run on hardware.**
+> Status: **answered 2026-12-14 — not a leak per detection. One oversized picture is the cost; the fix
+> is SDK #772, not yet run on a device.**
 
 ## Why this is asked
 
@@ -80,4 +81,19 @@ Lay the `[repro]` lines (each carries heap and video) against the `rss` in the `
 
 ## Verdict
 
-Pending a run.
+Answered on 2026-12-14 from real detections on a Homey Pro 2023 (Node 22), not from the harness.
+
+- **Not a leak per detection.** A normal event picture is 200×152 to 376×280 and 5 to 25 KB. Each one
+  costs 1 to 3 MB at its peak and gives it back.
+- **One oversized picture ends the app.** The SDK's decoder refuses it, but only after it took the
+  memory: one step of about +17 MB heap and +24 MB buffers, so about 45 MB in total. The app was
+  stopped at 184 MB and at 187 MB. In the log it reads
+  `[stored-snapshot-cache] candidate failed { class: 'invalid-image' }` right before
+  `memory high-water`. Both times it was the second event shortly after a first one.
+- **The fix is in the SDK**: [eufy-sdk #772](https://github.com/mega-yfue/eufy-sdk/pull/772) refuses
+  the picture before decoding it. Not yet run on a device.
+- **Still open:** the real size of the refused picture. And a picture just under the SDK's 24 MB
+  decode ceiling still decodes: 1280×720 kept about 39 MB in a local run, which would also end the app.
+
+The `event image refreshed on detection (N bytes, W×H)` log line stays, so the next oversized picture
+shows its size.

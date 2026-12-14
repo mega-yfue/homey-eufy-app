@@ -88,6 +88,7 @@ function build(
     isPowered?: () => boolean | undefined;
     onOwnership?: (owned: boolean) => void;
     isWatched?: () => boolean | undefined;
+    isReachable?: () => boolean | undefined;
   } = {},
 ) {
   const time = opts.time ?? clock();
@@ -98,6 +99,7 @@ function build(
     ...(opts.isPowered ? { isPowered: opts.isPowered } : {}),
     ...(opts.onOwnership ? { onOwnership: opts.onOwnership } : {}),
     ...(opts.isWatched ? { isWatched: opts.isWatched } : {}),
+    ...(opts.isReachable ? { isReachable: opts.isReachable } : {}),
     idleMs: opts.idleMs,
     now: time.now,
     wait: async () => {},
@@ -950,3 +952,22 @@ test('after a confirmed withdraw, a "published" reading re-dated by a refresh is
   assert.equal(calls.withdraw, 2, 'the idle window left the camera publishing');
 });
 
+
+test('an unreachable device gets no withdraw retry', async () => {
+  const calls = { publish: 0, withdraw: 0 };
+  const cam = {
+    rtsp: {
+      publish: async () => void (calls.publish += 1),
+      withdraw: async () => void (calls.withdraw += 1),
+    } satisfies RtspCapability,
+    calls,
+    isPublished: () => true,
+  };
+  const timers = scheduler();
+  const { publication } = build(cam, { clock: timers, isReachable: () => false });
+
+  await publication.reclaim();
+  assert.equal(calls.withdraw, 1, 'the first withdraw was not sent');
+  assert.equal(timers.pending(), 0, 'a retry was armed for a device that cannot be reached');
+  assert.equal(publication.isPublished, true, 'the publication was not left owned');
+});
