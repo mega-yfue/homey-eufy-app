@@ -149,11 +149,15 @@ export class EufyApp extends Homey.App {
   activity!: ActivityLog;
 
   override async onInit(): Promise<void> {
-    // Startup is where most of the resident memory arrives; a line every 5 s for two minutes says which step brings it.
+    // Startup is where most of the resident memory arrives; a line every 5 s for two minutes says which step
+    // brings it. After that one line a minute, to catch the later steps of a few MB.
     this.log(`[app] before this app's modules loaded${memorySuffix(bootMemory)}`);
     this.log(`[app] startup memory${memorySuffix()}`);
     const startupTrace = this.homey.setInterval(() => this.log(`[app] startup memory${memorySuffix()}`), 5_000);
-    this.homey.setTimeout(() => this.homey.clearInterval(startupTrace), 120_000);
+    this.homey.setTimeout(() => {
+      this.homey.clearInterval(startupTrace);
+      this.homey.setInterval(() => this.log(`[app] memory${memorySuffix()}`), 60_000);
+    }, 120_000);
     // Which code holds the heap that startup leaves behind.
     void sampleHeap(60_000, (lines) => lines.forEach((line) => this.log(`[heap] ${line}`)));
     if (!capYoungGeneration()) this.log("[app] could not cap the young generation; memory is left to V8");
