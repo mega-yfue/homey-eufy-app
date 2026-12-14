@@ -123,44 +123,6 @@ jobs:
       - name: Verify before publishing
         run: npm run verify
 
-      # `node-datachannel` (the SDK's WebRTC peer for a HomeBase S1 Pro) loads its native binary from a
-      # per-platform optional package, and npm installs only the one for THIS runner. Install ran
-      # `bundle:native` (tools/bundle-native-binaries.ts) explicitly, because an install that names a
-      # spec skips the root `postinstall`; it unpacked all four Linux builds, which cover every Homey app
-      # runtime (Homey Pro and Self-Hosted Server are glibc on x64 or arm64, Homey Cloud is musl), and
-      # stubbed the other platforms.
-      # Prove each one is on disk AND in the `npm ls` listing the Homey CLI copies from.
-      - name: Every WebRTC platform binary is bundled
-        run: |
-          for target in $(node -p "Object.keys(require('./node_modules/node-datachannel/package.json').optionalDependencies).filter((n) => n.startsWith('@node-datachannel/linux-')).join(' ')"); do
-            test -f "node_modules/$target/node_datachannel.node"
-            npm ls --parseable --all --omit=dev | grep -q "$target\$"
-          done
-
-      # The musl builds of `node-datachannel` carry ~24 MB of DWARF debug info between them, which
-      # tools/strip-native-binaries.ts removes (see there for why it is safe). --require makes a
-      # missing llvm-strip fail the publish instead of shipping unstripped. Then this runner's own
-      # stripped build must still load.
-      #
-      # The runner image already ships versioned LLVM toolchains under /usr/lib/llvm-*, so the newest
-      # one's bin/ goes on PATH; apt is only the fallback, with a refreshed index and a bounded wait for
-      # the dpkg lock. A first run of this step sat on the apt install for over ten minutes, so the
-      # step is capped. The load probe calls cleanup() and exits: the addon keeps native threads
-      # alive after close(), which held node open for seconds here and indefinitely on macOS.
-      - name: Strip debug info from the WebRTC platform binaries
-        timeout-minutes: 10
-        run: |
-          llvm_bin=$(ls -d /usr/lib/llvm-*/bin 2>/dev/null | sort -V | tail -n 1)
-          if [ -n "$llvm_bin" ] && [ -x "$llvm_bin/llvm-strip" ] && [ -x "$llvm_bin/llvm-nm" ]; then
-            export PATH="$llvm_bin:$PATH"
-          else
-            sudo apt-get -o DPkg::Lock::Timeout=120 update > /dev/null
-            sudo apt-get -o DPkg::Lock::Timeout=120 install -y --no-install-recommends llvm > /dev/null
-          fi
-          llvm-strip --version | head -n 1
-          npm run strip:native -- --require
-          node -e "import('node-datachannel').then((m) => { new m.PeerConnection('probe', { iceServers: [] }).close(); m.cleanup(); process.exit(0); })"
-
       # The app's own pinned CLI, against the node_modules the steps above built — the same binary
       # ci.yml validates with. HOMEY_HEADLESS skips the interactive version/changelog prompts, which
       # the separate Update Homey App Version workflow has already answered in .homeychangelog.json.

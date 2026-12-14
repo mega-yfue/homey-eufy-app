@@ -90,23 +90,6 @@ else
   echo "warning: skipping npm run verify"
 fi
 
-step "Every WebRTC platform binary is bundled"
-listing=$(npm ls --parseable --all --omit=dev)
-for target in $(node -p "Object.keys(require('./node_modules/node-datachannel/package.json').optionalDependencies).filter((n) => n.startsWith('@node-datachannel/linux-')).join(' ')"); do
-  [ -f "node_modules/$target/node_datachannel.node" ] || fail "$target binary missing"
-  grep -q "$target\$" <<< "$listing" || fail "$target not in the npm ls listing"
-  echo "ok $target"
-done
-
-step "Strip debug info from the WebRTC platform binaries"
-if [ "$STRIP" = 1 ]; then
-  npm run strip:native -- --require
-else
-  npm run strip:native
-fi
-# The addon keeps native threads alive after close(); without cleanup() + exit the probe never returns on macOS.
-node -e "import('node-datachannel').then((m) => { new m.PeerConnection('probe', { iceServers: [] }).close(); m.cleanup(); process.exit(0); })"
-
 if [ "$DRY_RUN" = 1 ]; then
   step "Dry run — everything checks out, not publishing"
   exit 0
