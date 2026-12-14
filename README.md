@@ -3,11 +3,11 @@
 **One Homey app for the whole Anker eufy ecosystem** — cameras, doorbells, HomeBases, locks, sensors, robot
 vacuums, lawn mowers and lights — built on [`eufy-sdk`](https://github.com/mega-yfue/eufy-sdk).
 
-> **Status: early build, now running on real hardware.** All nine drivers exist and validate against
+> **Status: early build, now running on real hardware.** All ten drivers exist and validate against
 > the Homey App Store's strictest `verified` level. On a Homey Pro 2026 with six cameras, a doorbell
 > and two HomeBases: pairing, capabilities, Flows, detections, both images and live video all work.
 > What is not settled is **memory** — an app is capped at 150 MB RSS and this one idles at 119, so the
-> discretionary budget is ~31 MB and relaying a stream through the app spends most of it. See
+> discretionary budget is ~31 MB. Relaying a stream runs in a child process for that reason. See
 > [docs/investigations/malloc-arenas.md](./docs/investigations/malloc-arenas.md). The plan lives in
 > [`docs/plan/`](./docs/plan/).
 
@@ -39,8 +39,9 @@ production dependencies never enter this app's `node_modules`, and `homey app ru
 `_copyAppProductionDependencies` with a list of missing packages. Copying it in also stops npm
 treating the SDK as a workspace and demanding its devDependencies.
 
-rebuild, drop the copy, reinstall it by its `file:` spec so the lockfile takes the ranges the SDK now declares — or the app keeps running the old build.
-rebuild, drop the copy, reinstall — or the app keeps running the old build.
+The tradeoff is that the copy is a snapshot. After changing the SDK, run **`npm run sync:sdk`** —
+rebuild, drop the copy, reinstall it by its `file:` spec so the lockfile takes the ranges the SDK now
+declares — or the app keeps running the old build.
 
 ## Why a new app
 
@@ -96,16 +97,17 @@ in the middle — the app holds the SDK client itself.
 | `lib/platform.ts` | Pro vs Cloud, and the one place allowed to branch on it |
 | `lib/rtsp-video.ts` + `lib/rtsp.ts` | live video: eufy's own RTSP, published on demand, proved before use, idle teardown, and ownership of the publish switch remembered across a restart |
 | `lib/live-egress.ts` + `lib/annexb.ts` | the fallback live path: the P2P stream re-served over loopback HTTP — lazy, shared and lossy, so no video accumulates. Opt-in per camera |
+| `lib/stream-host.ts` + `lib/stream-worker.ts` | that fallback path in a child process, which Homey does not count against the app's memory; served in-process when the child will not start |
 | `lib/snapshot.ts` + `lib/ffmpeg.ts` | one keyframe to one JPEG, decoded in a child `ffmpeg` fetched once into `/userdata` |
 | `lib/last-good-image.ts` | neither image is ever broken: a failed render serves the last good JPEG, or a placeholder |
 | `lib/memory.ts` | what this process is using, on a host where `process.memoryUsage()` throws |
 | `lib/camera-device.ts` | the event and snapshot images, and which of the three live paths a camera gets |
-| `widgets/` | dashboard widgets: guard mode, robot vacuum (camera images use Homey's native image widget) |
+| `widgets/` | the sixteen dashboard widgets |
 | `tools/gen-widget-previews.ts` | draws each dashboard widget the picture it is offered with |
 | `tools/probe-device.ts` | signs in and prints, per device, what `capabilitiesFor` makes of it — capabilities, hidden/withheld reads, and anything offered we do not render (`npm run probe:device`) |
-| `drivers/*` | nine tiles, each a compose file and a one-line predicate |
+| `drivers/*` | ten tiles, each a compose file and a one-line predicate |
 
-Not built yet: room-selection for vacuums, recording, and talkback. Hardware validation is partial:
+Not built yet: zone cleaning for vacuums, recording, and talkback. Hardware validation is partial:
 cameras, doorbells and stations have had a real pass; locks, sensors, vacuums, mowers and lights still
 want one (`npm run probe:device` is the first check).
 
