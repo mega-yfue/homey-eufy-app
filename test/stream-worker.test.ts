@@ -140,6 +140,20 @@ test('a worker that will not start hands the same URL to this process', async ()
   inProcess.close();
 });
 
+test('a worker whose process cannot be spawned hands the same URL to this process', async () => {
+  // fork() does not throw for a missing binary: the child emits 'error' a tick later.
+  const inProcess = new LiveEgress();
+  const streams = host(() => {
+    const child = new EventEmitter();
+    setImmediate(() => child.emit('error', new Error('spawn node ENOENT')));
+    return { send: () => {}, on: (event: string, listener: () => void) => child.on(event, listener), kill: () => {} } as unknown as WorkerProcess;
+  }, inProcess);
+  const publication = { sn: 'T0000P0000000000', allowed: () => {}, open: async () => source() };
+  const urls = [await streams.publish(publication), await streams.publish(publication), await streams.publish(publication)];
+  for (const url of urls) assert.ok(Buffer.isBuffer(await firstBytes(url)));
+  inProcess.close();
+});
+
 test('a worker that cannot sign in counts as a failed start', async () => {
   const far = worker('captcha');
   const logs: string[] = [];
