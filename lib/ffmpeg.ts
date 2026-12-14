@@ -339,7 +339,7 @@ export function useFfmpeg(...pinned: [] | [string | undefined]): void {
  * bytes come back. Reading it from the file is exact, where recomputing it here would be a second
  * implementation of `ffmpeg`'s rounding.
  */
-function jpegSize(jpeg: Buffer): { width: number; height: number } | undefined {
+export function jpegSize(jpeg: Buffer): { width: number; height: number } | undefined {
   for (let at = 2; at + 9 < jpeg.length; ) {
     if (jpeg[at] !== 0xff) return undefined;
     const marker = jpeg[at + 1]!;

@@ -78,7 +78,7 @@ import { RtspRelay, type StationEnd } from './rtsp-relay.js';
 import { RepeatFilter } from './log-repeat.js';
 import { UnsupportedStreamError, captureStill, type LiveSource } from './snapshot.js';
 import type { StreamHost } from './stream-host.js';
-import { grabStill, resolveFfmpeg } from './ffmpeg.js';
+import { grabStill, jpegSize, resolveFfmpeg } from './ffmpeg.js';
 import { MAX_DIMENSION } from './still.js';
 import type { LiveEgress } from './live-egress.js';
 import { SNAPSHOT_CAPABILITY, type Binding } from './capability-map.js';
@@ -387,7 +387,11 @@ export class EufyCameraDevice extends EufyDeviceBase {
     if (this.eventWatch && !(await this.eventWatch.unshown())) return;
     try {
       await image.update();
-      this.log('event image refreshed on detection');
+      // What the picture is, next to memory: a detection's picture is the one step the platform's graph shows.
+      const picture = await this.camera()?.snapshotStored?.().catch(() => undefined);
+      const size = Buffer.isBuffer(picture) ? jpegSize(picture) : undefined;
+      const what = Buffer.isBuffer(picture) ? ` (${picture.length} bytes${size ? `, ${size.width}×${size.height}` : ''})` : '';
+      this.log(`event image refreshed on detection${what}${memorySuffix()}`);
     } catch (err) {
       // The thumbnail may not have decoded yet, or the camera may retain none — the next detection or
       // a tile redraw picks it up. Worth a line, not a throw.
