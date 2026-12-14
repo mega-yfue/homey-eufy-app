@@ -30,6 +30,20 @@ and force-stops around **160 MB** (Homey Pro 2023 and 2026).
 > **117 MB before this app's modules load**, so before the SDK import. What that 117 MB is made of
 > is unknown, because `/proc` is not readable there. So the import is not the largest block on the
 > device, and trimming it further is low priority.
+>
+> **Node 26 with pointer compression, 2026-12-14** (Homey Pro 2026, arm64, Homey 13.7.0-rc.4, Node
+> 26.15.0). Start-up numbers from the same log lines, Node 22 first, Node 26 second:
+>
+> | Reading | Node 22 | Node 26 |
+> | --- | --- | --- |
+> | Before this app's modules load: peak RSS / heap / held | 117 / 16 / 22 MB | 84 / 10 / 14 MB |
+> | Settled after 30 s: peak RSS | 134 to 141 MB | 125 MB |
+> | Settled after 30 s: heap / held | 34 to 36 / 38 to 42 MB | 23 to 24 / 25 to 27 MB |
+> | Heap sample, alive after 60 s | 17 to 19 MB | 9 MB |
+> | Homey's RAM graph, ten minutes after start | 127 to 135 MB | 123 to 125 MB |
+>
+> Not a clean pair: the Node 22 column is a Homey Pro 2023 and an app build without the bytecode cap.
+> The first row is taken before the app's code runs, so that 33 MB is Node and the platform alone.
 
 So 83 MB of the 125 is committed before a
 line of consumer code runs, and the app has about 25 MB of room to do everything else in. That is not
