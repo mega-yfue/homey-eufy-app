@@ -304,7 +304,7 @@ test('every generated action card has a title', () => {
 
 // ── action arguments ──
 
-test('the alarm card asks which alarm to sound', () => {
+test('the alarm card asks which alarm to sound, and for how long', () => {
   // `siren.trigger` takes the alarm types to sound and is on every tile whose devices have a siren — a
   // HomeBase, a camera, a doorbell. See `ARG_DOMAINS` in lib/capability-map.
   for (const tile of ['station', 'camera', 'doorbell'] as const) {
@@ -322,6 +322,7 @@ test('the alarm card asks which alarm to sound', () => {
           { id: '3', label: { en: 'HomeBase siren' } },
         ],
       },
+      { name: 'seconds', type: 'number', title: { en: 'For how long (seconds)' }, min: 1 },
     ]);
   }
 });

@@ -324,6 +324,7 @@ interface ArgSpec {
  */
 const ACTION_ARG_TITLES: Readonly<Record<string, string>> = {
   'siren.trigger.types': 'Alarm',
+  'siren.trigger.seconds': 'For how long (seconds)',
   'locate.locate.on': 'Beep (uncheck to stop)',
   'vacuum_clean.setCleanParam.cleanType': 'Cleaning type',
   'vacuum_clean.setCleanParam.cleanExtent': 'Cleaning intensity',
@@ -513,7 +514,7 @@ export const ACTION_TITLES: Readonly<Record<string, ActionCopy>> = {
   'ptz.up': { title: 'Tilt up', titleFormatted: 'Tilt up [[steps]] step(s)', stepped: true },
   'ptz.down': { title: 'Tilt down', titleFormatted: 'Tilt down [[steps]] step(s)', stepped: true },
   'ptz.rotate360': { title: 'Turn 360 (Room scan)' },
-  'siren.trigger': { title: 'Sound the alarm', titleFormatted: 'Sound the alarm: [[types]]' },
+  'siren.trigger': { title: 'Sound the alarm', titleFormatted: 'Sound the alarm: [[types]] for [[seconds]] seconds' },
   'siren.stop': { title: 'Stop the alarm' },
   'locate.locate': { title: 'Find the robot', titleFormatted: 'Find the robot: [[on]]' },
   'vacuum_clean.resumeCleaning': { title: 'Resume cleaning' },
