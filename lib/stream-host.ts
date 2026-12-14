@@ -17,6 +17,8 @@ import type { Channel, FromWorker, ToWorker } from './stream-worker.js';
 export interface WorkerProcess extends Channel<FromWorker, ToWorker> {
   on(event: 'message', listener: (message: FromWorker) => void): unknown;
   on(event: 'exit', listener: () => void): unknown;
+  /** A process that could not be spawned, or a message that could not be sent. Unheard, it ends the app. */
+  on(event: 'error', listener: (err: Error) => void): unknown;
   kill(): unknown;
 }
 
@@ -133,6 +135,7 @@ export class StreamHost {
       const started = (worker = this.opts.start());
       await new Promise<void>((resolve, reject) => {
         const timer = setTimeout(() => reject(new Error('did not come up in time')), this.opts.readyMs ?? 60_000);
+        started.on('error', (err) => reject(err));
         started.on('exit', () => reject(new Error('exited before it was ready')));
         started.on('message', (message) => {
           if (message.type === 'ready') resolve();
