@@ -309,5 +309,8 @@
   },
   "0.29.0": {
     "en": "Breaking: the eufy connection was rebuilt to work the way the eufy app does, for live view, sirens, locks and guard modes. Each camera now gets pickers with only its own options, so check Flows that set camera options. Live view runs in a separate worker and uses much less memory, more HomeBases stream over eufy's own RTC route, and logins, snapshots and devices recover from a failed step. Docs: https://mega-yfue.github.io/homey-eufy-docs"
+  },
+  "0.29.1": {
+    "en": "Breaking: the eufy connection was rebuilt to work the way the eufy app does, for live view, sirens, locks and guard modes. Each camera now gets pickers with only its own options, so check Flows that set camera options. Live view runs in a separate worker and uses much less memory, more HomeBases stream over eufy's own RTC route, and logins, snapshots and devices recover from a failed step. Docs: https://mega-yfue.github.io/homey-eufy-docs"
   }
 }
