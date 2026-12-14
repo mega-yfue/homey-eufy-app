@@ -27,7 +27,7 @@ homey app run        # the Homey CLI runs `npm run build` (tsc) itself
 ```
 
 `npm run dev` runs the publish workflow's build path in one go: a clean install and build of
-`../eufy-sdk`, an install that re-resolves the SDK against that checkout, `bundle:native`, then
+`../eufy-sdk`, an install that re-resolves the SDK against that checkout, then
 `homey app run`. Arguments after `--` go to `homey app run` (`npm run dev -- --remote`).
 
 `homey-app` is the SDK's `beta-0.7.0` with open SDK pull requests merged in, so the app runs against
@@ -38,17 +38,6 @@ run exactly what the publish workflow bundles.
 production dependencies never enter this app's `node_modules`, and `homey app run` fails in
 `_copyAppProductionDependencies` with a list of missing packages. Copying it in also stops npm
 treating the SDK as a workspace and demanding its devDependencies.
-
-The SDK's WebRTC addon, `node-datachannel`, ships one optional package per platform, and npm installs
-only the one for the machine running it. `postinstall` (`tools/bundle-native-binaries.ts`, or
-`npm run bundle:native` by hand) unpacks all four Linux builds from the lockfile's pinned tarballs,
-so a build carries them whichever OS it was made on. Every Homey app runtime is Linux: Homey Pro and
-Self-Hosted Server (inside a Linux container on any host OS) are glibc on x64 or arm64, Homey Cloud is
-musl. The other platforms get a manifest-only stub, apart from the one npm installed for your machine.
-
-The musl builds are published with ~12 MB of debug info each. `npm run strip:native`
-(`tools/strip-native-binaries.ts`) removes it with `llvm-strip` (`apt install llvm` or `brew install llvm`);
-the publish workflow and `npm run dev:remote` run it, and it skips with a warning when `llvm-strip` is missing.
 
 rebuild, drop the copy, reinstall it by its `file:` spec so the lockfile takes the ranges the SDK now declares — or the app keeps running the old build.
 rebuild, drop the copy, reinstall — or the app keeps running the old build.

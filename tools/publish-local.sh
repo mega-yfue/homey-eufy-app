@@ -10,20 +10,18 @@
 # Other flags:
 #   --allow-dirty   publish even when ../eufy-sdk has uncommitted changes
 #   --skip-verify   skip `npm run verify` (typecheck, generator checks, tests, validate)
-#   --no-strip      don't fail when llvm-strip is missing (ships the binaries unstripped)
 #
 # Auth: `homey login` once, or export HOMEY_PAT (required with --headless).
-# Needs: Node from .nvmrc, git, and llvm-strip (apt install llvm / brew install llvm).
+# Needs: Node from .nvmrc and git.
 set -euo pipefail
 
-HEADLESS=0 DRY_RUN=0 ALLOW_DIRTY=0 SKIP_VERIFY=0 STRIP=1
+HEADLESS=0 DRY_RUN=0 ALLOW_DIRTY=0 SKIP_VERIFY=0
 for arg in "$@"; do
   case "$arg" in
     --headless) HEADLESS=1 ;;
     --dry-run) DRY_RUN=1 ;;
     --allow-dirty) ALLOW_DIRTY=1 ;;
     --skip-verify) SKIP_VERIFY=1 ;;
-    --no-strip) STRIP=0 ;;
     -h | --help) sed -n '2,16p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) echo "unknown flag: $arg" >&2; exit 2 ;;
   esac
@@ -58,7 +56,7 @@ if [ "$DRY_RUN" = 0 ] && [ "$HEADLESS" = 1 ] && [ -z "${HOMEY_PAT:-}" ]; then
   fail "--headless needs HOMEY_PAT exported"
 fi
 
-# npm 11.5.1, as the SDK's CI pins: a later 11.x skips the optional peer node-datachannel under `npm ci`.
+# npm 11.5.1, as the SDK's CI pins.
 step "Build the SDK"
 (cd "$SDK_DIR" && npx -y npm@11.5.1 ci --no-audit --no-fund && npm run build)
 
@@ -66,7 +64,6 @@ step "Build the SDK"
 step "Install the app against the SDK"
 rm -rf node_modules/@mega-yfue
 npm install '@mega-yfue/eufy-sdk@file:../eufy-sdk' --no-audit --no-fund
-npm run bundle:native
 
 step "SDK is built into the app tree"
 sdk=node_modules/@mega-yfue/eufy-sdk
