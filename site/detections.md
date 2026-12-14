@@ -92,10 +92,10 @@ On top of those come the device-specific actions:
 
 | Device | Actions |
 | --- | --- |
-| Camera | Take a snapshot, pan left/right, tilt up/down, sound / stop the alarm, restart |
-| Doorbell | Play a voice response |
+| Camera | Take a snapshot, pan left/right, tilt up/down, turn 360 (room scan), sound / stop the alarm, restart |
+| Doorbell | The camera actions, plus play a voice response |
 | HomeBase | Set Arming Mode, sound / stop the alarm, restart the HomeBase |
-| Vacuum | Run a cleaning scene, resume cleaning, find the robot, set suction (plus Homey's own clean/dock/stop) |
+| Vacuum | Clean rooms, run a cleaning scene, set cleaning options, set suction, resume cleaning, find the robot (plus Homey's own clean/dock/stop) |
 | Mower | Resume mowing, find the robot (plus Homey's own start/dock/stop) |
 | Light | Play a light effect |
 
@@ -108,6 +108,6 @@ who did it.
 
 ## Dashboard widgets
 
-Guard mode, camera snapshot, camera grid, recent activity, smart lock, entry sensors, battery
-report, device overview, voice responses, robot vacuum (and its map and cleaning scenes), robot
-mower and light effects. Widgets never wake a device.
+Guard mode, camera snapshot, camera grid, recent activity, linked detections, smart lock, entry
+sensors, battery report, device overview, voice responses, robot vacuum (and its map, cleaning scenes
+and cleaning settings), robot mower and light effects. Widgets never wake a device.

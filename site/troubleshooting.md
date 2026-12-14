@@ -33,6 +33,8 @@ why it stopped:
   fails**.
 - **This Homey doesn't support video**: you need a Homey Pro 2023 or newer, a Pro mini or a
   Self-Hosted Server.
+- **The picture stops after about five minutes**: that's the camera's own limit. See
+  [the five-minute limit](/video#the-five-minute-limit).
 - **Another camera on the same HomeBase is streaming**: a HomeBase serves one RTSP stream at a
   time.
 - **Homey and the camera are on different networks** (VLAN, guest network): Homey reaches the
@@ -47,9 +49,10 @@ why it stopped:
 
 ## The app restarts or runs out of memory
 
-A Homey Pro caps each app at 150 MB. The **relay** is the one feature that uses a lot of it. If you
-relay several cameras, set the ones you watch least back to **The camera's own RTSP only** or
-**Off**.
+A Homey Pro caps each app at 150 MB. The **relay** normally runs in a separate worker that doesn't
+count towards it, but if that worker can't start the app relays the video itself, and that uses a
+lot. If it keeps happening and you relay several cameras, set the ones you watch least back to **The
+camera's own RTSP only** or **Off**, and [report it](#reporting-a-problem) with a diagnostic report.
 
 ## Reporting a problem
 

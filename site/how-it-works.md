@@ -92,6 +92,6 @@ any camera behind it reports.
 ## Memory
 
 A Homey Pro gives each app at most **150 MB** of memory, and this app uses about 120 MB just being
-there. That leaves ~30 MB for extra work, and relaying a video stream through the app (see
-[live video](/video#the-relay-for-cameras-without-rtsp)) uses most of it. That's why the relay is an
-opt-in setting and not the default.
+there. That leaves ~30 MB for extra work. Work that needs more runs next to the app, in processes
+of its own that Homey doesn't count against it: the snapshot tool, and the worker that relays a video
+stream (see [live video](/video#the-relay-for-cameras-without-rtsp)).

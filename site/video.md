@@ -56,8 +56,17 @@ A **HomeBase 3 refuses RTSP**, and so do some cameras. For those, choose **RTSP,
 this app if it fails**. The app then receives the video over eufy's direct connection and hands it to
 Homey itself.
 
-The catch is memory. A Homey Pro gives an app **150 MB** and this one already uses about 120 MB,
-so one relayed stream uses most of what's left. That's why the relay is opt-in, per camera.
+The relay runs in a separate worker process next to the app, so the video stays out of the app's own
+memory. A Homey Pro gives an app **150 MB** and this one already uses about 120 MB. If the worker
+can't start, the app relays the stream itself, and one stream then uses most of what's left. That's
+why the relay is opt-in, per camera.
+
+### The five-minute limit
+
+eufy cameras stop a live stream after about five minutes to save battery. The setting **Keep live
+video running past the camera's limit** (under _Advanced_) starts the stream again while the tile is
+still open. It's switched on for you on a camera without a battery, and off on a battery camera,
+where leaving the tile open drains the battery.
 
 ### Battery cameras
 

@@ -166,24 +166,32 @@ Not on its own. Detections and Event images arrive by push without waking the ca
 cameras are never kept connected. **Snapshots and live video do wake the camera**, so a Flow that
 takes a snapshot every few minutes will drain it. [More](/how-it-works#battery-cameras).
 
-### Q24. Recording? Two-way talk? {#recording-two-way-talk}
+### Q24. Live video stops after a few minutes {#live-video-stops-after-a-few-minutes}
+
+eufy cameras stop a live stream after about five minutes to save battery. Turn on **Keep live video
+running past the camera's limit** in the device settings (under _Advanced_) to have it started again
+while you're watching. It's already on for cameras without a battery.
+[More](/video#the-five-minute-limit).
+
+### Q25. Recording? Two-way talk? {#recording-two-way-talk}
 
 Not yet.
 
 ## Moving over
 
-### Q25. Do I have to start from scratch? {#do-i-have-to-start-from-scratch}
+### Q26. Do I have to start from scratch? {#do-i-have-to-start-from-scratch}
 
 You re-add devices and rebuild Flows. A Homey device belongs to the app it was made in, so nothing
 can carry them over. You don't have to do it all at once: the old and new apps run side by side.
 [Moving from the old apps](/migration).
 
-### Q26. Will the old Eufy Security app keep working? {#will-the-old-eufy-security-app-keep-working}
+### Q27. Will the old Eufy Security app keep working? {#will-the-old-eufy-security-app-keep-working}
 
 For a while. eufy is shutting down the old interface it's built on, and some features may stop
 without warning. That's the reason this app exists.
 
-### Q27. Robot vacuums: can I clean a specific room? {#robot-vacuums-can-i-clean-a-specific-room}
+### Q28. Robot vacuums: can I clean a specific room? {#robot-vacuums-can-i-clean-a-specific-room}
 
-Not yet. Room and zone cleaning are planned. You can already run your own **cleaning scenes** from
-the eufy app, set suction, and start, pause and dock.
+**Yes.** The **Clean rooms** Flow card lets you pick rooms from the robot's own map. You can also run
+your **cleaning scenes** from the eufy app, set suction and other cleaning options, and start, pause
+and dock. Zone cleaning isn't there yet.
