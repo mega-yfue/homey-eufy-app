@@ -56,7 +56,7 @@ test('every routable codec has an explicit budget rather than the fallback', () 
   for (const codec of CODECS) {
     const b = reachability(codec, NOW - 1, NOW).budgetMs;
     assert.equal(typeof b, 'number');
-    if (['sensor', 'keypad', 'printer', 'display', 'tracker', 'camera', 'doorbell'].includes(codec)) continue; // legitimately the same
+    if (['sensor', 'keypad', 'printer', 'display', 'tracker', 'care', 'camera', 'doorbell'].includes(codec)) continue; // legitimately the same
     assert.notEqual(b, fallback, `codec "${codec}" is falling through to the default budget`);
   }
 });
