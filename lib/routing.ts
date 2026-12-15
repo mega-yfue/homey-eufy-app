@@ -65,8 +65,9 @@ export const UNSUPPORTED: Partial<Record<Codec, string>> = {
   // A SmartTrack Link / Card reports nothing but its identity: the SDK gives the `tracker` codec an
   // empty capability baseline, so a tile would carry no reading and no control.
   tracker: 'reports nothing a Homey device could show or control',
-  // The Smart Sock and Sock Base report a baby's readings; no driver here offers them yet.
-  care: 'no driver for baby monitors yet',
+  // The Smart Sock and its Sock Base (baby monitoring). The SDK reads their telemetry; no tile is
+  // built for it here yet.
+  care: 'no pairing tile yet',
 };
 
 /**
