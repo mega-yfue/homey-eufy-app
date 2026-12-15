@@ -33,12 +33,12 @@ export interface CapabilityProbe {
  * Nine predicates scattered across nine driver files could not be checked for either.
  *
  * The SDK's `Codec` union is closed:
- *   station | camera | sensor | lock | keypad | vacuum | mower | light | printer | display | tracker
+ *   station | camera | sensor | lock | keypad | vacuum | mower | light | printer | display | tracker | care
  */
 
 /** Codecs the SDK can report. Kept here so a test can prove the table covers all of them. */
 export const CODECS = [
-  'station', 'camera', 'sensor', 'lock', 'keypad', 'vacuum', 'mower', 'light', 'printer', 'display', 'tracker',
+  'station', 'camera', 'sensor', 'lock', 'keypad', 'vacuum', 'mower', 'light', 'printer', 'display', 'tracker', 'care',
 ] as const satisfies readonly Codec[];
 
 /**
@@ -65,6 +65,9 @@ export const UNSUPPORTED: Partial<Record<Codec, string>> = {
   // A SmartTrack Link / Card reports nothing but its identity: the SDK gives the `tracker` codec an
   // empty capability baseline, so a tile would carry no reading and no control.
   tracker: 'reports nothing a Homey device could show or control',
+  // The Smart Sock and its Sock Base (baby monitoring). The SDK reads their telemetry; no tile is
+  // built for it here yet.
+  care: 'no pairing tile yet',
 };
 
 /**

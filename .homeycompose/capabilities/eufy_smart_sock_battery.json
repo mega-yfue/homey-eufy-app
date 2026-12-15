@@ -1,0 +1,39 @@
+{
+  "type": "number",
+  "title": {
+    "en": "Battery",
+    "nl": "Accu",
+    "de": "Akku",
+    "fr": "Batterie",
+    "da": "Batteri",
+    "es": "Batería",
+    "it": "Batteria",
+    "no": "Batteri",
+    "sv": "Batteri",
+    "pl": "Akumulator",
+    "ru": "Аккумулятор",
+    "ko": "배터리"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "insights": true,
+  "units": {
+    "en": "%",
+    "nl": "%",
+    "de": "%",
+    "fr": "%",
+    "da": "%",
+    "es": "%",
+    "it": "%",
+    "no": "%",
+    "sv": "%",
+    "pl": "%",
+    "ru": "%",
+    "ko": "%"
+  },
+  "min": 0,
+  "max": 100,
+  "step": 1,
+  "icon": "/assets/capabilities/sliders.svg"
+}

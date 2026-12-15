@@ -42959,6 +42959,233 @@
       "insights": true,
       "icon": "/assets/capabilities/rulers.svg"
     },
+    "eufy_smart_sock_battery": {
+      "type": "number",
+      "title": {
+        "en": "Battery",
+        "nl": "Accu",
+        "de": "Akku",
+        "fr": "Batterie",
+        "da": "Batteri",
+        "es": "Batería",
+        "it": "Batteria",
+        "no": "Batteri",
+        "sv": "Batteri",
+        "pl": "Akumulator",
+        "ru": "Аккумулятор",
+        "ko": "배터리"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "units": {
+        "en": "%",
+        "nl": "%",
+        "de": "%",
+        "fr": "%",
+        "da": "%",
+        "es": "%",
+        "it": "%",
+        "no": "%",
+        "sv": "%",
+        "pl": "%",
+        "ru": "%",
+        "ko": "%"
+      },
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "icon": "/assets/capabilities/sliders.svg"
+    },
+    "eufy_smart_sock_bloodoxygen": {
+      "type": "number",
+      "title": {
+        "en": "Blood Oxygen"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "units": {
+        "en": "%",
+        "nl": "%",
+        "de": "%",
+        "fr": "%",
+        "da": "%",
+        "es": "%",
+        "it": "%",
+        "no": "%",
+        "sv": "%",
+        "pl": "%",
+        "ru": "%",
+        "ko": "%"
+      },
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "icon": "/assets/capabilities/sliders.svg"
+    },
+    "eufy_smart_sock_chargecode": {
+      "type": "number",
+      "title": {
+        "en": "Charge Code"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "icon": "/assets/capabilities/sliders.svg"
+    },
+    "eufy_smart_sock_heartrate": {
+      "type": "number",
+      "title": {
+        "en": "Heart Rate"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "units": {
+        "en": "bpm"
+      },
+      "icon": "/assets/capabilities/sliders.svg"
+    },
+    "eufy_smart_sock_lastlivesample": {
+      "type": "number",
+      "title": {
+        "en": "Last Live Sample"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "icon": "/assets/capabilities/sliders.svg"
+    },
+    "eufy_smart_sock_movementcode": {
+      "type": "number",
+      "title": {
+        "en": "Movement Code"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "icon": "/assets/capabilities/sliders.svg"
+    },
+    "eufy_smart_sock_movementvalue": {
+      "type": "number",
+      "title": {
+        "en": "Movement Value"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "icon": "/assets/capabilities/sliders.svg"
+    },
+    "eufy_smart_sock_rssi": {
+      "type": "number",
+      "title": {
+        "en": "RSSI"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "units": {
+        "en": "dBm"
+      },
+      "icon": "/assets/capabilities/sliders.svg"
+    },
+    "eufy_smart_sock_sleepdurationraw": {
+      "type": "number",
+      "title": {
+        "en": "Sleep Duration Raw"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "icon": "/assets/capabilities/sliders.svg"
+    },
+    "eufy_smart_sock_sleepend": {
+      "type": "number",
+      "title": {
+        "en": "Sleep End"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "icon": "/assets/capabilities/sliders.svg"
+    },
+    "eufy_smart_sock_sleepstart": {
+      "type": "number",
+      "title": {
+        "en": "Sleep Start"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "icon": "/assets/capabilities/sliders.svg"
+    },
+    "eufy_smart_sock_sleepstate": {
+      "type": "number",
+      "title": {
+        "en": "Sleep State"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "icon": "/assets/capabilities/sliders.svg"
+    },
+    "eufy_smart_sock_socksample": {
+      "type": "string",
+      "title": {
+        "en": "Sock Sample"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": false,
+      "icon": "/assets/capabilities/sliders.svg"
+    },
+    "eufy_smart_sock_wearcode": {
+      "type": "number",
+      "title": {
+        "en": "Wear Code"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "icon": "/assets/capabilities/sliders.svg"
+    },
+    "eufy_smart_sock_wearthreshold": {
+      "type": "number",
+      "title": {
+        "en": "Wear Threshold"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "icon": "/assets/capabilities/sliders.svg"
+    },
+    "eufy_smart_sock_wearvalue": {
+      "type": "number",
+      "title": {
+        "en": "Wear Value"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "icon": "/assets/capabilities/sliders.svg"
+    },
     "eufy_smoke_lastseen": {
       "type": "number",
       "title": {

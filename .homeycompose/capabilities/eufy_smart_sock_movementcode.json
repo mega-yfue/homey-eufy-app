@@ -1,0 +1,11 @@
+{
+  "type": "number",
+  "title": {
+    "en": "Movement Code"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "insights": true,
+  "icon": "/assets/capabilities/sliders.svg"
+}
