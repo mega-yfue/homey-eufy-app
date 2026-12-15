@@ -63,3 +63,37 @@ test('a host with no decoder refuses a snapshot each time, without waking the ca
     useFfmpeg();
   }
 });
+
+test('a guard mode the house write does not deliver is written to the station alone', async () => {
+  const { EufyDeviceBase } = await import('../lib/device-base.js');
+  const setProperty = vi.fn(async () => undefined);
+  const house = vi.fn();
+  const client = { getDevices: async () => [{ sn: SN, houseId: 'house-1' }], setHouseMode: house, setProperty };
+  const device = new EufyDeviceBase() as unknown as {
+    sn: string;
+    homey: unknown;
+    writeHouseMode(id: string, value: unknown): Promise<void>;
+  };
+  device.sn = SN;
+  device.homey = { __: (key: string) => key, setTimeout, clearTimeout, app: { client, readLagMs: 0 } };
+
+  // eufy's cloud refuses the house config (a shared account): 0 is away.
+  house.mockRejectedValueOnce(new Error('/app/butler/update_home_config failed (200/290002): Failed to request.'));
+  await device.writeHouseMode('eufy_arming_armingmode', '0');
+  expect(setProperty).toHaveBeenLastCalledWith(SN, 'armingMode', 0);
+
+  // The house write went through and left this station out.
+  house.mockResolvedValueOnce([]);
+  await device.writeHouseMode('eufy_arming_armingmode', '1');
+  expect(setProperty).toHaveBeenLastCalledWith(SN, 'armingMode', 1);
+
+  // The house write reached this station: nothing more is sent.
+  house.mockResolvedValueOnce([{ sn: SN, result: 'answered' }]);
+  await device.writeHouseMode('eufy_arming_armingmode', '63');
+  expect(setProperty).toHaveBeenCalledTimes(2);
+
+  // Not a house mode (4 is custom2): the station's own write, and the house is not asked.
+  await device.writeHouseMode('eufy_arming_armingmode', '4');
+  expect(setProperty).toHaveBeenLastCalledWith(SN, 'armingMode', 4);
+  expect(house).toHaveBeenCalledTimes(3);
+});
