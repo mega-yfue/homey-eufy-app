@@ -315,5 +315,8 @@
   },
   "0.29.2": {
     "en": "Small fixes: Schedule, Custom, Off and Geofence guard modes can be set again, \"Sound the alarm\" takes a duration again and \"Stop the alarm\" stops what was sounding, a live stream that stalls again soon after a restart recovers, and the T8422/T8424 floodlights switch on and off. Docs: https://mega-yfue.github.io/homey-eufy-docs"
+  },
+  "0.29.3": {
+    "en": "Away, Home and Disarmed can be set again on accounts where eufy refuses the home-wide guard mode: the app then sets it on the station itself. Docs: https://mega-yfue.github.io/homey-eufy-docs"
   }
 }
