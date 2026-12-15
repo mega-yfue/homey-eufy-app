@@ -37,6 +37,7 @@ const SILENCE_BUDGET_MS: Readonly<Record<string, number>> = {
   printer: 7 * DAY,
   display: 7 * DAY, // battery-powered, and its only reported param is a charge that rarely moves
   tracker: 7 * DAY,
+  care: 7 * DAY, // not routed to a tile; listed so the table stays total
 };
 
 /** Fallback for a codec not listed above — deliberately the most forgiving value in the table. */
