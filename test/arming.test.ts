@@ -61,10 +61,10 @@ test('the generated picker fills in, because the SDK’s number is coerced to th
   assert.equal(read(63 as never), '63');
 });
 
-test('the guard-mode binding is a read: the mode is written for the house, not as a property', () => {
-  // The SDK writes guard mode with `setHouseMode`, so `armingMode` has no property write to resolve by
-  // name. `EufyDeviceBase.writeHouseMode` is the write path, behind the capability's own listener.
-  assert.equal(bindings().get('eufy_arming_armingmode')!.writable, false);
+test('the guard-mode binding is writable, with all nine modes', () => {
+  // `EufyDeviceBase.writeHouseMode` is the write path, behind the capability's own listener: away, home
+  // and disarmed for the house (`setHouseMode`), the other six as the station's own `armingMode`.
+  assert.equal(bindings().get('eufy_arming_armingmode')!.writable, true);
   assert.equal(bindings().get('eufy_arming_armingmode')!.setValues, undefined, 'nothing left to narrow');
 });
 
@@ -117,13 +117,13 @@ test('the SDK accepts every guard mode it reports, and the app offers all of the
   assert.equal(STANDARD['arming.armingMode'], undefined, 'homealarm_state is gone — see capability-map.ts');
 });
 
-test('one SET card sets the house modes, and it is the only one', () => {
+test('one SET card sets the guard mode, and it is the only one', () => {
   // There were two: Homey's own alarm-state card (three states) beside ours. One thing, two controls.
   const card = valueCapabilitiesForTile('station').find((v) => v.capabilityId === 'eufy_arming_armingmode');
   assert.ok(card, 'a HomeBase should offer the guard-mode value card');
   assert.ok(card!.actionId, 'the guard mode should be settable from a Flow');
-  // A house is set to away, home or disarmed; the condition and trigger keep the nine a station reports.
-  assert.deepEqual(card!.setValues?.map((v) => v.label), ['away', 'home', 'disarmed']);
+  // The action offers the nine a station reports, as the condition and trigger do: nothing is narrowed.
+  assert.equal(card!.setValues, undefined);
   assert.deepEqual(card!.values?.map((v) => v.label), [
     'away', 'home', 'schedule', 'custom1', 'custom2', 'custom3', 'off', 'geo', 'disarmed',
   ]);
@@ -151,17 +151,15 @@ const unreportedStation: Detail = {
   actions: [{ name: 'setMode', reflects: 'mode', args: [{ name: 'mode', values: ALL_MODES }] }],
 };
 
-test('a station whose description and record carry no guard mode gets no control', () => {
+test('a station whose record carries no guard mode yet still gets the control', () => {
   // The bug, and it is the same shape as the T8410 on/off one: the SDK gates the READ on the device having
   // reported 1224 and installs the SETTER unconditionally, while `arming` itself is claimed by the station
   // codec. So the capability attached, the read did not, and a HomeBase that can be armed showed nothing to
   // arm it with — which stations those were came down to when the account's record was last refreshed, so
   // it appeared for some people and not others.
-  // The SDK no longer has a station `setMode` to install the control from without the read: the read is
-  // what installs it, and the SDK installs that read from the product's thing description
-  // (`arming_selected_mode`) before 1224 is ever reported.
+  // `DRIVEN_WITHOUT_READ` installs the control from the setter alone.
   const { capabilities } = capabilitiesFor({ details: [unreportedStation] }, 'station');
-  assert.deepEqual(capabilities, []);
+  assert.deepEqual(capabilities, ['eufy_arming_armingmode']);
 });
 
 test('the read wins wherever there is one, so the provisional binding never competes', () => {
