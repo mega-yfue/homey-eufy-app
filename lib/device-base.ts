@@ -919,36 +919,40 @@ export class EufyDeviceBase extends Homey.Device {
    * the mode (`setHouseMode`). So one write moves every station of the house, and the others follow on
    * their own reports.
    *
-   * A mode a house cannot be set to (see {@link houseModeOf}: schedule, the custom ones, off, geofence) is
-   * written to this station alone, as its own property. Refuses a station the device list places in no
-   * house. Fails with the station's own reason when the house write reached it and it
-   * refused; a station left out (offline, or already in the mode) is not a failure.
+   * The mode is written to this station alone, as its own property, wherever the house write does not
+   * reach it: a mode a house cannot be set to (see {@link houseModeOf}: schedule, the custom ones, off,
+   * geofence), a station the device list places in no house, a house write eufy's cloud refuses (a
+   * shared account gets `update_home_config failed`), and a house whose write left this station out.
+   * Fails with the station's own reason when the house write reached it and it refused; a station
+   * skipped (offline, or already in the mode) is not a failure.
    */
   private async writeHouseMode(id: string, value: unknown): Promise<void> {
     const mode = houseModeOf(value);
     const eufy = this.eufyApp.client;
     if (!eufy) throw new Error(this.homey.__('error.not_signed_in'));
-    if (!mode) {
-      this.log(`write ${id} = ${String(value)}: not a house mode, written to this station alone`);
-      return this.held(id, value, () =>
-        this.guardOp(`set:${HOUSE_MODE_KEY}`, () =>
-          this.bounded(eufy.setProperty(this.sn, 'armingMode', Number(value)), 'set armingMode'),
-        ),
+    const alone = (why: string): Promise<void> => {
+      this.log(`write ${id} = ${String(value)}: ${why}, written to this station alone`);
+      return this.guardOp(`set:${HOUSE_MODE_KEY}`, () =>
+        this.bounded(eufy.setProperty(this.sn, 'armingMode', Number(value)), 'set armingMode'),
       );
-    }
-    const houseId = (await eufy.getDevices()).find((d) => d.sn === this.sn)?.houseId;
-    if (houseId === undefined) {
-      this.log(`write ${id} = ${mode}: the device list places this station in no house`);
-      throw new Error(this.homey.__('error.action_unavailable'));
-    }
-    this.log(`write ${id} → house mode ${mode}`);
+    };
     await this.held(id, value, async () => {
-      const results = await this.guardOp(`house:${houseId}`, () =>
-        this.bounded(eufy.setHouseMode(houseId, mode), 'set house mode'),
-      );
+      if (!mode) return alone('not a house mode');
+      const houseId = (await eufy.getDevices()).find((d) => d.sn === this.sn)?.houseId;
+      if (houseId === undefined) return alone('the device list places this station in no house');
+      this.log(`write ${id} → house mode ${mode}`);
+      let results;
+      try {
+        results = await this.guardOp(`house:${houseId}`, () =>
+          this.bounded(eufy.setHouseMode(houseId, mode), 'set house mode'),
+        );
+      } catch (err) {
+        return alone(`house mode ${mode} failed (${(err as Error).message})`);
+      }
       this.log(`house mode ${mode}:`, results.map((r) => `${r.name ?? r.sn} ${r.result}`).join(', ') || 'no station written');
       const mine = results.find((r) => r.sn === this.sn);
-      if (mine?.result === 'failed') throw mine.error instanceof Error ? mine.error : new Error(String(mine.error));
+      if (!mine) return alone('the house write left this station out');
+      if (mine.result === 'failed') throw mine.error instanceof Error ? mine.error : new Error(String(mine.error));
     });
   }
 
