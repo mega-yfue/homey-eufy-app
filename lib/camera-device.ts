@@ -791,7 +791,9 @@ export class EufyCameraDevice extends EufyDeviceBase {
    * has noticed; on its own it only restarts, and never ends a view, since a stream that resumes on its
    * own looks the same until then. A stream the camera ends again within
    * {@link RESTART_SPACING_MS} of being published again is not restarted a second time: a camera that
-   * will not serve its stream again would otherwise be published in a loop.
+   * will not serve its stream again would otherwise be published in a loop. A stall inside that spacing
+   * is left for the relay's next report of it, which restarts once the spacing has passed — dropped for
+   * good, the viewer sat on a dead stream until the player gave up, 4.5 minutes in a user's report.
    */
   private async streamEnded(why: StationEnd): Promise<void> {
     if (this.endingView || this.restarting) return;

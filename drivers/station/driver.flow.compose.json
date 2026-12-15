@@ -1702,18 +1702,18 @@
         "ko": "경보 울리기"
       },
       "titleFormatted": {
-        "en": "Sound the alarm: [[types]]",
-        "nl": "Het alarm laten klinken: [[types]]",
-        "de": "Alarm auslösen: [[types]]",
-        "fr": "Déclencher l'alarme : [[types]]",
-        "da": "Udløs alarmen: [[types]]",
-        "es": "Hacer sonar la alarma: [[types]]",
-        "it": "Far suonare l'allarme: [[types]]",
-        "no": "Utløs alarmen: [[types]]",
-        "sv": "Utlös larmet: [[types]]",
-        "pl": "Uruchom alarm: [[types]]",
-        "ru": "Включить тревогу: [[types]]",
-        "ko": "경보 울리기: [[types]]"
+        "en": "Sound the alarm: [[types]] for [[seconds]] seconds",
+        "nl": "Het alarm laten klinken: [[types]] gedurende [[seconds]] seconden",
+        "de": "Alarm auslösen: [[types]] für [[seconds]] Sekunden",
+        "fr": "Déclencher l'alarme : [[types]] pendant [[seconds]] secondes",
+        "da": "Udløs alarmen: [[types]] i [[seconds]] sekunder",
+        "es": "Hacer sonar la alarma: [[types]] durante [[seconds]] segundos",
+        "it": "Far suonare l'allarme: [[types]] per [[seconds]] secondi",
+        "no": "Utløs alarmen: [[types]] i [[seconds]] sekunder",
+        "sv": "Utlös larmet: [[types]] i [[seconds]] sekunder",
+        "pl": "Uruchom alarm: [[types]] na [[seconds]] sekund",
+        "ru": "Включить тревогу: [[types]] на [[seconds]] секунд",
+        "ko": "경보 울리기: [[types]], [[seconds]]초 동안"
       },
       "args": [
         {
@@ -1759,6 +1759,25 @@
               }
             }
           ]
+        },
+        {
+          "name": "seconds",
+          "type": "number",
+          "title": {
+            "en": "For how long (seconds)",
+            "nl": "Hoe lang (seconden)",
+            "de": "Wie lange (Sekunden)",
+            "fr": "Pendant combien de temps (secondes)",
+            "da": "Hvor længe (sekunder)",
+            "es": "Durante cuánto tiempo (segundos)",
+            "it": "Per quanto tempo (secondi)",
+            "no": "Hvor lenge (sekunder)",
+            "sv": "Hur länge (sekunder)",
+            "pl": "Jak długo (sekundy)",
+            "ru": "Как долго (секунды)",
+            "ko": "지속 시간 (초)"
+          },
+          "min": 1
         }
       ],
       "highlight": true

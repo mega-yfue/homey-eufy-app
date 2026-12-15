@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { CAPABILITY_MODULES } from '@mega-yfue/eufy-sdk';
 import {
   COMMAND_CAPABILITIES, STANDARD, VACUUM_STATE_COMMANDS, actionArguments, capabilitiesFor, commandBindingFor,
-  resolveAction, resolveRead, type Detail,
+  resolveAction, resolveRead, stopAlarmTypes, type Detail,
 } from '../lib/capability-map.js';
 
 
@@ -167,6 +167,15 @@ test('an action that takes an argument resolves, and is positioned by name', () 
   const resolved = resolveAction(takesOne, 'siren', 'trigger')!;
   assert.deepEqual(resolved.args, [{ name: 'seconds' }]);
   assert.deepEqual(actionArguments(resolved.args, { seconds: 30 }), [30]);
+});
+
+test('"Stop the alarm" closes the types last sounded, else every type the device lists', () => {
+  // A camera's `siren.stop()` with no types throws, so the card, which has no field, must supply them.
+  const args = [{ name: 'types', optional: true, values: [0, 1, 2] }];
+  assert.deepEqual(actionArguments(args, { types: stopAlarmTypes('2', args) }), [2]);
+  assert.deepEqual(actionArguments(args, { types: stopAlarmTypes(undefined, args) }), [[0, 1, 2]]);
+  // A sensor siren publishes no types and its stop takes none.
+  assert.deepEqual(actionArguments([{ name: 'types', optional: true }], { types: stopAlarmTypes(undefined, []) }), []);
 });
 
 test('a required argument the card did not fill in refuses the call', () => {

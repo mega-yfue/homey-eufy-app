@@ -333,7 +333,9 @@ export class RtspRelay {
    * and a viewer reconnecting to it is answered the same way until it is published again.
    *
    * A station that falls silent on a connection it had been streaming media on, for
-   * {@link RtspRelayOptions.stallMs} while the viewer is reading, is reported once as `stream-stalled`.
+   * {@link RtspRelayOptions.stallMs} while the viewer is reading, is reported as `stream-stalled`, and
+   * again each further {@link RtspRelayOptions.stallMs} it stays silent: a listener that could not act on
+   * the first report (a restart refused as too soon) is asked again rather than left on a dead stream.
    *
    * The first SDP the station answers with is logged as the tracks it offers (see {@link sdpTracks}).
    * It is read from a copy of the station's first {@link STREAMED_BYTES}; what is forwarded is untouched.
@@ -346,7 +348,7 @@ export class RtspRelay {
     const openedAt = Date.now();
     let lastFromStation = openedAt;
     const stallMs = this.opts.stallMs ?? STALL_MS;
-    let stalled = false;
+    let stallReportedAt = 0;
     const bytes: Record<Side, number> = { viewer: 0, station: 0 };
     const opening: Partial<Record<Side, string>> = {};
     const observe = (side: Side) => (chunk: Buffer) => {
@@ -370,10 +372,10 @@ export class RtspRelay {
     });
     const watchdog = setInterval(
       () => {
-        if (stalled || bytes.station <= STREAMED_BYTES || viewer.writableNeedDrain) return;
-        if (Date.now() - lastFromStation < stallMs) return;
-        stalled = true;
-        this.log(`the station sent nothing for ${stallMs} ms on a stream it was serving`);
+        if (bytes.station <= STREAMED_BYTES || viewer.writableNeedDrain) return;
+        if (Date.now() - Math.max(lastFromStation, stallReportedAt) < stallMs) return;
+        if (!stallReportedAt) this.log(`the station sent nothing for ${stallMs} ms on a stream it was serving`);
+        stallReportedAt = Date.now();
         this.opts.onStationEnded?.('stream-stalled');
       },
       Math.max(100, Math.floor(stallMs / 3)),
