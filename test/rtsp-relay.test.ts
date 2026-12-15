@@ -418,16 +418,20 @@ async function fallsSilent(bytes: number) {
   };
 }
 
-test('a station that falls silent on a stream it was serving is reported as stalled, once', async () => {
+test('a station that falls silent on a stream it was serving is reported as stalled, again while it stays silent', async () => {
   const station = await fallsSilent(128 * 1024);
   const ends: string[] = [];
-  const relay = new RtspRelay({ stallMs: 150, onStationEnded: (why) => ends.push(why) });
+  const lines: string[] = [];
+  const relay = new RtspRelay({ stallMs: 150, onStationEnded: (why) => ends.push(why), log: (...a) => lines.push(a.join(" ")) });
   const served = new URL(await relay.serve(`rtsp://127.0.0.1:${station.port}/live0`));
   const viewer = connect(Number(served.port), '127.0.0.1');
   viewer.resume();
   viewer.write('PLAY');
   await new Promise((r) => setTimeout(r, 600));
-  assert.deepEqual(ends, ['stream-stalled']);
+  // Repeated, so a restart refused as too soon after the last one is asked for again.
+  assert.ok(ends.length >= 2, `reported ${ends.length} time(s)`);
+  assert.ok(ends.every((why) => why === 'stream-stalled'));
+  assert.equal(lines.filter((l) => l.includes('sent nothing')).length, 1, 'the stall is logged once');
   assert.equal(relay.watching, true, 'a stall closed the connection');
   viewer.destroy();
   await relay.close();
