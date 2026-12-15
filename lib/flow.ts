@@ -34,8 +34,6 @@ import {
   memberOf,
   schemaNarrowsWrite,
   schemaSetterValues,
-  HOUSE_MODE_KEY,
-  houseModeOf,
   withArgDomains,
   shapeOf,
   writeOnlyMembers,
@@ -1346,13 +1344,7 @@ export function valueCapabilitiesForTile(tile: Tile): ValueCard[] {
       const narrowed = schemaNarrowsWrite(capability, spec);
       const canWrite = Boolean(spec.writable) && hasWriteRoute(spec.name);
       const writable = canWrite && !narrowed;
-      // Guard mode is set for the house (`houseModeOf`), which takes three of the modes a station reports.
-      const setValues =
-        `${capability}.${spec.name}` === HOUSE_MODE_KEY
-          ? values?.filter((v) => houseModeOf(v.id))
-          : canWrite && narrowed
-            ? narrowedDomain(capability, spec, values)
-            : undefined;
+      const setValues = canWrite && narrowed ? narrowedDomain(capability, spec, values) : undefined;
       const shape = shapeOf({ type: spec.type, writable, labels: spec.enumValues, kind: spec.kind } as never);
       if (!shape || shape.type === 'boolean') continue;
       // An enum with no options renders as neither a picker nor a card — the capability generator
