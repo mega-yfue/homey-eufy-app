@@ -74,6 +74,17 @@ test('trace records are told apart by step and station, and still collapse when 
   assert.equal(admit({ phase: 'station-resolved', source: 'station-2' }), '[live] start trace');
 });
 
+test('diagnostics under one message are told apart by what went wrong', () => {
+  const repeats = new RepeatFilter({ windowMs: 1000, now: () => 0 });
+  const admit = (record: object) => repeats.admit('candidate failed', traceKey([record]));
+
+  assert.equal(admit({ class: 'invalid-image', observedAt: 1 }), 'candidate failed');
+  assert.equal(admit({ class: 'invalid-image', observedAt: 2 }), undefined, 'same failure');
+  assert.equal(admit({ class: 'invalid-image', format: 'v8' }), 'candidate failed');
+  assert.equal(admit({ class: 'download-failed', cause: 'url-not-allowed' }), 'candidate failed');
+  assert.equal(admit({ class: 'download-failed', cause: 'timeout' }), 'candidate failed');
+});
+
 test('a trace with no record beside it is keyed like any other line', () => {
   assert.deepEqual(traceKey(['plain', 1]), ['plain', 1]);
   assert.deepEqual(traceKey([]), []);

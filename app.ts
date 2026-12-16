@@ -707,8 +707,8 @@ export class EufyApp extends Homey.App {
         if (message === LIVE_TRACE_MESSAGE) trace(message, ...args);
         else if (this.session?.state !== AuthState.Ok) debug(message, ...args);
       },
-      info: relay("[sdk]"),
-      warn: relay("[sdk] warn:"),
+      info: relay("[sdk]", traceKey),
+      warn: relay("[sdk] warn:", traceKey),
       // NOT collapsed. A repeated warning is a condition; a repeated error is the app telling
       // someone what broke, and the second one may carry the detail the first did not.
       error: (message, ...args) => this.error("[sdk]", message, ...args),
