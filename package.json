@@ -43,7 +43,6 @@
     "@types/node": "^22.20.1",
     "bootstrap-icons": "^1.13.1",
     "homey": "^4.4.0",
-    "homey-lib": "^2.30.0",
     "sharp": "^0.33.5",
     "tsx": "^4.23.12",
     "typescript": "^5.9.3",
