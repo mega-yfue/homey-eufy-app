@@ -49,6 +49,10 @@ export interface Memory {
    * inside its own process. This is what is left when that is true: measured on a Homey Pro 2026, libuv
    * AND `/proc/self/statm` both failed and every line the app logged came out with no `rss` at all.
    *
+   * That is the Homey Pro 2023/2026. A Homey Pro (2016–2019) is charged PSS + swapped memory instead,
+   * which no field here reads: shared pages count pro rata there, so every figure in this reading
+   * overstates what that watchdog sees.
+   *
    * Read it as an upper bound rather than as the verdict. A cgroup counts page cache and kernel memory
    * that RSS does not, so it sits at or above the number the watchdog is reading — which is the safe
    * direction to be wrong in for a warning, and the wrong direction for a precise one.
@@ -358,7 +362,9 @@ export function capYoungGeneration(): boolean {
  *
  * The host runs Node with a 64 MB old space, so V8 sees no pressure while the heap sits at half of
  * that, and a released Buffer keeps its off-heap bytes until a collection finds it. Both are resident
- * pages, counted against a 150 MB RSS limit that a quiet app already sits ~30 MB under. Diagnostic
+ * pages, counted against a 150 MB RSS limit that a quiet app already sits ~30 MB under. On a Homey Pro
+ * (2016–2019), charged PSS + swap and far under its 150, the 64 MB old space is itself the limit: past
+ * it Node dies out-of-memory, so the collection matters there for the heap alone. Diagnostic
  * reports from Homey Pros show the V8 pair 8–12 MB above its post-start figure in the last reading
  * before "Memory Warning Limit Reached", time after time.
  *

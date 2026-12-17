@@ -167,6 +167,12 @@ do not reintroduce them by editing a generated file in place.
   what is NOT the heap: shared library pages (~50 MB, and they count), and external Buffers, which
   V8's GC has little pressure to collect while the heap sits at 28 of its 64.
 
+  **Homey Pro (2016–2019) counts differently (Athom, 2026-12-16).** There the figure is **PSS + swapped
+  memory**, not RSS, so shared library pages are charged pro rata and the same app reads far lower
+  (~44 MB). The limit is also 150 MB, but it stops the app only after two consecutive one-a-minute
+  readings above it (~2 minutes); above **300 MB** it stops at once. The heap is the nearer wall on
+  that hardware: past 64 MB of old space Node itself dies out-of-memory, whatever the 150 MB says.
+
   Measured on a Homey Pro 2026: **119 MB cold idle**, so the whole discretionary budget is ~31 MB —
   and one watched live stream takes ~30 of it, permanently (the floor settles at 149 and does not
   return; see `investigations/malloc-arenas.md`, whose stated mechanism is refuted and whose

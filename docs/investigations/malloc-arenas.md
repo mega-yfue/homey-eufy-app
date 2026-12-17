@@ -253,3 +253,14 @@ What the kills were instead:
 
 The allocator may still keep freed memory after a stream. That was not measured again here. It is no
 longer the first suspect, and nothing is asked of Athom for it.
+
+## Addendum (2026-12-16): Homey Pro (2016–2019) is charged PSS + swap
+
+Athom again: everything above is the Homey Pro 2023/2026. On a Homey Pro (2016–2019) the watchdog
+counts **PSS + swapped memory**, not RSS — which is why this app reads ~44 MB there. The limit is
+150 MB as well, with a grace the newer hosts were not described as having: one reading a minute, and
+the app is stopped after two in a row above it (~2 minutes). Above **300 MB** it is stopped at once.
+
+Node runs with `--max-old-space-size=64` there too, and at 44 of 150 that is the limit that binds: an
+old space past 64 MB is a Node out-of-memory crash, independent of the watchdog.
+
