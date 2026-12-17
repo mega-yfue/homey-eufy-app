@@ -30,6 +30,7 @@ import {
   domainKey,
   installedDomain,
   readValue,
+  alarmNext,
   resolveAction,
   stopAlarmTypes,
   supersededVariants,
@@ -1775,6 +1776,9 @@ export class EufyDeviceBase extends Homey.Device {
   /** The alarm types the last "Sound the alarm" sent, for "Stop the alarm" — see {@link stopAlarmTypes}. */
   private soundedAlarmTypes?: unknown;
 
+  /** The pending early stop or next sounding of a timed alarm — see {@link alarmNext}. */
+  private alarmTimer?: NodeJS.Timeout;
+
   async runAction(
     capability: string,
     method: string,
@@ -1784,6 +1788,8 @@ export class EufyDeviceBase extends Homey.Device {
     if (!this.dev) throw new Error(this.homey.__('error.unreachable'));
 
     const resolved = resolveAction(this.dev.describe(), capability, method);
+    // Either card ends whatever an earlier "Sound the alarm" still had planned.
+    if (capability === 'siren' && (method === 'trigger' || method === 'stop')) this.homey.clearTimeout(this.alarmTimer);
     if (capability === 'siren' && method === 'trigger') this.soundedAlarmTypes = values.types;
     if (resolved && capability === 'siren' && method === 'stop' && values.types === undefined) {
       values = { ...values, types: stopAlarmTypes(this.soundedAlarmTypes, resolved.args) };
@@ -1803,6 +1809,14 @@ export class EufyDeviceBase extends Homey.Device {
         await this.bounded((fn as (...a: unknown[]) => Promise<void>).apply(bound, args), `${capability}.${method}`);
       }
     });
+    const next = capability === 'siren' && method === 'trigger' ? alarmNext(values.seconds) : undefined;
+    if (next) {
+      const then = next.then === 'trigger' ? { types: values.types, seconds: next.seconds } : {};
+      this.alarmTimer = this.homey.setTimeout(
+        () => void this.runAction('siren', next.then, then).catch((err: unknown) => this.error('timed alarm', err)),
+        next.afterMs,
+      );
+    }
     // The device answers on its realtime wire, not to the command, so nothing has moved yet. Refresh
     // anyway: it costs one property read, and it is what picks up a state that landed while we waited.
     await this.refresh();
@@ -2504,11 +2518,13 @@ export class EufyDeviceBase extends Homey.Device {
   }
 
   override async onDeleted(): Promise<void> {
+    this.homey.clearTimeout(this.alarmTimer);
     this.alarmLatch?.dispose();
     this.eufyApp.registry.unregister(this.sn);
   }
 
   override async onUninit(): Promise<void> {
+    this.homey.clearTimeout(this.alarmTimer);
     this.alarmLatch?.dispose();
     this.eufyApp.registry.unregister(this.sn);
   }

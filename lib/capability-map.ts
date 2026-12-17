@@ -239,6 +239,27 @@ export function stopAlarmTypes(sounded: unknown, args: readonly ActionArgRef[]):
   return sounded ?? args.find((a) => a.name === 'types')?.values;
 }
 
+/** How long one `siren.trigger` sounds: the 30 s eufy's own alarm frame states, the only duration it sends. */
+export const ALARM_SECONDS = 30;
+
+/**
+ * What follows a `siren.trigger` asked to sound for `seconds`, or `undefined` where the alarm's own 30 s is
+ * the answer. The device takes no duration, so the app times it: a shorter alarm is stopped early, a
+ * longer one is sounded again as its 30 s run out, for what is left.
+ *
+ * shortcut: sounds again exactly as the 30 s end, which may leave a short gap; overlap the two once a
+ * camera has shown which sounds better.
+ */
+export function alarmNext(
+  seconds: unknown,
+): { afterMs: number; then: 'stop' } | { afterMs: number; then: 'trigger'; seconds: number } | undefined {
+  const n = Number(seconds);
+  if (!(n > 0) || n === ALARM_SECONDS) return undefined;
+  return n < ALARM_SECONDS
+    ? { afterMs: n * 1000, then: 'stop' }
+    : { afterMs: ALARM_SECONDS * 1000, then: 'trigger', seconds: n - ALARM_SECONDS };
+}
+
 /** A mapping-table entry: the Homey capability, and how values cross the boundary. */
 export interface StandardEntry {
   id: string;
