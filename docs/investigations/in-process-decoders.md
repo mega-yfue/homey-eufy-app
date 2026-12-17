@@ -422,6 +422,12 @@ Confirmed by the maintainer: the watchdog charges `rss`, not `pss`. So the 49.6 
 the Node binary and the shared libraries every app on the host maps, 43% of this app's budget — counts
 against it, and there is nothing an app can do about that.
 
+> **Scope (Athom, 2026-12-16): that is the Homey Pro 2023/2026.** A Homey Pro (2016–2019) is charged
+> **PSS + swapped memory**, so there the shared pages count pro rata and the `pss` row above is the one
+> to read — this app shows ~44 MB on that hardware. Its limit is also 150 MB, enforced after two
+> one-a-minute readings above it and at once above 300 MB; the 64 MB old space is the limit that binds
+> there. See the addendum in `malloc-arenas.md`.
+
 A second reading, with every open branch combined:
 
 ```
