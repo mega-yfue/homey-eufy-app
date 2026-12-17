@@ -2,7 +2,7 @@ import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import { CAPABILITY_MODULES } from '@mega-yfue/eufy-sdk';
 import {
-  COMMAND_CAPABILITIES, STANDARD, VACUUM_STATE_COMMANDS, actionArguments, capabilitiesFor, commandBindingFor,
+  COMMAND_CAPABILITIES, STANDARD, VACUUM_STATE_COMMANDS, actionArguments, alarmNext, capabilitiesFor, commandBindingFor,
   resolveAction, resolveRead, stopAlarmTypes, type Detail,
 } from '../lib/capability-map.js';
 
@@ -176,6 +176,16 @@ test('"Stop the alarm" closes the types last sounded, else every type the device
   assert.deepEqual(actionArguments(args, { types: stopAlarmTypes(undefined, args) }), [[0, 1, 2]]);
   // A sensor siren publishes no types and its stop takes none.
   assert.deepEqual(actionArguments([{ name: 'types', optional: true }], { types: stopAlarmTypes(undefined, []) }), []);
+});
+
+test('a timed alarm is stopped early or sounded again, since the device only ever sounds 30 s', () => {
+  assert.equal(alarmNext(undefined), undefined, 'a card saved without the field sounds the 30 s');
+  assert.equal(alarmNext(30), undefined);
+  assert.deepEqual(alarmNext('10'), { afterMs: 10_000, then: 'stop' });
+  assert.deepEqual(alarmNext(75), { afterMs: 30_000, then: 'trigger', seconds: 45 });
+  assert.deepEqual(alarmNext(45), { afterMs: 30_000, then: 'trigger', seconds: 15 });
+  assert.deepEqual(alarmNext(60), { afterMs: 30_000, then: 'trigger', seconds: 30 });
+  for (const bad of [0, -5, Number.NaN, 'x']) assert.equal(alarmNext(bad), undefined);
 });
 
 test('a required argument the card did not fill in refuses the call', () => {

@@ -367,9 +367,9 @@ test('an argument’s name is the key its value arrives under', () => {
         (
           CAPABILITY_MODULES as Record<string, { members?: Record<string, { args?: { name: string; optional?: boolean }[] }> }>
         )[action.capability]?.members?.[action.method]?.args ?? [];
-      // A stepped action's repeat count and a catalog pick's raw ids are the app's own, not SDK
-      // method arguments — exclude them.
-      const own = new Set([action.repeat, action.rawArg, ...(action.rawArgs ?? [])]);
+      // A stepped action's repeat count, a timed action's duration and a catalog pick's raw ids are the
+      // app's own, not SDK method arguments — exclude them.
+      const own = new Set([action.repeat, action.timed, action.rawArg, ...(action.rawArgs ?? [])]);
       const rendered = action.args.map((a) => a.name).filter((n) => !own.has(n));
       // The card names the SDK's arguments in order, and may leave off only trailing optional ones.
       assert.deepEqual(rendered, args.slice(0, rendered.length).map((a) => a.name), `${action.id} renders the wrong argument names`);

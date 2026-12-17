@@ -254,6 +254,8 @@ export interface OfferedAction {
    * is named here rather than positioned into the call. See {@link EufyDeviceBase.runAction}.
    */
   repeat?: string;
+  /** The name of a DURATION argument the app times itself, if the card has one — see {@link ActionCopy.timed}. */
+  timed?: string;
   /**
    * The name of a RAW-VALUE argument the app supplies, if the card has one.
    *
@@ -322,7 +324,6 @@ interface ArgSpec {
  */
 const ACTION_ARG_TITLES: Readonly<Record<string, string>> = {
   'siren.trigger.types': 'Alarm',
-  'siren.trigger.seconds': 'For how long (seconds)',
   'locate.locate.on': 'Beep (uncheck to stop)',
   'vacuum_clean.setCleanParam.cleanType': 'Cleaning type',
   'vacuum_clean.setCleanParam.cleanExtent': 'Cleaning intensity',
@@ -512,7 +513,7 @@ export const ACTION_TITLES: Readonly<Record<string, ActionCopy>> = {
   'ptz.up': { title: 'Tilt up', titleFormatted: 'Tilt up [[steps]] step(s)', stepped: true },
   'ptz.down': { title: 'Tilt down', titleFormatted: 'Tilt down [[steps]] step(s)', stepped: true },
   'ptz.rotate360': { title: 'Turn 360 (Room scan)' },
-  'siren.trigger': { title: 'Sound the alarm', titleFormatted: 'Sound the alarm: [[types]] for [[seconds]] seconds' },
+  'siren.trigger': { title: 'Sound the alarm', titleFormatted: 'Sound the alarm: [[types]] for [[seconds]] seconds', timed: true },
   'siren.stop': { title: 'Stop the alarm' },
   'locate.locate': { title: 'Find the robot', titleFormatted: 'Find the robot: [[on]]' },
   'vacuum_clean.resumeCleaning': { title: 'Resume cleaning' },
@@ -573,6 +574,12 @@ export interface ActionCopy {
    */
   stepped?: boolean;
   /**
+   * A timed action: the SDK method sounds for a fixed time, and the card takes the `seconds` the runtime
+   * times itself — see `alarmNext` in lib/capability-map. Adds the number argument the `titleFormatted`
+   * places.
+   */
+  timed?: boolean;
+  /**
    * A CATALOG action: the SDK method takes one id it does not publish an argument for, naming an entry
    * in a list that only exists at runtime. Adds the autocomplete the `titleFormatted` places and marks
    * the offered action with `rawArg`, so the runtime passes the chosen id straight to the method.
@@ -583,6 +590,9 @@ export interface ActionCopy {
 
 /** The repeat-count argument a {@link ACTION_TITLES} entry marked `stepped` carries. */
 const STEPS_ARG: FlowArg = { name: 'steps', type: 'number', title: { en: 'How many steps' }, min: 1, max: 10, step: 1 };
+
+/** The duration argument a {@link ACTION_TITLES} entry marked `timed` carries. */
+const SECONDS_ARG: FlowArg = { name: 'seconds', type: 'number', title: { en: 'For how long (seconds)' }, min: 1 };
 
 /**
  * The argument a {@link CatalogPick} renders as.
@@ -710,8 +720,9 @@ export function offeredActions(tile: Tile): OfferedAction[] {
         // A stepped action appends the repeat-count argument the SDK method itself does not take; a
         // catalog action supplies the whole (single) argument the SDK does not publish one for, as an
         // autocomplete filled from a live list.
-        args: copy.pick ? pickArgs(copy.pick) : copy.stepped ? [...methodArgs, STEPS_ARG] : methodArgs,
+        args: copy.pick ? pickArgs(copy.pick) : copy.stepped ? [...methodArgs, STEPS_ARG] : copy.timed ? [...methodArgs, SECONDS_ARG] : methodArgs,
         ...(copy.stepped ? { repeat: REPEAT_ARG } : {}),
+        ...(copy.timed ? { timed: SECONDS_ARG.name } : {}),
         ...(copy.pick ? { rawArg: copy.pick.arg, autocomplete: copy.pick.source } : {}),
         ...(copy.pick && (copy.pick.slots ?? 1) > 1 ? { rawArgs: pickArgNames(copy.pick) } : {}),
         ...(CAPABILITY_CARD_FILTER[capability] ? { filter: CAPABILITY_CARD_FILTER[capability] } : {}),
