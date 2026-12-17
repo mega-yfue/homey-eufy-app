@@ -89,7 +89,13 @@ export class Registry {
     };
 
     const onEvent = (e: unknown) => this.dispatch('onEufyEvent', sn(e, 'deviceSn', 'stationSn'), e);
-    const onPush = (p: unknown) => this.dispatch('onEufyPush', sn(p, 'deviceSn', 'stationSn'), p);
+    const onPush = (p: unknown) => {
+      const id = sn(p, 'deviceSn', 'stationSn');
+      // Every push, paired or not: a report of a detection that never reached Homey has to show whether
+      // eufy sent it at all. The model prefix only — the rest of a serial identifies the unit.
+      this.app.log(`[push] eventType=${String((p as { eventType?: unknown } | null | undefined)?.eventType)} ${id ? `${id.slice(0, 5)} ${this.devices.has(id) ? 'paired' : 'not paired'}` : 'no serial'}`);
+      this.dispatch('onEufyPush', id, p);
+    };
     const onCapabilities = (i: unknown) => this.dispatch('onEufyCapabilities', sn(i, 'deviceSn'), i);
     const onState = (s: unknown) => this.dispatch('onEufyState', sn(s, 'sn'), s);
     const onAvailability = (o: unknown) => this.dispatch('onEufyAvailability', sn(o, 'deviceSn', 'sn'), o);
