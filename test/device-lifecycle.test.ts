@@ -97,3 +97,30 @@ test('a guard mode the house write does not deliver is written to the station al
   expect(setProperty).toHaveBeenLastCalledWith(SN, 'armingMode', 4);
   expect(house).toHaveBeenCalledTimes(3);
 });
+
+test('a camera power default fills an empty tile but never replaces a value Homey holds', async () => {
+  const { EufyDeviceBase } = await import('../lib/device-base.js');
+  const set = vi.fn(async () => undefined);
+  let held: boolean | null = false;
+  let reported: { value: boolean } | undefined;
+  const device = Object.assign(new EufyDeviceBase(), {
+    dev: { getProperty: () => reported },
+    hasCapability: () => true,
+    getCapabilityValue: () => held,
+    setCapabilityValue: set,
+    log: () => undefined,
+  }) as unknown as { publish(id: string, binding: unknown, raw: unknown): Promise<void> };
+  const binding = { id: 'onoff', capability: 'camera', property: 'enabled' };
+
+  await device.publish('onoff', binding, true);
+  expect(set).not.toHaveBeenCalled();
+
+  held = null;
+  await device.publish('onoff', binding, true);
+  expect(set).toHaveBeenCalledTimes(1);
+
+  held = false;
+  reported = { value: true };
+  await device.publish('onoff', binding, true);
+  expect(set).toHaveBeenCalledTimes(2);
+});
