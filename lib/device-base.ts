@@ -886,7 +886,7 @@ export class EufyDeviceBase extends Homey.Device {
       return this.held(id, value, () => this.runAction(binding.capability, method, { [arg]: outgoing }));
     }
 
-    this.log(`write ${id} → ${binding.capability}.${binding.property} =`, outgoing);
+    this.log(`write ${id} → ${binding.capability}.${binding.property} =`, outgoing, this.readEvidence(id, binding));
     const eufy = this.eufyApp.client;
     if (!eufy) throw new Error(this.homey.__('error.not_signed_in'));
     await this.held(id, value, () =>
@@ -897,6 +897,17 @@ export class EufyDeviceBase extends Homey.Device {
         ),
       ),
     );
+  }
+
+  /**
+   * What stands behind a capability's read, for a diagnostics log: the model, the wire param the value
+   * was last reported on (none when the SDK is answering a default), and whether the read is one the
+   * SDK says does not follow its own write.
+   */
+  private readEvidence(id: string, binding: Binding): string {
+    const read = this.dev?.getProperty(binding.property);
+    const from = read ? `param ${read.paramType} = ${JSON.stringify(read.value)}` : 'no param reported';
+    return `(${this.dev?.model ?? 'unknown model'}; read: ${from}${this.untrustedRead(id) ? ', untrusted' : ''})`;
   }
 
   /**
@@ -1601,6 +1612,9 @@ export class EufyDeviceBase extends Homey.Device {
     const entered = valueEntered(this.reported.get(id), previous, value);
     this.reported.set(id, value);
     if (previous !== value) {
+      // A power state changed by a REPORT rather than a write is the line a "it switched itself back"
+      // diagnostics log needs, with the read it came from.
+      if (id === 'onoff') this.log(`report onoff ${String(previous)} → ${String(value)}`, this.readEvidence(id, binding));
       await this.setCapabilityValue(id, value as never).catch((err: unknown) => {
         // ONCE per capability. A rejection is a property of the mapping, not of the moment: the same
         // value arrives on every refresh, so logging each one buries the rest of the log — on real
