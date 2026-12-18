@@ -1599,6 +1599,12 @@ export class EufyDeviceBase extends Homey.Device {
     // state stays the last write — see `markUnreflected`.
     if (this.unreflected?.has(`${binding.capability}.${binding.property}`)) return;
 
+    // A camera's power with no report behind it is the SDK answering the product description's default
+    // ("on"), not the camera. It may fill an empty tile, but never replace a value Homey holds: a camera
+    // switched off from Homey would read as on again once its write hold lapsed, and on every restart.
+    // shortcut: names the one member the SDK reads from a default; ask the SDK to state it when a second appears.
+    if (binding.capability === 'camera' && binding.property === 'enabled' && !this.dev?.getProperty('enabled') && this.getCapabilityValue(id) !== null) return;
+
     // A looked-up read is an id into a catalog fetched from eufy, published as the NAME it stands for.
     // Asynchronous, which is why it is not a `read` transform: those are pure functions of the value.
     const value = binding.lookup ? await this.lookedUp(binding, raw) : binding.read ? binding.read(raw as never) : raw;
