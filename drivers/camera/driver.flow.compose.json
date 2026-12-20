@@ -4424,7 +4424,8 @@
             }
           ]
         }
-      ]
+      ],
+      "$filter": "capabilities=eufy_audio_audiorecording"
     },
     {
       "id": "eufy_camera_audio_speaker_set",
@@ -4511,7 +4512,8 @@
             }
           ]
         }
-      ]
+      ],
+      "$filter": "capabilities=eufy_audio_speaker"
     },
     {
       "id": "eufy_camera_battery_powersource_set_value",
@@ -4685,7 +4687,8 @@
             }
           ]
         }
-      ]
+      ],
+      "$filter": "capabilities=eufy_battery_recordautostop"
     },
     {
       "id": "eufy_camera_camera_antitheftdetection_set",
@@ -4772,7 +4775,8 @@
             }
           ]
         }
-      ]
+      ],
+      "$filter": "capabilities=eufy_camera_antitheftdetection"
     },
     {
       "id": "eufy_camera_camera_nightvision_set_value",
@@ -5377,7 +5381,8 @@
             }
           ]
         }
-      ]
+      ],
+      "$filter": "capabilities=eufy_camera_sounddetection"
     },
     {
       "id": "eufy_camera_camera_sounddetectionsensitivity_set_value",
@@ -5602,7 +5607,8 @@
             }
           ]
         }
-      ]
+      ],
+      "$filter": "capabilities=eufy_camera_statusled"
     },
     {
       "id": "eufy_camera_camera_streamingquality_set_value",
@@ -6127,7 +6133,8 @@
             }
           ]
         }
-      ]
+      ],
+      "$filter": "capabilities=eufy_light_light"
     },
     {
       "id": "eufy_camera_motion_humanonlyatnight_set",
@@ -6214,7 +6221,8 @@
             }
           ]
         }
-      ]
+      ],
+      "$filter": "capabilities=eufy_motion_humanonlyatnight"
     },
     {
       "id": "eufy_camera_motion_loiteringdetection_set",
@@ -6301,7 +6309,8 @@
             }
           ]
         }
-      ]
+      ],
+      "$filter": "capabilities=eufy_motion_loiteringdetection"
     },
     {
       "id": "eufy_camera_motion_motiondetection_set",
@@ -6388,7 +6397,8 @@
             }
           ]
         }
-      ]
+      ],
+      "$filter": "capabilities=eufy_motion_motiondetection"
     },
     {
       "id": "eufy_camera_motion_snoozetime_set_value",
@@ -6526,7 +6536,8 @@
             }
           ]
         }
-      ]
+      ],
+      "$filter": "capabilities=eufy_motion_testmode"
     },
     {
       "id": "eufy_camera_ptz_motiontracking_set",
@@ -6613,7 +6624,8 @@
             }
           ]
         }
-      ]
+      ],
+      "$filter": "capabilities=eufy_ptz_motiontracking"
     },
     {
       "id": "eufy_camera_reboot",

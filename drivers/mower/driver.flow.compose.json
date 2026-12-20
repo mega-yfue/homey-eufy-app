@@ -3173,7 +3173,8 @@
             }
           ]
         }
-      ]
+      ],
+      "$filter": "capabilities=eufy_vacuum_clean_power"
     }
   ]
 }

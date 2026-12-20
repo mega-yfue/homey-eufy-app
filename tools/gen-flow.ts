@@ -362,6 +362,8 @@ function toggleActionCard(toggle: ToggleCard): ActionCard {
         ],
       },
     ],
+    // `setToggle` refuses a device without the capability, so the card is offered only where it can run.
+    $filter: `capabilities=${toggle.capabilityId}`,
   };
 }
 

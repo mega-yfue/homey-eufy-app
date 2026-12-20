@@ -19706,7 +19706,7 @@
           {
             "type": "device",
             "name": "device",
-            "filter": "driver_id=camera"
+            "filter": "driver_id=camera&capabilities=eufy_audio_audiorecording"
           },
           {
             "name": "state",
@@ -19798,7 +19798,7 @@
           {
             "type": "device",
             "name": "device",
-            "filter": "driver_id=camera"
+            "filter": "driver_id=camera&capabilities=eufy_audio_speaker"
           },
           {
             "name": "state",
@@ -19982,7 +19982,7 @@
           {
             "type": "device",
             "name": "device",
-            "filter": "driver_id=camera"
+            "filter": "driver_id=camera&capabilities=eufy_battery_recordautostop"
           },
           {
             "name": "state",
@@ -20074,7 +20074,7 @@
           {
             "type": "device",
             "name": "device",
-            "filter": "driver_id=camera"
+            "filter": "driver_id=camera&capabilities=eufy_camera_antitheftdetection"
           },
           {
             "name": "state",
@@ -20699,7 +20699,7 @@
           {
             "type": "device",
             "name": "device",
-            "filter": "driver_id=camera"
+            "filter": "driver_id=camera&capabilities=eufy_camera_sounddetection"
           },
           {
             "name": "state",
@@ -20939,7 +20939,7 @@
           {
             "type": "device",
             "name": "device",
-            "filter": "driver_id=camera"
+            "filter": "driver_id=camera&capabilities=eufy_camera_statusled"
           },
           {
             "name": "state",
@@ -21492,7 +21492,7 @@
           {
             "type": "device",
             "name": "device",
-            "filter": "driver_id=camera"
+            "filter": "driver_id=camera&capabilities=eufy_light_light"
           },
           {
             "name": "state",
@@ -21584,7 +21584,7 @@
           {
             "type": "device",
             "name": "device",
-            "filter": "driver_id=camera"
+            "filter": "driver_id=camera&capabilities=eufy_motion_humanonlyatnight"
           },
           {
             "name": "state",
@@ -21676,7 +21676,7 @@
           {
             "type": "device",
             "name": "device",
-            "filter": "driver_id=camera"
+            "filter": "driver_id=camera&capabilities=eufy_motion_loiteringdetection"
           },
           {
             "name": "state",
@@ -21768,7 +21768,7 @@
           {
             "type": "device",
             "name": "device",
-            "filter": "driver_id=camera"
+            "filter": "driver_id=camera&capabilities=eufy_motion_motiondetection"
           },
           {
             "name": "state",
@@ -21916,7 +21916,7 @@
           {
             "type": "device",
             "name": "device",
-            "filter": "driver_id=camera"
+            "filter": "driver_id=camera&capabilities=eufy_motion_testmode"
           },
           {
             "name": "state",
@@ -22008,7 +22008,7 @@
           {
             "type": "device",
             "name": "device",
-            "filter": "driver_id=camera"
+            "filter": "driver_id=camera&capabilities=eufy_ptz_motiontracking"
           },
           {
             "name": "state",
@@ -22731,7 +22731,7 @@
           {
             "type": "device",
             "name": "device",
-            "filter": "driver_id=doorbell"
+            "filter": "driver_id=doorbell&capabilities=eufy_audio_audiorecording"
           },
           {
             "name": "state",
@@ -22823,7 +22823,7 @@
           {
             "type": "device",
             "name": "device",
-            "filter": "driver_id=doorbell"
+            "filter": "driver_id=doorbell&capabilities=eufy_audio_speaker"
           },
           {
             "name": "state",
@@ -23007,7 +23007,7 @@
           {
             "type": "device",
             "name": "device",
-            "filter": "driver_id=doorbell"
+            "filter": "driver_id=doorbell&capabilities=eufy_battery_recordautostop"
           },
           {
             "name": "state",
@@ -23099,7 +23099,7 @@
           {
             "type": "device",
             "name": "device",
-            "filter": "driver_id=doorbell"
+            "filter": "driver_id=doorbell&capabilities=eufy_camera_antitheftdetection"
           },
           {
             "name": "state",
@@ -23724,7 +23724,7 @@
           {
             "type": "device",
             "name": "device",
-            "filter": "driver_id=doorbell"
+            "filter": "driver_id=doorbell&capabilities=eufy_camera_sounddetection"
           },
           {
             "name": "state",
@@ -23964,7 +23964,7 @@
           {
             "type": "device",
             "name": "device",
-            "filter": "driver_id=doorbell"
+            "filter": "driver_id=doorbell&capabilities=eufy_camera_statusled"
           },
           {
             "name": "state",
@@ -24340,7 +24340,7 @@
           {
             "type": "device",
             "name": "device",
-            "filter": "driver_id=doorbell"
+            "filter": "driver_id=doorbell&capabilities=eufy_doorbell_chimeswitch"
           },
           {
             "name": "state",
@@ -24719,7 +24719,7 @@
           {
             "type": "device",
             "name": "device",
-            "filter": "driver_id=doorbell"
+            "filter": "driver_id=doorbell&capabilities=eufy_doorbell_mechanicalchimeswitch"
           },
           {
             "name": "state",
@@ -24870,7 +24870,7 @@
           {
             "type": "device",
             "name": "device",
-            "filter": "driver_id=doorbell"
+            "filter": "driver_id=doorbell&capabilities=eufy_doorbell_wdrswitch"
           },
           {
             "name": "state",
@@ -25139,7 +25139,7 @@
           {
             "type": "device",
             "name": "device",
-            "filter": "driver_id=doorbell"
+            "filter": "driver_id=doorbell&capabilities=eufy_light_light"
           },
           {
             "name": "state",
@@ -25231,7 +25231,7 @@
           {
             "type": "device",
             "name": "device",
-            "filter": "driver_id=doorbell"
+            "filter": "driver_id=doorbell&capabilities=eufy_motion_humanonlyatnight"
           },
           {
             "name": "state",
@@ -25323,7 +25323,7 @@
           {
             "type": "device",
             "name": "device",
-            "filter": "driver_id=doorbell"
+            "filter": "driver_id=doorbell&capabilities=eufy_motion_loiteringdetection"
           },
           {
             "name": "state",
@@ -25415,7 +25415,7 @@
           {
             "type": "device",
             "name": "device",
-            "filter": "driver_id=doorbell"
+            "filter": "driver_id=doorbell&capabilities=eufy_motion_motiondetection"
           },
           {
             "name": "state",
@@ -25563,7 +25563,7 @@
           {
             "type": "device",
             "name": "device",
-            "filter": "driver_id=doorbell"
+            "filter": "driver_id=doorbell&capabilities=eufy_motion_testmode"
           },
           {
             "name": "state",
@@ -25711,7 +25711,7 @@
           {
             "type": "device",
             "name": "device",
-            "filter": "driver_id=doorbell"
+            "filter": "driver_id=doorbell&capabilities=eufy_ptz_motiontracking"
           },
           {
             "name": "state",
@@ -26514,7 +26514,7 @@
           {
             "type": "device",
             "name": "device",
-            "filter": "driver_id=mower"
+            "filter": "driver_id=mower&capabilities=eufy_vacuum_clean_power"
           },
           {
             "name": "state",
@@ -26805,7 +26805,7 @@
           {
             "type": "device",
             "name": "device",
-            "filter": "driver_id=sensor"
+            "filter": "driver_id=sensor&capabilities=eufy_motion_humanonlyatnight"
           },
           {
             "name": "state",
@@ -26897,7 +26897,7 @@
           {
             "type": "device",
             "name": "device",
-            "filter": "driver_id=sensor"
+            "filter": "driver_id=sensor&capabilities=eufy_motion_loiteringdetection"
           },
           {
             "name": "state",
@@ -26989,7 +26989,7 @@
           {
             "type": "device",
             "name": "device",
-            "filter": "driver_id=sensor"
+            "filter": "driver_id=sensor&capabilities=eufy_motion_motiondetection"
           },
           {
             "name": "state",
@@ -27137,7 +27137,7 @@
           {
             "type": "device",
             "name": "device",
-            "filter": "driver_id=sensor"
+            "filter": "driver_id=sensor&capabilities=eufy_motion_testmode"
           },
           {
             "name": "state",
@@ -28386,7 +28386,7 @@
           {
             "type": "device",
             "name": "device",
-            "filter": "driver_id=vacuum"
+            "filter": "driver_id=vacuum&capabilities=eufy_suction_boostiq"
           },
           {
             "name": "state",
@@ -28534,7 +28534,7 @@
           {
             "type": "device",
             "name": "device",
-            "filter": "driver_id=vacuum"
+            "filter": "driver_id=vacuum&capabilities=eufy_vacuum_clean_power"
           },
           {
             "name": "state",
