@@ -4500,7 +4500,8 @@
             }
           ]
         }
-      ]
+      ],
+      "$filter": "capabilities=eufy_audio_audiorecording"
     },
     {
       "id": "eufy_doorbell_audio_speaker_set",
@@ -4587,7 +4588,8 @@
             }
           ]
         }
-      ]
+      ],
+      "$filter": "capabilities=eufy_audio_speaker"
     },
     {
       "id": "eufy_doorbell_battery_powersource_set_value",
@@ -4761,7 +4763,8 @@
             }
           ]
         }
-      ]
+      ],
+      "$filter": "capabilities=eufy_battery_recordautostop"
     },
     {
       "id": "eufy_doorbell_camera_antitheftdetection_set",
@@ -4848,7 +4851,8 @@
             }
           ]
         }
-      ]
+      ],
+      "$filter": "capabilities=eufy_camera_antitheftdetection"
     },
     {
       "id": "eufy_doorbell_camera_nightvision_set_value",
@@ -5453,7 +5457,8 @@
             }
           ]
         }
-      ]
+      ],
+      "$filter": "capabilities=eufy_camera_sounddetection"
     },
     {
       "id": "eufy_doorbell_camera_sounddetectionsensitivity_set_value",
@@ -5678,7 +5683,8 @@
             }
           ]
         }
-      ]
+      ],
+      "$filter": "capabilities=eufy_camera_statusled"
     },
     {
       "id": "eufy_doorbell_camera_streamingquality_set_value",
@@ -6039,7 +6045,8 @@
             }
           ]
         }
-      ]
+      ],
+      "$filter": "capabilities=eufy_doorbell_chimeswitch"
     },
     {
       "id": "eufy_doorbell_doorbell_dingdongringtone_set_value",
@@ -6403,7 +6410,8 @@
             }
           ]
         }
-      ]
+      ],
+      "$filter": "capabilities=eufy_doorbell_mechanicalchimeswitch"
     },
     {
       "id": "eufy_doorbell_doorbell_ringtonevolume_set_value",
@@ -6544,7 +6552,8 @@
             }
           ]
         }
-      ]
+      ],
+      "$filter": "capabilities=eufy_doorbell_wdrswitch"
     },
     {
       "id": "eufy_doorbell_down",
@@ -6795,7 +6804,8 @@
             }
           ]
         }
-      ]
+      ],
+      "$filter": "capabilities=eufy_light_light"
     },
     {
       "id": "eufy_doorbell_motion_humanonlyatnight_set",
@@ -6882,7 +6892,8 @@
             }
           ]
         }
-      ]
+      ],
+      "$filter": "capabilities=eufy_motion_humanonlyatnight"
     },
     {
       "id": "eufy_doorbell_motion_loiteringdetection_set",
@@ -6969,7 +6980,8 @@
             }
           ]
         }
-      ]
+      ],
+      "$filter": "capabilities=eufy_motion_loiteringdetection"
     },
     {
       "id": "eufy_doorbell_motion_motiondetection_set",
@@ -7056,7 +7068,8 @@
             }
           ]
         }
-      ]
+      ],
+      "$filter": "capabilities=eufy_motion_motiondetection"
     },
     {
       "id": "eufy_doorbell_motion_snoozetime_set_value",
@@ -7194,7 +7207,8 @@
             }
           ]
         }
-      ]
+      ],
+      "$filter": "capabilities=eufy_motion_testmode"
     },
     {
       "id": "eufy_doorbell_play_quick_response",
@@ -7332,7 +7346,8 @@
             }
           ]
         }
-      ]
+      ],
+      "$filter": "capabilities=eufy_ptz_motiontracking"
     },
     {
       "id": "eufy_doorbell_reboot",

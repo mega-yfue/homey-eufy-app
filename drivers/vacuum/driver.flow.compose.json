@@ -4192,7 +4192,8 @@
             }
           ]
         }
-      ]
+      ],
+      "$filter": "capabilities=eufy_suction_boostiq"
     },
     {
       "id": "eufy_vacuum_suction_suction_set_value",
@@ -4330,7 +4331,8 @@
             }
           ]
         }
-      ]
+      ],
+      "$filter": "capabilities=eufy_vacuum_clean_power"
     }
   ]
 }
