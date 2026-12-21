@@ -318,5 +318,8 @@
   },
   "0.29.3": {
     "en": "Away, Home and Disarmed can be set again on accounts where eufy refuses the home-wide guard mode: the app then sets it on the station itself. Docs: https://mega-yfue.github.io/homey-eufy-docs"
+  },
+  "0.29.4": {
+    "en": "Older Tuya-based RoboVacs can start, pause, resume and dock and report what they're doing. 27 more cameras get Motion Tracking. Locks resend a command the way the eufy app does and report their state and battery, live view over eufy's RTC route is steadier, talkback reaches more cameras, a camera's on/off no longer jumps back, and \"Sound the alarm\" keeps its time. Docs: https://mega-yfue.github.io/homey-eufy-docs"
   }
 }
