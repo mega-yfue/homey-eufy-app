@@ -2774,24 +2774,6 @@
       }
     },
     {
-      "id": "eufy_vacuum_vacuum_clean_robdirtywaterbasinhours_equals",
-      "title": {
-        "en": "Rob Dirty Water Basin Hours is !{{above|below}}"
-      },
-      "titleFormatted": {
-        "en": "Rob Dirty Water Basin Hours is !{{above|below}} [[value]]"
-      },
-      "args": [
-        {
-          "name": "value",
-          "type": "number",
-          "title": {
-            "en": "Rob Dirty Water Basin Hours"
-          }
-        }
-      ]
-    },
-    {
       "id": "eufy_vacuum_vacuum_clean_rollingbrushhours_equals",
       "title": {
         "en": "Rolling Brush Hours is !{{above|below}}",
@@ -2889,24 +2871,6 @@
             "pl": "Godziny szczotki bocznej",
             "ru": "Часы боковой щётки",
             "ko": "사이드 브러시 사용 시간"
-          }
-        }
-      ]
-    },
-    {
-      "id": "eufy_vacuum_vacuum_clean_stafiltertrayhours_equals",
-      "title": {
-        "en": "Sta Filter Tray Hours is !{{above|below}}"
-      },
-      "titleFormatted": {
-        "en": "Sta Filter Tray Hours is !{{above|below}} [[value]]"
-      },
-      "args": [
-        {
-          "name": "value",
-          "type": "number",
-          "title": {
-            "en": "Sta Filter Tray Hours"
           }
         }
       ]

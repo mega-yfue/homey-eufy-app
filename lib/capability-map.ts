@@ -1004,8 +1004,9 @@ export const WITHHELD: ReadonlySet<string> = new Set([
   //     meaning to act on from a tile;
   //   - the do-not-disturb window's live flag and times, and what started the current job — the
   //     do-not-disturb switch beside them is the reading kept;
-  //   - consumables only some docks have (scraper, sensors, waste-water tank and filter), blank on
-  //     every other robot, which is what makes two robots' tiles differ row for row;
+  //   - consumables only some docks have (scraper, sensors, waste-water tank and filter, the robot's
+  //     dirty-water basin and the station's filter tray), blank on every other robot, which is what
+  //     makes two robots' tiles differ row for row;
   //   - per-run cleaning details and rarely used toggles, configured once in the eufy app.
   //
   // WiFi signal goes with them, on both clean lines (`wifiSignal` and the legacy line's `rssi`), for
@@ -1031,6 +1032,8 @@ export const WITHHELD: ReadonlySet<string> = new Set([
   'vacuum_clean.sensorHours',
   'vacuum_clean.dirtyWaterTankHours',
   'vacuum_clean.dirtyWaterFilterHours',
+  'vacuum_clean.robDirtyWaterBasinHours',
+  'vacuum_clean.staFilterTrayHours',
   'vacuum_clean.carpetStrategy',
   'vacuum_clean.cleanExtent',
   'vacuum_clean.smartMode',
