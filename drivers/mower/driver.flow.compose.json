@@ -965,178 +965,6 @@
           ]
         }
       ]
-    },
-    {
-      "id": "eufy_mower_vacuum_clean_workstatus_became",
-      "title": {
-        "en": "Activity changed",
-        "nl": "Activiteit is veranderd",
-        "de": "Aktivität hat sich geändert",
-        "fr": "Activité a changé",
-        "da": "Aktivitet blev ændret",
-        "es": "Actividad cambió",
-        "it": "Attività è cambiato",
-        "no": "Aktivitet endret seg",
-        "sv": "Aktivitet ändrades",
-        "pl": "Aktywność zmieniło się",
-        "ru": "Активность изменилось",
-        "ko": "동작 변경됨"
-      },
-      "titleFormatted": {
-        "en": "Activity became [[value]]",
-        "nl": "Activiteit werd [[value]]",
-        "de": "Aktivität wurde [[value]]",
-        "fr": "Activité est devenu [[value]]",
-        "da": "Aktivitet blev [[value]]",
-        "es": "Actividad pasó a [[value]]",
-        "it": "Attività è diventato [[value]]",
-        "no": "Aktivitet ble [[value]]",
-        "sv": "Aktivitet blev [[value]]",
-        "pl": "Aktywność zmieniło się na [[value]]",
-        "ru": "Активность стало [[value]]",
-        "ko": "동작이(가) [[value]](으)로 변경됨"
-      },
-      "args": [
-        {
-          "name": "value",
-          "type": "dropdown",
-          "title": {
-            "en": "Activity",
-            "nl": "Activiteit",
-            "de": "Aktivität",
-            "fr": "Activité",
-            "da": "Aktivitet",
-            "es": "Actividad",
-            "it": "Attività",
-            "no": "Aktivitet",
-            "sv": "Aktivitet",
-            "pl": "Aktywność",
-            "ru": "Активность",
-            "ko": "동작"
-          },
-          "values": [
-            {
-              "id": "idle",
-              "label": {
-                "en": "Idle",
-                "nl": "Inactief",
-                "de": "Bereit",
-                "fr": "Inactif",
-                "da": "Inaktiv",
-                "es": "Inactivo",
-                "it": "Inattivo",
-                "no": "Inaktiv",
-                "sv": "Inaktiv",
-                "pl": "Bezczynny",
-                "ru": "Ожидание",
-                "ko": "대기"
-              }
-            },
-            {
-              "id": "error",
-              "label": {
-                "en": "Error",
-                "nl": "Fout",
-                "de": "Fehler",
-                "fr": "Erreur",
-                "da": "Fejl",
-                "es": "Error",
-                "it": "Errore",
-                "no": "Feil",
-                "sv": "Fel",
-                "pl": "Błąd",
-                "ru": "Ошибка",
-                "ko": "오류"
-              }
-            },
-            {
-              "id": "docked",
-              "label": {
-                "en": "Docked",
-                "nl": "Gedockt",
-                "de": "In der Station",
-                "fr": "Sur la base",
-                "da": "I docken",
-                "es": "En la base",
-                "it": "Sulla base",
-                "no": "I dokken",
-                "sv": "I dockan",
-                "pl": "W stacji",
-                "ru": "На станции",
-                "ko": "도크에 있음"
-              }
-            },
-            {
-              "id": "cleaning",
-              "label": {
-                "en": "Cleaning",
-                "nl": "Schoonmaken",
-                "de": "Reinigung",
-                "fr": "Nettoyage",
-                "da": "Rengør",
-                "es": "Limpiando",
-                "it": "Pulizia in corso",
-                "no": "Rengjør",
-                "sv": "Städar",
-                "pl": "Sprzątanie",
-                "ru": "Уборка",
-                "ko": "청소 중"
-              }
-            },
-            {
-              "id": "returning",
-              "label": {
-                "en": "Returning",
-                "nl": "Terugkeren",
-                "de": "Kehrt zurück",
-                "fr": "Retour à la base",
-                "da": "På vej tilbage",
-                "es": "Regresando",
-                "it": "Rientro",
-                "no": "På vei tilbake",
-                "sv": "På väg tillbaka",
-                "pl": "Powrót do stacji",
-                "ru": "Возврат на станцию",
-                "ko": "복귀 중"
-              }
-            },
-            {
-              "id": "paused",
-              "label": {
-                "en": "Paused",
-                "nl": "Gepauzeerd",
-                "de": "Pausiert",
-                "fr": "En pause",
-                "da": "Sat på pause",
-                "es": "En pausa",
-                "it": "In pausa",
-                "no": "Satt på pause",
-                "sv": "Pausad",
-                "pl": "Wstrzymany",
-                "ru": "Приостановлено",
-                "ko": "일시정지"
-              }
-            },
-            {
-              "id": "unknown",
-              "label": {
-                "en": "Unknown",
-                "nl": "Onbekend",
-                "de": "Unbekannt",
-                "fr": "Inconnu",
-                "da": "Ukendt",
-                "es": "Desconocido",
-                "it": "Sconosciuto",
-                "no": "Ukjent",
-                "sv": "Okänd",
-                "pl": "Nieznany",
-                "ru": "Неизвестно",
-                "ko": "알 수 없음"
-              }
-            }
-          ]
-        }
-      ]
     }
   ],
   "conditions": [
@@ -2604,6 +2432,24 @@
       }
     },
     {
+      "id": "eufy_mower_vacuum_clean_robdirtywaterbasinhours_equals",
+      "title": {
+        "en": "Rob Dirty Water Basin Hours is !{{above|below}}"
+      },
+      "titleFormatted": {
+        "en": "Rob Dirty Water Basin Hours is !{{above|below}} [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "number",
+          "title": {
+            "en": "Rob Dirty Water Basin Hours"
+          }
+        }
+      ]
+    },
+    {
       "id": "eufy_mower_vacuum_clean_rollingbrushhours_equals",
       "title": {
         "en": "Rolling Brush Hours is !{{above|below}}",
@@ -2701,6 +2547,24 @@
             "pl": "Godziny szczotki bocznej",
             "ru": "Часы боковой щётки",
             "ko": "사이드 브러시 사용 시간"
+          }
+        }
+      ]
+    },
+    {
+      "id": "eufy_mower_vacuum_clean_stafiltertrayhours_equals",
+      "title": {
+        "en": "Sta Filter Tray Hours is !{{above|below}}"
+      },
+      "titleFormatted": {
+        "en": "Sta Filter Tray Hours is !{{above|below}} [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "number",
+          "title": {
+            "en": "Sta Filter Tray Hours"
           }
         }
       ]
@@ -2891,178 +2755,6 @@
                 "pl": "Szybkie mapowanie",
                 "ru": "Быстрое построение карты",
                 "ko": "빠른 매핑"
-              }
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "eufy_mower_vacuum_clean_workstatus_equals",
-      "title": {
-        "en": "Activity !{{is|is not}}",
-        "nl": "Activiteit !{{is|is niet}}",
-        "de": "Aktivität !{{ist|ist nicht}}",
-        "fr": "Activité !{{est|n’est pas}}",
-        "da": "Aktivitet !{{er|er ikke}}",
-        "es": "Actividad !{{es|no es}}",
-        "it": "Attività !{{è|non è}}",
-        "no": "Aktivitet !{{er|er ikke}}",
-        "sv": "Aktivitet !{{är|är inte}}",
-        "pl": "Aktywność !{{jest|nie jest}}",
-        "ru": "Активность !{{равно|не равно}}",
-        "ko": "동작이(가) !{{임|아님}}"
-      },
-      "titleFormatted": {
-        "en": "Activity !{{is|is not}} [[value]]",
-        "nl": "Activiteit !{{is|is niet}} [[value]]",
-        "de": "Aktivität !{{ist|ist nicht}} [[value]]",
-        "fr": "Activité !{{est|n’est pas}} [[value]]",
-        "da": "Aktivitet !{{er|er ikke}} [[value]]",
-        "es": "Actividad !{{es|no es}} [[value]]",
-        "it": "Attività !{{è|non è}} [[value]]",
-        "no": "Aktivitet !{{er|er ikke}} [[value]]",
-        "sv": "Aktivitet !{{är|är inte}} [[value]]",
-        "pl": "Aktywność !{{jest|nie jest}} [[value]]",
-        "ru": "Активность !{{равно|не равно}} [[value]]",
-        "ko": "동작이(가) [[value]] !{{임|아님}}"
-      },
-      "args": [
-        {
-          "name": "value",
-          "type": "dropdown",
-          "title": {
-            "en": "Activity",
-            "nl": "Activiteit",
-            "de": "Aktivität",
-            "fr": "Activité",
-            "da": "Aktivitet",
-            "es": "Actividad",
-            "it": "Attività",
-            "no": "Aktivitet",
-            "sv": "Aktivitet",
-            "pl": "Aktywność",
-            "ru": "Активность",
-            "ko": "동작"
-          },
-          "values": [
-            {
-              "id": "idle",
-              "label": {
-                "en": "Idle",
-                "nl": "Inactief",
-                "de": "Bereit",
-                "fr": "Inactif",
-                "da": "Inaktiv",
-                "es": "Inactivo",
-                "it": "Inattivo",
-                "no": "Inaktiv",
-                "sv": "Inaktiv",
-                "pl": "Bezczynny",
-                "ru": "Ожидание",
-                "ko": "대기"
-              }
-            },
-            {
-              "id": "error",
-              "label": {
-                "en": "Error",
-                "nl": "Fout",
-                "de": "Fehler",
-                "fr": "Erreur",
-                "da": "Fejl",
-                "es": "Error",
-                "it": "Errore",
-                "no": "Feil",
-                "sv": "Fel",
-                "pl": "Błąd",
-                "ru": "Ошибка",
-                "ko": "오류"
-              }
-            },
-            {
-              "id": "docked",
-              "label": {
-                "en": "Docked",
-                "nl": "Gedockt",
-                "de": "In der Station",
-                "fr": "Sur la base",
-                "da": "I docken",
-                "es": "En la base",
-                "it": "Sulla base",
-                "no": "I dokken",
-                "sv": "I dockan",
-                "pl": "W stacji",
-                "ru": "На станции",
-                "ko": "도크에 있음"
-              }
-            },
-            {
-              "id": "cleaning",
-              "label": {
-                "en": "Cleaning",
-                "nl": "Schoonmaken",
-                "de": "Reinigung",
-                "fr": "Nettoyage",
-                "da": "Rengør",
-                "es": "Limpiando",
-                "it": "Pulizia in corso",
-                "no": "Rengjør",
-                "sv": "Städar",
-                "pl": "Sprzątanie",
-                "ru": "Уборка",
-                "ko": "청소 중"
-              }
-            },
-            {
-              "id": "returning",
-              "label": {
-                "en": "Returning",
-                "nl": "Terugkeren",
-                "de": "Kehrt zurück",
-                "fr": "Retour à la base",
-                "da": "På vej tilbage",
-                "es": "Regresando",
-                "it": "Rientro",
-                "no": "På vei tilbake",
-                "sv": "På väg tillbaka",
-                "pl": "Powrót do stacji",
-                "ru": "Возврат на станцию",
-                "ko": "복귀 중"
-              }
-            },
-            {
-              "id": "paused",
-              "label": {
-                "en": "Paused",
-                "nl": "Gepauzeerd",
-                "de": "Pausiert",
-                "fr": "En pause",
-                "da": "Sat på pause",
-                "es": "En pausa",
-                "it": "In pausa",
-                "no": "Satt på pause",
-                "sv": "Pausad",
-                "pl": "Wstrzymany",
-                "ru": "Приостановлено",
-                "ko": "일시정지"
-              }
-            },
-            {
-              "id": "unknown",
-              "label": {
-                "en": "Unknown",
-                "nl": "Onbekend",
-                "de": "Unbekannt",
-                "fr": "Inconnu",
-                "da": "Ukendt",
-                "es": "Desconocido",
-                "it": "Sconosciuto",
-                "no": "Ukjent",
-                "sv": "Okänd",
-                "pl": "Nieznany",
-                "ru": "Неизвестно",
-                "ko": "알 수 없음"
               }
             }
           ]

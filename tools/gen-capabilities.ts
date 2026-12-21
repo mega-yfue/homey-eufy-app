@@ -452,6 +452,17 @@ const RETIRED: Record<string, CapabilityDefinition> = {
     insights: true,
 
   },
+  // eufy-sdk #850: a Tuya robot's state is `activity` again, read from the bundle's state table, so
+  // `vacuum.clean.workStatus` (DP 15 alone) is gone. Frozen so the robots that carry it can drop it.
+  eufy_vacuum_clean_workstatus: {
+    type: 'string',
+    title: { en: 'Activity' },
+    getable: true,
+    setable: false,
+    uiComponent: 'sensor',
+    insights: false,
+    icon: '/assets/capabilities/activity.svg',
+  },
 };
 
 // The snapshot button. This app's own control rather than a property of the camera, so no pass over
