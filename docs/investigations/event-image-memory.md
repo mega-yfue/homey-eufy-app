@@ -1,7 +1,9 @@
 # Does the Event image path hold memory per detection?
 
-> Status: **answered 2026-12-14 — not a leak per detection. One oversized picture is the cost; the fix
-> is SDK #772, not yet run on a device.**
+> Status: **answered 2026-12-14 — not a leak per detection. One large picture is the cost. SDK #772
+> refused the ones over its ceiling; a picture just under it still ended the app on v0.29.3
+> (2026-12-19). The fix for that is on the SDK branch `martijnpoppen/awesome-mayer-l95o4u`, not yet
+> merged into `homey-app` and not yet run on a device.**
 
 ## Why this is asked
 
@@ -97,3 +99,30 @@ Answered on 2026-12-14 from real detections on a Homey Pro 2023 (Node 22), not f
 
 The `event image refreshed on detection (N bytes, W×H)` log line stays, so the next oversized picture
 shows its size.
+
+## 2026-12-19: a picture under the ceiling ends the app too
+
+A Homey Pro on v0.29.3 was stopped on "Memory Warning Limit Reached" when a doorbell and two cameras
+saw the same person within twenty seconds. It was the seventh stop in three days on that Homey.
+
+```
+10:36:57  memory 151 MB — heap 34 MB, video 4 MB, peak rss 151 MB
+10:43:25  [Doorbell] event image refreshed on detection (124601 bytes, 1176×880) — video 15 MB, peak rss 172 MB
+10:43:38  [Camera 1] event image refreshed on detection (68014 bytes, 760×568) — video 13 MB
+10:43:43  [Camera 2] event image refreshed on detection (10898 bytes, 280×208) — video 15 MB
+10:44:55  Anker Eufy app initialised
+```
+
+- **The cost is the SDK's one `jpeg-js` decode per v2 thumbnail**, the "probe" that measures the
+  contrast correction. It is the only image decoder in the process. Measured off-device in a fresh
+  process: +43.5 MB peak RSS for a 1176×880 picture, +16 MB for 760×568, +2 MB for 376×280.
+- **#772's ceiling does not refuse these.** It counts 22.8 MB for 1176×880 at 4:4:4, under its 24 MB.
+- **The fix takes the decode out.** The SDK reads the same pixels from the scan one MCU at a time
+  into three histograms. Off-device the 1176×880 case then moves peak RSS by nothing measurable, and
+  the reconstructed picture is the same to within two points of JPEG quality on 132 synthetic
+  thumbnails. `jpeg-js` leaves the SDK's runtime dependencies, so the app no longer ships it.
+- **Not shown by the log:** that these pictures arrived as v2. The SDK does not log the wrapper of a
+  picture it retains. No other path in the process allocates megabytes for a 124 kB picture.
+- **Still open:** this Homey idles at a peak RSS of 151 MB after three days, against about 136 MB after
+  start, so the margin a picture has to fit in is small before any picture arrives.
+
