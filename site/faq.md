@@ -115,7 +115,8 @@ image has arrived** before you send the picture. [How each works](/detections#se
 ### Q15. The Person token is empty {#the-person-token-is-empty}
 
 The camera didn't recognise the face, or the person isn't enrolled in face recognition in the eufy
-app. Strangers trigger _An unrecognised person was detected_ instead.
+app. _An unrecognised person was detected_ fires only when eufy itself reports a stranger; otherwise you
+get just _A person was detected_.
 
 ## Video & images
 

@@ -27,8 +27,10 @@ eufy has one **Pet** switch, so dog and cat detections both arrive as _A pet was
 ## Names of recognised people
 
 _A person was detected_ and _A known person was detected_ carry a **Person** token: the name of the
-recognised face, when the camera reports one and that face is enrolled in your eufy account. A
-stranger triggers _An unrecognised person was detected_.
+recognised face, when the camera reports one and that face is enrolled in your eufy account.
+
+_An unrecognised person was detected_ fires only when eufy itself reports a stranger. Some cameras and
+doorbells report a face they don't know as just a person, and then only _A person was detected_ fires.
 
 If the token stays empty, the camera didn't recognise the face. It can only name people you've
 added in the eufy app's face recognition.
