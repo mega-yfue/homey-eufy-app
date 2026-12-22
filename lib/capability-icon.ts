@@ -44,7 +44,7 @@ const RULES: readonly IconRule[] = [
   { icon: 'link-45deg', when: /_rtspurl$/ },
   { icon: 'broadcast', when: /_rtspstream$/ },
   { icon: 'record-circle', when: /_recordingmode$/ },
-  { icon: 'clock-history', when: /_lastseen$/ },
+  { icon: 'clock-history', when: /_(lastseen|lasttossat)$/ },
   { icon: 'ethernet', when: /macaddress|wifiip$/ },
   { icon: 'wifi', when: /wifissid$/ },
   { icon: 'reception-4', when: /wifisignal$/ },

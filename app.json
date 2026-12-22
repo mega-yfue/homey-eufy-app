@@ -43092,6 +43092,28 @@
       ],
       "icon": "/assets/capabilities/wind.svg"
     },
+    "eufy_treat_lasttossat": {
+      "type": "string",
+      "title": {
+        "en": "Last treat toss",
+        "nl": "Laatste snoepworp",
+        "de": "Letzter Leckerli-Wurf",
+        "fr": "Dernier lancer de friandise",
+        "da": "Seneste godbidskast",
+        "es": "Último lanzamiento de premio",
+        "it": "Ultimo lancio di premietto",
+        "no": "Siste godbitkast",
+        "sv": "Senaste godiskast",
+        "pl": "Ostatni wyrzut smakołyka",
+        "ru": "Последний бросок лакомства",
+        "ko": "마지막 간식 던지기"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": false,
+      "icon": "/assets/capabilities/clock-history.svg"
+    },
     "eufy_vacuum_clean_activeschedulecount": {
       "type": "number",
       "title": {
