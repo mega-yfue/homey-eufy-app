@@ -15,6 +15,7 @@ export type Tile =
 
 /** What `tileFor` needs of a device manifest — a subset, so a test can pass a literal. */
 export interface RoutableManifest {
+  sn?: string;
   codec?: Codec | string;
   capabilities?: readonly Capability[] | readonly string[];
 }
@@ -122,6 +123,9 @@ export function tileFor(
   dev: CapabilityProbe | undefined = manifest ?? undefined,
 ): Tile | null {
   if (!manifest?.codec) return null;
+  // shortcut: the Wi-Fi Doorbell Chime 2 has no camera, but the SDK resolves it as one, capabilities
+  // included; drop this line once eufy-sdk#371 types it as a chime.
+  if (manifest.sn?.startsWith('T8026')) return null;
   for (const rule of RULES) if (rule.when(manifest, dev)) return rule.tile;
   return null;
 }
