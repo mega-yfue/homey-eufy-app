@@ -123,9 +123,9 @@ export function tileFor(
   dev: CapabilityProbe | undefined = manifest ?? undefined,
 ): Tile | null {
   if (!manifest?.codec) return null;
-  // shortcut: the Wi-Fi Doorbell Chime 2 has no camera, but the SDK resolves it as one, capabilities
-  // included; drop this line once eufy-sdk#371 types it as a chime.
-  if (manifest.sn?.startsWith('T8026')) return null;
+  // shortcut: a Wi-Fi Doorbell Chime 2 the SDK still resolves as a camera, which it is not; drop this
+  // once every SDK this app builds against types it as a station (eufy-sdk#371).
+  if (manifest.codec === 'camera' && manifest.sn?.startsWith('T8026')) return null;
   for (const rule of RULES) if (rule.when(manifest, dev)) return rule.tile;
   return null;
 }
