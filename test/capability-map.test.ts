@@ -14,6 +14,7 @@ import {
   capabilitiesFor,
   capabilityDiff,
   customIdFor,
+  localTime,
   domainKey,
   domainVariantId,
   domainVariants,
@@ -516,6 +517,18 @@ test("a keypad's charging read is Homey's battery_charging_state, with its built
   assert.equal(b.capability, 'keypad');
   assert.equal(b.read!(true as never), 'charging');
   assert.equal(b.read!(false as never), 'discharging');
+});
+
+test('a last-seen instant is published as a local time, not as unix seconds', () => {
+  const read = CAPABILITY_MODULES.link.properties.find((p) => p.name === 'lastSeen')!;
+  const { bindings } = capabilitiesFor({
+    details: [{ capability: 'link', reads: [{ property: 'lastSeen', type: read.type, kind: read.kind, writable: false }] }],
+  } as never);
+  assert.equal(bindings.get('eufy_link_lastseen')!.timestamp, true);
+  assert.equal(shapeOf(read as never)!.type, 'string');
+  assert.equal(localTime(1791721465, 'nl', 'Europe/Amsterdam'), '11 okt 2026, 14:24');
+  assert.equal(localTime('1791721465', 'nl', 'UTC'), '11 okt 2026, 12:24');
+  for (const none of [undefined, null, 0, 'x', 1e18]) assert.equal(localTime(none, 'nl', 'UTC'), undefined);
 });
 
 test('a device with no battery at all gets no low-battery alarm', () => {

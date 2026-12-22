@@ -875,6 +875,8 @@ export interface Binding {
    * asynchronous, where a transform is a pure function of the value. See {@link LOOKUPS}.
    */
   lookup?: Lookup;
+  /** The value is an instant in unix seconds, published through {@link localTime}. */
+  timestamp?: true;
   /**
    * The SDK method that selects a {@link lookup} catalog entry, taking the catalog id as its only
    * argument — dispatched through `runRawArg`, not a property write.
@@ -1354,6 +1356,8 @@ export function shapeOf(read: Pick<Read, 'type' | 'writable' | 'labels' | 'kind'
   if (type === 'enum' || Object.keys(read.labels ?? {}).length) {
     return { type: 'enum', uiComponent: writable ? 'picker' : 'sensor', insights: false };
   }
+  // An instant is stored as unix seconds, which nobody can read off a tile: it is shown as a local time.
+  if (read.kind === 'timestamp') return { type: 'string', uiComponent: 'sensor', insights: false };
   if (type === 'number' || NUMERIC_KINDS.has(read.kind ?? '')) {
     return { type: 'number', uiComponent: writable ? 'slider' : 'sensor', insights: true };
   }
@@ -1448,8 +1452,15 @@ export function resolveRead(
     id: customIdFor(capability, read.property),
     standard: false,
     writable: read.writable && hasWriteRoute(read.property),
-    ...coercionFor(shape, read),
+    ...(read.kind === 'timestamp' ? { timestamp: true as const } : coercionFor(shape, read)),
   };
+}
+
+/** Unix seconds as a date and time in the Homey's language and time zone; `undefined` for no usable instant. */
+export function localTime(seconds: unknown, language: string, timeZone: string): string | undefined {
+  const date = new Date(Number(seconds) * 1000);
+  if (!(date.getTime() > 0)) return undefined;
+  return date.toLocaleString(language, { dateStyle: 'medium', timeStyle: 'short', timeZone });
 }
 
 /**

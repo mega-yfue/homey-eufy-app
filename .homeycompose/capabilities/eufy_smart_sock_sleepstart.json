@@ -1,11 +1,11 @@
 {
-  "type": "number",
+  "type": "string",
   "title": {
     "en": "Sleep Start"
   },
   "getable": true,
   "setable": false,
   "uiComponent": "sensor",
-  "insights": true,
+  "insights": false,
   "icon": "/assets/capabilities/sliders.svg"
 }

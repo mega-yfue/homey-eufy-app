@@ -48,6 +48,7 @@ import {
   hostRefusedInstalled,
   variantBaseOf,
   customIdFor,
+  localTime,
   houseModeOf,
   HOUSE_MODE_KEY,
   type Binding,
@@ -1607,7 +1608,13 @@ export class EufyDeviceBase extends Homey.Device {
 
     // A looked-up read is an id into a catalog fetched from eufy, published as the NAME it stands for.
     // Asynchronous, which is why it is not a `read` transform: those are pure functions of the value.
-    const value = binding.lookup ? await this.lookedUp(binding, raw) : binding.read ? binding.read(raw as never) : raw;
+    const value = binding.lookup
+      ? await this.lookedUp(binding, raw)
+      : binding.timestamp
+        ? localTime(raw, this.homey.i18n.getLanguage(), this.homey.clock.getTimezone())
+        : binding.read
+          ? binding.read(raw as never)
+          : raw;
     if (value === undefined) return;
     if (!this.writeHold.admits(id, value)) return;
 
