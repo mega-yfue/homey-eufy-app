@@ -83,6 +83,7 @@ test('a Wi-Fi Doorbell Chime 2 is not offered as a camera, though the SDK resolv
   const caps = ['video', 'snapshot', 'motion', 'camera', 'audio', 'arming', 'info'];
   assert.equal(tileFor({ sn: 'T8026P0000000000', codec: 'camera' }, dev(caps)), null);
   assert.equal(tileFor({ sn: 'T8114P0000000000', codec: 'camera' }, dev(caps)), 'camera');
+  assert.equal(tileFor({ sn: 'T8026P0000000000', codec: 'station' }, dev(['arming', 'info'])), 'station');
 });
 
 test('no device is claimed by two tiles', () => {
