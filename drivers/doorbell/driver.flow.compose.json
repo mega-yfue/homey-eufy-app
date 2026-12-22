@@ -3855,57 +3855,6 @@
       }
     },
     {
-      "id": "eufy_doorbell_link_lastseen_equals",
-      "title": {
-        "en": "Last Seen is !{{above|below}}",
-        "nl": "Laatst gezien is !{{hoger dan|lager dan}}",
-        "de": "Zuletzt gesehen ist !{{über|unter}}",
-        "fr": "Vu pour la dernière fois est !{{supérieur à|inférieur à}}",
-        "da": "Sidst set er !{{over|under}}",
-        "es": "Visto por última vez está !{{por encima de|por debajo de}}",
-        "it": "Visto l'ultima volta è !{{sopra|sotto}}",
-        "no": "Sist sett er !{{over|under}}",
-        "sv": "Senast sedd är !{{över|under}}",
-        "pl": "Ostatnio widziano jest !{{powyżej|poniżej}}",
-        "ru": "Последний раз на связи !{{выше|ниже}}",
-        "ko": "마지막 확인이(가) !{{초과|미만}}"
-      },
-      "titleFormatted": {
-        "en": "Last Seen is !{{above|below}} [[value]]",
-        "nl": "Laatst gezien is !{{hoger dan|lager dan}} [[value]]",
-        "de": "Zuletzt gesehen ist !{{über|unter}} [[value]]",
-        "fr": "Vu pour la dernière fois est !{{supérieur à|inférieur à}} [[value]]",
-        "da": "Sidst set er !{{over|under}} [[value]]",
-        "es": "Visto por última vez está !{{por encima de|por debajo de}} [[value]]",
-        "it": "Visto l'ultima volta è !{{sopra|sotto}} [[value]]",
-        "no": "Sist sett er !{{over|under}} [[value]]",
-        "sv": "Senast sedd är !{{över|under}} [[value]]",
-        "pl": "Ostatnio widziano jest !{{powyżej|poniżej}} [[value]]",
-        "ru": "Последний раз на связи !{{выше|ниже}} [[value]]",
-        "ko": "마지막 확인이(가) [[value]] !{{초과|미만}}"
-      },
-      "args": [
-        {
-          "name": "value",
-          "type": "number",
-          "title": {
-            "en": "Last Seen",
-            "nl": "Laatst gezien",
-            "de": "Zuletzt gesehen",
-            "fr": "Vu pour la dernière fois",
-            "da": "Sidst set",
-            "es": "Visto por última vez",
-            "it": "Visto l'ultima volta",
-            "no": "Sist sett",
-            "sv": "Senast sedd",
-            "pl": "Ostatnio widziano",
-            "ru": "Последний раз на связи",
-            "ko": "마지막 확인"
-          }
-        }
-      ]
-    },
-    {
       "id": "eufy_doorbell_motion_humanonlyatnight_is",
       "title": {
         "en": "Human Only At Night is !{{on|off}}",

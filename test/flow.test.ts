@@ -1091,6 +1091,8 @@ function installableIds(tile) {
       const std = STANDARD[`${capability}.${spec.name}`];
       if (std && !std.alsoCustom) continue;
       if (LOOKUPS[`${capability}.${spec.name}`]) continue;
+      // An instant is shown as a local time, a string with nothing to compare against.
+      if (spec.kind === 'timestamp') continue;
       out.push({ id: customIdFor(capability, spec.name), type: spec.type });
     }
   }
