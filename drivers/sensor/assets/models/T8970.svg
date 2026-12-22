@@ -1,0 +1,8 @@
+<svg width="960" height="960" viewBox="0 0 960 960" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g stroke="black" stroke-width="40" stroke-linecap="round" stroke-linejoin="round">
+<rect x="210" y="150" width="540" height="660" rx="110"/>
+<circle cx="480" cy="480" r="185"/>
+<path d="M390 385V575"/><path d="M450 350V610"/><path d="M510 350V610"/><path d="M570 385V575"/>
+<path d="M120 340C80 425 80 535 120 620M840 340C880 425 880 535 840 620"/>
+</g>
+</svg>
