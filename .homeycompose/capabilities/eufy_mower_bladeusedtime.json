@@ -1,7 +1,18 @@
 {
   "type": "number",
   "title": {
-    "en": "Blade Used Time"
+    "en": "Blade Used Time",
+    "nl": "Gebruikstijd messen",
+    "de": "Nutzungszeit der Klingen",
+    "fr": "Durée d’utilisation des lames",
+    "da": "Brugstid for knive",
+    "es": "Tiempo de uso de las cuchillas",
+    "it": "Tempo di utilizzo delle lame",
+    "no": "Brukstid for kniver",
+    "sv": "Användningstid för knivar",
+    "pl": "Czas użycia ostrzy",
+    "ru": "Время работы ножей",
+    "ko": "칼날 사용 시간"
   },
   "getable": true,
   "setable": false,

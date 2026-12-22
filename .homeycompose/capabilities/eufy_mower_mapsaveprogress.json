@@ -1,7 +1,18 @@
 {
   "type": "number",
   "title": {
-    "en": "Map Save Progress"
+    "en": "Map Save Progress",
+    "nl": "Voortgang kaart opslaan",
+    "de": "Fortschritt der Kartenspeicherung",
+    "fr": "Progression de l’enregistrement de la carte",
+    "da": "Status for lagring af kort",
+    "es": "Progreso de guardado del mapa",
+    "it": "Avanzamento del salvataggio della mappa",
+    "no": "Fremdrift for kartlagring",
+    "sv": "Förlopp för kartlagring",
+    "pl": "Postęp zapisywania mapy",
+    "ru": "Ход сохранения карты",
+    "ko": "지도 저장 진행률"
   },
   "getable": true,
   "setable": false,

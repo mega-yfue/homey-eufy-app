@@ -1,7 +1,18 @@
 {
   "type": "number",
   "title": {
-    "en": "Edge Distance"
+    "en": "Edge Distance",
+    "nl": "Afstand tot de rand",
+    "de": "Randabstand",
+    "fr": "Distance au bord",
+    "da": "Afstand til kanten",
+    "es": "Distancia al borde",
+    "it": "Distanza dal bordo",
+    "no": "Avstand til kanten",
+    "sv": "Avstånd till kanten",
+    "pl": "Odległość od krawędzi",
+    "ru": "Расстояние до края",
+    "ko": "가장자리 거리"
   },
   "getable": true,
   "setable": false,

@@ -154,7 +154,7 @@ export const TILE_CAPABILITIES: Readonly<Record<Tile, readonly Capability[]>> = 
   keypad: ['keypad', 'battery', 'link', 'info'],
   sensor: ['contact', 'leak', 'smoke', 'motion', 'battery', 'link', 'info'],
   vacuum: ['vacuum_clean', 'vacuum_dock', 'suction', 'locate', 'battery', 'info'],
-  mower: ['vacuum_clean', 'battery', 'info'],
+  mower: ['mower', 'battery', 'info'],
   light: ['smart_light', 'info'],
   // A screen, and what it will tell us about itself: its charge, and three identity strings. Narrow on
   // purpose — the display reports no screen, audio or assistant parameter on any capture, so nothing

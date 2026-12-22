@@ -502,8 +502,7 @@ argument-taking verb (`siren.trigger(seconds)`, `locate.locate(on)`) needs its a
 before it can be offered, which is the next step here. PTZ, siren, quick response and reboot follow
 the same pattern.
 
-A `mower` shares the `vacuum_clean` module with a robot vacuum — one clean line in the SDK — so it
-gets the same verbs under its own vocabulary via a per-tile copy override.
+A `mower` has its own read-only SDK capability, `mower`, and none of the robot vacuum's cards.
 
 ### Command capabilities
 

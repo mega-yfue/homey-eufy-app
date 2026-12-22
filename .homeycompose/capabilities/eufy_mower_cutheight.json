@@ -1,7 +1,18 @@
 {
   "type": "number",
   "title": {
-    "en": "Cut Height"
+    "en": "Cut Height",
+    "nl": "Maaihoogte",
+    "de": "Schnitthöhe",
+    "fr": "Hauteur de coupe",
+    "da": "Klippehøjde",
+    "es": "Altura de corte",
+    "it": "Altezza di taglio",
+    "no": "Klippehøyde",
+    "sv": "Klipphöjd",
+    "pl": "Wysokość koszenia",
+    "ru": "Высота стрижки",
+    "ko": "예초 높이"
   },
   "getable": true,
   "setable": false,
