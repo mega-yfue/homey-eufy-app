@@ -956,10 +956,7 @@ export class EufyCameraDevice extends EufyDeviceBase {
       await this.recordVideoStatus(this.unsupportedHostStatus());
       return;
     }
-    if (await this.setupLocalVideo(videos)) {
-      await this.recordVideoStatus('Registered: relayed through this app, because RTSP could not be used.');
-      return;
-    }
+    if (await this.setupLocalVideo(videos)) return;
     this.log('neither RTSP nor a local URL could be registered on this camera; no live video');
     await this.recordVideoStatus(
       'Not registered: this camera has no usable RTSP, and relaying through the app is not enabled for it.',
@@ -1147,6 +1144,7 @@ export class EufyCameraDevice extends EufyDeviceBase {
       this.localUrl = url;
       this.localDemuxer = demuxer;
       this.log(`live video registered on a local URL (${url.replace(/[^/]+$/, '…')}); the P2P pull opens when a viewer does`);
+      await this.recordVideoStatus('Registered: relayed through this app, because RTSP could not be used.');
       return true;
     } catch (err) {
       if (this.noteVideoUnsupported(err)) return false;
