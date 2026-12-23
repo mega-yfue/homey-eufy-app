@@ -107,6 +107,9 @@ custom modes, geofence and disarmed. Use **Set Arming Mode** in a Flow, or the *
 widget on your dashboard. When Homey arms the HomeBase, the eufy app's history shows **Homey** as
 who did it.
 
+A camera that is not behind a HomeBase has its own **Arming Mode**, and setting it changes that camera
+only. Setting a HomeBase to away, home or disarmed sets the whole eufy home, those cameras included.
+
 ## Dashboard widgets
 
 Guard mode, camera snapshot, camera grid, recent activity, linked detections, smart lock, entry

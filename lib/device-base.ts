@@ -938,6 +938,9 @@ export class EufyDeviceBase extends Homey.Device {
    * shared account gets `update_home_config failed`), and a house whose write left this station out.
    * Fails with the station's own reason when the house write reached it and it refused; a station
    * skipped (offline, or already in the mode) is not a failure.
+   *
+   * A camera always writes itself alone: a Flow that has cameras follow the HomeBase's mode would
+   * otherwise write the HomeBase back, and two modes set shortly after each other keep undoing each other.
    */
   private async writeHouseMode(id: string, value: unknown): Promise<void> {
     const mode = houseModeOf(value);
@@ -951,6 +954,7 @@ export class EufyDeviceBase extends Homey.Device {
     };
     await this.held(id, value, async () => {
       if (!mode) return alone('not a house mode');
+      if (this.tile === 'camera') return alone('a camera sets its own mode');
       const houseId = (await eufy.getDevices()).find((d) => d.sn === this.sn)?.houseId;
       if (houseId === undefined) return alone('the device list places this station in no house');
       this.log(`write ${id} → house mode ${mode}`);
@@ -1806,6 +1810,9 @@ export class EufyDeviceBase extends Homey.Device {
   /** The pending early stop or next sounding of a timed alarm — see {@link alarmNext}. */
   private alarmTimer?: NodeJS.Timeout;
 
+  /** Counts the alarm cards run, so one still being sent when a later one arrives plans nothing after it. */
+  private alarmRun = 0;
+
   async runAction(
     capability: string,
     method: string,
@@ -1815,8 +1822,12 @@ export class EufyDeviceBase extends Homey.Device {
     if (!this.dev) throw new Error(this.homey.__('error.unreachable'));
 
     const resolved = resolveAction(this.dev.describe(), capability, method);
-    // Either card ends whatever an earlier "Sound the alarm" still had planned.
-    if (capability === 'siren' && (method === 'trigger' || method === 'stop')) this.homey.clearTimeout(this.alarmTimer);
+    // Either card ends whatever an earlier "Sound the alarm" still had planned, or is about to plan.
+    if (capability === 'siren' && (method === 'trigger' || method === 'stop')) {
+      this.homey.clearTimeout(this.alarmTimer);
+      this.alarmRun++;
+    }
+    const alarmRun = this.alarmRun;
     if (capability === 'siren' && method === 'trigger') this.soundedAlarmTypes = values.types;
     if (resolved && capability === 'siren' && method === 'stop' && values.types === undefined) {
       values = { ...values, types: stopAlarmTypes(this.soundedAlarmTypes, resolved.args) };
@@ -1837,7 +1848,7 @@ export class EufyDeviceBase extends Homey.Device {
       }
     });
     const next = capability === 'siren' && method === 'trigger' ? alarmNext(values.seconds) : undefined;
-    if (next) {
+    if (next && alarmRun === this.alarmRun) {
       const then = next.then === 'trigger' ? { types: values.types, seconds: next.seconds } : {};
       this.alarmTimer = this.homey.setTimeout(
         () => void this.runAction('siren', next.then, then).catch((err: unknown) => this.error('timed alarm', err)),
