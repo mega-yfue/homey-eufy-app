@@ -206,8 +206,8 @@ export function hasAnyDetectionCard(tile: Tile): boolean {
 /**
  * Homey Flow card id for a callable action on one tile.
  *
- * Namespaced by tile for the same reason a trigger is: ids are unique app-wide, and a vacuum and a
- * mower both offer `startCleaning`. The SDK capability is deliberately NOT part of the id — the card
+ * Namespaced by tile for the same reason a trigger is: ids are unique app-wide, and a camera and a
+ * station both offer `trigger`. The SDK capability is deliberately NOT part of the id — the card
  * a user picks says what it does, not which protocol module it came from — so {@link offeredActions}
  * refuses to build a tile where two capabilities would claim the same one.
  */
@@ -637,42 +637,6 @@ export const ROOM_ARG_NAMES = pickArgNames(VACUUM_ROOM_PICK);
 export type AutocompleteSource = 'lightEffects' | 'vacuumScenes' | 'vacuumRooms' | 'quickResponses';
 
 /**
- * Per-tile overrides for a capability two tiles share but do not read the same way.
- *
- * A mower runs the same `vacuum_clean` module as a robot vacuum — the SDK models one clean line — so
- * both tiles are offered every verb in it, and some of those need different words or none at all.
- *
- * `null` means WITHDRAWN: the tile does not offer this action. Reserved for a verb that cannot do
- * anything on this tile's hardware, not for one that merely reads oddly — a card whose argument can
- * never be filled in is worse than one with a clumsy name, because it sits in the Flow picker
- * promising something that will not happen.
- */
-const TILE_ACTION_TITLES: Readonly<Record<string, Readonly<Record<string, ActionCopy | null>>>> = {
-  mower: {
-    'vacuum_clean.resumeCleaning': { title: 'Resume mowing' },
-    // A scene is a set of ROOMS on a saved floor map, which a lawn mower has no notion of: the SDK
-    // gates `scenes()` on the robot's scene data point, and a mower never reports it. So the picker
-    // would open empty and the card could never be completed. Withdrawn rather than renamed.
-    'vacuum_clean.startScene': null,
-    // Rooms are a floor map's, for the same reason: a mower reports no room list, so the picker
-    // would open empty.
-    'vacuum_clean.cleanRooms': null,
-    // Sweeping, mopping and a water level are a robot vacuum's settings; a mower has none of them and
-    // the data point they travel on is not one it reports. Every option on the card would be a lie.
-    'vacuum_clean.setCleanParam': null,
-  },
-};
-
-/** The copy for one action on one tile, or `undefined` for an action this app does not offer there. */
-export function actionTitleFor(tile: string, capability: string, method: string): ActionCopy | undefined {
-  const key = `${capability}.${method}`;
-  const override = TILE_ACTION_TITLES[tile];
-  // `??` would not do: a withdrawn action is stored as an explicit null and has to beat the base table.
-  if (override && key in override) return override[key] ?? undefined;
-  return ACTION_TITLES[key];
-}
-
-/**
  * The methods a capability declares — its `method()` members.
  *
  * Read off the module table rather than a bound device, because Homey needs the cards to exist at
@@ -700,7 +664,7 @@ export function offeredActions(tile: Tile): OfferedAction[] {
   const claimed = new Map<string, string>();
   for (const capability of TILE_CAPABILITIES[tile]) {
     for (const [method, args] of methodMembersOf(capability)) {
-      const copy = actionTitleFor(tile, capability, method);
+      const copy = ACTION_TITLES[`${capability}.${method}`];
       if (!copy) continue;
       const id = actionIdFor(tile, method);
       const owner = claimed.get(id);

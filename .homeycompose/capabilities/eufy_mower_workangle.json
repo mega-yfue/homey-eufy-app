@@ -1,7 +1,18 @@
 {
   "type": "number",
   "title": {
-    "en": "Work Angle"
+    "en": "Work Angle",
+    "nl": "Maaihoek",
+    "de": "Mähwinkel",
+    "fr": "Angle de tonte",
+    "da": "Klippevinkel",
+    "es": "Ángulo de corte",
+    "it": "Angolo di taglio",
+    "no": "Klippevinkel",
+    "sv": "Klippvinkel",
+    "pl": "Kąt koszenia",
+    "ru": "Угол стрижки",
+    "ko": "예초 각도"
   },
   "getable": true,
   "setable": false,

@@ -1,7 +1,18 @@
 {
   "type": "string",
   "title": {
-    "en": "Network"
+    "en": "Network",
+    "nl": "Netwerk",
+    "de": "Netzwerk",
+    "fr": "Réseau",
+    "da": "Netværk",
+    "es": "Red",
+    "it": "Rete",
+    "no": "Nettverk",
+    "sv": "Nätverk",
+    "pl": "Sieć",
+    "ru": "Сеть",
+    "ko": "네트워크"
   },
   "getable": true,
   "setable": false,

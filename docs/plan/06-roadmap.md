@@ -95,8 +95,7 @@ all three now have one, taking the vacuum tile from 9 triggers / 10 conditions t
 
 `action_scenes` is now matched, and beaten: eufy-sdk#164 published `startScene`, so this app offers
 *Run a cleaning scene* with an autocomplete of the robot's OWN scene names read off its scene report,
-where the Clean app fires ids 1–10 blind. It is withdrawn on the mower tile, which shares the clean-line
-module but has no floor map to hold a scene.
+where the Clean app fires ids 1–10 blind.
 
 So three of the Clean app's four action cards are matched and the exit line's "room selection as an
 autocomplete Flow argument" is the last one open. `cleanRooms` exists in the SDK now and the map id is

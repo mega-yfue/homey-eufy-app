@@ -18,948 +18,103 @@
       }
     },
     {
-      "id": "eufy_mower_vacuum_clean_activity_became",
+      "id": "eufy_mower_mower_network_became",
       "title": {
-        "en": "Activity changed",
-        "nl": "Activiteit is veranderd",
-        "de": "Aktivität hat sich geändert",
-        "fr": "Activité a changé",
-        "da": "Aktivitet blev ændret",
-        "es": "Actividad cambió",
-        "it": "Attività è cambiato",
-        "no": "Aktivitet endret seg",
-        "sv": "Aktivitet ändrades",
-        "pl": "Aktywność zmieniło się",
-        "ru": "Активность изменилось",
-        "ko": "동작 변경됨"
+        "en": "Network changed",
+        "nl": "Netwerk is veranderd",
+        "de": "Netzwerk hat sich geändert",
+        "fr": "Réseau a changé",
+        "da": "Netværk blev ændret",
+        "es": "Red cambió",
+        "it": "Rete è cambiato",
+        "no": "Nettverk endret seg",
+        "sv": "Nätverk ändrades",
+        "pl": "Sieć zmieniło się",
+        "ru": "Сеть изменилось",
+        "ko": "네트워크 변경됨"
       },
       "titleFormatted": {
-        "en": "Activity became [[value]]",
-        "nl": "Activiteit werd [[value]]",
-        "de": "Aktivität wurde [[value]]",
-        "fr": "Activité est devenu [[value]]",
-        "da": "Aktivitet blev [[value]]",
-        "es": "Actividad pasó a [[value]]",
-        "it": "Attività è diventato [[value]]",
-        "no": "Aktivitet ble [[value]]",
-        "sv": "Aktivitet blev [[value]]",
-        "pl": "Aktywność zmieniło się na [[value]]",
-        "ru": "Активность стало [[value]]",
-        "ko": "동작이(가) [[value]](으)로 변경됨"
+        "en": "Network became [[value]]",
+        "nl": "Netwerk werd [[value]]",
+        "de": "Netzwerk wurde [[value]]",
+        "fr": "Réseau est devenu [[value]]",
+        "da": "Netværk blev [[value]]",
+        "es": "Red pasó a [[value]]",
+        "it": "Rete è diventato [[value]]",
+        "no": "Nettverk ble [[value]]",
+        "sv": "Nätverk blev [[value]]",
+        "pl": "Sieć zmieniło się na [[value]]",
+        "ru": "Сеть стало [[value]]",
+        "ko": "네트워크이(가) [[value]](으)로 변경됨"
       },
       "args": [
         {
           "name": "value",
           "type": "dropdown",
           "title": {
-            "en": "Activity",
-            "nl": "Activiteit",
-            "de": "Aktivität",
-            "fr": "Activité",
-            "da": "Aktivitet",
-            "es": "Actividad",
-            "it": "Attività",
-            "no": "Aktivitet",
-            "sv": "Aktivitet",
-            "pl": "Aktywność",
-            "ru": "Активность",
-            "ko": "동작"
+            "en": "Network",
+            "nl": "Netwerk",
+            "de": "Netzwerk",
+            "fr": "Réseau",
+            "da": "Netværk",
+            "es": "Red",
+            "it": "Rete",
+            "no": "Nettverk",
+            "sv": "Nätverk",
+            "pl": "Sieć",
+            "ru": "Сеть",
+            "ko": "네트워크"
           },
           "values": [
             {
-              "id": "idle",
+              "id": "None",
               "label": {
-                "en": "Idle",
-                "nl": "Inactief",
-                "de": "Bereit",
-                "fr": "Inactif",
-                "da": "Inaktiv",
-                "es": "Inactivo",
-                "it": "Inattivo",
-                "no": "Inaktiv",
-                "sv": "Inaktiv",
-                "pl": "Bezczynny",
-                "ru": "Ожидание",
-                "ko": "대기"
+                "en": "None",
+                "nl": "Geen",
+                "de": "Keiner",
+                "fr": "Aucun",
+                "da": "Ingen",
+                "es": "Ninguno",
+                "it": "Nessuno",
+                "no": "Ingen",
+                "sv": "Ingen",
+                "pl": "Brak",
+                "ru": "Нет",
+                "ko": "없음"
               }
             },
             {
-              "id": "error",
+              "id": "Wifi",
               "label": {
-                "en": "Error",
-                "nl": "Fout",
-                "de": "Fehler",
-                "fr": "Erreur",
-                "da": "Fejl",
-                "es": "Error",
-                "it": "Errore",
-                "no": "Feil",
-                "sv": "Fel",
-                "pl": "Błąd",
-                "ru": "Ошибка",
-                "ko": "오류"
+                "en": "Wifi",
+                "nl": "WiFi",
+                "de": "WLAN",
+                "fr": "Wi-Fi",
+                "da": "Wi-Fi",
+                "es": "wifi",
+                "it": "Wi-Fi",
+                "no": "Wi-Fi",
+                "sv": "Wi-Fi",
+                "pl": "Wi-Fi",
+                "ru": "Wi-Fi",
+                "ko": "Wi-Fi"
               }
             },
             {
-              "id": "docked",
+              "id": "Cellular",
               "label": {
-                "en": "Docked",
-                "nl": "Gedockt",
-                "de": "In der Station",
-                "fr": "Sur la base",
-                "da": "I docken",
-                "es": "En la base",
-                "it": "Sulla base",
-                "no": "I dokken",
-                "sv": "I dockan",
-                "pl": "W stacji",
-                "ru": "На станции",
-                "ko": "도크에 있음"
-              }
-            },
-            {
-              "id": "cleaning",
-              "label": {
-                "en": "Cleaning",
-                "nl": "Schoonmaken",
-                "de": "Reinigung",
-                "fr": "Nettoyage",
-                "da": "Rengør",
-                "es": "Limpiando",
-                "it": "Pulizia in corso",
-                "no": "Rengjør",
-                "sv": "Städar",
-                "pl": "Sprzątanie",
-                "ru": "Уборка",
-                "ko": "청소 중"
-              }
-            },
-            {
-              "id": "returning",
-              "label": {
-                "en": "Returning",
-                "nl": "Terugkeren",
-                "de": "Kehrt zurück",
-                "fr": "Retour à la base",
-                "da": "På vej tilbage",
-                "es": "Regresando",
-                "it": "Rientro",
-                "no": "På vei tilbake",
-                "sv": "På väg tillbaka",
-                "pl": "Powrót do stacji",
-                "ru": "Возврат на станцию",
-                "ko": "복귀 중"
-              }
-            },
-            {
-              "id": "paused",
-              "label": {
-                "en": "Paused",
-                "nl": "Gepauzeerd",
-                "de": "Pausiert",
-                "fr": "En pause",
-                "da": "Sat på pause",
-                "es": "En pausa",
-                "it": "In pausa",
-                "no": "Satt på pause",
-                "sv": "Pausad",
-                "pl": "Wstrzymany",
-                "ru": "Приостановлено",
-                "ko": "일시정지"
-              }
-            },
-            {
-              "id": "unknown",
-              "label": {
-                "en": "Unknown",
-                "nl": "Onbekend",
-                "de": "Unbekannt",
-                "fr": "Inconnu",
-                "da": "Ukendt",
-                "es": "Desconocido",
-                "it": "Sconosciuto",
-                "no": "Ukjent",
-                "sv": "Okänd",
-                "pl": "Nieznany",
-                "ru": "Неизвестно",
-                "ko": "알 수 없음"
-              }
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "eufy_mower_vacuum_clean_chargestate_became",
-      "title": {
-        "en": "Charge State changed",
-        "nl": "Laadstatus is veranderd",
-        "de": "Ladezustand hat sich geändert",
-        "fr": "État de charge a changé",
-        "da": "Opladningsstatus blev ændret",
-        "es": "Estado de carga cambió",
-        "it": "Stato di carica è cambiato",
-        "no": "Ladestatus endret seg",
-        "sv": "Laddningsstatus ändrades",
-        "pl": "Stan ładowania zmieniło się",
-        "ru": "Состояние зарядки изменилось",
-        "ko": "충전 상태 변경됨"
-      },
-      "titleFormatted": {
-        "en": "Charge State became [[value]]",
-        "nl": "Laadstatus werd [[value]]",
-        "de": "Ladezustand wurde [[value]]",
-        "fr": "État de charge est devenu [[value]]",
-        "da": "Opladningsstatus blev [[value]]",
-        "es": "Estado de carga pasó a [[value]]",
-        "it": "Stato di carica è diventato [[value]]",
-        "no": "Ladestatus ble [[value]]",
-        "sv": "Laddningsstatus blev [[value]]",
-        "pl": "Stan ładowania zmieniło się na [[value]]",
-        "ru": "Состояние зарядки стало [[value]]",
-        "ko": "충전 상태이(가) [[value]](으)로 변경됨"
-      },
-      "args": [
-        {
-          "name": "value",
-          "type": "dropdown",
-          "title": {
-            "en": "Charge State",
-            "nl": "Laadstatus",
-            "de": "Ladezustand",
-            "fr": "État de charge",
-            "da": "Opladningsstatus",
-            "es": "Estado de carga",
-            "it": "Stato di carica",
-            "no": "Ladestatus",
-            "sv": "Laddningsstatus",
-            "pl": "Stan ładowania",
-            "ru": "Состояние зарядки",
-            "ko": "충전 상태"
-          },
-          "values": [
-            {
-              "id": "charging",
-              "label": {
-                "en": "Charging",
-                "nl": "Opladen",
-                "de": "Lädt",
-                "fr": "En charge",
-                "da": "Oplader",
-                "es": "Cargando",
-                "it": "In carica",
-                "no": "Lader",
-                "sv": "Laddar",
-                "pl": "Ładowanie",
-                "ru": "Зарядка",
-                "ko": "충전 중"
-              }
-            },
-            {
-              "id": "charged",
-              "label": {
-                "en": "Charged",
-                "nl": "Opgeladen",
-                "de": "Geladen",
-                "fr": "Chargé",
-                "da": "Opladet",
-                "es": "Cargado",
-                "it": "Carico",
-                "no": "Ladet",
-                "sv": "Laddad",
-                "pl": "Naładowany",
-                "ru": "Заряжен",
-                "ko": "충전 완료"
-              }
-            },
-            {
-              "id": "fault",
-              "label": {
-                "en": "Fault",
-                "nl": "Storing",
-                "de": "Störung",
-                "fr": "Défaut",
-                "da": "Fejl",
-                "es": "Avería",
-                "it": "Guasto",
-                "no": "Feil",
-                "sv": "Fel",
-                "pl": "Usterka",
-                "ru": "Неисправность",
-                "ko": "고장"
-              }
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "eufy_mower_vacuum_clean_cleaningstrength_became",
-      "title": {
-        "en": "Suction changed",
-        "nl": "Zuigkracht is veranderd",
-        "de": "Saugkraft hat sich geändert",
-        "fr": "Aspiration a changé",
-        "da": "Sugekraft blev ændret",
-        "es": "Succión cambió",
-        "it": "Aspirazione è cambiato",
-        "no": "Sugekraft endret seg",
-        "sv": "Sugkraft ändrades",
-        "pl": "Siła ssania zmieniło się",
-        "ru": "Сила всасывания изменилось",
-        "ko": "흡입력 변경됨"
-      },
-      "titleFormatted": {
-        "en": "Suction became [[value]]",
-        "nl": "Zuigkracht werd [[value]]",
-        "de": "Saugkraft wurde [[value]]",
-        "fr": "Aspiration est devenu [[value]]",
-        "da": "Sugekraft blev [[value]]",
-        "es": "Succión pasó a [[value]]",
-        "it": "Aspirazione è diventato [[value]]",
-        "no": "Sugekraft ble [[value]]",
-        "sv": "Sugkraft blev [[value]]",
-        "pl": "Siła ssania zmieniło się na [[value]]",
-        "ru": "Сила всасывания стало [[value]]",
-        "ko": "흡입력이(가) [[value]](으)로 변경됨"
-      },
-      "args": [
-        {
-          "name": "value",
-          "type": "dropdown",
-          "title": {
-            "en": "Suction",
-            "nl": "Zuigkracht",
-            "de": "Saugkraft",
-            "fr": "Aspiration",
-            "da": "Sugekraft",
-            "es": "Succión",
-            "it": "Aspirazione",
-            "no": "Sugekraft",
-            "sv": "Sugkraft",
-            "pl": "Siła ssania",
-            "ru": "Сила всасывания",
-            "ko": "흡입력"
-          },
-          "values": [
-            {
-              "id": "Off",
-              "label": {
-                "en": "Off",
-                "nl": "Uit",
-                "de": "Aus",
-                "fr": "Désactivé",
-                "da": "Fra",
-                "es": "Apagado",
-                "it": "Spento",
-                "no": "Av",
-                "sv": "Av",
-                "pl": "Wyłączone",
-                "ru": "Выключено",
-                "ko": "꺼짐"
-              }
-            },
-            {
-              "id": "Quiet",
-              "label": {
-                "en": "Quiet",
-                "nl": "Stil",
-                "de": "Leise",
-                "fr": "Silencieux",
-                "da": "Stille",
-                "es": "Silencioso",
-                "it": "Silenzioso",
-                "no": "Stille",
-                "sv": "Tyst",
-                "pl": "Cichy",
-                "ru": "Тихая",
-                "ko": "조용히"
-              }
-            },
-            {
-              "id": "Standard",
-              "label": {
-                "en": "Standard",
-                "nl": "Standaard",
-                "de": "Standard",
-                "fr": "Standard",
-                "da": "Standard",
-                "es": "Estándar",
-                "it": "Standard",
-                "no": "Standard",
-                "sv": "Standard",
-                "pl": "Standardowy",
-                "ru": "Стандартный",
-                "ko": "표준"
-              }
-            },
-            {
-              "id": "Turbo",
-              "label": {
-                "en": "Turbo",
-                "nl": "Turbo",
-                "de": "Turbo",
-                "fr": "Turbo",
-                "da": "Turbo",
-                "es": "Turbo",
-                "it": "Turbo",
-                "no": "Turbo",
-                "sv": "Turbo",
-                "pl": "Turbo",
-                "ru": "Турбо",
-                "ko": "터보"
-              }
-            },
-            {
-              "id": "Max",
-              "label": {
-                "en": "Max",
-                "nl": "Max",
-                "de": "Max",
-                "fr": "Max",
-                "da": "Maks",
-                "es": "Máx",
-                "it": "Max",
-                "no": "Maks",
-                "sv": "Max",
-                "pl": "Maks.",
-                "ru": "Макс.",
-                "ko": "최대"
-              }
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "eufy_mower_vacuum_clean_cleantype_became",
-      "title": {
-        "en": "Clean Type changed",
-        "nl": "Schoonmaaktype is veranderd",
-        "de": "Reinigungsart hat sich geändert",
-        "fr": "Type de nettoyage a changé",
-        "da": "Rengøringstype blev ændret",
-        "es": "Tipo de limpieza cambió",
-        "it": "Tipo di pulizia è cambiato",
-        "no": "Rengjøringstype endret seg",
-        "sv": "Städtyp ändrades",
-        "pl": "Typ sprzątania zmieniło się",
-        "ru": "Тип уборки изменилось",
-        "ko": "청소 유형 변경됨"
-      },
-      "titleFormatted": {
-        "en": "Clean Type became [[value]]",
-        "nl": "Schoonmaaktype werd [[value]]",
-        "de": "Reinigungsart wurde [[value]]",
-        "fr": "Type de nettoyage est devenu [[value]]",
-        "da": "Rengøringstype blev [[value]]",
-        "es": "Tipo de limpieza pasó a [[value]]",
-        "it": "Tipo di pulizia è diventato [[value]]",
-        "no": "Rengjøringstype ble [[value]]",
-        "sv": "Städtyp blev [[value]]",
-        "pl": "Typ sprzątania zmieniło się na [[value]]",
-        "ru": "Тип уборки стало [[value]]",
-        "ko": "청소 유형이(가) [[value]](으)로 변경됨"
-      },
-      "args": [
-        {
-          "name": "value",
-          "type": "dropdown",
-          "title": {
-            "en": "Clean Type",
-            "nl": "Schoonmaaktype",
-            "de": "Reinigungsart",
-            "fr": "Type de nettoyage",
-            "da": "Rengøringstype",
-            "es": "Tipo de limpieza",
-            "it": "Tipo di pulizia",
-            "no": "Rengjøringstype",
-            "sv": "Städtyp",
-            "pl": "Typ sprzątania",
-            "ru": "Тип уборки",
-            "ko": "청소 유형"
-          },
-          "values": [
-            {
-              "id": "sweep",
-              "label": {
-                "en": "Sweep",
-                "nl": "Stofzuigen",
-                "de": "Kehren",
-                "fr": "Balayage",
-                "da": "Fejning",
-                "es": "Barrido",
-                "it": "Spazzata",
-                "no": "Feiing",
-                "sv": "Sopning",
-                "pl": "Zamiatanie",
-                "ru": "Подметание",
-                "ko": "쓸기"
-              }
-            },
-            {
-              "id": "mop",
-              "label": {
-                "en": "Mop",
-                "nl": "Dweilen",
-                "de": "Wischen",
-                "fr": "Serpillière",
-                "da": "Moppning",
-                "es": "Fregado",
-                "it": "Lavaggio",
-                "no": "Mopping",
-                "sv": "Moppning",
-                "pl": "Mycie",
-                "ru": "Влажная уборка",
-                "ko": "물걸레질"
-              }
-            },
-            {
-              "id": "sweepAndMop",
-              "label": {
-                "en": "Sweep and mop",
-                "nl": "Stofzuigen en dweilen",
-                "de": "Kehren und wischen",
-                "fr": "Balayer et laver",
-                "da": "Fej og mop",
-                "es": "Barrer y fregar",
-                "it": "Spazzare e lavare",
-                "no": "Feie og moppe",
-                "sv": "Sopa och moppa",
-                "pl": "Zamiataj i myj",
-                "ru": "Подметание и мытьё",
-                "ko": "쓸기 및 물걸레질"
-              }
-            },
-            {
-              "id": "sweepThenMop",
-              "label": {
-                "en": "Sweep then mop",
-                "nl": "Eerst stofzuigen, dan dweilen",
-                "de": "Erst kehren, dann wischen",
-                "fr": "Balayer puis laver",
-                "da": "Fej først, mop derefter",
-                "es": "Barrer y luego fregar",
-                "it": "Prima spazzare, poi lavare",
-                "no": "Feie først, moppe etterpå",
-                "sv": "Sopa först, moppa sedan",
-                "pl": "Najpierw zamiataj, potem myj",
-                "ru": "Сначала подметание, затем мытьё",
-                "ko": "쓸기 후 물걸레질"
-              }
-            },
-            {
-              "id": "Sweep",
-              "label": {
-                "en": "Sweep",
-                "nl": "Stofzuigen",
-                "de": "Kehren",
-                "fr": "Balayage",
-                "da": "Fejning",
-                "es": "Barrido",
-                "it": "Spazzata",
-                "no": "Feiing",
-                "sv": "Sopning",
-                "pl": "Zamiatanie",
-                "ru": "Подметание",
-                "ko": "쓸기"
-              }
-            },
-            {
-              "id": "SweepMop",
-              "label": {
-                "en": "Sweep mop",
-                "nl": "Stofzuigen + dweilen",
-                "de": "Kehren + wischen",
-                "fr": "Balayage + lavage",
-                "da": "Fejning + moppning",
-                "es": "Barrido + fregado",
-                "it": "Spazzata + lavaggio",
-                "no": "Feiing + mopping",
-                "sv": "Sopning + moppning",
-                "pl": "Zamiatanie + mycie",
-                "ru": "Подметание + мытьё",
-                "ko": "쓸기 + 물걸레질"
-              }
-            },
-            {
-              "id": "Mop",
-              "label": {
-                "en": "Mop",
-                "nl": "Dweilen",
-                "de": "Wischen",
-                "fr": "Serpillière",
-                "da": "Moppning",
-                "es": "Fregado",
-                "it": "Lavaggio",
-                "no": "Mopping",
-                "sv": "Moppning",
-                "pl": "Mycie",
-                "ru": "Влажная уборка",
-                "ko": "물걸레질"
-              }
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "eufy_mower_vacuum_clean_moplevel_became",
-      "title": {
-        "en": "Mop Level changed",
-        "nl": "Dweilniveau is veranderd",
-        "de": "Wischstufe hat sich geändert",
-        "fr": "Niveau de lavage a changé",
-        "da": "Moppeniveau blev ændret",
-        "es": "Nivel de fregado cambió",
-        "it": "Livello di lavaggio è cambiato",
-        "no": "Moppnivå endret seg",
-        "sv": "Moppnivå ändrades",
-        "pl": "Poziom mycia zmieniło się",
-        "ru": "Уровень увлажнения изменилось",
-        "ko": "물걸레 단계 변경됨"
-      },
-      "titleFormatted": {
-        "en": "Mop Level became [[value]]",
-        "nl": "Dweilniveau werd [[value]]",
-        "de": "Wischstufe wurde [[value]]",
-        "fr": "Niveau de lavage est devenu [[value]]",
-        "da": "Moppeniveau blev [[value]]",
-        "es": "Nivel de fregado pasó a [[value]]",
-        "it": "Livello di lavaggio è diventato [[value]]",
-        "no": "Moppnivå ble [[value]]",
-        "sv": "Moppnivå blev [[value]]",
-        "pl": "Poziom mycia zmieniło się na [[value]]",
-        "ru": "Уровень увлажнения стало [[value]]",
-        "ko": "물걸레 단계이(가) [[value]](으)로 변경됨"
-      },
-      "args": [
-        {
-          "name": "value",
-          "type": "dropdown",
-          "title": {
-            "en": "Mop Level",
-            "nl": "Dweilniveau",
-            "de": "Wischstufe",
-            "fr": "Niveau de lavage",
-            "da": "Moppeniveau",
-            "es": "Nivel de fregado",
-            "it": "Livello di lavaggio",
-            "no": "Moppnivå",
-            "sv": "Moppnivå",
-            "pl": "Poziom mycia",
-            "ru": "Уровень увлажнения",
-            "ko": "물걸레 단계"
-          },
-          "values": [
-            {
-              "id": "low",
-              "label": {
-                "en": "Low",
-                "nl": "Laag",
-                "de": "Niedrig",
-                "fr": "Faible",
-                "da": "Lav",
-                "es": "Baja",
-                "it": "Bassa",
-                "no": "Lav",
-                "sv": "Låg",
-                "pl": "Niska",
-                "ru": "Низкая",
-                "ko": "낮음"
-              }
-            },
-            {
-              "id": "middle",
-              "label": {
-                "en": "Middle",
-                "nl": "Midden",
-                "de": "Mitte",
-                "fr": "Milieu",
-                "da": "Midten",
-                "es": "Centro",
-                "it": "Centro",
-                "no": "Midten",
-                "sv": "Mitten",
-                "pl": "Środek",
-                "ru": "Середина",
-                "ko": "가운데"
-              }
-            },
-            {
-              "id": "high",
-              "label": {
-                "en": "High",
-                "nl": "Hoog",
-                "de": "Hoch",
-                "fr": "Élevé",
-                "da": "Høj",
-                "es": "Alta",
-                "it": "Alta",
-                "no": "Høy",
-                "sv": "Hög",
-                "pl": "Wysoka",
-                "ru": "Высокая",
-                "ko": "높음"
-              }
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "eufy_mower_vacuum_clean_mopwater_became",
-      "title": {
-        "en": "Mop Level changed",
-        "nl": "Dweilniveau is veranderd",
-        "de": "Wischstufe hat sich geändert",
-        "fr": "Niveau de lavage a changé",
-        "da": "Moppeniveau blev ændret",
-        "es": "Nivel de fregado cambió",
-        "it": "Livello di lavaggio è cambiato",
-        "no": "Moppnivå endret seg",
-        "sv": "Moppnivå ändrades",
-        "pl": "Poziom mycia zmieniło się",
-        "ru": "Уровень увлажнения изменилось",
-        "ko": "물걸레 단계 변경됨"
-      },
-      "titleFormatted": {
-        "en": "Mop Level became [[value]]",
-        "nl": "Dweilniveau werd [[value]]",
-        "de": "Wischstufe wurde [[value]]",
-        "fr": "Niveau de lavage est devenu [[value]]",
-        "da": "Moppeniveau blev [[value]]",
-        "es": "Nivel de fregado pasó a [[value]]",
-        "it": "Livello di lavaggio è diventato [[value]]",
-        "no": "Moppnivå ble [[value]]",
-        "sv": "Moppnivå blev [[value]]",
-        "pl": "Poziom mycia zmieniło się na [[value]]",
-        "ru": "Уровень увлажнения стало [[value]]",
-        "ko": "물걸레 단계이(가) [[value]](으)로 변경됨"
-      },
-      "args": [
-        {
-          "name": "value",
-          "type": "dropdown",
-          "title": {
-            "en": "Mop Level",
-            "nl": "Dweilniveau",
-            "de": "Wischstufe",
-            "fr": "Niveau de lavage",
-            "da": "Moppeniveau",
-            "es": "Nivel de fregado",
-            "it": "Livello di lavaggio",
-            "no": "Moppnivå",
-            "sv": "Moppnivå",
-            "pl": "Poziom mycia",
-            "ru": "Уровень увлажнения",
-            "ko": "물걸레 단계"
-          },
-          "values": [
-            {
-              "id": "Dry",
-              "label": {
-                "en": "Dry",
-                "nl": "Droog",
-                "de": "Trocken",
-                "fr": "Sec",
-                "da": "Tør",
-                "es": "Seco",
-                "it": "Asciutto",
-                "no": "Tørr",
-                "sv": "Torr",
-                "pl": "Sucho",
-                "ru": "Сухо",
-                "ko": "건조"
-              }
-            },
-            {
-              "id": "Low",
-              "label": {
-                "en": "Low",
-                "nl": "Laag",
-                "de": "Niedrig",
-                "fr": "Faible",
-                "da": "Lav",
-                "es": "Baja",
-                "it": "Bassa",
-                "no": "Lav",
-                "sv": "Låg",
-                "pl": "Niska",
-                "ru": "Низкая",
-                "ko": "낮음"
-              }
-            },
-            {
-              "id": "Mid",
-              "label": {
-                "en": "Mid",
-                "nl": "Midden",
-                "de": "Mittel",
-                "fr": "Moyen",
-                "da": "Middel",
-                "es": "Media",
-                "it": "Media",
-                "no": "Middels",
-                "sv": "Medel",
-                "pl": "Średnia",
-                "ru": "Средняя",
-                "ko": "중간"
-              }
-            },
-            {
-              "id": "High",
-              "label": {
-                "en": "High",
-                "nl": "Hoog",
-                "de": "Hoch",
-                "fr": "Élevé",
-                "da": "Høj",
-                "es": "Alta",
-                "it": "Alta",
-                "no": "Høy",
-                "sv": "Hög",
-                "pl": "Wysoka",
-                "ru": "Высокая",
-                "ko": "높음"
-              }
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "eufy_mower_vacuum_clean_workmode_became",
-      "title": {
-        "en": "Work Mode changed",
-        "nl": "Werkmodus is veranderd",
-        "de": "Arbeitsmodus hat sich geändert",
-        "fr": "Mode de travail a changé",
-        "da": "Arbejdstilstand blev ændret",
-        "es": "Modo de trabajo cambió",
-        "it": "Modalità di lavoro è cambiato",
-        "no": "Arbeidsmodus endret seg",
-        "sv": "Arbetsläge ändrades",
-        "pl": "Tryb pracy zmieniło się",
-        "ru": "Режим работы изменилось",
-        "ko": "작동 모드 변경됨"
-      },
-      "titleFormatted": {
-        "en": "Work Mode became [[value]]",
-        "nl": "Werkmodus werd [[value]]",
-        "de": "Arbeitsmodus wurde [[value]]",
-        "fr": "Mode de travail est devenu [[value]]",
-        "da": "Arbejdstilstand blev [[value]]",
-        "es": "Modo de trabajo pasó a [[value]]",
-        "it": "Modalità di lavoro è diventato [[value]]",
-        "no": "Arbeidsmodus ble [[value]]",
-        "sv": "Arbetsläge blev [[value]]",
-        "pl": "Tryb pracy zmieniło się na [[value]]",
-        "ru": "Режим работы стало [[value]]",
-        "ko": "작동 모드이(가) [[value]](으)로 변경됨"
-      },
-      "args": [
-        {
-          "name": "value",
-          "type": "dropdown",
-          "title": {
-            "en": "Work Mode",
-            "nl": "Werkmodus",
-            "de": "Arbeitsmodus",
-            "fr": "Mode de travail",
-            "da": "Arbejdstilstand",
-            "es": "Modo de trabajo",
-            "it": "Modalità di lavoro",
-            "no": "Arbeidsmodus",
-            "sv": "Arbetsläge",
-            "pl": "Tryb pracy",
-            "ru": "Режим работы",
-            "ko": "작동 모드"
-          },
-          "values": [
-            {
-              "id": "auto",
-              "label": {
-                "en": "Auto",
-                "nl": "Automatisch",
-                "de": "Automatisch",
-                "fr": "Automatique",
-                "da": "Automatisk",
-                "es": "Automático",
-                "it": "Automatico",
-                "no": "Automatisk",
-                "sv": "Automatiskt",
-                "pl": "Automatycznie",
-                "ru": "Автоматически",
-                "ko": "자동"
-              }
-            },
-            {
-              "id": "room",
-              "label": {
-                "en": "Room",
-                "nl": "Kamer",
-                "de": "Raum",
-                "fr": "Pièce",
-                "da": "Rum",
-                "es": "Habitación",
-                "it": "Stanza",
-                "no": "Rom",
-                "sv": "Rum",
-                "pl": "Pokój",
-                "ru": "Комната",
-                "ko": "방"
-              }
-            },
-            {
-              "id": "zone",
-              "label": {
-                "en": "Zone",
-                "nl": "Zone",
-                "de": "Zone",
-                "fr": "Zone",
-                "da": "Zone",
-                "es": "Zona",
-                "it": "Zona",
-                "no": "Sone",
-                "sv": "Zon",
-                "pl": "Strefa",
-                "ru": "Зона",
-                "ko": "구역"
-              }
-            },
-            {
-              "id": "spot",
-              "label": {
-                "en": "Spot",
-                "nl": "Plek",
-                "de": "Stelle",
-                "fr": "Zone",
-                "da": "Punkt",
-                "es": "Zona",
-                "it": "Punto",
-                "no": "Punkt",
-                "sv": "Punkt",
-                "pl": "Miejsce",
-                "ru": "Локальная уборка",
-                "ko": "부분 청소"
-              }
-            },
-            {
-              "id": "fast_mapping",
-              "label": {
-                "en": "Fast_mapping",
-                "nl": "Snel karteren",
-                "de": "Schnelle Kartierung",
-                "fr": "Cartographie rapide",
-                "da": "Hurtig kortlægning",
-                "es": "Mapeado rápido",
-                "it": "Mappatura rapida",
-                "no": "Rask kartlegging",
-                "sv": "Snabb kartläggning",
-                "pl": "Szybkie mapowanie",
-                "ru": "Быстрое построение карты",
-                "ko": "빠른 매핑"
+                "en": "Cellular",
+                "nl": "Mobiel",
+                "de": "Mobilfunk",
+                "fr": "Cellulaire",
+                "da": "Mobilnet",
+                "es": "Red móvil",
+                "it": "Rete mobile",
+                "no": "Mobilnett",
+                "sv": "Mobilnät",
+                "pl": "Sieć komórkowa",
+                "ru": "Мобильная сеть",
+                "ko": "셀룰러"
               }
             }
           ]
@@ -1023,300 +178,146 @@
       ]
     },
     {
-      "id": "eufy_mower_vacuum_clean_activity_equals",
+      "id": "eufy_mower_mower_battery_equals",
       "title": {
-        "en": "Activity !{{is|is not}}",
-        "nl": "Activiteit !{{is|is niet}}",
-        "de": "Aktivität !{{ist|ist nicht}}",
-        "fr": "Activité !{{est|n’est pas}}",
-        "da": "Aktivitet !{{er|er ikke}}",
-        "es": "Actividad !{{es|no es}}",
-        "it": "Attività !{{è|non è}}",
-        "no": "Aktivitet !{{er|er ikke}}",
-        "sv": "Aktivitet !{{är|är inte}}",
-        "pl": "Aktywność !{{jest|nie jest}}",
-        "ru": "Активность !{{равно|не равно}}",
-        "ko": "동작이(가) !{{임|아님}}"
+        "en": "Battery is !{{above|below}}",
+        "nl": "Accu is !{{hoger dan|lager dan}}",
+        "de": "Akku ist !{{über|unter}}",
+        "fr": "Batterie est !{{supérieur à|inférieur à}}",
+        "da": "Batteri er !{{over|under}}",
+        "es": "Batería está !{{por encima de|por debajo de}}",
+        "it": "Batteria è !{{sopra|sotto}}",
+        "no": "Batteri er !{{over|under}}",
+        "sv": "Batteri är !{{över|under}}",
+        "pl": "Akumulator jest !{{powyżej|poniżej}}",
+        "ru": "Аккумулятор !{{выше|ниже}}",
+        "ko": "배터리이(가) !{{초과|미만}}"
       },
       "titleFormatted": {
-        "en": "Activity !{{is|is not}} [[value]]",
-        "nl": "Activiteit !{{is|is niet}} [[value]]",
-        "de": "Aktivität !{{ist|ist nicht}} [[value]]",
-        "fr": "Activité !{{est|n’est pas}} [[value]]",
-        "da": "Aktivitet !{{er|er ikke}} [[value]]",
-        "es": "Actividad !{{es|no es}} [[value]]",
-        "it": "Attività !{{è|non è}} [[value]]",
-        "no": "Aktivitet !{{er|er ikke}} [[value]]",
-        "sv": "Aktivitet !{{är|är inte}} [[value]]",
-        "pl": "Aktywność !{{jest|nie jest}} [[value]]",
-        "ru": "Активность !{{равно|не равно}} [[value]]",
-        "ko": "동작이(가) [[value]] !{{임|아님}}"
+        "en": "Battery is !{{above|below}} [[value]]",
+        "nl": "Accu is !{{hoger dan|lager dan}} [[value]]",
+        "de": "Akku ist !{{über|unter}} [[value]]",
+        "fr": "Batterie est !{{supérieur à|inférieur à}} [[value]]",
+        "da": "Batteri er !{{over|under}} [[value]]",
+        "es": "Batería está !{{por encima de|por debajo de}} [[value]]",
+        "it": "Batteria è !{{sopra|sotto}} [[value]]",
+        "no": "Batteri er !{{over|under}} [[value]]",
+        "sv": "Batteri är !{{över|under}} [[value]]",
+        "pl": "Akumulator jest !{{powyżej|poniżej}} [[value]]",
+        "ru": "Аккумулятор !{{выше|ниже}} [[value]]",
+        "ko": "배터리이(가) [[value]] !{{초과|미만}}"
       },
       "args": [
         {
           "name": "value",
-          "type": "dropdown",
+          "type": "number",
           "title": {
-            "en": "Activity",
-            "nl": "Activiteit",
-            "de": "Aktivität",
-            "fr": "Activité",
-            "da": "Aktivitet",
-            "es": "Actividad",
-            "it": "Attività",
-            "no": "Aktivitet",
-            "sv": "Aktivitet",
-            "pl": "Aktywność",
-            "ru": "Активность",
-            "ko": "동작"
+            "en": "Battery",
+            "nl": "Accu",
+            "de": "Akku",
+            "fr": "Batterie",
+            "da": "Batteri",
+            "es": "Batería",
+            "it": "Batteria",
+            "no": "Batteri",
+            "sv": "Batteri",
+            "pl": "Akumulator",
+            "ru": "Аккумулятор",
+            "ko": "배터리"
           },
-          "values": [
-            {
-              "id": "idle",
-              "label": {
-                "en": "Idle",
-                "nl": "Inactief",
-                "de": "Bereit",
-                "fr": "Inactif",
-                "da": "Inaktiv",
-                "es": "Inactivo",
-                "it": "Inattivo",
-                "no": "Inaktiv",
-                "sv": "Inaktiv",
-                "pl": "Bezczynny",
-                "ru": "Ожидание",
-                "ko": "대기"
-              }
-            },
-            {
-              "id": "error",
-              "label": {
-                "en": "Error",
-                "nl": "Fout",
-                "de": "Fehler",
-                "fr": "Erreur",
-                "da": "Fejl",
-                "es": "Error",
-                "it": "Errore",
-                "no": "Feil",
-                "sv": "Fel",
-                "pl": "Błąd",
-                "ru": "Ошибка",
-                "ko": "오류"
-              }
-            },
-            {
-              "id": "docked",
-              "label": {
-                "en": "Docked",
-                "nl": "Gedockt",
-                "de": "In der Station",
-                "fr": "Sur la base",
-                "da": "I docken",
-                "es": "En la base",
-                "it": "Sulla base",
-                "no": "I dokken",
-                "sv": "I dockan",
-                "pl": "W stacji",
-                "ru": "На станции",
-                "ko": "도크에 있음"
-              }
-            },
-            {
-              "id": "cleaning",
-              "label": {
-                "en": "Cleaning",
-                "nl": "Schoonmaken",
-                "de": "Reinigung",
-                "fr": "Nettoyage",
-                "da": "Rengør",
-                "es": "Limpiando",
-                "it": "Pulizia in corso",
-                "no": "Rengjør",
-                "sv": "Städar",
-                "pl": "Sprzątanie",
-                "ru": "Уборка",
-                "ko": "청소 중"
-              }
-            },
-            {
-              "id": "returning",
-              "label": {
-                "en": "Returning",
-                "nl": "Terugkeren",
-                "de": "Kehrt zurück",
-                "fr": "Retour à la base",
-                "da": "På vej tilbage",
-                "es": "Regresando",
-                "it": "Rientro",
-                "no": "På vei tilbake",
-                "sv": "På väg tillbaka",
-                "pl": "Powrót do stacji",
-                "ru": "Возврат на станцию",
-                "ko": "복귀 중"
-              }
-            },
-            {
-              "id": "paused",
-              "label": {
-                "en": "Paused",
-                "nl": "Gepauzeerd",
-                "de": "Pausiert",
-                "fr": "En pause",
-                "da": "Sat på pause",
-                "es": "En pausa",
-                "it": "In pausa",
-                "no": "Satt på pause",
-                "sv": "Pausad",
-                "pl": "Wstrzymany",
-                "ru": "Приостановлено",
-                "ko": "일시정지"
-              }
-            },
-            {
-              "id": "unknown",
-              "label": {
-                "en": "Unknown",
-                "nl": "Onbekend",
-                "de": "Unbekannt",
-                "fr": "Inconnu",
-                "da": "Ukendt",
-                "es": "Desconocido",
-                "it": "Sconosciuto",
-                "no": "Ukjent",
-                "sv": "Okänd",
-                "pl": "Nieznany",
-                "ru": "Неизвестно",
-                "ko": "알 수 없음"
-              }
-            }
-          ]
+          "min": 0,
+          "max": 100,
+          "step": 1
         }
       ]
     },
     {
-      "id": "eufy_mower_vacuum_clean_aisee_is",
+      "id": "eufy_mower_mower_birdviewcapture_is",
       "title": {
-        "en": "AI See is !{{on|off}}",
-        "nl": "AI-zicht is !{{aan|uit}}",
-        "de": "KI-Sicht ist !{{ein|aus}}",
-        "fr": "Vision IA est !{{activé|désactivé}}",
-        "da": "AI-syn er !{{tændt|slukket}}",
-        "es": "Visión con IA está !{{encendido|apagado}}",
-        "it": "Visione IA è !{{acceso|spento}}",
-        "no": "AI-syn er !{{på|av}}",
-        "sv": "AI-seende är !{{på|av}}",
-        "pl": "Widzenie AI jest !{{włączone|wyłączone}}",
-        "ru": "ИИ-зрение !{{включено|выключено}}",
-        "ko": "AI 비전이(가) !{{켜짐|꺼짐}}"
+        "en": "Bird View Capture is !{{on|off}}",
+        "nl": "Opname in vogelperspectief is !{{aan|uit}}",
+        "de": "Aufnahme aus der Vogelperspektive ist !{{ein|aus}}",
+        "fr": "Capture en vue aérienne est !{{activé|désactivé}}",
+        "da": "Optagelse i fugleperspektiv er !{{tændt|slukket}}",
+        "es": "Captura a vista de pájaro está !{{encendido|apagado}}",
+        "it": "Acquisizione a volo d’uccello è !{{acceso|spento}}",
+        "no": "Opptak i fugleperspektiv er !{{på|av}}",
+        "sv": "Fågelperspektivsbild är !{{på|av}}",
+        "pl": "Ujęcie z lotu ptaka jest !{{włączone|wyłączone}}",
+        "ru": "Съёмка с высоты птичьего полёта !{{включено|выключено}}",
+        "ko": "조감도 촬영이(가) !{{켜짐|꺼짐}}"
       }
     },
     {
-      "id": "eufy_mower_vacuum_clean_chargestate_equals",
+      "id": "eufy_mower_mower_bladeusedtime_equals",
       "title": {
-        "en": "Charge State !{{is|is not}}",
-        "nl": "Laadstatus !{{is|is niet}}",
-        "de": "Ladezustand !{{ist|ist nicht}}",
-        "fr": "État de charge !{{est|n’est pas}}",
-        "da": "Opladningsstatus !{{er|er ikke}}",
-        "es": "Estado de carga !{{es|no es}}",
-        "it": "Stato di carica !{{è|non è}}",
-        "no": "Ladestatus !{{er|er ikke}}",
-        "sv": "Laddningsstatus !{{är|är inte}}",
-        "pl": "Stan ładowania !{{jest|nie jest}}",
-        "ru": "Состояние зарядки !{{равно|не равно}}",
-        "ko": "충전 상태이(가) !{{임|아님}}"
+        "en": "Blade Used Time is !{{above|below}}",
+        "nl": "Gebruikstijd messen is !{{hoger dan|lager dan}}",
+        "de": "Nutzungszeit der Klingen ist !{{über|unter}}",
+        "fr": "Durée d’utilisation des lames est !{{supérieur à|inférieur à}}",
+        "da": "Brugstid for knive er !{{over|under}}",
+        "es": "Tiempo de uso de las cuchillas está !{{por encima de|por debajo de}}",
+        "it": "Tempo di utilizzo delle lame è !{{sopra|sotto}}",
+        "no": "Brukstid for kniver er !{{over|under}}",
+        "sv": "Användningstid för knivar är !{{över|under}}",
+        "pl": "Czas użycia ostrzy jest !{{powyżej|poniżej}}",
+        "ru": "Время работы ножей !{{выше|ниже}}",
+        "ko": "칼날 사용 시간이(가) !{{초과|미만}}"
       },
       "titleFormatted": {
-        "en": "Charge State !{{is|is not}} [[value]]",
-        "nl": "Laadstatus !{{is|is niet}} [[value]]",
-        "de": "Ladezustand !{{ist|ist nicht}} [[value]]",
-        "fr": "État de charge !{{est|n’est pas}} [[value]]",
-        "da": "Opladningsstatus !{{er|er ikke}} [[value]]",
-        "es": "Estado de carga !{{es|no es}} [[value]]",
-        "it": "Stato di carica !{{è|non è}} [[value]]",
-        "no": "Ladestatus !{{er|er ikke}} [[value]]",
-        "sv": "Laddningsstatus !{{är|är inte}} [[value]]",
-        "pl": "Stan ładowania !{{jest|nie jest}} [[value]]",
-        "ru": "Состояние зарядки !{{равно|не равно}} [[value]]",
-        "ko": "충전 상태이(가) [[value]] !{{임|아님}}"
+        "en": "Blade Used Time is !{{above|below}} [[value]]",
+        "nl": "Gebruikstijd messen is !{{hoger dan|lager dan}} [[value]]",
+        "de": "Nutzungszeit der Klingen ist !{{über|unter}} [[value]]",
+        "fr": "Durée d’utilisation des lames est !{{supérieur à|inférieur à}} [[value]]",
+        "da": "Brugstid for knive er !{{over|under}} [[value]]",
+        "es": "Tiempo de uso de las cuchillas está !{{por encima de|por debajo de}} [[value]]",
+        "it": "Tempo di utilizzo delle lame è !{{sopra|sotto}} [[value]]",
+        "no": "Brukstid for kniver er !{{over|under}} [[value]]",
+        "sv": "Användningstid för knivar är !{{över|under}} [[value]]",
+        "pl": "Czas użycia ostrzy jest !{{powyżej|poniżej}} [[value]]",
+        "ru": "Время работы ножей !{{выше|ниже}} [[value]]",
+        "ko": "칼날 사용 시간이(가) [[value]] !{{초과|미만}}"
       },
       "args": [
         {
           "name": "value",
-          "type": "dropdown",
+          "type": "number",
           "title": {
-            "en": "Charge State",
-            "nl": "Laadstatus",
-            "de": "Ladezustand",
-            "fr": "État de charge",
-            "da": "Opladningsstatus",
-            "es": "Estado de carga",
-            "it": "Stato di carica",
-            "no": "Ladestatus",
-            "sv": "Laddningsstatus",
-            "pl": "Stan ładowania",
-            "ru": "Состояние зарядки",
-            "ko": "충전 상태"
-          },
-          "values": [
-            {
-              "id": "charging",
-              "label": {
-                "en": "Charging",
-                "nl": "Opladen",
-                "de": "Lädt",
-                "fr": "En charge",
-                "da": "Oplader",
-                "es": "Cargando",
-                "it": "In carica",
-                "no": "Lader",
-                "sv": "Laddar",
-                "pl": "Ładowanie",
-                "ru": "Зарядка",
-                "ko": "충전 중"
-              }
-            },
-            {
-              "id": "charged",
-              "label": {
-                "en": "Charged",
-                "nl": "Opgeladen",
-                "de": "Geladen",
-                "fr": "Chargé",
-                "da": "Opladet",
-                "es": "Cargado",
-                "it": "Carico",
-                "no": "Ladet",
-                "sv": "Laddad",
-                "pl": "Naładowany",
-                "ru": "Заряжен",
-                "ko": "충전 완료"
-              }
-            },
-            {
-              "id": "fault",
-              "label": {
-                "en": "Fault",
-                "nl": "Storing",
-                "de": "Störung",
-                "fr": "Défaut",
-                "da": "Fejl",
-                "es": "Avería",
-                "it": "Guasto",
-                "no": "Feil",
-                "sv": "Fel",
-                "pl": "Usterka",
-                "ru": "Неисправность",
-                "ko": "고장"
-              }
-            }
-          ]
+            "en": "Blade Used Time",
+            "nl": "Gebruikstijd messen",
+            "de": "Nutzungszeit der Klingen",
+            "fr": "Durée d’utilisation des lames",
+            "da": "Brugstid for knive",
+            "es": "Tiempo de uso de las cuchillas",
+            "it": "Tempo di utilizzo delle lame",
+            "no": "Brukstid for kniver",
+            "sv": "Användningstid för knivar",
+            "pl": "Czas użycia ostrzy",
+            "ru": "Время работы ножей",
+            "ko": "칼날 사용 시간"
+          }
         }
       ]
     },
     {
-      "id": "eufy_mower_vacuum_clean_childlock_is",
+      "id": "eufy_mower_mower_cellularenabled_is",
+      "title": {
+        "en": "Cellular Enabled is !{{on|off}}",
+        "nl": "Mobiele verbinding is !{{aan|uit}}",
+        "de": "Mobilfunkverbindung ist !{{ein|aus}}",
+        "fr": "Connexion cellulaire est !{{activé|désactivé}}",
+        "da": "Mobilforbindelse er !{{tændt|slukket}}",
+        "es": "Conexión móvil está !{{encendido|apagado}}",
+        "it": "Connessione mobile è !{{acceso|spento}}",
+        "no": "Mobilforbindelse er !{{på|av}}",
+        "sv": "Mobilanslutning är !{{på|av}}",
+        "pl": "Połączenie komórkowe jest !{{włączone|wyłączone}}",
+        "ru": "Мобильная связь !{{включено|выключено}}",
+        "ko": "셀룰러 연결이(가) !{{켜짐|꺼짐}}"
+      }
+    },
+    {
+      "id": "eufy_mower_mower_childlock_is",
       "title": {
         "en": "Child Lock is !{{on|off}}",
         "nl": "Kinderslot is !{{aan|uit}}",
@@ -1333,742 +334,403 @@
       }
     },
     {
-      "id": "eufy_mower_vacuum_clean_cleaningstrength_equals",
+      "id": "eufy_mower_mower_cutheight_equals",
       "title": {
-        "en": "Suction !{{is|is not}}",
-        "nl": "Zuigkracht !{{is|is niet}}",
-        "de": "Saugkraft !{{ist|ist nicht}}",
-        "fr": "Aspiration !{{est|n’est pas}}",
-        "da": "Sugekraft !{{er|er ikke}}",
-        "es": "Succión !{{es|no es}}",
-        "it": "Aspirazione !{{è|non è}}",
-        "no": "Sugekraft !{{er|er ikke}}",
-        "sv": "Sugkraft !{{är|är inte}}",
-        "pl": "Siła ssania !{{jest|nie jest}}",
-        "ru": "Сила всасывания !{{равно|не равно}}",
-        "ko": "흡입력이(가) !{{임|아님}}"
+        "en": "Cut Height is !{{above|below}}",
+        "nl": "Maaihoogte is !{{hoger dan|lager dan}}",
+        "de": "Schnitthöhe ist !{{über|unter}}",
+        "fr": "Hauteur de coupe est !{{supérieur à|inférieur à}}",
+        "da": "Klippehøjde er !{{over|under}}",
+        "es": "Altura de corte está !{{por encima de|por debajo de}}",
+        "it": "Altezza di taglio è !{{sopra|sotto}}",
+        "no": "Klippehøyde er !{{over|under}}",
+        "sv": "Klipphöjd är !{{över|under}}",
+        "pl": "Wysokość koszenia jest !{{powyżej|poniżej}}",
+        "ru": "Высота стрижки !{{выше|ниже}}",
+        "ko": "예초 높이이(가) !{{초과|미만}}"
       },
       "titleFormatted": {
-        "en": "Suction !{{is|is not}} [[value]]",
-        "nl": "Zuigkracht !{{is|is niet}} [[value]]",
-        "de": "Saugkraft !{{ist|ist nicht}} [[value]]",
-        "fr": "Aspiration !{{est|n’est pas}} [[value]]",
-        "da": "Sugekraft !{{er|er ikke}} [[value]]",
-        "es": "Succión !{{es|no es}} [[value]]",
-        "it": "Aspirazione !{{è|non è}} [[value]]",
-        "no": "Sugekraft !{{er|er ikke}} [[value]]",
-        "sv": "Sugkraft !{{är|är inte}} [[value]]",
-        "pl": "Siła ssania !{{jest|nie jest}} [[value]]",
-        "ru": "Сила всасывания !{{равно|не равно}} [[value]]",
-        "ko": "흡입력이(가) [[value]] !{{임|아님}}"
-      },
-      "args": [
-        {
-          "name": "value",
-          "type": "dropdown",
-          "title": {
-            "en": "Suction",
-            "nl": "Zuigkracht",
-            "de": "Saugkraft",
-            "fr": "Aspiration",
-            "da": "Sugekraft",
-            "es": "Succión",
-            "it": "Aspirazione",
-            "no": "Sugekraft",
-            "sv": "Sugkraft",
-            "pl": "Siła ssania",
-            "ru": "Сила всасывания",
-            "ko": "흡입력"
-          },
-          "values": [
-            {
-              "id": "Off",
-              "label": {
-                "en": "Off",
-                "nl": "Uit",
-                "de": "Aus",
-                "fr": "Désactivé",
-                "da": "Fra",
-                "es": "Apagado",
-                "it": "Spento",
-                "no": "Av",
-                "sv": "Av",
-                "pl": "Wyłączone",
-                "ru": "Выключено",
-                "ko": "꺼짐"
-              }
-            },
-            {
-              "id": "Quiet",
-              "label": {
-                "en": "Quiet",
-                "nl": "Stil",
-                "de": "Leise",
-                "fr": "Silencieux",
-                "da": "Stille",
-                "es": "Silencioso",
-                "it": "Silenzioso",
-                "no": "Stille",
-                "sv": "Tyst",
-                "pl": "Cichy",
-                "ru": "Тихая",
-                "ko": "조용히"
-              }
-            },
-            {
-              "id": "Standard",
-              "label": {
-                "en": "Standard",
-                "nl": "Standaard",
-                "de": "Standard",
-                "fr": "Standard",
-                "da": "Standard",
-                "es": "Estándar",
-                "it": "Standard",
-                "no": "Standard",
-                "sv": "Standard",
-                "pl": "Standardowy",
-                "ru": "Стандартный",
-                "ko": "표준"
-              }
-            },
-            {
-              "id": "Turbo",
-              "label": {
-                "en": "Turbo",
-                "nl": "Turbo",
-                "de": "Turbo",
-                "fr": "Turbo",
-                "da": "Turbo",
-                "es": "Turbo",
-                "it": "Turbo",
-                "no": "Turbo",
-                "sv": "Turbo",
-                "pl": "Turbo",
-                "ru": "Турбо",
-                "ko": "터보"
-              }
-            },
-            {
-              "id": "Max",
-              "label": {
-                "en": "Max",
-                "nl": "Max",
-                "de": "Max",
-                "fr": "Max",
-                "da": "Maks",
-                "es": "Máx",
-                "it": "Max",
-                "no": "Maks",
-                "sv": "Max",
-                "pl": "Maks.",
-                "ru": "Макс.",
-                "ko": "최대"
-              }
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "eufy_mower_vacuum_clean_cleantype_equals",
-      "title": {
-        "en": "Clean Type !{{is|is not}}",
-        "nl": "Schoonmaaktype !{{is|is niet}}",
-        "de": "Reinigungsart !{{ist|ist nicht}}",
-        "fr": "Type de nettoyage !{{est|n’est pas}}",
-        "da": "Rengøringstype !{{er|er ikke}}",
-        "es": "Tipo de limpieza !{{es|no es}}",
-        "it": "Tipo di pulizia !{{è|non è}}",
-        "no": "Rengjøringstype !{{er|er ikke}}",
-        "sv": "Städtyp !{{är|är inte}}",
-        "pl": "Typ sprzątania !{{jest|nie jest}}",
-        "ru": "Тип уборки !{{равно|не равно}}",
-        "ko": "청소 유형이(가) !{{임|아님}}"
-      },
-      "titleFormatted": {
-        "en": "Clean Type !{{is|is not}} [[value]]",
-        "nl": "Schoonmaaktype !{{is|is niet}} [[value]]",
-        "de": "Reinigungsart !{{ist|ist nicht}} [[value]]",
-        "fr": "Type de nettoyage !{{est|n’est pas}} [[value]]",
-        "da": "Rengøringstype !{{er|er ikke}} [[value]]",
-        "es": "Tipo de limpieza !{{es|no es}} [[value]]",
-        "it": "Tipo di pulizia !{{è|non è}} [[value]]",
-        "no": "Rengjøringstype !{{er|er ikke}} [[value]]",
-        "sv": "Städtyp !{{är|är inte}} [[value]]",
-        "pl": "Typ sprzątania !{{jest|nie jest}} [[value]]",
-        "ru": "Тип уборки !{{равно|не равно}} [[value]]",
-        "ko": "청소 유형이(가) [[value]] !{{임|아님}}"
-      },
-      "args": [
-        {
-          "name": "value",
-          "type": "dropdown",
-          "title": {
-            "en": "Clean Type",
-            "nl": "Schoonmaaktype",
-            "de": "Reinigungsart",
-            "fr": "Type de nettoyage",
-            "da": "Rengøringstype",
-            "es": "Tipo de limpieza",
-            "it": "Tipo di pulizia",
-            "no": "Rengjøringstype",
-            "sv": "Städtyp",
-            "pl": "Typ sprzątania",
-            "ru": "Тип уборки",
-            "ko": "청소 유형"
-          },
-          "values": [
-            {
-              "id": "sweep",
-              "label": {
-                "en": "Sweep",
-                "nl": "Stofzuigen",
-                "de": "Kehren",
-                "fr": "Balayage",
-                "da": "Fejning",
-                "es": "Barrido",
-                "it": "Spazzata",
-                "no": "Feiing",
-                "sv": "Sopning",
-                "pl": "Zamiatanie",
-                "ru": "Подметание",
-                "ko": "쓸기"
-              }
-            },
-            {
-              "id": "mop",
-              "label": {
-                "en": "Mop",
-                "nl": "Dweilen",
-                "de": "Wischen",
-                "fr": "Serpillière",
-                "da": "Moppning",
-                "es": "Fregado",
-                "it": "Lavaggio",
-                "no": "Mopping",
-                "sv": "Moppning",
-                "pl": "Mycie",
-                "ru": "Влажная уборка",
-                "ko": "물걸레질"
-              }
-            },
-            {
-              "id": "sweepAndMop",
-              "label": {
-                "en": "Sweep and mop",
-                "nl": "Stofzuigen en dweilen",
-                "de": "Kehren und wischen",
-                "fr": "Balayer et laver",
-                "da": "Fej og mop",
-                "es": "Barrer y fregar",
-                "it": "Spazzare e lavare",
-                "no": "Feie og moppe",
-                "sv": "Sopa och moppa",
-                "pl": "Zamiataj i myj",
-                "ru": "Подметание и мытьё",
-                "ko": "쓸기 및 물걸레질"
-              }
-            },
-            {
-              "id": "sweepThenMop",
-              "label": {
-                "en": "Sweep then mop",
-                "nl": "Eerst stofzuigen, dan dweilen",
-                "de": "Erst kehren, dann wischen",
-                "fr": "Balayer puis laver",
-                "da": "Fej først, mop derefter",
-                "es": "Barrer y luego fregar",
-                "it": "Prima spazzare, poi lavare",
-                "no": "Feie først, moppe etterpå",
-                "sv": "Sopa först, moppa sedan",
-                "pl": "Najpierw zamiataj, potem myj",
-                "ru": "Сначала подметание, затем мытьё",
-                "ko": "쓸기 후 물걸레질"
-              }
-            },
-            {
-              "id": "Sweep",
-              "label": {
-                "en": "Sweep",
-                "nl": "Stofzuigen",
-                "de": "Kehren",
-                "fr": "Balayage",
-                "da": "Fejning",
-                "es": "Barrido",
-                "it": "Spazzata",
-                "no": "Feiing",
-                "sv": "Sopning",
-                "pl": "Zamiatanie",
-                "ru": "Подметание",
-                "ko": "쓸기"
-              }
-            },
-            {
-              "id": "SweepMop",
-              "label": {
-                "en": "Sweep mop",
-                "nl": "Stofzuigen + dweilen",
-                "de": "Kehren + wischen",
-                "fr": "Balayage + lavage",
-                "da": "Fejning + moppning",
-                "es": "Barrido + fregado",
-                "it": "Spazzata + lavaggio",
-                "no": "Feiing + mopping",
-                "sv": "Sopning + moppning",
-                "pl": "Zamiatanie + mycie",
-                "ru": "Подметание + мытьё",
-                "ko": "쓸기 + 물걸레질"
-              }
-            },
-            {
-              "id": "Mop",
-              "label": {
-                "en": "Mop",
-                "nl": "Dweilen",
-                "de": "Wischen",
-                "fr": "Serpillière",
-                "da": "Moppning",
-                "es": "Fregado",
-                "it": "Lavaggio",
-                "no": "Mopping",
-                "sv": "Moppning",
-                "pl": "Mycie",
-                "ru": "Влажная уборка",
-                "ko": "물걸레질"
-              }
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "eufy_mower_vacuum_clean_cleararea_equals",
-      "title": {
-        "en": "Clear Area is !{{above|below}}",
-        "nl": "Schoongemaakt oppervlak is !{{hoger dan|lager dan}}",
-        "de": "Gereinigte Fläche ist !{{über|unter}}",
-        "fr": "Surface nettoyée est !{{supérieur à|inférieur à}}",
-        "da": "Rengjort areal er !{{over|under}}",
-        "es": "Superficie limpiada está !{{por encima de|por debajo de}}",
-        "it": "Superficie pulita è !{{sopra|sotto}}",
-        "no": "Rengjort areal er !{{over|under}}",
-        "sv": "Städad yta är !{{över|under}}",
-        "pl": "Posprzątana powierzchnia jest !{{powyżej|poniżej}}",
-        "ru": "Убранная площадь !{{выше|ниже}}",
-        "ko": "청소한 면적이(가) !{{초과|미만}}"
-      },
-      "titleFormatted": {
-        "en": "Clear Area is !{{above|below}} [[value]]",
-        "nl": "Schoongemaakt oppervlak is !{{hoger dan|lager dan}} [[value]]",
-        "de": "Gereinigte Fläche ist !{{über|unter}} [[value]]",
-        "fr": "Surface nettoyée est !{{supérieur à|inférieur à}} [[value]]",
-        "da": "Rengjort areal er !{{over|under}} [[value]]",
-        "es": "Superficie limpiada está !{{por encima de|por debajo de}} [[value]]",
-        "it": "Superficie pulita è !{{sopra|sotto}} [[value]]",
-        "no": "Rengjort areal er !{{over|under}} [[value]]",
-        "sv": "Städad yta är !{{över|under}} [[value]]",
-        "pl": "Posprzątana powierzchnia jest !{{powyżej|poniżej}} [[value]]",
-        "ru": "Убранная площадь !{{выше|ниже}} [[value]]",
-        "ko": "청소한 면적이(가) [[value]] !{{초과|미만}}"
+        "en": "Cut Height is !{{above|below}} [[value]]",
+        "nl": "Maaihoogte is !{{hoger dan|lager dan}} [[value]]",
+        "de": "Schnitthöhe ist !{{über|unter}} [[value]]",
+        "fr": "Hauteur de coupe est !{{supérieur à|inférieur à}} [[value]]",
+        "da": "Klippehøjde er !{{over|under}} [[value]]",
+        "es": "Altura de corte está !{{por encima de|por debajo de}} [[value]]",
+        "it": "Altezza di taglio è !{{sopra|sotto}} [[value]]",
+        "no": "Klippehøyde er !{{over|under}} [[value]]",
+        "sv": "Klipphöjd är !{{över|under}} [[value]]",
+        "pl": "Wysokość koszenia jest !{{powyżej|poniżej}} [[value]]",
+        "ru": "Высота стрижки !{{выше|ниже}} [[value]]",
+        "ko": "예초 높이이(가) [[value]] !{{초과|미만}}"
       },
       "args": [
         {
           "name": "value",
           "type": "number",
           "title": {
-            "en": "Clear Area",
-            "nl": "Schoongemaakt oppervlak",
-            "de": "Gereinigte Fläche",
-            "fr": "Surface nettoyée",
-            "da": "Rengjort areal",
-            "es": "Superficie limpiada",
-            "it": "Superficie pulita",
-            "no": "Rengjort areal",
-            "sv": "Städad yta",
-            "pl": "Posprzątana powierzchnia",
-            "ru": "Убранная площадь",
-            "ko": "청소한 면적"
+            "en": "Cut Height",
+            "nl": "Maaihoogte",
+            "de": "Schnitthöhe",
+            "fr": "Hauteur de coupe",
+            "da": "Klippehøjde",
+            "es": "Altura de corte",
+            "it": "Altezza di taglio",
+            "no": "Klippehøyde",
+            "sv": "Klipphöjd",
+            "pl": "Wysokość koszenia",
+            "ru": "Высота стрижки",
+            "ko": "예초 높이"
           }
         }
       ]
     },
     {
-      "id": "eufy_mower_vacuum_clean_cleartime_equals",
+      "id": "eufy_mower_mower_edgedistance_equals",
       "title": {
-        "en": "Clear Time is !{{above|below}}",
-        "nl": "Schoonmaaktijd is !{{hoger dan|lager dan}}",
-        "de": "Reinigungsdauer ist !{{über|unter}}",
-        "fr": "Durée de nettoyage est !{{supérieur à|inférieur à}}",
-        "da": "Rengøringstid er !{{over|under}}",
-        "es": "Tiempo de limpieza está !{{por encima de|por debajo de}}",
-        "it": "Tempo di pulizia è !{{sopra|sotto}}",
-        "no": "Rengjøringstid er !{{over|under}}",
-        "sv": "Städtid är !{{över|under}}",
-        "pl": "Czas sprzątania jest !{{powyżej|poniżej}}",
-        "ru": "Время уборки !{{выше|ниже}}",
-        "ko": "청소 시간이(가) !{{초과|미만}}"
+        "en": "Edge Distance is !{{above|below}}",
+        "nl": "Afstand tot de rand is !{{hoger dan|lager dan}}",
+        "de": "Randabstand ist !{{über|unter}}",
+        "fr": "Distance au bord est !{{supérieur à|inférieur à}}",
+        "da": "Afstand til kanten er !{{over|under}}",
+        "es": "Distancia al borde está !{{por encima de|por debajo de}}",
+        "it": "Distanza dal bordo è !{{sopra|sotto}}",
+        "no": "Avstand til kanten er !{{over|under}}",
+        "sv": "Avstånd till kanten är !{{över|under}}",
+        "pl": "Odległość od krawędzi jest !{{powyżej|poniżej}}",
+        "ru": "Расстояние до края !{{выше|ниже}}",
+        "ko": "가장자리 거리이(가) !{{초과|미만}}"
       },
       "titleFormatted": {
-        "en": "Clear Time is !{{above|below}} [[value]]",
-        "nl": "Schoonmaaktijd is !{{hoger dan|lager dan}} [[value]]",
-        "de": "Reinigungsdauer ist !{{über|unter}} [[value]]",
-        "fr": "Durée de nettoyage est !{{supérieur à|inférieur à}} [[value]]",
-        "da": "Rengøringstid er !{{over|under}} [[value]]",
-        "es": "Tiempo de limpieza está !{{por encima de|por debajo de}} [[value]]",
-        "it": "Tempo di pulizia è !{{sopra|sotto}} [[value]]",
-        "no": "Rengjøringstid er !{{over|under}} [[value]]",
-        "sv": "Städtid är !{{över|under}} [[value]]",
-        "pl": "Czas sprzątania jest !{{powyżej|poniżej}} [[value]]",
-        "ru": "Время уборки !{{выше|ниже}} [[value]]",
-        "ko": "청소 시간이(가) [[value]] !{{초과|미만}}"
+        "en": "Edge Distance is !{{above|below}} [[value]]",
+        "nl": "Afstand tot de rand is !{{hoger dan|lager dan}} [[value]]",
+        "de": "Randabstand ist !{{über|unter}} [[value]]",
+        "fr": "Distance au bord est !{{supérieur à|inférieur à}} [[value]]",
+        "da": "Afstand til kanten er !{{over|under}} [[value]]",
+        "es": "Distancia al borde está !{{por encima de|por debajo de}} [[value]]",
+        "it": "Distanza dal bordo è !{{sopra|sotto}} [[value]]",
+        "no": "Avstand til kanten er !{{over|under}} [[value]]",
+        "sv": "Avstånd till kanten är !{{över|under}} [[value]]",
+        "pl": "Odległość od krawędzi jest !{{powyżej|poniżej}} [[value]]",
+        "ru": "Расстояние до края !{{выше|ниже}} [[value]]",
+        "ko": "가장자리 거리이(가) [[value]] !{{초과|미만}}"
       },
       "args": [
         {
           "name": "value",
           "type": "number",
           "title": {
-            "en": "Clear Time",
-            "nl": "Schoonmaaktijd",
-            "de": "Reinigungsdauer",
-            "fr": "Durée de nettoyage",
-            "da": "Rengøringstid",
-            "es": "Tiempo de limpieza",
-            "it": "Tempo di pulizia",
-            "no": "Rengjøringstid",
-            "sv": "Städtid",
-            "pl": "Czas sprzątania",
-            "ru": "Время уборки",
-            "ko": "청소 시간"
+            "en": "Edge Distance",
+            "nl": "Afstand tot de rand",
+            "de": "Randabstand",
+            "fr": "Distance au bord",
+            "da": "Afstand til kanten",
+            "es": "Distancia al borde",
+            "it": "Distanza dal bordo",
+            "no": "Avstand til kanten",
+            "sv": "Avstånd till kanten",
+            "pl": "Odległość od krawędzi",
+            "ru": "Расстояние до края",
+            "ko": "가장자리 거리"
           }
         }
       ]
     },
     {
-      "id": "eufy_mower_vacuum_clean_donotdisturb_is",
+      "id": "eufy_mower_mower_edgetrim_is",
       "title": {
-        "en": "Do Not Disturb is !{{on|off}}",
-        "nl": "Niet storen is !{{aan|uit}}",
-        "de": "Nicht stören ist !{{ein|aus}}",
-        "fr": "Ne pas déranger est !{{activé|désactivé}}",
-        "da": "Forstyr ikke er !{{tændt|slukket}}",
-        "es": "No molestar está !{{encendido|apagado}}",
-        "it": "Non disturbare è !{{acceso|spento}}",
-        "no": "Ikke forstyrr er !{{på|av}}",
-        "sv": "Stör ej är !{{på|av}}",
-        "pl": "Nie przeszkadzać jest !{{włączone|wyłączone}}",
-        "ru": "Не беспокоить !{{включено|выключено}}",
-        "ko": "방해 금지이(가) !{{켜짐|꺼짐}}"
+        "en": "Edge Trim is !{{on|off}}",
+        "nl": "Randen maaien is !{{aan|uit}}",
+        "de": "Kantenschnitt ist !{{ein|aus}}",
+        "fr": "Coupe des bordures est !{{activé|désactivé}}",
+        "da": "Kantklipning er !{{tændt|slukket}}",
+        "es": "Recorte de bordes está !{{encendido|apagado}}",
+        "it": "Rifinitura dei bordi è !{{acceso|spento}}",
+        "no": "Kantklipping er !{{på|av}}",
+        "sv": "Kantklippning är !{{på|av}}",
+        "pl": "Przycinanie krawędzi jest !{{włączone|wyłączone}}",
+        "ru": "Стрижка краёв !{{включено|выключено}}",
+        "ko": "가장자리 다듬기이(가) !{{켜짐|꺼짐}}"
       }
     },
     {
-      "id": "eufy_mower_vacuum_clean_dustbaghours_equals",
+      "id": "eufy_mower_mower_gpsantitheft_is",
       "title": {
-        "en": "Dust Bag Hours is !{{above|below}}",
-        "nl": "Uren stofzak is !{{hoger dan|lager dan}}",
-        "de": "Stunden Staubbeutel ist !{{über|unter}}",
-        "fr": "Heures du sac à poussière est !{{supérieur à|inférieur à}}",
-        "da": "Timer for støvpose er !{{over|under}}",
-        "es": "Horas de la bolsa de polvo está !{{por encima de|por debajo de}}",
-        "it": "Ore del sacchetto della polvere è !{{sopra|sotto}}",
-        "no": "Timer for støvpose er !{{over|under}}",
-        "sv": "Timmar för dammpåse är !{{över|under}}",
-        "pl": "Godziny worka na kurz jest !{{powyżej|poniżej}}",
-        "ru": "Часы пылесборника !{{выше|ниже}}",
-        "ko": "먼지 봉투 사용 시간이(가) !{{초과|미만}}"
+        "en": "Gps Anti Theft is !{{on|off}}",
+        "nl": "GPS-diefstalbeveiliging is !{{aan|uit}}",
+        "de": "GPS-Diebstahlschutz ist !{{ein|aus}}",
+        "fr": "Antivol GPS est !{{activé|désactivé}}",
+        "da": "GPS-tyverisikring er !{{tændt|slukket}}",
+        "es": "Antirrobo por GPS está !{{encendido|apagado}}",
+        "it": "Antifurto GPS è !{{acceso|spento}}",
+        "no": "GPS-tyverisikring er !{{på|av}}",
+        "sv": "GPS-stöldskydd är !{{på|av}}",
+        "pl": "Ochrona GPS przed kradzieżą jest !{{włączone|wyłączone}}",
+        "ru": "GPS-защита от кражи !{{включено|выключено}}",
+        "ko": "GPS 도난 방지이(가) !{{켜짐|꺼짐}}"
+      }
+    },
+    {
+      "id": "eufy_mower_mower_mapsaveprogress_equals",
+      "title": {
+        "en": "Map Save Progress is !{{above|below}}",
+        "nl": "Voortgang kaart opslaan is !{{hoger dan|lager dan}}",
+        "de": "Fortschritt der Kartenspeicherung ist !{{über|unter}}",
+        "fr": "Progression de l’enregistrement de la carte est !{{supérieur à|inférieur à}}",
+        "da": "Status for lagring af kort er !{{over|under}}",
+        "es": "Progreso de guardado del mapa está !{{por encima de|por debajo de}}",
+        "it": "Avanzamento del salvataggio della mappa è !{{sopra|sotto}}",
+        "no": "Fremdrift for kartlagring er !{{over|under}}",
+        "sv": "Förlopp för kartlagring är !{{över|under}}",
+        "pl": "Postęp zapisywania mapy jest !{{powyżej|poniżej}}",
+        "ru": "Ход сохранения карты !{{выше|ниже}}",
+        "ko": "지도 저장 진행률이(가) !{{초과|미만}}"
       },
       "titleFormatted": {
-        "en": "Dust Bag Hours is !{{above|below}} [[value]]",
-        "nl": "Uren stofzak is !{{hoger dan|lager dan}} [[value]]",
-        "de": "Stunden Staubbeutel ist !{{über|unter}} [[value]]",
-        "fr": "Heures du sac à poussière est !{{supérieur à|inférieur à}} [[value]]",
-        "da": "Timer for støvpose er !{{over|under}} [[value]]",
-        "es": "Horas de la bolsa de polvo está !{{por encima de|por debajo de}} [[value]]",
-        "it": "Ore del sacchetto della polvere è !{{sopra|sotto}} [[value]]",
-        "no": "Timer for støvpose er !{{over|under}} [[value]]",
-        "sv": "Timmar för dammpåse är !{{över|under}} [[value]]",
-        "pl": "Godziny worka na kurz jest !{{powyżej|poniżej}} [[value]]",
-        "ru": "Часы пылесборника !{{выше|ниже}} [[value]]",
-        "ko": "먼지 봉투 사용 시간이(가) [[value]] !{{초과|미만}}"
+        "en": "Map Save Progress is !{{above|below}} [[value]]",
+        "nl": "Voortgang kaart opslaan is !{{hoger dan|lager dan}} [[value]]",
+        "de": "Fortschritt der Kartenspeicherung ist !{{über|unter}} [[value]]",
+        "fr": "Progression de l’enregistrement de la carte est !{{supérieur à|inférieur à}} [[value]]",
+        "da": "Status for lagring af kort er !{{over|under}} [[value]]",
+        "es": "Progreso de guardado del mapa está !{{por encima de|por debajo de}} [[value]]",
+        "it": "Avanzamento del salvataggio della mappa è !{{sopra|sotto}} [[value]]",
+        "no": "Fremdrift for kartlagring er !{{over|under}} [[value]]",
+        "sv": "Förlopp för kartlagring är !{{över|under}} [[value]]",
+        "pl": "Postęp zapisywania mapy jest !{{powyżej|poniżej}} [[value]]",
+        "ru": "Ход сохранения карты !{{выше|ниже}} [[value]]",
+        "ko": "지도 저장 진행률이(가) [[value]] !{{초과|미만}}"
       },
       "args": [
         {
           "name": "value",
           "type": "number",
           "title": {
-            "en": "Dust Bag Hours",
-            "nl": "Uren stofzak",
-            "de": "Stunden Staubbeutel",
-            "fr": "Heures du sac à poussière",
-            "da": "Timer for støvpose",
-            "es": "Horas de la bolsa de polvo",
-            "it": "Ore del sacchetto della polvere",
-            "no": "Timer for støvpose",
-            "sv": "Timmar för dammpåse",
-            "pl": "Godziny worka na kurz",
-            "ru": "Часы пылесборника",
-            "ko": "먼지 봉투 사용 시간"
-          }
+            "en": "Map Save Progress",
+            "nl": "Voortgang kaart opslaan",
+            "de": "Fortschritt der Kartenspeicherung",
+            "fr": "Progression de l’enregistrement de la carte",
+            "da": "Status for lagring af kort",
+            "es": "Progreso de guardado del mapa",
+            "it": "Avanzamento del salvataggio della mappa",
+            "no": "Fremdrift for kartlagring",
+            "sv": "Förlopp för kartlagring",
+            "pl": "Postęp zapisywania mapy",
+            "ru": "Ход сохранения карты",
+            "ko": "지도 저장 진행률"
+          },
+          "min": 0,
+          "max": 100,
+          "step": 1
         }
       ]
     },
     {
-      "id": "eufy_mower_vacuum_clean_errorcode_equals",
+      "id": "eufy_mower_mower_network_equals",
       "title": {
-        "en": "Error Code is !{{above|below}}",
-        "nl": "Foutcode is !{{hoger dan|lager dan}}",
-        "de": "Fehlercode ist !{{über|unter}}",
-        "fr": "Code d'erreur est !{{supérieur à|inférieur à}}",
-        "da": "Fejlkode er !{{over|under}}",
-        "es": "Código de error está !{{por encima de|por debajo de}}",
-        "it": "Codice di errore è !{{sopra|sotto}}",
-        "no": "Feilkode er !{{over|under}}",
-        "sv": "Felkod är !{{över|under}}",
-        "pl": "Kod błędu jest !{{powyżej|poniżej}}",
-        "ru": "Код ошибки !{{выше|ниже}}",
-        "ko": "오류 코드이(가) !{{초과|미만}}"
+        "en": "Network !{{is|is not}}",
+        "nl": "Netwerk !{{is|is niet}}",
+        "de": "Netzwerk !{{ist|ist nicht}}",
+        "fr": "Réseau !{{est|n’est pas}}",
+        "da": "Netværk !{{er|er ikke}}",
+        "es": "Red !{{es|no es}}",
+        "it": "Rete !{{è|non è}}",
+        "no": "Nettverk !{{er|er ikke}}",
+        "sv": "Nätverk !{{är|är inte}}",
+        "pl": "Sieć !{{jest|nie jest}}",
+        "ru": "Сеть !{{равно|не равно}}",
+        "ko": "네트워크이(가) !{{임|아님}}"
       },
       "titleFormatted": {
-        "en": "Error Code is !{{above|below}} [[value]]",
-        "nl": "Foutcode is !{{hoger dan|lager dan}} [[value]]",
-        "de": "Fehlercode ist !{{über|unter}} [[value]]",
-        "fr": "Code d'erreur est !{{supérieur à|inférieur à}} [[value]]",
-        "da": "Fejlkode er !{{over|under}} [[value]]",
-        "es": "Código de error está !{{por encima de|por debajo de}} [[value]]",
-        "it": "Codice di errore è !{{sopra|sotto}} [[value]]",
-        "no": "Feilkode er !{{over|under}} [[value]]",
-        "sv": "Felkod är !{{över|under}} [[value]]",
-        "pl": "Kod błędu jest !{{powyżej|poniżej}} [[value]]",
-        "ru": "Код ошибки !{{выше|ниже}} [[value]]",
-        "ko": "오류 코드이(가) [[value]] !{{초과|미만}}"
+        "en": "Network !{{is|is not}} [[value]]",
+        "nl": "Netwerk !{{is|is niet}} [[value]]",
+        "de": "Netzwerk !{{ist|ist nicht}} [[value]]",
+        "fr": "Réseau !{{est|n’est pas}} [[value]]",
+        "da": "Netværk !{{er|er ikke}} [[value]]",
+        "es": "Red !{{es|no es}} [[value]]",
+        "it": "Rete !{{è|non è}} [[value]]",
+        "no": "Nettverk !{{er|er ikke}} [[value]]",
+        "sv": "Nätverk !{{är|är inte}} [[value]]",
+        "pl": "Sieć !{{jest|nie jest}} [[value]]",
+        "ru": "Сеть !{{равно|не равно}} [[value]]",
+        "ko": "네트워크이(가) [[value]] !{{임|아님}}"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Network",
+            "nl": "Netwerk",
+            "de": "Netzwerk",
+            "fr": "Réseau",
+            "da": "Netværk",
+            "es": "Red",
+            "it": "Rete",
+            "no": "Nettverk",
+            "sv": "Nätverk",
+            "pl": "Sieć",
+            "ru": "Сеть",
+            "ko": "네트워크"
+          },
+          "values": [
+            {
+              "id": "None",
+              "label": {
+                "en": "None",
+                "nl": "Geen",
+                "de": "Keiner",
+                "fr": "Aucun",
+                "da": "Ingen",
+                "es": "Ninguno",
+                "it": "Nessuno",
+                "no": "Ingen",
+                "sv": "Ingen",
+                "pl": "Brak",
+                "ru": "Нет",
+                "ko": "없음"
+              }
+            },
+            {
+              "id": "Wifi",
+              "label": {
+                "en": "Wifi",
+                "nl": "WiFi",
+                "de": "WLAN",
+                "fr": "Wi-Fi",
+                "da": "Wi-Fi",
+                "es": "wifi",
+                "it": "Wi-Fi",
+                "no": "Wi-Fi",
+                "sv": "Wi-Fi",
+                "pl": "Wi-Fi",
+                "ru": "Wi-Fi",
+                "ko": "Wi-Fi"
+              }
+            },
+            {
+              "id": "Cellular",
+              "label": {
+                "en": "Cellular",
+                "nl": "Mobiel",
+                "de": "Mobilfunk",
+                "fr": "Cellulaire",
+                "da": "Mobilnet",
+                "es": "Red móvil",
+                "it": "Rete mobile",
+                "no": "Mobilnett",
+                "sv": "Mobilnät",
+                "pl": "Sieć komórkowa",
+                "ru": "Мобильная сеть",
+                "ko": "셀룰러"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_mower_mower_rainautoreturn_is",
+      "title": {
+        "en": "Rain Auto Return is !{{on|off}}",
+        "nl": "Terugkeren bij regen is !{{aan|uit}}",
+        "de": "Rückkehr bei Regen ist !{{ein|aus}}",
+        "fr": "Retour automatique en cas de pluie est !{{activé|désactivé}}",
+        "da": "Automatisk retur ved regn er !{{tændt|slukket}}",
+        "es": "Regreso automático con lluvia está !{{encendido|apagado}}",
+        "it": "Rientro automatico in caso di pioggia è !{{acceso|spento}}",
+        "no": "Automatisk retur ved regn er !{{på|av}}",
+        "sv": "Automatisk återgång vid regn är !{{på|av}}",
+        "pl": "Automatyczny powrót podczas deszczu jest !{{włączone|wyłączone}}",
+        "ru": "Автовозврат при дожде !{{включено|выключено}}",
+        "ko": "우천 시 자동 복귀이(가) !{{켜짐|꺼짐}}"
+      }
+    },
+    {
+      "id": "eufy_mower_mower_smartnogozones_is",
+      "title": {
+        "en": "Smart No Go Zones is !{{on|off}}",
+        "nl": "Slimme verboden zones is !{{aan|uit}}",
+        "de": "Intelligente Sperrzonen ist !{{ein|aus}}",
+        "fr": "Zones interdites intelligentes est !{{activé|désactivé}}",
+        "da": "Smarte forbudte zoner er !{{tændt|slukket}}",
+        "es": "Zonas prohibidas inteligentes está !{{encendido|apagado}}",
+        "it": "Zone vietate intelligenti è !{{acceso|spento}}",
+        "no": "Smarte forbudte soner er !{{på|av}}",
+        "sv": "Smarta förbjudna zoner är !{{på|av}}",
+        "pl": "Inteligentne strefy zakazane jest !{{włączone|wyłączone}}",
+        "ru": "Умные запретные зоны !{{включено|выключено}}",
+        "ko": "스마트 진입 금지 구역이(가) !{{켜짐|꺼짐}}"
+      }
+    },
+    {
+      "id": "eufy_mower_mower_sparselawnoptimization_is",
+      "title": {
+        "en": "Sparse Lawn Optimization is !{{on|off}}",
+        "nl": "Optimalisatie voor dun gazon is !{{aan|uit}}",
+        "de": "Optimierung für lichten Rasen ist !{{ein|aus}}",
+        "fr": "Optimisation pour pelouse clairsemée est !{{activé|désactivé}}",
+        "da": "Optimering til tynd græsplæne er !{{tændt|slukket}}",
+        "es": "Optimización para césped ralo está !{{encendido|apagado}}",
+        "it": "Ottimizzazione per prato rado è !{{acceso|spento}}",
+        "no": "Optimalisering for tynn plen er !{{på|av}}",
+        "sv": "Optimering för gles gräsmatta är !{{på|av}}",
+        "pl": "Optymalizacja dla rzadkiego trawnika jest !{{włączone|wyłączone}}",
+        "ru": "Оптимизация для редкого газона !{{включено|выключено}}",
+        "ko": "듬성한 잔디 최적화이(가) !{{켜짐|꺼짐}}"
+      }
+    },
+    {
+      "id": "eufy_mower_mower_stationusedtime_equals",
+      "title": {
+        "en": "Station Used Time is !{{above|below}}",
+        "nl": "Gebruikstijd station is !{{hoger dan|lager dan}}",
+        "de": "Nutzungszeit der Station ist !{{über|unter}}",
+        "fr": "Durée d’utilisation de la station est !{{supérieur à|inférieur à}}",
+        "da": "Brugstid for station er !{{over|under}}",
+        "es": "Tiempo de uso de la estación está !{{por encima de|por debajo de}}",
+        "it": "Tempo di utilizzo della stazione è !{{sopra|sotto}}",
+        "no": "Brukstid for stasjon er !{{over|under}}",
+        "sv": "Användningstid för station är !{{över|under}}",
+        "pl": "Czas użycia stacji jest !{{powyżej|poniżej}}",
+        "ru": "Время работы станции !{{выше|ниже}}",
+        "ko": "스테이션 사용 시간이(가) !{{초과|미만}}"
+      },
+      "titleFormatted": {
+        "en": "Station Used Time is !{{above|below}} [[value]]",
+        "nl": "Gebruikstijd station is !{{hoger dan|lager dan}} [[value]]",
+        "de": "Nutzungszeit der Station ist !{{über|unter}} [[value]]",
+        "fr": "Durée d’utilisation de la station est !{{supérieur à|inférieur à}} [[value]]",
+        "da": "Brugstid for station er !{{over|under}} [[value]]",
+        "es": "Tiempo de uso de la estación está !{{por encima de|por debajo de}} [[value]]",
+        "it": "Tempo di utilizzo della stazione è !{{sopra|sotto}} [[value]]",
+        "no": "Brukstid for stasjon er !{{over|under}} [[value]]",
+        "sv": "Användningstid för station är !{{över|under}} [[value]]",
+        "pl": "Czas użycia stacji jest !{{powyżej|poniżej}} [[value]]",
+        "ru": "Время работы станции !{{выше|ниже}} [[value]]",
+        "ko": "스테이션 사용 시간이(가) [[value]] !{{초과|미만}}"
       },
       "args": [
         {
           "name": "value",
           "type": "number",
           "title": {
-            "en": "Error Code",
-            "nl": "Foutcode",
-            "de": "Fehlercode",
-            "fr": "Code d'erreur",
-            "da": "Fejlkode",
-            "es": "Código de error",
-            "it": "Codice di errore",
-            "no": "Feilkode",
-            "sv": "Felkod",
-            "pl": "Kod błędu",
-            "ru": "Код ошибки",
-            "ko": "오류 코드"
+            "en": "Station Used Time",
+            "nl": "Gebruikstijd station",
+            "de": "Nutzungszeit der Station",
+            "fr": "Durée d’utilisation de la station",
+            "da": "Brugstid for station",
+            "es": "Tiempo de uso de la estación",
+            "it": "Tempo di utilizzo della stazione",
+            "no": "Brukstid for stasjon",
+            "sv": "Användningstid för station",
+            "pl": "Czas użycia stacji",
+            "ru": "Время работы станции",
+            "ko": "스테이션 사용 시간"
           }
         }
       ]
     },
     {
-      "id": "eufy_mower_vacuum_clean_filterhours_equals",
-      "title": {
-        "en": "Filter Hours is !{{above|below}}",
-        "nl": "Uren filter is !{{hoger dan|lager dan}}",
-        "de": "Stunden Filter ist !{{über|unter}}",
-        "fr": "Heures du filtre est !{{supérieur à|inférieur à}}",
-        "da": "Timer for filter er !{{over|under}}",
-        "es": "Horas del filtro está !{{por encima de|por debajo de}}",
-        "it": "Ore del filtro è !{{sopra|sotto}}",
-        "no": "Timer for filter er !{{over|under}}",
-        "sv": "Timmar för filter är !{{över|under}}",
-        "pl": "Godziny filtra jest !{{powyżej|poniżej}}",
-        "ru": "Часы фильтра !{{выше|ниже}}",
-        "ko": "필터 사용 시간이(가) !{{초과|미만}}"
-      },
-      "titleFormatted": {
-        "en": "Filter Hours is !{{above|below}} [[value]]",
-        "nl": "Uren filter is !{{hoger dan|lager dan}} [[value]]",
-        "de": "Stunden Filter ist !{{über|unter}} [[value]]",
-        "fr": "Heures du filtre est !{{supérieur à|inférieur à}} [[value]]",
-        "da": "Timer for filter er !{{over|under}} [[value]]",
-        "es": "Horas del filtro está !{{por encima de|por debajo de}} [[value]]",
-        "it": "Ore del filtro è !{{sopra|sotto}} [[value]]",
-        "no": "Timer for filter er !{{over|under}} [[value]]",
-        "sv": "Timmar för filter är !{{över|under}} [[value]]",
-        "pl": "Godziny filtra jest !{{powyżej|poniżej}} [[value]]",
-        "ru": "Часы фильтра !{{выше|ниже}} [[value]]",
-        "ko": "필터 사용 시간이(가) [[value]] !{{초과|미만}}"
-      },
-      "args": [
-        {
-          "name": "value",
-          "type": "number",
-          "title": {
-            "en": "Filter Hours",
-            "nl": "Uren filter",
-            "de": "Stunden Filter",
-            "fr": "Heures du filtre",
-            "da": "Timer for filter",
-            "es": "Horas del filtro",
-            "it": "Ore del filtro",
-            "no": "Timer for filter",
-            "sv": "Timmar för filter",
-            "pl": "Godziny filtra",
-            "ru": "Часы фильтра",
-            "ko": "필터 사용 시간"
-          }
-        }
-      ]
-    },
-    {
-      "id": "eufy_mower_vacuum_clean_lifetimecleanarea_equals",
-      "title": {
-        "en": "Lifetime Clean Area is !{{above|below}}",
-        "nl": "Totaal schoongemaakt oppervlak is !{{hoger dan|lager dan}}",
-        "de": "Gesamte gereinigte Fläche ist !{{über|unter}}",
-        "fr": "Surface nettoyée au total est !{{supérieur à|inférieur à}}",
-        "da": "Samlet rengjort areal er !{{over|under}}",
-        "es": "Superficie limpiada en total está !{{por encima de|por debajo de}}",
-        "it": "Superficie pulita totale è !{{sopra|sotto}}",
-        "no": "Totalt rengjort areal er !{{over|under}}",
-        "sv": "Total städad yta är !{{över|under}}",
-        "pl": "Łączna posprzątana powierzchnia jest !{{powyżej|poniżej}}",
-        "ru": "Общая убранная площадь !{{выше|ниже}}",
-        "ko": "누적 청소 면적이(가) !{{초과|미만}}"
-      },
-      "titleFormatted": {
-        "en": "Lifetime Clean Area is !{{above|below}} [[value]]",
-        "nl": "Totaal schoongemaakt oppervlak is !{{hoger dan|lager dan}} [[value]]",
-        "de": "Gesamte gereinigte Fläche ist !{{über|unter}} [[value]]",
-        "fr": "Surface nettoyée au total est !{{supérieur à|inférieur à}} [[value]]",
-        "da": "Samlet rengjort areal er !{{over|under}} [[value]]",
-        "es": "Superficie limpiada en total está !{{por encima de|por debajo de}} [[value]]",
-        "it": "Superficie pulita totale è !{{sopra|sotto}} [[value]]",
-        "no": "Totalt rengjort areal er !{{over|under}} [[value]]",
-        "sv": "Total städad yta är !{{över|under}} [[value]]",
-        "pl": "Łączna posprzątana powierzchnia jest !{{powyżej|poniżej}} [[value]]",
-        "ru": "Общая убранная площадь !{{выше|ниже}} [[value]]",
-        "ko": "누적 청소 면적이(가) [[value]] !{{초과|미만}}"
-      },
-      "args": [
-        {
-          "name": "value",
-          "type": "number",
-          "title": {
-            "en": "Lifetime Clean Area",
-            "nl": "Totaal schoongemaakt oppervlak",
-            "de": "Gesamte gereinigte Fläche",
-            "fr": "Surface nettoyée au total",
-            "da": "Samlet rengjort areal",
-            "es": "Superficie limpiada en total",
-            "it": "Superficie pulita totale",
-            "no": "Totalt rengjort areal",
-            "sv": "Total städad yta",
-            "pl": "Łączna posprzątana powierzchnia",
-            "ru": "Общая убранная площадь",
-            "ko": "누적 청소 면적"
-          }
-        }
-      ]
-    },
-    {
-      "id": "eufy_mower_vacuum_clean_lifetimecleancount_equals",
-      "title": {
-        "en": "Lifetime Clean Count is !{{above|below}}",
-        "nl": "Totaal aantal schoonmaakbeurten is !{{hoger dan|lager dan}}",
-        "de": "Gesamtzahl der Reinigungen ist !{{über|unter}}",
-        "fr": "Nombre total de nettoyages est !{{supérieur à|inférieur à}}",
-        "da": "Samlet antal rengøringer er !{{over|under}}",
-        "es": "Número total de limpiezas está !{{por encima de|por debajo de}}",
-        "it": "Numero totale di pulizie è !{{sopra|sotto}}",
-        "no": "Totalt antall rengjøringer er !{{over|under}}",
-        "sv": "Totalt antal städningar är !{{över|under}}",
-        "pl": "Łączna liczba sprzątań jest !{{powyżej|poniżej}}",
-        "ru": "Общее число уборок !{{выше|ниже}}",
-        "ko": "누적 청소 횟수이(가) !{{초과|미만}}"
-      },
-      "titleFormatted": {
-        "en": "Lifetime Clean Count is !{{above|below}} [[value]]",
-        "nl": "Totaal aantal schoonmaakbeurten is !{{hoger dan|lager dan}} [[value]]",
-        "de": "Gesamtzahl der Reinigungen ist !{{über|unter}} [[value]]",
-        "fr": "Nombre total de nettoyages est !{{supérieur à|inférieur à}} [[value]]",
-        "da": "Samlet antal rengøringer er !{{over|under}} [[value]]",
-        "es": "Número total de limpiezas está !{{por encima de|por debajo de}} [[value]]",
-        "it": "Numero totale di pulizie è !{{sopra|sotto}} [[value]]",
-        "no": "Totalt antall rengjøringer er !{{over|under}} [[value]]",
-        "sv": "Totalt antal städningar är !{{över|under}} [[value]]",
-        "pl": "Łączna liczba sprzątań jest !{{powyżej|poniżej}} [[value]]",
-        "ru": "Общее число уборок !{{выше|ниже}} [[value]]",
-        "ko": "누적 청소 횟수이(가) [[value]] !{{초과|미만}}"
-      },
-      "args": [
-        {
-          "name": "value",
-          "type": "number",
-          "title": {
-            "en": "Lifetime Clean Count",
-            "nl": "Totaal aantal schoonmaakbeurten",
-            "de": "Gesamtzahl der Reinigungen",
-            "fr": "Nombre total de nettoyages",
-            "da": "Samlet antal rengøringer",
-            "es": "Número total de limpiezas",
-            "it": "Numero totale di pulizie",
-            "no": "Totalt antall rengjøringer",
-            "sv": "Totalt antal städningar",
-            "pl": "Łączna liczba sprzątań",
-            "ru": "Общее число уборок",
-            "ko": "누적 청소 횟수"
-          }
-        }
-      ]
-    },
-    {
-      "id": "eufy_mower_vacuum_clean_lifetimecleantime_equals",
-      "title": {
-        "en": "Lifetime Clean Time is !{{above|below}}",
-        "nl": "Totale schoonmaaktijd is !{{hoger dan|lager dan}}",
-        "de": "Gesamte Reinigungsdauer ist !{{über|unter}}",
-        "fr": "Durée totale de nettoyage est !{{supérieur à|inférieur à}}",
-        "da": "Samlet rengøringstid er !{{over|under}}",
-        "es": "Tiempo total de limpieza está !{{por encima de|por debajo de}}",
-        "it": "Tempo totale di pulizia è !{{sopra|sotto}}",
-        "no": "Total rengjøringstid er !{{over|under}}",
-        "sv": "Total städtid är !{{över|under}}",
-        "pl": "Łączny czas sprzątania jest !{{powyżej|poniżej}}",
-        "ru": "Общее время уборки !{{выше|ниже}}",
-        "ko": "누적 청소 시간이(가) !{{초과|미만}}"
-      },
-      "titleFormatted": {
-        "en": "Lifetime Clean Time is !{{above|below}} [[value]]",
-        "nl": "Totale schoonmaaktijd is !{{hoger dan|lager dan}} [[value]]",
-        "de": "Gesamte Reinigungsdauer ist !{{über|unter}} [[value]]",
-        "fr": "Durée totale de nettoyage est !{{supérieur à|inférieur à}} [[value]]",
-        "da": "Samlet rengøringstid er !{{over|under}} [[value]]",
-        "es": "Tiempo total de limpieza está !{{por encima de|por debajo de}} [[value]]",
-        "it": "Tempo totale di pulizia è !{{sopra|sotto}} [[value]]",
-        "no": "Total rengjøringstid er !{{over|under}} [[value]]",
-        "sv": "Total städtid är !{{över|under}} [[value]]",
-        "pl": "Łączny czas sprzątania jest !{{powyżej|poniżej}} [[value]]",
-        "ru": "Общее время уборки !{{выше|ниже}} [[value]]",
-        "ko": "누적 청소 시간이(가) [[value]] !{{초과|미만}}"
-      },
-      "args": [
-        {
-          "name": "value",
-          "type": "number",
-          "title": {
-            "en": "Lifetime Clean Time",
-            "nl": "Totale schoonmaaktijd",
-            "de": "Gesamte Reinigungsdauer",
-            "fr": "Durée totale de nettoyage",
-            "da": "Samlet rengøringstid",
-            "es": "Tiempo total de limpieza",
-            "it": "Tempo totale di pulizia",
-            "no": "Total rengjøringstid",
-            "sv": "Total städtid",
-            "pl": "Łączny czas sprzątania",
-            "ru": "Общее время уборки",
-            "ko": "누적 청소 시간"
-          }
-        }
-      ]
-    },
-    {
-      "id": "eufy_mower_vacuum_clean_loudness_equals",
+      "id": "eufy_mower_mower_volume_equals",
       "title": {
         "en": "Volume is !{{above|below}}",
         "nl": "Volume is !{{hoger dan|lager dan}}",
@@ -2122,464 +784,52 @@
       ]
     },
     {
-      "id": "eufy_mower_vacuum_clean_mophours_equals",
+      "id": "eufy_mower_mower_wifisignal_equals",
       "title": {
-        "en": "Mop Hours is !{{above|below}}",
-        "nl": "Uren dweil is !{{hoger dan|lager dan}}",
-        "de": "Stunden Wischmopp ist !{{über|unter}}",
-        "fr": "Heures de la serpillière est !{{supérieur à|inférieur à}}",
-        "da": "Timer for moppe er !{{over|under}}",
-        "es": "Horas de la mopa está !{{por encima de|por debajo de}}",
-        "it": "Ore del panno è !{{sopra|sotto}}",
-        "no": "Timer for mopp er !{{over|under}}",
-        "sv": "Timmar för mopp är !{{över|under}}",
-        "pl": "Godziny mopa jest !{{powyżej|poniżej}}",
-        "ru": "Часы насадки для мытья !{{выше|ниже}}",
-        "ko": "걸레 사용 시간이(가) !{{초과|미만}}"
+        "en": "WiFi Signal is !{{above|below}}",
+        "nl": "WiFi-signaal is !{{hoger dan|lager dan}}",
+        "de": "WLAN-Signal ist !{{über|unter}}",
+        "fr": "Signal Wi-Fi est !{{supérieur à|inférieur à}}",
+        "da": "Wi-Fi-signal er !{{over|under}}",
+        "es": "Señal wifi está !{{por encima de|por debajo de}}",
+        "it": "Segnale Wi-Fi è !{{sopra|sotto}}",
+        "no": "Wi-Fi-signal er !{{over|under}}",
+        "sv": "Wi-Fi-signal är !{{över|under}}",
+        "pl": "Sygnał Wi-Fi jest !{{powyżej|poniżej}}",
+        "ru": "Сигнал Wi-Fi !{{выше|ниже}}",
+        "ko": "Wi-Fi 신호이(가) !{{초과|미만}}"
       },
       "titleFormatted": {
-        "en": "Mop Hours is !{{above|below}} [[value]]",
-        "nl": "Uren dweil is !{{hoger dan|lager dan}} [[value]]",
-        "de": "Stunden Wischmopp ist !{{über|unter}} [[value]]",
-        "fr": "Heures de la serpillière est !{{supérieur à|inférieur à}} [[value]]",
-        "da": "Timer for moppe er !{{over|under}} [[value]]",
-        "es": "Horas de la mopa está !{{por encima de|por debajo de}} [[value]]",
-        "it": "Ore del panno è !{{sopra|sotto}} [[value]]",
-        "no": "Timer for mopp er !{{over|under}} [[value]]",
-        "sv": "Timmar för mopp är !{{över|under}} [[value]]",
-        "pl": "Godziny mopa jest !{{powyżej|poniżej}} [[value]]",
-        "ru": "Часы насадки для мытья !{{выше|ниже}} [[value]]",
-        "ko": "걸레 사용 시간이(가) [[value]] !{{초과|미만}}"
+        "en": "WiFi Signal is !{{above|below}} [[value]]",
+        "nl": "WiFi-signaal is !{{hoger dan|lager dan}} [[value]]",
+        "de": "WLAN-Signal ist !{{über|unter}} [[value]]",
+        "fr": "Signal Wi-Fi est !{{supérieur à|inférieur à}} [[value]]",
+        "da": "Wi-Fi-signal er !{{over|under}} [[value]]",
+        "es": "Señal wifi está !{{por encima de|por debajo de}} [[value]]",
+        "it": "Segnale Wi-Fi è !{{sopra|sotto}} [[value]]",
+        "no": "Wi-Fi-signal er !{{over|under}} [[value]]",
+        "sv": "Wi-Fi-signal är !{{över|under}} [[value]]",
+        "pl": "Sygnał Wi-Fi jest !{{powyżej|poniżej}} [[value]]",
+        "ru": "Сигнал Wi-Fi !{{выше|ниже}} [[value]]",
+        "ko": "Wi-Fi 신호이(가) [[value]] !{{초과|미만}}"
       },
       "args": [
         {
           "name": "value",
           "type": "number",
           "title": {
-            "en": "Mop Hours",
-            "nl": "Uren dweil",
-            "de": "Stunden Wischmopp",
-            "fr": "Heures de la serpillière",
-            "da": "Timer for moppe",
-            "es": "Horas de la mopa",
-            "it": "Ore del panno",
-            "no": "Timer for mopp",
-            "sv": "Timmar för mopp",
-            "pl": "Godziny mopa",
-            "ru": "Часы насадки для мытья",
-            "ko": "걸레 사용 시간"
-          }
-        }
-      ]
-    },
-    {
-      "id": "eufy_mower_vacuum_clean_moplevel_equals",
-      "title": {
-        "en": "Mop Level !{{is|is not}}",
-        "nl": "Dweilniveau !{{is|is niet}}",
-        "de": "Wischstufe !{{ist|ist nicht}}",
-        "fr": "Niveau de lavage !{{est|n’est pas}}",
-        "da": "Moppeniveau !{{er|er ikke}}",
-        "es": "Nivel de fregado !{{es|no es}}",
-        "it": "Livello di lavaggio !{{è|non è}}",
-        "no": "Moppnivå !{{er|er ikke}}",
-        "sv": "Moppnivå !{{är|är inte}}",
-        "pl": "Poziom mycia !{{jest|nie jest}}",
-        "ru": "Уровень увлажнения !{{равно|не равно}}",
-        "ko": "물걸레 단계이(가) !{{임|아님}}"
-      },
-      "titleFormatted": {
-        "en": "Mop Level !{{is|is not}} [[value]]",
-        "nl": "Dweilniveau !{{is|is niet}} [[value]]",
-        "de": "Wischstufe !{{ist|ist nicht}} [[value]]",
-        "fr": "Niveau de lavage !{{est|n’est pas}} [[value]]",
-        "da": "Moppeniveau !{{er|er ikke}} [[value]]",
-        "es": "Nivel de fregado !{{es|no es}} [[value]]",
-        "it": "Livello di lavaggio !{{è|non è}} [[value]]",
-        "no": "Moppnivå !{{er|er ikke}} [[value]]",
-        "sv": "Moppnivå !{{är|är inte}} [[value]]",
-        "pl": "Poziom mycia !{{jest|nie jest}} [[value]]",
-        "ru": "Уровень увлажнения !{{равно|не равно}} [[value]]",
-        "ko": "물걸레 단계이(가) [[value]] !{{임|아님}}"
-      },
-      "args": [
-        {
-          "name": "value",
-          "type": "dropdown",
-          "title": {
-            "en": "Mop Level",
-            "nl": "Dweilniveau",
-            "de": "Wischstufe",
-            "fr": "Niveau de lavage",
-            "da": "Moppeniveau",
-            "es": "Nivel de fregado",
-            "it": "Livello di lavaggio",
-            "no": "Moppnivå",
-            "sv": "Moppnivå",
-            "pl": "Poziom mycia",
-            "ru": "Уровень увлажнения",
-            "ko": "물걸레 단계"
-          },
-          "values": [
-            {
-              "id": "low",
-              "label": {
-                "en": "Low",
-                "nl": "Laag",
-                "de": "Niedrig",
-                "fr": "Faible",
-                "da": "Lav",
-                "es": "Baja",
-                "it": "Bassa",
-                "no": "Lav",
-                "sv": "Låg",
-                "pl": "Niska",
-                "ru": "Низкая",
-                "ko": "낮음"
-              }
-            },
-            {
-              "id": "middle",
-              "label": {
-                "en": "Middle",
-                "nl": "Midden",
-                "de": "Mitte",
-                "fr": "Milieu",
-                "da": "Midten",
-                "es": "Centro",
-                "it": "Centro",
-                "no": "Midten",
-                "sv": "Mitten",
-                "pl": "Środek",
-                "ru": "Середина",
-                "ko": "가운데"
-              }
-            },
-            {
-              "id": "high",
-              "label": {
-                "en": "High",
-                "nl": "Hoog",
-                "de": "Hoch",
-                "fr": "Élevé",
-                "da": "Høj",
-                "es": "Alta",
-                "it": "Alta",
-                "no": "Høy",
-                "sv": "Hög",
-                "pl": "Wysoka",
-                "ru": "Высокая",
-                "ko": "높음"
-              }
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "eufy_mower_vacuum_clean_mopwater_equals",
-      "title": {
-        "en": "Mop Level !{{is|is not}}",
-        "nl": "Dweilniveau !{{is|is niet}}",
-        "de": "Wischstufe !{{ist|ist nicht}}",
-        "fr": "Niveau de lavage !{{est|n’est pas}}",
-        "da": "Moppeniveau !{{er|er ikke}}",
-        "es": "Nivel de fregado !{{es|no es}}",
-        "it": "Livello di lavaggio !{{è|non è}}",
-        "no": "Moppnivå !{{er|er ikke}}",
-        "sv": "Moppnivå !{{är|är inte}}",
-        "pl": "Poziom mycia !{{jest|nie jest}}",
-        "ru": "Уровень увлажнения !{{равно|не равно}}",
-        "ko": "물걸레 단계이(가) !{{임|아님}}"
-      },
-      "titleFormatted": {
-        "en": "Mop Level !{{is|is not}} [[value]]",
-        "nl": "Dweilniveau !{{is|is niet}} [[value]]",
-        "de": "Wischstufe !{{ist|ist nicht}} [[value]]",
-        "fr": "Niveau de lavage !{{est|n’est pas}} [[value]]",
-        "da": "Moppeniveau !{{er|er ikke}} [[value]]",
-        "es": "Nivel de fregado !{{es|no es}} [[value]]",
-        "it": "Livello di lavaggio !{{è|non è}} [[value]]",
-        "no": "Moppnivå !{{er|er ikke}} [[value]]",
-        "sv": "Moppnivå !{{är|är inte}} [[value]]",
-        "pl": "Poziom mycia !{{jest|nie jest}} [[value]]",
-        "ru": "Уровень увлажнения !{{равно|не равно}} [[value]]",
-        "ko": "물걸레 단계이(가) [[value]] !{{임|아님}}"
-      },
-      "args": [
-        {
-          "name": "value",
-          "type": "dropdown",
-          "title": {
-            "en": "Mop Level",
-            "nl": "Dweilniveau",
-            "de": "Wischstufe",
-            "fr": "Niveau de lavage",
-            "da": "Moppeniveau",
-            "es": "Nivel de fregado",
-            "it": "Livello di lavaggio",
-            "no": "Moppnivå",
-            "sv": "Moppnivå",
-            "pl": "Poziom mycia",
-            "ru": "Уровень увлажнения",
-            "ko": "물걸레 단계"
-          },
-          "values": [
-            {
-              "id": "Dry",
-              "label": {
-                "en": "Dry",
-                "nl": "Droog",
-                "de": "Trocken",
-                "fr": "Sec",
-                "da": "Tør",
-                "es": "Seco",
-                "it": "Asciutto",
-                "no": "Tørr",
-                "sv": "Torr",
-                "pl": "Sucho",
-                "ru": "Сухо",
-                "ko": "건조"
-              }
-            },
-            {
-              "id": "Low",
-              "label": {
-                "en": "Low",
-                "nl": "Laag",
-                "de": "Niedrig",
-                "fr": "Faible",
-                "da": "Lav",
-                "es": "Baja",
-                "it": "Bassa",
-                "no": "Lav",
-                "sv": "Låg",
-                "pl": "Niska",
-                "ru": "Низкая",
-                "ko": "낮음"
-              }
-            },
-            {
-              "id": "Mid",
-              "label": {
-                "en": "Mid",
-                "nl": "Midden",
-                "de": "Mittel",
-                "fr": "Moyen",
-                "da": "Middel",
-                "es": "Media",
-                "it": "Media",
-                "no": "Middels",
-                "sv": "Medel",
-                "pl": "Średnia",
-                "ru": "Средняя",
-                "ko": "중간"
-              }
-            },
-            {
-              "id": "High",
-              "label": {
-                "en": "High",
-                "nl": "Hoog",
-                "de": "Hoch",
-                "fr": "Élevé",
-                "da": "Høj",
-                "es": "Alta",
-                "it": "Alta",
-                "no": "Høy",
-                "sv": "Hög",
-                "pl": "Wysoka",
-                "ru": "Высокая",
-                "ko": "높음"
-              }
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "eufy_mower_vacuum_clean_petmode_is",
-      "title": {
-        "en": "Pet Mode is !{{on|off}}",
-        "nl": "Huisdiermodus is !{{aan|uit}}",
-        "de": "Haustiermodus ist !{{ein|aus}}",
-        "fr": "Mode animal est !{{activé|désactivé}}",
-        "da": "Kæledyrstilstand er !{{tændt|slukket}}",
-        "es": "Modo mascota está !{{encendido|apagado}}",
-        "it": "Modalità animali è !{{acceso|spento}}",
-        "no": "Kjæledyrmodus er !{{på|av}}",
-        "sv": "Husdjursläge är !{{på|av}}",
-        "pl": "Tryb zwierzęcy jest !{{włączone|wyłączone}}",
-        "ru": "Режим для питомцев !{{включено|выключено}}",
-        "ko": "반려동물 모드이(가) !{{켜짐|꺼짐}}"
-      }
-    },
-    {
-      "id": "eufy_mower_vacuum_clean_power_is",
-      "title": {
-        "en": "Power is !{{on|off}}",
-        "nl": "Vermogen is !{{aan|uit}}",
-        "de": "Leistung ist !{{ein|aus}}",
-        "fr": "Puissance est !{{activé|désactivé}}",
-        "da": "Effekt er !{{tændt|slukket}}",
-        "es": "Potencia está !{{encendido|apagado}}",
-        "it": "Potenza è !{{acceso|spento}}",
-        "no": "Effekt er !{{på|av}}",
-        "sv": "Effekt är !{{på|av}}",
-        "pl": "Moc jest !{{włączone|wyłączone}}",
-        "ru": "Мощность !{{включено|выключено}}",
-        "ko": "출력이(가) !{{켜짐|꺼짐}}"
-      }
-    },
-    {
-      "id": "eufy_mower_vacuum_clean_rollingbrushhours_equals",
-      "title": {
-        "en": "Rolling Brush Hours is !{{above|below}}",
-        "nl": "Uren rolborstel is !{{hoger dan|lager dan}}",
-        "de": "Stunden Rollbürste ist !{{über|unter}}",
-        "fr": "Heures de la brosse rotative est !{{supérieur à|inférieur à}}",
-        "da": "Timer for rullebørste er !{{over|under}}",
-        "es": "Horas del cepillo rotativo está !{{por encima de|por debajo de}}",
-        "it": "Ore della spazzola rotante è !{{sopra|sotto}}",
-        "no": "Timer for rullebørste er !{{over|under}}",
-        "sv": "Timmar för rullborste är !{{över|under}}",
-        "pl": "Godziny szczotki obrotowej jest !{{powyżej|poniżej}}",
-        "ru": "Часы основной щётки !{{выше|ниже}}",
-        "ko": "메인 브러시 사용 시간이(가) !{{초과|미만}}"
-      },
-      "titleFormatted": {
-        "en": "Rolling Brush Hours is !{{above|below}} [[value]]",
-        "nl": "Uren rolborstel is !{{hoger dan|lager dan}} [[value]]",
-        "de": "Stunden Rollbürste ist !{{über|unter}} [[value]]",
-        "fr": "Heures de la brosse rotative est !{{supérieur à|inférieur à}} [[value]]",
-        "da": "Timer for rullebørste er !{{over|under}} [[value]]",
-        "es": "Horas del cepillo rotativo está !{{por encima de|por debajo de}} [[value]]",
-        "it": "Ore della spazzola rotante è !{{sopra|sotto}} [[value]]",
-        "no": "Timer for rullebørste er !{{over|under}} [[value]]",
-        "sv": "Timmar för rullborste är !{{över|under}} [[value]]",
-        "pl": "Godziny szczotki obrotowej jest !{{powyżej|poniżej}} [[value]]",
-        "ru": "Часы основной щётки !{{выше|ниже}} [[value]]",
-        "ko": "메인 브러시 사용 시간이(가) [[value]] !{{초과|미만}}"
-      },
-      "args": [
-        {
-          "name": "value",
-          "type": "number",
-          "title": {
-            "en": "Rolling Brush Hours",
-            "nl": "Uren rolborstel",
-            "de": "Stunden Rollbürste",
-            "fr": "Heures de la brosse rotative",
-            "da": "Timer for rullebørste",
-            "es": "Horas del cepillo rotativo",
-            "it": "Ore della spazzola rotante",
-            "no": "Timer for rullebørste",
-            "sv": "Timmar för rullborste",
-            "pl": "Godziny szczotki obrotowej",
-            "ru": "Часы основной щётки",
-            "ko": "메인 브러시 사용 시간"
-          }
-        }
-      ]
-    },
-    {
-      "id": "eufy_mower_vacuum_clean_sidebrushhours_equals",
-      "title": {
-        "en": "Side Brush Hours is !{{above|below}}",
-        "nl": "Uren zijborstel is !{{hoger dan|lager dan}}",
-        "de": "Stunden Seitenbürste ist !{{über|unter}}",
-        "fr": "Heures de la brosse latérale est !{{supérieur à|inférieur à}}",
-        "da": "Timer for sidebørste er !{{over|under}}",
-        "es": "Horas del cepillo lateral está !{{por encima de|por debajo de}}",
-        "it": "Ore della spazzola laterale è !{{sopra|sotto}}",
-        "no": "Timer for sidebørste er !{{over|under}}",
-        "sv": "Timmar för sidoborste är !{{över|under}}",
-        "pl": "Godziny szczotki bocznej jest !{{powyżej|poniżej}}",
-        "ru": "Часы боковой щётки !{{выше|ниже}}",
-        "ko": "사이드 브러시 사용 시간이(가) !{{초과|미만}}"
-      },
-      "titleFormatted": {
-        "en": "Side Brush Hours is !{{above|below}} [[value]]",
-        "nl": "Uren zijborstel is !{{hoger dan|lager dan}} [[value]]",
-        "de": "Stunden Seitenbürste ist !{{über|unter}} [[value]]",
-        "fr": "Heures de la brosse latérale est !{{supérieur à|inférieur à}} [[value]]",
-        "da": "Timer for sidebørste er !{{over|under}} [[value]]",
-        "es": "Horas del cepillo lateral está !{{por encima de|por debajo de}} [[value]]",
-        "it": "Ore della spazzola laterale è !{{sopra|sotto}} [[value]]",
-        "no": "Timer for sidebørste er !{{over|under}} [[value]]",
-        "sv": "Timmar för sidoborste är !{{över|under}} [[value]]",
-        "pl": "Godziny szczotki bocznej jest !{{powyżej|poniżej}} [[value]]",
-        "ru": "Часы боковой щётки !{{выше|ниже}} [[value]]",
-        "ko": "사이드 브러시 사용 시간이(가) [[value]] !{{초과|미만}}"
-      },
-      "args": [
-        {
-          "name": "value",
-          "type": "number",
-          "title": {
-            "en": "Side Brush Hours",
-            "nl": "Uren zijborstel",
-            "de": "Stunden Seitenbürste",
-            "fr": "Heures de la brosse latérale",
-            "da": "Timer for sidebørste",
-            "es": "Horas del cepillo lateral",
-            "it": "Ore della spazzola laterale",
-            "no": "Timer for sidebørste",
-            "sv": "Timmar för sidoborste",
-            "pl": "Godziny szczotki bocznej",
-            "ru": "Часы боковой щётки",
-            "ko": "사이드 브러시 사용 시간"
-          }
-        }
-      ]
-    },
-    {
-      "id": "eufy_mower_vacuum_clean_volume_equals",
-      "title": {
-        "en": "Volume is !{{above|below}}",
-        "nl": "Volume is !{{hoger dan|lager dan}}",
-        "de": "Lautstärke ist !{{über|unter}}",
-        "fr": "Volume est !{{supérieur à|inférieur à}}",
-        "da": "Lydstyrke er !{{over|under}}",
-        "es": "Volumen está !{{por encima de|por debajo de}}",
-        "it": "Volume è !{{sopra|sotto}}",
-        "no": "Volum er !{{over|under}}",
-        "sv": "Volym är !{{över|under}}",
-        "pl": "Głośność jest !{{powyżej|poniżej}}",
-        "ru": "Громкость !{{выше|ниже}}",
-        "ko": "음량이(가) !{{초과|미만}}"
-      },
-      "titleFormatted": {
-        "en": "Volume is !{{above|below}} [[value]]",
-        "nl": "Volume is !{{hoger dan|lager dan}} [[value]]",
-        "de": "Lautstärke ist !{{über|unter}} [[value]]",
-        "fr": "Volume est !{{supérieur à|inférieur à}} [[value]]",
-        "da": "Lydstyrke er !{{over|under}} [[value]]",
-        "es": "Volumen está !{{por encima de|por debajo de}} [[value]]",
-        "it": "Volume è !{{sopra|sotto}} [[value]]",
-        "no": "Volum er !{{over|under}} [[value]]",
-        "sv": "Volym är !{{över|under}} [[value]]",
-        "pl": "Głośność jest !{{powyżej|poniżej}} [[value]]",
-        "ru": "Громкость !{{выше|ниже}} [[value]]",
-        "ko": "음량이(가) [[value]] !{{초과|미만}}"
-      },
-      "args": [
-        {
-          "name": "value",
-          "type": "number",
-          "title": {
-            "en": "Volume",
-            "nl": "Volume",
-            "de": "Lautstärke",
-            "fr": "Volume",
-            "da": "Lydstyrke",
-            "es": "Volumen",
-            "it": "Volume",
-            "no": "Volum",
-            "sv": "Volym",
-            "pl": "Głośność",
-            "ru": "Громкость",
-            "ko": "음량"
+            "en": "WiFi Signal",
+            "nl": "WiFi-signaal",
+            "de": "WLAN-Signal",
+            "fr": "Signal Wi-Fi",
+            "da": "Wi-Fi-signal",
+            "es": "Señal wifi",
+            "it": "Segnale Wi-Fi",
+            "no": "Wi-Fi-signal",
+            "sv": "Wi-Fi-signal",
+            "pl": "Sygnał Wi-Fi",
+            "ru": "Сигнал Wi-Fi",
+            "ko": "Wi-Fi 신호"
           },
           "min": 0,
           "max": 100,
@@ -2588,249 +838,72 @@
       ]
     },
     {
-      "id": "eufy_mower_vacuum_clean_workmode_equals",
+      "id": "eufy_mower_mower_workangle_equals",
       "title": {
-        "en": "Work Mode !{{is|is not}}",
-        "nl": "Werkmodus !{{is|is niet}}",
-        "de": "Arbeitsmodus !{{ist|ist nicht}}",
-        "fr": "Mode de travail !{{est|n’est pas}}",
-        "da": "Arbejdstilstand !{{er|er ikke}}",
-        "es": "Modo de trabajo !{{es|no es}}",
-        "it": "Modalità di lavoro !{{è|non è}}",
-        "no": "Arbeidsmodus !{{er|er ikke}}",
-        "sv": "Arbetsläge !{{är|är inte}}",
-        "pl": "Tryb pracy !{{jest|nie jest}}",
-        "ru": "Режим работы !{{равно|не равно}}",
-        "ko": "작동 모드이(가) !{{임|아님}}"
+        "en": "Work Angle is !{{above|below}}",
+        "nl": "Maaihoek is !{{hoger dan|lager dan}}",
+        "de": "Mähwinkel ist !{{über|unter}}",
+        "fr": "Angle de tonte est !{{supérieur à|inférieur à}}",
+        "da": "Klippevinkel er !{{over|under}}",
+        "es": "Ángulo de corte está !{{por encima de|por debajo de}}",
+        "it": "Angolo di taglio è !{{sopra|sotto}}",
+        "no": "Klippevinkel er !{{over|under}}",
+        "sv": "Klippvinkel är !{{över|under}}",
+        "pl": "Kąt koszenia jest !{{powyżej|poniżej}}",
+        "ru": "Угол стрижки !{{выше|ниже}}",
+        "ko": "예초 각도이(가) !{{초과|미만}}"
       },
       "titleFormatted": {
-        "en": "Work Mode !{{is|is not}} [[value]]",
-        "nl": "Werkmodus !{{is|is niet}} [[value]]",
-        "de": "Arbeitsmodus !{{ist|ist nicht}} [[value]]",
-        "fr": "Mode de travail !{{est|n’est pas}} [[value]]",
-        "da": "Arbejdstilstand !{{er|er ikke}} [[value]]",
-        "es": "Modo de trabajo !{{es|no es}} [[value]]",
-        "it": "Modalità di lavoro !{{è|non è}} [[value]]",
-        "no": "Arbeidsmodus !{{er|er ikke}} [[value]]",
-        "sv": "Arbetsläge !{{är|är inte}} [[value]]",
-        "pl": "Tryb pracy !{{jest|nie jest}} [[value]]",
-        "ru": "Режим работы !{{равно|не равно}} [[value]]",
-        "ko": "작동 모드이(가) [[value]] !{{임|아님}}"
+        "en": "Work Angle is !{{above|below}} [[value]]",
+        "nl": "Maaihoek is !{{hoger dan|lager dan}} [[value]]",
+        "de": "Mähwinkel ist !{{über|unter}} [[value]]",
+        "fr": "Angle de tonte est !{{supérieur à|inférieur à}} [[value]]",
+        "da": "Klippevinkel er !{{over|under}} [[value]]",
+        "es": "Ángulo de corte está !{{por encima de|por debajo de}} [[value]]",
+        "it": "Angolo di taglio è !{{sopra|sotto}} [[value]]",
+        "no": "Klippevinkel er !{{over|under}} [[value]]",
+        "sv": "Klippvinkel är !{{över|under}} [[value]]",
+        "pl": "Kąt koszenia jest !{{powyżej|poniżej}} [[value]]",
+        "ru": "Угол стрижки !{{выше|ниже}} [[value]]",
+        "ko": "예초 각도이(가) [[value]] !{{초과|미만}}"
       },
       "args": [
         {
           "name": "value",
-          "type": "dropdown",
+          "type": "number",
           "title": {
-            "en": "Work Mode",
-            "nl": "Werkmodus",
-            "de": "Arbeitsmodus",
-            "fr": "Mode de travail",
-            "da": "Arbejdstilstand",
-            "es": "Modo de trabajo",
-            "it": "Modalità di lavoro",
-            "no": "Arbeidsmodus",
-            "sv": "Arbetsläge",
-            "pl": "Tryb pracy",
-            "ru": "Режим работы",
-            "ko": "작동 모드"
-          },
-          "values": [
-            {
-              "id": "auto",
-              "label": {
-                "en": "Auto",
-                "nl": "Automatisch",
-                "de": "Automatisch",
-                "fr": "Automatique",
-                "da": "Automatisk",
-                "es": "Automático",
-                "it": "Automatico",
-                "no": "Automatisk",
-                "sv": "Automatiskt",
-                "pl": "Automatycznie",
-                "ru": "Автоматически",
-                "ko": "자동"
-              }
-            },
-            {
-              "id": "room",
-              "label": {
-                "en": "Room",
-                "nl": "Kamer",
-                "de": "Raum",
-                "fr": "Pièce",
-                "da": "Rum",
-                "es": "Habitación",
-                "it": "Stanza",
-                "no": "Rom",
-                "sv": "Rum",
-                "pl": "Pokój",
-                "ru": "Комната",
-                "ko": "방"
-              }
-            },
-            {
-              "id": "zone",
-              "label": {
-                "en": "Zone",
-                "nl": "Zone",
-                "de": "Zone",
-                "fr": "Zone",
-                "da": "Zone",
-                "es": "Zona",
-                "it": "Zona",
-                "no": "Sone",
-                "sv": "Zon",
-                "pl": "Strefa",
-                "ru": "Зона",
-                "ko": "구역"
-              }
-            },
-            {
-              "id": "spot",
-              "label": {
-                "en": "Spot",
-                "nl": "Plek",
-                "de": "Stelle",
-                "fr": "Zone",
-                "da": "Punkt",
-                "es": "Zona",
-                "it": "Punto",
-                "no": "Punkt",
-                "sv": "Punkt",
-                "pl": "Miejsce",
-                "ru": "Локальная уборка",
-                "ko": "부분 청소"
-              }
-            },
-            {
-              "id": "fast_mapping",
-              "label": {
-                "en": "Fast_mapping",
-                "nl": "Snel karteren",
-                "de": "Schnelle Kartierung",
-                "fr": "Cartographie rapide",
-                "da": "Hurtig kortlægning",
-                "es": "Mapeado rápido",
-                "it": "Mappatura rapida",
-                "no": "Rask kartlegging",
-                "sv": "Snabb kartläggning",
-                "pl": "Szybkie mapowanie",
-                "ru": "Быстрое построение карты",
-                "ko": "빠른 매핑"
-              }
-            }
-          ]
+            "en": "Work Angle",
+            "nl": "Maaihoek",
+            "de": "Mähwinkel",
+            "fr": "Angle de tonte",
+            "da": "Klippevinkel",
+            "es": "Ángulo de corte",
+            "it": "Angolo di taglio",
+            "no": "Klippevinkel",
+            "sv": "Klippvinkel",
+            "pl": "Kąt koszenia",
+            "ru": "Угол стрижки",
+            "ko": "예초 각도"
+          }
         }
       ]
-    }
-  ],
-  "actions": [
-    {
-      "id": "eufy_mower_resume_cleaning",
-      "title": {
-        "en": "Resume mowing",
-        "nl": "Maaien hervatten",
-        "de": "Mähen fortsetzen",
-        "fr": "Reprendre la tonte",
-        "da": "Genoptag klipningen",
-        "es": "Reanudar el corte",
-        "it": "Riprendere il taglio",
-        "no": "Fortsett klippingen",
-        "sv": "Återuppta klippningen",
-        "pl": "Wznów koszenie",
-        "ru": "Возобновить кошение",
-        "ko": "잔디깎기 재개"
-      }
     },
     {
-      "id": "eufy_mower_vacuum_clean_power_set",
+      "id": "eufy_mower_mower_workangleenabled_is",
       "title": {
-        "en": "Turn Power on or off",
-        "nl": "Vermogen aan- of uitzetten",
-        "de": "Leistung ein- oder ausschalten",
-        "fr": "Allumer ou éteindre Puissance",
-        "da": "Tænd eller sluk Effekt",
-        "es": "Encender o apagar Potencia",
-        "it": "Accendi o spegni Potenza",
-        "no": "Slå effekt på eller av",
-        "sv": "Slå på eller av Effekt",
-        "pl": "Włącz lub wyłącz Moc",
-        "ru": "Включить или выключить Мощность",
-        "ko": "출력 켜기 또는 끄기"
-      },
-      "titleFormatted": {
-        "en": "Turn Power [[state]]",
-        "nl": "Zet Vermogen [[state]]",
-        "de": "Schalte Leistung [[state]]",
-        "fr": "Mettre Puissance sur [[state]]",
-        "da": "Slå Effekt [[state]]",
-        "es": "Poner Potencia en [[state]]",
-        "it": "Imposta Potenza su [[state]]",
-        "no": "Slå effekt [[state]]",
-        "sv": "Slå Effekt [[state]]",
-        "pl": "Ustaw Moc na [[state]]",
-        "ru": "Установить Мощность: [[state]]",
-        "ko": "출력 [[state]]"
-      },
-      "args": [
-        {
-          "name": "state",
-          "type": "dropdown",
-          "title": {
-            "en": "State",
-            "nl": "Status",
-            "de": "Zustand",
-            "fr": "État",
-            "da": "Tilstand",
-            "es": "Estado",
-            "it": "Stato",
-            "no": "På/av",
-            "sv": "Läge",
-            "pl": "Stan",
-            "ru": "Состояние",
-            "ko": "상태"
-          },
-          "values": [
-            {
-              "id": "on",
-              "label": {
-                "en": "On",
-                "nl": "Aan",
-                "de": "Ein",
-                "fr": "Activé",
-                "da": "Til",
-                "es": "Encendido",
-                "it": "Acceso",
-                "no": "På",
-                "sv": "På",
-                "pl": "Włączone",
-                "ru": "Включено",
-                "ko": "켜짐"
-              }
-            },
-            {
-              "id": "off",
-              "label": {
-                "en": "Off",
-                "nl": "Uit",
-                "de": "Aus",
-                "fr": "Désactivé",
-                "da": "Fra",
-                "es": "Apagado",
-                "it": "Spento",
-                "no": "Av",
-                "sv": "Av",
-                "pl": "Wyłączone",
-                "ru": "Выключено",
-                "ko": "꺼짐"
-              }
-            }
-          ]
-        }
-      ],
-      "$filter": "capabilities=eufy_vacuum_clean_power"
+        "en": "Work Angle Enabled is !{{on|off}}",
+        "nl": "Vaste maaihoek is !{{aan|uit}}",
+        "de": "Fester Mähwinkel ist !{{ein|aus}}",
+        "fr": "Angle de tonte fixe est !{{activé|désactivé}}",
+        "da": "Fast klippevinkel er !{{tændt|slukket}}",
+        "es": "Ángulo de corte fijo está !{{encendido|apagado}}",
+        "it": "Angolo di taglio fisso è !{{acceso|spento}}",
+        "no": "Fast klippevinkel er !{{på|av}}",
+        "sv": "Fast klippvinkel är !{{på|av}}",
+        "pl": "Stały kąt koszenia jest !{{włączone|wyłączone}}",
+        "ru": "Фиксированный угол стрижки !{{включено|выключено}}",
+        "ko": "고정 예초 각도이(가) !{{켜짐|꺼짐}}"
+      }
     }
   ]
 }

@@ -255,10 +255,12 @@ test('an SDK method with no hand-written title gets no card at all', () => {
   }
 });
 
-test('a mower gets the clean line in its own words', () => {
-  const mower = new Map(offeredActions('mower').map((a) => [a.method, a.title]));
-  assert.equal(mower.get('resumeCleaning'), 'Resume mowing');
-  assert.equal(offeredActions('vacuum').find((a) => a.method === 'resumeCleaning')?.title, 'Resume cleaning');
+test('a mower is offered none of the robot vacuum\'s cards', () => {
+  // The SDK reads a mower through its own `mower` capability; `vacuum_clean` never binds on one, so a
+  // suction or mop card there could not fire, answer or act.
+  assert.ok(!TILE_CAPABILITIES.mower.includes('vacuum_clean'));
+  assert.deepEqual(offeredActions('mower'), []);
+  assert.ok(valueCapabilitiesForTile('mower').some((c) => c.capabilityId === 'eufy_mower_cutheight'));
 });
 
 test('every title in the table is copy for a method, not a bare string left over', () => {
@@ -808,10 +810,6 @@ test('a single-entry pick carries no slot list', () => {
   assert.equal(scene!.rawArgs, undefined);
 });
 
-test('the mower is not offered a room clean it could never pick', () => {
-  assert.equal(offeredActions('mower').find((a) => a.method === 'cleanRooms'), undefined);
-});
-
 // ── doorbell quick responses ──
 
 test('the doorbell tile offers a voice-response card backed by the doorbell\'s own list', () => {
@@ -827,16 +825,6 @@ test('the doorbell tile offers a voice-response card backed by the doorbell\'s o
   assert.equal(play!.autocomplete, 'quickResponses', 'the arg is filled from the doorbell, not the account');
   assert.ok(play!.titleFormatted?.includes(`[[${QUICK_RESPONSE_ARG_NAME}]]`), 'the sentence places the choice');
   assert.equal(offeredActions('camera').find((a) => a.method === 'playQuickResponse'), undefined);
-});
-
-test('the mower is not offered a cleaning scene it could never pick', () => {
-  // A scene is a set of rooms on a saved floor map. The SDK gates `scenes()` on the robot's scene data
-  // point and a mower never reports it, so the autocomplete would open empty and the card could never
-  // be completed — worse than no card at all. Withdrawn per tile, which is what a `null` override means.
-  assert.equal(offeredActions('mower').find((a) => a.method === 'startScene'), undefined);
-  // The withdrawal is specific: the mower keeps every other clean-line verb, renamed where it reads oddly.
-  const resume = offeredActions('mower').find((a) => a.method === 'resumeCleaning');
-  assert.equal(resume?.title, 'Resume mowing', 'a shared verb is re-worded, not withdrawn');
 });
 
 test('the SDK still exposes the scene reader and the verb the card pairs it with', async () => {

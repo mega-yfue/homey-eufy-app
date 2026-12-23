@@ -1,7 +1,18 @@
 {
   "type": "number",
   "title": {
-    "en": "Station Used Time"
+    "en": "Station Used Time",
+    "nl": "Gebruikstijd station",
+    "de": "Nutzungszeit der Station",
+    "fr": "Durée d’utilisation de la station",
+    "da": "Brugstid for station",
+    "es": "Tiempo de uso de la estación",
+    "it": "Tempo di utilizzo della stazione",
+    "no": "Brukstid for stasjon",
+    "sv": "Användningstid för station",
+    "pl": "Czas użycia stacji",
+    "ru": "Время работы станции",
+    "ko": "스테이션 사용 시간"
   },
   "getable": true,
   "setable": false,
