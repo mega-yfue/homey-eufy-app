@@ -32531,7 +32531,7 @@
       "icon": "/assets/capabilities/brightness-high.svg"
     },
     "eufy_battery_workingmode": {
-      "type": "number",
+      "type": "enum",
       "title": {
         "en": "Working Mode",
         "nl": "Werkmodus",
@@ -32548,8 +32548,76 @@
       },
       "getable": true,
       "setable": true,
-      "uiComponent": "slider",
-      "insights": true,
+      "uiComponent": "picker",
+      "insights": false,
+      "values": [
+        {
+          "id": "0",
+          "title": {
+            "en": "OPTIMAL_BATTERY_LIFE"
+          }
+        },
+        {
+          "id": "1",
+          "title": {
+            "en": "OPTIMAL_SURVEILLANCE"
+          }
+        },
+        {
+          "id": "2",
+          "title": {
+            "en": "BALANCE_SURVEILLANCE"
+          }
+        },
+        {
+          "id": "3",
+          "title": {
+            "en": "CUSTOMIZE_RECORDING"
+          }
+        }
+      ],
+      "icon": "/assets/capabilities/gear.svg"
+    },
+    "eufy_battery_workingmode_0_1_3": {
+      "type": "enum",
+      "title": {
+        "en": "Working Mode",
+        "nl": "Werkmodus",
+        "de": "Betriebsmodus",
+        "fr": "Mode de fonctionnement",
+        "da": "Driftstilstand",
+        "es": "Modo de funcionamiento",
+        "it": "Modalità di funzionamento",
+        "no": "Driftsmodus",
+        "sv": "Driftläge",
+        "pl": "Tryb działania",
+        "ru": "Рабочий режим",
+        "ko": "운전 모드"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "picker",
+      "insights": false,
+      "values": [
+        {
+          "id": "0",
+          "title": {
+            "en": "OPTIMAL_BATTERY_LIFE"
+          }
+        },
+        {
+          "id": "1",
+          "title": {
+            "en": "OPTIMAL_SURVEILLANCE"
+          }
+        },
+        {
+          "id": "3",
+          "title": {
+            "en": "CUSTOMIZE_RECORDING"
+          }
+        }
+      ],
       "icon": "/assets/capabilities/gear.svg"
     },
     "eufy_camera_antitheftdetection": {

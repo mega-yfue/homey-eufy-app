@@ -1,5 +1,5 @@
 {
-  "type": "number",
+  "type": "enum",
   "title": {
     "en": "Working Mode",
     "nl": "Werkmodus",
@@ -16,7 +16,33 @@
   },
   "getable": true,
   "setable": true,
-  "uiComponent": "slider",
-  "insights": true,
+  "uiComponent": "picker",
+  "insights": false,
+  "values": [
+    {
+      "id": "0",
+      "title": {
+        "en": "OPTIMAL_BATTERY_LIFE"
+      }
+    },
+    {
+      "id": "1",
+      "title": {
+        "en": "OPTIMAL_SURVEILLANCE"
+      }
+    },
+    {
+      "id": "2",
+      "title": {
+        "en": "BALANCE_SURVEILLANCE"
+      }
+    },
+    {
+      "id": "3",
+      "title": {
+        "en": "CUSTOMIZE_RECORDING"
+      }
+    }
+  ],
   "icon": "/assets/capabilities/gear.svg"
 }
