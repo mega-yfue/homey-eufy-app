@@ -64,6 +64,26 @@ test('a host with no decoder refuses a snapshot each time, without waking the ca
   }
 });
 
+test('live video that falls back from RTSP to the relay says so in the settings', async () => {
+  const { EufyCameraDevice } = await import('../lib/camera-device.js');
+  const settings: Record<string, unknown> = { liveVideo: 'local', liveVideoStatus: "Registered: the camera's own RTSP." };
+  const device = new EufyCameraDevice() as unknown as Record<string, unknown> & { switchToLocalVideo(): Promise<boolean> };
+  device.sn = SN;
+  device.homey = {
+    videos: { createVideoOther: async () => ({ registerVideoUrlListener: () => undefined }) },
+    app: { liveEgress: { publish: async () => 'http://127.0.0.1:1/live' } },
+  };
+  device.getSettings = () => settings;
+  device.getSetting = (key: string) => settings[key];
+  device.setSettings = async (next: object) => void Object.assign(settings, next);
+  device.getStoreValue = () => undefined;
+  device.registerVideo = async () => undefined;
+  device.camera = () => ({ live: vi.fn() });
+
+  await expect(device.switchToLocalVideo()).resolves.toBe(true);
+  expect(settings.liveVideoStatus).toMatch(/^Registered: relayed through this app/);
+});
+
 test('a guard mode the house write does not deliver is written to the station alone', async () => {
   const { EufyDeviceBase } = await import('../lib/device-base.js');
   const setProperty = vi.fn(async () => undefined);
