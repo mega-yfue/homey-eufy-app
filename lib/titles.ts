@@ -31,6 +31,7 @@ export const CAPABILITY_TITLES: Readonly<Record<string, string>> = {
   eufy_vacuum_clean_cleaningstrength: 'Suction',
   eufy_vacuum_clean_mopwater: 'Mop Level',
   eufy_vacuum_clean_loudness: 'Volume',
+  eufy_treat_lasttossat: 'Last treat toss',
 };
 
 /** `nightVision` → `Night Vision`; `rssi` → `RSSI`. */
