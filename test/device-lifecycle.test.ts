@@ -72,9 +72,11 @@ test('a guard mode the house write does not deliver is written to the station al
   const device = new EufyDeviceBase() as unknown as {
     sn: string;
     homey: unknown;
+    driver: { id: string };
     writeHouseMode(id: string, value: unknown): Promise<void>;
   };
   device.sn = SN;
+  device.driver = { id: 'station' };
   device.homey = { __: (key: string) => key, setTimeout, clearTimeout, app: { client, readLagMs: 0 } };
 
   // eufy's cloud refuses the house config (a shared account): 0 is away.
@@ -96,6 +98,40 @@ test('a guard mode the house write does not deliver is written to the station al
   await device.writeHouseMode('eufy_arming_armingmode', '4');
   expect(setProperty).toHaveBeenLastCalledWith(SN, 'armingMode', 4);
   expect(house).toHaveBeenCalledTimes(3);
+
+  // A camera never writes the house, so a Flow following the HomeBase's mode cannot set it back.
+  device.driver = { id: 'camera' };
+  await device.writeHouseMode('eufy_arming_armingmode', '0');
+  expect(setProperty).toHaveBeenLastCalledWith(SN, 'armingMode', 0);
+  expect(house).toHaveBeenCalledTimes(3);
+});
+
+test('"Stop the alarm" during a "Sound the alarm" still being sent leaves nothing to sound again', async () => {
+  const { EufyDeviceBase } = await import('../lib/device-base.js');
+  const sent: (() => void)[] = [];
+  const siren = { trigger: vi.fn(() => new Promise<void>((done) => sent.push(done))), stop: vi.fn(async () => undefined) };
+  const types = { name: 'types', values: [0, 1, 2] };
+  const actions = [{ name: 'trigger', args: [types] }, { name: 'stop', args: [{ ...types, optional: true }] }];
+  const planned = vi.fn();
+  const device = Object.assign(new EufyDeviceBase(), {
+    dev: { describe: () => ({ details: [{ capability: 'siren', accessor: 'siren', actions }] }), siren: () => siren },
+    homey: { __: (key: string) => key, setTimeout: planned, clearTimeout: () => undefined },
+    bounded: (op: Promise<unknown>) => op,
+    refresh: async () => undefined,
+  }) as unknown as { runAction(c: string, m: string, v?: Record<string, unknown>): Promise<void> };
+
+  const sounding = device.runAction('siren', 'trigger', { types: '0', seconds: 80 });
+  await device.runAction('siren', 'stop');
+  expect(siren.stop).toHaveBeenCalledWith(0);
+  sent.shift()!();
+  await sounding;
+  expect(planned).not.toHaveBeenCalled();
+
+  // Uninterrupted, the 80 s are still made up by sounding again when the first 30 s end.
+  const whole = device.runAction('siren', 'trigger', { types: '0', seconds: 80 });
+  sent.shift()!();
+  await whole;
+  expect(planned).toHaveBeenCalledWith(expect.any(Function), 30_000);
 });
 
 test('a camera power default fills an empty tile but never replaces a value Homey holds', async () => {
