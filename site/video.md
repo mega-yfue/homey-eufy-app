@@ -34,6 +34,7 @@ under _Advanced_ in the device settings:
 | --- | --- |
 | **The camera's own RTSP only** _(default)_ | Homey pulls the stream straight from your HomeBase or camera. No video passes through the app, so it costs no app memory. |
 | **RTSP, or relay through this app if it fails** | As above. If the station refuses RTSP, the app relays the stream itself. |
+| **Relay through this app only** | The station's RTSP is never used; the app always relays the stream itself. For a station whose RTSP is unreliable. Uses app memory while someone is watching. |
 | **Off** | No live video. The camera is never woken for it. Snapshots and detections still work. |
 
 The **Live video status** row underneath tells you what actually happened for this camera, and why.

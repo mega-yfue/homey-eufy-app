@@ -375,7 +375,9 @@ restarts it, and after three failures serves the same URLs from this process, as
 It is on everywhere but Homey Cloud, which allows no children. Three things have not been seen on a
 Homey: whether an app may fork Node, whether a station accepts the worker's connection beside the
 app's own, and what the two clients do to each other's saved session over days. The first is covered
-by the fallback; the other two are not. The worker stays up for as long as any camera is published on
+by the fallback; the other two are not. A Homey Pro's `process.execPath` is not on disk, and a user's log showed the
+fork failing there with `ENOENT`, so the worker is forked from `/proc/self/exe` when that is the case
+(`nodeBinary` in `lib/stream-host.ts`) — also not yet seen working on a Homey. The worker stays up for as long as any camera is published on
 a local URL.
 
 ## The child process — measured, and it is what ships

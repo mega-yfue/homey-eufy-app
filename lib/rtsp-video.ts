@@ -211,6 +211,9 @@ const NO_URL_BACKOFF_MAX_MS = 60 * 60_000;
 /** How long any single SDK operation may run before it is abandoned. See {@link RtspPublicationOptions.opTimeoutMs}. */
 const DEFAULT_OP_TIMEOUT_MS = 20_000;
 
+/** An SDK operation that outran its bound: it may still have taken effect, only its answer is missing. */
+class OpTimeout extends Error {}
+
 const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
 
 /** The process clock, unref'd so a pending operation bound never keeps Homey alive on its own. */
@@ -312,7 +315,7 @@ export class RtspPublication {
     return withTimeout(
       op,
       this.opts.opTimeoutMs,
-      () => new Error(`rtsp ${label} timed out after ${this.opts.opTimeoutMs} ms`),
+      () => new OpTimeout(`rtsp ${label} timed out after ${this.opts.opTimeoutMs} ms`),
       this.opts.clock,
       () => this.log(`${label} timed out after ${this.opts.opTimeoutMs} ms`),
     );
@@ -481,7 +484,13 @@ export class RtspPublication {
     if (mustPublish) {
       this.ownsSwitch = true;
       this.opts.onOwnership?.(true);
-      await this.bounded(this.opts.rtsp.publish(), 'publish');
+      // A publish with no answer is not a publish that failed: a station whose replies go missing still
+      // turns the stream on. The URL read and its DESCRIBE below say which it was, and a camera that
+      // turns out not to serve is withdrawn there as before.
+      await this.bounded(this.opts.rtsp.publish(), 'publish').catch((err: unknown) => {
+        if (!(err instanceof OpTimeout)) throw err;
+        this.log('no answer to the publish; checking whether the camera is serving anyway');
+      });
     } else {
       this.foreign = true;
     }

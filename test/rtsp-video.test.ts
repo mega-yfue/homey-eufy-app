@@ -201,7 +201,7 @@ test('a publish that never returns is timed out, and the camera we turned on is 
   const ck = fakeClock();
   const publication = new RtspPublication({
     rtsp,
-    reportedUrl: async () => DEVICE_URL,
+    reportedUrl: async () => undefined, // …and nothing says where it serves
     isPublished: () => published,
     now: () => 1000,
     wait: async () => {},
@@ -216,6 +216,44 @@ test('a publish that never returns is timed out, and the camera we turned on is 
   assert.equal(calls.publish, 1);
   assert.equal(calls.withdraw, 1, 'the switch we turned on is withdrawn even though publish never returned');
   assert.equal(publication.isPublished, false);
+});
+
+test('a publish whose answer never arrives is kept when the camera turns out to be serving', async () => {
+  // A station whose replies go missing still acts on the command: ending the view there froze a
+  // stream the station was serving. The DESCRIBE on the reported URL is the proof either way.
+  const calls = { publish: 0, withdraw: 0 };
+  let published = false;
+  const rtsp: RtspCapability = {
+    publish() {
+      calls.publish += 1;
+      published = true;
+      return hang();
+    },
+    async withdraw() {
+      calls.withdraw += 1;
+      published = false;
+    },
+  };
+  const ck = fakeClock();
+  const publication = new RtspPublication({
+    rtsp,
+    reportedUrl: async () => DEVICE_URL,
+    isPublished: () => published,
+    now: () => 1000,
+    wait: async () => {},
+    clock: ck,
+    probe: async () => 200,
+  });
+
+  const urlPromise = publication.url();
+  await flush();
+  ck.fire(); // the publish bound elapses
+  assert.equal(await urlPromise, DEVICE_URL);
+  assert.equal(calls.publish, 1);
+  assert.equal(calls.withdraw, 0);
+  assert.equal(publication.isPublished, true, 'still owned, so the idle window withdraws it');
+  await publication.release();
+  assert.equal(calls.withdraw, 1);
 });
 
 test('a device-URL read that never returns is timed out, and the camera is withdrawn', async () => {
