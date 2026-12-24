@@ -1,6 +1,6 @@
 # The loopback relay and H.265: the player hangs up on its first bytes
 
-**Status: open. Observed in user diagnostics, not reproduced on the maintainers' hardware. That the
+**Status: open, with a workaround built that no phone has confirmed yet. Observed in user diagnostics, not reproduced on the maintainers' hardware. That the
 failure depends on the viewing client is confirmed; the mechanism below is still a hypothesis.**
 
 ## What the reports show
@@ -63,9 +63,10 @@ so the stream is playable and the hang-up follows the client being served.
 
 ## Where the work lands
 
-Not decided. The candidates, none built:
-
-- Serve the relay on the Homey's LAN address, so the viewer's direct fallback can reach it. This
-  reverses a deliberate choice in `lib/live-egress.ts` — an unauthenticated camera stream on the LAN,
-  behind an unguessable path — and helps only a viewer on the home network.
+- **Built, awaiting a phone:** an H.265 camera's relay URL names the Homey's LAN address
+  (`playUrl()` in `lib/camera-device.ts`), so the viewer's direct fallback can reach it. The cost is an
+  unauthenticated camera stream on the LAN behind an unguessable path, and it helps only a viewer on
+  the home network. A camera known to send H.264 stays loopback-only. In a diagnostics report,
+  `a player connected (raw, from the network)` is the fallback arriving; its absence after the proxy
+  hangs up means the hypothesis above is wrong.
 - Ask Athom what the proxy accepts from `createVideoOther`, and whether H.265 is expected to pass.

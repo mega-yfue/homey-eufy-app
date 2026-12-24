@@ -161,14 +161,12 @@ async function probe(base: string, app: LegacyApp, fetchImpl: typeof fetch): Pro
 }
 
 /**
- * The addresses to try for this Homey's own web server, most likely first.
+ * This Homey's own web server on the LAN, as a base URL, or `undefined` when Homey does not say.
  *
- * `getLocalAddress()` is asked for rather than assumed because loopback is not guaranteed to be the
- * web server on every firmware, and it is the only documented way an app can learn where its Homey
- * answers. It is allowed to fail — it needs no permission, but it is a network call like any other.
+ * The only documented way an app can learn where its Homey answers. It is allowed to fail — it needs
+ * no permission, but it is a network call like any other.
  */
-async function baseUrls(homey: LegacyHost | undefined): Promise<string[]> {
-  const bases = [LOOPBACK_BASE];
+export async function localBaseUrl(homey: LegacyHost | undefined): Promise<string | undefined> {
   try {
     // BOUNDED, and this is the bug it fixes rather than a precaution. `getLocalAddress()` carries no
     // timeout of its own, and this await sat on the path a pair session navigates through: the greeting
@@ -187,13 +185,23 @@ async function baseUrls(homey: LegacyHost | undefined): Promise<string[]> {
       NODE_CLOCK,
     );
     if (typeof address === 'string' && address.trim()) {
-      const url = /^https?:\/\//i.test(address) ? address.trim() : `http://${address.trim()}`;
-      if (!bases.includes(url)) bases.push(url);
+      return /^https?:\/\//i.test(address) ? address.trim() : `http://${address.trim()}`;
     }
   } catch {
-    // Loopback alone, then.
+    // Nothing learned.
   }
-  return bases;
+  return undefined;
+}
+
+/**
+ * The addresses to try for this Homey's own web server, most likely first.
+ *
+ * The LAN address is asked for rather than left out because loopback is not guaranteed to be the web
+ * server on every firmware.
+ */
+async function baseUrls(homey: LegacyHost | undefined): Promise<string[]> {
+  const local = await localBaseUrl(homey);
+  return local && local !== LOOPBACK_BASE ? [LOOPBACK_BASE, local] : [LOOPBACK_BASE];
 }
 
 /**

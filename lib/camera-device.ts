@@ -80,6 +80,7 @@ import { UnsupportedStreamError, captureStill, type LiveSource } from './snapsho
 import type { StreamHost } from './stream-host.js';
 import { grabStill, jpegSize, resolveFfmpeg } from './ffmpeg.js';
 import { MAX_DIMENSION } from './still.js';
+import { localBaseUrl, type LegacyHost } from './legacy-apps.js';
 import type { LiveEgress } from './live-egress.js';
 import { SNAPSHOT_CAPABILITY, type Binding } from './capability-map.js';
 
@@ -878,7 +879,7 @@ export class EufyCameraDevice extends EufyDeviceBase {
    */
   private readonly liveRepeats = new RepeatFilter();
 
-  /** The loopback URL this camera is relayed on, while the local path is registered. */
+  /** The URL this camera is relayed on, on loopback ({@link playUrl} is what a viewer gets), while the local path is registered. */
   private localUrl?: string;
 
   /** The raw demuxer the local path is registered with. */
@@ -1081,7 +1082,7 @@ export class EufyCameraDevice extends EufyDeviceBase {
    *
    * The fallback, and only ever the fallback: a HomeBase 3 refuses TCP 554 outright, so those cameras
    * have no live tile at all and `camera().live()` is the only other source of frames. `lib/live-egress.ts`
-   * turns them into a loopback URL serving the camera's own Annex-B, registered with the raw `demuxer`
+   * turns them into a URL on this Homey serving the camera's own Annex-B, registered with the raw `demuxer`
    * for its codec. That demuxer is fixed before any frame arrives while the codec is the camera's —
    * H.264 behind a HomeBase 3, H.265 behind a HomeBase S1 Pro — so the registration uses the codec this
    * camera last streamed ({@link LIVE_CODEC}) and {@link matchDemuxer} corrects it from the frames.
@@ -1137,7 +1138,7 @@ export class EufyCameraDevice extends EufyDeviceBase {
           }, onCodec);
       const demuxer = demuxerFor(this.getStoreValue(LIVE_CODEC)) ?? DEFAULT_DEMUXER;
       const video = await videos.createVideoOther({ demuxer });
-      video.registerVideoUrlListener(async () => ({ url }));
+      video.registerVideoUrlListener(async () => ({ url: await this.playUrl(url, demuxer) }));
       await this.registerVideo(video);
       this.video = video;
       this.videoPath = 'local';
@@ -1251,6 +1252,25 @@ export class EufyCameraDevice extends EufyDeviceBase {
   }
 
   /**
+   * The URL to hand a viewer for the local path.
+   *
+   * Homey's proxy hangs up on H.265 for some viewers, whose app then opens the URL itself — so an H.265
+   * camera is named by this Homey's LAN address, asked for per view because DHCP can move it. Loopback
+   * where that is not known, and for H.264, which the proxy passes on.
+   */
+  private async playUrl(url: string, demuxer: 'h264' | 'h265'): Promise<string> {
+    if (demuxer !== 'h265') return url;
+    const base = await localBaseUrl(this.homey as unknown as LegacyHost);
+    if (!base || !URL.canParse(base)) {
+      this.log("[live] this Homey's LAN address is not known; handing out the loopback URL");
+      return url;
+    }
+    const lan = new URL(url);
+    lan.hostname = new URL(base).hostname;
+    return lan.href;
+  }
+
+  /**
    * Re-register the local path when the camera's frames carry a codec other than the demuxer it was
    * registered with, and remember the codec for the next registration.
    *
@@ -1270,7 +1290,7 @@ export class EufyCameraDevice extends EufyDeviceBase {
       await this.setStoreValue(LIVE_CODEC, codec);
       const previous = this.video;
       const video = await videos.createVideoOther({ demuxer });
-      video.registerVideoUrlListener(async () => ({ url }));
+      video.registerVideoUrlListener(async () => ({ url: await this.playUrl(url, demuxer) }));
       await this.registerVideo(video);
       this.video = video;
       if (previous && videos.unregisterVideo) {
