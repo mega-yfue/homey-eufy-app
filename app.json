@@ -12537,30 +12537,6 @@
         ]
       },
       {
-        "id": "eufy_mower_mower_gpsantitheft_is",
-        "title": {
-          "en": "Gps Anti Theft is !{{on|off}}",
-          "nl": "GPS-diefstalbeveiliging is !{{aan|uit}}",
-          "de": "GPS-Diebstahlschutz ist !{{ein|aus}}",
-          "fr": "Antivol GPS est !{{activé|désactivé}}",
-          "da": "GPS-tyverisikring er !{{tændt|slukket}}",
-          "es": "Antirrobo por GPS está !{{encendido|apagado}}",
-          "it": "Antifurto GPS è !{{acceso|spento}}",
-          "no": "GPS-tyverisikring er !{{på|av}}",
-          "sv": "GPS-stöldskydd är !{{på|av}}",
-          "pl": "Ochrona GPS przed kradzieżą jest !{{włączone|wyłączone}}",
-          "ru": "GPS-защита от кражи !{{включено|выключено}}",
-          "ko": "GPS 도난 방지이(가) !{{켜짐|꺼짐}}"
-        },
-        "args": [
-          {
-            "type": "device",
-            "name": "device",
-            "filter": "driver_id=mower"
-          }
-        ]
-      },
-      {
         "id": "eufy_mower_mower_mapsaveprogress_equals",
         "title": {
           "en": "Map Save Progress is !{{above|below}}",
@@ -12971,86 +12947,6 @@
             "min": 0,
             "max": 100,
             "step": 1
-          }
-        ]
-      },
-      {
-        "id": "eufy_mower_mower_workangle_equals",
-        "title": {
-          "en": "Work Angle is !{{above|below}}",
-          "nl": "Maaihoek is !{{hoger dan|lager dan}}",
-          "de": "Mähwinkel ist !{{über|unter}}",
-          "fr": "Angle de tonte est !{{supérieur à|inférieur à}}",
-          "da": "Klippevinkel er !{{over|under}}",
-          "es": "Ángulo de corte está !{{por encima de|por debajo de}}",
-          "it": "Angolo di taglio è !{{sopra|sotto}}",
-          "no": "Klippevinkel er !{{over|under}}",
-          "sv": "Klippvinkel är !{{över|under}}",
-          "pl": "Kąt koszenia jest !{{powyżej|poniżej}}",
-          "ru": "Угол стрижки !{{выше|ниже}}",
-          "ko": "예초 각도이(가) !{{초과|미만}}"
-        },
-        "titleFormatted": {
-          "en": "Work Angle is !{{above|below}} [[value]]",
-          "nl": "Maaihoek is !{{hoger dan|lager dan}} [[value]]",
-          "de": "Mähwinkel ist !{{über|unter}} [[value]]",
-          "fr": "Angle de tonte est !{{supérieur à|inférieur à}} [[value]]",
-          "da": "Klippevinkel er !{{over|under}} [[value]]",
-          "es": "Ángulo de corte está !{{por encima de|por debajo de}} [[value]]",
-          "it": "Angolo di taglio è !{{sopra|sotto}} [[value]]",
-          "no": "Klippevinkel er !{{over|under}} [[value]]",
-          "sv": "Klippvinkel är !{{över|under}} [[value]]",
-          "pl": "Kąt koszenia jest !{{powyżej|poniżej}} [[value]]",
-          "ru": "Угол стрижки !{{выше|ниже}} [[value]]",
-          "ko": "예초 각도이(가) [[value]] !{{초과|미만}}"
-        },
-        "args": [
-          {
-            "type": "device",
-            "name": "device",
-            "filter": "driver_id=mower"
-          },
-          {
-            "name": "value",
-            "type": "number",
-            "title": {
-              "en": "Work Angle",
-              "nl": "Maaihoek",
-              "de": "Mähwinkel",
-              "fr": "Angle de tonte",
-              "da": "Klippevinkel",
-              "es": "Ángulo de corte",
-              "it": "Angolo di taglio",
-              "no": "Klippevinkel",
-              "sv": "Klippvinkel",
-              "pl": "Kąt koszenia",
-              "ru": "Угол стрижки",
-              "ko": "예초 각도"
-            }
-          }
-        ]
-      },
-      {
-        "id": "eufy_mower_mower_workangleenabled_is",
-        "title": {
-          "en": "Work Angle Enabled is !{{on|off}}",
-          "nl": "Vaste maaihoek is !{{aan|uit}}",
-          "de": "Fester Mähwinkel ist !{{ein|aus}}",
-          "fr": "Angle de tonte fixe est !{{activé|désactivé}}",
-          "da": "Fast klippevinkel er !{{tændt|slukket}}",
-          "es": "Ángulo de corte fijo está !{{encendido|apagado}}",
-          "it": "Angolo di taglio fisso è !{{acceso|spento}}",
-          "no": "Fast klippevinkel er !{{på|av}}",
-          "sv": "Fast klippvinkel är !{{på|av}}",
-          "pl": "Stały kąt koszenia jest !{{włączone|wyłączone}}",
-          "ru": "Фиксированный угол стрижки !{{включено|выключено}}",
-          "ko": "고정 예초 각도이(가) !{{켜짐|꺼짐}}"
-        },
-        "args": [
-          {
-            "type": "device",
-            "name": "device",
-            "filter": "driver_id=mower"
           }
         ]
       },
