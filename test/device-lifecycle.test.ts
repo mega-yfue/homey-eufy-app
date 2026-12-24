@@ -84,6 +84,30 @@ test('live video that falls back from RTSP to the relay says so in the settings'
   expect(settings.liveVideoStatus).toMatch(/^Registered: relayed through this app/);
 });
 
+test('relay only registers the relay and never asks the camera for RTSP', async () => {
+  const { EufyCameraDevice } = await import('../lib/camera-device.js');
+  const settings: Record<string, unknown> = { liveVideo: 'relay', liveVideoStatus: '' };
+  const device = new EufyCameraDevice() as unknown as Record<string, unknown> & { setupVideo(): Promise<void> };
+  device.sn = SN;
+  device.homey = {
+    platform: 'local',
+    videos: { createVideoOther: async () => ({ registerVideoUrlListener: () => undefined }) },
+    app: { liveEgress: { publish: async () => 'http://127.0.0.1:1/live' } },
+  };
+  device.getSettings = () => settings;
+  device.getSetting = (key: string) => settings[key];
+  device.setSettings = async (next: object) => void Object.assign(settings, next);
+  device.getStoreValue = () => undefined;
+  device.registerVideo = async () => undefined;
+  device.setupRtspVideo = vi.fn(async () => true);
+  device.camera = () => ({ live: vi.fn() });
+
+  await device.setupVideo();
+  expect(device.setupRtspVideo).not.toHaveBeenCalled();
+  expect(device.videoPath).toBe('local');
+  expect(settings.liveVideoStatus).toBe('Registered: relayed through this app, as chosen.');
+});
+
 test('the relay names an H.265 camera by the LAN address, and an H.264 one by loopback', async () => {
   const { EufyCameraDevice } = await import('../lib/camera-device.js');
   const device = new EufyCameraDevice() as unknown as { homey: unknown; playUrl(url: string, demuxer: string): Promise<string> };

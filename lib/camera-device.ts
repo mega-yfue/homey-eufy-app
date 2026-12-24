@@ -947,7 +947,8 @@ export class EufyCameraDevice extends EufyDeviceBase {
       return;
     }
 
-    if (await this.setupRtspVideo(videos)) {
+    // `relay` is for a station whose RTSP is there but unreliable: it is never published at all.
+    if (this.liveVideo() !== 'relay' && (await this.setupRtspVideo(videos))) {
       await this.recordVideoStatus("Registered: the camera's own RTSP. Homey pulls straight from the station.");
       return;
     }
@@ -1098,13 +1099,13 @@ export class EufyCameraDevice extends EufyDeviceBase {
    */
   private async setupLocalVideo(videos: ManagerVideos): Promise<boolean> {
     const choice = this.liveVideo();
-    if (choice !== 'local' && !(choice === 'rtsp' && this.rtspUnswitchable())) {
+    if (choice === 'rtsp' && !this.rtspUnswitchable()) {
       this.log(
         'this camera has no RTSP, and relaying through the app is not enabled for it (its Live video control)',
       );
       return false;
     }
-    if (choice !== 'local') this.log('its station cannot switch RTSP on; relaying through the app instead');
+    if (choice === 'rtsp') this.log('its station cannot switch RTSP on; relaying through the app instead');
     const camera = this.camera();
     if (!camera?.live) {
       this.log('this camera has no live source; no live video registered');
@@ -1145,7 +1146,11 @@ export class EufyCameraDevice extends EufyDeviceBase {
       this.localUrl = url;
       this.localDemuxer = demuxer;
       this.log(`live video registered on a local URL (${url.replace(/[^/]+$/, '…')}); the P2P pull opens when a viewer does`);
-      await this.recordVideoStatus('Registered: relayed through this app, because RTSP could not be used.');
+      await this.recordVideoStatus(
+        choice === 'relay'
+          ? 'Registered: relayed through this app, as chosen.'
+          : 'Registered: relayed through this app, because RTSP could not be used.',
+      );
       return true;
     } catch (err) {
       if (this.noteVideoUnsupported(err)) return false;

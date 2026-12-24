@@ -201,6 +201,23 @@
                 "ru": "RTSP или ретрансляция через это приложение при сбое",
                 "ko": "RTSP, 실패하면 이 앱을 통해 중계"
               }
+            },
+            {
+              "id": "relay",
+              "label": {
+                "en": "Relay through this app only",
+                "nl": "Alleen doorsturen via deze app",
+                "de": "Nur Weiterleitung über diese App",
+                "fr": "Uniquement le relais par cette application",
+                "da": "Kun videresendelse gennem denne app",
+                "es": "Solo retransmitir por esta aplicación",
+                "it": "Solo inoltro tramite questa app",
+                "no": "Bare videresending via denne appen",
+                "sv": "Endast vidarebefordran via den här appen",
+                "pl": "Tylko przekazywanie przez tę aplikację",
+                "ru": "Только ретрансляция через это приложение",
+                "ko": "이 앱을 통한 중계만"
+              }
             }
           ]
         },
