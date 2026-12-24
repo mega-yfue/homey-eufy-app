@@ -328,6 +328,23 @@ test('the relay answers the station\'s challenge itself, so a viewer never sees 
   await station.close();
 });
 
+test('a connection that presented the pair once is not asked for it again by a keepalive without it', async () => {
+  const station = await digestStation(Buffer.from('x'));
+  const relay = new RtspRelay();
+  const served = new URL(await relay.serve(`rtsp://user:first@127.0.0.1:${station.port}/live0`));
+  const { viewer, until } = rtspViewer(Number(served.port));
+
+  viewer.write(`DESCRIBE rtsp://127.0.0.1:${served.port}/live0 RTSP/1.0\r\nCSeq: 1\r\n${HELD}\r\n`);
+  await until((b) => b.includes('CSeq: 1'));
+  viewer.write(`GET_PARAMETER rtsp://127.0.0.1:${served.port}/live0 RTSP/1.0\r\nCSeq: 2\r\n\r\n`);
+  const got = (await until((b) => b.includes('CSeq: 2'))).toString('latin1');
+  assert.match(got, /RTSP\/1\.0 200 OK\r\nCSeq: 2\r\n/);
+
+  viewer.destroy();
+  await relay.close();
+  await station.close();
+});
+
 test('after the station is published again with new credentials, a viewer holding the old ones still gets in', async () => {
   const station = await digestStation(Buffer.from('x'));
   const relay = new RtspRelay();

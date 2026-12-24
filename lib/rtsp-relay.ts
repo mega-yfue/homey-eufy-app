@@ -423,6 +423,9 @@ export class RtspRelay {
    */
   private authenticate(viewer: Socket, station: Socket, credentials: RtspCredentials): void {
     let challenge: string | undefined;
+    // Per connection, not per request: a player's keepalive in the middle of a stream need not carry
+    // the pair again, and a 401 to it reads to the player as the stream having failed.
+    let admitted = false;
     const requests = new Map<string, { head: string; body: Buffer; answered: boolean }>();
     const send = (sink: Socket, head: string, body: Buffer): void => {
       if (!sink.destroyed) sink.write(body.length ? Buffer.concat([Buffer.from(head, 'latin1'), body]) : Buffer.from(head, 'latin1'));
@@ -440,7 +443,7 @@ export class RtspRelay {
       (head, body) => {
         // The relay's own door, before the station's: the pair of an address this relay handed out.
         const given = /^authorization:\s*basic\s+(\S+)/im.exec(head)?.[1];
-        if (!given || !this.handedOut.has(given)) {
+        if (!admitted && (!given || !this.handedOut.has(given))) {
           const cseq = cseqOf(head);
           return send(
             viewer,
@@ -448,6 +451,7 @@ export class RtspRelay {
             NO_BYTES,
           );
         }
+        admitted = true;
         const bare = head.replace(/^authorization:.*\r\n/gim, '');
         const cseq = cseqOf(bare);
         if (cseq) requests.set(cseq, { head: bare, body, answered: challenge !== undefined });
