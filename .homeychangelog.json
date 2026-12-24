@@ -324,5 +324,8 @@
   },
   "0.29.5": {
     "en": "Cameras that follow a HomeBase's guard mode no longer flip each other back and forth, and \"Stop the alarm\" now always wins. Controls, night-vision modes, zoom and light effects follow each product's own eufy settings, locks report their battery and state more reliably, the C15/E18 mowers are read, and the Doorbell Chime 2 is no longer offered as a camera. Mowers lose three readings eufy no longer provides, with their Flow cards. Docs: https://mega-yfue.github.io/homey-eufy-docs"
+  },
+  "0.29.6": {
+    "en": "New \"Relay only\" choice in the Live video setting, for stations whose RTSP works but is unreliable. The live-video worker now starts on Homey Pro, and an RTSP stream keeps running when the station acts on a command but never answers it. Docs: https://mega-yfue.github.io/homey-eufy-docs"
   }
 }
