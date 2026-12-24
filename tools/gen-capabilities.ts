@@ -230,6 +230,78 @@ for (const capability of Object.keys(CAPABILITY_MODULES)) {
  * moving again.
  */
 const RETIRED: Record<string, CapabilityDefinition> = {
+  // eufy-sdk 643b34ba / 91db559d: the mower drops three reads no mower settings bundle makes. Frozen
+  // verbatim at what was last generated, so a mower that carries one can still shed it.
+  eufy_mower_gpsantitheft: {
+    type: 'boolean',
+    title: {
+      en: 'Gps Anti Theft',
+    },
+    getable: true,
+    setable: false,
+    uiComponent: 'sensor',
+    insights: true,
+    insightsTitleTrue: {
+      en: 'Gps Anti Theft turned on',
+    },
+    insightsTitleFalse: {
+      en: 'Gps Anti Theft turned off',
+    },
+    icon: '/assets/capabilities/shield-exclamation.svg',
+  },
+  eufy_mower_workangle: {
+    type: 'number',
+    title: {
+      en: 'Work Angle',
+      nl: 'Maaihoek',
+      de: 'Mähwinkel',
+      fr: 'Angle de tonte',
+      da: 'Klippevinkel',
+      es: 'Ángulo de corte',
+      it: 'Angolo di taglio',
+      no: 'Klippevinkel',
+      sv: 'Klippvinkel',
+      pl: 'Kąt koszenia',
+      ru: 'Угол стрижки',
+      ko: '예초 각도',
+    },
+    getable: true,
+    setable: false,
+    uiComponent: 'sensor',
+    insights: true,
+    units: {
+      en: '°',
+      nl: '°',
+      de: '°',
+      fr: '°',
+      da: '°',
+      es: '°',
+      it: '°',
+      no: '°',
+      sv: '°',
+      pl: '°',
+      ru: '°',
+      ko: '°',
+    },
+    icon: '/assets/capabilities/sliders.svg',
+  },
+  eufy_mower_workangleenabled: {
+    type: 'boolean',
+    title: {
+      en: 'Work Angle Enabled',
+    },
+    getable: true,
+    setable: false,
+    uiComponent: 'sensor',
+    insights: true,
+    insightsTitleTrue: {
+      en: 'Work Angle Enabled turned on',
+    },
+    insightsTitleFalse: {
+      en: 'Work Angle Enabled turned off',
+    },
+    icon: '/assets/capabilities/sliders.svg',
+  },
   // Not an SDK change: this app's own control, which spent two releases as a tile picker and is a
   // driver setting on the camera and doorbell tiles again (see lib/preferences.ts for the argument).
   // Frozen verbatim at what was last generated, because `EufyCameraDevice.adoptLiveVideo` has to
