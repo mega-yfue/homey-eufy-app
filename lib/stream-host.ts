@@ -48,10 +48,10 @@ interface Publication {
 /** Worker starts that may fail before the app serves the streams itself. */
 const MAX_FAILURES = 3;
 
-/** A free loopback port. Released at once, so the worker (or the fallback) can bind it. */
+/** A port free on every interface. Released at once, so the worker (or the fallback) can bind it. */
 async function freePort(): Promise<number> {
   const probe = createServer();
-  await new Promise<void>((resolve, reject) => probe.once('error', reject).listen(0, '127.0.0.1', resolve));
+  await new Promise<void>((resolve, reject) => probe.once('error', reject).listen(0, '0.0.0.0', resolve));
   const { port } = probe.address() as AddressInfo;
   await new Promise<void>((resolve) => probe.close(() => resolve()));
   return port;

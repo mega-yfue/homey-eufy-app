@@ -1,6 +1,7 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import { get, type IncomingMessage } from 'node:http';
+import { networkInterfaces } from 'node:os';
 import { LiveEgress } from '../lib/live-egress.js';
 import type { LiveFrame, LiveSource } from '../lib/snapshot.js';
 
@@ -120,6 +121,28 @@ test('the codec the frames carry is reported once per pull, and again when it ch
   await body;
 
   assert.deepEqual(heard, ['h265', 'h264']);
+  egress.close();
+});
+
+const lan = Object.values(networkInterfaces()).flat().find((i) => i?.family === 'IPv4' && !i.internal)?.address;
+
+test.skipIf(!lan)('the LAN reaches an H.265 camera, and never one known to send H.264', async () => {
+  const { cam, egress, url, lines } = await serve();
+  const fromLan = url.replace('127.0.0.1', lan!);
+  const h265 = pull(fromLan, 1);
+  await new Promise((r) => setTimeout(r, 60));
+  cam.send({ ...keyframe(), codec: 'h265' });
+  assert.ok((await h265).length > 0);
+  assert.ok(lines.some((line) => line.includes('from the network')));
+
+  const h264 = pull(url, 1);
+  await new Promise((r) => setTimeout(r, 60));
+  cam.send({ ...keyframe(), codec: 'h264' });
+  assert.ok((await h264).length > 0);
+  await new Promise((r) => setTimeout(r, 60));
+  const { opens } = cam;
+  assert.equal((await pull(fromLan, 1)).length, 0);
+  assert.equal(cam.opens, opens, 'a refused viewer must not wake the camera');
   egress.close();
 });
 

@@ -411,7 +411,7 @@ What is settled:
 ## Live video where the station will not serve it
 
 A HomeBase 3 refuses TCP 554 outright, so cameras behind one have no live tile and `camera().live()` is
-the only other source of frames. `lib/live-egress.ts` serves them over loopback HTTP and registers the
+the only other source of frames. `lib/live-egress.ts` serves them over HTTP on this Homey (an H.265 camera by its LAN address, `playUrl()`) and registers the
 URL with `createVideoOther`, whose documented `demuxer` option — `'h264' | 'h265' | 'mpegts' | 'ts'`,
 "only used for raw streams" — says the frontend reads raw Annex-B, which is what the camera already
 sends. But that demuxer is fixed at registration, before a single frame says which codec the camera

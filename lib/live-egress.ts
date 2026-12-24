@@ -1,12 +1,12 @@
 /**
- * Serve a camera's live P2P stream over loopback HTTP, so Homey's player can pull it.
+ * Serve a camera's live P2P stream over HTTP, so Homey's player can pull it.
  *
  * Homey plays live video from a URL. Where the station serves RTSP itself the app is out of the media
  * path entirely (`lib/rtsp-video.ts`), and that is the good case. A HomeBase 3 refuses TCP 554
  * outright, so those cameras have no live tile at all — and `camera().live()` is the only other source
  * of frames there.
  *
- * This is the smallest thing that turns those frames into a URL: an HTTP server bound to loopback,
+ * This is the smallest thing that turns those frames into a URL: an HTTP server on this Homey,
  * one path per camera, handing out the raw Annex-B the camera already sends. No transcode, no
  * subprocess, no media server.
  *
@@ -47,6 +47,9 @@ function isStationBusy(err: unknown): boolean {
   return err instanceof Error && err.message.includes("already serving");
 }
 
+/** Whether a connection comes from this Homey itself. */
+const isLoopback = (address: string | undefined): boolean => address?.startsWith("127.") ?? false;
+
 /** How often a running stream reports what it has actually done, while anyone is watching. */
 const STATS_MS = 30_000;
 
@@ -83,6 +86,9 @@ class Feed {
 
   private stats?: NodeJS.Timeout;
 
+  /** The codec this camera last sent, kept across pulls. */
+  private codec?: string;
+
   /** The codec last passed to `onCodec`, so it is reported once per pull and again only on a change. */
   private reported?: string;
 
@@ -113,6 +119,11 @@ class Feed {
   /** Whether this viewer is still attached — `res` fires both `close` and `error` on a bad exit. */
   has(viewer: Viewer): boolean {
     return this.viewers.has(viewer);
+  }
+
+  /** Whether only this Homey may play it: Homey's proxy passes H.264 on, so no viewer needs the LAN. */
+  get homeyOnly(): boolean {
+    return this.codec === "h264";
   }
 
   /** Whether this feed is holding a pull — so the station's one slot may be its. */
@@ -230,7 +241,7 @@ class Feed {
    */
   private onFrame(frame: LiveFrame): void {
     if (frame.codec && frame.codec !== this.reported) {
-      this.reported = frame.codec;
+      this.reported = this.codec = frame.codec;
       this.onCodec?.(frame.codec);
     }
     if (!this.viewers.size) return;
@@ -279,11 +290,12 @@ class Feed {
 }
 
 /**
- * A loopback HTTP server that turns live P2P streams into URLs.
+ * An HTTP server that turns live P2P streams into URLs.
  *
  * One server for every camera: a port is a scarce, visible thing on a shared host, and one is enough.
- * Paths are unguessable rather than named after a device, because anything on the host's loopback can
- * reach them and a camera stream is not something to hand out on a predictable URL.
+ * Paths are unguessable rather than named after a device, because the LAN can reach them and a camera
+ * stream is not something to hand out on a predictable URL. The path is the only secret: there is no
+ * password. A camera known to send H.264 is served to this Homey alone (see {@link Feed.homeyOnly}).
  */
 export class LiveEgress {
   private server?: Server;
@@ -305,14 +317,15 @@ export class LiveEgress {
       const feed = this.feeds.get(
         (req.url ?? "").replace(/^\//, "").split("?")[0] ?? "",
       );
-      if (!feed) {
+      const fromHomey = isLoopback(req.socket.remoteAddress);
+      if (!feed || (!fromHomey && feed.homeyOnly)) {
         // Worth a line: a pull for a path this app never published is Homey reaching a stale
         // registration, which reads exactly like "Homey never pulled" if it is swallowed.
         this.log(`[live] 404 — nothing published at ${req.url ?? "/"}`);
         res.writeHead(404).end();
         return;
       }
-      this.log("[live] a player connected (raw)");
+      this.log(`[live] a player connected (raw, from ${fromHomey ? "this Homey" : "the network"})`);
       res.writeHead(200, {
         "content-type": "video/H264",
         "cache-control": "no-store",
@@ -366,9 +379,9 @@ export class LiveEgress {
 
     await new Promise<void>((resolve, reject) => {
       server.once("error", reject);
-      // Loopback only. Nothing outside this Homey has any business reaching a camera stream, and
-      // Homey's own proxy runs on the same host.
-      server.listen(port, "127.0.0.1", () => resolve());
+      // Not loopback alone: Homey's proxy hangs up on H.265 for some viewers, whose app then opens the
+      // URL itself, from the LAN (docs/investigations/relay-h265-hangup.md).
+      server.listen(port, "0.0.0.0", () => resolve());
     });
     server.unref();
     this.server = server;

@@ -84,6 +84,17 @@ test('live video that falls back from RTSP to the relay says so in the settings'
   expect(settings.liveVideoStatus).toMatch(/^Registered: relayed through this app/);
 });
 
+test('the relay names an H.265 camera by the LAN address, and an H.264 one by loopback', async () => {
+  const { EufyCameraDevice } = await import('../lib/camera-device.js');
+  const device = new EufyCameraDevice() as unknown as { homey: unknown; playUrl(url: string, demuxer: string): Promise<string> };
+  const loopback = 'http://127.0.0.1:4000/live';
+  device.homey = { cloud: { getLocalAddress: async () => '192.0.2.10:80' } };
+  expect(await device.playUrl(loopback, 'h265')).toBe('http://192.0.2.10:4000/live');
+  expect(await device.playUrl(loopback, 'h264')).toBe(loopback);
+  device.homey = { cloud: { getLocalAddress: async () => Promise.reject(new Error('no address')) } };
+  expect(await device.playUrl(loopback, 'h265')).toBe(loopback);
+});
+
 test('a guard mode the house write does not deliver is written to the station alone', async () => {
   const { EufyDeviceBase } = await import('../lib/device-base.js');
   const setProperty = vi.fn(async () => undefined);
