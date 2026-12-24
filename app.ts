@@ -30,7 +30,7 @@ import { ReadyGate } from "./lib/ready-gate.js";
 import { ActivityLog } from "./lib/activity.js";
 import { fork } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { StreamHost } from "./lib/stream-host.js";
+import { nodeBinary, StreamHost } from "./lib/stream-host.js";
 import { isCloud } from "./lib/platform.js";
 
 /**
@@ -223,7 +223,8 @@ export class EufyApp extends Homey.App {
     if (isCloud(this.homey)) return;
     const names = this.clientOptions();
     this.streamHost = new StreamHost({
-      start: () => fork(fileURLToPath(new URL("./lib/stream-worker.js", import.meta.url)), [], { serialization: "advanced" }),
+      start: () =>
+        fork(fileURLToPath(new URL("./lib/stream-worker.js", import.meta.url)), [], { serialization: "advanced", execPath: nodeBinary() }),
       init: () => {
         const init = this.session.workerInit();
         return init && { ...init, options: { ...init.options, phoneModel: names.phoneModel, accountName: names.accountName } };
@@ -235,7 +236,7 @@ export class EufyApp extends Homey.App {
     this.homey.settings.on("set", (key: string) => {
       if (key === Session.SESSION_KEY) this.streamHost?.sessionChanged(this.homey.settings.get(key) as object | null);
     });
-    this.log("[stream-worker] it starts with the first camera that needs a P2P pull");
+    this.log(`[stream-worker] it starts with the first camera that needs a P2P pull, from ${nodeBinary()}`);
   }
 
   /**

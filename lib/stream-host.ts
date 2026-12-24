@@ -6,6 +6,7 @@
  * restarted and across the fallback: after {@link MAX_FAILURES} the in-process egress binds the same
  * port and publishes the same paths, which is exactly what the app did before there was a worker.
  */
+import { existsSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 import { createServer, type AddressInfo } from 'node:net';
 import type { LiveEgress } from './live-egress.js';
@@ -47,6 +48,19 @@ interface Publication {
 
 /** Worker starts that may fail before the app serves the streams itself. */
 const MAX_FAILURES = 3;
+
+/**
+ * The Node binary a worker can be forked from.
+ *
+ * On a Homey Pro `process.execPath` names a path that is not on disk (see lib/ffmpeg.ts), so a plain
+ * `fork` fails with ENOENT. `/proc/self/exe` is the kernel's own handle on the binary this process is
+ * running, and it executes whether or not that binary has a path in this namespace.
+ */
+export function nodeBinary(exists: (path: string) => boolean = existsSync, execPath = process.execPath): string {
+  // shortcut: unproven on a host with no /proc or no dynamic loader on disk, where the fork still fails and
+  // the streams stay in-process as before; ship a self-contained worker binary if a report shows that.
+  return !exists(execPath) && exists('/proc/self/exe') ? '/proc/self/exe' : execPath;
+}
 
 /** A port free on every interface. Released at once, so the worker (or the fallback) can bind it. */
 async function freePort(): Promise<number> {

@@ -1,9 +1,13 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
+import { fork } from 'node:child_process';
+import { mkdtempSync, writeFileSync } from 'node:fs';
 import { get } from 'node:http';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { LiveEgress } from '../lib/live-egress.js';
-import { StreamHost, type WorkerProcess } from '../lib/stream-host.js';
+import { nodeBinary, StreamHost, type WorkerProcess } from '../lib/stream-host.js';
 import { runWorker, type FromWorker, type ToWorker } from '../lib/stream-worker.js';
 import type { LiveFrame, LiveSource } from '../lib/snapshot.js';
 
@@ -168,4 +172,19 @@ test('a worker that cannot sign in counts as a failed start', async () => {
   assert.equal(await streams.capture('T0000P0000000000'), undefined);
   assert.ok(logs.some((line) => line.includes('sign-in answered captcha')));
   streams.close();
+});
+
+test('the worker is forked from /proc/self/exe only when the node path is not on disk', () => {
+  const on = (...paths: string[]) => (path: string) => paths.includes(path);
+  assert.equal(nodeBinary(on('/usr/bin/node', '/proc/self/exe'), '/usr/bin/node'), '/usr/bin/node');
+  assert.equal(nodeBinary(on('/proc/self/exe'), '/usr/local/bin/node'), '/proc/self/exe');
+  assert.equal(nodeBinary(on(), '/usr/local/bin/node'), '/usr/local/bin/node');
+});
+
+test.runIf(process.platform === 'linux')('a child forked from /proc/self/exe runs and answers over IPC', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'fork-'));
+  const script = join(dir, 'child.mjs');
+  writeFileSync(script, "process.send('up', () => process.exit(0));");
+  const child = fork(script, [], { serialization: 'advanced', execPath: '/proc/self/exe' });
+  assert.equal(await new Promise((resolve, reject) => child.once('message', resolve).once('error', reject)), 'up');
 });
