@@ -138,7 +138,7 @@ test('the templates that move on by themselves have the right view after them', 
 /** The real pair handlers over a fake sign-in, and every view the driver pushed. */
 async function pairHandlers(mode, state) {
   const auth = { state, login: async () => ({ state }), submitCode: async () => ({ state }) };
-  const driver = Object.assign(new EufyDriverBase(), { homey: { app: { session: auth }, __: (key) => key } });
+  const driver = Object.assign(new EufyDriverBase(), { homey: { app: { session: auth }, __: (key) => key }, log: () => {} });
   const handlers = new Map();
   const pushed = [];
   const session = { setHandler: (event, fn) => handlers.set(event, fn), showView: async (view) => void pushed.push(view) };

@@ -344,6 +344,7 @@ export class EufyDriverBase extends Homey.Driver {
     const auth = this.eufyApp.session;
 
     session.setHandler('showView', async (view: string) => {
+      this.log(`[${mode}] view ${view} (${auth.state})`);
       try {
         // The greeting is for someone arriving from an old eufy app, and for nobody else. Three ways
         // to have nothing to say: this is a repair, this is the second device of a session that has
