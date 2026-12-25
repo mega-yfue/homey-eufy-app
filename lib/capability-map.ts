@@ -1178,9 +1178,8 @@ export const CUSTOM_PREFIX = 'eufy_';
  * - `cleaning` — `resumeCleaning` when the robot is PAUSED, otherwise `startCleaning`. The SDK is
  *   explicit that starting is a fresh run, so picking "cleaning" on a paused robot would silently
  *   throw away where it had got to. Falls back to starting where resume is not installed.
- * - `stopped` — `pauseCleaning`. eufy's true stop verb exists but its wire is `unverified`, and an
- *   AIoT write is fire-and-forget, so a wrong method number would look exactly like success. Pause is
- *   the confirmed one, and it is the safer reading of "stop" anyway: the job stays resumable.
+ * - `stopped` — `pauseCleaning`, the safer reading of "stop": the job stays resumable. eufy's true stop
+ *   verb, `stopCleaning`, ends the job and has a Flow card of its own.
  * - `docked` and `charging` — `returnToDock`. Two values, one verb, because driving home IS how the
  *   robot charges; there is no separate "go and charge" command to give it.
  * - `spot_cleaning` — refused. eufy has no confirmed spot-clean verb, and the nearest thing

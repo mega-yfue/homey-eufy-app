@@ -445,7 +445,7 @@ const QUICK_RESPONSE_PICK: CatalogPick = { arg: 'response', title: 'Voice respon
  * do not. The device argument can be narrowed by CAPABILITY and by nothing else, which is why the
  * marker capabilities exist; this is the table that points a card at one. Keyed by the SDK capability,
  * because the question is always "does this device have the thing the card drives", and the answer is
- * the same for every card the capability contributes.
+ * the same for every card the capability contributes. A `<capability>.<method>` key narrows one action.
  *
  * The value is a Homey device filter, written into the generated compose file as `$filter` and merged
  * with the driver's own by Homey Compose. See {@link PTZ_CAPABILITY}.
@@ -454,6 +454,10 @@ const CAPABILITY_CARD_FILTER: Readonly<Record<string, string>> = {
   ptz: `capabilities=${PTZ_CAPABILITY}`,
   // Only a standalone siren reports `alarm_generic`; the entry and motion sensors beside it have no alarm to stop.
   'sensor.siren': 'capabilities=alarm_generic',
+  // Only a robot whose dock reports has the dock state, and a robot without a dock has no mops or dust bin to send there.
+  vacuum_dock: 'capabilities=eufy_vacuum_dock_dockstate',
+  'vacuum_clean.startWashingMops': 'capabilities=eufy_vacuum_dock_dockstate',
+  'vacuum_clean.stopWashingMops': 'capabilities=eufy_vacuum_dock_dockstate',
 };
 
 /**
@@ -489,9 +493,8 @@ export const ANY_DETECTION_FILTER = 'capabilities=alarm_motion';
  *
  * Keyed `<capability>.<method>`, and it is a GATE, not a fallback: an SDK method with no line here
  * gets no card. That is what keeps the surface to controls whose wire the SDK has confirmed and whose
- * behaviour has been read — every entry below is a `method()` member, which is the SDK's own mark for
- * "captured on real hardware"; its `writeOnly`/`unverified` siblings (`stopCleaning`,
- * `startWashingMops`, …) are not method members and can never reach here at all.
+ * behaviour has been read — every entry below is a `method()` member; its `writeOnly`/`unverified`
+ * siblings (`startSpotClean`, `startCruise`, …) are not method members and can never reach here at all.
  *
  * Only NO-ARGUMENT actions belong here. A card is rendered as a plain button, and
  * `resolveAction` refuses anything whose published spec takes an argument — so an action that grows
@@ -519,6 +522,17 @@ export const ACTION_TITLES: Readonly<Record<string, ActionCopy>> = {
   'siren.stop': { title: 'Stop the alarm' },
   'locate.locate': { title: 'Find the robot', titleFormatted: 'Find the robot: [[on]]' },
   'vacuum_clean.resumeCleaning': { title: 'Resume cleaning' },
+  // Homey's own "stop" pauses, so the job can be resumed; this one ends it.
+  'vacuum_clean.stopCleaning': { title: 'End the cleaning job' },
+  'vacuum_clean.stopReturnToDock': { title: 'Stop returning to the dock' },
+  'vacuum_clean.startMapping': { title: 'Map the home without cleaning' },
+  'vacuum_clean.stopSmartFollow': { title: 'Stop following' },
+  // The first drives the robot to its dock; `washMops` below starts the dock's wash cycle.
+  'vacuum_clean.startWashingMops': { title: 'Send the robot to wash its mops' },
+  'vacuum_clean.stopWashingMops': { title: 'Stop washing the mops' },
+  'vacuum_dock.emptyDust': { title: 'Empty the dust bin' },
+  'vacuum_dock.washMops': { title: 'Wash the mops in the dock' },
+  'vacuum_dock.dryMops': { title: 'Dry the mops in the dock' },
   // The robot's cleaning settings, all three in one card because the SDK sends them in one message —
   // the device's `CleanParam` carries the type, the intensity and the water level together, so a card
   // per setting would be three cards each quietly restating the other two.
@@ -669,7 +683,10 @@ export function offeredActions(tile: Tile): OfferedAction[] {
       const copy = ACTION_TITLES[`${capability}.${method}`];
       if (!copy || !isOfferedOnTile(tile, capability, method)) continue;
       const id = actionIdFor(tile, method);
-      const filter = CAPABILITY_CARD_FILTER[`${tile}.${capability}`] ?? CAPABILITY_CARD_FILTER[capability];
+      const filter =
+        CAPABILITY_CARD_FILTER[`${capability}.${method}`] ??
+        CAPABILITY_CARD_FILTER[`${tile}.${capability}`] ??
+        CAPABILITY_CARD_FILTER[capability];
       const owner = claimed.get(id);
       if (owner) throw new Error(`flow action ${id}: claimed by both ${owner} and ${capability}.${method}`);
       claimed.set(id, `${capability}.${method}`);
