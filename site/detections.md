@@ -97,7 +97,7 @@ On top of those come the device-specific actions:
 | Camera | Take a snapshot, pan left/right, tilt up/down, turn 360 (room scan), sound / stop the alarm, restart |
 | Doorbell | The camera actions, plus play a voice response |
 | HomeBase | Set Arming Mode, sound / stop the alarm, restart the HomeBase |
-| Vacuum | Clean rooms, run a cleaning scene, set cleaning options, set suction, resume cleaning, find the robot (plus Homey's own clean/dock/stop) |
+| Vacuum | Clean rooms, run a cleaning scene, set cleaning options, set suction, resume cleaning, end the cleaning job, stop returning to the dock, map the home, stop following, find the robot; with a dock: empty the dust bin, wash and dry the mops (plus Homey's own clean/dock/stop) |
 | Light | Play a light effect |
 
 ## Guard mode

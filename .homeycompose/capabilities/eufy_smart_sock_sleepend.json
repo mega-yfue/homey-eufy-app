@@ -1,11 +1,22 @@
 {
   "type": "string",
   "title": {
-    "en": "Sleep End"
+    "en": "Sleep End",
+    "nl": "Einde slaap",
+    "de": "Schlafende",
+    "fr": "Fin du sommeil",
+    "da": "Søvn sluttet",
+    "es": "Fin del sueño",
+    "it": "Fine del sonno",
+    "no": "Søvn sluttet",
+    "sv": "Sömn slutade",
+    "pl": "Koniec snu",
+    "ru": "Конец сна",
+    "ko": "수면 종료"
   },
   "getable": true,
   "setable": false,
   "uiComponent": "sensor",
   "insights": false,
-  "icon": "/assets/capabilities/sliders.svg"
+  "icon": "/assets/capabilities/moon-stars.svg"
 }

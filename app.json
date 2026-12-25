@@ -5285,6 +5285,197 @@
         ]
       },
       {
+        "id": "eufy_sensor_siren_alarmduration_became",
+        "title": {
+          "en": "Alarm Duration changed",
+          "nl": "Alarmduur is veranderd",
+          "de": "Alarmdauer hat sich geändert",
+          "fr": "Durée de l'alarme a changé",
+          "da": "Alarmens varighed blev ændret",
+          "es": "Duración de la alarma cambió",
+          "it": "Durata dell'allarme è cambiato",
+          "no": "Alarmens varighet endret seg",
+          "sv": "Larmets längd ändrades",
+          "pl": "Czas trwania alarmu zmieniło się",
+          "ru": "Длительность тревоги изменилось",
+          "ko": "알람 지속 시간 변경됨"
+        },
+        "titleFormatted": {
+          "en": "Alarm Duration became [[value]]",
+          "nl": "Alarmduur werd [[value]]",
+          "de": "Alarmdauer wurde [[value]]",
+          "fr": "Durée de l'alarme est devenu [[value]]",
+          "da": "Alarmens varighed blev [[value]]",
+          "es": "Duración de la alarma pasó a [[value]]",
+          "it": "Durata dell'allarme è diventato [[value]]",
+          "no": "Alarmens varighet ble [[value]]",
+          "sv": "Larmets längd blev [[value]]",
+          "pl": "Czas trwania alarmu zmieniło się na [[value]]",
+          "ru": "Длительность тревоги стало [[value]]",
+          "ko": "알람 지속 시간이(가) [[value]](으)로 변경됨"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=sensor"
+          },
+          {
+            "name": "value",
+            "type": "dropdown",
+            "title": {
+              "en": "Alarm Duration",
+              "nl": "Alarmduur",
+              "de": "Alarmdauer",
+              "fr": "Durée de l'alarme",
+              "da": "Alarmens varighed",
+              "es": "Duración de la alarma",
+              "it": "Durata dell'allarme",
+              "no": "Alarmens varighet",
+              "sv": "Larmets längd",
+              "pl": "Czas trwania alarmu",
+              "ru": "Длительность тревоги",
+              "ko": "알람 지속 시간"
+            },
+            "values": [
+              {
+                "id": "0",
+                "label": {
+                  "en": "1min"
+                }
+              },
+              {
+                "id": "1",
+                "label": {
+                  "en": "5min"
+                }
+              },
+              {
+                "id": "2",
+                "label": {
+                  "en": "10min"
+                }
+              },
+              {
+                "id": "3",
+                "label": {
+                  "en": "15min"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "eufy_sensor_siren_sirenvolume_became",
+        "title": {
+          "en": "Siren Volume changed",
+          "nl": "Sirenevolume is veranderd",
+          "de": "Sirenenlautstärke hat sich geändert",
+          "fr": "Volume de la sirène a changé",
+          "da": "Sirenelydstyrke blev ændret",
+          "es": "Volumen de la sirena cambió",
+          "it": "Volume della sirena è cambiato",
+          "no": "Sirenevolum endret seg",
+          "sv": "Sirenvolym ändrades",
+          "pl": "Głośność syreny zmieniło się",
+          "ru": "Громкость сирены изменилось",
+          "ko": "사이렌 음량 변경됨"
+        },
+        "titleFormatted": {
+          "en": "Siren Volume became [[value]]",
+          "nl": "Sirenevolume werd [[value]]",
+          "de": "Sirenenlautstärke wurde [[value]]",
+          "fr": "Volume de la sirène est devenu [[value]]",
+          "da": "Sirenelydstyrke blev [[value]]",
+          "es": "Volumen de la sirena pasó a [[value]]",
+          "it": "Volume della sirena è diventato [[value]]",
+          "no": "Sirenevolum ble [[value]]",
+          "sv": "Sirenvolym blev [[value]]",
+          "pl": "Głośność syreny zmieniło się na [[value]]",
+          "ru": "Громкость сирены стало [[value]]",
+          "ko": "사이렌 음량이(가) [[value]](으)로 변경됨"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=sensor"
+          },
+          {
+            "name": "value",
+            "type": "dropdown",
+            "title": {
+              "en": "Siren Volume",
+              "nl": "Sirenevolume",
+              "de": "Sirenenlautstärke",
+              "fr": "Volume de la sirène",
+              "da": "Sirenelydstyrke",
+              "es": "Volumen de la sirena",
+              "it": "Volume della sirena",
+              "no": "Sirenevolum",
+              "sv": "Sirenvolym",
+              "pl": "Głośność syreny",
+              "ru": "Громкость сирены",
+              "ko": "사이렌 음량"
+            },
+            "values": [
+              {
+                "id": "1",
+                "label": {
+                  "en": "Low",
+                  "nl": "Laag",
+                  "de": "Niedrig",
+                  "fr": "Faible",
+                  "da": "Lav",
+                  "es": "Baja",
+                  "it": "Bassa",
+                  "no": "Lav",
+                  "sv": "Låg",
+                  "pl": "Niska",
+                  "ru": "Низкая",
+                  "ko": "낮음"
+                }
+              },
+              {
+                "id": "2",
+                "label": {
+                  "en": "Mid",
+                  "nl": "Midden",
+                  "de": "Mittel",
+                  "fr": "Moyen",
+                  "da": "Middel",
+                  "es": "Media",
+                  "it": "Media",
+                  "no": "Middels",
+                  "sv": "Medel",
+                  "pl": "Średnia",
+                  "ru": "Средняя",
+                  "ko": "중간"
+                }
+              },
+              {
+                "id": "3",
+                "label": {
+                  "en": "High",
+                  "nl": "Hoog",
+                  "de": "Hoch",
+                  "fr": "Élevé",
+                  "da": "Høj",
+                  "es": "Alta",
+                  "it": "Alta",
+                  "no": "Høy",
+                  "sv": "Hög",
+                  "pl": "Wysoka",
+                  "ru": "Высокая",
+                  "ko": "높음"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
         "id": "eufy_station_alarm",
         "title": {
           "en": "The alarm turned on",
@@ -9464,6 +9655,121 @@
                 }
               }
             ]
+          }
+        ]
+      },
+      {
+        "id": "eufy_care_smart_sock_bloodoxygen_equals",
+        "title": {
+          "en": "Blood Oxygen is !{{above|below}}",
+          "nl": "Zuurstofgehalte in het bloed is !{{hoger dan|lager dan}}",
+          "de": "Blutsauerstoff ist !{{über|unter}}",
+          "fr": "Oxygène sanguin est !{{supérieur à|inférieur à}}",
+          "da": "Iltmætning er !{{over|under}}",
+          "es": "Oxígeno en sangre está !{{por encima de|por debajo de}}",
+          "it": "Ossigeno nel sangue è !{{sopra|sotto}}",
+          "no": "Oksygenmetning er !{{over|under}}",
+          "sv": "Syremättnad är !{{över|under}}",
+          "pl": "Natlenienie krwi jest !{{powyżej|poniżej}}",
+          "ru": "Кислород в крови !{{выше|ниже}}",
+          "ko": "혈중 산소이(가) !{{초과|미만}}"
+        },
+        "titleFormatted": {
+          "en": "Blood Oxygen is !{{above|below}} [[value]]",
+          "nl": "Zuurstofgehalte in het bloed is !{{hoger dan|lager dan}} [[value]]",
+          "de": "Blutsauerstoff ist !{{über|unter}} [[value]]",
+          "fr": "Oxygène sanguin est !{{supérieur à|inférieur à}} [[value]]",
+          "da": "Iltmætning er !{{over|under}} [[value]]",
+          "es": "Oxígeno en sangre está !{{por encima de|por debajo de}} [[value]]",
+          "it": "Ossigeno nel sangue è !{{sopra|sotto}} [[value]]",
+          "no": "Oksygenmetning er !{{over|under}} [[value]]",
+          "sv": "Syremättnad är !{{över|under}} [[value]]",
+          "pl": "Natlenienie krwi jest !{{powyżej|poniżej}} [[value]]",
+          "ru": "Кислород в крови !{{выше|ниже}} [[value]]",
+          "ko": "혈중 산소이(가) [[value]] !{{초과|미만}}"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=care"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Blood Oxygen",
+              "nl": "Zuurstofgehalte in het bloed",
+              "de": "Blutsauerstoff",
+              "fr": "Oxygène sanguin",
+              "da": "Iltmætning",
+              "es": "Oxígeno en sangre",
+              "it": "Ossigeno nel sangue",
+              "no": "Oksygenmetning",
+              "sv": "Syremättnad",
+              "pl": "Natlenienie krwi",
+              "ru": "Кислород в крови",
+              "ko": "혈중 산소"
+            },
+            "min": 0,
+            "max": 100,
+            "step": 1
+          }
+        ]
+      },
+      {
+        "id": "eufy_care_smart_sock_heartrate_equals",
+        "title": {
+          "en": "Heart Rate is !{{above|below}}",
+          "nl": "Hartslag is !{{hoger dan|lager dan}}",
+          "de": "Herzfrequenz ist !{{über|unter}}",
+          "fr": "Fréquence cardiaque est !{{supérieur à|inférieur à}}",
+          "da": "Puls er !{{over|under}}",
+          "es": "Frecuencia cardíaca está !{{por encima de|por debajo de}}",
+          "it": "Frequenza cardiaca è !{{sopra|sotto}}",
+          "no": "Puls er !{{over|under}}",
+          "sv": "Puls är !{{över|under}}",
+          "pl": "Tętno jest !{{powyżej|poniżej}}",
+          "ru": "Пульс !{{выше|ниже}}",
+          "ko": "심박수이(가) !{{초과|미만}}"
+        },
+        "titleFormatted": {
+          "en": "Heart Rate is !{{above|below}} [[value]]",
+          "nl": "Hartslag is !{{hoger dan|lager dan}} [[value]]",
+          "de": "Herzfrequenz ist !{{über|unter}} [[value]]",
+          "fr": "Fréquence cardiaque est !{{supérieur à|inférieur à}} [[value]]",
+          "da": "Puls er !{{over|under}} [[value]]",
+          "es": "Frecuencia cardíaca está !{{por encima de|por debajo de}} [[value]]",
+          "it": "Frequenza cardiaca è !{{sopra|sotto}} [[value]]",
+          "no": "Puls er !{{over|under}} [[value]]",
+          "sv": "Puls är !{{över|under}} [[value]]",
+          "pl": "Tętno jest !{{powyżej|poniżej}} [[value]]",
+          "ru": "Пульс !{{выше|ниже}} [[value]]",
+          "ko": "심박수이(가) [[value]] !{{초과|미만}}"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=care"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Heart Rate",
+              "nl": "Hartslag",
+              "de": "Herzfrequenz",
+              "fr": "Fréquence cardiaque",
+              "da": "Puls",
+              "es": "Frecuencia cardíaca",
+              "it": "Frequenza cardiaca",
+              "no": "Puls",
+              "sv": "Puls",
+              "pl": "Tętno",
+              "ru": "Пульс",
+              "ko": "심박수"
+            }
           }
         ]
       },
@@ -13652,6 +13958,221 @@
             "type": "device",
             "name": "device",
             "filter": "driver_id=sensor"
+          }
+        ]
+      },
+      {
+        "id": "eufy_sensor_siren_alarmduration_equals",
+        "title": {
+          "en": "Alarm Duration !{{is|is not}}",
+          "nl": "Alarmduur !{{is|is niet}}",
+          "de": "Alarmdauer !{{ist|ist nicht}}",
+          "fr": "Durée de l'alarme !{{est|n’est pas}}",
+          "da": "Alarmens varighed !{{er|er ikke}}",
+          "es": "Duración de la alarma !{{es|no es}}",
+          "it": "Durata dell'allarme !{{è|non è}}",
+          "no": "Alarmens varighet !{{er|er ikke}}",
+          "sv": "Larmets längd !{{är|är inte}}",
+          "pl": "Czas trwania alarmu !{{jest|nie jest}}",
+          "ru": "Длительность тревоги !{{равно|не равно}}",
+          "ko": "알람 지속 시간이(가) !{{임|아님}}"
+        },
+        "titleFormatted": {
+          "en": "Alarm Duration !{{is|is not}} [[value]]",
+          "nl": "Alarmduur !{{is|is niet}} [[value]]",
+          "de": "Alarmdauer !{{ist|ist nicht}} [[value]]",
+          "fr": "Durée de l'alarme !{{est|n’est pas}} [[value]]",
+          "da": "Alarmens varighed !{{er|er ikke}} [[value]]",
+          "es": "Duración de la alarma !{{es|no es}} [[value]]",
+          "it": "Durata dell'allarme !{{è|non è}} [[value]]",
+          "no": "Alarmens varighet !{{er|er ikke}} [[value]]",
+          "sv": "Larmets längd !{{är|är inte}} [[value]]",
+          "pl": "Czas trwania alarmu !{{jest|nie jest}} [[value]]",
+          "ru": "Длительность тревоги !{{равно|не равно}} [[value]]",
+          "ko": "알람 지속 시간이(가) [[value]] !{{임|아님}}"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=sensor"
+          },
+          {
+            "name": "value",
+            "type": "dropdown",
+            "title": {
+              "en": "Alarm Duration",
+              "nl": "Alarmduur",
+              "de": "Alarmdauer",
+              "fr": "Durée de l'alarme",
+              "da": "Alarmens varighed",
+              "es": "Duración de la alarma",
+              "it": "Durata dell'allarme",
+              "no": "Alarmens varighet",
+              "sv": "Larmets längd",
+              "pl": "Czas trwania alarmu",
+              "ru": "Длительность тревоги",
+              "ko": "알람 지속 시간"
+            },
+            "values": [
+              {
+                "id": "0",
+                "label": {
+                  "en": "1min"
+                }
+              },
+              {
+                "id": "1",
+                "label": {
+                  "en": "5min"
+                }
+              },
+              {
+                "id": "2",
+                "label": {
+                  "en": "10min"
+                }
+              },
+              {
+                "id": "3",
+                "label": {
+                  "en": "15min"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "eufy_sensor_siren_donotdisturb_is",
+        "title": {
+          "en": "Do Not Disturb is !{{on|off}}",
+          "nl": "Niet storen is !{{aan|uit}}",
+          "de": "Nicht stören ist !{{ein|aus}}",
+          "fr": "Ne pas déranger est !{{activé|désactivé}}",
+          "da": "Forstyr ikke er !{{tændt|slukket}}",
+          "es": "No molestar está !{{encendido|apagado}}",
+          "it": "Non disturbare è !{{acceso|spento}}",
+          "no": "Ikke forstyrr er !{{på|av}}",
+          "sv": "Stör ej är !{{på|av}}",
+          "pl": "Nie przeszkadzać jest !{{włączone|wyłączone}}",
+          "ru": "Не беспокоить !{{включено|выключено}}",
+          "ko": "방해 금지이(가) !{{켜짐|꺼짐}}"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=sensor"
+          }
+        ]
+      },
+      {
+        "id": "eufy_sensor_siren_sirenvolume_equals",
+        "title": {
+          "en": "Siren Volume !{{is|is not}}",
+          "nl": "Sirenevolume !{{is|is niet}}",
+          "de": "Sirenenlautstärke !{{ist|ist nicht}}",
+          "fr": "Volume de la sirène !{{est|n’est pas}}",
+          "da": "Sirenelydstyrke !{{er|er ikke}}",
+          "es": "Volumen de la sirena !{{es|no es}}",
+          "it": "Volume della sirena !{{è|non è}}",
+          "no": "Sirenevolum !{{er|er ikke}}",
+          "sv": "Sirenvolym !{{är|är inte}}",
+          "pl": "Głośność syreny !{{jest|nie jest}}",
+          "ru": "Громкость сирены !{{равно|не равно}}",
+          "ko": "사이렌 음량이(가) !{{임|아님}}"
+        },
+        "titleFormatted": {
+          "en": "Siren Volume !{{is|is not}} [[value]]",
+          "nl": "Sirenevolume !{{is|is niet}} [[value]]",
+          "de": "Sirenenlautstärke !{{ist|ist nicht}} [[value]]",
+          "fr": "Volume de la sirène !{{est|n’est pas}} [[value]]",
+          "da": "Sirenelydstyrke !{{er|er ikke}} [[value]]",
+          "es": "Volumen de la sirena !{{es|no es}} [[value]]",
+          "it": "Volume della sirena !{{è|non è}} [[value]]",
+          "no": "Sirenevolum !{{er|er ikke}} [[value]]",
+          "sv": "Sirenvolym !{{är|är inte}} [[value]]",
+          "pl": "Głośność syreny !{{jest|nie jest}} [[value]]",
+          "ru": "Громкость сирены !{{равно|не равно}} [[value]]",
+          "ko": "사이렌 음량이(가) [[value]] !{{임|아님}}"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=sensor"
+          },
+          {
+            "name": "value",
+            "type": "dropdown",
+            "title": {
+              "en": "Siren Volume",
+              "nl": "Sirenevolume",
+              "de": "Sirenenlautstärke",
+              "fr": "Volume de la sirène",
+              "da": "Sirenelydstyrke",
+              "es": "Volumen de la sirena",
+              "it": "Volume della sirena",
+              "no": "Sirenevolum",
+              "sv": "Sirenvolym",
+              "pl": "Głośność syreny",
+              "ru": "Громкость сирены",
+              "ko": "사이렌 음량"
+            },
+            "values": [
+              {
+                "id": "1",
+                "label": {
+                  "en": "Low",
+                  "nl": "Laag",
+                  "de": "Niedrig",
+                  "fr": "Faible",
+                  "da": "Lav",
+                  "es": "Baja",
+                  "it": "Bassa",
+                  "no": "Lav",
+                  "sv": "Låg",
+                  "pl": "Niska",
+                  "ru": "Низкая",
+                  "ko": "낮음"
+                }
+              },
+              {
+                "id": "2",
+                "label": {
+                  "en": "Mid",
+                  "nl": "Midden",
+                  "de": "Mittel",
+                  "fr": "Moyen",
+                  "da": "Middel",
+                  "es": "Media",
+                  "it": "Media",
+                  "no": "Middels",
+                  "sv": "Medel",
+                  "pl": "Średnia",
+                  "ru": "Средняя",
+                  "ko": "중간"
+                }
+              },
+              {
+                "id": "3",
+                "label": {
+                  "en": "High",
+                  "nl": "Hoog",
+                  "de": "Hoch",
+                  "fr": "Élevé",
+                  "da": "Høj",
+                  "es": "Alta",
+                  "it": "Alta",
+                  "no": "Høy",
+                  "sv": "Hög",
+                  "pl": "Wysoka",
+                  "ru": "Высокая",
+                  "ko": "높음"
+                }
+              }
+            ]
           }
         ]
       },
@@ -24156,6 +24677,221 @@
         ]
       },
       {
+        "id": "eufy_sensor_siren_alarmduration_set_value",
+        "title": {
+          "en": "Set Alarm Duration",
+          "nl": "Alarmduur instellen",
+          "de": "Alarmdauer einstellen",
+          "fr": "Régler Durée de l'alarme",
+          "da": "Indstil Alarmens varighed",
+          "es": "Ajustar Duración de la alarma",
+          "it": "Imposta Durata dell'allarme",
+          "no": "Still inn alarmens varighet",
+          "sv": "Ställ in Larmets längd",
+          "pl": "Ustaw Czas trwania alarmu",
+          "ru": "Задать Длительность тревоги",
+          "ko": "알람 지속 시간 설정"
+        },
+        "titleFormatted": {
+          "en": "Set Alarm Duration to [[value]]",
+          "nl": "Alarmduur instellen op [[value]]",
+          "de": "Alarmdauer auf [[value]] einstellen",
+          "fr": "Régler Durée de l'alarme sur [[value]]",
+          "da": "Indstil Alarmens varighed til [[value]]",
+          "es": "Ajustar Duración de la alarma a [[value]]",
+          "it": "Imposta Durata dell'allarme su [[value]]",
+          "no": "Still inn alarmens varighet til [[value]]",
+          "sv": "Ställ in Larmets längd på [[value]]",
+          "pl": "Ustaw Czas trwania alarmu na [[value]]",
+          "ru": "Задать Длительность тревоги: [[value]]",
+          "ko": "알람 지속 시간을(를) [[value]](으)로 설정"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=sensor"
+          },
+          {
+            "name": "value",
+            "type": "dropdown",
+            "title": {
+              "en": "Alarm Duration",
+              "nl": "Alarmduur",
+              "de": "Alarmdauer",
+              "fr": "Durée de l'alarme",
+              "da": "Alarmens varighed",
+              "es": "Duración de la alarma",
+              "it": "Durata dell'allarme",
+              "no": "Alarmens varighet",
+              "sv": "Larmets längd",
+              "pl": "Czas trwania alarmu",
+              "ru": "Длительность тревоги",
+              "ko": "알람 지속 시간"
+            },
+            "values": [
+              {
+                "id": "0",
+                "label": {
+                  "en": "1min"
+                }
+              },
+              {
+                "id": "1",
+                "label": {
+                  "en": "5min"
+                }
+              },
+              {
+                "id": "2",
+                "label": {
+                  "en": "10min"
+                }
+              },
+              {
+                "id": "3",
+                "label": {
+                  "en": "15min"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "eufy_sensor_siren_sirenvolume_set_value",
+        "title": {
+          "en": "Set Siren Volume",
+          "nl": "Sirenevolume instellen",
+          "de": "Sirenenlautstärke einstellen",
+          "fr": "Régler Volume de la sirène",
+          "da": "Indstil Sirenelydstyrke",
+          "es": "Ajustar Volumen de la sirena",
+          "it": "Imposta Volume della sirena",
+          "no": "Still inn sirenevolum",
+          "sv": "Ställ in Sirenvolym",
+          "pl": "Ustaw Głośność syreny",
+          "ru": "Задать Громкость сирены",
+          "ko": "사이렌 음량 설정"
+        },
+        "titleFormatted": {
+          "en": "Set Siren Volume to [[value]]",
+          "nl": "Sirenevolume instellen op [[value]]",
+          "de": "Sirenenlautstärke auf [[value]] einstellen",
+          "fr": "Régler Volume de la sirène sur [[value]]",
+          "da": "Indstil Sirenelydstyrke til [[value]]",
+          "es": "Ajustar Volumen de la sirena a [[value]]",
+          "it": "Imposta Volume della sirena su [[value]]",
+          "no": "Still inn sirenevolum til [[value]]",
+          "sv": "Ställ in Sirenvolym på [[value]]",
+          "pl": "Ustaw Głośność syreny na [[value]]",
+          "ru": "Задать Громкость сирены: [[value]]",
+          "ko": "사이렌 음량을(를) [[value]](으)로 설정"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=sensor"
+          },
+          {
+            "name": "value",
+            "type": "dropdown",
+            "title": {
+              "en": "Siren Volume",
+              "nl": "Sirenevolume",
+              "de": "Sirenenlautstärke",
+              "fr": "Volume de la sirène",
+              "da": "Sirenelydstyrke",
+              "es": "Volumen de la sirena",
+              "it": "Volume della sirena",
+              "no": "Sirenevolum",
+              "sv": "Sirenvolym",
+              "pl": "Głośność syreny",
+              "ru": "Громкость сирены",
+              "ko": "사이렌 음량"
+            },
+            "values": [
+              {
+                "id": "1",
+                "label": {
+                  "en": "Low",
+                  "nl": "Laag",
+                  "de": "Niedrig",
+                  "fr": "Faible",
+                  "da": "Lav",
+                  "es": "Baja",
+                  "it": "Bassa",
+                  "no": "Lav",
+                  "sv": "Låg",
+                  "pl": "Niska",
+                  "ru": "Низкая",
+                  "ko": "낮음"
+                }
+              },
+              {
+                "id": "2",
+                "label": {
+                  "en": "Mid",
+                  "nl": "Midden",
+                  "de": "Mittel",
+                  "fr": "Moyen",
+                  "da": "Middel",
+                  "es": "Media",
+                  "it": "Media",
+                  "no": "Middels",
+                  "sv": "Medel",
+                  "pl": "Średnia",
+                  "ru": "Средняя",
+                  "ko": "중간"
+                }
+              },
+              {
+                "id": "3",
+                "label": {
+                  "en": "High",
+                  "nl": "Hoog",
+                  "de": "Hoch",
+                  "fr": "Élevé",
+                  "da": "Høj",
+                  "es": "Alta",
+                  "it": "Alta",
+                  "no": "Høy",
+                  "sv": "Hög",
+                  "pl": "Wysoka",
+                  "ru": "Высокая",
+                  "ko": "높음"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "eufy_sensor_stop",
+        "title": {
+          "en": "Stop the alarm",
+          "nl": "Het alarm stoppen",
+          "de": "Alarm stoppen",
+          "fr": "Arrêter l'alarme",
+          "da": "Stop alarmen",
+          "es": "Detener la alarma",
+          "it": "Fermare l'allarme",
+          "no": "Stopp alarmen",
+          "sv": "Stoppa larmet",
+          "pl": "Zatrzymaj alarm",
+          "ru": "Остановить тревогу",
+          "ko": "경보 중지"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=sensor&capabilities=alarm_generic"
+          }
+        ]
+      },
+      {
         "id": "eufy_station_arming_armingmode_set_value",
         "title": {
           "en": "Set Arming Mode",
@@ -24909,6 +25645,54 @@
         ]
       },
       {
+        "id": "eufy_vacuum_dry_mops",
+        "title": {
+          "en": "Dry the mops in the dock",
+          "nl": "Dweilen drogen in het dock",
+          "de": "Wischmopps in der Station trocknen",
+          "fr": "Sécher les serpillières dans la base",
+          "da": "Tør mopperne i docken",
+          "es": "Secar las mopas en la base",
+          "it": "Asciugare i panni nella base",
+          "no": "Tørk moppene i dokken",
+          "sv": "Torka mopparna i dockan",
+          "pl": "Wysusz mopy w stacji",
+          "ru": "Высушить насадки на станции",
+          "ko": "도크에서 물걸레 건조"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=vacuum&capabilities=eufy_vacuum_dock_dockstate"
+          }
+        ]
+      },
+      {
+        "id": "eufy_vacuum_empty_dust",
+        "title": {
+          "en": "Empty the dust bin",
+          "nl": "Stofbak legen",
+          "de": "Staubbehälter leeren",
+          "fr": "Vider le bac à poussière",
+          "da": "Tøm støvbeholderen",
+          "es": "Vaciar el depósito de polvo",
+          "it": "Svuotare il contenitore della polvere",
+          "no": "Tøm støvbeholderen",
+          "sv": "Töm dammbehållaren",
+          "pl": "Opróżnij pojemnik na kurz",
+          "ru": "Опорожнить пылесборник",
+          "ko": "먼지통 비우기"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=vacuum&capabilities=eufy_vacuum_dock_dockstate"
+          }
+        ]
+      },
+      {
         "id": "eufy_vacuum_locate",
         "title": {
           "en": "Find the robot",
@@ -25257,6 +26041,30 @@
         ]
       },
       {
+        "id": "eufy_vacuum_start_mapping",
+        "title": {
+          "en": "Map the home without cleaning",
+          "nl": "Woning in kaart brengen zonder schoon te maken",
+          "de": "Wohnung ohne Reinigung kartieren",
+          "fr": "Cartographier le logement sans nettoyer",
+          "da": "Kortlæg hjemmet uden at gøre rent",
+          "es": "Mapear la casa sin limpiar",
+          "it": "Mappare la casa senza pulire",
+          "no": "Kartlegg hjemmet uten å rengjøre",
+          "sv": "Kartlägg hemmet utan att städa",
+          "pl": "Utwórz mapę domu bez sprzątania",
+          "ru": "Составить карту дома без уборки",
+          "ko": "청소 없이 집 지도 만들기"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=vacuum"
+          }
+        ]
+      },
+      {
         "id": "eufy_vacuum_start_scene",
         "title": {
           "en": "Run a cleaning scene",
@@ -25309,6 +26117,126 @@
               "ru": "Сценарий",
               "ko": "씬"
             }
+          }
+        ]
+      },
+      {
+        "id": "eufy_vacuum_start_washing_mops",
+        "title": {
+          "en": "Send the robot to wash its mops",
+          "nl": "Robot zijn dweilen laten wassen",
+          "de": "Roboter zum Waschen der Wischmopps schicken",
+          "fr": "Envoyer le robot laver ses serpillières",
+          "da": "Send robotten til vask af mopperne",
+          "es": "Enviar el robot a lavar sus mopas",
+          "it": "Mandare il robot a lavare i panni",
+          "no": "Send roboten for å vaske moppene",
+          "sv": "Skicka roboten för att tvätta mopparna",
+          "pl": "Wyślij robota do umycia mopów",
+          "ru": "Отправить робота мыть насадки",
+          "ko": "로봇을 보내 물걸레 세척하기"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=vacuum&capabilities=eufy_vacuum_dock_dockstate"
+          }
+        ]
+      },
+      {
+        "id": "eufy_vacuum_stop_cleaning",
+        "title": {
+          "en": "End the cleaning job",
+          "nl": "Schoonmaakbeurt beëindigen",
+          "de": "Reinigungsauftrag beenden",
+          "fr": "Terminer le nettoyage en cours",
+          "da": "Afslut rengøringen",
+          "es": "Finalizar la limpieza en curso",
+          "it": "Terminare la pulizia in corso",
+          "no": "Avslutt rengjøringen",
+          "sv": "Avsluta städningen",
+          "pl": "Zakończ sprzątanie",
+          "ru": "Завершить уборку",
+          "ko": "청소 작업 종료"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=vacuum"
+          }
+        ]
+      },
+      {
+        "id": "eufy_vacuum_stop_return_to_dock",
+        "title": {
+          "en": "Stop returning to the dock",
+          "nl": "Terugkeren naar het dock stoppen",
+          "de": "Rückkehr zur Station abbrechen",
+          "fr": "Interrompre le retour à la base",
+          "da": "Stop returnering til docken",
+          "es": "Detener el regreso a la base",
+          "it": "Interrompere il ritorno alla base",
+          "no": "Stopp returen til dokken",
+          "sv": "Avbryt återgången till dockan",
+          "pl": "Przerwij powrót do stacji",
+          "ru": "Остановить возврат на станцию",
+          "ko": "도크 복귀 중지"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=vacuum"
+          }
+        ]
+      },
+      {
+        "id": "eufy_vacuum_stop_smart_follow",
+        "title": {
+          "en": "Stop following",
+          "nl": "Stoppen met volgen",
+          "de": "Folgen beenden",
+          "fr": "Arrêter de suivre",
+          "da": "Stop med at følge",
+          "es": "Dejar de seguir",
+          "it": "Smettere di seguire",
+          "no": "Slutt å følge",
+          "sv": "Sluta följa",
+          "pl": "Przestań podążać",
+          "ru": "Прекратить следование",
+          "ko": "따라가기 중지"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=vacuum"
+          }
+        ]
+      },
+      {
+        "id": "eufy_vacuum_stop_washing_mops",
+        "title": {
+          "en": "Stop washing the mops",
+          "nl": "Wassen van de dweilen stoppen",
+          "de": "Waschen der Wischmopps beenden",
+          "fr": "Arrêter le lavage des serpillières",
+          "da": "Stop vask af mopperne",
+          "es": "Detener el lavado de las mopas",
+          "it": "Interrompere il lavaggio dei panni",
+          "no": "Stopp vaskingen av moppene",
+          "sv": "Avbryt tvätten av mopparna",
+          "pl": "Zatrzymaj mycie mopów",
+          "ru": "Остановить мойку насадок",
+          "ko": "물걸레 세척 중지"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=vacuum&capabilities=eufy_vacuum_dock_dockstate"
           }
         ]
       },
@@ -25549,6 +26477,30 @@
                 }
               }
             ]
+          }
+        ]
+      },
+      {
+        "id": "eufy_vacuum_wash_mops",
+        "title": {
+          "en": "Wash the mops in the dock",
+          "nl": "Dweilen wassen in het dock",
+          "de": "Wischmopps in der Station waschen",
+          "fr": "Laver les serpillières dans la base",
+          "da": "Vask mopperne i docken",
+          "es": "Lavar las mopas en la base",
+          "it": "Lavare i panni nella base",
+          "no": "Vask moppene i dokken",
+          "sv": "Tvätta mopparna i dockan",
+          "pl": "Umyj mopy w stacji",
+          "ru": "Помыть насадки на станции",
+          "ko": "도크에서 물걸레 세척"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=vacuum&capabilities=eufy_vacuum_dock_dockstate"
           }
         ]
       }
@@ -26281,6 +27233,430 @@
       "class": "camera",
       "capabilities": [],
       "id": "camera"
+    },
+    {
+      "images": {
+        "small": "/drivers/care/assets/images/small.png",
+        "large": "/drivers/care/assets/images/large.png"
+      },
+      "connectivity": [
+        "cloud"
+      ],
+      "discovery": "eufy",
+      "platforms": [
+        "local",
+        "cloud"
+      ],
+      "pair": [
+        {
+          "id": "welcome"
+        },
+        {
+          "id": "country"
+        },
+        {
+          "id": "login_credentials",
+          "template": "login_credentials",
+          "options": {
+            "logo": "../../../assets/icon.svg",
+            "title": {
+              "en": "Sign in with your eufy account",
+              "nl": "Log in met je eufy-account",
+              "de": "Mit deinem eufy-Konto anmelden",
+              "fr": "Connectez-vous avec votre compte eufy",
+              "da": "Log ind med din eufy-konto",
+              "es": "Inicia sesión con tu cuenta de eufy",
+              "it": "Accedi con il tuo account eufy",
+              "no": "Logg inn med eufy-kontoen din",
+              "sv": "Logga in med ditt eufy-konto",
+              "pl": "Zaloguj się na swoje konto eufy",
+              "ru": "Войдите в учётную запись eufy",
+              "ko": "eufy 계정으로 로그인"
+            },
+            "usernameLabel": {
+              "en": "E-mail address",
+              "nl": "E-mailadres",
+              "de": "E-Mail-Adresse",
+              "fr": "Adresse e-mail",
+              "da": "E-mailadresse",
+              "es": "Dirección de correo electrónico",
+              "it": "Indirizzo e-mail",
+              "no": "E-postadresse",
+              "sv": "E-postadress",
+              "pl": "Adres e-mail",
+              "ru": "Адрес электронной почты",
+              "ko": "이메일 주소"
+            },
+            "usernamePlaceholder": {
+              "en": "you@example.com",
+              "nl": "jij@voorbeeld.nl",
+              "de": "du@beispiel.de",
+              "fr": "vous@exemple.fr",
+              "da": "dig@eksempel.dk",
+              "es": "tu@ejemplo.es",
+              "it": "tu@esempio.it",
+              "no": "du@eksempel.no",
+              "sv": "du@exempel.se",
+              "pl": "ty@przyklad.pl",
+              "ru": "vy@primer.ru",
+              "ko": "you@example.com"
+            },
+            "passwordLabel": {
+              "en": "Password",
+              "nl": "Wachtwoord",
+              "de": "Passwort",
+              "fr": "Mot de passe",
+              "da": "Adgangskode",
+              "es": "Contraseña",
+              "it": "Password",
+              "no": "Passord",
+              "sv": "Lösenord",
+              "pl": "Hasło",
+              "ru": "Пароль",
+              "ko": "비밀번호"
+            }
+          }
+        },
+        {
+          "id": "loading",
+          "template": "loading"
+        },
+        {
+          "id": "captcha"
+        },
+        {
+          "id": "pincode",
+          "template": "pincode",
+          "options": {
+            "title": {
+              "en": "Two-factor verification",
+              "nl": "Tweestapsverificatie",
+              "de": "Zwei-Faktor-Bestätigung",
+              "fr": "Vérification en deux étapes",
+              "da": "Tofaktorbekræftelse",
+              "es": "Verificación en dos pasos",
+              "it": "Verifica in due passaggi",
+              "no": "Tofaktorbekreftelse",
+              "sv": "Tvåstegsverifiering",
+              "pl": "Weryfikacja dwuetapowa",
+              "ru": "Двухфакторное подтверждение",
+              "ko": "2단계 인증"
+            },
+            "hint": {
+              "en": "Enter the verification code eufy sent you.",
+              "nl": "Voer de verificatiecode in die eufy je heeft gestuurd.",
+              "de": "Gib den Bestätigungscode ein, den eufy dir geschickt hat.",
+              "fr": "Saisissez le code de vérification envoyé par eufy.",
+              "da": "Indtast den bekræftelseskode, eufy har sendt dig.",
+              "es": "Introduce el código de verificación que te ha enviado eufy.",
+              "it": "Inserisci il codice di verifica che eufy ti ha inviato.",
+              "no": "Skriv inn bekreftelseskoden eufy sendte deg.",
+              "sv": "Ange verifieringskoden som eufy skickade till dig.",
+              "pl": "Wpisz kod weryfikacyjny wysłany przez eufy.",
+              "ru": "Введите код подтверждения, отправленный eufy.",
+              "ko": "eufy가 보낸 인증 코드를 입력하세요."
+            },
+            "type": "number",
+            "length": 6
+          }
+        },
+        {
+          "id": "list_devices",
+          "template": "list_devices",
+          "navigation": {
+            "next": "add_devices"
+          }
+        },
+        {
+          "id": "add_devices",
+          "template": "add_devices"
+        }
+      ],
+      "repair": [
+        {
+          "id": "country"
+        },
+        {
+          "id": "login_credentials",
+          "template": "login_credentials",
+          "options": {
+            "logo": "../../../assets/icon.svg",
+            "title": {
+              "en": "Sign in with your eufy account",
+              "nl": "Log in met je eufy-account",
+              "de": "Mit deinem eufy-Konto anmelden",
+              "fr": "Connectez-vous avec votre compte eufy",
+              "da": "Log ind med din eufy-konto",
+              "es": "Inicia sesión con tu cuenta de eufy",
+              "it": "Accedi con il tuo account eufy",
+              "no": "Logg inn med eufy-kontoen din",
+              "sv": "Logga in med ditt eufy-konto",
+              "pl": "Zaloguj się na swoje konto eufy",
+              "ru": "Войдите в учётную запись eufy",
+              "ko": "eufy 계정으로 로그인"
+            },
+            "usernameLabel": {
+              "en": "E-mail address",
+              "nl": "E-mailadres",
+              "de": "E-Mail-Adresse",
+              "fr": "Adresse e-mail",
+              "da": "E-mailadresse",
+              "es": "Dirección de correo electrónico",
+              "it": "Indirizzo e-mail",
+              "no": "E-postadresse",
+              "sv": "E-postadress",
+              "pl": "Adres e-mail",
+              "ru": "Адрес электронной почты",
+              "ko": "이메일 주소"
+            },
+            "usernamePlaceholder": {
+              "en": "you@example.com",
+              "nl": "jij@voorbeeld.nl",
+              "de": "du@beispiel.de",
+              "fr": "vous@exemple.fr",
+              "da": "dig@eksempel.dk",
+              "es": "tu@ejemplo.es",
+              "it": "tu@esempio.it",
+              "no": "du@eksempel.no",
+              "sv": "du@exempel.se",
+              "pl": "ty@przyklad.pl",
+              "ru": "vy@primer.ru",
+              "ko": "you@example.com"
+            },
+            "passwordLabel": {
+              "en": "Password",
+              "nl": "Wachtwoord",
+              "de": "Passwort",
+              "fr": "Mot de passe",
+              "da": "Adgangskode",
+              "es": "Contraseña",
+              "it": "Password",
+              "no": "Passord",
+              "sv": "Lösenord",
+              "pl": "Hasło",
+              "ru": "Пароль",
+              "ko": "비밀번호"
+            }
+          }
+        },
+        {
+          "id": "loading",
+          "template": "loading"
+        },
+        {
+          "id": "captcha"
+        },
+        {
+          "id": "pincode",
+          "template": "pincode",
+          "options": {
+            "title": {
+              "en": "Two-factor verification",
+              "nl": "Tweestapsverificatie",
+              "de": "Zwei-Faktor-Bestätigung",
+              "fr": "Vérification en deux étapes",
+              "da": "Tofaktorbekræftelse",
+              "es": "Verificación en dos pasos",
+              "it": "Verifica in due passaggi",
+              "no": "Tofaktorbekreftelse",
+              "sv": "Tvåstegsverifiering",
+              "pl": "Weryfikacja dwuetapowa",
+              "ru": "Двухфакторное подтверждение",
+              "ko": "2단계 인증"
+            },
+            "hint": {
+              "en": "Enter the verification code eufy sent you.",
+              "nl": "Voer de verificatiecode in die eufy je heeft gestuurd.",
+              "de": "Gib den Bestätigungscode ein, den eufy dir geschickt hat.",
+              "fr": "Saisissez le code de vérification envoyé par eufy.",
+              "da": "Indtast den bekræftelseskode, eufy har sendt dig.",
+              "es": "Introduce el código de verificación que te ha enviado eufy.",
+              "it": "Inserisci il codice di verifica che eufy ti ha inviato.",
+              "no": "Skriv inn bekreftelseskoden eufy sendte deg.",
+              "sv": "Ange verifieringskoden som eufy skickade till dig.",
+              "pl": "Wpisz kod weryfikacyjny wysłany przez eufy.",
+              "ru": "Введите код подтверждения, отправленный eufy.",
+              "ko": "eufy가 보낸 인증 코드를 입력하세요."
+            },
+            "type": "number",
+            "length": 6
+          }
+        },
+        {
+          "id": "done",
+          "template": "done"
+        }
+      ],
+      "settings": [
+        {
+          "type": "group",
+          "label": {
+            "en": "Device information",
+            "nl": "Apparaatinformatie",
+            "de": "Geräteinformationen",
+            "fr": "Informations sur l'appareil",
+            "da": "Enhedsoplysninger",
+            "es": "Información del dispositivo",
+            "it": "Informazioni sul dispositivo",
+            "no": "Enhetsinformasjon",
+            "sv": "Enhetsinformation",
+            "pl": "Informacje o urządzeniu",
+            "ru": "Сведения об устройстве",
+            "ko": "기기 정보"
+          },
+          "children": [
+            {
+              "id": "deviceSn",
+              "type": "label",
+              "label": {
+                "en": "Device serial number",
+                "nl": "Serienummer apparaat",
+                "de": "Seriennummer des Geräts",
+                "fr": "Numéro de série de l'appareil",
+                "da": "Enhedens serienummer",
+                "es": "Número de serie del dispositivo",
+                "it": "Numero di serie del dispositivo",
+                "no": "Enhetens serienummer",
+                "sv": "Enhetens serienummer",
+                "pl": "Numer seryjny urządzenia",
+                "ru": "Серийный номер устройства",
+                "ko": "기기 일련번호"
+              },
+              "value": "",
+              "hint": {
+                "en": "This device's serial number, as eufy knows it. Quote it when reporting a problem — it identifies the exact model and firmware behaviour.",
+                "nl": "Het serienummer van dit apparaat, zoals eufy het kent. Vermeld het bij een probleemmelding — het identificeert het exacte model en het firmwaregedrag.",
+                "de": "Die Seriennummer dieses Geräts, so wie eufy sie kennt. Gib sie bei einer Fehlermeldung an — sie benennt genau das Modell und das Firmware-Verhalten.",
+                "fr": "Le numéro de série de cet appareil, tel que eufy le connaît. Indiquez-le pour signaler un problème : il identifie le modèle exact et le comportement du firmware.",
+                "da": "Denne enheds serienummer, som eufy kender det. Angiv det, når du melder et problem — det identificerer den præcise model og firmwareadfærd.",
+                "es": "El número de serie de este dispositivo, tal como lo conoce eufy. Indícalo al informar de un problema: identifica el modelo exacto y el comportamiento del firmware.",
+                "it": "Il numero di serie di questo dispositivo, così come lo conosce eufy. Indicalo quando segnali un problema: identifica il modello esatto e il comportamento del firmware.",
+                "no": "Serienummeret til denne enheten, slik eufy kjenner det. Oppgi det når du melder et problem — det identifiserer nøyaktig modell og fastvareoppførsel.",
+                "sv": "Enhetens serienummer, så som eufy känner till det. Ange det när du rapporterar ett problem — det identifierar exakt modell och firmwarebeteende.",
+                "pl": "Numer seryjny tego urządzenia, taki jaki zna eufy. Podaj go przy zgłaszaniu problemu — wskazuje dokładny model i zachowanie oprogramowania.",
+                "ru": "Серийный номер этого устройства в том виде, в каком его знает eufy. Укажите его при сообщении о проблеме — он определяет точную модель и поведение прошивки.",
+                "ko": "eufy가 인식하는 이 기기의 일련번호입니다. 문제를 신고할 때 함께 알려 주세요. 정확한 모델과 펌웨어 동작을 식별합니다."
+              }
+            },
+            {
+              "id": "deviceModel",
+              "type": "label",
+              "label": {
+                "en": "Device model",
+                "nl": "Apparaatmodel",
+                "de": "Gerätemodell",
+                "fr": "Modèle de l'appareil",
+                "da": "Enhedsmodel",
+                "es": "Modelo del dispositivo",
+                "it": "Modello del dispositivo",
+                "no": "Enhetsmodell",
+                "sv": "Enhetsmodell",
+                "pl": "Model urządzenia",
+                "ru": "Модель устройства",
+                "ko": "기기 모델"
+              },
+              "value": "",
+              "hint": {
+                "en": "The product this device is, with its eufy model code (T-code) when eufy reports one.",
+                "nl": "Het product dat dit apparaat is, met de eufy-modelcode (T-code) als eufy die doorgeeft.",
+                "de": "Das Produkt, das dieses Gerät ist, mit seinem eufy-Modellcode (T-Code), sofern eufy einen meldet.",
+                "fr": "Le produit qu'est cet appareil, avec son code de modèle eufy (code T) lorsque eufy en indique un.",
+                "da": "Det produkt, enheden er, med dens eufy-modelkode (T-kode), når eufy oplyser en.",
+                "es": "El producto que es este dispositivo, con su código de modelo de eufy (código T) cuando eufy lo indica.",
+                "it": "Il prodotto che è questo dispositivo, con il suo codice modello eufy (codice T) quando eufy lo riporta.",
+                "no": "Produktet denne enheten er, med eufy-modellkoden (T-kode) når eufy oppgir en.",
+                "sv": "Den produkt enheten är, med dess eufy-modellkod (T-kod) när eufy anger en.",
+                "pl": "Produkt, którym jest to urządzenie, wraz z kodem modelu eufy (kod T), jeśli eufy go podaje.",
+                "ru": "Продукт, которым является это устройство, с кодом модели eufy (T-код), если eufy его сообщает.",
+                "ko": "이 기기의 제품명이며, eufy가 알려 주는 경우 eufy 모델 코드(T 코드)도 함께 표시합니다."
+              }
+            },
+            {
+              "id": "stationSn",
+              "type": "label",
+              "label": {
+                "en": "Station serial number",
+                "nl": "Serienummer station",
+                "de": "Seriennummer der Station",
+                "fr": "Numéro de série de la station",
+                "da": "Stationens serienummer",
+                "es": "Número de serie de la estación",
+                "it": "Numero di serie della stazione",
+                "no": "Stasjonens serienummer",
+                "sv": "Stationens serienummer",
+                "pl": "Numer seryjny stacji",
+                "ru": "Серийный номер станции",
+                "ko": "스테이션 일련번호"
+              },
+              "value": "",
+              "hint": {
+                "en": "The HomeBase or station this device is attached to. A standalone device is its own station, so this matches the serial above.",
+                "nl": "De HomeBase of het station waar dit apparaat aan hangt. Een los apparaat is zijn eigen station, dus dan is dit hetzelfde serienummer als hierboven.",
+                "de": "Die HomeBase oder Station, an der dieses Gerät hängt. Ein eigenständiges Gerät ist seine eigene Station, dann stimmt dies mit der Seriennummer oben überein.",
+                "fr": "La HomeBase ou la station à laquelle cet appareil est rattaché. Un appareil autonome est sa propre station : ce numéro est alors identique à celui ci-dessus.",
+                "da": "Den HomeBase eller station, som denne enhed hører til. En selvstændig enhed er sin egen station, og så er det samme serienummer som ovenfor.",
+                "es": "La HomeBase o estación a la que está conectado este dispositivo. Un dispositivo independiente es su propia estación, así que coincide con el número de serie de arriba.",
+                "it": "La HomeBase o stazione a cui è collegato questo dispositivo. Un dispositivo autonomo è la stazione di se stesso, quindi coincide con il numero di serie qui sopra.",
+                "no": "HomeBase-enheten eller stasjonen denne enheten hører til. En frittstående enhet er sin egen stasjon, og da er dette det samme serienummeret som over.",
+                "sv": "Den HomeBase eller station som enheten hör till. En fristående enhet är sin egen station, och då är detta samma serienummer som ovan.",
+                "pl": "Stacja HomeBase, do której należy to urządzenie. Urządzenie samodzielne jest własną stacją, więc numer jest wtedy taki sam jak powyżej.",
+                "ru": "HomeBase или станция, к которой подключено это устройство. Автономное устройство само себе станция, и тогда номер совпадает с указанным выше.",
+                "ko": "이 기기가 연결된 HomeBase 또는 스테이션입니다. 독립형 기기는 그 자체가 스테이션이므로 위의 일련번호와 같습니다."
+              }
+            },
+            {
+              "id": "linkedAccount",
+              "type": "label",
+              "label": {
+                "en": "Linked eufy account",
+                "nl": "Gekoppeld eufy-account",
+                "de": "Verknüpftes eufy-Konto",
+                "fr": "Compte eufy lié",
+                "da": "Tilknyttet eufy-konto",
+                "es": "Cuenta de eufy vinculada",
+                "it": "Account eufy collegato",
+                "no": "Tilknyttet eufy-konto",
+                "sv": "Länkat eufy-konto",
+                "pl": "Powiązane konto eufy",
+                "ru": "Связанная учётная запись eufy",
+                "ko": "연결된 eufy 계정"
+              },
+              "value": "",
+              "hint": {
+                "en": "The eufy account this app is signed in to, and the country its devices are served from. This device belongs to that account: sign in as somebody else and it is a different set of devices. Read-only here — repair the device to sign in again.",
+                "nl": "Het eufy-account waarop deze app is ingelogd, en het land waaruit de apparaten worden geleverd. Dit apparaat hoort bij dat account: log in als iemand anders en het is een andere set apparaten. Hier alleen-lezen — repareer het apparaat om opnieuw in te loggen.",
+                "de": "Das eufy-Konto, bei dem diese App angemeldet ist, und das Land, aus dem seine Geräte bereitgestellt werden. Dieses Gerät gehört zu diesem Konto: Meldest du dich als jemand anderes an, sind es andere Geräte. Hier schreibgeschützt — repariere das Gerät, um dich erneut anzumelden.",
+                "fr": "Le compte eufy auquel cette application est connectée, et le pays depuis lequel ses appareils sont servis. Cet appareil appartient à ce compte : connectez-vous avec un autre compte et ce sera un autre ensemble d'appareils. En lecture seule ici — réparez l'appareil pour vous reconnecter.",
+                "da": "Den eufy-konto, appen er logget ind på, og det land, dens enheder betjenes fra. Denne enhed hører til den konto: logger du ind som en anden, er det andre enheder. Skrivebeskyttet her — reparer enheden for at logge ind igen.",
+                "es": "La cuenta de eufy en la que esta aplicación ha iniciado sesión, y el país desde el que se sirven sus dispositivos. Este dispositivo pertenece a esa cuenta: si inicias sesión como otra persona, será otro conjunto de dispositivos. Aquí es de solo lectura: repara el dispositivo para volver a iniciar sesión.",
+                "it": "L'account eufy a cui questa app ha effettuato l'accesso, e il paese da cui vengono serviti i suoi dispositivi. Questo dispositivo appartiene a quell'account: accedendo con un altro account si tratta di dispositivi diversi. Qui è di sola lettura: ripara il dispositivo per accedere di nuovo.",
+                "no": "eufy-kontoen denne appen er logget inn på, og landet enhetene betjenes fra. Denne enheten hører til den kontoen: logger du inn som noen andre, er det andre enheter. Skrivebeskyttet her — reparer enheten for å logge inn på nytt.",
+                "sv": "Det eufy-konto som appen är inloggad på, och landet som enheterna levereras från. Den här enheten hör till det kontot: loggar du in som någon annan är det andra enheter. Skrivskyddat här — reparera enheten för att logga in igen.",
+                "pl": "Konto eufy, na które zalogowana jest ta aplikacja, oraz kraj, z którego obsługiwane są jego urządzenia. To urządzenie należy do tego konta: po zalogowaniu się jako ktoś inny będzie to inny zestaw urządzeń. Tutaj tylko do odczytu — napraw urządzenie, aby zalogować się ponownie.",
+                "ru": "Учётная запись eufy, в которую вошло это приложение, и страна, из которой обслуживаются её устройства. Это устройство принадлежит той учётной записи: войдите под другой — и это будет другой набор устройств. Здесь только для чтения — выполните восстановление устройства, чтобы войти снова.",
+                "ko": "이 앱이 로그인한 eufy 계정과 기기가 제공되는 국가입니다. 이 기기는 그 계정에 속합니다. 다른 계정으로 로그인하면 기기 목록도 달라집니다. 여기서는 읽기 전용이며, 다시 로그인하려면 기기를 복구하세요."
+              }
+            }
+          ]
+        }
+      ],
+      "name": {
+        "en": "Smart Sock",
+        "nl": "Smart Sock",
+        "de": "Smart Sock",
+        "fr": "Smart Sock",
+        "da": "Smart Sock",
+        "es": "Smart Sock",
+        "it": "Smart Sock",
+        "no": "Smart Sock",
+        "sv": "Smart Sock",
+        "pl": "Smart Sock",
+        "ru": "Smart Sock",
+        "ko": "Smart Sock"
+      },
+      "class": "sensor",
+      "capabilities": [],
+      "id": "care"
     },
     {
       "images": {
@@ -40247,49 +41623,21 @@
       "insights": true,
       "icon": "/assets/capabilities/rulers.svg"
     },
-    "eufy_smart_sock_battery": {
-      "type": "number",
-      "title": {
-        "en": "Battery",
-        "nl": "Accu",
-        "de": "Akku",
-        "fr": "Batterie",
-        "da": "Batteri",
-        "es": "Batería",
-        "it": "Batteria",
-        "no": "Batteri",
-        "sv": "Batteri",
-        "pl": "Akumulator",
-        "ru": "Аккумулятор",
-        "ko": "배터리"
-      },
-      "getable": true,
-      "setable": false,
-      "uiComponent": "sensor",
-      "insights": true,
-      "units": {
-        "en": "%",
-        "nl": "%",
-        "de": "%",
-        "fr": "%",
-        "da": "%",
-        "es": "%",
-        "it": "%",
-        "no": "%",
-        "sv": "%",
-        "pl": "%",
-        "ru": "%",
-        "ko": "%"
-      },
-      "min": 0,
-      "max": 100,
-      "step": 1,
-      "icon": "/assets/capabilities/sliders.svg"
-    },
     "eufy_smart_sock_bloodoxygen": {
       "type": "number",
       "title": {
-        "en": "Blood Oxygen"
+        "en": "Blood Oxygen",
+        "nl": "Zuurstofgehalte in het bloed",
+        "de": "Blutsauerstoff",
+        "fr": "Oxygène sanguin",
+        "da": "Iltmætning",
+        "es": "Oxígeno en sangre",
+        "it": "Ossigeno nel sangue",
+        "no": "Oksygenmetning",
+        "sv": "Syremättnad",
+        "pl": "Natlenienie krwi",
+        "ru": "Кислород в крови",
+        "ko": "혈중 산소"
       },
       "getable": true,
       "setable": false,
@@ -40312,7 +41660,7 @@
       "min": 0,
       "max": 100,
       "step": 1,
-      "icon": "/assets/capabilities/sliders.svg"
+      "icon": "/assets/capabilities/lungs.svg"
     },
     "eufy_smart_sock_chargecode": {
       "type": "number",
@@ -40328,27 +41676,60 @@
     "eufy_smart_sock_heartrate": {
       "type": "number",
       "title": {
-        "en": "Heart Rate"
+        "en": "Heart Rate",
+        "nl": "Hartslag",
+        "de": "Herzfrequenz",
+        "fr": "Fréquence cardiaque",
+        "da": "Puls",
+        "es": "Frecuencia cardíaca",
+        "it": "Frequenza cardiaca",
+        "no": "Puls",
+        "sv": "Puls",
+        "pl": "Tętno",
+        "ru": "Пульс",
+        "ko": "심박수"
       },
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
       "insights": true,
       "units": {
-        "en": "bpm"
+        "en": "bpm",
+        "nl": "bpm",
+        "de": "bpm",
+        "fr": "bpm",
+        "da": "bpm",
+        "es": "bpm",
+        "it": "bpm",
+        "no": "bpm",
+        "sv": "bpm",
+        "pl": "bpm",
+        "ru": "уд/мин",
+        "ko": "bpm"
       },
-      "icon": "/assets/capabilities/sliders.svg"
+      "icon": "/assets/capabilities/heart-pulse.svg"
     },
     "eufy_smart_sock_lastlivesample": {
       "type": "string",
       "title": {
-        "en": "Last Live Sample"
+        "en": "Last reading",
+        "nl": "Laatste meting",
+        "de": "Letzte Messung",
+        "fr": "Dernière mesure",
+        "da": "Seneste måling",
+        "es": "Última medición",
+        "it": "Ultima misurazione",
+        "no": "Siste måling",
+        "sv": "Senaste mätning",
+        "pl": "Ostatni pomiar",
+        "ru": "Последнее измерение",
+        "ko": "마지막 측정"
       },
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
       "insights": false,
-      "icon": "/assets/capabilities/sliders.svg"
+      "icon": "/assets/capabilities/clock-history.svg"
     },
     "eufy_smart_sock_movementcode": {
       "type": "number",
@@ -40372,20 +41753,6 @@
       "insights": true,
       "icon": "/assets/capabilities/sliders.svg"
     },
-    "eufy_smart_sock_rssi": {
-      "type": "number",
-      "title": {
-        "en": "RSSI"
-      },
-      "getable": true,
-      "setable": false,
-      "uiComponent": "sensor",
-      "insights": true,
-      "units": {
-        "en": "dBm"
-      },
-      "icon": "/assets/capabilities/sliders.svg"
-    },
     "eufy_smart_sock_sleepdurationraw": {
       "type": "number",
       "title": {
@@ -40400,24 +41767,46 @@
     "eufy_smart_sock_sleepend": {
       "type": "string",
       "title": {
-        "en": "Sleep End"
+        "en": "Sleep End",
+        "nl": "Einde slaap",
+        "de": "Schlafende",
+        "fr": "Fin du sommeil",
+        "da": "Søvn sluttet",
+        "es": "Fin del sueño",
+        "it": "Fine del sonno",
+        "no": "Søvn sluttet",
+        "sv": "Sömn slutade",
+        "pl": "Koniec snu",
+        "ru": "Конец сна",
+        "ko": "수면 종료"
       },
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
       "insights": false,
-      "icon": "/assets/capabilities/sliders.svg"
+      "icon": "/assets/capabilities/moon-stars.svg"
     },
     "eufy_smart_sock_sleepstart": {
       "type": "string",
       "title": {
-        "en": "Sleep Start"
+        "en": "Sleep Start",
+        "nl": "Begin slaap",
+        "de": "Schlafbeginn",
+        "fr": "Début du sommeil",
+        "da": "Søvn begyndt",
+        "es": "Inicio del sueño",
+        "it": "Inizio del sonno",
+        "no": "Søvn startet",
+        "sv": "Sömn började",
+        "pl": "Początek snu",
+        "ru": "Начало сна",
+        "ko": "수면 시작"
       },
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
       "insights": false,
-      "icon": "/assets/capabilities/sliders.svg"
+      "icon": "/assets/capabilities/moon-stars.svg"
     },
     "eufy_smart_sock_sleepstate": {
       "type": "number",

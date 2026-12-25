@@ -3382,6 +3382,42 @@
       ]
     },
     {
+      "id": "eufy_vacuum_dry_mops",
+      "title": {
+        "en": "Dry the mops in the dock",
+        "nl": "Dweilen drogen in het dock",
+        "de": "Wischmopps in der Station trocknen",
+        "fr": "Sécher les serpillières dans la base",
+        "da": "Tør mopperne i docken",
+        "es": "Secar las mopas en la base",
+        "it": "Asciugare i panni nella base",
+        "no": "Tørk moppene i dokken",
+        "sv": "Torka mopparna i dockan",
+        "pl": "Wysusz mopy w stacji",
+        "ru": "Высушить насадки на станции",
+        "ko": "도크에서 물걸레 건조"
+      },
+      "$filter": "capabilities=eufy_vacuum_dock_dockstate"
+    },
+    {
+      "id": "eufy_vacuum_empty_dust",
+      "title": {
+        "en": "Empty the dust bin",
+        "nl": "Stofbak legen",
+        "de": "Staubbehälter leeren",
+        "fr": "Vider le bac à poussière",
+        "da": "Tøm støvbeholderen",
+        "es": "Vaciar el depósito de polvo",
+        "it": "Svuotare il contenitore della polvere",
+        "no": "Tøm støvbeholderen",
+        "sv": "Töm dammbehållaren",
+        "pl": "Opróżnij pojemnik na kurz",
+        "ru": "Опорожнить пылесборник",
+        "ko": "먼지통 비우기"
+      },
+      "$filter": "capabilities=eufy_vacuum_dock_dockstate"
+    },
+    {
       "id": "eufy_vacuum_locate",
       "title": {
         "en": "Find the robot",
@@ -3713,6 +3749,23 @@
       ]
     },
     {
+      "id": "eufy_vacuum_start_mapping",
+      "title": {
+        "en": "Map the home without cleaning",
+        "nl": "Woning in kaart brengen zonder schoon te maken",
+        "de": "Wohnung ohne Reinigung kartieren",
+        "fr": "Cartographier le logement sans nettoyer",
+        "da": "Kortlæg hjemmet uden at gøre rent",
+        "es": "Mapear la casa sin limpiar",
+        "it": "Mappare la casa senza pulire",
+        "no": "Kartlegg hjemmet uten å rengjøre",
+        "sv": "Kartlägg hemmet utan att städa",
+        "pl": "Utwórz mapę domu bez sprzątania",
+        "ru": "Составить карту дома без уборки",
+        "ko": "청소 없이 집 지도 만들기"
+      }
+    },
+    {
       "id": "eufy_vacuum_start_scene",
       "title": {
         "en": "Run a cleaning scene",
@@ -3762,6 +3815,93 @@
           }
         }
       ]
+    },
+    {
+      "id": "eufy_vacuum_start_washing_mops",
+      "title": {
+        "en": "Send the robot to wash its mops",
+        "nl": "Robot zijn dweilen laten wassen",
+        "de": "Roboter zum Waschen der Wischmopps schicken",
+        "fr": "Envoyer le robot laver ses serpillières",
+        "da": "Send robotten til vask af mopperne",
+        "es": "Enviar el robot a lavar sus mopas",
+        "it": "Mandare il robot a lavare i panni",
+        "no": "Send roboten for å vaske moppene",
+        "sv": "Skicka roboten för att tvätta mopparna",
+        "pl": "Wyślij robota do umycia mopów",
+        "ru": "Отправить робота мыть насадки",
+        "ko": "로봇을 보내 물걸레 세척하기"
+      },
+      "$filter": "capabilities=eufy_vacuum_dock_dockstate"
+    },
+    {
+      "id": "eufy_vacuum_stop_cleaning",
+      "title": {
+        "en": "End the cleaning job",
+        "nl": "Schoonmaakbeurt beëindigen",
+        "de": "Reinigungsauftrag beenden",
+        "fr": "Terminer le nettoyage en cours",
+        "da": "Afslut rengøringen",
+        "es": "Finalizar la limpieza en curso",
+        "it": "Terminare la pulizia in corso",
+        "no": "Avslutt rengjøringen",
+        "sv": "Avsluta städningen",
+        "pl": "Zakończ sprzątanie",
+        "ru": "Завершить уборку",
+        "ko": "청소 작업 종료"
+      }
+    },
+    {
+      "id": "eufy_vacuum_stop_return_to_dock",
+      "title": {
+        "en": "Stop returning to the dock",
+        "nl": "Terugkeren naar het dock stoppen",
+        "de": "Rückkehr zur Station abbrechen",
+        "fr": "Interrompre le retour à la base",
+        "da": "Stop returnering til docken",
+        "es": "Detener el regreso a la base",
+        "it": "Interrompere il ritorno alla base",
+        "no": "Stopp returen til dokken",
+        "sv": "Avbryt återgången till dockan",
+        "pl": "Przerwij powrót do stacji",
+        "ru": "Остановить возврат на станцию",
+        "ko": "도크 복귀 중지"
+      }
+    },
+    {
+      "id": "eufy_vacuum_stop_smart_follow",
+      "title": {
+        "en": "Stop following",
+        "nl": "Stoppen met volgen",
+        "de": "Folgen beenden",
+        "fr": "Arrêter de suivre",
+        "da": "Stop med at følge",
+        "es": "Dejar de seguir",
+        "it": "Smettere di seguire",
+        "no": "Slutt å følge",
+        "sv": "Sluta följa",
+        "pl": "Przestań podążać",
+        "ru": "Прекратить следование",
+        "ko": "따라가기 중지"
+      }
+    },
+    {
+      "id": "eufy_vacuum_stop_washing_mops",
+      "title": {
+        "en": "Stop washing the mops",
+        "nl": "Wassen van de dweilen stoppen",
+        "de": "Waschen der Wischmopps beenden",
+        "fr": "Arrêter le lavage des serpillières",
+        "da": "Stop vask af mopperne",
+        "es": "Detener el lavado de las mopas",
+        "it": "Interrompere il lavaggio dei panni",
+        "no": "Stopp vaskingen av moppene",
+        "sv": "Avbryt tvätten av mopparna",
+        "pl": "Zatrzymaj mycie mopów",
+        "ru": "Остановить мойку насадок",
+        "ko": "물걸레 세척 중지"
+      },
+      "$filter": "capabilities=eufy_vacuum_dock_dockstate"
     },
     {
       "id": "eufy_vacuum_suction_boostiq_set",
@@ -3989,6 +4129,24 @@
         }
       ],
       "$filter": "capabilities=eufy_vacuum_clean_power"
+    },
+    {
+      "id": "eufy_vacuum_wash_mops",
+      "title": {
+        "en": "Wash the mops in the dock",
+        "nl": "Dweilen wassen in het dock",
+        "de": "Wischmopps in der Station waschen",
+        "fr": "Laver les serpillières dans la base",
+        "da": "Vask mopperne i docken",
+        "es": "Lavar las mopas en la base",
+        "it": "Lavare i panni nella base",
+        "no": "Vask moppene i dokken",
+        "sv": "Tvätta mopparna i dockan",
+        "pl": "Umyj mopy w stacji",
+        "ru": "Помыть насадки на станции",
+        "ko": "도크에서 물걸레 세척"
+      },
+      "$filter": "capabilities=eufy_vacuum_dock_dockstate"
     }
   ]
 }

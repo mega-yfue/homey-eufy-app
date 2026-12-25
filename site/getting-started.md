@@ -38,6 +38,7 @@ side, so you can move over one device at a time. See [Moving from the old apps](
    | **Lawn mowers** | robot mowers |
    | **Lights** | smart lights |
    | **Smart Displays** | smart displays |
+   | **Smart Sock** | the baby Smart Sock: heart rate and blood oxygen readings, not a medical alarm |
 
 3. Choose **where your eufy account is registered**, then enter your e-mail and password.
 4. If eufy asks for it, type the characters from the **verification image** (captcha), and/or the

@@ -90,6 +90,7 @@ import { quickResponseChoices, type QuickResponseChoice } from './quick-response
 import { filterRoomChoices, rememberedRoomsOf, roomChoicesOf, roomCleanOf, sceneMapIdOf, type RoomChoice } from './rooms.js';
 import { SCENE_DP, sceneChoices, sceneQuery, type SceneChoice } from './scenes.js';
 import { SingleFlight } from './single-flight.js';
+import { isLapsedVital } from './smart-sock.js';
 import { accepts, chosenValue, valueChoices, type ValueChoice } from './value-domain.js';
 import { withTimeout, type TimeoutClock } from './with-timeout.js';
 import { DETECTION_CLEAR_SETTING, RETIRED_PREFERENCES } from './preferences.js';
@@ -1560,6 +1561,11 @@ export class EufyDeviceBase extends Homey.Device {
   private async publishRead(id: string, binding: Binding): Promise<void> {
     const read = this.dev?.getProperty(binding.property);
     const value = readValue(binding, (accessor) => this.boundCapability(accessor), { [binding.property]: read });
+    if (isLapsedVital(id, value, this.boundCapability('smartSock')?.lastLiveSample, Date.now())) {
+      if (this.hasCapability(id) && this.getCapabilityValue(id) !== null)
+        await this.setCapabilityValue(id, null).catch((err: unknown) => this.error(`clear ${id}`, err));
+      return;
+    }
     if (value !== undefined) await this.publish(id, binding, value);
   }
 
@@ -2016,18 +2022,14 @@ export class EufyDeviceBase extends Homey.Device {
    * The card reads "<name> is above [[value]]", with Homey inverting it for "below" — so this answers
    * the one direction and the inversion is the platform's, exactly as a toggle's is-condition works.
    *
-   * A reading the device has not sent yet is `null`, and that is NOT below every threshold: it is
-   * unknown. Answering `false` either way would make "is below 10" true for a device that has never
-   * reported, and a Flow would act on a number nobody has seen. So an absent value fails both
-   * directions, which is what `undefined` cannot express and a throw would turn into a Flow error —
-   * hence `false` here and the capability check above for the genuinely-missing case.
+   * With no reading there is no answer, so the condition throws: Homey's inversion would turn a `false`
+   * here into a true "is below" for a value nobody has seen.
    */
   valueExceeds(capabilityId: string, threshold: unknown): boolean {
     if (!this.hasCapability(capabilityId)) throw new Error(this.homey.__('error.action_unavailable'));
-    const current = Number(this.getCapabilityValue(capabilityId));
-    const wanted = Number(threshold);
-    if (!Number.isFinite(current) || !Number.isFinite(wanted)) return false;
-    return current > wanted;
+    const current = this.getCapabilityValue(capabilityId);
+    if (current === null || current === undefined) throw new Error(this.homey.__('error.not_ready'));
+    return Number(current) > Number(threshold);
   }
 
   /**

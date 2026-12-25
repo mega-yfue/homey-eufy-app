@@ -1,14 +1,36 @@
 {
   "type": "number",
   "title": {
-    "en": "Heart Rate"
+    "en": "Heart Rate",
+    "nl": "Hartslag",
+    "de": "Herzfrequenz",
+    "fr": "Fréquence cardiaque",
+    "da": "Puls",
+    "es": "Frecuencia cardíaca",
+    "it": "Frequenza cardiaca",
+    "no": "Puls",
+    "sv": "Puls",
+    "pl": "Tętno",
+    "ru": "Пульс",
+    "ko": "심박수"
   },
   "getable": true,
   "setable": false,
   "uiComponent": "sensor",
   "insights": true,
   "units": {
-    "en": "bpm"
+    "en": "bpm",
+    "nl": "bpm",
+    "de": "bpm",
+    "fr": "bpm",
+    "da": "bpm",
+    "es": "bpm",
+    "it": "bpm",
+    "no": "bpm",
+    "sv": "bpm",
+    "pl": "bpm",
+    "ru": "уд/мин",
+    "ko": "bpm"
   },
-  "icon": "/assets/capabilities/sliders.svg"
+  "icon": "/assets/capabilities/heart-pulse.svg"
 }

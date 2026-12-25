@@ -220,6 +220,22 @@ test('the vacuum tile offers resume, which Homey has no card of its own for', ()
   assert.deepEqual(resume.args, [], 'a plain button');
 });
 
+test('the dock commands are offered only on a robot whose dock reports', () => {
+  const actions = offeredActions('vacuum');
+  const file = JSON.parse(readFileSync('drivers/vacuum/driver.flow.compose.json', 'utf8')) as {
+    actions: { id: string; $filter?: string }[];
+  };
+  const docked = ['emptyDust', 'washMops', 'dryMops', 'startWashingMops', 'stopWashingMops'];
+  for (const method of [...docked, 'stopCleaning', 'stopReturnToDock', 'startMapping', 'stopSmartFollow']) {
+    const card = actions.find((a) => a.method === method);
+    assert.ok(card, `${method} has no card`);
+    assert.deepEqual(card.args, [], `${method} is a plain button`);
+    const filter = docked.includes(method) ? 'capabilities=eufy_vacuum_dock_dockstate' : undefined;
+    assert.equal(card.filter, filter);
+    assert.equal(file.actions.find((a) => a.id === card.id)?.$filter, filter, 'the filter reached the card');
+  }
+});
+
 test('start, stop and dock are left to Homey’s own capability cards', () => {
   // `vacuumcleaner_state` ships `clean`, `dock` and `stop` cards, translated and highlighted, and
   // VACUUM_STATE_COMMANDS routes them to the same SDK verbs. Ours beside them would be duplicates.
@@ -231,7 +247,7 @@ test('start, stop and dock are left to Homey’s own capability cards', () => {
 });
 
 test('every offered action is a verified SDK method, never a write-only guess', () => {
-  // `stopCleaning`, `startWashingMops` and their siblings are declared `unverified` — the wire is not
+  // `startSpotClean`, `startCruise` and their siblings are declared `unverified` — the wire is not
   // captured, and an AIoT write is fire-and-forget, so a wrong one looks exactly like success. They
   // are value members rather than `method()` members, and this is what keeps them off the surface.
   for (const tile of TILES) {

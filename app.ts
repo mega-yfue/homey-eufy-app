@@ -371,7 +371,7 @@ export class EufyApp extends Homey.App {
       ["mower", "mower", ["mower"]],
       ["vacuummap", "vacuum", ["vacuum"]],
       ["vacuumsettings", "vacuum", ["vacuum"]],
-      ["activity", "device", ["camera", "doorbell", "station", "sensor", "lock", "keypad", "light", "display", "vacuum", "mower"]],
+      ["activity", "device", ["camera", "doorbell", "station", "sensor", "lock", "keypad", "light", "display", "care", "vacuum", "mower"]],
     ] as const) {
       try {
         dashboards

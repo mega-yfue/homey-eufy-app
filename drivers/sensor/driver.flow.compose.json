@@ -431,6 +431,187 @@
           ]
         }
       ]
+    },
+    {
+      "id": "eufy_sensor_siren_alarmduration_became",
+      "title": {
+        "en": "Alarm Duration changed",
+        "nl": "Alarmduur is veranderd",
+        "de": "Alarmdauer hat sich geändert",
+        "fr": "Durée de l'alarme a changé",
+        "da": "Alarmens varighed blev ændret",
+        "es": "Duración de la alarma cambió",
+        "it": "Durata dell'allarme è cambiato",
+        "no": "Alarmens varighet endret seg",
+        "sv": "Larmets längd ändrades",
+        "pl": "Czas trwania alarmu zmieniło się",
+        "ru": "Длительность тревоги изменилось",
+        "ko": "알람 지속 시간 변경됨"
+      },
+      "titleFormatted": {
+        "en": "Alarm Duration became [[value]]",
+        "nl": "Alarmduur werd [[value]]",
+        "de": "Alarmdauer wurde [[value]]",
+        "fr": "Durée de l'alarme est devenu [[value]]",
+        "da": "Alarmens varighed blev [[value]]",
+        "es": "Duración de la alarma pasó a [[value]]",
+        "it": "Durata dell'allarme è diventato [[value]]",
+        "no": "Alarmens varighet ble [[value]]",
+        "sv": "Larmets längd blev [[value]]",
+        "pl": "Czas trwania alarmu zmieniło się na [[value]]",
+        "ru": "Длительность тревоги стало [[value]]",
+        "ko": "알람 지속 시간이(가) [[value]](으)로 변경됨"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Alarm Duration",
+            "nl": "Alarmduur",
+            "de": "Alarmdauer",
+            "fr": "Durée de l'alarme",
+            "da": "Alarmens varighed",
+            "es": "Duración de la alarma",
+            "it": "Durata dell'allarme",
+            "no": "Alarmens varighet",
+            "sv": "Larmets längd",
+            "pl": "Czas trwania alarmu",
+            "ru": "Длительность тревоги",
+            "ko": "알람 지속 시간"
+          },
+          "values": [
+            {
+              "id": "0",
+              "label": {
+                "en": "1min"
+              }
+            },
+            {
+              "id": "1",
+              "label": {
+                "en": "5min"
+              }
+            },
+            {
+              "id": "2",
+              "label": {
+                "en": "10min"
+              }
+            },
+            {
+              "id": "3",
+              "label": {
+                "en": "15min"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_sensor_siren_sirenvolume_became",
+      "title": {
+        "en": "Siren Volume changed",
+        "nl": "Sirenevolume is veranderd",
+        "de": "Sirenenlautstärke hat sich geändert",
+        "fr": "Volume de la sirène a changé",
+        "da": "Sirenelydstyrke blev ændret",
+        "es": "Volumen de la sirena cambió",
+        "it": "Volume della sirena è cambiato",
+        "no": "Sirenevolum endret seg",
+        "sv": "Sirenvolym ändrades",
+        "pl": "Głośność syreny zmieniło się",
+        "ru": "Громкость сирены изменилось",
+        "ko": "사이렌 음량 변경됨"
+      },
+      "titleFormatted": {
+        "en": "Siren Volume became [[value]]",
+        "nl": "Sirenevolume werd [[value]]",
+        "de": "Sirenenlautstärke wurde [[value]]",
+        "fr": "Volume de la sirène est devenu [[value]]",
+        "da": "Sirenelydstyrke blev [[value]]",
+        "es": "Volumen de la sirena pasó a [[value]]",
+        "it": "Volume della sirena è diventato [[value]]",
+        "no": "Sirenevolum ble [[value]]",
+        "sv": "Sirenvolym blev [[value]]",
+        "pl": "Głośność syreny zmieniło się na [[value]]",
+        "ru": "Громкость сирены стало [[value]]",
+        "ko": "사이렌 음량이(가) [[value]](으)로 변경됨"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Siren Volume",
+            "nl": "Sirenevolume",
+            "de": "Sirenenlautstärke",
+            "fr": "Volume de la sirène",
+            "da": "Sirenelydstyrke",
+            "es": "Volumen de la sirena",
+            "it": "Volume della sirena",
+            "no": "Sirenevolum",
+            "sv": "Sirenvolym",
+            "pl": "Głośność syreny",
+            "ru": "Громкость сирены",
+            "ko": "사이렌 음량"
+          },
+          "values": [
+            {
+              "id": "1",
+              "label": {
+                "en": "Low",
+                "nl": "Laag",
+                "de": "Niedrig",
+                "fr": "Faible",
+                "da": "Lav",
+                "es": "Baja",
+                "it": "Bassa",
+                "no": "Lav",
+                "sv": "Låg",
+                "pl": "Niska",
+                "ru": "Низкая",
+                "ko": "낮음"
+              }
+            },
+            {
+              "id": "2",
+              "label": {
+                "en": "Mid",
+                "nl": "Midden",
+                "de": "Mittel",
+                "fr": "Moyen",
+                "da": "Middel",
+                "es": "Media",
+                "it": "Media",
+                "no": "Middels",
+                "sv": "Medel",
+                "pl": "Średnia",
+                "ru": "Средняя",
+                "ko": "중간"
+              }
+            },
+            {
+              "id": "3",
+              "label": {
+                "en": "High",
+                "nl": "Hoog",
+                "de": "Hoch",
+                "fr": "Élevé",
+                "da": "Høj",
+                "es": "Alta",
+                "it": "Alta",
+                "no": "Høy",
+                "sv": "Hög",
+                "pl": "Wysoka",
+                "ru": "Высокая",
+                "ko": "높음"
+              }
+            }
+          ]
+        }
+      ]
     }
   ],
   "conditions": [
@@ -1052,6 +1233,204 @@
         "ru": "Тестовый режим !{{включено|выключено}}",
         "ko": "테스트 모드이(가) !{{켜짐|꺼짐}}"
       }
+    },
+    {
+      "id": "eufy_sensor_siren_alarmduration_equals",
+      "title": {
+        "en": "Alarm Duration !{{is|is not}}",
+        "nl": "Alarmduur !{{is|is niet}}",
+        "de": "Alarmdauer !{{ist|ist nicht}}",
+        "fr": "Durée de l'alarme !{{est|n’est pas}}",
+        "da": "Alarmens varighed !{{er|er ikke}}",
+        "es": "Duración de la alarma !{{es|no es}}",
+        "it": "Durata dell'allarme !{{è|non è}}",
+        "no": "Alarmens varighet !{{er|er ikke}}",
+        "sv": "Larmets längd !{{är|är inte}}",
+        "pl": "Czas trwania alarmu !{{jest|nie jest}}",
+        "ru": "Длительность тревоги !{{равно|не равно}}",
+        "ko": "알람 지속 시간이(가) !{{임|아님}}"
+      },
+      "titleFormatted": {
+        "en": "Alarm Duration !{{is|is not}} [[value]]",
+        "nl": "Alarmduur !{{is|is niet}} [[value]]",
+        "de": "Alarmdauer !{{ist|ist nicht}} [[value]]",
+        "fr": "Durée de l'alarme !{{est|n’est pas}} [[value]]",
+        "da": "Alarmens varighed !{{er|er ikke}} [[value]]",
+        "es": "Duración de la alarma !{{es|no es}} [[value]]",
+        "it": "Durata dell'allarme !{{è|non è}} [[value]]",
+        "no": "Alarmens varighet !{{er|er ikke}} [[value]]",
+        "sv": "Larmets längd !{{är|är inte}} [[value]]",
+        "pl": "Czas trwania alarmu !{{jest|nie jest}} [[value]]",
+        "ru": "Длительность тревоги !{{равно|не равно}} [[value]]",
+        "ko": "알람 지속 시간이(가) [[value]] !{{임|아님}}"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Alarm Duration",
+            "nl": "Alarmduur",
+            "de": "Alarmdauer",
+            "fr": "Durée de l'alarme",
+            "da": "Alarmens varighed",
+            "es": "Duración de la alarma",
+            "it": "Durata dell'allarme",
+            "no": "Alarmens varighet",
+            "sv": "Larmets längd",
+            "pl": "Czas trwania alarmu",
+            "ru": "Длительность тревоги",
+            "ko": "알람 지속 시간"
+          },
+          "values": [
+            {
+              "id": "0",
+              "label": {
+                "en": "1min"
+              }
+            },
+            {
+              "id": "1",
+              "label": {
+                "en": "5min"
+              }
+            },
+            {
+              "id": "2",
+              "label": {
+                "en": "10min"
+              }
+            },
+            {
+              "id": "3",
+              "label": {
+                "en": "15min"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_sensor_siren_donotdisturb_is",
+      "title": {
+        "en": "Do Not Disturb is !{{on|off}}",
+        "nl": "Niet storen is !{{aan|uit}}",
+        "de": "Nicht stören ist !{{ein|aus}}",
+        "fr": "Ne pas déranger est !{{activé|désactivé}}",
+        "da": "Forstyr ikke er !{{tændt|slukket}}",
+        "es": "No molestar está !{{encendido|apagado}}",
+        "it": "Non disturbare è !{{acceso|spento}}",
+        "no": "Ikke forstyrr er !{{på|av}}",
+        "sv": "Stör ej är !{{på|av}}",
+        "pl": "Nie przeszkadzać jest !{{włączone|wyłączone}}",
+        "ru": "Не беспокоить !{{включено|выключено}}",
+        "ko": "방해 금지이(가) !{{켜짐|꺼짐}}"
+      }
+    },
+    {
+      "id": "eufy_sensor_siren_sirenvolume_equals",
+      "title": {
+        "en": "Siren Volume !{{is|is not}}",
+        "nl": "Sirenevolume !{{is|is niet}}",
+        "de": "Sirenenlautstärke !{{ist|ist nicht}}",
+        "fr": "Volume de la sirène !{{est|n’est pas}}",
+        "da": "Sirenelydstyrke !{{er|er ikke}}",
+        "es": "Volumen de la sirena !{{es|no es}}",
+        "it": "Volume della sirena !{{è|non è}}",
+        "no": "Sirenevolum !{{er|er ikke}}",
+        "sv": "Sirenvolym !{{är|är inte}}",
+        "pl": "Głośność syreny !{{jest|nie jest}}",
+        "ru": "Громкость сирены !{{равно|не равно}}",
+        "ko": "사이렌 음량이(가) !{{임|아님}}"
+      },
+      "titleFormatted": {
+        "en": "Siren Volume !{{is|is not}} [[value]]",
+        "nl": "Sirenevolume !{{is|is niet}} [[value]]",
+        "de": "Sirenenlautstärke !{{ist|ist nicht}} [[value]]",
+        "fr": "Volume de la sirène !{{est|n’est pas}} [[value]]",
+        "da": "Sirenelydstyrke !{{er|er ikke}} [[value]]",
+        "es": "Volumen de la sirena !{{es|no es}} [[value]]",
+        "it": "Volume della sirena !{{è|non è}} [[value]]",
+        "no": "Sirenevolum !{{er|er ikke}} [[value]]",
+        "sv": "Sirenvolym !{{är|är inte}} [[value]]",
+        "pl": "Głośność syreny !{{jest|nie jest}} [[value]]",
+        "ru": "Громкость сирены !{{равно|не равно}} [[value]]",
+        "ko": "사이렌 음량이(가) [[value]] !{{임|아님}}"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Siren Volume",
+            "nl": "Sirenevolume",
+            "de": "Sirenenlautstärke",
+            "fr": "Volume de la sirène",
+            "da": "Sirenelydstyrke",
+            "es": "Volumen de la sirena",
+            "it": "Volume della sirena",
+            "no": "Sirenevolum",
+            "sv": "Sirenvolym",
+            "pl": "Głośność syreny",
+            "ru": "Громкость сирены",
+            "ko": "사이렌 음량"
+          },
+          "values": [
+            {
+              "id": "1",
+              "label": {
+                "en": "Low",
+                "nl": "Laag",
+                "de": "Niedrig",
+                "fr": "Faible",
+                "da": "Lav",
+                "es": "Baja",
+                "it": "Bassa",
+                "no": "Lav",
+                "sv": "Låg",
+                "pl": "Niska",
+                "ru": "Низкая",
+                "ko": "낮음"
+              }
+            },
+            {
+              "id": "2",
+              "label": {
+                "en": "Mid",
+                "nl": "Midden",
+                "de": "Mittel",
+                "fr": "Moyen",
+                "da": "Middel",
+                "es": "Media",
+                "it": "Media",
+                "no": "Middels",
+                "sv": "Medel",
+                "pl": "Średnia",
+                "ru": "Средняя",
+                "ko": "중간"
+              }
+            },
+            {
+              "id": "3",
+              "label": {
+                "en": "High",
+                "nl": "Hoog",
+                "de": "Hoch",
+                "fr": "Élevé",
+                "da": "Høj",
+                "es": "Alta",
+                "it": "Alta",
+                "no": "Høy",
+                "sv": "Hög",
+                "pl": "Wysoka",
+                "ru": "Высокая",
+                "ko": "높음"
+              }
+            }
+          ]
+        }
+      ]
     }
   ],
   "actions": [
@@ -1646,6 +2025,205 @@
         }
       ],
       "$filter": "capabilities=eufy_motion_testmode"
+    },
+    {
+      "id": "eufy_sensor_siren_alarmduration_set_value",
+      "title": {
+        "en": "Set Alarm Duration",
+        "nl": "Alarmduur instellen",
+        "de": "Alarmdauer einstellen",
+        "fr": "Régler Durée de l'alarme",
+        "da": "Indstil Alarmens varighed",
+        "es": "Ajustar Duración de la alarma",
+        "it": "Imposta Durata dell'allarme",
+        "no": "Still inn alarmens varighet",
+        "sv": "Ställ in Larmets längd",
+        "pl": "Ustaw Czas trwania alarmu",
+        "ru": "Задать Длительность тревоги",
+        "ko": "알람 지속 시간 설정"
+      },
+      "titleFormatted": {
+        "en": "Set Alarm Duration to [[value]]",
+        "nl": "Alarmduur instellen op [[value]]",
+        "de": "Alarmdauer auf [[value]] einstellen",
+        "fr": "Régler Durée de l'alarme sur [[value]]",
+        "da": "Indstil Alarmens varighed til [[value]]",
+        "es": "Ajustar Duración de la alarma a [[value]]",
+        "it": "Imposta Durata dell'allarme su [[value]]",
+        "no": "Still inn alarmens varighet til [[value]]",
+        "sv": "Ställ in Larmets längd på [[value]]",
+        "pl": "Ustaw Czas trwania alarmu na [[value]]",
+        "ru": "Задать Длительность тревоги: [[value]]",
+        "ko": "알람 지속 시간을(를) [[value]](으)로 설정"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Alarm Duration",
+            "nl": "Alarmduur",
+            "de": "Alarmdauer",
+            "fr": "Durée de l'alarme",
+            "da": "Alarmens varighed",
+            "es": "Duración de la alarma",
+            "it": "Durata dell'allarme",
+            "no": "Alarmens varighet",
+            "sv": "Larmets längd",
+            "pl": "Czas trwania alarmu",
+            "ru": "Длительность тревоги",
+            "ko": "알람 지속 시간"
+          },
+          "values": [
+            {
+              "id": "0",
+              "label": {
+                "en": "1min"
+              }
+            },
+            {
+              "id": "1",
+              "label": {
+                "en": "5min"
+              }
+            },
+            {
+              "id": "2",
+              "label": {
+                "en": "10min"
+              }
+            },
+            {
+              "id": "3",
+              "label": {
+                "en": "15min"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_sensor_siren_sirenvolume_set_value",
+      "title": {
+        "en": "Set Siren Volume",
+        "nl": "Sirenevolume instellen",
+        "de": "Sirenenlautstärke einstellen",
+        "fr": "Régler Volume de la sirène",
+        "da": "Indstil Sirenelydstyrke",
+        "es": "Ajustar Volumen de la sirena",
+        "it": "Imposta Volume della sirena",
+        "no": "Still inn sirenevolum",
+        "sv": "Ställ in Sirenvolym",
+        "pl": "Ustaw Głośność syreny",
+        "ru": "Задать Громкость сирены",
+        "ko": "사이렌 음량 설정"
+      },
+      "titleFormatted": {
+        "en": "Set Siren Volume to [[value]]",
+        "nl": "Sirenevolume instellen op [[value]]",
+        "de": "Sirenenlautstärke auf [[value]] einstellen",
+        "fr": "Régler Volume de la sirène sur [[value]]",
+        "da": "Indstil Sirenelydstyrke til [[value]]",
+        "es": "Ajustar Volumen de la sirena a [[value]]",
+        "it": "Imposta Volume della sirena su [[value]]",
+        "no": "Still inn sirenevolum til [[value]]",
+        "sv": "Ställ in Sirenvolym på [[value]]",
+        "pl": "Ustaw Głośność syreny na [[value]]",
+        "ru": "Задать Громкость сирены: [[value]]",
+        "ko": "사이렌 음량을(를) [[value]](으)로 설정"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Siren Volume",
+            "nl": "Sirenevolume",
+            "de": "Sirenenlautstärke",
+            "fr": "Volume de la sirène",
+            "da": "Sirenelydstyrke",
+            "es": "Volumen de la sirena",
+            "it": "Volume della sirena",
+            "no": "Sirenevolum",
+            "sv": "Sirenvolym",
+            "pl": "Głośność syreny",
+            "ru": "Громкость сирены",
+            "ko": "사이렌 음량"
+          },
+          "values": [
+            {
+              "id": "1",
+              "label": {
+                "en": "Low",
+                "nl": "Laag",
+                "de": "Niedrig",
+                "fr": "Faible",
+                "da": "Lav",
+                "es": "Baja",
+                "it": "Bassa",
+                "no": "Lav",
+                "sv": "Låg",
+                "pl": "Niska",
+                "ru": "Низкая",
+                "ko": "낮음"
+              }
+            },
+            {
+              "id": "2",
+              "label": {
+                "en": "Mid",
+                "nl": "Midden",
+                "de": "Mittel",
+                "fr": "Moyen",
+                "da": "Middel",
+                "es": "Media",
+                "it": "Media",
+                "no": "Middels",
+                "sv": "Medel",
+                "pl": "Średnia",
+                "ru": "Средняя",
+                "ko": "중간"
+              }
+            },
+            {
+              "id": "3",
+              "label": {
+                "en": "High",
+                "nl": "Hoog",
+                "de": "Hoch",
+                "fr": "Élevé",
+                "da": "Høj",
+                "es": "Alta",
+                "it": "Alta",
+                "no": "Høy",
+                "sv": "Hög",
+                "pl": "Wysoka",
+                "ru": "Высокая",
+                "ko": "높음"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_sensor_stop",
+      "title": {
+        "en": "Stop the alarm",
+        "nl": "Het alarm stoppen",
+        "de": "Alarm stoppen",
+        "fr": "Arrêter l'alarme",
+        "da": "Stop alarmen",
+        "es": "Detener la alarma",
+        "it": "Fermare l'allarme",
+        "no": "Stopp alarmen",
+        "sv": "Stoppa larmet",
+        "pl": "Zatrzymaj alarm",
+        "ru": "Остановить тревогу",
+        "ko": "경보 중지"
+      },
+      "$filter": "capabilities=alarm_generic"
     }
   ]
 }
