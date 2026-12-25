@@ -24030,30 +24030,6 @@
         ]
       },
       {
-        "id": "eufy_mower_start_mowing",
-        "title": {
-          "en": "Start mowing",
-          "nl": "Maaien starten",
-          "de": "Mähen starten",
-          "fr": "Démarrer la tonte",
-          "da": "Start klipningen",
-          "es": "Iniciar el corte",
-          "it": "Avviare il taglio",
-          "no": "Start klippingen",
-          "sv": "Starta klippningen",
-          "pl": "Rozpocznij koszenie",
-          "ru": "Начать кошение",
-          "ko": "잔디깎기 시작"
-        },
-        "args": [
-          {
-            "type": "device",
-            "name": "device",
-            "filter": "driver_id=mower"
-          }
-        ]
-      },
-      {
         "id": "eufy_sensor_contact_alarmsoundtype_set_value",
         "title": {
           "en": "Set Alarm Sound Type",

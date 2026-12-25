@@ -534,8 +534,7 @@ export const ACTION_TITLES: Readonly<Record<string, ActionCopy>> = {
   'vacuum_dock.emptyDust': { title: 'Empty the dust bin' },
   'vacuum_dock.washMops': { title: 'Wash the mops in the dock' },
   'vacuum_dock.dryMops': { title: 'Dry the mops in the dock' },
-  // All four, unlike the vacuum: a mower carries no Homey state capability, so nothing else offers them.
-  'mower.startMowing': { title: 'Start mowing' },
+  // Dock and pause too, unlike the vacuum: a mower carries no Homey state capability, so nothing else offers them.
   'mower.pauseMowing': { title: 'Pause mowing' },
   'mower.resumeMowing': { title: 'Resume mowing' },
   'mower.returnToDock': { title: 'Return to dock' },

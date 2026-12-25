@@ -271,13 +271,13 @@ test('an SDK method with no hand-written title gets no card at all', () => {
   }
 });
 
-test('a mower is offered its own four verbs and none of the robot vacuum\'s cards', () => {
+test('a mower is offered its own verbs and none of the robot vacuum\'s cards', () => {
   // The SDK reads a mower through its own `mower` capability; `vacuum_clean` never binds on one, so a
   // suction or mop card there could not fire, answer or act.
   assert.ok(!TILE_CAPABILITIES.mower.includes('vacuum_clean'));
   assert.deepEqual(
     offeredActions('mower').map((a) => [a.capability, a.id, a.args]),
-    ['pause_mowing', 'resume_mowing', 'return_to_dock', 'start_mowing'].map((m) => ['mower', `eufy_mower_${m}`, []]),
+    ['pause_mowing', 'resume_mowing', 'return_to_dock'].map((m) => ['mower', `eufy_mower_${m}`, []]),
   );
   assert.ok(valueCapabilitiesForTile('mower').some((c) => c.capabilityId === 'eufy_mower_cutheight'));
 });
