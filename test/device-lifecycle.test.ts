@@ -216,8 +216,9 @@ test('the guard mode card fires once per change, with the new mode on the capabi
   // A change the SDK reports as state alone, with no event; the refresh after it adds nothing.
   reported = 1;
   await device.onEufyState();
-  await device.refresh();
   expect(changes()).toEqual([`${card} 1`]);
+  await device.refresh();
+  expect(changes()).toEqual([]);
 
   // A keypad change that lands while a slower refresh is part-way is not put back by that refresh.
   duringSlowWrite = async () => {
