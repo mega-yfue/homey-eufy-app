@@ -9195,18 +9195,18 @@
             "name": "value",
             "type": "number",
             "title": {
-              "en": "Snooze Time",
-              "nl": "Snoozetijd",
-              "de": "Schlummerzeit",
-              "fr": "Durée de mise en veille",
-              "da": "Snooze-tid",
-              "es": "Tiempo de pausa",
-              "it": "Tempo di posticipo",
-              "no": "Slumretid",
-              "sv": "Snooze-tid",
-              "pl": "Czas drzemki",
-              "ru": "Время отсрочки",
-              "ko": "알림 미루기 시간"
+              "en": "For how long (seconds)",
+              "nl": "Hoe lang (seconden)",
+              "de": "Wie lange (Sekunden)",
+              "fr": "Pendant combien de temps (secondes)",
+              "da": "Hvor længe (sekunder)",
+              "es": "Durante cuánto tiempo (segundos)",
+              "it": "Per quanto tempo (secondi)",
+              "no": "Hvor lenge (sekunder)",
+              "sv": "Hur länge (sekunder)",
+              "pl": "Jak długo (sekundy)",
+              "ru": "Как долго (секунды)",
+              "ko": "지속 시간 (초)"
             }
           }
         ]
@@ -11799,18 +11799,18 @@
             "name": "value",
             "type": "number",
             "title": {
-              "en": "Snooze Time",
-              "nl": "Snoozetijd",
-              "de": "Schlummerzeit",
-              "fr": "Durée de mise en veille",
-              "da": "Snooze-tid",
-              "es": "Tiempo de pausa",
-              "it": "Tempo di posticipo",
-              "no": "Slumretid",
-              "sv": "Snooze-tid",
-              "pl": "Czas drzemki",
-              "ru": "Время отсрочки",
-              "ko": "알림 미루기 시간"
+              "en": "For how long (seconds)",
+              "nl": "Hoe lang (seconden)",
+              "de": "Wie lange (Sekunden)",
+              "fr": "Pendant combien de temps (secondes)",
+              "da": "Hvor længe (sekunder)",
+              "es": "Durante cuánto tiempo (segundos)",
+              "it": "Per quanto tempo (secondi)",
+              "no": "Hvor lenge (sekunder)",
+              "sv": "Hur länge (sekunder)",
+              "pl": "Jak długo (sekundy)",
+              "ru": "Как долго (секунды)",
+              "ko": "지속 시간 (초)"
             }
           }
         ]
@@ -13921,18 +13921,18 @@
             "name": "value",
             "type": "number",
             "title": {
-              "en": "Snooze Time",
-              "nl": "Snoozetijd",
-              "de": "Schlummerzeit",
-              "fr": "Durée de mise en veille",
-              "da": "Snooze-tid",
-              "es": "Tiempo de pausa",
-              "it": "Tempo di posticipo",
-              "no": "Slumretid",
-              "sv": "Snooze-tid",
-              "pl": "Czas drzemki",
-              "ru": "Время отсрочки",
-              "ko": "알림 미루기 시간"
+              "en": "For how long (seconds)",
+              "nl": "Hoe lang (seconden)",
+              "de": "Wie lange (Sekunden)",
+              "fr": "Pendant combien de temps (secondes)",
+              "da": "Hvor længe (sekunder)",
+              "es": "Durante cuánto tiempo (segundos)",
+              "it": "Per quanto tempo (secondi)",
+              "no": "Hvor lenge (sekunder)",
+              "sv": "Hur länge (sekunder)",
+              "pl": "Jak długo (sekundy)",
+              "ru": "Как долго (секунды)",
+              "ko": "지속 시간 (초)"
             }
           }
         ]
@@ -19367,18 +19367,18 @@
             "name": "value",
             "type": "number",
             "title": {
-              "en": "Snooze Time",
-              "nl": "Snoozetijd",
-              "de": "Schlummerzeit",
-              "fr": "Durée de mise en veille",
-              "da": "Snooze-tid",
-              "es": "Tiempo de pausa",
-              "it": "Tempo di posticipo",
-              "no": "Slumretid",
-              "sv": "Snooze-tid",
-              "pl": "Czas drzemki",
-              "ru": "Время отсрочки",
-              "ko": "알림 미루기 시간"
+              "en": "For how long (seconds)",
+              "nl": "Hoe lang (seconden)",
+              "de": "Wie lange (Sekunden)",
+              "fr": "Pendant combien de temps (secondes)",
+              "da": "Hvor længe (sekunder)",
+              "es": "Durante cuánto tiempo (segundos)",
+              "it": "Per quanto tempo (secondi)",
+              "no": "Hvor lenge (sekunder)",
+              "sv": "Hur länge (sekunder)",
+              "pl": "Jak długo (sekundy)",
+              "ru": "Как долго (секунды)",
+              "ko": "지속 시간 (초)"
             }
           }
         ]
@@ -23014,18 +23014,18 @@
             "name": "value",
             "type": "number",
             "title": {
-              "en": "Snooze Time",
-              "nl": "Snoozetijd",
-              "de": "Schlummerzeit",
-              "fr": "Durée de mise en veille",
-              "da": "Snooze-tid",
-              "es": "Tiempo de pausa",
-              "it": "Tempo di posticipo",
-              "no": "Slumretid",
-              "sv": "Snooze-tid",
-              "pl": "Czas drzemki",
-              "ru": "Время отсрочки",
-              "ko": "알림 미루기 시간"
+              "en": "For how long (seconds)",
+              "nl": "Hoe lang (seconden)",
+              "de": "Wie lange (Sekunden)",
+              "fr": "Pendant combien de temps (secondes)",
+              "da": "Hvor længe (sekunder)",
+              "es": "Durante cuánto tiempo (segundos)",
+              "it": "Per quanto tempo (secondi)",
+              "no": "Hvor lenge (sekunder)",
+              "sv": "Hur länge (sekunder)",
+              "pl": "Jak długo (sekundy)",
+              "ru": "Как долго (секунды)",
+              "ko": "지속 시간 (초)"
             }
           }
         ]
@@ -23958,6 +23958,102 @@
         ]
       },
       {
+        "id": "eufy_mower_pause_mowing",
+        "title": {
+          "en": "Pause mowing",
+          "nl": "Maaien pauzeren",
+          "de": "Mähen pausieren",
+          "fr": "Mettre la tonte en pause",
+          "da": "Sæt klipningen på pause",
+          "es": "Pausar el corte",
+          "it": "Mettere in pausa il taglio",
+          "no": "Sett klippingen på pause",
+          "sv": "Pausa klippningen",
+          "pl": "Wstrzymaj koszenie",
+          "ru": "Приостановить кошение",
+          "ko": "잔디깎기 일시정지"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=mower"
+          }
+        ]
+      },
+      {
+        "id": "eufy_mower_resume_mowing",
+        "title": {
+          "en": "Resume mowing",
+          "nl": "Maaien hervatten",
+          "de": "Mähen fortsetzen",
+          "fr": "Reprendre la tonte",
+          "da": "Genoptag klipningen",
+          "es": "Reanudar el corte",
+          "it": "Riprendere il taglio",
+          "no": "Fortsett klippingen",
+          "sv": "Återuppta klippningen",
+          "pl": "Wznów koszenie",
+          "ru": "Возобновить кошение",
+          "ko": "잔디깎기 재개"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=mower"
+          }
+        ]
+      },
+      {
+        "id": "eufy_mower_return_to_dock",
+        "title": {
+          "en": "Return to dock",
+          "nl": "Terug naar het laadstation",
+          "de": "Zur Ladestation zurückkehren",
+          "fr": "Retourner à la station",
+          "da": "Vend tilbage til ladestationen",
+          "es": "Volver a la base",
+          "it": "Tornare alla base",
+          "no": "Gå tilbake til ladestasjonen",
+          "sv": "Återgå till laddstationen",
+          "pl": "Wróć do stacji",
+          "ru": "Вернуться на станцию",
+          "ko": "충전 스테이션으로 복귀"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=mower"
+          }
+        ]
+      },
+      {
+        "id": "eufy_mower_start_mowing",
+        "title": {
+          "en": "Start mowing",
+          "nl": "Maaien starten",
+          "de": "Mähen starten",
+          "fr": "Démarrer la tonte",
+          "da": "Start klipningen",
+          "es": "Iniciar el corte",
+          "it": "Avviare il taglio",
+          "no": "Start klippingen",
+          "sv": "Starta klippningen",
+          "pl": "Rozpocznij koszenie",
+          "ru": "Начать кошение",
+          "ko": "잔디깎기 시작"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=mower"
+          }
+        ]
+      },
+      {
         "id": "eufy_sensor_contact_alarmsoundtype_set_value",
         "title": {
           "en": "Set Alarm Sound Type",
@@ -24472,18 +24568,18 @@
             "name": "value",
             "type": "number",
             "title": {
-              "en": "Snooze Time",
-              "nl": "Snoozetijd",
-              "de": "Schlummerzeit",
-              "fr": "Durée de mise en veille",
-              "da": "Snooze-tid",
-              "es": "Tiempo de pausa",
-              "it": "Tempo di posticipo",
-              "no": "Slumretid",
-              "sv": "Snooze-tid",
-              "pl": "Czas drzemki",
-              "ru": "Время отсрочки",
-              "ko": "알림 미루기 시간"
+              "en": "For how long (seconds)",
+              "nl": "Hoe lang (seconden)",
+              "de": "Wie lange (Sekunden)",
+              "fr": "Pendant combien de temps (secondes)",
+              "da": "Hvor længe (sekunder)",
+              "es": "Durante cuánto tiempo (segundos)",
+              "it": "Per quanto tempo (secondi)",
+              "no": "Hvor lenge (sekunder)",
+              "sv": "Hur länge (sekunder)",
+              "pl": "Jak długo (sekundy)",
+              "ru": "Как долго (секунды)",
+              "ko": "지속 시간 (초)"
             }
           }
         ]
@@ -33393,20 +33489,6 @@
       "setable": true,
       "uiComponent": "slider",
       "insights": false,
-      "units": {
-        "en": "%",
-        "nl": "%",
-        "de": "%",
-        "fr": "%",
-        "da": "%",
-        "es": "%",
-        "it": "%",
-        "no": "%",
-        "sv": "%",
-        "pl": "%",
-        "ru": "%",
-        "ko": "%"
-      },
       "min": 0,
       "max": 100,
       "step": 1,
@@ -33432,20 +33514,6 @@
       "setable": true,
       "uiComponent": "slider",
       "insights": false,
-      "units": {
-        "en": "%",
-        "nl": "%",
-        "de": "%",
-        "fr": "%",
-        "da": "%",
-        "es": "%",
-        "it": "%",
-        "no": "%",
-        "sv": "%",
-        "pl": "%",
-        "ru": "%",
-        "ko": "%"
-      },
       "min": 0,
       "max": 100,
       "step": 1,
@@ -39117,20 +39185,6 @@
       "setable": true,
       "uiComponent": "slider",
       "insights": true,
-      "units": {
-        "en": "%",
-        "nl": "%",
-        "de": "%",
-        "fr": "%",
-        "da": "%",
-        "es": "%",
-        "it": "%",
-        "no": "%",
-        "sv": "%",
-        "pl": "%",
-        "ru": "%",
-        "ko": "%"
-      },
       "min": 0,
       "max": 100,
       "step": 1,
@@ -39278,20 +39332,6 @@
       "setable": true,
       "uiComponent": "slider",
       "insights": true,
-      "units": {
-        "en": "%",
-        "nl": "%",
-        "de": "%",
-        "fr": "%",
-        "da": "%",
-        "es": "%",
-        "it": "%",
-        "no": "%",
-        "sv": "%",
-        "pl": "%",
-        "ru": "%",
-        "ko": "%"
-      },
       "min": 0,
       "max": 100,
       "step": 1,
@@ -39639,20 +39679,6 @@
       "setable": true,
       "uiComponent": "slider",
       "insights": true,
-      "units": {
-        "en": "%",
-        "nl": "%",
-        "de": "%",
-        "fr": "%",
-        "da": "%",
-        "es": "%",
-        "it": "%",
-        "no": "%",
-        "sv": "%",
-        "pl": "%",
-        "ru": "%",
-        "ko": "%"
-      },
       "min": 0,
       "max": 100,
       "step": 1,
@@ -40221,22 +40247,23 @@
       "uiComponent": "slider",
       "insights": true,
       "units": {
-        "en": "s",
-        "nl": "s",
-        "de": "s",
-        "fr": "s",
-        "da": "s",
-        "es": "s",
-        "it": "s",
-        "no": "s",
-        "sv": "s",
-        "pl": "s",
-        "ru": "с",
-        "ko": "초"
+        "en": "min",
+        "nl": "min",
+        "de": "Min",
+        "fr": "min",
+        "da": "min",
+        "es": "min",
+        "it": "min",
+        "no": "min",
+        "sv": "min",
+        "pl": "min",
+        "ru": "мин",
+        "ko": "분"
       },
       "min": 0,
-      "max": 43200,
-      "step": 900,
+      "max": 720,
+      "step": 15,
+      "decimals": 0,
       "icon": "/assets/capabilities/alarm.svg"
     },
     "eufy_motion_solosensitivity": {
@@ -41251,20 +41278,6 @@
       "setable": true,
       "uiComponent": "slider",
       "insights": false,
-      "units": {
-        "en": "%",
-        "nl": "%",
-        "de": "%",
-        "fr": "%",
-        "da": "%",
-        "es": "%",
-        "it": "%",
-        "no": "%",
-        "sv": "%",
-        "pl": "%",
-        "ru": "%",
-        "ko": "%"
-      },
       "min": 0,
       "max": 100,
       "step": 1,

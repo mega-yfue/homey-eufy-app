@@ -271,11 +271,14 @@ test('an SDK method with no hand-written title gets no card at all', () => {
   }
 });
 
-test('a mower is offered none of the robot vacuum\'s cards', () => {
+test('a mower is offered its own four verbs and none of the robot vacuum\'s cards', () => {
   // The SDK reads a mower through its own `mower` capability; `vacuum_clean` never binds on one, so a
   // suction or mop card there could not fire, answer or act.
   assert.ok(!TILE_CAPABILITIES.mower.includes('vacuum_clean'));
-  assert.deepEqual(offeredActions('mower'), []);
+  assert.deepEqual(
+    offeredActions('mower').map((a) => [a.capability, a.id, a.args]),
+    ['pause_mowing', 'resume_mowing', 'return_to_dock', 'start_mowing'].map((m) => ['mower', `eufy_mower_${m}`, []]),
+  );
   assert.ok(valueCapabilitiesForTile('mower').some((c) => c.capabilityId === 'eufy_mower_cutheight'));
 });
 
@@ -1181,10 +1184,13 @@ test('a snooze duration is a number a Flow can set, though the device stores the
     assert.equal(snooze.type, 'number');
     assert.equal(snooze.actionId, `eufy_${tile}_motion_snoozetime_set_value`);
     assert.ok(snooze.conditionId);
+    // The cards take seconds, as saved Flows hold them, while the capability holds minutes.
+    assert.equal(snooze.per, 60);
   }
   const definition = JSON.parse(readFileSync('.homeycompose/capabilities/eufy_motion_snoozetime.json', 'utf8'));
   assert.equal(definition.type, 'number');
   assert.equal(definition.setable, true);
+  assert.deepEqual([definition.units.en, definition.max, definition.step], ['min', 720, 15]);
 });
 
 test('a boolean the device only reports gets a condition and no action', () => {

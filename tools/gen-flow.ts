@@ -330,7 +330,10 @@ function deviceArg(value: ValueCard): FlowArg {
   return { name: VALUE_ARG, type: 'autocomplete', title: { en: value.title } };
 }
 
-/** One value card's argument: a domain as a dropdown, or a number field with the property's range. */
+/**
+ * One value card's argument: a domain as a dropdown, or a number field with the property's range. A card in
+ * another unit than the tile (`ValueCard.per`) says so; the one there is, the snooze, is in seconds.
+ */
 function valueArg(value: ValueCard, values: ValueCard['values']): FlowArg {
   const title = { en: value.title };
   if (values?.length) {
@@ -341,7 +344,7 @@ function valueArg(value: ValueCard, values: ValueCard['values']): FlowArg {
       values: values.map((v) => ({ id: v.id, label: { en: v.label } })),
     };
   }
-  return { name: VALUE_ARG, type: 'number', title, ...value.range };
+  return { name: VALUE_ARG, type: 'number', title: value.per ? { en: 'For how long (seconds)' } : title, ...value.range };
 }
 
 /** The set-action card for one toggle capability: "Turn <name> [[on/off]]". */

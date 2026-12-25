@@ -42,6 +42,8 @@ interface CapabilityDefinition {
   min?: number;
   max?: number;
   step?: number;
+  /** How many decimals Homey shows; it shows one or more where this is absent. */
+  decimals?: number;
   values?: { id: string; title: { en: string } }[];
 }
 import { capabilityIconFor } from '../lib/capability-icon.js';
@@ -55,6 +57,7 @@ import {
   LOOKUPS,
   LOOKUP_SHAPE,
   STANDARD,
+  TILE_UNITS,
   borrowedProperties,
   ownedProperties,
   customIdFor,
@@ -77,27 +80,25 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = join(ROOT, '.homeycompose', 'capabilities');
 const check = process.argv.includes('--check');
 
-/** Homey `units` wants a translation object; the SDK gives a bare string, or only a kind that names the unit. */
-function unitsOf(spec: PropertySpec): { en: string } | undefined {
-  const unit = spec.unit ?? (spec.kind === 'seconds' ? 's' : undefined);
-  return unit ? { en: unit } : undefined;
+/**
+ * Homey `units` wants a translation object; the SDK gives a bare string, or only a kind that names the unit.
+ *
+ * A slider gets no "%": Homey multiplies a slider's value by 100 for that unit, as its own 0–1 `dim` and
+ * `volume_set` need, so a 0–100 value of 71 reads "7100%". A sensor row shows the value as it is.
+ */
+function unitsOf(capability: string, spec: PropertySpec, uiComponent: string | null): { en: string } | undefined {
+  const unit = TILE_UNITS[`${capability}.${spec.name}`]?.unit ?? spec.unit ?? (spec.kind === 'seconds' ? 's' : undefined);
+  return unit && !(unit === '%' && uiComponent === 'slider') ? { en: unit } : undefined;
 }
 
 /**
- * Ranges the SDK's schema does not carry. The products' settings bundles send a snooze of 0, 900, 1800, 3600,
- * 7200, 21600 or 43200 seconds, all multiples of the step.
+ * A percent-kind number is 0–100 with a known domain, and {@link TILE_UNITS} names the others; everything else is left unbounded,
+ * because inventing a range the device does not honour makes the slider lie.
  */
-const RANGES: Readonly<Record<string, { min: number; max: number; step: number }>> = {
-  'motion.snoozeTime': { min: 0, max: 43_200, step: 900 },
-};
-
-/**
- * A percent-kind number is 0–100 with a known domain, and {@link RANGES} names the others; everything else is left unbounded, because
- * inventing a range the device does not honour makes the slider lie.
- */
-function rangeOf(capability: string, spec: PropertySpec): { min?: number; max?: number; step?: number } {
+function rangeOf(capability: string, spec: PropertySpec): { min?: number; max?: number; step?: number; decimals?: number } {
   if (spec.kind === 'percent') return { min: 0, max: 100, step: 1 };
-  return RANGES[`${capability}.${spec.name}`] ?? {};
+  const tile = TILE_UNITS[`${capability}.${spec.name}`];
+  return tile ? { min: tile.min, max: tile.max, step: tile.step, decimals: 0 } : {};
 }
 
 function definitionFor(capability: string, spec: PropertySpec): CapabilityDefinition | null {
@@ -129,7 +130,7 @@ function definitionFor(capability: string, spec: PropertySpec): CapabilityDefini
   // A unit belongs to a scalar reading. An enum's value is a NAME — "Low", "Quiet", "Min5" — and the
   // wire happens to store it as a number; appending "%" or "s" to that would label the name with the
   // unit of the number behind it.
-  const units = shape.type === 'enum' ? undefined : unitsOf(spec);
+  const units = shape.type === 'enum' ? undefined : unitsOf(capability, spec, shape.uiComponent);
   if (units) def.units = units;
   if (shape.type === 'number') Object.assign(def, rangeOf(capability, spec));
   if (shape.type === 'enum') {

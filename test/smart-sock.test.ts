@@ -46,7 +46,7 @@ test('a refresh blanks a heart rate the sock no longer reports', async () => {
   const sock = { lastLiveSample: Math.floor(Date.now() / 1000), heartRate: undefined, battery: undefined };
   const binding = (accessor: string) => ({ boundAs: 'smartSock', accessor, property: accessor });
   const device = Object.assign(Object.create(EufyDeviceBase.prototype), {
-    dev: { getProperties: () => ({}), smartSock: () => sock },
+    dev: { getProperty: () => undefined, smartSock: () => sock },
     bindings: new Map([
       [HEART_RATE, binding('heartRate')],
       ['measure_battery', binding('battery')],

@@ -23,6 +23,7 @@ import {
   PTZ_CAPABILITY,
   STANDALONE_CAPABILITY,
   STANDARD,
+  TILE_UNITS,
   customIdFor,
   deviceDomainFor,
   eventsOf,
@@ -533,6 +534,11 @@ export const ACTION_TITLES: Readonly<Record<string, ActionCopy>> = {
   'vacuum_dock.emptyDust': { title: 'Empty the dust bin' },
   'vacuum_dock.washMops': { title: 'Wash the mops in the dock' },
   'vacuum_dock.dryMops': { title: 'Dry the mops in the dock' },
+  // All four, unlike the vacuum: a mower carries no Homey state capability, so nothing else offers them.
+  'mower.startMowing': { title: 'Start mowing' },
+  'mower.pauseMowing': { title: 'Pause mowing' },
+  'mower.resumeMowing': { title: 'Resume mowing' },
+  'mower.returnToDock': { title: 'Return to dock' },
   // The robot's cleaning settings, all three in one card because the SDK sends them in one message —
   // the device's `CleanParam` carries the type, the intensity and the water level together, so a card
   // per setting would be three cards each quietly restating the other two.
@@ -1179,6 +1185,8 @@ export interface ValueCard {
   values?: { id: string; label: string }[];
   /** Numeric bounds for a number field, from the property's own kind and declared range. */
   range?: { min?: number; max?: number; step?: number };
+  /** How many of the cards' units make one of the capability's, where they differ — see `TILE_UNITS`. */
+  per?: number;
   /**
    * The option set the SET action offers, when the setter accepts fewer values than the read reports.
    *
@@ -1365,6 +1373,7 @@ export function valueCapabilitiesForTile(tile: Tile): ValueCard[] {
         type: shape.type === 'enum' ? 'enum' : shape.type === 'number' ? 'number' : 'string',
         ...(values ? { values } : {}),
         ...(shape.type === 'number' ? { range: rangeFor(spec) } : {}),
+        ...(TILE_UNITS[`${capability}.${spec.name}`] ? { per: TILE_UNITS[`${capability}.${spec.name}`]!.per } : {}),
         ...(setValues?.length ? { setValues } : {}),
         ...(deviceValues && values?.length ? { deviceValues } : {}),
         ...(FILTERED_VALUES.has(`${capability}.${spec.name}`) ? { filter: `capabilities=${capabilityId}` } : {}),
