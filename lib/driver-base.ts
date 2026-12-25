@@ -17,9 +17,9 @@
  *                                                            └──► list_devices ──► add_devices  (pair)
  *                                                            └──► done                        (repair)
  *
- * `loading` is the only view that decides where to go, and it decides from the session's state. Every
- * challenge view returns to it. That keeps the branching in one place instead of spread across each
- * view's navigation.
+ * `loading` decides where to go, from the session's state. The captcha view returns to it; the pincode
+ * template moves to the view after it (`list_devices` / `done`), which goes through the same decision
+ * while the sign-in is unfinished.
  *
  * `welcome` is the exception at the front: it is shown only to someone migrating from one of the old
  * eufy apps, and skipped for everyone else — see `lib/legacy-apps.ts`. Repair never shows it.
@@ -360,7 +360,10 @@ export class EufyDriverBase extends Homey.Driver {
         if (mode === 'pair' && (view === 'country' || view === 'login_credentials') && auth.state === AuthState.Ok) {
           return session.showView('loading');
         }
-        if (view === 'loading') return session.showView(nextPairView(auth.state, mode));
+        // The pincode template moves to `list_devices` / `done` by itself, also when the code was answered
+        // with another challenge.
+        const unfinished = (view === 'list_devices' || view === 'done') && auth.state !== AuthState.Ok;
+        if (view === 'loading' || unfinished) return session.showView(nextPairView(auth.state, mode));
       } catch (err) {
         this.error('[pair] showView', err);
       }
@@ -395,6 +398,10 @@ export class EufyDriverBase extends Homey.Driver {
     /**
      * The credentials template calls this with what the user typed.
      *
+     * The handlers of the `login_credentials` and `pincode` templates must not call `showView`: on `true`
+     * the template calls `Homey.nextView()`, which steps from whichever view is current when the answer
+     * lands. A view pushed from here moves that starting point, and the step then skips the code field.
+     *
      * Throwing shows the message on the credentials view and keeps the user there, which is the right
      * outcome for a bad password. Returning `true` navigates to `loading`, which is also correct for
      * a captcha or 2FA challenge — those are progress, not failure.
@@ -414,7 +421,6 @@ export class EufyDriverBase extends Homey.Driver {
       if (status.state === AuthState.Fresh) {
         throw new Error([status.error, this.homey.__('error.check_country')].filter(Boolean).join(' '));
       }
-      await this.advance(session, 'loading');
       return true;
     });
 
@@ -432,13 +438,15 @@ export class EufyDriverBase extends Homey.Driver {
     session.setHandler('captcha', async (answer: unknown) => said(await auth.solveCaptcha(String(answer ?? '').trim())));
 
     // The pincode template hands over an array of digits, one per box.
-    session.setHandler('pincode', async (code: unknown) => {
-      said(await auth.submitCode(Array.isArray(code) ? code.join('') : String(code ?? '')));
-      await this.advance(session, 'loading');
-      return true;
-    });
+    session.setHandler('pincode', async (code: unknown) =>
+      said(await auth.submitCode(Array.isArray(code) ? code.join('') : String(code ?? ''))),
+    );
 
-    session.setHandler('list_devices', async () => this.listDevices());
+    session.setHandler('list_devices', async () => {
+      // A code answered with a captcha passes through here: asking the cloud now would drop that challenge.
+      if (auth.state !== AuthState.Ok) throw new Error(this.homey.__('error.not_signed_in'));
+      return this.listDevices();
+    });
   }
 
   /**
@@ -474,31 +482,6 @@ export class EufyDriverBase extends Homey.Driver {
     } catch (err) {
       this.log('[pair] skipping the migration greeting:', err instanceof Error ? err.message : String(err));
       return false;
-    }
-  }
-
-  /**
-   * Move the session on, because no view here declares `navigation`.
-   *
-   * A view with `navigation.next` gets Homey's OWN footer button, and every view in this flow but
-   * `list_devices` already has a control of its own — the templates' *Log in* and pincode boxes, and
-   * the custom views' *Continue*. Declaring navigation beside one of those renders a SECOND button
-   * that walks straight past the thing the view exists to do: the credentials screen showed *Log in*
-   * and *Continue*, and Continue went to `loading` without signing in.
-   *
-   * So navigation is the app's job here, not the manifest's. `list_devices` is the exception and
-   * keeps its own: there Homey's button is the only one, which is the pattern the template is built
-   * for.
-   *
-   * Failure is logged rather than thrown: the sign-in or the code has already been accepted by the
-   * time this runs, and losing the navigation is a stuck view, not a lost credential — whereas
-   * throwing would tell the user their correct password was rejected.
-   */
-  private async advance(session: PairSession, view: string): Promise<void> {
-    try {
-      await session.showView(view);
-    } catch (err) {
-      this.error(`[pair] could not move on to "${view}"`, err);
     }
   }
 

@@ -1,8 +1,14 @@
-import { test } from 'vitest';
+import { test, vi } from 'vitest';
 import assert from 'node:assert/strict';
 import { execSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { AuthState, nextPairView } from '../lib/session.js';
+import { EufyDriverBase } from '../lib/driver-base.js';
+
+vi.mock('homey', () => {
+  class Base {}
+  return { default: { Driver: Base, Device: Base, App: Base } };
+});
 
 /** A custom pair view with its HTML comments removed, so prose about markup is not read as markup. */
 function markup(view) {
@@ -94,7 +100,7 @@ test('only list_devices declares navigation, so no view shows two buttons', () =
   // `login_credentials` and `pincode` templates bring their own submit — so navigation beside one of
   // those renders a SECOND button that walks straight past the thing the view exists to do. The
   // credentials screen showed *Log in* and *Continue*, and Continue went to `loading` without signing
-  // in. Those views are moved on by their handler instead; see `advance` in lib/driver-base.ts.
+  // in. Those templates call `Homey.nextView()` themselves once their handler answers true.
   //
   // `list_devices` is the exception and keeps it: there Homey's button is the only one, which is the
   // pattern the template is built for.
@@ -112,22 +118,57 @@ test('only list_devices declares navigation, so no view shows two buttons', () =
   }
 });
 
-test('every view that declares no navigation is moved on by something', () => {
-  // The other half of the rule above: taking `navigation` off a view means the app now owns the move,
-  // so each one has to have a route out. The custom views call `Homey.showView` themselves; the two
-  // templates are moved by their handler.
-  const driven = readFileSync('lib/driver-base.ts', 'utf8');
-  for (const handler of ['login', 'pincode']) {
-    const at = driven.indexOf(`session.setHandler('${handler}'`);
-    assert.notEqual(at, -1, `there is no ${handler} handler`);
-    // A window rather than a brace match: the handler bodies contain object literals, so the first
-    // `});` is not the end of one.
-    const body = driven.slice(at, at + 800);
-    assert.ok(body.includes('this.advance(session'), `the ${handler} handler does not move the session on`);
+test('the templates that move on by themselves have the right view after them', () => {
+  // `login_credentials` and `pincode` call `Homey.nextView()`, which without `navigation` is the next
+  // entry of the array.
+  const app = JSON.parse(readFileSync('app.json', 'utf8'));
+  for (const driver of app.drivers) {
+    for (const [flow, end] of [['pair', 'list_devices'], ['repair', 'done']]) {
+      const ids = driver[flow].map((v) => v.id);
+      assert.equal(ids[ids.indexOf('login_credentials') + 1], 'loading', `${driver.id} ${flow}`);
+      assert.equal(ids[ids.indexOf('pincode') + 1], end, `${driver.id} ${flow}`);
+    }
   }
   for (const view of ['captcha', 'country', 'welcome']) {
     const html = readFileSync(`.homeycompose/drivers/pair/${view}/index.html`, 'utf8');
     assert.ok(/Homey\.showView\(/.test(html), `${view} has no way out`);
+  }
+});
+
+/** The real pair handlers over a fake sign-in, and every view the driver pushed. */
+async function pairHandlers(mode, state) {
+  const auth = { state, login: async () => ({ state }), submitCode: async () => ({ state }) };
+  const driver = Object.assign(new EufyDriverBase(), { homey: { app: { session: auth }, __: (key) => key } });
+  const handlers = new Map();
+  const pushed = [];
+  const session = { setHandler: (event, fn) => handlers.set(event, fn), showView: async (view) => void pushed.push(view) };
+  await (mode === 'pair' ? driver.onPair(session) : driver.onRepair(session));
+  return { call: (event, data) => handlers.get(event)(data), pushed };
+}
+
+test('the login and pincode handlers push no view of their own', async () => {
+  // The template steps from the CURRENT view when the answer lands, so a view pushed here made a slow
+  // answer step past the code field to the device list, with the sign-in still waiting for the code.
+  for (const mode of ['pair', 'repair']) {
+    for (const state of [AuthState.TwoFactor, AuthState.Captcha, AuthState.Ok]) {
+      const { call, pushed } = await pairHandlers(mode, state);
+      assert.equal(await call('login', { username: 'a', password: 'b' }), true);
+      assert.equal(await call('pincode', ['1', '2', '3', '4', '5', '6']), true);
+      assert.deepEqual(pushed, []);
+    }
+  }
+});
+
+test('the end of the flow goes back to the challenge while the sign-in is unfinished', async () => {
+  for (const [mode, end] of [['pair', 'list_devices'], ['repair', 'done']]) {
+    const waiting = await pairHandlers(mode, AuthState.Captcha);
+    await waiting.call('showView', end);
+    assert.deepEqual(waiting.pushed, ['captcha']);
+    await assert.rejects(waiting.call('list_devices'), /not_signed_in/);
+
+    const signedIn = await pairHandlers(mode, AuthState.Ok);
+    await signedIn.call('showView', end);
+    assert.deepEqual(signedIn.pushed, []);
   }
 });
 
