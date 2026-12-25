@@ -260,7 +260,7 @@ export class EufyDriverBase extends Homey.Driver {
             // question the listener answers and the question the card asks as one decision.
             return value.values?.length
               ? device.valueIs(value.capabilityId, wanted)
-              : device.valueExceeds(value.capabilityId, wanted);
+              : device.valueExceeds(value.capabilityId, Number(wanted) / (value.per ?? 1));
           });
         } catch (err) {
           this.error(`no flow condition "${value.conditionId}" — run \`npm run gen:flow\``, err);

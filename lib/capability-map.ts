@@ -1388,6 +1388,19 @@ export const NUMERIC_KINDS: ReadonlySet<string> = new Set([
   'scalar',
 ]);
 
+/**
+ * Properties the tile shows in another unit than the SDK's: `per` is how many SDK units make one of `unit`,
+ * and `min`, `max` and `step` are in `unit`.
+ *
+ * The products' settings bundles send a snooze of 0, 900, 1800, 3600, 7200, 21600 or 43200 seconds, all
+ * multiples of the step. The value's Flow cards stay in the SDK's unit, because saved Flows hold it.
+ */
+export const TILE_UNITS: Readonly<
+  Record<string, { unit: string; per: number; min: number; max: number; step: number }>
+> = {
+  'motion.snoozeTime': { unit: 'min', per: 60, min: 0, max: 720, step: 15 },
+};
+
 /** The generated capability id for a property with no standard equivalent. */
 export function customIdFor(capability: string, property: string): string {
   return `${CUSTOM_PREFIX}${capability}_${property}`.toLowerCase().replace(/[^a-z0-9_]/g, '_');
@@ -1446,6 +1459,16 @@ export function resolveRead(
       writable: true,
       lookup: lookup.catalog,
       ...(select ? { select } : {}),
+    };
+  }
+  const per = TILE_UNITS[key]?.per;
+  if (per) {
+    return {
+      id: customIdFor(capability, read.property),
+      standard: false,
+      writable: read.writable && hasWriteRoute(read.property),
+      read: (v) => (Number.isFinite(Number(v)) ? Number(v) / per : undefined),
+      write: (v) => Math.round(Number(v) * per),
     };
   }
   return {

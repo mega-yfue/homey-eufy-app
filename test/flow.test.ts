@@ -1165,10 +1165,13 @@ test('a snooze duration is a number a Flow can set, though the device stores the
     assert.equal(snooze.type, 'number');
     assert.equal(snooze.actionId, `eufy_${tile}_motion_snoozetime_set_value`);
     assert.ok(snooze.conditionId);
+    // The cards take seconds, as saved Flows hold them, while the capability holds minutes.
+    assert.equal(snooze.per, 60);
   }
   const definition = JSON.parse(readFileSync('.homeycompose/capabilities/eufy_motion_snoozetime.json', 'utf8'));
   assert.equal(definition.type, 'number');
   assert.equal(definition.setable, true);
+  assert.deepEqual([definition.units.en, definition.max, definition.step], ['min', 720, 15]);
 });
 
 test('a boolean the device only reports gets a condition and no action', () => {

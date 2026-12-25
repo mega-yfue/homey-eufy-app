@@ -822,7 +822,10 @@ test('a numeric kind makes a value a number, whatever type stores it', () => {
   assert.deepEqual(shapeOf(snooze), { type: 'number', uiComponent: 'slider', insights: true });
   const r = resolveRead('motion', snooze);
   assert.equal(r.id, 'eufy_motion_snoozetime');
-  assert.equal(r.read?.(7200), 7200);
+  // The tile shows minutes, the device takes seconds.
+  assert.equal(r.read?.(9000), 150);
+  assert.equal(r.read?.(undefined), undefined);
+  assert.equal(r.write?.(150), 9000);
   // Without a numeric kind a string stays a readout.
   assert.equal(shapeOf({ type: 'string', writable: true }).type, 'string');
 });
