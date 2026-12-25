@@ -28,7 +28,7 @@ on:
         type: string
         description: eufy-sdk branch or tag to build the app against
         required: true
-        default: beta-0.7.0
+        default: v0.7.0
 
 # Nothing here reads or writes the repository through the token; the release goes to Athom.
 permissions:
