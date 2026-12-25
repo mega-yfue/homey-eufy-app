@@ -161,47 +161,89 @@ test('a guard mode the house write does not deliver is written to the station al
   expect(house).toHaveBeenCalledTimes(3);
 });
 
-test('the guard mode card fires with the new mode on the capability, even over a held write', async () => {
+test('the guard mode card fires once per change, with the new mode on the capability, however it arrives', async () => {
   const { EufyDeviceBase } = await import('../lib/device-base.js');
   const id = 'eufy_arming_armingmode';
-  const held = { mode: '63' };
-  const seen: string[] = [];
+  const slow = 'eufy_slow';
+  let mode = '63';
   let reported = 63;
+  let duringSlowWrite = async (): Promise<void> => undefined;
+  const seen: string[] = [];
+  const card = 'eufy_station_arming_mode_changed';
+  const changes = () => seen.splice(0).filter((s) => s.startsWith(card));
+  const house = vi.fn(async () => [{ sn: SN, result: 'skipped' }]);
   const device = Object.assign(new EufyDeviceBase(), {
     sn: SN,
     preparing: false,
     driver: { id: 'station' },
-    dev: { getProperties: () => ({ armingMode: { value: reported } }) },
-    bindings: new Map([[id, { id, capability: 'arming', property: 'armingMode', read: String }]]),
+    dev: { getProperty: (name: string) => ({ value: name === 'armingMode' ? reported : 1 }) },
+    bindings: new Map([
+      [slow, { id: slow, capability: 'x', property: 'slow' }],
+      [id, { id, capability: 'arming', property: 'armingMode', read: String }],
+    ]),
     syncCapabilities: async () => undefined,
     updateAvailability: async () => undefined,
-    hasCapability: (c: string) => c === id,
-    getCapabilityValue: () => held.mode,
-    setCapabilityValue: async (_: string, value: string) => void (held.mode = value),
+    hasCapability: () => true,
+    getCapabilityValue: (c: string) => (c === id ? mode : null),
+    setCapabilityValue: async (c: string, value: string) => {
+      if (c === slow) await duringSlowWrite();
+      else mode = value;
+    },
     getName: () => 'HomeBase',
     getSetting: () => undefined,
     homey: {
-      app: { readLagMs: 600_000 },
-      flow: { getDeviceTriggerCard: (card: string) => ({ trigger: async () => void seen.push(`${card} ${held.mode}`) }) },
+      __: (key: string) => key,
+      setTimeout,
+      clearTimeout,
+      app: { readLagMs: 600_000, client: { getDevices: async () => [{ sn: SN, houseId: 'house-1' }], setHouseMode: house } },
+      flow: { getDeviceTriggerCard: (c: string) => ({ trigger: async () => void seen.push(`${c} ${mode}`) }) },
     },
   }) as unknown as {
-    held(id: string, value: unknown, write: () => Promise<void>): Promise<void>;
+    writeHouseMode(id: string, value: unknown): Promise<void>;
     onEufyEvent(event: unknown): Promise<void>;
+    onEufyState(): Promise<void>;
     refresh(): Promise<void>;
   };
-  const changed = 'eufy_station_arming_mode_changed';
+  const event = { eventName: 'armingModeChanged', deviceSn: SN };
 
-  // Disarmed is written while the station already is: it is skipped, and nothing confirms the write.
-  await device.held(id, '63', async () => undefined);
+  // Disarmed is written while the station already is, so it is skipped; then the keypad sets away.
+  await device.writeHouseMode(id, '63');
+  expect(house).toHaveBeenCalled();
   reported = 0;
-  await device.onEufyEvent({ eventName: 'armingModeChanged', deviceSn: SN });
-  expect(held.mode).toBe('0');
-  expect(seen.filter((s) => s.startsWith(changed))).toEqual([`${changed} 0`]);
+  await device.onEufyEvent(event);
+  expect(changes()).toEqual([`${card} 0`]);
 
-  // A refresh that fails does not cost the event its card.
-  device.refresh = async () => Promise.reject(new Error('refresh failed'));
-  await device.onEufyEvent({ eventName: 'armingModeChanged', deviceSn: SN });
-  expect(seen.filter((s) => s.startsWith(changed))).toHaveLength(2);
+  // A change the SDK reports as state alone, with no event; the refresh after it adds nothing.
+  reported = 1;
+  await device.onEufyState();
+  await device.refresh();
+  expect(changes()).toEqual([`${card} 1`]);
+
+  // A keypad change that lands while a slower refresh is part-way is not put back by that refresh.
+  duringSlowWrite = async () => {
+    duringSlowWrite = async () => undefined;
+    reported = 0;
+    await device.onEufyEvent(event);
+  };
+  await device.refresh();
+  expect(mode).toBe('0');
+  expect(changes()).toEqual([`${card} 0`]);
+});
+
+test('a refresh that fails does not cost an event its card', async () => {
+  const { EufyDeviceBase } = await import('../lib/device-base.js');
+  const trigger = vi.fn(async () => undefined);
+  const device = Object.assign(new EufyDeviceBase(), {
+    sn: SN,
+    driver: { id: 'station' },
+    hasCapability: () => false,
+    getName: () => 'HomeBase',
+    getSetting: () => undefined,
+    refresh: async () => Promise.reject(new Error('refresh failed')),
+    homey: { app: {}, flow: { getDeviceTriggerCard: () => ({ trigger }) } },
+  }) as unknown as { onEufyEvent(event: unknown): Promise<void> };
+  await device.onEufyEvent({ eventName: 'alarm', phase: 'triggered', deviceSn: SN });
+  expect(trigger).toHaveBeenCalled();
 });
 
 test('"Stop the alarm" during a "Sound the alarm" still being sent leaves nothing to sound again', async () => {

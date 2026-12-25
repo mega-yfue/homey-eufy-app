@@ -988,6 +988,9 @@ export class EufyDeviceBase extends Homey.Device {
       if (!mine) return alone('the house write left this station out');
       if (mine.result === 'failed') throw mine.error instanceof Error ? mine.error : new Error(String(mine.error));
     });
+    // The SDK lands an answered mode itself, so no report trails this write. A skipped one is never
+    // confirmed, and holding it would hide a mode set at the keypad.
+    this.writeHold.release(id);
   }
 
   /** Writes from Homey the device's reports have not caught up with yet. See lib/write-hold.ts. */
@@ -1545,14 +1548,19 @@ export class EufyDeviceBase extends Homey.Device {
   private async pull(): Promise<void> {
     if (!this.dev) return;
     await this.syncCapabilities();
-    const values = this.dev.getProperties();
-    for (const [id, binding] of this.bindings) {
-      const value = readValue(binding, (accessor) => this.boundCapability(accessor), values);
-      if (value === undefined) continue;
-      await this.publish(id, binding, value);
-    }
+    for (const [id, binding] of this.bindings) await this.publishRead(id, binding);
     await this.seedDrivenPower();
     await this.updateAvailability();
+  }
+
+  /**
+   * Publish what one binding reads NOW. Read per binding rather than from one snapshot, because each
+   * publish is awaited: a slow pass would otherwise put back a value a newer report has replaced.
+   */
+  private async publishRead(id: string, binding: Binding): Promise<void> {
+    const read = this.dev?.getProperty(binding.property);
+    const value = readValue(binding, (accessor) => this.boundCapability(accessor), { [binding.property]: read });
+    if (value !== undefined) await this.publish(id, binding, value);
   }
 
   /**
@@ -1646,9 +1654,9 @@ export class EufyDeviceBase extends Homey.Device {
     const entered = valueEntered(this.reported.get(id), previous, value);
     this.reported.set(id, value);
     if (previous !== value) {
-      // A power state changed by a REPORT rather than a write is the line a "it switched itself back"
+      // A power state or guard mode changed by a REPORT rather than a write is the line a "it switched itself back"
       // diagnostics log needs, with the read it came from.
-      if (id === 'onoff') this.log(`report onoff ${String(previous)} → ${String(value)}`, this.readEvidence(id, binding));
+      if (id === 'onoff' || id === GUARD_MODE_ID) this.log(`report ${id} ${String(previous)} → ${String(value)}`, this.readEvidence(id, binding));
       await this.setCapabilityValue(id, value as never).catch((err: unknown) => {
         // ONCE per capability. A rejection is a property of the mapping, not of the moment: the same
         // value arrives on every refresh, so logging each one buries the rest of the log — on real
@@ -1668,6 +1676,9 @@ export class EufyDeviceBase extends Homey.Device {
       });
     }
     if (entered) await this.fireValueTrigger(id, value);
+    // Fired here and not on the SDK's event, which is raised for only some of the ways a mode arrives:
+    // a station's param table and the cloud poll move it silently. Once per change, after it has landed.
+    if (entered && id === GUARD_MODE_ID) await this.fireTriggers('armingModeChanged', undefined, {});
   }
 
   /**
@@ -2153,16 +2164,15 @@ export class EufyDeviceBase extends Homey.Device {
     // trigger that fires before the state it describes is a race the user sees as a flaky Flow.
     if (name) this.latch.trip(name);
     if (name) this.recordActivity(name, event);
+    // The guard mode's card fires from `publish`, when the capability takes the new mode.
+    const carded = name && !(name === 'armingModeChanged' && this.hasCapability(GUARD_MODE_ID));
     const fire = async (): Promise<void> => {
-      if (name) await this.fireTriggers(name, event, seen).catch((err: unknown) => this.error(`flow triggers for ${name}`, err));
+      if (carded) await this.fireTriggers(name, event, seen).catch((err: unknown) => this.error(`flow triggers for ${name}`, err));
     };
     // A detection's cards start here and are awaited last: a device set to wait for the Event image holds
     // them for up to MAX_WAIT_SECONDS, and the state updates below must not wait with them. Any other
     // event reports state, so its cards fire once that state is on the capability a Flow will read.
     const fired = name && isDetection(name) ? fire() : undefined;
-    // The SDK raises this only when the reported mode moved, so it outranks a write still held: one the
-    // station skipped (already in that mode) is never confirmed, and would hide a keypad change.
-    if (name === 'armingModeChanged') this.writeHold.release(GUARD_MODE_ID);
     // A low-battery alert is state, not a detection: set the persistent alarm at once rather than wait
     // for the next poll. On a device that reports a level, the refresh below reconciles it from the
     // real percentage; on one that does not, this is the only signal there is. See lib/capability-map.ts.
@@ -2381,6 +2391,9 @@ export class EufyDeviceBase extends Homey.Device {
   }
 
   async onEufyState(): Promise<void> {
+    // At once rather than on the next refresh: an alarm follows this, and not every change raises an event.
+    const mode = this.bindings.get(GUARD_MODE_ID);
+    if (mode && !this.preparing) await this.publishRead(GUARD_MODE_ID, mode);
     await this.updateAvailability();
   }
 
