@@ -54,6 +54,7 @@ import {
   type Binding,
   type DeviceDomains,
 } from './capability-map.js';
+import { BATTERY_TEMPERATURE_TITLE } from './titles.js';
 import { everAlive, reachability, shouldMarkSeen, silenceReason } from './availability.js';
 import { answersForItself, ownsItsSession, stationProof, type CoveredDevice, type SessionLike, type StationProof } from './station-liveness.js';
 import {
@@ -656,6 +657,8 @@ export class EufyDeviceBase extends Homey.Device {
       await this.addCapability(id).catch((err: unknown) => this.error(`addCapability ${id}`, err));
     }
 
+    await this.titleBatteryTemperature();
+
     // A picker whose option set changed moves to another variant's id, so the one it replaces goes —
     // after the add, so the tile is never without one. See `supersededVariants`.
     const superseded = supersededVariants(this.getCapabilities(), capabilities);
@@ -722,6 +725,20 @@ export class EufyDeviceBase extends Homey.Device {
 
     this.registerWriteListeners();
     this.registerColorListener();
+  }
+
+  /**
+   * Title `measure_temperature` as the battery's, once: `setCapabilityOptions` is expensive, and a row
+   * added at runtime takes its title from nowhere else. A failure costs the title, not the reconcile.
+   */
+  private async titleBatteryTemperature(): Promise<void> {
+    const id = 'measure_temperature';
+    if (!this.getCapabilities().includes(id)) return;
+    const options = this.capabilityOptions(id);
+    if (options.title) return;
+    await this.setCapabilityOptions(id, { ...options, title: BATTERY_TEMPERATURE_TITLE }).catch((err: unknown) =>
+      this.error(`could not title ${id}`, err),
+    );
   }
 
   /**
@@ -1730,9 +1747,9 @@ export class EufyDeviceBase extends Homey.Device {
    * the seeded entry. Reading it as "no options yet" is what lets the first install happen; from
    * then on the entry exists and the comparison does its job.
    */
-  private capabilityOptions(id: string): { values?: { id?: string }[] } {
+  private capabilityOptions(id: string): { values?: { id?: string }[]; title?: unknown } {
     try {
-      return (this.getCapabilityOptions(id) ?? {}) as { values?: { id?: string }[] };
+      return (this.getCapabilityOptions(id) ?? {}) as { values?: { id?: string }[]; title?: unknown };
     } catch {
       return {};
     }

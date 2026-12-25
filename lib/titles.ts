@@ -34,6 +34,25 @@ export const CAPABILITY_TITLES: Readonly<Record<string, string>> = {
   eufy_treat_lasttossat: 'Last treat toss',
 };
 
+/**
+ * What `measure_temperature` is called on a device. Only `battery.batteryTemperature` maps to it, and
+ * Homey's own "Temperature" reads as the temperature around the camera.
+ */
+export const BATTERY_TEMPERATURE_TITLE = {
+  en: 'Battery temperature',
+  nl: 'Batterijtemperatuur',
+  de: 'Batterietemperatur',
+  fr: 'Température de la batterie',
+  da: 'Batteritemperatur',
+  es: 'Temperatura de la batería',
+  it: 'Temperatura della batteria',
+  no: 'Batteritemperatur',
+  sv: 'Batteritemperatur',
+  pl: 'Temperatura baterii',
+  ru: 'Температура батареи',
+  ko: '배터리 온도',
+} as const;
+
 /** `nightVision` → `Night Vision`; `rssi` → `RSSI`. */
 export function titleOf(name: string): string {
   const initialisms: Record<string, string> = {
