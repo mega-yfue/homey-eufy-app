@@ -1,11 +1,22 @@
 {
   "type": "string",
   "title": {
-    "en": "Sleep Start"
+    "en": "Sleep Start",
+    "nl": "Begin slaap",
+    "de": "Schlafbeginn",
+    "fr": "Début du sommeil",
+    "da": "Søvn begyndt",
+    "es": "Inicio del sueño",
+    "it": "Inizio del sonno",
+    "no": "Søvn startet",
+    "sv": "Sömn började",
+    "pl": "Początek snu",
+    "ru": "Начало сна",
+    "ko": "수면 시작"
   },
   "getable": true,
   "setable": false,
   "uiComponent": "sensor",
   "insights": false,
-  "icon": "/assets/capabilities/sliders.svg"
+  "icon": "/assets/capabilities/moon-stars.svg"
 }

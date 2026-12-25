@@ -1052,6 +1052,16 @@ export const WITHHELD: ReadonlySet<string> = new Set([
   'vacuum_clean.livePhoto',
   'vacuum_clean.smartFollow',
   'vacuum_dock.dockFirmwareVersion',
+  // The Smart Sock's raw codes and unscaled readings. The SDK publishes no meaning for them, so each
+  // would be a bare number on the tile.
+  'smart_sock.sleepState',
+  'smart_sock.sleepDurationRaw',
+  'smart_sock.movementCode',
+  'smart_sock.movementValue',
+  'smart_sock.wearCode',
+  'smart_sock.wearValue',
+  'smart_sock.wearThreshold',
+  'smart_sock.chargeCode',
 ]);
 
 /** Whether this property is withheld from the tile. See {@link WITHHELD}. */
@@ -1130,6 +1140,10 @@ export const TILE_SCOPED: Readonly<Record<string, readonly Tile[]>> = {
   // Camera power accounting — the vendor's own name for both says which device they describe.
   'battery.batteryPowerStats': CAMERA_TILES,
   'battery.cameraInfo': CAMERA_TILES,
+  // A standalone siren can be stopped but not sounded, and the other two are a HomeBase's own settings.
+  'siren.trigger': [...CAMERA_TILES, 'station'],
+  'siren.alarmVolume': [...CAMERA_TILES, 'station'],
+  'siren.hubAlarmTone': [...CAMERA_TILES, 'station'],
 };
 
 /**
@@ -1210,6 +1224,7 @@ export const STANDARD: Readonly<Record<string, StandardEntry>> = {
   // getter: the first two restate what `info` already answers, and the third is a `guessed` id, which
   // must not reach a surface where nobody can see the label. So nothing here maps them.
   'display.battery': { id: 'measure_battery' },
+  'smart_sock.battery': { id: 'measure_battery' },
   'battery.batteryLow': { id: 'alarm_battery' },
   'keypad.batteryLow': { id: 'alarm_battery' },
   'battery.charging': {
@@ -1224,6 +1239,7 @@ export const STANDARD: Readonly<Record<string, StandardEntry>> = {
 
   // --- signal ------------------------------------------------------------
   'link.rssi': { id: 'measure_signal_strength' },
+  'smart_sock.rssi': { id: 'measure_signal_strength' },
   'vacuum_clean.rssi': { id: 'measure_signal_strength' },
   'camera.wifiRssi': { id: 'measure_signal_strength' },
 

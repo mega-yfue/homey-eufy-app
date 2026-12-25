@@ -84,7 +84,7 @@ normally is:
 | HomeBase / hub | 6 hours |
 | Vacuum, light | 12 hours |
 | Lock, mower | 2 days |
-| Camera, doorbell, keypad, sensor, display | 7 days |
+| Camera, doorbell, keypad, sensor, display, Smart Sock | 7 days |
 
 The message says so: _"No report from this device for …"_. A HomeBase also counts as alive when
 any camera behind it reports.

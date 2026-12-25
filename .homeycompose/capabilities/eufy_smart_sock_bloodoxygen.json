@@ -1,7 +1,18 @@
 {
   "type": "number",
   "title": {
-    "en": "Blood Oxygen"
+    "en": "Blood Oxygen",
+    "nl": "Zuurstofgehalte in het bloed",
+    "de": "Blutsauerstoff",
+    "fr": "Oxygène sanguin",
+    "da": "Iltmætning",
+    "es": "Oxígeno en sangre",
+    "it": "Ossigeno nel sangue",
+    "no": "Oksygenmetning",
+    "sv": "Syremättnad",
+    "pl": "Natlenienie krwi",
+    "ru": "Кислород в крови",
+    "ko": "혈중 산소"
   },
   "getable": true,
   "setable": false,
@@ -24,5 +35,5 @@
   "min": 0,
   "max": 100,
   "step": 1,
-  "icon": "/assets/capabilities/sliders.svg"
+  "icon": "/assets/capabilities/lungs.svg"
 }

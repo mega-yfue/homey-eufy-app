@@ -11,7 +11,8 @@ export type Tile =
   | 'vacuum'
   | 'mower'
   | 'light'
-  | 'display';
+  | 'display'
+  | 'care';
 
 /** What `tileFor` needs of a device manifest — a subset, so a test can pass a literal. */
 export interface RoutableManifest {
@@ -66,9 +67,6 @@ export const UNSUPPORTED: Partial<Record<Codec, string>> = {
   // A SmartTrack Link / Card reports nothing but its identity: the SDK gives the `tracker` codec an
   // empty capability baseline, so a tile would carry no reading and no control.
   tracker: 'reports nothing a Homey device could show or control',
-  // The Smart Sock and its Sock Base (baby monitoring). The SDK reads their telemetry; no tile is
-  // built for it here yet.
-  care: 'no pairing tile yet',
 };
 
 /**
@@ -95,6 +93,8 @@ const RULES: readonly { tile: Tile; when: (m: RoutableManifest, dev: CapabilityP
   // never the classifier's default for something it failed to recognise — it is reached only from the
   // T87Ax model prefix — so a device with this codec really is one.
   { tile: 'display', when: (m) => m.codec === 'display' },
+  // The Smart Sock. Its Sock Base shares the codec and is turned away in `tileFor`.
+  { tile: 'care', when: (m) => m.codec === 'care' },
 ];
 
 /**
@@ -126,6 +126,8 @@ export function tileFor(
   // shortcut: a Wi-Fi Doorbell Chime 2 the SDK still resolves as a camera, which it is not; drop this
   // once every SDK this app builds against types it as a station (eufy-sdk#371).
   if (manifest.codec === 'camera' && manifest.sn?.startsWith('T8026')) return null;
+  // The Sock Base only relays the sock's readings; the SDK reads nothing from the base itself.
+  if (manifest.codec === 'care' && manifest.sn?.startsWith('T8351')) return null;
   for (const rule of RULES) if (rule.when(manifest, dev)) return rule.tile;
   return null;
 }
@@ -152,7 +154,7 @@ export const TILE_CAPABILITIES: Readonly<Record<Tile, readonly Capability[]>> = 
   station: ['arming', 'storage', 'siren', 'battery', 'link', 'info'],
   lock: ['lock', 'battery', 'link', 'info'],
   keypad: ['keypad', 'battery', 'link', 'info'],
-  sensor: ['contact', 'leak', 'smoke', 'motion', 'battery', 'link', 'info'],
+  sensor: ['contact', 'leak', 'smoke', 'motion', 'siren', 'battery', 'link', 'info'],
   vacuum: ['vacuum_clean', 'vacuum_dock', 'suction', 'locate', 'battery', 'info'],
   mower: ['mower', 'battery', 'info'],
   light: ['smart_light', 'info'],
@@ -160,4 +162,5 @@ export const TILE_CAPABILITIES: Readonly<Record<Tile, readonly Capability[]>> = 
   // purpose — the display reports no screen, audio or assistant parameter on any capture, so nothing
   // here pretends to control it. `measure_battery` is the whole of what a person gets from the tile.
   display: ['display', 'info'],
+  care: ['smart_sock', 'info'],
 } as const;

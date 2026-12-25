@@ -1,11 +1,22 @@
 {
   "type": "string",
   "title": {
-    "en": "Last Live Sample"
+    "en": "Last reading",
+    "nl": "Laatste meting",
+    "de": "Letzte Messung",
+    "fr": "Dernière mesure",
+    "da": "Seneste måling",
+    "es": "Última medición",
+    "it": "Ultima misurazione",
+    "no": "Siste måling",
+    "sv": "Senaste mätning",
+    "pl": "Ostatni pomiar",
+    "ru": "Последнее измерение",
+    "ko": "마지막 측정"
   },
   "getable": true,
   "setable": false,
   "uiComponent": "sensor",
   "insights": false,
-  "icon": "/assets/capabilities/sliders.svg"
+  "icon": "/assets/capabilities/clock-history.svg"
 }

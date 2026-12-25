@@ -1,0 +1,109 @@
+{
+  "conditions": [
+    {
+      "id": "eufy_care_smart_sock_bloodoxygen_equals",
+      "title": {
+        "en": "Blood Oxygen is !{{above|below}}",
+        "nl": "Zuurstofgehalte in het bloed is !{{hoger dan|lager dan}}",
+        "de": "Blutsauerstoff ist !{{über|unter}}",
+        "fr": "Oxygène sanguin est !{{supérieur à|inférieur à}}",
+        "da": "Iltmætning er !{{over|under}}",
+        "es": "Oxígeno en sangre está !{{por encima de|por debajo de}}",
+        "it": "Ossigeno nel sangue è !{{sopra|sotto}}",
+        "no": "Oksygenmetning er !{{over|under}}",
+        "sv": "Syremättnad är !{{över|under}}",
+        "pl": "Natlenienie krwi jest !{{powyżej|poniżej}}",
+        "ru": "Кислород в крови !{{выше|ниже}}",
+        "ko": "혈중 산소이(가) !{{초과|미만}}"
+      },
+      "titleFormatted": {
+        "en": "Blood Oxygen is !{{above|below}} [[value]]",
+        "nl": "Zuurstofgehalte in het bloed is !{{hoger dan|lager dan}} [[value]]",
+        "de": "Blutsauerstoff ist !{{über|unter}} [[value]]",
+        "fr": "Oxygène sanguin est !{{supérieur à|inférieur à}} [[value]]",
+        "da": "Iltmætning er !{{over|under}} [[value]]",
+        "es": "Oxígeno en sangre está !{{por encima de|por debajo de}} [[value]]",
+        "it": "Ossigeno nel sangue è !{{sopra|sotto}} [[value]]",
+        "no": "Oksygenmetning er !{{over|under}} [[value]]",
+        "sv": "Syremättnad är !{{över|under}} [[value]]",
+        "pl": "Natlenienie krwi jest !{{powyżej|poniżej}} [[value]]",
+        "ru": "Кислород в крови !{{выше|ниже}} [[value]]",
+        "ko": "혈중 산소이(가) [[value]] !{{초과|미만}}"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "number",
+          "title": {
+            "en": "Blood Oxygen",
+            "nl": "Zuurstofgehalte in het bloed",
+            "de": "Blutsauerstoff",
+            "fr": "Oxygène sanguin",
+            "da": "Iltmætning",
+            "es": "Oxígeno en sangre",
+            "it": "Ossigeno nel sangue",
+            "no": "Oksygenmetning",
+            "sv": "Syremättnad",
+            "pl": "Natlenienie krwi",
+            "ru": "Кислород в крови",
+            "ko": "혈중 산소"
+          },
+          "min": 0,
+          "max": 100,
+          "step": 1
+        }
+      ]
+    },
+    {
+      "id": "eufy_care_smart_sock_heartrate_equals",
+      "title": {
+        "en": "Heart Rate is !{{above|below}}",
+        "nl": "Hartslag is !{{hoger dan|lager dan}}",
+        "de": "Herzfrequenz ist !{{über|unter}}",
+        "fr": "Fréquence cardiaque est !{{supérieur à|inférieur à}}",
+        "da": "Puls er !{{over|under}}",
+        "es": "Frecuencia cardíaca está !{{por encima de|por debajo de}}",
+        "it": "Frequenza cardiaca è !{{sopra|sotto}}",
+        "no": "Puls er !{{over|under}}",
+        "sv": "Puls är !{{över|under}}",
+        "pl": "Tętno jest !{{powyżej|poniżej}}",
+        "ru": "Пульс !{{выше|ниже}}",
+        "ko": "심박수이(가) !{{초과|미만}}"
+      },
+      "titleFormatted": {
+        "en": "Heart Rate is !{{above|below}} [[value]]",
+        "nl": "Hartslag is !{{hoger dan|lager dan}} [[value]]",
+        "de": "Herzfrequenz ist !{{über|unter}} [[value]]",
+        "fr": "Fréquence cardiaque est !{{supérieur à|inférieur à}} [[value]]",
+        "da": "Puls er !{{over|under}} [[value]]",
+        "es": "Frecuencia cardíaca está !{{por encima de|por debajo de}} [[value]]",
+        "it": "Frequenza cardiaca è !{{sopra|sotto}} [[value]]",
+        "no": "Puls er !{{over|under}} [[value]]",
+        "sv": "Puls är !{{över|under}} [[value]]",
+        "pl": "Tętno jest !{{powyżej|poniżej}} [[value]]",
+        "ru": "Пульс !{{выше|ниже}} [[value]]",
+        "ko": "심박수이(가) [[value]] !{{초과|미만}}"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "number",
+          "title": {
+            "en": "Heart Rate",
+            "nl": "Hartslag",
+            "de": "Herzfrequenz",
+            "fr": "Fréquence cardiaque",
+            "da": "Puls",
+            "es": "Frecuencia cardíaca",
+            "it": "Frequenza cardiaca",
+            "no": "Puls",
+            "sv": "Puls",
+            "pl": "Tętno",
+            "ru": "Пульс",
+            "ko": "심박수"
+          }
+        }
+      ]
+    }
+  ]
+}

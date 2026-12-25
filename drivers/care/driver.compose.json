@@ -1,0 +1,21 @@
+{
+  "name": {
+    "en": "Smart Sock",
+    "nl": "Smart Sock",
+    "de": "Smart Sock",
+    "fr": "Smart Sock",
+    "da": "Smart Sock",
+    "es": "Smart Sock",
+    "it": "Smart Sock",
+    "no": "Smart Sock",
+    "sv": "Smart Sock",
+    "pl": "Smart Sock",
+    "ru": "Smart Sock",
+    "ko": "Smart Sock"
+  },
+  "class": "sensor",
+  "capabilities": [],
+  "$extends": [
+    "eufy"
+  ]
+}

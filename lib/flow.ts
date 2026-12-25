@@ -452,6 +452,8 @@ const QUICK_RESPONSE_PICK: CatalogPick = { arg: 'response', title: 'Voice respon
  */
 const CAPABILITY_CARD_FILTER: Readonly<Record<string, string>> = {
   ptz: `capabilities=${PTZ_CAPABILITY}`,
+  // Only a standalone siren reports `alarm_generic`; the entry and motion sensors beside it have no alarm to stop.
+  'sensor.siren': 'capabilities=alarm_generic',
 };
 
 /**
@@ -665,8 +667,9 @@ export function offeredActions(tile: Tile): OfferedAction[] {
   for (const capability of TILE_CAPABILITIES[tile]) {
     for (const [method, args] of methodMembersOf(capability)) {
       const copy = ACTION_TITLES[`${capability}.${method}`];
-      if (!copy) continue;
+      if (!copy || !isOfferedOnTile(tile, capability, method)) continue;
       const id = actionIdFor(tile, method);
+      const filter = CAPABILITY_CARD_FILTER[`${tile}.${capability}`] ?? CAPABILITY_CARD_FILTER[capability];
       const owner = claimed.get(id);
       if (owner) throw new Error(`flow action ${id}: claimed by both ${owner} and ${capability}.${method}`);
       claimed.set(id, `${capability}.${method}`);
@@ -689,7 +692,7 @@ export function offeredActions(tile: Tile): OfferedAction[] {
         ...(copy.timed ? { timed: SECONDS_ARG.name } : {}),
         ...(copy.pick ? { rawArg: copy.pick.arg, autocomplete: copy.pick.source } : {}),
         ...(copy.pick && (copy.pick.slots ?? 1) > 1 ? { rawArgs: pickArgNames(copy.pick) } : {}),
-        ...(CAPABILITY_CARD_FILTER[capability] ? { filter: CAPABILITY_CARD_FILTER[capability] } : {}),
+        ...(filter ? { filter } : {}),
       });
     }
   }

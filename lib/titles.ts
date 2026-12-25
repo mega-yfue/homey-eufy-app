@@ -25,6 +25,7 @@ export const CAPABILITY_TITLES: Readonly<Record<string, string>> = {
   // selects the next one. Its property name says which of the two SDK ids it is; nobody using the
   // tile needs that.
   eufy_smart_light_lightcloudeffectid: 'Light effect',
+  eufy_smart_sock_lastlivesample: 'Last reading',
   // The legacy Tuya clean line names three robot readings differently from the newer line. Each takes
   // the newer line's title, so every RoboVac's tile reads the same rows whichever line it is on.
   eufy_vacuum_clean_workstatus: 'Activity',
