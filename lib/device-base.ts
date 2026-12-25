@@ -2153,11 +2153,16 @@ export class EufyDeviceBase extends Homey.Device {
     // trigger that fires before the state it describes is a race the user sees as a flaky Flow.
     if (name) this.latch.trip(name);
     if (name) this.recordActivity(name, event);
-    // Started here and awaited last: a device set to wait for the Event image holds its cards for up
-    // to MAX_WAIT_SECONDS, and the state updates below must not wait with them.
-    const fired = name
-      ? this.fireTriggers(name, event, seen).catch((err: unknown) => this.error(`flow triggers for ${name}`, err))
-      : undefined;
+    const fire = async (): Promise<void> => {
+      if (name) await this.fireTriggers(name, event, seen).catch((err: unknown) => this.error(`flow triggers for ${name}`, err));
+    };
+    // A detection's cards start here and are awaited last: a device set to wait for the Event image holds
+    // them for up to MAX_WAIT_SECONDS, and the state updates below must not wait with them. Any other
+    // event reports state, so its cards fire once that state is on the capability a Flow will read.
+    const fired = name && isDetection(name) ? fire() : undefined;
+    // The SDK raises this only when the reported mode moved, so it outranks a write still held: one the
+    // station skipped (already in that mode) is never confirmed, and would hide a keypad change.
+    if (name === 'armingModeChanged') this.writeHold.release(GUARD_MODE_ID);
     // A low-battery alert is state, not a detection: set the persistent alarm at once rather than wait
     // for the next poll. On a device that reports a level, the refresh below reconciles it from the
     // real percentage; on one that does not, this is the only signal there is. See lib/capability-map.ts.
@@ -2175,8 +2180,9 @@ export class EufyDeviceBase extends Homey.Device {
     }
     await (this.driver as { onEufyEvent?: (d: EufyDeviceBase, e: unknown) => Promise<void> }).onEufyEvent?.(this, event);
     // An event usually means a property moved too; the SDK has already applied it to the device.
-    await this.refresh();
-    await fired;
+    // A failed refresh is logged rather than thrown, so it cannot cost the event its cards.
+    await this.refresh().catch((err: unknown) => this.error('refresh after an event', err));
+    await (fired ?? fire());
   }
 
   /** Add the event to the app's activity record, when it is one. See lib/activity.ts. */
