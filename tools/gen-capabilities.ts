@@ -77,18 +77,27 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = join(ROOT, '.homeycompose', 'capabilities');
 const check = process.argv.includes('--check');
 
-/** Homey `units` wants a translation object; the SDK gives a bare string. */
+/** Homey `units` wants a translation object; the SDK gives a bare string, or only a kind that names the unit. */
 function unitsOf(spec: PropertySpec): { en: string } | undefined {
-  return spec.unit ? { en: spec.unit } : undefined;
+  const unit = spec.unit ?? (spec.kind === 'seconds' ? 's' : undefined);
+  return unit ? { en: unit } : undefined;
 }
 
 /**
- * A percent-kind number is 0–100 with a known domain; everything else is left unbounded, because
+ * Ranges the SDK's schema does not carry. The products' settings bundles send a snooze of 0, 900, 1800, 3600,
+ * 7200, 21600 or 43200 seconds, all multiples of the step.
+ */
+const RANGES: Readonly<Record<string, { min: number; max: number; step: number }>> = {
+  'motion.snoozeTime': { min: 0, max: 43_200, step: 900 },
+};
+
+/**
+ * A percent-kind number is 0–100 with a known domain, and {@link RANGES} names the others; everything else is left unbounded, because
  * inventing a range the device does not honour makes the slider lie.
  */
-function rangeOf(spec: PropertySpec): { min?: number; max?: number; step?: number } {
+function rangeOf(capability: string, spec: PropertySpec): { min?: number; max?: number; step?: number } {
   if (spec.kind === 'percent') return { min: 0, max: 100, step: 1 };
-  return {};
+  return RANGES[`${capability}.${spec.name}`] ?? {};
 }
 
 function definitionFor(capability: string, spec: PropertySpec): CapabilityDefinition | null {
@@ -122,7 +131,7 @@ function definitionFor(capability: string, spec: PropertySpec): CapabilityDefini
   // unit of the number behind it.
   const units = shape.type === 'enum' ? undefined : unitsOf(spec);
   if (units) def.units = units;
-  if (shape.type === 'number') Object.assign(def, rangeOf(spec));
+  if (shape.type === 'number') Object.assign(def, rangeOf(capability, spec));
   if (shape.type === 'enum') {
     // A runtime-catalog read has no static domain by construction — it ships the seed and the device
     // widens it per install. See CATALOG_SEED in lib/capability-map.ts.

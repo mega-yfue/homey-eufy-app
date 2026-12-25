@@ -38844,6 +38844,23 @@
       "setable": true,
       "uiComponent": "slider",
       "insights": true,
+      "units": {
+        "en": "s",
+        "nl": "s",
+        "de": "s",
+        "fr": "s",
+        "da": "s",
+        "es": "s",
+        "it": "s",
+        "no": "s",
+        "sv": "s",
+        "pl": "s",
+        "ru": "с",
+        "ko": "초"
+      },
+      "min": 0,
+      "max": 43200,
+      "step": 900,
       "icon": "/assets/capabilities/alarm.svg"
     },
     "eufy_motion_solosensitivity": {

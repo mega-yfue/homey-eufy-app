@@ -2102,13 +2102,33 @@ export function offersGuardMode(
 const PTZ_SOURCE = { capability: 'ptz', actions: ['left', 'right', 'up', 'down'] } as const;
 
 /**
+ * The details with every read marked writable whose setter this device publishes on ANOTHER capability.
+ *
+ * `describe()` calls a read writable only when its setter sits on the same bound object, so a doorbell's
+ * `ringtoneVolume` arrives read-only although `audio` publishes `setRingtoneVolume` for it.
+ */
+function withSettersElsewhere(details: readonly Detail[]): Detail[] {
+  const settable = new Set(
+    details.flatMap(({ capability, actions = [] }) =>
+      writeOnlyMembers(capability)
+        .filter((wo) => actions.some((a) => a.name === wo.setter))
+        .map((wo) => wo.member),
+    ),
+  );
+  return details.map((detail) => ({
+    ...detail,
+    reads: detail.reads?.map((read) => (settable.has(read.property) ? { ...read, writable: true } : read)),
+  }));
+}
+
+/**
  * The properties this device READS and can also write by name, across every capability it describes.
  *
  * A write-only member is a control only where nothing else on the device is. The SDK splits some
  * controls across two modules — a doorbell's `ringtoneVolume` is READ by `doorbell` (1708 leaks onto
  * non-doorbell cameras, so only that capability may claim the read) and WRITTEN by `audio`'s
- * write-only member of the same name. The read already becomes a writable row, because `setProperty`
- * resolves the name to `audio`'s write; installing the write-only member as well gave the same doorbell
+ * write-only member of the same name. The read becomes a writable row ({@link withSettersElsewhere}), because
+ * `setProperty` resolves the name to `audio`'s write; installing the write-only member as well gave the same doorbell
  * two "Ringtone Volume" sliders driving one wire. So the write-only pass skips any member named here.
  *
  * Gated the way the reads loop gates a row — withheld and tile-scoped reads never become one — and on
@@ -2193,7 +2213,7 @@ export function capabilitiesFor(
   const skipped: string[] = [];
   /** Per-product reads whose option list matched no list in the SDK's catalog, with the list and the id given. */
   const unmatched: string[] = [];
-  const details = (manifest.details ?? []) as readonly Detail[];
+  const details = withSettersElsewhere((manifest.details ?? []) as readonly Detail[]);
   const controlledByRead = writableReadProperties(details, tile);
 
   for (const detail of details) {

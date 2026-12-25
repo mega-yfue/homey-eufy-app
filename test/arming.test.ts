@@ -309,8 +309,8 @@ test('a unit that does not offer the guard mode gets no picker, and loses one it
 });
 
 /**
- * A doorbell as `describe()` reports it: `doorbell` READS `ringtoneVolume` (writable, its write
- * resolving to `audio`'s member of that name) and `audio` publishes the write-only setter for it.
+ * A doorbell as `describe()` reports it: `doorbell` READS `ringtoneVolume`, published read-only
+ * because its setter is not on `doorbell`, and `audio` publishes the write-only setter for it.
  */
 const doorbell: Detail[] = [
   {
@@ -322,7 +322,7 @@ const doorbell: Detail[] = [
   {
     capability: 'doorbell',
     accessor: 'doorbell',
-    reads: [{ accessor: 'ringtoneVolume', property: 'ringtoneVolume', type: 'number', writable: true, kind: 'percent', unit: '%' }],
+    reads: [{ accessor: 'ringtoneVolume', property: 'ringtoneVolume', type: 'number', writable: false, kind: 'percent', unit: '%' }],
     actions: [],
   },
 ];
@@ -336,6 +336,11 @@ test('a write-only member the device already reads and writes is one row, not tw
     shadowedInstalled(['eufy_audio_ringtonevolume', 'eufy_doorbell_ringtonevolume', 'eufy_audio_promptvolume'], bindings),
     ['eufy_audio_ringtonevolume'],
   );
+});
+
+test('a read whose setter no capability of the device publishes stays read-only', () => {
+  const { bindings } = capabilitiesFor({ details: [doorbell[1]!] }, 'doorbell');
+  assert.equal(bindings.get('eufy_doorbell_ringtonevolume')!.writable, false);
 });
 
 test('the write-only member stays where nothing on the device reads its property', () => {

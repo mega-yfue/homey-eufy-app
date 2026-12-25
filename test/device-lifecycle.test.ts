@@ -215,3 +215,23 @@ test('a camera power default fills an empty tile but never replaces a value Home
   await device.publish('onoff', binding, true);
   expect(set).toHaveBeenCalledTimes(2);
 });
+
+test('the battery temperature is titled as the battery\'s, once', async () => {
+  const { EufyDeviceBase } = await import('../lib/device-base.js');
+  let options: Record<string, unknown> | undefined;
+  const set = vi.fn(async (_id: string, next: Record<string, unknown>) => void (options = next));
+  const device = Object.assign(new EufyDeviceBase(), {
+    getCapabilities: () => ['measure_temperature'],
+    // Homey throws for a capability that has no options yet.
+    getCapabilityOptions: () => {
+      if (!options) throw new Error('Invalid Capability');
+      return options;
+    },
+    setCapabilityOptions: set,
+  }) as unknown as { titleBatteryTemperature(): Promise<void> };
+
+  await device.titleBatteryTemperature();
+  await device.titleBatteryTemperature();
+  expect(set).toHaveBeenCalledTimes(1);
+  expect(options).toMatchObject({ title: { en: 'Battery temperature' } });
+});
