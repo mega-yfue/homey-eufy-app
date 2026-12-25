@@ -1989,7 +1989,7 @@ export class EufyDeviceBase extends Homey.Device {
     }
 
     if (card.type === 'number') {
-      const value = Number(raw);
+      const value = Number(raw) / (card.per ?? 1);
       if (!Number.isFinite(value)) throw new Error(this.homey.__('error.action_unavailable'));
       await this.triggerCapabilityListener(id, value);
       return;

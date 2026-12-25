@@ -89,6 +89,12 @@ test('every generated capability is well-formed for Homey', () => {
   }
 });
 
+test('no 0-100 slider has the unit "%", which Homey multiplies by 100', () => {
+  for (const [id, def] of Object.entries(defs)) {
+    if (def.uiComponent === 'slider' && def.max === 100) assert.notEqual(def.units?.en, '%', id);
+  }
+});
+
 test('every generated enum declares its options', () => {
   for (const [id, def] of Object.entries(defs)) {
     if (def.type !== 'enum') continue;
