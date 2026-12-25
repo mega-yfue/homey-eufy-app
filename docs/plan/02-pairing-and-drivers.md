@@ -112,8 +112,10 @@ custom versus templated, which is what a first pass at this assumed: it is about
 already has a control of its own. The custom views draw a Continue, and the `login_credentials` and
 `pincode` templates bring their own submit — so a `navigation.next` beside any of them renders a
 SECOND button that skips the thing the view exists to do. The credentials screen shipped showing
-*Log in* and *Continue*, where Continue went to `loading` without signing in. Those four are moved on
-by their handler (`advance`) or by their own script instead. `list_devices` keeps it, because there
+*Log in* and *Continue*, where Continue went to `loading` without signing in. The custom views move on
+by their own script. The two templates call `Homey.nextView()` once their handler answers `true`: the next
+entry of the array, counted from the view that is current **when the answer lands**. So their handlers must
+not push a view themselves, or a slow answer steps past the code field. `list_devices` keeps it, because there
 Homey's button is the only one and that is the pattern the template is built for.
 
 The flow is a **router**, not a straight line, because a sign-in can demand a captcha, a 2FA code,
@@ -129,7 +131,8 @@ country ──► login_credentials ──► loading ──┬──► captcha
 
 `loading` is the only view that decides where to go, and it decides from the session state alone —
 one pure function, `nextPairView(state, mode)`, which is unit-tested against the composed manifest so
-it cannot name a view the flow does not ship. Every challenge view returns to it. The alternative,
+it cannot name a view the flow does not ship. The captcha view returns to it; `pincode` moves to the view
+after it, which makes the same decision while the sign-in is unfinished. The alternative,
 branching inside each view's navigation, spreads one decision across six files.
 
 An already-signed-in app skips `login_credentials` entirely, so adding a second device costs no
