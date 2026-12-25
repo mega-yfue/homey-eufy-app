@@ -502,7 +502,7 @@ argument-taking verb (`siren.trigger(seconds)`, `locate.locate(on)`) needs its a
 before it can be offered, which is the next step here. PTZ, siren, quick response and reboot follow
 the same pattern.
 
-A `mower` has its own read-only SDK capability, `mower`, and none of the robot vacuum's cards.
+A `mower` has its own SDK capability, `mower`, and none of the robot vacuum's cards: it offers start, pause, resume and return to dock.
 
 ### Command capabilities
 
