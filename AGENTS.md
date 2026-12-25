@@ -81,6 +81,40 @@ do not reintroduce them by editing a generated file in place.
    same-contract helpers, value shapes and test setup already owned elsewhere before running
    `npm run verify`.
 
+## Bundle wires — the source of truth for a device fact
+
+Each product's settings bundle is the code the eufy app itself runs for that product. The SDK ships what
+every bundle sends and reads in `src/model/capabilities/bundle-wires.generated.{json,bin}`. **Check it
+before you state or encode a unit, range, step, option, write or param for a property**, and before you
+call a reading wrong or hide it. Never edit those files by hand.
+
+Print one product's part, from this repo's root:
+
+```sh
+node -e '
+const { readFileSync } = require("node:fs"), { inflateRawSync } = require("node:zlib");
+const [model, id] = process.argv.slice(1), base = "../eufy-sdk/src/model/capabilities/bundle-wires.generated.";
+const [at, length] = JSON.parse(readFileSync(base + "json")).at[model];
+const { wires, frames } = JSON.parse(inflateRawSync(readFileSync(base + "bin").subarray(at, at + length)));
+for (const product of Object.values(wires[id] ?? {}))
+  for (const byValue of Object.values(product.write ?? {}))
+    for (const [value, frame] of Object.entries(byValue)) if (typeof frame === "number") byValue[value] = frames[frame];
+console.log(JSON.stringify(id ? wires[id] : Object.keys(wires), null, 2));
+' T8223 device_snooze_time
+```
+
+- **Look at every product a rule covers**, not only the one in the report. `at` lists them all.
+- **`write`** is per topology, then per UI value (`*` is any value). The number the device gets is in the
+  frame's `payload`, not the UI value: snooze option `1` sends `snooze_time: 3600`.
+- **`read`** names the params the app reads (`order`), and the field and map where there is one. It can
+  differ from the param the write uses.
+- **The thing catalog (`@mega-yfue/eufy-sdk/catalog`) says which properties a product lists and their
+  labels.** Where it and the bundle disagree on a value, the bundle wins: the catalog labels a T8420 snooze
+  option "5min", and its bundle sends 900 seconds.
+- **Absence proves little.** The bundles hold settings, so a plain reading such as the battery temperature
+  is in none of them. That is no reason to hide it.
+- A wrong or missing wire is fixed in the SDK, under its own `AGENTS.md`, never worked around here.
+
 ## Hard rules
 
 - **Device truth lives in the SDK; this app is presentation.** The converse of the SDK's

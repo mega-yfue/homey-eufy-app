@@ -84,11 +84,11 @@ function unitsOf(spec: PropertySpec): { en: string } | undefined {
 }
 
 /**
- * Ranges the SDK's schema does not carry. The eufy app's snooze runs from off to 12 hours, and every
- * duration it offers, 5 minutes being the shortest, is a multiple of the step.
+ * Ranges the SDK's schema does not carry. The products' settings bundles send a snooze of 0, 900, 1800, 3600,
+ * 7200, 21600 or 43200 seconds, all multiples of the step.
  */
 const RANGES: Readonly<Record<string, { min: number; max: number; step: number }>> = {
-  'motion.snoozeTime': { min: 0, max: 43_200, step: 300 },
+  'motion.snoozeTime': { min: 0, max: 43_200, step: 900 },
 };
 
 /**
