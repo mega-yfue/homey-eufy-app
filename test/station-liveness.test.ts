@@ -162,3 +162,14 @@ test('a device the client has no state for is unknown, not either answer', () =>
   assert.equal(ownsItsSession(throwing, 'T8000P0000000002'), undefined);
   assert.equal(ownsItsSession(undefined, 'T8000P0000000002'), undefined);
 });
+
+test('a station eufy reports online is up without a P2P session, as an NVR on WebRTC is', () => {
+  const quiet = [{ sn: 'T8E00P0000000001', stationSn: HB, lastSeenMs: NOW - 7 * 3_600_000 }];
+  assert.deepEqual(stationProof(HB, sessions({}), quiet, NOW, 'true'), { source: 'online', ms: NOW });
+});
+
+test('a station eufy reports offline still falls back to what its cameras prove', () => {
+  const seen = NOW - 60_000;
+  const covered = [{ sn: 'T8E00P0000000001', stationSn: HB, lastSeenMs: seen }];
+  assert.deepEqual(stationProof(HB, sessions({}), covered, NOW, 'false'), { source: 'relayed', ms: seen });
+});

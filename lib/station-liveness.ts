@@ -11,7 +11,7 @@
  * lib/availability.ts gives stations precisely BECAUSE they are mains-powered, it goes unavailable
  * overnight while every camera behind it stays available — which is the bug this module exists for.
  *
- * Two proofs, both positive and both cheap:
+ * Three proofs, all positive and all cheap:
  *
  *  1. **An open P2P session to the station.** A wired station's session is persistent — the SDK warms
  *     it at login and never idle-detaches it — so a connected session is present-tense proof the
@@ -20,6 +20,10 @@
  *  2. **A device the station covers, reporting.** A HomeBase-attached camera reaches the cloud THROUGH
  *     its HomeBase, so the camera's own `lastSeenMs` is also a lower bound on when its station was
  *     last alive — and so is a detection it sent, which travels the same way and moves no cloud param.
+ *
+ *  3. **eufy's own verdict.** An NVR (S4 Max) is driven over WebRTC, so it never appears among the P2P
+ *     sessions, and the wired cameras behind it have params as still as its own. The SDK works out the
+ *     vendor app's `device_is_online` for it; "true" there is what the eufy app shows as connected.
  *
  * Only ever positive. The SDK's docs are explicit that the ABSENCE of a P2P session says nothing —
  * sessions open on demand and battery stations detach when idle — and nothing here reads it as
@@ -45,7 +49,7 @@ export interface CoveredDevice {
 
 /** Where a station's proof of life came from, and how recent it is. */
 export interface StationProof {
-  source: 'p2p' | 'relayed';
+  source: 'p2p' | 'online' | 'relayed';
   ms: number;
 }
 
@@ -111,16 +115,19 @@ function keyIsFor(key: string, sn: string): boolean {
  * @param sessions the SDK's currently open P2P sessions, or `undefined` when they can't be read
  * @param covered every OTHER device the app knows a state for — those not on this station are ignored
  * @param now injectable clock, for tests
+ * @param online the SDK's `device_is_online` for the station; anything but `"true"` proves nothing
  */
 export function stationProof(
   sn: string,
   sessions: ReadonlyMap<string, SessionLike> | undefined,
   covered: Iterable<CoveredDevice>,
   now: number = Date.now(),
+  online?: string,
 ): StationProof | undefined {
   for (const [key, session] of sessions ?? []) {
     if (keyIsFor(key, sn) && session?.isConnected) return { source: 'p2p', ms: now };
   }
+  if (online === 'true') return { source: 'online', ms: now };
 
   let newest: number | undefined;
   for (const dev of covered) {

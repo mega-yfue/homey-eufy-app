@@ -181,6 +181,7 @@ let sceneQuerySeq = Math.floor(Date.now() / 1000) % 0x7fffffff;
 /** How a station's proof of life reads in the log. See lib/station-liveness.ts. */
 const PROOF_WORDING: Readonly<Record<StationProof['source'], string>> = {
   p2p: 'its P2P session is up',
+  online: 'eufy reports it online',
   relayed: 'a device it covers is reporting',
 };
 
@@ -2555,7 +2556,14 @@ export class EufyDeviceBase extends Homey.Device {
       }
     }
 
-    return stationProof(this.sn, sessions, covered);
+    let online: string | undefined;
+    try {
+      online = this.dev?.thingValue('device_is_online');
+    } catch {
+      online = undefined;
+    }
+
+    return stationProof(this.sn, sessions, covered, Date.now(), online);
   }
 
   /**
