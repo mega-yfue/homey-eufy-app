@@ -517,6 +517,11 @@ export const ACTION_TITLES: Readonly<Record<string, ActionCopy>> = {
   'siren.stop': { title: 'Stop the alarm' },
   'locate.locate': { title: 'Find the robot', titleFormatted: 'Find the robot: [[on]]' },
   'vacuum_clean.resumeCleaning': { title: 'Resume cleaning' },
+  // All four, unlike the vacuum: a mower carries no Homey state capability, so nothing else offers them.
+  'mower.startMowing': { title: 'Start mowing' },
+  'mower.pauseMowing': { title: 'Pause mowing' },
+  'mower.resumeMowing': { title: 'Resume mowing' },
+  'mower.returnToDock': { title: 'Return to dock' },
   // The robot's cleaning settings, all three in one card because the SDK sends them in one message —
   // the device's `CleanParam` carries the type, the intensity and the water level together, so a card
   // per setting would be three cards each quietly restating the other two.
