@@ -117,7 +117,7 @@ const RULES: readonly IconRule[] = [
   // Motion and the AI that classifies it.
   { icon: 'cpu', when: /aidetecttype$/ },
   { icon: 'person-standing', when: /loiteringdetection$/ },
-  { icon: 'person', when: /humanonlyatnight$/ },
+  { icon: 'person', when: /humanonlyatnight$|smart_follow$/ },
   { icon: 'alarm', when: /snoozetime$/ },
   { icon: 'tools', when: /testmode$/ },
   { icon: 'sliders', when: /sensitivity/ },
@@ -138,7 +138,7 @@ const RULES: readonly IconRule[] = [
   { icon: 'funnel', when: /filterhours$/ },
   { icon: 'droplet-half', when: /watertankhours$|moplevel$|waterlevelswitch$/ },
   { icon: 'droplet', when: /mop|_water$/ },
-  { icon: 'trash', when: /dustbaghours$|dustfull/ },
+  { icon: 'trash', when: /dustbaghours$|dustfull|dust_dock$/ },
   { icon: 'cpu', when: /sensorhours$|hardwareversion$/ },
   { icon: 'wind', when: /_suction$/ },
   { icon: 'lightning-charge', when: /boostiq$/ },

@@ -67,6 +67,7 @@ import {
   schemaNarrowsWrite,
   PTZ_CAPABILITY,
   STANDALONE_CAPABILITY,
+  VACUUM_MARKERS,
   SNAPSHOT_CAPABILITY,
   shapeOf,
   variantIdFor,
@@ -594,6 +595,34 @@ generated.set(STANDALONE_CAPABILITY, {
   uiComponent: null,
   insights: false,
 });
+
+// The robot vacuum's markers, the same kind again. See VACUUM_MARKERS in lib/capability-map.ts for what
+// installs them.
+const VACUUM_MARKER_COPY: Record<keyof typeof VACUUM_MARKERS, { title: string; desc: string }> = {
+  eufy_mop_dock: {
+    title: 'Mop-washing dock',
+    desc: 'Marks a robot whose dock washes and dries the mops. It has no control of its own — it is what the mop Flow cards are offered on.',
+  },
+  eufy_dust_dock: {
+    title: 'Self-emptying dock',
+    desc: 'Marks a robot whose dock empties the dust bin. It has no control of its own — it is what the dust bin Flow card is offered on.',
+  },
+  eufy_smart_follow: {
+    title: 'Smart follow',
+    desc: 'Marks a robot that can follow a person. It has no control of its own — it is what the Stop following Flow card is offered on.',
+  },
+};
+for (const [id, { title, desc }] of Object.entries(VACUUM_MARKER_COPY)) {
+  generated.set(id, {
+    type: 'boolean',
+    title: { en: title },
+    desc: { en: desc },
+    getable: true,
+    setable: false,
+    uiComponent: null,
+    insights: false,
+  });
+}
 
 // Detection alarms. These come from push EVENTS rather than from any property, so no pass over
 // `CAPABILITY_MODULES` can find them — Homey still needs a capability file for each, and only

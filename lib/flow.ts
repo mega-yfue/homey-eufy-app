@@ -455,10 +455,13 @@ const CAPABILITY_CARD_FILTER: Readonly<Record<string, string>> = {
   ptz: `capabilities=${PTZ_CAPABILITY}`,
   // Only a standalone siren reports `alarm_generic`; the entry and motion sensors beside it have no alarm to stop.
   'sensor.siren': 'capabilities=alarm_generic',
-  // Only a robot whose dock reports has the dock state, and a robot without a dock has no mops or dust bin to send there.
-  vacuum_dock: 'capabilities=eufy_vacuum_dock_dockstate',
-  'vacuum_clean.startWashingMops': 'capabilities=eufy_vacuum_dock_dockstate',
-  'vacuum_clean.stopWashingMops': 'capabilities=eufy_vacuum_dock_dockstate',
+  // See VACUUM_MARKERS in lib/capability-map.ts for what installs these.
+  'vacuum_dock.emptyDust': 'capabilities=eufy_dust_dock',
+  'vacuum_dock.washMops': 'capabilities=eufy_mop_dock',
+  'vacuum_dock.dryMops': 'capabilities=eufy_mop_dock',
+  'vacuum_clean.startWashingMops': 'capabilities=eufy_mop_dock',
+  'vacuum_clean.stopWashingMops': 'capabilities=eufy_mop_dock',
+  'vacuum_clean.stopSmartFollow': 'capabilities=eufy_smart_follow',
 };
 
 /**
@@ -535,7 +538,6 @@ export const ACTION_TITLES: Readonly<Record<string, ActionCopy>> = {
   'vacuum_dock.washMops': { title: 'Wash the mops in the dock' },
   'vacuum_dock.dryMops': { title: 'Dry the mops in the dock' },
   // All four, unlike the vacuum: a mower carries no Homey state capability, so nothing else offers them.
-  'mower.startMowing': { title: 'Start mowing' },
   'mower.pauseMowing': { title: 'Pause mowing' },
   'mower.resumeMowing': { title: 'Resume mowing' },
   'mower.returnToDock': { title: 'Return to dock' },

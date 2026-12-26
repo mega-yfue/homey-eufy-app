@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { CAPABILITY_MODULES } from '@mega-yfue/eufy-sdk';
 import {
-  PTZ_CAPABILITY, SNAPSHOT_CAPABILITY, STANDALONE_CAPABILITY, STANDARD, TILE_HIDDEN, capabilitiesFor, customIdFor, writeOnlyMembers,
+  PTZ_CAPABILITY, SNAPSHOT_CAPABILITY, STANDALONE_CAPABILITY, STANDARD, TILE_HIDDEN, VACUUM_MARKERS, capabilitiesFor, customIdFor, writeOnlyMembers,
   type Detail,
 } from '../lib/capability-map.js';
 
@@ -138,11 +138,13 @@ test('the snapshot button is momentary, so it reports no state at all', () => {
   assert.equal(def.insights, false);
 });
 
+const MARKERS = [PTZ_CAPABILITY, STANDALONE_CAPABILITY, ...Object.keys(VACUUM_MARKERS)];
+
 test('a read-only boolean stays a sensor — there is nothing to press', () => {
   for (const [id, def] of Object.entries(defs)) {
-    // The pan-tilt and standalone markers are the read-only booleans that are not readings: nothing
+    // The markers are the read-only booleans that are not readings: nothing
     // publishes a value into them, so a sensor row would sit blank forever. See the tests below.
-    if (def.type !== 'boolean' || def.setable || id === PTZ_CAPABILITY || id === STANDALONE_CAPABILITY) continue;
+    if (def.type !== 'boolean' || def.setable || MARKERS.includes(id)) continue;
     assert.equal(def.uiComponent, 'sensor', `${id} is read-only and should be a sensor`);
   }
 });
@@ -152,7 +154,7 @@ test('the markers show nothing — they are filters, not controls', () => {
   // a camera that moves, the restart card to a camera that is its own station; Homey narrows a card's
   // device argument by capability and by nothing else. A UI component would put a permanently empty
   // row on the tile.
-  for (const id of [PTZ_CAPABILITY, STANDALONE_CAPABILITY]) {
+  for (const id of MARKERS) {
     const def = defs[id];
     assert.ok(def, `${id} has no generated definition`);
     assert.equal(def.type, 'boolean');

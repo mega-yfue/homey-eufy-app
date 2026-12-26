@@ -872,23 +872,6 @@
         "ru": "Вернуться на станцию",
         "ko": "충전 스테이션으로 복귀"
       }
-    },
-    {
-      "id": "eufy_mower_start_mowing",
-      "title": {
-        "en": "Start mowing",
-        "nl": "Maaien starten",
-        "de": "Mähen starten",
-        "fr": "Démarrer la tonte",
-        "da": "Start klipningen",
-        "es": "Iniciar el corte",
-        "it": "Avviare il taglio",
-        "no": "Start klippingen",
-        "sv": "Starta klippningen",
-        "pl": "Rozpocznij koszenie",
-        "ru": "Начать кошение",
-        "ko": "잔디깎기 시작"
-      }
     }
   ]
 }

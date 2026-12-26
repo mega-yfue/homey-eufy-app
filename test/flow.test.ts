@@ -220,17 +220,27 @@ test('the vacuum tile offers resume, which Homey has no card of its own for', ()
   assert.deepEqual(resume.args, [], 'a plain button');
 });
 
-test('the dock commands are offered only on a robot whose dock reports', () => {
+test('the dock and follow commands are offered only on a robot that has the function', () => {
   const actions = offeredActions('vacuum');
   const file = JSON.parse(readFileSync('drivers/vacuum/driver.flow.compose.json', 'utf8')) as {
     actions: { id: string; $filter?: string }[];
   };
-  const docked = ['emptyDust', 'washMops', 'dryMops', 'startWashingMops', 'stopWashingMops'];
-  for (const method of [...docked, 'stopCleaning', 'stopReturnToDock', 'startMapping', 'stopSmartFollow']) {
+  const markers: Record<string, string | undefined> = {
+    emptyDust: 'eufy_dust_dock',
+    washMops: 'eufy_mop_dock',
+    dryMops: 'eufy_mop_dock',
+    startWashingMops: 'eufy_mop_dock',
+    stopWashingMops: 'eufy_mop_dock',
+    stopSmartFollow: 'eufy_smart_follow',
+    stopCleaning: undefined,
+    stopReturnToDock: undefined,
+    startMapping: undefined,
+  };
+  for (const [method, marker] of Object.entries(markers)) {
     const card = actions.find((a) => a.method === method);
     assert.ok(card, `${method} has no card`);
     assert.deepEqual(card.args, [], `${method} is a plain button`);
-    const filter = docked.includes(method) ? 'capabilities=eufy_vacuum_dock_dockstate' : undefined;
+    const filter = marker && `capabilities=${marker}`;
     assert.equal(card.filter, filter);
     assert.equal(file.actions.find((a) => a.id === card.id)?.$filter, filter, 'the filter reached the card');
   }
@@ -271,13 +281,13 @@ test('an SDK method with no hand-written title gets no card at all', () => {
   }
 });
 
-test('a mower is offered its own four verbs and none of the robot vacuum\'s cards', () => {
+test('a mower is offered its own verbs and none of the robot vacuum\'s cards', () => {
   // The SDK reads a mower through its own `mower` capability; `vacuum_clean` never binds on one, so a
   // suction or mop card there could not fire, answer or act.
   assert.ok(!TILE_CAPABILITIES.mower.includes('vacuum_clean'));
   assert.deepEqual(
     offeredActions('mower').map((a) => [a.capability, a.id, a.args]),
-    ['pause_mowing', 'resume_mowing', 'return_to_dock', 'start_mowing'].map((m) => ['mower', `eufy_mower_${m}`, []]),
+    ['pause_mowing', 'resume_mowing', 'return_to_dock'].map((m) => ['mower', `eufy_mower_${m}`, []]),
   );
   assert.ok(valueCapabilitiesForTile('mower').some((c) => c.capabilityId === 'eufy_mower_cutheight'));
 });

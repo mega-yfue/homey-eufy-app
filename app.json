@@ -1598,7 +1598,7 @@
               {
                 "id": "14",
                 "label": {
-                  "en": "storage saver(1600*1200)"
+                  "en": "2.5K"
                 }
               }
             ]
@@ -3612,7 +3612,7 @@
               {
                 "id": "14",
                 "label": {
-                  "en": "storage saver(1600*1200)"
+                  "en": "2.5K"
                 }
               }
             ]
@@ -8440,7 +8440,7 @@
               {
                 "id": "14",
                 "label": {
-                  "en": "storage saver(1600*1200)"
+                  "en": "2.5K"
                 }
               }
             ]
@@ -10626,7 +10626,7 @@
               {
                 "id": "14",
                 "label": {
-                  "en": "storage saver(1600*1200)"
+                  "en": "2.5K"
                 }
               }
             ]
@@ -18159,7 +18159,7 @@
               {
                 "id": "14",
                 "label": {
-                  "en": "storage saver(1600*1200)"
+                  "en": "2.5K"
                 }
               }
             ]
@@ -21184,7 +21184,7 @@
               {
                 "id": "14",
                 "label": {
-                  "en": "storage saver(1600*1200)"
+                  "en": "2.5K"
                 }
               }
             ]
@@ -24030,30 +24030,6 @@
         ]
       },
       {
-        "id": "eufy_mower_start_mowing",
-        "title": {
-          "en": "Start mowing",
-          "nl": "Maaien starten",
-          "de": "Mähen starten",
-          "fr": "Démarrer la tonte",
-          "da": "Start klipningen",
-          "es": "Iniciar el corte",
-          "it": "Avviare il taglio",
-          "no": "Start klippingen",
-          "sv": "Starta klippningen",
-          "pl": "Rozpocznij koszenie",
-          "ru": "Начать кошение",
-          "ko": "잔디깎기 시작"
-        },
-        "args": [
-          {
-            "type": "device",
-            "name": "device",
-            "filter": "driver_id=mower"
-          }
-        ]
-      },
-      {
         "id": "eufy_sensor_contact_alarmsoundtype_set_value",
         "title": {
           "en": "Set Alarm Sound Type",
@@ -25664,7 +25640,7 @@
           {
             "type": "device",
             "name": "device",
-            "filter": "driver_id=vacuum&capabilities=eufy_vacuum_dock_dockstate"
+            "filter": "driver_id=vacuum&capabilities=eufy_mop_dock"
           }
         ]
       },
@@ -25688,7 +25664,7 @@
           {
             "type": "device",
             "name": "device",
-            "filter": "driver_id=vacuum&capabilities=eufy_vacuum_dock_dockstate"
+            "filter": "driver_id=vacuum&capabilities=eufy_dust_dock"
           }
         ]
       },
@@ -26140,7 +26116,7 @@
           {
             "type": "device",
             "name": "device",
-            "filter": "driver_id=vacuum&capabilities=eufy_vacuum_dock_dockstate"
+            "filter": "driver_id=vacuum&capabilities=eufy_mop_dock"
           }
         ]
       },
@@ -26212,7 +26188,7 @@
           {
             "type": "device",
             "name": "device",
-            "filter": "driver_id=vacuum"
+            "filter": "driver_id=vacuum&capabilities=eufy_smart_follow"
           }
         ]
       },
@@ -26236,7 +26212,7 @@
           {
             "type": "device",
             "name": "device",
-            "filter": "driver_id=vacuum&capabilities=eufy_vacuum_dock_dockstate"
+            "filter": "driver_id=vacuum&capabilities=eufy_mop_dock"
           }
         ]
       },
@@ -26500,7 +26476,7 @@
           {
             "type": "device",
             "name": "device",
-            "filter": "driver_id=vacuum&capabilities=eufy_vacuum_dock_dockstate"
+            "filter": "driver_id=vacuum&capabilities=eufy_mop_dock"
           }
         ]
       }
@@ -35525,7 +35501,7 @@
         {
           "id": "14",
           "title": {
-            "en": "storage saver(1600*1200)"
+            "en": "2.5K"
           }
         }
       ],
@@ -35893,6 +35869,36 @@
           "id": "14",
           "title": {
             "en": "storage saver(1600*1200)"
+          }
+        }
+      ],
+      "icon": "/assets/capabilities/badge-hd.svg"
+    },
+    "eufy_camera_recordingquality_13": {
+      "type": "enum",
+      "title": {
+        "en": "Recording Quality",
+        "nl": "Opnamekwaliteit",
+        "de": "Aufnahmequalität",
+        "fr": "Qualité d'enregistrement",
+        "da": "Optagekvalitet",
+        "es": "Calidad de grabación",
+        "it": "Qualità di registrazione",
+        "no": "Opptakskvalitet",
+        "sv": "Inspelningskvalitet",
+        "pl": "Jakość nagrywania",
+        "ru": "Качество записи",
+        "ko": "녹화 화질"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "picker",
+      "insights": false,
+      "values": [
+        {
+          "id": "13",
+          "title": {
+            "en": "full HD(1600*1200)"
           }
         }
       ],
@@ -39479,6 +39485,42 @@
       },
       "icon": "/assets/capabilities/brightness-high.svg"
     },
+    "eufy_dust_dock": {
+      "type": "boolean",
+      "title": {
+        "en": "Self-emptying dock",
+        "nl": "Zelflegend dock",
+        "de": "Selbstentleerende Station",
+        "fr": "Base à vidage automatique",
+        "da": "Selvtømmende dok",
+        "es": "Base de autovaciado",
+        "it": "Base autosvuotante",
+        "no": "Selvtømmende dokk",
+        "sv": "Självtömmande docka",
+        "pl": "Stacja samoopróżniająca",
+        "ru": "Станция самоочистки",
+        "ko": "자동 먼지 비움 도크"
+      },
+      "desc": {
+        "en": "Marks a robot whose dock empties the dust bin. It has no control of its own — it is what the dust bin Flow card is offered on.",
+        "nl": "Markeert een robot waarvan het dock de stofbak leegt. Het heeft zelf geen bediening — het is waarop de Flow-kaart voor de stofbak wordt aangeboden.",
+        "de": "Kennzeichnet einen Roboter, dessen Base den Staubbehälter leert. Sie hat kein eigenes Bedienelement — sie ist das, worauf die Flow-Karte für den Staubbehälter angeboten wird.",
+        "fr": "Indique un robot dont la base vide le bac à poussière. Elle n'a pas de commande propre — c'est sur elle qu'est proposée la carte de Flow du bac à poussière.",
+        "da": "Markerer en robot, hvis dok tømmer støvbeholderen. Den har ingen egen betjening — det er det, Flow-kortet til støvbeholderen tilbydes på.",
+        "es": "Indica un robot cuya base vacía el depósito de polvo. No tiene un control propio: es donde se ofrece la tarjeta de Flow del depósito de polvo.",
+        "it": "Indica un robot la cui base svuota il contenitore della polvere. Non ha un controllo proprio: è ciò su cui viene offerta la scheda di Flow del contenitore della polvere.",
+        "no": "Markerer en robot med en dokk som tømmer støvbeholderen. Den har ingen egen betjening — det er det Flow-kortet for støvbeholderen tilbys på.",
+        "sv": "Markerar en robot vars docka tömmer dammbehållaren. Den har ingen egen kontroll — det är på den som Flow-kortet för dammbehållaren erbjuds.",
+        "pl": "Oznacza robota, którego stacja opróżnia pojemnik na kurz. Nie ma własnego elementu sterowania — to na niej oferowana jest karta Flow dotycząca pojemnika na kurz.",
+        "ru": "Отмечает робота, станция которого опустошает пылесборник. У неё нет собственного элемента управления — именно на ней предлагается карточка Flow для пылесборника.",
+        "ko": "도크가 먼지통을 비우는 로봇을 표시합니다. 자체 조작 요소는 없으며, 먼지통 Flow 카드가 제공되는 대상입니다."
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": null,
+      "insights": false,
+      "icon": "/assets/capabilities/trash.svg"
+    },
     "eufy_leak_lastseen": {
       "type": "number",
       "title": {
@@ -39965,6 +40007,42 @@
         "ko": "위치 찾는 중 꺼짐"
       },
       "icon": "/assets/capabilities/geo-alt.svg"
+    },
+    "eufy_mop_dock": {
+      "type": "boolean",
+      "title": {
+        "en": "Mop-washing dock",
+        "nl": "Dock met dweilreiniging",
+        "de": "Station mit Wischmopp-Wäsche",
+        "fr": "Base de lavage des serpillières",
+        "da": "Dok med moppevask",
+        "es": "Base con lavado de mopas",
+        "it": "Base con lavaggio dei panni",
+        "no": "Dokk med moppevask",
+        "sv": "Docka med moppvätt",
+        "pl": "Stacja z myciem mopów",
+        "ru": "Станция с мойкой насадок",
+        "ko": "물걸레 세척 도크"
+      },
+      "desc": {
+        "en": "Marks a robot whose dock washes and dries the mops. It has no control of its own — it is what the mop Flow cards are offered on.",
+        "nl": "Markeert een robot waarvan het dock de dweilen wast en droogt. Het heeft zelf geen bediening — het is waarop de Flow-kaarten voor de dweilen worden aangeboden.",
+        "de": "Kennzeichnet einen Roboter, dessen Station die Wischmopps wäscht und trocknet. Sie hat kein eigenes Bedienelement — sie ist das, worauf die Flow-Karten für die Wischmopps angeboten werden.",
+        "fr": "Indique un robot dont la base lave et sèche les serpillières. Elle n'a pas de commande propre — c'est sur elle que sont proposées les cartes de Flow des serpillières.",
+        "da": "Markerer en robot, hvis dok vasker og tørrer mopperne. Den har ingen egen betjening — det er det, Flow-kortene til mopperne tilbydes på.",
+        "es": "Indica un robot cuya base lava y seca las mopas. No tiene un control propio: es donde se ofrecen las tarjetas de Flow de las mopas.",
+        "it": "Indica un robot la cui base lava e asciuga i panni. Non ha un controllo proprio: è ciò su cui vengono offerte le schede di Flow dei panni.",
+        "no": "Markerer en robot med en dokk som vasker og tørker moppene. Den har ingen egen betjening — det er det Flow-kortene for moppene tilbys på.",
+        "sv": "Markerar en robot vars docka tvättar och torkar mopparna. Den har ingen egen kontroll — det är på den som Flow-korten för mopparna erbjuds.",
+        "pl": "Oznacza robota, którego stacja myje i suszy mopy. Nie ma własnego elementu sterowania — to na niej oferowane są karty Flow dotyczące mopów.",
+        "ru": "Отмечает робота, станция которого моет и сушит насадки. У неё нет собственного элемента управления — именно на ней предлагаются карточки Flow для насадок.",
+        "ko": "도크가 물걸레를 세척하고 건조하는 로봇을 표시합니다. 자체 조작 요소는 없으며, 물걸레 Flow 카드가 제공되는 대상입니다."
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": null,
+      "insights": false,
+      "icon": "/assets/capabilities/droplet.svg"
     },
     "eufy_motion_aidetecttype": {
       "type": "string",
@@ -41465,6 +41543,42 @@
         }
       ],
       "icon": "/assets/capabilities/volume-up.svg"
+    },
+    "eufy_smart_follow": {
+      "type": "boolean",
+      "title": {
+        "en": "Smart follow",
+        "nl": "Slim volgen",
+        "de": "Intelligentes Folgen",
+        "fr": "Suivi intelligent",
+        "da": "Smart følg",
+        "es": "Seguimiento inteligente",
+        "it": "Inseguimento intelligente",
+        "no": "Smart følging",
+        "sv": "Smart följning",
+        "pl": "Inteligentne podążanie",
+        "ru": "Умное следование",
+        "ko": "스마트 따라가기"
+      },
+      "desc": {
+        "en": "Marks a robot that can follow a person. It has no control of its own — it is what the Stop following Flow card is offered on.",
+        "nl": "Markeert een robot die een persoon kan volgen. Het heeft zelf geen bediening — het is waarop de Flow-kaart om te stoppen met volgen wordt aangeboden.",
+        "de": "Kennzeichnet einen Roboter, der einer Person folgen kann. Dies hat kein eigenes Bedienelement — es ist das, worauf die Flow-Karte zum Beenden des Folgens angeboten wird.",
+        "fr": "Indique un robot capable de suivre une personne. Il n'a pas de commande propre — c'est sur lui qu'est proposée la carte de Flow pour arrêter le suivi.",
+        "da": "Markerer en robot, der kan følge en person. Den har ingen egen betjening — det er det, Flow-kortet til at stoppe med at følge tilbydes på.",
+        "es": "Indica un robot que puede seguir a una persona. No tiene un control propio: es donde se ofrece la tarjeta de Flow para dejar de seguir.",
+        "it": "Indica un robot che può seguire una persona. Non ha un controllo proprio: è ciò su cui viene offerta la scheda di Flow per smettere di seguire.",
+        "no": "Markerer en robot som kan følge en person. Den har ingen egen betjening — det er det Flow-kortet for å slutte å følge tilbys på.",
+        "sv": "Markerar en robot som kan följa en person. Den har ingen egen kontroll — det är på den som Flow-kortet för att sluta följa erbjuds.",
+        "pl": "Oznacza robota, który potrafi podążać za osobą. Nie ma własnego elementu sterowania — to na nim oferowana jest karta Flow kończąca podążanie.",
+        "ru": "Отмечает робота, который может следовать за человеком. У него нет собственного элемента управления — именно на нём предлагается карточка Flow для прекращения следования.",
+        "ko": "사람을 따라갈 수 있는 로봇을 표시합니다. 자체 조작 요소는 없으며, 따라가기 중지 Flow 카드가 제공되는 대상입니다."
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": null,
+      "insights": false,
+      "icon": "/assets/capabilities/person.svg"
     },
     "eufy_smart_light_lightcloudeffectid": {
       "type": "enum",
