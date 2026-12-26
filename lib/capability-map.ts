@@ -2140,6 +2140,17 @@ export function offersGuardMode(
 const PTZ_SOURCE = { capability: 'ptz', actions: ['left', 'right', 'up', 'down'] } as const;
 
 /**
+ * The markers a robot vacuum's cards are narrowed by, with the SDK verb each is gated on. Markers for
+ * the same reason {@link PTZ_CAPABILITY} is one: the SDK offers a verb only where the robot or its
+ * dock has the function, and a card is declared for the whole tile.
+ */
+export const VACUUM_MARKERS = {
+  eufy_mop_dock: { capability: 'vacuum_dock', action: 'washMops' },
+  eufy_dust_dock: { capability: 'vacuum_dock', action: 'emptyDust' },
+  eufy_smart_follow: { capability: 'vacuum_clean', action: 'stopSmartFollow' },
+} as const;
+
+/**
  * The details with every read marked writable whose setter this device publishes on ANOTHER capability.
  *
  * `describe()` calls a read writable only when its setter sits on the same bound object, so a doorbell's
@@ -2500,6 +2511,10 @@ export function capabilitiesFor(
     )
   ) {
     capabilities.push(PTZ_CAPABILITY);
+  }
+
+  for (const [id, { capability, action }] of Object.entries(VACUUM_MARKERS)) {
+    if (details.some((d) => d.capability === capability && declaredActions(d).has(action))) capabilities.push(id);
   }
 
   // The standalone marker. A capability and NO binding, like the pan-tilt marker. See

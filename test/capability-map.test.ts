@@ -38,6 +38,7 @@ import {
   shapeOf,
   PTZ_CAPABILITY,
   STANDALONE_CAPABILITY,
+  VACUUM_MARKERS,
   SNAPSHOT_CAPABILITY,
   hostRefusedInstalled,
   STANDARD,
@@ -1311,6 +1312,26 @@ test('the marker names the verbs the cards drive, not the capability being prese
   // move — the one thing the marker exists to prevent.
   const { capabilities } = capabilitiesFor({ details: [ptzDetail(['zoom', 'preset'])] }, 'camera');
   assert.equal(capabilities.includes(PTZ_CAPABILITY), false);
+});
+
+// ── the robot vacuum's markers ──
+
+test('a robot is marked for the dock and follow functions it has, and only those', () => {
+  const detail = (capability: string, actions: readonly string[]): Detail =>
+    ({ capability, reads: [], actions: actions.map((name) => ({ name, args: [] })) }) as never;
+  const marked = (dock: string[], clean: string[]) => {
+    const { capabilities, bindings } = capabilitiesFor(
+      { details: [detail('vacuum_dock', dock), detail('vacuum_clean', clean)] },
+      'vacuum',
+    );
+    const ids = Object.keys(VACUUM_MARKERS).filter((id) => capabilities.includes(id));
+    assert.ok(ids.every((id) => !bindings.has(id)), 'a marker was given a property binding');
+    return ids;
+  };
+  assert.deepEqual(marked(['emptyDust', 'washMops', 'dryMops'], ['stopSmartFollow']), Object.keys(VACUUM_MARKERS));
+  assert.deepEqual(marked(['emptyDust'], ['stopCleaning']), ['eufy_dust_dock']);
+  assert.deepEqual(marked(['washMops', 'dryMops'], []), ['eufy_mop_dock']);
+  assert.deepEqual(marked([], ['stopCleaning']), []);
 });
 
 // ── the standalone marker ──

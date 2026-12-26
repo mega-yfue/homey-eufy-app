@@ -3397,7 +3397,7 @@
         "ru": "Высушить насадки на станции",
         "ko": "도크에서 물걸레 건조"
       },
-      "$filter": "capabilities=eufy_vacuum_dock_dockstate"
+      "$filter": "capabilities=eufy_mop_dock"
     },
     {
       "id": "eufy_vacuum_empty_dust",
@@ -3415,7 +3415,7 @@
         "ru": "Опорожнить пылесборник",
         "ko": "먼지통 비우기"
       },
-      "$filter": "capabilities=eufy_vacuum_dock_dockstate"
+      "$filter": "capabilities=eufy_dust_dock"
     },
     {
       "id": "eufy_vacuum_locate",
@@ -3832,7 +3832,7 @@
         "ru": "Отправить робота мыть насадки",
         "ko": "로봇을 보내 물걸레 세척하기"
       },
-      "$filter": "capabilities=eufy_vacuum_dock_dockstate"
+      "$filter": "capabilities=eufy_mop_dock"
     },
     {
       "id": "eufy_vacuum_stop_cleaning",
@@ -3883,7 +3883,8 @@
         "pl": "Przestań podążać",
         "ru": "Прекратить следование",
         "ko": "따라가기 중지"
-      }
+      },
+      "$filter": "capabilities=eufy_smart_follow"
     },
     {
       "id": "eufy_vacuum_stop_washing_mops",
@@ -3901,7 +3902,7 @@
         "ru": "Остановить мойку насадок",
         "ko": "물걸레 세척 중지"
       },
-      "$filter": "capabilities=eufy_vacuum_dock_dockstate"
+      "$filter": "capabilities=eufy_mop_dock"
     },
     {
       "id": "eufy_vacuum_suction_boostiq_set",
@@ -4146,7 +4147,7 @@
         "ru": "Помыть насадки на станции",
         "ko": "도크에서 물걸레 세척"
       },
-      "$filter": "capabilities=eufy_vacuum_dock_dockstate"
+      "$filter": "capabilities=eufy_mop_dock"
     }
   ]
 }
