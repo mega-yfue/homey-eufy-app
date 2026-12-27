@@ -57,7 +57,14 @@ export class H264Repack {
   /** How far the sequence numbers written run ahead of the station's: a repacked unit takes more or fewer packets. */
   private ahead = 0;
 
-  constructor(private readonly onRepacked?: () => void) {}
+  /**
+   * `onRepacked` is told of each unit repacked, `onSkipped` of each fragmented SPS passed on as it came
+   * and why.
+   */
+  constructor(
+    private readonly onRepacked?: () => void,
+    private readonly onSkipped?: (why: string) => void,
+  ) {}
 
   /** Learn from the SDP which payload types are H.264. Until then every frame is passed on. */
   describe(sdp: string): void {
@@ -70,23 +77,24 @@ export class H264Repack {
     const first = frame[4] ?? 0;
     const second = frame[5] ?? 0;
     if (frame.length < 18 || first >> 6 !== 2 || (second >= 200 && second <= 204) || !this.payloadTypes.has(second & 0x7f)) return [frame];
-    const at = 16 + 4 * (first & 0x0f);
+    const fixed = 16 + 4 * (first & 0x0f);
+    // A header extension and padding are left out of what is repacked: neither describes the picture.
+    const at = first & 0x10 && frame.length >= fixed + 4 ? fixed + 4 + 4 * frame.readUInt16BE(fixed + 2) : fixed;
+    const end = first & 0x20 ? frame.length - (frame[frame.length - 1] ?? 0) : frame.length;
     const flags = frame[at + 1] ?? 0;
-    // Padding or a header extension would have to be re-made; no station is known to send either.
-    const plain = (first & 0x30) === 0 && frame.length > at + 2;
-    const fragment = plain && ((frame[at] ?? 0) & 0x1f) === FU_A && (flags & 0x1f) === SPS;
+    const fragment = end > at + 2 && ((frame[at] ?? 0) & 0x1f) === FU_A && (flags & 0x1f) === SPS;
     const starts = (flags & 0x80) !== 0;
-    if (!fragment || starts === this.held.length > 0) return [...this.giveUp(), this.renumber(frame)];
+    if (!fragment || starts === this.held.length > 0) return [...this.giveUp('it never ended'), this.renumber(frame)];
 
     if (starts) this.unit.push(Buffer.from([((frame[at] ?? 0) & 0xe0) | SPS]));
     this.held.push(frame);
-    this.unit.push(frame.subarray(at + 2));
+    this.unit.push(frame.subarray(at + 2, end));
     this.size += frame.length;
-    if (this.size > MAX_UNIT) return this.giveUp();
+    if (this.size > MAX_UNIT) return this.giveUp('it is too large');
     if (!(flags & 0x40)) return [];
 
     const nals = splitUnits(Buffer.concat(this.unit));
-    if (nals.length < 2) return this.giveUp();
+    if (nals.length < 2) return this.giveUp('no start code in it');
     const head = this.held[0] ?? frame;
     const marker = second & 0x80;
     const payloads = nals.flatMap(payloadsOf);
@@ -95,8 +103,9 @@ export class H264Repack {
     this.clear();
     this.onRepacked?.();
     return payloads.map((payload, i) => {
-      const header = Buffer.from(head.subarray(0, at));
-      header.writeUInt16BE(at - 4 + payload.length, 2);
+      const header = Buffer.from(head.subarray(0, 16 + 4 * ((head[4] ?? 0) & 0x0f)));
+      header.writeUInt16BE(header.length - 4 + payload.length, 2);
+      header[4] = (head[4] ?? 0) & 0xcf;
       header[5] = (second & 0x7f) | (i === payloads.length - 1 ? marker : 0);
       header.writeUInt16BE((sequence + i) & 0xffff, 6);
       return Buffer.concat([header, payload]);
@@ -104,7 +113,8 @@ export class H264Repack {
   }
 
   /** The frames held for a unit that turned out not to be one to repack, as they came. */
-  private giveUp(): Buffer[] {
+  private giveUp(why: string): Buffer[] {
+    if (this.held.length) this.onSkipped?.(why);
     const frames = this.held.map((frame) => this.renumber(frame));
     this.clear();
     return frames;

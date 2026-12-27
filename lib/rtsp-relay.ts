@@ -455,11 +455,15 @@ export class RtspRelay {
    * {@link H264Repack}), text messages go to `onMessage`.
    */
   private toViewer(viewer: Socket, onMessage: (head: string, body: Buffer) => void): RtspSplitter {
-    let said = false;
-    const repack = new H264Repack(() => {
-      if (!said) this.log('the station sends each keyframe as one SPS unit; repacking them for the player');
-      said = true;
-    });
+    const said = new Set<string>();
+    const once = (line: string): void => {
+      if (!said.has(line)) this.log(line);
+      said.add(line);
+    };
+    const repack = new H264Repack(
+      () => once('the station sends each keyframe as one SPS unit; repacking them for the player'),
+      (why) => once(`the station sent an SPS in fragments that could not be repacked: ${why}`),
+    );
     return new RtspSplitter(
       (bytes) => {
         if (viewer.destroyed) return;
