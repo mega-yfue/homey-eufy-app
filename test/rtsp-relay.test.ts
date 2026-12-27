@@ -260,7 +260,7 @@ test('a viewer leaving, or a station resetting before any media, reports nothing
   const served = new URL(await relay.serve(`rtsp://127.0.0.1:${echo.port}/live0`));
   const viewer = connect(Number(served.port), '127.0.0.1');
   const reply = new Promise<void>((r) => viewer.once('data', () => r()));
-  viewer.write('OPTIONS');
+  viewer.write('OPTIONS\r\n\r\n');
   await reply;
   viewer.destroy();
   await settle();
@@ -423,7 +423,7 @@ test('holding drops the open viewers, keeps new ones unread, and connects them t
   const waiting = connect(Number(served.port), '127.0.0.1');
   let answered = '';
   waiting.on('data', (d) => (answered += d.toString()));
-  waiting.write('OPTIONS');
+  waiting.write('OPTIONS\r\n\r\n');
   await settle();
   assert.equal(relay.watching, true, 'a held viewer is not counted as watching');
   assert.equal(answered, '', 'a held viewer reached a station before it was served again');
@@ -432,7 +432,7 @@ test('holding drops the open viewers, keeps new ones unread, and connects them t
   const again = new URL(await relay.serve(`rtsp://127.0.0.1:${renewed.port}/live0`));
   assert.equal(again.port, served.port, 'the address a viewer holds changed');
   await settle();
-  assert.equal(answered, 'station:OPTIONS', 'the held request was not delivered to the new station');
+  assert.equal(answered, 'station:OPTIONS\r\n\r\n', 'the held request was not delivered to the new station');
   assert.deepEqual(ends, []);
 
   waiting.destroy();
