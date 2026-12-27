@@ -31976,23 +31976,6 @@
                     "ru": "Только ретрансляция через это приложение",
                     "ko": "이 앱을 통한 중계만"
                   }
-                },
-                {
-                  "id": "transcode",
-                  "label": {
-                    "en": "RTSP, converted to 1080p by this app (trial)",
-                    "nl": "RTSP, door deze app omgezet naar 1080p (proef)",
-                    "de": "RTSP, von dieser App in 1080p umgewandelt (Test)",
-                    "fr": "RTSP, converti en 1080p par cette application (essai)",
-                    "da": "RTSP, konverteret til 1080p af denne app (forsøg)",
-                    "es": "RTSP, convertido a 1080p por esta aplicación (prueba)",
-                    "it": "RTSP, convertito in 1080p da questa app (prova)",
-                    "no": "RTSP, konvertert til 1080p av denne appen (prøve)",
-                    "sv": "RTSP, omvandlad till 1080p av den här appen (test)",
-                    "pl": "RTSP, konwertowany do 1080p przez tę aplikację (próba)",
-                    "ru": "RTSP, преобразованный в 1080p этим приложением (проба)",
-                    "ko": "RTSP, 이 앱에서 1080p로 변환(시험)"
-                  }
                 }
               ]
             },
@@ -33567,23 +33550,6 @@
                     "pl": "Tylko przekazywanie przez tę aplikację",
                     "ru": "Только ретрансляция через это приложение",
                     "ko": "이 앱을 통한 중계만"
-                  }
-                },
-                {
-                  "id": "transcode",
-                  "label": {
-                    "en": "RTSP, converted to 1080p by this app (trial)",
-                    "nl": "RTSP, door deze app omgezet naar 1080p (proef)",
-                    "de": "RTSP, von dieser App in 1080p umgewandelt (Test)",
-                    "fr": "RTSP, converti en 1080p par cette application (essai)",
-                    "da": "RTSP, konverteret til 1080p af denne app (forsøg)",
-                    "es": "RTSP, convertido a 1080p por esta aplicación (prueba)",
-                    "it": "RTSP, convertito in 1080p da questa app (prova)",
-                    "no": "RTSP, konvertert til 1080p av denne appen (prøve)",
-                    "sv": "RTSP, omvandlad till 1080p av den här appen (test)",
-                    "pl": "RTSP, konwertowany do 1080p przez tę aplikację (próba)",
-                    "ru": "RTSP, преобразованный в 1080p этим приложением (проба)",
-                    "ko": "RTSP, 이 앱에서 1080p로 변환(시험)"
                   }
                 }
               ]

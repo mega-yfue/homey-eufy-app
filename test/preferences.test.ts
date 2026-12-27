@@ -114,7 +114,7 @@ test('an unset or nonsense live-video value reads as the default, never as off',
   // A camera silently losing its live tile because a value could not be parsed is a worse failure
   // than one that streams when it was asked not to.
   for (const raw of [null, undefined, '', 'nonsense', 0, {}]) assert.equal(liveVideoFrom(raw), LIVE_VIDEO_DEFAULT);
-  for (const raw of ['off', 'rtsp', 'local', 'relay', 'transcode']) assert.equal(liveVideoFrom(raw), raw);
+  for (const raw of ['off', 'rtsp', 'local', 'relay']) assert.equal(liveVideoFrom(raw), raw);
 });
 
 test('waiting for the Event image ships off, so a detection fires its Flows at once', () => {
