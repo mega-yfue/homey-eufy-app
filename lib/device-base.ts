@@ -33,6 +33,7 @@ import {
   installedDomain,
   readValue,
   alarmNext,
+  alarmTypes,
   resolveAction,
   stopAlarmTypes,
   supersededVariants,
@@ -1969,7 +1970,10 @@ export class EufyDeviceBase extends Homey.Device {
       this.alarmRun++;
     }
     const alarmRun = this.alarmRun;
-    if (capability === 'siren' && method === 'trigger') this.soundedAlarmTypes = values.types;
+    if (resolved && capability === 'siren' && method === 'trigger') {
+      values = { ...values, types: alarmTypes(this.tile, values.types, resolved.args) };
+      this.soundedAlarmTypes = values.types;
+    }
     if (resolved && capability === 'siren' && method === 'stop' && values.types === undefined) {
       values = { ...values, types: stopAlarmTypes(this.soundedAlarmTypes, resolved.args) };
     }

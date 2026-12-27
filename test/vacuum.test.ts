@@ -2,7 +2,7 @@ import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import { CAPABILITY_MODULES } from '@mega-yfue/eufy-sdk';
 import {
-  COMMAND_CAPABILITIES, STANDARD, VACUUM_STATE_COMMANDS, actionArguments, alarmNext, capabilitiesFor, commandBindingFor,
+  COMMAND_CAPABILITIES, STANDARD, VACUUM_STATE_COMMANDS, actionArguments, alarmNext, alarmTypes, capabilitiesFor, commandBindingFor,
   resolveAction, resolveRead, stopAlarmTypes, type Detail,
 } from '../lib/capability-map.js';
 
@@ -176,6 +176,15 @@ test('"Stop the alarm" closes the types last sounded, else every type the device
   assert.deepEqual(actionArguments(args, { types: stopAlarmTypes(undefined, args) }), [[0, 1, 2]]);
   // A sensor siren publishes no types and its stop takes none.
   assert.deepEqual(actionArguments([{ name: 'types', optional: true }], { types: stopAlarmTypes(undefined, []) }), []);
+});
+
+test('"Sound the alarm" picks a type the device takes when the card has none, and always on a HomeBase', () => {
+  const listing = (...values: number[]) => [{ name: 'types', values }];
+  assert.equal(alarmTypes('station', undefined, listing(0, 1, 2, 3)), 3, 'a migrated card');
+  assert.equal(alarmTypes('station', '0', listing(0, 1, 2, 3)), 3, 'a card saved while it had the choice');
+  assert.equal(alarmTypes('station', undefined, listing(0)), 0);
+  assert.equal(alarmTypes('camera', undefined, listing(2)), 2);
+  assert.equal(alarmTypes('camera', '1', listing(0, 1, 2)), '1');
 });
 
 test('a timed alarm is stopped early or sounded again, since the device only ever sounds 30 s', () => {

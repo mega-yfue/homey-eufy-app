@@ -331,6 +331,8 @@ interface ArgSpec {
   step?: number;
   values?: readonly (string | number)[];
   labels?: Readonly<Record<string, string>>;
+  /** `false` renders an optional field — see {@link FlowArg.required}. */
+  required?: false;
 }
 
 /**
@@ -378,6 +380,7 @@ function flowArgFor(capability: string, key: string, arg: ArgSpec): FlowArg {
       name: arg.name,
       type: 'dropdown',
       title,
+      ...(arg.required === false ? { required: false } : {}),
       values: arg.values.map((v) => ({ id: String(v), label: { en: arg.labels?.[String(v)] ?? valueLabel(capability, arg.name, String(v)) } })),
     };
   }
@@ -553,7 +556,13 @@ export const ACTION_TITLES: Readonly<Record<string, ActionCopy>> = {
   'ptz.up': { title: 'Tilt up', titleFormatted: 'Tilt up [[steps]] step(s)', stepped: true },
   'ptz.down': { title: 'Tilt down', titleFormatted: 'Tilt down [[steps]] step(s)', stepped: true },
   'ptz.rotate360': { title: 'Turn 360 (Room scan)' },
-  'siren.trigger': { title: 'Sound the alarm', titleFormatted: 'Sound the alarm: [[types]] for [[seconds]] seconds', timed: true },
+  'siren.trigger': {
+    title: 'Sound the alarm',
+    titleFormatted: 'Sound the alarm: [[types]] for [[seconds]] seconds',
+    timed: true,
+    // A HomeBase has one siren, so there is nothing to choose — see `alarmTypes` in lib/capability-map.
+    station: { titleFormatted: 'Sound the alarm for [[seconds]] seconds', omit: 'types' },
+  },
   'siren.stop': { title: 'Stop the alarm' },
   'locate.locate': { title: 'Find the robot', titleFormatted: 'Find the robot: [[on]]' },
   'vacuum_clean.resumeCleaning': { title: 'Resume cleaning' },
@@ -634,6 +643,8 @@ export interface ActionCopy {
    * places.
    */
   timed?: boolean;
+  /** What a HomeBase's card says instead; `omit` is an SDK argument it leaves off, for the runtime to fill in. */
+  station?: { titleFormatted: string; omit: string };
   /**
    * A CATALOG action: the SDK method takes one id it does not publish an argument for, naming an entry
    * in a list that only exists at runtime. Adds the autocomplete the `titleFormatted` places and marks
@@ -936,6 +947,8 @@ export function offeredActions(tile: Tile): OfferedAction[] {
     for (const [method, args] of methodMembersOf(capability)) {
       const copy = ACTION_TITLES[`${capability}.${method}`];
       if (!copy || !isOfferedOnTile(tile, capability, method)) continue;
+      const onStation = tile === 'station' ? copy.station : undefined;
+      const titleFormatted = onStation?.titleFormatted ?? copy.titleFormatted;
       const id = actionIdFor(tile, method);
       const filter =
         CAPABILITY_CARD_FILTER[`${capability}.${method}`] ??
@@ -947,6 +960,7 @@ export function offeredActions(tile: Tile): OfferedAction[] {
       // An optional argument with no options to offer and no wording here is left off the card, which then
       // calls the method without it: `siren.stop(types?)` stops whatever is sounding.
       const methodArgs = args
+        .filter((arg) => arg.name !== onStation?.omit)
         .filter((arg) => !(arg.optional && !arg.values?.length && !ACTION_ARG_TITLES[`${capability}.${method}.${arg.name}`]))
         .map((arg) => flowArgFor(capability, `${capability}.${method}.${arg.name}`, arg));
       out.push({
@@ -954,7 +968,7 @@ export function offeredActions(tile: Tile): OfferedAction[] {
         method,
         id,
         title: copy.title,
-        ...(copy.titleFormatted ? { titleFormatted: copy.titleFormatted } : {}),
+        ...(titleFormatted ? { titleFormatted } : {}),
         // A stepped action appends the repeat-count argument the SDK method itself does not take; a
         // catalog action supplies the whole (single) argument the SDK does not publish one for, as an
         // autocomplete filled from a live list.

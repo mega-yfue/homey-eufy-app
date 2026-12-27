@@ -255,6 +255,7 @@ test('"Stop the alarm" during a "Sound the alarm" still being sent leaves nothin
   const actions = [{ name: 'trigger', args: [types] }, { name: 'stop', args: [{ ...types, optional: true }] }];
   const planned = vi.fn();
   const device = Object.assign(new EufyDeviceBase(), {
+    driver: { id: 'camera' },
     dev: { describe: () => ({ details: [{ capability: 'siren', accessor: 'siren', actions }] }), siren: () => siren },
     homey: { __: (key: string) => key, setTimeout: planned, clearTimeout: () => undefined },
     bounded: (op: Promise<unknown>) => op,
@@ -273,6 +274,14 @@ test('"Stop the alarm" during a "Sound the alarm" still being sent leaves nothin
   sent.shift()!();
   await whole;
   expect(planned).toHaveBeenCalledWith(expect.any(Function), 30_000);
+
+  // A HomeBase's card carries only the seconds: its own siren is what sounds.
+  Object.assign(device, { driver: { id: 'station' } });
+  types.values = [0, 1, 2, 3];
+  const hub = device.runAction('siren', 'trigger', { seconds: 60 });
+  expect(siren.trigger).toHaveBeenLastCalledWith(3);
+  sent.shift()!();
+  await hub;
 });
 
 test('a camera power default fills an empty tile but never replaces a value Homey holds', async () => {

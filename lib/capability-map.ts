@@ -77,10 +77,14 @@ export interface ActionArgRef {
  * `siren.trigger(types)` and `siren.stop(types?)` take "one alarm type the device lists, or a list of them:
  * 0 sound, 1 light, 2 sound and light, 3 HomeBase sound", published as an `enum` argument with no `values`.
  */
-export const ARG_DOMAINS: Readonly<Record<string, { values: readonly number[]; labels: Readonly<Record<string, string>> }>> = {
+export const ARG_DOMAINS: Readonly<
+  Record<string, { values: readonly number[]; labels: Readonly<Record<string, string>>; required?: false }>
+> = {
   'siren.trigger.types': {
     values: [0, 1, 2, 3],
     labels: { 0: 'Sound', 1: 'Light', 2: 'Sound and light', 3: 'HomeBase siren' },
+    // The Flow migration script writes the card without it; {@link alarmTypes} fills it in.
+    required: false,
   },
 };
 
@@ -92,7 +96,7 @@ export function withArgDomains<A extends { name?: string; values?: readonly (str
 ): A[] {
   return args.map((arg) => {
     const domain = arg.values?.length ? undefined : ARG_DOMAINS[`${capability}.${method}.${arg.name}`];
-    return domain ? { ...arg, values: domain.values, labels: domain.labels } : arg;
+    return domain ? { ...arg, ...domain } : arg;
   });
 }
 
@@ -237,6 +241,17 @@ export function actionArguments(
  */
 export function stopAlarmTypes(sounded: unknown, args: readonly ActionArgRef[]): unknown {
   return sounded ?? args.find((a) => a.name === 'types')?.values;
+}
+
+/**
+ * The alarm types "Sound the alarm" sends. A HomeBase lists every type but takes only its own siren (3), or
+ * the one type it has, so whatever an older card saved is ignored there. Elsewhere it is the card's choice,
+ * else the first type the device lists.
+ */
+export function alarmTypes(tile: Tile, chosen: unknown, args: readonly ActionArgRef[]): unknown {
+  const listed = args.find((a) => a.name === 'types')?.values;
+  if (tile === 'station') return listed?.includes(3) ? 3 : listed?.[0];
+  return chosen ?? listed?.[0];
 }
 
 /** How long one `siren.trigger` sounds: the 30 s eufy's own alarm frame states, the only duration it sends. */

@@ -22452,6 +22452,7 @@
             "title": {
               "en": "Alarm"
             },
+            "required": false,
             "values": [
               {
                 "id": "0",
@@ -27349,6 +27350,7 @@
             "title": {
               "en": "Alarm"
             },
+            "required": false,
             "values": [
               {
                 "id": "0",
@@ -30481,68 +30483,24 @@
           "ko": "경보 울리기"
         },
         "titleFormatted": {
-          "en": "Sound the alarm: [[types]] for [[seconds]] seconds",
-          "nl": "Het alarm laten klinken: [[types]] gedurende [[seconds]] seconden",
-          "de": "Alarm auslösen: [[types]] für [[seconds]] Sekunden",
-          "fr": "Déclencher l'alarme : [[types]] pendant [[seconds]] secondes",
-          "da": "Udløs alarmen: [[types]] i [[seconds]] sekunder",
-          "es": "Hacer sonar la alarma: [[types]] durante [[seconds]] segundos",
-          "it": "Far suonare l'allarme: [[types]] per [[seconds]] secondi",
-          "no": "Utløs alarmen: [[types]] i [[seconds]] sekunder",
-          "sv": "Utlös larmet: [[types]] i [[seconds]] sekunder",
-          "pl": "Uruchom alarm: [[types]] na [[seconds]] sekund",
-          "ru": "Включить тревогу: [[types]] на [[seconds]] секунд",
-          "ko": "경보 울리기: [[types]], [[seconds]]초 동안"
+          "en": "Sound the alarm for [[seconds]] seconds",
+          "nl": "Het alarm [[seconds]] seconden laten klinken",
+          "de": "Alarm für [[seconds]] Sekunden auslösen",
+          "fr": "Déclencher l'alarme pendant [[seconds]] secondes",
+          "da": "Udløs alarmen i [[seconds]] sekunder",
+          "es": "Hacer sonar la alarma durante [[seconds]] segundos",
+          "it": "Far suonare l'allarme per [[seconds]] secondi",
+          "no": "Utløs alarmen i [[seconds]] sekunder",
+          "sv": "Utlös larmet i [[seconds]] sekunder",
+          "pl": "Uruchom alarm na [[seconds]] sekund",
+          "ru": "Включить тревогу на [[seconds]] секунд",
+          "ko": "[[seconds]]초 동안 경보 울리기"
         },
         "args": [
           {
             "type": "device",
             "name": "device",
             "filter": "driver_id=station"
-          },
-          {
-            "name": "types",
-            "type": "dropdown",
-            "title": {
-              "en": "Alarm"
-            },
-            "values": [
-              {
-                "id": "0",
-                "label": {
-                  "en": "Sound"
-                }
-              },
-              {
-                "id": "1",
-                "label": {
-                  "en": "Light",
-                  "nl": "Licht",
-                  "de": "Licht",
-                  "fr": "Lumière",
-                  "da": "Lys",
-                  "es": "Luz",
-                  "it": "Luce",
-                  "no": "Lys",
-                  "sv": "Ljus",
-                  "pl": "Światło",
-                  "ru": "Свет",
-                  "ko": "조명"
-                }
-              },
-              {
-                "id": "2",
-                "label": {
-                  "en": "Sound and light"
-                }
-              },
-              {
-                "id": "3",
-                "label": {
-                  "en": "HomeBase siren"
-                }
-              }
-            ]
           },
           {
             "name": "seconds",

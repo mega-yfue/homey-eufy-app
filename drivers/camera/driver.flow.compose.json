@@ -7989,6 +7989,7 @@
           "title": {
             "en": "Alarm"
           },
+          "required": false,
           "values": [
             {
               "id": "0",

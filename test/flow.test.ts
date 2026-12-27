@@ -337,9 +337,9 @@ test('every generated action card has a title', () => {
 // ── action arguments ──
 
 test('the alarm card asks which alarm to sound, and for how long', () => {
-  // `siren.trigger` takes the alarm types to sound and is on every tile whose devices have a siren — a
-  // HomeBase, a camera, a doorbell. See `ARG_DOMAINS` in lib/capability-map.
-  for (const tile of ['station', 'camera', 'doorbell'] as const) {
+  // `siren.trigger` takes the alarm types to sound and is on every tile whose devices have a siren. See
+  // `ARG_DOMAINS` in lib/capability-map. Optional: a migrated Flow has no type saved.
+  for (const tile of ['camera', 'doorbell'] as const) {
     const card = offeredActions(tile).find((a) => a.method === 'trigger')!;
     assert.equal(card.capability, 'siren', `${tile} has no siren trigger card`);
     assert.deepEqual(card.args, [
@@ -347,6 +347,7 @@ test('the alarm card asks which alarm to sound, and for how long', () => {
         name: 'types',
         type: 'dropdown',
         title: { en: 'Alarm' },
+        required: false,
         values: [
           { id: '0', label: { en: 'Sound' } },
           { id: '1', label: { en: 'Light' } },
@@ -357,6 +358,11 @@ test('the alarm card asks which alarm to sound, and for how long', () => {
       { name: 'seconds', type: 'number', title: { en: 'For how long (seconds)' }, min: 1 },
     ]);
   }
+});
+
+test('a HomeBase alarm card asks only for how long: it has one siren', () => {
+  const card = offeredActions('station').find((a) => a.method === 'trigger')!;
+  assert.deepEqual(card.args.map((a) => a.name), ['seconds']);
 });
 
 test('a card that takes an argument carries the sentence Homey’s verified level requires', () => {
@@ -375,7 +381,7 @@ test('a card that takes an argument carries the sentence Homey’s verified leve
 });
 
 test('an argument renders as the control its kind calls for', () => {
-  const types = offeredActions('station').find((a) => a.method === 'trigger')!.args[0]!;
+  const types = offeredActions('camera').find((a) => a.method === 'trigger')!.args[0]!;
   assert.equal(types.type, 'dropdown', 'an argument with a stated domain is a dropdown');
   const on = offeredActions('vacuum').find((a) => a.method === 'locate')!.args[0]!;
   assert.equal(on.type, 'checkbox', 'a `boolean` kind is a checkbox');
@@ -403,9 +409,11 @@ test('an argument’s name is the key its value arrives under', () => {
       // app's own, not SDK method arguments — exclude them.
       const own = new Set([action.repeat, action.timed, action.rawArg, ...(action.rawArgs ?? [])]);
       const rendered = action.args.map((a) => a.name).filter((n) => !own.has(n));
-      // The card names the SDK's arguments in order, and may leave off only trailing optional ones.
+      // The card names the SDK's arguments in order, and may leave off only trailing optional ones,
+      // or one the runtime fills in.
       assert.deepEqual(rendered, args.slice(0, rendered.length).map((a) => a.name), `${action.id} renders the wrong argument names`);
-      assert.ok(args.slice(rendered.length).every((a) => a.optional), `${action.id} leaves off a required argument`);
+      const filledIn = tile === 'station' ? ACTION_TITLES[`${action.capability}.${action.method}`]?.station?.omit : undefined;
+      assert.ok(args.slice(rendered.length).every((a) => a.optional || a.name === filledIn), `${action.id} leaves off a required argument`);
     }
   }
 });
