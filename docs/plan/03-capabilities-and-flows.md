@@ -249,11 +249,10 @@ consequences, and what each turned into:
 
 **1. Write-only members are invisible.** A member the device does not report back has no getter, so
 it produces no `ReadDescriptor` and does not appear in `properties` either — it exists only as an
-entry in `actions[]`. There are 29 SDK-wide, six of them wire-verified rather than `unverified`:
+entry in `actions[]`. There are 28 SDK-wide, five of them wire-verified rather than `unverified`:
 
 | Member | What it is |
 | --- | --- |
-| `siren.alarmVolume` | HomeBase alarm volume 0–100 %, verified audible on a T8030 |
 | `audio.promptVolume` | HomeBase voice-prompt volume 0–100 %, verified audible |
 | `audio.ringtoneVolume` | Doorbell chime volume 0–100 %, wire verified live |
 | `camera.privacy` | Privacy mode |

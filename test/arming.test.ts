@@ -186,7 +186,7 @@ test('the generated capability file is a real picker: nine values, settable', ()
 
 // ── write-only members ──
 
-/** A HomeBase that published its alarm-volume setter, as `describe()` shapes it. */
+/** A HomeBase that published its alarm-volume setter and has not reported a volume, as `describe()` shapes it. */
 const withVolume: Detail = {
   capability: 'siren',
   accessor: 'siren',
@@ -194,7 +194,7 @@ const withVolume: Detail = {
   actions: [{ name: 'setAlarmVolume', args: [{ name: 'alarmVolume' }] }],
 };
 
-test('a HomeBase gets its alarm volume, which no read reports', () => {
+test('a HomeBase that has not reported its alarm volume still gets the slider', () => {
   const { capabilities, bindings } = capabilitiesFor({ details: [withVolume] });
   assert.deepEqual(capabilities, ['eufy_siren_alarmvolume']);
   const binding = bindings.get('eufy_siren_alarmvolume')!;
@@ -202,9 +202,15 @@ test('a HomeBase gets its alarm volume, which no read reports', () => {
   assert.deepEqual(binding.setter, { method: 'setAlarmVolume', arg: 'alarmVolume' });
 });
 
-test('the write goes through the setter, because there is no property name to resolve', () => {
-  // `setProperty` resolves a name in the flat property namespace; a write-only member is not in it.
+test('the write goes through the setter, because the unit reports no property to resolve', () => {
   assert.ok(capabilitiesFor({ details: [withVolume] }).bindings.get('eufy_siren_alarmvolume')!.setter);
+});
+
+test('a HomeBase that reports its alarm volume is read, on the same capability', () => {
+  const reads = [{ accessor: 'alarmVolume', property: 'alarmVolume', type: 'number', kind: 'percent', writable: true }];
+  const reported = { ...withVolume, reads } as Detail;
+  const binding = capabilitiesFor({ details: [reported] }, 'station').bindings.get('eufy_siren_alarmvolume')!;
+  assert.deepEqual([binding.accessor, binding.writable, binding.driveOnly], ['alarmVolume', true, undefined]);
 });
 
 test('a device that did not publish the setter gets no capability', () => {
@@ -215,12 +221,12 @@ test('a device that did not publish the setter gets no capability', () => {
 test('only wire-verified write-only members are offered at all', () => {
   // The SDK installs no setter for an `unverified` member — an AIoT write is fire-and-forget, so a
   // wrong frame looks exactly like success. 23 of the 29 are unverified, and none may reach a file.
-  for (const capability of ['vacuum_clean', 'vacuum_dock', 'lock']) {
+  for (const capability of ['vacuum_clean', 'vacuum_dock', 'lock', 'siren']) {
     assert.deepEqual(writeOnlyMembers(capability), [], `${capability} offers an unverified write`);
   }
   assert.deepEqual(
-    writeOnlyMembers('siren').map((w) => w.member),
-    ['alarmVolume'],
+    writeOnlyMembers('audio').map((w) => w.member).sort(),
+    ['promptVolume', 'ringtoneVolume'],
   );
 });
 
@@ -243,7 +249,7 @@ test('every offered write-only member names the setter the SDK actually installs
   assert.equal(writeOnlyMembers('light').find((w) => w.member === 'spotlightEnabled'), undefined);
 });
 
-test('the five verified write-only members are the ones we expect', () => {
+test('the four verified write-only members are the ones we expect', () => {
   const all = ['siren', 'audio', 'camera', 'light', 'smart_light', 'doorbell', 'contact', 'motion']
     .flatMap((c) => writeOnlyMembers(c).map((w) => `${w.capability}.${w.member}`))
     .sort();
@@ -252,14 +258,13 @@ test('the five verified write-only members are the ones we expect', () => {
     'audio.ringtoneVolume',
     'camera.privacy',
     'light.colorTemp',
-    'siren.alarmVolume',
   ]);
 });
 
 test('a write-only value is never charted', () => {
   // Insights plots a value over time; this one is only ever what Homey last wrote, so the chart would
   // be a flat line at the last write.
-  const def = JSON.parse(readFileSync('.homeycompose/capabilities/eufy_siren_alarmvolume.json', 'utf8')) as {
+  const def = JSON.parse(readFileSync('.homeycompose/capabilities/eufy_audio_promptvolume.json', 'utf8')) as {
     insights: boolean;
     setable: boolean;
     uiComponent: string;
