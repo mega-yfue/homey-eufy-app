@@ -108,7 +108,7 @@ export const RETIRED_PREFERENCES: Readonly<Record<string, string>> = {
 };
 
 /** What {@link LIVE_VIDEO_SETTING} can say. */
-export type LiveVideo = 'off' | 'rtsp' | 'local' | 'relay';
+export type LiveVideo = 'off' | 'rtsp' | 'local' | 'relay' | 'transcode';
 
 /**
  * The shipped answer for a camera nobody has chosen for.
@@ -121,5 +121,5 @@ export const LIVE_VIDEO_DEFAULT: LiveVideo = 'rtsp';
 
 /** An unset or unrecognised value reads as the default rather than turning live video off. */
 export function liveVideoFrom(raw: unknown): LiveVideo {
-  return raw === 'off' || raw === 'local' || raw === 'relay' ? raw : LIVE_VIDEO_DEFAULT;
+  return raw === 'off' || raw === 'local' || raw === 'relay' || raw === 'transcode' ? raw : LIVE_VIDEO_DEFAULT;
 }

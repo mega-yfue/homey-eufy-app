@@ -79,6 +79,7 @@ import { RepeatFilter } from './log-repeat.js';
 import { UnsupportedStreamError, captureStill, type LiveSource } from './snapshot.js';
 import type { StreamHost } from './stream-host.js';
 import { grabStill, jpegSize, resolveFfmpeg } from './ffmpeg.js';
+import { openTranscode } from './transcode.js';
 import { MAX_DIMENSION } from './still.js';
 import { localBaseUrl, type LegacyHost } from './legacy-apps.js';
 import type { LiveEgress } from './live-egress.js';
@@ -882,6 +883,9 @@ export class EufyCameraDevice extends EufyDeviceBase {
   /** The URL this camera is relayed on, on loopback ({@link playUrl} is what a viewer gets), while the local path is registered. */
   private localUrl?: string;
 
+  /** The URL the converted stream is served on, always by the app's own egress: the stream worker only does P2P. */
+  private transcodedUrl?: string;
+
   /** The raw demuxer the local path is registered with. */
   private localDemuxer?: 'h264' | 'h265';
 
@@ -947,6 +951,10 @@ export class EufyCameraDevice extends EufyDeviceBase {
       return;
     }
 
+    if (this.liveVideo() === 'transcode' && (await this.setupTranscodedVideo(videos))) {
+      await this.recordVideoStatus("Registered: the camera's own RTSP, converted to 1080p by this app (trial).");
+      return;
+    }
     // `relay` is for a station whose RTSP is there but unreliable: it is never published at all.
     if (this.liveVideo() !== 'relay' && (await this.setupRtspVideo(videos))) {
       await this.recordVideoStatus("Registered: the camera's own RTSP. Homey pulls straight from the station.");
@@ -1191,34 +1199,7 @@ export class EufyCameraDevice extends EufyDeviceBase {
       // a line that mentions it. See docs/plan/04-media.md.
       const video = await videos.createVideoRTSP();
       video.registerVideoUrlListener(async () => {
-        // Before `url()`, not inside it, because "off" and "RTSP is dead here" need different answers.
-        // `url()` answering nothing means this camera cannot serve RTSP at all, which retires the path
-        // for the session (`switchToLocalVideo`). Being switched off is neither permanent nor a fact
-        // about the transport, so it must not be read as one — the viewer is told why, and the next
-        // viewer after the camera is switched on again gets the ordinary RTSP path.
-        if (this.switchedOff()) {
-          this.log('live: the camera is switched off; not publishing it');
-          void this.logReportedState();
-          throw new Error(this.homey.__('error.camera_off'));
-        }
-        const url = await publication.url();
-        if (!url) {
-          const line = this.liveRepeats.admit(
-            'RTSP is not answering on this camera (no station address, no served path, or nothing listening)',
-          );
-          if (line) this.error(line);
-          await this.switchToLocalVideo();
-          throw new Error(this.homey.__('error.unreachable'));
-        }
-        void this.publishRtspUrl(url);
-        // Homey gets the RELAY's address, so its connection — the only sign of a viewer — is one this
-        // app can count. A relay that cannot listen falls back to the station's own URL.
-        const served = await this.rtspRelay.serve(url).catch((err: unknown) => {
-          this.error('could not start the RTSP relay; serving the station directly', err);
-          return url;
-        });
-        this.log(`live: ${redactUrl(served)}`);
-        return { url: served };
+        return { url: await this.serveRtsp(publication, () => this.switchToLocalVideo()) };
       });
       await this.registerVideo(video);
 
@@ -1230,6 +1211,74 @@ export class EufyCameraDevice extends EufyDeviceBase {
     } catch (err) {
       if (this.noteVideoUnsupported(err)) return false;
       this.error('could not register RTSP video; this camera has no live video', err);
+      return false;
+    }
+  }
+
+  /**
+   * Publish the camera and answer the address to play it from, or throw with the message a viewer gets.
+   * `onDead` runs first when this camera cannot serve RTSP at all.
+   */
+  private async serveRtsp(publication: RtspPublication, onDead?: () => Promise<unknown>): Promise<string> {
+    // Before `url()`, not inside it, because "off" and "RTSP is dead here" need different answers.
+    // `url()` answering nothing means this camera cannot serve RTSP at all, which retires the path
+    // for the session (`switchToLocalVideo`). Being switched off is neither permanent nor a fact
+    // about the transport, so it must not be read as one — the viewer is told why, and the next
+    // viewer after the camera is switched on again gets the ordinary RTSP path.
+    if (this.switchedOff()) {
+      this.log('live: the camera is switched off; not publishing it');
+      void this.logReportedState();
+      throw new Error(this.homey.__('error.camera_off'));
+    }
+    const url = await publication.url();
+    if (!url) {
+      const line = this.liveRepeats.admit(
+        'RTSP is not answering on this camera (no station address, no served path, or nothing listening)',
+      );
+      if (line) this.error(line);
+      await onDead?.();
+      throw new Error(this.homey.__('error.unreachable'));
+    }
+    void this.publishRtspUrl(url);
+    // Homey gets the RELAY's address, so its connection — the only sign of a viewer — is one this
+    // app can count. A relay that cannot listen falls back to the station's own URL.
+    const served = await this.rtspRelay.serve(url).catch((err: unknown) => {
+      this.error('could not start the RTSP relay; serving the station directly', err);
+      return url;
+    });
+    this.log(`live: ${redactUrl(served)}`);
+    return served;
+  }
+
+  /**
+   * Register live video that `ffmpeg` converts to 1080p first, for a player that cannot show the camera's
+   * own size. The camera is published, and the child started, when a viewer opens the tile.
+   */
+  private async setupTranscodedVideo(videos: ManagerVideos): Promise<boolean> {
+    const rtsp = this.rtsp();
+    const egress = (this.homey.app as unknown as { liveEgress?: LiveEgress }).liveEgress;
+    if (!rtsp || !egress || !videos.createVideoOther) return false;
+    try {
+      const publication = this.reclaimed ?? (await this.publicationFor(rtsp));
+      this.reclaimed = undefined;
+      const url = await egress.publish(async () => {
+        const binary = await resolveFfmpeg((message) => this.log(message));
+        if (!binary) throw new Error('this Homey has no ffmpeg to convert the stream with');
+        return openTranscode(binary, await this.serveRtsp(publication), (message) => this.log(message));
+      });
+      this.transcodedUrl = url;
+      const video = await videos.createVideoOther({ demuxer: 'h264' });
+      video.registerVideoUrlListener(async () => ({ url }));
+      await this.registerVideo(video);
+      this.video = video;
+      this.publication = publication;
+      this.videoPath = 'rtsp';
+      this.log("live video registered over eufy's own RTSP, converted to 1080p; the camera is contacted when a viewer opens it");
+      return true;
+    } catch (err) {
+      this.unpublishLocal();
+      if (this.noteVideoUnsupported(err)) return false;
+      this.error('could not register converted RTSP video', err);
       return false;
     }
   }
@@ -1634,6 +1683,10 @@ export class EufyCameraDevice extends EufyDeviceBase {
 
   /** Take this camera's feed out of the app's egress, which otherwise keeps it — and this device — for good. */
   private unpublishLocal(): void {
+    if (this.transcodedUrl) {
+      (this.homey.app as unknown as { liveEgress?: LiveEgress }).liveEgress?.unpublish(this.transcodedUrl);
+      this.transcodedUrl = undefined;
+    }
     if (!this.localUrl) return;
     this.liveHost()?.unpublish(this.localUrl);
     this.localUrl = undefined;
