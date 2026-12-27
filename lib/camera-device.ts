@@ -73,6 +73,7 @@ import {
 import { isCloud, isVideoUnsupported } from './platform.js';
 import { reportedScalars } from './reported-scalars.js';
 import { describeStatus, redactUrl } from './rtsp.js';
+import { force1080p, type StreamingQuality } from './force-1080p.js';
 import { RtspPublication, type RtspCapability } from './rtsp-video.js';
 import { RtspRelay, type StationEnd } from './rtsp-relay.js';
 import { RepeatFilter } from './log-repeat.js';
@@ -1393,7 +1394,7 @@ export class EufyCameraDevice extends EufyDeviceBase {
   /** One publication per device, built the same way whether it is being proved or used. */
   private async publicationFor(rtsp: RtspCapability): Promise<RtspPublication> {
     return new RtspPublication({
-      rtsp,
+      rtsp: force1080p(rtsp, () => this.camera() as StreamingQuality | undefined, (...args) => this.log(...args)),
       // The device's OWN reported URL — host, path, and the credentials it currently enforces — read
       // from its cloud record. The app READS this rather than imposing a pair, so a camera an NVR or
       // the vendor app already publishes keeps its credentials untouched. `rtsp-video.ts` re-verifies
