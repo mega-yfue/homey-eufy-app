@@ -689,7 +689,7 @@ export const QUICK_RESPONSE_ARG_NAME = QUICK_RESPONSE_PICK.arg;
 export const ROOM_ARG_NAMES = pickArgNames(VACUUM_ROOM_PICK);
 
 /** The catalog an autocomplete argument is filled from — see {@link OfferedAction.autocomplete}. */
-export type AutocompleteSource = 'lightEffects' | 'vacuumScenes' | 'vacuumRooms' | 'quickResponses' | 'ptzPresets' | 'passcodes';
+export type AutocompleteSource = 'lightEffects' | 'vacuumScenes' | 'vacuumRooms' | 'quickResponses' | 'ptzPresets' | 'passcodes' | 'attachedDevices';
 
 /**
  * The methods a capability declares — its `method()` members.
@@ -726,6 +726,24 @@ const STATE_ARG: FlowArg = {
 
 /** Where a lock can sit: a FamiLock S3 is a camera to the SDK, and has the lock's methods too. */
 const LOCK_CARD_TILES: readonly Tile[] = ['lock', 'camera', 'doorbell'];
+
+/** Narrows a card on a camera's tile to the cameras that are a lock as well. */
+const LOCK_FILTER = 'capabilities=locked';
+
+/** What both notification cards ask besides the device: the guard modes the SDK can write, and on or off. */
+const NOTIFICATION_ARGS: readonly FlowArg[] = [
+  STATE_ARG,
+  {
+    name: 'mode',
+    type: 'dropdown',
+    title: { en: 'Guard mode' },
+    values: [
+      { id: 'home', label: { en: 'Home' } },
+      { id: 'away', label: { en: 'Away' } },
+      { id: 'custom1', label: { en: 'Custom 1' } },
+    ],
+  },
+];
 
 /** The picker over the passcodes this app added to the lock. */
 const PASSCODE_PICK: FlowArg = { name: 'passcode', type: 'autocomplete', title: { en: 'Passcode' } };
@@ -884,6 +902,29 @@ export const ARGUMENT_ACTIONS: readonly (Omit<OfferedAction, 'id' | 'call'> &
     rawArg: 'passcode',
     filter: 'capabilities=eufy_passcodes',
     call: ({ passcode }) => [picked(passcode, 'shortUserId')],
+  },
+  {
+    capability: 'arming',
+    method: 'setDeviceNotification',
+    tiles: ['camera', 'doorbell'],
+    title: 'Turn eufy notifications on or off for a guard mode',
+    titleFormatted: 'Turn eufy notifications [[state]] in guard mode [[mode]]',
+    args: [...NOTIFICATION_ARGS],
+    filter: 'capabilities=eufy_mode_notifications',
+    // `null` is the device itself: EufyDeviceBase.runArguments turns the target into its channel.
+    call: ({ state, mode }) => [mode, null, state === 'on'],
+  },
+  {
+    capability: 'arming',
+    method: 'setDeviceNotification',
+    tiles: ['station'],
+    title: "Turn a device's eufy notifications on or off for a guard mode",
+    titleFormatted: 'Turn eufy notifications of [[target]] [[state]] in guard mode [[mode]]',
+    args: [{ name: 'target', type: 'autocomplete', title: { en: 'Device' } }, ...NOTIFICATION_ARGS],
+    autocomplete: 'attachedDevices',
+    rawArg: 'target',
+    filter: 'capabilities=eufy_mode_notifications',
+    call: ({ target, state, mode }) => [mode, picked(target, 'id'), state === 'on'],
   },
 ];
 
@@ -1130,7 +1171,7 @@ export const PERSON_TOKEN = 'person';
  * one: the table is manifest copy that the GENERATOR reads with no device in front of it, and the
  * decision needs the device's last push. The two halves meet on this name.
  */
-export type ClientTriggerKind = 'knownPerson' | 'alarmOff' | 'alarmCountdown' | 'lockWarning';
+export type ClientTriggerKind = 'knownPerson' | 'alarmOff' | 'alarmCountdown' | 'lockMoved' | 'lockWarning';
 
 /** The token carrying what a lock warned about. */
 export const LOCK_WARNING_TOKEN = 'warning';
@@ -1217,16 +1258,30 @@ export const CLIENT_TRIGGERS: readonly ClientTrigger[] = [
     title: 'The alarm countdown started',
     hint: 'Fires when the alarm is about to sound, while it can still be stopped.',
   },
-  /** The lock's own warnings, which the SDK reports on the same `lockState` event as the bolt moving. */
-  {
-    id: triggerIdFor('lock', 'lockWarning'),
-    kind: 'lockWarning',
+  /**
+   * The bolt moving, on the tiles a FamiLock S3 sits on. They list no `lock` capability, whose cards would
+   * then be offered on every camera, so the lock tile's own event card is not theirs.
+   */
+  ...(['camera', 'doorbell'] as const).map((tile) => ({
+    id: triggerIdFor(tile, 'lockMoved'),
+    kind: 'lockMoved' as const,
     event: 'lockState',
-    tiles: ['lock'],
+    tiles: [tile],
+    title: EVENT_TITLES['lockState']!,
+    hint: 'Fires however the lock was turned: by hand, with a code or from an app.',
+    filter: LOCK_FILTER,
+  })),
+  /** The lock's own warnings, which the SDK reports on the same `lockState` event as the bolt moving. */
+  ...LOCK_CARD_TILES.map((tile) => ({
+    id: triggerIdFor(tile, 'lockWarning'),
+    kind: 'lockWarning' as const,
+    event: 'lockState',
+    tiles: [tile],
     title: 'The lock gave a warning',
     hint: 'Fires for a low battery, too many wrong codes, forced entry, a jam and the like. The Warning token says which.',
     tokens: [{ name: LOCK_WARNING_TOKEN, type: 'string', title: 'Warning', example: 'The battery is low' }],
-  },
+    ...(tile === 'lock' ? {} : { filter: LOCK_FILTER }),
+  })),
 ];
 
 /** The client triggers one tile offers, optionally only those riding one event. */

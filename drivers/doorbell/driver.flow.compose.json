@@ -585,6 +585,104 @@
       "highlight": true
     },
     {
+      "id": "eufy_doorbell_lock_moved",
+      "title": {
+        "en": "The lock was locked or unlocked",
+        "nl": "Het slot is vergrendeld of ontgrendeld",
+        "de": "Das Schloss wurde verriegelt oder entriegelt",
+        "fr": "La serrure a été verrouillée ou déverrouillée",
+        "da": "Låsen blev låst eller låst op",
+        "es": "La cerradura se bloqueó o desbloqueó",
+        "it": "La serratura è stata bloccata o sbloccata",
+        "no": "Låsen ble låst eller låst opp",
+        "sv": "Låset låstes eller låstes upp",
+        "pl": "Zamek został zablokowany lub odblokowany",
+        "ru": "Замок был заперт или отперт",
+        "ko": "잠금장치가 잠기거나 열림"
+      },
+      "hint": {
+        "en": "Fires however the lock was turned: by hand, with a code or from an app.",
+        "nl": "Start bij elke manier van vergrendelen of ontgrendelen: met de hand, met een code of via een app.",
+        "de": "Wird immer ausgelöst, egal ob von Hand, mit einem Code oder per App ver- oder entriegelt wurde.",
+        "fr": "Se déclenche quelle que soit la méthode : à la main, avec un code ou depuis une application.",
+        "da": "Udløses, uanset om låsen blev betjent i hånden, med en kode eller fra en app.",
+        "es": "Se activa sea cual sea el método: a mano, con un código o desde una app.",
+        "it": "Si attiva in qualunque modo sia stata azionata la serratura: a mano, con un codice o da un'app.",
+        "no": "Utløses uansett om låsen ble betjent for hånd, med en kode eller fra en app.",
+        "sv": "Utlöses oavsett om låset vreds för hand, med en kod eller från en app.",
+        "pl": "Uruchamia się niezależnie od sposobu: ręcznie, kodem lub z aplikacji.",
+        "ru": "Срабатывает при любом способе: вручную, кодом или из приложения.",
+        "ko": "손, 비밀번호, 앱 등 어떤 방법으로 잠그거나 열어도 실행됩니다."
+      },
+      "$filter": "capabilities=locked"
+    },
+    {
+      "id": "eufy_doorbell_lock_warning",
+      "title": {
+        "en": "The lock gave a warning",
+        "nl": "Het slot gaf een waarschuwing",
+        "de": "Das Schloss hat eine Warnung gemeldet",
+        "fr": "La serrure a émis un avertissement",
+        "da": "Låsen gav en advarsel",
+        "es": "La cerradura emitió una advertencia",
+        "it": "La serratura ha emesso un avviso",
+        "no": "Låsen ga en advarsel",
+        "sv": "Låset gav en varning",
+        "pl": "Zamek zgłosił ostrzeżenie",
+        "ru": "Замок выдал предупреждение",
+        "ko": "잠금장치가 경고를 보냄"
+      },
+      "hint": {
+        "en": "Fires for a low battery, too many wrong codes, forced entry, a jam and the like. The Warning token says which.",
+        "nl": "Wordt geactiveerd bij een lage batterij, te veel verkeerde codes, inbraakpogingen, een geblokkeerd slot en dergelijke. De tag Waarschuwing zegt welke.",
+        "de": "Wird ausgelöst bei schwacher Batterie, zu vielen falschen Codes, Einbruchsversuch, klemmendem Schloss und Ähnlichem. Das Tag „Warnung“ nennt den Grund.",
+        "fr": "Se déclenche pour une batterie faible, trop de codes erronés, une effraction, un blocage, etc. Le tag Avertissement indique lequel.",
+        "da": "Udløses ved lavt batteri, for mange forkerte koder, indbrudsforsøg, en lås der sidder fast og lignende. Tagget Advarsel siger hvilken.",
+        "es": "Se activa por batería baja, demasiados códigos incorrectos, entrada forzada, un atasco y similares. La etiqueta Advertencia indica cuál.",
+        "it": "Si attiva per batteria scarica, troppi codici errati, effrazione, blocco e simili. Il tag Avviso indica quale.",
+        "no": "Utløses ved lavt batteri, for mange feil koder, innbruddsforsøk, en lås som sitter fast og lignende. Taggen Advarsel sier hvilken.",
+        "sv": "Utlöses vid lågt batteri, för många felaktiga koder, inbrottsförsök, ett lås som fastnat och liknande. Taggen Varning säger vilken.",
+        "pl": "Uruchamia się przy słabej baterii, zbyt wielu błędnych kodach, próbie włamania, zacięciu itp. Tag Ostrzeżenie mówi, co się stało.",
+        "ru": "Срабатывает при низком заряде, многократном вводе неверного кода, взломе, заклинивании и подобном. Тег «Предупреждение» указывает причину.",
+        "ko": "배터리 부족, 잘못된 코드 반복 입력, 강제 침입, 걸림 등이 발생하면 실행됩니다. 경고 태그에 내용이 표시됩니다."
+      },
+      "tokens": [
+        {
+          "name": "warning",
+          "type": "string",
+          "title": {
+            "en": "Warning",
+            "nl": "Waarschuwing",
+            "de": "Warnung",
+            "fr": "Avertissement",
+            "da": "Advarsel",
+            "es": "Advertencia",
+            "it": "Avviso",
+            "no": "Advarsel",
+            "sv": "Varning",
+            "pl": "Ostrzeżenie",
+            "ru": "Предупреждение",
+            "ko": "경고"
+          },
+          "example": {
+            "en": "The battery is low",
+            "nl": "De accu is bijna leeg",
+            "de": "Der Akku ist fast leer",
+            "fr": "La batterie est faible",
+            "da": "Batteriet er lavt",
+            "es": "La batería está baja",
+            "it": "La batteria è quasi scarica",
+            "no": "Batteriet er lavt",
+            "sv": "Batteriet är lågt",
+            "pl": "Akumulator jest bliski wyczerpania",
+            "ru": "Аккумулятор разряжен",
+            "ko": "배터리가 부족함"
+          }
+        }
+      ],
+      "$filter": "capabilities=locked"
+    },
+    {
       "id": "eufy_doorbell_arming_armingmode_became",
       "title": {
         "en": "Arming Mode changed",
@@ -8655,6 +8753,165 @@
         }
       ],
       "$filter": "capabilities=eufy_light_light"
+    },
+    {
+      "id": "eufy_doorbell_set_device_notification",
+      "title": {
+        "en": "Turn eufy notifications on or off for a guard mode",
+        "nl": "Zet eufy-meldingen aan of uit voor een beveiligingsmodus",
+        "de": "eufy-Benachrichtigungen für einen Sicherheitsmodus ein- oder ausschalten",
+        "fr": "Activer ou désactiver les notifications eufy pour un mode de surveillance",
+        "da": "Slå eufy-notifikationer til eller fra for en vagttilstand",
+        "es": "Activar o desactivar las notificaciones de eufy para un modo de vigilancia",
+        "it": "Attiva o disattiva le notifiche eufy per una modalità di sorveglianza",
+        "no": "Slå eufy-varsler på eller av for en vaktmodus",
+        "sv": "Slå på eller av eufy-aviseringar för ett bevakningsläge",
+        "pl": "Włącz lub wyłącz powiadomienia eufy dla trybu ochrony",
+        "ru": "Включить или выключить уведомления eufy для режима охраны",
+        "ko": "경비 모드별 eufy 알림 켜기 또는 끄기"
+      },
+      "titleFormatted": {
+        "en": "Turn eufy notifications [[state]] in guard mode [[mode]]",
+        "nl": "Zet eufy-meldingen [[state]] in beveiligingsmodus [[mode]]",
+        "de": "eufy-Benachrichtigungen im Sicherheitsmodus [[mode]]: [[state]]",
+        "fr": "Notifications eufy en mode de surveillance [[mode]] : [[state]]",
+        "da": "Slå eufy-notifikationer [[state]] i vagttilstand [[mode]]",
+        "es": "Notificaciones de eufy en el modo de vigilancia [[mode]]: [[state]]",
+        "it": "Notifiche eufy in modalità di sorveglianza [[mode]]: [[state]]",
+        "no": "Slå eufy-varsler [[state]] i vaktmodus [[mode]]",
+        "sv": "eufy-aviseringar i bevakningsläge [[mode]]: [[state]]",
+        "pl": "Powiadomienia eufy w trybie ochrony [[mode]]: [[state]]",
+        "ru": "Уведомления eufy в режиме охраны [[mode]]: [[state]]",
+        "ko": "경비 모드 [[mode]]에서 eufy 알림 [[state]]"
+      },
+      "args": [
+        {
+          "name": "state",
+          "type": "dropdown",
+          "title": {
+            "en": "State",
+            "nl": "Status",
+            "de": "Zustand",
+            "fr": "État",
+            "da": "Tilstand",
+            "es": "Estado",
+            "it": "Stato",
+            "no": "På/av",
+            "sv": "Läge",
+            "pl": "Stan",
+            "ru": "Состояние",
+            "ko": "상태"
+          },
+          "values": [
+            {
+              "id": "on",
+              "label": {
+                "en": "On",
+                "nl": "Aan",
+                "de": "Ein",
+                "fr": "Activé",
+                "da": "Til",
+                "es": "Encendido",
+                "it": "Acceso",
+                "no": "På",
+                "sv": "På",
+                "pl": "Włączone",
+                "ru": "Включено",
+                "ko": "켜짐"
+              }
+            },
+            {
+              "id": "off",
+              "label": {
+                "en": "Off",
+                "nl": "Uit",
+                "de": "Aus",
+                "fr": "Désactivé",
+                "da": "Fra",
+                "es": "Apagado",
+                "it": "Spento",
+                "no": "Av",
+                "sv": "Av",
+                "pl": "Wyłączone",
+                "ru": "Выключено",
+                "ko": "꺼짐"
+              }
+            }
+          ]
+        },
+        {
+          "name": "mode",
+          "type": "dropdown",
+          "title": {
+            "en": "Guard mode",
+            "nl": "Beveiligingsmodus",
+            "de": "Sicherheitsmodus",
+            "fr": "Mode de surveillance",
+            "da": "Vagttilstand",
+            "es": "Modo de vigilancia",
+            "it": "Modalità di sorveglianza",
+            "no": "Vaktmodus",
+            "sv": "Bevakningsläge",
+            "pl": "Tryb ochrony",
+            "ru": "Режим охраны",
+            "ko": "경비 모드"
+          },
+          "values": [
+            {
+              "id": "home",
+              "label": {
+                "en": "Home",
+                "nl": "Thuis",
+                "de": "Zu Hause",
+                "fr": "À la maison",
+                "da": "Hjemme",
+                "es": "En casa",
+                "it": "A casa",
+                "no": "Hjemme",
+                "sv": "Hemma",
+                "pl": "W domu",
+                "ru": "Дома",
+                "ko": "재실"
+              }
+            },
+            {
+              "id": "away",
+              "label": {
+                "en": "Away",
+                "nl": "Afwezig",
+                "de": "Abwesend",
+                "fr": "Absent",
+                "da": "Ude",
+                "es": "Fuera",
+                "it": "Fuori casa",
+                "no": "Borte",
+                "sv": "Borta",
+                "pl": "Poza domem",
+                "ru": "Не дома",
+                "ko": "외출"
+              }
+            },
+            {
+              "id": "custom1",
+              "label": {
+                "en": "Custom 1",
+                "nl": "Aangepast 1",
+                "de": "Benutzerdefiniert 1",
+                "fr": "Personnalisé 1",
+                "da": "Brugerdefineret 1",
+                "es": "Personalizado 1",
+                "it": "Personalizzato 1",
+                "no": "Egendefinert 1",
+                "sv": "Anpassad 1",
+                "pl": "Własny 1",
+                "ru": "Пользовательский 1",
+                "ko": "사용자 지정 1"
+              }
+            }
+          ]
+        }
+      ],
+      "$filter": "capabilities=eufy_mode_notifications"
     },
     {
       "id": "eufy_doorbell_set_recording_mode",

@@ -1344,6 +1344,19 @@ test('a safe is not offered the auto-lock card, and a door lock is', () => {
   assert.equal(marked('T8502P0000000000'), true);
 });
 
+test('a camera on a HomeBase is not offered the notification card, which would replace the table of the whole station', () => {
+  const marked = (tile: 'camera' | 'station', standalone: boolean): boolean =>
+    capabilitiesFor(
+      { details: [{ capability: 'arming', reads: [], actions: [{ name: 'setDeviceNotification', args: [] }] }] as never },
+      tile,
+      undefined,
+      standalone,
+    ).capabilities.includes('eufy_mode_notifications');
+  assert.equal(marked('camera', true), true);
+  assert.equal(marked('camera', false), false);
+  assert.equal(marked('station', false), true);
+});
+
 test('a drop box is marked for its lid, and a lock that locks is not', () => {
   const lid = (actions: readonly string[]): boolean =>
     capabilitiesFor(

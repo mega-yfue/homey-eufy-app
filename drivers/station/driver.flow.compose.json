@@ -1381,6 +1381,183 @@
       }
     },
     {
+      "id": "eufy_station_set_device_notification",
+      "title": {
+        "en": "Turn a device's eufy notifications on or off for a guard mode",
+        "nl": "Zet de eufy-meldingen van een apparaat aan of uit voor een beveiligingsmodus",
+        "de": "eufy-Benachrichtigungen eines Geräts für einen Sicherheitsmodus ein- oder ausschalten",
+        "fr": "Activer ou désactiver les notifications eufy d'un appareil pour un mode de surveillance",
+        "da": "Slå en enheds eufy-notifikationer til eller fra for en vagttilstand",
+        "es": "Activar o desactivar las notificaciones de eufy de un dispositivo para un modo de vigilancia",
+        "it": "Attiva o disattiva le notifiche eufy di un dispositivo per una modalità di sorveglianza",
+        "no": "Slå eufy-varsler for en enhet på eller av for en vaktmodus",
+        "sv": "Slå på eller av en enhets eufy-aviseringar för ett bevakningsläge",
+        "pl": "Włącz lub wyłącz powiadomienia eufy urządzenia dla trybu ochrony",
+        "ru": "Включить или выключить уведомления eufy устройства для режима охраны",
+        "ko": "경비 모드별 기기의 eufy 알림 켜기 또는 끄기"
+      },
+      "titleFormatted": {
+        "en": "Turn eufy notifications of [[target]] [[state]] in guard mode [[mode]]",
+        "nl": "Zet eufy-meldingen van [[target]] [[state]] in beveiligingsmodus [[mode]]",
+        "de": "eufy-Benachrichtigungen von [[target]] im Sicherheitsmodus [[mode]]: [[state]]",
+        "fr": "Notifications eufy de [[target]] en mode de surveillance [[mode]] : [[state]]",
+        "da": "Slå eufy-notifikationer fra [[target]] [[state]] i vagttilstand [[mode]]",
+        "es": "Notificaciones de eufy de [[target]] en el modo de vigilancia [[mode]]: [[state]]",
+        "it": "Notifiche eufy di [[target]] in modalità di sorveglianza [[mode]]: [[state]]",
+        "no": "Slå eufy-varsler fra [[target]] [[state]] i vaktmodus [[mode]]",
+        "sv": "eufy-aviseringar från [[target]] i bevakningsläge [[mode]]: [[state]]",
+        "pl": "Powiadomienia eufy z [[target]] w trybie ochrony [[mode]]: [[state]]",
+        "ru": "Уведомления eufy от [[target]] в режиме охраны [[mode]]: [[state]]",
+        "ko": "경비 모드 [[mode]]에서 [[target]]의 eufy 알림 [[state]]"
+      },
+      "args": [
+        {
+          "name": "target",
+          "type": "autocomplete",
+          "title": {
+            "en": "Device",
+            "nl": "Apparaat",
+            "de": "Gerät",
+            "fr": "Appareil",
+            "da": "Enhed",
+            "es": "Dispositivo",
+            "it": "Dispositivo",
+            "no": "Enhet",
+            "sv": "Enhet",
+            "pl": "Urządzenie",
+            "ru": "Устройство",
+            "ko": "기기"
+          }
+        },
+        {
+          "name": "state",
+          "type": "dropdown",
+          "title": {
+            "en": "State",
+            "nl": "Status",
+            "de": "Zustand",
+            "fr": "État",
+            "da": "Tilstand",
+            "es": "Estado",
+            "it": "Stato",
+            "no": "På/av",
+            "sv": "Läge",
+            "pl": "Stan",
+            "ru": "Состояние",
+            "ko": "상태"
+          },
+          "values": [
+            {
+              "id": "on",
+              "label": {
+                "en": "On",
+                "nl": "Aan",
+                "de": "Ein",
+                "fr": "Activé",
+                "da": "Til",
+                "es": "Encendido",
+                "it": "Acceso",
+                "no": "På",
+                "sv": "På",
+                "pl": "Włączone",
+                "ru": "Включено",
+                "ko": "켜짐"
+              }
+            },
+            {
+              "id": "off",
+              "label": {
+                "en": "Off",
+                "nl": "Uit",
+                "de": "Aus",
+                "fr": "Désactivé",
+                "da": "Fra",
+                "es": "Apagado",
+                "it": "Spento",
+                "no": "Av",
+                "sv": "Av",
+                "pl": "Wyłączone",
+                "ru": "Выключено",
+                "ko": "꺼짐"
+              }
+            }
+          ]
+        },
+        {
+          "name": "mode",
+          "type": "dropdown",
+          "title": {
+            "en": "Guard mode",
+            "nl": "Beveiligingsmodus",
+            "de": "Sicherheitsmodus",
+            "fr": "Mode de surveillance",
+            "da": "Vagttilstand",
+            "es": "Modo de vigilancia",
+            "it": "Modalità di sorveglianza",
+            "no": "Vaktmodus",
+            "sv": "Bevakningsläge",
+            "pl": "Tryb ochrony",
+            "ru": "Режим охраны",
+            "ko": "경비 모드"
+          },
+          "values": [
+            {
+              "id": "home",
+              "label": {
+                "en": "Home",
+                "nl": "Thuis",
+                "de": "Zu Hause",
+                "fr": "À la maison",
+                "da": "Hjemme",
+                "es": "En casa",
+                "it": "A casa",
+                "no": "Hjemme",
+                "sv": "Hemma",
+                "pl": "W domu",
+                "ru": "Дома",
+                "ko": "재실"
+              }
+            },
+            {
+              "id": "away",
+              "label": {
+                "en": "Away",
+                "nl": "Afwezig",
+                "de": "Abwesend",
+                "fr": "Absent",
+                "da": "Ude",
+                "es": "Fuera",
+                "it": "Fuori casa",
+                "no": "Borte",
+                "sv": "Borta",
+                "pl": "Poza domem",
+                "ru": "Не дома",
+                "ko": "외출"
+              }
+            },
+            {
+              "id": "custom1",
+              "label": {
+                "en": "Custom 1",
+                "nl": "Aangepast 1",
+                "de": "Benutzerdefiniert 1",
+                "fr": "Personnalisé 1",
+                "da": "Brugerdefineret 1",
+                "es": "Personalizado 1",
+                "it": "Personalizzato 1",
+                "no": "Egendefinert 1",
+                "sv": "Anpassad 1",
+                "pl": "Własny 1",
+                "ru": "Пользовательский 1",
+                "ko": "사용자 지정 1"
+              }
+            }
+          ]
+        }
+      ],
+      "$filter": "capabilities=eufy_mode_notifications"
+    },
+    {
       "id": "eufy_station_siren_alarmduration_set_value",
       "title": {
         "en": "Set Alarm Duration",
