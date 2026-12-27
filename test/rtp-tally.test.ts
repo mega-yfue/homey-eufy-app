@@ -85,7 +85,7 @@ test('each different SPS in the stream is named, also when the whole keyframe fo
   tally.packet(frame(0, 96, [0x3c, 0x07, 0x99, 0x99]), 11);
   tally.packet(frame(0, 96, [0x27, 0x64, 0, 0x2a]), 20);
   tally.packet(frame(0, 96, [0x3c, 0x87, 0x64, 0, 0x33, 0, 0, 0, 1, 0x28, 0xee]), 30);
-  assert.match(tally.summary() ?? '', /, SPS in the stream J2QAKg== then J2QAMw==$/);
+  assert.match(tally.summary() ?? '', /, SPS in the stream J2QAKg== from 10 ms then J2QAMw== from 30 ms$/);
 });
 
 test('a stream says how it was timed: packets missing, timestamp steps, steps back and the longest silence', () => {
@@ -100,6 +100,7 @@ test('a stream says how it was timed: packets missing, timestamp steps, steps ba
   packet(65534, 0xffffffff - 2999, 0);
   packet(65535, 0xffffffff - 2999, 1);
   packet(0, 3000, 67);
+  tally.packet(frame(0, 97, [0x00, 0x10, 0x0b, 0x40]), 100);
   packet(3, 12000, 400);
   packet(4, 11000, 410);
   assert.match(tally.summary() ?? '', /, 2 packet\(s\) missing, timestamp steps 6000–9000, 1 backwards, longest silence 333 ms$/);

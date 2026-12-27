@@ -110,9 +110,9 @@ interface ChannelTally {
   /** The first two bytes of the first payload, as hex. */
   first?: string;
   kinds: Record<Exclude<NalKind, undefined>, number>;
-  /** Each different H.264 SPS in the stream, as base64, in the order they came. */
-  sps: Set<string>;
-  /** The last packet's RTP sequence number and timestamp, and when it came. */
+  /** Each different H.264 SPS in the stream, as base64, with when it first came. */
+  sps: Map<string, number>;
+  /** The last video packet's RTP sequence number and timestamp, and when it came. */
   last?: { sequence: number; timestamp: number; atMs: number };
   /** Packets the sequence numbers skip. */
   missing: number;
@@ -166,7 +166,7 @@ export class MediaTally {
       packets: 0,
       bytes: 0,
       kinds: { vps: 0, sps: 0, pps: 0, keyframe: 0, picture: 0 },
-      sps: new Set<string>(),
+      sps: new Map<string, number>(),
       missing: 0,
       backwards: 0,
       silence: 0,
@@ -174,16 +174,19 @@ export class MediaTally {
     this.channels.set(channel, tally);
     tally.packets++;
     tally.bytes += start.readUInt16BE(2);
-    if (start.length >= 12) timePacket(tally, start.readUInt16BE(6), start.readUInt32BE(8), atMs);
+    // A HomeBase sends the audio on the video's channel, with a sequence and a clock of its own.
+    const video = this.encodings.get(second & 0x7f)?.media === 'video';
+    if (video) tally.payloadType = second & 0x7f;
+    if (video && start.length >= 12) timePacket(tally, start.readUInt16BE(6), start.readUInt32BE(8), atMs);
     let at = 4 + 12 + 4 * ((start[4] ?? 0) & 0x0f);
     if ((start[4] ?? 0) & 0x10) at = at + 4 <= start.length ? at + 4 + 4 * start.readUInt16BE(at + 2) : start.length;
     const payload = start.subarray(Math.min(at, start.length), 4 + start.readUInt16BE(2));
     if (payload.length < 3) return;
     tally.first ??= payload.subarray(0, 2).toString('hex');
-    const encoding = this.encodings.get(tally.payloadType)?.encoding ?? '';
+    const encoding = this.encodings.get(second & 0x7f)?.encoding ?? '';
     const kinds = /^H264\//i.test(encoding) ? h264Kinds(payload) : /^H265\//i.test(encoding) ? h265Kinds(payload) : [];
     const sps = /^H264\//i.test(encoding) ? h264Sps(payload) : undefined;
-    if (sps) tally.sps.add(sps.toString('base64'));
+    if (sps && !tally.sps.has(sps.toString('base64'))) tally.sps.set(sps.toString('base64'), atMs);
     for (const kind of kinds) {
       if (!kind) continue;
       tally.kinds[kind]++;
@@ -217,7 +220,7 @@ export class MediaTally {
           parts.push(`${k.picture} other picture(s)`);
           const steps = t.steps ? `${t.steps.min}–${t.steps.max}` : 'none';
           parts.push(`${t.missing} packet(s) missing`, `timestamp steps ${steps}, ${t.backwards} backwards`, `longest silence ${t.silence} ms`);
-          if (t.sps.size) parts.push(`SPS in the stream ${[...t.sps].join(' then ')}`);
+          if (t.sps.size) parts.push(`SPS in the stream ${[...t.sps].map(([sps, atMs]) => `${sps} from ${atMs} ms`).join(' then ')}`);
         }
         return `channel ${channel} ${label}: ${parts.join(', ')}`;
       })

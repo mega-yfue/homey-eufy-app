@@ -941,14 +941,14 @@ test('a reclaim nothing confirms stays owned, so the camera reporting itself pub
 
   assert.equal(await publication.url(), DEVICE_URL);
   assert.equal(publication.isForeign, false, 'the app read its own leftover publication as somebody else\'s');
-  assert.equal(calls.publish, 0, 'a camera already publishing was published again');
+  assert.equal(calls.publish, 1, 'a start after an unconfirmed withdraw skipped the publish');
 
   // Twenty minutes of watching, then the tile closes and the idle window withdraws it.
   time.advance(20 * 60_000);
   await publication.release();
   assert.equal(calls.withdraw, 2, 'the idle window left the publication on');
   assert.equal(serving, false);
-  assert.deepEqual(owned, [false], 'the confirmed withdrawal did not release ownership');
+  assert.deepEqual(owned, [true, false], 'the confirmed withdrawal did not release ownership');
 });
 
 test('after a confirmed withdraw, a "published" reading re-dated by a refresh is not read as somebody else\'s', async () => {

@@ -481,12 +481,14 @@ export class RtspPublication {
    * publication not withdrawn on idle, because it is not this app's to end.
    */
   private async enable(): Promise<void> {
-    if (this.published) return;
+    // A switch this app owns is sent again: its last withdraw may have worked without being confirmed, and a
+    // HomeBase camera started by the URL read alone switches to 4K, which not every player follows.
+    if (this.published && !this.ownsSwitch) return;
     // Dated against this app's own last withdraw: a reading older than that is the announcement of the
     // publication that withdraw ended, and reading it as a NAS's is how a camera acquires a
     // publication nobody will turn off. Anything that really did publish since was announced since.
     if (this.opts.isPublished?.() === false) this.staleOn = false;
-    const mustPublish = this.staleOn || this.reportsPublished(this.withdrewAt) !== true;
+    const mustPublish = this.ownsSwitch || this.staleOn || this.reportsPublished(this.withdrewAt) !== true;
     // Claim ownership and mark published BEFORE the write. A publish that hangs or times out may still
     // have turned the camera on — the overnight battery-drain case — so `release` has to know there is
     // a switch of ours to withdraw. Withdrawing one that never actually went on is harmless. The old
@@ -536,8 +538,7 @@ export class RtspPublication {
     // process willing to stop it — which is a flat cell inside a day on a battery model.
     //
     // Restoring both flags is what the "it stays owned here" line below has always promised: the
-    // next attach reuses this publication rather than republishing, and the next idle window sends
-    // the withdraw again.
+    // next attach publishes it again as ours, and the next idle window sends the withdraw again.
     this.published = true;
     // And the retry goes on a timer rather than waiting for that attach, because the attach may never
     // come: the tile that published this camera is closed, which is how it came to be idle at all.
