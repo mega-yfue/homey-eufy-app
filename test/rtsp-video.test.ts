@@ -256,6 +256,20 @@ test('a publish whose answer never arrives is kept when the camera turns out to 
   assert.equal(calls.withdraw, 1);
 });
 
+test('a URL the camera reports is served without waiting for the answer to the publish', async () => {
+  const cam = fakeCamera(false);
+  const publish = cam.rtsp.publish.bind(cam.rtsp);
+  cam.rtsp.publish = () => {
+    void publish();
+    return hang();
+  };
+  const { publication } = build(cam, { clock: fakeClock() }); // the publish bound never fires
+
+  assert.equal(await publication.url(), DEVICE_URL);
+  await publication.release();
+  assert.equal(cam.calls.withdraw, 1, 'the switch is still ours to turn off');
+});
+
 test('a device-URL read that never returns is timed out, and the camera is withdrawn', async () => {
   // The other hang point: the switch goes on, but the live P2P URL read never comes back. Same rule —
   // the read is bounded, and a camera we enabled to try is turned off again rather than left encoding.
