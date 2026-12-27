@@ -333,7 +333,7 @@ export interface CommandEntry {
  * These are invisible to everything else in this file, because everything else starts from
  * `details[].reads[]`. A member with no getter produces no `ReadDescriptor` — and it is absent from
  * the SDK's flat `properties` schema too — so it exists only as a setter in `details[].actions[]`.
- * Six are wire-verified, among them both HomeBase volumes and the doorbell chime volume; the rest are
+ * The wire-verified ones include the HomeBase prompt volume and the doorbell chime volume; the rest are
  * `unverified`, and the SDK installs no setter for those at all, so they can never reach a device.
  *
  * They are rendered as ordinary capabilities rather than Flow cards: a volume wants to be a slider on
@@ -343,7 +343,7 @@ export interface CommandEntry {
  */
 export interface WriteOnlyMember {
   capability: string;
-  /** The member's own name (`alarmVolume`), which stands in for a property name it does not have. */
+  /** The member's own name (`promptVolume`), which stands in for a property name it does not have. */
   member: string;
   /** The setter on the bound object. Its presence in `actions[]` is how a device says it has this. */
   setter: string;
@@ -657,9 +657,10 @@ interface DrivableMember {
  * `arming` capability itself is claimed by the station CODEC rather than by that param. So a HomeBase
  * whose cloud record has not carried 1224 yet is a station that can be armed and shows nothing to arm it
  * with — and which stations those are comes down to when an account's record was last refreshed, so the
- * control appeared for some people and not others. Keyed `<capability>.<property>`, one line per decision.
+ * control appeared for some people and not others. `siren.alarmVolume` is the same: a HomeBase that has not
+ * reported param 1235 still takes a volume. Keyed `<capability>.<property>`, one line per decision.
  */
-const DRIVEN_WITHOUT_READ: ReadonlySet<string> = new Set(['arming.mode']);
+const DRIVEN_WITHOUT_READ: ReadonlySet<string> = new Set(['arming.mode', 'siren.alarmVolume']);
 
 interface RawMember {
   type?: string;
@@ -1157,7 +1158,7 @@ export const TILE_SCOPED: Readonly<Record<string, readonly Tile[]>> = {
   'doorbell.playQuickResponse': CAMERA_TILES,
   // A standalone siren can be stopped but not sounded, and the other two are a HomeBase's own settings.
   'siren.trigger': [...CAMERA_TILES, 'station'],
-  'siren.alarmVolume': [...CAMERA_TILES, 'station'],
+  'siren.alarmVolume': ['station'],
   'siren.hubAlarmTone': [...CAMERA_TILES, 'station'],
 };
 
