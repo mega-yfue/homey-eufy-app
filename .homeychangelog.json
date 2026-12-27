@@ -330,5 +330,8 @@
   },
   "0.29.7": {
     "en": "Small fixes: the 2FA code field is no longer skipped during pairing, doorbells show one ringtone volume, the snooze slider steps in 15 minutes, and keypad codes get time to be answered. Docs: https://mega-yfue.github.io/homey-eufy-docs"
+  },
+  "0.29.8": {
+    "en": "This version is blocked and will not start."
   }
 }
