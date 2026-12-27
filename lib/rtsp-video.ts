@@ -27,6 +27,29 @@ export interface RtspCapability {
   withdraw(): Promise<void>;
 }
 
+/** How many publishes one start sends ({@link publishRepeated}). */
+const PUBLISHES = 5;
+
+/**
+ * `rtsp` with each publish sent {@link PUBLISHES} times: a HomeBase camera published once can switch from 1080p to
+ * 4K, which not every player follows. All are handed to the SDK at once, whose queue per station keeps a later
+ * withdraw behind them. Resolves on the first one answered, and fails only when all of them do.
+ */
+export function publishRepeated(rtsp: RtspCapability, log: (...args: unknown[]) => void): RtspCapability {
+  return {
+    publish: async () => {
+      const startedAt = Date.now();
+      const sends = Array.from({ length: PUBLISHES }, () => rtsp.publish());
+      void Promise.allSettled(sends).then((all) => {
+        const answered = all.filter((one) => one.status === 'fulfilled').length;
+        log(`[rtsp] ${answered} of ${PUBLISHES} publishes answered, the last after ${Date.now() - startedAt} ms`);
+      });
+      await Promise.any(sends);
+    },
+    withdraw: () => rtsp.withdraw(),
+  };
+}
+
 export interface RtspPublicationOptions {
   rtsp: RtspCapability;
   /**
