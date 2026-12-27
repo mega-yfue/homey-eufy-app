@@ -2250,8 +2250,8 @@ export function shadowedInstalled(installed: readonly string[], bindings: Readon
  */
 export function capabilitiesFor(
   manifest:
-    | Pick<DeviceManifest, 'details' | 'capabilities'>
-    | { details?: readonly Detail[]; capabilities?: readonly string[] },
+    | Pick<DeviceManifest, 'details' | 'capabilities' | 'sn'>
+    | { details?: readonly Detail[]; capabilities?: readonly string[]; sn?: string },
   tile?: Tile,
   domains?: DeviceDomains,
   standalone?: boolean,
@@ -2518,6 +2518,9 @@ export function capabilitiesFor(
   }
 
   for (const [id, { capability, action, without }] of Object.entries(CARD_MARKERS)) {
+    // shortcut: the SDK gives a SmartSafe a door lock's auto-lock, which nobody has seen one take; drop this
+    // once a safe is confirmed to, or the SDK stops offering it.
+    if (id === 'eufy_auto_lock' && manifest?.sn?.startsWith('T740')) continue;
     const has = (d: Detail, name: string): boolean => declaredActions(d).has(name);
     if (details.some((d) => d.capability === capability && has(d, action) && !(without && has(d, without)))) capabilities.push(id);
   }

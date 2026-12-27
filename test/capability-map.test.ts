@@ -1334,6 +1334,16 @@ test('a robot is marked for the dock and follow functions it has, and only those
   assert.deepEqual(marked([], ['stopCleaning']), []);
 });
 
+test('a safe is not offered the auto-lock card, and a door lock is', () => {
+  const marked = (sn: string): boolean =>
+    capabilitiesFor(
+      { sn, details: [{ capability: 'lock', reads: [], actions: ['lock', 'unlock', 'setAutoLock'].map((name) => ({ name, args: [] })) }] as never },
+      'lock',
+    ).capabilities.includes('eufy_auto_lock');
+  assert.equal(marked('T7400P0000000000'), false);
+  assert.equal(marked('T8502P0000000000'), true);
+});
+
 test('a drop box is marked for its lid, and a lock that locks is not', () => {
   const lid = (actions: readonly string[]): boolean =>
     capabilitiesFor(
