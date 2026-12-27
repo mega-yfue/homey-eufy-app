@@ -161,7 +161,7 @@ const WITHDRAW_RETRY_DELAYS_MS = [60_000, 5 * 60_000, 20 * 60_000];
  * first, so the window is generous and the poll is cheap.
  */
 const READY_TIMEOUT_MS = 15_000;
-const READY_POLL_MS = 750;
+const READY_POLL_MS = 250;
 
 /**
  * How many times the DEVICE-REPORTED URL is read before giving up on this resolve.
@@ -364,7 +364,15 @@ export class RtspPublication {
       // Enable the publish switch if it is off — a camera that is not publishing cannot be streamed,
       // and turning the switch on is what starts it (and, on demand, what makes the station push its
       // URL). This NEVER writes credentials: a NAS/NVR already consuming this stream keeps its pair.
-      await this.enable();
+      //
+      // The URL read starts WITH the publish: the station pushes its URL as soon as the stream starts, and
+      // a read begun after the publish's answer has missed that push and waits for another. Whichever
+      // comes first moves this on, so a URL in hand never waits for an answer that went missing.
+      const startedAt = this.opts.now();
+      const publishing = this.enable();
+      let early: Promise<string | undefined> | undefined = this.opts.reportedUrl?.() ?? Promise.resolve(undefined);
+      await Promise.race([publishing, early.then((url) => (url ? undefined : publishing), () => publishing)]);
+      publishing.catch((err: unknown) => this.log('the publish failed after the camera reported its URL', err));
 
       // Read the URL the DEVICE reports — host, path, and the credentials it currently enforces. This
       // is the only correct source: the app does not impose credentials, it reads the device's own.
@@ -373,9 +381,10 @@ export class RtspPublication {
       const attempts = this.ownsSwitch ? URL_READ_ATTEMPTS : 1;
       for (let attempt = 1; attempt <= attempts; attempt++) {
         const reported = await this.bounded(
-          this.opts.reportedUrl?.() ?? Promise.resolve(undefined),
+          early ?? this.opts.reportedUrl?.() ?? Promise.resolve(undefined),
           'read device URL',
         );
+        early = undefined;
         if (reported) {
           // The server behind a freshly published camera comes up asynchronously, so the WAIT happens
           // here, on the cheap LAN probe, rather than by asking the station over P2P again.
@@ -383,7 +392,9 @@ export class RtspPublication {
             this.adoptedUrl = reported;
             this.retryNoUrlAt = 0;
             this.noUrlStreak = 0;
-            this.log('serving the device-reported RTSP URL, with the credentials the device enforces');
+            this.log(
+              `serving the device-reported RTSP URL, with the credentials the device enforces (${this.opts.now() - startedAt} ms after the view opened)`,
+            );
             return reported;
           }
           // It reported a URL and that URL never served. Reading the same answer again will not change
