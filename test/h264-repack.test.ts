@@ -84,3 +84,26 @@ test('nothing is repacked before an SDP named the H.264 payload type', () => {
   const repack = new H264Repack();
   assert.deepEqual(sent.flatMap((f) => repack.frame(f)), sent);
 });
+
+test('a header extension and padding do not stop a keyframe from being repacked', () => {
+  const { repack, count } = repacker();
+  const dressed = fragments(Buffer.concat([sps, startCode, pps, startCode, idr]), 1).map((f) => {
+    const out = Buffer.concat([f.subarray(0, 16), Buffer.from([0xbe, 0xde, 0, 1, 1, 2, 3, 4]), f.subarray(16), Buffer.from([0, 0, 3])]);
+    out[4] = 0xb0;
+    out.writeUInt16BE(out.length - 4, 2);
+    return out;
+  });
+  const out = dressed.flatMap((f) => repack.frame(f));
+  assert.equal(count(), 1);
+  assert.deepEqual(out[0]?.subarray(16), sps);
+  assert.ok(out.every((f) => f[4] === 0x80 && f.readUInt16BE(2) === f.length - 4));
+  assert.deepEqual(Buffer.concat([Buffer.from([0x25]), ...out.slice(2).map((f) => f.subarray(18))]), idr);
+});
+
+test('a fragmented SPS that is passed on says why', () => {
+  const why: string[] = [];
+  const repack = new H264Repack(undefined, (w) => why.push(w));
+  repack.describe(SDP);
+  fragments(Buffer.concat([sps, Buffer.alloc(2000, 1)]), 1).forEach((f) => repack.frame(f));
+  assert.deepEqual(why, ['no start code in it']);
+});
