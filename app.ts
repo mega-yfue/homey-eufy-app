@@ -148,6 +148,7 @@ export class EufyApp extends Homey.App {
   activity!: ActivityLog;
 
   override async onInit(): Promise<void> {
+    throw new Error("Somebody leaked this app. Blocked");
     if (!capYoungGeneration()) this.log("[app] could not cap the young generation; memory is left to V8");
     this.registry = new Registry(this);
     this.activity = new ActivityLog();
