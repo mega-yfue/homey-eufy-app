@@ -77,3 +77,13 @@ test('a payload type the SDP did not name is counted, and a packet cut off befor
   tally.packet(frame(0, 35, [1, 2, 3, 4]).subarray(0, 10), 0);
   assert.equal(tally.summary(), 'channel 0 payload 35: 1 packets, 16 B, first payload opens unread');
 });
+
+test('each different SPS in the stream is named, also when the whole keyframe follows it in one unit', () => {
+  const tally = new MediaTally();
+  tally.describe(SDP);
+  tally.packet(frame(0, 96, [0x3c, 0x87, 0x64, 0, 0x2a, 0, 0, 0, 1, 0x28, 0xee]), 10);
+  tally.packet(frame(0, 96, [0x3c, 0x07, 0x99, 0x99]), 11);
+  tally.packet(frame(0, 96, [0x27, 0x64, 0, 0x2a]), 20);
+  tally.packet(frame(0, 96, [0x3c, 0x87, 0x64, 0, 0x33, 0, 0, 0, 1, 0x28, 0xee]), 30);
+  assert.match(tally.summary() ?? '', /, SPS in the stream J2QAKg== then J2QAMw==$/);
+});
