@@ -98,7 +98,6 @@ explaining why. Pick where the account was registered, not where you are now.
 
 ## What is not there yet
 
-- **Zone cleaning** for robot vacuums. Room cleaning is there: the *Clean rooms* Flow card.
 - **Recording and two-way talk.**
 
 ## If something goes wrong

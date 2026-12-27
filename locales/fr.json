@@ -26,7 +26,8 @@
     "eufy_unreachable": "Homey n'a pas pu joindre les serveurs d'eufy. Vérifiez la connexion internet de Homey et qu'aucun bloqueur de publicités, filtre DNS ou pare-feu ne bloque eufy.com et eufylife.com. Puis réessayez.",
     "no_effect_write": "Désactiver un effet n'est pas pris en charge. Choisissez un autre effet ou éteignez la lumière.",
     "no_room": "Choisissez au moins une pièce. Si aucune n'apparaît, ouvrez une fois la carte du robot dans l'app eufy.",
-    "rooms_mixed_maps": "Les pièces choisies sont sur des cartes différentes. Choisissez des pièces d'une seule carte."
+    "rooms_mixed_maps": "Les pièces choisies sont sur des cartes différentes. Choisissez des pièces d'une seule carte.",
+    "nothing_picked": "Choisissez d'abord un élément de la liste."
   },
   "light": {
     "no_effect": "Aucun"
@@ -37,5 +38,20 @@
   "rooms": {
     "none_known": "Aucune pièce connue pour l'instant",
     "open_map": "Ouvrez une fois la carte du robot dans l'app eufy, ou laissez-le nettoyer une fois."
+  },
+  "ptz": {
+    "position": "Position __number__"
+  },
+  "lock_warning": {
+    "low_power": "La batterie est faible",
+    "very_low_power": "La batterie est presque vide",
+    "multiple_errors": "Trop de codes erronés",
+    "lock_offline": "La serrure est hors ligne",
+    "mechanical_anomaly": "La serrure est bloquée",
+    "violent_destruction": "Quelqu'un tente peut-être de forcer la serrure",
+    "lock_mechanical_anomaly": "Le mécanisme de la serrure a un problème",
+    "door_open_left": "La porte est restée ouverte",
+    "door_tamper": "Tentative de sabotage de la porte",
+    "door_state_error": "Le capteur de porte a un problème"
   }
 }

@@ -38,7 +38,7 @@ import {
   shapeOf,
   PTZ_CAPABILITY,
   STANDALONE_CAPABILITY,
-  VACUUM_MARKERS,
+  CARD_MARKERS,
   SNAPSHOT_CAPABILITY,
   hostRefusedInstalled,
   STANDARD,
@@ -1324,14 +1324,33 @@ test('a robot is marked for the dock and follow functions it has, and only those
       { details: [detail('vacuum_dock', dock), detail('vacuum_clean', clean)] },
       'vacuum',
     );
-    const ids = Object.keys(VACUUM_MARKERS).filter((id) => capabilities.includes(id));
+    const ids = Object.keys(CARD_MARKERS).filter((id) => capabilities.includes(id));
     assert.ok(ids.every((id) => !bindings.has(id)), 'a marker was given a property binding');
     return ids;
   };
-  assert.deepEqual(marked(['emptyDust', 'washMops', 'dryMops'], ['stopSmartFollow']), Object.keys(VACUUM_MARKERS));
+  assert.deepEqual(marked(['emptyDust', 'washMops', 'dryMops'], ['stopSmartFollow']), ['eufy_mop_dock', 'eufy_dust_dock', 'eufy_smart_follow']);
   assert.deepEqual(marked(['emptyDust'], ['stopCleaning']), ['eufy_dust_dock']);
   assert.deepEqual(marked(['washMops', 'dryMops'], []), ['eufy_mop_dock']);
   assert.deepEqual(marked([], ['stopCleaning']), []);
+});
+
+test('a drop box is marked for its lid, and a lock that locks is not', () => {
+  const lid = (actions: readonly string[]): boolean =>
+    capabilitiesFor(
+      { details: [{ capability: 'lock', reads: [], actions: actions.map((name) => ({ name, args: [] })) }] as never },
+      'camera',
+    ).capabilities.includes('eufy_lid');
+  assert.equal(lid(['unlock']), true);
+  assert.equal(lid(['lock', 'unlock']), false);
+});
+
+test('a mower’s battery is Homey’s own, and the generated row it replaced is taken off', () => {
+  const { capabilities } = capabilitiesFor(
+    { details: [{ capability: 'mower', reads: [{ property: 'battery', type: 'number', kind: 'percent' }], actions: [] }] as never },
+    'mower',
+  );
+  assert.ok(capabilities.includes('measure_battery'));
+  assert.deepEqual(withheldInstalled(['eufy_mower_battery', 'measure_battery']), ['eufy_mower_battery']);
 });
 
 // ── the standalone marker ──

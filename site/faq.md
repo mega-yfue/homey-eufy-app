@@ -195,4 +195,4 @@ without warning. That's the reason this app exists.
 
 **Yes.** The **Clean rooms** Flow card lets you pick rooms from the robot's own map. You can also run
 your **cleaning scenes** from the eufy app, set suction and other cleaning options, and start, pause
-and dock. Zone cleaning isn't there yet.
+and dock. To clean **one zone**, press **Clean a zone** on the vacuum map widget and drag a box on the map.

@@ -26,7 +26,8 @@
     "eufy_unreachable": "Homey kon de servers van eufy niet bereiken. Controleer de internetverbinding van Homey en of een adblocker, DNS-filter of firewall eufy.com en eufylife.com niet blokkeert. Probeer het daarna opnieuw.",
     "no_effect_write": "Een effect uitzetten wordt niet ondersteund. Kies een ander effect of zet het licht uit.",
     "no_room": "Kies ten minste één kamer. Staan er geen, open dan de kaart van de robot één keer in de eufy-app.",
-    "rooms_mixed_maps": "De gekozen kamers staan op verschillende kaarten. Kies kamers van één kaart."
+    "rooms_mixed_maps": "De gekozen kamers staan op verschillende kaarten. Kies kamers van één kaart.",
+    "nothing_picked": "Kies eerst iets uit de lijst."
   },
   "light": {
     "no_effect": "Geen"
@@ -37,5 +38,20 @@
   "rooms": {
     "none_known": "Nog geen kamers bekend",
     "open_map": "Open de kaart van de robot één keer in de eufy-app, of laat hem één keer schoonmaken."
+  },
+  "ptz": {
+    "position": "Positie __number__"
+  },
+  "lock_warning": {
+    "low_power": "De batterij is bijna leeg",
+    "very_low_power": "De batterij is vrijwel leeg",
+    "multiple_errors": "Te veel verkeerde codes",
+    "lock_offline": "Het slot is offline",
+    "mechanical_anomaly": "Het slot is geblokkeerd",
+    "violent_destruction": "Mogelijk probeert iemand het slot te forceren",
+    "lock_mechanical_anomaly": "Het slotmechanisme heeft een probleem",
+    "door_open_left": "De deur is open blijven staan",
+    "door_tamper": "Er wordt met de deur geknoeid",
+    "door_state_error": "De deursensor heeft een probleem"
   }
 }

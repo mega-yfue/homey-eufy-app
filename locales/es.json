@@ -26,7 +26,8 @@
     "eufy_unreachable": "Homey no ha podido conectar con los servidores de eufy. Comprueba la conexión a internet de Homey y que ningún bloqueador de anuncios, filtro DNS o cortafuegos esté bloqueando eufy.com y eufylife.com. Después, inténtalo de nuevo.",
     "no_effect_write": "No se admite desactivar un efecto. Elige otro efecto o apaga la luz.",
     "no_room": "Elige al menos una habitación. Si no aparece ninguna, abre una vez el mapa del robot en la app eufy.",
-    "rooms_mixed_maps": "Las habitaciones elegidas están en mapas distintos. Elige habitaciones de un solo mapa."
+    "rooms_mixed_maps": "Las habitaciones elegidas están en mapas distintos. Elige habitaciones de un solo mapa.",
+    "nothing_picked": "Primero elige una opción de la lista."
   },
   "light": {
     "no_effect": "Ninguno"
@@ -37,5 +38,20 @@
   "rooms": {
     "none_known": "Aún no hay habitaciones",
     "open_map": "Abre una vez el mapa del robot en la app eufy, o deja que limpie una vez."
+  },
+  "ptz": {
+    "position": "Posición __number__"
+  },
+  "lock_warning": {
+    "low_power": "La batería está baja",
+    "very_low_power": "La batería está casi agotada",
+    "multiple_errors": "Demasiados códigos incorrectos",
+    "lock_offline": "La cerradura está sin conexión",
+    "mechanical_anomaly": "La cerradura está atascada",
+    "violent_destruction": "Puede que alguien esté forzando la cerradura",
+    "lock_mechanical_anomaly": "El mecanismo de la cerradura tiene un problema",
+    "door_open_left": "La puerta se ha quedado abierta",
+    "door_tamper": "Alguien está manipulando la puerta",
+    "door_state_error": "El sensor de la puerta tiene un problema"
   }
 }

@@ -26,6 +26,7 @@ import {
   type VacuumMapPlane,
   type VacuumMapSnapshot,
   type VacuumRoom,
+  type VacuumZoneTarget,
 } from '@mega-yfue/eufy-sdk';
 
 /** The most cells the drawn map has along either side. */
@@ -58,6 +59,8 @@ export interface DrawnMap {
    * explored area, and {@link drawRobot} answers on the uncropped grid, so a page subtracts this.
    */
   origin: GridPoint;
+  /** Where cell `(0, 0)` sits in the robot's own centimetres, and how many a cell spans. */
+  frame: { x: number; y: number; cell: number };
   /** One byte per cell, row-major, row 0 at the device's lowest y: {@link MAP_CELL} or a room. */
   cells: string;
   rooms: DrawnRoom[];
@@ -127,6 +130,18 @@ function toGrid(grid: Grid, point: MapPoint): GridPoint {
   const { origin, resolution } = grid.geometry;
   const round = (v: number) => Math.round(v * 10) / 10;
   return [round((point.x - origin.x) / resolution / grid.step), round((point.y - origin.y) / resolution / grid.step)];
+}
+
+/**
+ * The zone inside four `[x, y]` corners in the robot's own centimetres (see {@link DrawnMap.frame}), or
+ * `undefined` for anything that is not four points around an area.
+ */
+export function zoneOf(corners: unknown): VacuumZoneTarget | undefined {
+  if (!Array.isArray(corners) || corners.length !== 4) return undefined;
+  if (!corners.every((p) => Array.isArray(p) && p.length === 2 && p.every(Number.isFinite))) return undefined;
+  const points = (corners as GridPoint[]).map(([x, y]) => ({ x: Math.round(x), y: Math.round(y) }));
+  const twiceArea = points.reduce((sum, p, i) => sum + p.x * points[(i + 1) % 4]!.y - points[(i + 1) % 4]!.x * p.y, 0);
+  return twiceArea ? { corners: points } : undefined;
 }
 
 /**
@@ -217,6 +232,7 @@ export function drawMap(snapshot: VacuumMapSnapshot): DrawnMap | undefined {
     width: crop.width,
     height: crop.height,
     origin: [crop.col, crop.row],
+    frame: { x: origin.x + crop.col * step * resolution, y: origin.y + crop.row * step * resolution, cell: step * resolution },
     cells: cropCells(out, width, crop).toString('base64'),
     rooms,
     docks: grid.geometry.docks.map((dock) => at(dock.pose)),

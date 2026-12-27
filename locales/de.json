@@ -26,7 +26,8 @@
     "eufy_unreachable": "Homey konnte die Server von eufy nicht erreichen. Prüfen Sie die Internetverbindung von Homey und ob ein Werbeblocker, DNS-Filter oder eine Firewall eufy.com und eufylife.com blockiert. Versuchen Sie es dann erneut.",
     "no_effect_write": "Einen Effekt auszuschalten wird nicht unterstützt. Wähle einen anderen Effekt oder schalte das Licht aus.",
     "no_room": "Wähle mindestens einen Raum. Wenn keiner aufgeführt ist, öffne die Karte des Roboters einmal in der eufy-App.",
-    "rooms_mixed_maps": "Die gewählten Räume liegen auf verschiedenen Karten. Wähle Räume von einer Karte."
+    "rooms_mixed_maps": "Die gewählten Räume liegen auf verschiedenen Karten. Wähle Räume von einer Karte.",
+    "nothing_picked": "Wähle zuerst einen Eintrag aus der Liste."
   },
   "light": {
     "no_effect": "Keine"
@@ -37,5 +38,20 @@
   "rooms": {
     "none_known": "Noch keine Räume bekannt",
     "open_map": "Öffne die Karte des Roboters einmal in der eufy-App oder lass ihn einmal reinigen."
+  },
+  "ptz": {
+    "position": "Position __number__"
+  },
+  "lock_warning": {
+    "low_power": "Die Batterie ist schwach",
+    "very_low_power": "Die Batterie ist fast leer",
+    "multiple_errors": "Zu viele falsche Codes",
+    "lock_offline": "Das Schloss ist offline",
+    "mechanical_anomaly": "Das Schloss klemmt",
+    "violent_destruction": "Möglicherweise versucht jemand, das Schloss aufzubrechen",
+    "lock_mechanical_anomaly": "Der Schlossmechanismus hat ein Problem",
+    "door_open_left": "Die Tür wurde offen gelassen",
+    "door_tamper": "Die Tür wird manipuliert",
+    "door_state_error": "Der Türsensor hat ein Problem"
   }
 }

@@ -18,22 +18,385 @@
       }
     },
     {
+      "id": "eufy_lock_doorbell_press",
+      "title": {
+        "en": "The doorbell was pressed",
+        "nl": "Er is aangebeld",
+        "de": "Die Türklingel wurde gedrückt",
+        "fr": "La sonnette a été actionnée",
+        "da": "Der blev ringet på",
+        "es": "Han llamado al timbre",
+        "it": "È stato suonato il campanello",
+        "no": "Det ringte på døren",
+        "sv": "Det ringde på dörren",
+        "pl": "Naciśnięto dzwonek",
+        "ru": "Нажали кнопку звонка",
+        "ko": "초인종을 누름"
+      },
+      "$filter": "capabilities=eufy_detect_ring",
+      "highlight": true
+    },
+    {
       "id": "eufy_lock_lock_state",
       "title": {
-        "en": "The lock changed",
-        "nl": "Het slot is gewijzigd",
-        "de": "Das Schloss hat sich geändert",
-        "fr": "La serrure a changé",
-        "da": "Låsen blev ændret",
-        "es": "La cerradura ha cambiado",
-        "it": "La serratura è cambiata",
-        "no": "Låsen ble endret",
-        "sv": "Låset ändrades",
-        "pl": "Zamek się zmienił",
-        "ru": "Состояние замка изменилось",
-        "ko": "도어록 상태가 변경됨"
+        "en": "The lock was locked or unlocked",
+        "nl": "Het slot is vergrendeld of ontgrendeld",
+        "de": "Das Schloss wurde verriegelt oder entriegelt",
+        "fr": "La serrure a été verrouillée ou déverrouillée",
+        "da": "Låsen blev låst eller låst op",
+        "es": "La cerradura se bloqueó o desbloqueó",
+        "it": "La serratura è stata bloccata o sbloccata",
+        "no": "Låsen ble låst eller låst opp",
+        "sv": "Låset låstes eller låstes upp",
+        "pl": "Zamek został zablokowany lub odblokowany",
+        "ru": "Замок был заперт или отперт",
+        "ko": "잠금장치가 잠기거나 열림"
       },
       "highlight": true
+    },
+    {
+      "id": "eufy_lock_package_delivered",
+      "title": {
+        "en": "A package was delivered",
+        "nl": "Er is een pakket bezorgd",
+        "de": "Ein Paket wurde zugestellt",
+        "fr": "Un colis a été livré",
+        "da": "Der blev leveret en pakke",
+        "es": "Se ha entregado un paquete",
+        "it": "È stato consegnato un pacco",
+        "no": "En pakke ble levert",
+        "sv": "Ett paket levererades",
+        "pl": "Dostarczono paczkę",
+        "ru": "Доставлена посылка",
+        "ko": "택배가 배달됨"
+      },
+      "$filter": "capabilities=eufy_detect_package_delivered",
+      "highlight": true
+    },
+    {
+      "id": "eufy_lock_package_stranded",
+      "title": {
+        "en": "A package is still waiting",
+        "nl": "Er staat nog een pakket",
+        "de": "Ein Paket wartet noch",
+        "fr": "Un colis attend toujours",
+        "da": "En pakke venter stadig",
+        "es": "Sigue habiendo un paquete esperando",
+        "it": "C'è ancora un pacco in attesa",
+        "no": "En pakke venter fortsatt",
+        "sv": "Ett paket väntar fortfarande",
+        "pl": "Paczka nadal czeka",
+        "ru": "Посылка всё ещё ждёт",
+        "ko": "택배가 아직 놓여 있음"
+      },
+      "$filter": "capabilities=eufy_detect_package_stranded"
+    },
+    {
+      "id": "eufy_lock_package_taken",
+      "title": {
+        "en": "A package was taken",
+        "nl": "Er is een pakket meegenomen",
+        "de": "Ein Paket wurde mitgenommen",
+        "fr": "Un colis a été récupéré",
+        "da": "Der blev hentet en pakke",
+        "es": "Se ha recogido un paquete",
+        "it": "È stato ritirato un pacco",
+        "no": "En pakke ble hentet",
+        "sv": "Ett paket hämtades",
+        "pl": "Odebrano paczkę",
+        "ru": "Посылку забрали",
+        "ko": "택배를 가져감"
+      },
+      "$filter": "capabilities=eufy_detect_package_taken"
+    },
+    {
+      "id": "eufy_lock_lock_warning",
+      "title": {
+        "en": "The lock gave a warning",
+        "nl": "Het slot gaf een waarschuwing",
+        "de": "Das Schloss hat eine Warnung gemeldet",
+        "fr": "La serrure a émis un avertissement",
+        "da": "Låsen gav en advarsel",
+        "es": "La cerradura emitió una advertencia",
+        "it": "La serratura ha emesso un avviso",
+        "no": "Låsen ga en advarsel",
+        "sv": "Låset gav en varning",
+        "pl": "Zamek zgłosił ostrzeżenie",
+        "ru": "Замок выдал предупреждение",
+        "ko": "잠금장치가 경고를 보냄"
+      },
+      "hint": {
+        "en": "Fires for a low battery, too many wrong codes, forced entry, a jam and the like. The Warning token says which.",
+        "nl": "Wordt geactiveerd bij een lage batterij, te veel verkeerde codes, inbraakpogingen, een geblokkeerd slot en dergelijke. De tag Waarschuwing zegt welke.",
+        "de": "Wird ausgelöst bei schwacher Batterie, zu vielen falschen Codes, Einbruchsversuch, klemmendem Schloss und Ähnlichem. Das Tag „Warnung“ nennt den Grund.",
+        "fr": "Se déclenche pour une batterie faible, trop de codes erronés, une effraction, un blocage, etc. Le tag Avertissement indique lequel.",
+        "da": "Udløses ved lavt batteri, for mange forkerte koder, indbrudsforsøg, en lås der sidder fast og lignende. Tagget Advarsel siger hvilken.",
+        "es": "Se activa por batería baja, demasiados códigos incorrectos, entrada forzada, un atasco y similares. La etiqueta Advertencia indica cuál.",
+        "it": "Si attiva per batteria scarica, troppi codici errati, effrazione, blocco e simili. Il tag Avviso indica quale.",
+        "no": "Utløses ved lavt batteri, for mange feil koder, innbruddsforsøk, en lås som sitter fast og lignende. Taggen Advarsel sier hvilken.",
+        "sv": "Utlöses vid lågt batteri, för många felaktiga koder, inbrottsförsök, ett lås som fastnat och liknande. Taggen Varning säger vilken.",
+        "pl": "Uruchamia się przy słabej baterii, zbyt wielu błędnych kodach, próbie włamania, zacięciu itp. Tag Ostrzeżenie mówi, co się stało.",
+        "ru": "Срабатывает при низком заряде, многократном вводе неверного кода, взломе, заклинивании и подобном. Тег «Предупреждение» указывает причину.",
+        "ko": "배터리 부족, 잘못된 코드 반복 입력, 강제 침입, 걸림 등이 발생하면 실행됩니다. 경고 태그에 내용이 표시됩니다."
+      },
+      "tokens": [
+        {
+          "name": "warning",
+          "type": "string",
+          "title": {
+            "en": "Warning",
+            "nl": "Waarschuwing",
+            "de": "Warnung",
+            "fr": "Avertissement",
+            "da": "Advarsel",
+            "es": "Advertencia",
+            "it": "Avviso",
+            "no": "Advarsel",
+            "sv": "Varning",
+            "pl": "Ostrzeżenie",
+            "ru": "Предупреждение",
+            "ko": "경고"
+          },
+          "example": {
+            "en": "The battery is low",
+            "nl": "De accu is bijna leeg",
+            "de": "Der Akku ist fast leer",
+            "fr": "La batterie est faible",
+            "da": "Batteriet er lavt",
+            "es": "La batería está baja",
+            "it": "La batteria è quasi scarica",
+            "no": "Batteriet er lavt",
+            "sv": "Batteriet är lågt",
+            "pl": "Akumulator jest bliski wyczerpania",
+            "ru": "Аккумулятор разряжен",
+            "ko": "배터리가 부족함"
+          }
+        }
+      ]
+    },
+    {
+      "id": "eufy_lock_doorbell_dingdongringtone_became",
+      "title": {
+        "en": "Dingdong Ringtone changed",
+        "nl": "Dingdong-beltoon is veranderd",
+        "de": "Dingdong-Klingelton hat sich geändert",
+        "fr": "Sonnerie Dingdong a changé",
+        "da": "Dingdong-ringetone blev ændret",
+        "es": "Tono Dingdong cambió",
+        "it": "Suoneria Dingdong è cambiato",
+        "no": "Dingdong-ringetone endret seg",
+        "sv": "Dingdong-ringsignal ändrades",
+        "pl": "Dzwonek Dingdong zmieniło się",
+        "ru": "Мелодия Dingdong изменилось",
+        "ko": "Dingdong 벨소리 변경됨"
+      },
+      "titleFormatted": {
+        "en": "Dingdong Ringtone became [[value]]",
+        "nl": "Dingdong-beltoon werd [[value]]",
+        "de": "Dingdong-Klingelton wurde [[value]]",
+        "fr": "Sonnerie Dingdong est devenu [[value]]",
+        "da": "Dingdong-ringetone blev [[value]]",
+        "es": "Tono Dingdong pasó a [[value]]",
+        "it": "Suoneria Dingdong è diventato [[value]]",
+        "no": "Dingdong-ringetone ble [[value]]",
+        "sv": "Dingdong-ringsignal blev [[value]]",
+        "pl": "Dzwonek Dingdong zmieniło się na [[value]]",
+        "ru": "Мелодия Dingdong стало [[value]]",
+        "ko": "Dingdong 벨소리이(가) [[value]](으)로 변경됨"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Dingdong Ringtone",
+            "nl": "Dingdong-beltoon",
+            "de": "Dingdong-Klingelton",
+            "fr": "Sonnerie Dingdong",
+            "da": "Dingdong-ringetone",
+            "es": "Tono Dingdong",
+            "it": "Suoneria Dingdong",
+            "no": "Dingdong-ringetone",
+            "sv": "Dingdong-ringsignal",
+            "pl": "Dzwonek Dingdong",
+            "ru": "Мелодия Dingdong",
+            "ko": "Dingdong 벨소리"
+          },
+          "values": [
+            {
+              "id": "0",
+              "label": {
+                "en": "Default",
+                "nl": "Standaard",
+                "de": "Standard",
+                "fr": "Par défaut",
+                "da": "Standard",
+                "es": "Predeterminado",
+                "it": "Predefinito",
+                "no": "Standard",
+                "sv": "Standard",
+                "pl": "Domyślny",
+                "ru": "По умолчанию",
+                "ko": "기본값"
+              }
+            },
+            {
+              "id": "1",
+              "label": {
+                "en": "Silent",
+                "nl": "Stil",
+                "de": "Lautlos",
+                "fr": "Silencieux",
+                "da": "Lydløs",
+                "es": "Silencio",
+                "it": "Silenzioso",
+                "no": "Stille",
+                "sv": "Tyst",
+                "pl": "Cisza",
+                "ru": "Без звука",
+                "ko": "무음"
+              }
+            },
+            {
+              "id": "2",
+              "label": {
+                "en": "Beacon",
+                "nl": "Beacon",
+                "de": "Beacon",
+                "fr": "Beacon",
+                "da": "Beacon",
+                "es": "Beacon",
+                "it": "Beacon",
+                "no": "Beacon",
+                "sv": "Beacon",
+                "pl": "Beacon",
+                "ru": "Beacon",
+                "ko": "Beacon"
+              }
+            },
+            {
+              "id": "3",
+              "label": {
+                "en": "Chord",
+                "nl": "Chord",
+                "de": "Chord",
+                "fr": "Chord",
+                "da": "Chord",
+                "es": "Chord",
+                "it": "Chord",
+                "no": "Chord",
+                "sv": "Chord",
+                "pl": "Chord",
+                "ru": "Chord",
+                "ko": "Chord"
+              }
+            },
+            {
+              "id": "4",
+              "label": {
+                "en": "Christmas",
+                "nl": "Kerst",
+                "de": "Weihnachten",
+                "fr": "Noël",
+                "da": "Jul",
+                "es": "Navidad",
+                "it": "Natale",
+                "no": "Jul",
+                "sv": "Jul",
+                "pl": "Święta",
+                "ru": "Рождество",
+                "ko": "크리스마스"
+              }
+            },
+            {
+              "id": "5",
+              "label": {
+                "en": "Circuit",
+                "nl": "Circuit",
+                "de": "Circuit",
+                "fr": "Circuit",
+                "da": "Circuit",
+                "es": "Circuit",
+                "it": "Circuit",
+                "no": "Circuit",
+                "sv": "Circuit",
+                "pl": "Circuit",
+                "ru": "Circuit",
+                "ko": "Circuit"
+              }
+            },
+            {
+              "id": "6",
+              "label": {
+                "en": "Clock",
+                "nl": "Klok",
+                "de": "Uhr",
+                "fr": "Horloge",
+                "da": "Ur",
+                "es": "Reloj",
+                "it": "Orologio",
+                "no": "Klokke",
+                "sv": "Klocka",
+                "pl": "Zegar",
+                "ru": "Часы",
+                "ko": "시계"
+              }
+            },
+            {
+              "id": "7",
+              "label": {
+                "en": "Ding",
+                "nl": "Ding",
+                "de": "Ding",
+                "fr": "Ding",
+                "da": "Ding",
+                "es": "Ding",
+                "it": "Ding",
+                "no": "Ding",
+                "sv": "Ding",
+                "pl": "Ding",
+                "ru": "Ding",
+                "ko": "Ding"
+              }
+            },
+            {
+              "id": "8",
+              "label": {
+                "en": "Hillside",
+                "nl": "Helling",
+                "de": "Hang",
+                "fr": "Pente",
+                "da": "Skråning",
+                "es": "Pendiente",
+                "it": "Pendio",
+                "no": "Skråning",
+                "sv": "Sluttning",
+                "pl": "Zbocze",
+                "ru": "Склон",
+                "ko": "경사면"
+              }
+            },
+            {
+              "id": "9",
+              "label": {
+                "en": "Presto",
+                "nl": "Presto",
+                "de": "Presto",
+                "fr": "Presto",
+                "da": "Presto",
+                "es": "Presto",
+                "it": "Presto",
+                "no": "Presto",
+                "sv": "Presto",
+                "pl": "Presto",
+                "ru": "Presto",
+                "ko": "Presto"
+              }
+            }
+          ]
+        }
+      ],
+      "$filter": "capabilities=eufy_doorbell_dingdongringtone"
     }
   ],
   "conditions": [
@@ -90,6 +453,1392 @@
           "step": 1
         }
       ]
+    },
+    {
+      "id": "eufy_lock_doorbell_chimeswitch_is",
+      "title": {
+        "en": "Chime Switch is !{{on|off}}",
+        "nl": "Gong is !{{aan|uit}}",
+        "de": "Gong ist !{{ein|aus}}",
+        "fr": "Carillon est !{{activé|désactivé}}",
+        "da": "Dørklokke er !{{tændt|slukket}}",
+        "es": "Timbre está !{{encendido|apagado}}",
+        "it": "Campanello è !{{acceso|spento}}",
+        "no": "Ringeklokke er !{{på|av}}",
+        "sv": "Ringklocka är !{{på|av}}",
+        "pl": "Dzwonek jest !{{włączone|wyłączone}}",
+        "ru": "Звонок !{{включено|выключено}}",
+        "ko": "차임벨이(가) !{{켜짐|꺼짐}}"
+      },
+      "$filter": "capabilities=eufy_doorbell_chimeswitch"
+    },
+    {
+      "id": "eufy_lock_doorbell_dingdongringtone_equals",
+      "title": {
+        "en": "Dingdong Ringtone !{{is|is not}}",
+        "nl": "Dingdong-beltoon !{{is|is niet}}",
+        "de": "Dingdong-Klingelton !{{ist|ist nicht}}",
+        "fr": "Sonnerie Dingdong !{{est|n’est pas}}",
+        "da": "Dingdong-ringetone !{{er|er ikke}}",
+        "es": "Tono Dingdong !{{es|no es}}",
+        "it": "Suoneria Dingdong !{{è|non è}}",
+        "no": "Dingdong-ringetone !{{er|er ikke}}",
+        "sv": "Dingdong-ringsignal !{{är|är inte}}",
+        "pl": "Dzwonek Dingdong !{{jest|nie jest}}",
+        "ru": "Мелодия Dingdong !{{равно|не равно}}",
+        "ko": "Dingdong 벨소리이(가) !{{임|아님}}"
+      },
+      "titleFormatted": {
+        "en": "Dingdong Ringtone !{{is|is not}} [[value]]",
+        "nl": "Dingdong-beltoon !{{is|is niet}} [[value]]",
+        "de": "Dingdong-Klingelton !{{ist|ist nicht}} [[value]]",
+        "fr": "Sonnerie Dingdong !{{est|n’est pas}} [[value]]",
+        "da": "Dingdong-ringetone !{{er|er ikke}} [[value]]",
+        "es": "Tono Dingdong !{{es|no es}} [[value]]",
+        "it": "Suoneria Dingdong !{{è|non è}} [[value]]",
+        "no": "Dingdong-ringetone !{{er|er ikke}} [[value]]",
+        "sv": "Dingdong-ringsignal !{{är|är inte}} [[value]]",
+        "pl": "Dzwonek Dingdong !{{jest|nie jest}} [[value]]",
+        "ru": "Мелодия Dingdong !{{равно|не равно}} [[value]]",
+        "ko": "Dingdong 벨소리이(가) [[value]] !{{임|아님}}"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Dingdong Ringtone",
+            "nl": "Dingdong-beltoon",
+            "de": "Dingdong-Klingelton",
+            "fr": "Sonnerie Dingdong",
+            "da": "Dingdong-ringetone",
+            "es": "Tono Dingdong",
+            "it": "Suoneria Dingdong",
+            "no": "Dingdong-ringetone",
+            "sv": "Dingdong-ringsignal",
+            "pl": "Dzwonek Dingdong",
+            "ru": "Мелодия Dingdong",
+            "ko": "Dingdong 벨소리"
+          },
+          "values": [
+            {
+              "id": "0",
+              "label": {
+                "en": "Default",
+                "nl": "Standaard",
+                "de": "Standard",
+                "fr": "Par défaut",
+                "da": "Standard",
+                "es": "Predeterminado",
+                "it": "Predefinito",
+                "no": "Standard",
+                "sv": "Standard",
+                "pl": "Domyślny",
+                "ru": "По умолчанию",
+                "ko": "기본값"
+              }
+            },
+            {
+              "id": "1",
+              "label": {
+                "en": "Silent",
+                "nl": "Stil",
+                "de": "Lautlos",
+                "fr": "Silencieux",
+                "da": "Lydløs",
+                "es": "Silencio",
+                "it": "Silenzioso",
+                "no": "Stille",
+                "sv": "Tyst",
+                "pl": "Cisza",
+                "ru": "Без звука",
+                "ko": "무음"
+              }
+            },
+            {
+              "id": "2",
+              "label": {
+                "en": "Beacon",
+                "nl": "Beacon",
+                "de": "Beacon",
+                "fr": "Beacon",
+                "da": "Beacon",
+                "es": "Beacon",
+                "it": "Beacon",
+                "no": "Beacon",
+                "sv": "Beacon",
+                "pl": "Beacon",
+                "ru": "Beacon",
+                "ko": "Beacon"
+              }
+            },
+            {
+              "id": "3",
+              "label": {
+                "en": "Chord",
+                "nl": "Chord",
+                "de": "Chord",
+                "fr": "Chord",
+                "da": "Chord",
+                "es": "Chord",
+                "it": "Chord",
+                "no": "Chord",
+                "sv": "Chord",
+                "pl": "Chord",
+                "ru": "Chord",
+                "ko": "Chord"
+              }
+            },
+            {
+              "id": "4",
+              "label": {
+                "en": "Christmas",
+                "nl": "Kerst",
+                "de": "Weihnachten",
+                "fr": "Noël",
+                "da": "Jul",
+                "es": "Navidad",
+                "it": "Natale",
+                "no": "Jul",
+                "sv": "Jul",
+                "pl": "Święta",
+                "ru": "Рождество",
+                "ko": "크리스마스"
+              }
+            },
+            {
+              "id": "5",
+              "label": {
+                "en": "Circuit",
+                "nl": "Circuit",
+                "de": "Circuit",
+                "fr": "Circuit",
+                "da": "Circuit",
+                "es": "Circuit",
+                "it": "Circuit",
+                "no": "Circuit",
+                "sv": "Circuit",
+                "pl": "Circuit",
+                "ru": "Circuit",
+                "ko": "Circuit"
+              }
+            },
+            {
+              "id": "6",
+              "label": {
+                "en": "Clock",
+                "nl": "Klok",
+                "de": "Uhr",
+                "fr": "Horloge",
+                "da": "Ur",
+                "es": "Reloj",
+                "it": "Orologio",
+                "no": "Klokke",
+                "sv": "Klocka",
+                "pl": "Zegar",
+                "ru": "Часы",
+                "ko": "시계"
+              }
+            },
+            {
+              "id": "7",
+              "label": {
+                "en": "Ding",
+                "nl": "Ding",
+                "de": "Ding",
+                "fr": "Ding",
+                "da": "Ding",
+                "es": "Ding",
+                "it": "Ding",
+                "no": "Ding",
+                "sv": "Ding",
+                "pl": "Ding",
+                "ru": "Ding",
+                "ko": "Ding"
+              }
+            },
+            {
+              "id": "8",
+              "label": {
+                "en": "Hillside",
+                "nl": "Helling",
+                "de": "Hang",
+                "fr": "Pente",
+                "da": "Skråning",
+                "es": "Pendiente",
+                "it": "Pendio",
+                "no": "Skråning",
+                "sv": "Sluttning",
+                "pl": "Zbocze",
+                "ru": "Склон",
+                "ko": "경사면"
+              }
+            },
+            {
+              "id": "9",
+              "label": {
+                "en": "Presto",
+                "nl": "Presto",
+                "de": "Presto",
+                "fr": "Presto",
+                "da": "Presto",
+                "es": "Presto",
+                "it": "Presto",
+                "no": "Presto",
+                "sv": "Presto",
+                "pl": "Presto",
+                "ru": "Presto",
+                "ko": "Presto"
+              }
+            }
+          ]
+        }
+      ],
+      "$filter": "capabilities=eufy_doorbell_dingdongringtone"
+    },
+    {
+      "id": "eufy_lock_doorbell_dingdongvolume_equals",
+      "title": {
+        "en": "Dingdong Volume is !{{above|below}}",
+        "nl": "Dingdong-volume is !{{hoger dan|lager dan}}",
+        "de": "Dingdong-Lautstärke ist !{{über|unter}}",
+        "fr": "Volume Dingdong est !{{supérieur à|inférieur à}}",
+        "da": "Dingdong-lydstyrke er !{{over|under}}",
+        "es": "Volumen Dingdong está !{{por encima de|por debajo de}}",
+        "it": "Volume Dingdong è !{{sopra|sotto}}",
+        "no": "Dingdong-volum er !{{over|under}}",
+        "sv": "Dingdong-volym är !{{över|under}}",
+        "pl": "Głośność Dingdong jest !{{powyżej|poniżej}}",
+        "ru": "Громкость Dingdong !{{выше|ниже}}",
+        "ko": "Dingdong 음량이(가) !{{초과|미만}}"
+      },
+      "titleFormatted": {
+        "en": "Dingdong Volume is !{{above|below}} [[value]]",
+        "nl": "Dingdong-volume is !{{hoger dan|lager dan}} [[value]]",
+        "de": "Dingdong-Lautstärke ist !{{über|unter}} [[value]]",
+        "fr": "Volume Dingdong est !{{supérieur à|inférieur à}} [[value]]",
+        "da": "Dingdong-lydstyrke er !{{over|under}} [[value]]",
+        "es": "Volumen Dingdong está !{{por encima de|por debajo de}} [[value]]",
+        "it": "Volume Dingdong è !{{sopra|sotto}} [[value]]",
+        "no": "Dingdong-volum er !{{over|under}} [[value]]",
+        "sv": "Dingdong-volym är !{{över|under}} [[value]]",
+        "pl": "Głośność Dingdong jest !{{powyżej|poniżej}} [[value]]",
+        "ru": "Громкость Dingdong !{{выше|ниже}} [[value]]",
+        "ko": "Dingdong 음량이(가) [[value]] !{{초과|미만}}"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "number",
+          "title": {
+            "en": "Dingdong Volume",
+            "nl": "Dingdong-volume",
+            "de": "Dingdong-Lautstärke",
+            "fr": "Volume Dingdong",
+            "da": "Dingdong-lydstyrke",
+            "es": "Volumen Dingdong",
+            "it": "Volume Dingdong",
+            "no": "Dingdong-volum",
+            "sv": "Dingdong-volym",
+            "pl": "Głośność Dingdong",
+            "ru": "Громкость Dingdong",
+            "ko": "Dingdong 음량"
+          },
+          "min": 0,
+          "max": 100,
+          "step": 1
+        }
+      ],
+      "$filter": "capabilities=eufy_doorbell_dingdongvolume"
+    },
+    {
+      "id": "eufy_lock_doorbell_mechanicalchimeswitch_is",
+      "title": {
+        "en": "Mechanical Chime Switch is !{{on|off}}",
+        "nl": "Mechanische gong is !{{aan|uit}}",
+        "de": "Mechanischer Gong ist !{{ein|aus}}",
+        "fr": "Carillon mécanique est !{{activé|désactivé}}",
+        "da": "Mekanisk dørklokke er !{{tændt|slukket}}",
+        "es": "Timbre mecánico está !{{encendido|apagado}}",
+        "it": "Campanello meccanico è !{{acceso|spento}}",
+        "no": "Mekanisk ringeklokke er !{{på|av}}",
+        "sv": "Mekanisk ringklocka är !{{på|av}}",
+        "pl": "Dzwonek mechaniczny jest !{{włączone|wyłączone}}",
+        "ru": "Механический звонок !{{включено|выключено}}",
+        "ko": "기계식 차임벨이(가) !{{켜짐|꺼짐}}"
+      },
+      "$filter": "capabilities=eufy_doorbell_mechanicalchimeswitch"
+    },
+    {
+      "id": "eufy_lock_doorbell_ringtonevolume_equals",
+      "title": {
+        "en": "Ringtone Volume is !{{above|below}}",
+        "nl": "Beltoonvolume is !{{hoger dan|lager dan}}",
+        "de": "Klingeltonlautstärke ist !{{über|unter}}",
+        "fr": "Volume de la sonnerie est !{{supérieur à|inférieur à}}",
+        "da": "Ringetonelydstyrke er !{{over|under}}",
+        "es": "Volumen del tono está !{{por encima de|por debajo de}}",
+        "it": "Volume della suoneria è !{{sopra|sotto}}",
+        "no": "Ringetonevolum er !{{over|under}}",
+        "sv": "Ringsignalvolym är !{{över|under}}",
+        "pl": "Głośność dzwonka jest !{{powyżej|poniżej}}",
+        "ru": "Громкость мелодии !{{выше|ниже}}",
+        "ko": "벨소리 음량이(가) !{{초과|미만}}"
+      },
+      "titleFormatted": {
+        "en": "Ringtone Volume is !{{above|below}} [[value]]",
+        "nl": "Beltoonvolume is !{{hoger dan|lager dan}} [[value]]",
+        "de": "Klingeltonlautstärke ist !{{über|unter}} [[value]]",
+        "fr": "Volume de la sonnerie est !{{supérieur à|inférieur à}} [[value]]",
+        "da": "Ringetonelydstyrke er !{{over|under}} [[value]]",
+        "es": "Volumen del tono está !{{por encima de|por debajo de}} [[value]]",
+        "it": "Volume della suoneria è !{{sopra|sotto}} [[value]]",
+        "no": "Ringetonevolum er !{{over|under}} [[value]]",
+        "sv": "Ringsignalvolym är !{{över|under}} [[value]]",
+        "pl": "Głośność dzwonka jest !{{powyżej|poniżej}} [[value]]",
+        "ru": "Громкость мелодии !{{выше|ниже}} [[value]]",
+        "ko": "벨소리 음량이(가) [[value]] !{{초과|미만}}"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "number",
+          "title": {
+            "en": "Ringtone Volume",
+            "nl": "Beltoonvolume",
+            "de": "Klingeltonlautstärke",
+            "fr": "Volume de la sonnerie",
+            "da": "Ringetonelydstyrke",
+            "es": "Volumen del tono",
+            "it": "Volume della suoneria",
+            "no": "Ringetonevolum",
+            "sv": "Ringsignalvolym",
+            "pl": "Głośność dzwonka",
+            "ru": "Громкость мелодии",
+            "ko": "벨소리 음량"
+          },
+          "min": 0,
+          "max": 100,
+          "step": 1
+        }
+      ],
+      "$filter": "capabilities=eufy_doorbell_ringtonevolume"
+    },
+    {
+      "id": "eufy_lock_doorbell_wdrswitch_is",
+      "title": {
+        "en": "WDR Switch is !{{on|off}}",
+        "nl": "WDR is !{{aan|uit}}",
+        "de": "WDR ist !{{ein|aus}}",
+        "fr": "WDR est !{{activé|désactivé}}",
+        "da": "WDR er !{{tændt|slukket}}",
+        "es": "WDR está !{{encendido|apagado}}",
+        "it": "WDR è !{{acceso|spento}}",
+        "no": "WDR er !{{på|av}}",
+        "sv": "WDR är !{{på|av}}",
+        "pl": "WDR jest !{{włączone|wyłączone}}",
+        "ru": "WDR !{{включено|выключено}}",
+        "ko": "WDR이(가) !{{켜짐|꺼짐}}"
+      },
+      "$filter": "capabilities=eufy_doorbell_wdrswitch"
+    }
+  ],
+  "actions": [
+    {
+      "id": "eufy_lock_add_passcode",
+      "title": {
+        "en": "Add a passcode",
+        "nl": "Voeg een toegangscode toe",
+        "de": "Code hinzufügen",
+        "fr": "Ajouter un code",
+        "da": "Tilføj en adgangskode",
+        "es": "Añadir un código",
+        "it": "Aggiungi un codice",
+        "no": "Legg til en kode",
+        "sv": "Lägg till en kod",
+        "pl": "Dodaj kod",
+        "ru": "Добавить код",
+        "ko": "비밀번호 추가"
+      },
+      "titleFormatted": {
+        "en": "Add passcode [[code]] for [[name]], valid [[when]]",
+        "nl": "Voeg toegangscode [[code]] toe voor [[name]], geldig: [[when]]",
+        "de": "Code [[code]] für [[name]] hinzufügen, gültig: [[when]]",
+        "fr": "Ajouter le code [[code]] pour [[name]], validité : [[when]]",
+        "da": "Tilføj adgangskode [[code]] til [[name]], gyldig: [[when]]",
+        "es": "Añadir el código [[code]] para [[name]], validez: [[when]]",
+        "it": "Aggiungi il codice [[code]] per [[name]], validità: [[when]]",
+        "no": "Legg til kode [[code]] for [[name]], gyldig: [[when]]",
+        "sv": "Lägg till koden [[code]] för [[name]], giltig: [[when]]",
+        "pl": "Dodaj kod [[code]] dla [[name]], ważność: [[when]]",
+        "ru": "Добавить код [[code]] для [[name]], действует: [[when]]",
+        "ko": "[[name]]의 비밀번호 [[code]] 추가, 유효: [[when]]"
+      },
+      "args": [
+        {
+          "name": "code",
+          "type": "text",
+          "title": {
+            "en": "Passcode (digits only)",
+            "nl": "Toegangscode (alleen cijfers)",
+            "de": "Code (nur Ziffern)",
+            "fr": "Code (chiffres uniquement)",
+            "da": "Adgangskode (kun cifre)",
+            "es": "Código (solo números)",
+            "it": "Codice (solo cifre)",
+            "no": "Kode (bare sifre)",
+            "sv": "Kod (endast siffror)",
+            "pl": "Kod (tylko cyfry)",
+            "ru": "Код (только цифры)",
+            "ko": "비밀번호(숫자만)"
+          }
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "title": {
+            "en": "Name",
+            "nl": "Naam",
+            "de": "Name",
+            "fr": "Nom",
+            "da": "Navn",
+            "es": "Nombre",
+            "it": "Nome",
+            "no": "Navn",
+            "sv": "Namn",
+            "pl": "Nazwa",
+            "ru": "Имя",
+            "ko": "이름"
+          }
+        },
+        {
+          "name": "when",
+          "type": "dropdown",
+          "title": {
+            "en": "Valid",
+            "nl": "Geldig",
+            "de": "Gültig",
+            "fr": "Validité",
+            "da": "Gyldig",
+            "es": "Validez",
+            "it": "Validità",
+            "no": "Gyldig",
+            "sv": "Giltig",
+            "pl": "Ważność",
+            "ru": "Действует",
+            "ko": "유효 기간"
+          },
+          "values": [
+            {
+              "id": "once",
+              "label": {
+                "en": "Once",
+                "nl": "Eenmalig",
+                "de": "Einmalig",
+                "fr": "Une fois",
+                "da": "Én gang",
+                "es": "Una vez",
+                "it": "Una volta",
+                "no": "Én gang",
+                "sv": "En gång",
+                "pl": "Jednorazowo",
+                "ru": "Однократно",
+                "ko": "한 번"
+              }
+            },
+            {
+              "id": "always",
+              "label": {
+                "en": "Always",
+                "nl": "Altijd",
+                "de": "Immer",
+                "fr": "Toujours",
+                "da": "Altid",
+                "es": "Siempre",
+                "it": "Sempre",
+                "no": "Alltid",
+                "sv": "Alltid",
+                "pl": "Zawsze",
+                "ru": "Всегда",
+                "ko": "항상"
+              }
+            }
+          ]
+        }
+      ],
+      "$filter": "capabilities=eufy_passcodes"
+    },
+    {
+      "id": "eufy_lock_change_passcode",
+      "title": {
+        "en": "Change a passcode",
+        "nl": "Wijzig een toegangscode",
+        "de": "Code ändern",
+        "fr": "Modifier un code",
+        "da": "Skift en adgangskode",
+        "es": "Cambiar un código",
+        "it": "Cambia un codice",
+        "no": "Endre en kode",
+        "sv": "Ändra en kod",
+        "pl": "Zmień kod",
+        "ru": "Изменить код",
+        "ko": "비밀번호 변경"
+      },
+      "titleFormatted": {
+        "en": "Change passcode [[passcode]] to [[code]]",
+        "nl": "Wijzig toegangscode [[passcode]] in [[code]]",
+        "de": "Code [[passcode]] in [[code]] ändern",
+        "fr": "Remplacer le code [[passcode]] par [[code]]",
+        "da": "Skift adgangskode [[passcode]] til [[code]]",
+        "es": "Cambiar el código [[passcode]] a [[code]]",
+        "it": "Cambia il codice [[passcode]] in [[code]]",
+        "no": "Endre koden [[passcode]] til [[code]]",
+        "sv": "Ändra koden [[passcode]] till [[code]]",
+        "pl": "Zmień kod [[passcode]] na [[code]]",
+        "ru": "Изменить код [[passcode]] на [[code]]",
+        "ko": "비밀번호 [[passcode]]을(를) [[code]](으)로 변경"
+      },
+      "hint": {
+        "en": "Lists the passcodes added from Homey.",
+        "nl": "Toont de toegangscodes die vanuit Homey zijn toegevoegd.",
+        "de": "Zeigt die Codes, die über Homey hinzugefügt wurden.",
+        "fr": "Affiche les codes ajoutés depuis Homey.",
+        "da": "Viser de adgangskoder, der er tilføjet fra Homey.",
+        "es": "Muestra los códigos añadidos desde Homey.",
+        "it": "Mostra i codici aggiunti da Homey.",
+        "no": "Viser kodene som er lagt til fra Homey.",
+        "sv": "Visar koderna som lagts till från Homey.",
+        "pl": "Pokazuje kody dodane z Homey.",
+        "ru": "Показывает коды, добавленные из Homey.",
+        "ko": "Homey에서 추가한 비밀번호를 표시합니다."
+      },
+      "args": [
+        {
+          "name": "passcode",
+          "type": "autocomplete",
+          "title": {
+            "en": "Passcode",
+            "nl": "Toegangscode",
+            "de": "Code",
+            "fr": "Code",
+            "da": "Adgangskode",
+            "es": "Código",
+            "it": "Codice",
+            "no": "Kode",
+            "sv": "Kod",
+            "pl": "Kod",
+            "ru": "Код",
+            "ko": "비밀번호"
+          }
+        },
+        {
+          "name": "code",
+          "type": "text",
+          "title": {
+            "en": "Passcode (digits only)",
+            "nl": "Toegangscode (alleen cijfers)",
+            "de": "Code (nur Ziffern)",
+            "fr": "Code (chiffres uniquement)",
+            "da": "Adgangskode (kun cifre)",
+            "es": "Código (solo números)",
+            "it": "Codice (solo cifre)",
+            "no": "Kode (bare sifre)",
+            "sv": "Kod (endast siffror)",
+            "pl": "Kod (tylko cyfry)",
+            "ru": "Код (только цифры)",
+            "ko": "비밀번호(숫자만)"
+          }
+        }
+      ],
+      "$filter": "capabilities=eufy_passcodes"
+    },
+    {
+      "id": "eufy_lock_delete_user",
+      "title": {
+        "en": "Remove a passcode",
+        "nl": "Verwijder een toegangscode",
+        "de": "Code entfernen",
+        "fr": "Supprimer un code",
+        "da": "Fjern en adgangskode",
+        "es": "Eliminar un código",
+        "it": "Rimuovi un codice",
+        "no": "Fjern en kode",
+        "sv": "Ta bort en kod",
+        "pl": "Usuń kod",
+        "ru": "Удалить код",
+        "ko": "비밀번호 삭제"
+      },
+      "titleFormatted": {
+        "en": "Remove passcode [[passcode]]",
+        "nl": "Verwijder toegangscode [[passcode]]",
+        "de": "Code [[passcode]] entfernen",
+        "fr": "Supprimer le code [[passcode]]",
+        "da": "Fjern adgangskode [[passcode]]",
+        "es": "Eliminar el código [[passcode]]",
+        "it": "Rimuovi il codice [[passcode]]",
+        "no": "Fjern koden [[passcode]]",
+        "sv": "Ta bort koden [[passcode]]",
+        "pl": "Usuń kod [[passcode]]",
+        "ru": "Удалить код [[passcode]]",
+        "ko": "비밀번호 [[passcode]] 삭제"
+      },
+      "hint": {
+        "en": "Lists the passcodes added from Homey.",
+        "nl": "Toont de toegangscodes die vanuit Homey zijn toegevoegd.",
+        "de": "Zeigt die Codes, die über Homey hinzugefügt wurden.",
+        "fr": "Affiche les codes ajoutés depuis Homey.",
+        "da": "Viser de adgangskoder, der er tilføjet fra Homey.",
+        "es": "Muestra los códigos añadidos desde Homey.",
+        "it": "Mostra i codici aggiunti da Homey.",
+        "no": "Viser kodene som er lagt til fra Homey.",
+        "sv": "Visar koderna som lagts till från Homey.",
+        "pl": "Pokazuje kody dodane z Homey.",
+        "ru": "Показывает коды, добавленные из Homey.",
+        "ko": "Homey에서 추가한 비밀번호를 표시합니다."
+      },
+      "args": [
+        {
+          "name": "passcode",
+          "type": "autocomplete",
+          "title": {
+            "en": "Passcode",
+            "nl": "Toegangscode",
+            "de": "Code",
+            "fr": "Code",
+            "da": "Adgangskode",
+            "es": "Código",
+            "it": "Codice",
+            "no": "Kode",
+            "sv": "Kod",
+            "pl": "Kod",
+            "ru": "Код",
+            "ko": "비밀번호"
+          }
+        }
+      ],
+      "$filter": "capabilities=eufy_passcodes"
+    },
+    {
+      "id": "eufy_lock_doorbell_chimeswitch_set",
+      "title": {
+        "en": "Turn Chime Switch on or off",
+        "nl": "Gong aan- of uitzetten",
+        "de": "Gong ein- oder ausschalten",
+        "fr": "Allumer ou éteindre Carillon",
+        "da": "Tænd eller sluk Dørklokke",
+        "es": "Encender o apagar Timbre",
+        "it": "Accendi o spegni Campanello",
+        "no": "Slå ringeklokke på eller av",
+        "sv": "Slå på eller av Ringklocka",
+        "pl": "Włącz lub wyłącz Dzwonek",
+        "ru": "Включить или выключить Звонок",
+        "ko": "차임벨 켜기 또는 끄기"
+      },
+      "titleFormatted": {
+        "en": "Turn Chime Switch [[state]]",
+        "nl": "Zet Gong [[state]]",
+        "de": "Schalte Gong [[state]]",
+        "fr": "Mettre Carillon sur [[state]]",
+        "da": "Slå Dørklokke [[state]]",
+        "es": "Poner Timbre en [[state]]",
+        "it": "Imposta Campanello su [[state]]",
+        "no": "Slå ringeklokke [[state]]",
+        "sv": "Slå Ringklocka [[state]]",
+        "pl": "Ustaw Dzwonek na [[state]]",
+        "ru": "Установить Звонок: [[state]]",
+        "ko": "차임벨 [[state]]"
+      },
+      "args": [
+        {
+          "name": "state",
+          "type": "dropdown",
+          "title": {
+            "en": "State",
+            "nl": "Status",
+            "de": "Zustand",
+            "fr": "État",
+            "da": "Tilstand",
+            "es": "Estado",
+            "it": "Stato",
+            "no": "På/av",
+            "sv": "Läge",
+            "pl": "Stan",
+            "ru": "Состояние",
+            "ko": "상태"
+          },
+          "values": [
+            {
+              "id": "on",
+              "label": {
+                "en": "On",
+                "nl": "Aan",
+                "de": "Ein",
+                "fr": "Activé",
+                "da": "Til",
+                "es": "Encendido",
+                "it": "Acceso",
+                "no": "På",
+                "sv": "På",
+                "pl": "Włączone",
+                "ru": "Включено",
+                "ko": "켜짐"
+              }
+            },
+            {
+              "id": "off",
+              "label": {
+                "en": "Off",
+                "nl": "Uit",
+                "de": "Aus",
+                "fr": "Désactivé",
+                "da": "Fra",
+                "es": "Apagado",
+                "it": "Spento",
+                "no": "Av",
+                "sv": "Av",
+                "pl": "Wyłączone",
+                "ru": "Выключено",
+                "ko": "꺼짐"
+              }
+            }
+          ]
+        }
+      ],
+      "$filter": "capabilities=eufy_doorbell_chimeswitch"
+    },
+    {
+      "id": "eufy_lock_doorbell_dingdongringtone_set_value",
+      "title": {
+        "en": "Set Dingdong Ringtone",
+        "nl": "Dingdong-beltoon instellen",
+        "de": "Dingdong-Klingelton einstellen",
+        "fr": "Régler Sonnerie Dingdong",
+        "da": "Indstil Dingdong-ringetone",
+        "es": "Ajustar Tono Dingdong",
+        "it": "Imposta Suoneria Dingdong",
+        "no": "Still inn Dingdong-ringetone",
+        "sv": "Ställ in Dingdong-ringsignal",
+        "pl": "Ustaw Dzwonek Dingdong",
+        "ru": "Задать Мелодия Dingdong",
+        "ko": "Dingdong 벨소리 설정"
+      },
+      "titleFormatted": {
+        "en": "Set Dingdong Ringtone to [[value]]",
+        "nl": "Dingdong-beltoon instellen op [[value]]",
+        "de": "Dingdong-Klingelton auf [[value]] einstellen",
+        "fr": "Régler Sonnerie Dingdong sur [[value]]",
+        "da": "Indstil Dingdong-ringetone til [[value]]",
+        "es": "Ajustar Tono Dingdong a [[value]]",
+        "it": "Imposta Suoneria Dingdong su [[value]]",
+        "no": "Still inn Dingdong-ringetone til [[value]]",
+        "sv": "Ställ in Dingdong-ringsignal på [[value]]",
+        "pl": "Ustaw Dzwonek Dingdong na [[value]]",
+        "ru": "Задать Мелодия Dingdong: [[value]]",
+        "ko": "Dingdong 벨소리을(를) [[value]](으)로 설정"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Dingdong Ringtone",
+            "nl": "Dingdong-beltoon",
+            "de": "Dingdong-Klingelton",
+            "fr": "Sonnerie Dingdong",
+            "da": "Dingdong-ringetone",
+            "es": "Tono Dingdong",
+            "it": "Suoneria Dingdong",
+            "no": "Dingdong-ringetone",
+            "sv": "Dingdong-ringsignal",
+            "pl": "Dzwonek Dingdong",
+            "ru": "Мелодия Dingdong",
+            "ko": "Dingdong 벨소리"
+          },
+          "values": [
+            {
+              "id": "0",
+              "label": {
+                "en": "Default",
+                "nl": "Standaard",
+                "de": "Standard",
+                "fr": "Par défaut",
+                "da": "Standard",
+                "es": "Predeterminado",
+                "it": "Predefinito",
+                "no": "Standard",
+                "sv": "Standard",
+                "pl": "Domyślny",
+                "ru": "По умолчанию",
+                "ko": "기본값"
+              }
+            },
+            {
+              "id": "1",
+              "label": {
+                "en": "Silent",
+                "nl": "Stil",
+                "de": "Lautlos",
+                "fr": "Silencieux",
+                "da": "Lydløs",
+                "es": "Silencio",
+                "it": "Silenzioso",
+                "no": "Stille",
+                "sv": "Tyst",
+                "pl": "Cisza",
+                "ru": "Без звука",
+                "ko": "무음"
+              }
+            },
+            {
+              "id": "2",
+              "label": {
+                "en": "Beacon",
+                "nl": "Beacon",
+                "de": "Beacon",
+                "fr": "Beacon",
+                "da": "Beacon",
+                "es": "Beacon",
+                "it": "Beacon",
+                "no": "Beacon",
+                "sv": "Beacon",
+                "pl": "Beacon",
+                "ru": "Beacon",
+                "ko": "Beacon"
+              }
+            },
+            {
+              "id": "3",
+              "label": {
+                "en": "Chord",
+                "nl": "Chord",
+                "de": "Chord",
+                "fr": "Chord",
+                "da": "Chord",
+                "es": "Chord",
+                "it": "Chord",
+                "no": "Chord",
+                "sv": "Chord",
+                "pl": "Chord",
+                "ru": "Chord",
+                "ko": "Chord"
+              }
+            },
+            {
+              "id": "4",
+              "label": {
+                "en": "Christmas",
+                "nl": "Kerst",
+                "de": "Weihnachten",
+                "fr": "Noël",
+                "da": "Jul",
+                "es": "Navidad",
+                "it": "Natale",
+                "no": "Jul",
+                "sv": "Jul",
+                "pl": "Święta",
+                "ru": "Рождество",
+                "ko": "크리스마스"
+              }
+            },
+            {
+              "id": "5",
+              "label": {
+                "en": "Circuit",
+                "nl": "Circuit",
+                "de": "Circuit",
+                "fr": "Circuit",
+                "da": "Circuit",
+                "es": "Circuit",
+                "it": "Circuit",
+                "no": "Circuit",
+                "sv": "Circuit",
+                "pl": "Circuit",
+                "ru": "Circuit",
+                "ko": "Circuit"
+              }
+            },
+            {
+              "id": "6",
+              "label": {
+                "en": "Clock",
+                "nl": "Klok",
+                "de": "Uhr",
+                "fr": "Horloge",
+                "da": "Ur",
+                "es": "Reloj",
+                "it": "Orologio",
+                "no": "Klokke",
+                "sv": "Klocka",
+                "pl": "Zegar",
+                "ru": "Часы",
+                "ko": "시계"
+              }
+            },
+            {
+              "id": "7",
+              "label": {
+                "en": "Ding",
+                "nl": "Ding",
+                "de": "Ding",
+                "fr": "Ding",
+                "da": "Ding",
+                "es": "Ding",
+                "it": "Ding",
+                "no": "Ding",
+                "sv": "Ding",
+                "pl": "Ding",
+                "ru": "Ding",
+                "ko": "Ding"
+              }
+            },
+            {
+              "id": "8",
+              "label": {
+                "en": "Hillside",
+                "nl": "Helling",
+                "de": "Hang",
+                "fr": "Pente",
+                "da": "Skråning",
+                "es": "Pendiente",
+                "it": "Pendio",
+                "no": "Skråning",
+                "sv": "Sluttning",
+                "pl": "Zbocze",
+                "ru": "Склон",
+                "ko": "경사면"
+              }
+            },
+            {
+              "id": "9",
+              "label": {
+                "en": "Presto",
+                "nl": "Presto",
+                "de": "Presto",
+                "fr": "Presto",
+                "da": "Presto",
+                "es": "Presto",
+                "it": "Presto",
+                "no": "Presto",
+                "sv": "Presto",
+                "pl": "Presto",
+                "ru": "Presto",
+                "ko": "Presto"
+              }
+            }
+          ]
+        }
+      ],
+      "$filter": "capabilities=eufy_doorbell_dingdongringtone"
+    },
+    {
+      "id": "eufy_lock_doorbell_dingdongvolume_set_value",
+      "title": {
+        "en": "Set Dingdong Volume",
+        "nl": "Dingdong-volume instellen",
+        "de": "Dingdong-Lautstärke einstellen",
+        "fr": "Régler Volume Dingdong",
+        "da": "Indstil Dingdong-lydstyrke",
+        "es": "Ajustar Volumen Dingdong",
+        "it": "Imposta Volume Dingdong",
+        "no": "Still inn Dingdong-volum",
+        "sv": "Ställ in Dingdong-volym",
+        "pl": "Ustaw Głośność Dingdong",
+        "ru": "Задать Громкость Dingdong",
+        "ko": "Dingdong 음량 설정"
+      },
+      "titleFormatted": {
+        "en": "Set Dingdong Volume to [[value]]",
+        "nl": "Dingdong-volume instellen op [[value]]",
+        "de": "Dingdong-Lautstärke auf [[value]] einstellen",
+        "fr": "Régler Volume Dingdong sur [[value]]",
+        "da": "Indstil Dingdong-lydstyrke til [[value]]",
+        "es": "Ajustar Volumen Dingdong a [[value]]",
+        "it": "Imposta Volume Dingdong su [[value]]",
+        "no": "Still inn Dingdong-volum til [[value]]",
+        "sv": "Ställ in Dingdong-volym på [[value]]",
+        "pl": "Ustaw Głośność Dingdong na [[value]]",
+        "ru": "Задать Громкость Dingdong: [[value]]",
+        "ko": "Dingdong 음량을(를) [[value]](으)로 설정"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "number",
+          "title": {
+            "en": "Dingdong Volume",
+            "nl": "Dingdong-volume",
+            "de": "Dingdong-Lautstärke",
+            "fr": "Volume Dingdong",
+            "da": "Dingdong-lydstyrke",
+            "es": "Volumen Dingdong",
+            "it": "Volume Dingdong",
+            "no": "Dingdong-volum",
+            "sv": "Dingdong-volym",
+            "pl": "Głośność Dingdong",
+            "ru": "Громкость Dingdong",
+            "ko": "Dingdong 음량"
+          },
+          "min": 0,
+          "max": 100,
+          "step": 1
+        }
+      ],
+      "$filter": "capabilities=eufy_doorbell_dingdongvolume"
+    },
+    {
+      "id": "eufy_lock_doorbell_mechanicalchimeswitch_set",
+      "title": {
+        "en": "Turn Mechanical Chime Switch on or off",
+        "nl": "Mechanische gong aan- of uitzetten",
+        "de": "Mechanischer Gong ein- oder ausschalten",
+        "fr": "Allumer ou éteindre Carillon mécanique",
+        "da": "Tænd eller sluk Mekanisk dørklokke",
+        "es": "Encender o apagar Timbre mecánico",
+        "it": "Accendi o spegni Campanello meccanico",
+        "no": "Slå mekanisk ringeklokke på eller av",
+        "sv": "Slå på eller av Mekanisk ringklocka",
+        "pl": "Włącz lub wyłącz Dzwonek mechaniczny",
+        "ru": "Включить или выключить Механический звонок",
+        "ko": "기계식 차임벨 켜기 또는 끄기"
+      },
+      "titleFormatted": {
+        "en": "Turn Mechanical Chime Switch [[state]]",
+        "nl": "Zet Mechanische gong [[state]]",
+        "de": "Schalte Mechanischer Gong [[state]]",
+        "fr": "Mettre Carillon mécanique sur [[state]]",
+        "da": "Slå Mekanisk dørklokke [[state]]",
+        "es": "Poner Timbre mecánico en [[state]]",
+        "it": "Imposta Campanello meccanico su [[state]]",
+        "no": "Slå mekanisk ringeklokke [[state]]",
+        "sv": "Slå Mekanisk ringklocka [[state]]",
+        "pl": "Ustaw Dzwonek mechaniczny na [[state]]",
+        "ru": "Установить Механический звонок: [[state]]",
+        "ko": "기계식 차임벨 [[state]]"
+      },
+      "args": [
+        {
+          "name": "state",
+          "type": "dropdown",
+          "title": {
+            "en": "State",
+            "nl": "Status",
+            "de": "Zustand",
+            "fr": "État",
+            "da": "Tilstand",
+            "es": "Estado",
+            "it": "Stato",
+            "no": "På/av",
+            "sv": "Läge",
+            "pl": "Stan",
+            "ru": "Состояние",
+            "ko": "상태"
+          },
+          "values": [
+            {
+              "id": "on",
+              "label": {
+                "en": "On",
+                "nl": "Aan",
+                "de": "Ein",
+                "fr": "Activé",
+                "da": "Til",
+                "es": "Encendido",
+                "it": "Acceso",
+                "no": "På",
+                "sv": "På",
+                "pl": "Włączone",
+                "ru": "Включено",
+                "ko": "켜짐"
+              }
+            },
+            {
+              "id": "off",
+              "label": {
+                "en": "Off",
+                "nl": "Uit",
+                "de": "Aus",
+                "fr": "Désactivé",
+                "da": "Fra",
+                "es": "Apagado",
+                "it": "Spento",
+                "no": "Av",
+                "sv": "Av",
+                "pl": "Wyłączone",
+                "ru": "Выключено",
+                "ko": "꺼짐"
+              }
+            }
+          ]
+        }
+      ],
+      "$filter": "capabilities=eufy_doorbell_mechanicalchimeswitch"
+    },
+    {
+      "id": "eufy_lock_doorbell_ringtonevolume_set_value",
+      "title": {
+        "en": "Set Ringtone Volume",
+        "nl": "Beltoonvolume instellen",
+        "de": "Klingeltonlautstärke einstellen",
+        "fr": "Régler Volume de la sonnerie",
+        "da": "Indstil Ringetonelydstyrke",
+        "es": "Ajustar Volumen del tono",
+        "it": "Imposta Volume della suoneria",
+        "no": "Still inn ringetonevolum",
+        "sv": "Ställ in Ringsignalvolym",
+        "pl": "Ustaw Głośność dzwonka",
+        "ru": "Задать Громкость мелодии",
+        "ko": "벨소리 음량 설정"
+      },
+      "titleFormatted": {
+        "en": "Set Ringtone Volume to [[value]]",
+        "nl": "Beltoonvolume instellen op [[value]]",
+        "de": "Klingeltonlautstärke auf [[value]] einstellen",
+        "fr": "Régler Volume de la sonnerie sur [[value]]",
+        "da": "Indstil Ringetonelydstyrke til [[value]]",
+        "es": "Ajustar Volumen del tono a [[value]]",
+        "it": "Imposta Volume della suoneria su [[value]]",
+        "no": "Still inn ringetonevolum til [[value]]",
+        "sv": "Ställ in Ringsignalvolym på [[value]]",
+        "pl": "Ustaw Głośność dzwonka na [[value]]",
+        "ru": "Задать Громкость мелодии: [[value]]",
+        "ko": "벨소리 음량을(를) [[value]](으)로 설정"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "number",
+          "title": {
+            "en": "Ringtone Volume",
+            "nl": "Beltoonvolume",
+            "de": "Klingeltonlautstärke",
+            "fr": "Volume de la sonnerie",
+            "da": "Ringetonelydstyrke",
+            "es": "Volumen del tono",
+            "it": "Volume della suoneria",
+            "no": "Ringetonevolum",
+            "sv": "Ringsignalvolym",
+            "pl": "Głośność dzwonka",
+            "ru": "Громкость мелодии",
+            "ko": "벨소리 음량"
+          },
+          "min": 0,
+          "max": 100,
+          "step": 1
+        }
+      ],
+      "$filter": "capabilities=eufy_doorbell_ringtonevolume"
+    },
+    {
+      "id": "eufy_lock_doorbell_wdrswitch_set",
+      "title": {
+        "en": "Turn WDR Switch on or off",
+        "nl": "WDR aan- of uitzetten",
+        "de": "WDR ein- oder ausschalten",
+        "fr": "Allumer ou éteindre WDR",
+        "da": "Tænd eller sluk WDR",
+        "es": "Encender o apagar WDR",
+        "it": "Accendi o spegni WDR",
+        "no": "Slå WDR på eller av",
+        "sv": "Slå på eller av WDR",
+        "pl": "Włącz lub wyłącz WDR",
+        "ru": "Включить или выключить WDR",
+        "ko": "WDR 켜기 또는 끄기"
+      },
+      "titleFormatted": {
+        "en": "Turn WDR Switch [[state]]",
+        "nl": "Zet WDR [[state]]",
+        "de": "Schalte WDR [[state]]",
+        "fr": "Mettre WDR sur [[state]]",
+        "da": "Slå WDR [[state]]",
+        "es": "Poner WDR en [[state]]",
+        "it": "Imposta WDR su [[state]]",
+        "no": "Slå WDR [[state]]",
+        "sv": "Slå WDR [[state]]",
+        "pl": "Ustaw WDR na [[state]]",
+        "ru": "Установить WDR: [[state]]",
+        "ko": "WDR [[state]]"
+      },
+      "args": [
+        {
+          "name": "state",
+          "type": "dropdown",
+          "title": {
+            "en": "State",
+            "nl": "Status",
+            "de": "Zustand",
+            "fr": "État",
+            "da": "Tilstand",
+            "es": "Estado",
+            "it": "Stato",
+            "no": "På/av",
+            "sv": "Läge",
+            "pl": "Stan",
+            "ru": "Состояние",
+            "ko": "상태"
+          },
+          "values": [
+            {
+              "id": "on",
+              "label": {
+                "en": "On",
+                "nl": "Aan",
+                "de": "Ein",
+                "fr": "Activé",
+                "da": "Til",
+                "es": "Encendido",
+                "it": "Acceso",
+                "no": "På",
+                "sv": "På",
+                "pl": "Włączone",
+                "ru": "Включено",
+                "ko": "켜짐"
+              }
+            },
+            {
+              "id": "off",
+              "label": {
+                "en": "Off",
+                "nl": "Uit",
+                "de": "Aus",
+                "fr": "Désactivé",
+                "da": "Fra",
+                "es": "Apagado",
+                "it": "Spento",
+                "no": "Av",
+                "sv": "Av",
+                "pl": "Wyłączone",
+                "ru": "Выключено",
+                "ko": "꺼짐"
+              }
+            }
+          ]
+        }
+      ],
+      "$filter": "capabilities=eufy_doorbell_wdrswitch"
+    },
+    {
+      "id": "eufy_lock_set_auto_lock",
+      "title": {
+        "en": "Turn auto-lock on or off",
+        "nl": "Zet automatisch vergrendelen aan of uit",
+        "de": "Automatische Verriegelung ein- oder ausschalten",
+        "fr": "Activer ou désactiver le verrouillage automatique",
+        "da": "Slå automatisk låsning til eller fra",
+        "es": "Activar o desactivar el bloqueo automático",
+        "it": "Attiva o disattiva il blocco automatico",
+        "no": "Slå automatisk låsing på eller av",
+        "sv": "Slå på eller av automatisk låsning",
+        "pl": "Włącz lub wyłącz automatyczne blokowanie",
+        "ru": "Включить или выключить автоблокировку",
+        "ko": "자동 잠금 켜기 또는 끄기"
+      },
+      "titleFormatted": {
+        "en": "Turn auto-lock [[state]], after [[seconds]] seconds",
+        "nl": "Zet automatisch vergrendelen [[state]], na [[seconds]] seconden",
+        "de": "Automatische Verriegelung [[state]], nach [[seconds]] Sekunden",
+        "fr": "Verrouillage automatique [[state]], après [[seconds]] secondes",
+        "da": "Automatisk låsning [[state]], efter [[seconds]] sekunder",
+        "es": "Bloqueo automático [[state]], tras [[seconds]] segundos",
+        "it": "Blocco automatico [[state]], dopo [[seconds]] secondi",
+        "no": "Automatisk låsing [[state]], etter [[seconds]] sekunder",
+        "sv": "Automatisk låsning [[state]], efter [[seconds]] sekunder",
+        "pl": "Automatyczne blokowanie [[state]], po [[seconds]] sekundach",
+        "ru": "Автоблокировка [[state]], через [[seconds]] секунд",
+        "ko": "자동 잠금 [[state]], [[seconds]]초 후"
+      },
+      "hint": {
+        "en": "Leave the seconds empty to keep the delay the lock has now.",
+        "nl": "Laat de seconden leeg om de huidige vertraging van het slot te behouden.",
+        "de": "Lass die Sekunden leer, um die aktuelle Verzögerung des Schlosses beizubehalten.",
+        "fr": "Laissez les secondes vides pour conserver le délai actuel de la serrure.",
+        "da": "Lad sekunderne være tomme for at beholde låsens nuværende forsinkelse.",
+        "es": "Deja los segundos vacíos para mantener el retraso actual de la cerradura.",
+        "it": "Lascia vuoti i secondi per mantenere il ritardo attuale della serratura.",
+        "no": "La sekundene stå tomme for å beholde låsens nåværende forsinkelse.",
+        "sv": "Lämna sekunderna tomma för att behålla låsets nuvarande fördröjning.",
+        "pl": "Pozostaw sekundy puste, aby zachować obecne opóźnienie zamka.",
+        "ru": "Оставьте секунды пустыми, чтобы сохранить текущую задержку замка.",
+        "ko": "잠금장치의 현재 지연 시간을 유지하려면 초를 비워 두세요."
+      },
+      "args": [
+        {
+          "name": "state",
+          "type": "dropdown",
+          "title": {
+            "en": "State",
+            "nl": "Status",
+            "de": "Zustand",
+            "fr": "État",
+            "da": "Tilstand",
+            "es": "Estado",
+            "it": "Stato",
+            "no": "På/av",
+            "sv": "Läge",
+            "pl": "Stan",
+            "ru": "Состояние",
+            "ko": "상태"
+          },
+          "values": [
+            {
+              "id": "on",
+              "label": {
+                "en": "On",
+                "nl": "Aan",
+                "de": "Ein",
+                "fr": "Activé",
+                "da": "Til",
+                "es": "Encendido",
+                "it": "Acceso",
+                "no": "På",
+                "sv": "På",
+                "pl": "Włączone",
+                "ru": "Включено",
+                "ko": "켜짐"
+              }
+            },
+            {
+              "id": "off",
+              "label": {
+                "en": "Off",
+                "nl": "Uit",
+                "de": "Aus",
+                "fr": "Désactivé",
+                "da": "Fra",
+                "es": "Apagado",
+                "it": "Spento",
+                "no": "Av",
+                "sv": "Av",
+                "pl": "Wyłączone",
+                "ru": "Выключено",
+                "ko": "꺼짐"
+              }
+            }
+          ]
+        },
+        {
+          "name": "seconds",
+          "type": "number",
+          "title": {
+            "en": "Delay (seconds)",
+            "nl": "Vertraging (seconden)",
+            "de": "Verzögerung (Sekunden)",
+            "fr": "Délai (secondes)",
+            "da": "Forsinkelse (sekunder)",
+            "es": "Retraso (segundos)",
+            "it": "Ritardo (secondi)",
+            "no": "Forsinkelse (sekunder)",
+            "sv": "Fördröjning (sekunder)",
+            "pl": "Opóźnienie (sekundy)",
+            "ru": "Задержка (секунды)",
+            "ko": "지연 시간(초)"
+          },
+          "min": 1,
+          "max": 3600,
+          "step": 1,
+          "required": false
+        }
+      ],
+      "$filter": "capabilities=eufy_auto_lock"
     }
   ]
 }

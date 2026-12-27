@@ -1,0 +1,36 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Passcodes",
+    "nl": "Toegangscodes",
+    "de": "Codes",
+    "fr": "Codes",
+    "da": "Adgangskoder",
+    "es": "Códigos",
+    "it": "Codici",
+    "no": "Koder",
+    "sv": "Koder",
+    "pl": "Kody",
+    "ru": "Коды",
+    "ko": "비밀번호 목록"
+  },
+  "desc": {
+    "en": "Marks a lock whose passcodes can be managed. It has no control of its own — it is what the passcode Flow cards are offered on.",
+    "nl": "Markeert een slot waarvan de toegangscodes te beheren zijn. Het heeft zelf geen bediening — de Flowkaarten voor toegangscodes worden hierop aangeboden.",
+    "de": "Kennzeichnet ein Schloss, dessen Codes verwaltet werden können. Es hat keine eigene Steuerung — danach werden die Flow-Karten für Codes angeboten.",
+    "fr": "Signale une serrure dont les codes peuvent être gérés. Sans commande propre — c'est ce qui détermine où les cartes Flow de codes sont proposées.",
+    "da": "Markerer en lås, hvis adgangskoder kan administreres. Det har ingen egen styring — det er det, Flow-kortene til adgangskoder tilbydes på.",
+    "es": "Marca una cerradura cuyos códigos se pueden gestionar. No tiene control propio: es lo que determina dónde se ofrecen las tarjetas Flow de códigos.",
+    "it": "Indica una serratura i cui codici possono essere gestiti. Non ha un comando proprio: è ciò su cui vengono offerte le schede Flow dei codici.",
+    "no": "Markerer en lås der kodene kan administreres. Det har ingen egen styring — det er det Flow-kortene for koder tilbys på.",
+    "sv": "Markerar ett lås vars koder kan hanteras. Den har ingen egen kontroll — det är det Flow-korten för koder erbjuds på.",
+    "pl": "Oznacza zamek, którego kodami można zarządzać. Nie ma własnego sterowania — na tej podstawie oferowane są karty Flow kodów.",
+    "ru": "Отмечает замок, кодами которого можно управлять. Собственного управления нет — по этой отметке предлагаются карточки Flow для кодов.",
+    "ko": "비밀번호를 관리할 수 있는 잠금장치를 표시합니다. 자체 제어 기능은 없으며, 비밀번호 Flow 카드가 제공되는 기준입니다."
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": null,
+  "insights": false,
+  "icon": "/assets/capabilities/hash.svg"
+}

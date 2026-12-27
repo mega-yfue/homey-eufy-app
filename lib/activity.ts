@@ -13,7 +13,6 @@
 
 import { presentedDetection } from './detection.js';
 import { isDetection } from './flow.js';
-import { lockedFromEvent } from './lock.js';
 
 /**
  * How many entries are kept.
@@ -64,12 +63,10 @@ export interface ActivityEntry {
  */
 export function activityKind(eventName: string, event: unknown): string | undefined {
   if (isDetection(eventName)) return presentedDetection(eventName);
-  const payload = (event ?? {}) as { eventType?: unknown; phase?: unknown; open?: unknown; state?: unknown };
+  const payload = (event ?? {}) as { locked?: unknown; phase?: unknown; open?: unknown; state?: unknown };
   switch (eventName) {
-    case 'lockState': {
-      const locked = lockedFromEvent(payload.eventType);
-      return locked === undefined ? undefined : locked ? 'locked' : 'unlocked';
-    }
+    case 'lockState':
+      return typeof payload.locked !== 'boolean' ? undefined : payload.locked ? 'locked' : 'unlocked';
     case 'alarm':
       return payload.phase === 'triggered' ? 'alarm' : undefined;
     case 'contactState':

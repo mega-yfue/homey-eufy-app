@@ -67,7 +67,7 @@ import {
   schemaNarrowsWrite,
   PTZ_CAPABILITY,
   STANDALONE_CAPABILITY,
-  VACUUM_MARKERS,
+  CARD_MARKERS,
   SNAPSHOT_CAPABILITY,
   shapeOf,
   variantIdFor,
@@ -241,6 +241,46 @@ for (const capability of Object.keys(CAPABILITY_MODULES)) {
  * moving again.
  */
 const RETIRED: Record<string, CapabilityDefinition> = {
+  // Replaced by Homey's own `measure_battery` — see STANDARD in lib/capability-map.ts.
+  eufy_mower_battery: {
+    type: 'number',
+    title: {
+      en: 'Battery',
+      nl: 'Accu',
+      de: 'Akku',
+      fr: 'Batterie',
+      da: 'Batteri',
+      es: 'Batería',
+      it: 'Batteria',
+      no: 'Batteri',
+      sv: 'Batteri',
+      pl: 'Akumulator',
+      ru: 'Аккумулятор',
+      ko: '배터리',
+    },
+    getable: true,
+    setable: false,
+    uiComponent: 'sensor',
+    insights: true,
+    units: {
+      en: '%',
+      nl: '%',
+      de: '%',
+      fr: '%',
+      da: '%',
+      es: '%',
+      it: '%',
+      no: '%',
+      sv: '%',
+      pl: '%',
+      ru: '%',
+      ko: '%',
+    },
+    min: 0,
+    max: 100,
+    step: 1,
+    icon: '/assets/capabilities/sliders.svg',
+  },
   // eufy-sdk 643b34ba / 91db559d: the mower drops three reads no mower settings bundle makes. Frozen
   // verbatim at what was last generated, so a mower that carries one can still shed it.
   eufy_mower_gpsantitheft: {
@@ -596,9 +636,9 @@ generated.set(STANDALONE_CAPABILITY, {
   insights: false,
 });
 
-// The robot vacuum's markers, the same kind again. See VACUUM_MARKERS in lib/capability-map.ts for what
-// installs them.
-const VACUUM_MARKER_COPY: Record<keyof typeof VACUUM_MARKERS, { title: string; desc: string }> = {
+// The markers gated on one SDK verb, the same kind again. See CARD_MARKERS in lib/capability-map.ts for
+// what installs them.
+const CARD_MARKER_COPY: Record<string, { title: string; desc: string }> = {
   eufy_mop_dock: {
     title: 'Mop-washing dock',
     desc: 'Marks a robot whose dock washes and dries the mops. It has no control of its own — it is what the mop Flow cards are offered on.',
@@ -611,8 +651,25 @@ const VACUUM_MARKER_COPY: Record<keyof typeof VACUUM_MARKERS, { title: string; d
     title: 'Smart follow',
     desc: 'Marks a robot that can follow a person. It has no control of its own — it is what the Stop following Flow card is offered on.',
   },
+  eufy_auto_lock: {
+    title: 'Auto-lock',
+    desc: 'Marks a lock that can lock itself. It has no control of its own — it is what the auto-lock Flow card is offered on.',
+  },
+  eufy_passcodes: {
+    title: 'Passcodes',
+    desc: 'Marks a lock whose passcodes can be managed. It has no control of its own — it is what the passcode Flow cards are offered on.',
+  },
+  eufy_lid: {
+    title: 'Lid',
+    desc: 'Marks a drop box whose lid can be opened. It has no control of its own — it is what the Open the lid Flow card is offered on.',
+  },
+  eufy_zoom: {
+    title: 'Zoom',
+    desc: 'Marks a camera that can zoom. It has no control of its own — it is what the zoom Flow card is offered on.',
+  },
 };
-for (const [id, { title, desc }] of Object.entries(VACUUM_MARKER_COPY)) {
+for (const id of Object.keys(CARD_MARKERS)) {
+  const { title, desc } = CARD_MARKER_COPY[id]!;
   generated.set(id, {
     type: 'boolean',
     title: { en: title },

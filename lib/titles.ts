@@ -54,6 +54,22 @@ export const BATTERY_TEMPERATURE_TITLE = {
   ko: '배터리 온도',
 } as const;
 
+/** What `alarm_problem` is called on a HomeBase, where it is about the recording drive alone. */
+export const DRIVE_PROBLEM_TITLE = {
+  en: 'Drive problem',
+  nl: 'Probleem met de schijf',
+  de: 'Problem mit dem Laufwerk',
+  fr: 'Problème de disque',
+  da: 'Problem med drevet',
+  es: 'Problema con el disco',
+  it: "Problema con l'unità",
+  no: 'Problem med disken',
+  sv: 'Problem med disken',
+  pl: 'Problem z dyskiem',
+  ru: 'Проблема с диском',
+  ko: '드라이브 문제',
+} as const;
+
 /** `nightVision` → `Night Vision`; `rssi` → `RSSI`. */
 export function titleOf(name: string): string {
   const initialisms: Record<string, string> = {

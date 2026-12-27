@@ -4,7 +4,7 @@
  * The map is the SDK's, as the robot last published it (`EufyDeviceBase.robotMap`); lib/vacuum-map.ts
  * reduces it to a grid a page can draw. The poll carries the robot's position and a version token;
  * the drawn map travels only when the token moves, and is computed once per change however many
- * dashboards ask. Nothing is asked of the robot: it publishes its map while it works. Until it does
+ * dashboards ask. The one thing sent to the robot is a zone drawn on the map to clean. It publishes its map while it works. Until it does
  * after an app restart, the widget shows the map the device last kept (`EufyDeviceBase.rememberedMap`),
  * without the robot on it; with neither, it says so.
  */
@@ -18,6 +18,7 @@ import { batteryLevel, capabilityValue, isOnline, widgetDevice, type WidgetDevic
 interface Handler {
   homey: WidgetHomey;
   query?: Record<string, string | undefined>;
+  body?: { sn?: string; mapId?: unknown; corners?: unknown };
 }
 
 /** The robot surface this widget reads — `EufyDeviceBase`, or a literal in a spec. */
@@ -27,6 +28,8 @@ interface Robot extends WidgetDevice {
   mapFrameKinds?: number;
   /** The last drawn map the device kept — see `EufyDeviceBase.rememberedMap`. */
   rememberedMap?: RememberedMap;
+  zoneMap?: number;
+  cleanZone?(corners: unknown, mapId: unknown): Promise<void>;
 }
 
 /**
@@ -77,6 +80,8 @@ export default {
     version: string | null;
     changedMs: number | null;
     robot: DrawnRobot | null;
+    /** The id of the map a drawn zone can be cleaned on, or `null` when this robot cannot be sent one now. */
+    zoneMap: number | null;
   } | null> {
     const device = widgetDevice(homey, query?.sn, 'vacuum') as Robot | undefined;
     if (!device) return null;
@@ -96,6 +101,7 @@ export default {
       version: live ?? kept?.version ?? null,
       changedMs: (live ? held?.changedMs : kept?.changedMs) ?? null,
       robot: (live && held && drawRobot(held.snapshot)) || null,
+      zoneMap: device.zoneMap ?? null,
     };
   },
 
@@ -106,6 +112,14 @@ export default {
     if (map) return { ...map, version: mapVersion(held.snapshot) };
     const kept = device?.rememberedMap;
     return kept ? { ...kept.map, version: kept.version } : null;
+  },
+
+  /** Clean a zone drawn on the map: its four corners in the robot's centimetres on the map `mapId`. */
+  async cleanZone({ homey, body }: Handler): Promise<{ ok: true }> {
+    const device = widgetDevice(homey, body?.sn, 'vacuum') as Robot | undefined;
+    if (device?.zoneMap === undefined || !device.cleanZone) throw new Error('This robot cannot clean a zone right now.');
+    await device.cleanZone(body?.corners, body?.mapId);
+    return { ok: true };
   },
 
   /** A device icon by the id a state answer carried — fetched once per id by the page. */

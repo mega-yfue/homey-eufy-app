@@ -26,7 +26,8 @@
     "eufy_unreachable": "Homey non è riuscito a raggiungere i server di eufy. Controlla la connessione a internet di Homey e che nessun blocco pubblicità, filtro DNS o firewall stia bloccando eufy.com ed eufylife.com. Poi riprova.",
     "no_effect_write": "Disattivare un effetto non è supportato. Scegli un altro effetto o spegni la luce.",
     "no_room": "Scegli almeno una stanza. Se non ne compare nessuna, apri una volta la mappa del robot nell'app eufy.",
-    "rooms_mixed_maps": "Le stanze scelte sono su mappe diverse. Scegli stanze di una sola mappa."
+    "rooms_mixed_maps": "Le stanze scelte sono su mappe diverse. Scegli stanze di una sola mappa.",
+    "nothing_picked": "Scegli prima una voce dall'elenco."
   },
   "light": {
     "no_effect": "Nessuno"
@@ -37,5 +38,20 @@
   "rooms": {
     "none_known": "Nessuna stanza ancora nota",
     "open_map": "Apri una volta la mappa del robot nell'app eufy, oppure lascialo pulire una volta."
+  },
+  "ptz": {
+    "position": "Posizione __number__"
+  },
+  "lock_warning": {
+    "low_power": "La batteria è scarica",
+    "very_low_power": "La batteria è quasi esaurita",
+    "multiple_errors": "Troppi codici errati",
+    "lock_offline": "La serratura è offline",
+    "mechanical_anomaly": "La serratura è bloccata",
+    "violent_destruction": "Qualcuno potrebbe forzare la serratura",
+    "lock_mechanical_anomaly": "Il meccanismo della serratura ha un problema",
+    "door_open_left": "La porta è rimasta aperta",
+    "door_tamper": "La porta è stata manomessa",
+    "door_state_error": "Il sensore della porta ha un problema"
   }
 }

@@ -15,6 +15,7 @@ import {
   messageLayout,
   rememberedMapOf,
   roomLabels,
+  zoneOf,
 } from '../lib/vacuum-map.js';
 
 /** Two-bit cell values, as `MAP_CELL_VALUES` indexes them. */
@@ -253,4 +254,19 @@ test('a map frame states its protobuf layout by field number, integer and length
   assert.equal(messageLayout(payload), '{1=7 2=2 3=154 4=90 6:len4{1,2} 7:len8 8=13860}');
   assert.equal(messageLayout(Buffer.from([5, 0x08, 0x01]).toString('base64')), 'not one length-prefixed message');
   assert.equal(messageLayout(Buffer.from([2, 0x07, 0x00]).toString('base64')), 'not a protobuf message');
+});
+
+test('a zone drawn on the map is the same place in the robot’s centimetres', () => {
+  // The station sits at (-15, -10) cm, which the map draws at cell (3, 2).
+  const { docks, frame } = drawMap(snapshot())!;
+  assert.deepEqual(docks[0], [3, 2]);
+  const cm = ([x, y]: number[]) => [frame.x + x! * frame.cell, frame.y + y! * frame.cell];
+  assert.deepEqual(zoneOf([[3, 2], [5, 2], [5, 4], [3, 4]].map(cm)), {
+    corners: [{ x: -15, y: -10 }, { x: -5, y: -10 }, { x: -5, y: 0 }, { x: -15, y: 0 }],
+  });
+});
+
+test('anything that is not an area is no zone', () => {
+  for (const bad of [undefined, [], [[1, 1], [2, 2], [3, 3]], [[1, 1], [1, 1], [1, 1], [1, 1]], [['1', 1], [2, 1], [2, 2], [1, 2]]])
+    assert.equal(zoneOf(bad), undefined, JSON.stringify(bad));
 });

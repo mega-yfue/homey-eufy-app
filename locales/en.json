@@ -26,7 +26,8 @@
     "eufy_unreachable": "Homey could not reach eufy's servers. Check Homey's internet connection, and that no ad blocker, DNS filter or firewall is blocking eufy.com and eufylife.com. Then try again.",
     "no_effect_write": "Turning an effect off is not supported. Pick another effect, or switch the light off.",
     "no_room": "Pick at least one room. If none are listed, open the robot's map in the eufy app once.",
-    "rooms_mixed_maps": "The rooms picked are on different maps. Pick rooms from one map."
+    "rooms_mixed_maps": "The rooms picked are on different maps. Pick rooms from one map.",
+    "nothing_picked": "Pick an entry from the list first."
   },
   "light": {
     "no_effect": "None"
@@ -37,5 +38,20 @@
   "rooms": {
     "none_known": "No rooms known yet",
     "open_map": "Open the robot's map in the eufy app once, or let it clean once."
+  },
+  "ptz": {
+    "position": "Position __number__"
+  },
+  "lock_warning": {
+    "low_power": "The battery is low",
+    "very_low_power": "The battery is almost empty",
+    "multiple_errors": "Too many wrong codes",
+    "lock_offline": "The lock is offline",
+    "mechanical_anomaly": "The lock is jammed",
+    "violent_destruction": "Someone may be forcing the lock",
+    "lock_mechanical_anomaly": "The lock mechanism has a problem",
+    "door_open_left": "The door was left open",
+    "door_tamper": "The door is being tampered with",
+    "door_state_error": "The door sensor has a problem"
   }
 }

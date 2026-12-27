@@ -4081,6 +4081,130 @@
   ],
   "actions": [
     {
+      "id": "eufy_camera_add_passcode",
+      "title": {
+        "en": "Add a passcode",
+        "nl": "Voeg een toegangscode toe",
+        "de": "Code hinzufügen",
+        "fr": "Ajouter un code",
+        "da": "Tilføj en adgangskode",
+        "es": "Añadir un código",
+        "it": "Aggiungi un codice",
+        "no": "Legg til en kode",
+        "sv": "Lägg till en kod",
+        "pl": "Dodaj kod",
+        "ru": "Добавить код",
+        "ko": "비밀번호 추가"
+      },
+      "titleFormatted": {
+        "en": "Add passcode [[code]] for [[name]], valid [[when]]",
+        "nl": "Voeg toegangscode [[code]] toe voor [[name]], geldig: [[when]]",
+        "de": "Code [[code]] für [[name]] hinzufügen, gültig: [[when]]",
+        "fr": "Ajouter le code [[code]] pour [[name]], validité : [[when]]",
+        "da": "Tilføj adgangskode [[code]] til [[name]], gyldig: [[when]]",
+        "es": "Añadir el código [[code]] para [[name]], validez: [[when]]",
+        "it": "Aggiungi il codice [[code]] per [[name]], validità: [[when]]",
+        "no": "Legg til kode [[code]] for [[name]], gyldig: [[when]]",
+        "sv": "Lägg till koden [[code]] för [[name]], giltig: [[when]]",
+        "pl": "Dodaj kod [[code]] dla [[name]], ważność: [[when]]",
+        "ru": "Добавить код [[code]] для [[name]], действует: [[when]]",
+        "ko": "[[name]]의 비밀번호 [[code]] 추가, 유효: [[when]]"
+      },
+      "args": [
+        {
+          "name": "code",
+          "type": "text",
+          "title": {
+            "en": "Passcode (digits only)",
+            "nl": "Toegangscode (alleen cijfers)",
+            "de": "Code (nur Ziffern)",
+            "fr": "Code (chiffres uniquement)",
+            "da": "Adgangskode (kun cifre)",
+            "es": "Código (solo números)",
+            "it": "Codice (solo cifre)",
+            "no": "Kode (bare sifre)",
+            "sv": "Kod (endast siffror)",
+            "pl": "Kod (tylko cyfry)",
+            "ru": "Код (только цифры)",
+            "ko": "비밀번호(숫자만)"
+          }
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "title": {
+            "en": "Name",
+            "nl": "Naam",
+            "de": "Name",
+            "fr": "Nom",
+            "da": "Navn",
+            "es": "Nombre",
+            "it": "Nome",
+            "no": "Navn",
+            "sv": "Namn",
+            "pl": "Nazwa",
+            "ru": "Имя",
+            "ko": "이름"
+          }
+        },
+        {
+          "name": "when",
+          "type": "dropdown",
+          "title": {
+            "en": "Valid",
+            "nl": "Geldig",
+            "de": "Gültig",
+            "fr": "Validité",
+            "da": "Gyldig",
+            "es": "Validez",
+            "it": "Validità",
+            "no": "Gyldig",
+            "sv": "Giltig",
+            "pl": "Ważność",
+            "ru": "Действует",
+            "ko": "유효 기간"
+          },
+          "values": [
+            {
+              "id": "once",
+              "label": {
+                "en": "Once",
+                "nl": "Eenmalig",
+                "de": "Einmalig",
+                "fr": "Une fois",
+                "da": "Én gang",
+                "es": "Una vez",
+                "it": "Una volta",
+                "no": "Én gang",
+                "sv": "En gång",
+                "pl": "Jednorazowo",
+                "ru": "Однократно",
+                "ko": "한 번"
+              }
+            },
+            {
+              "id": "always",
+              "label": {
+                "en": "Always",
+                "nl": "Altijd",
+                "de": "Immer",
+                "fr": "Toujours",
+                "da": "Altid",
+                "es": "Siempre",
+                "it": "Sempre",
+                "no": "Alltid",
+                "sv": "Alltid",
+                "pl": "Zawsze",
+                "ru": "Всегда",
+                "ko": "항상"
+              }
+            }
+          ]
+        }
+      ],
+      "$filter": "capabilities=eufy_passcodes"
+    },
+    {
       "id": "eufy_camera_arming_armingmode_set_value",
       "title": {
         "en": "Set Arming Mode",
@@ -5834,6 +5958,156 @@
       ]
     },
     {
+      "id": "eufy_camera_change_passcode",
+      "title": {
+        "en": "Change a passcode",
+        "nl": "Wijzig een toegangscode",
+        "de": "Code ändern",
+        "fr": "Modifier un code",
+        "da": "Skift en adgangskode",
+        "es": "Cambiar un código",
+        "it": "Cambia un codice",
+        "no": "Endre en kode",
+        "sv": "Ändra en kod",
+        "pl": "Zmień kod",
+        "ru": "Изменить код",
+        "ko": "비밀번호 변경"
+      },
+      "titleFormatted": {
+        "en": "Change passcode [[passcode]] to [[code]]",
+        "nl": "Wijzig toegangscode [[passcode]] in [[code]]",
+        "de": "Code [[passcode]] in [[code]] ändern",
+        "fr": "Remplacer le code [[passcode]] par [[code]]",
+        "da": "Skift adgangskode [[passcode]] til [[code]]",
+        "es": "Cambiar el código [[passcode]] a [[code]]",
+        "it": "Cambia il codice [[passcode]] in [[code]]",
+        "no": "Endre koden [[passcode]] til [[code]]",
+        "sv": "Ändra koden [[passcode]] till [[code]]",
+        "pl": "Zmień kod [[passcode]] na [[code]]",
+        "ru": "Изменить код [[passcode]] на [[code]]",
+        "ko": "비밀번호 [[passcode]]을(를) [[code]](으)로 변경"
+      },
+      "hint": {
+        "en": "Lists the passcodes added from Homey.",
+        "nl": "Toont de toegangscodes die vanuit Homey zijn toegevoegd.",
+        "de": "Zeigt die Codes, die über Homey hinzugefügt wurden.",
+        "fr": "Affiche les codes ajoutés depuis Homey.",
+        "da": "Viser de adgangskoder, der er tilføjet fra Homey.",
+        "es": "Muestra los códigos añadidos desde Homey.",
+        "it": "Mostra i codici aggiunti da Homey.",
+        "no": "Viser kodene som er lagt til fra Homey.",
+        "sv": "Visar koderna som lagts till från Homey.",
+        "pl": "Pokazuje kody dodane z Homey.",
+        "ru": "Показывает коды, добавленные из Homey.",
+        "ko": "Homey에서 추가한 비밀번호를 표시합니다."
+      },
+      "args": [
+        {
+          "name": "passcode",
+          "type": "autocomplete",
+          "title": {
+            "en": "Passcode",
+            "nl": "Toegangscode",
+            "de": "Code",
+            "fr": "Code",
+            "da": "Adgangskode",
+            "es": "Código",
+            "it": "Codice",
+            "no": "Kode",
+            "sv": "Kod",
+            "pl": "Kod",
+            "ru": "Код",
+            "ko": "비밀번호"
+          }
+        },
+        {
+          "name": "code",
+          "type": "text",
+          "title": {
+            "en": "Passcode (digits only)",
+            "nl": "Toegangscode (alleen cijfers)",
+            "de": "Code (nur Ziffern)",
+            "fr": "Code (chiffres uniquement)",
+            "da": "Adgangskode (kun cifre)",
+            "es": "Código (solo números)",
+            "it": "Codice (solo cifre)",
+            "no": "Kode (bare sifre)",
+            "sv": "Kod (endast siffror)",
+            "pl": "Kod (tylko cyfry)",
+            "ru": "Код (только цифры)",
+            "ko": "비밀번호(숫자만)"
+          }
+        }
+      ],
+      "$filter": "capabilities=eufy_passcodes"
+    },
+    {
+      "id": "eufy_camera_delete_user",
+      "title": {
+        "en": "Remove a passcode",
+        "nl": "Verwijder een toegangscode",
+        "de": "Code entfernen",
+        "fr": "Supprimer un code",
+        "da": "Fjern en adgangskode",
+        "es": "Eliminar un código",
+        "it": "Rimuovi un codice",
+        "no": "Fjern en kode",
+        "sv": "Ta bort en kod",
+        "pl": "Usuń kod",
+        "ru": "Удалить код",
+        "ko": "비밀번호 삭제"
+      },
+      "titleFormatted": {
+        "en": "Remove passcode [[passcode]]",
+        "nl": "Verwijder toegangscode [[passcode]]",
+        "de": "Code [[passcode]] entfernen",
+        "fr": "Supprimer le code [[passcode]]",
+        "da": "Fjern adgangskode [[passcode]]",
+        "es": "Eliminar el código [[passcode]]",
+        "it": "Rimuovi il codice [[passcode]]",
+        "no": "Fjern koden [[passcode]]",
+        "sv": "Ta bort koden [[passcode]]",
+        "pl": "Usuń kod [[passcode]]",
+        "ru": "Удалить код [[passcode]]",
+        "ko": "비밀번호 [[passcode]] 삭제"
+      },
+      "hint": {
+        "en": "Lists the passcodes added from Homey.",
+        "nl": "Toont de toegangscodes die vanuit Homey zijn toegevoegd.",
+        "de": "Zeigt die Codes, die über Homey hinzugefügt wurden.",
+        "fr": "Affiche les codes ajoutés depuis Homey.",
+        "da": "Viser de adgangskoder, der er tilføjet fra Homey.",
+        "es": "Muestra los códigos añadidos desde Homey.",
+        "it": "Mostra i codici aggiunti da Homey.",
+        "no": "Viser kodene som er lagt til fra Homey.",
+        "sv": "Visar koderna som lagts till från Homey.",
+        "pl": "Pokazuje kody dodane z Homey.",
+        "ru": "Показывает коды, добавленные из Homey.",
+        "ko": "Homey에서 추가한 비밀번호를 표시합니다."
+      },
+      "args": [
+        {
+          "name": "passcode",
+          "type": "autocomplete",
+          "title": {
+            "en": "Passcode",
+            "nl": "Toegangscode",
+            "de": "Code",
+            "fr": "Code",
+            "da": "Adgangskode",
+            "es": "Código",
+            "it": "Codice",
+            "no": "Kode",
+            "sv": "Kod",
+            "pl": "Kod",
+            "ru": "Код",
+            "ko": "비밀번호"
+          }
+        }
+      ],
+      "$filter": "capabilities=eufy_passcodes"
+    },
+    {
       "id": "eufy_camera_down",
       "title": {
         "en": "Tilt down",
@@ -6489,6 +6763,58 @@
       "$filter": "capabilities=eufy_motion_testmode"
     },
     {
+      "id": "eufy_camera_preset",
+      "title": {
+        "en": "Go to a saved position",
+        "nl": "Ga naar een opgeslagen positie",
+        "de": "Gespeicherte Position anfahren",
+        "fr": "Aller à une position enregistrée",
+        "da": "Gå til en gemt position",
+        "es": "Ir a una posición guardada",
+        "it": "Vai a una posizione salvata",
+        "no": "Gå til en lagret posisjon",
+        "sv": "Gå till en sparad position",
+        "pl": "Przejdź do zapisanej pozycji",
+        "ru": "Перейти к сохранённой позиции",
+        "ko": "저장된 위치로 이동"
+      },
+      "titleFormatted": {
+        "en": "Go to saved position [[position]]",
+        "nl": "Ga naar opgeslagen positie [[position]]",
+        "de": "Gespeicherte Position [[position]] anfahren",
+        "fr": "Aller à la position enregistrée [[position]]",
+        "da": "Gå til gemt position [[position]]",
+        "es": "Ir a la posición guardada [[position]]",
+        "it": "Vai alla posizione salvata [[position]]",
+        "no": "Gå til lagret posisjon [[position]]",
+        "sv": "Gå till sparad position [[position]]",
+        "pl": "Przejdź do zapisanej pozycji [[position]]",
+        "ru": "Перейти к сохранённой позиции [[position]]",
+        "ko": "저장된 위치 [[position]](으)로 이동"
+      },
+      "args": [
+        {
+          "name": "position",
+          "type": "autocomplete",
+          "title": {
+            "en": "Position",
+            "nl": "Positie",
+            "de": "Position",
+            "fr": "Position",
+            "da": "Position",
+            "es": "Posición",
+            "it": "Posizione",
+            "no": "Posisjon",
+            "sv": "Position",
+            "pl": "Pozycja",
+            "ru": "Позиция",
+            "ko": "위치"
+          }
+        }
+      ],
+      "$filter": "capabilities=eufy_ptz"
+    },
+    {
       "id": "eufy_camera_ptz_motiontracking_set",
       "title": {
         "en": "Turn Motion Tracking on or off",
@@ -6680,6 +7006,374 @@
         "ko": "360도 회전 (방 스캔)"
       },
       "$filter": "capabilities=eufy_ptz"
+    },
+    {
+      "id": "eufy_camera_set_auto_lock",
+      "title": {
+        "en": "Turn auto-lock on or off",
+        "nl": "Zet automatisch vergrendelen aan of uit",
+        "de": "Automatische Verriegelung ein- oder ausschalten",
+        "fr": "Activer ou désactiver le verrouillage automatique",
+        "da": "Slå automatisk låsning til eller fra",
+        "es": "Activar o desactivar el bloqueo automático",
+        "it": "Attiva o disattiva il blocco automatico",
+        "no": "Slå automatisk låsing på eller av",
+        "sv": "Slå på eller av automatisk låsning",
+        "pl": "Włącz lub wyłącz automatyczne blokowanie",
+        "ru": "Включить или выключить автоблокировку",
+        "ko": "자동 잠금 켜기 또는 끄기"
+      },
+      "titleFormatted": {
+        "en": "Turn auto-lock [[state]], after [[seconds]] seconds",
+        "nl": "Zet automatisch vergrendelen [[state]], na [[seconds]] seconden",
+        "de": "Automatische Verriegelung [[state]], nach [[seconds]] Sekunden",
+        "fr": "Verrouillage automatique [[state]], après [[seconds]] secondes",
+        "da": "Automatisk låsning [[state]], efter [[seconds]] sekunder",
+        "es": "Bloqueo automático [[state]], tras [[seconds]] segundos",
+        "it": "Blocco automatico [[state]], dopo [[seconds]] secondi",
+        "no": "Automatisk låsing [[state]], etter [[seconds]] sekunder",
+        "sv": "Automatisk låsning [[state]], efter [[seconds]] sekunder",
+        "pl": "Automatyczne blokowanie [[state]], po [[seconds]] sekundach",
+        "ru": "Автоблокировка [[state]], через [[seconds]] секунд",
+        "ko": "자동 잠금 [[state]], [[seconds]]초 후"
+      },
+      "hint": {
+        "en": "Leave the seconds empty to keep the delay the lock has now.",
+        "nl": "Laat de seconden leeg om de huidige vertraging van het slot te behouden.",
+        "de": "Lass die Sekunden leer, um die aktuelle Verzögerung des Schlosses beizubehalten.",
+        "fr": "Laissez les secondes vides pour conserver le délai actuel de la serrure.",
+        "da": "Lad sekunderne være tomme for at beholde låsens nuværende forsinkelse.",
+        "es": "Deja los segundos vacíos para mantener el retraso actual de la cerradura.",
+        "it": "Lascia vuoti i secondi per mantenere il ritardo attuale della serratura.",
+        "no": "La sekundene stå tomme for å beholde låsens nåværende forsinkelse.",
+        "sv": "Lämna sekunderna tomma för att behålla låsets nuvarande fördröjning.",
+        "pl": "Pozostaw sekundy puste, aby zachować obecne opóźnienie zamka.",
+        "ru": "Оставьте секунды пустыми, чтобы сохранить текущую задержку замка.",
+        "ko": "잠금장치의 현재 지연 시간을 유지하려면 초를 비워 두세요."
+      },
+      "args": [
+        {
+          "name": "state",
+          "type": "dropdown",
+          "title": {
+            "en": "State",
+            "nl": "Status",
+            "de": "Zustand",
+            "fr": "État",
+            "da": "Tilstand",
+            "es": "Estado",
+            "it": "Stato",
+            "no": "På/av",
+            "sv": "Läge",
+            "pl": "Stan",
+            "ru": "Состояние",
+            "ko": "상태"
+          },
+          "values": [
+            {
+              "id": "on",
+              "label": {
+                "en": "On",
+                "nl": "Aan",
+                "de": "Ein",
+                "fr": "Activé",
+                "da": "Til",
+                "es": "Encendido",
+                "it": "Acceso",
+                "no": "På",
+                "sv": "På",
+                "pl": "Włączone",
+                "ru": "Включено",
+                "ko": "켜짐"
+              }
+            },
+            {
+              "id": "off",
+              "label": {
+                "en": "Off",
+                "nl": "Uit",
+                "de": "Aus",
+                "fr": "Désactivé",
+                "da": "Fra",
+                "es": "Apagado",
+                "it": "Spento",
+                "no": "Av",
+                "sv": "Av",
+                "pl": "Wyłączone",
+                "ru": "Выключено",
+                "ko": "꺼짐"
+              }
+            }
+          ]
+        },
+        {
+          "name": "seconds",
+          "type": "number",
+          "title": {
+            "en": "Delay (seconds)",
+            "nl": "Vertraging (seconden)",
+            "de": "Verzögerung (Sekunden)",
+            "fr": "Délai (secondes)",
+            "da": "Forsinkelse (sekunder)",
+            "es": "Retraso (segundos)",
+            "it": "Ritardo (secondi)",
+            "no": "Forsinkelse (sekunder)",
+            "sv": "Fördröjning (sekunder)",
+            "pl": "Opóźnienie (sekundy)",
+            "ru": "Задержка (секунды)",
+            "ko": "지연 시간(초)"
+          },
+          "min": 1,
+          "max": 3600,
+          "step": 1,
+          "required": false
+        }
+      ],
+      "$filter": "capabilities=eufy_auto_lock"
+    },
+    {
+      "id": "eufy_camera_set_auto_spotlight",
+      "title": {
+        "en": "Set the motion-activated light",
+        "nl": "Stel het licht bij beweging in",
+        "de": "Bewegungslicht einstellen",
+        "fr": "Régler l'éclairage à détection de mouvement",
+        "da": "Indstil lys ved bevægelse",
+        "es": "Ajustar la luz por movimiento",
+        "it": "Imposta la luce attivata dal movimento",
+        "no": "Angi lys ved bevegelse",
+        "sv": "Ställ in rörelsestyrd belysning",
+        "pl": "Ustaw światło aktywowane ruchem",
+        "ru": "Настроить свет по движению",
+        "ko": "동작 감지 조명 설정"
+      },
+      "titleFormatted": {
+        "en": "Turn the motion-activated light [[state]], at [[brightness]]% for [[seconds]] seconds",
+        "nl": "Zet het licht bij beweging [[state]], op [[brightness]]% gedurende [[seconds]] seconden",
+        "de": "Bewegungslicht [[state]], mit [[brightness]]% für [[seconds]] Sekunden",
+        "fr": "Éclairage à détection de mouvement [[state]], à [[brightness]]% pendant [[seconds]] secondes",
+        "da": "Lys ved bevægelse [[state]], på [[brightness]]% i [[seconds]] sekunder",
+        "es": "Luz por movimiento [[state]], al [[brightness]]% durante [[seconds]] segundos",
+        "it": "Luce attivata dal movimento [[state]], al [[brightness]]% per [[seconds]] secondi",
+        "no": "Lys ved bevegelse [[state]], på [[brightness]]% i [[seconds]] sekunder",
+        "sv": "Rörelsestyrd belysning [[state]], på [[brightness]]% i [[seconds]] sekunder",
+        "pl": "Światło aktywowane ruchem [[state]], [[brightness]]% przez [[seconds]] sekund",
+        "ru": "Свет по движению [[state]], [[brightness]]% на [[seconds]] секунд",
+        "ko": "동작 감지 조명 [[state]], [[brightness]]%로 [[seconds]]초 동안"
+      },
+      "hint": {
+        "en": "Replaces the whole setting on the camera, including a schedule set in the eufy app.",
+        "nl": "Vervangt de hele instelling op de camera, ook een schema uit de eufy-app.",
+        "de": "Ersetzt die gesamte Einstellung der Kamera, auch einen Zeitplan aus der eufy-App.",
+        "fr": "Remplace tout le réglage de la caméra, y compris un horaire défini dans l'app eufy.",
+        "da": "Erstatter hele indstillingen på kameraet, også en tidsplan fra eufy-appen.",
+        "es": "Reemplaza todo el ajuste de la cámara, incluido un horario definido en la app eufy.",
+        "it": "Sostituisce l'intera impostazione della telecamera, inclusa una pianificazione dell'app eufy.",
+        "no": "Erstatter hele innstillingen på kameraet, også en tidsplan fra eufy-appen.",
+        "sv": "Ersätter hela inställningen på kameran, även ett schema från eufy-appen.",
+        "pl": "Zastępuje całe ustawienie kamery, także harmonogram z aplikacji eufy.",
+        "ru": "Заменяет всю настройку камеры, включая расписание из приложения eufy.",
+        "ko": "eufy 앱에서 설정한 일정을 포함하여 카메라의 전체 설정을 대체합니다."
+      },
+      "args": [
+        {
+          "name": "state",
+          "type": "dropdown",
+          "title": {
+            "en": "State",
+            "nl": "Status",
+            "de": "Zustand",
+            "fr": "État",
+            "da": "Tilstand",
+            "es": "Estado",
+            "it": "Stato",
+            "no": "På/av",
+            "sv": "Läge",
+            "pl": "Stan",
+            "ru": "Состояние",
+            "ko": "상태"
+          },
+          "values": [
+            {
+              "id": "on",
+              "label": {
+                "en": "On",
+                "nl": "Aan",
+                "de": "Ein",
+                "fr": "Activé",
+                "da": "Til",
+                "es": "Encendido",
+                "it": "Acceso",
+                "no": "På",
+                "sv": "På",
+                "pl": "Włączone",
+                "ru": "Включено",
+                "ko": "켜짐"
+              }
+            },
+            {
+              "id": "off",
+              "label": {
+                "en": "Off",
+                "nl": "Uit",
+                "de": "Aus",
+                "fr": "Désactivé",
+                "da": "Fra",
+                "es": "Apagado",
+                "it": "Spento",
+                "no": "Av",
+                "sv": "Av",
+                "pl": "Wyłączone",
+                "ru": "Выключено",
+                "ko": "꺼짐"
+              }
+            }
+          ]
+        },
+        {
+          "name": "brightness",
+          "type": "number",
+          "title": {
+            "en": "Brightness",
+            "nl": "Helderheid",
+            "de": "Helligkeit",
+            "fr": "Luminosité",
+            "da": "Lysstyrke",
+            "es": "Brillo",
+            "it": "Luminosità",
+            "no": "Lysstyrke",
+            "sv": "Ljusstyrka",
+            "pl": "Jasność",
+            "ru": "Яркость",
+            "ko": "밝기"
+          },
+          "min": 1,
+          "max": 100,
+          "step": 1
+        },
+        {
+          "name": "seconds",
+          "type": "number",
+          "title": {
+            "en": "For how long (seconds)",
+            "nl": "Hoe lang (seconden)",
+            "de": "Wie lange (Sekunden)",
+            "fr": "Pendant combien de temps (secondes)",
+            "da": "Hvor længe (sekunder)",
+            "es": "Durante cuánto tiempo (segundos)",
+            "it": "Per quanto tempo (secondi)",
+            "no": "Hvor lenge (sekunder)",
+            "sv": "Hur länge (sekunder)",
+            "pl": "Jak długo (sekundy)",
+            "ru": "Как долго (секунды)",
+            "ko": "지속 시간 (초)"
+          },
+          "min": 1
+        }
+      ],
+      "$filter": "capabilities=eufy_light_light"
+    },
+    {
+      "id": "eufy_camera_set_recording_mode",
+      "title": {
+        "en": "Set NAS recording",
+        "nl": "Stel NAS-opname in",
+        "de": "NAS-Aufnahme einstellen",
+        "fr": "Régler l'enregistrement NAS",
+        "da": "Indstil NAS-optagelse",
+        "es": "Ajustar la grabación en NAS",
+        "it": "Imposta la registrazione su NAS",
+        "no": "Angi NAS-opptak",
+        "sv": "Ställ in NAS-inspelning",
+        "pl": "Ustaw nagrywanie na NAS",
+        "ru": "Настроить запись на NAS",
+        "ko": "NAS 녹화 설정"
+      },
+      "titleFormatted": {
+        "en": "Set NAS recording to [[mode]]",
+        "nl": "Stel NAS-opname in op [[mode]]",
+        "de": "NAS-Aufnahme auf [[mode]] stellen",
+        "fr": "Régler l'enregistrement NAS sur [[mode]]",
+        "da": "Indstil NAS-optagelse til [[mode]]",
+        "es": "Ajustar la grabación en NAS a [[mode]]",
+        "it": "Imposta la registrazione su NAS su [[mode]]",
+        "no": "Angi NAS-opptak til [[mode]]",
+        "sv": "Ställ in NAS-inspelning på [[mode]]",
+        "pl": "Ustaw nagrywanie na NAS na [[mode]]",
+        "ru": "Настроить запись на NAS: [[mode]]",
+        "ko": "NAS 녹화를 [[mode]](으)로 설정"
+      },
+      "hint": {
+        "en": "Continuous recording keeps the camera streaming and empties a battery quickly.",
+        "nl": "Bij continu opnemen blijft de camera streamen en raakt een batterij snel leeg.",
+        "de": "Bei Daueraufnahme streamt die Kamera ständig, was einen Akku schnell leert.",
+        "fr": "L'enregistrement continu fait diffuser la caméra en permanence et vide vite une batterie.",
+        "da": "Ved kontinuerlig optagelse streamer kameraet hele tiden, så et batteri hurtigt aflades.",
+        "es": "La grabación continua mantiene la cámara transmitiendo y agota rápido la batería.",
+        "it": "La registrazione continua mantiene la telecamera in streaming e scarica rapidamente la batteria.",
+        "no": "Kontinuerlig opptak holder kameraet strømmende og tømmer et batteri raskt.",
+        "sv": "Kontinuerlig inspelning håller kameran strömmande och tömmer snabbt ett batteri.",
+        "pl": "Nagrywanie ciągłe powoduje stałą transmisję z kamery i szybko rozładowuje baterię.",
+        "ru": "При непрерывной записи камера постоянно ведёт трансляцию и быстро разряжает батарею.",
+        "ko": "연속 녹화는 카메라가 계속 스트리밍하게 하여 배터리를 빠르게 소모합니다."
+      },
+      "args": [
+        {
+          "name": "mode",
+          "type": "dropdown",
+          "title": {
+            "en": "Recording Mode",
+            "nl": "Opnamemodus",
+            "de": "Aufnahmemodus",
+            "fr": "Mode d'enregistrement",
+            "da": "Optagetilstand",
+            "es": "Modo de grabación",
+            "it": "Modalità di registrazione",
+            "no": "Opptaksmodus",
+            "sv": "Inspelningsläge",
+            "pl": "Tryb nagrywania",
+            "ru": "Режим записи",
+            "ko": "녹화 모드"
+          },
+          "values": [
+            {
+              "id": "0",
+              "label": {
+                "en": "Events",
+                "nl": "Gebeurtenissen",
+                "de": "Ereignisse",
+                "fr": "Événements",
+                "da": "Hændelser",
+                "es": "Eventos",
+                "it": "Eventi",
+                "no": "Hendelser",
+                "sv": "Händelser",
+                "pl": "Zdarzenia",
+                "ru": "События",
+                "ko": "이벤트"
+              }
+            },
+            {
+              "id": "1",
+              "label": {
+                "en": "Continuous",
+                "nl": "Doorlopend",
+                "de": "Durchgehend",
+                "fr": "Continu",
+                "da": "Kontinuerlig",
+                "es": "Continuo",
+                "it": "Continuo",
+                "no": "Kontinuerlig",
+                "sv": "Kontinuerlig",
+                "pl": "Ciągły",
+                "ru": "Непрерывно",
+                "ko": "연속"
+              }
+            }
+          ]
+        }
+      ],
+      "$filter": "capabilities=eufy_rtsp_recordingmode"
     },
     {
       "id": "eufy_camera_siren_alarmduration_set_value",
@@ -7099,6 +7793,38 @@
       "highlight": true
     },
     {
+      "id": "eufy_camera_unlock",
+      "title": {
+        "en": "Open the lid",
+        "nl": "Open het deksel",
+        "de": "Deckel öffnen",
+        "fr": "Ouvrir le couvercle",
+        "da": "Åbn låget",
+        "es": "Abrir la tapa",
+        "it": "Apri il coperchio",
+        "no": "Åpne lokket",
+        "sv": "Öppna locket",
+        "pl": "Otwórz pokrywę",
+        "ru": "Открыть крышку",
+        "ko": "뚜껑 열기"
+      },
+      "titleFormatted": {
+        "en": "Open the lid",
+        "nl": "Open het deksel",
+        "de": "Deckel öffnen",
+        "fr": "Ouvrir le couvercle",
+        "da": "Åbn låget",
+        "es": "Abrir la tapa",
+        "it": "Apri il coperchio",
+        "no": "Åpne lokket",
+        "sv": "Öppna locket",
+        "pl": "Otwórz pokrywę",
+        "ru": "Открыть крышку",
+        "ko": "뚜껑 열기"
+      },
+      "$filter": "capabilities=eufy_lid"
+    },
+    {
       "id": "eufy_camera_up",
       "title": {
         "en": "Tilt up",
@@ -7152,6 +7878,61 @@
         }
       ],
       "$filter": "capabilities=eufy_ptz"
+    },
+    {
+      "id": "eufy_camera_zoom",
+      "title": {
+        "en": "Zoom the camera",
+        "nl": "Zoom de camera",
+        "de": "Kamera zoomen",
+        "fr": "Zoomer avec la caméra",
+        "da": "Zoom kameraet",
+        "es": "Hacer zoom con la cámara",
+        "it": "Zooma la telecamera",
+        "no": "Zoom kameraet",
+        "sv": "Zooma kameran",
+        "pl": "Ustaw przybliżenie kamery",
+        "ru": "Масштабировать изображение камеры",
+        "ko": "카메라 확대/축소"
+      },
+      "titleFormatted": {
+        "en": "Zoom the camera to [[zoom]]×",
+        "nl": "Zoom de camera naar [[zoom]]×",
+        "de": "Kamera auf [[zoom]]× zoomen",
+        "fr": "Zoomer avec la caméra à [[zoom]]×",
+        "da": "Zoom kameraet til [[zoom]]×",
+        "es": "Hacer zoom con la cámara a [[zoom]]×",
+        "it": "Zooma la telecamera a [[zoom]]×",
+        "no": "Zoom kameraet til [[zoom]]×",
+        "sv": "Zooma kameran till [[zoom]]×",
+        "pl": "Ustaw przybliżenie kamery na [[zoom]]×",
+        "ru": "Масштаб камеры: [[zoom]]×",
+        "ko": "카메라를 [[zoom]]×로 확대/축소"
+      },
+      "args": [
+        {
+          "name": "zoom",
+          "type": "number",
+          "title": {
+            "en": "Zoom",
+            "nl": "Zoom",
+            "de": "Zoom",
+            "fr": "Zoom",
+            "da": "Zoom",
+            "es": "Zoom",
+            "it": "Zoom",
+            "no": "Zoom",
+            "sv": "Zoom",
+            "pl": "Zoom",
+            "ru": "Зум",
+            "ko": "줌"
+          },
+          "min": 1,
+          "max": 8,
+          "step": 0.1
+        }
+      ],
+      "$filter": "capabilities=eufy_zoom"
     }
   ]
 }

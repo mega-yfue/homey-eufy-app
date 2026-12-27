@@ -56,6 +56,12 @@
   .who { flex: 1; min-width: 0; }
   .stage { position: relative; width: 100%; }
   .stage canvas { display: block; width: 100%; }
+  .stage.drawing canvas { touch-action: none; cursor: crosshair; }
+  .stage .zone { position: absolute; border: 2px solid var(--accent); background: color-mix(in srgb, var(--accent) 25%, transparent); pointer-events: none; }
+  .tools { display: flex; gap: 8px; }
+  .tools button { flex: 1; padding: 8px 12px; border-radius: var(--radius); background: var(--surface); font-size: 13px; font-weight: 600; }
+  .tools button:hover:not(:disabled) { background: var(--surface-hover); }
+  .tools button.primary { background: var(--accent); color: #fff; }
   .stage .labels { position: absolute; inset: 0; pointer-events: none; }
   .stage .labels span {
     position: absolute; transform: translate(-50%, -50%); padding: 1px 6px; border-radius: 999px;
@@ -82,10 +88,15 @@
     </div>
     <span id="battery"></span>
   </div>
-  <div class="stage" id="stage" hidden><canvas id="canvas"></canvas><div class="labels" id="labels"></div></div>
+  <div class="stage" id="stage" hidden><canvas id="canvas"></canvas><div class="labels" id="labels"></div><div class="zone" id="zone" hidden></div></div>
   <div class="empty" id="empty" hidden><span id="emptyIcon"></span><span id="emptyText"></span></div>
   <div class="legend" id="legend"></div>
-  <div class="note" id="note"></div>
+  <div class="tools" id="tools" hidden>
+    <button type="button" id="zoneStart">Clean a zone</button>
+    <button type="button" id="zoneCancel" hidden>Cancel</button>
+    <button type="button" id="zoneClean" class="primary" hidden disabled>Clean this zone</button>
+  </div>
+  <div class="note" id="note" role="status"></div>
 </div>
 
 <script type="text/javascript">
@@ -196,6 +207,16 @@
     var shownVersion = null;
     var fetchedAt = 0;
     var fetchedChange = null;
+    var tools = document.getElementById('tools');
+    var zoneEl = document.getElementById('zone');
+    var zoneStart = document.getElementById('zoneStart');
+    var zoneCancel = document.getElementById('zoneCancel');
+    var zoneClean = document.getElementById('zoneClean');
+    /** The matrix the map was last drawn with, and the box dragged on it, in CSS pixels of the canvas. */
+    var drawnWith = null;
+    var drawing = false;
+    var box = null;
+    var boxWidth = 0;
 
     badge.innerHTML = icon(ICONS.robot);
     document.getElementById('emptyIcon').innerHTML = icon(ICONS.map);
@@ -204,6 +225,8 @@
     function showEmpty(text) {
       stage.hidden = true;
       legend.innerHTML = '';
+      tools.hidden = true;
+      if (drawing) setDrawing(false);
       empty.hidden = false;
       emptyText.textContent = text;
       fit();
@@ -260,6 +283,7 @@
       if (!map || !image) return;
       var cssWidth = stage.clientWidth || wrap.clientWidth - 24;
       var view = layout(map, cssWidth);
+      drawnWith = view.matrix;
       var ratio = window.devicePixelRatio || 1;
       canvas.width = Math.round(cssWidth * ratio);
       canvas.height = Math.round(view.height * ratio);
@@ -351,6 +375,66 @@
       fit();
     }
 
+    /** Show the dragged box; one too small to be meant, or none, cannot be cleaned. */
+    function showBox(next) {
+      box = next;
+      boxWidth = canvas.clientWidth;
+      zoneEl.hidden = !box;
+      zoneClean.disabled = !box || Math.abs(box.x1 - box.x0) < 12 || Math.abs(box.y1 - box.y0) < 12;
+      if (!box) return;
+      zoneEl.style.left = Math.min(box.x0, box.x1) + 'px';
+      zoneEl.style.top = Math.min(box.y0, box.y1) + 'px';
+      zoneEl.style.width = Math.abs(box.x1 - box.x0) + 'px';
+      zoneEl.style.height = Math.abs(box.y1 - box.y0) + 'px';
+    }
+
+    function setDrawing(on, message) {
+      drawing = on;
+      stage.classList.toggle('drawing', on);
+      zoneStart.hidden = on;
+      zoneCancel.hidden = zoneClean.hidden = !on;
+      showBox(null);
+      note.textContent = message || (on ? 'Drag a box over the area to clean.' : '');
+      fit();
+    }
+
+    /** The box's corners in the robot's own centimetres. */
+    function boxCorners() {
+      var back = drawnWith.inverse();
+      return [[box.x0, box.y0], [box.x1, box.y0], [box.x1, box.y1], [box.x0, box.y1]].map(function (c) {
+        var p = back.transformPoint(new DOMPoint(c[0], c[1]));
+        return [map.frame.x + (p.x - 0.5) * map.frame.cell, map.frame.y + (p.y - 0.5) * map.frame.cell];
+      });
+    }
+
+    function pointAt(event) {
+      var rect = canvas.getBoundingClientRect();
+      return {
+        x: Math.max(0, Math.min(rect.width, event.clientX - rect.left)),
+        y: Math.max(0, Math.min(rect.height, event.clientY - rect.top))
+      };
+    }
+
+    canvas.addEventListener('pointerdown', function (event) {
+      if (!drawing) return;
+      canvas.setPointerCapture(event.pointerId);
+      var p = pointAt(event);
+      showBox({ x0: p.x, y0: p.y, x1: p.x, y1: p.y });
+    });
+    canvas.addEventListener('pointermove', function (event) {
+      if (!drawing || !box || !canvas.hasPointerCapture(event.pointerId)) return;
+      var p = pointAt(event);
+      showBox({ x0: box.x0, y0: box.y0, x1: p.x, y1: p.y });
+    });
+    zoneStart.addEventListener('click', function () { setDrawing(true); });
+    zoneCancel.addEventListener('click', function () { setDrawing(false); });
+    zoneClean.addEventListener('click', function () {
+      zoneClean.disabled = true;
+      Homey.api('POST', '/zone', { sn: sn, mapId: lastDrawn.zoneMap, corners: boxCorners() })
+        .then(function () { setDrawing(false, 'The robot was sent to clean the zone.'); })
+        .catch(function (err) { note.textContent = errorText(err); zoneClean.disabled = !box; fit(); });
+    });
+
     function loadMap(state) {
       fetchedAt = Date.now();
       fetchedChange = state.changedMs;
@@ -385,6 +469,8 @@
       badge.className = 'badge ' + (state.online ? shown[1] : '');
       badge.innerHTML = state.online ? deviceIcon(state.icon, icon(ICONS.robot)) : icon(ICONS.offline);
       robot = state.robot;
+      tools.hidden = !(state.zoneMap != null && state.online);
+      if (tools.hidden && drawing) setDrawing(false);
       if (!state.version) {
         map = null;
         shownVersion = null;
@@ -392,17 +478,21 @@
       }
       var stale = state.version !== shownVersion ||
         (state.changedMs !== fetchedChange && Date.now() - fetchedAt > MAP_REFETCH_MS);
-      if (stale) return loadMap(state).catch(function (err) { note.textContent = errorText(err); });
+      // The box is drawn on the map as it stands, so that one stays until the box is cleaned or dropped.
+      if (stale && !drawing) return loadMap(state).catch(function (err) { note.textContent = errorText(err); });
       draw();
     }
 
     function refresh() {
       Homey.api('GET', '/?sn=' + encodeURIComponent(sn))
-        .then(function (state) { note.textContent = ''; paint(state); })
+        .then(function (state) { if (!drawing) note.textContent = ''; paint(state); })
         .catch(function (err) { note.textContent = errorText(err); fit(); });
     }
 
-    window.addEventListener('resize', draw);
+    window.addEventListener('resize', function () {
+      if (canvas.clientWidth !== boxWidth) showBox(null);
+      draw();
+    });
     refresh();
     // The poll carries the robot's position and the map's version; the map itself travels when it changes.
     setInterval(refresh, 5000);

@@ -1,6 +1,5 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { LockPushEvent } from '@mega-yfue/eufy-sdk';
 import { ActivityLog, MERGE_WINDOW_MS, activityKind, incidents, type ActivityEntry } from '../lib/activity.js';
 
 const SN = 'T8000P0000000000';
@@ -20,8 +19,8 @@ test('a detection is recorded under the name it is presented as', () => {
 });
 
 test('only the transition a person would call something happening is recorded', () => {
-  assert.equal(activityKind('lockState', { eventType: LockPushEvent.APP_LOCK }), 'locked');
-  assert.equal(activityKind('lockState', { eventType: LockPushEvent.FINGERPRINT_UNLOCK }), 'unlocked');
+  assert.equal(activityKind('lockState', { locked: true }), 'locked');
+  assert.equal(activityKind('lockState', { locked: false }), 'unlocked');
   // A lock event with no direction says nothing about the bolt.
   assert.equal(activityKind('lockState', { eventType: 9999 }), undefined);
   assert.equal(activityKind('alarm', { phase: 'triggered' }), 'alarm');

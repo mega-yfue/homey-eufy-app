@@ -26,7 +26,8 @@
     "eufy_unreachable": "Homey kunne ikke nå eufys servere. Kontrollér Homeys internetforbindelse, og at ingen annonceblokering, DNS-filter eller firewall blokerer eufy.com og eufylife.com. Prøv derefter igen.",
     "no_effect_write": "Det er ikke muligt at slå en effekt fra. Vælg en anden effekt, eller sluk lyset.",
     "no_room": "Vælg mindst ét rum. Hvis der ikke vises nogen, så åbn robottens kort i eufy-appen én gang.",
-    "rooms_mixed_maps": "De valgte rum ligger på forskellige kort. Vælg rum fra ét kort."
+    "rooms_mixed_maps": "De valgte rum ligger på forskellige kort. Vælg rum fra ét kort.",
+    "nothing_picked": "Vælg først noget på listen."
   },
   "light": {
     "no_effect": "Ingen"
@@ -37,5 +38,20 @@
   "rooms": {
     "none_known": "Ingen rum kendt endnu",
     "open_map": "Åbn robottens kort i eufy-appen én gang, eller lad den gøre rent én gang."
+  },
+  "ptz": {
+    "position": "Position __number__"
+  },
+  "lock_warning": {
+    "low_power": "Batteriet er lavt",
+    "very_low_power": "Batteriet er næsten tomt",
+    "multiple_errors": "For mange forkerte koder",
+    "lock_offline": "Låsen er offline",
+    "mechanical_anomaly": "Låsen sidder fast",
+    "violent_destruction": "Nogen forsøger måske at bryde låsen op",
+    "lock_mechanical_anomaly": "Låsemekanismen har et problem",
+    "door_open_left": "Døren er efterladt åben",
+    "door_tamper": "Der pilles ved døren",
+    "door_state_error": "Dørsensoren har et problem"
   }
 }

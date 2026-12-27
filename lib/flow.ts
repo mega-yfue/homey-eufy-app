@@ -12,7 +12,7 @@
  * yet described is one nobody is waiting for, and an auto-generated name on a button that commands
  * real hardware is worse than no button.
  */
-import { CAPABILITY_MODULES } from '@mega-yfue/eufy-sdk';
+import { CAPABILITY_MODULES, LockPushEvent } from '@mega-yfue/eufy-sdk';
 import { TILE_CAPABILITIES, type Tile } from './routing.js';
 import {
   borrowedProperties,
@@ -90,7 +90,7 @@ export const EVENT_TITLES: Readonly<Record<string, string>> = {
   packageTaken: 'A package was taken',
   packageStranded: 'A package is still waiting',
   contactState: 'The contact opened or closed',
-  lockState: 'The lock changed',
+  lockState: 'The lock was locked or unlocked',
   armingModeChanged: 'The guard mode changed',
   alarm: 'The alarm turned on',
   batteryLevel: 'The battery level changed',
@@ -161,12 +161,16 @@ interface TileTriggerCards {
 
 const tileTriggerCards = new Map<Tile, TileTriggerCards>();
 
-/** The trigger cards a tile has, memoised — the module tables do not change at runtime. */
+/**
+ * The trigger cards a tile has, memoised — the module tables do not change at runtime. The generic card is
+ * narrowed by the `alarm_motion` a motion event installs, so a tile without one has none: a video lock's
+ * bell has its own card.
+ */
 function triggerCardsFor(tile: Tile): TileTriggerCards {
   let cached = tileTriggerCards.get(tile);
   if (!cached) {
     const events = cardEventsForTile(tile);
-    cached = { events: new Set(events), anyDetection: events.some(isDetection) };
+    cached = { events: new Set(events), anyDetection: events.includes('motion') };
     tileTriggerCards.set(tile, cached);
   }
   return cached;
@@ -189,12 +193,22 @@ export function hasTriggerCard(tile: Tile, event: string): boolean {
  * `alarm` carries the whole alarm lifecycle in its `phase`, and its card reads "The alarm turned on",
  * so it fires only for `triggered` — not for the countdown (`delayed`) or the stop (`stopped`).
  * `batteryAlert` is one event for three states (`low`, `hot`, `full`), and its card reads "The battery
- * is low", so it fires only for `low`. Every other event's card fires on every occurrence.
+ * is low", so it fires only for `low`. `lockState` also carries a lock's warnings, which have a card of
+ * their own ({@link lockWarningOf}); its card fires only when the event says which way the bolt went.
+ * Every other event's card fires on every occurrence.
  */
 export function eventCardFires(event: string, payload: unknown): boolean {
+  if (event === 'lockState') return typeof (payload as { locked?: unknown } | undefined)?.locked === 'boolean';
   if (event === 'batteryAlert') return (payload as { state?: unknown } | undefined)?.state === 'low';
   if (event !== 'alarm') return true;
   return (payload as { phase?: unknown } | undefined)?.phase === 'triggered';
+}
+
+/** The warning a `lockState` event carries, as its `lock_warning` locale key, or `undefined` for none. */
+export function lockWarningOf(payload: unknown): string | undefined {
+  const type = (payload as { eventType?: unknown } | undefined)?.eventType;
+  if (typeof type !== 'number' || type < LockPushEvent.LOW_POWER || type > LockPushEvent.DOOR_STATE_ERROR) return undefined;
+  return LockPushEvent[type]?.toLowerCase();
 }
 
 /** Whether the generic "any detection" card exists for this tile — see {@link anyDetectionIdFor}. */
@@ -281,6 +295,9 @@ export interface OfferedAction {
    * See {@link CatalogPick.slots}. Absent for a pick of one, whose single value is {@link rawArg}.
    */
   rawArgs?: string[];
+  hint?: string;
+  /** The SDK arguments of an {@link ARGUMENT_ACTIONS} card, from the values the card was set to. */
+  call?: (values: Readonly<Record<string, unknown>>) => unknown[];
   /**
    * A further narrowing of the card's DEVICE argument, on top of the driver it belongs to.
    *
@@ -455,7 +472,7 @@ const CAPABILITY_CARD_FILTER: Readonly<Record<string, string>> = {
   ptz: `capabilities=${PTZ_CAPABILITY}`,
   // Only a standalone siren reports `alarm_generic`; the entry and motion sensors beside it have no alarm to stop.
   'sensor.siren': 'capabilities=alarm_generic',
-  // See VACUUM_MARKERS in lib/capability-map.ts for what installs these.
+  // See CARD_MARKERS in lib/capability-map.ts for what installs these.
   'vacuum_dock.emptyDust': 'capabilities=eufy_dust_dock',
   'vacuum_dock.washMops': 'capabilities=eufy_mop_dock',
   'vacuum_dock.dryMops': 'capabilities=eufy_mop_dock',
@@ -463,6 +480,9 @@ const CAPABILITY_CARD_FILTER: Readonly<Record<string, string>> = {
   'vacuum_clean.stopWashingMops': 'capabilities=eufy_mop_dock',
   'vacuum_clean.stopSmartFollow': 'capabilities=eufy_smart_follow',
 };
+
+/** Devices that carry a guard mode of their own. */
+const GUARD_MODE_FILTER = `capabilities=${customIdFor('arming', 'armingMode')}`;
 
 /**
  * The narrowing a DETECTION trigger card puts on its own device argument.
@@ -487,6 +507,17 @@ const CAPABILITY_CARD_FILTER: Readonly<Record<string, string>> = {
 export function detectionCardFilter(event: string): string | undefined {
   const marker = detectionMarkerFor(event);
   return marker ? `capabilities=${marker}` : undefined;
+}
+
+/** The narrowing of an event card that only some of a tile's devices can fire, as `<tile>.<event>`. */
+const EVENT_CARD_FILTER: Readonly<Record<string, string>> = {
+  'doorbell.alarm': GUARD_MODE_FILTER,
+  'doorbell.armingModeChanged': GUARD_MODE_FILTER,
+};
+
+/** The narrowing an event's card puts on its device argument on one tile. */
+export function eventCardFilter(tile: Tile, event: string): string | undefined {
+  return EVENT_CARD_FILTER[`${tile}.${event}`] ?? detectionCardFilter(event);
 }
 
 /** The narrowing the generic "any detection" card puts on its device argument. */
@@ -658,7 +689,7 @@ export const QUICK_RESPONSE_ARG_NAME = QUICK_RESPONSE_PICK.arg;
 export const ROOM_ARG_NAMES = pickArgNames(VACUUM_ROOM_PICK);
 
 /** The catalog an autocomplete argument is filled from — see {@link OfferedAction.autocomplete}. */
-export type AutocompleteSource = 'lightEffects' | 'vacuumScenes' | 'vacuumRooms' | 'quickResponses';
+export type AutocompleteSource = 'lightEffects' | 'vacuumScenes' | 'vacuumRooms' | 'quickResponses' | 'ptzPresets' | 'passcodes';
 
 /**
  * The methods a capability declares — its `method()` members.
@@ -681,6 +712,180 @@ interface MethodMember {
   method?: unknown;
   args?: readonly ArgSpec[];
 }
+
+/** An on/off dropdown, worded as the toggle cards word theirs. */
+const STATE_ARG: FlowArg = {
+  name: 'state',
+  type: 'dropdown',
+  title: { en: 'State' },
+  values: [
+    { id: 'on', label: { en: 'On' } },
+    { id: 'off', label: { en: 'Off' } },
+  ],
+};
+
+/** Where a lock can sit: a FamiLock S3 is a camera to the SDK, and has the lock's methods too. */
+const LOCK_CARD_TILES: readonly Tile[] = ['lock', 'camera', 'doorbell'];
+
+/** The picker over the passcodes this app added to the lock. */
+const PASSCODE_PICK: FlowArg = { name: 'passcode', type: 'autocomplete', title: { en: 'Passcode' } };
+
+/** A field of the picked autocomplete row. */
+const picked = (row: unknown, field: string): unknown => (row as Record<string, unknown> | undefined)?.[field];
+
+/**
+ * The cards over an SDK method that takes arguments it publishes no spec for, so this app lays them out
+ * itself: {@link args} is what the card asks and `call` the SDK arguments they make. Hand-written like
+ * {@link CLIENT_ACTIONS}, and each is narrowed to the devices that have the method.
+ */
+export const ARGUMENT_ACTIONS: readonly (Omit<OfferedAction, 'id' | 'call'> &
+  Required<Pick<OfferedAction, 'titleFormatted' | 'filter' | 'call'>> & { tiles: readonly Tile[] })[] = [
+  {
+    capability: 'ptz',
+    method: 'preset',
+    tiles: ['camera', 'doorbell'],
+    title: 'Go to a saved position',
+    titleFormatted: 'Go to saved position [[position]]',
+    args: [{ name: 'position', type: 'autocomplete', title: { en: 'Position' } }],
+    autocomplete: 'ptzPresets',
+    rawArg: 'position',
+    filter: `capabilities=${PTZ_CAPABILITY}`,
+    call: ({ position }) => [picked(position, 'id')],
+  },
+  {
+    capability: 'ptz',
+    method: 'zoom',
+    tiles: ['camera', 'doorbell'],
+    title: 'Zoom the camera',
+    titleFormatted: 'Zoom the camera to [[zoom]]×',
+    args: [{ name: 'zoom', type: 'number', title: { en: 'Zoom' }, min: 1, max: 8, step: 0.1 }],
+    filter: 'capabilities=eufy_zoom',
+    call: ({ zoom }) => [Number(zoom)],
+  },
+  {
+    capability: 'light',
+    method: 'setAutoSpotlight',
+    tiles: ['camera', 'doorbell'],
+    title: 'Set the motion-activated light',
+    titleFormatted: 'Turn the motion-activated light [[state]], at [[brightness]]% for [[seconds]] seconds',
+    hint: 'Replaces the whole setting on the camera, including a schedule set in the eufy app.',
+    args: [
+      STATE_ARG,
+      { name: 'brightness', type: 'number', title: { en: 'Brightness' }, min: 1, max: 100, step: 1 },
+      SECONDS_ARG,
+    ],
+    filter: `capabilities=${customIdFor('light', 'light')}`,
+    call: ({ state, brightness, seconds }) => [state === 'on', { brightness: Number(brightness), time: Number(seconds) }],
+  },
+  {
+    capability: 'rtsp',
+    method: 'setRecordingMode',
+    tiles: ['camera', 'doorbell'],
+    title: 'Set NAS recording',
+    titleFormatted: 'Set NAS recording to [[mode]]',
+    hint: 'Continuous recording keeps the camera streaming and empties a battery quickly.',
+    args: [
+      {
+        name: 'mode',
+        type: 'dropdown',
+        title: { en: 'Recording Mode' },
+        values: [
+          { id: '0', label: { en: 'Events' } },
+          { id: '1', label: { en: 'Continuous' } },
+        ],
+      },
+    ],
+    filter: `capabilities=${customIdFor('rtsp', 'recordingMode')}`,
+    call: ({ mode }) => [Number(mode)],
+  },
+  {
+    capability: 'lock',
+    method: 'unlock',
+    tiles: ['camera'],
+    title: 'Open the lid',
+    titleFormatted: 'Open the lid',
+    args: [],
+    filter: 'capabilities=eufy_lid',
+    call: () => [],
+  },
+  {
+    capability: 'lock',
+    method: 'setAutoLock',
+    tiles: LOCK_CARD_TILES,
+    title: 'Turn auto-lock on or off',
+    titleFormatted: 'Turn auto-lock [[state]], after [[seconds]] seconds',
+    hint: 'Leave the seconds empty to keep the delay the lock has now.',
+    args: [STATE_ARG, { ...SECONDS_ARG, title: { en: 'Delay (seconds)' }, max: 3600, step: 1, required: false }],
+    filter: 'capabilities=eufy_auto_lock',
+    call: ({ state, seconds }) => [state === 'on', ...(seconds ? [Number(seconds)] : [])],
+  },
+  {
+    capability: 'contact',
+    method: 'setOpenAlert',
+    tiles: ['sensor'],
+    title: 'Set the left-open alert',
+    titleFormatted: 'Turn the left-open alert [[state]], after [[minutes]] minutes',
+    args: [
+      STATE_ARG,
+      {
+        name: 'minutes',
+        type: 'dropdown',
+        title: { en: 'Minutes' },
+        values: ['5', '10', '15', '30', '60'].map((id) => ({ id, label: { en: id } })),
+      },
+    ],
+    filter: `capabilities=${customIdFor('contact', 'openAlert')}`,
+    call: ({ state, minutes }) => [state === 'on', Number(minutes)],
+  },
+  {
+    capability: 'lock',
+    method: 'addPasscode',
+    tiles: LOCK_CARD_TILES,
+    title: 'Add a passcode',
+    titleFormatted: 'Add passcode [[code]] for [[name]], valid [[when]]',
+    args: [
+      { name: 'code', type: 'text', title: { en: 'Passcode (digits only)' } },
+      { name: 'name', type: 'text', title: { en: 'Name' } },
+      {
+        name: 'when',
+        type: 'dropdown',
+        title: { en: 'Valid' },
+        values: [
+          { id: 'once', label: { en: 'Once' } },
+          { id: 'always', label: { en: 'Always' } },
+        ],
+      },
+    ],
+    filter: 'capabilities=eufy_passcodes',
+    call: ({ code, name, when }) => [String(name).trim(), String(code).trim(), ...(when === 'always' ? [] : [{ once: true }])],
+  },
+  {
+    capability: 'lock',
+    method: 'changePasscode',
+    tiles: LOCK_CARD_TILES,
+    title: 'Change a passcode',
+    titleFormatted: 'Change passcode [[passcode]] to [[code]]',
+    hint: 'Lists the passcodes added from Homey.',
+    args: [PASSCODE_PICK, { name: 'code', type: 'text', title: { en: 'Passcode (digits only)' } }],
+    autocomplete: 'passcodes',
+    rawArg: 'passcode',
+    filter: 'capabilities=eufy_passcodes',
+    call: ({ passcode, code }) => [picked(passcode, 'id'), String(code).trim()],
+  },
+  {
+    capability: 'lock',
+    method: 'deleteUser',
+    tiles: LOCK_CARD_TILES,
+    title: 'Remove a passcode',
+    titleFormatted: 'Remove passcode [[passcode]]',
+    hint: 'Lists the passcodes added from Homey.',
+    args: [PASSCODE_PICK],
+    autocomplete: 'passcodes',
+    rawArg: 'passcode',
+    filter: 'capabilities=eufy_passcodes',
+    call: ({ passcode }) => [picked(passcode, 'shortUserId')],
+  },
+];
 
 /** Every action card a tile offers, ordered by id so the generated file has a stable diff. */
 export function offeredActions(tile: Tile): OfferedAction[] {
@@ -720,6 +925,9 @@ export function offeredActions(tile: Tile): OfferedAction[] {
         ...(filter ? { filter } : {}),
       });
     }
+  }
+  for (const { tiles, ...action } of ARGUMENT_ACTIONS) {
+    if (tiles.includes(tile)) out.push({ ...action, id: actionIdFor(tile, action.method) });
   }
   return out.sort((a, b) => a.id.localeCompare(b.id));
 }
@@ -922,7 +1130,10 @@ export const PERSON_TOKEN = 'person';
  * one: the table is manifest copy that the GENERATOR reads with no device in front of it, and the
  * decision needs the device's last push. The two halves meet on this name.
  */
-export type ClientTriggerKind = 'knownPerson' | 'alarmOff';
+export type ClientTriggerKind = 'knownPerson' | 'alarmOff' | 'alarmCountdown' | 'lockWarning';
+
+/** The token carrying what a lock warned about. */
+export const LOCK_WARNING_TOKEN = 'warning';
 
 /**
  * A trigger card this app fires itself, riding an SDK event it narrows.
@@ -998,6 +1209,24 @@ export const CLIENT_TRIGGERS: readonly ClientTrigger[] = [
     title: 'The alarm turned off',
     hint: 'Fires when the alarm is stopped.',
   },
+  {
+    id: triggerIdFor('station', 'alarmCountdown'),
+    kind: 'alarmCountdown',
+    event: 'alarm',
+    tiles: ['station'],
+    title: 'The alarm countdown started',
+    hint: 'Fires when the alarm is about to sound, while it can still be stopped.',
+  },
+  /** The lock's own warnings, which the SDK reports on the same `lockState` event as the bolt moving. */
+  {
+    id: triggerIdFor('lock', 'lockWarning'),
+    kind: 'lockWarning',
+    event: 'lockState',
+    tiles: ['lock'],
+    title: 'The lock gave a warning',
+    hint: 'Fires for a low battery, too many wrong codes, forced entry, a jam and the like. The Warning token says which.',
+    tokens: [{ name: LOCK_WARNING_TOKEN, type: 'string', title: 'Warning', example: 'The battery is low' }],
+  },
 ];
 
 /** The client triggers one tile offers, optionally only those riding one event. */
@@ -1067,6 +1296,8 @@ export interface ToggleCard {
   actionId?: string;
   /** The is-condition card's id. */
   conditionId: string;
+  /** A narrowing of the condition card's device argument, as {@link ValueCard.filter}. */
+  filter?: string;
 }
 
 /**
@@ -1145,6 +1376,7 @@ export function toggleCapabilitiesForTile(tile: Tile): ToggleCard[] {
         hidden: isTileHidden(capability, property),
         ...(writable ? { actionId: toggleActionId(tile, capabilityId) } : {}),
         conditionId: toggleConditionId(tile, capabilityId),
+        ...(narrowsToControl(tile, capability, property) ? { filter: `capabilities=${capabilityId}` } : {}),
       });
     }
   }
@@ -1318,6 +1550,10 @@ interface PropertySchema {
  */
 const FILTERED_VALUES: ReadonlySet<string> = new Set(['arming.armingMode']);
 
+/** Whether a value's or toggle's cards are narrowed to devices with the control — on a lock, only a video lock has the doorbell's. */
+const narrowsToControl = (tile: Tile, capability: string, property: string): boolean =>
+  FILTERED_VALUES.has(`${capability}.${property}`) || (tile === 'lock' && capability === 'doorbell');
+
 export function valueCapabilitiesForTile(tile: Tile): ValueCard[] {
   const out: ValueCard[] = [];
   const seen = new Set<string>();
@@ -1378,7 +1614,7 @@ export function valueCapabilitiesForTile(tile: Tile): ValueCard[] {
         ...(TILE_UNITS[`${capability}.${spec.name}`] ? { per: TILE_UNITS[`${capability}.${spec.name}`]!.per } : {}),
         ...(setValues?.length ? { setValues } : {}),
         ...(deviceValues && values?.length ? { deviceValues } : {}),
-        ...(FILTERED_VALUES.has(`${capability}.${spec.name}`) ? { filter: `capabilities=${capabilityId}` } : {}),
+        ...(narrowsToControl(tile, capability, spec.name) ? { filter: `capabilities=${capabilityId}` } : {}),
         ...(writable || setValues?.length ? { actionId: valueActionId(tile, capabilityId) } : {}),
         // A condition for anything comparable: equality against a named domain, or a threshold on a
         // number. A TRIGGER stays domain-only — see `valueTriggersForTile` for why a reading moving
