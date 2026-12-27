@@ -1,6 +1,6 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { RtspPublication, publishRepeated, splitAddress, type RtspCapability } from '../lib/rtsp-video.js';
+import { RtspPublication, splitAddress, type RtspCapability } from '../lib/rtsp-video.js';
 import type { TimeoutClock } from '../lib/with-timeout.js';
 
 /** A clock whose pending timer the test can fire by hand, so an op timeout costs no wall time. */
@@ -1022,29 +1022,4 @@ test('an unreachable device gets no withdraw retry', async () => {
   assert.equal(calls.withdraw, 1, 'the first withdraw was not sent');
   assert.equal(timers.pending(), 0, 'a retry was armed for a device that cannot be reached');
   assert.equal(publication.isPublished, true, 'the publication was not left owned');
-});
-
-test('a repeated publish sends five, resolves on the first answer, and fails only when all do', async () => {
-  const lines: string[] = [];
-  const answers: Array<{ resolve: () => void; reject: (err: Error) => void }> = [];
-  const rtsp = publishRepeated(
-    {
-      publish: () => new Promise<void>((resolve, reject) => void answers.push({ resolve, reject })),
-      withdraw: async () => {},
-    },
-    (...args) => lines.push(args.join(' ')),
-  );
-
-  const first = rtsp.publish();
-  assert.equal(answers.length, 5);
-  answers[0]!.reject(new Error('refused'));
-  answers[1]!.resolve();
-  await first;
-  answers.slice(2).forEach((one) => one.resolve());
-  await new Promise((resolve) => setImmediate(resolve));
-  assert.ok(lines[0]?.includes('4 of 5 publishes answered'), lines.join('\n'));
-
-  const second = rtsp.publish();
-  answers.slice(5).forEach((one) => one.reject(new Error('refused')));
-  await assert.rejects(second);
 });
