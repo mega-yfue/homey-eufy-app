@@ -82,6 +82,26 @@ function h265Kinds(payload: Buffer): NalKind[] {
   return kinds;
 }
 
+/**
+ * The SPS an H.264 RTP payload opens, on its own or as the start of a FU-A, up to any start code: a
+ * HomeBase sends the whole keyframe behind it as one unit.
+ *
+ * shortcut: an SPS inside a STAP-A is not read; add it when a station that aggregates needs it.
+ */
+function h264Sps(payload: Buffer): Buffer | undefined {
+  const type = (payload[0] ?? 0) & 0x1f;
+  const fragment = type === 28 && ((payload[1] ?? 0) & 0x9f) === 0x87;
+  if (type !== 7 && !fragment) return undefined;
+  const sps = fragment ? Buffer.concat([Buffer.from([((payload[0] ?? 0) & 0xe0) | 7]), payload.subarray(2)]) : payload;
+  const code = sps.indexOf('\0\0\x01', 0, 'latin1');
+  let end = code < 0 ? sps.length : code;
+  if (code >= 0) while (sps[end - 1] === 0) end--;
+  return sps.subarray(0, Math.min(end, SPS_MAX));
+}
+
+/** The most of an SPS that is kept; the picture's size and timing are in its first few dozen bytes. */
+const SPS_MAX = 64;
+
 /** What one interleaved channel carried. */
 interface ChannelTally {
   payloadType: number;
@@ -90,6 +110,8 @@ interface ChannelTally {
   /** The first two bytes of the first payload, as hex. */
   first?: string;
   kinds: Record<Exclude<NalKind, undefined>, number>;
+  /** Each different H.264 SPS in the stream, as base64, in the order they came. */
+  sps: Set<string>;
   /** When the first keyframe started, in ms on the clock {@link MediaTally.packet} is given. */
   keyframeAt?: number;
 }
@@ -122,6 +144,7 @@ export class MediaTally {
       packets: 0,
       bytes: 0,
       kinds: { vps: 0, sps: 0, pps: 0, keyframe: 0, picture: 0 },
+      sps: new Set<string>(),
     };
     this.channels.set(channel, tally);
     tally.packets++;
@@ -133,6 +156,8 @@ export class MediaTally {
     tally.first ??= payload.subarray(0, 2).toString('hex');
     const encoding = this.encodings.get(tally.payloadType)?.encoding ?? '';
     const kinds = /^H264\//i.test(encoding) ? h264Kinds(payload) : /^H265\//i.test(encoding) ? h265Kinds(payload) : [];
+    const sps = /^H264\//i.test(encoding) ? h264Sps(payload) : undefined;
+    if (sps) tally.sps.add(sps.toString('base64'));
     for (const kind of kinds) {
       if (!kind) continue;
       tally.kinds[kind]++;
@@ -144,6 +169,7 @@ export class MediaTally {
    * One entry per channel that carried RTP, or `undefined` when none did: the encoding its payload
    * type maps to, packets and bytes, the first payload's two opening bytes — and for H.264 and H.265
    * the parameter sets, keyframes and other pictures that started, with when the first keyframe did.
+   * For H.264 also each different SPS: it holds the picture's real size, which can differ from the SDP's.
    *
    * `6742`/`6764` opens an H.264 SPS and `4001` an H.265 VPS, so the opening bytes tell a payload of
    * one codec labelled as the other.
@@ -162,6 +188,7 @@ export class MediaTally {
           parts.push(`${k.sps} SPS`, `${k.pps} PPS`);
           parts.push(t.keyframeAt === undefined ? 'no keyframe' : `${k.keyframe} keyframe(s), the first after ${t.keyframeAt} ms`);
           parts.push(`${k.picture} other picture(s)`);
+          if (t.sps.size) parts.push(`SPS in the stream ${[...t.sps].join(' then ')}`);
         }
         return `channel ${channel} ${label}: ${parts.join(', ')}`;
       })
