@@ -27,7 +27,7 @@
 
 import Homey from 'homey';
 import type { Device as EufyDevice, DeviceManifest } from '@mega-yfue/eufy-sdk';
-import { AuthState, nextPairView } from './session.js';
+import { AuthState, nextPairView, type AuthStatus } from './session.js';
 import {
   VALUE_ARG,
   clientActionsFor,
@@ -413,6 +413,8 @@ export class EufyDriverBase extends Homey.Driver {
      * "Email address or password incorrect" — on a password that is right. Someone reading only the
      * vendor's message checks the password, which is the one thing that was never wrong.
      *
+     * A sign-in eufy never answered says that instead: neither the password nor the country was checked.
+     *
      * The country was chosen on the previous view and is handed over with the credentials — the
      * credentials template has no room for a third field, and the choice has to be made before the
      * sign-in rather than alongside it.
@@ -420,6 +422,7 @@ export class EufyDriverBase extends Homey.Driver {
     session.setHandler('login', async ({ username, password }: { username: string; password: string }) => {
       const status = await auth.login({ email: username, password, country });
       if (status.state === AuthState.Fresh) {
+        if (status.unreachable) throw new Error(this.homey.__('error.eufy_unreachable'));
         throw new Error([status.error, this.homey.__('error.check_country')].filter(Boolean).join(' '));
       }
       return true;
@@ -431,8 +434,10 @@ export class EufyDriverBase extends Homey.Driver {
 
     // The session answers a failure as a status rather than throwing, and `Fresh` is the one that
     // routes back to the credentials view — so say why here, or the person lands there with no reason.
-    const said = (status: { state: string; error?: string }): true => {
-      if (status.state === AuthState.Fresh) throw new Error(status.error);
+    const said = (status: AuthStatus): true => {
+      if (status.state === AuthState.Fresh) {
+        throw new Error(status.unreachable ? this.homey.__('error.eufy_unreachable') : status.error);
+      }
       return true;
     };
 

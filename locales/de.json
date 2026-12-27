@@ -23,6 +23,7 @@
     "read_only": "Homey kann diese Einstellung bei diesem Gerät anzeigen, aber nicht ändern. Ändere sie in der eufy-App.",
     "device_timeout": "Das Gerät hat nicht rechtzeitig geantwortet.",
     "check_country": "Wenn E-Mail-Adresse und Passwort sicher stimmen, gehen Sie zurück und prüfen Sie das Land: Das Konto wird auf einem daraus gewählten regionalen Server gesucht, und das falsche Land ergibt genau diese Meldung.",
+    "eufy_unreachable": "Homey konnte die Server von eufy nicht erreichen. Prüfen Sie die Internetverbindung von Homey und ob ein Werbeblocker, DNS-Filter oder eine Firewall eufy.com und eufylife.com blockiert. Versuchen Sie es dann erneut.",
     "no_effect_write": "Einen Effekt auszuschalten wird nicht unterstützt. Wähle einen anderen Effekt oder schalte das Licht aus.",
     "no_room": "Wähle mindestens einen Raum. Wenn keiner aufgeführt ist, öffne die Karte des Roboters einmal in der eufy-App.",
     "rooms_mixed_maps": "Die gewählten Räume liegen auf verschiedenen Karten. Wähle Räume von einer Karte."
