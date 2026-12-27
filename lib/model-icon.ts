@@ -74,7 +74,7 @@ const ARTWORK: ReadonlyMap<string, string> = (() => {
  * How much of an identifier past the model code makes it a serial rather than a longer model code.
  *
  * A eufy serial is sixteen characters, of which the model code is four or five, so a real serial
- * always leaves a long tail. Requiring one keeps `T8B0` from claiming a model code that merely starts
+ * always leaves a long tail. Requiring one keeps `T8113` from claiming a model code that merely starts
  * the same way, while still resolving a serial to the product it names.
  */
 const SERIAL_TAIL = 6;
@@ -84,8 +84,8 @@ const SERIAL = /^[A-Z0-9]+$/;
 
 /**
  * The tail that makes a code a hardware variant of a drawn model: one or two letters, as in `T8410C`
- * or `T8L02X`. Letters only, because a digit continues the model number itself — `T8B00` is a
- * different product from `T8B0`, not a variant of it.
+ * or `T8L02X`. Letters only, because a digit continues the model number itself — `T81131` is a
+ * different code from `T8113`, not a variant of it.
  */
 const VARIANT_SUFFIX = /^[A-Z]{1,2}$/;
 
