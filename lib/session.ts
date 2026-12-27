@@ -52,6 +52,8 @@ export interface AuthStatus {
   method?: string;
   /** Why the last attempt failed, when it did. */
   error?: string;
+  /** Whether that attempt got no answer from eufy at all — see {@link isUnreachable}. */
+  unreachable?: boolean;
 }
 
 /** Stored credentials, once the user has supplied them. */
@@ -172,17 +174,26 @@ export function reauthDelayMs(expiries: number, retryAfterMs = 0): number {
  * An SDK error as one log line: its message, then the message of each error it wraps.
  *
  * The cause carries what the message alone does not — a native module that will not load is reported
- * generically, while its cause names the exact platform build the loader looked for.
+ * generically, while its cause names the exact platform build the loader looked for. An error with an
+ * empty message contributes its code: a connection refused on every address of a host is one of those.
  */
 export function withCause(err: unknown): string {
   const parts: string[] = [];
   const seen = new Set<unknown>();
   for (let e: unknown = err; e !== undefined && e !== null && !seen.has(e); e = (e as { cause?: unknown }).cause) {
     seen.add(e);
-    parts.push(e instanceof Error ? e.message : String(e));
+    parts.push(e instanceof Error ? e.message || (e as { code?: string }).code || e.name : String(e));
     if (typeof e !== 'object') break;
   }
   return parts.join(' — caused by: ');
+}
+
+/**
+ * Whether a request died on the network rather than being answered: `fetch` rejects with a `TypeError`
+ * reading "fetch failed" when it cannot connect, and with a `TimeoutError` when its deadline passes.
+ */
+export function isUnreachable(err: unknown): boolean {
+  return err instanceof Error && (err.name === 'TimeoutError' || (err.name === 'TypeError' && err.message === 'fetch failed'));
 }
 
 /**
@@ -566,9 +577,9 @@ export class Session {
 
   private failed(err: unknown): AuthStatus {
     const message = err instanceof Error ? err.message : String(err);
-    this.app.error('[session] login failed', message);
+    this.app.error('[session] login failed', withCause(err));
     this.failures += 1;
-    this.set(AuthState.Fresh, { error: message });
+    this.set(AuthState.Fresh, { error: message, ...(isUnreachable(err) && { unreachable: true }) });
     return this.status();
   }
 

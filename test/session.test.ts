@@ -609,3 +609,17 @@ test('a cause chain that loops back on itself still ends', () => {
   (a as { cause?: unknown }).cause = b;
   assert.equal(withCause(a), 'a — caused by: b');
 });
+
+test('a sign-in eufy never answered is told apart from one it refused, and logs why', async () => {
+  const refused = Object.assign(new AggregateError([]), { code: 'ECONNREFUSED' });
+  const app = host();
+  const offline = await session(app, client([new TypeError('fetch failed', { cause: refused })])).login(CREDS);
+  assert.equal(offline.unreachable, true);
+  assert.deepEqual(app.errors.at(-1), ['[session] login failed', 'fetch failed — caused by: ECONNREFUSED']);
+
+  const slow = await session(host(), client([new DOMException('timed out', 'TimeoutError')])).login(CREDS);
+  assert.equal(slow.unreachable, true);
+
+  const wrong = await session(host(), client([new Error('Email address or password incorrect')])).login(CREDS);
+  assert.equal(wrong.unreachable, undefined, 'a refused password was blamed on the network');
+});

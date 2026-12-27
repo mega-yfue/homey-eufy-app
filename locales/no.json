@@ -23,6 +23,7 @@
     "read_only": "Homey kan vise denne innstillingen på denne enheten, men ikke endre den. Endre den i eufy-appen.",
     "device_timeout": "Enheten svarte ikke i tide.",
     "check_country": "Hvis e-postadressen og passordet helt sikkert er riktige, gå tilbake og sjekk landet: kontoen søkes på en regional server valgt ut fra det, og feil land gir akkurat denne meldingen.",
+    "eufy_unreachable": "Homey fikk ikke kontakt med eufys servere. Kontroller Homeys internettforbindelse, og at ingen annonseblokkering, DNS-filter eller brannmur blokkerer eufy.com og eufylife.com. Prøv deretter igjen.",
     "no_effect_write": "Å slå av en effekt støttes ikke. Velg en annen effekt, eller slå av lyset.",
     "no_room": "Velg minst ett rom. Hvis ingen vises, åpne robotens kart i eufy-appen én gang.",
     "rooms_mixed_maps": "De valgte rommene ligger på forskjellige kart. Velg rom fra ett kart."
