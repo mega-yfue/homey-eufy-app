@@ -663,6 +663,10 @@ const CARD_MARKER_COPY: Record<string, { title: string; desc: string }> = {
     title: 'Lid',
     desc: 'Marks a drop box whose lid can be opened. It has no control of its own — it is what the Open the lid Flow card is offered on.',
   },
+  eufy_mode_notifications: {
+    title: 'Notifications per guard mode',
+    desc: 'Marks a device whose eufy notifications can be set per guard mode. It has no control of its own — it is what the notification Flow card is offered on.',
+  },
   eufy_zoom: {
     title: 'Zoom',
     desc: 'Marks a camera that can zoom. It has no control of its own — it is what the zoom Flow card is offered on.',

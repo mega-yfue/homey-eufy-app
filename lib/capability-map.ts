@@ -2154,6 +2154,7 @@ export const CARD_MARKERS: Readonly<Record<string, { capability: string; action:
   eufy_passcodes: { capability: 'lock', action: 'addPasscode' },
   eufy_lid: { capability: 'lock', action: 'unlock', without: 'lock' },
   eufy_zoom: { capability: 'ptz', action: 'zoom' },
+  eufy_mode_notifications: { capability: 'arming', action: 'setDeviceNotification' },
 };
 
 /**
@@ -2521,6 +2522,8 @@ export function capabilitiesFor(
     // shortcut: the SDK gives a SmartSafe a door lock's auto-lock, which nobody has seen one take; drop this
     // once a safe is confirmed to, or the SDK stops offering it.
     if (id === 'eufy_auto_lock' && manifest?.sn?.startsWith('T740')) continue;
+    // A camera writes a table holding itself alone, which on a HomeBase would replace every other device's.
+    if (id === 'eufy_mode_notifications' && tile !== 'station' && !standalone) continue;
     const has = (d: Detail, name: string): boolean => declaredActions(d).has(name);
     if (details.some((d) => d.capability === capability && has(d, action) && !(without && has(d, without)))) capabilities.push(id);
   }

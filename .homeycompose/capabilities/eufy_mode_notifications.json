@@ -1,0 +1,36 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Notifications per guard mode",
+    "nl": "Meldingen per beveiligingsmodus",
+    "de": "Benachrichtigungen je Sicherheitsmodus",
+    "fr": "Notifications par mode de surveillance",
+    "da": "Notifikationer pr. vagttilstand",
+    "es": "Notificaciones por modo de vigilancia",
+    "it": "Notifiche per modalità di sorveglianza",
+    "no": "Varsler per vaktmodus",
+    "sv": "Aviseringar per bevakningsläge",
+    "pl": "Powiadomienia według trybu ochrony",
+    "ru": "Уведомления по режимам охраны",
+    "ko": "경비 모드별 알림"
+  },
+  "desc": {
+    "en": "Marks a device whose eufy notifications can be set per guard mode. It has no control of its own — it is what the notification Flow card is offered on.",
+    "nl": "Markeert een apparaat waarvan de eufy-meldingen per beveiligingsmodus instelbaar zijn. Het heeft geen eigen bediening; hierop wordt de Flow-kaart voor meldingen aangeboden.",
+    "de": "Kennzeichnet ein Gerät, dessen eufy-Benachrichtigungen je Sicherheitsmodus einstellbar sind. Es hat kein eigenes Bedienelement; dafür wird die Flow-Karte für Benachrichtigungen angeboten.",
+    "fr": "Indique un appareil dont les notifications eufy se règlent par mode de surveillance. Il n'a pas de commande propre ; c'est pour lui que la carte Flow de notifications est proposée.",
+    "da": "Markerer en enhed, hvis eufy-notifikationer kan indstilles pr. vagttilstand. Den har ingen egen betjening; det er den, Flow-kortet til notifikationer tilbydes for.",
+    "es": "Indica un dispositivo cuyas notificaciones de eufy se ajustan por modo de vigilancia. No tiene control propio; es para el que se ofrece la tarjeta de Flow de notificaciones.",
+    "it": "Indica un dispositivo le cui notifiche eufy si impostano per modalità di sorveglianza. Non ha un controllo proprio; è quello per cui viene offerta la scheda Flow delle notifiche.",
+    "no": "Markerer en enhet der eufy-varsler kan stilles inn per vaktmodus. Den har ingen egen kontroll; det er den Flow-kortet for varsler tilbys for.",
+    "sv": "Markerar en enhet vars eufy-aviseringar kan ställas in per bevakningsläge. Den har ingen egen kontroll; det är den som Flow-kortet för aviseringar erbjuds för.",
+    "pl": "Oznacza urządzenie, którego powiadomienia eufy można ustawić dla każdego trybu ochrony. Nie ma własnej kontrolki; to dla niego oferowana jest karta Flow powiadomień.",
+    "ru": "Отмечает устройство, уведомления eufy которого настраиваются по режимам охраны. Своего элемента управления нет; для него предлагается карточка Flow уведомлений.",
+    "ko": "경비 모드별로 eufy 알림을 설정할 수 있는 기기를 나타냅니다. 자체 제어 기능은 없으며 알림 Flow 카드가 제공되는 기준입니다."
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": null,
+  "insights": false,
+  "icon": "/assets/capabilities/bell.svg"
+}

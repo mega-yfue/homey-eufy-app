@@ -1355,6 +1355,15 @@ test('a lock event is a bolt that moved or a warning, never both', () => {
   assert.deepEqual(keys, Object.keys(words), 'a warning without words, or words without a warning');
 });
 
+test('a camera that is also a lock has the lock triggers, offered on no other camera', () => {
+  for (const tile of ['camera', 'doorbell'] as const) {
+    const lock = clientTriggersFor(tile, 'lockState');
+    assert.deepEqual(lock.map((t) => t.kind), ['lockMoved', 'lockWarning']);
+    for (const trigger of lock) assert.equal(trigger.filter, 'capabilities=locked');
+  }
+  assert.deepEqual(clientTriggersFor('lock', 'lockState').map((t) => [t.kind, t.filter]), [['lockWarning', undefined]]);
+});
+
 test('the battery is low card fires only for a low battery, not a hot or a full one', () => {
   assert.equal(eventCardFires('batteryAlert', { state: 'low' }), true);
   assert.equal(eventCardFires('batteryAlert', { state: 'full' }), false);

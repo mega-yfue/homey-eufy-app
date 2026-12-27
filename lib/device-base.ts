@@ -1109,12 +1109,39 @@ export class EufyDeviceBase extends Homey.Device {
     const args = action.call!(values);
     if (args.includes(undefined)) throw new Error(this.homey.__('error.nothing_picked'));
     this.log(`action ${capability}.${method}`);
+    if (method === 'setDeviceNotification') {
+      args[1] = await this.channelOf(args[1] as string | null);
+      if (args[1] === undefined) throw new Error(this.homey.__('error.action_unavailable'));
+    }
     if (method === 'preset') return this.gotoPreset(Number(args[0]));
     await this.callBound(capability, method, args, async (result) => {
       const kept = this.addedPasscodes();
       const after = passcodesAfter(kept, method, args, result);
       if (after !== kept) await this.setStoreValue(PASSCODES_STORE, after);
     });
+  }
+
+  /**
+   * The channel of a device attached to this station, looked up at run time because re-adding a device can
+   * move it. `null` is this device itself, on channel 0 where its record states none.
+   */
+  private async channelOf(sn: string | null): Promise<number | undefined> {
+    if (sn === null) return (await this.eufyApp.accountDevices())?.find((d) => d.sn === this.sn)?.channel ?? 0;
+    return (await this.attachedDevices()).find((d) => d.sn === sn)?.channel;
+  }
+
+  private async attachedDevices() {
+    return ((await this.eufyApp.accountDevices()) ?? []).filter(
+      (d) => d.stationSn === this.sn && d.sn !== this.sn && d.channel !== undefined,
+    );
+  }
+
+  /** The devices attached to this station, filtered by what the user has typed. */
+  async attachedChoices(query: string): Promise<{ id: string; name: string }[]> {
+    const wanted = query.trim().toLowerCase();
+    return (await this.attachedDevices())
+      .map((d) => ({ id: d.sn, name: d.name || d.sn }))
+      .filter((row) => row.name.toLowerCase().includes(wanted));
   }
 
   /** The passcodes added from Homey — see lib/passcodes.ts. */
@@ -2346,6 +2373,8 @@ export class EufyDeviceBase extends Homey.Device {
         return phase === 'stopped';
       case 'alarmCountdown':
         return phase === 'delayed';
+      case 'lockMoved':
+        return eventCardFires('lockState', payload);
       case 'lockWarning':
         return lockWarningOf(payload) !== undefined;
     }
