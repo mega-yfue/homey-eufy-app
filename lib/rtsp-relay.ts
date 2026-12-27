@@ -11,13 +11,15 @@
  * Registering this relay's address instead puts that connection where the app can count it: an open
  * socket here IS a viewer, and {@link RtspRelay.watching} is the evidence the idle sweep withdraws on.
  *
- * It moves bytes and does not decode them. Where the station's URL carries credentials, the relay is
- * also the one that authenticates: it asks a viewer for the pair of an address it handed out (Basic),
+ * It moves bytes and does not decode them; the one thing it rewrites is how a keyframe is split into
+ * packets, where the station does that in a way players trip over (see `lib/h264-repack.ts`).
+ *
+ * Where the station's URL carries credentials, the relay is also the one that authenticates: it asks a viewer for the pair of an address it handed out (Basic),
  * then drops that `Authorization` and answers the
  * station's `401` challenge itself with the credentials of the URL served most recently. A station
  * regenerates its credentials each time it is published again, and a viewer keeps the address it was
  * given, so a viewer reconnecting after the station's stream was restarted still gets in. Media
- * (interleaved `$` frames) is forwarded untouched; only the RTSP text messages are read. Streams apply
+ * (interleaved `$` frames) is otherwise forwarded untouched; only the RTSP text messages are read. Streams apply
  * their own backpressure, so a slow viewer never becomes this app's memory. Bound to loopback, since
  * Homey's player runs on the same host (measured for the local-video path, `lib/live-egress.ts`).
  */
@@ -25,6 +27,7 @@
 import { createServer, connect, type Server, type Socket } from 'node:net';
 import type { AddressInfo } from 'node:net';
 import { RTSP_PORT, authorizationFor, redactUrl, type RtspCredentials } from './rtsp.js';
+import { H264Repack } from './h264-repack.js';
 import { MediaTally, sdpSections } from './rtp-tally.js';
 
 /** Which end of a relayed connection something happened on. */
@@ -92,6 +95,9 @@ const NO_BYTES = Buffer.alloc(0);
  */
 const FRAME_START = 256;
 
+/** `$`, channel, 16-bit length, and the most that length can say. */
+const FRAME_MAX = 4 + 0xffff;
+
 /**
  * One direction of an RTSP-over-TCP connection, split into what it carries: interleaved frames
  * (`$`, channel, 16-bit length, payload), handed on as they arrive, and whole text messages (head
@@ -99,8 +105,8 @@ const FRAME_START = 256;
  * {@link MAX_HEAD} are handed on as frames.
  *
  * `onFrameStart` is given each interleaved frame from its `$`: the whole frame, or its first
- * {@link FRAME_START} bytes where it is longer. A splitter with one waits for those bytes before it
- * hands the frame on.
+ * `startBytes` bytes where it is longer. A splitter with one waits for those bytes before it hands the
+ * frame on, so with {@link FRAME_MAX} `onFrame` gets whole frames only.
  */
 class RtspSplitter {
   private pending: Buffer = NO_BYTES;
@@ -110,6 +116,7 @@ class RtspSplitter {
     private readonly onFrame: (bytes: Buffer) => void,
     private readonly onMessage: (head: string, body: Buffer) => void,
     private readonly onFrameStart?: (start: Buffer) => void,
+    private readonly startBytes = FRAME_START,
   ) {}
 
   push(chunk: Buffer): void {
@@ -127,7 +134,7 @@ class RtspSplitter {
         if (data.length < 4) break;
         const length = 4 + data.readUInt16BE(2);
         if (this.onFrameStart) {
-          const start = Math.min(length, FRAME_START);
+          const start = Math.min(length, this.startBytes);
           if (data.length < start) break;
           this.onFrameStart(data.subarray(0, start));
         }
@@ -178,6 +185,11 @@ function cseqOf(head: string): string | undefined {
 function challengeOf(head: string): string | undefined {
   const offered = [...head.matchAll(/^www-authenticate:\s*(.+?)\r?$/gim)].map((m) => m[1] ?? '');
   return offered.find((c) => /^digest/i.test(c)) ?? offered[0];
+}
+
+/** Write one RTSP text message, unless `sink` is already gone. */
+function write(sink: Socket, head: string, body: Buffer): void {
+  if (!sink.destroyed) sink.write(body.length ? Buffer.concat([Buffer.from(head, 'latin1'), body]) : Buffer.from(head, 'latin1'));
 }
 
 /** Read `source` through `splitter`, holding it while `sink` is full. */
@@ -355,7 +367,7 @@ export class RtspRelay {
    *
    * The first SDP the station answers with is logged as the tracks it offers (see {@link sdpTracks}),
    * and the leave record is followed by what the media consisted of (see {@link MediaTally}). Both are
-   * read from the station's bytes beside the forwarding; what is forwarded is untouched.
+   * read from the station's bytes beside the forwarding, as the station sent them.
    */
   private forward(viewer: Socket): void {
     const target = this.target;
@@ -433,9 +445,33 @@ export class RtspRelay {
       this.authenticate(viewer, station, target.credentials);
     } else {
       viewer.pipe(station);
-      station.pipe(viewer);
+      feed(station, viewer, this.toViewer(viewer, (head, body) => write(viewer, head, body)));
     }
     viewer.resume();
+  }
+
+  /**
+   * The station's side of one connection: media goes to the viewer with its keyframes repacked (see
+   * {@link H264Repack}), text messages go to `onMessage`.
+   */
+  private toViewer(viewer: Socket, onMessage: (head: string, body: Buffer) => void): RtspSplitter {
+    let said = false;
+    const repack = new H264Repack(() => {
+      if (!said) this.log('the station sends each keyframe as one SPS unit; repacking them for the player');
+      said = true;
+    });
+    return new RtspSplitter(
+      (bytes) => {
+        if (viewer.destroyed) return;
+        for (const frame of bytes[0] === 0x24 ? repack.frame(bytes) : [bytes]) viewer.write(frame);
+      },
+      (head, body) => {
+        if (/^content-type:\s*application\/sdp/im.test(head)) repack.describe(body.toString('latin1'));
+        onMessage(head, body);
+      },
+      () => undefined,
+      FRAME_MAX,
+    );
   }
 
   /**
@@ -454,9 +490,6 @@ export class RtspRelay {
     // the pair again, and a 401 to it reads to the player as the stream having failed.
     let admitted = false;
     const requests = new Map<string, { head: string; body: Buffer; answered: boolean }>();
-    const send = (sink: Socket, head: string, body: Buffer): void => {
-      if (!sink.destroyed) sink.write(body.length ? Buffer.concat([Buffer.from(head, 'latin1'), body]) : Buffer.from(head, 'latin1'));
-    };
     const signed = (head: string): string => {
       const line = /^(\S+) (\S+) RTSP\/\d\.\d\r\n/.exec(head);
       const authorization =
@@ -472,7 +505,7 @@ export class RtspRelay {
         const given = /^authorization:\s*basic\s+(\S+)/im.exec(head)?.[1];
         if (!admitted && (!given || !this.handedOut.has(given))) {
           const cseq = cseqOf(head);
-          return send(
+          return write(
             viewer,
             `RTSP/1.0 401 Unauthorized\r\n${cseq ? `CSeq: ${cseq}\r\n` : ''}WWW-Authenticate: Basic realm="homey"\r\n\r\n`,
             NO_BYTES,
@@ -482,29 +515,24 @@ export class RtspRelay {
         const bare = head.replace(/^authorization:.*\r\n/gim, '');
         const cseq = cseqOf(bare);
         if (cseq) requests.set(cseq, { head: bare, body, answered: challenge !== undefined });
-        send(station, signed(bare), body);
+        write(station, signed(bare), body);
       },
     );
-    const fromStation = new RtspSplitter(
-      (bytes) => {
-        if (!viewer.destroyed) viewer.write(bytes);
-      },
-      (head, body) => {
-        const cseq = cseqOf(head);
-        const request = cseq ? requests.get(cseq) : undefined;
-        if (request && !request.answered && /^RTSP\/\d\.\d 401\b/.test(head)) {
-          const offered = challengeOf(head);
-          if (offered) {
-            challenge = offered;
-            request.answered = true;
-            send(station, signed(request.head), request.body);
-            return;
-          }
+    const fromStation = this.toViewer(viewer, (head, body) => {
+      const cseq = cseqOf(head);
+      const request = cseq ? requests.get(cseq) : undefined;
+      if (request && !request.answered && /^RTSP\/\d\.\d 401\b/.test(head)) {
+        const offered = challengeOf(head);
+        if (offered) {
+          challenge = offered;
+          request.answered = true;
+          write(station, signed(request.head), request.body);
+          return;
         }
-        if (cseq) requests.delete(cseq);
-        send(viewer, head, body);
-      },
-    );
+      }
+      if (cseq) requests.delete(cseq);
+      write(viewer, head, body);
+    });
     feed(viewer, station, fromViewer);
     feed(station, viewer, fromStation);
   }
