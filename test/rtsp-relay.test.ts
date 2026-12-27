@@ -544,3 +544,57 @@ test.each(['', 'user:first@'])('a keyframe sent as one SPS unit reaches the view
   await relay.close();
   await new Promise<void>((r) => station.close(() => r()));
 });
+
+const SPS_1080P = 'J2QAKq0AzoB4Aifl';
+const SPS_4K = 'J2QAM60AzoA8AEPp';
+
+/** What a viewer and the relay's owner got of a station that announces one SPS and then sends `sent`. */
+async function pictureSizes(announced: string, sent: string[], hold: boolean) {
+  const sdp = `v=0\r\nm=video 0 RTP/AVP 96\r\na=rtpmap:96 H264/90000\r\na=fmtp:96 packetization-mode=1;sprop-parameter-sets=${announced},KO48sA==\r\n`;
+  const server = createServer((s) => {
+    s.on('error', () => undefined);
+    s.once('data', () => {
+      s.write(`RTSP/1.0 200 OK\r\nCSeq: 1\r\nContent-Type: application/sdp\r\nContent-Length: ${sdp.length}\r\n\r\n${sdp}`);
+      for (const [i, sps] of sent.entries()) {
+        const nal = Buffer.from(sps, 'base64');
+        const head = Buffer.alloc(16);
+        head[0] = 0x24;
+        head.writeUInt16BE(12 + nal.length, 2);
+        head[4] = 0x80;
+        head[5] = 96;
+        head.writeUInt16BE(i, 6);
+        s.write(Buffer.concat([head, nal]));
+      }
+    });
+  });
+  await new Promise<void>((r) => server.listen(0, '127.0.0.1', () => r()));
+  const ended: string[] = [];
+  const relay: RtspRelay = new RtspRelay({
+    onStationEnded: (why) => {
+      ended.push(why);
+      if (hold) relay.hold();
+    },
+  });
+  const served = new URL(await relay.serve(`rtsp://127.0.0.1:${(server.address() as AddressInfo).port}/live0`));
+  const { viewer, received } = rtspViewer(Number(served.port));
+  viewer.write('DESCRIBE rtsp://127.0.0.1/live0 RTSP/1.0\r\nCSeq: 1\r\n\r\n');
+  await new Promise((r) => setTimeout(r, 100));
+  const got4k = received().includes(Buffer.from(SPS_4K, 'base64'));
+  viewer.destroy();
+  await relay.close();
+  server.close();
+  return { ended, got4k };
+}
+
+test('a stream announced as 1080p that turns 4K is reported once, and held before the viewer gets that picture', async () => {
+  assert.deepEqual(await pictureSizes(SPS_1080P, [SPS_1080P, SPS_4K, SPS_4K], true), { ended: ['picture-grew'], got4k: false });
+});
+
+test('a grown picture still reaches the viewer when nobody restarts the stream', async () => {
+  assert.deepEqual(await pictureSizes(SPS_1080P, [SPS_4K, SPS_4K], false), { ended: ['picture-grew'], got4k: true });
+});
+
+test('a camera that announces 4K, or stays at 1080p, is not reported', async () => {
+  assert.deepEqual(await pictureSizes(SPS_4K, [SPS_4K], false), { ended: [], got4k: true });
+  assert.deepEqual(await pictureSizes(SPS_1080P, [SPS_1080P], false), { ended: [], got4k: false });
+});

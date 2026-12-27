@@ -120,6 +120,9 @@ const PUBLISH_READING_STALE_MS = 120_000;
  */
 const RESTART_SPACING_MS = 60_000;
 
+/** How often one stream is published again because its picture grew past 1080p, before it is left as it is. */
+const MAX_PICTURE_RESTARTS = 2;
+
 /** Device store key: whether this app turned this camera's RTSP publish switch on. */
 const RTSP_OWNED = 'rtspOwned';
 
@@ -759,6 +762,9 @@ export class EufyCameraDevice extends EufyDeviceBase {
   /** When the stream was last published again by {@link restartStream}. */
   private restartedAt = 0;
 
+  /** Restarts of the current stream because its picture grew. See {@link MAX_PICTURE_RESTARTS}. */
+  private pictureRestarts = 0;
+
   /**
    * Switch {@link LIVE_VIDEO_RESTART_SETTING} on, once, for a camera with no battery.
    *
@@ -795,15 +801,28 @@ export class EufyCameraDevice extends EufyDeviceBase {
    * will not serve its stream again would otherwise be published in a loop. A stall inside that spacing
    * is left for the relay's next report of it, which restarts once the spacing has passed — dropped for
    * good, the viewer sat on a dead stream until the player gave up, 4.5 minutes in a user's report.
+   *
+   * A stream that went from 1080p to 4K is restarted whatever that setting says: not every player follows
+   * the change, and a new start usually stays at 1080p. A publication somebody else owns is left alone.
    */
   private async streamEnded(why: StationEnd): Promise<void> {
     if (this.endingView || this.restarting) return;
+    if (why === 'picture-grew') {
+      if (!this.publication || this.publication.isForeign || this.pictureRestarts >= MAX_PICTURE_RESTARTS) {
+        this.log(`[rtsp] leaving the larger picture as it is, after ${this.pictureRestarts} restart(s)`);
+        return;
+      }
+      this.pictureRestarts++;
+      await this.restartStream(why);
+      return;
+    }
     if (
       this.getSetting(LIVE_VIDEO_RESTART_SETTING) === true &&
       this.publication &&
       this.rtspRelay.watching &&
       Date.now() - this.restartedAt > RESTART_SPACING_MS
     ) {
+      this.pictureRestarts = 0;
       await this.restartStream(why);
       return;
     }
@@ -828,7 +847,9 @@ export class EufyCameraDevice extends EufyDeviceBase {
     this.restartedAt = Date.now();
     try {
       const what =
-        why === 'stream-ended' ? 'ended its stream' : why === 'stream-stalled' ? 'stopped sending its stream' : 'stopped serving its stream';
+        why === 'picture-grew'
+          ? 'went past 1080p'
+          : why === 'stream-ended' ? 'ended its stream' : why === 'stream-stalled' ? 'stopped sending its stream' : 'stopped serving its stream';
       this.log(`[rtsp] the camera ${what} with a viewer still connected; publishing it again`);
       this.rtspRelay.hold();
       await publication.release();
@@ -1201,6 +1222,7 @@ export class EufyCameraDevice extends EufyDeviceBase {
           void this.logReportedState();
           throw new Error(this.homey.__('error.camera_off'));
         }
+        if (!this.rtspRelay.watching) this.pictureRestarts = 0;
         const url = await publication.url();
         if (!url) {
           const line = this.liveRepeats.admit(

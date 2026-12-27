@@ -379,3 +379,23 @@ test('a HomeBase that reports its drive gets the alarm, and one that does not is
   expect(await run(async () => ({ driveStatus: 0 }))).toEqual({});
   expect(await run(async () => Promise.reject(new Error('not a HomeBase 3')))).toEqual({});
 });
+
+test('a stream that turns 4K is restarted twice, then left; the next stream may be restarted again', async () => {
+  const { EufyCameraDevice } = await import('../lib/camera-device.js');
+  const device = new EufyCameraDevice() as unknown as Record<string, unknown> & { streamEnded(why: string): Promise<void> };
+  const restartStream = vi.fn(async () => undefined);
+  const endView = vi.fn(async () => undefined);
+  Object.assign(device, { restartStream, endView, publication: { isForeign: false }, rtspRelay: { watching: true }, getSetting: () => true });
+
+  for (let i = 0; i < 4; i++) await device.streamEnded('picture-grew');
+  expect(restartStream).toHaveBeenCalledTimes(2);
+
+  await device.streamEnded('stream-stalled'); // the camera's own limit, which starts a new stream
+  await device.streamEnded('picture-grew');
+  expect(restartStream).toHaveBeenCalledTimes(4);
+
+  device.publication = { isForeign: true };
+  await device.streamEnded('picture-grew');
+  expect(restartStream).toHaveBeenCalledTimes(4);
+  expect(endView).not.toHaveBeenCalled();
+});

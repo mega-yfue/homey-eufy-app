@@ -140,6 +140,8 @@ function timePacket(tally: ChannelTally, sequence: number, timestamp: number, at
 
 /** Counts the RTP packets of one connection per interleaved channel. See the module doc. */
 export class MediaTally {
+  /** The `level_idc` of the last H.264 SPS that came: ten times the level, so 42 is the most 1080p uses. */
+  spsLevel?: number;
   private readonly channels = new Map<number, ChannelTally>();
   private readonly encodings = new Map<number, { media: string; encoding: string }>();
 
@@ -186,6 +188,7 @@ export class MediaTally {
     const encoding = this.encodings.get(second & 0x7f)?.encoding ?? '';
     const kinds = /^H264\//i.test(encoding) ? h264Kinds(payload) : /^H265\//i.test(encoding) ? h265Kinds(payload) : [];
     const sps = /^H264\//i.test(encoding) ? h264Sps(payload) : undefined;
+    if (sps) this.spsLevel = sps[3];
     if (sps && !tally.sps.has(sps.toString('base64'))) tally.sps.set(sps.toString('base64'), atMs);
     for (const kind of kinds) {
       if (!kind) continue;
