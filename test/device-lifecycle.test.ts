@@ -385,7 +385,7 @@ test('a stream that turns 4K is restarted twice, then left; the next stream may 
   const device = new EufyCameraDevice() as unknown as Record<string, unknown> & { streamEnded(why: string): Promise<void> };
   const restartStream = vi.fn(async () => undefined);
   const endView = vi.fn(async () => undefined);
-  Object.assign(device, { restartStream, endView, publication: { isForeign: false }, rtspRelay: { watching: true }, getSetting: () => true });
+  Object.assign(device, { log: () => undefined, restartStream, endView, publication: { isForeign: false }, rtspRelay: { watching: true }, getSetting: () => true });
 
   for (let i = 0; i < 4; i++) await device.streamEnded('picture-grew');
   expect(restartStream).toHaveBeenCalledTimes(2);
