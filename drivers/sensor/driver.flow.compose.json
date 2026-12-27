@@ -2027,6 +2027,199 @@
       "$filter": "capabilities=eufy_motion_testmode"
     },
     {
+      "id": "eufy_sensor_set_open_alert",
+      "title": {
+        "en": "Set the left-open alert",
+        "nl": "Stel de waarschuwing voor openstaan in",
+        "de": "Warnung bei Offenstehen einstellen",
+        "fr": "Régler l'alerte d'ouverture prolongée",
+        "da": "Indstil advarsel om efterladt åben",
+        "es": "Ajustar el aviso de puerta abierta",
+        "it": "Imposta l'avviso di porta lasciata aperta",
+        "no": "Angi varsel om å stå åpen",
+        "sv": "Ställ in varningen för lämnad öppen",
+        "pl": "Ustaw alert o pozostawieniu otwartym",
+        "ru": "Настроить оповещение об открытой двери",
+        "ko": "열림 방치 알림 설정"
+      },
+      "titleFormatted": {
+        "en": "Turn the left-open alert [[state]], after [[minutes]] minutes",
+        "nl": "Zet de waarschuwing voor openstaan [[state]], na [[minutes]] minuten",
+        "de": "Warnung bei Offenstehen [[state]], nach [[minutes]] Minuten",
+        "fr": "Alerte d'ouverture prolongée [[state]], après [[minutes]] minutes",
+        "da": "Advarsel om efterladt åben [[state]], efter [[minutes]] minutter",
+        "es": "Aviso de puerta abierta [[state]], tras [[minutes]] minutos",
+        "it": "Avviso di porta lasciata aperta [[state]], dopo [[minutes]] minuti",
+        "no": "Varsel om å stå åpen [[state]], etter [[minutes]] minutter",
+        "sv": "Varning för lämnad öppen [[state]], efter [[minutes]] minuter",
+        "pl": "Alert o pozostawieniu otwartym [[state]], po [[minutes]] minutach",
+        "ru": "Оповещение об открытой двери [[state]], через [[minutes]] минут",
+        "ko": "열림 방치 알림 [[state]], [[minutes]]분 후"
+      },
+      "args": [
+        {
+          "name": "state",
+          "type": "dropdown",
+          "title": {
+            "en": "State",
+            "nl": "Status",
+            "de": "Zustand",
+            "fr": "État",
+            "da": "Tilstand",
+            "es": "Estado",
+            "it": "Stato",
+            "no": "På/av",
+            "sv": "Läge",
+            "pl": "Stan",
+            "ru": "Состояние",
+            "ko": "상태"
+          },
+          "values": [
+            {
+              "id": "on",
+              "label": {
+                "en": "On",
+                "nl": "Aan",
+                "de": "Ein",
+                "fr": "Activé",
+                "da": "Til",
+                "es": "Encendido",
+                "it": "Acceso",
+                "no": "På",
+                "sv": "På",
+                "pl": "Włączone",
+                "ru": "Включено",
+                "ko": "켜짐"
+              }
+            },
+            {
+              "id": "off",
+              "label": {
+                "en": "Off",
+                "nl": "Uit",
+                "de": "Aus",
+                "fr": "Désactivé",
+                "da": "Fra",
+                "es": "Apagado",
+                "it": "Spento",
+                "no": "Av",
+                "sv": "Av",
+                "pl": "Wyłączone",
+                "ru": "Выключено",
+                "ko": "꺼짐"
+              }
+            }
+          ]
+        },
+        {
+          "name": "minutes",
+          "type": "dropdown",
+          "title": {
+            "en": "Minutes",
+            "nl": "Minuten",
+            "de": "Minuten",
+            "fr": "Minutes",
+            "da": "Minutter",
+            "es": "Minutos",
+            "it": "Minuti",
+            "no": "Minutter",
+            "sv": "Minuter",
+            "pl": "Minuty",
+            "ru": "Минуты",
+            "ko": "분"
+          },
+          "values": [
+            {
+              "id": "5",
+              "label": {
+                "en": "5",
+                "nl": "5",
+                "de": "5",
+                "fr": "5",
+                "da": "5",
+                "es": "5",
+                "it": "5",
+                "no": "5",
+                "sv": "5",
+                "pl": "5",
+                "ru": "5",
+                "ko": "5"
+              }
+            },
+            {
+              "id": "10",
+              "label": {
+                "en": "10",
+                "nl": "10",
+                "de": "10",
+                "fr": "10",
+                "da": "10",
+                "es": "10",
+                "it": "10",
+                "no": "10",
+                "sv": "10",
+                "pl": "10",
+                "ru": "10",
+                "ko": "10"
+              }
+            },
+            {
+              "id": "15",
+              "label": {
+                "en": "15",
+                "nl": "15",
+                "de": "15",
+                "fr": "15",
+                "da": "15",
+                "es": "15",
+                "it": "15",
+                "no": "15",
+                "sv": "15",
+                "pl": "15",
+                "ru": "15",
+                "ko": "15"
+              }
+            },
+            {
+              "id": "30",
+              "label": {
+                "en": "30",
+                "nl": "30",
+                "de": "30",
+                "fr": "30",
+                "da": "30",
+                "es": "30",
+                "it": "30",
+                "no": "30",
+                "sv": "30",
+                "pl": "30",
+                "ru": "30",
+                "ko": "30"
+              }
+            },
+            {
+              "id": "60",
+              "label": {
+                "en": "60",
+                "nl": "60",
+                "de": "60",
+                "fr": "60",
+                "da": "60",
+                "es": "60",
+                "it": "60",
+                "no": "60",
+                "sv": "60",
+                "pl": "60",
+                "ru": "60",
+                "ko": "60"
+              }
+            }
+          ]
+        }
+      ],
+      "$filter": "capabilities=eufy_contact_openalert"
+    },
+    {
       "id": "eufy_sensor_siren_alarmduration_set_value",
       "title": {
         "en": "Set Alarm Duration",

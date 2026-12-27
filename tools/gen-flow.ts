@@ -26,9 +26,9 @@ import {
   clientActionsFor,
   clientConditionsFor,
   clientTriggersFor,
-  detectionCardFilter,
+  eventCardFilter,
   imageTriggerIdsFor,
-  isDetection,
+  hasAnyDetectionCard,
   offeredActions,
   titleFor,
   toggleCapabilitiesForTile,
@@ -89,7 +89,7 @@ interface TriggerCard {
    * stripped from `app.json` by Homey Compose the same way.
    *
    * A detection card carries the detection's own capability, so the card is offered on the devices
-   * whose reconcile installed it and nowhere else. See `detectionCardFilter` in lib/flow.ts.
+   * whose reconcile installed it and nowhere else. See `eventCardFilter` in lib/flow.ts.
    */
   $filter?: string;
 }
@@ -190,7 +190,7 @@ const EVENT_HINTS: Readonly<Record<string, { en: string }>> = {
 function cardsForTile(tile: Tile): TriggerCard[] {
   const events = cardEventsForTile(tile);
   const cards: TriggerCard[] = events.map((event) => {
-    const filter = detectionCardFilter(event);
+    const filter = eventCardFilter(tile, event);
     return {
       id: triggerIdFor(tile, event),
       title: { en: titleFor(event) },
@@ -201,7 +201,7 @@ function cardsForTile(tile: Tile): TriggerCard[] {
 
   // One card that fires for every detection, with the kind as a token — so a detection class the SDK
   // adds later works in existing Flows, and "something happened" needs one card instead of twelve.
-  if (events.some(isDetection)) {
+  if (hasAnyDetectionCard(tile)) {
     cards.push({
       id: anyDetectionIdFor(tile),
       title: { en: 'Anything was detected' },
@@ -261,6 +261,7 @@ function actionsForTile(tile: Tile): ActionCard[] {
     id: action.id,
     title: { en: action.title },
     ...(action.titleFormatted ? { titleFormatted: { en: action.titleFormatted } } : {}),
+    ...(action.hint ? { hint: { en: action.hint } } : {}),
     ...(action.args.length ? { args: action.args } : {}),
     ...(action.filter ? { $filter: action.filter } : {}),
   }));
@@ -383,6 +384,7 @@ function conditionsForTile(tile: Tile): ConditionCard[] {
   const fromToggles: ConditionCard[] = toggleCapabilitiesForTile(tile).map((toggle) => ({
     id: toggle.conditionId,
     title: fill('toggleCondition', toggle.title),
+    ...(toggle.filter ? { $filter: toggle.filter } : {}),
   }));
   const fromValues: ConditionCard[] = valueCapabilitiesForTile(tile)
     .filter((value) => value.conditionId)

@@ -178,60 +178,6 @@
       ]
     },
     {
-      "id": "eufy_mower_mower_battery_equals",
-      "title": {
-        "en": "Battery is !{{above|below}}",
-        "nl": "Accu is !{{hoger dan|lager dan}}",
-        "de": "Akku ist !{{über|unter}}",
-        "fr": "Batterie est !{{supérieur à|inférieur à}}",
-        "da": "Batteri er !{{over|under}}",
-        "es": "Batería está !{{por encima de|por debajo de}}",
-        "it": "Batteria è !{{sopra|sotto}}",
-        "no": "Batteri er !{{over|under}}",
-        "sv": "Batteri är !{{över|under}}",
-        "pl": "Akumulator jest !{{powyżej|poniżej}}",
-        "ru": "Аккумулятор !{{выше|ниже}}",
-        "ko": "배터리이(가) !{{초과|미만}}"
-      },
-      "titleFormatted": {
-        "en": "Battery is !{{above|below}} [[value]]",
-        "nl": "Accu is !{{hoger dan|lager dan}} [[value]]",
-        "de": "Akku ist !{{über|unter}} [[value]]",
-        "fr": "Batterie est !{{supérieur à|inférieur à}} [[value]]",
-        "da": "Batteri er !{{over|under}} [[value]]",
-        "es": "Batería está !{{por encima de|por debajo de}} [[value]]",
-        "it": "Batteria è !{{sopra|sotto}} [[value]]",
-        "no": "Batteri er !{{over|under}} [[value]]",
-        "sv": "Batteri är !{{över|under}} [[value]]",
-        "pl": "Akumulator jest !{{powyżej|poniżej}} [[value]]",
-        "ru": "Аккумулятор !{{выше|ниже}} [[value]]",
-        "ko": "배터리이(가) [[value]] !{{초과|미만}}"
-      },
-      "args": [
-        {
-          "name": "value",
-          "type": "number",
-          "title": {
-            "en": "Battery",
-            "nl": "Accu",
-            "de": "Akku",
-            "fr": "Batterie",
-            "da": "Batteri",
-            "es": "Batería",
-            "it": "Batteria",
-            "no": "Batteri",
-            "sv": "Batteri",
-            "pl": "Akumulator",
-            "ru": "Аккумулятор",
-            "ko": "배터리"
-          },
-          "min": 0,
-          "max": 100,
-          "step": 1
-        }
-      ]
-    },
-    {
       "id": "eufy_mower_mower_birdviewcapture_is",
       "title": {
         "en": "Bird View Capture is !{{on|off}}",

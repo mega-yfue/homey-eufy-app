@@ -2,7 +2,7 @@ import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import { execSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
-import { CAPABILITY_MODULES, EufyMega } from '@mega-yfue/eufy-sdk';
+import { CAPABILITY_MODULES, EufyMega, LockPushEvent } from '@mega-yfue/eufy-sdk';
 import {
   ACTION_TITLES, ANY_DETECTION_FILTER, CLIENT_ACTIONS, CLIENT_CONDITIONS, CLIENT_TRIGGERS,
   DETECTION_EVENTS, EVENT_TITLES, PERSON_TOKEN,
@@ -14,6 +14,7 @@ import {
   toggleActionId, toggleConditionId, triggerIdFor, valueCapabilitiesForTile, valueCardFor, valueEntered,
   IMAGE_WAIT_HINT,
   imageTriggerIdsFor,
+  lockWarningOf,
 } from '../lib/flow.js';
 import {
   DEVICE_DOMAINS,
@@ -261,7 +262,7 @@ test('every offered action is a verified SDK method, never a write-only guess', 
   // captured, and an AIoT write is fire-and-forget, so a wrong one looks exactly like success. They
   // are value members rather than `method()` members, and this is what keeps them off the surface.
   for (const tile of TILES) {
-    for (const action of offeredActions(tile)) {
+    for (const action of offeredActions(tile).filter((a) => !a.call)) {
       assert.ok(
         methodsIn(action.capability).includes(action.method),
         `${action.capability}.${action.method} is not a method member`,
@@ -393,7 +394,7 @@ test('an argument’s name is the key its value arrives under', () => {
   // Homey hands the run listener `{ device, ...args }` keyed by `name`, and `actionArguments`
   // positions them by the same name. A rendered name that is not the SDK's would silently drop.
   for (const tile of TILES) {
-    for (const action of offeredActions(tile)) {
+    for (const action of offeredActions(tile).filter((a) => !a.call)) {
       const args =
         (
           CAPABILITY_MODULES as Record<string, { members?: Record<string, { args?: { name: string; optional?: boolean }[] }> }>
@@ -522,7 +523,7 @@ test('every generated action card is one of the three tables, and nothing else',
 
 test('a camera and a doorbell both get the four pan/tilt cards, each with a step count', () => {
   for (const tile of ['camera', 'doorbell'] as const) {
-    const ptz = offeredActions(tile).filter((a) => a.capability === 'ptz' && a.method !== 'rotate360');
+    const ptz = offeredActions(tile).filter((a) => a.capability === 'ptz' && a.method !== 'rotate360' && !a.call);
     assert.deepEqual(ptz.map((a) => a.method).sort(), ['down', 'left', 'right', 'up'], tile);
     for (const card of ptz) {
       // The SDK verb moves one step; the card carries a repeat count the runtime applies.
@@ -550,7 +551,7 @@ test('the pan/tilt cards are offered only on a device that can move', () => {
   // in the picker for every wired doorbell and every fixed floodlight cam in the tile. A device
   // argument can be narrowed by CAPABILITY and by nothing else, which is what the marker is.
   for (const tile of ['camera', 'doorbell'] as const) {
-    const cards = offeredActions(tile);
+    const cards = offeredActions(tile).filter((a) => !a.call);
     for (const card of cards.filter((a) => a.capability === 'ptz')) {
       assert.equal(card.filter, `capabilities=${PTZ_CAPABILITY}`, `${card.id} is offered on every device`);
     }
@@ -569,7 +570,7 @@ test('the pan/tilt cards are offered only on a device that can move', () => {
       .sort();
     assert.deepEqual(
       filtered,
-      ['down', 'left', 'right', 'rotate360', 'up'].map((m) => actionIdFor(tile, m)).sort(),
+      ['down', 'left', 'preset', 'right', 'rotate360', 'up'].map((m) => actionIdFor(tile, m)).sort(),
       tile,
     );
   }
@@ -583,18 +584,38 @@ test('the pan/tilt cards say which axis they move', () => {
   );
 });
 
-test('rotate is not offered beside them, and zoom and preset cannot be', () => {
-  const offered = new Set(offeredActions('camera').map((a) => a.method));
+test('rotate is not offered beside them', () => {
   // `rotate(direction, zoom)` drives the same wire as the four above with the direction as an
   // argument — a fifth card doing what four already do. Left out on purpose, not for want of a way.
   assert.ok(methodsIn('ptz').includes('rotate'));
-  assert.ok(!offered.has('rotate'));
-  // `zoom(dstZoom, region?)` and `preset()` state no arguments, so there is nothing to render a
-  // control from. Offering them would mean this app inventing a signature the SDK did not publish.
-  for (const method of ['zoom', 'preset']) {
-    assert.ok(methodsIn('ptz').includes(method));
-    assert.ok(!offered.has(method), `${method} cannot be offered without a stated signature`);
+  assert.ok(!offeredActions('camera').some((a) => a.method === 'rotate'));
+});
+
+test('every card this app lays out itself is narrowed, and places all its arguments', () => {
+  for (const tile of TILES) {
+    for (const card of offeredActions(tile).filter((a) => a.call)) {
+      assert.match(card.filter ?? '', /^capabilities=/, `${card.id} is offered on every device`);
+      for (const { name } of card.args) assert.ok(card.titleFormatted!.includes(`[[${name}]]`), `${card.id} leaves out ${name}`);
+    }
   }
+});
+
+test('those cards make the arguments the SDK method takes', () => {
+  const made = (tile: Tile, method: string, values: Record<string, unknown>) =>
+    offeredActions(tile).find((a) => a.method === method && a.call)!.call!(values);
+  assert.deepEqual(made('camera', 'preset', { position: { id: 2, name: 'Position 1' } }), [2]);
+  assert.deepEqual(made('camera', 'zoom', { zoom: 2 }), [2]);
+  assert.deepEqual(made('camera', 'setAutoSpotlight', { state: 'on', brightness: 60, seconds: 30 }), [true, { brightness: 60, time: 30 }]);
+  assert.deepEqual(made('camera', 'setRecordingMode', { mode: '1' }), [1]);
+  assert.deepEqual(made('camera', 'unlock', {}), []);
+  assert.deepEqual(made('lock', 'setAutoLock', { state: 'off' }), [false]);
+  assert.deepEqual(made('lock', 'setAutoLock', { state: 'on', seconds: 30 }), [true, 30]);
+  assert.deepEqual(made('sensor', 'setOpenAlert', { state: 'on', minutes: '15' }), [true, 15]);
+  assert.deepEqual(made('lock', 'addPasscode', { name: ' Guest ', code: '13572468', when: 'once' }), ['Guest', '13572468', { once: true }]);
+  assert.deepEqual(made('lock', 'addPasscode', { name: 'Guest', code: '13572468', when: 'always' }), ['Guest', '13572468']);
+  const passcode = { id: '000C', name: 'Guest', shortUserId: '0007' };
+  assert.deepEqual(made('lock', 'changePasscode', { passcode, code: '24681357' }), ['000C', '24681357']);
+  assert.deepEqual(made('lock', 'deleteUser', { passcode }), ['0007']);
 });
 
 test('the pan/tilt step count is a bounded number, and only the pan/tilt cards repeat', () => {
@@ -1324,18 +1345,28 @@ test('the alarm turned on card fires only when the alarm is triggered', () => {
   assert.equal(eventCardFires('motion', undefined), true);
 });
 
+test('a lock event is a bolt that moved or a warning, never both', () => {
+  assert.equal(eventCardFires('lockState', { eventType: LockPushEvent.APP_LOCK, locked: true }), true);
+  assert.equal(eventCardFires('lockState', { eventType: LockPushEvent.LOW_POWER }), false);
+  assert.equal(lockWarningOf({ eventType: LockPushEvent.APP_LOCK, locked: true }), undefined);
+  const words = JSON.parse(readFileSync('locales/en.json', 'utf8')).lock_warning as Record<string, string>;
+  const keys = [];
+  for (let type: number = LockPushEvent.LOW_POWER; type <= LockPushEvent.DOOR_STATE_ERROR; type++) keys.push(lockWarningOf({ eventType: type }));
+  assert.deepEqual(keys, Object.keys(words), 'a warning without words, or words without a warning');
+});
+
 test('the battery is low card fires only for a low battery, not a hot or a full one', () => {
   assert.equal(eventCardFires('batteryAlert', { state: 'low' }), true);
   assert.equal(eventCardFires('batteryAlert', { state: 'full' }), false);
   assert.equal(eventCardFires('batteryAlert', { state: 'hot' }), false);
 });
 
-test('the alarm is two cards: its own for the start, a client card for the stop', () => {
-  // One `alarm` event carries the whole lifecycle in its `phase`; the stop is a card of its own.
+test('the alarm is three cards: its own for the start, client cards for the countdown and the stop', () => {
+  // One `alarm` event carries the whole lifecycle in its `phase`; the countdown and the stop are cards of their own.
   assert.equal(EVENT_TITLES['alarm'], 'The alarm turned on');
   const triggers = CLIENT_TRIGGERS.filter((t) => t.event === 'alarm');
-  assert.deepEqual(triggers.map((t) => t.id), ['eufy_station_alarm_off']);
-  assert.deepEqual(triggers[0]!.tiles, ['station']);
+  assert.deepEqual(triggers.map((t) => t.id), ['eufy_station_alarm_off', 'eufy_station_alarm_countdown']);
+  for (const trigger of triggers) assert.deepEqual(trigger.tiles, ['station']);
   assert.ok(cardEventsForTile('station').includes('alarm'), 'station declares no card for alarm');
   assert.deepEqual(clientTriggersFor('station', 'armingModeChanged'), []);
 });
@@ -1353,6 +1384,7 @@ test('a client trigger is in the generated cards, and names the token the device
     assert.ok(card, `${tile} declares no card for ${trigger.id} — run \`npm run gen:flow\``);
     assert.equal(card.$filter, trigger.filter);
     assert.deepEqual(card.tokens?.map((t) => t.name), trigger.tokens?.map((t) => t.name));
+    if (trigger.kind === 'lockWarning') continue; // Fills its own token, which the (un)locked card has no use for.
     // The event's own card carries the same tokens, because the client card is that event narrowed.
     const own = parsed.triggers.find((c) => c.id === triggerIdFor(tile, trigger.event));
     assert.deepEqual(own?.tokens?.map((t) => t.name), trigger.tokens?.map((t) => t.name));

@@ -13,6 +13,8 @@ import {
   unreflectedMembers,
   type Device as EufyDevice,
   type EufyMega,
+  type PtzPreset,
+  type PtzPresetActions,
   type QuickResponse,
   type VacuumMapSnapshot,
   type VacuumScene,
@@ -67,6 +69,7 @@ import {
 import { colorWrite } from './color.js';
 import { personClaimFrom, type SeenPerson } from './faces.js';
 import {
+  LOCK_WARNING_TOKEN,
   PERSON_TOKEN,
   VALUE_ARG,
   anyDetectionIdFor,
@@ -75,17 +78,21 @@ import {
   hasAnyDetectionCard,
   hasTriggerCard,
   isDetection,
+  lockWarningOf,
   triggerIdFor,
   valueCardFor,
   valueEntered,
   type ClientAction,
   type ClientQuestion,
+  type ClientTrigger,
   type ClientTriggerKind,
+  type OfferedAction,
   type ValueCard,
 } from './flow.js';
-import { lockedFromEvent } from './lock.js';
 import { writeUnprefixed, type Logger } from './log.js';
 import { runGuarded } from './op-guard.js';
+import { passcodesAfter, type AddedPasscode } from './passcodes.js';
+import { presetChoices, type PresetChoice } from './ptz-presets.js';
 import { quickResponseChoices, type QuickResponseChoice } from './quick-responses.js';
 import { filterRoomChoices, rememberedRoomsOf, roomChoicesOf, roomCleanOf, sceneMapIdOf, type RoomChoice } from './rooms.js';
 import { SCENE_DP, sceneChoices, sceneQuery, type SceneChoice } from './scenes.js';
@@ -96,7 +103,7 @@ import { withTimeout, type TimeoutClock } from './with-timeout.js';
 import { DETECTION_CLEAR_SETTING, RETIRED_PREFERENCES } from './preferences.js';
 import type { Tile } from './routing.js';
 import { activityKind } from './activity.js';
-import { describeBizMessage, describeMap, describeMapFrame, drawMap, holdMap, mapVersion, rememberedMapOf, type MapStreamFrame, type RememberedMap } from './vacuum-map.js';
+import { describeBizMessage, describeMap, describeMapFrame, drawMap, holdMap, mapVersion, rememberedMapOf, zoneOf, type MapStreamFrame, type RememberedMap } from './vacuum-map.js';
 import { isCloud } from './platform.js';
 import type { EufyApp } from '../app.js';
 import { WriteHold } from './write-hold.js';
@@ -115,13 +122,16 @@ const OPERATION_TIMEOUT_MS = 20_000;
 const GUARD_MODE_ID = customIdFor(...(HOUSE_MODE_KEY.split('.') as [string, string]));
 
 /**
- * How long a doorbell's quick-response list is reused before it is asked for again.
+ * How long a list asked of a device for a Flow picker (quick responses, saved positions) is reused.
  *
  * Long enough to cover one session in the Flow editor, where the autocomplete asks on every keystroke
- * and each ask would otherwise wake the doorbell; short enough that a response recorded in the eufy
- * app shows up the next time the card is opened.
+ * and each ask would otherwise wake the device; short enough that an entry added in the eufy app
+ * shows up the next time the card is opened.
  */
-const QUICK_RESPONSE_CACHE_MS = 60_000;
+const PICKER_CACHE_MS = 60_000;
+
+/** The device-store key holding the passcodes added from Homey — see lib/passcodes.ts. */
+const PASSCODES_STORE = 'passcodes';
 
 /**
  * How long a scene autocomplete waits for a robot to answer a scene-list query. A T2351 answers within
@@ -566,6 +576,9 @@ export class EufyDeviceBase extends Homey.Device {
   /** When the window was last written to the store, and how many seen ids it held then. */
   private storedWindow?: { at: number; seen: number };
 
+  /** The capabilities a device class installs itself, which no pass describes and none may take off as undescribed. */
+  protected readonly ownCapabilities: readonly string[] = [];
+
   /** The unmatched option lists last logged, so a pass that finds the same ones stays quiet. */
   private reportedUnmatched = '';
 
@@ -710,7 +723,7 @@ export class EufyDeviceBase extends Homey.Device {
     }
 
     const unseen = unseenInstalled(
-      this.getCapabilities(),
+      this.getCapabilities().filter((id) => !this.ownCapabilities.includes(id)),
       this.seenCapabilities,
       this.boundSince,
       Date.now(),
@@ -1068,9 +1081,10 @@ export class EufyDeviceBase extends Homey.Device {
   /**
    * Call an SDK method on a bound capability with RAW arguments — for a method whose argument is not a
    * flat value `runAction` can position (an object like `setColor`'s RGB). Goes through the same time
-   * bound and "ask once" guard as every other device operation.
+   * bound and "ask once" guard as every other device operation. `done` gets the method's answer even when
+   * that comes after the time bound.
    */
-  private async callBound(capability: string, method: string, args: unknown[]): Promise<void> {
+  private async callBound(capability: string, method: string, args: unknown[], done?: (result: unknown) => Promise<void>): Promise<void> {
     if (!this.dev) throw new Error(this.homey.__('error.unreachable'));
     const detail = this.dev.describe().details.find((d) => d.capability === capability);
     const bound = detail?.accessor ? this.boundCapability(detail.accessor) : undefined;
@@ -1080,9 +1094,74 @@ export class EufyDeviceBase extends Homey.Device {
       throw new Error(this.homey.__('error.action_unavailable'));
     }
     await this.guardOp(`${capability}.${method}`, () =>
-      this.bounded((fn as (...a: unknown[]) => Promise<void>).apply(bound, args), `${capability}.${method}`),
+      this.bounded((fn as (...a: unknown[]) => Promise<unknown>).apply(bound, args).then(done), `${capability}.${method}`),
     );
     await this.refresh();
+  }
+
+  /**
+   * Run a card of `ARGUMENT_ACTIONS` in lib/flow.ts. Its arguments are never logged: a passcode can be one.
+   *
+   * A picker left empty, or holding a row that carries no id, is refused before anything is sent.
+   */
+  async runArguments(action: OfferedAction, values: Readonly<Record<string, unknown>>): Promise<void> {
+    const { capability, method } = action;
+    const args = action.call!(values);
+    if (args.includes(undefined)) throw new Error(this.homey.__('error.nothing_picked'));
+    this.log(`action ${capability}.${method}`);
+    if (method === 'preset') return this.gotoPreset(Number(args[0]));
+    await this.callBound(capability, method, args, async (result) => {
+      const kept = this.addedPasscodes();
+      const after = passcodesAfter(kept, method, args, result);
+      if (after !== kept) await this.setStoreValue(PASSCODES_STORE, after);
+    });
+  }
+
+  /** The passcodes added from Homey — see lib/passcodes.ts. */
+  private addedPasscodes(): readonly AddedPasscode[] {
+    return (this.getStoreValue(PASSCODES_STORE) as AddedPasscode[] | null) ?? [];
+  }
+
+  /** The added passcodes the change and remove cards offer, filtered by what the user has typed. */
+  passcodeChoices(query: string): AddedPasscode[] {
+    return this.addedPasscodes().filter((row) => row.name.toLowerCase().includes(query.trim().toLowerCase()));
+  }
+
+  /** The camera's saved-position sub-API, or `undefined` on a camera without one. */
+  private presetApi(): PtzPresetActions | undefined {
+    const { bound, fn } = this.boundMember('ptz', 'preset');
+    return fn?.call(bound) as PtzPresetActions | undefined;
+  }
+
+  private async gotoPreset(id: number): Promise<void> {
+    const presets = this.presetApi();
+    if (!presets) throw new Error(this.homey.__('error.action_unavailable'));
+    await this.guardOp('ptz.preset.goto', () => this.bounded(presets.goto(id), 'ptz.preset.goto'));
+  }
+
+  private presetCache?: { at: number; presets: readonly PtzPreset[] };
+  private presetsInFlight?: Promise<readonly PtzPreset[] | undefined>;
+
+  /** The saved positions this camera's Flow card offers — asked of the camera and held as {@link quickResponseChoices} does. */
+  async presetChoices(query: string): Promise<PresetChoice[]> {
+    if (!this.presetCache || Date.now() - this.presetCache.at >= PICKER_CACHE_MS) {
+      this.presetsInFlight ??= this.fetchPresets().finally(() => {
+        this.presetsInFlight = undefined;
+      });
+      const presets = await this.presetsInFlight;
+      if (presets) this.presetCache = { at: Date.now(), presets };
+    }
+    return presetChoices(this.presetCache?.presets, query, (n) => this.homey.__('ptz.position', { number: n }));
+  }
+
+  private async fetchPresets(): Promise<readonly PtzPreset[] | undefined> {
+    try {
+      const list = this.presetApi()?.list;
+      return list && (await this.bounded(list(), 'ptz.preset.list'));
+    } catch (err) {
+      this.log('saved positions could not be read', err);
+      return undefined;
+    }
   }
 
   /**
@@ -1353,12 +1432,12 @@ export class EufyDeviceBase extends Homey.Device {
    *
    * Unlike {@link sceneChoices} this is FETCHED: `doorbell().quickResponses()` is a P2P request the
    * doorbell answers, and a battery doorbell wakes to do it. Homey asks on every keystroke, so one
-   * answer is held for {@link QUICK_RESPONSE_CACHE_MS} and a fetch in flight is shared. A failed or
+   * answer is held for {@link PICKER_CACHE_MS} and a fetch in flight is shared. A failed or
    * timed-out fetch falls back to the last good list, or to nothing, rather than failing the listener.
    * The member is absent on a doorbell bound without a P2P query, which offers nothing.
    */
   async quickResponseChoices(query: string): Promise<QuickResponseChoice[]> {
-    const fresh = this.quickResponseCache && Date.now() - this.quickResponseCache.at < QUICK_RESPONSE_CACHE_MS;
+    const fresh = this.quickResponseCache && Date.now() - this.quickResponseCache.at < PICKER_CACHE_MS;
     if (!fresh) {
       this.quickResponsesInFlight ??= this.fetchQuickResponses().finally(() => {
         this.quickResponsesInFlight = undefined;
@@ -2182,12 +2261,10 @@ export class EufyDeviceBase extends Homey.Device {
     if (name === 'batteryAlert' && eventCardFires(name, event) && this.hasCapability('alarm_battery')) {
       await this.setCapabilityValue('alarm_battery', true).catch((err: unknown) => this.error('alarm_battery', err));
     }
-    // Lock state IS the event: a smart lock reports (un)locking as a push, not a param, so this is the
-    // only place `locked` is set. The event's `eventType` says which way; an alarm/status lock event
-    // carries no direction and leaves it unchanged. See lib/lock.ts and the `locked` install.
+    // The event says which way the bolt went; one that warns about something else leaves it unchanged.
     if (name === 'lockState' && this.hasCapability('locked')) {
-      const locked = lockedFromEvent((event as { eventType?: unknown } | undefined)?.eventType);
-      if (locked !== undefined) {
+      const locked = (event as { locked?: unknown } | undefined)?.locked;
+      if (typeof locked === 'boolean') {
         await this.setCapabilityValue('locked', locked).catch((err: unknown) => this.error('locked', err));
       }
     }
@@ -2239,7 +2316,7 @@ export class EufyDeviceBase extends Homey.Device {
     if (specific) await fire(triggerIdFor(tile, event), tokens);
     // The narrowed cards, with the same tokens as the event's own: a client trigger is that event
     // seen through a distinction the semantic name does not carry, not a different occasion.
-    for (const trigger of client) await fire(trigger.id, tokens);
+    for (const trigger of client) await fire(trigger.id, this.clientTokens(trigger, payload) ?? tokens);
     // Only `type` here: the generic card declares that and nothing else, and a token a card did not
     // declare is at best ignored and at worst a rejected trigger. The name is the one the detection is
     // PRESENTED as, so a Flow comparing the token against a kind sees what its card is called.
@@ -2267,7 +2344,17 @@ export class EufyDeviceBase extends Homey.Device {
         return seen.claim !== undefined;
       case 'alarmOff':
         return phase === 'stopped';
+      case 'alarmCountdown':
+        return phase === 'delayed';
+      case 'lockWarning':
+        return lockWarningOf(payload) !== undefined;
     }
+  }
+
+  /** The tokens of a client trigger that says more than its event's own card, or `undefined` for that card's. */
+  private clientTokens(trigger: ClientTrigger, payload: unknown): Record<string, unknown> | undefined {
+    if (trigger.kind !== 'lockWarning') return undefined;
+    return { [LOCK_WARNING_TOKEN]: this.homey.__(`lock_warning.${lockWarningOf(payload)}`) };
   }
 
   /**
@@ -2339,6 +2426,22 @@ export class EufyDeviceBase extends Homey.Device {
 
   /** The last map line logged, so a robot repeating its map while it works is not logged each time. */
   private lastMapLine?: string;
+
+  /** The id of the live map, where the robot takes a zone to clean on it. */
+  get zoneMap(): number | undefined {
+    if (!this.heldMap?.plane || !this.boundMember('vacuum_clean', 'cleanZones').fn) return undefined;
+    return this.heldMap.mapId ?? this.heldMap.plane.mapId;
+  }
+
+  /** Clean the area inside four corners, in the centimetres of the map `drawnOn` they were drawn on. */
+  async cleanZone(corners: unknown, drawnOn: unknown): Promise<void> {
+    const mapId = this.zoneMap;
+    if (mapId === undefined || drawnOn !== mapId) throw new Error('The map changed. Draw the zone again.');
+    const zone = zoneOf(corners);
+    if (!zone) throw new Error('That is not a zone. Draw it again.');
+    this.log(`clean a zone of map ${mapId}`);
+    await this.callBound('vacuum_clean', 'cleanZones', [mapId, [zone]]);
+  }
 
   /** The kinds of raw map-stream frame already logged — see lib/vacuum-map.ts `describeMapFrame`. */
   private mapFramesSeen?: Set<string>;

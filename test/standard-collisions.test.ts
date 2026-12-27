@@ -19,6 +19,7 @@ const SAME_FACT: Readonly<Record<string, string>> = {
     'both are this lock’s charge; the SDK reads it from two params and either answers "how full".',
   'vacuum_clean.battery + battery.battery':
     'the clean line keeps its own charge param, deliberately not the security one — same question.',
+  'mower.battery + battery.battery': 'the mower keeps its own charge param — same question.',
   'keypad.charging + battery.charging': 'both mean "is it charging"; the keypad reports it on its own param.',
   'keypad.batteryLow + battery.batteryLow':
     'both mean "the battery is low"; the keypad’s param is unexposed, so only the battery read reaches a device.',

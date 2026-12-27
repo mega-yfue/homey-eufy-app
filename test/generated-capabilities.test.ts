@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { CAPABILITY_MODULES } from '@mega-yfue/eufy-sdk';
 import {
-  PTZ_CAPABILITY, SNAPSHOT_CAPABILITY, STANDALONE_CAPABILITY, STANDARD, TILE_HIDDEN, VACUUM_MARKERS, capabilitiesFor, customIdFor, writeOnlyMembers,
+  PTZ_CAPABILITY, SNAPSHOT_CAPABILITY, STANDALONE_CAPABILITY, STANDARD, TILE_HIDDEN, CARD_MARKERS, capabilitiesFor, customIdFor, writeOnlyMembers,
   type Detail,
 } from '../lib/capability-map.js';
 
@@ -138,7 +138,7 @@ test('the snapshot button is momentary, so it reports no state at all', () => {
   assert.equal(def.insights, false);
 });
 
-const MARKERS = [PTZ_CAPABILITY, STANDALONE_CAPABILITY, ...Object.keys(VACUUM_MARKERS)];
+const MARKERS = [PTZ_CAPABILITY, STANDALONE_CAPABILITY, ...Object.keys(CARD_MARKERS)];
 
 test('a read-only boolean stays a sensor — there is nothing to press', () => {
   for (const [id, def] of Object.entries(defs)) {

@@ -26,7 +26,8 @@
     "eufy_unreachable": "Homey가 eufy 서버에 연결할 수 없습니다. Homey의 인터넷 연결을 확인하고, 광고 차단기, DNS 필터 또는 방화벽이 eufy.com과 eufylife.com을 차단하고 있지 않은지 확인한 후 다시 시도하세요.",
     "no_effect_write": "효과 끄기는 지원되지 않습니다. 다른 효과를 선택하거나 조명을 끄세요.",
     "no_room": "방을 하나 이상 선택하세요. 목록에 없으면 eufy 앱에서 로봇의 지도를 한 번 여세요.",
-    "rooms_mixed_maps": "선택한 방이 서로 다른 지도에 있습니다. 한 지도의 방을 선택하세요."
+    "rooms_mixed_maps": "선택한 방이 서로 다른 지도에 있습니다. 한 지도의 방을 선택하세요.",
+    "nothing_picked": "먼저 목록에서 항목을 선택하세요."
   },
   "light": {
     "no_effect": "없음"
@@ -37,5 +38,20 @@
   "rooms": {
     "none_known": "아직 알려진 방이 없습니다",
     "open_map": "eufy 앱에서 로봇의 지도를 한 번 열거나, 한 번 청소하게 하세요."
+  },
+  "ptz": {
+    "position": "위치 __number__"
+  },
+  "lock_warning": {
+    "low_power": "배터리가 부족합니다",
+    "very_low_power": "배터리가 거의 방전되었습니다",
+    "multiple_errors": "잘못된 코드가 너무 많이 입력되었습니다",
+    "lock_offline": "잠금장치가 오프라인입니다",
+    "mechanical_anomaly": "잠금장치가 걸렸습니다",
+    "violent_destruction": "누군가 잠금장치를 강제로 열려고 할 수 있습니다",
+    "lock_mechanical_anomaly": "잠금장치 기계부에 문제가 있습니다",
+    "door_open_left": "문이 열린 채로 있습니다",
+    "door_tamper": "누군가 문을 건드리고 있습니다",
+    "door_state_error": "도어 센서에 문제가 있습니다"
   }
 }

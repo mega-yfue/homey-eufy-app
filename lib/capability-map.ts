@@ -944,10 +944,8 @@ export const WITHHELD: ReadonlySet<string> = new Set([
   'ptz.panAngle',
   'ptz.tiltAngle',
   'ptz.rotationSpeed',
-  // The lock's own `locked` read: a `guessed` placeholder (param 1200) the SDK says announces nothing
-  // — the lock reports (un)locking as a push EVENT, not a param, so this getter is normally not even
-  // installed. Withheld so it never binds or becomes a sensor; `locked` is installed from the verbs and
-  // driven by the `lockState` event instead. See `capabilitiesFor` and lib/lock.ts.
+  // Withheld so the read alone never installs a `locked` nobody can operate: it is installed from the
+  // lock/unlock verbs instead, and publishes this same read. See `capabilitiesFor`.
   'lock.locked',
   // The RTSP publish switch. It is not a setting on this app's cameras, it is the app's own
   // machinery: `lib/rtsp-video.ts` turns it on when somebody opens a tile and withdraws it a minute
@@ -1140,6 +1138,8 @@ export const TILE_SCOPED: Readonly<Record<string, readonly Tile[]>> = {
   // Camera power accounting — the vendor's own name for both says which device they describe.
   'battery.batteryPowerStats': CAMERA_TILES,
   'battery.cameraInfo': CAMERA_TILES,
+  // Playing one needs the live stream, which a video lock's tile does not carry.
+  'doorbell.playQuickResponse': CAMERA_TILES,
   // A standalone siren can be stopped but not sounded, and the other two are a HomeBase's own settings.
   'siren.trigger': [...CAMERA_TILES, 'station'],
   'siren.alarmVolume': [...CAMERA_TILES, 'station'],
@@ -1213,6 +1213,7 @@ export const STANDARD: Readonly<Record<string, StandardEntry>> = {
   'battery.battery': { id: 'measure_battery' },
   'lock.battery': { id: 'measure_battery' },
   'vacuum_clean.battery': { id: 'measure_battery' },
+  'mower.battery': { id: 'measure_battery' },
   // A Smart Display's charge is param 8001 in its OWN id space, not the security line's 1101, so the
   // SDK reports it on `display` rather than on `battery` — see the display line's namespace split. From
   // Homey's side that distinction does not exist: a charge is a charge, and it belongs in the standard
@@ -1270,10 +1271,9 @@ export const STANDARD: Readonly<Record<string, StandardEntry>> = {
   //
   // Both are still offered, as generated capabilities of their own, where a name says what they do.
   //
-  // `lock.locked` is here ONLY so the generator does not emit a custom `eufy_lock_locked` for it: the
-  // reading itself is a `guessed` placeholder the SDK normally leaves uninstalled, so it is WITHHELD
-  // (the read path never binds it) and the real `locked` capability is installed from the lock/unlock
-  // verbs and driven by the `lockState` event instead — see `capabilitiesFor` and lib/lock.ts.
+  // `lock.locked` is here ONLY so the generator does not emit a custom `eufy_lock_locked` for it. It is
+  // WITHHELD, and the real `locked` capability is installed from the lock/unlock verbs — see
+  // `capabilitiesFor`.
   'lock.locked': { id: 'locked', writable: true },
   'camera.enabled': { id: 'onoff', writable: true },
   'smart_light.lightPower': { id: 'onoff', writable: true },
@@ -1655,7 +1655,8 @@ export function supersededVariants(installed: readonly string[], wanted: readonl
 }
 
 /**
- * The installed ids of {@link WITHHELD} properties, to take off the device.
+ * The installed ids of {@link WITHHELD} properties, and the generated ids of properties a
+ * {@link STANDARD} capability now carries, to take off the device.
  *
  * The second exception to a reconcile that only adds, and as narrow as the first: a property this app
  * withholds is never offered again, so its row on a device paired before it was withheld is not "not
@@ -1667,7 +1668,7 @@ export function supersededVariants(installed: readonly string[], wanted: readonl
 export function withheldInstalled(installed: readonly string[], wanted: readonly string[]): string[] {
   const keep = new Set(wanted);
   const withheld = new Set(
-    [...WITHHELD].map((key) => {
+    [...WITHHELD, ...Object.keys(STANDARD).filter((key) => !STANDARD[key]!.alsoCustom)].map((key) => {
       const dot = key.indexOf('.');
       return customIdFor(key.slice(0, dot), key.slice(dot + 1));
     }),
@@ -2140,15 +2141,20 @@ export function offersGuardMode(
 const PTZ_SOURCE = { capability: 'ptz', actions: ['left', 'right', 'up', 'down'] } as const;
 
 /**
- * The markers a robot vacuum's cards are narrowed by, with the SDK verb each is gated on. Markers for
- * the same reason {@link PTZ_CAPABILITY} is one: the SDK offers a verb only where the robot or its
- * dock has the function, and a card is declared for the whole tile.
+ * The markers a card is narrowed by, with the SDK verb each is gated on. Markers for the same reason
+ * {@link PTZ_CAPABILITY} is one: the SDK offers a verb only where the device has the function, and a card
+ * is declared for the whole tile. `without` names a verb whose presence rules the marker out: a drop box
+ * opens and cannot be locked, where a lock does both.
  */
-export const VACUUM_MARKERS = {
+export const CARD_MARKERS: Readonly<Record<string, { capability: string; action: string; without?: string }>> = {
   eufy_mop_dock: { capability: 'vacuum_dock', action: 'washMops' },
   eufy_dust_dock: { capability: 'vacuum_dock', action: 'emptyDust' },
   eufy_smart_follow: { capability: 'vacuum_clean', action: 'stopSmartFollow' },
-} as const;
+  eufy_auto_lock: { capability: 'lock', action: 'setAutoLock' },
+  eufy_passcodes: { capability: 'lock', action: 'addPasscode' },
+  eufy_lid: { capability: 'lock', action: 'unlock', without: 'lock' },
+  eufy_zoom: { capability: 'ptz', action: 'zoom' },
+};
 
 /**
  * The details with every read marked writable whose setter this device publishes on ANOTHER capability.
@@ -2425,11 +2431,9 @@ export function capabilitiesFor(
     }
   }
 
-  // Lock state is a pushed EVENT, not a param. The SDK leaves the `locked` read uninstalled (a guessed
-  // placeholder — see WITHHELD) and names lock()/unlock() as the writes, so `locked` cannot be resolved
-  // from a read like everything else. Install it from the verbs instead: Homey's own `locked`
-  // capability is a boolean the two verbs answer (writable via the command below), and its state is
-  // published from the `lockState` event in device-base — see lib/lock.ts.
+  // The SDK names lock()/unlock() as the writes behind its `locked` read, so Homey's own `locked` — one
+  // boolean both ways — is installed from the two verbs (writable via the command below). Its state is
+  // the SDK's `locked` read, and the `lockState` event sets it at once — see device-base.
   if (!bindings.has('locked')) {
     for (const detail of details) {
       if (detail.capability !== 'lock') continue;
@@ -2513,8 +2517,9 @@ export function capabilitiesFor(
     capabilities.push(PTZ_CAPABILITY);
   }
 
-  for (const [id, { capability, action }] of Object.entries(VACUUM_MARKERS)) {
-    if (details.some((d) => d.capability === capability && declaredActions(d).has(action))) capabilities.push(id);
+  for (const [id, { capability, action, without }] of Object.entries(CARD_MARKERS)) {
+    const has = (d: Detail, name: string): boolean => declaredActions(d).has(name);
+    if (details.some((d) => d.capability === capability && has(d, action) && !(without && has(d, without)))) capabilities.push(id);
   }
 
   // The standalone marker. A capability and NO binding, like the pan-tilt marker. See

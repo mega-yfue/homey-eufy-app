@@ -1,0 +1,36 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Zoom",
+    "nl": "Zoom",
+    "de": "Zoom",
+    "fr": "Zoom",
+    "da": "Zoom",
+    "es": "Zoom",
+    "it": "Zoom",
+    "no": "Zoom",
+    "sv": "Zoom",
+    "pl": "Zoom",
+    "ru": "Зум",
+    "ko": "줌"
+  },
+  "desc": {
+    "en": "Marks a camera that can zoom. It has no control of its own — it is what the zoom Flow card is offered on.",
+    "nl": "Markeert een camera die kan zoomen. Het heeft zelf geen bediening — de Flowkaart voor zoomen wordt hierop aangeboden.",
+    "de": "Kennzeichnet eine Kamera, die zoomen kann. Es hat keine eigene Steuerung — danach wird die Zoom-Flow-Karte angeboten.",
+    "fr": "Signale une caméra qui peut zoomer. Sans commande propre — c'est ce qui détermine où la carte Flow de zoom est proposée.",
+    "da": "Markerer et kamera, der kan zoome. Det har ingen egen styring — det er det, Flow-kortet til zoom tilbydes på.",
+    "es": "Marca una cámara que puede hacer zoom. No tiene control propio: es lo que determina dónde se ofrece la tarjeta Flow de zoom.",
+    "it": "Indica una telecamera che può zoomare. Non ha un comando proprio: è ciò su cui viene offerta la scheda Flow dello zoom.",
+    "no": "Markerer et kamera som kan zoome. Det har ingen egen styring — det er det Flow-kortet for zoom tilbys på.",
+    "sv": "Markerar en kamera som kan zooma. Den har ingen egen kontroll — det är det Flow-kortet för zoom erbjuds på.",
+    "pl": "Oznacza kamerę, która może przybliżać. Nie ma własnego sterowania — na tej podstawie oferowana jest karta Flow przybliżenia.",
+    "ru": "Отмечает камеру, которая умеет масштабировать. Собственного управления нет — по этой отметке предлагается карточка Flow для зума.",
+    "ko": "확대/축소할 수 있는 카메라를 표시합니다. 자체 제어 기능은 없으며, 줌 Flow 카드가 제공되는 기준입니다."
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": null,
+  "insights": false,
+  "icon": "/assets/capabilities/arrows-move.svg"
+}

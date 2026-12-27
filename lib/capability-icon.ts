@@ -130,6 +130,11 @@ const RULES: readonly IconRule[] = [
   { icon: 'rulers', when: /lightlength$|area$/ },
   { icon: 'lightbulb', when: /_light$|spotlightenabled$/ },
 
+  { icon: 'lock', when: /auto_lock$/ },
+  { icon: 'hash', when: /passcodes$/ },
+  { icon: 'collection', when: /_lid$/ },
+  { icon: 'arrows-move', when: /_zoom$/ },
+
   // Movement.
   { icon: 'arrow-clockwise', when: /rotationspeed$/ },
 

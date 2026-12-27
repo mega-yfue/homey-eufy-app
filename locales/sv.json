@@ -26,7 +26,8 @@
     "eufy_unreachable": "Homey kunde inte nå eufys servrar. Kontrollera Homeys internetanslutning och att ingen annonsblockerare, DNS-filter eller brandvägg blockerar eufy.com och eufylife.com. Försök sedan igen.",
     "no_effect_write": "Att stänga av en effekt stöds inte. Välj en annan effekt, eller släck lampan.",
     "no_room": "Välj minst ett rum. Om inga visas, öppna robotens karta i eufy-appen en gång.",
-    "rooms_mixed_maps": "De valda rummen ligger på olika kartor. Välj rum från en karta."
+    "rooms_mixed_maps": "De valda rummen ligger på olika kartor. Välj rum från en karta.",
+    "nothing_picked": "Välj först något i listan."
   },
   "light": {
     "no_effect": "Ingen"
@@ -37,5 +38,20 @@
   "rooms": {
     "none_known": "Inga rum kända ännu",
     "open_map": "Öppna robotens karta i eufy-appen en gång, eller låt den städa en gång."
+  },
+  "ptz": {
+    "position": "Position __number__"
+  },
+  "lock_warning": {
+    "low_power": "Batteriet är lågt",
+    "very_low_power": "Batteriet är nästan slut",
+    "multiple_errors": "För många felaktiga koder",
+    "lock_offline": "Låset är offline",
+    "mechanical_anomaly": "Låset har fastnat",
+    "violent_destruction": "Någon kanske försöker bryta upp låset",
+    "lock_mechanical_anomaly": "Låsmekanismen har ett problem",
+    "door_open_left": "Dörren har lämnats öppen",
+    "door_tamper": "Någon manipulerar dörren",
+    "door_state_error": "Dörrsensorn har ett problem"
   }
 }

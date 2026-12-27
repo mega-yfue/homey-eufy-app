@@ -321,3 +321,52 @@ test('the battery temperature is titled as the battery\'s, once', async () => {
   expect(set).toHaveBeenCalledTimes(1);
   expect(options).toMatchObject({ title: { en: 'Battery temperature' } });
 });
+
+test('a passcode card keeps what it added by name, and logs no code', async () => {
+  const { EufyDeviceBase } = await import('../lib/device-base.js');
+  const { offeredActions } = await import('../lib/flow.js');
+  const card = (method: string) => offeredActions('lock').find((a) => a.method === method)!;
+  const store: Record<string, unknown> = {};
+  const logged: unknown[] = [];
+  const addPasscode = vi.fn(async () => ({ shortUserId: '0007', passwordId: '000C' }));
+  const deleteUser = vi.fn(async () => undefined);
+  const device = Object.assign(new EufyDeviceBase(), {
+    homey: { __: (key: string) => key, setTimeout, clearTimeout },
+    dev: { lock: () => ({ addPasscode, deleteUser }), describe: () => ({ details: [{ capability: 'lock', accessor: 'lock' }] }) },
+    refresh: async () => undefined,
+    log: (...line: unknown[]) => void logged.push(...line),
+    getStoreValue: (key: string) => store[key] ?? null,
+    setStoreValue: async (key: string, value: unknown) => void (store[key] = value),
+  }) as unknown as InstanceType<typeof EufyDeviceBase>;
+
+  await device.runArguments(card('addPasscode'), { name: 'Guest', code: '13572468', when: 'once' });
+  expect(addPasscode).toHaveBeenCalledWith('Guest', '13572468', { once: true });
+  const [row] = device.passcodeChoices('gue');
+  expect(row).toEqual({ id: '000C', name: 'Guest', shortUserId: '0007' });
+  expect(JSON.stringify([logged, store])).not.toContain('13572468');
+
+  await expect(device.runArguments(card('deleteUser'), {})).rejects.toThrow('error.nothing_picked');
+  await device.runArguments(card('deleteUser'), { passcode: row });
+  expect(deleteUser).toHaveBeenCalledWith('0007');
+  expect(device.passcodeChoices('')).toEqual([]);
+});
+
+test('a HomeBase that reports its drive gets the alarm, and one that does not is left alone', async () => {
+  const { default: Station } = await import('../drivers/station/device.js');
+  const run = async (readStationStorage: () => Promise<unknown>) => {
+    const values: Record<string, unknown> = {};
+    const station = Object.assign(new Station(), {
+      sn: SN,
+      homey: { app: { client: { readStationStorage } } },
+      hasCapability: (id: string) => id in values,
+      addCapability: async (id: string) => void (values[id] = null),
+      setCapabilityOptions: async () => undefined,
+      setCapabilityValue: async (id: string, value: unknown) => void (values[id] = value),
+    }) as unknown as { checkDrive(): Promise<void> };
+    await station.checkDrive();
+    return values;
+  };
+  expect(await run(async () => ({ driveStatus: 7 }))).toEqual({ alarm_problem: true });
+  expect(await run(async () => ({ driveStatus: 0 }))).toEqual({});
+  expect(await run(async () => Promise.reject(new Error('not a HomeBase 3')))).toEqual({});
+});

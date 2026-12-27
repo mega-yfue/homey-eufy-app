@@ -2357,6 +2357,56 @@
         ]
       },
       {
+        "id": "eufy_doorbell_alarm",
+        "title": {
+          "en": "The alarm turned on",
+          "nl": "Het alarm ging aan",
+          "de": "Der Alarm wurde eingeschaltet",
+          "fr": "L'alarme s'est activée",
+          "da": "Alarmen blev slået til",
+          "es": "La alarma se ha activado",
+          "it": "L'allarme si è attivato",
+          "no": "Alarmen ble slått på",
+          "sv": "Larmet slogs på",
+          "pl": "Alarm został włączony",
+          "ru": "Тревога включилась",
+          "ko": "경보가 켜짐"
+        },
+        "highlight": true,
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=doorbell&capabilities=eufy_arming_armingmode"
+          }
+        ]
+      },
+      {
+        "id": "eufy_doorbell_arming_mode_changed",
+        "title": {
+          "en": "The guard mode changed",
+          "nl": "De beveiligingsmodus is gewijzigd",
+          "de": "Der Sicherheitsmodus wurde geändert",
+          "fr": "Le mode de surveillance a changé",
+          "da": "Vagttilstanden blev ændret",
+          "es": "El modo de vigilancia ha cambiado",
+          "it": "La modalità di sorveglianza è cambiata",
+          "no": "Vaktmodusen ble endret",
+          "sv": "Bevakningsläget ändrades",
+          "pl": "Tryb ochrony został zmieniony",
+          "ru": "Режим охраны изменился",
+          "ko": "경비 모드가 변경됨"
+        },
+        "highlight": true,
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=doorbell&capabilities=eufy_arming_armingmode"
+          }
+        ]
+      },
+      {
         "id": "eufy_doorbell_battery_alert",
         "title": {
           "en": "The battery is low",
@@ -2991,6 +3041,217 @@
             "type": "device",
             "name": "device",
             "filter": "driver_id=doorbell&capabilities=eufy_detect_person"
+          }
+        ]
+      },
+      {
+        "id": "eufy_doorbell_arming_armingmode_became",
+        "title": {
+          "en": "Arming Mode changed",
+          "nl": "Beveiligingsmodus is veranderd",
+          "de": "Sicherheitsmodus hat sich geändert",
+          "fr": "Mode de surveillance a changé",
+          "da": "Vagttilstand blev ændret",
+          "es": "Modo de vigilancia cambió",
+          "it": "Modalità di sorveglianza è cambiato",
+          "no": "Vaktmodus endret seg",
+          "sv": "Bevakningsläge ändrades",
+          "pl": "Tryb ochrony zmieniło się",
+          "ru": "Режим охраны изменилось",
+          "ko": "경비 모드 변경됨"
+        },
+        "titleFormatted": {
+          "en": "Arming Mode became [[value]]",
+          "nl": "Beveiligingsmodus werd [[value]]",
+          "de": "Sicherheitsmodus wurde [[value]]",
+          "fr": "Mode de surveillance est devenu [[value]]",
+          "da": "Vagttilstand blev [[value]]",
+          "es": "Modo de vigilancia pasó a [[value]]",
+          "it": "Modalità di sorveglianza è diventato [[value]]",
+          "no": "Vaktmodus ble [[value]]",
+          "sv": "Bevakningsläge blev [[value]]",
+          "pl": "Tryb ochrony zmieniło się na [[value]]",
+          "ru": "Режим охраны стало [[value]]",
+          "ko": "경비 모드이(가) [[value]](으)로 변경됨"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=doorbell&capabilities=eufy_arming_armingmode"
+          },
+          {
+            "name": "value",
+            "type": "dropdown",
+            "title": {
+              "en": "Arming Mode",
+              "nl": "Beveiligingsmodus",
+              "de": "Sicherheitsmodus",
+              "fr": "Mode de surveillance",
+              "da": "Vagttilstand",
+              "es": "Modo de vigilancia",
+              "it": "Modalità di sorveglianza",
+              "no": "Vaktmodus",
+              "sv": "Bevakningsläge",
+              "pl": "Tryb ochrony",
+              "ru": "Режим охраны",
+              "ko": "경비 모드"
+            },
+            "values": [
+              {
+                "id": "0",
+                "label": {
+                  "en": "away",
+                  "nl": "afwezig",
+                  "de": "abwesend",
+                  "fr": "absent",
+                  "da": "ude",
+                  "es": "fuera",
+                  "it": "fuori casa",
+                  "no": "borte",
+                  "sv": "borta",
+                  "pl": "poza domem",
+                  "ru": "не дома",
+                  "ko": "외출"
+                }
+              },
+              {
+                "id": "1",
+                "label": {
+                  "en": "home",
+                  "nl": "thuis",
+                  "de": "zu Hause",
+                  "fr": "à la maison",
+                  "da": "hjemme",
+                  "es": "en casa",
+                  "it": "a casa",
+                  "no": "hjemme",
+                  "sv": "hemma",
+                  "pl": "w domu",
+                  "ru": "дома",
+                  "ko": "재실"
+                }
+              },
+              {
+                "id": "2",
+                "label": {
+                  "en": "schedule",
+                  "nl": "schema",
+                  "de": "Zeitplan",
+                  "fr": "programmation",
+                  "da": "tidsplan",
+                  "es": "programación",
+                  "it": "pianificazione",
+                  "no": "tidsplan",
+                  "sv": "schema",
+                  "pl": "harmonogram",
+                  "ru": "расписание",
+                  "ko": "예약"
+                }
+              },
+              {
+                "id": "3",
+                "label": {
+                  "en": "custom1",
+                  "nl": "aangepast 1",
+                  "de": "Benutzerdefiniert 1",
+                  "fr": "Personnalisé 1",
+                  "da": "Brugerdefineret 1",
+                  "es": "Personalizado 1",
+                  "it": "Personalizzato 1",
+                  "no": "Egendefinert 1",
+                  "sv": "Anpassad 1",
+                  "pl": "Własny 1",
+                  "ru": "Пользовательский 1",
+                  "ko": "사용자 지정 1"
+                }
+              },
+              {
+                "id": "4",
+                "label": {
+                  "en": "custom2",
+                  "nl": "aangepast 2",
+                  "de": "Benutzerdefiniert 2",
+                  "fr": "Personnalisé 2",
+                  "da": "Brugerdefineret 2",
+                  "es": "Personalizado 2",
+                  "it": "Personalizzato 2",
+                  "no": "Egendefinert 2",
+                  "sv": "Anpassad 2",
+                  "pl": "Własny 2",
+                  "ru": "Пользовательский 2",
+                  "ko": "사용자 지정 2"
+                }
+              },
+              {
+                "id": "5",
+                "label": {
+                  "en": "custom3",
+                  "nl": "aangepast 3",
+                  "de": "Benutzerdefiniert 3",
+                  "fr": "Personnalisé 3",
+                  "da": "Brugerdefineret 3",
+                  "es": "Personalizado 3",
+                  "it": "Personalizzato 3",
+                  "no": "Egendefinert 3",
+                  "sv": "Anpassad 3",
+                  "pl": "Własny 3",
+                  "ru": "Пользовательский 3",
+                  "ko": "사용자 지정 3"
+                }
+              },
+              {
+                "id": "6",
+                "label": {
+                  "en": "off",
+                  "nl": "uit",
+                  "de": "aus",
+                  "fr": "désactivé",
+                  "da": "fra",
+                  "es": "apagado",
+                  "it": "spento",
+                  "no": "av",
+                  "sv": "av",
+                  "pl": "wyłączone",
+                  "ru": "выключено",
+                  "ko": "꺼짐"
+                }
+              },
+              {
+                "id": "47",
+                "label": {
+                  "en": "geo",
+                  "nl": "locatie",
+                  "de": "Standort",
+                  "fr": "position",
+                  "da": "position",
+                  "es": "ubicación",
+                  "it": "posizione",
+                  "no": "posisjon",
+                  "sv": "plats",
+                  "pl": "lokalizacja",
+                  "ru": "геопозиция",
+                  "ko": "위치"
+                }
+              },
+              {
+                "id": "63",
+                "label": {
+                  "en": "disarmed",
+                  "nl": "uitgeschakeld",
+                  "de": "deaktiviert",
+                  "fr": "désarmé",
+                  "da": "slået fra",
+                  "es": "desactivado",
+                  "it": "disattivato",
+                  "no": "avslått",
+                  "sv": "avstängt",
+                  "pl": "wyłączony",
+                  "ru": "снято с охраны",
+                  "ko": "해제됨"
+                }
+              }
+            ]
           }
         ]
       },
@@ -4647,20 +4908,45 @@
         ]
       },
       {
+        "id": "eufy_lock_doorbell_press",
+        "title": {
+          "en": "The doorbell was pressed",
+          "nl": "Er is aangebeld",
+          "de": "Die Türklingel wurde gedrückt",
+          "fr": "La sonnette a été actionnée",
+          "da": "Der blev ringet på",
+          "es": "Han llamado al timbre",
+          "it": "È stato suonato il campanello",
+          "no": "Det ringte på døren",
+          "sv": "Det ringde på dörren",
+          "pl": "Naciśnięto dzwonek",
+          "ru": "Нажали кнопку звонка",
+          "ko": "초인종을 누름"
+        },
+        "highlight": true,
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=lock&capabilities=eufy_detect_ring"
+          }
+        ]
+      },
+      {
         "id": "eufy_lock_lock_state",
         "title": {
-          "en": "The lock changed",
-          "nl": "Het slot is gewijzigd",
-          "de": "Das Schloss hat sich geändert",
-          "fr": "La serrure a changé",
-          "da": "Låsen blev ændret",
-          "es": "La cerradura ha cambiado",
-          "it": "La serratura è cambiata",
-          "no": "Låsen ble endret",
-          "sv": "Låset ändrades",
-          "pl": "Zamek się zmienił",
-          "ru": "Состояние замка изменилось",
-          "ko": "도어록 상태가 변경됨"
+          "en": "The lock was locked or unlocked",
+          "nl": "Het slot is vergrendeld of ontgrendeld",
+          "de": "Das Schloss wurde verriegelt oder entriegelt",
+          "fr": "La serrure a été verrouillée ou déverrouillée",
+          "da": "Låsen blev låst eller låst op",
+          "es": "La cerradura se bloqueó o desbloqueó",
+          "it": "La serratura è stata bloccata o sbloccata",
+          "no": "Låsen ble låst eller låst opp",
+          "sv": "Låset låstes eller låstes upp",
+          "pl": "Zamek został zablokowany lub odblokowany",
+          "ru": "Замок был заперт или отперт",
+          "ko": "잠금장치가 잠기거나 열림"
         },
         "highlight": true,
         "args": [
@@ -4668,6 +4954,379 @@
             "type": "device",
             "name": "device",
             "filter": "driver_id=lock"
+          }
+        ]
+      },
+      {
+        "id": "eufy_lock_package_delivered",
+        "title": {
+          "en": "A package was delivered",
+          "nl": "Er is een pakket bezorgd",
+          "de": "Ein Paket wurde zugestellt",
+          "fr": "Un colis a été livré",
+          "da": "Der blev leveret en pakke",
+          "es": "Se ha entregado un paquete",
+          "it": "È stato consegnato un pacco",
+          "no": "En pakke ble levert",
+          "sv": "Ett paket levererades",
+          "pl": "Dostarczono paczkę",
+          "ru": "Доставлена посылка",
+          "ko": "택배가 배달됨"
+        },
+        "highlight": true,
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=lock&capabilities=eufy_detect_package_delivered"
+          }
+        ]
+      },
+      {
+        "id": "eufy_lock_package_stranded",
+        "title": {
+          "en": "A package is still waiting",
+          "nl": "Er staat nog een pakket",
+          "de": "Ein Paket wartet noch",
+          "fr": "Un colis attend toujours",
+          "da": "En pakke venter stadig",
+          "es": "Sigue habiendo un paquete esperando",
+          "it": "C'è ancora un pacco in attesa",
+          "no": "En pakke venter fortsatt",
+          "sv": "Ett paket väntar fortfarande",
+          "pl": "Paczka nadal czeka",
+          "ru": "Посылка всё ещё ждёт",
+          "ko": "택배가 아직 놓여 있음"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=lock&capabilities=eufy_detect_package_stranded"
+          }
+        ]
+      },
+      {
+        "id": "eufy_lock_package_taken",
+        "title": {
+          "en": "A package was taken",
+          "nl": "Er is een pakket meegenomen",
+          "de": "Ein Paket wurde mitgenommen",
+          "fr": "Un colis a été récupéré",
+          "da": "Der blev hentet en pakke",
+          "es": "Se ha recogido un paquete",
+          "it": "È stato ritirato un pacco",
+          "no": "En pakke ble hentet",
+          "sv": "Ett paket hämtades",
+          "pl": "Odebrano paczkę",
+          "ru": "Посылку забрали",
+          "ko": "택배를 가져감"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=lock&capabilities=eufy_detect_package_taken"
+          }
+        ]
+      },
+      {
+        "id": "eufy_lock_lock_warning",
+        "title": {
+          "en": "The lock gave a warning",
+          "nl": "Het slot gaf een waarschuwing",
+          "de": "Das Schloss hat eine Warnung gemeldet",
+          "fr": "La serrure a émis un avertissement",
+          "da": "Låsen gav en advarsel",
+          "es": "La cerradura emitió una advertencia",
+          "it": "La serratura ha emesso un avviso",
+          "no": "Låsen ga en advarsel",
+          "sv": "Låset gav en varning",
+          "pl": "Zamek zgłosił ostrzeżenie",
+          "ru": "Замок выдал предупреждение",
+          "ko": "잠금장치가 경고를 보냄"
+        },
+        "hint": {
+          "en": "Fires for a low battery, too many wrong codes, forced entry, a jam and the like. The Warning token says which.",
+          "nl": "Wordt geactiveerd bij een lage batterij, te veel verkeerde codes, inbraakpogingen, een geblokkeerd slot en dergelijke. De tag Waarschuwing zegt welke.",
+          "de": "Wird ausgelöst bei schwacher Batterie, zu vielen falschen Codes, Einbruchsversuch, klemmendem Schloss und Ähnlichem. Das Tag „Warnung“ nennt den Grund.",
+          "fr": "Se déclenche pour une batterie faible, trop de codes erronés, une effraction, un blocage, etc. Le tag Avertissement indique lequel.",
+          "da": "Udløses ved lavt batteri, for mange forkerte koder, indbrudsforsøg, en lås der sidder fast og lignende. Tagget Advarsel siger hvilken.",
+          "es": "Se activa por batería baja, demasiados códigos incorrectos, entrada forzada, un atasco y similares. La etiqueta Advertencia indica cuál.",
+          "it": "Si attiva per batteria scarica, troppi codici errati, effrazione, blocco e simili. Il tag Avviso indica quale.",
+          "no": "Utløses ved lavt batteri, for mange feil koder, innbruddsforsøk, en lås som sitter fast og lignende. Taggen Advarsel sier hvilken.",
+          "sv": "Utlöses vid lågt batteri, för många felaktiga koder, inbrottsförsök, ett lås som fastnat och liknande. Taggen Varning säger vilken.",
+          "pl": "Uruchamia się przy słabej baterii, zbyt wielu błędnych kodach, próbie włamania, zacięciu itp. Tag Ostrzeżenie mówi, co się stało.",
+          "ru": "Срабатывает при низком заряде, многократном вводе неверного кода, взломе, заклинивании и подобном. Тег «Предупреждение» указывает причину.",
+          "ko": "배터리 부족, 잘못된 코드 반복 입력, 강제 침입, 걸림 등이 발생하면 실행됩니다. 경고 태그에 내용이 표시됩니다."
+        },
+        "tokens": [
+          {
+            "name": "warning",
+            "type": "string",
+            "title": {
+              "en": "Warning",
+              "nl": "Waarschuwing",
+              "de": "Warnung",
+              "fr": "Avertissement",
+              "da": "Advarsel",
+              "es": "Advertencia",
+              "it": "Avviso",
+              "no": "Advarsel",
+              "sv": "Varning",
+              "pl": "Ostrzeżenie",
+              "ru": "Предупреждение",
+              "ko": "경고"
+            },
+            "example": {
+              "en": "The battery is low",
+              "nl": "De accu is bijna leeg",
+              "de": "Der Akku ist fast leer",
+              "fr": "La batterie est faible",
+              "da": "Batteriet er lavt",
+              "es": "La batería está baja",
+              "it": "La batteria è quasi scarica",
+              "no": "Batteriet er lavt",
+              "sv": "Batteriet är lågt",
+              "pl": "Akumulator jest bliski wyczerpania",
+              "ru": "Аккумулятор разряжен",
+              "ko": "배터리가 부족함"
+            }
+          }
+        ],
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=lock"
+          }
+        ]
+      },
+      {
+        "id": "eufy_lock_doorbell_dingdongringtone_became",
+        "title": {
+          "en": "Dingdong Ringtone changed",
+          "nl": "Dingdong-beltoon is veranderd",
+          "de": "Dingdong-Klingelton hat sich geändert",
+          "fr": "Sonnerie Dingdong a changé",
+          "da": "Dingdong-ringetone blev ændret",
+          "es": "Tono Dingdong cambió",
+          "it": "Suoneria Dingdong è cambiato",
+          "no": "Dingdong-ringetone endret seg",
+          "sv": "Dingdong-ringsignal ändrades",
+          "pl": "Dzwonek Dingdong zmieniło się",
+          "ru": "Мелодия Dingdong изменилось",
+          "ko": "Dingdong 벨소리 변경됨"
+        },
+        "titleFormatted": {
+          "en": "Dingdong Ringtone became [[value]]",
+          "nl": "Dingdong-beltoon werd [[value]]",
+          "de": "Dingdong-Klingelton wurde [[value]]",
+          "fr": "Sonnerie Dingdong est devenu [[value]]",
+          "da": "Dingdong-ringetone blev [[value]]",
+          "es": "Tono Dingdong pasó a [[value]]",
+          "it": "Suoneria Dingdong è diventato [[value]]",
+          "no": "Dingdong-ringetone ble [[value]]",
+          "sv": "Dingdong-ringsignal blev [[value]]",
+          "pl": "Dzwonek Dingdong zmieniło się na [[value]]",
+          "ru": "Мелодия Dingdong стало [[value]]",
+          "ko": "Dingdong 벨소리이(가) [[value]](으)로 변경됨"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=lock&capabilities=eufy_doorbell_dingdongringtone"
+          },
+          {
+            "name": "value",
+            "type": "dropdown",
+            "title": {
+              "en": "Dingdong Ringtone",
+              "nl": "Dingdong-beltoon",
+              "de": "Dingdong-Klingelton",
+              "fr": "Sonnerie Dingdong",
+              "da": "Dingdong-ringetone",
+              "es": "Tono Dingdong",
+              "it": "Suoneria Dingdong",
+              "no": "Dingdong-ringetone",
+              "sv": "Dingdong-ringsignal",
+              "pl": "Dzwonek Dingdong",
+              "ru": "Мелодия Dingdong",
+              "ko": "Dingdong 벨소리"
+            },
+            "values": [
+              {
+                "id": "0",
+                "label": {
+                  "en": "Default",
+                  "nl": "Standaard",
+                  "de": "Standard",
+                  "fr": "Par défaut",
+                  "da": "Standard",
+                  "es": "Predeterminado",
+                  "it": "Predefinito",
+                  "no": "Standard",
+                  "sv": "Standard",
+                  "pl": "Domyślny",
+                  "ru": "По умолчанию",
+                  "ko": "기본값"
+                }
+              },
+              {
+                "id": "1",
+                "label": {
+                  "en": "Silent",
+                  "nl": "Stil",
+                  "de": "Lautlos",
+                  "fr": "Silencieux",
+                  "da": "Lydløs",
+                  "es": "Silencio",
+                  "it": "Silenzioso",
+                  "no": "Stille",
+                  "sv": "Tyst",
+                  "pl": "Cisza",
+                  "ru": "Без звука",
+                  "ko": "무음"
+                }
+              },
+              {
+                "id": "2",
+                "label": {
+                  "en": "Beacon",
+                  "nl": "Beacon",
+                  "de": "Beacon",
+                  "fr": "Beacon",
+                  "da": "Beacon",
+                  "es": "Beacon",
+                  "it": "Beacon",
+                  "no": "Beacon",
+                  "sv": "Beacon",
+                  "pl": "Beacon",
+                  "ru": "Beacon",
+                  "ko": "Beacon"
+                }
+              },
+              {
+                "id": "3",
+                "label": {
+                  "en": "Chord",
+                  "nl": "Chord",
+                  "de": "Chord",
+                  "fr": "Chord",
+                  "da": "Chord",
+                  "es": "Chord",
+                  "it": "Chord",
+                  "no": "Chord",
+                  "sv": "Chord",
+                  "pl": "Chord",
+                  "ru": "Chord",
+                  "ko": "Chord"
+                }
+              },
+              {
+                "id": "4",
+                "label": {
+                  "en": "Christmas",
+                  "nl": "Kerst",
+                  "de": "Weihnachten",
+                  "fr": "Noël",
+                  "da": "Jul",
+                  "es": "Navidad",
+                  "it": "Natale",
+                  "no": "Jul",
+                  "sv": "Jul",
+                  "pl": "Święta",
+                  "ru": "Рождество",
+                  "ko": "크리스마스"
+                }
+              },
+              {
+                "id": "5",
+                "label": {
+                  "en": "Circuit",
+                  "nl": "Circuit",
+                  "de": "Circuit",
+                  "fr": "Circuit",
+                  "da": "Circuit",
+                  "es": "Circuit",
+                  "it": "Circuit",
+                  "no": "Circuit",
+                  "sv": "Circuit",
+                  "pl": "Circuit",
+                  "ru": "Circuit",
+                  "ko": "Circuit"
+                }
+              },
+              {
+                "id": "6",
+                "label": {
+                  "en": "Clock",
+                  "nl": "Klok",
+                  "de": "Uhr",
+                  "fr": "Horloge",
+                  "da": "Ur",
+                  "es": "Reloj",
+                  "it": "Orologio",
+                  "no": "Klokke",
+                  "sv": "Klocka",
+                  "pl": "Zegar",
+                  "ru": "Часы",
+                  "ko": "시계"
+                }
+              },
+              {
+                "id": "7",
+                "label": {
+                  "en": "Ding",
+                  "nl": "Ding",
+                  "de": "Ding",
+                  "fr": "Ding",
+                  "da": "Ding",
+                  "es": "Ding",
+                  "it": "Ding",
+                  "no": "Ding",
+                  "sv": "Ding",
+                  "pl": "Ding",
+                  "ru": "Ding",
+                  "ko": "Ding"
+                }
+              },
+              {
+                "id": "8",
+                "label": {
+                  "en": "Hillside",
+                  "nl": "Helling",
+                  "de": "Hang",
+                  "fr": "Pente",
+                  "da": "Skråning",
+                  "es": "Pendiente",
+                  "it": "Pendio",
+                  "no": "Skråning",
+                  "sv": "Sluttning",
+                  "pl": "Zbocze",
+                  "ru": "Склон",
+                  "ko": "경사면"
+                }
+              },
+              {
+                "id": "9",
+                "label": {
+                  "en": "Presto",
+                  "nl": "Presto",
+                  "de": "Presto",
+                  "fr": "Presto",
+                  "da": "Presto",
+                  "es": "Presto",
+                  "it": "Presto",
+                  "no": "Presto",
+                  "sv": "Presto",
+                  "pl": "Presto",
+                  "ru": "Presto",
+                  "ko": "Presto"
+                }
+              }
+            ]
           }
         ]
       },
@@ -5578,6 +6237,44 @@
           "pl": "Uruchamia się, gdy alarm zostanie zatrzymany.",
           "ru": "Срабатывает, когда тревога остановлена.",
           "ko": "경보가 중지되면 실행됩니다."
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=station"
+          }
+        ]
+      },
+      {
+        "id": "eufy_station_alarm_countdown",
+        "title": {
+          "en": "The alarm countdown started",
+          "nl": "Het aftellen van het alarm is begonnen",
+          "de": "Der Alarm-Countdown hat begonnen",
+          "fr": "Le compte à rebours de l'alarme a commencé",
+          "da": "Alarmens nedtælling er startet",
+          "es": "Ha empezado la cuenta atrás de la alarma",
+          "it": "Il conto alla rovescia dell'allarme è iniziato",
+          "no": "Nedtellingen til alarmen har startet",
+          "sv": "Larmets nedräkning har startat",
+          "pl": "Rozpoczęło się odliczanie alarmu",
+          "ru": "Начался обратный отсчёт сигнализации",
+          "ko": "알람 카운트다운이 시작됨"
+        },
+        "hint": {
+          "en": "Fires when the alarm is about to sound, while it can still be stopped.",
+          "nl": "Wordt geactiveerd als het alarm bijna afgaat en nog gestopt kan worden.",
+          "de": "Wird ausgelöst, kurz bevor der Alarm ertönt, solange er noch gestoppt werden kann.",
+          "fr": "Se déclenche lorsque l'alarme est sur le point de sonner et peut encore être arrêtée.",
+          "da": "Udløses når alarmen er ved at gå i gang og stadig kan stoppes.",
+          "es": "Se activa cuando la alarma está a punto de sonar y aún se puede detener.",
+          "it": "Si attiva quando l'allarme sta per suonare e può ancora essere fermato.",
+          "no": "Utløses når alarmen er i ferd med å gå og fortsatt kan stoppes.",
+          "sv": "Utlöses när larmet är på väg att ljuda och fortfarande kan stoppas.",
+          "pl": "Uruchamia się, gdy alarm ma się włączyć i można go jeszcze zatrzymać.",
+          "ru": "Срабатывает, когда сигнализация вот-вот сработает и её ещё можно остановить.",
+          "ko": "알람이 울리기 직전, 아직 중지할 수 있을 때 실행됩니다."
         },
         "args": [
           {
@@ -9774,6 +10471,218 @@
         ]
       },
       {
+        "id": "eufy_doorbell_arming_armingmode_equals",
+        "title": {
+          "en": "Arming Mode !{{is|is not}}",
+          "nl": "Beveiligingsmodus !{{is|is niet}}",
+          "de": "Sicherheitsmodus !{{ist|ist nicht}}",
+          "fr": "Mode de surveillance !{{est|n’est pas}}",
+          "da": "Vagttilstand !{{er|er ikke}}",
+          "es": "Modo de vigilancia !{{es|no es}}",
+          "it": "Modalità di sorveglianza !{{è|non è}}",
+          "no": "Vaktmodus !{{er|er ikke}}",
+          "sv": "Bevakningsläge !{{är|är inte}}",
+          "pl": "Tryb ochrony !{{jest|nie jest}}",
+          "ru": "Режим охраны !{{равно|не равно}}",
+          "ko": "경비 모드이(가) !{{임|아님}}"
+        },
+        "titleFormatted": {
+          "en": "Arming Mode !{{is|is not}} [[value]]",
+          "nl": "Beveiligingsmodus !{{is|is niet}} [[value]]",
+          "de": "Sicherheitsmodus !{{ist|ist nicht}} [[value]]",
+          "fr": "Mode de surveillance !{{est|n’est pas}} [[value]]",
+          "da": "Vagttilstand !{{er|er ikke}} [[value]]",
+          "es": "Modo de vigilancia !{{es|no es}} [[value]]",
+          "it": "Modalità di sorveglianza !{{è|non è}} [[value]]",
+          "no": "Vaktmodus !{{er|er ikke}} [[value]]",
+          "sv": "Bevakningsläge !{{är|är inte}} [[value]]",
+          "pl": "Tryb ochrony !{{jest|nie jest}} [[value]]",
+          "ru": "Режим охраны !{{равно|не равно}} [[value]]",
+          "ko": "경비 모드이(가) [[value]] !{{임|아님}}"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=doorbell&capabilities=eufy_arming_armingmode"
+          },
+          {
+            "name": "value",
+            "type": "dropdown",
+            "title": {
+              "en": "Arming Mode",
+              "nl": "Beveiligingsmodus",
+              "de": "Sicherheitsmodus",
+              "fr": "Mode de surveillance",
+              "da": "Vagttilstand",
+              "es": "Modo de vigilancia",
+              "it": "Modalità di sorveglianza",
+              "no": "Vaktmodus",
+              "sv": "Bevakningsläge",
+              "pl": "Tryb ochrony",
+              "ru": "Режим охраны",
+              "ko": "경비 모드"
+            },
+            "values": [
+              {
+                "id": "0",
+                "label": {
+                  "en": "away",
+                  "nl": "afwezig",
+                  "de": "abwesend",
+                  "fr": "absent",
+                  "da": "ude",
+                  "es": "fuera",
+                  "it": "fuori casa",
+                  "no": "borte",
+                  "sv": "borta",
+                  "pl": "poza domem",
+                  "ru": "не дома",
+                  "ko": "외출"
+                }
+              },
+              {
+                "id": "1",
+                "label": {
+                  "en": "home",
+                  "nl": "thuis",
+                  "de": "zu Hause",
+                  "fr": "à la maison",
+                  "da": "hjemme",
+                  "es": "en casa",
+                  "it": "a casa",
+                  "no": "hjemme",
+                  "sv": "hemma",
+                  "pl": "w domu",
+                  "ru": "дома",
+                  "ko": "재실"
+                }
+              },
+              {
+                "id": "2",
+                "label": {
+                  "en": "schedule",
+                  "nl": "schema",
+                  "de": "Zeitplan",
+                  "fr": "programmation",
+                  "da": "tidsplan",
+                  "es": "programación",
+                  "it": "pianificazione",
+                  "no": "tidsplan",
+                  "sv": "schema",
+                  "pl": "harmonogram",
+                  "ru": "расписание",
+                  "ko": "예약"
+                }
+              },
+              {
+                "id": "3",
+                "label": {
+                  "en": "custom1",
+                  "nl": "aangepast 1",
+                  "de": "Benutzerdefiniert 1",
+                  "fr": "Personnalisé 1",
+                  "da": "Brugerdefineret 1",
+                  "es": "Personalizado 1",
+                  "it": "Personalizzato 1",
+                  "no": "Egendefinert 1",
+                  "sv": "Anpassad 1",
+                  "pl": "Własny 1",
+                  "ru": "Пользовательский 1",
+                  "ko": "사용자 지정 1"
+                }
+              },
+              {
+                "id": "4",
+                "label": {
+                  "en": "custom2",
+                  "nl": "aangepast 2",
+                  "de": "Benutzerdefiniert 2",
+                  "fr": "Personnalisé 2",
+                  "da": "Brugerdefineret 2",
+                  "es": "Personalizado 2",
+                  "it": "Personalizzato 2",
+                  "no": "Egendefinert 2",
+                  "sv": "Anpassad 2",
+                  "pl": "Własny 2",
+                  "ru": "Пользовательский 2",
+                  "ko": "사용자 지정 2"
+                }
+              },
+              {
+                "id": "5",
+                "label": {
+                  "en": "custom3",
+                  "nl": "aangepast 3",
+                  "de": "Benutzerdefiniert 3",
+                  "fr": "Personnalisé 3",
+                  "da": "Brugerdefineret 3",
+                  "es": "Personalizado 3",
+                  "it": "Personalizzato 3",
+                  "no": "Egendefinert 3",
+                  "sv": "Anpassad 3",
+                  "pl": "Własny 3",
+                  "ru": "Пользовательский 3",
+                  "ko": "사용자 지정 3"
+                }
+              },
+              {
+                "id": "6",
+                "label": {
+                  "en": "off",
+                  "nl": "uit",
+                  "de": "aus",
+                  "fr": "désactivé",
+                  "da": "fra",
+                  "es": "apagado",
+                  "it": "spento",
+                  "no": "av",
+                  "sv": "av",
+                  "pl": "wyłączone",
+                  "ru": "выключено",
+                  "ko": "꺼짐"
+                }
+              },
+              {
+                "id": "47",
+                "label": {
+                  "en": "geo",
+                  "nl": "locatie",
+                  "de": "Standort",
+                  "fr": "position",
+                  "da": "position",
+                  "es": "ubicación",
+                  "it": "posizione",
+                  "no": "posisjon",
+                  "sv": "plats",
+                  "pl": "lokalizacja",
+                  "ru": "геопозиция",
+                  "ko": "위치"
+                }
+              },
+              {
+                "id": "63",
+                "label": {
+                  "en": "disarmed",
+                  "nl": "uitgeschakeld",
+                  "de": "deaktiviert",
+                  "fr": "désarmé",
+                  "da": "slået fra",
+                  "es": "desactivado",
+                  "it": "disattivato",
+                  "no": "avslått",
+                  "sv": "avstängt",
+                  "pl": "wyłączony",
+                  "ru": "снято с охраны",
+                  "ko": "해제됨"
+                }
+              }
+            ]
+          }
+        ],
+        "highlight": true
+      },
+      {
         "id": "eufy_doorbell_audio_audiorecording_is",
         "title": {
           "en": "Audio Recording is !{{on|off}}",
@@ -12461,6 +13370,424 @@
         ]
       },
       {
+        "id": "eufy_lock_doorbell_chimeswitch_is",
+        "title": {
+          "en": "Chime Switch is !{{on|off}}",
+          "nl": "Gong is !{{aan|uit}}",
+          "de": "Gong ist !{{ein|aus}}",
+          "fr": "Carillon est !{{activé|désactivé}}",
+          "da": "Dørklokke er !{{tændt|slukket}}",
+          "es": "Timbre está !{{encendido|apagado}}",
+          "it": "Campanello è !{{acceso|spento}}",
+          "no": "Ringeklokke er !{{på|av}}",
+          "sv": "Ringklocka är !{{på|av}}",
+          "pl": "Dzwonek jest !{{włączone|wyłączone}}",
+          "ru": "Звонок !{{включено|выключено}}",
+          "ko": "차임벨이(가) !{{켜짐|꺼짐}}"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=lock&capabilities=eufy_doorbell_chimeswitch"
+          }
+        ]
+      },
+      {
+        "id": "eufy_lock_doorbell_dingdongringtone_equals",
+        "title": {
+          "en": "Dingdong Ringtone !{{is|is not}}",
+          "nl": "Dingdong-beltoon !{{is|is niet}}",
+          "de": "Dingdong-Klingelton !{{ist|ist nicht}}",
+          "fr": "Sonnerie Dingdong !{{est|n’est pas}}",
+          "da": "Dingdong-ringetone !{{er|er ikke}}",
+          "es": "Tono Dingdong !{{es|no es}}",
+          "it": "Suoneria Dingdong !{{è|non è}}",
+          "no": "Dingdong-ringetone !{{er|er ikke}}",
+          "sv": "Dingdong-ringsignal !{{är|är inte}}",
+          "pl": "Dzwonek Dingdong !{{jest|nie jest}}",
+          "ru": "Мелодия Dingdong !{{равно|не равно}}",
+          "ko": "Dingdong 벨소리이(가) !{{임|아님}}"
+        },
+        "titleFormatted": {
+          "en": "Dingdong Ringtone !{{is|is not}} [[value]]",
+          "nl": "Dingdong-beltoon !{{is|is niet}} [[value]]",
+          "de": "Dingdong-Klingelton !{{ist|ist nicht}} [[value]]",
+          "fr": "Sonnerie Dingdong !{{est|n’est pas}} [[value]]",
+          "da": "Dingdong-ringetone !{{er|er ikke}} [[value]]",
+          "es": "Tono Dingdong !{{es|no es}} [[value]]",
+          "it": "Suoneria Dingdong !{{è|non è}} [[value]]",
+          "no": "Dingdong-ringetone !{{er|er ikke}} [[value]]",
+          "sv": "Dingdong-ringsignal !{{är|är inte}} [[value]]",
+          "pl": "Dzwonek Dingdong !{{jest|nie jest}} [[value]]",
+          "ru": "Мелодия Dingdong !{{равно|не равно}} [[value]]",
+          "ko": "Dingdong 벨소리이(가) [[value]] !{{임|아님}}"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=lock&capabilities=eufy_doorbell_dingdongringtone"
+          },
+          {
+            "name": "value",
+            "type": "dropdown",
+            "title": {
+              "en": "Dingdong Ringtone",
+              "nl": "Dingdong-beltoon",
+              "de": "Dingdong-Klingelton",
+              "fr": "Sonnerie Dingdong",
+              "da": "Dingdong-ringetone",
+              "es": "Tono Dingdong",
+              "it": "Suoneria Dingdong",
+              "no": "Dingdong-ringetone",
+              "sv": "Dingdong-ringsignal",
+              "pl": "Dzwonek Dingdong",
+              "ru": "Мелодия Dingdong",
+              "ko": "Dingdong 벨소리"
+            },
+            "values": [
+              {
+                "id": "0",
+                "label": {
+                  "en": "Default",
+                  "nl": "Standaard",
+                  "de": "Standard",
+                  "fr": "Par défaut",
+                  "da": "Standard",
+                  "es": "Predeterminado",
+                  "it": "Predefinito",
+                  "no": "Standard",
+                  "sv": "Standard",
+                  "pl": "Domyślny",
+                  "ru": "По умолчанию",
+                  "ko": "기본값"
+                }
+              },
+              {
+                "id": "1",
+                "label": {
+                  "en": "Silent",
+                  "nl": "Stil",
+                  "de": "Lautlos",
+                  "fr": "Silencieux",
+                  "da": "Lydløs",
+                  "es": "Silencio",
+                  "it": "Silenzioso",
+                  "no": "Stille",
+                  "sv": "Tyst",
+                  "pl": "Cisza",
+                  "ru": "Без звука",
+                  "ko": "무음"
+                }
+              },
+              {
+                "id": "2",
+                "label": {
+                  "en": "Beacon",
+                  "nl": "Beacon",
+                  "de": "Beacon",
+                  "fr": "Beacon",
+                  "da": "Beacon",
+                  "es": "Beacon",
+                  "it": "Beacon",
+                  "no": "Beacon",
+                  "sv": "Beacon",
+                  "pl": "Beacon",
+                  "ru": "Beacon",
+                  "ko": "Beacon"
+                }
+              },
+              {
+                "id": "3",
+                "label": {
+                  "en": "Chord",
+                  "nl": "Chord",
+                  "de": "Chord",
+                  "fr": "Chord",
+                  "da": "Chord",
+                  "es": "Chord",
+                  "it": "Chord",
+                  "no": "Chord",
+                  "sv": "Chord",
+                  "pl": "Chord",
+                  "ru": "Chord",
+                  "ko": "Chord"
+                }
+              },
+              {
+                "id": "4",
+                "label": {
+                  "en": "Christmas",
+                  "nl": "Kerst",
+                  "de": "Weihnachten",
+                  "fr": "Noël",
+                  "da": "Jul",
+                  "es": "Navidad",
+                  "it": "Natale",
+                  "no": "Jul",
+                  "sv": "Jul",
+                  "pl": "Święta",
+                  "ru": "Рождество",
+                  "ko": "크리스마스"
+                }
+              },
+              {
+                "id": "5",
+                "label": {
+                  "en": "Circuit",
+                  "nl": "Circuit",
+                  "de": "Circuit",
+                  "fr": "Circuit",
+                  "da": "Circuit",
+                  "es": "Circuit",
+                  "it": "Circuit",
+                  "no": "Circuit",
+                  "sv": "Circuit",
+                  "pl": "Circuit",
+                  "ru": "Circuit",
+                  "ko": "Circuit"
+                }
+              },
+              {
+                "id": "6",
+                "label": {
+                  "en": "Clock",
+                  "nl": "Klok",
+                  "de": "Uhr",
+                  "fr": "Horloge",
+                  "da": "Ur",
+                  "es": "Reloj",
+                  "it": "Orologio",
+                  "no": "Klokke",
+                  "sv": "Klocka",
+                  "pl": "Zegar",
+                  "ru": "Часы",
+                  "ko": "시계"
+                }
+              },
+              {
+                "id": "7",
+                "label": {
+                  "en": "Ding",
+                  "nl": "Ding",
+                  "de": "Ding",
+                  "fr": "Ding",
+                  "da": "Ding",
+                  "es": "Ding",
+                  "it": "Ding",
+                  "no": "Ding",
+                  "sv": "Ding",
+                  "pl": "Ding",
+                  "ru": "Ding",
+                  "ko": "Ding"
+                }
+              },
+              {
+                "id": "8",
+                "label": {
+                  "en": "Hillside",
+                  "nl": "Helling",
+                  "de": "Hang",
+                  "fr": "Pente",
+                  "da": "Skråning",
+                  "es": "Pendiente",
+                  "it": "Pendio",
+                  "no": "Skråning",
+                  "sv": "Sluttning",
+                  "pl": "Zbocze",
+                  "ru": "Склон",
+                  "ko": "경사면"
+                }
+              },
+              {
+                "id": "9",
+                "label": {
+                  "en": "Presto",
+                  "nl": "Presto",
+                  "de": "Presto",
+                  "fr": "Presto",
+                  "da": "Presto",
+                  "es": "Presto",
+                  "it": "Presto",
+                  "no": "Presto",
+                  "sv": "Presto",
+                  "pl": "Presto",
+                  "ru": "Presto",
+                  "ko": "Presto"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "eufy_lock_doorbell_dingdongvolume_equals",
+        "title": {
+          "en": "Dingdong Volume is !{{above|below}}",
+          "nl": "Dingdong-volume is !{{hoger dan|lager dan}}",
+          "de": "Dingdong-Lautstärke ist !{{über|unter}}",
+          "fr": "Volume Dingdong est !{{supérieur à|inférieur à}}",
+          "da": "Dingdong-lydstyrke er !{{over|under}}",
+          "es": "Volumen Dingdong está !{{por encima de|por debajo de}}",
+          "it": "Volume Dingdong è !{{sopra|sotto}}",
+          "no": "Dingdong-volum er !{{over|under}}",
+          "sv": "Dingdong-volym är !{{över|under}}",
+          "pl": "Głośność Dingdong jest !{{powyżej|poniżej}}",
+          "ru": "Громкость Dingdong !{{выше|ниже}}",
+          "ko": "Dingdong 음량이(가) !{{초과|미만}}"
+        },
+        "titleFormatted": {
+          "en": "Dingdong Volume is !{{above|below}} [[value]]",
+          "nl": "Dingdong-volume is !{{hoger dan|lager dan}} [[value]]",
+          "de": "Dingdong-Lautstärke ist !{{über|unter}} [[value]]",
+          "fr": "Volume Dingdong est !{{supérieur à|inférieur à}} [[value]]",
+          "da": "Dingdong-lydstyrke er !{{over|under}} [[value]]",
+          "es": "Volumen Dingdong está !{{por encima de|por debajo de}} [[value]]",
+          "it": "Volume Dingdong è !{{sopra|sotto}} [[value]]",
+          "no": "Dingdong-volum er !{{over|under}} [[value]]",
+          "sv": "Dingdong-volym är !{{över|under}} [[value]]",
+          "pl": "Głośność Dingdong jest !{{powyżej|poniżej}} [[value]]",
+          "ru": "Громкость Dingdong !{{выше|ниже}} [[value]]",
+          "ko": "Dingdong 음량이(가) [[value]] !{{초과|미만}}"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=lock&capabilities=eufy_doorbell_dingdongvolume"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Dingdong Volume",
+              "nl": "Dingdong-volume",
+              "de": "Dingdong-Lautstärke",
+              "fr": "Volume Dingdong",
+              "da": "Dingdong-lydstyrke",
+              "es": "Volumen Dingdong",
+              "it": "Volume Dingdong",
+              "no": "Dingdong-volum",
+              "sv": "Dingdong-volym",
+              "pl": "Głośność Dingdong",
+              "ru": "Громкость Dingdong",
+              "ko": "Dingdong 음량"
+            },
+            "min": 0,
+            "max": 100,
+            "step": 1
+          }
+        ]
+      },
+      {
+        "id": "eufy_lock_doorbell_mechanicalchimeswitch_is",
+        "title": {
+          "en": "Mechanical Chime Switch is !{{on|off}}",
+          "nl": "Mechanische gong is !{{aan|uit}}",
+          "de": "Mechanischer Gong ist !{{ein|aus}}",
+          "fr": "Carillon mécanique est !{{activé|désactivé}}",
+          "da": "Mekanisk dørklokke er !{{tændt|slukket}}",
+          "es": "Timbre mecánico está !{{encendido|apagado}}",
+          "it": "Campanello meccanico è !{{acceso|spento}}",
+          "no": "Mekanisk ringeklokke er !{{på|av}}",
+          "sv": "Mekanisk ringklocka är !{{på|av}}",
+          "pl": "Dzwonek mechaniczny jest !{{włączone|wyłączone}}",
+          "ru": "Механический звонок !{{включено|выключено}}",
+          "ko": "기계식 차임벨이(가) !{{켜짐|꺼짐}}"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=lock&capabilities=eufy_doorbell_mechanicalchimeswitch"
+          }
+        ]
+      },
+      {
+        "id": "eufy_lock_doorbell_ringtonevolume_equals",
+        "title": {
+          "en": "Ringtone Volume is !{{above|below}}",
+          "nl": "Beltoonvolume is !{{hoger dan|lager dan}}",
+          "de": "Klingeltonlautstärke ist !{{über|unter}}",
+          "fr": "Volume de la sonnerie est !{{supérieur à|inférieur à}}",
+          "da": "Ringetonelydstyrke er !{{over|under}}",
+          "es": "Volumen del tono está !{{por encima de|por debajo de}}",
+          "it": "Volume della suoneria è !{{sopra|sotto}}",
+          "no": "Ringetonevolum er !{{over|under}}",
+          "sv": "Ringsignalvolym är !{{över|under}}",
+          "pl": "Głośność dzwonka jest !{{powyżej|poniżej}}",
+          "ru": "Громкость мелодии !{{выше|ниже}}",
+          "ko": "벨소리 음량이(가) !{{초과|미만}}"
+        },
+        "titleFormatted": {
+          "en": "Ringtone Volume is !{{above|below}} [[value]]",
+          "nl": "Beltoonvolume is !{{hoger dan|lager dan}} [[value]]",
+          "de": "Klingeltonlautstärke ist !{{über|unter}} [[value]]",
+          "fr": "Volume de la sonnerie est !{{supérieur à|inférieur à}} [[value]]",
+          "da": "Ringetonelydstyrke er !{{over|under}} [[value]]",
+          "es": "Volumen del tono está !{{por encima de|por debajo de}} [[value]]",
+          "it": "Volume della suoneria è !{{sopra|sotto}} [[value]]",
+          "no": "Ringetonevolum er !{{over|under}} [[value]]",
+          "sv": "Ringsignalvolym är !{{över|under}} [[value]]",
+          "pl": "Głośność dzwonka jest !{{powyżej|poniżej}} [[value]]",
+          "ru": "Громкость мелодии !{{выше|ниже}} [[value]]",
+          "ko": "벨소리 음량이(가) [[value]] !{{초과|미만}}"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=lock&capabilities=eufy_doorbell_ringtonevolume"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Ringtone Volume",
+              "nl": "Beltoonvolume",
+              "de": "Klingeltonlautstärke",
+              "fr": "Volume de la sonnerie",
+              "da": "Ringetonelydstyrke",
+              "es": "Volumen del tono",
+              "it": "Volume della suoneria",
+              "no": "Ringetonevolum",
+              "sv": "Ringsignalvolym",
+              "pl": "Głośność dzwonka",
+              "ru": "Громкость мелодии",
+              "ko": "벨소리 음량"
+            },
+            "min": 0,
+            "max": 100,
+            "step": 1
+          }
+        ]
+      },
+      {
+        "id": "eufy_lock_doorbell_wdrswitch_is",
+        "title": {
+          "en": "WDR Switch is !{{on|off}}",
+          "nl": "WDR is !{{aan|uit}}",
+          "de": "WDR ist !{{ein|aus}}",
+          "fr": "WDR est !{{activé|désactivé}}",
+          "da": "WDR er !{{tændt|slukket}}",
+          "es": "WDR está !{{encendido|apagado}}",
+          "it": "WDR è !{{acceso|spento}}",
+          "no": "WDR er !{{på|av}}",
+          "sv": "WDR är !{{på|av}}",
+          "pl": "WDR jest !{{włączone|wyłączone}}",
+          "ru": "WDR !{{включено|выключено}}",
+          "ko": "WDR이(가) !{{켜짐|꺼짐}}"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=lock&capabilities=eufy_doorbell_wdrswitch"
+          }
+        ]
+      },
+      {
         "id": "eufy_mower_battery_batteryhealth_equals",
         "title": {
           "en": "Battery Health is !{{above|below}}",
@@ -12512,65 +13839,6 @@
               "pl": "Kondycja akumulatora",
               "ru": "Состояние аккумулятора",
               "ko": "배터리 상태"
-            },
-            "min": 0,
-            "max": 100,
-            "step": 1
-          }
-        ]
-      },
-      {
-        "id": "eufy_mower_mower_battery_equals",
-        "title": {
-          "en": "Battery is !{{above|below}}",
-          "nl": "Accu is !{{hoger dan|lager dan}}",
-          "de": "Akku ist !{{über|unter}}",
-          "fr": "Batterie est !{{supérieur à|inférieur à}}",
-          "da": "Batteri er !{{over|under}}",
-          "es": "Batería está !{{por encima de|por debajo de}}",
-          "it": "Batteria è !{{sopra|sotto}}",
-          "no": "Batteri er !{{over|under}}",
-          "sv": "Batteri är !{{över|under}}",
-          "pl": "Akumulator jest !{{powyżej|poniżej}}",
-          "ru": "Аккумулятор !{{выше|ниже}}",
-          "ko": "배터리이(가) !{{초과|미만}}"
-        },
-        "titleFormatted": {
-          "en": "Battery is !{{above|below}} [[value]]",
-          "nl": "Accu is !{{hoger dan|lager dan}} [[value]]",
-          "de": "Akku ist !{{über|unter}} [[value]]",
-          "fr": "Batterie est !{{supérieur à|inférieur à}} [[value]]",
-          "da": "Batteri er !{{over|under}} [[value]]",
-          "es": "Batería está !{{por encima de|por debajo de}} [[value]]",
-          "it": "Batteria è !{{sopra|sotto}} [[value]]",
-          "no": "Batteri er !{{over|under}} [[value]]",
-          "sv": "Batteri är !{{över|under}} [[value]]",
-          "pl": "Akumulator jest !{{powyżej|poniżej}} [[value]]",
-          "ru": "Аккумулятор !{{выше|ниже}} [[value]]",
-          "ko": "배터리이(가) [[value]] !{{초과|미만}}"
-        },
-        "args": [
-          {
-            "type": "device",
-            "name": "device",
-            "filter": "driver_id=mower"
-          },
-          {
-            "name": "value",
-            "type": "number",
-            "title": {
-              "en": "Battery",
-              "nl": "Accu",
-              "de": "Akku",
-              "fr": "Batterie",
-              "da": "Batteri",
-              "es": "Batería",
-              "it": "Batteria",
-              "no": "Batteri",
-              "sv": "Batteri",
-              "pl": "Akumulator",
-              "ru": "Аккумулятор",
-              "ko": "배터리"
             },
             "min": 0,
             "max": 100,
@@ -16962,6 +18230,134 @@
     ],
     "actions": [
       {
+        "id": "eufy_camera_add_passcode",
+        "title": {
+          "en": "Add a passcode",
+          "nl": "Voeg een toegangscode toe",
+          "de": "Code hinzufügen",
+          "fr": "Ajouter un code",
+          "da": "Tilføj en adgangskode",
+          "es": "Añadir un código",
+          "it": "Aggiungi un codice",
+          "no": "Legg til en kode",
+          "sv": "Lägg till en kod",
+          "pl": "Dodaj kod",
+          "ru": "Добавить код",
+          "ko": "비밀번호 추가"
+        },
+        "titleFormatted": {
+          "en": "Add passcode [[code]] for [[name]], valid [[when]]",
+          "nl": "Voeg toegangscode [[code]] toe voor [[name]], geldig: [[when]]",
+          "de": "Code [[code]] für [[name]] hinzufügen, gültig: [[when]]",
+          "fr": "Ajouter le code [[code]] pour [[name]], validité : [[when]]",
+          "da": "Tilføj adgangskode [[code]] til [[name]], gyldig: [[when]]",
+          "es": "Añadir el código [[code]] para [[name]], validez: [[when]]",
+          "it": "Aggiungi il codice [[code]] per [[name]], validità: [[when]]",
+          "no": "Legg til kode [[code]] for [[name]], gyldig: [[when]]",
+          "sv": "Lägg till koden [[code]] för [[name]], giltig: [[when]]",
+          "pl": "Dodaj kod [[code]] dla [[name]], ważność: [[when]]",
+          "ru": "Добавить код [[code]] для [[name]], действует: [[when]]",
+          "ko": "[[name]]의 비밀번호 [[code]] 추가, 유효: [[when]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=camera&capabilities=eufy_passcodes"
+          },
+          {
+            "name": "code",
+            "type": "text",
+            "title": {
+              "en": "Passcode (digits only)",
+              "nl": "Toegangscode (alleen cijfers)",
+              "de": "Code (nur Ziffern)",
+              "fr": "Code (chiffres uniquement)",
+              "da": "Adgangskode (kun cifre)",
+              "es": "Código (solo números)",
+              "it": "Codice (solo cifre)",
+              "no": "Kode (bare sifre)",
+              "sv": "Kod (endast siffror)",
+              "pl": "Kod (tylko cyfry)",
+              "ru": "Код (только цифры)",
+              "ko": "비밀번호(숫자만)"
+            }
+          },
+          {
+            "name": "name",
+            "type": "text",
+            "title": {
+              "en": "Name",
+              "nl": "Naam",
+              "de": "Name",
+              "fr": "Nom",
+              "da": "Navn",
+              "es": "Nombre",
+              "it": "Nome",
+              "no": "Navn",
+              "sv": "Namn",
+              "pl": "Nazwa",
+              "ru": "Имя",
+              "ko": "이름"
+            }
+          },
+          {
+            "name": "when",
+            "type": "dropdown",
+            "title": {
+              "en": "Valid",
+              "nl": "Geldig",
+              "de": "Gültig",
+              "fr": "Validité",
+              "da": "Gyldig",
+              "es": "Validez",
+              "it": "Validità",
+              "no": "Gyldig",
+              "sv": "Giltig",
+              "pl": "Ważność",
+              "ru": "Действует",
+              "ko": "유효 기간"
+            },
+            "values": [
+              {
+                "id": "once",
+                "label": {
+                  "en": "Once",
+                  "nl": "Eenmalig",
+                  "de": "Einmalig",
+                  "fr": "Une fois",
+                  "da": "Én gang",
+                  "es": "Una vez",
+                  "it": "Una volta",
+                  "no": "Én gang",
+                  "sv": "En gång",
+                  "pl": "Jednorazowo",
+                  "ru": "Однократно",
+                  "ko": "한 번"
+                }
+              },
+              {
+                "id": "always",
+                "label": {
+                  "en": "Always",
+                  "nl": "Altijd",
+                  "de": "Immer",
+                  "fr": "Toujours",
+                  "da": "Altid",
+                  "es": "Siempre",
+                  "it": "Sempre",
+                  "no": "Alltid",
+                  "sv": "Alltid",
+                  "pl": "Zawsze",
+                  "ru": "Всегда",
+                  "ko": "항상"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
         "id": "eufy_camera_arming_armingmode_set_value",
         "title": {
           "en": "Set Arming Mode",
@@ -18783,6 +20179,164 @@
         ]
       },
       {
+        "id": "eufy_camera_change_passcode",
+        "title": {
+          "en": "Change a passcode",
+          "nl": "Wijzig een toegangscode",
+          "de": "Code ändern",
+          "fr": "Modifier un code",
+          "da": "Skift en adgangskode",
+          "es": "Cambiar un código",
+          "it": "Cambia un codice",
+          "no": "Endre en kode",
+          "sv": "Ändra en kod",
+          "pl": "Zmień kod",
+          "ru": "Изменить код",
+          "ko": "비밀번호 변경"
+        },
+        "titleFormatted": {
+          "en": "Change passcode [[passcode]] to [[code]]",
+          "nl": "Wijzig toegangscode [[passcode]] in [[code]]",
+          "de": "Code [[passcode]] in [[code]] ändern",
+          "fr": "Remplacer le code [[passcode]] par [[code]]",
+          "da": "Skift adgangskode [[passcode]] til [[code]]",
+          "es": "Cambiar el código [[passcode]] a [[code]]",
+          "it": "Cambia il codice [[passcode]] in [[code]]",
+          "no": "Endre koden [[passcode]] til [[code]]",
+          "sv": "Ändra koden [[passcode]] till [[code]]",
+          "pl": "Zmień kod [[passcode]] na [[code]]",
+          "ru": "Изменить код [[passcode]] на [[code]]",
+          "ko": "비밀번호 [[passcode]]을(를) [[code]](으)로 변경"
+        },
+        "hint": {
+          "en": "Lists the passcodes added from Homey.",
+          "nl": "Toont de toegangscodes die vanuit Homey zijn toegevoegd.",
+          "de": "Zeigt die Codes, die über Homey hinzugefügt wurden.",
+          "fr": "Affiche les codes ajoutés depuis Homey.",
+          "da": "Viser de adgangskoder, der er tilføjet fra Homey.",
+          "es": "Muestra los códigos añadidos desde Homey.",
+          "it": "Mostra i codici aggiunti da Homey.",
+          "no": "Viser kodene som er lagt til fra Homey.",
+          "sv": "Visar koderna som lagts till från Homey.",
+          "pl": "Pokazuje kody dodane z Homey.",
+          "ru": "Показывает коды, добавленные из Homey.",
+          "ko": "Homey에서 추가한 비밀번호를 표시합니다."
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=camera&capabilities=eufy_passcodes"
+          },
+          {
+            "name": "passcode",
+            "type": "autocomplete",
+            "title": {
+              "en": "Passcode",
+              "nl": "Toegangscode",
+              "de": "Code",
+              "fr": "Code",
+              "da": "Adgangskode",
+              "es": "Código",
+              "it": "Codice",
+              "no": "Kode",
+              "sv": "Kod",
+              "pl": "Kod",
+              "ru": "Код",
+              "ko": "비밀번호"
+            }
+          },
+          {
+            "name": "code",
+            "type": "text",
+            "title": {
+              "en": "Passcode (digits only)",
+              "nl": "Toegangscode (alleen cijfers)",
+              "de": "Code (nur Ziffern)",
+              "fr": "Code (chiffres uniquement)",
+              "da": "Adgangskode (kun cifre)",
+              "es": "Código (solo números)",
+              "it": "Codice (solo cifre)",
+              "no": "Kode (bare sifre)",
+              "sv": "Kod (endast siffror)",
+              "pl": "Kod (tylko cyfry)",
+              "ru": "Код (только цифры)",
+              "ko": "비밀번호(숫자만)"
+            }
+          }
+        ]
+      },
+      {
+        "id": "eufy_camera_delete_user",
+        "title": {
+          "en": "Remove a passcode",
+          "nl": "Verwijder een toegangscode",
+          "de": "Code entfernen",
+          "fr": "Supprimer un code",
+          "da": "Fjern en adgangskode",
+          "es": "Eliminar un código",
+          "it": "Rimuovi un codice",
+          "no": "Fjern en kode",
+          "sv": "Ta bort en kod",
+          "pl": "Usuń kod",
+          "ru": "Удалить код",
+          "ko": "비밀번호 삭제"
+        },
+        "titleFormatted": {
+          "en": "Remove passcode [[passcode]]",
+          "nl": "Verwijder toegangscode [[passcode]]",
+          "de": "Code [[passcode]] entfernen",
+          "fr": "Supprimer le code [[passcode]]",
+          "da": "Fjern adgangskode [[passcode]]",
+          "es": "Eliminar el código [[passcode]]",
+          "it": "Rimuovi il codice [[passcode]]",
+          "no": "Fjern koden [[passcode]]",
+          "sv": "Ta bort koden [[passcode]]",
+          "pl": "Usuń kod [[passcode]]",
+          "ru": "Удалить код [[passcode]]",
+          "ko": "비밀번호 [[passcode]] 삭제"
+        },
+        "hint": {
+          "en": "Lists the passcodes added from Homey.",
+          "nl": "Toont de toegangscodes die vanuit Homey zijn toegevoegd.",
+          "de": "Zeigt die Codes, die über Homey hinzugefügt wurden.",
+          "fr": "Affiche les codes ajoutés depuis Homey.",
+          "da": "Viser de adgangskoder, der er tilføjet fra Homey.",
+          "es": "Muestra los códigos añadidos desde Homey.",
+          "it": "Mostra i codici aggiunti da Homey.",
+          "no": "Viser kodene som er lagt til fra Homey.",
+          "sv": "Visar koderna som lagts till från Homey.",
+          "pl": "Pokazuje kody dodane z Homey.",
+          "ru": "Показывает коды, добавленные из Homey.",
+          "ko": "Homey에서 추가한 비밀번호를 표시합니다."
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=camera&capabilities=eufy_passcodes"
+          },
+          {
+            "name": "passcode",
+            "type": "autocomplete",
+            "title": {
+              "en": "Passcode",
+              "nl": "Toegangscode",
+              "de": "Code",
+              "fr": "Code",
+              "da": "Adgangskode",
+              "es": "Código",
+              "it": "Codice",
+              "no": "Kode",
+              "sv": "Kod",
+              "pl": "Kod",
+              "ru": "Код",
+              "ko": "비밀번호"
+            }
+          }
+        ]
+      },
+      {
         "id": "eufy_camera_down",
         "title": {
           "en": "Tilt down",
@@ -19476,6 +21030,62 @@
         ]
       },
       {
+        "id": "eufy_camera_preset",
+        "title": {
+          "en": "Go to a saved position",
+          "nl": "Ga naar een opgeslagen positie",
+          "de": "Gespeicherte Position anfahren",
+          "fr": "Aller à une position enregistrée",
+          "da": "Gå til en gemt position",
+          "es": "Ir a una posición guardada",
+          "it": "Vai a una posizione salvata",
+          "no": "Gå til en lagret posisjon",
+          "sv": "Gå till en sparad position",
+          "pl": "Przejdź do zapisanej pozycji",
+          "ru": "Перейти к сохранённой позиции",
+          "ko": "저장된 위치로 이동"
+        },
+        "titleFormatted": {
+          "en": "Go to saved position [[position]]",
+          "nl": "Ga naar opgeslagen positie [[position]]",
+          "de": "Gespeicherte Position [[position]] anfahren",
+          "fr": "Aller à la position enregistrée [[position]]",
+          "da": "Gå til gemt position [[position]]",
+          "es": "Ir a la posición guardada [[position]]",
+          "it": "Vai alla posizione salvata [[position]]",
+          "no": "Gå til lagret posisjon [[position]]",
+          "sv": "Gå till sparad position [[position]]",
+          "pl": "Przejdź do zapisanej pozycji [[position]]",
+          "ru": "Перейти к сохранённой позиции [[position]]",
+          "ko": "저장된 위치 [[position]](으)로 이동"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=camera&capabilities=eufy_ptz"
+          },
+          {
+            "name": "position",
+            "type": "autocomplete",
+            "title": {
+              "en": "Position",
+              "nl": "Positie",
+              "de": "Position",
+              "fr": "Position",
+              "da": "Position",
+              "es": "Posición",
+              "it": "Posizione",
+              "no": "Posisjon",
+              "sv": "Position",
+              "pl": "Pozycja",
+              "ru": "Позиция",
+              "ko": "위치"
+            }
+          }
+        ]
+      },
+      {
         "id": "eufy_camera_ptz_motiontracking_set",
         "title": {
           "en": "Turn Motion Tracking on or off",
@@ -19685,6 +21295,386 @@
             "type": "device",
             "name": "device",
             "filter": "driver_id=camera&capabilities=eufy_ptz"
+          }
+        ]
+      },
+      {
+        "id": "eufy_camera_set_auto_lock",
+        "title": {
+          "en": "Turn auto-lock on or off",
+          "nl": "Zet automatisch vergrendelen aan of uit",
+          "de": "Automatische Verriegelung ein- oder ausschalten",
+          "fr": "Activer ou désactiver le verrouillage automatique",
+          "da": "Slå automatisk låsning til eller fra",
+          "es": "Activar o desactivar el bloqueo automático",
+          "it": "Attiva o disattiva il blocco automatico",
+          "no": "Slå automatisk låsing på eller av",
+          "sv": "Slå på eller av automatisk låsning",
+          "pl": "Włącz lub wyłącz automatyczne blokowanie",
+          "ru": "Включить или выключить автоблокировку",
+          "ko": "자동 잠금 켜기 또는 끄기"
+        },
+        "titleFormatted": {
+          "en": "Turn auto-lock [[state]], after [[seconds]] seconds",
+          "nl": "Zet automatisch vergrendelen [[state]], na [[seconds]] seconden",
+          "de": "Automatische Verriegelung [[state]], nach [[seconds]] Sekunden",
+          "fr": "Verrouillage automatique [[state]], après [[seconds]] secondes",
+          "da": "Automatisk låsning [[state]], efter [[seconds]] sekunder",
+          "es": "Bloqueo automático [[state]], tras [[seconds]] segundos",
+          "it": "Blocco automatico [[state]], dopo [[seconds]] secondi",
+          "no": "Automatisk låsing [[state]], etter [[seconds]] sekunder",
+          "sv": "Automatisk låsning [[state]], efter [[seconds]] sekunder",
+          "pl": "Automatyczne blokowanie [[state]], po [[seconds]] sekundach",
+          "ru": "Автоблокировка [[state]], через [[seconds]] секунд",
+          "ko": "자동 잠금 [[state]], [[seconds]]초 후"
+        },
+        "hint": {
+          "en": "Leave the seconds empty to keep the delay the lock has now.",
+          "nl": "Laat de seconden leeg om de huidige vertraging van het slot te behouden.",
+          "de": "Lass die Sekunden leer, um die aktuelle Verzögerung des Schlosses beizubehalten.",
+          "fr": "Laissez les secondes vides pour conserver le délai actuel de la serrure.",
+          "da": "Lad sekunderne være tomme for at beholde låsens nuværende forsinkelse.",
+          "es": "Deja los segundos vacíos para mantener el retraso actual de la cerradura.",
+          "it": "Lascia vuoti i secondi per mantenere il ritardo attuale della serratura.",
+          "no": "La sekundene stå tomme for å beholde låsens nåværende forsinkelse.",
+          "sv": "Lämna sekunderna tomma för att behålla låsets nuvarande fördröjning.",
+          "pl": "Pozostaw sekundy puste, aby zachować obecne opóźnienie zamka.",
+          "ru": "Оставьте секунды пустыми, чтобы сохранить текущую задержку замка.",
+          "ko": "잠금장치의 현재 지연 시간을 유지하려면 초를 비워 두세요."
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=camera&capabilities=eufy_auto_lock"
+          },
+          {
+            "name": "state",
+            "type": "dropdown",
+            "title": {
+              "en": "State",
+              "nl": "Status",
+              "de": "Zustand",
+              "fr": "État",
+              "da": "Tilstand",
+              "es": "Estado",
+              "it": "Stato",
+              "no": "På/av",
+              "sv": "Läge",
+              "pl": "Stan",
+              "ru": "Состояние",
+              "ko": "상태"
+            },
+            "values": [
+              {
+                "id": "on",
+                "label": {
+                  "en": "On",
+                  "nl": "Aan",
+                  "de": "Ein",
+                  "fr": "Activé",
+                  "da": "Til",
+                  "es": "Encendido",
+                  "it": "Acceso",
+                  "no": "På",
+                  "sv": "På",
+                  "pl": "Włączone",
+                  "ru": "Включено",
+                  "ko": "켜짐"
+                }
+              },
+              {
+                "id": "off",
+                "label": {
+                  "en": "Off",
+                  "nl": "Uit",
+                  "de": "Aus",
+                  "fr": "Désactivé",
+                  "da": "Fra",
+                  "es": "Apagado",
+                  "it": "Spento",
+                  "no": "Av",
+                  "sv": "Av",
+                  "pl": "Wyłączone",
+                  "ru": "Выключено",
+                  "ko": "꺼짐"
+                }
+              }
+            ]
+          },
+          {
+            "name": "seconds",
+            "type": "number",
+            "title": {
+              "en": "Delay (seconds)",
+              "nl": "Vertraging (seconden)",
+              "de": "Verzögerung (Sekunden)",
+              "fr": "Délai (secondes)",
+              "da": "Forsinkelse (sekunder)",
+              "es": "Retraso (segundos)",
+              "it": "Ritardo (secondi)",
+              "no": "Forsinkelse (sekunder)",
+              "sv": "Fördröjning (sekunder)",
+              "pl": "Opóźnienie (sekundy)",
+              "ru": "Задержка (секунды)",
+              "ko": "지연 시간(초)"
+            },
+            "min": 1,
+            "max": 3600,
+            "step": 1,
+            "required": false
+          }
+        ]
+      },
+      {
+        "id": "eufy_camera_set_auto_spotlight",
+        "title": {
+          "en": "Set the motion-activated light",
+          "nl": "Stel het licht bij beweging in",
+          "de": "Bewegungslicht einstellen",
+          "fr": "Régler l'éclairage à détection de mouvement",
+          "da": "Indstil lys ved bevægelse",
+          "es": "Ajustar la luz por movimiento",
+          "it": "Imposta la luce attivata dal movimento",
+          "no": "Angi lys ved bevegelse",
+          "sv": "Ställ in rörelsestyrd belysning",
+          "pl": "Ustaw światło aktywowane ruchem",
+          "ru": "Настроить свет по движению",
+          "ko": "동작 감지 조명 설정"
+        },
+        "titleFormatted": {
+          "en": "Turn the motion-activated light [[state]], at [[brightness]]% for [[seconds]] seconds",
+          "nl": "Zet het licht bij beweging [[state]], op [[brightness]]% gedurende [[seconds]] seconden",
+          "de": "Bewegungslicht [[state]], mit [[brightness]]% für [[seconds]] Sekunden",
+          "fr": "Éclairage à détection de mouvement [[state]], à [[brightness]]% pendant [[seconds]] secondes",
+          "da": "Lys ved bevægelse [[state]], på [[brightness]]% i [[seconds]] sekunder",
+          "es": "Luz por movimiento [[state]], al [[brightness]]% durante [[seconds]] segundos",
+          "it": "Luce attivata dal movimento [[state]], al [[brightness]]% per [[seconds]] secondi",
+          "no": "Lys ved bevegelse [[state]], på [[brightness]]% i [[seconds]] sekunder",
+          "sv": "Rörelsestyrd belysning [[state]], på [[brightness]]% i [[seconds]] sekunder",
+          "pl": "Światło aktywowane ruchem [[state]], [[brightness]]% przez [[seconds]] sekund",
+          "ru": "Свет по движению [[state]], [[brightness]]% на [[seconds]] секунд",
+          "ko": "동작 감지 조명 [[state]], [[brightness]]%로 [[seconds]]초 동안"
+        },
+        "hint": {
+          "en": "Replaces the whole setting on the camera, including a schedule set in the eufy app.",
+          "nl": "Vervangt de hele instelling op de camera, ook een schema uit de eufy-app.",
+          "de": "Ersetzt die gesamte Einstellung der Kamera, auch einen Zeitplan aus der eufy-App.",
+          "fr": "Remplace tout le réglage de la caméra, y compris un horaire défini dans l'app eufy.",
+          "da": "Erstatter hele indstillingen på kameraet, også en tidsplan fra eufy-appen.",
+          "es": "Reemplaza todo el ajuste de la cámara, incluido un horario definido en la app eufy.",
+          "it": "Sostituisce l'intera impostazione della telecamera, inclusa una pianificazione dell'app eufy.",
+          "no": "Erstatter hele innstillingen på kameraet, også en tidsplan fra eufy-appen.",
+          "sv": "Ersätter hela inställningen på kameran, även ett schema från eufy-appen.",
+          "pl": "Zastępuje całe ustawienie kamery, także harmonogram z aplikacji eufy.",
+          "ru": "Заменяет всю настройку камеры, включая расписание из приложения eufy.",
+          "ko": "eufy 앱에서 설정한 일정을 포함하여 카메라의 전체 설정을 대체합니다."
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=camera&capabilities=eufy_light_light"
+          },
+          {
+            "name": "state",
+            "type": "dropdown",
+            "title": {
+              "en": "State",
+              "nl": "Status",
+              "de": "Zustand",
+              "fr": "État",
+              "da": "Tilstand",
+              "es": "Estado",
+              "it": "Stato",
+              "no": "På/av",
+              "sv": "Läge",
+              "pl": "Stan",
+              "ru": "Состояние",
+              "ko": "상태"
+            },
+            "values": [
+              {
+                "id": "on",
+                "label": {
+                  "en": "On",
+                  "nl": "Aan",
+                  "de": "Ein",
+                  "fr": "Activé",
+                  "da": "Til",
+                  "es": "Encendido",
+                  "it": "Acceso",
+                  "no": "På",
+                  "sv": "På",
+                  "pl": "Włączone",
+                  "ru": "Включено",
+                  "ko": "켜짐"
+                }
+              },
+              {
+                "id": "off",
+                "label": {
+                  "en": "Off",
+                  "nl": "Uit",
+                  "de": "Aus",
+                  "fr": "Désactivé",
+                  "da": "Fra",
+                  "es": "Apagado",
+                  "it": "Spento",
+                  "no": "Av",
+                  "sv": "Av",
+                  "pl": "Wyłączone",
+                  "ru": "Выключено",
+                  "ko": "꺼짐"
+                }
+              }
+            ]
+          },
+          {
+            "name": "brightness",
+            "type": "number",
+            "title": {
+              "en": "Brightness",
+              "nl": "Helderheid",
+              "de": "Helligkeit",
+              "fr": "Luminosité",
+              "da": "Lysstyrke",
+              "es": "Brillo",
+              "it": "Luminosità",
+              "no": "Lysstyrke",
+              "sv": "Ljusstyrka",
+              "pl": "Jasność",
+              "ru": "Яркость",
+              "ko": "밝기"
+            },
+            "min": 1,
+            "max": 100,
+            "step": 1
+          },
+          {
+            "name": "seconds",
+            "type": "number",
+            "title": {
+              "en": "For how long (seconds)",
+              "nl": "Hoe lang (seconden)",
+              "de": "Wie lange (Sekunden)",
+              "fr": "Pendant combien de temps (secondes)",
+              "da": "Hvor længe (sekunder)",
+              "es": "Durante cuánto tiempo (segundos)",
+              "it": "Per quanto tempo (secondi)",
+              "no": "Hvor lenge (sekunder)",
+              "sv": "Hur länge (sekunder)",
+              "pl": "Jak długo (sekundy)",
+              "ru": "Как долго (секунды)",
+              "ko": "지속 시간 (초)"
+            },
+            "min": 1
+          }
+        ]
+      },
+      {
+        "id": "eufy_camera_set_recording_mode",
+        "title": {
+          "en": "Set NAS recording",
+          "nl": "Stel NAS-opname in",
+          "de": "NAS-Aufnahme einstellen",
+          "fr": "Régler l'enregistrement NAS",
+          "da": "Indstil NAS-optagelse",
+          "es": "Ajustar la grabación en NAS",
+          "it": "Imposta la registrazione su NAS",
+          "no": "Angi NAS-opptak",
+          "sv": "Ställ in NAS-inspelning",
+          "pl": "Ustaw nagrywanie na NAS",
+          "ru": "Настроить запись на NAS",
+          "ko": "NAS 녹화 설정"
+        },
+        "titleFormatted": {
+          "en": "Set NAS recording to [[mode]]",
+          "nl": "Stel NAS-opname in op [[mode]]",
+          "de": "NAS-Aufnahme auf [[mode]] stellen",
+          "fr": "Régler l'enregistrement NAS sur [[mode]]",
+          "da": "Indstil NAS-optagelse til [[mode]]",
+          "es": "Ajustar la grabación en NAS a [[mode]]",
+          "it": "Imposta la registrazione su NAS su [[mode]]",
+          "no": "Angi NAS-opptak til [[mode]]",
+          "sv": "Ställ in NAS-inspelning på [[mode]]",
+          "pl": "Ustaw nagrywanie na NAS na [[mode]]",
+          "ru": "Настроить запись на NAS: [[mode]]",
+          "ko": "NAS 녹화를 [[mode]](으)로 설정"
+        },
+        "hint": {
+          "en": "Continuous recording keeps the camera streaming and empties a battery quickly.",
+          "nl": "Bij continu opnemen blijft de camera streamen en raakt een batterij snel leeg.",
+          "de": "Bei Daueraufnahme streamt die Kamera ständig, was einen Akku schnell leert.",
+          "fr": "L'enregistrement continu fait diffuser la caméra en permanence et vide vite une batterie.",
+          "da": "Ved kontinuerlig optagelse streamer kameraet hele tiden, så et batteri hurtigt aflades.",
+          "es": "La grabación continua mantiene la cámara transmitiendo y agota rápido la batería.",
+          "it": "La registrazione continua mantiene la telecamera in streaming e scarica rapidamente la batteria.",
+          "no": "Kontinuerlig opptak holder kameraet strømmende og tømmer et batteri raskt.",
+          "sv": "Kontinuerlig inspelning håller kameran strömmande och tömmer snabbt ett batteri.",
+          "pl": "Nagrywanie ciągłe powoduje stałą transmisję z kamery i szybko rozładowuje baterię.",
+          "ru": "При непрерывной записи камера постоянно ведёт трансляцию и быстро разряжает батарею.",
+          "ko": "연속 녹화는 카메라가 계속 스트리밍하게 하여 배터리를 빠르게 소모합니다."
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=camera&capabilities=eufy_rtsp_recordingmode"
+          },
+          {
+            "name": "mode",
+            "type": "dropdown",
+            "title": {
+              "en": "Recording Mode",
+              "nl": "Opnamemodus",
+              "de": "Aufnahmemodus",
+              "fr": "Mode d'enregistrement",
+              "da": "Optagetilstand",
+              "es": "Modo de grabación",
+              "it": "Modalità di registrazione",
+              "no": "Opptaksmodus",
+              "sv": "Inspelningsläge",
+              "pl": "Tryb nagrywania",
+              "ru": "Режим записи",
+              "ko": "녹화 모드"
+            },
+            "values": [
+              {
+                "id": "0",
+                "label": {
+                  "en": "Events",
+                  "nl": "Gebeurtenissen",
+                  "de": "Ereignisse",
+                  "fr": "Événements",
+                  "da": "Hændelser",
+                  "es": "Eventos",
+                  "it": "Eventi",
+                  "no": "Hendelser",
+                  "sv": "Händelser",
+                  "pl": "Zdarzenia",
+                  "ru": "События",
+                  "ko": "이벤트"
+                }
+              },
+              {
+                "id": "1",
+                "label": {
+                  "en": "Continuous",
+                  "nl": "Doorlopend",
+                  "de": "Durchgehend",
+                  "fr": "Continu",
+                  "da": "Kontinuerlig",
+                  "es": "Continuo",
+                  "it": "Continuo",
+                  "no": "Kontinuerlig",
+                  "sv": "Kontinuerlig",
+                  "pl": "Ciągły",
+                  "ru": "Непрерывно",
+                  "ko": "연속"
+                }
+              }
+            ]
           }
         ]
       },
@@ -20140,6 +22130,44 @@
         "highlight": true
       },
       {
+        "id": "eufy_camera_unlock",
+        "title": {
+          "en": "Open the lid",
+          "nl": "Open het deksel",
+          "de": "Deckel öffnen",
+          "fr": "Ouvrir le couvercle",
+          "da": "Åbn låget",
+          "es": "Abrir la tapa",
+          "it": "Apri il coperchio",
+          "no": "Åpne lokket",
+          "sv": "Öppna locket",
+          "pl": "Otwórz pokrywę",
+          "ru": "Открыть крышку",
+          "ko": "뚜껑 열기"
+        },
+        "titleFormatted": {
+          "en": "Open the lid",
+          "nl": "Open het deksel",
+          "de": "Deckel öffnen",
+          "fr": "Ouvrir le couvercle",
+          "da": "Åbn låget",
+          "es": "Abrir la tapa",
+          "it": "Apri il coperchio",
+          "no": "Åpne lokket",
+          "sv": "Öppna locket",
+          "pl": "Otwórz pokrywę",
+          "ru": "Открыть крышку",
+          "ko": "뚜껑 열기"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=camera&capabilities=eufy_lid"
+          }
+        ]
+      },
+      {
         "id": "eufy_camera_up",
         "title": {
           "en": "Tilt up",
@@ -20197,6 +22225,405 @@
             "step": 1
           }
         ]
+      },
+      {
+        "id": "eufy_camera_zoom",
+        "title": {
+          "en": "Zoom the camera",
+          "nl": "Zoom de camera",
+          "de": "Kamera zoomen",
+          "fr": "Zoomer avec la caméra",
+          "da": "Zoom kameraet",
+          "es": "Hacer zoom con la cámara",
+          "it": "Zooma la telecamera",
+          "no": "Zoom kameraet",
+          "sv": "Zooma kameran",
+          "pl": "Ustaw przybliżenie kamery",
+          "ru": "Масштабировать изображение камеры",
+          "ko": "카메라 확대/축소"
+        },
+        "titleFormatted": {
+          "en": "Zoom the camera to [[zoom]]×",
+          "nl": "Zoom de camera naar [[zoom]]×",
+          "de": "Kamera auf [[zoom]]× zoomen",
+          "fr": "Zoomer avec la caméra à [[zoom]]×",
+          "da": "Zoom kameraet til [[zoom]]×",
+          "es": "Hacer zoom con la cámara a [[zoom]]×",
+          "it": "Zooma la telecamera a [[zoom]]×",
+          "no": "Zoom kameraet til [[zoom]]×",
+          "sv": "Zooma kameran till [[zoom]]×",
+          "pl": "Ustaw przybliżenie kamery na [[zoom]]×",
+          "ru": "Масштаб камеры: [[zoom]]×",
+          "ko": "카메라를 [[zoom]]×로 확대/축소"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=camera&capabilities=eufy_zoom"
+          },
+          {
+            "name": "zoom",
+            "type": "number",
+            "title": {
+              "en": "Zoom",
+              "nl": "Zoom",
+              "de": "Zoom",
+              "fr": "Zoom",
+              "da": "Zoom",
+              "es": "Zoom",
+              "it": "Zoom",
+              "no": "Zoom",
+              "sv": "Zoom",
+              "pl": "Zoom",
+              "ru": "Зум",
+              "ko": "줌"
+            },
+            "min": 1,
+            "max": 8,
+            "step": 0.1
+          }
+        ]
+      },
+      {
+        "id": "eufy_doorbell_add_passcode",
+        "title": {
+          "en": "Add a passcode",
+          "nl": "Voeg een toegangscode toe",
+          "de": "Code hinzufügen",
+          "fr": "Ajouter un code",
+          "da": "Tilføj en adgangskode",
+          "es": "Añadir un código",
+          "it": "Aggiungi un codice",
+          "no": "Legg til en kode",
+          "sv": "Lägg till en kod",
+          "pl": "Dodaj kod",
+          "ru": "Добавить код",
+          "ko": "비밀번호 추가"
+        },
+        "titleFormatted": {
+          "en": "Add passcode [[code]] for [[name]], valid [[when]]",
+          "nl": "Voeg toegangscode [[code]] toe voor [[name]], geldig: [[when]]",
+          "de": "Code [[code]] für [[name]] hinzufügen, gültig: [[when]]",
+          "fr": "Ajouter le code [[code]] pour [[name]], validité : [[when]]",
+          "da": "Tilføj adgangskode [[code]] til [[name]], gyldig: [[when]]",
+          "es": "Añadir el código [[code]] para [[name]], validez: [[when]]",
+          "it": "Aggiungi il codice [[code]] per [[name]], validità: [[when]]",
+          "no": "Legg til kode [[code]] for [[name]], gyldig: [[when]]",
+          "sv": "Lägg till koden [[code]] för [[name]], giltig: [[when]]",
+          "pl": "Dodaj kod [[code]] dla [[name]], ważność: [[when]]",
+          "ru": "Добавить код [[code]] для [[name]], действует: [[when]]",
+          "ko": "[[name]]의 비밀번호 [[code]] 추가, 유효: [[when]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=doorbell&capabilities=eufy_passcodes"
+          },
+          {
+            "name": "code",
+            "type": "text",
+            "title": {
+              "en": "Passcode (digits only)",
+              "nl": "Toegangscode (alleen cijfers)",
+              "de": "Code (nur Ziffern)",
+              "fr": "Code (chiffres uniquement)",
+              "da": "Adgangskode (kun cifre)",
+              "es": "Código (solo números)",
+              "it": "Codice (solo cifre)",
+              "no": "Kode (bare sifre)",
+              "sv": "Kod (endast siffror)",
+              "pl": "Kod (tylko cyfry)",
+              "ru": "Код (только цифры)",
+              "ko": "비밀번호(숫자만)"
+            }
+          },
+          {
+            "name": "name",
+            "type": "text",
+            "title": {
+              "en": "Name",
+              "nl": "Naam",
+              "de": "Name",
+              "fr": "Nom",
+              "da": "Navn",
+              "es": "Nombre",
+              "it": "Nome",
+              "no": "Navn",
+              "sv": "Namn",
+              "pl": "Nazwa",
+              "ru": "Имя",
+              "ko": "이름"
+            }
+          },
+          {
+            "name": "when",
+            "type": "dropdown",
+            "title": {
+              "en": "Valid",
+              "nl": "Geldig",
+              "de": "Gültig",
+              "fr": "Validité",
+              "da": "Gyldig",
+              "es": "Validez",
+              "it": "Validità",
+              "no": "Gyldig",
+              "sv": "Giltig",
+              "pl": "Ważność",
+              "ru": "Действует",
+              "ko": "유효 기간"
+            },
+            "values": [
+              {
+                "id": "once",
+                "label": {
+                  "en": "Once",
+                  "nl": "Eenmalig",
+                  "de": "Einmalig",
+                  "fr": "Une fois",
+                  "da": "Én gang",
+                  "es": "Una vez",
+                  "it": "Una volta",
+                  "no": "Én gang",
+                  "sv": "En gång",
+                  "pl": "Jednorazowo",
+                  "ru": "Однократно",
+                  "ko": "한 번"
+                }
+              },
+              {
+                "id": "always",
+                "label": {
+                  "en": "Always",
+                  "nl": "Altijd",
+                  "de": "Immer",
+                  "fr": "Toujours",
+                  "da": "Altid",
+                  "es": "Siempre",
+                  "it": "Sempre",
+                  "no": "Alltid",
+                  "sv": "Alltid",
+                  "pl": "Zawsze",
+                  "ru": "Всегда",
+                  "ko": "항상"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "eufy_doorbell_arming_armingmode_set_value",
+        "title": {
+          "en": "Set Arming Mode",
+          "nl": "Beveiligingsmodus instellen",
+          "de": "Sicherheitsmodus einstellen",
+          "fr": "Régler Mode de surveillance",
+          "da": "Indstil Vagttilstand",
+          "es": "Ajustar Modo de vigilancia",
+          "it": "Imposta Modalità di sorveglianza",
+          "no": "Still inn vaktmodus",
+          "sv": "Ställ in Bevakningsläge",
+          "pl": "Ustaw Tryb ochrony",
+          "ru": "Задать Режим охраны",
+          "ko": "경비 모드 설정"
+        },
+        "titleFormatted": {
+          "en": "Set Arming Mode to [[value]]",
+          "nl": "Beveiligingsmodus instellen op [[value]]",
+          "de": "Sicherheitsmodus auf [[value]] einstellen",
+          "fr": "Régler Mode de surveillance sur [[value]]",
+          "da": "Indstil Vagttilstand til [[value]]",
+          "es": "Ajustar Modo de vigilancia a [[value]]",
+          "it": "Imposta Modalità di sorveglianza su [[value]]",
+          "no": "Still inn vaktmodus til [[value]]",
+          "sv": "Ställ in Bevakningsläge på [[value]]",
+          "pl": "Ustaw Tryb ochrony na [[value]]",
+          "ru": "Задать Режим охраны: [[value]]",
+          "ko": "경비 모드을(를) [[value]](으)로 설정"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=doorbell&capabilities=eufy_arming_armingmode"
+          },
+          {
+            "name": "value",
+            "type": "dropdown",
+            "title": {
+              "en": "Arming Mode",
+              "nl": "Beveiligingsmodus",
+              "de": "Sicherheitsmodus",
+              "fr": "Mode de surveillance",
+              "da": "Vagttilstand",
+              "es": "Modo de vigilancia",
+              "it": "Modalità di sorveglianza",
+              "no": "Vaktmodus",
+              "sv": "Bevakningsläge",
+              "pl": "Tryb ochrony",
+              "ru": "Режим охраны",
+              "ko": "경비 모드"
+            },
+            "values": [
+              {
+                "id": "0",
+                "label": {
+                  "en": "away",
+                  "nl": "afwezig",
+                  "de": "abwesend",
+                  "fr": "absent",
+                  "da": "ude",
+                  "es": "fuera",
+                  "it": "fuori casa",
+                  "no": "borte",
+                  "sv": "borta",
+                  "pl": "poza domem",
+                  "ru": "не дома",
+                  "ko": "외출"
+                }
+              },
+              {
+                "id": "1",
+                "label": {
+                  "en": "home",
+                  "nl": "thuis",
+                  "de": "zu Hause",
+                  "fr": "à la maison",
+                  "da": "hjemme",
+                  "es": "en casa",
+                  "it": "a casa",
+                  "no": "hjemme",
+                  "sv": "hemma",
+                  "pl": "w domu",
+                  "ru": "дома",
+                  "ko": "재실"
+                }
+              },
+              {
+                "id": "2",
+                "label": {
+                  "en": "schedule",
+                  "nl": "schema",
+                  "de": "Zeitplan",
+                  "fr": "programmation",
+                  "da": "tidsplan",
+                  "es": "programación",
+                  "it": "pianificazione",
+                  "no": "tidsplan",
+                  "sv": "schema",
+                  "pl": "harmonogram",
+                  "ru": "расписание",
+                  "ko": "예약"
+                }
+              },
+              {
+                "id": "3",
+                "label": {
+                  "en": "custom1",
+                  "nl": "aangepast 1",
+                  "de": "Benutzerdefiniert 1",
+                  "fr": "Personnalisé 1",
+                  "da": "Brugerdefineret 1",
+                  "es": "Personalizado 1",
+                  "it": "Personalizzato 1",
+                  "no": "Egendefinert 1",
+                  "sv": "Anpassad 1",
+                  "pl": "Własny 1",
+                  "ru": "Пользовательский 1",
+                  "ko": "사용자 지정 1"
+                }
+              },
+              {
+                "id": "4",
+                "label": {
+                  "en": "custom2",
+                  "nl": "aangepast 2",
+                  "de": "Benutzerdefiniert 2",
+                  "fr": "Personnalisé 2",
+                  "da": "Brugerdefineret 2",
+                  "es": "Personalizado 2",
+                  "it": "Personalizzato 2",
+                  "no": "Egendefinert 2",
+                  "sv": "Anpassad 2",
+                  "pl": "Własny 2",
+                  "ru": "Пользовательский 2",
+                  "ko": "사용자 지정 2"
+                }
+              },
+              {
+                "id": "5",
+                "label": {
+                  "en": "custom3",
+                  "nl": "aangepast 3",
+                  "de": "Benutzerdefiniert 3",
+                  "fr": "Personnalisé 3",
+                  "da": "Brugerdefineret 3",
+                  "es": "Personalizado 3",
+                  "it": "Personalizzato 3",
+                  "no": "Egendefinert 3",
+                  "sv": "Anpassad 3",
+                  "pl": "Własny 3",
+                  "ru": "Пользовательский 3",
+                  "ko": "사용자 지정 3"
+                }
+              },
+              {
+                "id": "6",
+                "label": {
+                  "en": "off",
+                  "nl": "uit",
+                  "de": "aus",
+                  "fr": "désactivé",
+                  "da": "fra",
+                  "es": "apagado",
+                  "it": "spento",
+                  "no": "av",
+                  "sv": "av",
+                  "pl": "wyłączone",
+                  "ru": "выключено",
+                  "ko": "꺼짐"
+                }
+              },
+              {
+                "id": "47",
+                "label": {
+                  "en": "geo",
+                  "nl": "locatie",
+                  "de": "Standort",
+                  "fr": "position",
+                  "da": "position",
+                  "es": "ubicación",
+                  "it": "posizione",
+                  "no": "posisjon",
+                  "sv": "plats",
+                  "pl": "lokalizacja",
+                  "ru": "геопозиция",
+                  "ko": "위치"
+                }
+              },
+              {
+                "id": "63",
+                "label": {
+                  "en": "disarmed",
+                  "nl": "uitgeschakeld",
+                  "de": "deaktiviert",
+                  "fr": "désarmé",
+                  "da": "slået fra",
+                  "es": "desactivado",
+                  "it": "disattivato",
+                  "no": "avslått",
+                  "sv": "avstängt",
+                  "pl": "wyłączony",
+                  "ru": "снято с охраны",
+                  "ko": "해제됨"
+                }
+              }
+            ]
+          }
+        ],
+        "highlight": true
       },
       {
         "id": "eufy_doorbell_audio_audiorecording_set",
@@ -21808,6 +24235,164 @@
         ]
       },
       {
+        "id": "eufy_doorbell_change_passcode",
+        "title": {
+          "en": "Change a passcode",
+          "nl": "Wijzig een toegangscode",
+          "de": "Code ändern",
+          "fr": "Modifier un code",
+          "da": "Skift en adgangskode",
+          "es": "Cambiar un código",
+          "it": "Cambia un codice",
+          "no": "Endre en kode",
+          "sv": "Ändra en kod",
+          "pl": "Zmień kod",
+          "ru": "Изменить код",
+          "ko": "비밀번호 변경"
+        },
+        "titleFormatted": {
+          "en": "Change passcode [[passcode]] to [[code]]",
+          "nl": "Wijzig toegangscode [[passcode]] in [[code]]",
+          "de": "Code [[passcode]] in [[code]] ändern",
+          "fr": "Remplacer le code [[passcode]] par [[code]]",
+          "da": "Skift adgangskode [[passcode]] til [[code]]",
+          "es": "Cambiar el código [[passcode]] a [[code]]",
+          "it": "Cambia il codice [[passcode]] in [[code]]",
+          "no": "Endre koden [[passcode]] til [[code]]",
+          "sv": "Ändra koden [[passcode]] till [[code]]",
+          "pl": "Zmień kod [[passcode]] na [[code]]",
+          "ru": "Изменить код [[passcode]] на [[code]]",
+          "ko": "비밀번호 [[passcode]]을(를) [[code]](으)로 변경"
+        },
+        "hint": {
+          "en": "Lists the passcodes added from Homey.",
+          "nl": "Toont de toegangscodes die vanuit Homey zijn toegevoegd.",
+          "de": "Zeigt die Codes, die über Homey hinzugefügt wurden.",
+          "fr": "Affiche les codes ajoutés depuis Homey.",
+          "da": "Viser de adgangskoder, der er tilføjet fra Homey.",
+          "es": "Muestra los códigos añadidos desde Homey.",
+          "it": "Mostra i codici aggiunti da Homey.",
+          "no": "Viser kodene som er lagt til fra Homey.",
+          "sv": "Visar koderna som lagts till från Homey.",
+          "pl": "Pokazuje kody dodane z Homey.",
+          "ru": "Показывает коды, добавленные из Homey.",
+          "ko": "Homey에서 추가한 비밀번호를 표시합니다."
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=doorbell&capabilities=eufy_passcodes"
+          },
+          {
+            "name": "passcode",
+            "type": "autocomplete",
+            "title": {
+              "en": "Passcode",
+              "nl": "Toegangscode",
+              "de": "Code",
+              "fr": "Code",
+              "da": "Adgangskode",
+              "es": "Código",
+              "it": "Codice",
+              "no": "Kode",
+              "sv": "Kod",
+              "pl": "Kod",
+              "ru": "Код",
+              "ko": "비밀번호"
+            }
+          },
+          {
+            "name": "code",
+            "type": "text",
+            "title": {
+              "en": "Passcode (digits only)",
+              "nl": "Toegangscode (alleen cijfers)",
+              "de": "Code (nur Ziffern)",
+              "fr": "Code (chiffres uniquement)",
+              "da": "Adgangskode (kun cifre)",
+              "es": "Código (solo números)",
+              "it": "Codice (solo cifre)",
+              "no": "Kode (bare sifre)",
+              "sv": "Kod (endast siffror)",
+              "pl": "Kod (tylko cyfry)",
+              "ru": "Код (только цифры)",
+              "ko": "비밀번호(숫자만)"
+            }
+          }
+        ]
+      },
+      {
+        "id": "eufy_doorbell_delete_user",
+        "title": {
+          "en": "Remove a passcode",
+          "nl": "Verwijder een toegangscode",
+          "de": "Code entfernen",
+          "fr": "Supprimer un code",
+          "da": "Fjern en adgangskode",
+          "es": "Eliminar un código",
+          "it": "Rimuovi un codice",
+          "no": "Fjern en kode",
+          "sv": "Ta bort en kod",
+          "pl": "Usuń kod",
+          "ru": "Удалить код",
+          "ko": "비밀번호 삭제"
+        },
+        "titleFormatted": {
+          "en": "Remove passcode [[passcode]]",
+          "nl": "Verwijder toegangscode [[passcode]]",
+          "de": "Code [[passcode]] entfernen",
+          "fr": "Supprimer le code [[passcode]]",
+          "da": "Fjern adgangskode [[passcode]]",
+          "es": "Eliminar el código [[passcode]]",
+          "it": "Rimuovi il codice [[passcode]]",
+          "no": "Fjern koden [[passcode]]",
+          "sv": "Ta bort koden [[passcode]]",
+          "pl": "Usuń kod [[passcode]]",
+          "ru": "Удалить код [[passcode]]",
+          "ko": "비밀번호 [[passcode]] 삭제"
+        },
+        "hint": {
+          "en": "Lists the passcodes added from Homey.",
+          "nl": "Toont de toegangscodes die vanuit Homey zijn toegevoegd.",
+          "de": "Zeigt die Codes, die über Homey hinzugefügt wurden.",
+          "fr": "Affiche les codes ajoutés depuis Homey.",
+          "da": "Viser de adgangskoder, der er tilføjet fra Homey.",
+          "es": "Muestra los códigos añadidos desde Homey.",
+          "it": "Mostra i codici aggiunti da Homey.",
+          "no": "Viser kodene som er lagt til fra Homey.",
+          "sv": "Visar koderna som lagts till från Homey.",
+          "pl": "Pokazuje kody dodane z Homey.",
+          "ru": "Показывает коды, добавленные из Homey.",
+          "ko": "Homey에서 추가한 비밀번호를 표시합니다."
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=doorbell&capabilities=eufy_passcodes"
+          },
+          {
+            "name": "passcode",
+            "type": "autocomplete",
+            "title": {
+              "en": "Passcode",
+              "nl": "Toegangscode",
+              "de": "Code",
+              "fr": "Code",
+              "da": "Adgangskode",
+              "es": "Código",
+              "it": "Codice",
+              "no": "Kode",
+              "sv": "Kod",
+              "pl": "Kod",
+              "ru": "Код",
+              "ko": "비밀번호"
+            }
+          }
+        ]
+      },
+      {
         "id": "eufy_doorbell_doorbell_chimeswitch_set",
         "title": {
           "en": "Turn Chime Switch on or off",
@@ -23179,6 +25764,62 @@
         ]
       },
       {
+        "id": "eufy_doorbell_preset",
+        "title": {
+          "en": "Go to a saved position",
+          "nl": "Ga naar een opgeslagen positie",
+          "de": "Gespeicherte Position anfahren",
+          "fr": "Aller à une position enregistrée",
+          "da": "Gå til en gemt position",
+          "es": "Ir a una posición guardada",
+          "it": "Vai a una posizione salvata",
+          "no": "Gå til en lagret posisjon",
+          "sv": "Gå till en sparad position",
+          "pl": "Przejdź do zapisanej pozycji",
+          "ru": "Перейти к сохранённой позиции",
+          "ko": "저장된 위치로 이동"
+        },
+        "titleFormatted": {
+          "en": "Go to saved position [[position]]",
+          "nl": "Ga naar opgeslagen positie [[position]]",
+          "de": "Gespeicherte Position [[position]] anfahren",
+          "fr": "Aller à la position enregistrée [[position]]",
+          "da": "Gå til gemt position [[position]]",
+          "es": "Ir a la posición guardada [[position]]",
+          "it": "Vai alla posizione salvata [[position]]",
+          "no": "Gå til lagret posisjon [[position]]",
+          "sv": "Gå till sparad position [[position]]",
+          "pl": "Przejdź do zapisanej pozycji [[position]]",
+          "ru": "Перейти к сохранённой позиции [[position]]",
+          "ko": "저장된 위치 [[position]](으)로 이동"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=doorbell&capabilities=eufy_ptz"
+          },
+          {
+            "name": "position",
+            "type": "autocomplete",
+            "title": {
+              "en": "Position",
+              "nl": "Positie",
+              "de": "Position",
+              "fr": "Position",
+              "da": "Position",
+              "es": "Posición",
+              "it": "Posizione",
+              "no": "Posisjon",
+              "sv": "Position",
+              "pl": "Pozycja",
+              "ru": "Позиция",
+              "ko": "위치"
+            }
+          }
+        ]
+      },
+      {
         "id": "eufy_doorbell_ptz_motiontracking_set",
         "title": {
           "en": "Turn Motion Tracking on or off",
@@ -23388,6 +26029,386 @@
             "type": "device",
             "name": "device",
             "filter": "driver_id=doorbell&capabilities=eufy_ptz"
+          }
+        ]
+      },
+      {
+        "id": "eufy_doorbell_set_auto_lock",
+        "title": {
+          "en": "Turn auto-lock on or off",
+          "nl": "Zet automatisch vergrendelen aan of uit",
+          "de": "Automatische Verriegelung ein- oder ausschalten",
+          "fr": "Activer ou désactiver le verrouillage automatique",
+          "da": "Slå automatisk låsning til eller fra",
+          "es": "Activar o desactivar el bloqueo automático",
+          "it": "Attiva o disattiva il blocco automatico",
+          "no": "Slå automatisk låsing på eller av",
+          "sv": "Slå på eller av automatisk låsning",
+          "pl": "Włącz lub wyłącz automatyczne blokowanie",
+          "ru": "Включить или выключить автоблокировку",
+          "ko": "자동 잠금 켜기 또는 끄기"
+        },
+        "titleFormatted": {
+          "en": "Turn auto-lock [[state]], after [[seconds]] seconds",
+          "nl": "Zet automatisch vergrendelen [[state]], na [[seconds]] seconden",
+          "de": "Automatische Verriegelung [[state]], nach [[seconds]] Sekunden",
+          "fr": "Verrouillage automatique [[state]], après [[seconds]] secondes",
+          "da": "Automatisk låsning [[state]], efter [[seconds]] sekunder",
+          "es": "Bloqueo automático [[state]], tras [[seconds]] segundos",
+          "it": "Blocco automatico [[state]], dopo [[seconds]] secondi",
+          "no": "Automatisk låsing [[state]], etter [[seconds]] sekunder",
+          "sv": "Automatisk låsning [[state]], efter [[seconds]] sekunder",
+          "pl": "Automatyczne blokowanie [[state]], po [[seconds]] sekundach",
+          "ru": "Автоблокировка [[state]], через [[seconds]] секунд",
+          "ko": "자동 잠금 [[state]], [[seconds]]초 후"
+        },
+        "hint": {
+          "en": "Leave the seconds empty to keep the delay the lock has now.",
+          "nl": "Laat de seconden leeg om de huidige vertraging van het slot te behouden.",
+          "de": "Lass die Sekunden leer, um die aktuelle Verzögerung des Schlosses beizubehalten.",
+          "fr": "Laissez les secondes vides pour conserver le délai actuel de la serrure.",
+          "da": "Lad sekunderne være tomme for at beholde låsens nuværende forsinkelse.",
+          "es": "Deja los segundos vacíos para mantener el retraso actual de la cerradura.",
+          "it": "Lascia vuoti i secondi per mantenere il ritardo attuale della serratura.",
+          "no": "La sekundene stå tomme for å beholde låsens nåværende forsinkelse.",
+          "sv": "Lämna sekunderna tomma för att behålla låsets nuvarande fördröjning.",
+          "pl": "Pozostaw sekundy puste, aby zachować obecne opóźnienie zamka.",
+          "ru": "Оставьте секунды пустыми, чтобы сохранить текущую задержку замка.",
+          "ko": "잠금장치의 현재 지연 시간을 유지하려면 초를 비워 두세요."
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=doorbell&capabilities=eufy_auto_lock"
+          },
+          {
+            "name": "state",
+            "type": "dropdown",
+            "title": {
+              "en": "State",
+              "nl": "Status",
+              "de": "Zustand",
+              "fr": "État",
+              "da": "Tilstand",
+              "es": "Estado",
+              "it": "Stato",
+              "no": "På/av",
+              "sv": "Läge",
+              "pl": "Stan",
+              "ru": "Состояние",
+              "ko": "상태"
+            },
+            "values": [
+              {
+                "id": "on",
+                "label": {
+                  "en": "On",
+                  "nl": "Aan",
+                  "de": "Ein",
+                  "fr": "Activé",
+                  "da": "Til",
+                  "es": "Encendido",
+                  "it": "Acceso",
+                  "no": "På",
+                  "sv": "På",
+                  "pl": "Włączone",
+                  "ru": "Включено",
+                  "ko": "켜짐"
+                }
+              },
+              {
+                "id": "off",
+                "label": {
+                  "en": "Off",
+                  "nl": "Uit",
+                  "de": "Aus",
+                  "fr": "Désactivé",
+                  "da": "Fra",
+                  "es": "Apagado",
+                  "it": "Spento",
+                  "no": "Av",
+                  "sv": "Av",
+                  "pl": "Wyłączone",
+                  "ru": "Выключено",
+                  "ko": "꺼짐"
+                }
+              }
+            ]
+          },
+          {
+            "name": "seconds",
+            "type": "number",
+            "title": {
+              "en": "Delay (seconds)",
+              "nl": "Vertraging (seconden)",
+              "de": "Verzögerung (Sekunden)",
+              "fr": "Délai (secondes)",
+              "da": "Forsinkelse (sekunder)",
+              "es": "Retraso (segundos)",
+              "it": "Ritardo (secondi)",
+              "no": "Forsinkelse (sekunder)",
+              "sv": "Fördröjning (sekunder)",
+              "pl": "Opóźnienie (sekundy)",
+              "ru": "Задержка (секунды)",
+              "ko": "지연 시간(초)"
+            },
+            "min": 1,
+            "max": 3600,
+            "step": 1,
+            "required": false
+          }
+        ]
+      },
+      {
+        "id": "eufy_doorbell_set_auto_spotlight",
+        "title": {
+          "en": "Set the motion-activated light",
+          "nl": "Stel het licht bij beweging in",
+          "de": "Bewegungslicht einstellen",
+          "fr": "Régler l'éclairage à détection de mouvement",
+          "da": "Indstil lys ved bevægelse",
+          "es": "Ajustar la luz por movimiento",
+          "it": "Imposta la luce attivata dal movimento",
+          "no": "Angi lys ved bevegelse",
+          "sv": "Ställ in rörelsestyrd belysning",
+          "pl": "Ustaw światło aktywowane ruchem",
+          "ru": "Настроить свет по движению",
+          "ko": "동작 감지 조명 설정"
+        },
+        "titleFormatted": {
+          "en": "Turn the motion-activated light [[state]], at [[brightness]]% for [[seconds]] seconds",
+          "nl": "Zet het licht bij beweging [[state]], op [[brightness]]% gedurende [[seconds]] seconden",
+          "de": "Bewegungslicht [[state]], mit [[brightness]]% für [[seconds]] Sekunden",
+          "fr": "Éclairage à détection de mouvement [[state]], à [[brightness]]% pendant [[seconds]] secondes",
+          "da": "Lys ved bevægelse [[state]], på [[brightness]]% i [[seconds]] sekunder",
+          "es": "Luz por movimiento [[state]], al [[brightness]]% durante [[seconds]] segundos",
+          "it": "Luce attivata dal movimento [[state]], al [[brightness]]% per [[seconds]] secondi",
+          "no": "Lys ved bevegelse [[state]], på [[brightness]]% i [[seconds]] sekunder",
+          "sv": "Rörelsestyrd belysning [[state]], på [[brightness]]% i [[seconds]] sekunder",
+          "pl": "Światło aktywowane ruchem [[state]], [[brightness]]% przez [[seconds]] sekund",
+          "ru": "Свет по движению [[state]], [[brightness]]% на [[seconds]] секунд",
+          "ko": "동작 감지 조명 [[state]], [[brightness]]%로 [[seconds]]초 동안"
+        },
+        "hint": {
+          "en": "Replaces the whole setting on the camera, including a schedule set in the eufy app.",
+          "nl": "Vervangt de hele instelling op de camera, ook een schema uit de eufy-app.",
+          "de": "Ersetzt die gesamte Einstellung der Kamera, auch einen Zeitplan aus der eufy-App.",
+          "fr": "Remplace tout le réglage de la caméra, y compris un horaire défini dans l'app eufy.",
+          "da": "Erstatter hele indstillingen på kameraet, også en tidsplan fra eufy-appen.",
+          "es": "Reemplaza todo el ajuste de la cámara, incluido un horario definido en la app eufy.",
+          "it": "Sostituisce l'intera impostazione della telecamera, inclusa una pianificazione dell'app eufy.",
+          "no": "Erstatter hele innstillingen på kameraet, også en tidsplan fra eufy-appen.",
+          "sv": "Ersätter hela inställningen på kameran, även ett schema från eufy-appen.",
+          "pl": "Zastępuje całe ustawienie kamery, także harmonogram z aplikacji eufy.",
+          "ru": "Заменяет всю настройку камеры, включая расписание из приложения eufy.",
+          "ko": "eufy 앱에서 설정한 일정을 포함하여 카메라의 전체 설정을 대체합니다."
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=doorbell&capabilities=eufy_light_light"
+          },
+          {
+            "name": "state",
+            "type": "dropdown",
+            "title": {
+              "en": "State",
+              "nl": "Status",
+              "de": "Zustand",
+              "fr": "État",
+              "da": "Tilstand",
+              "es": "Estado",
+              "it": "Stato",
+              "no": "På/av",
+              "sv": "Läge",
+              "pl": "Stan",
+              "ru": "Состояние",
+              "ko": "상태"
+            },
+            "values": [
+              {
+                "id": "on",
+                "label": {
+                  "en": "On",
+                  "nl": "Aan",
+                  "de": "Ein",
+                  "fr": "Activé",
+                  "da": "Til",
+                  "es": "Encendido",
+                  "it": "Acceso",
+                  "no": "På",
+                  "sv": "På",
+                  "pl": "Włączone",
+                  "ru": "Включено",
+                  "ko": "켜짐"
+                }
+              },
+              {
+                "id": "off",
+                "label": {
+                  "en": "Off",
+                  "nl": "Uit",
+                  "de": "Aus",
+                  "fr": "Désactivé",
+                  "da": "Fra",
+                  "es": "Apagado",
+                  "it": "Spento",
+                  "no": "Av",
+                  "sv": "Av",
+                  "pl": "Wyłączone",
+                  "ru": "Выключено",
+                  "ko": "꺼짐"
+                }
+              }
+            ]
+          },
+          {
+            "name": "brightness",
+            "type": "number",
+            "title": {
+              "en": "Brightness",
+              "nl": "Helderheid",
+              "de": "Helligkeit",
+              "fr": "Luminosité",
+              "da": "Lysstyrke",
+              "es": "Brillo",
+              "it": "Luminosità",
+              "no": "Lysstyrke",
+              "sv": "Ljusstyrka",
+              "pl": "Jasność",
+              "ru": "Яркость",
+              "ko": "밝기"
+            },
+            "min": 1,
+            "max": 100,
+            "step": 1
+          },
+          {
+            "name": "seconds",
+            "type": "number",
+            "title": {
+              "en": "For how long (seconds)",
+              "nl": "Hoe lang (seconden)",
+              "de": "Wie lange (Sekunden)",
+              "fr": "Pendant combien de temps (secondes)",
+              "da": "Hvor længe (sekunder)",
+              "es": "Durante cuánto tiempo (segundos)",
+              "it": "Per quanto tempo (secondi)",
+              "no": "Hvor lenge (sekunder)",
+              "sv": "Hur länge (sekunder)",
+              "pl": "Jak długo (sekundy)",
+              "ru": "Как долго (секунды)",
+              "ko": "지속 시간 (초)"
+            },
+            "min": 1
+          }
+        ]
+      },
+      {
+        "id": "eufy_doorbell_set_recording_mode",
+        "title": {
+          "en": "Set NAS recording",
+          "nl": "Stel NAS-opname in",
+          "de": "NAS-Aufnahme einstellen",
+          "fr": "Régler l'enregistrement NAS",
+          "da": "Indstil NAS-optagelse",
+          "es": "Ajustar la grabación en NAS",
+          "it": "Imposta la registrazione su NAS",
+          "no": "Angi NAS-opptak",
+          "sv": "Ställ in NAS-inspelning",
+          "pl": "Ustaw nagrywanie na NAS",
+          "ru": "Настроить запись на NAS",
+          "ko": "NAS 녹화 설정"
+        },
+        "titleFormatted": {
+          "en": "Set NAS recording to [[mode]]",
+          "nl": "Stel NAS-opname in op [[mode]]",
+          "de": "NAS-Aufnahme auf [[mode]] stellen",
+          "fr": "Régler l'enregistrement NAS sur [[mode]]",
+          "da": "Indstil NAS-optagelse til [[mode]]",
+          "es": "Ajustar la grabación en NAS a [[mode]]",
+          "it": "Imposta la registrazione su NAS su [[mode]]",
+          "no": "Angi NAS-opptak til [[mode]]",
+          "sv": "Ställ in NAS-inspelning på [[mode]]",
+          "pl": "Ustaw nagrywanie na NAS na [[mode]]",
+          "ru": "Настроить запись на NAS: [[mode]]",
+          "ko": "NAS 녹화를 [[mode]](으)로 설정"
+        },
+        "hint": {
+          "en": "Continuous recording keeps the camera streaming and empties a battery quickly.",
+          "nl": "Bij continu opnemen blijft de camera streamen en raakt een batterij snel leeg.",
+          "de": "Bei Daueraufnahme streamt die Kamera ständig, was einen Akku schnell leert.",
+          "fr": "L'enregistrement continu fait diffuser la caméra en permanence et vide vite une batterie.",
+          "da": "Ved kontinuerlig optagelse streamer kameraet hele tiden, så et batteri hurtigt aflades.",
+          "es": "La grabación continua mantiene la cámara transmitiendo y agota rápido la batería.",
+          "it": "La registrazione continua mantiene la telecamera in streaming e scarica rapidamente la batteria.",
+          "no": "Kontinuerlig opptak holder kameraet strømmende og tømmer et batteri raskt.",
+          "sv": "Kontinuerlig inspelning håller kameran strömmande och tömmer snabbt ett batteri.",
+          "pl": "Nagrywanie ciągłe powoduje stałą transmisję z kamery i szybko rozładowuje baterię.",
+          "ru": "При непрерывной записи камера постоянно ведёт трансляцию и быстро разряжает батарею.",
+          "ko": "연속 녹화는 카메라가 계속 스트리밍하게 하여 배터리를 빠르게 소모합니다."
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=doorbell&capabilities=eufy_rtsp_recordingmode"
+          },
+          {
+            "name": "mode",
+            "type": "dropdown",
+            "title": {
+              "en": "Recording Mode",
+              "nl": "Opnamemodus",
+              "de": "Aufnahmemodus",
+              "fr": "Mode d'enregistrement",
+              "da": "Optagetilstand",
+              "es": "Modo de grabación",
+              "it": "Modalità di registrazione",
+              "no": "Opptaksmodus",
+              "sv": "Inspelningsläge",
+              "pl": "Tryb nagrywania",
+              "ru": "Режим записи",
+              "ko": "녹화 모드"
+            },
+            "values": [
+              {
+                "id": "0",
+                "label": {
+                  "en": "Events",
+                  "nl": "Gebeurtenissen",
+                  "de": "Ereignisse",
+                  "fr": "Événements",
+                  "da": "Hændelser",
+                  "es": "Eventos",
+                  "it": "Eventi",
+                  "no": "Hendelser",
+                  "sv": "Händelser",
+                  "pl": "Zdarzenia",
+                  "ru": "События",
+                  "ko": "이벤트"
+                }
+              },
+              {
+                "id": "1",
+                "label": {
+                  "en": "Continuous",
+                  "nl": "Doorlopend",
+                  "de": "Durchgehend",
+                  "fr": "Continu",
+                  "da": "Kontinuerlig",
+                  "es": "Continuo",
+                  "it": "Continuo",
+                  "no": "Kontinuerlig",
+                  "sv": "Kontinuerlig",
+                  "pl": "Ciągły",
+                  "ru": "Непрерывно",
+                  "ko": "연속"
+                }
+              }
+            ]
           }
         ]
       },
@@ -23902,6 +26923,65 @@
         ]
       },
       {
+        "id": "eufy_doorbell_zoom",
+        "title": {
+          "en": "Zoom the camera",
+          "nl": "Zoom de camera",
+          "de": "Kamera zoomen",
+          "fr": "Zoomer avec la caméra",
+          "da": "Zoom kameraet",
+          "es": "Hacer zoom con la cámara",
+          "it": "Zooma la telecamera",
+          "no": "Zoom kameraet",
+          "sv": "Zooma kameran",
+          "pl": "Ustaw przybliżenie kamery",
+          "ru": "Масштабировать изображение камеры",
+          "ko": "카메라 확대/축소"
+        },
+        "titleFormatted": {
+          "en": "Zoom the camera to [[zoom]]×",
+          "nl": "Zoom de camera naar [[zoom]]×",
+          "de": "Kamera auf [[zoom]]× zoomen",
+          "fr": "Zoomer avec la caméra à [[zoom]]×",
+          "da": "Zoom kameraet til [[zoom]]×",
+          "es": "Hacer zoom con la cámara a [[zoom]]×",
+          "it": "Zooma la telecamera a [[zoom]]×",
+          "no": "Zoom kameraet til [[zoom]]×",
+          "sv": "Zooma kameran till [[zoom]]×",
+          "pl": "Ustaw przybliżenie kamery na [[zoom]]×",
+          "ru": "Масштаб камеры: [[zoom]]×",
+          "ko": "카메라를 [[zoom]]×로 확대/축소"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=doorbell&capabilities=eufy_zoom"
+          },
+          {
+            "name": "zoom",
+            "type": "number",
+            "title": {
+              "en": "Zoom",
+              "nl": "Zoom",
+              "de": "Zoom",
+              "fr": "Zoom",
+              "da": "Zoom",
+              "es": "Zoom",
+              "it": "Zoom",
+              "no": "Zoom",
+              "sv": "Zoom",
+              "pl": "Zoom",
+              "ru": "Зум",
+              "ko": "줌"
+            },
+            "min": 1,
+            "max": 8,
+            "step": 0.1
+          }
+        ]
+      },
+      {
         "id": "eufy_light_set_effect",
         "title": {
           "en": "Play a light effect",
@@ -23954,6 +27034,1042 @@
               "ru": "Эффект",
               "ko": "효과"
             }
+          }
+        ]
+      },
+      {
+        "id": "eufy_lock_add_passcode",
+        "title": {
+          "en": "Add a passcode",
+          "nl": "Voeg een toegangscode toe",
+          "de": "Code hinzufügen",
+          "fr": "Ajouter un code",
+          "da": "Tilføj en adgangskode",
+          "es": "Añadir un código",
+          "it": "Aggiungi un codice",
+          "no": "Legg til en kode",
+          "sv": "Lägg till en kod",
+          "pl": "Dodaj kod",
+          "ru": "Добавить код",
+          "ko": "비밀번호 추가"
+        },
+        "titleFormatted": {
+          "en": "Add passcode [[code]] for [[name]], valid [[when]]",
+          "nl": "Voeg toegangscode [[code]] toe voor [[name]], geldig: [[when]]",
+          "de": "Code [[code]] für [[name]] hinzufügen, gültig: [[when]]",
+          "fr": "Ajouter le code [[code]] pour [[name]], validité : [[when]]",
+          "da": "Tilføj adgangskode [[code]] til [[name]], gyldig: [[when]]",
+          "es": "Añadir el código [[code]] para [[name]], validez: [[when]]",
+          "it": "Aggiungi il codice [[code]] per [[name]], validità: [[when]]",
+          "no": "Legg til kode [[code]] for [[name]], gyldig: [[when]]",
+          "sv": "Lägg till koden [[code]] för [[name]], giltig: [[when]]",
+          "pl": "Dodaj kod [[code]] dla [[name]], ważność: [[when]]",
+          "ru": "Добавить код [[code]] для [[name]], действует: [[when]]",
+          "ko": "[[name]]의 비밀번호 [[code]] 추가, 유효: [[when]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=lock&capabilities=eufy_passcodes"
+          },
+          {
+            "name": "code",
+            "type": "text",
+            "title": {
+              "en": "Passcode (digits only)",
+              "nl": "Toegangscode (alleen cijfers)",
+              "de": "Code (nur Ziffern)",
+              "fr": "Code (chiffres uniquement)",
+              "da": "Adgangskode (kun cifre)",
+              "es": "Código (solo números)",
+              "it": "Codice (solo cifre)",
+              "no": "Kode (bare sifre)",
+              "sv": "Kod (endast siffror)",
+              "pl": "Kod (tylko cyfry)",
+              "ru": "Код (только цифры)",
+              "ko": "비밀번호(숫자만)"
+            }
+          },
+          {
+            "name": "name",
+            "type": "text",
+            "title": {
+              "en": "Name",
+              "nl": "Naam",
+              "de": "Name",
+              "fr": "Nom",
+              "da": "Navn",
+              "es": "Nombre",
+              "it": "Nome",
+              "no": "Navn",
+              "sv": "Namn",
+              "pl": "Nazwa",
+              "ru": "Имя",
+              "ko": "이름"
+            }
+          },
+          {
+            "name": "when",
+            "type": "dropdown",
+            "title": {
+              "en": "Valid",
+              "nl": "Geldig",
+              "de": "Gültig",
+              "fr": "Validité",
+              "da": "Gyldig",
+              "es": "Validez",
+              "it": "Validità",
+              "no": "Gyldig",
+              "sv": "Giltig",
+              "pl": "Ważność",
+              "ru": "Действует",
+              "ko": "유효 기간"
+            },
+            "values": [
+              {
+                "id": "once",
+                "label": {
+                  "en": "Once",
+                  "nl": "Eenmalig",
+                  "de": "Einmalig",
+                  "fr": "Une fois",
+                  "da": "Én gang",
+                  "es": "Una vez",
+                  "it": "Una volta",
+                  "no": "Én gang",
+                  "sv": "En gång",
+                  "pl": "Jednorazowo",
+                  "ru": "Однократно",
+                  "ko": "한 번"
+                }
+              },
+              {
+                "id": "always",
+                "label": {
+                  "en": "Always",
+                  "nl": "Altijd",
+                  "de": "Immer",
+                  "fr": "Toujours",
+                  "da": "Altid",
+                  "es": "Siempre",
+                  "it": "Sempre",
+                  "no": "Alltid",
+                  "sv": "Alltid",
+                  "pl": "Zawsze",
+                  "ru": "Всегда",
+                  "ko": "항상"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "eufy_lock_change_passcode",
+        "title": {
+          "en": "Change a passcode",
+          "nl": "Wijzig een toegangscode",
+          "de": "Code ändern",
+          "fr": "Modifier un code",
+          "da": "Skift en adgangskode",
+          "es": "Cambiar un código",
+          "it": "Cambia un codice",
+          "no": "Endre en kode",
+          "sv": "Ändra en kod",
+          "pl": "Zmień kod",
+          "ru": "Изменить код",
+          "ko": "비밀번호 변경"
+        },
+        "titleFormatted": {
+          "en": "Change passcode [[passcode]] to [[code]]",
+          "nl": "Wijzig toegangscode [[passcode]] in [[code]]",
+          "de": "Code [[passcode]] in [[code]] ändern",
+          "fr": "Remplacer le code [[passcode]] par [[code]]",
+          "da": "Skift adgangskode [[passcode]] til [[code]]",
+          "es": "Cambiar el código [[passcode]] a [[code]]",
+          "it": "Cambia il codice [[passcode]] in [[code]]",
+          "no": "Endre koden [[passcode]] til [[code]]",
+          "sv": "Ändra koden [[passcode]] till [[code]]",
+          "pl": "Zmień kod [[passcode]] na [[code]]",
+          "ru": "Изменить код [[passcode]] на [[code]]",
+          "ko": "비밀번호 [[passcode]]을(를) [[code]](으)로 변경"
+        },
+        "hint": {
+          "en": "Lists the passcodes added from Homey.",
+          "nl": "Toont de toegangscodes die vanuit Homey zijn toegevoegd.",
+          "de": "Zeigt die Codes, die über Homey hinzugefügt wurden.",
+          "fr": "Affiche les codes ajoutés depuis Homey.",
+          "da": "Viser de adgangskoder, der er tilføjet fra Homey.",
+          "es": "Muestra los códigos añadidos desde Homey.",
+          "it": "Mostra i codici aggiunti da Homey.",
+          "no": "Viser kodene som er lagt til fra Homey.",
+          "sv": "Visar koderna som lagts till från Homey.",
+          "pl": "Pokazuje kody dodane z Homey.",
+          "ru": "Показывает коды, добавленные из Homey.",
+          "ko": "Homey에서 추가한 비밀번호를 표시합니다."
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=lock&capabilities=eufy_passcodes"
+          },
+          {
+            "name": "passcode",
+            "type": "autocomplete",
+            "title": {
+              "en": "Passcode",
+              "nl": "Toegangscode",
+              "de": "Code",
+              "fr": "Code",
+              "da": "Adgangskode",
+              "es": "Código",
+              "it": "Codice",
+              "no": "Kode",
+              "sv": "Kod",
+              "pl": "Kod",
+              "ru": "Код",
+              "ko": "비밀번호"
+            }
+          },
+          {
+            "name": "code",
+            "type": "text",
+            "title": {
+              "en": "Passcode (digits only)",
+              "nl": "Toegangscode (alleen cijfers)",
+              "de": "Code (nur Ziffern)",
+              "fr": "Code (chiffres uniquement)",
+              "da": "Adgangskode (kun cifre)",
+              "es": "Código (solo números)",
+              "it": "Codice (solo cifre)",
+              "no": "Kode (bare sifre)",
+              "sv": "Kod (endast siffror)",
+              "pl": "Kod (tylko cyfry)",
+              "ru": "Код (только цифры)",
+              "ko": "비밀번호(숫자만)"
+            }
+          }
+        ]
+      },
+      {
+        "id": "eufy_lock_delete_user",
+        "title": {
+          "en": "Remove a passcode",
+          "nl": "Verwijder een toegangscode",
+          "de": "Code entfernen",
+          "fr": "Supprimer un code",
+          "da": "Fjern en adgangskode",
+          "es": "Eliminar un código",
+          "it": "Rimuovi un codice",
+          "no": "Fjern en kode",
+          "sv": "Ta bort en kod",
+          "pl": "Usuń kod",
+          "ru": "Удалить код",
+          "ko": "비밀번호 삭제"
+        },
+        "titleFormatted": {
+          "en": "Remove passcode [[passcode]]",
+          "nl": "Verwijder toegangscode [[passcode]]",
+          "de": "Code [[passcode]] entfernen",
+          "fr": "Supprimer le code [[passcode]]",
+          "da": "Fjern adgangskode [[passcode]]",
+          "es": "Eliminar el código [[passcode]]",
+          "it": "Rimuovi il codice [[passcode]]",
+          "no": "Fjern koden [[passcode]]",
+          "sv": "Ta bort koden [[passcode]]",
+          "pl": "Usuń kod [[passcode]]",
+          "ru": "Удалить код [[passcode]]",
+          "ko": "비밀번호 [[passcode]] 삭제"
+        },
+        "hint": {
+          "en": "Lists the passcodes added from Homey.",
+          "nl": "Toont de toegangscodes die vanuit Homey zijn toegevoegd.",
+          "de": "Zeigt die Codes, die über Homey hinzugefügt wurden.",
+          "fr": "Affiche les codes ajoutés depuis Homey.",
+          "da": "Viser de adgangskoder, der er tilføjet fra Homey.",
+          "es": "Muestra los códigos añadidos desde Homey.",
+          "it": "Mostra i codici aggiunti da Homey.",
+          "no": "Viser kodene som er lagt til fra Homey.",
+          "sv": "Visar koderna som lagts till från Homey.",
+          "pl": "Pokazuje kody dodane z Homey.",
+          "ru": "Показывает коды, добавленные из Homey.",
+          "ko": "Homey에서 추가한 비밀번호를 표시합니다."
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=lock&capabilities=eufy_passcodes"
+          },
+          {
+            "name": "passcode",
+            "type": "autocomplete",
+            "title": {
+              "en": "Passcode",
+              "nl": "Toegangscode",
+              "de": "Code",
+              "fr": "Code",
+              "da": "Adgangskode",
+              "es": "Código",
+              "it": "Codice",
+              "no": "Kode",
+              "sv": "Kod",
+              "pl": "Kod",
+              "ru": "Код",
+              "ko": "비밀번호"
+            }
+          }
+        ]
+      },
+      {
+        "id": "eufy_lock_doorbell_chimeswitch_set",
+        "title": {
+          "en": "Turn Chime Switch on or off",
+          "nl": "Gong aan- of uitzetten",
+          "de": "Gong ein- oder ausschalten",
+          "fr": "Allumer ou éteindre Carillon",
+          "da": "Tænd eller sluk Dørklokke",
+          "es": "Encender o apagar Timbre",
+          "it": "Accendi o spegni Campanello",
+          "no": "Slå ringeklokke på eller av",
+          "sv": "Slå på eller av Ringklocka",
+          "pl": "Włącz lub wyłącz Dzwonek",
+          "ru": "Включить или выключить Звонок",
+          "ko": "차임벨 켜기 또는 끄기"
+        },
+        "titleFormatted": {
+          "en": "Turn Chime Switch [[state]]",
+          "nl": "Zet Gong [[state]]",
+          "de": "Schalte Gong [[state]]",
+          "fr": "Mettre Carillon sur [[state]]",
+          "da": "Slå Dørklokke [[state]]",
+          "es": "Poner Timbre en [[state]]",
+          "it": "Imposta Campanello su [[state]]",
+          "no": "Slå ringeklokke [[state]]",
+          "sv": "Slå Ringklocka [[state]]",
+          "pl": "Ustaw Dzwonek na [[state]]",
+          "ru": "Установить Звонок: [[state]]",
+          "ko": "차임벨 [[state]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=lock&capabilities=eufy_doorbell_chimeswitch"
+          },
+          {
+            "name": "state",
+            "type": "dropdown",
+            "title": {
+              "en": "State",
+              "nl": "Status",
+              "de": "Zustand",
+              "fr": "État",
+              "da": "Tilstand",
+              "es": "Estado",
+              "it": "Stato",
+              "no": "På/av",
+              "sv": "Läge",
+              "pl": "Stan",
+              "ru": "Состояние",
+              "ko": "상태"
+            },
+            "values": [
+              {
+                "id": "on",
+                "label": {
+                  "en": "On",
+                  "nl": "Aan",
+                  "de": "Ein",
+                  "fr": "Activé",
+                  "da": "Til",
+                  "es": "Encendido",
+                  "it": "Acceso",
+                  "no": "På",
+                  "sv": "På",
+                  "pl": "Włączone",
+                  "ru": "Включено",
+                  "ko": "켜짐"
+                }
+              },
+              {
+                "id": "off",
+                "label": {
+                  "en": "Off",
+                  "nl": "Uit",
+                  "de": "Aus",
+                  "fr": "Désactivé",
+                  "da": "Fra",
+                  "es": "Apagado",
+                  "it": "Spento",
+                  "no": "Av",
+                  "sv": "Av",
+                  "pl": "Wyłączone",
+                  "ru": "Выключено",
+                  "ko": "꺼짐"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "eufy_lock_doorbell_dingdongringtone_set_value",
+        "title": {
+          "en": "Set Dingdong Ringtone",
+          "nl": "Dingdong-beltoon instellen",
+          "de": "Dingdong-Klingelton einstellen",
+          "fr": "Régler Sonnerie Dingdong",
+          "da": "Indstil Dingdong-ringetone",
+          "es": "Ajustar Tono Dingdong",
+          "it": "Imposta Suoneria Dingdong",
+          "no": "Still inn Dingdong-ringetone",
+          "sv": "Ställ in Dingdong-ringsignal",
+          "pl": "Ustaw Dzwonek Dingdong",
+          "ru": "Задать Мелодия Dingdong",
+          "ko": "Dingdong 벨소리 설정"
+        },
+        "titleFormatted": {
+          "en": "Set Dingdong Ringtone to [[value]]",
+          "nl": "Dingdong-beltoon instellen op [[value]]",
+          "de": "Dingdong-Klingelton auf [[value]] einstellen",
+          "fr": "Régler Sonnerie Dingdong sur [[value]]",
+          "da": "Indstil Dingdong-ringetone til [[value]]",
+          "es": "Ajustar Tono Dingdong a [[value]]",
+          "it": "Imposta Suoneria Dingdong su [[value]]",
+          "no": "Still inn Dingdong-ringetone til [[value]]",
+          "sv": "Ställ in Dingdong-ringsignal på [[value]]",
+          "pl": "Ustaw Dzwonek Dingdong na [[value]]",
+          "ru": "Задать Мелодия Dingdong: [[value]]",
+          "ko": "Dingdong 벨소리을(를) [[value]](으)로 설정"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=lock&capabilities=eufy_doorbell_dingdongringtone"
+          },
+          {
+            "name": "value",
+            "type": "dropdown",
+            "title": {
+              "en": "Dingdong Ringtone",
+              "nl": "Dingdong-beltoon",
+              "de": "Dingdong-Klingelton",
+              "fr": "Sonnerie Dingdong",
+              "da": "Dingdong-ringetone",
+              "es": "Tono Dingdong",
+              "it": "Suoneria Dingdong",
+              "no": "Dingdong-ringetone",
+              "sv": "Dingdong-ringsignal",
+              "pl": "Dzwonek Dingdong",
+              "ru": "Мелодия Dingdong",
+              "ko": "Dingdong 벨소리"
+            },
+            "values": [
+              {
+                "id": "0",
+                "label": {
+                  "en": "Default",
+                  "nl": "Standaard",
+                  "de": "Standard",
+                  "fr": "Par défaut",
+                  "da": "Standard",
+                  "es": "Predeterminado",
+                  "it": "Predefinito",
+                  "no": "Standard",
+                  "sv": "Standard",
+                  "pl": "Domyślny",
+                  "ru": "По умолчанию",
+                  "ko": "기본값"
+                }
+              },
+              {
+                "id": "1",
+                "label": {
+                  "en": "Silent",
+                  "nl": "Stil",
+                  "de": "Lautlos",
+                  "fr": "Silencieux",
+                  "da": "Lydløs",
+                  "es": "Silencio",
+                  "it": "Silenzioso",
+                  "no": "Stille",
+                  "sv": "Tyst",
+                  "pl": "Cisza",
+                  "ru": "Без звука",
+                  "ko": "무음"
+                }
+              },
+              {
+                "id": "2",
+                "label": {
+                  "en": "Beacon",
+                  "nl": "Beacon",
+                  "de": "Beacon",
+                  "fr": "Beacon",
+                  "da": "Beacon",
+                  "es": "Beacon",
+                  "it": "Beacon",
+                  "no": "Beacon",
+                  "sv": "Beacon",
+                  "pl": "Beacon",
+                  "ru": "Beacon",
+                  "ko": "Beacon"
+                }
+              },
+              {
+                "id": "3",
+                "label": {
+                  "en": "Chord",
+                  "nl": "Chord",
+                  "de": "Chord",
+                  "fr": "Chord",
+                  "da": "Chord",
+                  "es": "Chord",
+                  "it": "Chord",
+                  "no": "Chord",
+                  "sv": "Chord",
+                  "pl": "Chord",
+                  "ru": "Chord",
+                  "ko": "Chord"
+                }
+              },
+              {
+                "id": "4",
+                "label": {
+                  "en": "Christmas",
+                  "nl": "Kerst",
+                  "de": "Weihnachten",
+                  "fr": "Noël",
+                  "da": "Jul",
+                  "es": "Navidad",
+                  "it": "Natale",
+                  "no": "Jul",
+                  "sv": "Jul",
+                  "pl": "Święta",
+                  "ru": "Рождество",
+                  "ko": "크리스마스"
+                }
+              },
+              {
+                "id": "5",
+                "label": {
+                  "en": "Circuit",
+                  "nl": "Circuit",
+                  "de": "Circuit",
+                  "fr": "Circuit",
+                  "da": "Circuit",
+                  "es": "Circuit",
+                  "it": "Circuit",
+                  "no": "Circuit",
+                  "sv": "Circuit",
+                  "pl": "Circuit",
+                  "ru": "Circuit",
+                  "ko": "Circuit"
+                }
+              },
+              {
+                "id": "6",
+                "label": {
+                  "en": "Clock",
+                  "nl": "Klok",
+                  "de": "Uhr",
+                  "fr": "Horloge",
+                  "da": "Ur",
+                  "es": "Reloj",
+                  "it": "Orologio",
+                  "no": "Klokke",
+                  "sv": "Klocka",
+                  "pl": "Zegar",
+                  "ru": "Часы",
+                  "ko": "시계"
+                }
+              },
+              {
+                "id": "7",
+                "label": {
+                  "en": "Ding",
+                  "nl": "Ding",
+                  "de": "Ding",
+                  "fr": "Ding",
+                  "da": "Ding",
+                  "es": "Ding",
+                  "it": "Ding",
+                  "no": "Ding",
+                  "sv": "Ding",
+                  "pl": "Ding",
+                  "ru": "Ding",
+                  "ko": "Ding"
+                }
+              },
+              {
+                "id": "8",
+                "label": {
+                  "en": "Hillside",
+                  "nl": "Helling",
+                  "de": "Hang",
+                  "fr": "Pente",
+                  "da": "Skråning",
+                  "es": "Pendiente",
+                  "it": "Pendio",
+                  "no": "Skråning",
+                  "sv": "Sluttning",
+                  "pl": "Zbocze",
+                  "ru": "Склон",
+                  "ko": "경사면"
+                }
+              },
+              {
+                "id": "9",
+                "label": {
+                  "en": "Presto",
+                  "nl": "Presto",
+                  "de": "Presto",
+                  "fr": "Presto",
+                  "da": "Presto",
+                  "es": "Presto",
+                  "it": "Presto",
+                  "no": "Presto",
+                  "sv": "Presto",
+                  "pl": "Presto",
+                  "ru": "Presto",
+                  "ko": "Presto"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "eufy_lock_doorbell_dingdongvolume_set_value",
+        "title": {
+          "en": "Set Dingdong Volume",
+          "nl": "Dingdong-volume instellen",
+          "de": "Dingdong-Lautstärke einstellen",
+          "fr": "Régler Volume Dingdong",
+          "da": "Indstil Dingdong-lydstyrke",
+          "es": "Ajustar Volumen Dingdong",
+          "it": "Imposta Volume Dingdong",
+          "no": "Still inn Dingdong-volum",
+          "sv": "Ställ in Dingdong-volym",
+          "pl": "Ustaw Głośność Dingdong",
+          "ru": "Задать Громкость Dingdong",
+          "ko": "Dingdong 음량 설정"
+        },
+        "titleFormatted": {
+          "en": "Set Dingdong Volume to [[value]]",
+          "nl": "Dingdong-volume instellen op [[value]]",
+          "de": "Dingdong-Lautstärke auf [[value]] einstellen",
+          "fr": "Régler Volume Dingdong sur [[value]]",
+          "da": "Indstil Dingdong-lydstyrke til [[value]]",
+          "es": "Ajustar Volumen Dingdong a [[value]]",
+          "it": "Imposta Volume Dingdong su [[value]]",
+          "no": "Still inn Dingdong-volum til [[value]]",
+          "sv": "Ställ in Dingdong-volym på [[value]]",
+          "pl": "Ustaw Głośność Dingdong na [[value]]",
+          "ru": "Задать Громкость Dingdong: [[value]]",
+          "ko": "Dingdong 음량을(를) [[value]](으)로 설정"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=lock&capabilities=eufy_doorbell_dingdongvolume"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Dingdong Volume",
+              "nl": "Dingdong-volume",
+              "de": "Dingdong-Lautstärke",
+              "fr": "Volume Dingdong",
+              "da": "Dingdong-lydstyrke",
+              "es": "Volumen Dingdong",
+              "it": "Volume Dingdong",
+              "no": "Dingdong-volum",
+              "sv": "Dingdong-volym",
+              "pl": "Głośność Dingdong",
+              "ru": "Громкость Dingdong",
+              "ko": "Dingdong 음량"
+            },
+            "min": 0,
+            "max": 100,
+            "step": 1
+          }
+        ]
+      },
+      {
+        "id": "eufy_lock_doorbell_mechanicalchimeswitch_set",
+        "title": {
+          "en": "Turn Mechanical Chime Switch on or off",
+          "nl": "Mechanische gong aan- of uitzetten",
+          "de": "Mechanischer Gong ein- oder ausschalten",
+          "fr": "Allumer ou éteindre Carillon mécanique",
+          "da": "Tænd eller sluk Mekanisk dørklokke",
+          "es": "Encender o apagar Timbre mecánico",
+          "it": "Accendi o spegni Campanello meccanico",
+          "no": "Slå mekanisk ringeklokke på eller av",
+          "sv": "Slå på eller av Mekanisk ringklocka",
+          "pl": "Włącz lub wyłącz Dzwonek mechaniczny",
+          "ru": "Включить или выключить Механический звонок",
+          "ko": "기계식 차임벨 켜기 또는 끄기"
+        },
+        "titleFormatted": {
+          "en": "Turn Mechanical Chime Switch [[state]]",
+          "nl": "Zet Mechanische gong [[state]]",
+          "de": "Schalte Mechanischer Gong [[state]]",
+          "fr": "Mettre Carillon mécanique sur [[state]]",
+          "da": "Slå Mekanisk dørklokke [[state]]",
+          "es": "Poner Timbre mecánico en [[state]]",
+          "it": "Imposta Campanello meccanico su [[state]]",
+          "no": "Slå mekanisk ringeklokke [[state]]",
+          "sv": "Slå Mekanisk ringklocka [[state]]",
+          "pl": "Ustaw Dzwonek mechaniczny na [[state]]",
+          "ru": "Установить Механический звонок: [[state]]",
+          "ko": "기계식 차임벨 [[state]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=lock&capabilities=eufy_doorbell_mechanicalchimeswitch"
+          },
+          {
+            "name": "state",
+            "type": "dropdown",
+            "title": {
+              "en": "State",
+              "nl": "Status",
+              "de": "Zustand",
+              "fr": "État",
+              "da": "Tilstand",
+              "es": "Estado",
+              "it": "Stato",
+              "no": "På/av",
+              "sv": "Läge",
+              "pl": "Stan",
+              "ru": "Состояние",
+              "ko": "상태"
+            },
+            "values": [
+              {
+                "id": "on",
+                "label": {
+                  "en": "On",
+                  "nl": "Aan",
+                  "de": "Ein",
+                  "fr": "Activé",
+                  "da": "Til",
+                  "es": "Encendido",
+                  "it": "Acceso",
+                  "no": "På",
+                  "sv": "På",
+                  "pl": "Włączone",
+                  "ru": "Включено",
+                  "ko": "켜짐"
+                }
+              },
+              {
+                "id": "off",
+                "label": {
+                  "en": "Off",
+                  "nl": "Uit",
+                  "de": "Aus",
+                  "fr": "Désactivé",
+                  "da": "Fra",
+                  "es": "Apagado",
+                  "it": "Spento",
+                  "no": "Av",
+                  "sv": "Av",
+                  "pl": "Wyłączone",
+                  "ru": "Выключено",
+                  "ko": "꺼짐"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "eufy_lock_doorbell_ringtonevolume_set_value",
+        "title": {
+          "en": "Set Ringtone Volume",
+          "nl": "Beltoonvolume instellen",
+          "de": "Klingeltonlautstärke einstellen",
+          "fr": "Régler Volume de la sonnerie",
+          "da": "Indstil Ringetonelydstyrke",
+          "es": "Ajustar Volumen del tono",
+          "it": "Imposta Volume della suoneria",
+          "no": "Still inn ringetonevolum",
+          "sv": "Ställ in Ringsignalvolym",
+          "pl": "Ustaw Głośność dzwonka",
+          "ru": "Задать Громкость мелодии",
+          "ko": "벨소리 음량 설정"
+        },
+        "titleFormatted": {
+          "en": "Set Ringtone Volume to [[value]]",
+          "nl": "Beltoonvolume instellen op [[value]]",
+          "de": "Klingeltonlautstärke auf [[value]] einstellen",
+          "fr": "Régler Volume de la sonnerie sur [[value]]",
+          "da": "Indstil Ringetonelydstyrke til [[value]]",
+          "es": "Ajustar Volumen del tono a [[value]]",
+          "it": "Imposta Volume della suoneria su [[value]]",
+          "no": "Still inn ringetonevolum til [[value]]",
+          "sv": "Ställ in Ringsignalvolym på [[value]]",
+          "pl": "Ustaw Głośność dzwonka na [[value]]",
+          "ru": "Задать Громкость мелодии: [[value]]",
+          "ko": "벨소리 음량을(를) [[value]](으)로 설정"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=lock&capabilities=eufy_doorbell_ringtonevolume"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Ringtone Volume",
+              "nl": "Beltoonvolume",
+              "de": "Klingeltonlautstärke",
+              "fr": "Volume de la sonnerie",
+              "da": "Ringetonelydstyrke",
+              "es": "Volumen del tono",
+              "it": "Volume della suoneria",
+              "no": "Ringetonevolum",
+              "sv": "Ringsignalvolym",
+              "pl": "Głośność dzwonka",
+              "ru": "Громкость мелодии",
+              "ko": "벨소리 음량"
+            },
+            "min": 0,
+            "max": 100,
+            "step": 1
+          }
+        ]
+      },
+      {
+        "id": "eufy_lock_doorbell_wdrswitch_set",
+        "title": {
+          "en": "Turn WDR Switch on or off",
+          "nl": "WDR aan- of uitzetten",
+          "de": "WDR ein- oder ausschalten",
+          "fr": "Allumer ou éteindre WDR",
+          "da": "Tænd eller sluk WDR",
+          "es": "Encender o apagar WDR",
+          "it": "Accendi o spegni WDR",
+          "no": "Slå WDR på eller av",
+          "sv": "Slå på eller av WDR",
+          "pl": "Włącz lub wyłącz WDR",
+          "ru": "Включить или выключить WDR",
+          "ko": "WDR 켜기 또는 끄기"
+        },
+        "titleFormatted": {
+          "en": "Turn WDR Switch [[state]]",
+          "nl": "Zet WDR [[state]]",
+          "de": "Schalte WDR [[state]]",
+          "fr": "Mettre WDR sur [[state]]",
+          "da": "Slå WDR [[state]]",
+          "es": "Poner WDR en [[state]]",
+          "it": "Imposta WDR su [[state]]",
+          "no": "Slå WDR [[state]]",
+          "sv": "Slå WDR [[state]]",
+          "pl": "Ustaw WDR na [[state]]",
+          "ru": "Установить WDR: [[state]]",
+          "ko": "WDR [[state]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=lock&capabilities=eufy_doorbell_wdrswitch"
+          },
+          {
+            "name": "state",
+            "type": "dropdown",
+            "title": {
+              "en": "State",
+              "nl": "Status",
+              "de": "Zustand",
+              "fr": "État",
+              "da": "Tilstand",
+              "es": "Estado",
+              "it": "Stato",
+              "no": "På/av",
+              "sv": "Läge",
+              "pl": "Stan",
+              "ru": "Состояние",
+              "ko": "상태"
+            },
+            "values": [
+              {
+                "id": "on",
+                "label": {
+                  "en": "On",
+                  "nl": "Aan",
+                  "de": "Ein",
+                  "fr": "Activé",
+                  "da": "Til",
+                  "es": "Encendido",
+                  "it": "Acceso",
+                  "no": "På",
+                  "sv": "På",
+                  "pl": "Włączone",
+                  "ru": "Включено",
+                  "ko": "켜짐"
+                }
+              },
+              {
+                "id": "off",
+                "label": {
+                  "en": "Off",
+                  "nl": "Uit",
+                  "de": "Aus",
+                  "fr": "Désactivé",
+                  "da": "Fra",
+                  "es": "Apagado",
+                  "it": "Spento",
+                  "no": "Av",
+                  "sv": "Av",
+                  "pl": "Wyłączone",
+                  "ru": "Выключено",
+                  "ko": "꺼짐"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "eufy_lock_set_auto_lock",
+        "title": {
+          "en": "Turn auto-lock on or off",
+          "nl": "Zet automatisch vergrendelen aan of uit",
+          "de": "Automatische Verriegelung ein- oder ausschalten",
+          "fr": "Activer ou désactiver le verrouillage automatique",
+          "da": "Slå automatisk låsning til eller fra",
+          "es": "Activar o desactivar el bloqueo automático",
+          "it": "Attiva o disattiva il blocco automatico",
+          "no": "Slå automatisk låsing på eller av",
+          "sv": "Slå på eller av automatisk låsning",
+          "pl": "Włącz lub wyłącz automatyczne blokowanie",
+          "ru": "Включить или выключить автоблокировку",
+          "ko": "자동 잠금 켜기 또는 끄기"
+        },
+        "titleFormatted": {
+          "en": "Turn auto-lock [[state]], after [[seconds]] seconds",
+          "nl": "Zet automatisch vergrendelen [[state]], na [[seconds]] seconden",
+          "de": "Automatische Verriegelung [[state]], nach [[seconds]] Sekunden",
+          "fr": "Verrouillage automatique [[state]], après [[seconds]] secondes",
+          "da": "Automatisk låsning [[state]], efter [[seconds]] sekunder",
+          "es": "Bloqueo automático [[state]], tras [[seconds]] segundos",
+          "it": "Blocco automatico [[state]], dopo [[seconds]] secondi",
+          "no": "Automatisk låsing [[state]], etter [[seconds]] sekunder",
+          "sv": "Automatisk låsning [[state]], efter [[seconds]] sekunder",
+          "pl": "Automatyczne blokowanie [[state]], po [[seconds]] sekundach",
+          "ru": "Автоблокировка [[state]], через [[seconds]] секунд",
+          "ko": "자동 잠금 [[state]], [[seconds]]초 후"
+        },
+        "hint": {
+          "en": "Leave the seconds empty to keep the delay the lock has now.",
+          "nl": "Laat de seconden leeg om de huidige vertraging van het slot te behouden.",
+          "de": "Lass die Sekunden leer, um die aktuelle Verzögerung des Schlosses beizubehalten.",
+          "fr": "Laissez les secondes vides pour conserver le délai actuel de la serrure.",
+          "da": "Lad sekunderne være tomme for at beholde låsens nuværende forsinkelse.",
+          "es": "Deja los segundos vacíos para mantener el retraso actual de la cerradura.",
+          "it": "Lascia vuoti i secondi per mantenere il ritardo attuale della serratura.",
+          "no": "La sekundene stå tomme for å beholde låsens nåværende forsinkelse.",
+          "sv": "Lämna sekunderna tomma för att behålla låsets nuvarande fördröjning.",
+          "pl": "Pozostaw sekundy puste, aby zachować obecne opóźnienie zamka.",
+          "ru": "Оставьте секунды пустыми, чтобы сохранить текущую задержку замка.",
+          "ko": "잠금장치의 현재 지연 시간을 유지하려면 초를 비워 두세요."
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=lock&capabilities=eufy_auto_lock"
+          },
+          {
+            "name": "state",
+            "type": "dropdown",
+            "title": {
+              "en": "State",
+              "nl": "Status",
+              "de": "Zustand",
+              "fr": "État",
+              "da": "Tilstand",
+              "es": "Estado",
+              "it": "Stato",
+              "no": "På/av",
+              "sv": "Läge",
+              "pl": "Stan",
+              "ru": "Состояние",
+              "ko": "상태"
+            },
+            "values": [
+              {
+                "id": "on",
+                "label": {
+                  "en": "On",
+                  "nl": "Aan",
+                  "de": "Ein",
+                  "fr": "Activé",
+                  "da": "Til",
+                  "es": "Encendido",
+                  "it": "Acceso",
+                  "no": "På",
+                  "sv": "På",
+                  "pl": "Włączone",
+                  "ru": "Включено",
+                  "ko": "켜짐"
+                }
+              },
+              {
+                "id": "off",
+                "label": {
+                  "en": "Off",
+                  "nl": "Uit",
+                  "de": "Aus",
+                  "fr": "Désactivé",
+                  "da": "Fra",
+                  "es": "Apagado",
+                  "it": "Spento",
+                  "no": "Av",
+                  "sv": "Av",
+                  "pl": "Wyłączone",
+                  "ru": "Выключено",
+                  "ko": "꺼짐"
+                }
+              }
+            ]
+          },
+          {
+            "name": "seconds",
+            "type": "number",
+            "title": {
+              "en": "Delay (seconds)",
+              "nl": "Vertraging (seconden)",
+              "de": "Verzögerung (Sekunden)",
+              "fr": "Délai (secondes)",
+              "da": "Forsinkelse (sekunder)",
+              "es": "Retraso (segundos)",
+              "it": "Ritardo (secondi)",
+              "no": "Forsinkelse (sekunder)",
+              "sv": "Fördröjning (sekunder)",
+              "pl": "Opóźnienie (sekundy)",
+              "ru": "Задержка (секунды)",
+              "ko": "지연 시간(초)"
+            },
+            "min": 1,
+            "max": 3600,
+            "step": 1,
+            "required": false
           }
         ]
       },
@@ -24646,6 +28762,203 @@
                   "pl": "Wyłączone",
                   "ru": "Выключено",
                   "ko": "꺼짐"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "eufy_sensor_set_open_alert",
+        "title": {
+          "en": "Set the left-open alert",
+          "nl": "Stel de waarschuwing voor openstaan in",
+          "de": "Warnung bei Offenstehen einstellen",
+          "fr": "Régler l'alerte d'ouverture prolongée",
+          "da": "Indstil advarsel om efterladt åben",
+          "es": "Ajustar el aviso de puerta abierta",
+          "it": "Imposta l'avviso di porta lasciata aperta",
+          "no": "Angi varsel om å stå åpen",
+          "sv": "Ställ in varningen för lämnad öppen",
+          "pl": "Ustaw alert o pozostawieniu otwartym",
+          "ru": "Настроить оповещение об открытой двери",
+          "ko": "열림 방치 알림 설정"
+        },
+        "titleFormatted": {
+          "en": "Turn the left-open alert [[state]], after [[minutes]] minutes",
+          "nl": "Zet de waarschuwing voor openstaan [[state]], na [[minutes]] minuten",
+          "de": "Warnung bei Offenstehen [[state]], nach [[minutes]] Minuten",
+          "fr": "Alerte d'ouverture prolongée [[state]], après [[minutes]] minutes",
+          "da": "Advarsel om efterladt åben [[state]], efter [[minutes]] minutter",
+          "es": "Aviso de puerta abierta [[state]], tras [[minutes]] minutos",
+          "it": "Avviso di porta lasciata aperta [[state]], dopo [[minutes]] minuti",
+          "no": "Varsel om å stå åpen [[state]], etter [[minutes]] minutter",
+          "sv": "Varning för lämnad öppen [[state]], efter [[minutes]] minuter",
+          "pl": "Alert o pozostawieniu otwartym [[state]], po [[minutes]] minutach",
+          "ru": "Оповещение об открытой двери [[state]], через [[minutes]] минут",
+          "ko": "열림 방치 알림 [[state]], [[minutes]]분 후"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=sensor&capabilities=eufy_contact_openalert"
+          },
+          {
+            "name": "state",
+            "type": "dropdown",
+            "title": {
+              "en": "State",
+              "nl": "Status",
+              "de": "Zustand",
+              "fr": "État",
+              "da": "Tilstand",
+              "es": "Estado",
+              "it": "Stato",
+              "no": "På/av",
+              "sv": "Läge",
+              "pl": "Stan",
+              "ru": "Состояние",
+              "ko": "상태"
+            },
+            "values": [
+              {
+                "id": "on",
+                "label": {
+                  "en": "On",
+                  "nl": "Aan",
+                  "de": "Ein",
+                  "fr": "Activé",
+                  "da": "Til",
+                  "es": "Encendido",
+                  "it": "Acceso",
+                  "no": "På",
+                  "sv": "På",
+                  "pl": "Włączone",
+                  "ru": "Включено",
+                  "ko": "켜짐"
+                }
+              },
+              {
+                "id": "off",
+                "label": {
+                  "en": "Off",
+                  "nl": "Uit",
+                  "de": "Aus",
+                  "fr": "Désactivé",
+                  "da": "Fra",
+                  "es": "Apagado",
+                  "it": "Spento",
+                  "no": "Av",
+                  "sv": "Av",
+                  "pl": "Wyłączone",
+                  "ru": "Выключено",
+                  "ko": "꺼짐"
+                }
+              }
+            ]
+          },
+          {
+            "name": "minutes",
+            "type": "dropdown",
+            "title": {
+              "en": "Minutes",
+              "nl": "Minuten",
+              "de": "Minuten",
+              "fr": "Minutes",
+              "da": "Minutter",
+              "es": "Minutos",
+              "it": "Minuti",
+              "no": "Minutter",
+              "sv": "Minuter",
+              "pl": "Minuty",
+              "ru": "Минуты",
+              "ko": "분"
+            },
+            "values": [
+              {
+                "id": "5",
+                "label": {
+                  "en": "5",
+                  "nl": "5",
+                  "de": "5",
+                  "fr": "5",
+                  "da": "5",
+                  "es": "5",
+                  "it": "5",
+                  "no": "5",
+                  "sv": "5",
+                  "pl": "5",
+                  "ru": "5",
+                  "ko": "5"
+                }
+              },
+              {
+                "id": "10",
+                "label": {
+                  "en": "10",
+                  "nl": "10",
+                  "de": "10",
+                  "fr": "10",
+                  "da": "10",
+                  "es": "10",
+                  "it": "10",
+                  "no": "10",
+                  "sv": "10",
+                  "pl": "10",
+                  "ru": "10",
+                  "ko": "10"
+                }
+              },
+              {
+                "id": "15",
+                "label": {
+                  "en": "15",
+                  "nl": "15",
+                  "de": "15",
+                  "fr": "15",
+                  "da": "15",
+                  "es": "15",
+                  "it": "15",
+                  "no": "15",
+                  "sv": "15",
+                  "pl": "15",
+                  "ru": "15",
+                  "ko": "15"
+                }
+              },
+              {
+                "id": "30",
+                "label": {
+                  "en": "30",
+                  "nl": "30",
+                  "de": "30",
+                  "fr": "30",
+                  "da": "30",
+                  "es": "30",
+                  "it": "30",
+                  "no": "30",
+                  "sv": "30",
+                  "pl": "30",
+                  "ru": "30",
+                  "ko": "30"
+                }
+              },
+              {
+                "id": "60",
+                "label": {
+                  "en": "60",
+                  "nl": "60",
+                  "de": "60",
+                  "fr": "60",
+                  "da": "60",
+                  "es": "60",
+                  "it": "60",
+                  "no": "60",
+                  "sv": "60",
+                  "pl": "60",
+                  "ru": "60",
+                  "ko": "60"
                 }
               }
             ]
@@ -33129,6 +37442,10 @@
           "method": "GET",
           "path": "/map"
         },
+        "cleanZone": {
+          "method": "POST",
+          "path": "/zone"
+        },
         "getIcon": {
           "method": "GET",
           "path": "/icon"
@@ -33544,6 +37861,42 @@
         "ko": "스피커 꺼짐"
       },
       "icon": "/assets/capabilities/speaker.svg"
+    },
+    "eufy_auto_lock": {
+      "type": "boolean",
+      "title": {
+        "en": "Auto-lock",
+        "nl": "Automatisch vergrendelen",
+        "de": "Automatische Verriegelung",
+        "fr": "Verrouillage automatique",
+        "da": "Automatisk låsning",
+        "es": "Bloqueo automático",
+        "it": "Blocco automatico",
+        "no": "Automatisk låsing",
+        "sv": "Automatisk låsning",
+        "pl": "Automatyczne blokowanie",
+        "ru": "Автоблокировка",
+        "ko": "자동 잠금"
+      },
+      "desc": {
+        "en": "Marks a lock that can lock itself. It has no control of its own — it is what the auto-lock Flow card is offered on.",
+        "nl": "Markeert een slot dat zichzelf kan vergrendelen. Het heeft zelf geen bediening — de Flowkaart voor automatisch vergrendelen wordt hierop aangeboden.",
+        "de": "Kennzeichnet ein Schloss, das sich selbst verriegeln kann. Es hat keine eigene Steuerung — danach wird die Flow-Karte für die automatische Verriegelung angeboten.",
+        "fr": "Signale une serrure qui peut se verrouiller seule. Sans commande propre — c'est ce qui détermine où la carte Flow de verrouillage automatique est proposée.",
+        "da": "Markerer en lås, der kan låse sig selv. Det har ingen egen styring — det er det, Flow-kortet til automatisk låsning tilbydes på.",
+        "es": "Marca una cerradura que puede bloquearse sola. No tiene control propio: es lo que determina dónde se ofrece la tarjeta Flow de bloqueo automático.",
+        "it": "Indica una serratura che può chiudersi da sola. Non ha un comando proprio: è ciò su cui viene offerta la scheda Flow del blocco automatico.",
+        "no": "Markerer en lås som kan låse seg selv. Det har ingen egen styring — det er det Flow-kortet for automatisk låsing tilbys på.",
+        "sv": "Markerar ett lås som kan låsa sig självt. Den har ingen egen kontroll — det är det Flow-kortet för automatisk låsning erbjuds på.",
+        "pl": "Oznacza zamek, który może sam się zablokować. Nie ma własnego sterowania — na tej podstawie oferowana jest karta Flow automatycznego blokowania.",
+        "ru": "Отмечает замок, который умеет запираться сам. Собственного управления нет — по этой отметке предлагается карточка Flow автоблокировки.",
+        "ko": "스스로 잠글 수 있는 잠금장치를 표시합니다. 자체 제어 기능은 없으며, 자동 잠금 Flow 카드가 제공되는 기준입니다."
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": null,
+      "insights": false,
+      "icon": "/assets/capabilities/lock.svg"
     },
     "eufy_battery_batteryhealth": {
       "type": "number",
@@ -39701,6 +44054,42 @@
       ],
       "icon": "/assets/capabilities/droplet.svg"
     },
+    "eufy_lid": {
+      "type": "boolean",
+      "title": {
+        "en": "Lid",
+        "nl": "Deksel",
+        "de": "Deckel",
+        "fr": "Couvercle",
+        "da": "Låg",
+        "es": "Tapa",
+        "it": "Coperchio",
+        "no": "Lokk",
+        "sv": "Lock",
+        "pl": "Pokrywa",
+        "ru": "Крышка",
+        "ko": "뚜껑"
+      },
+      "desc": {
+        "en": "Marks a drop box whose lid can be opened. It has no control of its own — it is what the Open the lid Flow card is offered on.",
+        "nl": "Markeert een pakketbox waarvan het deksel open kan. Het heeft zelf geen bediening — de Flowkaart Open het deksel wordt hierop aangeboden.",
+        "de": "Kennzeichnet eine Paketbox, deren Deckel sich öffnen lässt. Es hat keine eigene Steuerung — danach wird die Flow-Karte „Deckel öffnen“ angeboten.",
+        "fr": "Signale une boîte à colis dont le couvercle peut s'ouvrir. Sans commande propre — c'est ce qui détermine où la carte Flow Ouvrir le couvercle est proposée.",
+        "da": "Markerer en pakkeboks, hvis låg kan åbnes. Det har ingen egen styring — det er det, Flow-kortet Åbn låget tilbydes på.",
+        "es": "Marca un buzón de paquetes cuya tapa se puede abrir. No tiene control propio: es lo que determina dónde se ofrece la tarjeta Flow Abrir la tapa.",
+        "it": "Indica una cassetta per pacchi il cui coperchio può essere aperto. Non ha un comando proprio: è ciò su cui viene offerta la scheda Flow Apri il coperchio.",
+        "no": "Markerer en pakkeboks der lokket kan åpnes. Det har ingen egen styring — det er det Flow-kortet Åpne lokket tilbys på.",
+        "sv": "Markerar en paketbox vars lock kan öppnas. Den har ingen egen kontroll — det är det Flow-kortet Öppna locket erbjuds på.",
+        "pl": "Oznacza skrzynkę na paczki, której pokrywę można otworzyć. Nie ma własnego sterowania — na tej podstawie oferowana jest karta Flow Otwórz pokrywę.",
+        "ru": "Отмечает ящик для посылок, крышку которого можно открыть. Собственного управления нет — по этой отметке предлагается карточка Flow «Открыть крышку».",
+        "ko": "뚜껑을 열 수 있는 택배함을 표시합니다. 자체 제어 기능은 없으며, 뚜껑 열기 Flow 카드가 제공되는 기준입니다."
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": null,
+      "insights": false,
+      "icon": "/assets/capabilities/collection.svg"
+    },
     "eufy_light_brightness": {
       "type": "number",
       "title": {
@@ -40937,6 +45326,42 @@
         "en": "Work Angle Enabled turned off"
       },
       "icon": "/assets/capabilities/sliders.svg"
+    },
+    "eufy_passcodes": {
+      "type": "boolean",
+      "title": {
+        "en": "Passcodes",
+        "nl": "Toegangscodes",
+        "de": "Codes",
+        "fr": "Codes",
+        "da": "Adgangskoder",
+        "es": "Códigos",
+        "it": "Codici",
+        "no": "Koder",
+        "sv": "Koder",
+        "pl": "Kody",
+        "ru": "Коды",
+        "ko": "비밀번호 목록"
+      },
+      "desc": {
+        "en": "Marks a lock whose passcodes can be managed. It has no control of its own — it is what the passcode Flow cards are offered on.",
+        "nl": "Markeert een slot waarvan de toegangscodes te beheren zijn. Het heeft zelf geen bediening — de Flowkaarten voor toegangscodes worden hierop aangeboden.",
+        "de": "Kennzeichnet ein Schloss, dessen Codes verwaltet werden können. Es hat keine eigene Steuerung — danach werden die Flow-Karten für Codes angeboten.",
+        "fr": "Signale une serrure dont les codes peuvent être gérés. Sans commande propre — c'est ce qui détermine où les cartes Flow de codes sont proposées.",
+        "da": "Markerer en lås, hvis adgangskoder kan administreres. Det har ingen egen styring — det er det, Flow-kortene til adgangskoder tilbydes på.",
+        "es": "Marca una cerradura cuyos códigos se pueden gestionar. No tiene control propio: es lo que determina dónde se ofrecen las tarjetas Flow de códigos.",
+        "it": "Indica una serratura i cui codici possono essere gestiti. Non ha un comando proprio: è ciò su cui vengono offerte le schede Flow dei codici.",
+        "no": "Markerer en lås der kodene kan administreres. Det har ingen egen styring — det er det Flow-kortene for koder tilbys på.",
+        "sv": "Markerar ett lås vars koder kan hanteras. Den har ingen egen kontroll — det är det Flow-korten för koder erbjuds på.",
+        "pl": "Oznacza zamek, którego kodami można zarządzać. Nie ma własnego sterowania — na tej podstawie oferowane są karty Flow kodów.",
+        "ru": "Отмечает замок, кодами которого можно управлять. Собственного управления нет — по этой отметке предлагаются карточки Flow для кодов.",
+        "ko": "비밀번호를 관리할 수 있는 잠금장치를 표시합니다. 자체 제어 기능은 없으며, 비밀번호 Flow 카드가 제공되는 기준입니다."
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": null,
+      "insights": false,
+      "icon": "/assets/capabilities/hash.svg"
     },
     "eufy_person_detection_persondetected": {
       "type": "boolean",
@@ -44980,6 +49405,42 @@
       "uiComponent": "sensor",
       "insights": false,
       "icon": "/assets/capabilities/house-door.svg"
+    },
+    "eufy_zoom": {
+      "type": "boolean",
+      "title": {
+        "en": "Zoom",
+        "nl": "Zoom",
+        "de": "Zoom",
+        "fr": "Zoom",
+        "da": "Zoom",
+        "es": "Zoom",
+        "it": "Zoom",
+        "no": "Zoom",
+        "sv": "Zoom",
+        "pl": "Zoom",
+        "ru": "Зум",
+        "ko": "줌"
+      },
+      "desc": {
+        "en": "Marks a camera that can zoom. It has no control of its own — it is what the zoom Flow card is offered on.",
+        "nl": "Markeert een camera die kan zoomen. Het heeft zelf geen bediening — de Flowkaart voor zoomen wordt hierop aangeboden.",
+        "de": "Kennzeichnet eine Kamera, die zoomen kann. Es hat keine eigene Steuerung — danach wird die Zoom-Flow-Karte angeboten.",
+        "fr": "Signale une caméra qui peut zoomer. Sans commande propre — c'est ce qui détermine où la carte Flow de zoom est proposée.",
+        "da": "Markerer et kamera, der kan zoome. Det har ingen egen styring — det er det, Flow-kortet til zoom tilbydes på.",
+        "es": "Marca una cámara que puede hacer zoom. No tiene control propio: es lo que determina dónde se ofrece la tarjeta Flow de zoom.",
+        "it": "Indica una telecamera che può zoomare. Non ha un comando proprio: è ciò su cui viene offerta la scheda Flow dello zoom.",
+        "no": "Markerer et kamera som kan zoome. Det har ingen egen styring — det er det Flow-kortet for zoom tilbys på.",
+        "sv": "Markerar en kamera som kan zooma. Den har ingen egen kontroll — det är det Flow-kortet för zoom erbjuds på.",
+        "pl": "Oznacza kamerę, która może przybliżać. Nie ma własnego sterowania — na tej podstawie oferowana jest karta Flow przybliżenia.",
+        "ru": "Отмечает камеру, которая умеет масштабировать. Собственного управления нет — по этой отметке предлагается карточка Flow для зума.",
+        "ko": "확대/축소할 수 있는 카메라를 표시합니다. 자체 제어 기능은 없으며, 줌 Flow 카드가 제공되는 기준입니다."
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": null,
+      "insights": false,
+      "icon": "/assets/capabilities/arrows-move.svg"
     }
   },
   "discovery": {

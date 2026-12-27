@@ -1,3 +1,47 @@
 import { EufyDeviceBase } from '../../lib/device-base.js';
+import { driveProblem } from '../../lib/drive.js';
+import { DRIVE_PROBLEM_TITLE } from '../../lib/titles.js';
 
-export default class extends EufyDeviceBase {}
+const PROBLEM = 'alarm_problem';
+
+/** How often the drive is asked about. It is a P2P read, and a drive fails over days rather than minutes. */
+const DRIVE_CHECK_MS = 60 * 60_000;
+
+/** A HomeBase, with an alarm on its recording drive where it reports one — only a HomeBase 3 does. */
+export default class extends EufyDeviceBase {
+  protected override readonly ownCapabilities = [PROBLEM];
+  private driveTimer?: NodeJS.Timeout;
+  private driveFailureLogged = false;
+
+  override async connect(): Promise<void> {
+    await super.connect();
+    this.driveTimer ??= this.homey.setInterval(() => void this.checkDrive(), DRIVE_CHECK_MS);
+    void this.checkDrive();
+  }
+
+  /** The SDK refuses every station but a HomeBase 3 before anything is sent, so the others cost nothing here. */
+  private async checkDrive(): Promise<void> {
+    try {
+      const storage = await this.eufyApp.client?.readStationStorage(this.sn);
+      const problem = storage && driveProblem(storage);
+      if (problem !== undefined && !this.hasCapability(PROBLEM)) {
+        await this.addCapability(PROBLEM);
+        await this.setCapabilityOptions(PROBLEM, { title: DRIVE_PROBLEM_TITLE });
+      }
+      if (storage && this.hasCapability(PROBLEM)) await this.setCapabilityValue(PROBLEM, problem ?? false);
+    } catch (err) {
+      if (!this.driveFailureLogged) this.log('no drive report', err);
+      this.driveFailureLogged = true;
+    }
+  }
+
+  override async onDeleted(): Promise<void> {
+    this.homey.clearInterval(this.driveTimer);
+    await super.onDeleted();
+  }
+
+  override async onUninit(): Promise<void> {
+    this.homey.clearInterval(this.driveTimer);
+    await super.onUninit();
+  }
+}

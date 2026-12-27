@@ -107,7 +107,7 @@ in the middle — the app holds the SDK client itself.
 | `tools/probe-device.ts` | signs in and prints, per device, what `capabilitiesFor` makes of it — capabilities, hidden/withheld reads, and anything offered we do not render (`npm run probe:device`) |
 | `drivers/*` | ten tiles, each a compose file and a one-line predicate |
 
-Not built yet: zone cleaning for vacuums, recording, and talkback. Hardware validation is partial:
+Not built yet: recording and talkback. Hardware validation is partial:
 cameras, doorbells and stations have had a real pass; locks, sensors, vacuums, mowers and lights still
 want one (`npm run probe:device` is the first check).
 

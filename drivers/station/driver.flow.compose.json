@@ -85,6 +85,37 @@
       }
     },
     {
+      "id": "eufy_station_alarm_countdown",
+      "title": {
+        "en": "The alarm countdown started",
+        "nl": "Het aftellen van het alarm is begonnen",
+        "de": "Der Alarm-Countdown hat begonnen",
+        "fr": "Le compte à rebours de l'alarme a commencé",
+        "da": "Alarmens nedtælling er startet",
+        "es": "Ha empezado la cuenta atrás de la alarma",
+        "it": "Il conto alla rovescia dell'allarme è iniziato",
+        "no": "Nedtellingen til alarmen har startet",
+        "sv": "Larmets nedräkning har startat",
+        "pl": "Rozpoczęło się odliczanie alarmu",
+        "ru": "Начался обратный отсчёт сигнализации",
+        "ko": "알람 카운트다운이 시작됨"
+      },
+      "hint": {
+        "en": "Fires when the alarm is about to sound, while it can still be stopped.",
+        "nl": "Wordt geactiveerd als het alarm bijna afgaat en nog gestopt kan worden.",
+        "de": "Wird ausgelöst, kurz bevor der Alarm ertönt, solange er noch gestoppt werden kann.",
+        "fr": "Se déclenche lorsque l'alarme est sur le point de sonner et peut encore être arrêtée.",
+        "da": "Udløses når alarmen er ved at gå i gang og stadig kan stoppes.",
+        "es": "Se activa cuando la alarma está a punto de sonar y aún se puede detener.",
+        "it": "Si attiva quando l'allarme sta per suonare e può ancora essere fermato.",
+        "no": "Utløses når alarmen er i ferd med å gå og fortsatt kan stoppes.",
+        "sv": "Utlöses när larmet är på väg att ljuda och fortfarande kan stoppas.",
+        "pl": "Uruchamia się, gdy alarm ma się włączyć i można go jeszcze zatrzymać.",
+        "ru": "Срабатывает, когда сигнализация вот-вот сработает и её ещё можно остановить.",
+        "ko": "알람이 울리기 직전, 아직 중지할 수 있을 때 실행됩니다."
+      }
+    },
+    {
       "id": "eufy_station_arming_armingmode_became",
       "title": {
         "en": "Arming Mode changed",

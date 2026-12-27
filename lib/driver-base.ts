@@ -188,7 +188,9 @@ export class EufyDriverBase extends Homey.Driver {
         // A room clean hands every picked row over whole, because each carries the map its room is on; a
         // catalog action (a light effect, a cleaning scene) passes its one unpublished value straight to
         // the SDK method; a stepped action (pan/tilt) repeats its one-step method by the `steps` count.
-        action.autocomplete === 'vacuumRooms'
+        action.call
+          ? device.runArguments(action, values)
+          : action.autocomplete === 'vacuumRooms'
           ? device.cleanRooms(action.capability, action.method, (action.rawArgs ?? []).map((arg) => values[arg]))
           : action.rawArg
             ? device.runRawArg(action.capability, action.method, rawArgValue(action, values))
@@ -304,6 +306,8 @@ export class EufyDriverBase extends Homey.Driver {
           async (query: string, args: { device?: EufyDeviceBase }) => {
             const q = String(query ?? '');
             if (source === 'lightEffects') return this.eufyApp.lightEffectChoices(q);
+            if (source === 'ptzPresets') return (await args?.device?.presetChoices(q)) ?? [];
+            if (source === 'passcodes') return args?.device?.passcodeChoices(q) ?? [];
             if (source === 'quickResponses') return (await args?.device?.quickResponseChoices(q)) ?? [];
             if (source === 'vacuumRooms') return (await args?.device?.roomChoices(q)) ?? [];
             return (await args?.device?.sceneChoices(q)) ?? [];

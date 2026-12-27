@@ -1,0 +1,36 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Lid",
+    "nl": "Deksel",
+    "de": "Deckel",
+    "fr": "Couvercle",
+    "da": "Låg",
+    "es": "Tapa",
+    "it": "Coperchio",
+    "no": "Lokk",
+    "sv": "Lock",
+    "pl": "Pokrywa",
+    "ru": "Крышка",
+    "ko": "뚜껑"
+  },
+  "desc": {
+    "en": "Marks a drop box whose lid can be opened. It has no control of its own — it is what the Open the lid Flow card is offered on.",
+    "nl": "Markeert een pakketbox waarvan het deksel open kan. Het heeft zelf geen bediening — de Flowkaart Open het deksel wordt hierop aangeboden.",
+    "de": "Kennzeichnet eine Paketbox, deren Deckel sich öffnen lässt. Es hat keine eigene Steuerung — danach wird die Flow-Karte „Deckel öffnen“ angeboten.",
+    "fr": "Signale une boîte à colis dont le couvercle peut s'ouvrir. Sans commande propre — c'est ce qui détermine où la carte Flow Ouvrir le couvercle est proposée.",
+    "da": "Markerer en pakkeboks, hvis låg kan åbnes. Det har ingen egen styring — det er det, Flow-kortet Åbn låget tilbydes på.",
+    "es": "Marca un buzón de paquetes cuya tapa se puede abrir. No tiene control propio: es lo que determina dónde se ofrece la tarjeta Flow Abrir la tapa.",
+    "it": "Indica una cassetta per pacchi il cui coperchio può essere aperto. Non ha un comando proprio: è ciò su cui viene offerta la scheda Flow Apri il coperchio.",
+    "no": "Markerer en pakkeboks der lokket kan åpnes. Det har ingen egen styring — det er det Flow-kortet Åpne lokket tilbys på.",
+    "sv": "Markerar en paketbox vars lock kan öppnas. Den har ingen egen kontroll — det är det Flow-kortet Öppna locket erbjuds på.",
+    "pl": "Oznacza skrzynkę na paczki, której pokrywę można otworzyć. Nie ma własnego sterowania — na tej podstawie oferowana jest karta Flow Otwórz pokrywę.",
+    "ru": "Отмечает ящик для посылок, крышку которого можно открыть. Собственного управления нет — по этой отметке предлагается карточка Flow «Открыть крышку».",
+    "ko": "뚜껑을 열 수 있는 택배함을 표시합니다. 자체 제어 기능은 없으며, 뚜껑 열기 Flow 카드가 제공되는 기준입니다."
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": null,
+  "insights": false,
+  "icon": "/assets/capabilities/collection.svg"
+}

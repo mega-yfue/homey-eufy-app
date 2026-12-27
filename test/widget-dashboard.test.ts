@@ -504,6 +504,16 @@ test('the map widget polls position and version, and sends the drawn map only wh
   // Drawn once per change: a second ask answers the same drawing.
   const again = await vacuummap.getMap({ homey: h, query: { sn: SN } });
   assert.equal(again?.cells, map?.cells);
+
+  // A robot that takes no zone offers none; one that does is sent what the page drew.
+  assert.equal(state?.zoneMap, null);
+  const corners = [[0, 0], [10, 0], [10, 10], [0, 10]];
+  await assert.rejects(vacuummap.cleanZone({ homey: h, body: { sn: SN, mapId: 1, corners } }), /cannot clean a zone/);
+  const sent: unknown[] = [];
+  const { homey: able } = single({ ...bot, zoneMap: 1, cleanZone: async (...args: unknown[]) => void sent.push(args) });
+  assert.equal((await vacuummap.getState({ homey: able, query: { sn: SN } }))?.zoneMap, 1);
+  await vacuummap.cleanZone({ homey: able, body: { sn: SN, mapId: 1, corners } });
+  assert.deepEqual(sent, [[corners, 1]]);
 });
 
 test('a robot with no live map shows the one it kept, without the robot on it, and says nothing in the log', async () => {

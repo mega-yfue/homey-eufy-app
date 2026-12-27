@@ -26,7 +26,8 @@
     "eufy_unreachable": "Homey nie może połączyć się z serwerami eufy. Sprawdź połączenie internetowe Homey oraz czy bloker reklam, filtr DNS lub zapora sieciowa nie blokuje eufy.com i eufylife.com. Następnie spróbuj ponownie.",
     "no_effect_write": "Wyłączenie efektu nie jest obsługiwane. Wybierz inny efekt lub zgaś światło.",
     "no_room": "Wybierz co najmniej jeden pokój. Jeśli żaden nie jest widoczny, otwórz raz mapę robota w aplikacji eufy.",
-    "rooms_mixed_maps": "Wybrane pokoje są na różnych mapach. Wybierz pokoje z jednej mapy."
+    "rooms_mixed_maps": "Wybrane pokoje są na różnych mapach. Wybierz pokoje z jednej mapy.",
+    "nothing_picked": "Najpierw wybierz pozycję z listy."
   },
   "light": {
     "no_effect": "Brak"
@@ -37,5 +38,20 @@
   "rooms": {
     "none_known": "Brak znanych pokoi",
     "open_map": "Otwórz raz mapę robota w aplikacji eufy albo pozwól mu raz posprzątać."
+  },
+  "ptz": {
+    "position": "Pozycja __number__"
+  },
+  "lock_warning": {
+    "low_power": "Niski poziom baterii",
+    "very_low_power": "Bateria jest prawie rozładowana",
+    "multiple_errors": "Zbyt wiele błędnych kodów",
+    "lock_offline": "Zamek jest offline",
+    "mechanical_anomaly": "Zamek się zaciął",
+    "violent_destruction": "Ktoś może próbować sforsować zamek",
+    "lock_mechanical_anomaly": "Problem z mechanizmem zamka",
+    "door_open_left": "Drzwi pozostawiono otwarte",
+    "door_tamper": "Ktoś manipuluje przy drzwiach",
+    "door_state_error": "Problem z czujnikiem drzwi"
   }
 }
