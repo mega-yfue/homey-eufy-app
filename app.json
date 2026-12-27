@@ -16018,6 +16018,65 @@
         ]
       },
       {
+        "id": "eufy_station_siren_alarmvolume_equals",
+        "title": {
+          "en": "Alarm Volume is !{{above|below}}",
+          "nl": "Alarmvolume is !{{hoger dan|lager dan}}",
+          "de": "Alarmlautstärke ist !{{über|unter}}",
+          "fr": "Volume de l'alarme est !{{supérieur à|inférieur à}}",
+          "da": "Alarmlydstyrke er !{{over|under}}",
+          "es": "Volumen de la alarma está !{{por encima de|por debajo de}}",
+          "it": "Volume dell'allarme è !{{sopra|sotto}}",
+          "no": "Alarmvolum er !{{over|under}}",
+          "sv": "Larmvolym är !{{över|under}}",
+          "pl": "Głośność alarmu jest !{{powyżej|poniżej}}",
+          "ru": "Громкость тревоги !{{выше|ниже}}",
+          "ko": "알람 음량이(가) !{{초과|미만}}"
+        },
+        "titleFormatted": {
+          "en": "Alarm Volume is !{{above|below}} [[value]]",
+          "nl": "Alarmvolume is !{{hoger dan|lager dan}} [[value]]",
+          "de": "Alarmlautstärke ist !{{über|unter}} [[value]]",
+          "fr": "Volume de l'alarme est !{{supérieur à|inférieur à}} [[value]]",
+          "da": "Alarmlydstyrke er !{{over|under}} [[value]]",
+          "es": "Volumen de la alarma está !{{por encima de|por debajo de}} [[value]]",
+          "it": "Volume dell'allarme è !{{sopra|sotto}} [[value]]",
+          "no": "Alarmvolum er !{{over|under}} [[value]]",
+          "sv": "Larmvolym är !{{över|under}} [[value]]",
+          "pl": "Głośność alarmu jest !{{powyżej|poniżej}} [[value]]",
+          "ru": "Громкость тревоги !{{выше|ниже}} [[value]]",
+          "ko": "알람 음량이(가) [[value]] !{{초과|미만}}"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=station"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Alarm Volume",
+              "nl": "Alarmvolume",
+              "de": "Alarmlautstärke",
+              "fr": "Volume de l'alarme",
+              "da": "Alarmlydstyrke",
+              "es": "Volumen de la alarma",
+              "it": "Volume dell'allarme",
+              "no": "Alarmvolum",
+              "sv": "Larmvolym",
+              "pl": "Głośność alarmu",
+              "ru": "Громкость тревоги",
+              "ko": "알람 음량"
+            },
+            "min": 0,
+            "max": 100,
+            "step": 1
+          }
+        ]
+      },
+      {
         "id": "eufy_station_siren_donotdisturb_is",
         "title": {
           "en": "Do Not Disturb is !{{on|off}}",
@@ -30236,6 +30295,65 @@
                 }
               }
             ]
+          }
+        ]
+      },
+      {
+        "id": "eufy_station_siren_alarmvolume_set_value",
+        "title": {
+          "en": "Set Alarm Volume",
+          "nl": "Alarmvolume instellen",
+          "de": "Alarmlautstärke einstellen",
+          "fr": "Régler Volume de l'alarme",
+          "da": "Indstil Alarmlydstyrke",
+          "es": "Ajustar Volumen de la alarma",
+          "it": "Imposta Volume dell'allarme",
+          "no": "Still inn alarmvolum",
+          "sv": "Ställ in Larmvolym",
+          "pl": "Ustaw Głośność alarmu",
+          "ru": "Задать Громкость тревоги",
+          "ko": "알람 음량 설정"
+        },
+        "titleFormatted": {
+          "en": "Set Alarm Volume to [[value]]",
+          "nl": "Alarmvolume instellen op [[value]]",
+          "de": "Alarmlautstärke auf [[value]] einstellen",
+          "fr": "Régler Volume de l'alarme sur [[value]]",
+          "da": "Indstil Alarmlydstyrke til [[value]]",
+          "es": "Ajustar Volumen de la alarma a [[value]]",
+          "it": "Imposta Volume dell'allarme su [[value]]",
+          "no": "Still inn alarmvolum til [[value]]",
+          "sv": "Ställ in Larmvolym på [[value]]",
+          "pl": "Ustaw Głośność alarmu na [[value]]",
+          "ru": "Задать Громкость тревоги: [[value]]",
+          "ko": "알람 음량을(를) [[value]](으)로 설정"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=station"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Alarm Volume",
+              "nl": "Alarmvolume",
+              "de": "Alarmlautstärke",
+              "fr": "Volume de l'alarme",
+              "da": "Alarmlydstyrke",
+              "es": "Volumen de la alarma",
+              "it": "Volume dell'allarme",
+              "no": "Alarmvolum",
+              "sv": "Larmvolym",
+              "pl": "Głośność alarmu",
+              "ru": "Громкость тревоги",
+              "ko": "알람 음량"
+            },
+            "min": 0,
+            "max": 100,
+            "step": 1
           }
         ]
       },
@@ -46543,7 +46661,7 @@
       "getable": true,
       "setable": true,
       "uiComponent": "slider",
-      "insights": false,
+      "insights": true,
       "min": 0,
       "max": 100,
       "step": 1,
