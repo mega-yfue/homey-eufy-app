@@ -112,8 +112,30 @@ interface ChannelTally {
   kinds: Record<Exclude<NalKind, undefined>, number>;
   /** Each different H.264 SPS in the stream, as base64, in the order they came. */
   sps: Set<string>;
+  /** The last packet's RTP sequence number and timestamp, and when it came. */
+  last?: { sequence: number; timestamp: number; atMs: number };
+  /** Packets the sequence numbers skip. */
+  missing: number;
+  /** The smallest and largest step forward between two pictures' timestamps, and how many went back. */
+  steps?: { min: number; max: number };
+  backwards: number;
+  /** The longest time between two packets, in ms. */
+  silence: number;
   /** When the first keyframe started, in ms on the clock {@link MediaTally.packet} is given. */
   keyframeAt?: number;
+}
+
+/** Compare one packet's sequence number, timestamp and arrival with those of the packet before it. */
+function timePacket(tally: ChannelTally, sequence: number, timestamp: number, atMs: number): void {
+  const { last } = tally;
+  tally.last = { sequence, timestamp, atMs };
+  if (!last) return;
+  const skipped = (sequence - last.sequence - 1) & 0xffff;
+  if (skipped < 0x8000) tally.missing += skipped;
+  tally.silence = Math.max(tally.silence, atMs - last.atMs);
+  const step = (timestamp - last.timestamp) | 0;
+  if (step < 0) tally.backwards++;
+  if (step > 0) tally.steps = { min: Math.min(step, tally.steps?.min ?? step), max: Math.max(step, tally.steps?.max ?? step) };
 }
 
 /** Counts the RTP packets of one connection per interleaved channel. See the module doc. */
@@ -145,10 +167,14 @@ export class MediaTally {
       bytes: 0,
       kinds: { vps: 0, sps: 0, pps: 0, keyframe: 0, picture: 0 },
       sps: new Set<string>(),
+      missing: 0,
+      backwards: 0,
+      silence: 0,
     };
     this.channels.set(channel, tally);
     tally.packets++;
     tally.bytes += start.readUInt16BE(2);
+    if (start.length >= 12) timePacket(tally, start.readUInt16BE(6), start.readUInt32BE(8), atMs);
     let at = 4 + 12 + 4 * ((start[4] ?? 0) & 0x0f);
     if ((start[4] ?? 0) & 0x10) at = at + 4 <= start.length ? at + 4 + 4 * start.readUInt16BE(at + 2) : start.length;
     const payload = start.subarray(Math.min(at, start.length), 4 + start.readUInt16BE(2));
@@ -169,6 +195,7 @@ export class MediaTally {
    * One entry per channel that carried RTP, or `undefined` when none did: the encoding its payload
    * type maps to, packets and bytes, the first payload's two opening bytes — and for H.264 and H.265
    * the parameter sets, keyframes and other pictures that started, with when the first keyframe did.
+   * Then how the stream was timed: packets missing, the steps between timestamps, the longest silence.
    * For H.264 also each different SPS: it holds the picture's real size, which can differ from the SDP's.
    *
    * `6742`/`6764` opens an H.264 SPS and `4001` an H.265 VPS, so the opening bytes tell a payload of
@@ -188,6 +215,8 @@ export class MediaTally {
           parts.push(`${k.sps} SPS`, `${k.pps} PPS`);
           parts.push(t.keyframeAt === undefined ? 'no keyframe' : `${k.keyframe} keyframe(s), the first after ${t.keyframeAt} ms`);
           parts.push(`${k.picture} other picture(s)`);
+          const steps = t.steps ? `${t.steps.min}–${t.steps.max}` : 'none';
+          parts.push(`${t.missing} packet(s) missing`, `timestamp steps ${steps}, ${t.backwards} backwards`, `longest silence ${t.silence} ms`);
           if (t.sps.size) parts.push(`SPS in the stream ${[...t.sps].join(' then ')}`);
         }
         return `channel ${channel} ${label}: ${parts.join(', ')}`;

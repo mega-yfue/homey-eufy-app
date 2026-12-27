@@ -176,7 +176,7 @@ test('the leave record is followed by what the media consisted of, counted acros
   const carried = lines.find((l) => l.includes('that connection carried'));
   assert.match(
     carried ?? '',
-    /^\[relay\] that connection carried channel 0 video H264\/90000: 4 packets, 60 B, first payload opens 6764, 1 SPS, 1 PPS, 1 keyframe\(s\), the first after \d+ ms, 1 other picture\(s\), SPS in the stream \S+$/,
+    /^\[relay\] that connection carried channel 0 video H264\/90000: 4 packets, 60 B, first payload opens 6764, 1 SPS, 1 PPS, 1 keyframe\(s\), the first after \d+ ms, 1 other picture\(s\), .*, SPS in the stream \S+$/,
   );
   await relay.close();
   await new Promise<void>((r) => server.close(() => r()));

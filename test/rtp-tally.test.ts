@@ -45,7 +45,7 @@ test('H.264 packets are counted by what they start: parameter sets, keyframes, o
   tally.packet(Buffer.from([0x24, 1, 0, 8, 0x80, 200, 0, 1, 0, 0, 0, 0]), 550);
   assert.equal(
     tally.summary(),
-    'channel 0 video H264/90000: 5 packets, 85 B, first payload opens 419a, 1 SPS, 1 PPS, 1 keyframe(s), the first after 510 ms, 1 other picture(s); ' +
+    'channel 0 video H264/90000: 5 packets, 85 B, first payload opens 419a, 1 SPS, 1 PPS, 1 keyframe(s), the first after 510 ms, 1 other picture(s), 0 packet(s) missing, timestamp steps none, 0 backwards, longest silence 490 ms; ' +
       'channel 2 audio MPEG4-GENERIC/16000/1: 1 packets, 16 B, first payload opens 0010',
   );
 });
@@ -54,7 +54,7 @@ test('a video stream that never starts a keyframe says so', () => {
   const tally = new MediaTally();
   tally.describe(SDP);
   tally.packet(frame(0, 96, [0x41, 0x9a, 0x00, 0x00]), 10);
-  assert.match(tally.summary() ?? '', /0 SPS, 0 PPS, no keyframe, 1 other picture\(s\)$/);
+  assert.match(tally.summary() ?? '', /0 SPS, 0 PPS, no keyframe, 1 other picture\(s\), /);
 });
 
 test('H.265 packets are counted the same way, with the VPS', () => {
@@ -68,7 +68,7 @@ test('H.265 packets are counted the same way, with the VPS', () => {
   tally.packet(frame(0, 96, [0x02, 0x01, 0xd0, 0x00]), 40);
   assert.equal(
     tally.summary(),
-    'channel 0 video H265/90000: 6 packets, 96 B, first payload opens 4001, 1 VPS, 1 SPS, 1 PPS, 1 keyframe(s), the first after 6 ms, 1 other picture(s)',
+    'channel 0 video H265/90000: 6 packets, 96 B, first payload opens 4001, 1 VPS, 1 SPS, 1 PPS, 1 keyframe(s), the first after 6 ms, 1 other picture(s), 0 packet(s) missing, timestamp steps none, 0 backwards, longest silence 33 ms',
   );
 });
 
@@ -86,4 +86,21 @@ test('each different SPS in the stream is named, also when the whole keyframe fo
   tally.packet(frame(0, 96, [0x27, 0x64, 0, 0x2a]), 20);
   tally.packet(frame(0, 96, [0x3c, 0x87, 0x64, 0, 0x33, 0, 0, 0, 1, 0x28, 0xee]), 30);
   assert.match(tally.summary() ?? '', /, SPS in the stream J2QAKg== then J2QAMw==$/);
+});
+
+test('a stream says how it was timed: packets missing, timestamp steps, steps back and the longest silence', () => {
+  const tally = new MediaTally();
+  tally.describe(SDP);
+  const packet = (sequence: number, timestamp: number, atMs: number): void => {
+    const f = frame(0, 96, [0x41, 0x9a, 0x00]);
+    f.writeUInt16BE(sequence, 6);
+    f.writeUInt32BE(timestamp, 8);
+    tally.packet(f, atMs);
+  };
+  packet(65534, 0xffffffff - 2999, 0);
+  packet(65535, 0xffffffff - 2999, 1);
+  packet(0, 3000, 67);
+  packet(3, 12000, 400);
+  packet(4, 11000, 410);
+  assert.match(tally.summary() ?? '', /, 2 packet\(s\) missing, timestamp steps 6000–9000, 1 backwards, longest silence 333 ms$/);
 });
