@@ -578,3 +578,15 @@ test('a publication sends its commands to the device of the latest sign-in', asy
   await publication.opts.rtsp.withdraw();
   expect(sent).toEqual(['second on', 'second off']);
 });
+
+test('a camera names the picture work of the last minute for the memory line, and nothing older', async () => {
+  const { EufyCameraDevice } = await import('../lib/camera-device.js');
+  const device = new EufyCameraDevice() as unknown as Record<string, unknown> & { mediaActivity(now?: number): string | undefined };
+  device.getName = () => 'Doorbell';
+  expect(device.mediaActivity()).toBeUndefined();
+  device.eventPicture = { at: 1_000, what: ' (9 bytes, 1176×880)' };
+  device.capturing = Promise.resolve();
+  expect(device.mediaActivity(13_000)).toBe('Doorbell taking a snapshot + event picture 12 s ago (9 bytes, 1176×880)');
+  device.capturing = undefined;
+  expect(device.mediaActivity(61_000)).toBeUndefined();
+});

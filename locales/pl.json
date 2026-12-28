@@ -19,6 +19,7 @@
     "unreachable": "Nie można połączyć się z tym urządzeniem.",
     "not_ready": "To urządzenie nie zgłosiło jeszcze swojego stanu od uruchomienia aplikacji. Spróbuj ponownie, gdy to zrobi.",
     "camera_off": "Ta kamera jest wyłączona. Włącz ją, aby zobaczyć obraz na żywo.",
+    "rtsp_refused": "eufy odmówiło uruchomienia RTSP dla tej kamery. Sprawdź, czy ta aplikacja jest zalogowana na konto eufy właściciela, albo włącz przekazywanie obrazu na żywo przez tę aplikację.",
     "action_unavailable": "To urządzenie nie obsługuje tej akcji.",
     "read_only": "Homey może pokazać to ustawienie na tym urządzeniu, ale nie może go zmienić. Zmień je w aplikacji eufy.",
     "device_timeout": "Urządzenie nie odpowiedziało na czas.",

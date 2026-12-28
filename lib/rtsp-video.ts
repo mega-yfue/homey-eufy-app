@@ -18,6 +18,7 @@
  * turns instead of fighting, and none of them encodes for nobody.
  */
 
+import { CommandResultError } from '@mega-yfue/eufy-sdk';
 import { RTSP_PORT, describeStatus } from './rtsp.js';
 import { withTimeout, type TimeoutClock } from './with-timeout.js';
 
@@ -154,6 +155,12 @@ const WITHDRAW_PROBE_MS = 1_500;
  * the store-backed `reclaim` still catches one left on across a restart.
  */
 const WITHDRAW_RETRY_DELAYS_MS = [60_000, 5 * 60_000, 20 * 60_000];
+
+/** eufy's result code for a command from an account the device does not accept (`INVALID_ACCOUNT` in its app). */
+const INVALID_ACCOUNT = -104;
+
+/** The code a device refused a command with; `undefined` for any other failure, an unanswered command included. */
+const refusalCode = (err: unknown): number | undefined => (err instanceof CommandResultError ? err.code : undefined);
 
 /**
  * How long to wait for a freshly published camera to start serving.
@@ -510,6 +517,7 @@ export class RtspPublication {
    * publication not withdrawn on idle, because it is not this app's to end.
    */
   private async enable(): Promise<void> {
+    this.accountRefused = false;
     // A switch this app owns is sent again: its last withdraw may have worked without being confirmed, and a
     // HomeBase camera started by the URL read alone switches to 4K, which not every player follows.
     if (this.published && !this.ownsSwitch) return;
@@ -524,12 +532,21 @@ export class RtspPublication {
     // order set these only AFTER the await, so a hung publish owned nothing and was never turned off.
     this.published = true;
     if (mustPublish) {
+      const ownedBefore = this.ownsSwitch;
       this.ownsSwitch = true;
       this.opts.onOwnership?.(true);
       // A publish with no answer is not a publish that failed: a station whose replies go missing still
       // turns the stream on. The URL read and its DESCRIBE below say which it was, and a camera that
       // turns out not to serve is withdrawn there as before.
       await this.bounded(this.opts.rtsp.publish(), 'publish').catch((err: unknown) => {
+        const code = refusalCode(err);
+        this.accountRefused = code === INVALID_ACCOUNT;
+        // Refused outright, so this app turned nothing on. An earlier publish of its own may still be on.
+        if (code !== undefined && !ownedBefore) {
+          this.published = false;
+          this.ownsSwitch = false;
+          this.opts.onOwnership?.(false);
+        }
         if (!(err instanceof OpTimeout)) throw err;
         this.log('no answer to the publish; checking whether the camera is serving anyway');
       });
@@ -538,6 +555,9 @@ export class RtspPublication {
     }
     this.log(this.ownsSwitch ? 'published' : 'already published on the device; reading its URL');
   }
+
+  /** Whether the last publish was refused because of the eufy account this app is signed in with. */
+  accountRefused = false;
 
   /** Let the next {@link url} ask a camera that produced no URL right away. */
   clearBackOff(): void {

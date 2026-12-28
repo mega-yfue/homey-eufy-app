@@ -102,6 +102,7 @@ async function serve() {
 test('the camera is not opened until someone watches', async () => {
   const { cam, egress } = await serve();
   assert.equal(cam.opens, 0, 'publishing a URL must not wake a camera');
+  assert.equal(egress.pulls, 0);
   egress.close();
 });
 
@@ -153,6 +154,7 @@ test('one pull feeds every viewer', async () => {
   await new Promise((r) => setTimeout(r, 80));
 
   assert.equal(cam.opens, 1, 'a second viewer must not open a second P2P session');
+  assert.equal(egress.pulls, 1);
   cam.send(keyframe());
   assert.ok((await first).length > 0);
   assert.ok((await second).length > 0);

@@ -20,6 +20,8 @@
  * an error being raised.
  */
 
+import { inspect } from 'node:util';
+
 /** Anything that can take a log line — `Homey.App`, `Homey.Device`, or a spec's double. */
 export interface Logger {
   log(...args: unknown[]): void;
@@ -51,4 +53,17 @@ export function writeUnprefixed(level: 'log' | 'error', app: unknown, own: Logge
     }
   }
   own[level](...args);
+}
+
+/** eufy's account id, as the SDK writes it. A diagnostic report gets pasted in public. */
+const ACCOUNT_ID = /\b[0-9a-f]{40}\b/g;
+
+/**
+ * One SDK log argument, fit for a report: the account id masked, and a plain record on one line. A report
+ * holds only the last hundred-odd lines, and Node prints a record over one line per field.
+ */
+export function sdkLogArg(arg: unknown): unknown {
+  if (typeof arg === 'string') return arg.replace(ACCOUNT_ID, '<account>');
+  if (typeof arg !== 'object' || arg === null || arg instanceof Error) return arg;
+  return inspect(arg, { breakLength: Infinity, compact: true }).replace(ACCOUNT_ID, '<account>');
 }

@@ -1,6 +1,6 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { isLogger, writeUnprefixed } from '../lib/log.js';
+import { isLogger, sdkLogArg, writeUnprefixed } from '../lib/log.js';
 
 /** A logger that records what it was handed, and optionally refuses to take it. */
 function sink(name: string, lines: string[][], refuse = false) {
@@ -51,4 +51,15 @@ test('only something that can take both levels counts as a logger', () => {
   assert.equal(isLogger({ log: () => {} }), false, 'error is missing');
   assert.equal(isLogger({ error: () => {} }), false, 'log is missing');
   assert.equal(isLogger({ log: () => {}, error: () => {} }), true);
+});
+
+test('an SDK record is one line, and the account id is masked wherever it stands', () => {
+  const id = 'ab'.repeat(20);
+  const record = { phase: 'station-resolved', source: 'station', detail: { level: 2, encrypted: true, attempts: [1, 2, 3] }, user: id, waitedMs: 1200 };
+  const line = String(sdkLogArg(record));
+  assert.ok(!line.includes('\n'), line);
+  assert.match(line, /station-resolved.*level: 2.*<account>.*1200/);
+  assert.equal(sdkLogArg(`[mega] restored persisted session for ${id}`), '[mega] restored persisted session for <account>');
+  const err = new Error('kept with its stack');
+  assert.equal(sdkLogArg(err), err);
 });

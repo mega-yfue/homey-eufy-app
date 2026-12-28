@@ -21,16 +21,13 @@ import { FaceRoster, stationsOf } from "./lib/faces.js";
 import { MemoryTrail, Reclaim, capYoungGeneration, collector, memory, memorySuffix } from "./lib/memory.js";
 import { LiveEgress } from "./lib/live-egress.js";
 import { trustedDeviceName } from "./lib/identity.js";
+import { sdkLogArg } from "./lib/log.js";
 import { RepeatFilter, traceKey } from "./lib/log-repeat.js";
 import { reportedRtspUrl } from "./lib/rtsp.js";
 import { NO_CATALOG_ENTRY, effectLabels, namedEffectChoices, type CapabilityOption } from "./lib/capability-map.js";
 import { LegacyApps } from "./lib/legacy-apps.js";
 import { ReadyGate } from "./lib/ready-gate.js";
 import { ActivityLog } from "./lib/activity.js";
-import { fork } from "node:child_process";
-import { fileURLToPath } from "node:url";
-import { nodeBinary, StreamHost } from "./lib/stream-host.js";
-import { isCloud } from "./lib/platform.js";
 
 /**
  * `homey.dashboards` is not in `homey-apps-sdk-v3-types@0.3.12` though it exists at runtime.
@@ -133,8 +130,6 @@ export class EufyApp extends Homey.App {
 
   /** Serves live video for cameras whose station will not. See lib/live-egress.ts. */
   liveEgress?: LiveEgress;
-  /** Present only when live pulls are moved to a child process — see {@link startStreamHost}. */
-  streamHost?: StreamHost;
 
   /**
    * Which eufy apps this one replaces are still on this Homey, so pairing can greet a returning
@@ -190,7 +185,6 @@ export class EufyApp extends Homey.App {
     // One egress for every camera that has no station-served RTSP — a port is a visible, shared thing
     // and one is enough. Nothing is opened until a viewer arrives; see lib/live-egress.ts.
     this.liveEgress = new LiveEgress((message) => this.log(message));
-    this.startStreamHost();
 
     // The zero point. Every later reading is only meaningful against what the app costs before a
     // camera has streamed anything.
@@ -202,33 +196,6 @@ export class EufyApp extends Homey.App {
         ` — Node ${process.version} ${process.arch}, Homey ${this.homey.version}, generation ${(this.homey as { platformVersion?: number }).platformVersion ?? "unreported"}`,
     );
     this.startReclaim();
-  }
-
-  /**
-   * Move live pulls into a child process, whose memory the platform does not count against this app.
-   *
-   * On wherever children may run, so everywhere but Homey Cloud. It signs a second client in on the
-   * same account and opens its own connection to a station; a worker that will not start hands the
-   * streams back to this process (lib/stream-host.ts), which is what Homey Cloud always does.
-   */
-  private startStreamHost(): void {
-    if (isCloud(this.homey)) return;
-    const names = this.clientOptions();
-    this.streamHost = new StreamHost({
-      start: () =>
-        fork(fileURLToPath(new URL("./lib/stream-worker.js", import.meta.url)), [], { serialization: "advanced", execPath: nodeBinary() }),
-      init: () => {
-        const init = this.session.workerInit();
-        return init && { ...init, options: { ...init.options, phoneModel: names.phoneModel, accountName: names.accountName } };
-      },
-      saveSession: (record) => this.homey.settings.set(Session.SESSION_KEY, record),
-      inProcess: this.liveEgress!,
-      log: (message) => this.log(message),
-    });
-    this.homey.settings.on("set", (key: string) => {
-      if (key === Session.SESSION_KEY) this.streamHost?.sessionChanged(this.homey.settings.get(key) as object | null);
-    });
-    this.log(`[stream-worker] it starts with the first camera that needs a P2P pull, from ${nodeBinary()}`);
   }
 
   /**
@@ -297,13 +264,23 @@ export class EufyApp extends Homey.App {
     try {
       const line = this.memoryTrail.note(memory(), Date.now());
       if (!line) return;
-      this.log(`[app] ${line.text}`);
-      if (line.high) this.error(`[app] ${line.text}`);
+      const text = `[app] ${line.text} — active: ${this.activeMedia()}`;
+      this.log(text);
+      if (line.high) this.error(text);
     } catch (err) {
       if (this.memoryReadFailed) return;
       this.memoryReadFailed = true;
       this.error("[app] memory reading failed", err);
     }
+  }
+
+  /** The camera work running now or just finished: what a jump in memory is most likely to come from. */
+  private activeMedia(): string {
+    const pulls = this.liveEgress?.pulls;
+    const cameras = Object.values(this.homey.drivers.getDrivers())
+      .flatMap((driver) => driver.getDevices())
+      .map((device) => (device as { mediaActivity?: () => string | undefined }).mediaActivity?.());
+    return [pulls ? `${pulls} relayed stream(s)` : undefined, ...cameras].filter(Boolean).join(", ") || "no camera work";
   }
 
   /**
@@ -690,7 +667,7 @@ export class EufyApp extends Homey.App {
       (prefix: string, keyOf: (args: readonly unknown[]) => readonly unknown[] = (args) => args) =>
       (message: string, ...args: unknown[]): void => {
         const line = this.sdkRepeats.admit(`${prefix} ${message}`, keyOf(args));
-        if (line !== undefined) this.log(line, ...args);
+        if (line !== undefined) this.log(...[line, ...args].map(sdkLogArg));
       };
     const debug = relay("[sdk]");
     // Trace records share one message, so they are told apart by step and station — see `traceKey`.
@@ -704,7 +681,7 @@ export class EufyApp extends Homey.App {
       warn: relay("[sdk] warn:", traceKey),
       // NOT collapsed. A repeated warning is a condition; a repeated error is the app telling
       // someone what broke, and the second one may carry the detail the first did not.
-      error: (message, ...args) => this.error("[sdk]", message, ...args),
+      error: (message, ...args) => this.error("[sdk]", ...[message, ...args].map(sdkLogArg)),
     };
   }
 
@@ -867,7 +844,6 @@ export class EufyApp extends Homey.App {
     this.homey.clearInterval(this.reclaimTimer);
     // The egress owns a listening socket and however many P2P pulls are live; an app that goes away
     // without closing them leaves cameras streaming to nobody.
-    this.streamHost?.close();
     this.liveEgress?.close();
     this.registry?.detach();
     await this.session?.destroy();

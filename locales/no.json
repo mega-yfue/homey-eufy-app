@@ -19,6 +19,7 @@
     "unreachable": "Denne enheten kunne ikke nås.",
     "not_ready": "Denne enheten har ikke rapportert tilstanden sin siden appen startet. Prøv igjen når den har gjort det.",
     "camera_off": "Dette kameraet er slått av. Slå det på for å se direktevideo.",
+    "rtsp_refused": "eufy avviste å starte RTSP for dette kameraet. Kontroller at appen er logget inn med eierens eufy-konto, eller la Direktevideo videresendes via denne appen.",
     "action_unavailable": "Denne enheten støtter ikke den handlingen.",
     "read_only": "Homey kan vise denne innstillingen på denne enheten, men ikke endre den. Endre den i eufy-appen.",
     "device_timeout": "Enheten svarte ikke i tide.",
