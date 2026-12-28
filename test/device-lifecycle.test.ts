@@ -461,3 +461,22 @@ test('live video turned off and on again keeps owning the camera it withdrew', a
   expect(sent.filter((s) => s === 'on')).toHaveLength(2);
   expect(sent.at(-1)).toBe('off');
 });
+
+test('a small picture opens one live view per stream, closed again after a while', async () => {
+  const { EufyCameraDevice } = await import('../lib/camera-device.js');
+  const device = new EufyCameraDevice() as unknown as Record<string, unknown> & {
+    liftPicture(height: number, stream: number): Promise<void>;
+  };
+  const calls: string[] = [];
+  const live = async () => (calls.push('open'), { on: () => undefined, stop: () => void calls.push('stop') });
+  device.dev = { camera: () => ({ live }) };
+  device.homey = { setTimeout: (done: () => void) => setTimeout(done, 0) };
+  await device.liftPicture(1080, 1);
+  expect(calls).toEqual([]);
+  await Promise.all([device.liftPicture(360, 1), device.liftPicture(360, 2)]);
+  expect(calls).toEqual(['open', 'stop']);
+  await device.liftPicture(360, 1);
+  expect(calls).toEqual(['open', 'stop']);
+  await device.liftPicture(360, 3);
+  expect(calls).toEqual(['open', 'stop', 'open', 'stop']);
+});
