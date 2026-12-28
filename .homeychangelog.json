@@ -333,5 +333,8 @@
   },
   "0.29.8": {
     "en": "This version is blocked and will not start."
+  },
+  "0.30.0": {
+    "en": "Welcome to the open beta! RTSP live video is much more reliable and hands Homey plain H.264, robot vacuums and mowers get Flow cards to start, pause, dock, empty and wash, FamiLock S3 gets lock triggers, sirens show their volume, and the Smart Sock is supported. Please report anything that does not work. Docs: https://mega-yfue.github.io/homey-eufy-docs"
   }
 }
