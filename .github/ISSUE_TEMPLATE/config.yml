@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Question, or not sure it is a bug
+    url: https://community.homey.app/t/app-pro-cloud-anker-eufy-beta/161899
+    about: Ask in the forum topic.
+  - name: Docs and FAQ
+    url: https://mega-yfue.github.io/homey-eufy-docs/faq
+    about: Your answer may already be here.

@@ -1,0 +1,56 @@
+name: Bug report
+description: Something in the Anker Eufy app for Homey does not work
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please check [Troubleshooting](https://mega-yfue.github.io/homey-eufy-docs/troubleshooting) first.
+
+        **This page is public.** Never post your eufy password, the RTSP address (it contains a password) or a full serial number.
+
+  - type: input
+    id: device
+    attributes:
+      label: eufy device model
+      description: The first five characters of the serial number are enough. Say if it is connected to a HomeBase.
+      placeholder: T8214, connected to a HomeBase 3
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: App version
+      description: In the Homey app, open More → Apps → Anker Eufy.
+    validations:
+      required: true
+
+  - type: dropdown
+    id: homey
+    attributes:
+      label: Homey
+      options:
+        - Homey Pro (2023 or newer)
+        - Homey Pro mini
+        - Homey Pro (2016-2019)
+        - Homey Self-Hosted Server
+        - Homey Cloud
+    validations:
+      required: true
+
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+      description: For a sign-in problem, also say which country you picked.
+    validations:
+      required: true
+
+  - type: input
+    id: diagnostic
+    attributes:
+      label: Diagnostic report code
+      description: Right after the problem happens, open More → Apps → Anker Eufy → Send diagnostic report, and paste the code here.
+    validations:
+      required: true

@@ -16,7 +16,7 @@ doesn't need it. See [Signing in](/how-it-works#signing-in).
 
 ## 1. Install the app
 
-Install **Anker Eufy** from the Homey App Store.
+**Anker Eufy** is in beta. Install it with the [test link](https://homey.app/a/com.eufy/test/).
 
 If you already use **Eufy Security** or **Eufy Clean**, leave them installed. All three run side by
 side, so you can move over one device at a time. See [Moving from the old apps](/migration).
