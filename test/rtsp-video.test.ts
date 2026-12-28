@@ -356,6 +356,33 @@ test('the readiness wait happens on the LAN probe, not by re-reading over P2P', 
   assert.equal(probes, 5, 'the wait was spent on the cheap probe');
 });
 
+test('a reported URL that never serves is read once more, and the current one is served', async () => {
+  // The credentials regenerate on every publish, so the first read can carry the previous pair: a
+  // doorbell answered no DESCRIBE with a 200 for 20 s, then reported itself still publishing.
+  const cam = fakeCamera(false);
+  const reported = ['rtsp://old:old@10.0.0.5/live0', DEVICE_URL];
+  const { publication } = build(cam, { reportedUrl: async () => reported.shift() });
+
+  assert.equal(await publication.url(), DEVICE_URL);
+  assert.equal(cam.calls.withdraw, 0);
+});
+
+test('a camera whose reported URLs never serve is read twice, then withdrawn', async () => {
+  const cam = fakeCamera(false);
+  let reads = 0;
+  const { publication } = build(cam, {
+    reportedUrl: async () => {
+      reads += 1;
+      return DEVICE_URL;
+    },
+    served: () => 404,
+  });
+
+  assert.equal(await publication.url(), undefined);
+  assert.equal(reads, 2);
+  assert.equal(cam.calls.withdraw, 1);
+});
+
 test('a camera with no URL is not re-published on every ask — it is answered from memory', async () => {
   // Homey asks for a URL far more often than a camera changes its mind about having one. Every ask that
   // got through ran a publish plus a P2P read, which is the cadence the crash log showed.
@@ -395,22 +422,24 @@ test('a camera that never reports a URL is asked less and less often', async () 
   assert.equal(await publication.url(), undefined);
   assert.equal(cam.calls.publish, 1);
 
-  // The FIRST refusal still costs five minutes, so a camera that is merely late is picked up as
-  // promptly as it always was.
-  time.advance(5 * 60_000 - 1);
+  // The FIRST refusal costs half a minute, so the viewer of a camera that was merely late gets it on
+  // the next try.
+  time.advance(30_000 - 1);
   assert.equal(await publication.url(), undefined);
   assert.equal(cam.calls.publish, 1, 'the camera was woken inside its backoff');
   time.advance(2);
   assert.equal(await publication.url(), undefined);
   assert.equal(cam.calls.publish, 2);
 
-  // The second buys ten minutes rather than another five.
-  time.advance(5 * 60_000 + 1);
-  assert.equal(await publication.url(), undefined);
-  assert.equal(cam.calls.publish, 2, 'a camera with nothing to report was asked on the old fixed window');
-  time.advance(5 * 60_000);
-  assert.equal(await publication.url(), undefined);
-  assert.equal(cam.calls.publish, 3);
+  // The second costs five minutes, and the third ten.
+  for (const [minutes, publishes] of [[5, 3], [10, 4]] as const) {
+    time.advance(minutes * 60_000 - 1);
+    assert.equal(await publication.url(), undefined);
+    assert.equal(cam.calls.publish, publishes - 1, `the camera was woken inside its ${minutes} min backoff`);
+    time.advance(2);
+    assert.equal(await publication.url(), undefined);
+    assert.equal(cam.calls.publish, publishes);
+  }
 
   // And it settles at an hour instead of climbing away forever.
   for (let i = 0; i < 10; i++) {

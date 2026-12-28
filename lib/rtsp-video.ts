@@ -178,11 +178,23 @@ const READY_POLL_MS = 250;
  */
 const URL_READ_ATTEMPTS = 3;
 
+/**
+ * How many reported URLs are waited on before giving up. The credentials regenerate on every publish, so
+ * a URL that never serves can be the previous publication's, and one more read gets the current one.
+ */
+const URLS_TRIED = 2;
+
 /** Spacing between reported-URL reads, when there is more than one. */
 const URL_READ_SPACING_MS = 2_000;
 
 /**
- * How long a camera that produced no URL is left alone before the whole resolve is tried again.
+ * How long a camera is left alone after its first failure. Short, because one failed start is usually a
+ * battery camera that woke late, and the viewer who met it tries again within the minute.
+ */
+const FIRST_BACKOFF_MS = 30_000;
+
+/**
+ * How long a camera that produced no URL twice in a row is left alone before the whole resolve is tried again.
  *
  * Homey asks for a URL far more often than a camera changes its mind about having one, and every ask
  * that got through ran a publish plus a P2P read. Answering "still no" from memory costs nothing, and
@@ -201,8 +213,8 @@ const NO_URL_BACKOFF_MS = 5 * 60_000;
  * three P2P reads and a withdraw. On a battery camera that is the drain on its own, with or without a
  * switch that sticks.
  *
- * So each consecutive failure doubles the wait, up to an hour. The first refusal still costs five
- * minutes, so a camera that is merely late is picked up as promptly as before; a camera that has
+ * So each failure after the second doubles the wait, up to an hour. The first costs only
+ * {@link FIRST_BACKOFF_MS}, so a camera that is merely late is picked up promptly; a camera that has
  * nothing to report settles at a couple of dozen attempts a day. The streak resets the moment one
  * resolve serves a URL — see {@link RtspPublication.noUrlStreak}.
  */
@@ -260,6 +272,8 @@ export class RtspPublication {
   private retryNoUrlAt = 0;
   /** Consecutive resolves that produced no URL, which is what lengthens the wait between them. */
   private noUrlStreak = 0;
+  /** What the last `DESCRIBE` was answered with, for the log: `undefined` is no answer at all. */
+  private lastStatus?: number;
   private sweeper?: ReturnType<typeof setInterval>;
   /** A pending re-send of a withdraw the device did not act on, and how many have gone already. */
   private retry?: unknown;
@@ -379,6 +393,7 @@ export class RtspPublication {
       // Each read is time-bounded so a P2P read that never returns cannot stall the whole resolve
       // (which would leave the switch on), and there are few of them — see URL_READ_ATTEMPTS.
       const attempts = this.ownsSwitch ? URL_READ_ATTEMPTS : 1;
+      let tried = 0;
       for (let attempt = 1; attempt <= attempts; attempt++) {
         const reported = await this.bounded(
           early ?? this.opts.reportedUrl?.() ?? Promise.resolve(undefined),
@@ -396,17 +411,21 @@ export class RtspPublication {
             );
             return reported;
           }
-          // It reported a URL and that URL never served. Reading the same answer again will not change
-          // what is at the other end of it.
-          break;
+          this.log(`the reported RTSP URL never served (last answer: ${this.lastStatus ?? 'none'})`);
+          tried += 1;
+          if (tried === URLS_TRIED) break;
         }
         if (attempt < attempts) await this.opts.wait(URL_READ_SPACING_MS);
       }
 
-      // No readable URL — the app will not invent credentials, so there is nothing safe to serve, and
+      // No usable URL — the app will not invent credentials, so there is nothing safe to serve, and
       // RTSP is the only live path there is. The tile simply has no live video until the camera reports
       // one.
-      this.log('could not read the device RTSP URL (no live report and no served fallback); no live video');
+      this.log(
+        tried
+          ? 'the camera reported an RTSP URL but did not serve it; no live video'
+          : 'could not read the device RTSP URL (no live report and no served fallback); no live video',
+      );
       this.backOff();
       await this.release();
       return undefined;
@@ -430,9 +449,12 @@ export class RtspPublication {
    */
   private backOff(): void {
     this.noUrlStreak += 1;
-    const wait = Math.min(NO_URL_BACKOFF_MAX_MS, NO_URL_BACKOFF_MS * 2 ** (this.noUrlStreak - 1));
+    const wait =
+      this.noUrlStreak === 1
+        ? FIRST_BACKOFF_MS
+        : Math.min(NO_URL_BACKOFF_MAX_MS, NO_URL_BACKOFF_MS * 2 ** (this.noUrlStreak - 2));
     this.retryNoUrlAt = this.opts.now() + wait;
-    if (this.noUrlStreak > 1) this.log(`not asking this camera again for ${Math.round(wait / 60_000)} min`);
+    this.log(`not asking this camera again for ${Math.round(wait / 1000)} s`);
   }
 
   /**
@@ -463,6 +485,7 @@ export class RtspPublication {
         credentials: creds,
         ...(timeoutMs === undefined ? {} : { timeoutMs }),
       });
+      this.lastStatus = status;
       // 200 means the embedded credentials authenticated (or the server is open). A URL with no
       // credentials that a server merely challenges (401) is not usable — only a real 200 counts.
       return status === 200;
