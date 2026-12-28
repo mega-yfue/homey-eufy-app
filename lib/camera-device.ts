@@ -73,6 +73,8 @@ import {
 import { isCloud, isVideoUnsupported } from './platform.js';
 import { reportedScalars } from './reported-scalars.js';
 import { ownsItsSession } from './station-liveness.js';
+import { buildDirectBinaryBody, isStationSerial } from '@mega-yfue/eufy-sdk';
+import { recoverTrial, runTrial, trialSummary, type RtspTrialPorts, type TrialMarker } from './rtsp-trial.js';
 import { describeSdp, describeStatus, redactUrl } from './rtsp.js';
 import { RtspPublication, type RtspCapability } from './rtsp-video.js';
 import { RawVideo, isOtherVideo } from './raw-video.js';
@@ -121,6 +123,11 @@ const RESTART_SPACING_MS = 60_000;
 
 /** Device store key: whether this app turned this camera's RTSP publish switch on. */
 const RTSP_OWNED = 'rtspOwned';
+
+/** TEST BRANCH: the checkbox that starts lib/rtsp-trial.ts, the row its result is shown in, and its store marker. */
+const RTSP_TRIAL_SETTING = 'rtspTrial';
+const RTSP_TRIAL_RESULT = 'rtspTrialResult';
+const RTSP_TRIAL_MARKER = 'rtspTrialMarker';
 
 /**
  * Device store key: the codec this camera's live frames last carried, `h264` or `h265`.
@@ -203,6 +210,7 @@ export class EufyCameraDevice extends EufyDeviceBase {
       if (!this.dev) return;
       await this.defaultStreamRestart();
       await this.reclaimPublication();
+      void this.finishTrial();
       // Video first: whether this camera publishes over RTSP decides how a still is taken, and
       // `setupImages` only registers an image when something can produce one.
       await this.setupVideo();
@@ -1087,10 +1095,120 @@ export class EufyCameraDevice extends EufyDeviceBase {
    * one that re-saved this row at the value it already had — does not tear a live stream down.
    */
   override async onSettings({ changedKeys }: { changedKeys: readonly string[] }): Promise<void> {
+    if (changedKeys.includes(RTSP_TRIAL_SETTING)) this.homey.setTimeout(() => void this.startTrial(), 0);
     if (!changedKeys.includes(LIVE_VIDEO_SETTING)) return;
     this.homey.setTimeout(() => {
       void this.reworkVideo();
     }, 0);
+  }
+
+  /** TEST BRANCH: whether a trial or its recovery is running. */
+  private trialRunning = false;
+  private trialRecovered = false;
+
+  /** TEST BRANCH: run lib/rtsp-trial.ts once for the ticked checkbox, unticking it first, and show the result. */
+  private async startTrial(): Promise<void> {
+    if (this.getSetting(RTSP_TRIAL_SETTING) !== true || this.trialRunning) return;
+    this.trialRunning = true;
+    await this.setSettings({ [RTSP_TRIAL_SETTING]: false }).catch((err: unknown) =>
+      this.error('[rtsp-trial] could not untick the setting', err),
+    );
+    try {
+      await this.showTrial('Testing, this takes up to three minutes...');
+      await this.showTrial(await this.trial());
+    } catch (err) {
+      this.error('[rtsp-trial] could not run', err);
+      await this.showTrial('Not tested: the test could not start. See the app log.');
+    } finally {
+      this.trialRunning = false;
+    }
+  }
+
+  private async trial(): Promise<string> {
+    if (this.rtsp()) return 'Not tested: this camera already reports RTSP. Choose it under Live video.';
+    if (this.getStoreValue(RTSP_TRIAL_MARKER)) return 'Not tested: an earlier test is not switched off yet. Restart the app first.';
+    if (this.switchedOff()) return 'Not tested: the camera is switched off.';
+    const ports = await this.trialPorts();
+    if (!ports) return 'Not tested: this needs a signed-in account and a camera without a HomeBase.';
+    const summary = trialSummary(await runTrial(ports));
+    this.log(`[rtsp-trial] ${summary}`);
+    return summary;
+  }
+
+  /** TEST BRANCH: switch off what a trial left on when the app stopped during it. Once per process. */
+  private async finishTrial(): Promise<void> {
+    const marker = this.getStoreValue(RTSP_TRIAL_MARKER) as TrialMarker | null | undefined;
+    if (!marker || this.trialRunning || this.trialRecovered) return;
+    this.trialRunning = true;
+    try {
+      const ports = await this.trialPorts();
+      if (!ports) return;
+      this.trialRecovered = true;
+      const off = await recoverTrial(ports, marker);
+      await this.showTrial(
+        off.kind === 'confirmed'
+          ? 'An earlier test was interrupted; RTSP is switched off again.'
+          : 'An earlier test was interrupted and switching RTSP off was not confirmed.',
+      );
+    } catch (err) {
+      this.error('[rtsp-trial] could not finish an earlier test', err);
+    } finally {
+      this.trialRunning = false;
+    }
+  }
+
+  private async showTrial(text: string): Promise<void> {
+    if (!(RTSP_TRIAL_RESULT in (this.getSettings() as Record<string, unknown>))) return;
+    await this.setSettings({ [RTSP_TRIAL_RESULT]: text }).catch((err: unknown) =>
+      this.error('[rtsp-trial] could not show the result', err),
+    );
+  }
+
+  /**
+   * TEST BRANCH: what lib/rtsp-trial.ts needs of this camera, or `undefined` when it cannot be tested.
+   *
+   * Standalone cameras only: behind a HomeBase the command goes to a station that serves other cameras.
+   * The account id is the one the SDK sends this command with.
+   */
+  private async trialPorts(): Promise<RtspTrialPorts | undefined> {
+    const client = this.eufyApp.client;
+    const own = client?.api.auth?.userId;
+    if (!client || !own || ownsItsSession(client, this.sn) !== true) return undefined;
+    const record = (await this.eufyApp.accountDevices())?.find((d) => d.sn === this.sn);
+    if (!record) return undefined;
+    const member = (record.raw as { member?: Record<string, unknown> } | undefined)?.member;
+    const admin = member?.admin_user_id;
+    const account =
+      typeof admin === 'string' && admin && member?.member_type !== 2 && member?.member_user_id === own ? admin : own;
+    const channel = isStationSerial(this.sn) ? 255 : (record.channel ?? 0);
+    const binary = await resolveFfmpeg((message) => this.log(message));
+    return {
+      channel,
+      body: (on) => buildDirectBinaryBody(on ? 1 : 0, account, channel),
+      session: async () => {
+        const current = this.eufyApp.client ?? client;
+        await current.connectStation(this.sn);
+        const session = current.getP2pSessions().get(this.sn);
+        if (!session) throw new Error('no P2P session');
+        return session;
+      },
+      remember: (marker) =>
+        marker ? this.setStoreValue(RTSP_TRIAL_MARKER, marker) : this.unsetStoreValue(RTSP_TRIAL_MARKER),
+      describe: async (url) => {
+        const u = new URL(url);
+        return describeStatus(u.hostname, `${u.pathname}${u.search}`, {
+          port: u.port ? Number(u.port) : undefined,
+          credentials: { username: decodeURIComponent(u.username), password: decodeURIComponent(u.password) },
+        });
+      },
+      picture: async (url) => {
+        if (!binary) return 'no-decoder';
+        const still = await grabStill(binary, url, MAX_DIMENSION, (message) => this.log(message));
+        return still ? { width: still.width, height: still.height } : 'failed';
+      },
+      wait: (ms) => new Promise((resolve) => this.homey.setTimeout(resolve, ms)),
+      log: (message) => this.log(`[rtsp-trial] ${message}`),
+    };
   }
 
   /** Drop whatever live video is registered and choose again from scratch. */
