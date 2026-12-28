@@ -138,6 +138,12 @@ const RTSP_TRIAL_MARKER = 'rtspTrialMarker';
 const RTSP_TRIAL_DELAY_MS = 60_000;
 
 /**
+ * TEST BRANCH: the only model a published build tests. `homey app run` (`DEBUG=1`) tests every camera, at
+ * every start, so the run can be watched on hardware that is not this model.
+ */
+const RTSP_TRIAL_MODEL = 'T81A0';
+
+/**
  * Device store key: the codec this camera's live frames last carried, `h264` or `h265`.
  *
  * Homey fixes a raw stream's demuxer when the video is registered, before any frame arrives, and no
@@ -1121,10 +1127,15 @@ export class EufyCameraDevice extends EufyDeviceBase {
       void this.finishTrial(marker);
       return;
     }
-    if (this.getStoreValue(RTSP_TRIAL_VERSION) === this.homey.manifest.version) {
-      this.log('[rtsp-trial] already tested with this app version');
-      return;
+    const model = this.dev?.model ?? 'unknown model';
+    if (process.env.DEBUG !== '1') {
+      if (model !== RTSP_TRIAL_MODEL) return;
+      if (this.getStoreValue(RTSP_TRIAL_VERSION) === this.homey.manifest.version) {
+        this.log('[rtsp-trial] already tested with this app version');
+        return;
+      }
     }
+    this.log(`[rtsp-trial] ${model}: starts in ${RTSP_TRIAL_DELAY_MS / 1000} seconds`);
     this.homey.setTimeout(() => void this.trial(), RTSP_TRIAL_DELAY_MS);
   }
 

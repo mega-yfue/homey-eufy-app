@@ -1,5 +1,5 @@
 import { EufyMega } from '@mega-yfue/eufy-sdk';
-import { expect, test, vi } from 'vitest';
+import { afterEach, expect, test, vi } from 'vitest';
 import { useFfmpeg } from '../lib/ffmpeg.js';
 
 /** The real camera class and the real SDK client; only Homey and the P2P connection are stand-ins. */
@@ -12,6 +12,8 @@ vi.mock('homey', () => {
 });
 
 const SN = 'T81A0P0000000000';
+afterEach(() => void vi.unstubAllEnvs());
+
 const OWN = '0'.repeat(40);
 
 interface Sent {
@@ -61,14 +63,22 @@ function clientWith(params: Record<number, string>): { client: EufyMega; sent: S
 }
 
 /** The camera class on that client, with a store of its own; `run` lets the scheduled trial finish. */
-async function deviceOn(client: EufyMega, store = new Map<string, unknown>()) {
+async function deviceOn(client: EufyMega, store = new Map<string, unknown>(), model = 'T81A0') {
   const { EufyCameraDevice } = await import('../lib/camera-device.js');
   const devices = (client as unknown as { registry: { devices: unknown[] } }).registry.devices;
   const logs: string[] = [];
-  const device = new EufyCameraDevice() as unknown as Record<string, unknown> & { scheduleTrial(): void };
+  const device = new EufyCameraDevice() as unknown as Record<string, unknown> & { connect(): Promise<void> };
+  const nothing = async () => undefined;
+  const base = Object.getPrototypeOf(EufyCameraDevice.prototype) as { connect(): Promise<void> };
+  vi.spyOn(base, 'connect').mockImplementation(nothing);
   Object.assign(device, {
     sn: SN,
-    dev: {},
+    dev: { model },
+    defaultStreamRestart: nothing,
+    setupVideo: nothing,
+    setupImages: nothing,
+    registerSnapshotListener: () => {},
+    startEventImageRepro: () => {},
     homey: {
       manifest: { version: '1.0.0' },
       app: { client, accountDevices: async () => devices },
@@ -84,7 +94,7 @@ async function deviceOn(client: EufyMega, store = new Map<string, unknown>()) {
     useFfmpeg(undefined);
     vi.useFakeTimers();
     try {
-      device.scheduleTrial();
+      await device.connect();
       await vi.advanceTimersByTimeAsync(200_000);
     } finally {
       vi.useRealTimers();
@@ -119,7 +129,7 @@ test('the trial sends exactly what the SDK sends a camera that reports the switc
 test('a camera that reports its switch during the wait is left alone', async () => {
   const late = clientWith({ 1101: '37' });
   const { run, device, logs } = await deviceOn(late.client);
-  device.dev = { rtsp: () => ({ publish: () => {}, withdraw: () => {} }) };
+  device.dev = { model: 'T81A0', rtsp: () => ({ publish: () => {}, withdraw: () => {} }) };
   await run();
   expect(late.sent).toEqual([]);
   expect(logs.at(-1)).toContain('skipped');
@@ -132,4 +142,16 @@ test('an interrupted trial is only switched off at the next start', async () => 
   expect(left.sent).toHaveLength(1);
   expect(left.sent[0]!.payload.slice(0, 16)).toBe('0000000000000000');
   expect(store.size).toBe(0);
+});
+
+test('a published build tests only the T81A0; a developer run tests every camera at every start', async () => {
+  const other = clientWith({ 1101: '37' });
+  await (await deviceOn(other.client, new Map(), 'T8170')).run();
+  expect(other.sent).toEqual([]);
+
+  vi.stubEnv('DEBUG', '1');
+  const { run, logs } = await deviceOn(other.client, new Map([['rtspTrialVersion', '1.0.0']]), 'T8170');
+  await run();
+  expect(logs[0]).toBe('[rtsp-trial] T8170: starts in 60 seconds');
+  expect(other.sent.map((s) => s.command)).toEqual([1145, 1145]);
 });
