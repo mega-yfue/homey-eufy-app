@@ -72,6 +72,7 @@ import {
 } from './preferences.js';
 import { isCloud, isVideoUnsupported } from './platform.js';
 import { reportedScalars } from './reported-scalars.js';
+import { ownsItsSession } from './station-liveness.js';
 import { describeSdp, describeStatus, redactUrl } from './rtsp.js';
 import { RtspPublication, type RtspCapability } from './rtsp-video.js';
 import { RawVideo, isOtherVideo } from './raw-video.js';
@@ -1432,6 +1433,11 @@ export class EufyCameraDevice extends EufyDeviceBase {
       // the vendor app already publishes keeps its credentials untouched. `rtsp-video.ts` re-verifies
       // it with a DESCRIBE before serving, since the embedded pair regenerates on every publish toggle.
       reportedUrl: () => this.eufyApp.reportedRtspUrlFor(this.sn),
+      describeDevice: () => {
+        const own = ownsItsSession(this.eufyApp.client, this.sn);
+        const where = own === undefined ? 'station unknown' : own ? 'standalone' : 'behind a HomeBase';
+        return `${this.dev?.model ?? 'unknown model'}, ${where}`;
+      },
       // A viewer connected to the relay is a viewer watching: Homey asks for the URL once per view,
       // so without this a playing stream is withdrawn a minute in.
       isWatched: () => this.watched,
