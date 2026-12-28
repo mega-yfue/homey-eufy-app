@@ -78,9 +78,14 @@ export interface RtspRelayOptions {
   onViewers?: (count: number) => void;
   /** Told when the station ends the stream rather than a viewer leaving it. See {@link StationEnd}. */
   onStationEnded?: (why: StationEnd) => void;
+  /** Told when a stream's picture becomes smaller within {@link SETTLE_MS} of the viewer connecting. */
+  onPictureDropped?: () => void;
   /** How long a streaming station may be silent before `stream-stalled`. Defaults to {@link STALL_MS}. */
   stallMs?: number;
 }
+
+/** How long a stream counts as starting. A camera that chooses a smaller picture does so within a second. */
+const SETTLE_MS = 5000;
 
 /** The longest RTSP text message head waited for. Anything longer is forwarded as it arrives. */
 const MAX_HEAD = 16 * 1024;
@@ -387,7 +392,13 @@ export class RtspRelay {
     station.on('data', observe('station'));
     station.on('data', () => (lastFromStation = Date.now()));
     let described = false;
-    const tally = new MediaTally();
+    let lastHeight = 0;
+    const tally = new MediaTally((width, height) => {
+      const after = Date.now() - openedAt;
+      this.log(`the picture is ${width}×${height} from ${after} ms`);
+      if (height < lastHeight && after < SETTLE_MS) this.opts.onPictureDropped?.();
+      lastHeight = height;
+    });
     const observed = new RtspSplitter(
       () => undefined,
       (head, body) => {

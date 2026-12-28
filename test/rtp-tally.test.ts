@@ -105,3 +105,13 @@ test('a stream says how it was timed: packets missing, timestamp steps, steps ba
   packet(4, 11000, 410);
   assert.match(tally.summary() ?? '', /, 2 packet\(s\) missing, timestamp steps 6000–9000, 1 backwards, longest silence 333 ms$/);
 });
+
+test('the picture size is told when a stream starts and each time it changes', () => {
+  const sizes: string[] = [];
+  const tally = new MediaTally((width, height) => sizes.push(`${width}x${height}`));
+  tally.describe(SDP);
+  const full = Buffer.from('J2QAKq0AzoB4AiflmoCAgPgAAAMACAAAAwDxiYAD0JAAFuNv/+BQ', 'base64');
+  const small = Buffer.from('J2QAKq0AzoCgL/lmoCAgPgAAAwACAAADADxiAAQPAAMLS//4FA==', 'base64');
+  for (const sps of [full, full, small, small, full, full.subarray(0, 6)]) tally.packet(frame(0, 96, [...sps]), 0);
+  assert.deepEqual(sizes, ['1920x1080', '640x360', '1920x1080']);
+});

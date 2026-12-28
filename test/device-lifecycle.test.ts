@@ -461,3 +461,14 @@ test('live video turned off and on again keeps owning the camera it withdrew', a
   expect(sent.filter((s) => s === 'on')).toHaveLength(2);
   expect(sent.at(-1)).toBe('off');
 });
+
+test('a picture that drops at the start restarts the stream once, and only one the app can turn off', async () => {
+  for (const isOwned of [true, false]) {
+    const { device, publication, sent } = await watchedCamera();
+    Object.assign(publication, { isOwned, release: async () => void sent.push('off'), url: async () => (sent.push('on'), 'rtsp://u:p@10.0.0.5/live0') });
+    const drop = device.pictureDropped as () => Promise<void>;
+    await drop.call(device);
+    await drop.call(device);
+    expect(sent).toEqual(isOwned ? ['off', 'on'] : []);
+  }
+});
