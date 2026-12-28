@@ -1092,6 +1092,8 @@ export class EufyCameraDevice extends EufyDeviceBase {
     // Kept for when live video comes back: a new one reads the camera's late "published" as somebody else's.
     this.reclaimed = publication ?? this.reclaimed;
     await publication?.release().catch(() => undefined);
+    // Someone turning live video off and on wants a new try now, not after the wait a failure left.
+    this.reclaimed?.clearBackOff();
     this.unpublishLocal();
     if (previous && videos?.unregisterVideo) {
       await videos.unregisterVideo(previous).catch((err: unknown) =>

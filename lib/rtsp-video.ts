@@ -390,8 +390,7 @@ export class RtspPublication {
           // here, on the cheap LAN probe, rather than by asking the station over P2P again.
           if (await this.servesWithin(reported)) {
             this.adoptedUrl = reported;
-            this.retryNoUrlAt = 0;
-            this.noUrlStreak = 0;
+            this.clearBackOff();
             this.log(
               `serving the device-reported RTSP URL, with the credentials the device enforces (${this.opts.now() - startedAt} ms after the view opened)`,
             );
@@ -508,6 +507,12 @@ export class RtspPublication {
       this.foreign = true;
     }
     this.log(this.ownsSwitch ? 'published' : 'already published on the device; reading its URL');
+  }
+
+  /** Let the next {@link url} ask a camera that produced no URL right away. */
+  clearBackOff(): void {
+    this.retryNoUrlAt = 0;
+    this.noUrlStreak = 0;
   }
 
   /** Withdraw now. Called on idle, and when the device goes away. */

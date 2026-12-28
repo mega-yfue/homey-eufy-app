@@ -390,6 +390,7 @@ async function watchedCamera() {
   const sent: string[] = [];
   const raw = { watching: true, close: async () => void (raw.watching = false) };
   const publication = {
+    clearBackOff: () => undefined,
     release: async () => {
       sent.push('off');
       if (sent.length === 1) await device.streamEnded('stream-ended');
@@ -460,4 +461,24 @@ test('live video turned off and on again keeps owning the camera it withdrew', a
   expect(adopted.isForeign).toBe(false);
   expect(sent.filter((s) => s === 'on')).toHaveLength(2);
   expect(sent.at(-1)).toBe('off');
+});
+
+test('live video turned off and on again tries a camera that failed right away', async () => {
+  const { RtspPublication } = await import('../lib/rtsp-video.js');
+  const { device } = await watchedCamera();
+  let reported: string | undefined;
+  const publication = new RtspPublication({
+    rtsp: { publish: async () => undefined, withdraw: async () => undefined },
+    reportedUrl: async () => reported,
+    probe: async () => 200,
+    wait: async () => undefined,
+  } as never);
+  device.publication = publication;
+  expect(await publication.url()).toBeUndefined();
+  reported = 'rtsp://u:p@10.0.0.5/live0';
+  expect(await publication.url()).toBeUndefined();
+  await device.reworkVideo();
+  const adopted = device.reclaimed as InstanceType<typeof RtspPublication>;
+  expect(await adopted.url()).toBe(reported);
+  await adopted.release();
 });
