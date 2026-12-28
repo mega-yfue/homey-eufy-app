@@ -845,6 +845,8 @@ export class EufyCameraDevice extends EufyDeviceBase {
       this.rtspRelay.hold();
       await publication.release();
       const url = await publication.url();
+      // Live video was turned off, or set up anew, while the camera was being published again.
+      if (this.publication !== publication) return await publication.release();
       if (!url) {
         await this.endView(why);
         return;
@@ -1078,9 +1080,11 @@ export class EufyCameraDevice extends EufyDeviceBase {
     this.video = undefined;
     this.videoPath = undefined;
     this.switching = undefined;
-    await this.publication?.release().catch(() => undefined);
-    this.publication = undefined;
+    // The viewers first: a stream that ends with one still connected is published again.
     await this.closeStream();
+    const publication = this.publication;
+    this.publication = undefined;
+    await publication?.release().catch(() => undefined);
     this.unpublishLocal();
     if (previous && videos?.unregisterVideo) {
       await videos.unregisterVideo(previous).catch((err: unknown) =>
@@ -1357,9 +1361,10 @@ export class EufyCameraDevice extends EufyDeviceBase {
         this.log('no local URL either; this camera keeps its RTSP registration');
         return false;
       }
-      await this.publication?.release();
-      this.publication = undefined;
       await this.closeStream();
+      const publication = this.publication;
+      this.publication = undefined;
+      await publication?.release();
       // Best-effort, and after the replacement is in: a handle this app can no longer reach is a leak,
       // but failing to free it must not undo a switch that already succeeded.
       if (previous && videos.unregisterVideo) {

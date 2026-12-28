@@ -379,3 +379,47 @@ test('a HomeBase that reports its drive gets the alarm, and one that does not is
   expect(await run(async () => ({ driveStatus: 0 }))).toEqual({});
   expect(await run(async () => Promise.reject(new Error('not a HomeBase 3')))).toEqual({});
 });
+
+/** A camera with somebody watching, whose station ends the stream when its publication is withdrawn. */
+async function watchedCamera() {
+  const { EufyCameraDevice } = await import('../lib/camera-device.js');
+  const device = new EufyCameraDevice() as unknown as Record<string, unknown> & {
+    reworkVideo(): Promise<void>;
+    streamEnded(why: string): Promise<void>;
+  };
+  const sent: string[] = [];
+  const raw = { watching: true, close: async () => void (raw.watching = false) };
+  const publication = {
+    release: async () => {
+      sent.push('off');
+      if (sent.length === 1) await device.streamEnded('stream-ended');
+    },
+    url: async () => void sent.push('on'),
+  };
+  device.homey = {};
+  device.getSetting = () => true;
+  device.setupVideo = async () => undefined;
+  device.unpublishLocal = () => undefined;
+  device.rtspRelay = { watching: false, hold: () => undefined, close: async () => undefined, serve: async () => '' };
+  device.rawVideo = raw;
+  device.publication = publication;
+  return { device, publication, sent };
+}
+
+test('turning live video off with somebody watching does not publish the camera again', async () => {
+  const { device, sent } = await watchedCamera();
+  await device.reworkVideo();
+  expect(sent).toEqual(['off']);
+});
+
+test('live video turned off while the camera is being published again leaves it off', async () => {
+  const { device, publication, sent } = await watchedCamera();
+  sent.push('earlier');
+  publication.url = async () => {
+    await device.reworkVideo();
+    sent.push('on');
+  };
+  await device.streamEnded('stream-ended');
+  expect(sent.at(-1)).toBe('off');
+  expect(device.publication).toBeUndefined();
+});
