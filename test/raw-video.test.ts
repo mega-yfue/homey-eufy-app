@@ -141,3 +141,14 @@ test('a player is let go once sessions keep bringing no picture', async () => {
   await expect.poll(() => raw.watching, { timeout: 8000 }).toBe(false);
   expect(log.some((l) => l.includes('no H.264 video; the player is let go'))).toBe(true);
 }, 10_000);
+
+test('a keyframe a HomeBase sends as one fragmented SPS unit comes out as its own units, also with a header extension and padding', () => {
+  const out: Buffer[] = [];
+  const pictures = new AnnexB((p) => out.push(p));
+  const glued = annexB(SPS, PPS, IDR).subarray(4);
+  pictures.packet(rtp(Buffer.concat([Buffer.from([0x7c, 0x87]), glued.subarray(1, 30)]), 1));
+  const last = rtp(Buffer.concat([Buffer.from([0, 0, 0, 1, 9, 9, 9, 9, 0x7c, 0x47]), glued.subarray(30), Buffer.from([0, 2])]), 1, true);
+  last[4] = 0xb0;
+  pictures.packet(last);
+  expect(out).toEqual([annexB(SPS, PPS, IDR)]);
+});

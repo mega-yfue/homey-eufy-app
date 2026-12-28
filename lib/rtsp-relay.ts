@@ -11,8 +11,7 @@
  * Registering this relay's address instead puts that connection where the app can count it: an open
  * socket here IS a viewer, and {@link RtspRelay.watching} is the evidence the idle sweep withdraws on.
  *
- * It moves bytes and does not decode them; the one thing it rewrites is how a keyframe is split into
- * packets, where the station does that in a way players trip over (see `lib/h264-repack.ts`).
+ * It moves bytes and does not decode them.
  *
  * Where the station's URL carries credentials, the relay is also the one that authenticates: it asks a viewer for the pair of an address it handed out (Basic),
  * then drops that `Authorization` and answers the
@@ -27,7 +26,6 @@
 import { createServer, connect, type Server, type Socket } from 'node:net';
 import type { AddressInfo } from 'node:net';
 import { RTSP_PORT, authorizationFor, redactUrl, type RtspCredentials } from './rtsp.js';
-import { H264Repack } from './h264-repack.js';
 import { MediaTally, sdpSections } from './rtp-tally.js';
 
 /** Which end of a relayed connection something happened on. */
@@ -450,29 +448,13 @@ export class RtspRelay {
     viewer.resume();
   }
 
-  /**
-   * The station's side of one connection: media goes to the viewer with its keyframes repacked (see
-   * {@link H264Repack}), text messages go to `onMessage`.
-   */
+  /** The station's side of one connection: media goes to the viewer, text messages go to `onMessage`. */
   private toViewer(viewer: Socket, onMessage: (head: string, body: Buffer) => void): RtspSplitter {
-    const said = new Set<string>();
-    const once = (line: string): void => {
-      if (!said.has(line)) this.log(line);
-      said.add(line);
-    };
-    const repack = new H264Repack(
-      () => once('the station sends each keyframe as one SPS unit; repacking them for the player'),
-      (why) => once(`the station sent an SPS in fragments that could not be repacked: ${why}`),
-    );
     return new RtspSplitter(
       (bytes) => {
-        if (viewer.destroyed) return;
-        for (const frame of bytes[0] === 0x24 ? repack.frame(bytes) : [bytes]) viewer.write(frame);
+        if (!viewer.destroyed) viewer.write(bytes);
       },
-      (head, body) => {
-        if (/^content-type:\s*application\/sdp/im.test(head)) repack.describe(body.toString('latin1'));
-        onMessage(head, body);
-      },
+      onMessage,
       () => undefined,
       FRAME_MAX,
     );

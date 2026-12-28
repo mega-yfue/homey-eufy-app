@@ -12,7 +12,6 @@
 import { createServer, type Server, type ServerResponse } from 'node:http';
 import { connect, type AddressInfo, type Socket } from 'node:net';
 import { randomUUID } from 'node:crypto';
-import { rtpPayload } from './h264-repack.js';
 import { FRAME_MAX, RtspSplitter } from './rtsp-relay.js';
 import { sdpSections } from './rtp-tally.js';
 
@@ -35,7 +34,25 @@ const SILENT_MS = 20_000;
 /** An RTSP session times out after 60 s without a request, by default. */
 const KEEPALIVE_MS = 25_000;
 
-/** Collects the RTP packets of an H.264 track into pictures, as Annex B. Starts at the first keyframe. */
+/**
+ * The RTP payload of one interleaved frame (`$`, channel, length, RTP packet), or `undefined` where it
+ * is not RTP. A header extension and padding are left out: neither describes the picture.
+ */
+function rtpPayload(frame: Buffer): Buffer | undefined {
+  const first = frame[4] ?? 0;
+  const second = frame[5] ?? 0;
+  if (frame.length < 17 || first >> 6 !== 2 || (second >= 200 && second <= 204)) return undefined;
+  const fixed = 16 + 4 * (first & 0x0f);
+  const at = first & 0x10 && frame.length >= fixed + 4 ? fixed + 4 + 4 * frame.readUInt16BE(fixed + 2) : fixed;
+  return frame.subarray(at, first & 0x20 ? frame.length - (frame[frame.length - 1] ?? 0) : frame.length);
+}
+
+/**
+ * Collects the RTP packets of an H.264 track into pictures, as Annex B. Starts at the first keyframe.
+ *
+ * A HomeBase sends a keyframe's SPS, PPS and picture as one fragmented unit of the SPS's type, with the
+ * start codes still between them. Written behind a start code of its own, that already is Annex B.
+ */
 export class AnnexB {
   private units: Buffer[] = [];
   private fragments?: Buffer[];
