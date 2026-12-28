@@ -938,7 +938,7 @@
                 "id": "0",
                 "label": {
                   "en": "away",
-                  "nl": "afwezig",
+                  "nl": "Afwezig",
                   "de": "abwesend",
                   "fr": "absent",
                   "da": "ude",
@@ -955,7 +955,7 @@
                 "id": "1",
                 "label": {
                   "en": "home",
-                  "nl": "thuis",
+                  "nl": "Thuis",
                   "de": "zu Hause",
                   "fr": "à la maison",
                   "da": "hjemme",
@@ -972,7 +972,7 @@
                 "id": "2",
                 "label": {
                   "en": "schedule",
-                  "nl": "schema",
+                  "nl": "Schema",
                   "de": "Zeitplan",
                   "fr": "programmation",
                   "da": "tidsplan",
@@ -989,7 +989,7 @@
                 "id": "3",
                 "label": {
                   "en": "custom1",
-                  "nl": "aangepast 1",
+                  "nl": "Aangepast 1",
                   "de": "Benutzerdefiniert 1",
                   "fr": "Personnalisé 1",
                   "da": "Brugerdefineret 1",
@@ -1006,7 +1006,7 @@
                 "id": "4",
                 "label": {
                   "en": "custom2",
-                  "nl": "aangepast 2",
+                  "nl": "Aangepast 2",
                   "de": "Benutzerdefiniert 2",
                   "fr": "Personnalisé 2",
                   "da": "Brugerdefineret 2",
@@ -1023,7 +1023,7 @@
                 "id": "5",
                 "label": {
                   "en": "custom3",
-                  "nl": "aangepast 3",
+                  "nl": "Aangepast 3",
                   "de": "Benutzerdefiniert 3",
                   "fr": "Personnalisé 3",
                   "da": "Brugerdefineret 3",
@@ -1040,7 +1040,7 @@
                 "id": "6",
                 "label": {
                   "en": "off",
-                  "nl": "uit",
+                  "nl": "Uit",
                   "de": "aus",
                   "fr": "désactivé",
                   "da": "fra",
@@ -1057,7 +1057,7 @@
                 "id": "47",
                 "label": {
                   "en": "geo",
-                  "nl": "locatie",
+                  "nl": "Locatie",
                   "de": "Standort",
                   "fr": "position",
                   "da": "position",
@@ -1074,7 +1074,7 @@
                 "id": "63",
                 "label": {
                   "en": "disarmed",
-                  "nl": "uitgeschakeld",
+                  "nl": "Uitgeschakeld",
                   "de": "deaktiviert",
                   "fr": "désarmé",
                   "da": "slået fra",
@@ -3323,7 +3323,7 @@
                 "id": "0",
                 "label": {
                   "en": "away",
-                  "nl": "afwezig",
+                  "nl": "Afwezig",
                   "de": "abwesend",
                   "fr": "absent",
                   "da": "ude",
@@ -3340,7 +3340,7 @@
                 "id": "1",
                 "label": {
                   "en": "home",
-                  "nl": "thuis",
+                  "nl": "Thuis",
                   "de": "zu Hause",
                   "fr": "à la maison",
                   "da": "hjemme",
@@ -3357,7 +3357,7 @@
                 "id": "2",
                 "label": {
                   "en": "schedule",
-                  "nl": "schema",
+                  "nl": "Schema",
                   "de": "Zeitplan",
                   "fr": "programmation",
                   "da": "tidsplan",
@@ -3374,7 +3374,7 @@
                 "id": "3",
                 "label": {
                   "en": "custom1",
-                  "nl": "aangepast 1",
+                  "nl": "Aangepast 1",
                   "de": "Benutzerdefiniert 1",
                   "fr": "Personnalisé 1",
                   "da": "Brugerdefineret 1",
@@ -3391,7 +3391,7 @@
                 "id": "4",
                 "label": {
                   "en": "custom2",
-                  "nl": "aangepast 2",
+                  "nl": "Aangepast 2",
                   "de": "Benutzerdefiniert 2",
                   "fr": "Personnalisé 2",
                   "da": "Brugerdefineret 2",
@@ -3408,7 +3408,7 @@
                 "id": "5",
                 "label": {
                   "en": "custom3",
-                  "nl": "aangepast 3",
+                  "nl": "Aangepast 3",
                   "de": "Benutzerdefiniert 3",
                   "fr": "Personnalisé 3",
                   "da": "Brugerdefineret 3",
@@ -3425,7 +3425,7 @@
                 "id": "6",
                 "label": {
                   "en": "off",
-                  "nl": "uit",
+                  "nl": "Uit",
                   "de": "aus",
                   "fr": "désactivé",
                   "da": "fra",
@@ -3442,7 +3442,7 @@
                 "id": "47",
                 "label": {
                   "en": "geo",
-                  "nl": "locatie",
+                  "nl": "Locatie",
                   "de": "Standort",
                   "fr": "position",
                   "da": "position",
@@ -3459,7 +3459,7 @@
                 "id": "63",
                 "label": {
                   "en": "disarmed",
-                  "nl": "uitgeschakeld",
+                  "nl": "Uitgeschakeld",
                   "de": "deaktiviert",
                   "fr": "désarmé",
                   "da": "slået fra",
@@ -6563,7 +6563,7 @@
                 "id": "0",
                 "label": {
                   "en": "away",
-                  "nl": "afwezig",
+                  "nl": "Afwezig",
                   "de": "abwesend",
                   "fr": "absent",
                   "da": "ude",
@@ -6580,7 +6580,7 @@
                 "id": "1",
                 "label": {
                   "en": "home",
-                  "nl": "thuis",
+                  "nl": "Thuis",
                   "de": "zu Hause",
                   "fr": "à la maison",
                   "da": "hjemme",
@@ -6597,7 +6597,7 @@
                 "id": "2",
                 "label": {
                   "en": "schedule",
-                  "nl": "schema",
+                  "nl": "Schema",
                   "de": "Zeitplan",
                   "fr": "programmation",
                   "da": "tidsplan",
@@ -6614,7 +6614,7 @@
                 "id": "3",
                 "label": {
                   "en": "custom1",
-                  "nl": "aangepast 1",
+                  "nl": "Aangepast 1",
                   "de": "Benutzerdefiniert 1",
                   "fr": "Personnalisé 1",
                   "da": "Brugerdefineret 1",
@@ -6631,7 +6631,7 @@
                 "id": "4",
                 "label": {
                   "en": "custom2",
-                  "nl": "aangepast 2",
+                  "nl": "Aangepast 2",
                   "de": "Benutzerdefiniert 2",
                   "fr": "Personnalisé 2",
                   "da": "Brugerdefineret 2",
@@ -6648,7 +6648,7 @@
                 "id": "5",
                 "label": {
                   "en": "custom3",
-                  "nl": "aangepast 3",
+                  "nl": "Aangepast 3",
                   "de": "Benutzerdefiniert 3",
                   "fr": "Personnalisé 3",
                   "da": "Brugerdefineret 3",
@@ -6665,7 +6665,7 @@
                 "id": "6",
                 "label": {
                   "en": "off",
-                  "nl": "uit",
+                  "nl": "Uit",
                   "de": "aus",
                   "fr": "désactivé",
                   "da": "fra",
@@ -6682,7 +6682,7 @@
                 "id": "47",
                 "label": {
                   "en": "geo",
-                  "nl": "locatie",
+                  "nl": "Locatie",
                   "de": "Standort",
                   "fr": "position",
                   "da": "position",
@@ -6699,7 +6699,7 @@
                 "id": "63",
                 "label": {
                   "en": "disarmed",
-                  "nl": "uitgeschakeld",
+                  "nl": "Uitgeschakeld",
                   "de": "deaktiviert",
                   "fr": "désarmé",
                   "da": "slået fra",
@@ -8351,7 +8351,7 @@
                 "id": "0",
                 "label": {
                   "en": "away",
-                  "nl": "afwezig",
+                  "nl": "Afwezig",
                   "de": "abwesend",
                   "fr": "absent",
                   "da": "ude",
@@ -8368,7 +8368,7 @@
                 "id": "1",
                 "label": {
                   "en": "home",
-                  "nl": "thuis",
+                  "nl": "Thuis",
                   "de": "zu Hause",
                   "fr": "à la maison",
                   "da": "hjemme",
@@ -8385,7 +8385,7 @@
                 "id": "2",
                 "label": {
                   "en": "schedule",
-                  "nl": "schema",
+                  "nl": "Schema",
                   "de": "Zeitplan",
                   "fr": "programmation",
                   "da": "tidsplan",
@@ -8402,7 +8402,7 @@
                 "id": "3",
                 "label": {
                   "en": "custom1",
-                  "nl": "aangepast 1",
+                  "nl": "Aangepast 1",
                   "de": "Benutzerdefiniert 1",
                   "fr": "Personnalisé 1",
                   "da": "Brugerdefineret 1",
@@ -8419,7 +8419,7 @@
                 "id": "4",
                 "label": {
                   "en": "custom2",
-                  "nl": "aangepast 2",
+                  "nl": "Aangepast 2",
                   "de": "Benutzerdefiniert 2",
                   "fr": "Personnalisé 2",
                   "da": "Brugerdefineret 2",
@@ -8436,7 +8436,7 @@
                 "id": "5",
                 "label": {
                   "en": "custom3",
-                  "nl": "aangepast 3",
+                  "nl": "Aangepast 3",
                   "de": "Benutzerdefiniert 3",
                   "fr": "Personnalisé 3",
                   "da": "Brugerdefineret 3",
@@ -8453,7 +8453,7 @@
                 "id": "6",
                 "label": {
                   "en": "off",
-                  "nl": "uit",
+                  "nl": "Uit",
                   "de": "aus",
                   "fr": "désactivé",
                   "da": "fra",
@@ -8470,7 +8470,7 @@
                 "id": "47",
                 "label": {
                   "en": "geo",
-                  "nl": "locatie",
+                  "nl": "Locatie",
                   "de": "Standort",
                   "fr": "position",
                   "da": "position",
@@ -8487,7 +8487,7 @@
                 "id": "63",
                 "label": {
                   "en": "disarmed",
-                  "nl": "uitgeschakeld",
+                  "nl": "Uitgeschakeld",
                   "de": "deaktiviert",
                   "fr": "désarmé",
                   "da": "slået fra",
@@ -10819,7 +10819,7 @@
                 "id": "0",
                 "label": {
                   "en": "away",
-                  "nl": "afwezig",
+                  "nl": "Afwezig",
                   "de": "abwesend",
                   "fr": "absent",
                   "da": "ude",
@@ -10836,7 +10836,7 @@
                 "id": "1",
                 "label": {
                   "en": "home",
-                  "nl": "thuis",
+                  "nl": "Thuis",
                   "de": "zu Hause",
                   "fr": "à la maison",
                   "da": "hjemme",
@@ -10853,7 +10853,7 @@
                 "id": "2",
                 "label": {
                   "en": "schedule",
-                  "nl": "schema",
+                  "nl": "Schema",
                   "de": "Zeitplan",
                   "fr": "programmation",
                   "da": "tidsplan",
@@ -10870,7 +10870,7 @@
                 "id": "3",
                 "label": {
                   "en": "custom1",
-                  "nl": "aangepast 1",
+                  "nl": "Aangepast 1",
                   "de": "Benutzerdefiniert 1",
                   "fr": "Personnalisé 1",
                   "da": "Brugerdefineret 1",
@@ -10887,7 +10887,7 @@
                 "id": "4",
                 "label": {
                   "en": "custom2",
-                  "nl": "aangepast 2",
+                  "nl": "Aangepast 2",
                   "de": "Benutzerdefiniert 2",
                   "fr": "Personnalisé 2",
                   "da": "Brugerdefineret 2",
@@ -10904,7 +10904,7 @@
                 "id": "5",
                 "label": {
                   "en": "custom3",
-                  "nl": "aangepast 3",
+                  "nl": "Aangepast 3",
                   "de": "Benutzerdefiniert 3",
                   "fr": "Personnalisé 3",
                   "da": "Brugerdefineret 3",
@@ -10921,7 +10921,7 @@
                 "id": "6",
                 "label": {
                   "en": "off",
-                  "nl": "uit",
+                  "nl": "Uit",
                   "de": "aus",
                   "fr": "désactivé",
                   "da": "fra",
@@ -10938,7 +10938,7 @@
                 "id": "47",
                 "label": {
                   "en": "geo",
-                  "nl": "locatie",
+                  "nl": "Locatie",
                   "de": "Standort",
                   "fr": "position",
                   "da": "position",
@@ -10955,7 +10955,7 @@
                 "id": "63",
                 "label": {
                   "en": "disarmed",
-                  "nl": "uitgeschakeld",
+                  "nl": "Uitgeschakeld",
                   "de": "deaktiviert",
                   "fr": "désarmé",
                   "da": "slået fra",
@@ -15863,7 +15863,7 @@
                 "id": "0",
                 "label": {
                   "en": "away",
-                  "nl": "afwezig",
+                  "nl": "Afwezig",
                   "de": "abwesend",
                   "fr": "absent",
                   "da": "ude",
@@ -15880,7 +15880,7 @@
                 "id": "1",
                 "label": {
                   "en": "home",
-                  "nl": "thuis",
+                  "nl": "Thuis",
                   "de": "zu Hause",
                   "fr": "à la maison",
                   "da": "hjemme",
@@ -15897,7 +15897,7 @@
                 "id": "2",
                 "label": {
                   "en": "schedule",
-                  "nl": "schema",
+                  "nl": "Schema",
                   "de": "Zeitplan",
                   "fr": "programmation",
                   "da": "tidsplan",
@@ -15914,7 +15914,7 @@
                 "id": "3",
                 "label": {
                   "en": "custom1",
-                  "nl": "aangepast 1",
+                  "nl": "Aangepast 1",
                   "de": "Benutzerdefiniert 1",
                   "fr": "Personnalisé 1",
                   "da": "Brugerdefineret 1",
@@ -15931,7 +15931,7 @@
                 "id": "4",
                 "label": {
                   "en": "custom2",
-                  "nl": "aangepast 2",
+                  "nl": "Aangepast 2",
                   "de": "Benutzerdefiniert 2",
                   "fr": "Personnalisé 2",
                   "da": "Brugerdefineret 2",
@@ -15948,7 +15948,7 @@
                 "id": "5",
                 "label": {
                   "en": "custom3",
-                  "nl": "aangepast 3",
+                  "nl": "Aangepast 3",
                   "de": "Benutzerdefiniert 3",
                   "fr": "Personnalisé 3",
                   "da": "Brugerdefineret 3",
@@ -15965,7 +15965,7 @@
                 "id": "6",
                 "label": {
                   "en": "off",
-                  "nl": "uit",
+                  "nl": "Uit",
                   "de": "aus",
                   "fr": "désactivé",
                   "da": "fra",
@@ -15982,7 +15982,7 @@
                 "id": "47",
                 "label": {
                   "en": "geo",
-                  "nl": "locatie",
+                  "nl": "Locatie",
                   "de": "Standort",
                   "fr": "position",
                   "da": "position",
@@ -15999,7 +15999,7 @@
                 "id": "63",
                 "label": {
                   "en": "disarmed",
-                  "nl": "uitgeschakeld",
+                  "nl": "Uitgeschakeld",
                   "de": "deaktiviert",
                   "fr": "désarmé",
                   "da": "slået fra",
@@ -18835,7 +18835,7 @@
                 "id": "0",
                 "label": {
                   "en": "away",
-                  "nl": "afwezig",
+                  "nl": "Afwezig",
                   "de": "abwesend",
                   "fr": "absent",
                   "da": "ude",
@@ -18852,7 +18852,7 @@
                 "id": "1",
                 "label": {
                   "en": "home",
-                  "nl": "thuis",
+                  "nl": "Thuis",
                   "de": "zu Hause",
                   "fr": "à la maison",
                   "da": "hjemme",
@@ -18869,7 +18869,7 @@
                 "id": "2",
                 "label": {
                   "en": "schedule",
-                  "nl": "schema",
+                  "nl": "Schema",
                   "de": "Zeitplan",
                   "fr": "programmation",
                   "da": "tidsplan",
@@ -18886,7 +18886,7 @@
                 "id": "3",
                 "label": {
                   "en": "custom1",
-                  "nl": "aangepast 1",
+                  "nl": "Aangepast 1",
                   "de": "Benutzerdefiniert 1",
                   "fr": "Personnalisé 1",
                   "da": "Brugerdefineret 1",
@@ -18903,7 +18903,7 @@
                 "id": "4",
                 "label": {
                   "en": "custom2",
-                  "nl": "aangepast 2",
+                  "nl": "Aangepast 2",
                   "de": "Benutzerdefiniert 2",
                   "fr": "Personnalisé 2",
                   "da": "Brugerdefineret 2",
@@ -18920,7 +18920,7 @@
                 "id": "5",
                 "label": {
                   "en": "custom3",
-                  "nl": "aangepast 3",
+                  "nl": "Aangepast 3",
                   "de": "Benutzerdefiniert 3",
                   "fr": "Personnalisé 3",
                   "da": "Brugerdefineret 3",
@@ -18937,7 +18937,7 @@
                 "id": "6",
                 "label": {
                   "en": "off",
-                  "nl": "uit",
+                  "nl": "Uit",
                   "de": "aus",
                   "fr": "désactivé",
                   "da": "fra",
@@ -18954,7 +18954,7 @@
                 "id": "47",
                 "label": {
                   "en": "geo",
-                  "nl": "locatie",
+                  "nl": "Locatie",
                   "de": "Standort",
                   "fr": "position",
                   "da": "position",
@@ -18971,7 +18971,7 @@
                 "id": "63",
                 "label": {
                   "en": "disarmed",
-                  "nl": "uitgeschakeld",
+                  "nl": "Uitgeschakeld",
                   "de": "deaktiviert",
                   "fr": "désarmé",
                   "da": "slået fra",
@@ -23055,7 +23055,7 @@
                 "id": "0",
                 "label": {
                   "en": "away",
-                  "nl": "afwezig",
+                  "nl": "Afwezig",
                   "de": "abwesend",
                   "fr": "absent",
                   "da": "ude",
@@ -23072,7 +23072,7 @@
                 "id": "1",
                 "label": {
                   "en": "home",
-                  "nl": "thuis",
+                  "nl": "Thuis",
                   "de": "zu Hause",
                   "fr": "à la maison",
                   "da": "hjemme",
@@ -23089,7 +23089,7 @@
                 "id": "2",
                 "label": {
                   "en": "schedule",
-                  "nl": "schema",
+                  "nl": "Schema",
                   "de": "Zeitplan",
                   "fr": "programmation",
                   "da": "tidsplan",
@@ -23106,7 +23106,7 @@
                 "id": "3",
                 "label": {
                   "en": "custom1",
-                  "nl": "aangepast 1",
+                  "nl": "Aangepast 1",
                   "de": "Benutzerdefiniert 1",
                   "fr": "Personnalisé 1",
                   "da": "Brugerdefineret 1",
@@ -23123,7 +23123,7 @@
                 "id": "4",
                 "label": {
                   "en": "custom2",
-                  "nl": "aangepast 2",
+                  "nl": "Aangepast 2",
                   "de": "Benutzerdefiniert 2",
                   "fr": "Personnalisé 2",
                   "da": "Brugerdefineret 2",
@@ -23140,7 +23140,7 @@
                 "id": "5",
                 "label": {
                   "en": "custom3",
-                  "nl": "aangepast 3",
+                  "nl": "Aangepast 3",
                   "de": "Benutzerdefiniert 3",
                   "fr": "Personnalisé 3",
                   "da": "Brugerdefineret 3",
@@ -23157,7 +23157,7 @@
                 "id": "6",
                 "label": {
                   "en": "off",
-                  "nl": "uit",
+                  "nl": "Uit",
                   "de": "aus",
                   "fr": "désactivé",
                   "da": "fra",
@@ -23174,7 +23174,7 @@
                 "id": "47",
                 "label": {
                   "en": "geo",
-                  "nl": "locatie",
+                  "nl": "Locatie",
                   "de": "Standort",
                   "fr": "position",
                   "da": "position",
@@ -23191,7 +23191,7 @@
                 "id": "63",
                 "label": {
                   "en": "disarmed",
-                  "nl": "uitgeschakeld",
+                  "nl": "Uitgeschakeld",
                   "de": "deaktiviert",
                   "fr": "désarmé",
                   "da": "slået fra",
@@ -29986,7 +29986,7 @@
                 "id": "0",
                 "label": {
                   "en": "away",
-                  "nl": "afwezig",
+                  "nl": "Afwezig",
                   "de": "abwesend",
                   "fr": "absent",
                   "da": "ude",
@@ -30003,7 +30003,7 @@
                 "id": "1",
                 "label": {
                   "en": "home",
-                  "nl": "thuis",
+                  "nl": "Thuis",
                   "de": "zu Hause",
                   "fr": "à la maison",
                   "da": "hjemme",
@@ -30020,7 +30020,7 @@
                 "id": "2",
                 "label": {
                   "en": "schedule",
-                  "nl": "schema",
+                  "nl": "Schema",
                   "de": "Zeitplan",
                   "fr": "programmation",
                   "da": "tidsplan",
@@ -30037,7 +30037,7 @@
                 "id": "3",
                 "label": {
                   "en": "custom1",
-                  "nl": "aangepast 1",
+                  "nl": "Aangepast 1",
                   "de": "Benutzerdefiniert 1",
                   "fr": "Personnalisé 1",
                   "da": "Brugerdefineret 1",
@@ -30054,7 +30054,7 @@
                 "id": "4",
                 "label": {
                   "en": "custom2",
-                  "nl": "aangepast 2",
+                  "nl": "Aangepast 2",
                   "de": "Benutzerdefiniert 2",
                   "fr": "Personnalisé 2",
                   "da": "Brugerdefineret 2",
@@ -30071,7 +30071,7 @@
                 "id": "5",
                 "label": {
                   "en": "custom3",
-                  "nl": "aangepast 3",
+                  "nl": "Aangepast 3",
                   "de": "Benutzerdefiniert 3",
                   "fr": "Personnalisé 3",
                   "da": "Brugerdefineret 3",
@@ -30088,7 +30088,7 @@
                 "id": "6",
                 "label": {
                   "en": "off",
-                  "nl": "uit",
+                  "nl": "Uit",
                   "de": "aus",
                   "fr": "désactivé",
                   "da": "fra",
@@ -30105,7 +30105,7 @@
                 "id": "47",
                 "label": {
                   "en": "geo",
-                  "nl": "locatie",
+                  "nl": "Locatie",
                   "de": "Standort",
                   "fr": "position",
                   "da": "position",
@@ -30122,7 +30122,7 @@
                 "id": "63",
                 "label": {
                   "en": "disarmed",
-                  "nl": "uitgeschakeld",
+                  "nl": "Uitgeschakeld",
                   "de": "deaktiviert",
                   "fr": "désarmé",
                   "da": "slået fra",
@@ -38505,7 +38505,7 @@
           "id": "0",
           "title": {
             "en": "away",
-            "nl": "afwezig",
+            "nl": "Afwezig",
             "de": "abwesend",
             "fr": "absent",
             "da": "ude",
@@ -38522,7 +38522,7 @@
           "id": "1",
           "title": {
             "en": "home",
-            "nl": "thuis",
+            "nl": "Thuis",
             "de": "zu Hause",
             "fr": "à la maison",
             "da": "hjemme",
@@ -38539,7 +38539,7 @@
           "id": "2",
           "title": {
             "en": "schedule",
-            "nl": "schema",
+            "nl": "Schema",
             "de": "Zeitplan",
             "fr": "programmation",
             "da": "tidsplan",
@@ -38556,7 +38556,7 @@
           "id": "3",
           "title": {
             "en": "custom1",
-            "nl": "aangepast 1",
+            "nl": "Aangepast 1",
             "de": "Benutzerdefiniert 1",
             "fr": "Personnalisé 1",
             "da": "Brugerdefineret 1",
@@ -38573,7 +38573,7 @@
           "id": "4",
           "title": {
             "en": "custom2",
-            "nl": "aangepast 2",
+            "nl": "Aangepast 2",
             "de": "Benutzerdefiniert 2",
             "fr": "Personnalisé 2",
             "da": "Brugerdefineret 2",
@@ -38590,7 +38590,7 @@
           "id": "5",
           "title": {
             "en": "custom3",
-            "nl": "aangepast 3",
+            "nl": "Aangepast 3",
             "de": "Benutzerdefiniert 3",
             "fr": "Personnalisé 3",
             "da": "Brugerdefineret 3",
@@ -38607,7 +38607,7 @@
           "id": "6",
           "title": {
             "en": "off",
-            "nl": "uit",
+            "nl": "Uit",
             "de": "aus",
             "fr": "désactivé",
             "da": "fra",
@@ -38624,7 +38624,7 @@
           "id": "47",
           "title": {
             "en": "geo",
-            "nl": "locatie",
+            "nl": "Locatie",
             "de": "Standort",
             "fr": "position",
             "da": "position",
@@ -38641,7 +38641,7 @@
           "id": "63",
           "title": {
             "en": "disarmed",
-            "nl": "uitgeschakeld",
+            "nl": "Uitgeschakeld",
             "de": "deaktiviert",
             "fr": "désarmé",
             "da": "slået fra",
@@ -43021,7 +43021,7 @@
           "id": "0",
           "title": {
             "en": "off",
-            "nl": "uit",
+            "nl": "Uit",
             "de": "aus",
             "fr": "désactivé",
             "da": "fra",
