@@ -342,5 +342,8 @@
   },
   "0.30.2": {
     "en": "New condition card to check who was detected. The Smart Display is no longer marked unavailable when it stays quiet. Docs: https://mega-yfue.github.io/homey-eufy-docs"
+  },
+  "0.30.3": {
+    "en": "RTSP live video tries a camera again after 30 seconds when it failed to start, instead of waiting five minutes or for an app restart. Docs: https://mega-yfue.github.io/homey-eufy-docs"
   }
 }
