@@ -69,11 +69,11 @@
     }
   },
   "bugs": {
-    "url": "https://github.com/mega-yfue/homey-eufy-app/issues"
+    "url": "https://community.homey.app/t/app-pro-eufy-security/44921"
   },
   "homepage": "https://mega-yfue.github.io/homey-eufy-docs",
-  "source": "https://github.com/mega-yfue/homey-eufy-app",
-  "support": "https://github.com/mega-yfue/homey-eufy-app/issues",
+  "support": "https://community.homey.app/t/app-pro-eufy-security/44921",
+  "homeyCommunityTopicId": 44921,
   "tags": {
     "en": [
       "eufy",

@@ -9,8 +9,6 @@ import { defineConfig } from "vitepress";
  */
 const base = process.env.SITE_BASE ?? "/homey-eufy-app/";
 
-const repo = "https://github.com/mega-yfue/homey-eufy-app";
-
 export default defineConfig({
   title: "Anker Eufy for Homey",
   description: "Help, explanation and answers for the Anker Eufy app on Homey. Independent and unofficial.",
@@ -57,8 +55,6 @@ export default defineConfig({
         ],
       },
     ],
-    socialLinks: [{ icon: "github", link: repo }],
-    editLink: { pattern: `${repo}/edit/main/site/:path`, text: "Suggest a change to this page" },
     footer: {
       message:
         "Independent and unofficial. Not affiliated with, endorsed by, or sponsored by Anker Innovations or eufy.",

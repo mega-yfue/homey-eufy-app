@@ -42,4 +42,4 @@ device. Something not working? Start with the [FAQ](/faq) and [Troubleshooting](
 This app is independent and unofficial. It is **not affiliated with, endorsed by, or sponsored by
 Anker Innovations or eufy**. "eufy" and "Anker" are trademarks of their respective owners and appear
 here only to identify the hardware the app works with. eufy support cannot help you with this app —
-[open an issue](https://github.com/mega-yfue/homey-eufy-app/issues) instead.
+[ask in the forum topic](https://community.homey.app/t/app-pro-eufy-security/44921) instead.
