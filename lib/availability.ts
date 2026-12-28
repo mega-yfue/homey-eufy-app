@@ -35,7 +35,9 @@ const SILENCE_BUDGET_MS: Readonly<Record<string, number>> = {
   mower: 2 * DAY,
   light: 12 * HOUR,
   printer: 7 * DAY,
-  display: 7 * DAY, // battery-powered, and its only reported param is a charge that rarely moves
+  // Never: its one moving param is its charge, which stays at 100 for as long as it is docked, and it has
+  // no P2P session or detection to vouch for it. Its silence says nothing, so it cannot count against it.
+  display: Infinity,
   tracker: 7 * DAY,
   care: 7 * DAY, // a sock reports only while it is worn, so days in a drawer are normal
 };
