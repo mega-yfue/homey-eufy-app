@@ -18,7 +18,7 @@ if (!isRTSPDevice) {
     this.log('device doesnt support native RTSP. Disabling video until FFMPEG RTSP works');
     return;                       // ← no live video at all
 }
-const video = await this.homey.videos.createVideoOther({ demuxer: 'h264' });
+const video = await this.homey.videos.createVideoRTSP();
 video.registerVideoUrlListener(async () => ({ url }));
 await this.setCameraVideo('main', 'Live', video);
 ```
