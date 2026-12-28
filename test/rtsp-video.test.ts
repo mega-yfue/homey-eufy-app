@@ -89,6 +89,8 @@ function build(
     onOwnership?: (owned: boolean) => void;
     isWatched?: () => boolean | undefined;
     isReachable?: () => boolean | undefined;
+    describeDevice?: () => string;
+    log?: (...args: unknown[]) => void;
   } = {},
 ) {
   const time = opts.time ?? clock();
@@ -100,6 +102,8 @@ function build(
     ...(opts.onOwnership ? { onOwnership: opts.onOwnership } : {}),
     ...(opts.isWatched ? { isWatched: opts.isWatched } : {}),
     ...(opts.isReachable ? { isReachable: opts.isReachable } : {}),
+    describeDevice: opts.describeDevice,
+    log: opts.log,
     idleMs: opts.idleMs,
     now: time.now,
     wait: async () => {},
@@ -370,17 +374,24 @@ test('a reported URL that never serves is read once more, and the current one is
 test('a camera whose reported URLs never serve is read twice, then withdrawn', async () => {
   const cam = fakeCamera(false);
   let reads = 0;
+  const lines: string[] = [];
   const { publication } = build(cam, {
     reportedUrl: async () => {
       reads += 1;
       return DEVICE_URL;
     },
+    describeDevice: () => 'T8000, standalone',
+    log: (...args) => lines.push(args.join(' ')),
     served: () => 404,
   });
 
   assert.equal(await publication.url(), undefined);
   assert.equal(reads, 2);
   assert.equal(cam.calls.withdraw, 1);
+  const line = lines.find((l) => l.includes('never served'));
+  assert.ok(line?.includes('(T8000, standalone, path /live0, last answer: 404)'), line);
+  const { username, password, hostname } = new URL(DEVICE_URL);
+  for (const secret of [username, password, hostname]) assert.ok(!line.includes(secret), 'no credentials or address');
 });
 
 test('a camera with no URL is not re-published on every ask — it is answered from memory', async () => {

@@ -76,6 +76,8 @@ export interface RtspPublicationOptions {
    * already consuming the stream is never broken.
    */
   reportedUrl?: () => Promise<string | undefined>;
+  /** The camera's model and what serves its stream, for the log. No serials or addresses. */
+  describeDevice?: () => string;
   /**
    * Whether a viewer is connected to the stream right now, or `undefined` where nothing can tell.
    *
@@ -252,12 +254,12 @@ export class RtspPublication {
   private readonly opts: Required<
     Omit<
       RtspPublicationOptions,
-      'log' | 'isPublished' | 'publishedReadingAt' | 'isPowered' | 'reportedUrl' | 'onOwnership' | 'isWatched' | 'isReachable'
+      'log' | 'isPublished' | 'publishedReadingAt' | 'isPowered' | 'reportedUrl' | 'describeDevice' | 'onOwnership' | 'isWatched' | 'isReachable'
     >
   > &
     Pick<
       RtspPublicationOptions,
-      'log' | 'isPublished' | 'publishedReadingAt' | 'isPowered' | 'reportedUrl' | 'onOwnership' | 'isWatched' | 'isReachable'
+      'log' | 'isPublished' | 'publishedReadingAt' | 'isPowered' | 'reportedUrl' | 'describeDevice' | 'onOwnership' | 'isWatched' | 'isReachable'
     >;
   private published = false;
   /** Whether THIS app turned the switch on — so release() withdraws only what it published. */
@@ -413,7 +415,10 @@ export class RtspPublication {
             );
             return reported;
           }
-          this.log(`the reported RTSP URL never served (last answer: ${this.lastStatus ?? 'none'})`);
+          this.log(
+            `the reported RTSP URL never served (${this.opts.describeDevice?.() ?? 'unknown device'}, ` +
+              `path ${new URL(reported).pathname}, last answer: ${this.lastStatus ?? 'none'})`,
+          );
           tried += 1;
           if (tried === URLS_TRIED) break;
         }
