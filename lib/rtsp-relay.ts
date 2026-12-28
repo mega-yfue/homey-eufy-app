@@ -71,19 +71,8 @@ const STALL_MS = 3_000;
  * - `stream-stalled`: it stopped sending on a connection it had been streaming media on, while the
  *   viewer was reading. The connection stays open; a viewer's player notices the same silence only
  *   later, and then reconnects.
- * - `picture-grew`: it sends a picture above 1080p on a stream it announced as smaller. Reported before
- *   that picture reaches the viewer, once per connection; the stream itself goes on.
  */
-export type StationEnd = 'stream-ended' | 'not-serving' | 'stream-stalled' | 'picture-grew';
-
-/** The highest H.264 level (times ten) a 1080p stream uses; a HomeBase's 4K is 5.1. */
-const LEVEL_1080P = 42;
-
-/** The H.264 level an SDP announces in its parameter sets, or `undefined` when it carries none. */
-function announcedLevel(sdp: string): number | undefined {
-  const sps = /sprop-parameter-sets=([^,;\s]+)/i.exec(sdp)?.[1];
-  return sps ? Buffer.from(sps, 'base64')[3] : undefined;
-}
+export type StationEnd = 'stream-ended' | 'not-serving' | 'stream-stalled';
 
 export interface RtspRelayOptions {
   log?: (...args: unknown[]) => void;
@@ -107,7 +96,7 @@ const NO_BYTES = Buffer.alloc(0);
 const FRAME_START = 256;
 
 /** `$`, channel, 16-bit length, and the most that length can say. */
-const FRAME_MAX = 4 + 0xffff;
+export const FRAME_MAX = 4 + 0xffff;
 
 /**
  * One direction of an RTSP-over-TCP connection, split into what it carries: interleaved frames
@@ -119,7 +108,7 @@ const FRAME_MAX = 4 + 0xffff;
  * `startBytes` bytes where it is longer. A splitter with one waits for those bytes before it hands the
  * frame on, so with {@link FRAME_MAX} `onFrame` gets whole frames only.
  */
-class RtspSplitter {
+export class RtspSplitter {
   private pending: Buffer = NO_BYTES;
   private frameLeft = 0;
 
@@ -324,10 +313,10 @@ export class RtspRelay {
         this.listening = undefined;
         reject(err);
       });
-      server.listen(0, '0.0.0.0', () => {
+      server.listen(0, '127.0.0.1', () => {
         this.server = server;
         const port = (server.address() as AddressInfo).port;
-        this.log(`listening on port ${port}`);
+        this.log(`listening on 127.0.0.1:${port}`);
         resolve(port);
       });
     });
@@ -400,8 +389,6 @@ export class RtspRelay {
     station.on('data', () => (lastFromStation = Date.now()));
     let described = false;
     const tally = new MediaTally();
-    let announced: number | undefined;
-    let grew = false;
     const observed = new RtspSplitter(
       () => undefined,
       (head, body) => {
@@ -409,17 +396,9 @@ export class RtspRelay {
         described = true;
         const sdp = body.toString('latin1');
         tally.describe(sdp);
-        announced = announcedLevel(sdp);
         this.log(`the station offers ${sdpTracks(sdp)}`);
       },
-      (start) => {
-        tally.packet(start, Date.now() - openedAt);
-        const level = tally.spsLevel ?? 0;
-        if (grew || announced === undefined || level <= Math.max(announced, LEVEL_1080P)) return;
-        grew = true;
-        this.log(`the station announced H.264 level ${announced / 10} and sends ${level / 10}: a larger picture than 1080p`);
-        this.opts.onStationEnded?.('picture-grew');
-      },
+      (start) => tally.packet(start, Date.now() - openedAt),
     );
     station.on('data', (chunk: Buffer) => observed.push(chunk));
     const report = (): void => {
@@ -537,10 +516,6 @@ export class RtspRelay {
           );
         }
         admitted = true;
-        // Only the RTSP connection is relayed, so a player that asks for UDP is told to ask for TCP.
-        if (/^SETUP /.test(head) && !/^transport:.*RTP\/AVP\/TCP/im.test(head)) {
-          return write(viewer, `RTSP/1.0 461 Unsupported Transport\r\nCSeq: ${cseqOf(head) ?? 0}\r\n\r\n`, NO_BYTES);
-        }
         const bare = head.replace(/^authorization:.*\r\n/gim, '');
         const cseq = cseqOf(bare);
         if (cseq) requests.set(cseq, { head: bare, body, answered: challenge !== undefined });

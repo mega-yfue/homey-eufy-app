@@ -34,6 +34,19 @@ function splitUnits(unit: Buffer): Buffer[] {
   return units;
 }
 
+/**
+ * The RTP payload of one interleaved frame (`$`, channel, length, RTP packet), or `undefined` where it
+ * is not RTP. A header extension and padding are left out: neither describes the picture.
+ */
+export function rtpPayload(frame: Buffer): Buffer | undefined {
+  const first = frame[4] ?? 0;
+  const second = frame[5] ?? 0;
+  if (frame.length < 17 || first >> 6 !== 2 || (second >= 200 && second <= 204)) return undefined;
+  const fixed = 16 + 4 * (first & 0x0f);
+  const at = first & 0x10 && frame.length >= fixed + 4 ? fixed + 4 + 4 * frame.readUInt16BE(fixed + 2) : fixed;
+  return frame.subarray(at, first & 0x20 ? frame.length - (frame[frame.length - 1] ?? 0) : frame.length);
+}
+
 /** One NAL as RTP payloads: itself where it fits, FU-A fragments where it does not. */
 function payloadsOf(nal: Buffer): Buffer[] {
   if (nal.length <= MAX_PAYLOAD) return [nal];
@@ -74,21 +87,17 @@ export class H264Repack {
 
   /** The frames to send for one whole frame received; none while a unit is being collected. */
   frame(frame: Buffer): Buffer[] {
-    const first = frame[4] ?? 0;
     const second = frame[5] ?? 0;
-    if (frame.length < 18 || first >> 6 !== 2 || (second >= 200 && second <= 204) || !this.payloadTypes.has(second & 0x7f)) return [frame];
-    const fixed = 16 + 4 * (first & 0x0f);
-    // A header extension and padding are left out of what is repacked: neither describes the picture.
-    const at = first & 0x10 && frame.length >= fixed + 4 ? fixed + 4 + 4 * frame.readUInt16BE(fixed + 2) : fixed;
-    const end = first & 0x20 ? frame.length - (frame[frame.length - 1] ?? 0) : frame.length;
-    const flags = frame[at + 1] ?? 0;
-    const fragment = end > at + 2 && ((frame[at] ?? 0) & 0x1f) === FU_A && (flags & 0x1f) === SPS;
+    const payload = rtpPayload(frame);
+    if (frame.length < 18 || !payload || !this.payloadTypes.has(second & 0x7f)) return [frame];
+    const flags = payload[1] ?? 0;
+    const fragment = payload.length > 2 && ((payload[0] ?? 0) & 0x1f) === FU_A && (flags & 0x1f) === SPS;
     const starts = (flags & 0x80) !== 0;
     if (!fragment || starts === this.held.length > 0) return [...this.giveUp('it never ended'), this.renumber(frame)];
 
-    if (starts) this.unit.push(Buffer.from([((frame[at] ?? 0) & 0xe0) | SPS]));
+    if (starts) this.unit.push(Buffer.from([((payload[0] ?? 0) & 0xe0) | SPS]));
     this.held.push(frame);
-    this.unit.push(frame.subarray(at + 2, end));
+    this.unit.push(payload.subarray(2));
     this.size += frame.length;
     if (this.size > MAX_UNIT) return this.giveUp('it is too large');
     if (!(flags & 0x40)) return [];

@@ -1,0 +1,261 @@
+/**
+ * A camera's RTSP stream as plain H.264 over HTTP, for Homey's player (go2rtc) to read.
+ *
+ * go2rtc takes a stream's parameter sets and timing from the RTSP session, and a HomeBase announces
+ * parameter sets it then does not use. From a plain H.264 stream it reads both from the video itself.
+ * The HTTP response also outlives the RTSP session behind it: when the camera ends that session, the
+ * next one continues in the same response, so the player does not have to reconnect.
+ *
+ * Only the video track is played; Homey's proxy cannot pass on the AAC a eufy camera sends.
+ */
+
+import { createServer, type Server, type ServerResponse } from 'node:http';
+import { connect, type AddressInfo, type Socket } from 'node:net';
+import { randomUUID } from 'node:crypto';
+import { rtpPayload } from './h264-repack.js';
+import { FRAME_MAX, RtspSplitter } from './rtsp-relay.js';
+import { sdpSections } from './rtp-tally.js';
+
+const START_CODE = Buffer.from([0, 0, 0, 1]);
+const SPS = 7;
+/** Slices, keyframes and parameter sets: what a decoder needs. SEI and delimiters only confuse go2rtc's framing. */
+const KEPT = new Set([1, 5, SPS, 8]);
+
+/**
+ * The least time between two pictures written. go2rtc stamps a picture with the moment it reads it, so
+ * pictures a station sends in one burst would otherwise share a timestamp, and a player drops all but one.
+ */
+const SPACING_MS = 10;
+/** How soon a session the station ended is opened again. */
+const RECONNECT_MS = 500;
+/** Sessions in a row without a picture before the player is let go. */
+const MAX_BARREN = 10;
+/** A session silent for this long is opened again. Longer than a camera takes to be published again. */
+const SILENT_MS = 20_000;
+/** An RTSP session times out after 60 s without a request, by default. */
+const KEEPALIVE_MS = 25_000;
+
+/** Collects the RTP packets of an H.264 track into pictures, as Annex B. Starts at the first keyframe. */
+export class AnnexB {
+  private units: Buffer[] = [];
+  private fragments?: Buffer[];
+  private timestamp?: number;
+  private started = false;
+
+  constructor(private readonly onPicture: (picture: Buffer) => void) {}
+
+  /** One whole interleaved frame of the track. */
+  packet(frame: Buffer): void {
+    const payload = rtpPayload(frame);
+    if (!payload?.length) return;
+    const timestamp = frame.readUInt32BE(8);
+    if (timestamp !== this.timestamp) this.flush();
+    this.timestamp = timestamp;
+    const type = (payload[0] ?? 0) & 0x1f;
+    if (type === 28) this.fragment(payload);
+    else if (type === 24) {
+      for (let at = 1; at + 2 < payload.length; at += 2 + payload.readUInt16BE(at)) this.unit(payload.subarray(at + 2, at + 2 + payload.readUInt16BE(at)));
+    } else this.unit(payload);
+    if ((frame[5] ?? 0) & 0x80) this.flush();
+  }
+
+  private fragment(payload: Buffer): void {
+    const flags = payload[1] ?? 0;
+    if (flags & 0x80) this.fragments = [Buffer.from([((payload[0] ?? 0) & 0xe0) | (flags & 0x1f)])];
+    if (!this.fragments) return;
+    this.fragments.push(payload.subarray(2));
+    if (!(flags & 0x40)) return;
+    this.unit(Buffer.concat(this.fragments));
+    this.fragments = undefined;
+  }
+
+  private unit(nal: Buffer): void {
+    const type = (nal[0] ?? 0) & 0x1f;
+    this.started ||= type === SPS;
+    if (this.started && KEPT.has(type)) this.units.push(START_CODE, nal);
+  }
+
+  private flush(): void {
+    if (this.units.length) this.onPicture(Buffer.concat(this.units));
+    this.units = [];
+  }
+}
+
+/**
+ * Play the video track at `source` over one RTSP-over-TCP connection. `onClose` is told once, with
+ * why, however it ends; destroying the returned socket ends it.
+ */
+function play(source: string, onPicture: (picture: Buffer) => void, onClose: (why: string) => void): Socket {
+  const u = new URL(source);
+  const basic = u.username
+    ? `Authorization: Basic ${Buffer.from(`${decodeURIComponent(u.username)}:${decodeURIComponent(u.password)}`).toString('base64')}\r\n`
+    : '';
+  u.username = u.password = '';
+  let base = u.href;
+  let session = '';
+  let sequence = 0;
+  let asked = '';
+  let why = 'the station closed the connection';
+  let keepalive: NodeJS.Timeout | undefined;
+  const socket = connect(Number(u.port), u.hostname);
+  const ask = (method: string, url: string, headers = ''): void => {
+    asked = method;
+    socket.write(`${method} ${url} RTSP/1.0\r\nCSeq: ${++sequence}\r\nUser-Agent: homey-eufy\r\n${basic}${session}${headers}\r\n`);
+  };
+  const fail = (reason: string): void => {
+    why = reason;
+    socket.destroy();
+  };
+  const pictures = new AnnexB(onPicture);
+  const splitter = new RtspSplitter(
+    (frame) => {
+      if (frame[0] === 0x24 && frame[1] === 0) pictures.packet(frame);
+    },
+    (head, body) => {
+      const status = /^RTSP\/\d\.\d (\d+.*)/.exec(head)?.[1];
+      // A keepalive's answer changes nothing, whatever it says; the station ends a session it is done with.
+      if (!status || asked === 'OPTIONS') return;
+      if (!status.startsWith('200')) return fail(`the station answered ${asked} with ${status.trim()}`);
+      if (asked === 'DESCRIBE') {
+        base = /^content-base:\s*(\S+)/im.exec(head)?.[1] ?? base;
+        const video = sdpSections(body.toString('latin1')).find((s) => s.media === 'video');
+        // shortcut: H.264 only; add H.265 framing before this serves a camera whose RTSP carries it.
+        if (!video || !/^H264\//i.test(video.rtpmap.get(video.payloads[0] ?? '') ?? '')) return fail('the station offers no H.264 video');
+        const control = video.control ?? '';
+        const track = control.includes('://') ? control : `${base}${base.endsWith('/') || control.startsWith('/') ? '' : '/'}${control}`;
+        ask('SETUP', track, 'Transport: RTP/AVP/TCP;unicast;interleaved=0-1\r\n');
+      } else if (asked === 'SETUP') {
+        const id = /^session:\s*([^;\s]+)/im.exec(head)?.[1];
+        if (id) session = `Session: ${id}\r\n`;
+        ask('PLAY', base);
+        keepalive = setInterval(() => ask('OPTIONS', base), KEEPALIVE_MS);
+      }
+    },
+    () => undefined,
+    FRAME_MAX,
+  );
+  socket.setNoDelay(true);
+  socket.setTimeout(SILENT_MS, () => fail(`nothing came for ${SILENT_MS / 1000} s`));
+  socket.on('connect', () => ask('DESCRIBE', base, 'Accept: application/sdp\r\n'));
+  socket.on('data', (chunk: Buffer) => splitter.push(chunk));
+  socket.on('error', (err) => (why = err.message));
+  socket.on('close', () => {
+    clearInterval(keepalive);
+    onClose(why);
+  });
+  return socket;
+}
+
+/** One per camera. The address is on loopback at an unguessable path; see the module doc. */
+export class RawVideo {
+  private server?: Server;
+  private listening?: Promise<number>;
+  private source?: string;
+  private readonly path = `/${randomUUID()}`;
+  private readonly viewers = new Set<ServerResponse>();
+
+  constructor(private readonly log: (...args: unknown[]) => void = () => {}) {}
+
+  /** The address that serves the video at `source`, an RTSP URL. Later sessions play the source given last. */
+  async serve(source: string): Promise<string> {
+    this.source = source;
+    this.listening ??= this.listen();
+    return `http://127.0.0.1:${await this.listening}${this.path}`;
+  }
+
+  /** Whether a player is connected right now, also while no session is open behind it. */
+  get watching(): boolean {
+    return this.viewers.size > 0;
+  }
+
+  /** Stop listening and end every player's response. */
+  async close(): Promise<void> {
+    const server = this.server;
+    this.server = undefined;
+    this.listening = undefined;
+    for (const viewer of this.viewers) viewer.destroy();
+    this.viewers.clear();
+    if (server) await new Promise<void>((resolve) => server.close(() => resolve()));
+  }
+
+  private listen(): Promise<number> {
+    return new Promise<number>((resolve, reject) => {
+      const server = createServer((req, res) => {
+        if (req.url !== this.path) return void res.writeHead(404).end();
+        res.writeHead(200, { 'content-type': 'video/H264', 'cache-control': 'no-store', connection: 'close' });
+        res.flushHeaders();
+        this.stream(res);
+      });
+      server.once('error', (err) => {
+        this.listening = undefined;
+        reject(err);
+      });
+      server.listen(0, '127.0.0.1', () => {
+        this.server = server;
+        resolve((server.address() as AddressInfo).port);
+      });
+    });
+  }
+
+  /** Write the camera's pictures to one player, opening session after session until it leaves. */
+  private stream(res: ServerResponse): void {
+    const openedAt = Date.now();
+    this.viewers.add(res);
+    res.socket?.setNoDelay(true);
+    this.log(`[raw] player connected (${this.viewers.size} open)`);
+    const queue: Buffer[] = [];
+    let session: Socket | undefined;
+    let timer: NodeJS.Timeout | undefined;
+    let retry: NodeJS.Timeout | undefined;
+    let pictures = 0;
+    let sessions = 0;
+    let barren = 0;
+    let lastAt = openedAt;
+    let longest = 0;
+    const pump = (): void => {
+      const picture = queue.shift();
+      timer = picture && setTimeout(pump, SPACING_MS);
+      if (!picture) return;
+      const now = Date.now();
+      if (pictures++) longest = Math.max(longest, now - lastAt);
+      lastAt = now;
+      if (res.write(picture)) return;
+      // The camera is held back rather than queued here, so a slow player never becomes this app's memory.
+      session?.pause();
+      res.once('drain', () => session?.resume());
+    };
+    const open = (): void => {
+      let first = true;
+      sessions++;
+      session = play(
+        this.source ?? '',
+        (picture) => {
+          if (first) this.log(`[raw] session ${sessions}: first picture ${Date.now() - lastAt} ms after ${pictures ? 'the last one' : 'the player connected'}`);
+          first = false;
+          barren = 0;
+          queue.push(picture);
+          if (!timer) pump();
+        },
+        (why) => {
+          if (!this.viewers.has(res)) return;
+          const kept = !first || ++barren < MAX_BARREN;
+          this.log(`[raw] session ${sessions} ended: ${why}; the player is ${kept ? 'kept' : 'let go'}`);
+          if (!kept) return void res.destroy();
+          retry = setTimeout(open, RECONNECT_MS);
+        },
+      );
+    };
+    res.on('error', () => res.destroy());
+    res.on('close', () => {
+      this.viewers.delete(res);
+      clearTimeout(timer);
+      clearTimeout(retry);
+      session?.destroy();
+      this.log(
+        `[raw] player left (${this.viewers.size} open) after ${Math.round((Date.now() - openedAt) / 1000)} s: ` +
+          `${pictures} picture(s) in ${sessions} session(s), longest gap ${longest} ms`,
+      );
+    });
+    open();
+  }
+}
