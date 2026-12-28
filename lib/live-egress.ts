@@ -309,10 +309,9 @@ export class LiveEgress {
   constructor(private readonly log: (message: string) => void = () => {}) {}
 
   /**
-   * Start listening, and answer the base URL. Idempotent. `port` is for a caller that must come up
-   * where an earlier listener was (lib/stream-host.ts); anyone else takes whatever is free.
+   * Start listening on a free port, and answer the base URL. Idempotent.
    */
-  async listen(port = 0): Promise<string> {
+  async listen(): Promise<string> {
     if (this.server) return this.base();
     // Loaded on first use: most starts never serve a stream, and the module is megabytes to load.
     const { createServer } = await import("node:http");
@@ -386,7 +385,7 @@ export class LiveEgress {
       server.once("error", reject);
       // Not loopback alone: Homey's proxy hangs up on H.265 for some viewers, whose app then opens the
       // URL itself, from the LAN (docs/investigations/relay-h265-hangup.md).
-      server.listen(port, "0.0.0.0", () => resolve());
+      server.listen(0, "0.0.0.0", () => resolve());
     });
     server.unref();
     this.server = server;
@@ -429,8 +428,8 @@ export class LiveEgress {
   async publish(
     open: () => Promise<LiveSource>,
     onCodec?: (codec: string) => void,
-    path: string = randomUUID(),
   ): Promise<string> {
+    const path = randomUUID();
     const base = await this.listen();
     this.feeds.set(path, new Feed(open, this.log, onCodec));
     return `${base}/${path}`;

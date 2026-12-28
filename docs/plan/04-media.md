@@ -374,21 +374,13 @@ not pay it at all.
 high-water line when heap-plus-external climbs past its last high. A snapshot decode is the one thing
 that moves it; a stable app prints a handful of lines at start-up and then goes quiet.
 
-## The live pull in a child process — on by default, unproven on hardware
+## The live pull in a child process — tried, and removed
 
-What is still charged to this app is the live pull itself (above). `lib/stream-worker.ts` moves it out:
-a forked Node process with its own SDK client, signed in from the session the app already holds, with
-realtime and polling off. It runs the same `LiveEgress` and the same `captureStill`; the app keeps the
-port and the paths and only answers "may this camera be opened now". `lib/stream-host.ts` starts it,
-restarts it, and after three failures serves the same URLs from this process, as before.
-
-It is on everywhere but Homey Cloud, which allows no children. Three things have not been seen on a
-Homey: whether an app may fork Node, whether a station accepts the worker's connection beside the
-app's own, and what the two clients do to each other's saved session over days. The first is covered
-by the fallback; the other two are not. A Homey Pro's `process.execPath` is not on disk, and a user's log showed the
-fork failing there with `ENOENT`, so the worker is forked from `/proc/self/exe` when that is the case
-(`nodeBinary` in `lib/stream-host.ts`) — also not yet seen working on a Homey. The worker stays up for as long as any camera is published on
-a local URL.
+A forked Node process (v0.29 to v0.30.4) was meant to keep the live pull off this app's books. No log shows it
+starting on a Homey. The fork failed with `ENOENT` on Node 22 and on Node 26: `process.execPath` is not on disk, and
+`/proc/self/exe`, tried next, is not visible there either. Relayed streams always ran in this process, and still do:
+one H.264 camera cost about 2 MB over four minutes on a Homey Pro 2026 (Node 26). Only a self-contained binary runs
+as a child, see below.
 
 ## The child process — measured, and it is what ships
 

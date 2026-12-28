@@ -79,7 +79,6 @@ import { RawVideo, isOtherVideo } from './raw-video.js';
 import { RtspRelay, type StationEnd } from './rtsp-relay.js';
 import { RepeatFilter } from './log-repeat.js';
 import { UnsupportedStreamError, captureStill, type LiveSource } from './snapshot.js';
-import type { StreamHost } from './stream-host.js';
 import { grabStill, jpegSize, resolveFfmpeg } from './ffmpeg.js';
 import { MAX_DIMENSION } from './still.js';
 import { localBaseUrl, type LegacyHost } from './legacy-apps.js';
@@ -609,10 +608,7 @@ export class EufyCameraDevice extends EufyDeviceBase {
     // `rssMb` is the only field here that covers both.
     const before = memory();
     try {
-      // In the stream worker where there is one, so the pull never touches this process's memory.
-      const remote = await (this.homey.app as unknown as { streamHost?: StreamHost }).streamHost?.capture(this.sn);
-      if (remote && 'unsupported' in remote) throw Object.assign(new UnsupportedStreamError(undefined), { message: remote.unsupported });
-      const still = remote ?? (await captureStill(() => camera.live!(), undefined, (message) => this.log(message)));
+      const still = await captureStill(() => camera.live!(), undefined, (message) => this.log(message));
       const after = memory();
       this.log(
         `snapshot decoded in-process: ${still.width}×${still.height}, ` +
@@ -1174,13 +1170,10 @@ export class EufyCameraDevice extends EufyDeviceBase {
       };
       const open = (): Promise<LiveSource> => camera.live!() as Promise<LiveSource>;
       const onCodec = (codec: string): void => void this.matchDemuxer(codec);
-      const host = (this.homey.app as unknown as { streamHost?: StreamHost }).streamHost;
-      const url = host
-        ? await host.publish({ sn: this.sn, allowed, open, onCodec })
-        : await egress.publish(() => {
-            allowed();
-            return open();
-          }, onCodec);
+      const url = await egress.publish(() => {
+        allowed();
+        return open();
+      }, onCodec);
       const demuxer = demuxerFor(this.getStoreValue(LIVE_CODEC)) ?? DEFAULT_DEMUXER;
       const video = await videos.createVideoOther({ demuxer });
       video.registerVideoUrlListener(async () => ({ url: await this.playUrl(url, demuxer) }));
@@ -1699,10 +1692,9 @@ export class EufyCameraDevice extends EufyDeviceBase {
     this.localUrl = undefined;
   }
 
-  /** Whatever serves this camera's local URL: the stream worker's host where there is one, else the app's egress. */
-  private liveHost(): Pick<LiveEgress, 'stopFeed' | 'unpublish'> | undefined {
-    const app = this.homey.app as unknown as { liveEgress?: LiveEgress; streamHost?: StreamHost };
-    return app.streamHost ?? app.liveEgress;
+  /** The app's egress, which serves this camera's local URL. */
+  private liveHost(): LiveEgress | undefined {
+    return (this.homey.app as unknown as { liveEgress?: LiveEgress }).liveEgress;
   }
 
   /**
