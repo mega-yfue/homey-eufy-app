@@ -46,6 +46,7 @@ export default defineConfig({
           { text: "The big picture", link: "/how-it-works" },
           { text: "Detections & Flows", link: "/detections" },
           { text: "Images & live video", link: "/video" },
+          { text: "Video on your own dashboard", link: "/external-dashboards" },
           { text: "Pro, Self-Hosted & Cloud", link: "/pro-vs-cloud" },
         ],
       },

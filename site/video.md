@@ -82,6 +82,11 @@ Server**. An older Homey Pro has no video support at all, and the Live video sta
 Cloud has no route into your home network to reach the camera, so it has no live video. See
 [Homey Pro, Self-Hosted Server and Cloud](/pro-vs-cloud).
 
+### On a dashboard of your own
+
+A dashboard outside Homey can play the same live video, through Homey's API.
+[How to set it up](/external-dashboards).
+
 ## Not there yet
 
 - Recording
