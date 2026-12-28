@@ -1674,7 +1674,10 @@ export class EufyDeviceBase extends Homey.Device {
         await this.setCapabilityValue(id, null).catch((err: unknown) => this.error(`clear ${id}`, err));
       return;
     }
-    if (value !== undefined) await this.publish(id, binding, value);
+    if (value !== undefined) return this.publish(id, binding, value);
+    // The SDK skips a battery health of 0, but Homey still holds one an older version published.
+    if (id === 'eufy_battery_batteryhealth' && this.hasCapability(id) && this.getCapabilityValue(id) === 0)
+      await this.setCapabilityValue(id, null).catch((err: unknown) => this.error(`clear ${id}`, err));
   }
 
   /**
