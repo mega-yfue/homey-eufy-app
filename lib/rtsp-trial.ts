@@ -2,7 +2,7 @@
  * TEST BRANCH ONLY, never to be merged: switch RTSP on once on a camera that does not report the switch.
  *
  * The SDK binds its RTSP control only on a camera that reports the switch. This run sends the same
- * command anyway, once and on request, to learn whether such a camera serves RTSP after all. It writes a
+ * command anyway, once per app version, to learn whether such a camera serves RTSP after all. It writes a
  * wire id outside the SDK, which this repo's rules forbid in a release; a camera that does serve belongs
  * in the SDK, with this run's log as the evidence.
  *
@@ -288,7 +288,7 @@ function describeOff({ outcome, off, stillServing }: TrialResult): string {
   return ' WARNING: switching off was not confirmed; the app tries again when it restarts.';
 }
 
-/** The result as one line for the camera's settings. Carries no address, serial or credentials. */
+/** The result as one log line. Carries no address, serial or credentials. */
 export function trialSummary(result: TrialResult): string {
   return describeOutcome(result.outcome) + describeOff(result);
 }

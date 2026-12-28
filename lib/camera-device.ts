@@ -124,10 +124,18 @@ const RESTART_SPACING_MS = 60_000;
 /** Device store key: whether this app turned this camera's RTSP publish switch on. */
 const RTSP_OWNED = 'rtspOwned';
 
-/** TEST BRANCH: the checkbox that starts lib/rtsp-trial.ts, the row its result is shown in, and its store marker. */
-const RTSP_TRIAL_SETTING = 'rtspTrial';
-const RTSP_TRIAL_RESULT = 'rtspTrialResult';
+/**
+ * TEST BRANCH: the store keys of lib/rtsp-trial.ts. The marker is an unfinished run; the other is the app
+ * version that last tested this camera, so a camera is woken for it once per version, not at every start.
+ */
+const RTSP_TRIAL_VERSION = 'rtspTrialVersion';
 const RTSP_TRIAL_MARKER = 'rtspTrialMarker';
+
+/**
+ * TEST BRANCH: how long after bring-up the trial starts. A camera can report its RTSP switch late, and one
+ * that does must not be tested: its RTSP may be in use, and the trial would switch it off.
+ */
+const RTSP_TRIAL_DELAY_MS = 60_000;
 
 /**
  * Device store key: the codec this camera's live frames last carried, `h264` or `h265`.
@@ -210,7 +218,7 @@ export class EufyCameraDevice extends EufyDeviceBase {
       if (!this.dev) return;
       await this.defaultStreamRestart();
       await this.reclaimPublication();
-      void this.finishTrial();
+      this.scheduleTrial();
       // Video first: whether this camera publishes over RTSP decides how a still is taken, and
       // `setupImages` only registers an image when something can produce one.
       await this.setupVideo();
@@ -1095,73 +1103,63 @@ export class EufyCameraDevice extends EufyDeviceBase {
    * one that re-saved this row at the value it already had — does not tear a live stream down.
    */
   override async onSettings({ changedKeys }: { changedKeys: readonly string[] }): Promise<void> {
-    if (changedKeys.includes(RTSP_TRIAL_SETTING)) this.homey.setTimeout(() => void this.startTrial(), 0);
     if (!changedKeys.includes(LIVE_VIDEO_SETTING)) return;
     this.homey.setTimeout(() => {
       void this.reworkVideo();
     }, 0);
   }
 
-  /** TEST BRANCH: whether a trial or its recovery is running. */
-  private trialRunning = false;
-  private trialRecovered = false;
+  /** TEST BRANCH: whether this process has scheduled its trial. */
+  private trialScheduled = false;
 
-  /** TEST BRANCH: run lib/rtsp-trial.ts once for the ticked checkbox, unticking it first, and show the result. */
-  private async startTrial(): Promise<void> {
-    if (this.getSetting(RTSP_TRIAL_SETTING) !== true || this.trialRunning) return;
-    this.trialRunning = true;
-    await this.setSettings({ [RTSP_TRIAL_SETTING]: false }).catch((err: unknown) =>
-      this.error('[rtsp-trial] could not untick the setting', err),
-    );
+  /** TEST BRANCH: finish an interrupted trial now, or start this camera's trial shortly. Once per process. */
+  private scheduleTrial(): void {
+    if (this.trialScheduled) return;
+    this.trialScheduled = true;
+    const marker = this.getStoreValue(RTSP_TRIAL_MARKER) as TrialMarker | null | undefined;
+    if (marker) {
+      void this.finishTrial(marker);
+      return;
+    }
+    if (this.getStoreValue(RTSP_TRIAL_VERSION) === this.homey.manifest.version) {
+      this.log('[rtsp-trial] already tested with this app version');
+      return;
+    }
+    this.homey.setTimeout(() => void this.trial(), RTSP_TRIAL_DELAY_MS);
+  }
+
+  /**
+   * TEST BRANCH: run lib/rtsp-trial.ts and log its result.
+   *
+   * The version is stored before the run, so a run that takes the app down is not repeated at every
+   * start, and dropped again when the camera was never reached.
+   */
+  private async trial(): Promise<void> {
     try {
-      await this.showTrial('Testing, this takes up to three minutes...');
-      await this.showTrial(await this.trial());
+      if (this.rtsp()) return this.log('[rtsp-trial] skipped: this camera reports RTSP itself');
+      if (this.switchedOff()) return this.log('[rtsp-trial] skipped: the camera is switched off');
+      const ports = await this.trialPorts();
+      if (!ports) return this.log('[rtsp-trial] skipped: not signed in, or the camera is behind a HomeBase');
+      this.log(`[rtsp-trial] starting on a ${this.dev?.model ?? 'unknown model'}`);
+      await this.setStoreValue(RTSP_TRIAL_VERSION, this.homey.manifest.version);
+      const result = await runTrial(ports);
+      if (result.outcome.kind === 'not-sent') await this.unsetStoreValue(RTSP_TRIAL_VERSION);
+      this.log(`[rtsp-trial] RESULT: ${trialSummary(result)}`);
     } catch (err) {
       this.error('[rtsp-trial] could not run', err);
-      await this.showTrial('Not tested: the test could not start. See the app log.');
-    } finally {
-      this.trialRunning = false;
     }
   }
 
-  private async trial(): Promise<string> {
-    if (this.rtsp()) return 'Not tested: this camera already reports RTSP. Choose it under Live video.';
-    if (this.getStoreValue(RTSP_TRIAL_MARKER)) return 'Not tested: an earlier test is not switched off yet. Restart the app first.';
-    if (this.switchedOff()) return 'Not tested: the camera is switched off.';
-    const ports = await this.trialPorts();
-    if (!ports) return 'Not tested: this needs a signed-in account and a camera without a HomeBase.';
-    const summary = trialSummary(await runTrial(ports));
-    this.log(`[rtsp-trial] ${summary}`);
-    return summary;
-  }
-
-  /** TEST BRANCH: switch off what a trial left on when the app stopped during it. Once per process. */
-  private async finishTrial(): Promise<void> {
-    const marker = this.getStoreValue(RTSP_TRIAL_MARKER) as TrialMarker | null | undefined;
-    if (!marker || this.trialRunning || this.trialRecovered) return;
-    this.trialRunning = true;
+  /** TEST BRANCH: switch off what a trial left on when the app stopped during it. */
+  private async finishTrial(marker: TrialMarker): Promise<void> {
     try {
       const ports = await this.trialPorts();
       if (!ports) return;
-      this.trialRecovered = true;
       const off = await recoverTrial(ports, marker);
-      await this.showTrial(
-        off.kind === 'confirmed'
-          ? 'An earlier test was interrupted; RTSP is switched off again.'
-          : 'An earlier test was interrupted and switching RTSP off was not confirmed.',
-      );
+      this.log(`[rtsp-trial] an earlier test was interrupted; switching off: ${off.kind}`);
     } catch (err) {
       this.error('[rtsp-trial] could not finish an earlier test', err);
-    } finally {
-      this.trialRunning = false;
     }
-  }
-
-  private async showTrial(text: string): Promise<void> {
-    if (!(RTSP_TRIAL_RESULT in (this.getSettings() as Record<string, unknown>))) return;
-    await this.setSettings({ [RTSP_TRIAL_RESULT]: text }).catch((err: unknown) =>
-      this.error('[rtsp-trial] could not show the result', err),
-    );
   }
 
   /**

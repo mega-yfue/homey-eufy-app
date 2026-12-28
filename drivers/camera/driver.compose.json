@@ -286,25 +286,6 @@
             "ru": "Что приложение действительно смогло зарегистрировать для этой камеры и почему. Заполняется приложением; не редактируется.",
             "ko": "이 앱이 이 카메라에 대해 실제로 등록할 수 있었던 내용과 그 이유입니다. 앱이 기록하며 편집할 수 없습니다."
           }
-        },
-        {
-          "id": "rtspTrial",
-          "type": "checkbox",
-          "label": {
-            "en": "TEST: try RTSP once"
-          },
-          "hint": {
-            "en": "For testing only. Switches RTSP on once on a camera that does not offer it, checks whether it streams, and switches it off again. Takes up to three minutes and uses some battery. The box unticks itself; close and reopen these settings to see the result below."
-          },
-          "value": false
-        },
-        {
-          "id": "rtspTrialResult",
-          "type": "label",
-          "label": {
-            "en": "TEST: RTSP result"
-          },
-          "value": ""
         }
       ]
     },

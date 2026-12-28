@@ -60,8 +60,41 @@ function clientWith(params: Record<number, string>): { client: EufyMega; sent: S
   return { client, sent };
 }
 
-test('the trial sends exactly what the SDK sends a camera that reports the switch', async () => {
+/** The camera class on that client, with a store of its own; `run` lets the scheduled trial finish. */
+async function deviceOn(client: EufyMega, store = new Map<string, unknown>()) {
   const { EufyCameraDevice } = await import('../lib/camera-device.js');
+  const devices = (client as unknown as { registry: { devices: unknown[] } }).registry.devices;
+  const logs: string[] = [];
+  const device = new EufyCameraDevice() as unknown as Record<string, unknown> & { scheduleTrial(): void };
+  Object.assign(device, {
+    sn: SN,
+    dev: {},
+    homey: {
+      manifest: { version: '1.0.0' },
+      app: { client, accountDevices: async () => devices },
+      setTimeout: (fn: () => void, ms: number) => setTimeout(fn, ms),
+    },
+    log: (line: string) => void logs.push(line),
+    hasCapability: () => false,
+    getStoreValue: (k: string) => store.get(k) ?? null,
+    setStoreValue: async (k: string, v: unknown) => void store.set(k, v),
+    unsetStoreValue: async (k: string) => void store.delete(k),
+  });
+  const run = async () => {
+    useFfmpeg(undefined);
+    vi.useFakeTimers();
+    try {
+      device.scheduleTrial();
+      await vi.advanceTimersByTimeAsync(200_000);
+    } finally {
+      vi.useRealTimers();
+      useFfmpeg();
+    }
+  };
+  return { device, store, logs, run };
+}
+
+test('the trial sends exactly what the SDK sends a camera that reports the switch', async () => {
   const reporting = clientWith({ 1101: '37', 1145: '0' });
   await reporting.client.setProperty(SN, 'rtspStream', true);
   await reporting.client.setProperty(SN, 'rtspStream', false);
@@ -70,38 +103,33 @@ test('the trial sends exactly what the SDK sends a camera that reports the switc
   const quiet = clientWith({ 1101: '37' });
   await expect(quiet.client.setProperty(SN, 'rtspStream', true)).rejects.toThrow('does not support');
 
-  const settings: Record<string, unknown> = { rtspTrial: true, rtspTrialResult: '' };
-  const store = new Map<string, unknown>();
-  const device = new EufyCameraDevice() as unknown as Record<string, unknown> & { onSettings(e: { changedKeys: string[] }): Promise<void> };
-  const devices = (quiet.client as unknown as { registry: { devices: unknown[] } }).registry.devices;
-  Object.assign(device, {
-    sn: SN,
-    dev: {},
-    homey: {
-      app: { client: quiet.client, accountDevices: async () => devices },
-      setTimeout: (fn: () => void, ms: number) => setTimeout(fn, ms / 1000),
-    },
-    hasCapability: () => false,
-    getSetting: (k: string) => settings[k],
-    getSettings: () => settings,
-    setSettings: async (v: object) => void Object.assign(settings, v),
-    getStoreValue: (k: string) => store.get(k) ?? null,
-    setStoreValue: async (k: string, v: unknown) => void store.set(k, v),
-    unsetStoreValue: async (k: string) => void store.delete(k),
-  });
-  useFfmpeg(undefined);
-  vi.useFakeTimers();
-  try {
-    await device.onSettings({ changedKeys: ['rtspTrial'] });
-    await vi.advanceTimersByTimeAsync(60_000);
-  } finally {
-    vi.useRealTimers();
-    useFfmpeg();
-  }
+  const { run, store, logs } = await deviceOn(quiet.client);
+  await run();
   expect(quiet.sent).toEqual(reporting.sent);
-  expect(settings).toEqual({
-    rtspTrial: false,
-    rtspTrialResult: 'No RTSP: the camera accepted the command but reported no address. Switched off again.',
-  });
+  expect(logs.at(-1)).toBe(
+    '[rtsp-trial] RESULT: No RTSP: the camera accepted the command but reported no address. Switched off again.',
+  );
+  expect([...store]).toEqual([['rtspTrialVersion', '1.0.0']]);
+
+  const again = await deviceOn(quiet.client, store);
+  await again.run();
+  expect(quiet.sent).toHaveLength(2);
+});
+
+test('a camera that reports its switch during the wait is left alone', async () => {
+  const late = clientWith({ 1101: '37' });
+  const { run, device, logs } = await deviceOn(late.client);
+  device.dev = { rtsp: () => ({ publish: () => {}, withdraw: () => {} }) };
+  await run();
+  expect(late.sent).toEqual([]);
+  expect(logs.at(-1)).toContain('skipped');
+});
+
+test('an interrupted trial is only switched off at the next start', async () => {
+  const left = clientWith({ 1101: '37' });
+  const { run, store } = await deviceOn(left.client, new Map([['rtspTrialMarker', 'on']]));
+  await run();
+  expect(left.sent).toHaveLength(1);
+  expect(left.sent[0]!.payload.slice(0, 16)).toBe('0000000000000000');
   expect(store.size).toBe(0);
 });
