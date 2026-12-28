@@ -15,6 +15,8 @@ export interface SdpSection {
   payloads: string[];
   rtpmap: Map<string, string>;
   fmtp: Map<string, string>;
+  /** The section's `a=control`: the track's URL, or its path within the stream's. */
+  control?: string;
 }
 
 /** The `m=` sections of an SDP, in order. */
@@ -28,6 +30,8 @@ export function sdpSections(sdp: string): SdpSection[] {
       sections.push(section);
       continue;
     }
+    const control = /^a=control:(\S+)/.exec(line)?.[1];
+    if (section && control) section.control = control;
     const attribute = /^a=(rtpmap|fmtp):(\S+) (.+)$/.exec(line);
     if (section && attribute) section[attribute[1] as 'rtpmap' | 'fmtp'].set(attribute[2] ?? '', (attribute[3] ?? '').trim());
   }

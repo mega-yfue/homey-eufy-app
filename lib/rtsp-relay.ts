@@ -11,8 +11,7 @@
  * Registering this relay's address instead puts that connection where the app can count it: an open
  * socket here IS a viewer, and {@link RtspRelay.watching} is the evidence the idle sweep withdraws on.
  *
- * It moves bytes and does not decode them; the one thing it rewrites is how a keyframe is split into
- * packets, where the station does that in a way players trip over (see `lib/h264-repack.ts`).
+ * It moves bytes and does not decode them.
  *
  * Where the station's URL carries credentials, the relay is also the one that authenticates: it asks a viewer for the pair of an address it handed out (Basic),
  * then drops that `Authorization` and answers the
@@ -27,7 +26,6 @@
 import { createServer, connect, type Server, type Socket } from 'node:net';
 import type { AddressInfo } from 'node:net';
 import { RTSP_PORT, authorizationFor, redactUrl, type RtspCredentials } from './rtsp.js';
-import { H264Repack } from './h264-repack.js';
 import { MediaTally, sdpSections } from './rtp-tally.js';
 
 /** Which end of a relayed connection something happened on. */
@@ -96,7 +94,7 @@ const NO_BYTES = Buffer.alloc(0);
 const FRAME_START = 256;
 
 /** `$`, channel, 16-bit length, and the most that length can say. */
-const FRAME_MAX = 4 + 0xffff;
+export const FRAME_MAX = 4 + 0xffff;
 
 /**
  * One direction of an RTSP-over-TCP connection, split into what it carries: interleaved frames
@@ -108,7 +106,7 @@ const FRAME_MAX = 4 + 0xffff;
  * `startBytes` bytes where it is longer. A splitter with one waits for those bytes before it hands the
  * frame on, so with {@link FRAME_MAX} `onFrame` gets whole frames only.
  */
-class RtspSplitter {
+export class RtspSplitter {
   private pending: Buffer = NO_BYTES;
   private frameLeft = 0;
 
@@ -206,8 +204,9 @@ function feed(source: Socket, sink: Socket, splitter: RtspSplitter): void {
 
 /** What a closed connection says about the station's stream, or `undefined` where it says nothing. */
 function stationEnd(side: Side, err: Error | undefined, status: string | undefined, down: number): StationEnd | undefined {
-  if (side !== 'station') return undefined;
+  // Before the side: a viewer told 404 may well hang up first.
   if (status && /^RTSP\/\d\.\d 404\b/.test(status)) return 'not-serving';
+  if (side !== 'station') return undefined;
   if (err && down > STREAMED_BYTES) return 'stream-ended';
   return undefined;
 }
@@ -450,29 +449,13 @@ export class RtspRelay {
     viewer.resume();
   }
 
-  /**
-   * The station's side of one connection: media goes to the viewer with its keyframes repacked (see
-   * {@link H264Repack}), text messages go to `onMessage`.
-   */
+  /** The station's side of one connection: media goes to the viewer, text messages go to `onMessage`. */
   private toViewer(viewer: Socket, onMessage: (head: string, body: Buffer) => void): RtspSplitter {
-    const said = new Set<string>();
-    const once = (line: string): void => {
-      if (!said.has(line)) this.log(line);
-      said.add(line);
-    };
-    const repack = new H264Repack(
-      () => once('the station sends each keyframe as one SPS unit; repacking them for the player'),
-      (why) => once(`the station sent an SPS in fragments that could not be repacked: ${why}`),
-    );
     return new RtspSplitter(
       (bytes) => {
-        if (viewer.destroyed) return;
-        for (const frame of bytes[0] === 0x24 ? repack.frame(bytes) : [bytes]) viewer.write(frame);
+        if (!viewer.destroyed) viewer.write(bytes);
       },
-      (head, body) => {
-        if (/^content-type:\s*application\/sdp/im.test(head)) repack.describe(body.toString('latin1'));
-        onMessage(head, body);
-      },
+      onMessage,
       () => undefined,
       FRAME_MAX,
     );

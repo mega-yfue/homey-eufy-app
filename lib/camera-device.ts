@@ -72,8 +72,9 @@ import {
 } from './preferences.js';
 import { isCloud, isVideoUnsupported } from './platform.js';
 import { reportedScalars } from './reported-scalars.js';
-import { describeStatus, redactUrl } from './rtsp.js';
+import { describeSdp, describeStatus, redactUrl } from './rtsp.js';
 import { RtspPublication, type RtspCapability } from './rtsp-video.js';
+import { RawVideo, isOtherVideo } from './raw-video.js';
 import { RtspRelay, type StationEnd } from './rtsp-relay.js';
 import { RepeatFilter } from './log-repeat.js';
 import { UnsupportedStreamError, captureStill, type LiveSource } from './snapshot.js';
@@ -85,15 +86,13 @@ import type { LiveEgress } from './live-egress.js';
 import { SNAPSHOT_CAPABILITY, type Binding } from './capability-map.js';
 
 /**
- * `homey.videos` is not in `homey-apps-sdk-v3-types@0.3.12`, though it exists at runtime — the old
- * app uses `createVideoRTSP()` in production. Declared here rather than cast at the call site so
+ * `homey.videos` is not in `homey-apps-sdk-v3-types@0.3.12`, though it exists at runtime. Declared here rather than cast at the call site so
  * there is one place to delete when the types catch up.
  */
 interface VideoHandle {
   registerVideoUrlListener(listener: () => Promise<{ url: string }>): void;
 }
 interface ManagerVideos {
-  createVideoRTSP?(): Promise<VideoHandle>;
   /**
    * "Any VLC-supported URL, and the front-end will try to play it." The `demuxer` option is
    * documented as taking `'h264' | 'h265' | 'mpegts' | 'ts'` for RAW streams — which is what a camera
@@ -731,8 +730,9 @@ export class EufyCameraDevice extends EufyDeviceBase {
   private publication?: RtspPublication;
 
   /**
-   * The publication that withdrew a switch left on by a previous run, until live video adopts it as
-   * {@link publication}. One object for both, so its ownership and withdraw time carry over.
+   * A publication this app withdrew, at start for one left on by a previous run or when live video was
+   * turned off, until live video adopts it as {@link publication}. One object for both, so its
+   * ownership and withdraw time carry over.
    */
   private reclaimed?: RtspPublication;
 
@@ -749,6 +749,19 @@ export class EufyCameraDevice extends EufyDeviceBase {
     log: (...args: unknown[]) => this.log(...args),
     onStationEnded: (why) => void this.streamEnded(why),
   });
+
+  /** The relay's stream as plain H.264, which is what Homey's player reads. See lib/raw-video.ts. */
+  private readonly rawVideo = new RawVideo((...args: unknown[]) => this.log(...args));
+
+  /** Whether somebody is watching: a player is held through a restart, when no connection to the relay is open. */
+  private get watched(): boolean {
+    return this.rtspRelay.watching || this.rawVideo.watching;
+  }
+
+  private async closeStream(): Promise<void> {
+    await this.rawVideo.close();
+    await this.rtspRelay.close();
+  }
 
   /** Set while {@link endView} runs, so the reports of one ending end the view once. */
   private endingView = false;
@@ -795,13 +808,17 @@ export class EufyCameraDevice extends EufyDeviceBase {
    * will not serve its stream again would otherwise be published in a loop. A stall inside that spacing
    * is left for the relay's next report of it, which restarts once the spacing has passed — dropped for
    * good, the viewer sat on a dead stream until the player gave up, 4.5 minutes in a user's report.
+   *
+   * A stall of a publication this app does not own is left alone: it cannot be withdrawn here, and the
+   * ending stream still answers for a while, so a restart would connect to that one. The station's `404` restarts it.
    */
   private async streamEnded(why: StationEnd): Promise<void> {
     if (this.endingView || this.restarting) return;
+    if (why === 'stream-stalled' && !this.publication?.isOwned) return;
     if (
       this.getSetting(LIVE_VIDEO_RESTART_SETTING) === true &&
       this.publication &&
-      this.rtspRelay.watching &&
+      this.watched &&
       Date.now() - this.restartedAt > RESTART_SPACING_MS
     ) {
       await this.restartStream(why);
@@ -833,6 +850,8 @@ export class EufyCameraDevice extends EufyDeviceBase {
       this.rtspRelay.hold();
       await publication.release();
       const url = await publication.url();
+      // Live video was turned off, or set up anew, while the camera was being published again.
+      if (this.publication !== publication) return await publication.release();
       if (!url) {
         await this.endView(why);
         return;
@@ -865,7 +884,7 @@ export class EufyCameraDevice extends EufyDeviceBase {
           ? '[rtsp] the camera ended its stream; closing the relay and withdrawing until the next view'
           : '[rtsp] the camera is not serving its stream; closing the relay and withdrawing until the next view',
       );
-      await this.rtspRelay.close();
+      await this.closeStream();
       await this.publication?.release().catch((err: unknown) => this.error('could not withdraw an ended stream', err));
     } finally {
       this.endingView = false;
@@ -1066,9 +1085,15 @@ export class EufyCameraDevice extends EufyDeviceBase {
     this.video = undefined;
     this.videoPath = undefined;
     this.switching = undefined;
-    await this.publication?.release().catch(() => undefined);
+    // The viewers first: a stream that ends with one still connected is published again.
+    await this.closeStream();
+    const publication = this.publication;
     this.publication = undefined;
-    await this.rtspRelay.close();
+    // Kept for when live video comes back: a new one reads the camera's late "published" as somebody else's.
+    this.reclaimed = publication ?? this.reclaimed;
+    await publication?.release().catch(() => undefined);
+    // Someone turning live video off and on wants a new try now, not after the wait a failure left.
+    this.reclaimed?.clearBackOff();
     this.unpublishLocal();
     if (previous && videos?.unregisterVideo) {
       await videos.unregisterVideo(previous).catch((err: unknown) =>
@@ -1173,8 +1198,8 @@ export class EufyCameraDevice extends EufyDeviceBase {
   private async setupRtspVideo(videos: ManagerVideos): Promise<boolean> {
     const rtsp = this.rtsp();
     if (!rtsp) return false;
-    if (!videos.createVideoRTSP) {
-      this.log('this Homey offers no RTSP video registration');
+    if (!videos.createVideoOther) {
+      this.log('this Homey offers no non-RTSP video registration');
       return false;
     }
     // No proof, no memory: the accessor IS the device's own evidence (a device advertises the
@@ -1189,7 +1214,7 @@ export class EufyCameraDevice extends EufyDeviceBase {
       // which runs inside the customer's home — pulls it locally and relays it out, so the viewer can
       // be anywhere. Turning this into "surface the URL" would remove remote viewing without touching
       // a line that mentions it. See docs/plan/04-media.md.
-      const video = await videos.createVideoRTSP();
+      const video = await videos.createVideoOther({ demuxer: 'h264' });
       video.registerVideoUrlListener(async () => {
         // Before `url()`, not inside it, because "off" and "RTSP is dead here" need different answers.
         // `url()` answering nothing means this camera cannot serve RTSP at all, which retires the path
@@ -1213,7 +1238,9 @@ export class EufyCameraDevice extends EufyDeviceBase {
         void this.publishRtspUrl(url);
         // Homey gets the RELAY's address, so its connection — the only sign of a viewer — is one this
         // app can count. A relay that cannot listen falls back to the station's own URL.
-        const served = await this.rtspRelay.serve(url).catch((err: unknown) => {
+        // H.265 goes to Homey's player as RTSP: lib/raw-video.ts serves H.264 only.
+        const other = isOtherVideo((await describeSdp(url)) ?? '');
+        const served = await this.rtspRelay.serve(url).then((relayed) => (other ? relayed : this.rawVideo.serve(relayed))).catch((err: unknown) => {
           this.error('could not start the RTSP relay; serving the station directly', err);
           return url;
         });
@@ -1343,9 +1370,11 @@ export class EufyCameraDevice extends EufyDeviceBase {
         this.log('no local URL either; this camera keeps its RTSP registration');
         return false;
       }
-      await this.publication?.release();
+      await this.closeStream();
+      const publication = this.publication;
       this.publication = undefined;
-      await this.rtspRelay.close();
+      this.reclaimed = publication ?? this.reclaimed;
+      await publication?.release();
       // Best-effort, and after the replacement is in: a handle this app can no longer reach is a leak,
       // but failing to free it must not undo a switch that already succeeded.
       if (previous && videos.unregisterVideo) {
@@ -1401,7 +1430,7 @@ export class EufyCameraDevice extends EufyDeviceBase {
       reportedUrl: () => this.eufyApp.reportedRtspUrlFor(this.sn),
       // A viewer connected to the relay is a viewer watching: Homey asks for the URL once per view,
       // so without this a playing stream is withdrawn a minute in.
-      isWatched: () => this.rtspRelay.watching,
+      isWatched: () => this.watched,
       isReachable: () => this.getAvailable(),
       // The same question the URL listener asks, asked again where the publish write actually happens.
       // The listener is what produces the right MESSAGE for a viewer; this is what makes "an off camera
@@ -1652,7 +1681,7 @@ export class EufyCameraDevice extends EufyDeviceBase {
    * pictures, so they are handed back too.
    */
   override async onDeleted(): Promise<void> {
-    await this.rtspRelay.close();
+    await this.closeStream();
     await this.publication?.release();
     this.unpublishLocal();
     const videos = (this.homey as unknown as { videos?: ManagerVideos }).videos;
@@ -1666,7 +1695,7 @@ export class EufyCameraDevice extends EufyDeviceBase {
   }
 
   override async onUninit(): Promise<void> {
-    await this.rtspRelay.close();
+    await this.closeStream();
     await this.publication?.release();
     await super.onUninit();
   }
