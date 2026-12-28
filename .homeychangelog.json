@@ -351,5 +351,8 @@
   },
   "0.30.5": {
     "en": "Turning live video off and on is a clean retry again, signing in again no longer switches off RTSP, sirens offer the volume levels they actually have, doorbells read their quick responses from the cloud where eufy keeps them there, and guard mode names are capitalised in every language. Docs: https://mega-yfue.github.io/homey-eufy-docs"
+  },
+  "0.30.6": {
+    "en": "A battery HomeBase's connection is left closed when it ends, so the station can sleep. T81A0 cameras run a one-time RTSP test after start-up and write the result to the log. Docs: https://mega-yfue.github.io/homey-eufy-docs"
   }
 }
