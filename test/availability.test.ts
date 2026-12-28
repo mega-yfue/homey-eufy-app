@@ -19,10 +19,11 @@ test('a battery sensor stays reachable through days of silence', () => {
   assert.equal(reachability('sensor', NOW - 3 * DAY, NOW).reachable, true);
 });
 
-test('a battery Smart Display stays reachable through days of silence', () => {
-  // Its cloud record holds a charge level and static identity params, so the stamp ages for days
-  // while the screen is up.
-  assert.equal(reachability('display', NOW - 3 * DAY, NOW).reachable, true);
+test('a Smart Display is never called unreachable for its silence', () => {
+  // Docked, its charge sits at 100 and nothing else in its cloud record moves, so the stamp ages for
+  // as long as it stays there. One was called unavailable at 13 days, right after pairing.
+  assert.equal(reachability('display', NOW - 13 * DAY, NOW).reachable, true);
+  assert.equal(reachability('display', NOW - 365 * DAY, NOW).reachable, true);
 });
 
 test('a battery camera or doorbell behind a HomeBase stays reachable through days of quiet', () => {
@@ -56,7 +57,7 @@ test('every routable codec has an explicit budget rather than the fallback', () 
   for (const codec of CODECS) {
     const b = reachability(codec, NOW - 1, NOW).budgetMs;
     assert.equal(typeof b, 'number');
-    if (['sensor', 'keypad', 'printer', 'display', 'tracker', 'care', 'camera', 'doorbell'].includes(codec)) continue; // legitimately the same
+    if (['sensor', 'keypad', 'printer', 'tracker', 'care', 'camera', 'doorbell'].includes(codec)) continue; // legitimately the same
     assert.notEqual(b, fallback, `codec "${codec}" is falling through to the default budget`);
   }
 });
