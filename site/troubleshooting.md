@@ -57,7 +57,7 @@ camera's own RTSP only** or **Off**, and [report it](#reporting-a-problem) with 
 
 ## Reporting a problem
 
-[Post in the forum topic](https://community.homey.app/t/app-pro-eufy-security/44921) with:
+[Open an issue on GitHub](https://github.com/mega-yfue/homey-eufy-app/issues) with:
 
 1. **The device model**. If you include the **Device serial number** from the device settings, the
    first five characters (for example `T8214…`) are enough to identify the model; you don't need to
@@ -65,7 +65,7 @@ camera's own RTSP only** or **Off**, and [report it](#reporting-a-problem) with 
 2. **What you expected**, and **what happened**.
 3. For a sign-in problem, **the country you picked**.
 4. A **diagnostic report**: in the Homey app, open _More → Apps → Anker Eufy → Send diagnostic report_,
-   and paste the code you get into your post.
+   and paste the code you get into the issue.
 
 ::: warning Don't post
 Your eufy password, or the **RTSP address** from device settings: it contains a password.

@@ -105,6 +105,6 @@ explaining why. Pick where the account was registered, not where you are now.
 Device unreachable, or stuck signed out? **Repair** the device (device settings → Repair) to sign in
 again — that is what repair is for here.
 
-Anything else: [post it in the forum topic](https://community.homey.app/t/app-pro-eufy-security/44921). Say which device
+Anything else: [open an issue](https://github.com/mega-yfue/homey-eufy-app/issues). Say which device
 model, what you expected, and what happened. If it is a sign-in problem, include the country you
 picked.
