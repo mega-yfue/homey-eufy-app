@@ -1,6 +1,7 @@
 import { createServer, type Server, type Socket } from 'node:net';
 import type { AddressInfo } from 'node:net';
 import { get, type IncomingMessage } from 'node:http';
+import { networkInterfaces } from 'node:os';
 import { afterEach, expect, test } from 'vitest';
 import { AnnexB, RawVideo, isOtherVideo } from '../lib/raw-video.js';
 
@@ -116,6 +117,19 @@ test('a session the station ends is followed by the next in the same response, f
   expect(raw.watching).toBe(true);
   res.destroy();
   await expect.poll(() => raw.watching).toBe(false);
+});
+
+const lan = Object.values(networkInterfaces()).flat().find((i) => i?.family === 'IPv4' && !i.internal)?.address;
+
+test.skipIf(!lan)('the LAN reaches the video, at its own path only', async () => {
+  const s = await station((socket) => socket.write(Buffer.concat([rtp(SPS, 1), rtp(IDR, 1, true)])));
+  const raw = new RawVideo();
+  cleanups.push(() => raw.close());
+  const url = (await raw.serve(s.url)).replace('127.0.0.1', lan!);
+  expect((await open(new URL('/', url).href)).statusCode).toBe(404);
+  let got = Buffer.alloc(0);
+  (await open(url)).on('data', (c: Buffer) => (got = Buffer.concat([got, c])));
+  await expect.poll(() => got).toEqual(annexB(SPS, IDR));
 });
 
 test('another path is not served, and closing ends the player', async () => {

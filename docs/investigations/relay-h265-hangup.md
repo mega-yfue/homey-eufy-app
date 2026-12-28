@@ -1,6 +1,6 @@
-# The loopback relay and H.265: the player hangs up on its first bytes
+# When Homey's proxy fails a viewer: the app opens the URL itself
 
-**Status: open, with a workaround built that no phone has confirmed yet. Observed in user diagnostics, not reproduced on the maintainers' hardware. That the
+**Status: open, with a workaround built that no phone has confirmed yet; extended to H.264 on 2026-12-28 (see the end). Observed in user diagnostics, not reproduced on the maintainers' hardware. That the
 failure depends on the viewing client is confirmed; the mechanism below is still a hypothesis.**
 
 ## What the reports show
@@ -66,7 +66,23 @@ so the stream is playable and the hang-up follows the client being served.
 - **Built, awaiting a phone:** an H.265 camera's relay URL names the Homey's LAN address
   (`playUrl()` in `lib/camera-device.ts`), so the viewer's direct fallback can reach it. The cost is an
   unauthenticated camera stream on the LAN behind an unguessable path, and it helps only a viewer on
-  the home network. A camera known to send H.264 stays loopback-only. In a diagnostics report,
+  the home network. H.264 was left on loopback at first; see below. In a diagnostics report,
   `a player connected (raw, from the network)` is the fallback arriving; its absence after the proxy
   hangs up means the hypothesis above is wrong.
 - Ask Athom what the proxy accepts from `createVideoOther`, and whether H.265 is expected to pass.
+
+## H.264 has the same fallback (2026-12-28)
+
+A v0.30.5 household (iPhone, iOS 26, HomeBase 3) got the same error for an H.264 camera on the RTSP path:
+*"player is unable to open the MRL 'http/h264://127.0.0.1:<port>/<path>'"*. It comes and goes, on more than
+one camera, while the app was sending pictures without a gap. So the proxy fails a viewer for reasons other
+than the codec. Why it does is not known. In both logged sessions the player left after 30.5 s, which is
+how long a WebRTC connection that never came up lasts by default; that is a lead, not a finding.
+
+- `playUrl()` now names the LAN address for every codec, on both the relay and the RTSP path
+  (`lib/raw-video.ts`), and gives loopback when the app cannot reach itself on that address.
+- The phone's own request opens a second RTSP session beside the proxy's. Whether every HomeBase allows two
+  is not measured.
+- It does not help a viewer away from home, or a player that connects but stays black.
+- In a report, `player connected from the network` is the fallback arriving. Lines from builds before this
+  one say that for the proxy too, when it used the LAN address.
