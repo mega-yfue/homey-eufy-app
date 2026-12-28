@@ -91,6 +91,7 @@ function build(
     isWatched?: () => boolean | undefined;
     isReachable?: () => boolean | undefined;
     describeDevice?: () => string;
+    onNotServed?: () => void;
     log?: (...args: unknown[]) => void;
   } = {},
 ) {
@@ -104,6 +105,7 @@ function build(
     ...(opts.isWatched ? { isWatched: opts.isWatched } : {}),
     ...(opts.isReachable ? { isReachable: opts.isReachable } : {}),
     describeDevice: opts.describeDevice,
+    onNotServed: opts.onNotServed,
     log: opts.log,
     idleMs: opts.idleMs,
     now: time.now,
@@ -383,16 +385,36 @@ test('a camera whose reported URLs never serve is read twice, then withdrawn', a
     },
     describeDevice: () => 'T8000, standalone',
     log: (...args) => lines.push(args.join(' ')),
-    served: () => 404,
+    served: () => 401,
   });
 
   assert.equal(await publication.url(), undefined);
   assert.equal(reads, 2);
   assert.equal(cam.calls.withdraw, 1);
   const line = lines.find((l) => l.includes('never served'));
-  assert.ok(line?.includes('(T8000, standalone, path /live0, last answer: 404)'), line);
+  assert.ok(line?.includes('(T8000, standalone, path /live0, last answer: 401)'), line);
   const { username, password, hostname } = new URL(DEVICE_URL);
   for (const secret of [username, password, hostname]) assert.ok(!line.includes(secret), 'no credentials or address');
+});
+
+test('a reported URL that only answers 404 is waited on once', async () => {
+  // A HomeBase 2 reported a URL for a doorbell and answered 404 on it; a second wait asked the same again.
+  const cam = fakeCamera(false);
+  let reads = 0;
+  let notServed = 0;
+  const { publication } = build(cam, {
+    reportedUrl: async () => {
+      reads += 1;
+      return DEVICE_URL;
+    },
+    onNotServed: () => (notServed += 1),
+    served: () => 404,
+  });
+
+  assert.equal(await publication.url(), undefined);
+  assert.equal(reads, 1);
+  assert.equal(notServed, 1);
+  assert.equal(cam.calls.withdraw, 1);
 });
 
 test('a camera with no URL is not re-published on every ask — it is answered from memory', async () => {

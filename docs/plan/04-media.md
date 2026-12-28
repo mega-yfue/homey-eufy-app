@@ -245,6 +245,9 @@ process, the single most expensive thing here. Publishing costs one param write 
 address to a child that talks to the station directly. Both wake the camera; only one is charged to
 the app.
 
+**The snapshot waits 4 s for it, then uses P2P.** Homey gives a Flow card 10 s, and a camera whose RTSP
+never comes up used to spend 40 s of it first. A station that serves does so within 2 s.
+
 It is still not asked where asking would be wrong: with **live video off** there is no publication to
 ask for, which is that setting's own promise kept — those cameras go straight to P2P, and a stream a
 NAS turned on is read, never touched.
@@ -469,6 +472,8 @@ extend while a viewer is attached, stay silent when none is. Unanswered, a watch
 **RTSP is chosen at registration and can only be disproved at play time.** A HomeBase 3 refuses TCP
 554, but its cameras report the publish switch like any other, so registration succeeds and the first
 viewer is what discovers nothing is listening. The device switches itself to the local URL there,
-once, and keeps it for the session — see `switchToLocalVideo()` in `lib/camera-device.ts`. Choosing up
+once, and keeps it for the session — see `switchToLocalVideo()` in `lib/camera-device.ts`. A camera whose
+reported URL only answers 404 (a T8210C behind a HomeBase 2) keeps it across restarts too, and its
+snapshots skip RTSP, until an app update or a change of the Live video setting. Choosing up
 front would mean publishing every camera on connect to probe it, which wakes four cameras to answer a
 question nobody asked.

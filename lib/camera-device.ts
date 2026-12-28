@@ -78,6 +78,7 @@ import { recoverTrial, runTrial, trialSummary, type RtspTrialPorts, type TrialMa
 import { describeSdp, describeStatus, redactUrl } from './rtsp.js';
 import { RtspPublication, type RtspCapability } from './rtsp-video.js';
 import { RawVideo, isOtherVideo } from './raw-video.js';
+import { withTimeout, type TimeoutClock } from './with-timeout.js';
 import { RtspRelay, type StationEnd } from './rtsp-relay.js';
 import { RepeatFilter } from './log-repeat.js';
 import { UnsupportedStreamError, captureStill, type LiveSource } from './snapshot.js';
@@ -123,6 +124,17 @@ const RESTART_SPACING_MS = 60_000;
 
 /** Device store key: whether this app turned this camera's RTSP publish switch on. */
 const RTSP_OWNED = 'rtspOwned';
+
+/**
+ * Device store key: the app version in which this camera reported an RTSP URL that only answered 404.
+ *
+ * Such a camera goes straight to P2P, because the wait for RTSP outlasts Homey's 10 s limit. An app update
+ * or a change of the Live video setting tries RTSP again.
+ */
+const RTSP_NOT_SERVED = 'rtspNotServed';
+
+/** How long a snapshot waits for RTSP: a station that serves does so within 2 s, and P2P needs about 4 of Homey's 10. */
+const SNAPSHOT_RTSP_MS = 4_000;
 
 /**
  * TEST BRANCH: the store keys of lib/rtsp-trial.ts. The marker is an unfinished run; the other is the app
@@ -1004,7 +1016,8 @@ export class EufyCameraDevice extends EufyDeviceBase {
     }
 
     // `relay` is for a station whose RTSP is there but unreliable: it is never published at all.
-    if (this.liveVideo() !== 'relay' && (await this.setupRtspVideo(videos))) {
+    const relayFirst = this.liveVideo() === 'relay' || (this.liveVideo() === 'local' && this.rtspNotServed());
+    if (!relayFirst && (await this.setupRtspVideo(videos))) {
       await this.recordVideoStatus("Registered: the camera's own RTSP, passed on to Homey by this app.");
       return;
     }
@@ -1110,6 +1123,7 @@ export class EufyCameraDevice extends EufyDeviceBase {
    */
   override async onSettings({ changedKeys }: { changedKeys: readonly string[] }): Promise<void> {
     if (!changedKeys.includes(LIVE_VIDEO_SETTING)) return;
+    await this.unsetStoreValue(RTSP_NOT_SERVED);
     this.homey.setTimeout(() => {
       void this.reworkVideo();
     }, 0);
@@ -1619,6 +1633,13 @@ export class EufyCameraDevice extends EufyDeviceBase {
           this.error('could not record who owns the RTSP publication', err),
         );
       },
+      onNotServed: () => {
+        // A camera that has served before is having a bad moment, not one that cannot.
+        if (this.videoPath !== 'rtsp' || this.publishedRtspUrl()) return;
+        void this.setStoreValue(RTSP_NOT_SERVED, this.homey.manifest.version)
+          .then(() => this.switchToLocalVideo())
+          .catch((err: unknown) => this.error('could not move this camera off RTSP', err));
+      },
       // Homey's own timers, so the operation bound is cleared on app teardown and a P2P publish/read
       // that never returns cannot leave the camera encoding — see lib/rtsp-video.ts `bounded`.
       clock: {
@@ -1705,11 +1726,17 @@ export class EufyCameraDevice extends EufyDeviceBase {
    */
   private async capturePublishing(): Promise<Buffer | undefined> {
     const publication = this.publication;
-    if (!publication) return undefined;
+    if (!publication || this.rtspNotServed()) return undefined;
     const binary = await resolveFfmpeg((message) => this.log(message));
     if (!binary) return undefined;
     try {
-      const url = await publication.url();
+      // The attempt goes on without the snapshot, so a camera that is only late serves the next one.
+      const url = await withTimeout(
+        publication.url(),
+        SNAPSHOT_RTSP_MS,
+        () => new Error(`no RTSP stream within ${SNAPSHOT_RTSP_MS} ms`),
+        this.homey as unknown as TimeoutClock,
+      );
       if (!url) {
         this.log('[snapshot] this camera could not be published for a still; using P2P');
         return undefined;
@@ -1760,6 +1787,11 @@ export class EufyCameraDevice extends EufyDeviceBase {
     const raw = this.getSetting(RTSP_URL) as unknown;
     const value = typeof raw === 'string' ? raw.trim() : '';
     return value === '' ? undefined : value;
+  }
+
+  /** Whether this app version found that the camera's RTSP does not serve. See {@link RTSP_NOT_SERVED}. */
+  private rtspNotServed(): boolean {
+    return this.getStoreValue(RTSP_NOT_SERVED) === this.homey.manifest?.version && !this.publishedRtspUrl();
   }
 
   private async publishRtspUrl(url: string): Promise<void> {
