@@ -123,9 +123,6 @@ export function tileFor(
   dev: CapabilityProbe | undefined = manifest ?? undefined,
 ): Tile | null {
   if (!manifest?.codec) return null;
-  // shortcut: a Wi-Fi Doorbell Chime 2 the SDK still resolves as a camera, which it is not; drop this
-  // once every SDK this app builds against types it as a station (eufy-sdk#371).
-  if (manifest.codec === 'camera' && manifest.sn?.startsWith('T8026')) return null;
   // The Sock Base only relays the sock's readings; the SDK reads nothing from the base itself.
   if (manifest.codec === 'care' && manifest.sn?.startsWith('T8351')) return null;
   for (const rule of RULES) if (rule.when(manifest, dev)) return rule.tile;
