@@ -529,31 +529,3 @@ test('silence before any media is not a stall', async () => {
   await relay.close();
   await station.close();
 });
-
-test('a picture that becomes smaller as the stream starts is reported, one that becomes larger is not', async () => {
-  const sps = { full: 'J2QAKq0AzoB4AiflmoCAgPgAAAMACAAAAwDxiYAD0JAAFuNv/+BQ', small: 'J2QAKq0AzoCgL/lmoCAgPgAAAwACAAADADxiAAQPAAMLS//4FA==' };
-  const packet = (which: keyof typeof sps): Buffer => {
-    const nal = Buffer.from(sps[which], 'base64');
-    return Buffer.concat([Buffer.from([0x24, 0, 0, 12 + nal.length, 0x80, 96, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0]), nal]);
-  };
-  const sdp = 'v=0\r\nm=video 0 RTP/AVP 96\r\na=rtpmap:96 H264/90000\r\n';
-  const head = `RTSP/1.0 200 OK\r\nContent-Type: application/sdp\r\nContent-Length: ${sdp.length}\r\n\r\n${sdp}`;
-  for (const [order, drops] of [[['full', 'small', 'small'], 1], [['small', 'full'], 0]] as const) {
-    const server = createServer((s) => {
-      s.on('error', () => undefined);
-      s.once('data', () => s.write(Buffer.concat([Buffer.from(head), ...order.map(packet)])));
-    });
-    await new Promise<void>((r) => server.listen(0, '127.0.0.1', () => r()));
-    let dropped = 0;
-    const relay = new RtspRelay({ onPictureDropped: () => dropped++ });
-    const served = new URL(await relay.serve(`rtsp://127.0.0.1:${(server.address() as AddressInfo).port}/live0`));
-    const viewer = connect(Number(served.port), '127.0.0.1');
-    viewer.resume();
-    viewer.write('DESCRIBE');
-    await new Promise((r) => setTimeout(r, 200));
-    assert.equal(dropped, drops);
-    viewer.destroy();
-    await relay.close();
-    await new Promise<void>((r) => server.close(() => r()));
-  }
-});

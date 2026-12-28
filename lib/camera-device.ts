@@ -748,7 +748,6 @@ export class EufyCameraDevice extends EufyDeviceBase {
   private readonly rtspRelay = new RtspRelay({
     log: (...args: unknown[]) => this.log(...args),
     onStationEnded: (why) => void this.streamEnded(why),
-    onPictureDropped: () => void this.pictureDropped(),
   });
 
   /** The relay's stream as plain H.264, which is what Homey's player reads. See lib/raw-video.ts. */
@@ -830,18 +829,6 @@ export class EufyCameraDevice extends EufyDeviceBase {
   }
 
   /**
-   * Restart a stream that dropped to a smaller picture as it started.
-   *
-   * RTSP carries no quality: a camera picks 1080p or 640×360 at each start and keeps it until the next.
-   * Tried once, as a restart within {@link RESTART_SPACING_MS} of the last is refused, so a camera that
-   * picks small again is left at that.
-   */
-  private async pictureDropped(): Promise<void> {
-    if (this.endingView || this.restarting || !this.publication?.isOwned) return;
-    if (Date.now() - this.restartedAt > RESTART_SPACING_MS) await this.restartStream('picture-dropped');
-  }
-
-  /**
    * Withdraw the publication and publish it again, then point the relay at the new URL.
    *
    * eufy cameras end a live stream after about five minutes to save battery, and serve the path again
@@ -851,18 +838,14 @@ export class EufyCameraDevice extends EufyDeviceBase {
    * reconnect until the new stream serves, so the player reconnects once rather than being turned away
    * while the camera republishes.
    */
-  private async restartStream(why: StationEnd | 'picture-dropped'): Promise<void> {
+  private async restartStream(why: StationEnd): Promise<void> {
     const publication = this.publication;
     if (!publication) return;
     this.restarting = true;
     this.restartedAt = Date.now();
     try {
-      const what = {
-        'stream-ended': 'ended its stream',
-        'stream-stalled': 'stopped sending its stream',
-        'not-serving': 'stopped serving its stream',
-        'picture-dropped': 'dropped to a smaller picture',
-      }[why];
+      const what =
+        why === 'stream-ended' ? 'ended its stream' : why === 'stream-stalled' ? 'stopped sending its stream' : 'stopped serving its stream';
       this.log(`[rtsp] the camera ${what} with a viewer still connected; publishing it again`);
       this.rtspRelay.hold();
       await publication.release();
@@ -892,7 +875,7 @@ export class EufyCameraDevice extends EufyDeviceBase {
    * now rather than at its idle window. Opening the camera again asks the URL listener, which
    * publishes and serves on a fresh relay port, as on any first view.
    */
-  private async endView(why: StationEnd | 'picture-dropped'): Promise<void> {
+  private async endView(why: StationEnd): Promise<void> {
     if (this.endingView) return;
     this.endingView = true;
     try {
