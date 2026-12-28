@@ -510,3 +510,48 @@ test('a battery health of 0 left by an older version is cleared, and a real one 
   await device.publishRead(HEALTH, bindings.get(HEALTH));
   expect(held[HEALTH]).toBe(90);
 });
+
+test('live video turned off and on while the camera is still being opened leaves no wait behind', async () => {
+  const { RtspPublication } = await import('../lib/rtsp-video.js');
+  const { device } = await watchedCamera();
+  let fail = (): void => undefined;
+  const failing = new Promise<undefined>((resolve) => (fail = () => resolve(undefined)));
+  let reads = 0;
+  const publication = new RtspPublication({
+    rtsp: { publish: async () => undefined, withdraw: async () => undefined },
+    reportedUrl: async () => (reads++ ? 'rtsp://u:p@10.0.0.5/live0' : failing),
+    probe: async () => 404,
+    wait: async () => undefined,
+  } as never);
+  device.publication = publication;
+  const opening = publication.url();
+  await device.reworkVideo();
+  const adopted = device.reclaimed as InstanceType<typeof RtspPublication>;
+  const again = adopted.url();
+  fail();
+  expect(await opening).toBeUndefined();
+  const before = reads;
+  await again;
+  expect(reads).toBeGreaterThan(before);
+  await adopted.release();
+});
+
+test('a publication sends its commands to the device of the latest sign-in', async () => {
+  const { device } = await watchedCamera();
+  const sent: string[] = [];
+  const signIn = (name: string) => {
+    const rtsp = { publish: async () => void sent.push(`${name} on`), withdraw: async () => void sent.push(`${name} off`) };
+    device.dev = { rtsp: () => rtsp, getProperties: () => ({}) };
+    return rtsp;
+  };
+  device.homey = { app: { reportedRtspUrlFor: async () => undefined } };
+  device.hasCapability = () => false;
+  device.getAvailable = () => true;
+  device.getStoreValue = () => undefined;
+  device.setStoreValue = async () => undefined;
+  const publication = await (device.publicationFor as (rtsp: unknown) => Promise<{ opts: { rtsp: { publish(): Promise<void>; withdraw(): Promise<void> } } }>)(signIn('first'));
+  signIn('second');
+  await publication.opts.rtsp.publish();
+  await publication.opts.rtsp.withdraw();
+  expect(sent).toEqual(['second on', 'second off']);
+});

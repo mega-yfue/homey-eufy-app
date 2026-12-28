@@ -353,6 +353,7 @@ export class RtspPublication {
       return undefined;
     }
     this.lastRequestAt = this.opts.now();
+    await this.clearing;
     // A camera that answered "no URL" recently is answered from memory, without publishing it or
     // reading it over P2P again. Nothing is armed either: there is no publication to time out.
     if (this.opts.now() < this.retryNoUrlAt) return undefined;
@@ -405,7 +406,8 @@ export class RtspPublication {
           // here, on the cheap LAN probe, rather than by asking the station over P2P again.
           if (await this.servesWithin(reported)) {
             this.adoptedUrl = reported;
-            this.clearBackOff();
+            this.retryNoUrlAt = 0;
+            this.noUrlStreak = 0;
             this.log(
               `serving the device-reported RTSP URL, with the credentials the device enforces (${this.opts.now() - startedAt} ms after the view opened)`,
             );
@@ -536,7 +538,11 @@ export class RtspPublication {
   clearBackOff(): void {
     this.retryNoUrlAt = 0;
     this.noUrlStreak = 0;
+    // An attempt still running backs off when it fails, so the next one waits for it and clears that too.
+    this.clearing = this.resolving?.then(() => this.clearBackOff());
   }
+
+  private clearing?: Promise<void>;
 
   /** Withdraw now. Called on idle, and when the device goes away. */
   async release(): Promise<void> {

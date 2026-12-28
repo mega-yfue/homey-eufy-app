@@ -968,7 +968,7 @@ export class EufyCameraDevice extends EufyDeviceBase {
 
     // `relay` is for a station whose RTSP is there but unreliable: it is never published at all.
     if (this.liveVideo() !== 'relay' && (await this.setupRtspVideo(videos))) {
-      await this.recordVideoStatus("Registered: the camera's own RTSP. Homey pulls straight from the station.");
+      await this.recordVideoStatus("Registered: the camera's own RTSP, passed on to Homey by this app.");
       return;
     }
     // Both paths go through the same `createVideo*`, so a host that refused one refuses the other:
@@ -1422,7 +1422,11 @@ export class EufyCameraDevice extends EufyDeviceBase {
   /** One publication per device, built the same way whether it is being proved or used. */
   private async publicationFor(rtsp: RtspCapability): Promise<RtspPublication> {
     return new RtspPublication({
-      rtsp,
+      // Looked up per command: the publication outlives a sign-in, which replaces the SDK's device.
+      rtsp: {
+        publish: () => (this.rtsp() ?? rtsp).publish(),
+        withdraw: () => (this.rtsp() ?? rtsp).withdraw(),
+      },
       // The device's OWN reported URL — host, path, and the credentials it currently enforces — read
       // from its cloud record. The app READS this rather than imposing a pair, so a camera an NVR or
       // the vendor app already publishes keeps its credentials untouched. `rtsp-video.ts` re-verifies
