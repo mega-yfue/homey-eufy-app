@@ -87,6 +87,8 @@ export interface RtspPublicationOptions {
    * window runs from the moment the last viewer left rather than from the last ask.
    */
   isWatched?: () => boolean | undefined;
+  /** Told when the reported URL answered 404 for the whole readiness window: the station is up, the stream is not. */
+  onNotServed?: () => void;
   /** Whether the device can be reached at all. `false` stops the withdraw retries: nothing sent would arrive. */
   isReachable?: () => boolean | undefined;
   /** No request, and no viewer, for this long withdraws the publication. Default one minute. */
@@ -189,7 +191,8 @@ const URL_READ_ATTEMPTS = 3;
 
 /**
  * How many reported URLs are waited on before giving up. The credentials regenerate on every publish, so
- * a URL that never serves can be the previous publication's, and one more read gets the current one.
+ * a URL that never serves can be the previous publication's, and one more read gets the current one. A 404
+ * is not about credentials, so that answer is not waited on twice.
  */
 const URLS_TRIED = 2;
 
@@ -261,12 +264,12 @@ export class RtspPublication {
   private readonly opts: Required<
     Omit<
       RtspPublicationOptions,
-      'log' | 'isPublished' | 'publishedReadingAt' | 'isPowered' | 'reportedUrl' | 'describeDevice' | 'onOwnership' | 'isWatched' | 'isReachable'
+      'log' | 'isPublished' | 'publishedReadingAt' | 'isPowered' | 'reportedUrl' | 'describeDevice' | 'onOwnership' | 'onNotServed' | 'isWatched' | 'isReachable'
     >
   > &
     Pick<
       RtspPublicationOptions,
-      'log' | 'isPublished' | 'publishedReadingAt' | 'isPowered' | 'reportedUrl' | 'describeDevice' | 'onOwnership' | 'isWatched' | 'isReachable'
+      'log' | 'isPublished' | 'publishedReadingAt' | 'isPowered' | 'reportedUrl' | 'describeDevice' | 'onOwnership' | 'onNotServed' | 'isWatched' | 'isReachable'
     >;
   private published = false;
   /** Whether THIS app turned the switch on — so release() withdraws only what it published. */
@@ -427,6 +430,10 @@ export class RtspPublication {
               `path ${new URL(reported).pathname}, last answer: ${this.lastStatus ?? 'none'})`,
           );
           tried += 1;
+          if (this.lastStatus === 404) {
+            this.opts.onNotServed?.();
+            break;
+          }
           if (tried === URLS_TRIED) break;
         }
         if (attempt < attempts) await this.opts.wait(URL_READ_SPACING_MS);
