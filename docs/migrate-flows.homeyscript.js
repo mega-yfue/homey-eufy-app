@@ -1,5 +1,5 @@
 /**
- * HomeyScript: Eufy old-app → new-app Flow migration v4.8
+ * HomeyScript: Eufy old-app → new-app Flow migration v4.9
  *
  * 1. Change the CONFIGURATION below if needed.
  * 2. Run with softRun = true first: nothing is saved, it only shows what it would do.
@@ -123,6 +123,8 @@ const NEW_SERIAL_FIELDS = [
  *       CMD_DEV_LED_SWITCH         → status LED on/off
  *       CMD_SET_FLOODLIGHT_MANUAL_SWITCH → light on/off
  *       CMD_BAT_DOORBELL_WDR_SWITCH → WDR on/off
+ *       CMD_MOTION_TRACKING        → motion tracking on/off
+ *       CMD_SET_HUB_ALARM_VOLUME   → HomeBase alarm volume (0–100)
  *       CMD_INDOOR_PAN_TURN        → Turn 360 (Room scan)
  *       CMD_INDOOR_PAN_TURN_PTZ    → pan left/right, tilt up/down (repeat → steps)
  *       CMD_SET_SNOOZE_MODE_CHIME  → snooze time (only when the old card snoozed motion)
@@ -138,7 +140,7 @@ const NEW_SERIAL_FIELDS = [
  *       CMD_SET_SNOOZE_MODE(_HOMEBASE) → snooze time     (seconds; HOMEBASE only when it snoozed motion)
  *
  *   Not mapped (the Flow is skipped and listed with the reason, rebuild by hand):
- *     no card in the new app yet: streaming, recording, motion tracking, HomeBase ringtone, HomeBase alarm volume, loitering
+ *     no card in the new app yet: streaming, recording, HomeBase ringtone, loitering
  *       trigger, setting the doorbell video quality, the known-face condition
  *     picked by name in the new app: quick response
  *
@@ -406,8 +408,8 @@ const flowCardMappings = {
     'trigger_NTFY_KNOWN_FACE_DETECTION': { card: 'known_person_detected', drivers: CAMERAS, tokens: { user: 'person' } },
     'trigger_NTFY_PET_DETECTED': { card: 'pet_detection', drivers: DETECTORS },
     'trigger_NTFY_VEHICLE_DETECTED': { card: 'vehicle_detected', drivers: DETECTORS },
-    'trigger_NTFY_CRYING_DETECTED': { card: 'crying_detected', drivers: DETECTORS },
-    'trigger_NTFY_SOUND_DETECTED': { card: 'sound_detected', drivers: DETECTORS },
+    'trigger_NTFY_CRYING_DETECTED': { card: 'crying_detected', drivers: CAMERAS },
+    'trigger_NTFY_SOUND_DETECTED': { card: 'sound_detected', drivers: CAMERAS },
     'trigger_NTFY_PRESS_DOORBELL': { card: 'doorbell_press', drivers: ['doorbell'] },
     'trigger_CMD_SET_ARMING': { card: 'arming_mode_changed', drivers: ARMING, target: 'arming', tokens: { user: null } },
 
@@ -487,6 +489,27 @@ const flowCardMappings = {
         args: a => ({ steps: stepsArg(a, 'repeat') }),
     },
 
+    'action_CMD_MOTION_TRACKING': {
+        card: 'ptz_motiontracking_set',
+        drivers: CAMERAS,
+        requires: 'eufy_ptz_motiontracking',
+        args: a => ({ state: boolArg(a, 'action_CMD_MOTION_TRACKING_TYPE') ? 'on' : 'off' }),
+    },
+
+    'action_CMD_SET_HUB_ALARM_VOLUME': {
+        card: 'siren_alarmvolume_set_value',
+        drivers: ['station'],
+        args: a => {
+            const value = Number(requireArg(a, 'action_CMD_SET_HUB_ALARM_VOLUME'));
+
+            if (!Number.isFinite(value) || value < 0 || value > 100) {
+                throw new Error(`volume must be 0–100, got ${safeJson(a?.action_CMD_SET_HUB_ALARM_VOLUME)}`);
+            }
+
+            return { value };
+        },
+    },
+
     'action_CMD_BAT_DOORBELL_WDR_SWITCH': {
         card: 'doorbell_wdrswitch_set',
         drivers: ['doorbell'],
@@ -560,9 +583,7 @@ const UNMAPPED_REASONS = {
     'action_CMD_STOP_STREAM': `Streaming: ${NO_CARD}`,
     'trigger_STREAM_STARTED': `Streaming: ${NO_CARD}`,
     'action_CMD_RECORD': `Recording: ${NO_CARD}`,
-    'action_CMD_MOTION_TRACKING': `Motion tracking: ${NO_CARD}`,
     'action_CMD_TRIGGER_RINGTONE_HUB': `Playing a HomeBase ringtone: ${NO_CARD}`,
-    'action_CMD_SET_HUB_ALARM_VOLUME': `HomeBase alarm volume: ${NO_CARD}`,
     'trigger_NTFY_LOITERING_DETECTION': `Loitering detected: ${NO_CARD}`,
     'condition_KNOWN_FACE':
         'The new app has no "known face is …" condition. Use "A known person was detected" and compare its Person tag instead.',
@@ -1842,7 +1863,7 @@ function printStats(title, stats) {
 
 async function main() {
     console.log('');
-    console.log('▶️ Starting Eufy migration script v4.8');
+    console.log('▶️ Starting Eufy migration script v4.9');
     console.log('');
     console.log(`    Old apps              = ${[...OLD_APP_IDS].join(', ')}`);
     console.log(`    New app               = ${NEW_APP_ID}`);
