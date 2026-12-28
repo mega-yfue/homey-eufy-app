@@ -70,6 +70,17 @@ export const DRIVE_PROBLEM_TITLE = {
   ko: '드라이브 문제',
 } as const;
 
+/** What the guard modes are called: the SDK's own labels are bare identifiers (`away`, `custom1`). */
+const GUARD_MODE_LABELS: Readonly<Record<string, string>> = {
+  away: 'Away', home: 'Home', schedule: 'Schedule', custom1: 'Custom 1', custom2: 'Custom 2',
+  custom3: 'Custom 3', off: 'Off', geo: 'Geo', disarmed: 'Disarmed',
+};
+
+/** The label for one value of an SDK enum: the guard mode's by hand, else the SDK's own. */
+export function enumLabel(capability: string, property: string, label: string): string {
+  return (capability === 'arming' && property === 'armingMode' && GUARD_MODE_LABELS[label]) || label;
+}
+
 /** `nightVision` → `Night Vision`; `rssi` → `RSSI`. */
 export function titleOf(name: string): string {
   const initialisms: Record<string, string> = {

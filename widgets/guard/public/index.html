@@ -120,23 +120,23 @@
   }
 
   /**
-   * How each mode is drawn, by its SDK name (the option's `key`): the order buttons appear in, the glyph,
+   * How each mode is drawn, by its English name (the option's `key`): the order buttons appear in, the glyph,
    * and the tone it lights in. A mode not listed here still gets a button, after these, in the accent.
    */
   var LOOK = {
-    disarmed: ['disarmed', 'tone-ok'],
-    off: ['off', 'tone-ok'],
-    home: ['home', 'tone-warn'],
-    away: ['away', 'tone-bad'],
-    schedule: ['schedule', 'tone-accent'],
-    custom1: ['custom', 'tone-accent'],
-    custom2: ['custom', 'tone-accent'],
-    custom3: ['custom', 'tone-accent'],
-    geo: ['geo', 'tone-accent']
+    Disarmed: ['disarmed', 'tone-ok'],
+    Off: ['off', 'tone-ok'],
+    Home: ['home', 'tone-warn'],
+    Away: ['away', 'tone-bad'],
+    Schedule: ['schedule', 'tone-accent'],
+    'Custom 1': ['custom', 'tone-accent'],
+    'Custom 2': ['custom', 'tone-accent'],
+    'Custom 3': ['custom', 'tone-accent'],
+    Geo: ['geo', 'tone-accent']
   };
   var ORDER = Object.keys(LOOK);
   /** The modes shown when the widget's settings say nothing about them — a widget placed before they existed. */
-  var SHOWN_BY_DEFAULT = ['disarmed', 'home', 'away'];
+  var SHOWN_BY_DEFAULT = ['Disarmed', 'Home', 'Away'];
 
   function look(mode) {
     return LOOK[mode.key] || ['custom', 'tone-accent'];

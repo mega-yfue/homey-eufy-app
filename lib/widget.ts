@@ -129,7 +129,7 @@ export function flowArgOptions(
 export interface CapabilityOption {
   /** The value the capability holds and its listener takes. */
   id: string;
-  /** The option's English title — the SDK's own label for it, and stable across languages. */
+  /** The option's English title, the same in every language. */
   key: string;
   /** The option's title in this Homey's language. */
   title: string;

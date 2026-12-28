@@ -39,7 +39,7 @@ import {
   shapeOf,
   writeOnlyMembers,
 } from './capability-map.js';
-import { titleForCapability } from './titles.js';
+import { enumLabel, titleForCapability } from './titles.js';
 import { detectionMarkerFor, presentedDetection } from './detection.js';
 import { MAX_WAIT_SECONDS, MIN_WAIT_SECONDS } from './event-image.js';
 
@@ -1580,7 +1580,7 @@ export function valueTriggerId(tile: Tile, capabilityId: string): string {
 function domainOf(capability: string, spec: PropertySchema): { id: string; label: string }[] | undefined {
   const labels = spec.enumValues;
   if (labels && Object.keys(labels).length) {
-    return Object.entries(labels).map(([id, label]) => ({ id: String(id), label: String(label) }));
+    return Object.entries(labels).map(([id, label]) => ({ id: String(id), label: enumLabel(capability, spec.name, String(label)) }));
   }
   const decoded = memberOf(capability, spec.name)?.decodedValues;
   if (decoded?.length) return decoded.map((v) => ({ id: String(v), label: valueLabel(capability, spec.name, String(v)) }));
@@ -1591,8 +1591,8 @@ function domainOf(capability: string, spec: PropertySchema): { id: string; label
  * The setter's accepted values as dropdown rows, labelled from the READ's own domain.
  *
  * The labels have to come from the read: a setter argument publishes numbers and nothing else, so a
- * dropdown built from it alone would offer "0", "1", "3", "63" where the picker beside it says "away",
- * "home", "custom1", "disarmed". Any value the setter names that the read does not is dropped rather
+ * dropdown built from it alone would offer "0", "1", "3", "63" where the picker beside it says "Away",
+ * "Home", "Custom 1", "Disarmed". Any value the setter names that the read does not is dropped rather
  * than shown unlabelled — it would be an option nobody could interpret.
  */
 function narrowedDomain(
