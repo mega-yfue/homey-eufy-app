@@ -755,6 +755,39 @@ export const PRODUCT_OPTION_DATA: Readonly<
       }
     ]
   },
+  "siren.sirenVolume": {
+    "options": {
+      "0": "Low",
+      "1": "Low",
+      "2": "Medium",
+      "3": "High",
+      "5": "High"
+    },
+    "sets": [
+      {
+        "values": [
+          0,
+          5
+        ],
+        "labels": {
+          "0": "Low",
+          "5": "High"
+        }
+      },
+      {
+        "values": [
+          1,
+          2,
+          3
+        ],
+        "labels": {
+          "1": "Low",
+          "2": "Medium",
+          "3": "High"
+        }
+      }
+    ]
+  },
   "siren.alarmDuration": {
     "options": {
       "0": "1min",

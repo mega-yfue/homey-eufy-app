@@ -73,11 +73,11 @@ interface Variant {
   products: readonly string[];
 }
 
-/** An identifier's option variants, most-stated first. */
-function variantsOf(identifier: string): Variant[] {
-  const all = ((catalog.properties as Readonly<Record<string, readonly Variant[]>>)[identifier] ?? []).filter(
-    (v) => v.options?.length,
-  );
+/** An identifier's option variants, most-stated first; with `wire`, each option by the value the device stores. */
+function variantsOf(identifier: string, wire = false): Variant[] {
+  const all = ((catalog.properties as Readonly<Record<string, readonly Variant[]>>)[identifier] ?? [])
+    .filter((v) => v.options?.length)
+    .map((v) => (wire ? { ...v, options: v.options!.map(([o, label]) => [v.wireValues?.[o] ?? o, label] as const) } : v));
   return [...all].sort((a, b) => b.products.length - a.products.length);
 }
 
@@ -128,12 +128,12 @@ interface Domain {
   sets: { values: number[]; labels: Record<number, string> }[];
 }
 
-function domainOf(identifiers: readonly string[]): Domain | undefined {
+function domainOf(identifiers: readonly string[], wire: boolean): Domain | undefined {
   const options: Record<number, string> = {};
   const sets = new Map<string, { values: number[]; labels: Record<number, string> }>();
   const covered = new Set<string>();
   for (const identifier of identifiers) {
-    const variants = variantsOf(identifier);
+    const variants = variantsOf(identifier, wire);
     if (!variants.length) continue;
     const common = commonLabels(variants);
     const prefix = keyPrefixOf([...common.values()]);
@@ -207,7 +207,8 @@ for (const [capability, module] of Object.entries(
       gated[`${capability}.${m.property ?? name}`] = [...products].sort();
     }
     if (!m?.thing?.length || typeof m.enumValuesFor !== 'function' || m.type === 'bool') continue;
-    const domain = domainOf(m.thing);
+    // A settings-bundle member (`readAvailable`) holds the app's own value; any other holds what the device stores.
+    const domain = domainOf(m.thing, typeof m.readAvailable !== 'function');
     if (domain) out[`${capability}.${m.property ?? name}`] = domain;
   }
 }
