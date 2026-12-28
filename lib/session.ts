@@ -28,7 +28,6 @@ import type {
   SessionStore,
 } from '@mega-yfue/eufy-sdk';
 import type { SettingsStore } from './identity.js';
-import { repeatRtspStart } from './rtsp-start.js';
 
 export const AuthState = {
   Fresh: 'fresh',
@@ -300,13 +299,7 @@ export class Session {
     this.sessionStore = new SettingsRecord(app.homey.settings, SETTINGS.session);
     this.pushStore = new SettingsRecord(app.homey.settings, SETTINGS.push);
     if (legacyFiles) adoptLegacyFiles(legacyFiles, this.sessionStore, this.pushStore, (m) => this.app.log(m));
-    this.createClient =
-      createClient ??
-      ((options) => {
-        const client = new EufyMega(options as never);
-        repeatRtspStart(client, (m) => this.app.log(m));
-        return client as EufyMegaClient;
-      });
+    this.createClient = createClient ?? ((options) => new EufyMega(options as never) as EufyMegaClient);
   }
 
   /** Subscribe to state changes. Returns an unsubscribe function. */
