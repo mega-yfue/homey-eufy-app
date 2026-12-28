@@ -102,7 +102,7 @@ export class AnnexB {
  * Play the video track at `source` over one RTSP-over-TCP connection. `onClose` is told once, with
  * why, however it ends; destroying the returned socket ends it.
  */
-function play(source: string, onPicture: (picture: Buffer) => void, onClose: (why: string) => void): Socket {
+function play(source: string, onPicture: (picture: Buffer) => void, onClose: (why: string) => void, silentMs: number): Socket {
   const u = new URL(source);
   const basic = u.username
     ? `Authorization: Basic ${Buffer.from(`${decodeURIComponent(u.username)}:${decodeURIComponent(u.password)}`).toString('base64')}\r\n`
@@ -152,7 +152,7 @@ function play(source: string, onPicture: (picture: Buffer) => void, onClose: (wh
     FRAME_MAX,
   );
   socket.setNoDelay(true);
-  socket.setTimeout(SILENT_MS, () => fail(`nothing came for ${SILENT_MS / 1000} s`));
+  socket.setTimeout(silentMs, () => fail(`nothing was read for ${silentMs / 1000} s`));
   socket.on('connect', () => ask('DESCRIBE', base, 'Accept: application/sdp\r\n'));
   socket.on('data', (chunk: Buffer) => splitter.push(chunk));
   socket.on('error', (err) => (why = err.message));
@@ -171,7 +171,10 @@ export class RawVideo {
   private readonly path = `/${randomUUID()}`;
   private readonly viewers = new Set<ServerResponse>();
 
-  constructor(private readonly log: (...args: unknown[]) => void = () => {}) {}
+  constructor(
+    private readonly log: (...args: unknown[]) => void = () => {},
+    private readonly silentMs = SILENT_MS,
+  ) {}
 
   /** The address that serves the video at `source`, an RTSP URL. Later sessions play the source given last. */
   async serve(source: string): Promise<string> {
@@ -239,7 +242,7 @@ export class RawVideo {
       if (res.write(picture)) return;
       // The camera is held back rather than queued here, so a slow player never becomes this app's memory.
       session?.pause();
-      res.once('drain', () => session?.resume());
+      if (!res.listenerCount('drain')) res.once('drain', () => session?.resume());
     };
     const open = (): void => {
       let first = true;
@@ -255,11 +258,13 @@ export class RawVideo {
         },
         (why) => {
           if (!this.viewers.has(res)) return;
-          const kept = !first || ++barren < MAX_BARREN;
+          // A player that still has not read what it was sent is gone; another session would only pile up behind it.
+          const kept = !res.writableNeedDrain && (!first || ++barren < MAX_BARREN);
           this.log(`[raw] session ${sessions} ended: ${why}; the player is ${kept ? 'kept' : 'let go'}`);
           if (!kept) return void res.destroy();
           retry = setTimeout(open, RECONNECT_MS);
         },
+        this.silentMs,
       );
     };
     res.on('error', () => res.destroy());
