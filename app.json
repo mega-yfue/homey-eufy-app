@@ -74,6 +74,7 @@
   "homepage": "https://mega-yfue.github.io/homey-eufy-docs",
   "source": "https://github.com/mega-yfue/homey-eufy-app",
   "support": "https://github.com/mega-yfue/homey-eufy-app/issues",
+  "homeyCommunityTopicId": 161899,
   "tags": {
     "en": [
       "eufy",

@@ -482,3 +482,31 @@ test('live video turned off and on again tries a camera that failed right away',
   expect(await adopted.url()).toBe(reported);
   await adopted.release();
 });
+
+test('a battery health of 0 left by an older version is cleared, and a real one is kept', async () => {
+  const { EufyDeviceBase } = await import('../lib/device-base.js');
+  const { capabilitiesFor } = await import('../lib/capability-map.js');
+  const { Device } = await import('@mega-yfue/eufy-sdk');
+  const HEALTH = 'eufy_battery_batteryhealth';
+  const params = { 1101: '84', 1198: '0' };
+  const dev = Device.fromRecord(SN, { deviceType: 30, model: 'T8210', category: 'eufy_security', params });
+  dev.bindActions(
+    { deviceType: 30, model: 'T8210', codec: 'camera', channel: 0, paramIds: new Set([1101, 1198]) },
+    { dispatch: async () => undefined } as never,
+  );
+  const { bindings } = capabilitiesFor(dev.describe(), 'doorbell');
+  expect([...bindings.keys()]).toContain(HEALTH);
+
+  const held: Record<string, unknown> = { [HEALTH]: 0 };
+  const device = Object.assign(Object.create(EufyDeviceBase.prototype), {
+    dev,
+    hasCapability: (id: string) => id in held,
+    getCapabilityValue: (id: string) => held[id],
+    setCapabilityValue: async (id: string, value: unknown) => void (held[id] = value),
+  });
+  await device.publishRead(HEALTH, bindings.get(HEALTH));
+  expect(held[HEALTH]).toBeNull();
+  held[HEALTH] = 90;
+  await device.publishRead(HEALTH, bindings.get(HEALTH));
+  expect(held[HEALTH]).toBe(90);
+});
