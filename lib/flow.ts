@@ -1095,7 +1095,10 @@ export function clientActionsFor(tile: Tile): ClientAction[] {
  *
  * `EufyDeviceBase.runClientCondition` dispatches on it.
  */
-export type ClientQuestion = 'eventImage';
+export type ClientQuestion = 'eventImage' | 'detectedPerson';
+
+/** The recognised person's name: the token the trigger cards carry, and the argument the condition card asks with. */
+export const PERSON_TOKEN = 'person';
 
 /**
  * A condition card with no capability behind it.
@@ -1122,6 +1125,8 @@ export interface ClientCondition {
   titleFormatted: string;
   hint: string;
   args: FlowArg[];
+  /** The device-argument narrowing, as {@link detectionCardFilter} spells one. */
+  filter?: string;
 }
 
 /**
@@ -1166,6 +1171,19 @@ export const CLIENT_CONDITIONS: readonly ClientCondition[] = [
       },
     ],
   })),
+  /** Who the last person detection recognised, for a Flow that treats one person differently. */
+  ...(['camera', 'doorbell'] as const).map((tile) => ({
+    id: conditionIdFor(tile, 'detectedPerson'),
+    question: 'detectedPerson' as const,
+    tiles: [tile],
+    title: 'The detected person !{{is|is not}}',
+    titleFormatted: 'The detected person !{{is|is not}} [[person]]',
+    hint:
+      'Checks the name of the last person this device detected. Put it after a person detection ' +
+      'trigger and enter the name as it is in the eufy app. Answers no when the last person was not recognised.',
+    args: [{ name: PERSON_TOKEN, type: 'text' as const, title: { en: 'Person' } }],
+    filter: detectionCardFilter('personDetected'),
+  })),
 ];
 
 /** The questions one tile offers as condition cards. */
@@ -1174,9 +1192,6 @@ export function clientConditionsFor(tile: Tile): ClientCondition[] {
 }
 
 // ── triggers this app narrows for itself ──
-
-/** The token carrying the recognised person's name. Named once: the card declares it, the device fills it. */
-export const PERSON_TOKEN = 'person';
 
 /**
  * The narrowing `EufyDeviceBase.fireTriggers` applies to decide whether a client trigger fires.

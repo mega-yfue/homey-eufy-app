@@ -1,7 +1,7 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { FaceRoster, namesFromRoster, namesFromStation, personClaimFrom, stationsOf } from '../lib/faces.js';
+import { FaceRoster, isPerson, namesFromRoster, namesFromStation, personClaimFrom, stationsOf } from '../lib/faces.js';
 
 test('a push that names nobody makes no claim', () => {
   assert.equal(personClaimFrom(undefined), undefined);
@@ -579,4 +579,12 @@ test('a detection takes who its push named before it awaits anything', () => {
   const camera = code('lib/camera-device.ts');
   const override = camera.slice(camera.indexOf('override async onEufyEvent('));
   assert.equal(override.indexOf('await '), override.indexOf('await super.onEufyEvent(event)'), 'the camera awaits first');
+});
+
+test('the detected-person condition matches a name, and never an unrecognised person', () => {
+  assert.equal(isPerson('Alex', ' alex '), true);
+  assert.equal(isPerson('Alex', 'Sam'), false);
+  assert.equal(isPerson('', 'Alex'), false);
+  assert.equal(isPerson('', ''), false);
+  assert.equal(isPerson('', undefined), false);
 });

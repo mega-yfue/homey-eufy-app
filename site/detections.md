@@ -29,6 +29,15 @@ eufy has one **Pet** switch, so dog and cat detections both arrive as _A pet was
 _A person was detected_ and _A known person was detected_ carry a **Person** token: the name of the
 recognised face, when the camera reports one and that face is enrolled in your eufy account.
 
+To react to one person only, put the condition **The detected person is** after the trigger and enter
+the name as it is in the eufy app. Invert it for everyone except that person:
+
+```
+WHEN   A known person was detected      (Front door)
+AND    The detected person is not Alex  (Front door)
+THEN   Send push notification
+```
+
 _An unrecognised person was detected_ fires only when eufy itself reports a stranger. Some cameras and
 doorbells report a face they don't know as just a person, and then only _A person was detected_ fires.
 
