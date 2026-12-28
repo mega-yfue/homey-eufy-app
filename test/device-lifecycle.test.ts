@@ -435,3 +435,29 @@ test('a stall restarts only a publication the app can turn off; the 404 that fol
     expect(sent.slice(0, 2)).toEqual(['off', 'on']);
   }
 });
+
+test('live video turned off and on again keeps owning the camera it withdrew', async () => {
+  const { RtspPublication } = await import('../lib/rtsp-video.js');
+  const { device } = await watchedCamera();
+  const sent: string[] = [];
+  const build = async () =>
+    new RtspPublication({
+      rtsp: { publish: async () => void sent.push('on'), withdraw: async () => void sent.push('off') },
+      reportedUrl: async () => 'rtsp://u:p@10.0.0.5/live0',
+      // The camera's record goes on saying "published" after the withdraw, freshly dated.
+      isPublished: () => sent.length > 0,
+      publishedReadingAt: () => Date.now() + 1000,
+      probe: async () => (sent.at(-1) === 'on' ? 200 : 404),
+      wait: async () => undefined,
+    } as never);
+  const publication = await build();
+  device.publication = publication;
+  await publication.url();
+  await device.reworkVideo();
+  const adopted = (device.reclaimed ?? (await build())) as InstanceType<typeof RtspPublication>;
+  await adopted.url();
+  await adopted.release();
+  expect(adopted.isForeign).toBe(false);
+  expect(sent.filter((s) => s === 'on')).toHaveLength(2);
+  expect(sent.at(-1)).toBe('off');
+});

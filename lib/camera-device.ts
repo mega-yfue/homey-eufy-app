@@ -730,8 +730,9 @@ export class EufyCameraDevice extends EufyDeviceBase {
   private publication?: RtspPublication;
 
   /**
-   * The publication that withdrew a switch left on by a previous run, until live video adopts it as
-   * {@link publication}. One object for both, so its ownership and withdraw time carry over.
+   * A publication this app withdrew, at start for one left on by a previous run or when live video was
+   * turned off, until live video adopts it as {@link publication}. One object for both, so its
+   * ownership and withdraw time carry over.
    */
   private reclaimed?: RtspPublication;
 
@@ -1088,6 +1089,8 @@ export class EufyCameraDevice extends EufyDeviceBase {
     await this.closeStream();
     const publication = this.publication;
     this.publication = undefined;
+    // Kept for when live video comes back: a new one reads the camera's late "published" as somebody else's.
+    this.reclaimed = publication ?? this.reclaimed;
     await publication?.release().catch(() => undefined);
     this.unpublishLocal();
     if (previous && videos?.unregisterVideo) {
@@ -1368,6 +1371,7 @@ export class EufyCameraDevice extends EufyDeviceBase {
       await this.closeStream();
       const publication = this.publication;
       this.publication = undefined;
+      this.reclaimed = publication ?? this.reclaimed;
       await publication?.release();
       // Best-effort, and after the replacement is in: a handle this app can no longer reach is a leak,
       // but failing to free it must not undo a switch that already succeeded.
