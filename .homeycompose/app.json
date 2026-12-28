@@ -1,6 +1,6 @@
 {
   "id": "com.eufy",
-  "version": "0.30.3",
+  "version": "0.30.4",
   "compatibility": ">=12.9.0",
   "sdk": 3,
   "brandColor": "#005d8e",

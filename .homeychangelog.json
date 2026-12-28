@@ -345,5 +345,8 @@
   },
   "0.30.3": {
     "en": "RTSP live video tries a camera again after 30 seconds when it failed to start, instead of waiting five minutes or for an app restart. Docs: https://mega-yfue.github.io/homey-eufy-docs"
+  },
+  "0.30.4": {
+    "en": "Doorbells behind a HomeBase S1 Pro or HomeBase 3 now list their quick responses for the voice response card. Docs: https://mega-yfue.github.io/homey-eufy-docs"
   }
 }
