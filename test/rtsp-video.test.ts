@@ -1,5 +1,6 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
+import { CommandResultError } from '@mega-yfue/eufy-sdk';
 import { RtspPublication, splitAddress, type RtspCapability } from '../lib/rtsp-video.js';
 import type { TimeoutClock } from '../lib/with-timeout.js';
 
@@ -1062,4 +1063,55 @@ test('an unreachable device gets no withdraw retry', async () => {
   assert.equal(calls.withdraw, 1, 'the first withdraw was not sent');
   assert.equal(timers.pending(), 0, 'a retry was armed for a device that cannot be reached');
   assert.equal(publication.isPublished, true, 'the publication was not left owned');
+});
+
+/** A camera that answers its first `accepted` publishes with success, and every one after with `code`. */
+function refusing(code: number | undefined, accepted = 0) {
+  const cam = fakeCamera(false);
+  const { publish } = cam.rtsp;
+  const refuse = () => {
+    throw new CommandResultError('T8000P0000000000', 1145, code, 1_000);
+  };
+  cam.rtsp.publish = async () => {
+    if (cam.calls.publish < accepted) return publish();
+    cam.calls.publish += 1;
+    refuse();
+  };
+  return cam;
+}
+
+test('a publish the device refuses is given up, with no withdraw and the account named as the reason', async () => {
+  const cam = refusing(-104);
+  const owned: boolean[] = [];
+  const timers = scheduler();
+  const { publication } = build(cam, { clock: timers, onOwnership: (v) => owned.push(v) });
+
+  assert.equal(await publication.url(), undefined);
+  assert.equal(cam.calls.withdraw, 0, 'withdrew a switch that was never turned on');
+  assert.equal(timers.pending(), 0, 'a withdraw retry was scheduled');
+  assert.deepEqual(owned, [true, false]);
+  assert.equal(publication.accountRefused, true);
+});
+
+test('a publish nobody answered is still withdrawn, and one the app made earlier too', async () => {
+  const silent = refusing(undefined);
+  const first = build(silent).publication;
+  assert.equal(await first.url(), undefined);
+  assert.equal(silent.calls.withdraw, 1, 'the camera may be on and was left on');
+  assert.equal(first.accountRefused, false);
+
+  // Owned already, so an earlier publish of this app may be the one that is on.
+  const earlier = refusing(-104, 1);
+  let serving = true;
+  const { publication } = build(earlier, { served: () => (serving ? 200 : 404) });
+  assert.equal(await publication.url(), DEVICE_URL);
+  serving = false;
+  earlier.rtsp.withdraw = async () => {
+    earlier.calls.withdraw += 1;
+    throw new Error('no answer');
+  };
+  await publication.release();
+  assert.equal(await publication.url(), undefined);
+  assert.equal(publication.accountRefused, true);
+  assert.equal(earlier.calls.withdraw, 2, 'the earlier publish was forgotten and left on');
 });

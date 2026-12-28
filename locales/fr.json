@@ -19,6 +19,7 @@
     "unreachable": "Cet appareil est injoignable.",
     "not_ready": "Cet appareil n'a pas encore signalé son état depuis le démarrage de l'app. Réessayez quand il l'aura fait.",
     "camera_off": "Cette caméra est éteinte. Allumez-la pour voir la vidéo en direct.",
+    "rtsp_refused": "eufy a refusé de démarrer le RTSP pour cette caméra. Vérifiez que cette app est connectée avec le compte eufy du propriétaire, ou relayez la vidéo en direct par cette app.",
     "action_unavailable": "Cet appareil ne prend pas en charge cette action.",
     "read_only": "Homey peut afficher ce réglage sur cet appareil, mais pas le modifier. Modifiez-le dans l’application eufy.",
     "device_timeout": "L’appareil n’a pas répondu à temps.",

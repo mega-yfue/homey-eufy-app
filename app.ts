@@ -21,6 +21,7 @@ import { FaceRoster, stationsOf } from "./lib/faces.js";
 import { MemoryTrail, Reclaim, capYoungGeneration, collector, memory, memorySuffix } from "./lib/memory.js";
 import { LiveEgress } from "./lib/live-egress.js";
 import { trustedDeviceName } from "./lib/identity.js";
+import { sdkLogArg } from "./lib/log.js";
 import { RepeatFilter, traceKey } from "./lib/log-repeat.js";
 import { reportedRtspUrl } from "./lib/rtsp.js";
 import { NO_CATALOG_ENTRY, effectLabels, namedEffectChoices, type CapabilityOption } from "./lib/capability-map.js";
@@ -297,13 +298,23 @@ export class EufyApp extends Homey.App {
     try {
       const line = this.memoryTrail.note(memory(), Date.now());
       if (!line) return;
-      this.log(`[app] ${line.text}`);
-      if (line.high) this.error(`[app] ${line.text}`);
+      const text = `[app] ${line.text} — active: ${this.activeMedia()}`;
+      this.log(text);
+      if (line.high) this.error(text);
     } catch (err) {
       if (this.memoryReadFailed) return;
       this.memoryReadFailed = true;
       this.error("[app] memory reading failed", err);
     }
+  }
+
+  /** The camera work running now or just finished: what a jump in memory is most likely to come from. */
+  private activeMedia(): string {
+    const pulls = this.liveEgress?.pulls;
+    const cameras = Object.values(this.homey.drivers.getDrivers())
+      .flatMap((driver) => driver.getDevices())
+      .map((device) => (device as { mediaActivity?: () => string | undefined }).mediaActivity?.());
+    return [pulls ? `${pulls} relayed stream(s)` : undefined, ...cameras].filter(Boolean).join(", ") || "no camera work";
   }
 
   /**
@@ -690,7 +701,7 @@ export class EufyApp extends Homey.App {
       (prefix: string, keyOf: (args: readonly unknown[]) => readonly unknown[] = (args) => args) =>
       (message: string, ...args: unknown[]): void => {
         const line = this.sdkRepeats.admit(`${prefix} ${message}`, keyOf(args));
-        if (line !== undefined) this.log(line, ...args);
+        if (line !== undefined) this.log(...[line, ...args].map(sdkLogArg));
       };
     const debug = relay("[sdk]");
     // Trace records share one message, so they are told apart by step and station — see `traceKey`.
@@ -704,7 +715,7 @@ export class EufyApp extends Homey.App {
       warn: relay("[sdk] warn:", traceKey),
       // NOT collapsed. A repeated warning is a condition; a repeated error is the app telling
       // someone what broke, and the second one may carry the detail the first did not.
-      error: (message, ...args) => this.error("[sdk]", message, ...args),
+      error: (message, ...args) => this.error("[sdk]", ...[message, ...args].map(sdkLogArg)),
     };
   }
 

@@ -415,6 +415,11 @@ export class LiveEgress {
     return freed;
   }
 
+  /** How many cameras are being pulled right now. */
+  get pulls(): number {
+    return [...this.feeds.values()].filter((feed) => feed.running).length;
+  }
+
   /**
    * Offer one camera at an unguessable path, and answer the URL to play it from.
    *

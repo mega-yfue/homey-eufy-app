@@ -19,6 +19,7 @@
     "unreachable": "This device could not be reached.",
     "not_ready": "This device has not reported its state since the app started. Try again once it has.",
     "camera_off": "This camera is switched off. Switch it on to see live video.",
+    "rtsp_refused": "eufy refused to start RTSP for this camera. Check that this app is signed in with the owner's eufy account, or let Live video relay through this app.",
     "action_unavailable": "This device does not support that action.",
     "read_only": "Homey can show this setting on this device, but not change it. Change it in the eufy app.",
     "device_timeout": "The device did not respond in time.",

@@ -392,6 +392,7 @@ export class EufyCameraDevice extends EufyDeviceBase {
       const picture = await this.camera()?.snapshotStored?.().catch(() => undefined);
       const size = Buffer.isBuffer(picture) ? jpegSize(picture) : undefined;
       const what = Buffer.isBuffer(picture) ? ` (${picture.length} bytes${size ? `, ${size.width}×${size.height}` : ''})` : '';
+      this.eventPicture = { at: Date.now(), what };
       this.log(`event image refreshed on detection${what}${memorySuffix()}`);
     } catch (err) {
       // The thumbnail may not have decoded yet, or the camera may retain none — the next detection or
@@ -563,6 +564,23 @@ export class EufyCameraDevice extends EufyDeviceBase {
 
   /** The capture in flight, so concurrent askers share one stream. See {@link takeSnapshot}. */
   private capturing?: Promise<Buffer>;
+
+  /** The last picture a detection brought in, for {@link mediaActivity}. */
+  private eventPicture?: { at: number; what: string };
+
+  /** What this camera is doing with pictures or video, or did in the last minute; `undefined` for nothing. */
+  mediaActivity(now = Date.now()): string | undefined {
+    const ago = (at: number | undefined): string | undefined =>
+      at !== undefined && now - at < 60_000 ? `${Math.round((now - at) / 1000)} s ago` : undefined;
+    const still = ago(this.lastStillAt);
+    const event = ago(this.eventPicture?.at);
+    const doing = [
+      this.watched && 'live view',
+      this.capturing ? 'taking a snapshot' : still && `snapshot ${still}`,
+      event && `event picture ${event}${this.eventPicture?.what}`,
+    ].filter(Boolean);
+    return doing.length ? `${this.getName()} ${doing.join(' + ')}` : undefined;
+  }
 
   private async capture(): Promise<Buffer> {
     // The cheap route FIRST, and before any gate on the P2P one. It costs this process nothing — the
@@ -1230,11 +1248,13 @@ export class EufyCameraDevice extends EufyDeviceBase {
         const url = await publication.url();
         if (!url) {
           const line = this.liveRepeats.admit(
-            'RTSP is not answering on this camera (no station address, no served path, or nothing listening)',
+            publication.accountRefused
+              ? "eufy refused to switch this camera's RTSP on for the account this app is signed in with"
+              : 'RTSP is not answering on this camera (no station address, no served path, or nothing listening)',
           );
           if (line) this.error(line);
           await this.switchToLocalVideo();
-          throw new Error(this.homey.__('error.unreachable'));
+          throw new Error(this.homey.__(publication.accountRefused ? 'error.rtsp_refused' : 'error.unreachable'));
         }
         void this.publishRtspUrl(url);
         // Homey gets the RELAY's address, so its connection — the only sign of a viewer — is one this
