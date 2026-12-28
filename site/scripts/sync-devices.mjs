@@ -12,8 +12,8 @@
  *
  * - The page's opening, written for developers using the SDK, is replaced by one for people using the
  *   app — everything between the page's `<script setup>` block and its search box.
- * - Devices the app does not offer yet get a "Support in progress" badge, and the Smart Sock, which the
- *   SDK's gallery does not picture, gets a tile with the icon in `icons/`.
+ * - Devices the app does not offer yet get a "Support in progress" badge, unless the gallery already
+ *   gives them one. The Smart Sock gets a tile with the icon in `icons/` until the gallery pictures it.
  * - Links to other SDK guide pages point at the SDK's published site, since this site has no such page
  *   and fails its build on a dead link.
  *
@@ -106,9 +106,10 @@ let gallery = original
   .slice(search)
   .replace(/\]\(\/(?!devices\/)([^)\s]*)\)/g, `](${SDK_SITE}/$1)`);
 
-gallery = replaceOnce(gallery, BABY_MONITORS, BABY_MONITORS + SMART_SOCK);
+if (!gallery.includes(">T8340<")) gallery = replaceOnce(gallery, BABY_MONITORS, BABY_MONITORS + SMART_SOCK);
 for (const code of IN_PROGRESS) {
   const model = `<span class="model">${code}</span>`;
+  if (gallery.includes(`${model}<span class="in-progress">`)) continue;
   gallery = replaceOnce(gallery, model, `${model}<span class="in-progress">🚧 Support in progress</span>`);
 }
 gallery = replaceOnce(gallery, "</style>", `${BADGE_STYLE}</style>`);
