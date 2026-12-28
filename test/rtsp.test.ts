@@ -1,7 +1,7 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import { createServer, type Server } from 'node:net';
-import { describeStatus, redactUrl } from '../lib/rtsp.js';
+import { describeSdp, describeStatus, redactUrl } from '../lib/rtsp.js';
 
 /** A listener that speaks just enough RTSP to answer a DESCRIBE. */
 async function fakeRtsp(reply: (path: string) => string | undefined): Promise<{ port: number; server: Server }> {
@@ -121,6 +121,27 @@ test('credentials are verified against a Digest challenge — eufy\'s own defaul
       await describeStatus('127.0.0.1', '/live0', { port, credentials: { username: 'user', password: 'stale' } }),
       401,
     );
+  } finally {
+    server.close();
+  }
+});
+
+test('the SDP is read whole with the credentials of the address, also when it follows its headers later', async () => {
+  const sdp = 'v=0\r\nm=video 0 RTP/AVP 96\r\na=rtpmap:96 H265/90000\r\n';
+  const good = Buffer.from('user:p@ss').toString('base64');
+  const server = createServer((socket) => {
+    socket.on('error', () => undefined);
+    socket.on('data', (chunk) => {
+      if (!chunk.toString().includes(`Basic ${good}`)) return void socket.end('RTSP/1.0 401 Unauthorized\r\nWWW-Authenticate: Basic realm="eufy"\r\n\r\n');
+      socket.write(`RTSP/1.0 200 OK\r\nContent-Length: ${sdp.length}\r\n\r\n`);
+      setTimeout(() => socket.write(sdp), 30);
+    });
+  });
+  await new Promise<void>((r) => server.listen(0, '127.0.0.1', () => r()));
+  const { port } = server.address() as { port: number };
+  try {
+    assert.equal(await describeSdp(`rtsp://user:p%40ss@127.0.0.1:${port}/live0`), sdp);
+    assert.equal(await describeSdp(`rtsp://user:stale@127.0.0.1:${port}/live0`), undefined);
   } finally {
     server.close();
   }

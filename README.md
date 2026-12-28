@@ -96,6 +96,7 @@ in the middle — the app holds the SDK client itself.
 | `lib/region.ts` | the account's country — fetched live from eufy's region file, with an offline capture |
 | `lib/platform.ts` | Pro vs Cloud, and the one place allowed to branch on it |
 | `lib/rtsp-video.ts` + `lib/rtsp.ts` | live video: eufy's own RTSP, published on demand, proved before use, idle teardown, and ownership of the publish switch remembered across a restart |
+| `lib/rtsp-relay.ts` + `lib/raw-video.ts` | that stream passed on to Homey's player as plain H.264, kept open when the camera ends its own stream |
 | `lib/live-egress.ts` + `lib/annexb.ts` | the fallback live path: the P2P stream re-served over HTTP on this Homey — lazy, shared and lossy, so no video accumulates. Opt-in per camera |
 | `lib/stream-host.ts` + `lib/stream-worker.ts` | that fallback path in a child process, which Homey does not count against the app's memory; served in-process when the child will not start |
 | `lib/snapshot.ts` + `lib/ffmpeg.ts` | one keyframe to one JPEG, decoded in a child `ffmpeg` fetched once into `/userdata` |

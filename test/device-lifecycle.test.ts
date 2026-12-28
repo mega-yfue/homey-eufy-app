@@ -380,6 +380,109 @@ test('a HomeBase that reports its drive gets the alarm, and one that does not is
   expect(await run(async () => Promise.reject(new Error('not a HomeBase 3')))).toEqual({});
 });
 
+/** A camera with somebody watching, whose station ends the stream when its publication is withdrawn. */
+async function watchedCamera() {
+  const { EufyCameraDevice } = await import('../lib/camera-device.js');
+  const device = new EufyCameraDevice() as unknown as Record<string, unknown> & {
+    reworkVideo(): Promise<void>;
+    streamEnded(why: string): Promise<void>;
+  };
+  const sent: string[] = [];
+  const raw = { watching: true, close: async () => void (raw.watching = false) };
+  const publication = {
+    clearBackOff: () => undefined,
+    release: async () => {
+      sent.push('off');
+      if (sent.length === 1) await device.streamEnded('stream-ended');
+    },
+    url: async () => void sent.push('on'),
+  };
+  device.homey = {};
+  device.getSetting = () => true;
+  device.setupVideo = async () => undefined;
+  device.unpublishLocal = () => undefined;
+  device.rtspRelay = { watching: false, hold: () => undefined, close: async () => undefined, serve: async () => '' };
+  device.rawVideo = raw;
+  device.publication = publication;
+  return { device, publication, sent };
+}
+
+test('turning live video off with somebody watching does not publish the camera again', async () => {
+  const { device, sent } = await watchedCamera();
+  await device.reworkVideo();
+  expect(sent).toEqual(['off']);
+});
+
+test('live video turned off while the camera is being published again leaves it off', async () => {
+  const { device, publication, sent } = await watchedCamera();
+  sent.push('earlier');
+  publication.url = async () => {
+    await device.reworkVideo();
+    sent.push('on');
+  };
+  await device.streamEnded('stream-ended');
+  expect(sent.at(-1)).toBe('off');
+  expect(device.publication).toBeUndefined();
+});
+
+test('a stall restarts only a publication the app can turn off; the 404 that follows restarts any', async () => {
+  for (const isOwned of [true, false]) {
+    const { device, publication, sent } = await watchedCamera();
+    Object.assign(publication, { isOwned, release: async () => void sent.push('off') });
+    await device.streamEnded('stream-stalled');
+    expect(sent.slice(0, 2)).toEqual(isOwned ? ['off', 'on'] : []);
+    if (isOwned) continue;
+    await device.streamEnded('not-serving');
+    expect(sent.slice(0, 2)).toEqual(['off', 'on']);
+  }
+});
+
+test('live video turned off and on again keeps owning the camera it withdrew', async () => {
+  const { RtspPublication } = await import('../lib/rtsp-video.js');
+  const { device } = await watchedCamera();
+  const sent: string[] = [];
+  const build = async () =>
+    new RtspPublication({
+      rtsp: { publish: async () => void sent.push('on'), withdraw: async () => void sent.push('off') },
+      reportedUrl: async () => 'rtsp://u:p@10.0.0.5/live0',
+      // The camera's record goes on saying "published" after the withdraw, freshly dated.
+      isPublished: () => sent.length > 0,
+      publishedReadingAt: () => Date.now() + 1000,
+      probe: async () => (sent.at(-1) === 'on' ? 200 : 404),
+      wait: async () => undefined,
+    } as never);
+  const publication = await build();
+  device.publication = publication;
+  await publication.url();
+  await device.reworkVideo();
+  const adopted = (device.reclaimed ?? (await build())) as InstanceType<typeof RtspPublication>;
+  await adopted.url();
+  await adopted.release();
+  expect(adopted.isForeign).toBe(false);
+  expect(sent.filter((s) => s === 'on')).toHaveLength(2);
+  expect(sent.at(-1)).toBe('off');
+});
+
+test('live video turned off and on again tries a camera that failed right away', async () => {
+  const { RtspPublication } = await import('../lib/rtsp-video.js');
+  const { device } = await watchedCamera();
+  let reported: string | undefined;
+  const publication = new RtspPublication({
+    rtsp: { publish: async () => undefined, withdraw: async () => undefined },
+    reportedUrl: async () => reported,
+    probe: async () => 200,
+    wait: async () => undefined,
+  } as never);
+  device.publication = publication;
+  expect(await publication.url()).toBeUndefined();
+  reported = 'rtsp://u:p@10.0.0.5/live0';
+  expect(await publication.url()).toBeUndefined();
+  await device.reworkVideo();
+  const adopted = device.reclaimed as InstanceType<typeof RtspPublication>;
+  expect(await adopted.url()).toBe(reported);
+  await adopted.release();
+});
+
 test('a battery health of 0 left by an older version is cleared, and a real one is kept', async () => {
   const { EufyDeviceBase } = await import('../lib/device-base.js');
   const { capabilitiesFor } = await import('../lib/capability-map.js');

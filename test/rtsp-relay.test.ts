@@ -239,6 +239,25 @@ test('a station answering 404 is reported as not serving the stream', async () =
   await station.close();
 });
 
+test('a 404 is reported as well when the viewer hangs up on it first', async () => {
+  const station = createServer((s) => {
+    s.on('error', () => undefined);
+    s.once('data', () => s.write('RTSP/1.0 404 Stream Not Found\r\n\r\n'));
+  });
+  await new Promise<void>((r) => station.listen(0, '127.0.0.1', () => r()));
+  const ends: string[] = [];
+  const relay = new RtspRelay({ onStationEnded: (why) => ends.push(why) });
+  const served = new URL(await relay.serve(`rtsp://127.0.0.1:${(station.address() as AddressInfo).port}/live0`));
+  const viewer = connect(Number(served.port), '127.0.0.1');
+  viewer.once('data', () => viewer.destroy());
+  viewer.write('DESCRIBE rtsp://127.0.0.1/live0 RTSP/1.0\r\n\r\n');
+  await new Promise<void>((r) => viewer.on('close', () => r()));
+  await settle();
+  assert.deepEqual(ends, ['not-serving']);
+  await relay.close();
+  await new Promise<void>((r) => station.close(() => r()));
+});
+
 test('a station resetting a stream it was serving is reported as having ended it', async () => {
   const station = await resettingStation((s) => {
     s.write('RTSP/1.0 200 OK\r\n\r\n');
@@ -509,38 +528,4 @@ test('silence before any media is not a stall', async () => {
   viewer.destroy();
   await relay.close();
   await station.close();
-});
-
-test.each(['', 'user:first@'])('a keyframe sent as one SPS unit reaches the viewer as its own units (credentials: "%s")', async (login) => {
-  const unit = Buffer.concat([
-    Buffer.from([0x3c, 0xc7, 0x64, 0, 0x2a]), // FU-A, start and end, type 7
-    Buffer.from([0, 0, 0, 1, 0x28, 0xee]),
-    Buffer.from([0, 0, 0, 1, 0x25, 0xab]),
-  ]);
-  const rtp = Buffer.concat([Buffer.from([0x80, 0xe0, 0, 1, 0, 0, 0, 9, 0, 0, 0, 7]), unit]);
-  const sdp = 'v=0\r\nm=video 0 RTP/AVP 96\r\na=rtpmap:96 H264/90000\r\n';
-  const station = createServer((s) => {
-    s.on('error', () => undefined);
-    s.once('data', () => {
-      s.write(`RTSP/1.0 200 OK\r\nCSeq: 1\r\nContent-Type: application/sdp\r\nContent-Length: ${sdp.length}\r\n\r\n${sdp}`);
-      s.write(Buffer.concat([Buffer.from([0x24, 0, 0, rtp.length]), rtp]));
-    });
-  });
-  await new Promise<void>((r) => station.listen(0, '127.0.0.1', () => r()));
-  const lines: string[] = [];
-  const relay = new RtspRelay({ log: (...a) => lines.push(a.join(' ')) });
-  const served = new URL(await relay.serve(`rtsp://${login}127.0.0.1:${(station.address() as AddressInfo).port}/live0`));
-  const { viewer, until } = rtspViewer(Number(served.port));
-  viewer.write(`DESCRIBE rtsp://127.0.0.1:${served.port}/live0 RTSP/1.0\r\nCSeq: 1\r\n${login ? HELD : ''}\r\n`);
-
-  const got = await until((b) => b.includes(Buffer.from([0x25, 0xab])));
-  const media = got.subarray(got.indexOf(sdp) + sdp.length);
-  const units: string[] = [];
-  for (let at = 0; at < media.length; at += 4 + media.readUInt16BE(at + 2)) units.push(media.subarray(at + 16, at + 4 + media.readUInt16BE(at + 2)).toString('hex'));
-  assert.deepEqual(units, ['2764002a', '28ee', '25ab']);
-  assert.ok(lines.some((l) => l.includes('repacking them for the player')));
-
-  viewer.destroy();
-  await relay.close();
-  await new Promise<void>((r) => station.close(() => r()));
 });

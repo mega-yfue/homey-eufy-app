@@ -59,8 +59,9 @@ function describeOnce(
     timeoutMs = DESCRIBE_TIMEOUT_MS,
     authorization,
     failure,
-  }: { port?: number; timeoutMs?: number; authorization?: string; failure?: (why: string) => void } = {},
-): Promise<{ status?: number; challenge?: string }> {
+    body = false,
+  }: { port?: number; timeoutMs?: number; authorization?: string; failure?: (why: string) => void; body?: boolean } = {},
+): Promise<{ status?: number; challenge?: string; sdp?: string }> {
   return new Promise((resolve) => {
     let settled = false;
     let received = '';
@@ -79,7 +80,7 @@ function describeOnce(
         return resolve({});
       }
       const challenge = /^WWW-Authenticate:\s*(.+?)\r?$/im.exec(received)?.[1];
-      resolve({ status: Number(status[1]), challenge });
+      resolve({ status: Number(status[1]), challenge, sdp: received.split('\r\n\r\n').slice(1).join('\r\n\r\n') });
     };
 
     const timer = setTimeout(() => finish(`no answer within ${timeoutMs} ms`), timeoutMs);
@@ -97,7 +98,10 @@ function describeOnce(
 
     socket.on('data', (chunk) => {
       received += chunk.toString('latin1');
-      if (received.includes('\r\n\r\n')) finish();
+      const head = received.indexOf('\r\n\r\n');
+      if (head < 0) return;
+      const length = body ? Number(/^content-length:\s*(\d+)/im.exec(received.slice(0, head))?.[1] ?? 0) : 0;
+      if (received.length >= head + 4 + length) finish();
     });
 
     socket.on('error', (err) => finish((err as NodeJS.ErrnoException).code ?? err.message));
@@ -174,6 +178,19 @@ export async function describeStatus(
   if (!authorization) return first.status;
   const second = await describeOnce(host, path, { port, timeoutMs, authorization, failure });
   return second.status;
+}
+
+/** The SDP of the stream at `url`, asked for with the credentials in it; `undefined` when it does not answer with one. */
+export async function describeSdp(url: string): Promise<string | undefined> {
+  const u = new URL(url);
+  const port = u.port ? Number(u.port) : RTSP_PORT;
+  const path = `${u.pathname}${u.search}`;
+  const first = await describeOnce(u.hostname, path, { port, body: true });
+  if (first.status !== 401) return first.sdp || undefined;
+  const credentials = { username: decodeURIComponent(u.username), password: decodeURIComponent(u.password) };
+  const authorization = authorizationFor(first.challenge, credentials, `rtsp://${u.hostname}:${port}${path}`);
+  const second = await describeOnce(u.hostname, path, { port, authorization, body: true });
+  return (second.status === 200 && second.sdp) || undefined;
 }
 
 /** `rtsp://user:pass@…` with the secret taken out, for a log line. */

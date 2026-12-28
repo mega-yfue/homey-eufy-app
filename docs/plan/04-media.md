@@ -50,15 +50,25 @@ left for later.
 ## Live video — eufy's own RTSP, published on demand
 
 A eufy camera can serve plain RTSP on the local network — the station for a HomeBase-attached camera,
-the camera itself when standalone. Homey's player pulls straight from it, so **the video never enters
-this process**: no P2P session here, no muxer, no rolling window of 1080p frames in the app's heap.
-That is the whole reason the memory problem the old design fought does not exist here.
+the camera itself when standalone. The app reads that stream and hands its video to Homey's player as
+plain H.264 over loopback HTTP. It passes through this process one picture at a time: nothing is
+decoded, and a player that reads too slowly holds the station back instead of filling the heap.
 
 ```
-station ──────────── RTSP ────────────► Homey player
+station ── RTSP ──► lib/rtsp-relay.ts ──► lib/raw-video.ts ── H.264 over HTTP ──► Homey player (go2rtc)
 ```
 
-Registered with `homey.videos.createVideoRTSP()` and a URL listener, on cameras that report the
+Why not RTSP all the way: given a HomeBase 3's RTSP, Homey's player froze on an Android tablet after
+34 to 186 seconds. A HomeBase announces parameter sets it then does not use, and sends each keyframe as one unit; which
+of the two froze it is not known. As plain H.264 the same camera played for ten minutes on that tablet.
+The HTTP response also stays open when the camera ends its stream, about every five minutes. The next
+stream continues in it after 12 to 14 seconds, and the viewer does not have to press Retry.
+
+The station decides the picture size: a camera set to 4K Ultra was seen sending 1080p and 640×360. A
+real 4K picture stayed black on that tablet. There is no sound, since the player cannot pass on AAC over
+WebRTC. A camera that sends H.265 keeps going to the player as RTSP, through the relay only.
+
+Registered with `homey.videos.createVideoOther({ demuxer: 'h264' })` and a URL listener, on cameras that report the
 publish switch and where the app can reach the station on the LAN. `lib/rtsp-video.ts` and
 `lib/rtsp.ts` own it, and three things shape the design:
 
@@ -107,18 +117,18 @@ carried through Athom's datacenter. Snapshots are unavailable on Cloud too — t
 A HomeBase 3 does not serve RTSP either, on current firmware — a device limitation, not a platform one
 (`docs/investigations/nas-test-stream.md`), and the reason the loopback relay exists at all.
 
-### Which leg the LAN constraint is on — and why `createVideoRTSP()` is not incidental
+### Which leg the LAN constraint is on — and why registering the video is not incidental
 
 "RTSP is a LAN path" constrains the **Homey → station** leg, not the **viewer → Homey** one. A Homey
 Pro runs **go2rtc**, and that is what serves a stream to someone who is not on the home network: its
 config listens for WebRTC on `:8555` across all interfaces, with STUN servers and `stun:8555`
 candidates — a NAT-traversal setup, not a LAN one (`docs/investigations/go2rtc-frame.md` quotes it).
 
-So the shape is: this app hands Homey a **LAN** RTSP URL; Homey registers it with go2rtc; go2rtc, which
-is *inside the customer's home*, pulls that RTSP over the LAN and relays it out. **The viewer can be
+So the shape is: this app hands Homey a **loopback** URL; Homey registers it with go2rtc; go2rtc, which
+is *inside the customer's home*, pulls that stream and relays it out. **The viewer can be
 anywhere.**
 
-That is the whole reason to register through `createVideoRTSP()` rather than surface a URL for a client
+That is the whole reason to register the video with Homey rather than surface a URL for a client
 to open itself. A URL handed to a client is only usable by a client on that LAN; a registration is
 usable from anywhere, and the app does not have to build or operate the relay. **Anyone tempted to
 "simplify" this into passing a URL around would be removing remote viewing without touching a line
