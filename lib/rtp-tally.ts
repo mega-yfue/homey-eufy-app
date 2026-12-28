@@ -8,8 +8,6 @@
  * reassembled or kept.
  */
 
-import { codedGeometry } from '@mega-yfue/eufy-sdk';
-
 /** One `m=` section of an SDP: its media type, and each payload type's `a=rtpmap` and `a=fmtp`. */
 export interface SdpSection {
   media: string;
@@ -148,10 +146,6 @@ function timePacket(tally: ChannelTally, sequence: number, timestamp: number, at
 export class MediaTally {
   private readonly channels = new Map<number, ChannelTally>();
   private readonly encodings = new Map<number, { media: string; encoding: string }>();
-  private size?: string;
-
-  /** `onSize` is told the H.264 picture's size when the stream starts and each time it changes. */
-  constructor(private readonly onSize?: (width: number, height: number) => void) {}
 
   /** Learn which payload type is which encoding from the SDP the station answered with. */
   describe(sdp: string): void {
@@ -196,20 +190,12 @@ export class MediaTally {
     const encoding = this.encodings.get(second & 0x7f)?.encoding ?? '';
     const kinds = /^H264\//i.test(encoding) ? h264Kinds(payload) : /^H265\//i.test(encoding) ? h265Kinds(payload) : [];
     const sps = /^H264\//i.test(encoding) ? h264Sps(payload) : undefined;
-    if (sps && this.onSize) this.measure(sps, this.onSize);
     if (sps && !tally.sps.has(sps.toString('base64'))) tally.sps.set(sps.toString('base64'), atMs);
     for (const kind of kinds) {
       if (!kind) continue;
       tally.kinds[kind]++;
       if (kind === 'keyframe') tally.keyframeAt ??= atMs;
     }
-  }
-
-  private measure(sps: Buffer, onSize: (width: number, height: number) => void): void {
-    const size = codedGeometry({ codec: 'h264', sps: [sps], pps: [], vps: [] });
-    if (!size || `${size.width}×${size.height}` === this.size) return;
-    this.size = `${size.width}×${size.height}`;
-    onSize(size.width, size.height);
   }
 
   /**

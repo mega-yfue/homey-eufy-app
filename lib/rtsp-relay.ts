@@ -78,8 +78,6 @@ export interface RtspRelayOptions {
   onViewers?: (count: number) => void;
   /** Told when the station ends the stream rather than a viewer leaving it. See {@link StationEnd}. */
   onStationEnded?: (why: StationEnd) => void;
-  /** Told a stream's H.264 picture size when it starts and each time it changes. `stream` numbers the connection. */
-  onPictureSize?: (width: number, height: number, stream: number) => void;
   /** How long a streaming station may be silent before `stream-stalled`. Defaults to {@link STALL_MS}. */
   stallMs?: number;
 }
@@ -236,9 +234,6 @@ export class RtspRelay {
    */
   private held?: Map<Socket, () => void>;
 
-  /** How many connections were opened to the station. */
-  private streams = 0;
-
   constructor(private readonly opts: RtspRelayOptions = {}) {}
 
   private log(...args: unknown[]): void {
@@ -392,11 +387,7 @@ export class RtspRelay {
     station.on('data', observe('station'));
     station.on('data', () => (lastFromStation = Date.now()));
     let described = false;
-    const stream = ++this.streams;
-    const tally = new MediaTally((width, height) => {
-      this.log(`the picture is ${width}×${height} from ${Date.now() - openedAt} ms`);
-      this.opts.onPictureSize?.(width, height, stream);
-    });
+    const tally = new MediaTally();
     const observed = new RtspSplitter(
       () => undefined,
       (head, body) => {

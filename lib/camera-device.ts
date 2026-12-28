@@ -119,12 +119,6 @@ const PUBLISH_READING_STALE_MS = 120_000;
  */
 const RESTART_SPACING_MS = 60_000;
 
-/** A picture lower than this is one {@link EufyCameraDevice} tries to get larger. */
-const SMALL_PICTURE = 720;
-
-/** How long the live view that asks for a larger picture stays open. */
-const LIFT_MS = 15_000;
-
 /** Device store key: whether this app turned this camera's RTSP publish switch on. */
 const RTSP_OWNED = 'rtspOwned';
 
@@ -754,45 +748,7 @@ export class EufyCameraDevice extends EufyDeviceBase {
   private readonly rtspRelay = new RtspRelay({
     log: (...args: unknown[]) => this.log(...args),
     onStationEnded: (why) => void this.streamEnded(why),
-    onPictureSize: (_width, height, stream) => void this.liftPicture(height, stream),
   });
-
-  /** The relay's connection {@link liftPicture} last opened a live view for. */
-  private liftedStream?: number;
-
-  /** Set while {@link liftPicture} has a live view open, so two viewers of one camera open one. */
-  private lifting = false;
-
-  /**
-   * Open the eufy app's own live view for {@link LIFT_MS} when the camera streams a small picture.
-   *
-   * RTSP carries no quality, and a camera can drop to 640×360 on it within a second of starting. The
-   * live view asks the camera for its full stream. Once per connection, so a picture that drops again
-   * does not keep a second stream open.
-   *
-   * shortcut: a camera set to a low quality on purpose is lifted too, read its quality setting when this stays.
-   */
-  private async liftPicture(height: number, stream: number): Promise<void> {
-    if (height >= SMALL_PICTURE || this.lifting || this.liftedStream === stream) return;
-    const camera = this.camera();
-    if (!camera?.live) return;
-    this.liftedStream = stream;
-    this.lifting = true;
-    this.log('[lift] small picture; opening a live view to get the full one');
-    try {
-      const live = await camera.live();
-      let frames = 0;
-      live.on('error', (err) => this.error('[lift] the live view failed', err));
-      live.on('video', () => void frames++);
-      await new Promise((resolve) => this.homey.setTimeout(resolve, LIFT_MS));
-      live.stop();
-      this.log(`[lift] live view closed after ${frames} picture(s)`);
-    } catch (err) {
-      this.error('[lift] could not open a live view', err);
-    } finally {
-      this.lifting = false;
-    }
-  }
 
   /** The relay's stream as plain H.264, which is what Homey's player reads. See lib/raw-video.ts. */
   private readonly rawVideo = new RawVideo((...args: unknown[]) => this.log(...args));
