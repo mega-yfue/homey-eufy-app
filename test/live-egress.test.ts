@@ -319,6 +319,7 @@ test('a player that stops reading is bounded, not buffered', async () => {
     lines.some((l) => l.includes('is behind')),
     `a stalled player was never bounded:\n${lines.join('\n')}`,
   );
+  assert.equal(cam.budget(), 0, 'a battery must not be spent on a player that takes nothing in');
   stalled?.destroy();
   req.destroy();
   egress.close();

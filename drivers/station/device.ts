@@ -19,8 +19,9 @@ export default class extends EufyDeviceBase {
     void this.checkDrive();
   }
 
-  /** The SDK refuses every station but a HomeBase 3 before anything is sent, so the others cost nothing here. */
+  /** Only a HomeBase 3 has this report; the SDK answers any other station with an error. */
   private async checkDrive(): Promise<void> {
+    if (this.dev?.model !== 'T8030') return;
     try {
       const storage = await this.eufyApp.client?.readStationStorage(this.sn);
       const problem = storage && driveProblem(storage);

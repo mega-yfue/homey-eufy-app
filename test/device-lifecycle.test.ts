@@ -362,10 +362,11 @@ test('a passcode card keeps what it added by name, and logs no code', async () =
 
 test('a HomeBase that reports its drive gets the alarm, and one that does not is left alone', async () => {
   const { default: Station } = await import('../drivers/station/device.js');
-  const run = async (readStationStorage: () => Promise<unknown>) => {
+  const run = async (readStationStorage: () => Promise<unknown>, model = 'T8030') => {
     const values: Record<string, unknown> = {};
     const station = Object.assign(new Station(), {
       sn: SN,
+      dev: { model },
       homey: { app: { client: { readStationStorage } } },
       hasCapability: (id: string) => id in values,
       addCapability: async (id: string) => void (values[id] = null),
@@ -377,7 +378,29 @@ test('a HomeBase that reports its drive gets the alarm, and one that does not is
   };
   expect(await run(async () => ({ driveStatus: 7 }))).toEqual({ alarm_problem: true });
   expect(await run(async () => ({ driveStatus: 0 }))).toEqual({});
-  expect(await run(async () => Promise.reject(new Error('not a HomeBase 3')))).toEqual({});
+  expect(await run(async () => Promise.reject(new Error('no answer')))).toEqual({});
+  const asked = vi.fn(async () => ({ driveStatus: 7 }));
+  expect(await run(asked, 'T8010')).toEqual({});
+  expect(asked).not.toHaveBeenCalled();
+});
+
+test('signing in again does not withdraw a publication this run turned on', async () => {
+  const { EufyCameraDevice } = await import('../lib/camera-device.js');
+  const run = async (ownedAtStart: boolean) => {
+    const store: Record<string, unknown> = { rtspOwned: ownedAtStart };
+    const reclaim = vi.fn(async () => undefined);
+    const device = Object.assign(new EufyCameraDevice(), {
+      getStoreValue: (key: string) => store[key],
+      rtsp: () => ({}),
+      publicationFor: async () => ({ reclaim }),
+    }) as unknown as { reclaimPublication(): Promise<void> };
+    await device.reclaimPublication();
+    store.rtspOwned = true; // a viewer opened the camera
+    await device.reclaimPublication();
+    return reclaim.mock.calls.length;
+  };
+  expect(await run(false)).toBe(0);
+  expect(await run(true)).toBe(1);
 });
 
 /** A camera with somebody watching, whose station ends the stream when its publication is withdrawn. */

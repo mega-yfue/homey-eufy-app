@@ -738,9 +738,9 @@ export class EufyCameraDevice extends EufyDeviceBase {
   private reclaimed?: RtspPublication;
 
   /**
-   * Whether this run has reclaimed already. Once per process: a later `connect` (a re-login) finds
-   * the store still set while a withdraw is unconfirmed, and by then the publication is the live one,
-   * which a second reclaim would withdraw under a viewer. The retry schedule and the next restart
+   * Whether this run has looked for a leftover already. Once per process, found or not: a later
+   * `connect` (a re-login) finds the store set by this run's own publication, which a reclaim would
+   * withdraw under a viewer. The retry schedule and the next restart
    * carry an unconfirmed withdraw from here.
    */
   private reclaimAttempted = false;
@@ -1405,8 +1405,9 @@ export class EufyCameraDevice extends EufyDeviceBase {
    * the camera's report of it as somebody else's publication.
    */
   private async reclaimPublication(): Promise<void> {
-    if (this.reclaimAttempted || this.getStoreValue(RTSP_OWNED) !== true) return;
+    if (this.reclaimAttempted) return;
     this.reclaimAttempted = true;
+    if (this.getStoreValue(RTSP_OWNED) !== true) return;
     const rtsp = this.rtsp();
     if (!rtsp) {
       await this.setStoreValue(RTSP_OWNED, false).catch(() => undefined);
