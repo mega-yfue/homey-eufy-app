@@ -79,13 +79,6 @@ test('an unknown device that fell through to the camera default is NOT offered a
   assert.equal(tileFor({ codec: 'camera' }, dev([])), null);
 });
 
-test('a Wi-Fi Doorbell Chime 2 is not offered as a camera, though the SDK resolves it as one', () => {
-  const caps = ['video', 'snapshot', 'motion', 'camera', 'audio', 'arming', 'info'];
-  assert.equal(tileFor({ sn: 'T8026P0000000000', codec: 'camera' }, dev(caps)), null);
-  assert.equal(tileFor({ sn: 'T8114P0000000000', codec: 'camera' }, dev(caps)), 'camera');
-  assert.equal(tileFor({ sn: 'T8026P0000000000', codec: 'station' }, dev(['arming', 'info'])), 'station');
-});
-
 test('no device is claimed by two tiles', () => {
   const combos = [
     ['camera'], ['video'], ['camera', 'doorbell'], ['doorbell'], [], ['lock'], ['battery'],

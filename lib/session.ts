@@ -13,7 +13,7 @@
  *   ok ──sessionExpired──► reauth ──(automatic)──► ok | require_2fa
  */
 
-import { EufyMega, FileFcmStore, FileSessionStore, LoginStatus } from '@mega-yfue/eufy-sdk';
+import { EufyMega, LoginStatus } from '@mega-yfue/eufy-sdk';
 import { openudid } from './identity.js';
 import { RepeatFilter } from './log-repeat.js';
 import { createHash } from 'node:crypto';
@@ -197,60 +197,6 @@ export function isUnreachable(err: unknown): boolean {
   return err instanceof Error && (err.name === 'TimeoutError' || (err.name === 'TypeError' && err.message === 'fetch failed'));
 }
 
-/**
- * The files this app persisted the token and the push registration to before they moved into the
- * settings store. Homey Pro has them; Homey Cloud never did.
- *
- * TODO: remove with {@link adoptLegacyFiles} in the release after the one that ships the move.
- */
-export interface LegacyFiles {
-  session: string;
-  push: string;
-}
-
-/**
- * Move a record left in a legacy file into the settings store, once, so an update does not cost a
- * Homey Pro install its token and push registration.
- *
- * A record already in the settings store wins and the file is only deleted. A missing or unreadable
- * file moves nothing and logs nothing; every file that held a record logs what happened to it.
- *
- * TODO: remove, with {@link LegacyFiles} and the `legacyFiles` option, in the release after the one
- * that ships the move.
- */
-function adoptLegacyFiles(
-  files: LegacyFiles,
-  session: SessionStore<PersistedSession>,
-  push: SessionStore<PersistedPush>,
-  log: (message: string) => void,
-): void {
-  const moves = [
-    ['session', files.session, adopt(new FileSessionStore<PersistedSession>(files.session), session)],
-    ['push registration', files.push, adopt(new FileFcmStore(files.push), push)],
-  ] as const;
-  for (const [what, path, outcome] of moves) {
-    if (outcome === 'moved') log(`[session] migrated the ${what} from ${path} into settings; file deleted`);
-    if (outcome === 'discarded') log(`[session] settings already hold the ${what}; deleted the stale ${path}`);
-  }
-}
-
-/**
- * Move one record from `file` into `settings` unless `settings` already holds one, then delete the file.
- *
- * Answers `moved` when the record went into settings, `discarded` when settings already held one, and
- * `undefined` when the file held nothing.
- *
- * TODO: remove with {@link adoptLegacyFiles}.
- */
-function adopt<T>(file: SessionStore<T>, settings: SessionStore<T>): 'moved' | 'discarded' | undefined {
-  const record = file.load();
-  if (!record) return undefined;
-  const outcome = settings.load() ? 'discarded' : 'moved';
-  if (outcome === 'moved') settings.save(record);
-  file.clear();
-  return outcome;
-}
-
 export class Session {
   private readonly app: SessionHost;
   private readonly homey: SessionHost['homey'];
@@ -283,23 +229,19 @@ export class Session {
   /**
    * @param opts.app the Homey App, for settings, timers and logging; the token and the push
    *   registration persist in its settings store
-   * @param opts.legacyFiles files to move a persisted record out of — see {@link adoptLegacyFiles}
    * @param opts.createClient injectable client factory, for tests
    */
   constructor({
     app,
-    legacyFiles,
     createClient,
   }: {
     app: SessionHost;
-    legacyFiles?: LegacyFiles;
     createClient?: ClientFactory;
   }) {
     this.app = app;
     this.homey = app.homey;
     this.sessionStore = new SettingsRecord(app.homey.settings, SETTINGS.session);
     this.pushStore = new SettingsRecord(app.homey.settings, SETTINGS.push);
-    if (legacyFiles) adoptLegacyFiles(legacyFiles, this.sessionStore, this.pushStore, (m) => this.app.log(m));
     this.createClient =
       createClient ??
       ((options) => {
