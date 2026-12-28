@@ -168,8 +168,11 @@ test('the guard widget reports the station\'s own mode, every mode it has, and a
   assert.equal(state?.alarm, true);
   assert.equal(state?.controllable, false);
   const keys = state?.modes.map((m) => m.key);
-  assert.deepEqual(keys, ['away', 'home', 'schedule', 'custom1', 'custom2', 'custom3', 'off', 'geo', 'disarmed']);
-  assert.deepEqual(state?.modes.find((m) => m.id === '63'), { id: '63', key: 'disarmed', title: 'Disarmed' });
+  assert.deepEqual(keys, ['Away', 'Home', 'Schedule', 'Custom 1', 'Custom 2', 'Custom 3', 'Off', 'Geo', 'Disarmed']);
+  // The page draws and orders each mode by this key.
+  const look = /var LOOK = \{([\s\S]*?)\};/.exec(readFileSync('widgets/guard/public/index.html', 'utf8'))![1]!;
+  assert.deepEqual([...look.matchAll(/^ *'?([\w ]+?)'?: \[/gm)].map((m) => m[1]).sort(), [...keys!].sort());
+  assert.deepEqual(state?.modes.find((m) => m.id === '63'), { id: '63', key: 'Disarmed', title: 'Disarmed' });
 });
 
 test('the guard widget names the modes in this Homey\'s language', async () => {
@@ -199,7 +202,7 @@ test('every guard mode the station has can be shown or hidden in the widget sett
   assert.deepEqual(settings.filter((s) => s.id.startsWith('mode_')).map((s) => s.id).sort(), [...ids].sort());
   const on = settings.filter((s) => s.value === true).map((s) => s.id);
   const byKey = new Map(capabilityOptions({ app: {}, manifest: MANIFEST }, GUARD_MODE).map((m) => [`mode_${m.id}`, m.key]));
-  assert.deepEqual(on.map((id) => byKey.get(id)).sort(), ['away', 'disarmed', 'home']);
+  assert.deepEqual(on.map((id) => byKey.get(id)).sort(), ['Away', 'Disarmed', 'Home']);
 });
 
 /** A `homey` around one device literal, for the widgets whose device surface goes past {@link Fake}. */

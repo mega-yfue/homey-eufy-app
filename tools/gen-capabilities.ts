@@ -74,7 +74,7 @@ import {
   writeOnlyMembers,
   type Read,
 } from '../lib/capability-map.js';
-import { CAPABILITY_TITLES, titleOf } from '../lib/titles.js';
+import { CAPABILITY_TITLES, enumLabel, titleOf } from '../lib/titles.js';
 import { expand, reportUntranslated } from './i18n.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -141,7 +141,7 @@ function definitionFor(capability: string, spec: PropertySpec): CapabilityDefini
       ? CATALOG_SEED.map((v) => ({ ...v, title: { ...v.title } }))
       : Object.entries(spec.enumValues ?? {}).map(([value, label]) => ({
           id: String(value),
-          title: { en: String(label) },
+          title: { en: enumLabel(capability, spec.name, String(label)) },
         }));
     // An enum with no declared domain cannot be rendered as a picker.
     if (!def.values.length) return null;

@@ -125,7 +125,7 @@ test('one SET card sets the guard mode, and it is the only one', () => {
   // The action offers the nine a station reports, as the condition and trigger do: nothing is narrowed.
   assert.equal(card!.setValues, undefined);
   assert.deepEqual(card!.values?.map((v) => v.label), [
-    'away', 'home', 'schedule', 'custom1', 'custom2', 'custom3', 'off', 'geo', 'disarmed',
+    'Away', 'Home', 'Schedule', 'Custom 1', 'Custom 2', 'Custom 3', 'Off', 'Geo', 'Disarmed',
   ]);
   assert.ok(card!.conditionId && card!.triggerId);
   // And nothing on the station tile carries a `homealarm_state` card any more.
