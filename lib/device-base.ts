@@ -68,7 +68,7 @@ import {
   presentedDetection,
 } from './detection.js';
 import { colorWrite } from './color.js';
-import { personClaimFrom, type SeenPerson } from './faces.js';
+import { isPerson, personClaimFrom, type SeenPerson } from './faces.js';
 import {
   LOCK_WARNING_TOKEN,
   PERSON_TOKEN,
@@ -2033,13 +2033,14 @@ export class EufyDeviceBase extends Homey.Device {
   /**
    * Answer a Flow condition that reads no capability — see `CLIENT_CONDITIONS` in lib/flow.ts.
    *
-   * Nothing a generic device can answer: the one question in that table is about a camera's Event
-   * image, so `EufyCameraDevice` is where it is answered and this is the floor under it. A card is
-   * only declared on the tiles whose devices can answer, so reaching here at all means a stale
-   * compose file — the same "unavailable" sentence every other card gives, not a raw Homey error in
-   * front of the user.
+   * Who was detected is answered here, where the detection is. The Event image is a camera's, so
+   * `EufyCameraDevice` answers that and this is the floor under it. A card is only
+   * declared on the tiles whose devices can answer, so reaching here at all means a stale compose
+   * file — the same "unavailable" sentence every other card gives, not a raw Homey error in front of
+   * the user.
    */
-  async runClientCondition(_question: ClientQuestion, _values: Record<string, unknown>): Promise<boolean> {
+  async runClientCondition(question: ClientQuestion, values: Record<string, unknown>): Promise<boolean> {
+    if (question === 'detectedPerson') return isPerson(this.lastPerson, values[PERSON_TOKEN]);
     throw new Error(this.homey.__('error.action_unavailable'));
   }
 
@@ -2256,6 +2257,9 @@ export class EufyDeviceBase extends Homey.Device {
    */
   private seen: SeenPerson = {};
 
+  /** The name on the last person detection whose cards fired; empty when the camera did not recognise them. */
+  private lastPerson = '';
+
   /** A raw push arrived. See {@link seen}. */
   async onEufyPush(push: unknown): Promise<void> {
     const keys = new Set<string>();
@@ -2347,6 +2351,8 @@ export class EufyDeviceBase extends Homey.Device {
 
     const tokens = await this.tokensFor(event, seen);
     if (isDetection(event)) await this.awaitTriggerImage();
+    // Set as the cards fire, so their Flows ask about this detection. A stranger clears the name.
+    if (event === 'personDetected' || event === 'strangerDetected') this.lastPerson = String(tokens[PERSON_TOKEN] ?? '');
     if (specific) await fire(triggerIdFor(tile, event), tokens);
     // The narrowed cards, with the same tokens as the event's own: a client trigger is that event
     // seen through a distinction the semantic name does not carry, not a different occasion.

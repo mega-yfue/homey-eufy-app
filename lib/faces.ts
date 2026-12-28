@@ -624,3 +624,9 @@ export class FaceRoster {
     return new Set([...this.names.keys(), ...this.stationNames.keys()]).size;
   }
 }
+
+/** Whether the detected person is the one a Flow names. An unrecognised person, or a blank name, is nobody. */
+export function isPerson(detected: string, asked: unknown): boolean {
+  const name = String(asked ?? '').trim().toLowerCase();
+  return name !== '' && detected.trim().toLowerCase() === name;
+}

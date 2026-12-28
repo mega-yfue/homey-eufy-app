@@ -9846,6 +9846,76 @@
         ]
       },
       {
+        "id": "eufy_camera_detected_person",
+        "title": {
+          "en": "The detected person !{{is|is not}}",
+          "nl": "De gedetecteerde persoon !{{is|is niet}}",
+          "de": "Die erkannte Person !{{ist|ist nicht}}",
+          "fr": "La personne détectée !{{est|n'est pas}}",
+          "da": "Den registrerede person !{{er|er ikke}}",
+          "es": "La persona detectada !{{es|no es}}",
+          "it": "La persona rilevata !{{è|non è}}",
+          "no": "Den oppdagede personen !{{er|er ikke}}",
+          "sv": "Den upptäckta personen !{{är|är inte}}",
+          "pl": "Wykryta osoba !{{to|to nie}}",
+          "ru": "Обнаруженный человек !{{—|— не}}",
+          "ko": "감지된 사람이 !{{일치함|일치하지 않음}}"
+        },
+        "titleFormatted": {
+          "en": "The detected person !{{is|is not}} [[person]]",
+          "nl": "De gedetecteerde persoon !{{is|is niet}} [[person]]",
+          "de": "Die erkannte Person !{{ist|ist nicht}} [[person]]",
+          "fr": "La personne détectée !{{est|n'est pas}} [[person]]",
+          "da": "Den registrerede person !{{er|er ikke}} [[person]]",
+          "es": "La persona detectada !{{es|no es}} [[person]]",
+          "it": "La persona rilevata !{{è|non è}} [[person]]",
+          "no": "Den oppdagede personen !{{er|er ikke}} [[person]]",
+          "sv": "Den upptäckta personen !{{är|är inte}} [[person]]",
+          "pl": "Wykryta osoba !{{to|to nie}} [[person]]",
+          "ru": "Обнаруженный человек !{{—|— не}} [[person]]",
+          "ko": "감지된 사람이 [[person]]와(과) !{{일치함|일치하지 않음}}"
+        },
+        "hint": {
+          "en": "Checks the name of the last person this device detected. Put it after a person detection trigger and enter the name as it is in the eufy app. Answers no when the last person was not recognised.",
+          "nl": "Controleert de naam van de laatste persoon die dit apparaat heeft gedetecteerd. Plaats de kaart na een trigger voor persoonsdetectie en vul de naam in zoals die in de eufy-app staat. Antwoordt nee als de laatste persoon niet is herkend.",
+          "de": "Prüft den Namen der letzten Person, die dieses Gerät erkannt hat. Setze die Karte hinter einen Trigger für die Personenerkennung und gib den Namen so ein, wie er in der eufy-App steht. Antwortet mit Nein, wenn die letzte Person nicht erkannt wurde.",
+          "fr": "Vérifie le nom de la dernière personne détectée par cet appareil. Placez cette carte après un déclencheur de détection de personne et saisissez le nom tel qu'il figure dans l'application eufy. Répond non si la dernière personne n'a pas été reconnue.",
+          "da": "Kontrollerer navnet på den seneste person, som denne enhed har registreret. Placer kortet efter en trigger for personregistrering, og indtast navnet, som det står i eufy-appen. Svarer nej, hvis den seneste person ikke blev genkendt.",
+          "es": "Comprueba el nombre de la última persona que detectó este dispositivo. Coloca la tarjeta después de un disparador de detección de personas e introduce el nombre tal como aparece en la app de eufy. Responde que no si la última persona no fue reconocida.",
+          "it": "Controlla il nome dell'ultima persona rilevata da questo dispositivo. Inserisci la scheda dopo un trigger di rilevamento persona e scrivi il nome come appare nell'app eufy. Risponde no se l'ultima persona non è stata riconosciuta.",
+          "no": "Sjekker navnet på den siste personen denne enheten oppdaget. Plasser kortet etter en trigger for persondeteksjon, og skriv inn navnet slik det står i eufy-appen. Svarer nei hvis den siste personen ikke ble gjenkjent.",
+          "sv": "Kontrollerar namnet på den senaste personen som enheten upptäckte. Placera kortet efter en trigger för persondetektering och ange namnet som det står i eufy-appen. Svarar nej om den senaste personen inte kändes igen.",
+          "pl": "Sprawdza imię ostatniej osoby wykrytej przez to urządzenie. Umieść kartę po wyzwalaczu wykrycia osoby i wpisz imię tak, jak w aplikacji eufy. Odpowiada nie, jeśli ostatnia osoba nie została rozpoznana.",
+          "ru": "Проверяет имя последнего человека, обнаруженного этим устройством. Поместите карточку после триггера обнаружения человека и введите имя так, как оно указано в приложении eufy. Отвечает «нет», если последний человек не был распознан.",
+          "ko": "이 기기가 마지막으로 감지한 사람의 이름을 확인합니다. 사람 감지 트리거 뒤에 놓고 eufy 앱에 있는 그대로 이름을 입력하세요. 마지막 사람이 인식되지 않았으면 아니요로 응답합니다."
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=camera&capabilities=eufy_detect_person"
+          },
+          {
+            "name": "person",
+            "type": "text",
+            "title": {
+              "en": "Person",
+              "nl": "Persoon",
+              "de": "Person",
+              "fr": "Personne",
+              "da": "Person",
+              "es": "Persona",
+              "it": "Persona",
+              "no": "Person",
+              "sv": "Person",
+              "pl": "Osoba",
+              "ru": "Человек",
+              "ko": "사람"
+            }
+          }
+        ]
+      },
+      {
         "id": "eufy_camera_event_image",
         "title": {
           "en": "A new Event image !{{has|has not}} arrived",
@@ -12240,6 +12310,76 @@
                 }
               }
             ]
+          }
+        ]
+      },
+      {
+        "id": "eufy_doorbell_detected_person",
+        "title": {
+          "en": "The detected person !{{is|is not}}",
+          "nl": "De gedetecteerde persoon !{{is|is niet}}",
+          "de": "Die erkannte Person !{{ist|ist nicht}}",
+          "fr": "La personne détectée !{{est|n'est pas}}",
+          "da": "Den registrerede person !{{er|er ikke}}",
+          "es": "La persona detectada !{{es|no es}}",
+          "it": "La persona rilevata !{{è|non è}}",
+          "no": "Den oppdagede personen !{{er|er ikke}}",
+          "sv": "Den upptäckta personen !{{är|är inte}}",
+          "pl": "Wykryta osoba !{{to|to nie}}",
+          "ru": "Обнаруженный человек !{{—|— не}}",
+          "ko": "감지된 사람이 !{{일치함|일치하지 않음}}"
+        },
+        "titleFormatted": {
+          "en": "The detected person !{{is|is not}} [[person]]",
+          "nl": "De gedetecteerde persoon !{{is|is niet}} [[person]]",
+          "de": "Die erkannte Person !{{ist|ist nicht}} [[person]]",
+          "fr": "La personne détectée !{{est|n'est pas}} [[person]]",
+          "da": "Den registrerede person !{{er|er ikke}} [[person]]",
+          "es": "La persona detectada !{{es|no es}} [[person]]",
+          "it": "La persona rilevata !{{è|non è}} [[person]]",
+          "no": "Den oppdagede personen !{{er|er ikke}} [[person]]",
+          "sv": "Den upptäckta personen !{{är|är inte}} [[person]]",
+          "pl": "Wykryta osoba !{{to|to nie}} [[person]]",
+          "ru": "Обнаруженный человек !{{—|— не}} [[person]]",
+          "ko": "감지된 사람이 [[person]]와(과) !{{일치함|일치하지 않음}}"
+        },
+        "hint": {
+          "en": "Checks the name of the last person this device detected. Put it after a person detection trigger and enter the name as it is in the eufy app. Answers no when the last person was not recognised.",
+          "nl": "Controleert de naam van de laatste persoon die dit apparaat heeft gedetecteerd. Plaats de kaart na een trigger voor persoonsdetectie en vul de naam in zoals die in de eufy-app staat. Antwoordt nee als de laatste persoon niet is herkend.",
+          "de": "Prüft den Namen der letzten Person, die dieses Gerät erkannt hat. Setze die Karte hinter einen Trigger für die Personenerkennung und gib den Namen so ein, wie er in der eufy-App steht. Antwortet mit Nein, wenn die letzte Person nicht erkannt wurde.",
+          "fr": "Vérifie le nom de la dernière personne détectée par cet appareil. Placez cette carte après un déclencheur de détection de personne et saisissez le nom tel qu'il figure dans l'application eufy. Répond non si la dernière personne n'a pas été reconnue.",
+          "da": "Kontrollerer navnet på den seneste person, som denne enhed har registreret. Placer kortet efter en trigger for personregistrering, og indtast navnet, som det står i eufy-appen. Svarer nej, hvis den seneste person ikke blev genkendt.",
+          "es": "Comprueba el nombre de la última persona que detectó este dispositivo. Coloca la tarjeta después de un disparador de detección de personas e introduce el nombre tal como aparece en la app de eufy. Responde que no si la última persona no fue reconocida.",
+          "it": "Controlla il nome dell'ultima persona rilevata da questo dispositivo. Inserisci la scheda dopo un trigger di rilevamento persona e scrivi il nome come appare nell'app eufy. Risponde no se l'ultima persona non è stata riconosciuta.",
+          "no": "Sjekker navnet på den siste personen denne enheten oppdaget. Plasser kortet etter en trigger for persondeteksjon, og skriv inn navnet slik det står i eufy-appen. Svarer nei hvis den siste personen ikke ble gjenkjent.",
+          "sv": "Kontrollerar namnet på den senaste personen som enheten upptäckte. Placera kortet efter en trigger för persondetektering och ange namnet som det står i eufy-appen. Svarar nej om den senaste personen inte kändes igen.",
+          "pl": "Sprawdza imię ostatniej osoby wykrytej przez to urządzenie. Umieść kartę po wyzwalaczu wykrycia osoby i wpisz imię tak, jak w aplikacji eufy. Odpowiada nie, jeśli ostatnia osoba nie została rozpoznana.",
+          "ru": "Проверяет имя последнего человека, обнаруженного этим устройством. Поместите карточку после триггера обнаружения человека и введите имя так, как оно указано в приложении eufy. Отвечает «нет», если последний человек не был распознан.",
+          "ko": "이 기기가 마지막으로 감지한 사람의 이름을 확인합니다. 사람 감지 트리거 뒤에 놓고 eufy 앱에 있는 그대로 이름을 입력하세요. 마지막 사람이 인식되지 않았으면 아니요로 응답합니다."
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=doorbell&capabilities=eufy_detect_person"
+          },
+          {
+            "name": "person",
+            "type": "text",
+            "title": {
+              "en": "Person",
+              "nl": "Persoon",
+              "de": "Person",
+              "fr": "Personne",
+              "da": "Person",
+              "es": "Persona",
+              "it": "Persona",
+              "no": "Person",
+              "sv": "Person",
+              "pl": "Osoba",
+              "ru": "Человек",
+              "ko": "사람"
+            }
           }
         ]
       },

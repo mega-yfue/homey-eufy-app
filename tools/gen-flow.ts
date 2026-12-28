@@ -417,6 +417,7 @@ function conditionsForTile(tile: Tile): ConditionCard[] {
     titleFormatted: { en: condition.titleFormatted },
     hint: { en: condition.hint },
     args: condition.args,
+    ...(condition.filter ? { $filter: condition.filter } : {}),
   }));
   return [...fromToggles, ...fromValues, ...fromClient].sort((a, b) => a.id.localeCompare(b.id));
 }
