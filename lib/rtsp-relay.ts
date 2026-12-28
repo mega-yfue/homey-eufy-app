@@ -204,8 +204,9 @@ function feed(source: Socket, sink: Socket, splitter: RtspSplitter): void {
 
 /** What a closed connection says about the station's stream, or `undefined` where it says nothing. */
 function stationEnd(side: Side, err: Error | undefined, status: string | undefined, down: number): StationEnd | undefined {
-  if (side !== 'station') return undefined;
+  // Before the side: a viewer told 404 may well hang up first.
   if (status && /^RTSP\/\d\.\d 404\b/.test(status)) return 'not-serving';
+  if (side !== 'station') return undefined;
   if (err && down > STREAMED_BYTES) return 'stream-ended';
   return undefined;
 }

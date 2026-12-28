@@ -239,6 +239,25 @@ test('a station answering 404 is reported as not serving the stream', async () =
   await station.close();
 });
 
+test('a 404 is reported as well when the viewer hangs up on it first', async () => {
+  const station = createServer((s) => {
+    s.on('error', () => undefined);
+    s.once('data', () => s.write('RTSP/1.0 404 Stream Not Found\r\n\r\n'));
+  });
+  await new Promise<void>((r) => station.listen(0, '127.0.0.1', () => r()));
+  const ends: string[] = [];
+  const relay = new RtspRelay({ onStationEnded: (why) => ends.push(why) });
+  const served = new URL(await relay.serve(`rtsp://127.0.0.1:${(station.address() as AddressInfo).port}/live0`));
+  const viewer = connect(Number(served.port), '127.0.0.1');
+  viewer.once('data', () => viewer.destroy());
+  viewer.write('DESCRIBE rtsp://127.0.0.1/live0 RTSP/1.0\r\n\r\n');
+  await new Promise<void>((r) => viewer.on('close', () => r()));
+  await settle();
+  assert.deepEqual(ends, ['not-serving']);
+  await relay.close();
+  await new Promise<void>((r) => station.close(() => r()));
+});
+
 test('a station resetting a stream it was serving is reported as having ended it', async () => {
   const station = await resettingStation((s) => {
     s.write('RTSP/1.0 200 OK\r\n\r\n');

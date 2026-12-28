@@ -682,6 +682,11 @@ export class RtspPublication {
     return this.published;
   }
 
+  /** Whether this app turned the switch on, and so may turn it off. */
+  get isOwned(): boolean {
+    return this.ownsSwitch;
+  }
+
   /**
    * Whether the publication in force was turned on by something other than this app.
    *

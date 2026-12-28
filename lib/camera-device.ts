@@ -807,9 +807,13 @@ export class EufyCameraDevice extends EufyDeviceBase {
    * will not serve its stream again would otherwise be published in a loop. A stall inside that spacing
    * is left for the relay's next report of it, which restarts once the spacing has passed — dropped for
    * good, the viewer sat on a dead stream until the player gave up, 4.5 minutes in a user's report.
+   *
+   * A stall of a publication this app does not own is left alone: it cannot be withdrawn here, and the
+   * ending stream still answers for a while, so a restart would connect to that one. The station's `404` restarts it.
    */
   private async streamEnded(why: StationEnd): Promise<void> {
     if (this.endingView || this.restarting) return;
+    if (why === 'stream-stalled' && !this.publication?.isOwned) return;
     if (
       this.getSetting(LIVE_VIDEO_RESTART_SETTING) === true &&
       this.publication &&

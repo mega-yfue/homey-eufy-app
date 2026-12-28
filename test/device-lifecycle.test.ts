@@ -423,3 +423,15 @@ test('live video turned off while the camera is being published again leaves it 
   expect(sent.at(-1)).toBe('off');
   expect(device.publication).toBeUndefined();
 });
+
+test('a stall restarts only a publication the app can turn off; the 404 that follows restarts any', async () => {
+  for (const isOwned of [true, false]) {
+    const { device, publication, sent } = await watchedCamera();
+    Object.assign(publication, { isOwned, release: async () => void sent.push('off') });
+    await device.streamEnded('stream-stalled');
+    expect(sent.slice(0, 2)).toEqual(isOwned ? ['off', 'on'] : []);
+    if (isOwned) continue;
+    await device.streamEnded('not-serving');
+    expect(sent.slice(0, 2)).toEqual(['off', 'on']);
+  }
+});
