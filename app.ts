@@ -7,7 +7,6 @@
 
 import { MAX_OPTIMIZED_BYTECODE_SIZE } from "./lib/compiler-memory.js";
 import Homey from "homey";
-import path from "node:path";
 import {
   LIVE_TRACE_MESSAGE,
   listLightEffects,
@@ -151,14 +150,7 @@ export class EufyApp extends Homey.App {
     if (!capYoungGeneration()) this.log("[app] could not cap the young generation; memory is left to V8");
     this.registry = new Registry(this);
     this.activity = new ActivityLog();
-    // TODO: drop `legacyFiles` in the release after the one that moves the session into settings.
-    this.session = new Session({
-      app: this as unknown as SessionHost,
-      legacyFiles: {
-        session: path.join("/userdata", "eufy-session.json"),
-        push: path.join("/userdata", "eufy-push.json"),
-      },
-    });
+    this.session = new Session({ app: this as unknown as SessionHost });
     process.on("unhandledRejection", this.onUnhandledRejection);
 
     // Re-attach the event fan-out whenever a login produces a client, including after a re-auth.
