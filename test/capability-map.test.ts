@@ -1440,6 +1440,11 @@ test('a per-product domain no product list covers keeps the base picker', () => 
   assert.equal(productVariantId('camera', 'streamingQuality', ['3', '14']), 'eufy_camera_streamingquality');
 });
 
+test('a siren gets the volume levels its own description lists, by the value it stores', () => {
+  assert.equal(productVariantId('siren', 'sirenVolume', ['0', '5']), 'eufy_siren_sirenvolume_0_5');
+  assert.equal(productVariantId('siren', 'sirenVolume', ['1', '2', '3']), 'eufy_siren_sirenvolume_1_2_3');
+});
+
 test('a product listing every option of a per-product domain takes the base picker, and that is a match', () => {
   const all = Object.keys(PRODUCT_OPTIONS['camera.notificationStyle']!);
   assert.equal(productVariantId('camera', 'notificationStyle', all), 'eufy_camera_notificationstyle');

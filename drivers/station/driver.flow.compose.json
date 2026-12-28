@@ -536,6 +536,23 @@
           },
           "values": [
             {
+              "id": "0",
+              "label": {
+                "en": "Low",
+                "nl": "Laag",
+                "de": "Niedrig",
+                "fr": "Faible",
+                "da": "Lav",
+                "es": "Baja",
+                "it": "Bassa",
+                "no": "Lav",
+                "sv": "Låg",
+                "pl": "Niska",
+                "ru": "Низкая",
+                "ko": "낮음"
+              }
+            },
+            {
               "id": "1",
               "label": {
                 "en": "Low",
@@ -555,8 +572,8 @@
             {
               "id": "2",
               "label": {
-                "en": "Mid",
-                "nl": "Midden",
+                "en": "Medium",
+                "nl": "Gemiddeld",
                 "de": "Mittel",
                 "fr": "Moyen",
                 "da": "Middel",
@@ -571,6 +588,23 @@
             },
             {
               "id": "3",
+              "label": {
+                "en": "High",
+                "nl": "Hoog",
+                "de": "Hoch",
+                "fr": "Élevé",
+                "da": "Høj",
+                "es": "Alta",
+                "it": "Alta",
+                "no": "Høy",
+                "sv": "Hög",
+                "pl": "Wysoka",
+                "ru": "Высокая",
+                "ko": "높음"
+              }
+            },
+            {
+              "id": "5",
               "label": {
                 "en": "High",
                 "nl": "Hoog",
@@ -1139,6 +1173,23 @@
           },
           "values": [
             {
+              "id": "0",
+              "label": {
+                "en": "Low",
+                "nl": "Laag",
+                "de": "Niedrig",
+                "fr": "Faible",
+                "da": "Lav",
+                "es": "Baja",
+                "it": "Bassa",
+                "no": "Lav",
+                "sv": "Låg",
+                "pl": "Niska",
+                "ru": "Низкая",
+                "ko": "낮음"
+              }
+            },
+            {
               "id": "1",
               "label": {
                 "en": "Low",
@@ -1158,8 +1209,8 @@
             {
               "id": "2",
               "label": {
-                "en": "Mid",
-                "nl": "Midden",
+                "en": "Medium",
+                "nl": "Gemiddeld",
                 "de": "Mittel",
                 "fr": "Moyen",
                 "da": "Middel",
@@ -1174,6 +1225,23 @@
             },
             {
               "id": "3",
+              "label": {
+                "en": "High",
+                "nl": "Hoog",
+                "de": "Hoch",
+                "fr": "Élevé",
+                "da": "Høj",
+                "es": "Alta",
+                "it": "Alta",
+                "no": "Høy",
+                "sv": "Hög",
+                "pl": "Wysoka",
+                "ru": "Высокая",
+                "ko": "높음"
+              }
+            },
+            {
+              "id": "5",
               "label": {
                 "en": "High",
                 "nl": "Hoog",
@@ -1879,6 +1947,23 @@
           },
           "values": [
             {
+              "id": "0",
+              "label": {
+                "en": "Low",
+                "nl": "Laag",
+                "de": "Niedrig",
+                "fr": "Faible",
+                "da": "Lav",
+                "es": "Baja",
+                "it": "Bassa",
+                "no": "Lav",
+                "sv": "Låg",
+                "pl": "Niska",
+                "ru": "Низкая",
+                "ko": "낮음"
+              }
+            },
+            {
               "id": "1",
               "label": {
                 "en": "Low",
@@ -1898,8 +1983,8 @@
             {
               "id": "2",
               "label": {
-                "en": "Mid",
-                "nl": "Midden",
+                "en": "Medium",
+                "nl": "Gemiddeld",
                 "de": "Mittel",
                 "fr": "Moyen",
                 "da": "Middel",
@@ -1914,6 +1999,23 @@
             },
             {
               "id": "3",
+              "label": {
+                "en": "High",
+                "nl": "Hoog",
+                "de": "Hoch",
+                "fr": "Élevé",
+                "da": "Høj",
+                "es": "Alta",
+                "it": "Alta",
+                "no": "Høy",
+                "sv": "Hög",
+                "pl": "Wysoka",
+                "ru": "Высокая",
+                "ko": "높음"
+              }
+            },
+            {
+              "id": "5",
               "label": {
                 "en": "High",
                 "nl": "Hoog",
