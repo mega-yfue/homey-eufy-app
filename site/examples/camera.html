@@ -1,0 +1,91 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Homey camera</title>
+<select id="cameras" aria-label="Camera"></select>
+<button id="play">Play</button>
+<button id="stop">Stop</button>
+<p id="status" role="status"></p>
+<video id="video" autoplay muted playsinline controls style="width: 100%"></video>
+
+<script type="module">
+  const HOMEY = "http://192.168.1.10"; // your Homey's address
+  const API_KEY = "paste-your-key"; // may view devices, nothing else
+
+  const $ = (id) => document.getElementById(id);
+  let pc, keepAlive;
+
+  async function homey(path, body) {
+    const res = await fetch(`${HOMEY}/api/manager/${path}`, {
+      method: body ? "POST" : "GET",
+      headers: { Authorization: `Bearer ${API_KEY}`, "Content-Type": "application/json" },
+      body: body && JSON.stringify(body),
+    });
+    if (!res.ok) throw new Error(`Homey answered ${res.status}: ${await res.text()}`);
+    return res.json();
+  }
+
+  // Look the video up on every play: its id changes when the app restarts.
+  async function videoId(deviceId) {
+    const device = await homey(`devices/device/${deviceId}`);
+    const id = device.videos?.[0]?.videoObj?.id;
+    if (!id) throw new Error("This camera has no live video in Homey.");
+    return id;
+  }
+
+  // Closing the connection is what lets the camera go back to sleep.
+  function stop() {
+    clearInterval(keepAlive);
+    pc?.close();
+    pc = undefined;
+    $("video").srcObject = null;
+    $("status").textContent = "";
+  }
+
+  async function play() {
+    stop();
+    const mine = (pc = new RTCPeerConnection());
+    $("status").textContent = "Waking the camera…";
+    try {
+      mine.addTransceiver("video", { direction: "recvonly" });
+      mine.ontrack = ({ track }) => ($("video").srcObject = new MediaStream([track]));
+      mine.onconnectionstatechange = () => ($("status").textContent = mine.connectionState);
+
+      // Homey takes one complete offer, so wait for the network addresses to be in it. At most two
+      // seconds: on some networks the browser never reports that it has them all.
+      const gathered = new Promise((done) => {
+        mine.onicegatheringstatechange = () => mine.iceGatheringState === "complete" && done();
+        setTimeout(done, 2000);
+      });
+      await mine.setLocalDescription();
+      await gathered;
+
+      const id = await videoId($("cameras").value);
+      if (mine !== pc) return; // stopped while waiting: don't wake the camera
+      const { answerSdp, streamId } = await homey(`videos/video/${id}/offer`, { offer: mine.localDescription.sdp });
+      if (mine !== pc) return;
+      await mine.setRemoteDescription({ type: "answer", sdp: answerSdp });
+      if (streamId) {
+        keepAlive = setInterval(
+          () => homey(`videos/video/${id}/keep-alive`, { streamId }).catch(console.warn),
+          5000,
+        );
+      }
+    } catch (err) {
+      if (mine !== pc) return;
+      stop();
+      $("status").textContent = err.message;
+    }
+  }
+
+  $("play").onclick = play;
+  $("stop").onclick = stop;
+
+  try {
+    const devices = Object.values(await homey("devices/device"));
+    for (const { id, name } of devices.filter((device) => device.videos?.length)) {
+      $("cameras").add(new Option(name, id));
+    }
+  } catch (err) {
+    $("status").textContent = err.message;
+  }
+</script>
