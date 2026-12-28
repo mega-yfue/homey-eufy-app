@@ -32748,6 +32748,7 @@
         "ko": "Smart Sock"
       },
       "class": "sensor",
+      "deprecated": true,
       "capabilities": [],
       "id": "care"
     },
