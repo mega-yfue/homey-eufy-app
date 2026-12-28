@@ -51,7 +51,7 @@ left for later.
 
 A eufy camera can serve plain RTSP on the local network — the station for a HomeBase-attached camera,
 the camera itself when standalone. The app reads that stream and hands its video to Homey's player as
-plain H.264 over loopback HTTP. It passes through this process one picture at a time: nothing is
+plain H.264 over HTTP, on this Homey's LAN address. It passes through this process one picture at a time: nothing is
 decoded, and a player that reads too slowly holds the station back instead of filling the heap.
 
 ```
@@ -124,7 +124,7 @@ Pro runs **go2rtc**, and that is what serves a stream to someone who is not on t
 config listens for WebRTC on `:8555` across all interfaces, with STUN servers and `stun:8555`
 candidates — a NAT-traversal setup, not a LAN one (`docs/investigations/go2rtc-frame.md` quotes it).
 
-So the shape is: this app hands Homey a **loopback** URL; Homey registers it with go2rtc; go2rtc, which
+So the shape is: this app hands Homey a URL on the Homey itself; Homey registers it with go2rtc; go2rtc, which
 is *inside the customer's home*, pulls that stream and relays it out. **The viewer can be
 anywhere.**
 

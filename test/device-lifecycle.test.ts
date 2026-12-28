@@ -1,3 +1,4 @@
+import { createServer, type AddressInfo } from 'node:net';
 import { expect, test, vi } from 'vitest';
 import { useFfmpeg } from '../lib/ffmpeg.js';
 
@@ -190,15 +191,25 @@ test('a snapshot does not wait for an RTSP stream past the time P2P needs', asyn
   expect(waits).toEqual([4_000]);
 });
 
-test('the relay names an H.265 camera by the LAN address, and an H.264 one by loopback', async () => {
+test('a viewer gets the LAN address where that reaches this app, and loopback otherwise', async () => {
   const { EufyCameraDevice } = await import('../lib/camera-device.js');
-  const device = new EufyCameraDevice() as unknown as { homey: unknown; playUrl(url: string, demuxer: string): Promise<string> };
-  const loopback = 'http://127.0.0.1:4000/live';
-  device.homey = { cloud: { getLocalAddress: async () => '192.0.2.10:80' } };
-  expect(await device.playUrl(loopback, 'h265')).toBe('http://192.0.2.10:4000/live');
-  expect(await device.playUrl(loopback, 'h264')).toBe(loopback);
-  device.homey = { cloud: { getLocalAddress: async () => Promise.reject(new Error('no address')) } };
-  expect(await device.playUrl(loopback, 'h265')).toBe(loopback);
+  const device = new EufyCameraDevice() as unknown as { homey: unknown; playUrl(url: string): Promise<string> };
+  // Listens on one address only: `localhost` stands in for the LAN name, 127.0.0.2 for one that is not reachable.
+  const server = createServer((socket) => socket.destroy());
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const { port } = server.address() as AddressInfo;
+  const loopback = `http://127.0.0.1:${port}/live`;
+  const at = (getLocalAddress: () => Promise<string>): Promise<string> => {
+    device.homey = { cloud: { getLocalAddress } };
+    return device.playUrl(loopback);
+  };
+  try {
+    expect(await at(async () => 'localhost:80')).toBe(`http://localhost:${port}/live`);
+    expect(await at(async () => '127.0.0.2:80')).toBe(loopback);
+    expect(await at(async () => Promise.reject(new Error('no address')))).toBe(loopback);
+  } finally {
+    server.close();
+  }
 });
 
 test('a guard mode the house write does not deliver is written to the station alone', async () => {

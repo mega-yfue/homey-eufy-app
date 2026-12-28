@@ -48,6 +48,8 @@
  * [investigations/in-process-decoders.md](../docs/investigations/in-process-decoders.md).
  */
 
+import { once } from 'node:events';
+import { connect } from 'node:net';
 import type { Device as EufyDevice } from '@mega-yfue/eufy-sdk';
 import { EufyDeviceBase } from './device-base.js';
 import { WAIT_ARG, isDetection, type ClientQuestion } from './flow.js';
@@ -162,6 +164,9 @@ const RTSP_TRIAL_MODEL = 'T81A0';
  * device record states the codec ahead of a stream: it is known only from the frames themselves.
  */
 const LIVE_CODEC = 'liveCodec';
+
+/** How long this Homey's own LAN address gets to answer before a viewer is given loopback. */
+const LAN_PROBE_MS = 1_000;
 
 /**
  * The raw demuxer for a camera whose codec has never been seen: `h265`, what the fleet sends behind
@@ -1317,7 +1322,7 @@ export class EufyCameraDevice extends EufyDeviceBase {
       }, onCodec);
       const demuxer = demuxerFor(this.getStoreValue(LIVE_CODEC)) ?? DEFAULT_DEMUXER;
       const video = await videos.createVideoOther({ demuxer });
-      video.registerVideoUrlListener(async () => ({ url: await this.playUrl(url, demuxer) }));
+      video.registerVideoUrlListener(async () => ({ url: await this.playUrl(url) }));
       await this.registerVideo(video);
       this.video = video;
       this.videoPath = 'local';
@@ -1395,7 +1400,7 @@ export class EufyCameraDevice extends EufyDeviceBase {
         // app can count. A relay that cannot listen falls back to the station's own URL.
         // H.265 goes to Homey's player as RTSP: lib/raw-video.ts serves H.264 only.
         const other = isOtherVideo((await describeSdp(url)) ?? '');
-        const served = await this.rtspRelay.serve(url).then((relayed) => (other ? relayed : this.rawVideo.serve(relayed))).catch((err: unknown) => {
+        const served = await this.rtspRelay.serve(url).then((relayed) => (other ? relayed : this.rawVideo.serve(relayed).then((raw) => this.playUrl(raw)))).catch((err: unknown) => {
           this.error('could not start the RTSP relay; serving the station directly', err);
           return url;
         });
@@ -1439,14 +1444,13 @@ export class EufyCameraDevice extends EufyDeviceBase {
   }
 
   /**
-   * The URL to hand a viewer for the local path.
+   * The URL to hand a viewer for video this app serves over HTTP.
    *
-   * Homey's proxy hangs up on H.265 for some viewers, whose app then opens the URL itself — so an H.265
-   * camera is named by this Homey's LAN address, asked for per view because DHCP can move it. Loopback
-   * where that is not known, and for H.264, which the proxy passes on.
+   * Where Homey's proxy fails a viewer, for H.264 as well as H.265, their app opens the URL itself — so it
+   * names this Homey's LAN address, asked for per view because DHCP can move it. Loopback where that is not
+   * known, or does not reach this app: the proxy has to be able to open it too.
    */
-  private async playUrl(url: string, demuxer: 'h264' | 'h265'): Promise<string> {
-    if (demuxer !== 'h265') return url;
+  private async playUrl(url: string): Promise<string> {
     const base = await localBaseUrl(this.homey as unknown as LegacyHost);
     if (!base || !URL.canParse(base)) {
       this.log("[live] this Homey's LAN address is not known; handing out the loopback URL");
@@ -1454,7 +1458,16 @@ export class EufyCameraDevice extends EufyDeviceBase {
     }
     const lan = new URL(url);
     lan.hostname = new URL(base).hostname;
-    return lan.href;
+    const probe = connect(Number(lan.port), lan.hostname);
+    try {
+      await once(probe, 'connect', { signal: AbortSignal.timeout(LAN_PROBE_MS) });
+      return lan.href;
+    } catch {
+      this.log("[live] this Homey's LAN address does not reach this app; handing out the loopback URL");
+      return url;
+    } finally {
+      probe.destroy();
+    }
   }
 
   /**
@@ -1477,7 +1490,7 @@ export class EufyCameraDevice extends EufyDeviceBase {
       await this.setStoreValue(LIVE_CODEC, codec);
       const previous = this.video;
       const video = await videos.createVideoOther({ demuxer });
-      video.registerVideoUrlListener(async () => ({ url: await this.playUrl(url, demuxer) }));
+      video.registerVideoUrlListener(async () => ({ url: await this.playUrl(url) }));
       await this.registerVideo(video);
       this.video = video;
       if (previous && videos.unregisterVideo) {

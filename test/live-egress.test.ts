@@ -127,24 +127,16 @@ test('the codec the frames carry is reported once per pull, and again when it ch
 
 const lan = Object.values(networkInterfaces()).flat().find((i) => i?.family === 'IPv4' && !i.internal)?.address;
 
-test.skipIf(!lan)('the LAN reaches an H.265 camera, and never one known to send H.264', async () => {
-  const { cam, egress, url, lines } = await serve();
-  const fromLan = url.replace('127.0.0.1', lan!);
-  const h265 = pull(fromLan, 1);
-  await new Promise((r) => setTimeout(r, 60));
-  cam.send({ ...keyframe(), codec: 'h265' });
-  assert.ok((await h265).length > 0);
-  assert.ok(lines.some((line) => line.includes('from the network')));
-
-  const h264 = pull(url, 1);
-  await new Promise((r) => setTimeout(r, 60));
-  cam.send({ ...keyframe(), codec: 'h264' });
-  assert.ok((await h264).length > 0);
-  await new Promise((r) => setTimeout(r, 60));
-  const { opens } = cam;
-  assert.equal((await pull(fromLan, 1)).length, 0);
-  assert.equal(cam.opens, opens, 'a refused viewer must not wake the camera');
-  egress.close();
+test.skipIf(!lan)('the LAN reaches a camera, whatever its codec; a pull this Homey makes over its LAN address is its own', async () => {
+  for (const codec of ['h265', 'h264']) {
+    const { cam, egress, url, lines } = await serve();
+    const got = pull(url.replace('127.0.0.1', lan!), 1);
+    await new Promise((r) => setTimeout(r, 60));
+    cam.send({ ...keyframe(), codec });
+    assert.ok((await got).length > 0);
+    assert.ok(lines.some((line) => line.includes('from this Homey')));
+    egress.close();
+  }
 });
 
 test('one pull feeds every viewer', async () => {

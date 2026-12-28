@@ -170,7 +170,7 @@ function play(source: string, onPicture: (picture: Buffer) => void, onClose: (wh
   return socket;
 }
 
-/** One per camera. The address is on loopback at an unguessable path; see the module doc. */
+/** One per camera. The LAN can reach it, for a viewer Homey's proxy fails; the unguessable path is the only secret. */
 export class RawVideo {
   private server?: Server;
   private listening?: Promise<number>;
@@ -211,13 +211,13 @@ export class RawVideo {
         if (req.url !== this.path) return void res.writeHead(404).end();
         res.writeHead(200, { 'content-type': 'video/H264', 'cache-control': 'no-store', connection: 'close' });
         res.flushHeaders();
-        this.stream(res);
+        this.stream(res, req.socket.remoteAddress === req.socket.localAddress ? 'this Homey' : 'the network');
       });
       server.once('error', (err) => {
         this.listening = undefined;
         reject(err);
       });
-      server.listen(0, '127.0.0.1', () => {
+      server.listen(0, '0.0.0.0', () => {
         this.server = server;
         resolve((server.address() as AddressInfo).port);
       });
@@ -225,11 +225,11 @@ export class RawVideo {
   }
 
   /** Write the camera's pictures to one player, opening session after session until it leaves. */
-  private stream(res: ServerResponse): void {
+  private stream(res: ServerResponse, from: string): void {
     const openedAt = Date.now();
     this.viewers.add(res);
     res.socket?.setNoDelay(true);
-    this.log(`[raw] player connected (${this.viewers.size} open)`);
+    this.log(`[raw] player connected from ${from} (${this.viewers.size} open)`);
     const queue: Buffer[] = [];
     let session: Socket | undefined;
     let timer: NodeJS.Timeout | undefined;
