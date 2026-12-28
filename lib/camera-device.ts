@@ -93,7 +93,7 @@ interface VideoHandle {
   registerVideoUrlListener(listener: () => Promise<{ url: string }>): void;
 }
 interface ManagerVideos {
-  createVideoRTSP?(): Promise<VideoHandle>;
+  createVideoRTSP?(options?: { disableWebRTCProxy?: boolean }): Promise<VideoHandle>;
   /**
    * "Any VLC-supported URL, and the front-end will try to play it." The `demuxer` option is
    * documented as taking `'h264' | 'h265' | 'mpegts' | 'ts'` for RAW streams — which is what a camera
@@ -1210,7 +1210,8 @@ export class EufyCameraDevice extends EufyDeviceBase {
       // which runs inside the customer's home — pulls it locally and relays it out, so the viewer can
       // be anywhere. Turning this into "surface the URL" would remove remote viewing without touching
       // a line that mentions it. See docs/plan/04-media.md.
-      const video = await videos.createVideoRTSP();
+      // TEST BUILD: the Homey app plays the relay itself, past go2rtc. No web app and no remote viewing.
+      const video = await videos.createVideoRTSP({ disableWebRTCProxy: true });
       video.registerVideoUrlListener(async () => {
         // Before `url()`, not inside it, because "off" and "RTSP is dead here" need different answers.
         // `url()` answering nothing means this camera cannot serve RTSP at all, which retires the path
@@ -1235,7 +1236,7 @@ export class EufyCameraDevice extends EufyDeviceBase {
         void this.publishRtspUrl(url);
         // Homey gets the RELAY's address, so its connection — the only sign of a viewer — is one this
         // app can count. A relay that cannot listen falls back to the station's own URL.
-        const served = await this.rtspRelay.serve(url).catch((err: unknown) => {
+        const served = await this.rtspRelay.serve(url).then((relayed) => this.lanUrl(relayed)).catch((err: unknown) => {
           this.error('could not start the RTSP relay; serving the station directly', err);
           return url;
         });
@@ -1286,7 +1287,11 @@ export class EufyCameraDevice extends EufyDeviceBase {
    * where that is not known, and for H.264, which the proxy passes on.
    */
   private async playUrl(url: string, demuxer: 'h264' | 'h265'): Promise<string> {
-    if (demuxer !== 'h265') return url;
+    return demuxer === 'h265' ? this.lanUrl(url) : url;
+  }
+
+  /** `url` with this Homey's LAN address as its host, or unchanged where that address is not known. */
+  private async lanUrl(url: string): Promise<string> {
     const base = await localBaseUrl(this.homey as unknown as LegacyHost);
     if (!base || !URL.canParse(base)) {
       this.log("[live] this Homey's LAN address is not known; handing out the loopback URL");

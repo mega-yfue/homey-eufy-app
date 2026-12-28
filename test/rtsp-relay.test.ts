@@ -43,6 +43,25 @@ test('the relay keeps the credentials and path, swaps in its own loopback addres
   await station.close();
 });
 
+test('a SETUP over UDP is refused with 461 and never reaches the station; the same over TCP does', async () => {
+  const station = await echoStation();
+  const relay = new RtspRelay();
+  const served = new URL(await relay.serve(`rtsp://user:pass@127.0.0.1:${station.port}/live0`));
+  const viewer = connect(Number(served.port), '127.0.0.1');
+  const ask = (transport: string): Promise<string> => {
+    const reply = new Promise<string>((r) => viewer.once('data', (d) => r(d.toString())));
+    viewer.write(
+      `SETUP rtsp://x/live0 RTSP/1.0\r\nCSeq: 3\r\nAuthorization: Basic ${Buffer.from('user:pass').toString('base64')}\r\nTransport: ${transport}\r\n\r\n`,
+    );
+    return reply;
+  };
+  assert.equal(await ask('RTP/AVP;unicast;client_port=5000-5001'), 'RTSP/1.0 461 Unsupported Transport\r\nCSeq: 3\r\n\r\n');
+  assert.match(await ask('RTP/AVP/TCP;unicast;interleaved=0-1'), /^station:SETUP /);
+  viewer.destroy();
+  await relay.close();
+  await station.close();
+});
+
 test('a viewer counts as watching for exactly as long as its connection is open', async () => {
   const station = await echoStation();
   const counts: number[] = [];

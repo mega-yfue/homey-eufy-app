@@ -324,10 +324,10 @@ export class RtspRelay {
         this.listening = undefined;
         reject(err);
       });
-      server.listen(0, '127.0.0.1', () => {
+      server.listen(0, '0.0.0.0', () => {
         this.server = server;
         const port = (server.address() as AddressInfo).port;
-        this.log(`listening on 127.0.0.1:${port}`);
+        this.log(`listening on port ${port}`);
         resolve(port);
       });
     });
@@ -537,6 +537,10 @@ export class RtspRelay {
           );
         }
         admitted = true;
+        // Only the RTSP connection is relayed, so a player that asks for UDP is told to ask for TCP.
+        if (/^SETUP /.test(head) && !/^transport:.*RTP\/AVP\/TCP/im.test(head)) {
+          return write(viewer, `RTSP/1.0 461 Unsupported Transport\r\nCSeq: ${cseqOf(head) ?? 0}\r\n\r\n`, NO_BYTES);
+        }
         const bare = head.replace(/^authorization:.*\r\n/gim, '');
         const cseq = cseqOf(bare);
         if (cseq) requests.set(cseq, { head: bare, body, answered: challenge !== undefined });
