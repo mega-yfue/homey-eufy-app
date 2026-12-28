@@ -13,7 +13,7 @@ import { createServer, type Server, type ServerResponse } from 'node:http';
 import { connect, type AddressInfo, type Socket } from 'node:net';
 import { randomUUID } from 'node:crypto';
 import { FRAME_MAX, RtspSplitter } from './rtsp-relay.js';
-import { sdpSections } from './rtp-tally.js';
+import { sdpSections, type SdpSection } from './rtp-tally.js';
 
 const START_CODE = Buffer.from([0, 0, 0, 1]);
 const SPS = 7;
@@ -33,6 +33,14 @@ const MAX_BARREN = 10;
 const SILENT_MS = 20_000;
 /** An RTSP session times out after 60 s without a request, by default. */
 const KEEPALIVE_MS = 25_000;
+
+const isH264 = (video: SdpSection): boolean => /^H264\//i.test(video.rtpmap.get(video.payloads[0] ?? '') ?? '');
+
+/** Whether a stream's video is something other than H.264, which this module cannot serve. */
+export function isOtherVideo(sdp: string): boolean {
+  const video = sdpSections(sdp).find((s) => s.media === 'video');
+  return video !== undefined && !isH264(video);
+}
 
 /**
  * The RTP payload of one interleaved frame (`$`, channel, length, RTP packet), or `undefined` where it
@@ -136,8 +144,7 @@ function play(source: string, onPicture: (picture: Buffer) => void, onClose: (wh
       if (asked === 'DESCRIBE') {
         base = /^content-base:\s*(\S+)/im.exec(head)?.[1] ?? base;
         const video = sdpSections(body.toString('latin1')).find((s) => s.media === 'video');
-        // shortcut: H.264 only; add H.265 framing before this serves a camera whose RTSP carries it.
-        if (!video || !/^H264\//i.test(video.rtpmap.get(video.payloads[0] ?? '') ?? '')) return fail('the station offers no H.264 video');
+        if (!video || !isH264(video)) return fail('the station offers no H.264 video');
         const control = video.control ?? '';
         const track = control.includes('://') ? control : `${base}${base.endsWith('/') || control.startsWith('/') ? '' : '/'}${control}`;
         ask('SETUP', track, 'Transport: RTP/AVP/TCP;unicast;interleaved=0-1\r\n');

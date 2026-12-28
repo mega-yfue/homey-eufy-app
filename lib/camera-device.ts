@@ -72,9 +72,9 @@ import {
 } from './preferences.js';
 import { isCloud, isVideoUnsupported } from './platform.js';
 import { reportedScalars } from './reported-scalars.js';
-import { describeStatus, redactUrl } from './rtsp.js';
+import { describeSdp, describeStatus, redactUrl } from './rtsp.js';
 import { RtspPublication, type RtspCapability } from './rtsp-video.js';
-import { RawVideo } from './raw-video.js';
+import { RawVideo, isOtherVideo } from './raw-video.js';
 import { RtspRelay, type StationEnd } from './rtsp-relay.js';
 import { RepeatFilter } from './log-repeat.js';
 import { UnsupportedStreamError, captureStill, type LiveSource } from './snapshot.js';
@@ -1225,7 +1225,9 @@ export class EufyCameraDevice extends EufyDeviceBase {
         void this.publishRtspUrl(url);
         // Homey gets the RELAY's address, so its connection — the only sign of a viewer — is one this
         // app can count. A relay that cannot listen falls back to the station's own URL.
-        const served = await this.rtspRelay.serve(url).then((relayed) => this.rawVideo.serve(relayed)).catch((err: unknown) => {
+        // H.265 goes to Homey's player as RTSP: lib/raw-video.ts serves H.264 only.
+        const other = isOtherVideo((await describeSdp(url)) ?? '');
+        const served = await this.rtspRelay.serve(url).then((relayed) => (other ? relayed : this.rawVideo.serve(relayed))).catch((err: unknown) => {
           this.error('could not start the RTSP relay; serving the station directly', err);
           return url;
         });

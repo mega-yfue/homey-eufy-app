@@ -2,7 +2,7 @@ import { createServer, type Server, type Socket } from 'node:net';
 import type { AddressInfo } from 'node:net';
 import { get, type IncomingMessage } from 'node:http';
 import { afterEach, expect, test } from 'vitest';
-import { AnnexB, RawVideo } from '../lib/raw-video.js';
+import { AnnexB, RawVideo, isOtherVideo } from '../lib/raw-video.js';
 
 const SPS = Buffer.from([0x67, 1, 2, 3]);
 const PPS = Buffer.from([0x68, 4]);
@@ -164,3 +164,8 @@ test('a player that stopped reading is let go', async () => {
   res.on('error', () => undefined).pause();
   await expect.poll(() => raw.watching, { timeout: 8000 }).toBe(false);
 }, 10_000);
+
+test('only a stream that names another video format is left to RTSP', () => {
+  const sdp = (encoding: string): string => `v=0\r\nm=audio 0 RTP/AVP 97\r\na=rtpmap:97 MPEG4-GENERIC/16000/1\r\nm=video 0 RTP/AVP 96\r\na=rtpmap:96 ${encoding}/90000\r\n`;
+  expect([isOtherVideo(sdp('H265')), isOtherVideo(sdp('H264')), isOtherVideo('')]).toEqual([true, false, false]);
+});
