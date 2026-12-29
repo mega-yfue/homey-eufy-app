@@ -100,6 +100,26 @@ test('only the video track is played, signed in as the address says, and a burst
   expect(s.requests[2]).toContain('Session: abc\r\n');
 });
 
+test('pictures that arrive in bursts are written at the pace of the camera clock', async () => {
+  // 15 pictures a second, sent as six at a time with 400 ms of nothing between them.
+  const picture = (n: number): Buffer => rtp(P, 6000 * n, true);
+  const s = await station((socket) => {
+    socket.write(Buffer.concat([rtp(SPS, 0), rtp(IDR, 0, true)]));
+    for (let burst = 0; burst < 4; burst++)
+      setTimeout(() => socket.write(Buffer.concat([1, 2, 3, 4, 5, 6].map((n) => picture(burst * 6 + n)))), 400 * (burst + 1));
+  });
+  const raw = new RawVideo();
+  cleanups.push(() => raw.close());
+  const res = await open(await raw.serve(s.url));
+  const at: number[] = [];
+  res.on('data', () => at.push(Date.now()));
+  await expect.poll(() => at.length, { timeout: 4000 }).toBe(25);
+  // The first burst starts late; from there on every pause is covered.
+  const gaps = at.slice(2).map((t, i) => t - at[i + 1]!);
+  expect(Math.max(...gaps)).toBeLessThan(200);
+  expect(Math.min(...gaps)).toBeGreaterThan(20);
+});
+
 test('a session the station ends is followed by the next in the same response, from its first keyframe', async () => {
   const s = await station((socket, session) => {
     if (session === 1) {

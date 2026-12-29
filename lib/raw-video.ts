@@ -25,6 +25,15 @@ const KEPT = new Set([1, 5, SPS, 8]);
  * pictures a station sends in one burst would otherwise share a timestamp, and a player drops all but one.
  */
 const SPACING_MS = 10;
+/** A longer step between two camera timestamps is a new session's clock, not a pause in the video. */
+const STEP_MAX_MS = 1000;
+/**
+ * How far behind the camera the video may stay. Pictures come in bursts with up to a second and more
+ * between them; the lag one pause leaves is what hides the next. Beyond this, it plays 10% faster.
+ */
+const LAG_MS = 1000;
+/** A gap between two pictures written that a viewer sees as a hitch. */
+const HITCH_MS = 250;
 /** How soon a session the station ended is opened again. */
 const RECONNECT_MS = 500;
 /** Sessions in a row without a picture before the player is let go. */
@@ -67,7 +76,7 @@ export class AnnexB {
   private timestamp?: number;
   private started = false;
 
-  constructor(private readonly onPicture: (picture: Buffer) => void) {}
+  constructor(private readonly onPicture: (picture: Buffer, timestamp: number) => void) {}
 
   /** One whole interleaved frame of the track. */
   packet(frame: Buffer): void {
@@ -101,7 +110,7 @@ export class AnnexB {
   }
 
   private flush(): void {
-    if (this.units.length) this.onPicture(Buffer.concat(this.units));
+    if (this.units.length) this.onPicture(Buffer.concat(this.units), this.timestamp ?? 0);
     this.units = [];
   }
 }
@@ -110,7 +119,7 @@ export class AnnexB {
  * Play the video track at `source` over one RTSP-over-TCP connection. `onClose` is told once, with
  * why, however it ends; destroying the returned socket ends it.
  */
-function play(source: string, onPicture: (picture: Buffer) => void, onClose: (why: string) => void, silentMs: number): Socket {
+function play(source: string, onPicture: (picture: Buffer, timestamp: number) => void, onClose: (why: string) => void, silentMs: number): Socket {
   const u = new URL(source);
   const basic = u.username
     ? `Authorization: Basic ${Buffer.from(`${decodeURIComponent(u.username)}:${decodeURIComponent(u.password)}`).toString('base64')}\r\n`
@@ -230,7 +239,7 @@ export class RawVideo {
     this.viewers.add(res);
     res.socket?.setNoDelay(true);
     this.log(`[raw] player connected from ${from} (${this.viewers.size} open)`);
-    const queue: Buffer[] = [];
+    const queue: { picture: Buffer; timestamp: number }[] = [];
     let session: Socket | undefined;
     let timer: NodeJS.Timeout | undefined;
     let retry: NodeJS.Timeout | undefined;
@@ -239,13 +248,32 @@ export class RawVideo {
     let barren = 0;
     let lastAt = openedAt;
     let longest = 0;
-    const pump = (): void => {
-      const picture = queue.shift();
-      timer = picture && setTimeout(pump, SPACING_MS);
-      if (!picture) return;
+    let hitches = 0;
+    let due = 0;
+    let written = 0;
+    /** Time the next picture by the camera's clock: go2rtc stamps it with the moment it is written. */
+    const schedule = (): void => {
+      const [next] = queue;
+      if (timer || !next) return;
+      const ms = (from: number, to: number): number => ((to - from) | 0) / 90;
+      let step = ms(written, next.timestamp);
+      if (step < SPACING_MS || step > STEP_MAX_MS) step = SPACING_MS;
+      if (ms(next.timestamp, queue[queue.length - 1]!.timestamp) > LAG_MS) step *= 0.9;
       const now = Date.now();
-      if (pictures++) longest = Math.max(longest, now - lastAt);
+      due = Math.max(now, due + step);
+      timer = setTimeout(pump, due - now);
+    };
+    const pump = (): void => {
+      timer = undefined;
+      const { picture, timestamp } = queue.shift()!;
+      written = timestamp;
+      const now = Date.now();
+      if (pictures++) {
+        longest = Math.max(longest, now - lastAt);
+        if (now - lastAt > HITCH_MS) hitches++;
+      }
       lastAt = now;
+      schedule();
       if (res.write(picture)) return;
       // The camera is held back rather than queued here, so a slow player never becomes this app's memory.
       session?.pause();
@@ -256,12 +284,12 @@ export class RawVideo {
       sessions++;
       session = play(
         this.source ?? '',
-        (picture) => {
+        (picture, timestamp) => {
           if (first) this.log(`[raw] session ${sessions}: first picture ${Date.now() - lastAt} ms after ${pictures ? 'the last one' : 'the player connected'}`);
           first = false;
           barren = 0;
-          queue.push(picture);
-          if (!timer) pump();
+          queue.push({ picture, timestamp });
+          schedule();
         },
         (why) => {
           if (!this.viewers.has(res)) return;
@@ -282,7 +310,7 @@ export class RawVideo {
       session?.destroy();
       this.log(
         `[raw] player left (${this.viewers.size} open) after ${Math.round((Date.now() - openedAt) / 1000)} s: ` +
-          `${pictures} picture(s) in ${sessions} session(s), longest gap ${longest} ms`,
+          `${pictures} picture(s) in ${sessions} session(s), longest gap ${longest} ms, ${hitches} over ${HITCH_MS} ms`,
       );
     });
     open();
