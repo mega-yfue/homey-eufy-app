@@ -80,6 +80,17 @@ test('pictures are put together from single, aggregated and fragmented units, fr
   expect(out).toEqual([annexB(SPS, PPS, IDR), annexB(P), annexB(P)]);
 });
 
+test('a picture sent behind an SEI as one unit is played without the SEI, whole or in fragments', () => {
+  const out: Buffer[] = [];
+  const pictures = new AnnexB((p) => out.push(p));
+  pictures.packet(rtp(SPS, 1, true));
+  const unit = Buffer.concat([Buffer.from([0x06, 5, 1, 7, 0x80]), CODE, P]);
+  pictures.packet(rtp(unit, 2, true));
+  pictures.packet(rtp(Buffer.concat([Buffer.from([0x1c, 0x86]), unit.subarray(1, 6)]), 3));
+  pictures.packet(rtp(Buffer.concat([Buffer.from([0x1c, 0x46]), unit.subarray(6)]), 3, true));
+  expect(out).toEqual([annexB(SPS), annexB(P), annexB(P)]);
+});
+
 test('only the video track is played, signed in as the address says, and a burst is written as separate pictures', async () => {
   const s = await station((socket) => {
     socket.write(Buffer.concat([rtp(SPS, 1), rtp(PPS, 1), rtp(IDR, 1, true), rtp(Buffer.from('audio'), 1, true, 2), rtp(P, 2, true), rtp(P, 3, true)]));

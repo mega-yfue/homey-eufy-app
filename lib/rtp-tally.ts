@@ -60,14 +60,21 @@ function h265Kind(type: number): NalKind {
   return undefined;
 }
 
+/** The kind of the NAL behind the first start code in `payload`: a HomeBase sends a picture behind its SEI as one unit. */
+function kindBehind(payload: Buffer, kindAt: (header: number) => NalKind): NalKind {
+  const code = payload.indexOf('\0\0\x01', 0, 'latin1');
+  return code < 0 ? undefined : kindAt(payload[code + 3] ?? 0);
+}
+
 /**
  * The NAL kinds an H.264 RTP payload (RFC 6184) opens: a single NAL, each NAL of a STAP-A (24), or
  * the NAL a FU-A (28) starts. A fragment that continues a NAL opens none.
  */
 function h264Kinds(payload: Buffer): NalKind[] {
   const type = (payload[0] ?? 0) & 0x1f;
-  if (type === 28) return (payload[1] ?? 0) & 0x80 ? [h264Kind((payload[1] ?? 0) & 0x1f)] : [];
-  if (type !== 24) return [h264Kind(type)];
+  const behind = (): NalKind => kindBehind(payload, (header) => h264Kind(header & 0x1f));
+  if (type === 28) return (payload[1] ?? 0) & 0x80 ? [h264Kind((payload[1] ?? 0) & 0x1f) ?? behind()] : [];
+  if (type !== 24) return [h264Kind(type) ?? behind()];
   const kinds: NalKind[] = [];
   for (let at = 1; at + 2 < payload.length; at += 2 + payload.readUInt16BE(at)) kinds.push(h264Kind((payload[at + 2] ?? 0) & 0x1f));
   return kinds;
@@ -79,8 +86,9 @@ function h264Kinds(payload: Buffer): NalKind[] {
  */
 function h265Kinds(payload: Buffer): NalKind[] {
   const type = ((payload[0] ?? 0) >> 1) & 0x3f;
-  if (type === 49) return (payload[2] ?? 0) & 0x80 ? [h265Kind((payload[2] ?? 0) & 0x3f)] : [];
-  if (type !== 48) return [h265Kind(type)];
+  const behind = (): NalKind => kindBehind(payload, (header) => h265Kind((header >> 1) & 0x3f));
+  if (type === 49) return (payload[2] ?? 0) & 0x80 ? [h265Kind((payload[2] ?? 0) & 0x3f) ?? behind()] : [];
+  if (type !== 48) return [h265Kind(type) ?? behind()];
   const kinds: NalKind[] = [];
   for (let at = 2; at + 2 < payload.length; at += 2 + payload.readUInt16BE(at)) kinds.push(h265Kind(((payload[at + 2] ?? 0) >> 1) & 0x3f));
   return kinds;
