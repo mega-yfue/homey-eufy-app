@@ -75,6 +75,26 @@ function pushFields(push: unknown): string {
   return levels.join(' > ');
 }
 
+/** The envelope fields that say what kind of push it is. Codes, not the user's own words. */
+const KIND_FIELDS = ['type', 'biz_type', 'origin', 'channel_id'] as const;
+
+/**
+ * What a push without an event type says about its kind: the {@link KIND_FIELDS} and the form of its
+ * `payload`, never the payload's content. A value that is long, or holds an id-like run, is withheld.
+ */
+function untypedPush(push: unknown): string {
+  const envelope = (push as { raw?: { payload?: unknown } } | null | undefined)?.raw?.payload;
+  if (!envelope || typeof envelope !== 'object') return '';
+  const fields = envelope as Record<string, unknown>;
+  const codes = KIND_FIELDS.filter((key) => fields[key] !== undefined).map((key) => {
+    const value = String(fields[key]);
+    return `${key}=${/^[\w.-]{0,24}$/.test(value) && !/(?=[a-z]*\d)[a-z\d]{10}/i.test(value) ? value : `<${value.length} chars>`}`;
+  });
+  const { payload } = fields;
+  const form = typeof payload !== 'string' ? (payload === null ? 'null' : typeof payload) : `text, ${payload.length} chars${payload.includes('\uFFFD') ? ', not UTF-8' : ''}`;
+  return ` kind: ${[...codes, `payload=${form}`].join(', ')}`;
+}
+
 export class Registry {
   private readonly app: Logger;
   readonly devices = new Map<string, EufyEventTarget>();
@@ -116,7 +136,7 @@ export class Registry {
       // Every push, paired or not: a report of a detection that never reached Homey has to show whether
       // eufy sent it at all. The model prefix only — the rest of a serial identifies the unit.
       this.app.log(`[push] eventType=${String((p as { eventType?: unknown } | null | undefined)?.eventType)} ${id ? `${id.slice(0, 5)} ${this.devices.has(id) ? 'paired' : 'not paired'}` : 'no serial'}`);
-      const shape = `eventType=${String((p as { eventType?: unknown } | null | undefined)?.eventType)} ${id?.slice(0, 5) ?? 'no serial'} fields: ${pushFields(p)}`;
+      const shape = `eventType=${String((p as { eventType?: unknown } | null | undefined)?.eventType)} ${id?.slice(0, 5) ?? 'no serial'} fields: ${pushFields(p)}${(p as { eventType?: unknown } | null | undefined)?.eventType == null ? untypedPush(p) : ''}`;
       if (!this.pushShapes.has(shape)) {
         this.pushShapes.add(shape);
         this.app.log(`[push] ${shape}`);
