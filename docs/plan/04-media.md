@@ -64,6 +64,10 @@ of the two froze it is not known. As plain H.264 the same camera played for ten 
 The HTTP response also stays open when the camera ends its stream, about every five minutes. The next
 stream continues in it after 12 to 14 seconds, and the viewer does not have to press Retry.
 
+go2rtc stamps each picture with the moment it reads it, so the app writes them at the pace of the camera's own
+clock. A HomeBase 3 was logged sending even timestamps and no lost packets, but in bursts with pauses of 0.8 to
+1.4 s; passed on as they came, the video stuttered on two Android devices. The price is up to about a second of delay.
+
 The station decides the picture size: a camera set to 4K Ultra was seen sending 1080p and 640×360. A
 real 4K picture stayed black on that tablet. There is no sound, since the player cannot pass on AAC over
 WebRTC. A camera that sends H.265 keeps going to the player as RTSP, through the relay only.
