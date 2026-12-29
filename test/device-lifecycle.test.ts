@@ -683,3 +683,55 @@ test('a camera names the picture work of the last minute for the memory line, an
   device.capturing = undefined;
   expect(device.mediaActivity(61_000)).toBeUndefined();
 });
+
+test("a standalone doorbell's event record names the person its push did not, once per record", async () => {
+  const { EufyDeviceBase } = await import('../lib/device-base.js');
+  vi.useFakeTimers();
+  try {
+    const cards: string[] = [];
+    const record = (eventId: string, startTime: number, ...names: string[]) => ({ eventId, startTime, faces: names.map((name) => ({ name })) });
+    const now = Date.now();
+    let records = [record('old', now - 3_600_000, 'Sam'), record('e1', now)];
+    const getEventRecords = vi.fn(async () => records);
+    const doorbell = (stationSn: string) =>
+      Object.assign(new EufyDeviceBase(), {
+        sn: SN,
+        dev: { stationSn },
+        driver: { id: 'doorbell' },
+        hasCapability: () => false,
+        getName: () => 'Doorbell',
+        getSetting: () => undefined,
+        refresh: async () => undefined,
+        homey: {
+          setTimeout,
+          app: { client: { getEventRecords }, faces: { nameFor: async () => undefined, noteUnclaimedPush: () => undefined } },
+          flow: { getDeviceTriggerCard: (id: string) => ({ trigger: async (_: unknown, t: { person?: string }) => void cards.push(`${id} ${t.person}`) }) },
+        },
+      }) as unknown as { onEufyEvent(event: unknown): Promise<void>; lastPerson: string };
+    const person = { eventName: 'personDetected', deviceSn: SN };
+    const known = () => cards.filter((c) => c.startsWith('eufy_doorbell_known_person_detected'));
+
+    const device = doorbell(SN);
+    await device.onEufyEvent(person);
+    await device.onEufyEvent(person);
+    expect(cards.filter((c) => c === 'eufy_doorbell_person_detected ')).toHaveLength(2);
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect(known()).toEqual([]);
+    expect(getEventRecords).toHaveBeenCalledTimes(1);
+
+    records = [record('e1', now, 'Alex')];
+    await vi.advanceTimersByTimeAsync(120_000);
+    expect(known()).toEqual(['eufy_doorbell_known_person_detected Alex']);
+    expect(device.lastPerson).toBe('Alex');
+
+    const asked = getEventRecords.mock.calls.length;
+    expect(asked).toBeLessThanOrEqual(7);
+
+    // Behind a HomeBase the push names the person, so nothing is asked.
+    await doorbell('T8030P0000000000').onEufyEvent(person);
+    await vi.advanceTimersByTimeAsync(120_000);
+    expect(getEventRecords).toHaveBeenCalledTimes(asked);
+  } finally {
+    vi.useRealTimers();
+  }
+});

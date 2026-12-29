@@ -131,6 +131,13 @@ const GUARD_MODE_ID = customIdFor(...(HOUSE_MODE_KEY.split('.') as [string, stri
  */
 const PICKER_CACHE_MS = 60_000;
 
+/** How long after a doorbell's person detection its event record is watched for a name, and how often. */
+const RECORD_WAIT_MS = 60_000;
+const RECORD_POLL_MS = 10_000;
+
+/** How far before the push a recording may have started and still belong to it. */
+const RECORD_LEAD_MS = 30_000;
+
 /** The device-store key holding the passcodes added from Homey — see lib/passcodes.ts. */
 const PASSCODES_STORE = 'passcodes';
 
@@ -2293,6 +2300,11 @@ export class EufyDeviceBase extends Homey.Device {
     // them for up to MAX_WAIT_SECONDS, and the state updates below must not wait with them. Any other
     // event reports state, so its cards fire once that state is on the capability a Flow will read.
     const fired = name && isDetection(name) ? fire() : undefined;
+    // After the cards, which clear the last person: a name read before that would be wiped by them.
+    if (name === 'personDetected' && !seen.claim) {
+      const at = Date.now();
+      void fired?.then(() => this.nameFromRecords(at));
+    }
     // A low-battery alert is state, not a detection: set the persistent alarm at once rather than wait
     // for the next poll. On a device that reports a level, the refresh below reconciles it from the
     // real percentage; on one that does not, this is the only signal there is. See lib/capability-map.ts.
@@ -2361,6 +2373,53 @@ export class EufyDeviceBase extends Homey.Device {
     // declare is at best ignored and at worst a rejected trigger. The name is the one the detection is
     // PRESENTED as, so a Flow comparing the token against a kind sees what its card is called.
     if (generic) await fire(anyDetectionIdFor(tile), { type: presentedDetection(event) });
+  }
+
+  /** When the running {@link nameFromRecords} stops looking; in the past when none runs. */
+  private namingUntil = 0;
+
+  /** The event records {@link nameFromRecords} already fired for. */
+  private namedRecords = new Set<string>();
+
+  /**
+   * Fire the known-person card for whoever a standalone doorbell's event records name.
+   *
+   * Such a doorbell recognises faces on its own, and its person push says nothing about who: the name is
+   * only in the event record, which lands after the push. So "A person was detected" fires at once with a
+   * blank tag, and this card follows when the record has the name. Each record fires once; a detection
+   * during the wait extends it rather than starting a second one.
+   */
+  private async nameFromRecords(at: number): Promise<void> {
+    const eufy = this.eufyApp.client;
+    const card = clientTriggersFor(this.tile, 'personDetected').find((t) => t.kind === 'knownPerson');
+    const stationSn = (this.dev as { stationSn?: string } | undefined)?.stationSn ?? this.sn;
+    if (!eufy || !card || this.tile !== 'doorbell' || stationSn !== this.sn) return;
+
+    const running = this.namingUntil > Date.now();
+    this.namingUntil = Date.now() + RECORD_WAIT_MS;
+    if (running) return;
+
+    const from = at - RECORD_LEAD_MS;
+    try {
+      while (Date.now() < this.namingUntil) {
+        await new Promise((resolve) => this.homey.setTimeout(resolve, RECORD_POLL_MS));
+        const records = (await eufy.getEventRecords(this.sn, from, Date.now())).filter((r) => r.startTime >= from && r.faces.length);
+        for (const { eventId, faces } of records.sort((a, b) => a.startTime - b.startTime)) {
+          if (this.namedRecords.has(eventId)) continue;
+          this.namedRecords.add(eventId);
+          for (const { name } of faces) {
+            this.log(`flow: event record names someone → ${card.id}`);
+            this.lastPerson = name;
+            await this.homey.flow.getDeviceTriggerCard(card.id).trigger(this, { [PERSON_TOKEN]: name }, {});
+          }
+        }
+        // The window only moves forward, so a record outside it cannot come back.
+        this.namedRecords = new Set(records.map((r) => r.eventId));
+      }
+    } catch (err) {
+      this.namingUntil = 0;
+      this.error('reading who was recognised from the event records', err);
+    }
   }
 
   /**
