@@ -119,8 +119,9 @@ costs the app an encrypted stream in a process with a memory limit, and every vi
 carried through Athom's datacenter. Snapshots are unavailable on Cloud too — the decode needs
 `ffmpeg`. `lib/platform.ts` isolates the difference; nothing else is gated by platform.
 
-A HomeBase 3 does not serve RTSP either, on current firmware — a device limitation, not a platform one
-(`docs/investigations/nas-test-stream.md`), and the reason the loopback relay exists at all.
+A HomeBase 3 on older firmware does not serve RTSP either — a device limitation, not a platform one
+(`docs/investigations/nas-test-stream.md`), and the reason the loopback relay was built. A later firmware
+turned it on.
 
 ### Which leg the LAN constraint is on — and why registering the video is not incidental
 
@@ -235,7 +236,7 @@ the P2P route cannot: one the SDK bound no `live` on, and one whose profile the 
 **A stored address is not proof it serves.** It is written when one WAS served, but a publication is
 withdrawn on idle and its embedded credentials regenerate on every publish toggle, so an hour-old
 value says nothing about now. A `DESCRIBE` answers for the present and answers fast — a serving
-station replies in milliseconds, a HomeBase 3 refuses the connection just as quickly — and anything
+station replies in milliseconds, one without an RTSP server refuses the connection just as quickly — and anything
 else (silence, a 401 from rotated credentials) falls through to P2P rather than being waited on. The
 probe is bounded at a second, because it sits in front of the route it might not take.
 
@@ -422,7 +423,7 @@ What is settled:
 
 ## Live video where the station will not serve it
 
-A HomeBase 3 refuses TCP 554 outright, so cameras behind one have no live tile and `camera().live()` is
+A HomeBase 3 on older firmware refuses TCP 554, so cameras behind one have no live tile and `camera().live()` is
 the only other source of frames. `lib/live-egress.ts` serves them over HTTP on this Homey (an H.265 camera by its LAN address, `playUrl()`) and registers the
 URL with `createVideoOther`, whose documented `demuxer` option — `'h264' | 'h265' | 'mpegts' | 'ts'`,
 "only used for raw streams" — says the frontend reads raw Annex-B, which is what the camera already
@@ -476,8 +477,8 @@ pull to protect the cell. Only the egress knows whether anyone is still watching
 extend while a viewer is attached, stay silent when none is. Unanswered, a watched stream died every
 ~55 s and Homey's player reconnected into a fresh pull — measured, before it was wired.
 
-**RTSP is chosen at registration and can only be disproved at play time.** A HomeBase 3 refuses TCP
-554, but its cameras report the publish switch like any other, so registration succeeds and the first
+**RTSP is chosen at registration and can only be disproved at play time.** A HomeBase 3 on
+older firmware refuses TCP 554, but its cameras report the publish switch like any other, so registration succeeds and the first
 viewer is what discovers nothing is listening. The device switches itself to the local URL there,
 once, and keeps it for the session — see `switchToLocalVideo()` in `lib/camera-device.ts`. A reachable
 camera that has never served RTSP keeps it across restarts too, and its snapshots skip RTSP, until an app

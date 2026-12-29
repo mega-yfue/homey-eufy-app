@@ -387,8 +387,8 @@ const RETIRED: Record<string, CapabilityDefinition> = {
       en:
         "Where the live picture on this camera's tile comes from. The camera's own RTSP costs this app " +
         'nothing — Homey pulls straight from the station and no video passes through the app. Relaying ' +
-        'is the fallback for a station that refuses RTSP (a HomeBase 3 does), and it is the only option ' +
-        'that uses memory this app does not otherwise need, enough to matter on a Homey Pro. Off ' +
+        'is the fallback for a station that refuses RTSP (a HomeBase 3 on older firmware does), and it is ' +
+        'the only option that uses memory this app does not otherwise need, enough to matter on a Homey Pro. Off ' +
         'registers no live video at all, so the camera is never published or woken for it; snapshots ' +
         'and detections are unaffected either way.',
     },

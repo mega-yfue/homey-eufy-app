@@ -254,7 +254,7 @@ console.log(JSON.stringify(id ? wires[id] : Object.keys(wires), null, 2));
 
   **An app may also listen on a loopback port** — measured on a Homey Pro, where `lib/live-egress.ts`
   binds one and serves the P2P stream to Homey's own player. That is the live-video fallback for a
-  camera whose station refuses RTSP (a HomeBase 3 refuses TCP 554 outright). Whether the frontend
+  camera whose station refuses RTSP (a HomeBase 3 on older firmware refuses TCP 554). Whether the frontend
   actually pulls a `createVideoOther` loopback URL is the one media question still open on hardware.
 
   Three platform facts are load-bearing there, and each cost a wrong conclusion before it was found:

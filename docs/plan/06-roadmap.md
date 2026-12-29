@@ -56,7 +56,7 @@ the closest thing to a device inventory that exists.
 - `lib/rtsp-video.ts`: publish eufy's own RTSP on demand, prove the URL, idle teardown.
 - `setCameraVideo` via `createVideoOther()` on cameras that report the publish switch and where the app
   can reach the station on the LAN — see `04-media.md`.
-- `lib/live-egress.ts` + `createVideoOther()` where that fails (a HomeBase 3 refuses TCP 554): the
+- `lib/live-egress.ts` + `createVideoOther()` where that fails (a HomeBase 3 on older firmware refuses TCP 554): the
   SDK's `camera().live()` frames re-served over loopback HTTP, lazy, shared and lossy so no video
   accumulates in the heap. **Verified on hardware** — an app may listen on a loopback port, and the
   frontend demuxes raw Annex-B with `demuxer: 'h264'` and no wrapper. Served as fMP4 now, so an H.265
