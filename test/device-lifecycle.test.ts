@@ -89,11 +89,18 @@ test('relay only registers the relay and never asks the camera for RTSP', async 
   const { EufyCameraDevice } = await import('../lib/camera-device.js');
   const settings: Record<string, unknown> = { liveVideo: 'relay', liveVideoStatus: '' };
   const device = new EufyCameraDevice() as unknown as Record<string, unknown> & { setupVideo(): Promise<void> };
+  let view: (() => Promise<unknown>) | undefined;
   device.sn = SN;
+  device.dev = { model: 'T8000' };
+  device.playUrl = async (url: string) => url;
+  device.log = vi.fn();
   device.homey = {
     platform: 'local',
-    videos: { createVideoOther: async () => ({ registerVideoUrlListener: () => undefined }) },
-    app: { liveEgress: { publish: async () => 'http://127.0.0.1:1/live' } },
+    videos: { createVideoOther: async () => ({ registerVideoUrlListener: (l: typeof view) => void (view = l) }) },
+    app: {
+      liveEgress: { publish: async () => 'http://127.0.0.1:1/live' },
+      client: { deviceState: () => ({ stationSn: 'T8001P0000000000' }) },
+    },
   };
   device.getSettings = () => settings;
   device.getSetting = (key: string) => settings[key];
@@ -107,6 +114,9 @@ test('relay only registers the relay and never asks the camera for RTSP', async 
   expect(device.setupRtspVideo).not.toHaveBeenCalled();
   expect(device.videoPath).toBe('local');
   expect(settings.liveVideoStatus).toBe('Registered: relayed through this app, as chosen.');
+
+  await view?.();
+  expect(device.log).toHaveBeenCalledWith('live: relayed through this app (T8000, behind a T8001)');
 });
 
 test('a camera whose RTSP only answers 404 moves to P2P, and stays there after a restart', async () => {

@@ -1228,7 +1228,10 @@ export class EufyCameraDevice extends EufyDeviceBase {
       }, onCodec);
       const demuxer = demuxerFor(this.getStoreValue(LIVE_CODEC)) ?? DEFAULT_DEMUXER;
       const video = await videos.createVideoOther({ demuxer });
-      const listener = async (): Promise<{ url: string }> => ({ url: await this.playUrl(url) });
+      const listener = async (): Promise<{ url: string }> => {
+        this.log(`live: relayed through this app (${this.describeCamera()})`);
+        return { url: await this.playUrl(url) };
+      };
       video.registerVideoUrlListener(listener);
       await this.registerVideo(video);
       this.video = video;
@@ -1322,7 +1325,7 @@ export class EufyCameraDevice extends EufyDeviceBase {
           this.error('could not start the RTSP relay; serving the station directly', err);
           return url;
         });
-        this.log(`live: ${redactUrl(served)}`);
+        this.log(`live: ${redactUrl(served)} (${this.describeCamera()})`);
         return { url: served };
       };
       video.registerVideoUrlListener(listener);
@@ -1509,6 +1512,14 @@ export class EufyCameraDevice extends EufyDeviceBase {
     }
   }
 
+  /** This camera's model and what serves its stream, for the log. The station's model prefix only, never a serial. */
+  private describeCamera(): string {
+    const model = this.dev?.model ?? 'unknown model';
+    const own = ownsItsSession(this.eufyApp.client, this.sn);
+    if (own === undefined) return `${model}, station unknown`;
+    return own ? `${model}, standalone` : `${model}, behind a ${this.eufyApp.client!.deviceState(this.sn).stationSn.slice(0, 5)}`;
+  }
+
   /** One publication per device, built the same way whether it is being proved or used. */
   private async publicationFor(rtsp: RtspCapability): Promise<RtspPublication> {
     return new RtspPublication({
@@ -1522,11 +1533,7 @@ export class EufyCameraDevice extends EufyDeviceBase {
       // the vendor app already publishes keeps its credentials untouched. `rtsp-video.ts` re-verifies
       // it with a DESCRIBE before serving, since the embedded pair regenerates on every publish toggle.
       reportedUrl: () => this.eufyApp.reportedRtspUrlFor(this.sn),
-      describeDevice: () => {
-        const own = ownsItsSession(this.eufyApp.client, this.sn);
-        const where = own === undefined ? 'station unknown' : own ? 'standalone' : 'behind a HomeBase';
-        return `${this.dev?.model ?? 'unknown model'}, ${where}`;
-      },
+      describeDevice: () => this.describeCamera(),
       // A viewer connected to the relay is a viewer watching: Homey asks for the URL once per view,
       // so without this a playing stream is withdrawn a minute in.
       isWatched: () => this.watched,
