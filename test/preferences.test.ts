@@ -4,6 +4,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { capabilitiesFor, WITHHELD } from '../lib/capability-map.js';
 import { DEFAULT_CLEAR_SECONDS, clearSecondsFrom } from '../lib/detection.js';
 import {
+  ALWAYS_ON_SETTING,
   DETECTION_CLEAR_SETTING,
   EVENT_IMAGE_WAIT_SETTING,
   LIVE_VIDEO_RESTART_SETTING,
@@ -58,6 +59,7 @@ test('each preference is declared on exactly the tiles whose devices have it', (
     [LIVE_VIDEO_SETTING]: ['camera', 'doorbell'],
     [DETECTION_CLEAR_SETTING]: ['camera', 'doorbell', 'sensor'],
     [EVENT_IMAGE_WAIT_SETTING]: ['camera', 'doorbell'],
+    [ALWAYS_ON_SETTING]: ['camera', 'doorbell'],
     [LIVE_VIDEO_RESTART_SETTING]: ['camera', 'doorbell'],
   };
   for (const [setting, tiles] of Object.entries(wanted)) {
