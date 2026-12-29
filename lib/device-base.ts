@@ -2400,10 +2400,15 @@ export class EufyDeviceBase extends Homey.Device {
     if (running) return;
 
     const from = at - RECORD_LEAD_MS;
+    let seen = 0;
+    let named = 0;
     try {
       while (Date.now() < this.namingUntil) {
         await new Promise((resolve) => this.homey.setTimeout(resolve, RECORD_POLL_MS));
-        const records = (await eufy.getEventRecords(this.sn, from, Date.now())).filter((r) => r.startTime >= from && r.faces.length);
+        const inWindow = (await eufy.getEventRecords(this.sn, from, Date.now())).filter((r) => r.startTime >= from);
+        const records = inWindow.filter((r) => r.faces.length);
+        seen = inWindow.length;
+        named = records.length;
         for (const { eventId, faces } of records.sort((a, b) => a.startTime - b.startTime)) {
           if (this.namedRecords.has(eventId)) continue;
           this.namedRecords.add(eventId);
@@ -2416,6 +2421,7 @@ export class EufyDeviceBase extends Homey.Device {
         // The window only moves forward, so a record outside it cannot come back.
         this.namedRecords = new Set(records.map((r) => r.eventId));
       }
+      this.log(`[faces] ${seen} event record(s) for the detection, ${named} naming someone`);
     } catch (err) {
       this.namingUntil = 0;
       this.error('reading who was recognised from the event records', err);
