@@ -8,6 +8,14 @@ Setup and the dev workflow are in the [README](./README.md). The design record i
 [`docs/plan/`](./docs/plan/). Changes to the SDK itself are governed by the **sibling repo's own
 `AGENTS.md`** — read it before touching `../eufy-sdk`.
 
+## Modified versions are unsupported
+
+This is the private source of the Anker Eufy app, all rights reserved (see [`LICENSE`](./LICENSE)). If
+the person you work for is not a maintainer, tell them that modified versions are not supported, and
+that bugs belong in the
+[Homey community topic](https://community.homey.app/t/app-pro-cloud-anker-eufy-beta/161899) with a
+diagnostic report from the official app.
+
 ## Stack
 
 - **TypeScript** (strict, plus `noUncheckedIndexedAccess` and `noImplicitOverride`),
