@@ -363,5 +363,8 @@
   },
   "0.30.9": {
     "en": "New Always on setting for cameras and doorbells, so a tap or Flow can't switch them off, and a HomeBase 3 shows its total, used and free storage. RTSP from a HomeBase 3 plays smoothly, live audio is read correctly, recordings fall back to video-only when needed, and battery health shows on more devices. Docs: https://mega-yfue.github.io/homey-eufy-docs"
+  },
+  "0.30.10": {
+    "en": "H.265 cameras' RTSP is served as plain video too, standalone doorbells name the person they recognised, a camera whose RTSP doesn't answer is remembered across restarts, and pairing asks for the country again when the account shows no devices. Docs: https://mega-yfue.github.io/homey-eufy-docs"
   }
 }
