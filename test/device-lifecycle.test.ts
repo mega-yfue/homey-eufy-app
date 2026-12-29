@@ -853,3 +853,52 @@ test('Always on refuses switching off, and nothing else', async () => {
   await listeners.onoff!(false);
   expect(writeInstalled.mock.calls).toEqual([['onoff', true], ['eufy_light_light', false], ['onoff', false]]);
 });
+
+test('a camera without RTSP relays by default, until its owner chooses or it reports RTSP', async () => {
+  const { EufyCameraDevice } = await import('../lib/camera-device.js');
+  const settings: Record<string, unknown> = { liveVideo: 'rtsp', liveVideoStatus: '' };
+  const store: Record<string, unknown> = {};
+  const start = async (dev: object) => {
+    const device = new EufyCameraDevice() as unknown as Record<string, unknown> & {
+      setupVideo(): Promise<void>;
+      onSettings(change: { changedKeys: string[] }): Promise<void>;
+    };
+    Object.assign(device, {
+      sn: SN,
+      dev,
+      homey: {
+        platform: 'local',
+        setTimeout: () => undefined,
+        videos: { createVideoOther: async () => ({ registerVideoUrlListener: () => undefined }) },
+        app: { liveEgress: { publish: async () => 'http://127.0.0.1:1/live' } },
+      },
+      getSettings: () => settings,
+      getSetting: (key: string) => settings[key],
+      setSettings: async (next: object) => void Object.assign(settings, next),
+      getStoreValue: (key: string) => store[key],
+      setStoreValue: async (key: string, value: unknown) => void (store[key] = value),
+      unsetStoreValue: async (key: string) => void delete store[key],
+      registerVideo: async () => undefined,
+      setupRtspVideo: async () => 'rtsp' in dev,
+    });
+    await device.setupVideo();
+    return device;
+  };
+  const camera = () => ({ live: vi.fn() });
+  const rtsp = () => ({ publish: vi.fn(), withdraw: vi.fn() });
+
+  const first = await start({ camera });
+  expect(settings.liveVideo).toBe('relay');
+  expect(first.videoPath).toBe('local');
+  expect(settings.liveVideoStatus).toBe('Registered: relayed through this app, because this camera has no RTSP.');
+
+  await start({ camera, rtsp });
+  expect(settings.liveVideo).toBe('rtsp');
+
+  const chosen = await start({ camera });
+  expect(settings.liveVideo).toBe('relay');
+  settings.liveVideo = 'rtsp';
+  await chosen.onSettings({ changedKeys: ['liveVideo'] });
+  expect((await start({ camera })).videoPath).toBeUndefined();
+  expect(settings.liveVideo).toBe('rtsp');
+});

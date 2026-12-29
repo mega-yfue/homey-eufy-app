@@ -12,6 +12,7 @@ import {
   LIVE_VIDEO_SETTING,
   RETIRED_PREFERENCES,
   liveVideoFrom,
+  relayDefault,
   restartDefaultsOn,
 } from '../lib/preferences.js';
 import { TILES } from '../lib/routing.js';
@@ -161,5 +162,25 @@ test('restarting past the limit defaults on once, and only for a camera with no 
   for (const tile of ['camera', 'doorbell']) {
     const row = driver(tile).settings.flatMap((g) => g.children ?? [g]).find((r) => r.id === LIVE_VIDEO_RESTART_SETTING);
     assert.equal(row.value, false, `drivers/${tile}: a battery camera must not restart unasked`);
+  }
+});
+
+test('a camera without RTSP is moved to the relay, and back when it reports RTSP after all', () => {
+  const none = { choice: 'rtsp', hasRtsp: false, canRelay: true, chosenBy: undefined };
+  assert.equal(relayDefault(none), 'relay');
+  assert.equal(relayDefault({ ...none, canRelay: false }), undefined);
+  assert.equal(relayDefault({ ...none, hasRtsp: true }), undefined);
+  const moved = { ...none, choice: 'relay', chosenBy: 'app' };
+  assert.equal(relayDefault(moved), undefined);
+  assert.equal(relayDefault({ ...moved, hasRtsp: true }), 'rtsp');
+});
+
+test('a choice someone made about live video is never overruled', () => {
+  for (const hasRtsp of [true, false]) {
+    for (const choice of ['off', 'rtsp', 'local', 'relay']) {
+      assert.equal(relayDefault({ choice, hasRtsp, canRelay: true, chosenBy: 'owner' }), undefined);
+      if (choice === 'rtsp') continue;
+      assert.equal(relayDefault({ choice, hasRtsp, canRelay: true, chosenBy: undefined }), undefined);
+    }
   }
 });

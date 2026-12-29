@@ -440,7 +440,9 @@ registration re-registers the same URL with the right demuxer (`matchDemuxer()` 
 Opt-in per camera, and reached only after the RTSP path declines, so a camera whose station serves
 RTSP is untouched. One device setting carries all three answers — off, RTSP only (the default), or
 RTSP with the relay behind it — because a station that refuses RTSP is not a reason to spend memory
-on a camera nobody watches. **Off is a real choice**: RTSP costs this app nothing, but registering it
+on a camera nobody watches. A camera that reports no RTSP has nothing to prefer, so its setting is moved to
+the relay once, and back if it reports RTSP later (`relayDefault` in `lib/preferences.ts`); a person's own
+choice holds. **Off is a real choice**: RTSP costs this app nothing, but registering it
 still publishes the camera at play time, which wakes it, spends its battery and takes the station's
 one serving slot. Three
 rules keep video out of this app's memory, which is what an in-process media server gets wrong: the

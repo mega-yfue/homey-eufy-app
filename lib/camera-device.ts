@@ -67,17 +67,16 @@ import {
   EVENT_IMAGE_WAIT_SETTING,
   LIVE_VIDEO_RESTART_DEFAULTED,
   LIVE_VIDEO_RESTART_SETTING,
+  LIVE_VIDEO_CHOSEN_BY,
   LIVE_VIDEO_SETTING,
   liveVideoFrom,
+  relayDefault,
   restartDefaultsOn,
   type LiveVideo,
 } from './preferences.js';
 import { isCloud, isVideoUnsupported } from './platform.js';
 import { reportedScalars } from './reported-scalars.js';
 import { ownsItsSession } from './station-liveness.js';
-import { buildDirectBinaryBody, freshestLanIp, isStationSerial } from '@mega-yfue/eufy-sdk';
-import { randomBytes } from 'node:crypto';
-import { recoverTrial, runTrial, trialSummary, type RtspTrialPorts, type TrialMarker } from './rtsp-trial.js';
 import { describeSdp, describeStatus, redactUrl } from './rtsp.js';
 import { RtspPublication, type RtspCapability } from './rtsp-video.js';
 import { RawVideo, rawCodec } from './raw-video.js';
@@ -138,25 +137,6 @@ const RTSP_NOT_SERVED = 'rtspNotServed';
 
 /** How long a snapshot waits for RTSP: a station that serves does so within 2 s, and P2P needs about 4 of Homey's 10. */
 const SNAPSHOT_RTSP_MS = 4_000;
-
-/**
- * TEST BRANCH: the store keys of lib/rtsp-trial.ts. The marker is an unfinished run; the other is the app
- * version that last tested this camera, so a camera is woken for it once per version, not at every start.
- */
-const RTSP_TRIAL_VERSION = 'rtspTrialVersion';
-const RTSP_TRIAL_MARKER = 'rtspTrialMarker';
-
-/**
- * TEST BRANCH: how long after bring-up the trial starts. A camera can report its RTSP switch late, and one
- * that does must not be tested: its RTSP may be in use, and the trial would switch it off.
- */
-const RTSP_TRIAL_DELAY_MS = 60_000;
-
-/**
- * TEST BRANCH: the only model a published build tests. `homey app run` (`DEBUG=1`) tests every camera, at
- * every start, so the run can be watched on hardware that is not this model.
- */
-const RTSP_TRIAL_MODEL = 'T81A0';
 
 /**
  * Device store key: the codec this camera's live frames last carried, `h264` or `h265`.
@@ -242,7 +222,6 @@ export class EufyCameraDevice extends EufyDeviceBase {
       if (!this.dev) return;
       await this.defaultStreamRestart();
       await this.reclaimPublication();
-      this.scheduleTrial();
       // Video first: whether this camera publishes over RTSP decides how a still is taken, and
       // `setupImages` only registers an image when something can produce one.
       await this.setupVideo();
@@ -1022,7 +1001,8 @@ export class EufyCameraDevice extends EufyDeviceBase {
       return;
     }
 
-    // `relay` is for a station whose RTSP is there but unreliable: it is never published at all.
+    await this.defaultToRelay();
+    // `relay` is for a camera without RTSP, or one whose station's is unreliable: it is never published at all.
     const relayFirst = this.liveVideo() === 'relay' || (this.liveVideo() === 'local' && this.rtspNotServed());
     if (!relayFirst && (await this.setupRtspVideo(videos))) {
       await this.recordVideoStatus("Registered: the camera's own RTSP, passed on to Homey by this app.");
@@ -1101,6 +1081,34 @@ export class EufyCameraDevice extends EufyDeviceBase {
   }
 
   /**
+   * Move {@link LIVE_VIDEO_SETTING} to the relay on a camera without RTSP, and back once it reports RTSP
+   * after all. See {@link relayDefault}.
+   *
+   * Only where video can be registered, so a host without it leaves the setting alone.
+   */
+  private async defaultToRelay(): Promise<void> {
+    if (!(LIVE_VIDEO_SETTING in (this.getSettings() as Record<string, unknown>))) return;
+    const next = relayDefault({
+      choice: this.liveVideo(),
+      hasRtsp: this.reportsRtsp(),
+      canRelay: typeof this.camera()?.live === 'function',
+      chosenBy: this.getStoreValue(LIVE_VIDEO_CHOSEN_BY),
+    });
+    if (!next) return;
+    try {
+      await this.setStoreValue(LIVE_VIDEO_CHOSEN_BY, 'app');
+      await this.setSettings({ [LIVE_VIDEO_SETTING]: next });
+      this.log(
+        next === 'relay'
+          ? 'this camera has no RTSP; live video is set to relay through this app (its settings)'
+          : 'this camera reports RTSP now; live video is set back to its own RTSP (its settings)',
+      );
+    } catch (err) {
+      this.error('could not set the live video default', err);
+    }
+  }
+
+  /**
    * What this camera's owner asked live video to do.
    *
    * `off` is a real answer, not an absence: RTSP costs this app no memory, but registering it still
@@ -1131,132 +1139,10 @@ export class EufyCameraDevice extends EufyDeviceBase {
   override async onSettings({ changedKeys }: { changedKeys: readonly string[] }): Promise<void> {
     if (!changedKeys.includes(LIVE_VIDEO_SETTING)) return;
     await this.unsetStoreValue(RTSP_NOT_SERVED);
+    await this.setStoreValue(LIVE_VIDEO_CHOSEN_BY, 'owner');
     this.homey.setTimeout(() => {
       void this.reworkVideo();
     }, 0);
-  }
-
-  /** TEST BRANCH: whether this process has scheduled its trial. */
-  private trialScheduled = false;
-
-  /** TEST BRANCH: finish an interrupted trial now, or start this camera's trial shortly. Once per process. */
-  private scheduleTrial(): void {
-    if (this.trialScheduled) return;
-    this.trialScheduled = true;
-    const marker = this.getStoreValue(RTSP_TRIAL_MARKER) as TrialMarker | null | undefined;
-    if (marker) {
-      void this.finishTrial(marker);
-      return;
-    }
-    const model = this.dev?.model ?? 'unknown model';
-    if (process.env.DEBUG !== '1') {
-      if (model !== RTSP_TRIAL_MODEL) return;
-      if (this.getStoreValue(RTSP_TRIAL_VERSION) === this.homey.manifest.version) {
-        this.log('[rtsp-trial] already tested with this app version');
-        return;
-      }
-    }
-    this.log(`[rtsp-trial] ${model}: starts in ${RTSP_TRIAL_DELAY_MS / 1000} seconds`);
-    this.homey.setTimeout(() => void this.trial(), RTSP_TRIAL_DELAY_MS);
-  }
-
-  /**
-   * TEST BRANCH: run lib/rtsp-trial.ts and log its result.
-   *
-   * The version is stored before the run, so a run that takes the app down is not repeated at every
-   * start, and dropped again when the camera was never reached.
-   */
-  private async trial(): Promise<void> {
-    try {
-      if (this.rtsp()) return this.log('[rtsp-trial] skipped: this camera reports RTSP itself');
-      if (this.switchedOff()) return this.log('[rtsp-trial] skipped: the camera is switched off');
-      const ports = await this.trialPorts();
-      if (!ports) return this.log('[rtsp-trial] skipped: not signed in, or the camera is behind a HomeBase');
-      this.log(`[rtsp-trial] starting on a ${this.dev?.model ?? 'unknown model'}`);
-      await this.setStoreValue(RTSP_TRIAL_VERSION, this.homey.manifest.version);
-      const result = await runTrial(ports);
-      if (result.outcome.kind === 'not-sent') await this.unsetStoreValue(RTSP_TRIAL_VERSION);
-      this.log(`[rtsp-trial] RESULT: ${trialSummary(result)}`);
-    } catch (err) {
-      this.error('[rtsp-trial] could not run', err);
-    }
-  }
-
-  /** TEST BRANCH: switch off what a trial left on when the app stopped during it. */
-  private async finishTrial(marker: TrialMarker): Promise<void> {
-    try {
-      const ports = await this.trialPorts();
-      if (!ports) return;
-      const off = await recoverTrial(ports, marker);
-      this.log(`[rtsp-trial] an earlier test was interrupted; switching off: ${off.kind}`);
-    } catch (err) {
-      this.error('[rtsp-trial] could not finish an earlier test', err);
-    }
-  }
-
-  /**
-   * TEST BRANCH: what lib/rtsp-trial.ts needs of this camera, or `undefined` when it cannot be tested.
-   *
-   * Standalone cameras only: behind a HomeBase the command goes to a station that serves other cameras.
-   * The account ids are the ones the SDK sends the switch and the login with.
-   */
-  private async trialPorts(): Promise<RtspTrialPorts | undefined> {
-    const client = this.eufyApp.client;
-    const own = client?.api.auth?.userId;
-    if (!client || !own || ownsItsSession(client, this.sn) !== true) return undefined;
-    const record = (await this.eufyApp.accountDevices())?.find((d) => d.sn === this.sn);
-    if (!record) return undefined;
-    const member = (record.raw as { member?: Record<string, unknown> } | undefined)?.member;
-    const admin = member?.admin_user_id;
-    const account =
-      typeof admin === 'string' && admin && member?.member_type !== 2 && member?.member_user_id === own ? admin : own;
-    const channel = isStationSerial(this.sn) ? 255 : (record.channel ?? 0);
-    const binary = await resolveFfmpeg((message) => this.log(message));
-    const host = freshestLanIp(record.raw);
-    /** Sixteen characters with a digit and both cases, as the vendor app makes them. */
-    const secret = (): string => `aB1${randomBytes(7).toString('hex').slice(1)}`;
-    const login = {
-      accountId: typeof admin === 'string' && admin ? admin : own,
-      username: secret(),
-      password: secret(),
-    };
-    return {
-      channel,
-      login,
-      ...(host ? { host } : {}),
-      probe: async (address, path) => {
-        let why: string | undefined;
-        const status = await describeStatus(address, path, {
-          credentials: { username: login.username, password: login.password },
-          failure: (reason) => (why = reason),
-        });
-        return { status, why };
-      },
-      body: (on) => buildDirectBinaryBody(on ? 1 : 0, account, channel),
-      session: async () => {
-        const current = this.eufyApp.client ?? client;
-        await current.connectStation(this.sn);
-        const session = current.getP2pSessions().get(this.sn);
-        if (!session) throw new Error('no P2P session');
-        return session;
-      },
-      remember: (marker) =>
-        marker ? this.setStoreValue(RTSP_TRIAL_MARKER, marker) : this.unsetStoreValue(RTSP_TRIAL_MARKER),
-      describe: async (url) => {
-        const u = new URL(url);
-        return describeStatus(u.hostname, `${u.pathname}${u.search}`, {
-          port: u.port ? Number(u.port) : undefined,
-          credentials: { username: decodeURIComponent(u.username), password: decodeURIComponent(u.password) },
-        });
-      },
-      picture: async (url) => {
-        if (!binary) return 'no-decoder';
-        const still = await grabStill(binary, url, MAX_DIMENSION, (message) => this.log(message));
-        return still ? { width: still.width, height: still.height } : 'failed';
-      },
-      wait: (ms) => new Promise((resolve) => this.homey.setTimeout(resolve, ms)),
-      log: (message) => this.log(`[rtsp-trial] ${message}`),
-    };
   }
 
   /** Drop whatever live video is registered and choose again from scratch. */
@@ -1353,7 +1239,9 @@ export class EufyCameraDevice extends EufyDeviceBase {
       this.log(`live video registered on a local URL (${url.replace(/[^/]+$/, '…')}); the P2P pull opens when a viewer does`);
       await this.recordVideoStatus(
         choice === 'relay'
-          ? 'Registered: relayed through this app, as chosen.'
+          ? this.getStoreValue(LIVE_VIDEO_CHOSEN_BY) === 'app'
+            ? 'Registered: relayed through this app, because this camera has no RTSP.'
+            : 'Registered: relayed through this app, as chosen.'
           : 'Registered: relayed through this app, because RTSP could not be used.',
       );
       return true;
@@ -1869,12 +1757,16 @@ export class EufyCameraDevice extends EufyDeviceBase {
    * S1 Pro, where the SDK installs no publish switch.
    *
    * "RTSP only" then names a path that cannot exist, so the relay stands in for it rather than the
-   * camera having no live video at all. A camera that never reported RTSP is not this case: it keeps
-   * the relay opt-in, because the relay is the one path that costs this app memory.
+   * camera having no live video at all. A camera that never reported RTSP is not this case: its setting
+   * is moved to the relay by {@link defaultToRelay}.
    */
   private rtspUnswitchable(): boolean {
-    const rtsp = (this.dev as (EufyDevice & { rtsp?: () => Partial<RtspCapability> | undefined }) | undefined)?.rtsp?.();
-    return rtsp !== undefined && this.rtsp() === undefined;
+    return this.reportsRtsp() && this.rtsp() === undefined;
+  }
+
+  /** Whether this camera reports RTSP at all, switchable by this app or not. */
+  private reportsRtsp(): boolean {
+    return (this.dev as (EufyDevice & { rtsp?: () => unknown }) | undefined)?.rtsp?.() !== undefined;
   }
 
   /**

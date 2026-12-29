@@ -119,10 +119,37 @@ export type LiveVideo = 'off' | 'rtsp' | 'local' | 'relay';
  * `rtsp` costs this app no memory — Homey pulls straight from the station — where the relay is the
  * only path whose bytes cross this process. A default that streams through the app would spend a
  * Homey Pro's whole discretionary budget on a camera nobody asked to watch.
+ *
+ * A camera without RTSP has no such choice to make, and is moved to the relay: see {@link relayDefault}.
  */
 export const LIVE_VIDEO_DEFAULT: LiveVideo = 'rtsp';
 
 /** An unset or unrecognised value reads as the default rather than turning live video off. */
 export function liveVideoFrom(raw: unknown): LiveVideo {
   return raw === 'off' || raw === 'local' || raw === 'relay' ? raw : LIVE_VIDEO_DEFAULT;
+}
+
+/**
+ * Device store key: who last decided {@link LIVE_VIDEO_SETTING} on this camera. `app` once
+ * {@link relayDefault} moved it to the relay, `owner` once a person changed it, absent before either.
+ */
+export const LIVE_VIDEO_CHOSEN_BY = 'liveVideoChosenBy';
+
+/**
+ * What {@link LIVE_VIDEO_SETTING} is to become without being asked, or `undefined` to leave it.
+ *
+ * A camera without RTSP has no live video at all on the shipped `rtsp`, so it is moved to `relay`. The
+ * relay only costs memory while someone watches. A camera can report its RTSP late, for one because it was
+ * offline, so a camera this app moved goes back to `rtsp` once it does report it. A person's own choice
+ * is never overruled, whichever it is.
+ */
+export function relayDefault(camera: {
+  choice: LiveVideo;
+  hasRtsp: boolean;
+  canRelay: boolean;
+  chosenBy: unknown;
+}): 'relay' | 'rtsp' | undefined {
+  if (camera.chosenBy === 'owner') return undefined;
+  if (!camera.hasRtsp) return camera.choice === 'rtsp' && camera.canRelay ? 'relay' : undefined;
+  return camera.choice === 'relay' && camera.chosenBy === 'app' ? 'rtsp' : undefined;
 }

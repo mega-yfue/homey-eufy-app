@@ -143,7 +143,6 @@ export class EufyApp extends Homey.App {
 
   override async onInit(): Promise<void> {
     if (!capYoungGeneration()) this.log("[app] could not cap the young generation; memory is left to V8");
-    this.log(`[rtsp-trial] test build ${this.homey.manifest.version}`);
     this.registry = new Registry(this);
     this.activity = new ActivityLog();
     this.session = new Session({ app: this as unknown as SessionHost });
