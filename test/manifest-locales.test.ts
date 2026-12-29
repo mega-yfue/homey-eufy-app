@@ -132,7 +132,7 @@ test('no translation is left as its English source', () => {
     // An example name and an example address, which read the same everywhere.
     'Alex', 'you@example.com',
     // Units and symbols, and the bare numerals a dropdown offers as its choices.
-    '%', '°', 's', 'h', 'min', 'MB', 'bpm', '5', '10', '15', '20', '30', '60',
+    '%', '°', 's', 'h', 'min', 'MB', 'GB', 'bpm', '5', '10', '15', '20', '30', '60',
     '32°F', '33°F', '35°F', '37°F', '40°F',
     // Loanwords and technical terms that several of these languages have taken as they are.
     'App', 'Camera', 'Camera 1', 'Camera 2', 'Camera 3', 'Camera 4', 'Effect', 'Error', 'Full HD (1080P)', 'HD (720P)', 'Keypads', 'Minutes', 'Name', 'Normal', 'Password',

@@ -519,24 +519,6 @@ const RETIRED: Record<string, CapabilityDefinition> = {
     uiComponent: 'sensor',
     insights: true,
   },
-  eufy_storage_storagefree: {
-    type: 'number',
-    title: { en: 'Storage Free' },
-    getable: true,
-    setable: false,
-    uiComponent: 'sensor',
-    insights: true,
-    units: { en: 'MB' },
-  },
-  eufy_storage_storagetotal: {
-    type: 'number',
-    title: { en: 'Storage Total' },
-    getable: true,
-    setable: false,
-    uiComponent: 'sensor',
-    insights: true,
-    units: { en: 'MB' },
-  },
   // eufy-sdk #630: the check-in timestamp every security device reports is one `link.lastSeen`, no
   // longer a member of each sensor's own capability, so it is `eufy_link_lastseen` now.
   eufy_contact_lastseen: {
@@ -635,6 +617,21 @@ generated.set(STANDALONE_CAPABILITY, {
   uiComponent: null,
   insights: false,
 });
+
+// A HomeBase's storage. It comes from the station's own report rather than from any property, so no pass
+// over `CAPABILITY_MODULES` can find it. See `storageFigures` in lib/drive.ts for the values.
+for (const [name, title] of [['total', 'Storage Total'], ['used', 'Storage Used'], ['free', 'Storage Free']] as const) {
+  generated.set(`eufy_storage_storage${name}`, {
+    type: 'number',
+    title: { en: title },
+    getable: true,
+    setable: false,
+    uiComponent: 'sensor',
+    insights: true,
+    units: { en: 'GB' },
+    decimals: 2,
+  });
+}
 
 // The markers gated on one SDK verb, the same kind again. See CARD_MARKERS in lib/capability-map.ts for
 // what installs them.

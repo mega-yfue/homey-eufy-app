@@ -1,0 +1,37 @@
+{
+  "type": "number",
+  "title": {
+    "en": "Storage Used",
+    "nl": "Gebruikte opslag",
+    "de": "Belegter Speicher",
+    "fr": "Stockage utilisé",
+    "da": "Brugt lagerplads",
+    "es": "Almacenamiento usado",
+    "it": "Spazio usato",
+    "no": "Brukt lagring",
+    "sv": "Använt lagringsutrymme",
+    "pl": "Zajęta pamięć",
+    "ru": "Занято в хранилище",
+    "ko": "사용한 저장 공간"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "insights": true,
+  "units": {
+    "en": "GB",
+    "nl": "GB",
+    "de": "GB",
+    "fr": "Go",
+    "da": "GB",
+    "es": "GB",
+    "it": "GB",
+    "no": "GB",
+    "sv": "GB",
+    "pl": "GB",
+    "ru": "ГБ",
+    "ko": "GB"
+  },
+  "decimals": 2,
+  "icon": "/assets/capabilities/sd-card.svg"
+}

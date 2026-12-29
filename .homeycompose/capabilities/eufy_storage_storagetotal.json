@@ -19,17 +19,19 @@
   "uiComponent": "sensor",
   "insights": true,
   "units": {
-    "en": "MB",
-    "nl": "MB",
-    "de": "MB",
-    "fr": "Mo",
-    "da": "MB",
-    "es": "MB",
-    "it": "MB",
-    "no": "MB",
-    "sv": "MB",
-    "pl": "MB",
-    "ru": "МБ",
-    "ko": "MB"
-  }
+    "en": "GB",
+    "nl": "GB",
+    "de": "GB",
+    "fr": "Go",
+    "da": "GB",
+    "es": "GB",
+    "it": "GB",
+    "no": "GB",
+    "sv": "GB",
+    "pl": "GB",
+    "ru": "ГБ",
+    "ko": "GB"
+  },
+  "decimals": 2,
+  "icon": "/assets/capabilities/sd-card.svg"
 }
