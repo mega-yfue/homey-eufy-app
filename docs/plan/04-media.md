@@ -51,11 +51,11 @@ left for later.
 
 A eufy camera can serve plain RTSP on the local network — the station for a HomeBase-attached camera,
 the camera itself when standalone. The app reads that stream and hands its video to Homey's player as
-plain H.264 over HTTP, on this Homey's LAN address. It passes through this process one picture at a time: nothing is
+plain H.264 or H.265 over HTTP, on this Homey's LAN address. It passes through this process one picture at a time: nothing is
 decoded, and a player that reads too slowly holds the station back instead of filling the heap.
 
 ```
-station ── RTSP ──► lib/rtsp-relay.ts ──► lib/raw-video.ts ── H.264 over HTTP ──► Homey player (go2rtc)
+station ── RTSP ──► lib/rtsp-relay.ts ──► lib/raw-video.ts ── H.264/H.265 over HTTP ──► Homey player (go2rtc)
 ```
 
 Why not RTSP all the way: given a HomeBase 3's RTSP, Homey's player froze on an Android tablet after
@@ -70,9 +70,10 @@ clock. A HomeBase 3 was logged sending even timestamps and no lost packets, but 
 
 The station decides the picture size: a camera set to 4K Ultra was seen sending 1080p and 640×360. A
 real 4K picture stayed black on that tablet. There is no sound, since the player cannot pass on AAC over
-WebRTC. A camera that sends H.265 keeps going to the player as RTSP, through the relay only.
+WebRTC. H.265 takes the same path as H.264, not yet measured on hardware: whether
+the picture shows depends on the viewer's own decoder, since nothing here transcodes.
 
-Registered with `homey.videos.createVideoOther({ demuxer: 'h264' })` and a URL listener, on cameras that report the
+Registered with `homey.videos.createVideoOther({ demuxer })`, for the codec the camera last streamed, and a URL listener, on cameras that report the
 publish switch and where the app can reach the station on the LAN. `lib/rtsp-video.ts` and
 `lib/rtsp.ts` own it, and three things shape the design:
 

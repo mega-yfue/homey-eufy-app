@@ -1,8 +1,8 @@
 /**
- * A camera's RTSP stream as plain H.264 over HTTP, for Homey's player (go2rtc) to read.
+ * A camera's RTSP stream as plain H.264 or H.265 over HTTP, for Homey's player (go2rtc) to read.
  *
  * go2rtc takes a stream's parameter sets and timing from the RTSP session, and a HomeBase announces
- * parameter sets it then does not use. From a plain H.264 stream it reads both from the video itself.
+ * parameter sets it then does not use. From a plain stream it reads both from the video itself.
  * The HTTP response also outlives the RTSP session behind it: when the camera ends that session, the
  * next one continues in the same response, so the player does not have to reconnect.
  *
@@ -12,13 +12,24 @@
 import { createServer, type Server, type ServerResponse } from 'node:http';
 import { connect, type AddressInfo, type Socket } from 'node:net';
 import { randomUUID } from 'node:crypto';
+import { describeAccessUnit } from './annexb.js';
 import { FRAME_MAX, RtspSplitter } from './rtsp-relay.js';
 import { sdpSections, type SdpSection } from './rtp-tally.js';
 
 const START_CODE = Buffer.from([0, 0, 0, 1]);
-const SPS = 7;
-/** Slices, keyframes and parameter sets: what a decoder needs. SEI and delimiters only confuse go2rtc's framing. */
-const KEPT = new Set([1, 5, SPS, 8]);
+
+export type RawCodec = 'h264' | 'h265';
+
+/**
+ * How a codec's NAL units travel in RTP (RFC 6184, RFC 7798): where a header keeps its type, how long it is,
+ * and the types of an aggregation and of a fragment. `first` is the parameter set go2rtc knows the codec by.
+ * `kept` is what a decoder needs: slices, keyframes and parameter sets. SEI and delimiters only confuse
+ * go2rtc's framing.
+ */
+const FORMATS = {
+  h264: { type: (b: number): number => b & 0x1f, header: 1, aggregate: 24, fragment: 28, first: 7, kept: (t: number): boolean => [1, 5, 7, 8].includes(t) },
+  h265: { type: (b: number): number => (b >> 1) & 0x3f, header: 2, aggregate: 48, fragment: 49, first: 32, kept: (t: number): boolean => t <= 9 || (t >= 16 && t <= 21) || (t >= 32 && t <= 34) },
+};
 
 /**
  * The least time between two pictures written. go2rtc stamps a picture with the moment it reads it, so
@@ -43,12 +54,13 @@ const SILENT_MS = 20_000;
 /** An RTSP session times out after 60 s without a request, by default. */
 const KEEPALIVE_MS = 25_000;
 
-const isH264 = (video: SdpSection): boolean => /^H264\//i.test(video.rtpmap.get(video.payloads[0] ?? '') ?? '');
+const codecOf = (video: SdpSection): RawCodec | undefined =>
+  /^(H26[45])\//i.exec(video.rtpmap.get(video.payloads[0] ?? '') ?? '')?.[1]?.toLowerCase() as RawCodec | undefined;
 
-/** Whether a stream's video is something other than H.264, which this module cannot serve. */
-export function isOtherVideo(sdp: string): boolean {
+/** The codec of a stream's video, H.264 where the SDP lists no video. `undefined` is one this module cannot serve. */
+export function rawCodec(sdp: string): RawCodec | undefined {
   const video = sdpSections(sdp).find((s) => s.media === 'video');
-  return video !== undefined && !isH264(video);
+  return video ? codecOf(video) : 'h264';
 }
 
 /**
@@ -65,7 +77,7 @@ function rtpPayload(frame: Buffer): Buffer | undefined {
 }
 
 /**
- * Collects the RTP packets of an H.264 track into pictures, as Annex B. Starts at the first keyframe.
+ * Collects the RTP packets of a video track into pictures, as Annex B. Starts at the first keyframe.
  *
  * A HomeBase sends a keyframe's SPS, PPS and picture as one fragmented unit of the SPS's type, with the
  * start codes still between them. Written behind a start code of its own, that already is Annex B.
@@ -75,8 +87,11 @@ export class AnnexB {
   private fragments?: Buffer[];
   private timestamp?: number;
   private started = false;
+  private readonly format: (typeof FORMATS)[RawCodec];
 
-  constructor(private readonly onPicture: (picture: Buffer, timestamp: number) => void) {}
+  constructor(private readonly onPicture: (picture: Buffer, timestamp: number) => void, codec: RawCodec = 'h264') {
+    this.format = FORMATS[codec];
+  }
 
   /** One whole interleaved frame of the track. */
   packet(frame: Buffer): void {
@@ -85,28 +100,33 @@ export class AnnexB {
     const timestamp = frame.readUInt32BE(8);
     if (timestamp !== this.timestamp) this.flush();
     this.timestamp = timestamp;
-    const type = (payload[0] ?? 0) & 0x1f;
-    if (type === 28) this.fragment(payload);
-    else if (type === 24) {
-      for (let at = 1; at + 2 < payload.length; at += 2 + payload.readUInt16BE(at)) this.unit(payload.subarray(at + 2, at + 2 + payload.readUInt16BE(at)));
+    const { type: typeOf, header, aggregate, fragment } = this.format;
+    const type = typeOf(payload[0] ?? 0);
+    if (type === fragment) this.fragment(payload);
+    else if (type === aggregate) {
+      for (let at = header; at + 2 < payload.length; at += 2 + payload.readUInt16BE(at)) this.unit(payload.subarray(at + 2, at + 2 + payload.readUInt16BE(at)));
     } else this.unit(payload);
     if ((frame[5] ?? 0) & 0x80) this.flush();
   }
 
   private fragment(payload: Buffer): void {
-    const flags = payload[1] ?? 0;
-    if (flags & 0x80) this.fragments = [Buffer.from([((payload[0] ?? 0) & 0xe0) | (flags & 0x1f)])];
+    const { header } = this.format;
+    const flags = payload[header] ?? 0;
+    const first = payload[0] ?? 0;
+    if (flags & 0x80) {
+      this.fragments = [header === 1 ? Buffer.from([(first & 0xe0) | (flags & 0x1f)]) : Buffer.from([(first & 0x81) | ((flags & 0x3f) << 1), payload[1] ?? 0])];
+    }
     if (!this.fragments) return;
-    this.fragments.push(payload.subarray(2));
+    this.fragments.push(payload.subarray(header + 1));
     if (!(flags & 0x40)) return;
     this.unit(Buffer.concat(this.fragments));
     this.fragments = undefined;
   }
 
   private unit(nal: Buffer): void {
-    const type = (nal[0] ?? 0) & 0x1f;
-    this.started ||= type === SPS;
-    if (this.started && KEPT.has(type)) this.units.push(START_CODE, nal);
+    const type = this.format.type(nal[0] ?? 0);
+    this.started ||= type === this.format.first;
+    if (this.started && this.format.kept(type)) this.units.push(START_CODE, nal);
   }
 
   private flush(): void {
@@ -140,10 +160,10 @@ function play(source: string, onPicture: (picture: Buffer, timestamp: number) =>
     why = reason;
     socket.destroy();
   };
-  const pictures = new AnnexB(onPicture);
+  let pictures: AnnexB | undefined;
   const splitter = new RtspSplitter(
     (frame) => {
-      if (frame[0] === 0x24 && frame[1] === 0) pictures.packet(frame);
+      if (frame[0] === 0x24 && frame[1] === 0) pictures?.packet(frame);
     },
     (head, body) => {
       const status = /^RTSP\/\d\.\d (\d+.*)/.exec(head)?.[1];
@@ -153,7 +173,9 @@ function play(source: string, onPicture: (picture: Buffer, timestamp: number) =>
       if (asked === 'DESCRIBE') {
         base = /^content-base:\s*(\S+)/im.exec(head)?.[1] ?? base;
         const video = sdpSections(body.toString('latin1')).find((s) => s.media === 'video');
-        if (!video || !isH264(video)) return fail('the station offers no H.264 video');
+        const codec = video && codecOf(video);
+        if (!codec) return fail('the station offers no H.264 or H.265 video');
+        pictures = new AnnexB(onPicture, codec);
         const control = video.control ?? '';
         const track = control.includes('://') ? control : `${base}${base.endsWith('/') || control.startsWith('/') ? '' : '/'}${control}`;
         ask('SETUP', track, 'Transport: RTP/AVP/TCP;unicast;interleaved=0-1\r\n');
@@ -184,17 +206,21 @@ export class RawVideo {
   private server?: Server;
   private listening?: Promise<number>;
   private source?: string;
+  private codec: RawCodec = 'h264';
   private readonly path = `/${randomUUID()}`;
   private readonly viewers = new Set<ServerResponse>();
 
   constructor(
     private readonly log: (...args: unknown[]) => void = () => {},
     private readonly silentMs = SILENT_MS,
+    /** Told the codec of the stream each time a player connects. */
+    private readonly onCodec: (codec: RawCodec) => void = () => {},
   ) {}
 
   /** The address that serves the video at `source`, an RTSP URL. Later sessions play the source given last. */
-  async serve(source: string): Promise<string> {
+  async serve(source: string, codec: RawCodec = 'h264'): Promise<string> {
     this.source = source;
+    this.codec = codec;
     this.listening ??= this.listen();
     return `http://127.0.0.1:${await this.listening}${this.path}`;
   }
@@ -218,9 +244,10 @@ export class RawVideo {
     return new Promise<number>((resolve, reject) => {
       const server = createServer((req, res) => {
         if (req.url !== this.path) return void res.writeHead(404).end();
-        res.writeHead(200, { 'content-type': 'video/H264', 'cache-control': 'no-store', connection: 'close' });
+        res.writeHead(200, { 'content-type': `video/${this.codec.toUpperCase()}`, 'cache-control': 'no-store', connection: 'close' });
         res.flushHeaders();
         this.stream(res, req.socket.remoteAddress === req.socket.localAddress ? 'this Homey' : 'the network');
+        this.onCodec(this.codec);
       });
       server.once('error', (err) => {
         this.listening = undefined;
@@ -238,7 +265,7 @@ export class RawVideo {
     const openedAt = Date.now();
     this.viewers.add(res);
     res.socket?.setNoDelay(true);
-    this.log(`[raw] player connected from ${from} (${this.viewers.size} open)`);
+    this.log(`[raw] player connected from ${from}, for ${this.codec} (${this.viewers.size} open)`);
     const queue: { picture: Buffer; timestamp: number }[] = [];
     let session: Socket | undefined;
     let timer: NodeJS.Timeout | undefined;
@@ -285,7 +312,7 @@ export class RawVideo {
       session = play(
         this.source ?? '',
         (picture, timestamp) => {
-          if (first) this.log(`[raw] session ${sessions}: first picture ${Date.now() - lastAt} ms after ${pictures ? 'the last one' : 'the player connected'}`);
+          if (first) this.log(`[raw] session ${sessions}: first picture ${Date.now() - lastAt} ms after ${pictures ? 'the last one' : 'the player connected'}: ${describeAccessUnit(picture)}`);
           first = false;
           barren = 0;
           queue.push({ picture, timestamp });

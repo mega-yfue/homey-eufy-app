@@ -3,7 +3,7 @@ import type { AddressInfo } from 'node:net';
 import { get, type IncomingMessage } from 'node:http';
 import { networkInterfaces } from 'node:os';
 import { afterEach, expect, test } from 'vitest';
-import { AnnexB, RawVideo, isOtherVideo } from '../lib/raw-video.js';
+import { AnnexB, RawVideo, rawCodec } from '../lib/raw-video.js';
 
 const SPS = Buffer.from([0x67, 1, 2, 3]);
 const PPS = Buffer.from([0x68, 4]);
@@ -166,14 +166,14 @@ test('another path is not served, and closing ends the player', async () => {
 });
 
 test('a player is let go once sessions keep bringing no picture', async () => {
-  const s = await station(() => undefined, 'H265/90000');
+  const s = await station(() => undefined, 'AV1/90000');
   const log: string[] = [];
   const raw = new RawVideo((...a) => log.push(a.join(' ')));
   cleanups.push(() => raw.close());
   const res = await open(await raw.serve(s.url));
   res.on('error', () => undefined).resume();
   await expect.poll(() => raw.watching, { timeout: 8000 }).toBe(false);
-  expect(log.some((l) => l.includes('no H.264 video; the player is let go'))).toBe(true);
+  expect(log.some((l) => l.includes('no H.264 or H.265 video; the player is let go'))).toBe(true);
 }, 10_000);
 
 test('a keyframe a HomeBase sends as one fragmented SPS unit comes out as its own units, also with a header extension and padding', () => {
@@ -199,7 +199,35 @@ test('a player that stopped reading is let go', async () => {
   await expect.poll(() => raw.watching, { timeout: 8000 }).toBe(false);
 }, 10_000);
 
-test('only a stream that names another video format is left to RTSP', () => {
+test('the codec is read from the SDP, and one that cannot be served is left to RTSP', () => {
   const sdp = (encoding: string): string => `v=0\r\nm=audio 0 RTP/AVP 97\r\na=rtpmap:97 MPEG4-GENERIC/16000/1\r\nm=video 0 RTP/AVP 96\r\na=rtpmap:96 ${encoding}/90000\r\n`;
-  expect([isOtherVideo(sdp('H265')), isOtherVideo(sdp('H264')), isOtherVideo('')]).toEqual([true, false, false]);
+  expect([rawCodec(sdp('H265')), rawCodec(sdp('H264')), rawCodec(sdp('AV1')), rawCodec('')]).toEqual(['h265', 'h264', undefined, 'h264']);
+});
+
+test('an H.265 stream is served as Annex B from its VPS on, and named to the player and the device', async () => {
+  const nal = (type: number, ...rest: number[]): Buffer => Buffer.from([type << 1, 1, ...rest]);
+  const [vps, sps, pps, sei, slice] = [nal(32, 1), nal(33, 2), nal(34, 3), nal(39, 4), nal(1, 5)];
+  const idr = nal(19, ...Array.from({ length: 40 }, () => 6));
+  const sized = (n: Buffer): Buffer => Buffer.concat([Buffer.from([0, n.length]), n]);
+  const s = await station((socket) => {
+    socket.write(
+      Buffer.concat([
+        rtp(slice, 1, true),
+        rtp(Buffer.concat([Buffer.from([48 << 1, 1]), sized(vps), sized(sps), sized(pps)]), 2),
+        rtp(sei, 2),
+        rtp(Buffer.concat([Buffer.from([49 << 1, 1, 0x80 | 19]), idr.subarray(2, 20)]), 2),
+        rtp(Buffer.concat([Buffer.from([49 << 1, 1, 0x40 | 19]), idr.subarray(20)]), 2, true),
+        rtp(slice, 3, true),
+      ]),
+    );
+  }, 'H265/90000');
+  const heard: string[] = [];
+  const raw = new RawVideo(undefined, undefined, (codec) => heard.push(codec));
+  cleanups.push(() => raw.close());
+  const res = await open(await raw.serve(s.url, 'h265'));
+  let got = Buffer.alloc(0);
+  res.on('data', (c: Buffer) => (got = Buffer.concat([got, c])));
+  await expect.poll(() => got).toEqual(annexB(vps, sps, pps, idr, slice));
+  expect(res.headers['content-type']).toBe('video/H265');
+  expect(heard).toEqual(['h265']);
 });
