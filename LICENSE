@@ -3,6 +3,10 @@ Copyright (c) 2026 Martijn Poppen
 
 This app is licensed under the PolyForm Strict License 1.0.0, in full below.
 
+Additional permission: the licensor also permits anyone, including a business,
+to install and use the unmodified app on any Homey for any purpose. This does
+not permit selling, distributing or changing the app.
+
 Third-party components keep their own licences. These include the eufy SDK
 (@mega-yfue/eufy-sdk, Apache-2.0) and Bootstrap Icons (MIT, see
 assets/capabilities/LICENSE).
