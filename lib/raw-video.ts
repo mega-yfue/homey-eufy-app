@@ -81,6 +81,7 @@ function rtpPayload(frame: Buffer): Buffer | undefined {
  *
  * A HomeBase sends a keyframe's SPS, PPS and picture as one fragmented unit of the SPS's type, with the
  * start codes still between them. Written behind a start code of its own, that already is Annex B.
+ * The pictures between keyframes can come the same way behind an SEI: the SEI is left out, the picture is not.
  */
 export class AnnexB {
   private units: Buffer[] = [];
@@ -126,7 +127,12 @@ export class AnnexB {
   private unit(nal: Buffer): void {
     const type = this.format.type(nal[0] ?? 0);
     this.started ||= type === this.format.first;
-    if (this.started && this.format.kept(type)) this.units.push(START_CODE, nal);
+    if (this.format.kept(type)) {
+      if (this.started) this.units.push(START_CODE, nal);
+      return;
+    }
+    const code = nal.indexOf('\0\0\x01', 0, 'latin1');
+    if (code >= 0) this.unit(nal.subarray(code + 3));
   }
 
   private flush(): void {

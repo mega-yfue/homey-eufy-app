@@ -50,6 +50,14 @@ test('H.264 packets are counted by what they start: parameter sets, keyframes, o
   );
 });
 
+test('a picture sent behind an SEI as one unit is counted as a picture', () => {
+  const tally = new MediaTally();
+  tally.describe(SDP);
+  tally.packet(frame(0, 96, [0x06, 5, 0x80, 0, 0, 0, 1, 0x41, 9]), 0);
+  tally.packet(frame(0, 96, [0x1c, 0x86, 5, 0x80, 0, 0, 0, 1, 0x41, 9]), 10);
+  assert.match(tally.summary() ?? '', /, 2 other picture\(s\), /);
+});
+
 test('a video stream that never starts a keyframe says so', () => {
   const tally = new MediaTally();
   tally.describe(SDP);

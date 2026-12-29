@@ -60,7 +60,8 @@ station ── RTSP ──► lib/rtsp-relay.ts ──► lib/raw-video.ts ─�
 
 Why not RTSP all the way: given a HomeBase 3's RTSP, Homey's player froze on an Android tablet after
 34 to 186 seconds. A HomeBase announces parameter sets it then does not use, and sends each keyframe as one unit; which
-of the two froze it is not known. As plain H.264 the same camera played for ten minutes on that tablet.
+of the two froze it is not known. The pictures between keyframes can come as one unit behind an SEI: dropped with
+it, a HomeBase 3's live video showed keyframes only, one every other second. As plain H.264 the same camera played for ten minutes on that tablet.
 The HTTP response also stays open when the camera ends its stream, about every five minutes. The next
 stream continues in it after 12 to 14 seconds, and the viewer does not have to press Retry.
 
