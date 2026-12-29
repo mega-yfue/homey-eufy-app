@@ -2087,6 +2087,42 @@
       ]
     },
     {
+      "id": "eufy_vacuum_vacuum_clean_dirtywaterreservoirfiltermaintenancehours_equals",
+      "title": {
+        "en": "Dirty Water Reservoir Filter Maintenance Hours is !{{above|below}}"
+      },
+      "titleFormatted": {
+        "en": "Dirty Water Reservoir Filter Maintenance Hours is !{{above|below}} [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "number",
+          "title": {
+            "en": "Dirty Water Reservoir Filter Maintenance Hours"
+          }
+        }
+      ]
+    },
+    {
+      "id": "eufy_vacuum_vacuum_clean_dirtywaterreservoirmaintenancehours_equals",
+      "title": {
+        "en": "Dirty Water Reservoir Maintenance Hours is !{{above|below}}"
+      },
+      "titleFormatted": {
+        "en": "Dirty Water Reservoir Maintenance Hours is !{{above|below}} [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "number",
+          "title": {
+            "en": "Dirty Water Reservoir Maintenance Hours"
+          }
+        }
+      ]
+    },
+    {
       "id": "eufy_vacuum_vacuum_clean_donotdisturb_is",
       "title": {
         "en": "Do Not Disturb is !{{on|off}}",
@@ -2150,6 +2186,24 @@
             "pl": "Godziny worka na kurz",
             "ru": "Часы пылесборника",
             "ko": "먼지 봉투 사용 시간"
+          }
+        }
+      ]
+    },
+    {
+      "id": "eufy_vacuum_vacuum_clean_dustbagmaintenancehours_equals",
+      "title": {
+        "en": "Dust Bag Maintenance Hours is !{{above|below}}"
+      },
+      "titleFormatted": {
+        "en": "Dust Bag Maintenance Hours is !{{above|below}} [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "number",
+          "title": {
+            "en": "Dust Bag Maintenance Hours"
           }
         }
       ]
@@ -2252,6 +2306,24 @@
             "pl": "Godziny filtra",
             "ru": "Часы фильтра",
             "ko": "필터 사용 시간"
+          }
+        }
+      ]
+    },
+    {
+      "id": "eufy_vacuum_vacuum_clean_filtermaintenancehours_equals",
+      "title": {
+        "en": "Filter Maintenance Hours is !{{above|below}}"
+      },
+      "titleFormatted": {
+        "en": "Filter Maintenance Hours is !{{above|below}} [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "number",
+          "title": {
+            "en": "Filter Maintenance Hours"
           }
         }
       ]
@@ -2464,6 +2536,24 @@
       ]
     },
     {
+      "id": "eufy_vacuum_vacuum_clean_middrummopwipermaintenancehours_equals",
+      "title": {
+        "en": "Mid Drum Mop Wiper Maintenance Hours is !{{above|below}}"
+      },
+      "titleFormatted": {
+        "en": "Mid Drum Mop Wiper Maintenance Hours is !{{above|below}} [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "number",
+          "title": {
+            "en": "Mid Drum Mop Wiper Maintenance Hours"
+          }
+        }
+      ]
+    },
+    {
       "id": "eufy_vacuum_vacuum_clean_mophours_equals",
       "title": {
         "en": "Mop Hours is !{{above|below}}",
@@ -2615,6 +2705,24 @@
               }
             }
           ]
+        }
+      ]
+    },
+    {
+      "id": "eufy_vacuum_vacuum_clean_mopmaintenancehours_equals",
+      "title": {
+        "en": "Mop Maintenance Hours is !{{above|below}}"
+      },
+      "titleFormatted": {
+        "en": "Mop Maintenance Hours is !{{above|below}} [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "number",
+          "title": {
+            "en": "Mop Maintenance Hours"
+          }
         }
       ]
     },
@@ -2774,6 +2882,42 @@
       }
     },
     {
+      "id": "eufy_vacuum_vacuum_clean_robdirtywaterbasinmaintenancehours_equals",
+      "title": {
+        "en": "Rob Dirty Water Basin Maintenance Hours is !{{above|below}}"
+      },
+      "titleFormatted": {
+        "en": "Rob Dirty Water Basin Maintenance Hours is !{{above|below}} [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "number",
+          "title": {
+            "en": "Rob Dirty Water Basin Maintenance Hours"
+          }
+        }
+      ]
+    },
+    {
+      "id": "eufy_vacuum_vacuum_clean_rollermopclothmaintenancehours_equals",
+      "title": {
+        "en": "Roller Mop Cloth Maintenance Hours is !{{above|below}}"
+      },
+      "titleFormatted": {
+        "en": "Roller Mop Cloth Maintenance Hours is !{{above|below}} [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "number",
+          "title": {
+            "en": "Roller Mop Cloth Maintenance Hours"
+          }
+        }
+      ]
+    },
+    {
       "id": "eufy_vacuum_vacuum_clean_rollingbrushhours_equals",
       "title": {
         "en": "Rolling Brush Hours is !{{above|below}}",
@@ -2825,6 +2969,42 @@
       ]
     },
     {
+      "id": "eufy_vacuum_vacuum_clean_rollingbrushmaintenancehours_equals",
+      "title": {
+        "en": "Rolling Brush Maintenance Hours is !{{above|below}}"
+      },
+      "titleFormatted": {
+        "en": "Rolling Brush Maintenance Hours is !{{above|below}} [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "number",
+          "title": {
+            "en": "Rolling Brush Maintenance Hours"
+          }
+        }
+      ]
+    },
+    {
+      "id": "eufy_vacuum_vacuum_clean_sensormaintenancehours_equals",
+      "title": {
+        "en": "Sensor Maintenance Hours is !{{above|below}}"
+      },
+      "titleFormatted": {
+        "en": "Sensor Maintenance Hours is !{{above|below}} [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "number",
+          "title": {
+            "en": "Sensor Maintenance Hours"
+          }
+        }
+      ]
+    },
+    {
       "id": "eufy_vacuum_vacuum_clean_sidebrushhours_equals",
       "title": {
         "en": "Side Brush Hours is !{{above|below}}",
@@ -2871,6 +3051,78 @@
             "pl": "Godziny szczotki bocznej",
             "ru": "Часы боковой щётки",
             "ko": "사이드 브러시 사용 시간"
+          }
+        }
+      ]
+    },
+    {
+      "id": "eufy_vacuum_vacuum_clean_sidebrushmaintenancehours_equals",
+      "title": {
+        "en": "Side Brush Maintenance Hours is !{{above|below}}"
+      },
+      "titleFormatted": {
+        "en": "Side Brush Maintenance Hours is !{{above|below}} [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "number",
+          "title": {
+            "en": "Side Brush Maintenance Hours"
+          }
+        }
+      ]
+    },
+    {
+      "id": "eufy_vacuum_vacuum_clean_stacleantraymaintenancehours_equals",
+      "title": {
+        "en": "Sta Clean Tray Maintenance Hours is !{{above|below}}"
+      },
+      "titleFormatted": {
+        "en": "Sta Clean Tray Maintenance Hours is !{{above|below}} [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "number",
+          "title": {
+            "en": "Sta Clean Tray Maintenance Hours"
+          }
+        }
+      ]
+    },
+    {
+      "id": "eufy_vacuum_vacuum_clean_stafiltertraymaintenancehours_equals",
+      "title": {
+        "en": "Sta Filter Tray Maintenance Hours is !{{above|below}}"
+      },
+      "titleFormatted": {
+        "en": "Sta Filter Tray Maintenance Hours is !{{above|below}} [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "number",
+          "title": {
+            "en": "Sta Filter Tray Maintenance Hours"
+          }
+        }
+      ]
+    },
+    {
+      "id": "eufy_vacuum_vacuum_clean_swivelwheelmaintenancehours_equals",
+      "title": {
+        "en": "Swivel Wheel Maintenance Hours is !{{above|below}}"
+      },
+      "titleFormatted": {
+        "en": "Swivel Wheel Maintenance Hours is !{{above|below}} [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "number",
+          "title": {
+            "en": "Swivel Wheel Maintenance Hours"
           }
         }
       ]

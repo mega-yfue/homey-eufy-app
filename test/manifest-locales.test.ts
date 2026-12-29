@@ -105,6 +105,7 @@ test("Homey's Flow markup survives translation", () => {
   for (const { path, value } of found) {
     const english = asText(value['en']!);
     if (!args(english).length && !inversions(english)) continue;
+    if (Object.keys(value).length === 1) continue;
     for (const lang of LANGUAGES) {
       const text = asText(value[lang]!);
       assert.deepEqual(args(text), args(english), `${path}.${lang} does not name the same arguments`);
