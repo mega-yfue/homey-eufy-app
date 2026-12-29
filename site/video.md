@@ -59,7 +59,8 @@ use it in VLC or a recorder. It contains the stream's password, so don't share i
 
 ### The relay, for cameras without RTSP
 
-A **HomeBase 3 refuses RTSP**, and so do some cameras. For those, choose **RTSP, or relay through
+A **HomeBase 3 on older firmware refuses RTSP**, and so do some cameras. Update the HomeBase in the eufy
+app first. If RTSP still fails, choose **RTSP, or relay through
 this app if it fails**. The app then receives the video over eufy's direct connection and hands it to
 Homey itself.
 

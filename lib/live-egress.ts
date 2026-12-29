@@ -2,8 +2,8 @@
  * Serve a camera's live P2P stream over HTTP, so Homey's player can pull it.
  *
  * Homey plays live video from a URL. Where the station serves RTSP itself the app is out of the media
- * path entirely (`lib/rtsp-video.ts`), and that is the good case. A HomeBase 3 refuses TCP 554
- * outright, so those cameras have no live tile at all — and `camera().live()` is the only other source
+ * path entirely (`lib/rtsp-video.ts`), and that is the good case. A HomeBase 3 on older firmware
+ * refuses TCP 554, so those cameras have no live tile at all — and `camera().live()` is the only other source
  * of frames there.
  *
  * This is the smallest thing that turns those frames into a URL: an HTTP server on this Homey,

@@ -60,7 +60,7 @@ does.
 
 It also fixes the thing the old app openly cannot do — **live video on battery cameras**, by two
 routes: the camera's own RTSP where the station serves it, and a relay through this app where it will not (a
-HomeBase 3 refuses RTSP outright). Both are verified on hardware. See
+HomeBase 3 on older firmware refuses RTSP). Both are verified on hardware. See
 [docs/plan/04-media.md](./docs/plan/04-media.md).
 
 ## Where it fits

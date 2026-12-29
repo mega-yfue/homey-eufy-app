@@ -17,8 +17,8 @@
  * straight from the station, so no video enters this process and the app is out of the media path
  * entirely. See {@link EufyCameraDevice.setupRtspVideo} and lib/rtsp-video.ts.
  *
- * Where it will not — a HomeBase 3 refuses TCP 554 outright — the app can relay the P2P stream itself
- * over loopback (lib/live-egress.ts). That is the one path where video passes through this process,
+ * Where it will not — a HomeBase 3 on older firmware refuses TCP 554 — the app can relay the P2P stream
+ * itself over loopback (lib/live-egress.ts). That is the one path where video passes through this process,
  * and the only one that costs memory this app does not otherwise need, so it is opt-in per camera —
  * except behind a HomeBase S1 Pro, which cannot switch RTSP on at all, so the relay is the only live
  * video its cameras can have.
@@ -191,7 +191,7 @@ const LIVE_VIDEO_STATUS = 'liveVideoStatus';
  *
  * Tight on purpose: this sits in front of the P2P capture, so every millisecond it spends is added to
  * the answer when it decides P2P is the route. A serving station replies in well under this, and a
- * HomeBase 3 refuses the connection outright, which costs nothing at all.
+ * station without an RTSP server refuses the connection outright, which costs nothing at all.
  */
 const RTSP_PROBE_MS = 1_000;
 
@@ -1287,8 +1287,8 @@ export class EufyCameraDevice extends EufyDeviceBase {
   /**
    * Serve the P2P stream ourselves, for a camera whose station will not.
    *
-   * The fallback, and only ever the fallback: a HomeBase 3 refuses TCP 554 outright, so those cameras
-   * have no live tile at all and `camera().live()` is the only other source of frames. `lib/live-egress.ts`
+   * The fallback, and only ever the fallback: a HomeBase 3 on older firmware refuses TCP 554, so those
+   * cameras have no live tile at all and `camera().live()` is the only other source of frames. `lib/live-egress.ts`
    * turns them into a URL on this Homey serving the camera's own Annex-B, registered with the raw `demuxer`
    * for its codec. That demuxer is fixed before any frame arrives while the codec is the camera's —
    * H.264 behind a HomeBase 3, H.265 behind a HomeBase S1 Pro — so the registration uses the codec this
@@ -1538,7 +1538,7 @@ export class EufyCameraDevice extends EufyDeviceBase {
   /**
    * Move this camera from RTSP to the local egress, after RTSP proved dead at play time.
    *
-   * A HomeBase 3 refuses TCP 554, and there is no way to know that at registration: the camera
+   * A HomeBase 3 on older firmware refuses TCP 554, and there is no way to know that at registration: the camera
    * reports the publish switch like any other, so `setupRtspVideo` registers, and only the first
    * viewer discovers that nothing is listening. Choosing the path up front would mean publishing
    * every camera on connect to probe it — waking four cameras to answer a question nobody asked.

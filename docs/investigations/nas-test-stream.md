@@ -115,3 +115,7 @@ RTSP being broken/flaky — the station's RTSP server for attached channels is t
 of anything a consumer can do. RTSP is the app's only live path, so a camera whose RTSP will not serve
 has no live video until the firmware is fixed. Re-test attached-cam RTSP after HomeBase firmware
 updates rather than adding workarounds.
+
+**Update (2026-12-29): a later HomeBase 3 firmware turned RTSP on**, and the app has since played attached
+cameras from it (`docs/plan/04-media.md`). Which firmware version, and whether every camera model is
+served, is not recorded.
