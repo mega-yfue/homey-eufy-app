@@ -362,8 +362,9 @@ export class EufyDriverBase extends Homey.Driver {
         // When PAIRING and already signed in, skip straight past the country and credentials views so
         // adding a second device costs no sign-in. REPAIR never skips: it is the re-authentication path
         // — the one place, now that the settings page holds no config, to change the account country or
-        // sign in as a different account, which only works if those views are actually shown.
-        if (mode === 'pair' && (view === 'country' || view === 'login_credentials') && auth.state === AuthState.Ok) {
+        // sign in as a different account, which only works if those views are actually shown. An account
+        // that listed nothing is not skipped either: with no device to repair, this is its only way back.
+        if (mode === 'pair' && (view === 'country' || view === 'login_credentials') && auth.state === AuthState.Ok && !auth.accountEmpty) {
           return session.showView('loading');
         }
         // The pincode template moves to `list_devices` / `done` by itself, also when the code was answered
@@ -521,6 +522,10 @@ export class EufyDriverBase extends Homey.Driver {
       this.error(`could not read the devices of "${id}"`, err),
     );
     const records = await eufy.getDevices();
+    const { session } = this.eufyApp;
+    session.accountEmpty = records.length === 0;
+    this.log(`[pair] eufy listed ${records.length} device(s), country ${session.account()?.country}`);
+    if (session.accountEmpty) throw new Error(this.homey.__('error.no_devices'));
     const out: PairListEntry[] = [];
 
     for (const record of records) {

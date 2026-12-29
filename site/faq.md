@@ -16,7 +16,7 @@ own identity. [More on signing in](/how-it-works#signing-in).
 
 eufy keeps accounts on separate regional servers (Europe and the US) and picks one from the country
 **before** it checks your password. Choose the wrong country and the sign-in fails as if your
-password were wrong. Choose the country the account was **registered** in, not where you are now.
+password were wrong, or succeeds but finds no devices. Choose the country the account was **registered** in, not where you are now.
 
 ### Q3. eufy shows me a picture with characters, or e-mails me a code {#eufy-shows-me-a-picture-with-characters-or-e-mails-me-a-code}
 

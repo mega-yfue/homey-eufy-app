@@ -217,6 +217,11 @@ export class Session {
   /** Challenge payload for the current state: `{ image, retry }` or `{ method }`. */
   challenge: Omit<AuthStatus, 'state'> | undefined;
   eufy: EufyMegaClient | undefined;
+  /**
+   * Whether the last pair list found no device at all on the account. A sign-in on the wrong regional
+   * server succeeds and answers an empty account, so pairing asks for the country again while this holds.
+   */
+  accountEmpty = false;
   private failures = 0;
   /** Rejections in a row, and when the last one arrived — see {@link reauthDelayMs}. */
   private expiries = 0;

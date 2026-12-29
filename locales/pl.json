@@ -25,6 +25,7 @@
     "read_only": "Homey może pokazać to ustawienie na tym urządzeniu, ale nie może go zmienić. Zmień je w aplikacji eufy.",
     "device_timeout": "Urządzenie nie odpowiedziało na czas.",
     "check_country": "Jeśli adres e-mail i hasło na pewno są poprawne, wróć i sprawdź kraj: konto jest wyszukiwane na serwerze regionalnym wybranym na jego podstawie, a niewłaściwy daje dokładnie ten komunikat.",
+    "no_devices": "eufy nie zwróciło żadnych urządzeń dla tego konta. Zwykle oznacza to, że wybrano inny kraj niż ten, w którym zarejestrowano konto. Zamknij to okno, dodaj urządzenie ponownie i sprawdź kraj.",
     "eufy_unreachable": "Homey nie może połączyć się z serwerami eufy. Sprawdź połączenie internetowe Homey oraz czy bloker reklam, filtr DNS lub zapora sieciowa nie blokuje eufy.com i eufylife.com. Następnie spróbuj ponownie.",
     "no_effect_write": "Wyłączenie efektu nie jest obsługiwane. Wybierz inny efekt lub zgaś światło.",
     "no_room": "Wybierz co najmniej jeden pokój. Jeśli żaden nie jest widoczny, otwórz raz mapę robota w aplikacji eufy.",

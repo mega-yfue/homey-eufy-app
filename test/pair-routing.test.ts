@@ -172,6 +172,32 @@ test('the end of the flow goes back to the challenge while the sign-in is unfini
   }
 });
 
+test('an account that listed no device is asked for its country again', async () => {
+  // A sign-in on the wrong regional server succeeds with an empty account, and there is no device to repair.
+  const auth = { state: AuthState.Ok, accountEmpty: false, account: () => ({ country: 'US' }) };
+  let records = [];
+  const app = { session: auth, client: { getDevices: async () => records } };
+  const driver = Object.assign(new EufyDriverBase(), {
+    homey: { app, drivers: { getDrivers: () => ({}) }, __: (key) => key },
+    log: () => {},
+  });
+  const handlers = new Map();
+  const pushed = [];
+  await driver.onPair({ setHandler: (event, fn) => handlers.set(event, fn), showView: async (view) => void pushed.push(view) });
+  const show = handlers.get('showView');
+
+  await assert.rejects(handlers.get('list_devices')(), /no_devices/);
+  await show('country');
+  await show('login_credentials');
+  assert.deepEqual(pushed, []);
+
+  // Devices that exist but are not offered here are no reason to ask again.
+  records = [{}];
+  assert.deepEqual(await handlers.get('list_devices')(), []);
+  await show('country');
+  assert.deepEqual(pushed, ['loading']);
+});
+
 test('no element id is shared between the custom pair views', () => {
   // The bug this pins, and it cost a working country picker: a pair flow's views share one document,
   // so a bare id="submit" in more than one of them makes getElementById return whichever view comes
