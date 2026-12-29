@@ -25,6 +25,7 @@
     "read_only": "Homey peut afficher ce réglage sur cet appareil, mais pas le modifier. Modifiez-le dans l’application eufy.",
     "device_timeout": "L’appareil n’a pas répondu à temps.",
     "check_country": "Si l'adresse e-mail et le mot de passe sont certainement corrects, revenez vérifier le pays : le compte est recherché sur un serveur régional choisi à partir de celui-ci, et le mauvais donne ce même message.",
+    "no_devices": "eufy n'a renvoyé aucun appareil pour ce compte. En général, le pays choisi n'est pas celui où le compte a été enregistré. Fermez cette fenêtre, ajoutez de nouveau l'appareil et vérifiez le pays.",
     "eufy_unreachable": "Homey n'a pas pu joindre les serveurs d'eufy. Vérifiez la connexion internet de Homey et qu'aucun bloqueur de publicités, filtre DNS ou pare-feu ne bloque eufy.com et eufylife.com. Puis réessayez.",
     "no_effect_write": "Désactiver un effet n'est pas pris en charge. Choisissez un autre effet ou éteignez la lumière.",
     "no_room": "Choisissez au moins une pièce. Si aucune n'apparaît, ouvrez une fois la carte du robot dans l'app eufy.",

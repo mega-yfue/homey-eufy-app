@@ -25,6 +25,7 @@
     "read_only": "Homey può mostrare questa impostazione su questo dispositivo, ma non modificarla. Modificala nell’app eufy.",
     "device_timeout": "Il dispositivo non ha risposto in tempo.",
     "check_country": "Se l'indirizzo e-mail e la password sono sicuramente corretti, torna indietro e controlla il paese: l'account viene cercato su un server regionale scelto in base a esso, e quello sbagliato dà questo stesso messaggio.",
+    "no_devices": "eufy non ha restituito alcun dispositivo per questo account. Di solito significa che è stato scelto un paese diverso da quello in cui l'account è stato registrato. Chiudi questa finestra, aggiungi di nuovo il dispositivo e controlla il paese.",
     "eufy_unreachable": "Homey non è riuscito a raggiungere i server di eufy. Controlla la connessione a internet di Homey e che nessun blocco pubblicità, filtro DNS o firewall stia bloccando eufy.com ed eufylife.com. Poi riprova.",
     "no_effect_write": "Disattivare un effetto non è supportato. Scegli un altro effetto o spegni la luce.",
     "no_room": "Scegli almeno una stanza. Se non ne compare nessuna, apri una volta la mappa del robot nell'app eufy.",

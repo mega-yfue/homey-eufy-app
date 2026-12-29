@@ -7,6 +7,7 @@
 | _Not signed in to eufy. Repair this device to sign in again._ | The app lost its eufy session and couldn't get it back by itself. | [Repair](#not-signed-in-to-eufy) |
 | _Could not sign in to eufy. Check your e-mail address, password, and that the country matches…_ | eufy refused the sign-in. | Check the [country](/faq#why-does-the-country-matter) first, then the password. |
 | _Homey could not reach eufy's servers…_ (while signing in) | Homey got no answer from eufy, so your password and country weren't checked. | Allow `eufy.com` and `eufylife.com` in your ad blocker, DNS filter (Pi-hole, AdGuard) or firewall. |
+| _eufy returned no devices for this account…_ (while adding a device) | You're signed in, but eufy's server for the chosen country has no devices for your account. | Close the window, add the device again and choose the [country](/faq#why-does-the-country-matter) the account was registered in. If the country is right, check that any shared device was accepted in the eufy app. |
 | _Setting up this device…_ | The app has just started and is connecting. | Wait a minute. |
 | _No report from this device for …_ | The device has been silent unusually long. | Check it in the eufy app. [Details](/how-it-works#is-a-device-online) |
 | _This device could not be reached._ | A control couldn't be delivered. | Check the device (and its HomeBase) is online. |
