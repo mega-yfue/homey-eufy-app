@@ -56,10 +56,32 @@ export interface EventSource {
 
 type Handler = keyof EufyEventTarget;
 
+/** The field names of every level of a raw push, outermost first. Names only: the values are the user's. */
+function pushFields(push: unknown): string {
+  const levels: string[] = [];
+  let level = (push as { raw?: { payload?: unknown } } | null | undefined)?.raw?.payload;
+  while (level) {
+    if (typeof level === 'string') {
+      try {
+        level = JSON.parse(level);
+      } catch {
+        break;
+      }
+    }
+    if (!level || typeof level !== 'object') break;
+    levels.push(Object.keys(level).sort().join(', '));
+    level = (level as { payload?: unknown }).payload;
+  }
+  return levels.join(' > ');
+}
+
 export class Registry {
   private readonly app: Logger;
   readonly devices = new Map<string, EufyEventTarget>();
   private unsubscribe?: () => void;
+
+  /** The push shapes already logged this run, so each is logged once and a new field still shows. */
+  private readonly pushShapes = new Set<string>();
 
   constructor(app: Logger) {
     this.app = app;
@@ -94,6 +116,11 @@ export class Registry {
       // Every push, paired or not: a report of a detection that never reached Homey has to show whether
       // eufy sent it at all. The model prefix only — the rest of a serial identifies the unit.
       this.app.log(`[push] eventType=${String((p as { eventType?: unknown } | null | undefined)?.eventType)} ${id ? `${id.slice(0, 5)} ${this.devices.has(id) ? 'paired' : 'not paired'}` : 'no serial'}`);
+      const shape = `eventType=${String((p as { eventType?: unknown } | null | undefined)?.eventType)} ${id?.slice(0, 5) ?? 'no serial'} fields: ${pushFields(p)}`;
+      if (!this.pushShapes.has(shape)) {
+        this.pushShapes.add(shape);
+        this.app.log(`[push] ${shape}`);
+      }
       this.dispatch('onEufyPush', id, p);
     };
     const onCapabilities = (i: unknown) => this.dispatch('onEufyCapabilities', sn(i, 'deviceSn'), i);
