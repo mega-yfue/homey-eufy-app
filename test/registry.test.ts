@@ -263,6 +263,27 @@ test('a push logs the field names of every level once per shape, and never a val
   assert.doesNotMatch(lines.join(), /Alex|Secret|Front door|P0000000000/);
 });
 
+test('a push without an event type logs its kind and the form of its payload, and no content or id', () => {
+  const lines: string[] = [];
+  const registry = new Registry({ log: (...args) => void lines.push(args.join(' ')), error() {} });
+  const client = fakeClient();
+  registry.attach(client);
+  const push = (envelope: object) =>
+    client.fire('push', { deviceSn: 'T8223P0000000000', raw: { payload: { title: 'Front door', ...envelope } } });
+
+  push({ type: '96', biz_type: 'security', origin: 'T8223P0000000000', channel_id: 'doorbell_ring', payload: 'Alex' });
+  push({ type: '96', channel_id: '1234567890123', payload: 'Alex\uFFFD' });
+  push({ payload: '' });
+
+  const kinds = lines.filter((line) => line.includes('kind:')).map((line) => line.split(' kind: ')[1]);
+  assert.deepEqual(kinds, [
+    'type=96, biz_type=security, origin=<16 chars>, channel_id=doorbell_ring, payload=text, 4 chars',
+    'type=96, channel_id=<13 chars>, payload=text, 5 chars, not UTF-8',
+    'payload=text, 0 chars',
+  ]);
+  assert.doesNotMatch(lines.join(), /Alex|Front door|P0000000000/);
+});
+
 test('an alarm or guard mode push logs its type and mode, and no other push does', () => {
   const app = recorder();
   const registry = new Registry(app);
