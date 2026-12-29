@@ -7,6 +7,8 @@
  * re-login cannot leave duplicate listeners behind.
  */
 
+import { CusPushEvent } from '@mega-yfue/eufy-sdk';
+
 /** The logging surface this needs of the Homey App — narrow, so a test can pass a plain object. */
 export interface Logger {
   log(...args: unknown[]): void;
@@ -95,6 +97,16 @@ function untypedPush(push: unknown): string {
   return ` kind: ${[...codes, `payload=${form}`].join(', ')}`;
 }
 
+/**
+ * What an alarm or guard mode push says happened: its `type` (how an alarm started or was stopped) and `mode`.
+ * Codes, never user data. Logged because the SDK reads an alarm stop it does not know as an alarm.
+ */
+function pushCodes(push: unknown): string {
+  const { eventType, payload } = (push ?? {}) as { eventType?: unknown; payload?: Record<string, unknown> };
+  if (eventType !== CusPushEvent.ALARM && eventType !== CusPushEvent.MODE_SWITCH) return '';
+  return ['type', 'mode'].map((key) => (typeof payload?.[key] === 'number' ? ` ${key}=${payload[key]}` : '')).join('');
+}
+
 export class Registry {
   private readonly app: Logger;
   readonly devices = new Map<string, EufyEventTarget>();
@@ -135,7 +147,7 @@ export class Registry {
       const id = sn(p, 'deviceSn', 'stationSn');
       // Every push, paired or not: a report of a detection that never reached Homey has to show whether
       // eufy sent it at all. The model prefix only — the rest of a serial identifies the unit.
-      this.app.log(`[push] eventType=${String((p as { eventType?: unknown } | null | undefined)?.eventType)} ${id ? `${id.slice(0, 5)} ${this.devices.has(id) ? 'paired' : 'not paired'}` : 'no serial'}`);
+      this.app.log(`[push] eventType=${String((p as { eventType?: unknown } | null | undefined)?.eventType)} ${id ? `${id.slice(0, 5)} ${this.devices.has(id) ? 'paired' : 'not paired'}` : 'no serial'}${pushCodes(p)}`);
       const shape = `eventType=${String((p as { eventType?: unknown } | null | undefined)?.eventType)} ${id?.slice(0, 5) ?? 'no serial'} fields: ${pushFields(p)}${(p as { eventType?: unknown } | null | undefined)?.eventType == null ? untypedPush(p) : ''}`;
       if (!this.pushShapes.has(shape)) {
         this.pushShapes.add(shape);

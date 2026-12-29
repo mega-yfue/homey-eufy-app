@@ -1197,7 +1197,13 @@ export class EufyDeviceBase extends Homey.Device {
   private async fetchPresets(): Promise<readonly PtzPreset[] | undefined> {
     try {
       const list = this.presetApi()?.list;
-      return list && (await this.bounded(list(), 'ptz.preset.list'));
+      if (!list) {
+        this.log('saved positions: no list query bound');
+        return undefined;
+      }
+      const presets = await this.bounded(list(), 'ptz.preset.list');
+      this.log(`saved positions: ${presets.length} slots, ${presets.filter((p) => p.raw.enable !== 0).length} in use`);
+      return presets;
     } catch (err) {
       this.log('saved positions could not be read', err);
       return undefined;

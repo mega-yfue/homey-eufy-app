@@ -283,3 +283,23 @@ test('a push without an event type logs its kind and the form of its payload, an
   ]);
   assert.doesNotMatch(lines.join(), /Alex|Front door|P0000000000/);
 });
+
+test('an alarm or guard mode push logs its type and mode, and no other push does', () => {
+  const app = recorder();
+  const registry = new Registry(app);
+  const client = fakeClient();
+  registry.attach(client);
+  const push = (eventType: number, payload: Record<string, unknown>): void =>
+    client.fire('push', { deviceSn: 'T8010P0000000000', eventType, payload });
+
+  push(10, { type: 15, mode: 0, user_name: 'Alex' });
+  push(9, { mode: 3 });
+  push(3102, { type: 1, mode: 2 });
+
+  const lines = app.logs.map(String).filter((line) => !line.includes('fields:'));
+  assert.deepEqual(lines, [
+    '[push] eventType=10 T8010 not paired type=15 mode=0',
+    '[push] eventType=9 T8010 not paired mode=3',
+    '[push] eventType=3102 T8010 not paired',
+  ]);
+});
