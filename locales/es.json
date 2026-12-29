@@ -19,6 +19,7 @@
     "unreachable": "No se pudo contactar con este dispositivo.",
     "not_ready": "Este dispositivo aún no ha informado de su estado desde que se inició la app. Inténtalo de nuevo cuando lo haya hecho.",
     "camera_off": "Esta cámara está apagada. Enciéndela para ver el vídeo en directo.",
+    "always_on": "Siempre encendido está activado en los ajustes de este dispositivo, por lo que no se puede apagar desde Homey.",
     "rtsp_refused": "eufy rechazó iniciar RTSP en esta cámara. Comprueba que esta app haya iniciado sesión con la cuenta de eufy del propietario, o retransmite el vídeo en directo por esta app.",
     "action_unavailable": "Este dispositivo no admite esa acción.",
     "read_only": "Homey puede mostrar este ajuste en este dispositivo, pero no cambiarlo. Cámbialo en la app de eufy.",

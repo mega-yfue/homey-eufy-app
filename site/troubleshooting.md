@@ -13,6 +13,7 @@
 | _The device did not respond in time._ | The device was reached but didn't answer. Common with sleeping battery devices. | Try again. |
 | _This device does not support that action._ | eufy doesn't offer that control for this model. | — |
 | _This camera is switched off. Switch it on to see live video._ | The camera is switched off in eufy. | Switch it on. |
+| _Always on is enabled in this device's settings, …_ | Homey was asked to switch off a camera or doorbell set to stay on. | Turn off **Always on** in the device settings. |
 
 ## Not signed in to eufy
 

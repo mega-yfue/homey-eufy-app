@@ -695,3 +695,27 @@ test('a camera names the picture work of the last minute for the memory line, an
   device.capturing = undefined;
   expect(device.mediaActivity(61_000)).toBeUndefined();
 });
+
+test('Always on refuses switching off, and nothing else', async () => {
+  const { EufyCameraDevice } = await import('../lib/camera-device.js');
+  const settings: Record<string, unknown> = { alwaysOn: true };
+  const listeners: Record<string, (value: unknown) => Promise<void>> = {};
+  const writeInstalled = vi.fn(async () => undefined);
+  const device = new EufyCameraDevice() as unknown as { listen(id: string): void };
+  Object.assign(device, {
+    homey: { __: (key: string) => key },
+    getSetting: (key: string) => settings[key],
+    registerCapabilityListener: (id: string, fn: (value: unknown) => Promise<void>) => void (listeners[id] = fn),
+    writeInstalled,
+  });
+  device.listen('onoff');
+  device.listen('eufy_light_light');
+
+  await expect(listeners.onoff!(false)).rejects.toThrow('error.always_on');
+  expect(writeInstalled).not.toHaveBeenCalled();
+  await listeners.onoff!(true);
+  await listeners.eufy_light_light!(false);
+  settings.alwaysOn = false;
+  await listeners.onoff!(false);
+  expect(writeInstalled.mock.calls).toEqual([['onoff', true], ['eufy_light_light', false], ['onoff', false]]);
+});

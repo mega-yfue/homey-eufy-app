@@ -32452,6 +32452,39 @@
           }
         },
         {
+          "id": "alwaysOn",
+          "type": "checkbox",
+          "label": {
+            "en": "Always on",
+            "nl": "Altijd aan",
+            "de": "Immer an",
+            "fr": "Toujours activé",
+            "da": "Altid tændt",
+            "es": "Siempre encendido",
+            "it": "Sempre acceso",
+            "no": "Alltid på",
+            "sv": "Alltid på",
+            "pl": "Zawsze włączone",
+            "ru": "Всегда включено",
+            "ko": "항상 켜짐"
+          },
+          "hint": {
+            "en": "Refuses to switch this device off from Homey, so an accidental tap on its tile does nothing. This also applies to Flows. The eufy app can still switch it off.",
+            "nl": "Weigert dit apparaat vanuit Homey uit te zetten, zodat een onbedoelde tik op de tegel niets doet. Dit geldt ook voor Flows. De eufy-app kan het nog wel uitzetten.",
+            "de": "Verweigert das Ausschalten dieses Geräts über Homey, sodass ein versehentliches Tippen auf die Kachel nichts bewirkt. Das gilt auch für Flows. Die eufy-App kann es weiterhin ausschalten.",
+            "fr": "Refuse d'éteindre cet appareil depuis Homey, pour qu'un appui accidentel sur sa tuile ne fasse rien. Cela vaut aussi pour les Flows. L'application eufy peut toujours l'éteindre.",
+            "da": "Afviser at slukke denne enhed fra Homey, så et utilsigtet tryk på feltet ikke gør noget. Det gælder også for Flows. eufy-appen kan stadig slukke den.",
+            "es": "Rechaza apagar este dispositivo desde Homey, para que un toque accidental en su mosaico no haga nada. También se aplica a los Flows. La aplicación eufy sí puede apagarlo.",
+            "it": "Rifiuta di spegnere questo dispositivo da Homey, così un tocco accidentale sul riquadro non fa nulla. Vale anche per i Flow. L'app eufy può comunque spegnerlo.",
+            "no": "Nekter å slå av denne enheten fra Homey, slik at et utilsiktet trykk på flisen ikke gjør noe. Dette gjelder også for Flows. eufy-appen kan fortsatt slå den av.",
+            "sv": "Vägrar att stänga av den här enheten från Homey, så att ett oavsiktligt tryck på panelen inte gör något. Det gäller även Flows. eufy-appen kan fortfarande stänga av den.",
+            "pl": "Odmawia wyłączenia tego urządzenia z Homey, więc przypadkowe dotknięcie kafelka nic nie robi. Dotyczy to także Flow. Aplikacja eufy nadal może je wyłączyć.",
+            "ru": "Не даёт выключить это устройство из Homey, поэтому случайное нажатие на плитку ничего не делает. Это относится и к Flow. Приложение eufy по-прежнему может его выключить.",
+            "ko": "Homey에서 이 기기를 끄는 것을 거부하므로 타일을 실수로 눌러도 아무 일도 일어나지 않습니다. Flow에도 적용됩니다. eufy 앱에서는 여전히 끌 수 있습니다."
+          },
+          "value": false
+        },
+        {
           "id": "eventImageWait",
           "type": "checkbox",
           "label": {
@@ -34026,6 +34059,39 @@
             "ru": "секунды",
             "ko": "초"
           }
+        },
+        {
+          "id": "alwaysOn",
+          "type": "checkbox",
+          "label": {
+            "en": "Always on",
+            "nl": "Altijd aan",
+            "de": "Immer an",
+            "fr": "Toujours activé",
+            "da": "Altid tændt",
+            "es": "Siempre encendido",
+            "it": "Sempre acceso",
+            "no": "Alltid på",
+            "sv": "Alltid på",
+            "pl": "Zawsze włączone",
+            "ru": "Всегда включено",
+            "ko": "항상 켜짐"
+          },
+          "hint": {
+            "en": "Refuses to switch this device off from Homey, so an accidental tap on its tile does nothing. This also applies to Flows. The eufy app can still switch it off.",
+            "nl": "Weigert dit apparaat vanuit Homey uit te zetten, zodat een onbedoelde tik op de tegel niets doet. Dit geldt ook voor Flows. De eufy-app kan het nog wel uitzetten.",
+            "de": "Verweigert das Ausschalten dieses Geräts über Homey, sodass ein versehentliches Tippen auf die Kachel nichts bewirkt. Das gilt auch für Flows. Die eufy-App kann es weiterhin ausschalten.",
+            "fr": "Refuse d'éteindre cet appareil depuis Homey, pour qu'un appui accidentel sur sa tuile ne fasse rien. Cela vaut aussi pour les Flows. L'application eufy peut toujours l'éteindre.",
+            "da": "Afviser at slukke denne enhed fra Homey, så et utilsigtet tryk på feltet ikke gør noget. Det gælder også for Flows. eufy-appen kan stadig slukke den.",
+            "es": "Rechaza apagar este dispositivo desde Homey, para que un toque accidental en su mosaico no haga nada. También se aplica a los Flows. La aplicación eufy sí puede apagarlo.",
+            "it": "Rifiuta di spegnere questo dispositivo da Homey, così un tocco accidentale sul riquadro non fa nulla. Vale anche per i Flow. L'app eufy può comunque spegnerlo.",
+            "no": "Nekter å slå av denne enheten fra Homey, slik at et utilsiktet trykk på flisen ikke gjør noe. Dette gjelder også for Flows. eufy-appen kan fortsatt slå den av.",
+            "sv": "Vägrar att stänga av den här enheten från Homey, så att ett oavsiktligt tryck på panelen inte gör något. Det gäller även Flows. eufy-appen kan fortfarande stänga av den.",
+            "pl": "Odmawia wyłączenia tego urządzenia z Homey, więc przypadkowe dotknięcie kafelka nic nie robi. Dotyczy to także Flow. Aplikacja eufy nadal może je wyłączyć.",
+            "ru": "Не даёт выключить это устройство из Homey, поэтому случайное нажатие на плитку ничего не делает. Это относится и к Flow. Приложение eufy по-прежнему может его выключить.",
+            "ko": "Homey에서 이 기기를 끄는 것을 거부하므로 타일을 실수로 눌러도 아무 일도 일어나지 않습니다. Flow에도 적용됩니다. eufy 앱에서는 여전히 끌 수 있습니다."
+          },
+          "value": false
         },
         {
           "id": "eventImageWait",
