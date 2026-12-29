@@ -235,3 +235,30 @@ test('a write the device never confirmed reaches the device it was sent to', () 
   client.fire('commandUnconfirmed', info);
   assert.deepEqual(seen, [info]);
 });
+
+test('a push logs the field names of every level once per shape, and never a value', () => {
+  const lines: string[] = [];
+  const registry = new Registry({ log: (...args) => void lines.push(args.join(' ')), error() {} });
+  const client = fakeClient();
+  registry.attach(client);
+  const push = (eventType: number, detail: object) =>
+    client.fire('push', {
+      deviceSn: 'T8214P0000000000',
+      eventType,
+      raw: { payload: { title: 'Front door', content: 'Alex', payload: JSON.stringify(detail) } },
+    });
+
+  push(3102, { name: 'Secret', event_type: 3102 });
+  push(3102, { name: 'Other', event_type: 3102 });
+  push(3102, { name: 'Secret', event_type: 3102, nick_name: 'Alex' });
+  client.fire('push', { eventType: 1, raw: { payload: 'not json' } });
+  client.fire('push', null);
+
+  const fields = lines.filter((line) => line.includes('fields:'));
+  assert.deepEqual(fields.slice(0, 2), [
+    '[push] eventType=3102 T8214 fields: content, payload, title > event_type, name',
+    '[push] eventType=3102 T8214 fields: content, payload, title > event_type, name, nick_name',
+  ]);
+  assert.equal(fields.length, 4);
+  assert.doesNotMatch(lines.join(), /Alex|Secret|Front door|P0000000000/);
+});
