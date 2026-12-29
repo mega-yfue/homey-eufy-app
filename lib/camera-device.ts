@@ -80,7 +80,7 @@ import { randomBytes } from 'node:crypto';
 import { recoverTrial, runTrial, trialSummary, type RtspTrialPorts, type TrialMarker } from './rtsp-trial.js';
 import { describeSdp, describeStatus, redactUrl } from './rtsp.js';
 import { RtspPublication, type RtspCapability } from './rtsp-video.js';
-import { RawVideo, isOtherVideo } from './raw-video.js';
+import { RawVideo, rawCodec } from './raw-video.js';
 import { withTimeout, type TimeoutClock } from './with-timeout.js';
 import { RtspRelay, type StationEnd } from './rtsp-relay.js';
 import { RepeatFilter } from './log-repeat.js';
@@ -805,8 +805,8 @@ export class EufyCameraDevice extends EufyDeviceBase {
     onStationEnded: (why) => void this.streamEnded(why),
   });
 
-  /** The relay's stream as plain H.264, which is what Homey's player reads. See lib/raw-video.ts. */
-  private readonly rawVideo = new RawVideo((...args: unknown[]) => this.log(...args));
+  /** The relay's stream as plain H.264 or H.265, which is what Homey's player reads. See lib/raw-video.ts. */
+  private readonly rawVideo = new RawVideo((...args: unknown[]) => this.log(...args), undefined, (codec) => void this.matchDemuxer(codec));
 
   /** Whether somebody is watching: a player is held through a restart, when no connection to the relay is open. */
   private get watched(): boolean {
@@ -956,8 +956,9 @@ export class EufyCameraDevice extends EufyDeviceBase {
   /** The URL this camera is relayed on, on loopback ({@link playUrl} is what a viewer gets), while the local path is registered. */
   private localUrl?: string;
 
-  /** The raw demuxer the local path is registered with. */
-  private localDemuxer?: 'h264' | 'h265';
+  /** The raw demuxer live video is registered with, and what answers its URL. */
+  private demuxer?: 'h264' | 'h265';
+  private urlListener?: () => Promise<{ url: string }>;
 
   /** The registered handle, kept so a path being replaced can be freed. */
   private video?: VideoHandle;
@@ -1341,12 +1342,14 @@ export class EufyCameraDevice extends EufyDeviceBase {
       }, onCodec);
       const demuxer = demuxerFor(this.getStoreValue(LIVE_CODEC)) ?? DEFAULT_DEMUXER;
       const video = await videos.createVideoOther({ demuxer });
-      video.registerVideoUrlListener(async () => ({ url: await this.playUrl(url) }));
+      const listener = async (): Promise<{ url: string }> => ({ url: await this.playUrl(url) });
+      video.registerVideoUrlListener(listener);
       await this.registerVideo(video);
       this.video = video;
       this.videoPath = 'local';
       this.localUrl = url;
-      this.localDemuxer = demuxer;
+      this.demuxer = demuxer;
+      this.urlListener = listener;
       this.log(`live video registered on a local URL (${url.replace(/[^/]+$/, '…')}); the P2P pull opens when a viewer does`);
       await this.recordVideoStatus(
         choice === 'relay'
@@ -1391,8 +1394,9 @@ export class EufyCameraDevice extends EufyDeviceBase {
       // which runs inside the customer's home — pulls it locally and relays it out, so the viewer can
       // be anywhere. Turning this into "surface the URL" would remove remote viewing without touching
       // a line that mentions it. See docs/plan/04-media.md.
-      const video = await videos.createVideoOther({ demuxer: 'h264' });
-      video.registerVideoUrlListener(async () => {
+      const demuxer = demuxerFor(this.getStoreValue(LIVE_CODEC)) ?? 'h264';
+      const video = await videos.createVideoOther({ demuxer });
+      const listener = async (): Promise<{ url: string }> => {
         // Before `url()`, not inside it, because "off" and "RTSP is dead here" need different answers.
         // `url()` answering nothing means this camera cannot serve RTSP at all, which retires the path
         // for the session (`switchToLocalVideo`). Being switched off is neither permanent nor a fact
@@ -1424,20 +1428,23 @@ export class EufyCameraDevice extends EufyDeviceBase {
         void this.publishRtspUrl(url);
         // Homey gets the RELAY's address, so its connection — the only sign of a viewer — is one this
         // app can count. A relay that cannot listen falls back to the station's own URL.
-        // H.265 goes to Homey's player as RTSP: lib/raw-video.ts serves H.264 only.
-        const other = isOtherVideo((await describeSdp(url)) ?? '');
-        const served = await this.rtspRelay.serve(url).then((relayed) => (other ? relayed : this.rawVideo.serve(relayed).then((raw) => this.playUrl(raw)))).catch((err: unknown) => {
+        // A codec lib/raw-video.ts cannot serve goes to Homey's player as RTSP.
+        const codec = rawCodec((await describeSdp(url)) ?? '');
+        const served = await this.rtspRelay.serve(url).then((relayed) => (codec ? this.rawVideo.serve(relayed, codec).then((raw) => this.playUrl(raw)) : relayed)).catch((err: unknown) => {
           this.error('could not start the RTSP relay; serving the station directly', err);
           return url;
         });
         this.log(`live: ${redactUrl(served)}`);
         return { url: served };
-      });
+      };
+      video.registerVideoUrlListener(listener);
       await this.registerVideo(video);
 
       this.video = video;
       this.publication = publication;
       this.videoPath = 'rtsp';
+      this.demuxer = demuxer;
+      this.urlListener = listener;
       this.log("live video registered over eufy's own RTSP; the camera is contacted when a viewer opens it");
       return true;
     } catch (err) {
@@ -1497,7 +1504,7 @@ export class EufyCameraDevice extends EufyDeviceBase {
   }
 
   /**
-   * Re-register the local path when the camera's frames carry a codec other than the demuxer it was
+   * Re-register live video when the camera's stream carries a codec other than the demuxer it was
    * registered with, and remember the codec for the next registration.
    *
    * The viewer that revealed the mismatch keeps the registration it opened, which cannot decode what it
@@ -1506,17 +1513,17 @@ export class EufyCameraDevice extends EufyDeviceBase {
    */
   private async matchDemuxer(codec: string): Promise<void> {
     const demuxer = demuxerFor(codec);
-    if (!demuxer || demuxer === this.localDemuxer || this.videoPath !== 'local') return;
+    if (!demuxer || demuxer === this.demuxer || !this.videoPath) return;
     const videos = (this.homey as unknown as { videos?: ManagerVideos }).videos;
-    const url = this.localUrl;
-    if (!videos?.createVideoOther || !url) return;
-    const was = this.localDemuxer;
-    this.localDemuxer = demuxer;
+    const listener = this.urlListener;
+    if (!videos?.createVideoOther || !listener) return;
+    const was = this.demuxer;
+    this.demuxer = demuxer;
     try {
       await this.setStoreValue(LIVE_CODEC, codec);
       const previous = this.video;
       const video = await videos.createVideoOther({ demuxer });
-      video.registerVideoUrlListener(async () => ({ url: await this.playUrl(url) }));
+      video.registerVideoUrlListener(listener);
       await this.registerVideo(video);
       this.video = video;
       if (previous && videos.unregisterVideo) {

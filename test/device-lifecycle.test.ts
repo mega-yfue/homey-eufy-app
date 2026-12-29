@@ -220,6 +220,39 @@ test('a camera whose RTSP never answers is remembered, unless that may be tempor
   expect(await view({ choice: 'rtsp' }), 'RTSP only').toBeUndefined();
 });
 
+test('an RTSP camera that turns out to send H.265 is registered again as H.265, now and after a restart', async () => {
+  const { EufyCameraDevice } = await import('../lib/camera-device.js');
+  const store: Record<string, unknown> = {};
+  const demuxers: unknown[] = [];
+  const listeners: unknown[] = [];
+  const videos = {
+    createVideoOther: async (options: { demuxer: string }) => {
+      demuxers.push(options.demuxer);
+      return { registerVideoUrlListener: (fn: unknown) => void listeners.push(fn) };
+    },
+    unregisterVideo: vi.fn(async () => undefined),
+  };
+  const start = () =>
+    Object.assign(new EufyCameraDevice(), {
+      sn: SN,
+      homey: { videos },
+      getStoreValue: (key: string) => store[key],
+      setStoreValue: async (key: string, value: unknown) => void (store[key] = value),
+      registerVideo: async () => undefined,
+      rtsp: () => ({}),
+      publicationFor: async () => ({}),
+    }) as unknown as { setupRtspVideo(videos: object): Promise<boolean>; matchDemuxer(codec: string): Promise<void> };
+  const first = start();
+  await first.setupRtspVideo(videos);
+  await first.matchDemuxer('h264');
+  await first.matchDemuxer('h265');
+  expect(demuxers).toEqual(['h264', 'h265']);
+  expect(listeners[1]).toBe(listeners[0]);
+  expect(videos.unregisterVideo).toHaveBeenCalledTimes(1);
+  await start().setupRtspVideo(videos);
+  expect(demuxers).toEqual(['h264', 'h265', 'h265']);
+});
+
 test('a snapshot does not wait for an RTSP stream past the time P2P needs', async () => {
   const { EufyCameraDevice } = await import('../lib/camera-device.js');
   const device = new EufyCameraDevice() as unknown as Record<string, unknown> & { capturePublishing(): Promise<unknown> };
