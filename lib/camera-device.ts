@@ -67,8 +67,10 @@ import {
   EVENT_IMAGE_WAIT_SETTING,
   LIVE_VIDEO_RESTART_DEFAULTED,
   LIVE_VIDEO_RESTART_SETTING,
+  LIVE_VIDEO_CHOSEN_BY,
   LIVE_VIDEO_SETTING,
   liveVideoFrom,
+  relayDefault,
   restartDefaultsOn,
   type LiveVideo,
 } from './preferences.js';
@@ -999,7 +1001,8 @@ export class EufyCameraDevice extends EufyDeviceBase {
       return;
     }
 
-    // `relay` is for a station whose RTSP is there but unreliable: it is never published at all.
+    await this.defaultToRelay();
+    // `relay` is for a camera without RTSP, or one whose station's is unreliable: it is never published at all.
     const relayFirst = this.liveVideo() === 'relay' || (this.liveVideo() === 'local' && this.rtspNotServed());
     if (!relayFirst && (await this.setupRtspVideo(videos))) {
       await this.recordVideoStatus("Registered: the camera's own RTSP, passed on to Homey by this app.");
@@ -1078,6 +1081,34 @@ export class EufyCameraDevice extends EufyDeviceBase {
   }
 
   /**
+   * Move {@link LIVE_VIDEO_SETTING} to the relay on a camera without RTSP, and back once it reports RTSP
+   * after all. See {@link relayDefault}.
+   *
+   * Only where video can be registered, so a host without it leaves the setting alone.
+   */
+  private async defaultToRelay(): Promise<void> {
+    if (!(LIVE_VIDEO_SETTING in (this.getSettings() as Record<string, unknown>))) return;
+    const next = relayDefault({
+      choice: this.liveVideo(),
+      hasRtsp: this.reportsRtsp(),
+      canRelay: typeof this.camera()?.live === 'function',
+      chosenBy: this.getStoreValue(LIVE_VIDEO_CHOSEN_BY),
+    });
+    if (!next) return;
+    try {
+      await this.setStoreValue(LIVE_VIDEO_CHOSEN_BY, 'app');
+      await this.setSettings({ [LIVE_VIDEO_SETTING]: next });
+      this.log(
+        next === 'relay'
+          ? 'this camera has no RTSP; live video is set to relay through this app (its settings)'
+          : 'this camera reports RTSP now; live video is set back to its own RTSP (its settings)',
+      );
+    } catch (err) {
+      this.error('could not set the live video default', err);
+    }
+  }
+
+  /**
    * What this camera's owner asked live video to do.
    *
    * `off` is a real answer, not an absence: RTSP costs this app no memory, but registering it still
@@ -1108,6 +1139,7 @@ export class EufyCameraDevice extends EufyDeviceBase {
   override async onSettings({ changedKeys }: { changedKeys: readonly string[] }): Promise<void> {
     if (!changedKeys.includes(LIVE_VIDEO_SETTING)) return;
     await this.unsetStoreValue(RTSP_NOT_SERVED);
+    await this.setStoreValue(LIVE_VIDEO_CHOSEN_BY, 'owner');
     this.homey.setTimeout(() => {
       void this.reworkVideo();
     }, 0);
@@ -1207,7 +1239,9 @@ export class EufyCameraDevice extends EufyDeviceBase {
       this.log(`live video registered on a local URL (${url.replace(/[^/]+$/, '…')}); the P2P pull opens when a viewer does`);
       await this.recordVideoStatus(
         choice === 'relay'
-          ? 'Registered: relayed through this app, as chosen.'
+          ? this.getStoreValue(LIVE_VIDEO_CHOSEN_BY) === 'app'
+            ? 'Registered: relayed through this app, because this camera has no RTSP.'
+            : 'Registered: relayed through this app, as chosen.'
           : 'Registered: relayed through this app, because RTSP could not be used.',
       );
       return true;
@@ -1723,12 +1757,16 @@ export class EufyCameraDevice extends EufyDeviceBase {
    * S1 Pro, where the SDK installs no publish switch.
    *
    * "RTSP only" then names a path that cannot exist, so the relay stands in for it rather than the
-   * camera having no live video at all. A camera that never reported RTSP is not this case: it keeps
-   * the relay opt-in, because the relay is the one path that costs this app memory.
+   * camera having no live video at all. A camera that never reported RTSP is not this case: its setting
+   * is moved to the relay by {@link defaultToRelay}.
    */
   private rtspUnswitchable(): boolean {
-    const rtsp = (this.dev as (EufyDevice & { rtsp?: () => Partial<RtspCapability> | undefined }) | undefined)?.rtsp?.();
-    return rtsp !== undefined && this.rtsp() === undefined;
+    return this.reportsRtsp() && this.rtsp() === undefined;
+  }
+
+  /** Whether this camera reports RTSP at all, switchable by this app or not. */
+  private reportsRtsp(): boolean {
+    return (this.dev as (EufyDevice & { rtsp?: () => unknown }) | undefined)?.rtsp?.() !== undefined;
   }
 
   /**
