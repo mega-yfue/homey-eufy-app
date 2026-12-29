@@ -75,7 +75,8 @@ import {
 import { isCloud, isVideoUnsupported } from './platform.js';
 import { reportedScalars } from './reported-scalars.js';
 import { ownsItsSession } from './station-liveness.js';
-import { buildDirectBinaryBody, isStationSerial } from '@mega-yfue/eufy-sdk';
+import { buildDirectBinaryBody, freshestLanIp, isStationSerial } from '@mega-yfue/eufy-sdk';
+import { randomBytes } from 'node:crypto';
 import { recoverTrial, runTrial, trialSummary, type RtspTrialPorts, type TrialMarker } from './rtsp-trial.js';
 import { describeSdp, describeStatus, redactUrl } from './rtsp.js';
 import { RtspPublication, type RtspCapability } from './rtsp-video.js';
@@ -1196,7 +1197,7 @@ export class EufyCameraDevice extends EufyDeviceBase {
    * TEST BRANCH: what lib/rtsp-trial.ts needs of this camera, or `undefined` when it cannot be tested.
    *
    * Standalone cameras only: behind a HomeBase the command goes to a station that serves other cameras.
-   * The account id is the one the SDK sends this command with.
+   * The account ids are the ones the SDK sends the switch and the login with.
    */
   private async trialPorts(): Promise<RtspTrialPorts | undefined> {
     const client = this.eufyApp.client;
@@ -1210,8 +1211,26 @@ export class EufyCameraDevice extends EufyDeviceBase {
       typeof admin === 'string' && admin && member?.member_type !== 2 && member?.member_user_id === own ? admin : own;
     const channel = isStationSerial(this.sn) ? 255 : (record.channel ?? 0);
     const binary = await resolveFfmpeg((message) => this.log(message));
+    const host = freshestLanIp(record.raw);
+    /** Sixteen characters with a digit and both cases, as the vendor app makes them. */
+    const secret = (): string => `aB1${randomBytes(7).toString('hex').slice(1)}`;
+    const login = {
+      accountId: typeof admin === 'string' && admin ? admin : own,
+      username: secret(),
+      password: secret(),
+    };
     return {
       channel,
+      login,
+      ...(host ? { host } : {}),
+      probe: async (address, path) => {
+        let why: string | undefined;
+        const status = await describeStatus(address, path, {
+          credentials: { username: login.username, password: login.password },
+          failure: (reason) => (why = reason),
+        });
+        return { status, why };
+      },
       body: (on) => buildDirectBinaryBody(on ? 1 : 0, account, channel),
       session: async () => {
         const current = this.eufyApp.client ?? client;
