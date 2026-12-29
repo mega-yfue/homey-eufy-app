@@ -372,5 +372,8 @@
   },
   "0.30.12": {
     "en": "A camera without its own RTSP uses the relay for live video by default. Robot vacuums show the maintenance hours of their consumables and the T2118 can be controlled, locks get a trigger when they raise an alarm, and HomeBase cameras answer quality and control requests over eufy's RTC route. Docs: https://mega-yfue.github.io/homey-eufy-docs"
+  },
+  "0.30.13": {
+    "en": "RTSP live video from a HomeBase 3 shows every picture again instead of one every other second. Docs: https://mega-yfue.github.io/homey-eufy-docs"
   }
 }
