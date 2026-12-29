@@ -37,6 +37,23 @@
       "highlight": true
     },
     {
+      "id": "eufy_lock_lock_alarm",
+      "title": {
+        "en": "The lock raised an alarm",
+        "nl": "Het slot gaf een alarm",
+        "de": "Das Schloss hat einen Alarm ausgelöst",
+        "fr": "La serrure a déclenché une alarme",
+        "da": "Låsen udløste en alarm",
+        "es": "La cerradura activó una alarma",
+        "it": "La serratura ha generato un allarme",
+        "no": "Låsen utløste en alarm",
+        "sv": "Låset utlöste ett larm",
+        "pl": "Zamek zgłosił alarm",
+        "ru": "Замок подал сигнал тревоги",
+        "ko": "잠금장치에서 경보 발생"
+      }
+    },
+    {
       "id": "eufy_lock_lock_state",
       "title": {
         "en": "The lock was locked or unlocked",

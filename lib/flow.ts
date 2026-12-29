@@ -91,6 +91,7 @@ export const EVENT_TITLES: Readonly<Record<string, string>> = {
   packageStranded: 'A package is still waiting',
   contactState: 'The contact opened or closed',
   lockState: 'The lock was locked or unlocked',
+  lockAlarm: 'The lock raised an alarm',
   armingModeChanged: 'The guard mode changed',
   alarm: 'The alarm turned on',
   batteryLevel: 'The battery level changed',

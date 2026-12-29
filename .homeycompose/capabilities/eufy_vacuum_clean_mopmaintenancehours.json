@@ -1,0 +1,25 @@
+{
+  "type": "number",
+  "title": {
+    "en": "Mop Maintenance Hours"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "insights": true,
+  "units": {
+    "en": "h",
+    "nl": "u",
+    "de": "h",
+    "fr": "h",
+    "da": "t",
+    "es": "h",
+    "it": "h",
+    "no": "t",
+    "sv": "h",
+    "pl": "godz.",
+    "ru": "ч",
+    "ko": "시간"
+  },
+  "icon": "/assets/capabilities/droplet.svg"
+}
