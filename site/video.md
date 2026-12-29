@@ -39,6 +39,12 @@ under _Advanced_ in the device settings:
 
 The **Live video status** row underneath tells you what actually happened for this camera, and why.
 
+### Keep a camera switched on
+
+A camera's or doorbell's on/off button is eufy's own power switch: off means no live video until it is
+switched on again. Turn on **Always on** in the device settings and Homey refuses to switch it off,
+from the tile or from a Flow. The eufy app can still switch it off.
+
 ### You don't need to switch RTSP on yourself
 
 eufy cameras can serve a standard video stream (RTSP). The app **switches it on when someone opens

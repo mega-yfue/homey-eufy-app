@@ -101,7 +101,7 @@ import { SingleFlight } from './single-flight.js';
 import { isLapsedVital } from './smart-sock.js';
 import { accepts, chosenValue, valueChoices, type ValueChoice } from './value-domain.js';
 import { withTimeout, type TimeoutClock } from './with-timeout.js';
-import { DETECTION_CLEAR_SETTING, RETIRED_PREFERENCES } from './preferences.js';
+import { ALWAYS_ON_SETTING, DETECTION_CLEAR_SETTING, RETIRED_PREFERENCES } from './preferences.js';
 import type { Tile } from './routing.js';
 import { activityKind } from './activity.js';
 import { describeBizMessage, describeMap, describeMapFrame, drawMap, holdMap, mapVersion, rememberedMapOf, zoneOf, type MapStreamFrame, type RememberedMap } from './vacuum-map.js';
@@ -863,7 +863,12 @@ export class EufyDeviceBase extends Homey.Device {
     if (this.listening?.has(id)) return;
     this.listening ??= new Set();
     this.listening.add(id);
-    this.registerCapabilityListener(id, async (value: unknown) => this.writeInstalled(id, value));
+    this.registerCapabilityListener(id, async (value: unknown) => {
+      if (id === 'onoff' && value === false && this.getSetting(ALWAYS_ON_SETTING) === true) {
+        throw new Error(this.homey.__('error.always_on'));
+      }
+      return this.writeInstalled(id, value);
+    });
   }
 
   /**

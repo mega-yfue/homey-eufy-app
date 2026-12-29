@@ -19,6 +19,7 @@
     "unreachable": "Denne enhed kunne ikke nås.",
     "not_ready": "Denne enhed har ikke rapporteret sin tilstand, siden appen startede. Prøv igen, når den har.",
     "camera_off": "Dette kamera er slukket. Tænd det for at se live-video.",
+    "always_on": "Altid tændt er slået til i denne enheds indstillinger, så den kan ikke slukkes fra Homey.",
     "rtsp_refused": "eufy afviste at starte RTSP for dette kamera. Kontrollér, at appen er logget ind med ejerens eufy-konto, eller lad Livevideo blive videresendt gennem denne app.",
     "action_unavailable": "Denne enhed understøtter ikke den handling.",
     "read_only": "Homey kan vise denne indstilling på denne enhed, men ikke ændre den. Skift den i eufy-appen.",

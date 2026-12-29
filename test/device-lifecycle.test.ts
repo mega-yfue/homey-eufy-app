@@ -453,7 +453,7 @@ test('a passcode card keeps what it added by name, and logs no code', async () =
   expect(device.passcodeChoices('')).toEqual([]);
 });
 
-test('a HomeBase that reports its drive gets the alarm, and one that does not is left alone', async () => {
+test('a HomeBase that reports its storage gets the figures and the drive alarm, and one that does not is left alone', async () => {
   const { default: Station } = await import('../drivers/station/device.js');
   const run = async (readStationStorage: () => Promise<unknown>, model = 'T8030') => {
     const values: Record<string, unknown> = {};
@@ -472,6 +472,18 @@ test('a HomeBase that reports its drive gets the alarm, and one that does not is
   expect(await run(async () => ({ driveStatus: 7 }))).toEqual({ alarm_problem: true });
   expect(await run(async () => ({ driveStatus: 0 }))).toEqual({});
   expect(await run(async () => Promise.reject(new Error('no answer')))).toEqual({});
+  // The figures eufy's own screen showed for these reports: 1.11 GB free of 16.00, and 96.94 free of 931.51.
+  const internal = { sizeMB: 16000, videoSizeMB: 10535, videoUsedMB: 9422, health: 0 };
+  expect(await run(async () => ({ driveStatus: 0, internal }))).toEqual({
+    eufy_storage_storagetotal: 16, eufy_storage_storageused: 14.887, eufy_storage_storagefree: 1.113,
+  });
+  const drive = { sizeMiB: 953869, videoSizeMiB: 899752, videoUsedMiB: 800489, health: 0, type: 1 };
+  expect(await run(async () => ({ driveStatus: 1, internal, drive }))).toEqual({
+    alarm_problem: false,
+    eufy_storage_storagetotal: expect.closeTo(931.51, 2),
+    eufy_storage_storageused: expect.closeTo(834.58, 2),
+    eufy_storage_storagefree: expect.closeTo(96.94, 2),
+  });
   const asked = vi.fn(async () => ({ driveStatus: 7 }));
   expect(await run(asked, 'T8010')).toEqual({});
   expect(asked).not.toHaveBeenCalled();
@@ -734,4 +746,28 @@ test("a standalone doorbell's event record names the person its push did not, on
   } finally {
     vi.useRealTimers();
   }
+});
+
+test('Always on refuses switching off, and nothing else', async () => {
+  const { EufyCameraDevice } = await import('../lib/camera-device.js');
+  const settings: Record<string, unknown> = { alwaysOn: true };
+  const listeners: Record<string, (value: unknown) => Promise<void>> = {};
+  const writeInstalled = vi.fn(async () => undefined);
+  const device = new EufyCameraDevice() as unknown as { listen(id: string): void };
+  Object.assign(device, {
+    homey: { __: (key: string) => key },
+    getSetting: (key: string) => settings[key],
+    registerCapabilityListener: (id: string, fn: (value: unknown) => Promise<void>) => void (listeners[id] = fn),
+    writeInstalled,
+  });
+  device.listen('onoff');
+  device.listen('eufy_light_light');
+
+  await expect(listeners.onoff!(false)).rejects.toThrow('error.always_on');
+  expect(writeInstalled).not.toHaveBeenCalled();
+  await listeners.onoff!(true);
+  await listeners.eufy_light_light!(false);
+  settings.alwaysOn = false;
+  await listeners.onoff!(false);
+  expect(writeInstalled.mock.calls).toEqual([['onoff', true], ['eufy_light_light', false], ['onoff', false]]);
 });

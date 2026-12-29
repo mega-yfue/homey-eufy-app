@@ -57,6 +57,9 @@ export const DETECTION_CLEAR_SETTING = 'detectionClearSeconds';
  */
 export const EVENT_IMAGE_WAIT_SETTING = 'eventImageWait';
 
+/** Whether Homey refuses to switch the device off — a checkbox on the camera and doorbell tiles, off by default. */
+export const ALWAYS_ON_SETTING = 'alwaysOn';
+
 /**
  * Whether a live stream the camera ends at its time limit is published again while a viewer is still
  * connected — a checkbox on the camera and doorbell tiles, shipped off and switched on once for a
