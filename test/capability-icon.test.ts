@@ -37,8 +37,6 @@ const RETIRED = new Set([
   'eufy_ptz_panangle',
   'eufy_ptz_tiltangle',
   'eufy_storage_sdcard',
-  'eufy_storage_storagefree',
-  'eufy_storage_storagetotal',
 ]);
 
 test('every live capability carries the icon its id resolves to', () => {
