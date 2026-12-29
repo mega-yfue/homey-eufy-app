@@ -171,6 +171,55 @@ test('a camera whose RTSP only answers 404 moves to P2P, and stays there after a
   expect(retried.setupRtspVideo).toHaveBeenCalled();
 });
 
+test('a camera whose RTSP never answers is remembered, unless that may be temporary', async () => {
+  const { EufyCameraDevice } = await import('../lib/camera-device.js');
+  const view = async (over: { available?: boolean; refused?: boolean; rtspUrl?: string; choice?: string } = {}) => {
+    const settings: Record<string, unknown> = { liveVideo: over.choice ?? 'local', liveVideoStatus: '', rtspUrl: over.rtspUrl ?? '' };
+    const store: Record<string, unknown> = {};
+    let listener: (() => Promise<unknown>) | undefined;
+    const videos = {
+      createVideoOther: async () => ({ registerVideoUrlListener: (fn: () => Promise<unknown>) => void (listener ??= fn) }),
+    };
+    const device = new EufyCameraDevice() as unknown as Record<string, unknown> & {
+      setupRtspVideo(videos: object): Promise<boolean>;
+    };
+    Object.assign(device, {
+      sn: SN,
+      homey: {
+        manifest: { version: '1.0.0' },
+        __: (key: string) => key,
+        videos,
+        app: { liveEgress: { publish: async () => 'http://127.0.0.1:1/live' } },
+      },
+      getSettings: () => settings,
+      getSetting: (key: string) => settings[key],
+      setSettings: async (next: object) => void Object.assign(settings, next),
+      getStoreValue: (key: string) => store[key],
+      setStoreValue: async (key: string, value: unknown) => void (store[key] = value),
+      getAvailable: () => over.available ?? true,
+      hasCapability: () => false,
+      registerVideo: async () => undefined,
+      closeStream: async () => undefined,
+      rtsp: () => ({}),
+      publicationFor: async () => ({
+        url: async () => undefined,
+        release: async () => undefined,
+        accountRefused: over.refused ?? false,
+      }),
+      camera: () => ({ live: vi.fn() }),
+    });
+    await device.setupRtspVideo(videos);
+    await expect(listener!()).rejects.toThrow(over.refused ? 'error.rtsp_refused' : 'error.unreachable');
+    return store.rtspNotServed;
+  };
+
+  expect(await view()).toBe('1.0.0');
+  expect(await view({ available: false }), 'an unreachable camera').toBeUndefined();
+  expect(await view({ refused: true }), 'a refused account').toBeUndefined();
+  expect(await view({ rtspUrl: 'rtsp://u:p@10.0.0.5/live0' }), 'served before').toBeUndefined();
+  expect(await view({ choice: 'rtsp' }), 'RTSP only').toBeUndefined();
+});
+
 test('a snapshot does not wait for an RTSP stream past the time P2P needs', async () => {
   const { EufyCameraDevice } = await import('../lib/camera-device.js');
   const device = new EufyCameraDevice() as unknown as Record<string, unknown> & { capturePublishing(): Promise<unknown> };
