@@ -36,7 +36,7 @@ const OWN = join(ROOT, 'assets', 'capability-glyphs');
 const OUT = join(ROOT, 'assets', 'capabilities');
 const check = process.argv.includes('--check');
 
-/** The licence ships beside the art: Bootstrap Icons is MIT, this app is Apache-2.0. */
+/** The licence ships beside the art: Bootstrap Icons is MIT, this app is all rights reserved. */
 const LICENCE = 'LICENSE';
 
 /** Where a named glyph comes from: the vendored set, or this app's own where that has none. */
