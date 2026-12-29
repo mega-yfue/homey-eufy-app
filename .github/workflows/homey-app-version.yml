@@ -26,7 +26,10 @@ jobs:
     name: Update Homey App Version
     runs-on: ubuntu-latest
     steps:
+      # The deploy key may bypass the approval rule on main; the default token may not.
       - uses: actions/checkout@v4
+        with:
+          ssh-key: ${{ secrets.RELEASE_DEPLOY_KEY }}
 
       # Pinned to a commit, not a branch: this job holds `contents: write`, so whatever that branch
       # becomes would otherwise be able to push here. master as of 2026-12-11.
