@@ -1,6 +1,6 @@
 import { EventEmitter } from 'node:events';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import { RTSP_SWITCH, recoverTrial, runTrial, trialSummary, type RtspTrialPorts } from '../lib/rtsp-trial.js';
+import { RTSP_SWITCH, RTSP_TEST, recoverTrial, runTrial, trialSummary, type RtspTrialPorts } from '../lib/rtsp-trial.js';
 
 const URL_ = 'rtsp://user:pass@192.0.2.1/live0';
 
@@ -13,13 +13,29 @@ function camera(opts: {
   afterOff?: number;
   picture?: { width: number; height: number } | 'failed' | 'no-decoder';
   offline?: number[];
+  /** The test stream's answer, and what the RTSP port answers before and after the switch. */
+  test?: number;
+  testOff?: number;
+  port?: (number | undefined)[];
 }) {
   const sent: number[] = [];
+  const tests: number[] = [];
+  const logins: unknown[] = [];
+  const ports_ = [...(opts.port ?? [])];
   const markers: (string | null)[] = [];
-  const session = new EventEmitter() as EventEmitter & { sendBytes(p: Buffer, c: number, id: number): boolean };
+  const session = new EventEmitter() as EventEmitter & {
+    sendBytes(p: Buffer, c: number, id: number): boolean;
+    sendSetPayload(id: number, payload: unknown): void;
+  };
   const offs = [...(opts.off ?? [0])];
   const say = (event: string, payload: unknown) => queueMicrotask(() => session.emit(event, payload));
   session.sendBytes = (payload, channel, commandId) => {
+    if (commandId === RTSP_TEST) {
+      tests.push(payload[0]!);
+      const code = payload[0] ? (opts.test ?? 0) : (opts.testOff ?? 0);
+      if (code !== 99) say('commandResult', { code, channel, commandId });
+      return true;
+    }
     expect(commandId).toBe(RTSP_SWITCH);
     sent.push(payload[0]!);
     const code = payload[0] ? opts.on : offs.shift();
@@ -29,6 +45,11 @@ function camera(opts: {
     if (payload[0] && opts.url) say('rtspUrl', { channel, url: opts.url });
     return true;
   };
+  session.sendSetPayload = (id, payload) => {
+    expect(sent).toEqual([]);
+    logins.push([id, payload]);
+    say('commandResult', { code: 0, channel: 0, commandId: 1350 });
+  };
   let opened = 0;
   const ports: RtspTrialPorts = {
     session: async () => {
@@ -37,17 +58,23 @@ function camera(opts: {
     },
     body: (on) => Buffer.from([on ? 1 : 0]),
     channel: 0,
+    login: { accountId: 'a', username: 'u', password: 'p' },
+    host: '192.0.2.1',
+    probe: async () => {
+      const status = ports_.shift();
+      return status === undefined ? { why: 'ECONNREFUSED' } : { status };
+    },
     remember: async (m) => void markers.push(m),
     describe: vi.fn(async () => (sent.includes(0) ? opts.afterOff : opts.status)),
     picture: async () => opts.picture ?? { width: 640, height: 360 },
     wait: async () => {},
     log: () => {},
   };
-  return { ports, sent, markers, session };
+  return { ports, sent, tests, logins, markers, session };
 }
 
 const run = async <T>(work: Promise<T>): Promise<T> => {
-  await vi.advanceTimersByTimeAsync(200_000);
+  await vi.advanceTimersByTimeAsync(400_000);
   return work;
 };
 
@@ -59,6 +86,8 @@ test('a camera that serves is switched off again and reported as working', async
   const result = await run(runTrial(c.ports));
   expect(result).toEqual({ outcome: { kind: 'serves', picture: { width: 640, height: 360 } }, off: { kind: 'confirmed' }, stillServing: false });
   expect(c.sent).toEqual([1, 0]);
+  expect(c.tests).toEqual([1, 0]);
+  expect(c.logins).toEqual([[1287, { mode: 2, username: 'u', passwd: 'p' }]]);
   expect(c.markers).toEqual(['sent', 'on', null]);
   expect(trialSummary(result)).toBe('RTSP works: got a 640x360 picture. Switched off again.');
   expect(c.session.listenerCount('commandResult') + c.session.listenerCount('rtspUrl')).toBe(0);
@@ -67,7 +96,7 @@ test('a camera that serves is switched off again and reported as working', async
 test.each([
   ['refused', { on: -1, off: [-1] }, 'No RTSP: the camera refused the command (code -1). The camera refused the off command (code -1).', null],
   ['silent', { off: [0] }, 'No RTSP: the camera did not answer the command. Switched off again.', null],
-  ['no-address', { on: 0 }, 'No RTSP: the camera accepted the command but reported no address. Switched off again.', null],
+  ['no-address', { on: 0 }, 'No RTSP: the camera accepted the command but reported no address (RTSP port: closed or silent, ECONNREFUSED). Switched off again.', null],
   ['not-serving', { on: 0, url: URL_, status: 404 }, 'No RTSP: the camera reported an address but did not serve it (404). Switched off again.', null],
   ['no-picture', { on: 0, url: URL_, status: 200, picture: 'failed' as const }, 'Unclear: the stream answered but gave no picture. Switched off again.', null],
   ['serves', { url: URL_, status: 200, picture: 'no-decoder' as const }, 'RTSP answers; the picture was not tested, because this Homey has no decoder. Switched off again.', null],
@@ -127,4 +156,26 @@ test('an interrupted run is switched off at the next start; a camera that took i
   const never = camera({ off: [] });
   await run(recoverTrial(never.ports, 'sent'));
   expect(never.markers).toEqual([null]);
+});
+
+test('a camera that serves without reporting an address is found on its port', async () => {
+  const c = camera({ on: 0, status: 200, port: [undefined, 200] });
+  const result = await run(runTrial(c.ports));
+  expect(result.outcome.kind).toBe('serves');
+  expect(c.ports.describe).toHaveBeenCalledWith('rtsp://u:p@192.0.2.1/live0');
+  expect(c.tests).toEqual([1, 0]);
+});
+
+test('a login that cannot be sent does not stop the run', async () => {
+  const c = camera({ on: 0, url: URL_, status: 200 });
+  c.session.sendSetPayload = () => { throw new Error('not connected'); };
+  expect((await run(runTrial(c.ports))).outcome.kind).toBe('serves');
+});
+
+test('a test stream that is never confirmed off keeps the marker and warns', async () => {
+  const c = camera({ on: 0, testOff: 99 });
+  const result = await run(runTrial(c.ports));
+  expect(c.tests).toEqual([1, 0, 0, 0]);
+  expect(c.markers).toEqual(['sent', 'on']);
+  expect(trialSummary(result)).toContain('WARNING');
 });

@@ -23,7 +23,7 @@ interface Sent {
 }
 
 /** A signed-in client holding one standalone camera, its connection answering every send with code 0. */
-function clientWith(params: Record<number, string>): { client: EufyMega; sent: Sent[] } {
+function clientWith(params: Record<number, string>): { client: EufyMega; sent: Sent[]; logins: Record<string, unknown>[] } {
   const client = new EufyMega({ email: 't@example.com', password: 'x' } as never);
   const inner = client as unknown as {
     mega: object;
@@ -39,6 +39,7 @@ function clientWith(params: Record<number, string>): { client: EufyMega; sent: S
     },
   ];
   const sent: Sent[] = [];
+  const logins: Record<string, unknown>[] = [];
   const listeners = new Map<string, Set<(p: unknown) => void>>();
   const session = {
     isConnected: true,
@@ -55,11 +56,17 @@ function clientWith(params: Record<number, string>): { client: EufyMega; sent: S
       });
       return true;
     },
+    sendSetPayload: (command: number, payload: unknown, opts: { accountId: string; channel: number; mValue3: number }) => {
+      logins.push({ command, payload, accountId: opts.accountId, channel: opts.channel, mValue3: opts.mValue3 });
+      queueMicrotask(() => {
+        for (const l of [...(listeners.get('commandResult') ?? [])]) l({ code: 0, channel: opts.channel, commandId: 1350 });
+      });
+    },
   };
   inner.p2p.manager.acquire = async () => session;
   inner.p2p.manager.get = () => session;
   vi.spyOn(client, 'getP2pSessions').mockReturnValue(new Map([[SN, session]]) as never);
-  return { client, sent };
+  return { client, sent, logins };
 }
 
 /** The camera class on that client, with a store of its own; `run` lets the scheduled trial finish. */
@@ -115,15 +122,23 @@ test('the trial sends exactly what the SDK sends a camera that reports the switc
 
   const { run, store, logs } = await deviceOn(quiet.client);
   await run();
-  expect(quiet.sent).toEqual(reporting.sent);
+  expect(quiet.sent.filter((s) => s.command === 1145)).toEqual(reporting.sent);
+  expect(quiet.sent.filter((s) => s.command === 1146)).toEqual(reporting.sent.map((s) => ({ ...s, command: 1146 })));
+
+  const { username, passwd } = quiet.logins[0]!.payload as Record<string, string>;
+  expect(username).toMatch(/^aB1[0-9a-f]{13}$/);
+  const camera = (await reporting.client.getDevice(SN)) as unknown as { rtsp(): { requireAuth(u: string, p: string): Promise<void> } };
+  await camera.rtsp().requireAuth(username!, passwd!);
+  expect(quiet.logins).toEqual(reporting.logins);
+
   expect(logs.at(-1)).toBe(
-    '[rtsp-trial] RESULT: No RTSP: the camera accepted the command but reported no address. Switched off again.',
+    '[rtsp-trial] RESULT: No RTSP: the camera accepted the command but reported no address (RTSP port: its local address is not known). Switched off again.',
   );
   expect([...store]).toEqual([['rtspTrialVersion', '1.0.0']]);
 
   const again = await deviceOn(quiet.client, store);
   await again.run();
-  expect(quiet.sent).toHaveLength(2);
+  expect(quiet.sent).toHaveLength(4);
 });
 
 test('a camera that reports its switch during the wait is left alone', async () => {
@@ -139,7 +154,7 @@ test('an interrupted trial is only switched off at the next start', async () => 
   const left = clientWith({ 1101: '37' });
   const { run, store } = await deviceOn(left.client, new Map([['rtspTrialMarker', 'on']]));
   await run();
-  expect(left.sent).toHaveLength(1);
+  expect(left.sent.map((s) => s.command)).toEqual([1145, 1146]);
   expect(left.sent[0]!.payload.slice(0, 16)).toBe('0000000000000000');
   expect(store.size).toBe(0);
 });
@@ -153,5 +168,5 @@ test('a published build tests only the T81A0; a developer run tests every camera
   const { run, logs } = await deviceOn(other.client, new Map([['rtspTrialVersion', '1.0.0']]), 'T8170');
   await run();
   expect(logs[0]).toBe('[rtsp-trial] T8170: starts in 60 seconds');
-  expect(other.sent.map((s) => s.command)).toEqual([1145, 1145]);
+  expect(other.sent.map((s) => s.command)).toEqual([1145, 1146, 1145, 1146]);
 });
