@@ -357,5 +357,8 @@
   },
   "0.30.7": {
     "en": "The phone can open any camera's live stream itself when Homey's player fails, and a camera whose RTSP address only answers \"not found\" no longer delays its snapshot. Docs: https://mega-yfue.github.io/homey-eufy-docs"
+  },
+  "0.30.8": {
+    "en": "RTSP live video from a HomeBase 3 plays smoothly instead of freezing between bursts, live audio is read correctly, recordings fall back to video-only when the audio can't be stored, and battery health shows on devices that report it differently. Docs: https://mega-yfue.github.io/homey-eufy-docs"
   }
 }
