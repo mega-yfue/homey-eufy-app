@@ -129,7 +129,7 @@ const RESTART_SPACING_MS = 60_000;
 const RTSP_OWNED = 'rtspOwned';
 
 /**
- * Device store key: the app version in which this camera reported an RTSP URL that only answered 404.
+ * Device store key: the app version in which a camera that never served RTSP failed to, so it went to the relay.
  *
  * Such a camera goes straight to P2P, because the wait for RTSP outlasts Homey's 10 s limit. An app update
  * or a change of the Live video setting tries RTSP again.
@@ -1411,7 +1411,14 @@ export class EufyCameraDevice extends EufyDeviceBase {
               : 'RTSP is not answering on this camera (no station address, no served path, or nothing listening)',
           );
           if (line) this.error(line);
-          await this.switchToLocalVideo();
+          const moved = await this.switchToLocalVideo();
+          // Kept across restarts, or the first viewer after each one waits for RTSP again. Not for a refused
+          // account, which fails at once, an unreachable camera, or one that has served before.
+          if (moved && !publication.accountRefused && this.getAvailable() && !this.publishedRtspUrl()) {
+            await this.setStoreValue(RTSP_NOT_SERVED, this.homey.manifest.version).catch((err: unknown) =>
+              this.error('could not record that this camera does not serve RTSP', err),
+            );
+          }
           throw new Error(this.homey.__(publication.accountRefused ? 'error.rtsp_refused' : 'error.unreachable'));
         }
         void this.publishRtspUrl(url);

@@ -476,8 +476,8 @@ extend while a viewer is attached, stay silent when none is. Unanswered, a watch
 **RTSP is chosen at registration and can only be disproved at play time.** A HomeBase 3 refuses TCP
 554, but its cameras report the publish switch like any other, so registration succeeds and the first
 viewer is what discovers nothing is listening. The device switches itself to the local URL there,
-once, and keeps it for the session — see `switchToLocalVideo()` in `lib/camera-device.ts`. A camera whose
-reported URL only answers 404 (a T8210C behind a HomeBase 2) keeps it across restarts too, and its
-snapshots skip RTSP, until an app update or a change of the Live video setting. Choosing up
+once, and keeps it for the session — see `switchToLocalVideo()` in `lib/camera-device.ts`. A reachable
+camera that has never served RTSP keeps it across restarts too, and its snapshots skip RTSP, until an app
+update or a change of the Live video setting. Choosing up
 front would mean publishing every camera on connect to probe it, which wakes four cameras to answer a
 question nobody asked.
