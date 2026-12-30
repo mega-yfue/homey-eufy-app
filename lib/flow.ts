@@ -96,7 +96,7 @@ export const EVENT_TITLES: Readonly<Record<string, string>> = {
   alarm: 'The alarm turned on',
   batteryLevel: 'The battery level changed',
   batteryAlert: 'The battery is low',
-  cameraEnabled: 'The camera was turned on or off',
+  cameraEnabledChanged: 'The camera was turned on or off',
 };
 
 /**
