@@ -438,6 +438,7 @@ export class Session {
       this.pushStore.clear();
       this.homey.settings.set(SETTINGS.bound, wanted);
     }
+    this.nameAccount(creds.email);
     if (this.eufy && this.builtWith === wanted) return;
 
     if (this.eufy) {
@@ -450,6 +451,20 @@ export class Session {
     }
     this.build(creds);
     this.builtWith = wanted;
+  }
+
+  /**
+   * Write the account into a stored session that names none, once {@link bindTo} knows it is this one's.
+   *
+   * SDK 0.9 records the account with a session and restores one without it only for the `openudid` it
+   * derives from the e-mail. This app sets its own, so a session saved by an older SDK would be refused
+   * and the sign-in would ask for a new 2FA code. The value is the SDK's: SHA-256 of the login e-mail,
+   * trimmed and lower-cased.
+   */
+  private nameAccount(email: string): void {
+    const saved = this.sessionStore.load();
+    if (!saved || saved.account !== undefined) return;
+    this.sessionStore.save({ ...saved, account: createHash('sha256').update(email.trim().toLowerCase()).digest('hex') });
   }
 
   /** The digest the live client was built against. See {@link bindTo}. */

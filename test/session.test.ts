@@ -1,6 +1,8 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import {
+  EufyMega,
   type FcmStore,
   type PersistedPush,
   type PersistedSession,
@@ -16,6 +18,7 @@ const PUSH: PersistedPush = {
 
 /** A persisted session shaped like the SDK's, every value synthetic. */
 const SESSION: PersistedSession = {
+  account: createHash('sha256').update('user@example.test').digest('hex'),
   userId: '0000000000000000000000000000000000000000',
   authToken: 'token',
   region: 'eu',
@@ -261,6 +264,26 @@ test('the session token is persisted in settings, so a restart reuses it', async
   assert.deepEqual(app.store.eufySession, SESSION, 'the session store does not write to the settings store');
   store.clear();
   assert.equal(store.load(), null, 'a cleared session still loads');
+});
+
+test('a session saved before the SDK recorded its account is restored, not signed in again', async () => {
+  // The SDK's own client decides, so this fails too when the SDK changes how it names an account.
+  const { account: _account, ...unnamed } = SESSION;
+  const saved = { ...unnamed, accountUserId: SESSION.userId, countryCode: 'NL' };
+  const app = host();
+  app.store.country = 'NL';
+  await session(app, client([{ status: 'ok' }])).login({ ...CREDS, email: ' User@example.test' });
+  app.store.eufySession = saved;
+
+  let restored: string | undefined;
+  await new Session({
+    app,
+    createClient: (o) => {
+      restored = new EufyMega(o as never).api.auth?.authToken;
+      return client([{ status: 'ok' }]).impl as never;
+    },
+  }).login();
+  assert.equal(restored, SESSION.authToken, 'the stored session was refused');
 });
 
 test('a changed account drops the session and push registration held for the previous one', async () => {
