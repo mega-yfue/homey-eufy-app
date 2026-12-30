@@ -154,6 +154,7 @@ export class EufyApp extends Homey.App {
         // Shut while a sign-in is pending or gone, so a device arriving now waits for the NEXT
         // client rather than being handed one that is being replaced under it.
         this.ready.shut();
+        if (status.state === AuthState.TwoFactor || status.state === AuthState.Captcha) this.signedOut();
         return;
       }
       this.registry.attach(this.session.client);
@@ -824,6 +825,20 @@ export class EufyApp extends Homey.App {
         const refresh = (device as { refresh?: () => Promise<void> }).refresh;
         if (typeof refresh === "function")
           await refresh.call(device).catch((err: unknown) => this.error(err));
+      }
+    }
+  }
+
+  /**
+   * Say on every device that the sign-in waits for a code or a captcha only a person can answer.
+   *
+   * Nothing else would: with no client a device stops refreshing and keeps its last values, looking
+   * fine. The refresh loop marks each one available again once a sign-in succeeds.
+   */
+  private signedOut(): void {
+    for (const driver of Object.values(this.homey.drivers.getDrivers())) {
+      for (const device of driver.getDevices()) {
+        device.setUnavailable(this.homey.__("error.not_signed_in")).catch((err: unknown) => this.error(err));
       }
     }
   }

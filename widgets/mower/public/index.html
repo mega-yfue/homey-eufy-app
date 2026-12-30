@@ -84,7 +84,7 @@
     <span id="battery"></span>
   </div>
   <div class="acts" id="acts" hidden>
-    <button type="button" data-state="cleaning" data-icon="clean">Mow</button>
+    <button type="button" data-state="cleaning" data-icon="clean">Resume</button>
     <button type="button" data-state="stopped" data-icon="pause">Pause</button>
     <button type="button" data-state="docked" data-icon="dock">Dock</button>
   </div>
@@ -217,7 +217,7 @@
         buttons.forEach(function (b) { b.disabled = true; });
         return;
       }
-      var shown = ACTIVITY[state.activity] || STATE[state.state] || ['Waiting for the mower…', ''];
+      var shown = ACTIVITY[state.activity] || STATE[state.state] || ['', ''];
       document.getElementById('name').textContent = state.name || '';
       battery.innerHTML = batteryMarkup(state.battery);
       status.textContent = state.online === false ? 'Offline' : shown[0];

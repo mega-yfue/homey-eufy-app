@@ -348,6 +348,9 @@ export class EufyDriverBase extends Homey.Driver {
   private bind(session: PairSession, mode: 'pair' | 'repair'): void {
     const auth = this.eufyApp.session;
 
+    // A dialog closed before its sign-in finished must not cost the account that was working.
+    session.setHandler('disconnect', async () => auth.abandon());
+
     session.setHandler('showView', async (view: string) => {
       this.log(`[${mode}] view ${view} (${auth.state})`);
       try {

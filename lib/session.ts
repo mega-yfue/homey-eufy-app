@@ -260,6 +260,7 @@ export class Session {
   private set(state: AuthStateValue, challenge?: Omit<AuthStatus, 'state'>): void {
     this.state = state;
     this.challenge = challenge;
+    if (state === AuthState.Ok) this.undo = undefined;
     this.app.log(`[session] → ${state}`);
     for (const fn of this.listeners) {
       try {
@@ -322,13 +323,30 @@ export class Session {
     // A sign-in that FAILS must not cost the one that was working: `attempt` stores what was typed and
     // `bindTo` drops the token held for anything else, so a mistyped password in Repair took every
     // device offline. Put the settings back and sign the previous account in again from its token.
-    const before = Object.values(SETTINGS).map((key) => [key, this.homey.settings.get(key)] as const);
+    this.undo = Object.values(SETTINGS).map((key) => [key, this.homey.settings.get(key)] as const);
     const status = await this.attempt(credentials);
-    if (status.state === AuthState.Fresh) {
-      for (const [key, value] of before) this.homey.settings.set(key, value ?? null);
-      this.attempt().catch((err: unknown) => this.app.error('[session] could not restore the previous sign-in', err));
-    }
+    if (status.state === AuthState.Fresh) this.abandon();
     return status;
+  }
+
+  /** The settings as they were before a sign-in that replaces working credentials, until it succeeds. */
+  private undo?: ReadonlyArray<readonly [string, unknown]>;
+
+  /**
+   * Give up a sign-in that did not reach `ok`, and sign the previous account in again.
+   *
+   * Also the answer to a pair or repair dialog closed on its code or captcha view: the credentials
+   * typed there are stored and the previous session dropped by then, and nobody is left to finish.
+   * Nothing happens when the credentials are the ones already held — there is no other account to go
+   * back to, and signing in again would only ask eufy for another code.
+   */
+  abandon(): void {
+    const before = this.undo;
+    this.undo = undefined;
+    if (!before || this.state === AuthState.Ok) return;
+    if (before.find(([key]) => key === SETTINGS.bound)?.[1] === this.homey.settings.get(SETTINGS.bound)) return;
+    for (const [key, value] of before) this.homey.settings.set(key, value ?? null);
+    this.attempt().catch((err: unknown) => this.app.error('[session] could not restore the previous sign-in', err));
   }
 
   /** {@link login}, without the safety net around credentials that replace working ones. */
