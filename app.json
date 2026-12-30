@@ -8690,6 +8690,43 @@
         ]
       },
       {
+        "id": "eufy_camera_audio_promptvolume_equals",
+        "title": {
+          "en": "Prompt Volume is !{{above|below}}"
+        },
+        "titleFormatted": {
+          "en": "Prompt Volume is !{{above|below}} [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=camera"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Prompt Volume",
+              "nl": "Volume meldingen",
+              "de": "Lautstärke der Ansagen",
+              "fr": "Volume des annonces",
+              "da": "Lydstyrke for beskeder",
+              "es": "Volumen de los avisos",
+              "it": "Volume degli avvisi",
+              "no": "Volum for meldinger",
+              "sv": "Volym för meddelanden",
+              "pl": "Głośność komunikatów",
+              "ru": "Громкость подсказок",
+              "ko": "안내음 음량"
+            },
+            "min": 0,
+            "max": 100,
+            "step": 1
+          }
+        ]
+      },
+      {
         "id": "eufy_camera_audio_speaker_is",
         "title": {
           "en": "Speaker is !{{on|off}}",
@@ -11188,6 +11225,43 @@
             "type": "device",
             "name": "device",
             "filter": "driver_id=doorbell"
+          }
+        ]
+      },
+      {
+        "id": "eufy_doorbell_audio_promptvolume_equals",
+        "title": {
+          "en": "Prompt Volume is !{{above|below}}"
+        },
+        "titleFormatted": {
+          "en": "Prompt Volume is !{{above|below}} [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=doorbell"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Prompt Volume",
+              "nl": "Volume meldingen",
+              "de": "Lautstärke der Ansagen",
+              "fr": "Volume des annonces",
+              "da": "Lydstyrke for beskeder",
+              "es": "Volumen de los avisos",
+              "it": "Volume degli avvisi",
+              "no": "Volum for meldinger",
+              "sv": "Volym för meddelanden",
+              "pl": "Głośność komunikatów",
+              "ru": "Громкость подсказок",
+              "ko": "안내음 음량"
+            },
+            "min": 0,
+            "max": 100,
+            "step": 1
           }
         ]
       },
@@ -19700,6 +19774,43 @@
         ]
       },
       {
+        "id": "eufy_camera_audio_promptvolume_set_value",
+        "title": {
+          "en": "Set Prompt Volume"
+        },
+        "titleFormatted": {
+          "en": "Set Prompt Volume to [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=camera"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Prompt Volume",
+              "nl": "Volume meldingen",
+              "de": "Lautstärke der Ansagen",
+              "fr": "Volume des annonces",
+              "da": "Lydstyrke for beskeder",
+              "es": "Volumen de los avisos",
+              "it": "Volume degli avvisi",
+              "no": "Volum for meldinger",
+              "sv": "Volym för meddelanden",
+              "pl": "Głośność komunikatów",
+              "ru": "Громкость подсказок",
+              "ko": "안내음 음량"
+            },
+            "min": 0,
+            "max": 100,
+            "step": 1
+          }
+        ]
+      },
+      {
         "id": "eufy_camera_audio_speaker_set",
         "title": {
           "en": "Turn Speaker on or off",
@@ -23950,6 +24061,43 @@
                 }
               }
             ]
+          }
+        ]
+      },
+      {
+        "id": "eufy_doorbell_audio_promptvolume_set_value",
+        "title": {
+          "en": "Set Prompt Volume"
+        },
+        "titleFormatted": {
+          "en": "Set Prompt Volume to [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=doorbell"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Prompt Volume",
+              "nl": "Volume meldingen",
+              "de": "Lautstärke der Ansagen",
+              "fr": "Volume des annonces",
+              "da": "Lydstyrke for beskeder",
+              "es": "Volumen de los avisos",
+              "it": "Volume degli avvisi",
+              "no": "Volum for meldinger",
+              "sv": "Volym för meddelanden",
+              "pl": "Głośność komunikatów",
+              "ru": "Громкость подсказок",
+              "ko": "안내음 음량"
+            },
+            "min": 0,
+            "max": 100,
+            "step": 1
           }
         ]
       },
@@ -39546,7 +39694,7 @@
       "getable": true,
       "setable": true,
       "uiComponent": "slider",
-      "insights": false,
+      "insights": true,
       "min": 0,
       "max": 100,
       "step": 1,
