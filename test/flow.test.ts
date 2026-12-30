@@ -365,6 +365,12 @@ test('a HomeBase alarm card asks only for how long: it has one siren', () => {
   assert.deepEqual(card.args.map((a) => a.name), ['seconds']);
 });
 
+test('the station alarm cards are kept off a chime that has no alarm command', () => {
+  const cards = offeredActions('station').filter((a) => a.capability === 'siren');
+  assert.deepEqual(cards.map((a) => a.method).sort(), ['stop', 'trigger']);
+  for (const card of cards) assert.equal(card.filter, 'capabilities=eufy_station_alarm', card.id);
+});
+
 test('a card that takes an argument carries the sentence Homey’s verified level requires', () => {
   for (const tile of TILES) {
     for (const action of offeredActions(tile)) {

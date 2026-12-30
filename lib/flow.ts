@@ -480,6 +480,8 @@ const CAPABILITY_CARD_FILTER: Readonly<Record<string, string>> = {
   // Only a standalone siren reports `alarm_generic`; the entry and motion sensors beside it have no alarm to stop.
   'sensor.siren': 'capabilities=alarm_generic',
   // See CARD_MARKERS in lib/capability-map.ts for what installs these.
+  // A Doorbell Chime 2 (T8026) sits beside the HomeBases and has no alarm command.
+  'station.siren': 'capabilities=eufy_station_alarm',
   'vacuum_dock.emptyDust': 'capabilities=eufy_dust_dock',
   'vacuum_dock.washMops': 'capabilities=eufy_mop_dock',
   'vacuum_dock.dryMops': 'capabilities=eufy_mop_dock',

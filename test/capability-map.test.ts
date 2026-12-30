@@ -1365,6 +1365,17 @@ test('a camera on a HomeBase is not offered the notification card, which would r
   assert.equal(marked('station', false), true);
 });
 
+test('a station is offered the alarm cards only when it can sound its alarm', () => {
+  const marked = (tile: 'camera' | 'station', actions: readonly string[]): boolean =>
+    capabilitiesFor(
+      { details: [{ capability: 'siren', reads: [], actions: actions.map((name) => ({ name, args: [] })) }] as never },
+      tile,
+    ).capabilities.includes('eufy_station_alarm');
+  assert.equal(marked('station', ['trigger', 'stop']), true);
+  assert.equal(marked('station', []), false);
+  assert.equal(marked('camera', ['trigger', 'stop']), false);
+});
+
 test('a drop box is marked for its lid, and a lock that locks is not', () => {
   const lid = (actions: readonly string[]): boolean =>
     capabilitiesFor(

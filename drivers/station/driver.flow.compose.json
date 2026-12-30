@@ -2050,7 +2050,8 @@
         "pl": "Zatrzymaj alarm",
         "ru": "Остановить тревогу",
         "ko": "경보 중지"
-      }
+      },
+      "$filter": "capabilities=eufy_station_alarm"
     },
     {
       "id": "eufy_station_trigger",
@@ -2103,6 +2104,7 @@
           "min": 1
         }
       ],
+      "$filter": "capabilities=eufy_station_alarm",
       "highlight": true
     }
   ]
