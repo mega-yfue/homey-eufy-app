@@ -150,8 +150,8 @@ const LIVE_CODEC = 'liveCodec';
 const LAN_PROBE_MS = 1_000;
 
 /**
- * The raw demuxer for a camera whose codec has never been seen: `h265`, what the fleet sends behind
- * every station but a HomeBase 3. A camera that turns out otherwise is re-registered by its first pull.
+ * The raw demuxer for a camera whose codec has never been seen: `h265`, which cameras behind a
+ * HomeBase 3 and a HomeBase S1 Pro both send. A camera that turns out otherwise is re-registered by its first pull.
  */
 const DEFAULT_DEMUXER = 'h265';
 
@@ -1176,8 +1176,8 @@ export class EufyCameraDevice extends EufyDeviceBase {
    * The fallback, and only ever the fallback: a HomeBase 3 on older firmware refuses TCP 554, so those
    * cameras have no live tile at all and `camera().live()` is the only other source of frames. `lib/live-egress.ts`
    * turns them into a URL on this Homey serving the camera's own Annex-B, registered with the raw `demuxer`
-   * for its codec. That demuxer is fixed before any frame arrives while the codec is the camera's —
-   * H.264 behind a HomeBase 3, H.265 behind a HomeBase S1 Pro — so the registration uses the codec this
+   * for its codec. That demuxer is fixed before any frame arrives while the codec is the camera's own —
+   * one HomeBase 3 can carry both H.264 and H.265 cameras — so the registration uses the codec this
    * camera last streamed ({@link LIVE_CODEC}) and {@link matchDemuxer} corrects it from the frames.
    *
    * Unlike the RTSP path this one puts the app IN the media path, which is why the egress is lazy,
