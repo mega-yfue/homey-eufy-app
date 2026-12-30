@@ -46,6 +46,58 @@ test('a bring-up that throws does not leave the device refusing every refresh', 
   expect(describe).toHaveBeenCalled();
 });
 
+test('a device that could not be resolved at start-up is retried by the refresh, backing off', async () => {
+  const { EufyDeviceBase } = await import('../lib/device-base.js');
+  vi.useFakeTimers();
+  try {
+    let online = false;
+    const getDevice = vi.fn(async () => {
+      if (!online) throw new Error('device not found (have: )');
+      return { codec: 'camera' };
+    });
+    const eufy = { getDevice, deviceState: () => ({ stationSn: SN }) };
+    const device = new EufyDeviceBase() as unknown as Record<string, unknown> & { connect(): Promise<void>; refresh(): Promise<void> };
+    const setAvailable = vi.fn(async () => undefined);
+    const step = async () => undefined;
+    Object.assign(device, {
+      sn: SN,
+      setAvailable,
+      homey: {
+        __: (key: string) => key,
+        app: { client: eufy, readLagMs: 600_000, whenReady: async () => eufy, accountDevices: async () => [] },
+      },
+      adoptPreferences: step,
+      publishIdentity: step,
+      reconcileCapabilities: step,
+      settleCapabilities: step,
+      resetDetections: step,
+      pull: step,
+    });
+    const tick = async (ms: number) => {
+      await vi.advanceTimersByTimeAsync(ms);
+      await device.refresh();
+      await vi.advanceTimersByTimeAsync(0);
+    };
+
+    await device.connect();
+    await tick(30_000);
+    expect(getDevice).toHaveBeenCalledTimes(2);
+    await tick(30_000);
+    expect(getDevice, 'not on every tick').toHaveBeenCalledTimes(2);
+    await tick(30_000);
+    expect(getDevice).toHaveBeenCalledTimes(3);
+    expect(setAvailable).not.toHaveBeenCalled();
+
+    online = true;
+    await tick(120_000);
+    expect(setAvailable).toHaveBeenCalledTimes(1);
+    await tick(600_000);
+    expect(getDevice, 'a device that is up is left alone').toHaveBeenCalledTimes(4);
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
 test('a host with no decoder refuses a snapshot each time, without waking the camera or giving up for good', async () => {
   const { EufyCameraDevice } = await import('../lib/camera-device.js');
   const live = vi.fn();
@@ -357,9 +409,11 @@ test('the guard mode card fires once per change, with the new mode on the capabi
   const card = 'eufy_station_arming_mode_changed';
   const changes = () => seen.splice(0).filter((s) => s.startsWith(card));
   const house = vi.fn(async () => [{ sn: SN, result: 'skipped' }]);
+  const client = { getDevices: async () => [{ sn: SN, houseId: 'house-1' }], setHouseMode: house };
   const device = Object.assign(new EufyDeviceBase(), {
     sn: SN,
     preparing: false,
+    connectedTo: client,
     driver: { id: 'station' },
     dev: { getProperty: (name: string) => ({ value: name === 'armingMode' ? reported : 1 }) },
     bindings: new Map([
@@ -380,7 +434,7 @@ test('the guard mode card fires once per change, with the new mode on the capabi
       __: (key: string) => key,
       setTimeout,
       clearTimeout,
-      app: { readLagMs: 600_000, client: { getDevices: async () => [{ sn: SN, houseId: 'house-1' }], setHouseMode: house } },
+      app: { readLagMs: 600_000, client },
       flow: { getDeviceTriggerCard: (c: string) => ({ trigger: async () => void seen.push(`${c} ${mode}`) }) },
     },
   }) as unknown as {
