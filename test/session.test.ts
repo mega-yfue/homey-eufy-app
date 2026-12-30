@@ -162,6 +162,35 @@ test('a failed sign-in as someone else puts the working one back', async () => {
   assert.equal(s.state, AuthState.Ok, 'the previous account was not signed back in');
 });
 
+test('a sign-in as someone else abandoned at its code puts the working one back', async () => {
+  const app = host();
+  const c = client([{ status: 'ok' }, { status: '2fa', method: 'email' }, { status: 'ok' }]);
+  const s = new Session({ app, createClient: () => c.impl as never });
+
+  await s.login(CREDS);
+  app.store.eufySession = SESSION;
+  assert.equal((await s.login({ ...CREDS, email: 'other@example.test' })).state, AuthState.TwoFactor);
+  s.abandon();
+  await new Promise((resolve) => setImmediate(resolve));
+
+  assert.equal(app.store.email, CREDS.email, 'the abandoned account stayed stored');
+  assert.deepEqual(app.store.eufySession, SESSION, 'the working token was dropped');
+  assert.equal(s.state, AuthState.Ok, 'the previous account was not signed back in');
+});
+
+test('abandoning a code asked of the same credentials does not sign in again', async () => {
+  const app = host();
+  const c = client([{ status: 'ok' }, { status: '2fa', method: 'email' }]);
+  const s = new Session({ app, createClient: () => c.impl as never });
+
+  await s.login(CREDS);
+  await s.login(CREDS);
+  s.abandon();
+  await new Promise((resolve) => setImmediate(resolve));
+
+  assert.equal(c.calls.filter((call) => call === 'login').length, 2, 'another code was asked for');
+});
+
 test('the same credentials reuse the client, so an ordinary retry costs nothing', async () => {
   const app = host();
   const built: Record<string, unknown>[] = [];
