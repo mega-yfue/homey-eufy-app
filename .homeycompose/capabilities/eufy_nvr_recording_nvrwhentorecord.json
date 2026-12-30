@@ -1,0 +1,53 @@
+{
+  "type": "enum",
+  "title": {
+    "en": "Nvr When To Record"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "insights": false,
+  "values": [
+    {
+      "id": "0",
+      "title": {
+        "en": "Always",
+        "nl": "Altijd",
+        "de": "Immer",
+        "fr": "Toujours",
+        "da": "Altid",
+        "es": "Siempre",
+        "it": "Sempre",
+        "no": "Alltid",
+        "sv": "Alltid",
+        "pl": "Zawsze",
+        "ru": "Всегда",
+        "ko": "항상"
+      }
+    },
+    {
+      "id": "1",
+      "title": {
+        "en": "Schedule",
+        "nl": "Schema",
+        "de": "Zeitplan",
+        "fr": "Programmation",
+        "da": "Tidsplan",
+        "es": "Programación",
+        "it": "Pianificazione",
+        "no": "Tidsplan",
+        "sv": "Schema",
+        "pl": "Harmonogram",
+        "ru": "Расписание",
+        "ko": "예약"
+      }
+    },
+    {
+      "id": "3",
+      "title": {
+        "en": "Never"
+      }
+    }
+  ],
+  "icon": "/assets/capabilities/sliders.svg"
+}
