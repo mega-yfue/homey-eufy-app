@@ -48552,6 +48552,95 @@
       },
       "icon": "/assets/capabilities/sliders.svg"
     },
+    "eufy_nvr_recording_nvrrecordingtype": {
+      "type": "enum",
+      "title": {
+        "en": "Nvr Recording Type"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": false,
+      "values": [
+        {
+          "id": "2",
+          "title": {
+            "en": "Event-based"
+          }
+        },
+        {
+          "id": "3",
+          "title": {
+            "en": "Continuous",
+            "nl": "Doorlopend",
+            "de": "Durchgehend",
+            "fr": "Continu",
+            "da": "Kontinuerlig",
+            "es": "Continuo",
+            "it": "Continuo",
+            "no": "Kontinuerlig",
+            "sv": "Kontinuerlig",
+            "pl": "Ciągły",
+            "ru": "Непрерывно",
+            "ko": "연속"
+          }
+        }
+      ],
+      "icon": "/assets/capabilities/sliders.svg"
+    },
+    "eufy_nvr_recording_nvrwhentorecord": {
+      "type": "enum",
+      "title": {
+        "en": "Nvr When To Record"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": false,
+      "values": [
+        {
+          "id": "0",
+          "title": {
+            "en": "Always",
+            "nl": "Altijd",
+            "de": "Immer",
+            "fr": "Toujours",
+            "da": "Altid",
+            "es": "Siempre",
+            "it": "Sempre",
+            "no": "Alltid",
+            "sv": "Alltid",
+            "pl": "Zawsze",
+            "ru": "Всегда",
+            "ko": "항상"
+          }
+        },
+        {
+          "id": "1",
+          "title": {
+            "en": "Schedule",
+            "nl": "Schema",
+            "de": "Zeitplan",
+            "fr": "Programmation",
+            "da": "Tidsplan",
+            "es": "Programación",
+            "it": "Pianificazione",
+            "no": "Tidsplan",
+            "sv": "Schema",
+            "pl": "Harmonogram",
+            "ru": "Расписание",
+            "ko": "예약"
+          }
+        },
+        {
+          "id": "3",
+          "title": {
+            "en": "Never"
+          }
+        }
+      ],
+      "icon": "/assets/capabilities/sliders.svg"
+    },
     "eufy_passcodes": {
       "type": "boolean",
       "title": {
