@@ -658,9 +658,11 @@ interface DrivableMember {
  * whose cloud record has not carried 1224 yet is a station that can be armed and shows nothing to arm it
  * with — and which stations those are comes down to when an account's record was last refreshed, so the
  * control appeared for some people and not others. `siren.alarmVolume` is the same: a HomeBase that has not
- * reported param 1235 still takes a volume. Keyed `<capability>.<property>`, one line per decision.
+ * reported param 1235 still takes a volume. `light.isOn` is the spotlight: the SDK installs its setter from
+ * the product's own settings bundle, so a camera that has not reported the switch still has a lamp to
+ * turn on. Keyed `<capability>.<member>`, one line per decision.
  */
-const DRIVEN_WITHOUT_READ: ReadonlySet<string> = new Set(['arming.mode', 'siren.alarmVolume']);
+const DRIVEN_WITHOUT_READ: ReadonlySet<string> = new Set(['arming.mode', 'light.isOn', 'siren.alarmVolume']);
 
 interface RawMember {
   type?: string;
