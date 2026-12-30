@@ -37,7 +37,9 @@ const shared = new Map(
 const MOWER: readonly (readonly [RegExp, string])[] = [
   [/Robot vacuum/g, 'Robot mower'],
   [/robot vacuum/g, 'robot mower'],
-  [/>Clean<\/button>/g, '>Mow</button>'],
+  // A mower has no verb that starts a job and reports no activity: see widgets/mower/api.ts.
+  [/>Clean<\/button>/g, '>Resume</button>'],
+  [/'Waiting for the robot…'/g, "''"],
   [/\['Cleaning', /g, "['Mowing', "],
   [/\['Spot cleaning', /g, "['Spot mowing', "],
   [/reported the clean commands/g, 'reported its commands'],

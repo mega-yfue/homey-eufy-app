@@ -456,14 +456,18 @@ test('the sensors widget lists contact sensors open first, with when each last o
   assert.equal(rows[1]?.lastOpened, null);
 });
 
-test('the mower widget is the vacuum handler pointed at a mower', async () => {
-  const fake = device({ name: 'Mower', tile: 'mower', capabilities: { vacuumcleaner_state: 'docked', measure_battery: 80 }, writable: true });
-  const { homey: h } = homey({ T8000P0000000001: fake });
+test('the mower widget runs the mower\'s own verbs, as a mower has no cleaning state', async () => {
+  const ran: unknown[][] = [];
+  const { homey: h } = homey({ T8000P0000000001: device({ name: 'Mower', tile: 'mower', capabilities: { measure_battery: 80 } }) });
+  Object.assign(h.app.registry.get('T8000P0000000001')!, {
+    hasAction: (capability: string) => capability === 'mower',
+    runAction: async (...args: unknown[]) => void ran.push(args),
+  });
   const state = await mower.getState({ homey: h, query: { sn: 'T8000P0000000001' } });
-  assert.equal(state?.state, 'docked');
   assert.equal(state?.controllable, true);
-  await mower.setState({ homey: h, body: { sn: 'T8000P0000000001', state: 'cleaning' } });
-  assert.deepEqual(fake.written, [['vacuumcleaner_state', 'cleaning']]);
+  assert.equal(state?.battery, 80);
+  await mower.setState({ homey: h, body: { sn: 'T8000P0000000001', state: 'docked' } });
+  assert.deepEqual(ran, [['mower', 'returnToDock', {}]]);
 });
 
 test('the map widget polls position and version, and sends the drawn map only when asked', async () => {
