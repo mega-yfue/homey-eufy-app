@@ -2313,6 +2313,9 @@ export class EufyDeviceBase extends Homey.Device {
    */
   protected async beginDetection(): Promise<void> {}
 
+  /** Whether an alarm this device reported has not been reported stopped, for the "alarm turned off" card. */
+  private alarmSounding = false;
+
   /** A semantic event arrived for this device. */
   async onEufyEvent(event: unknown): Promise<void> {
     const name = (event as { eventName?: string } | undefined)?.eventName;
@@ -2323,6 +2326,14 @@ export class EufyDeviceBase extends Homey.Device {
     // trigger that fires before the state it describes is a race the user sees as a flaky Flow.
     if (name) this.latch.trip(name);
     if (name) this.recordActivity(name, event);
+    // eufy pushes a stop only for an alarm stopped in its app. A guard mode change ends one as well.
+    if (name === 'alarm') {
+      const phase = (event as { phase?: unknown }).phase;
+      if (phase === 'triggered' || phase === 'stopped') this.alarmSounding = phase === 'triggered';
+    } else if (name === 'armingModeChanged' && this.alarmSounding) {
+      this.alarmSounding = false;
+      await this.fireTriggers('alarm', { phase: 'stopped' }, seen).catch((err: unknown) => this.error('flow triggers for the alarm ending', err));
+    }
     // The guard mode's card fires from `publish`, when the capability takes the new mode.
     const carded = name && !(name === 'armingModeChanged' && this.hasCapability(GUARD_MODE_ID));
     const fire = async (): Promise<void> => {

@@ -486,6 +486,34 @@ test('a refresh that fails does not cost an event its card', async () => {
   expect(trigger).toHaveBeenCalled();
 });
 
+test('a guard mode change ends an alarm nothing reported stopped, once', async () => {
+  const { EufyDeviceBase } = await import('../lib/device-base.js');
+  const { triggerIdFor } = await import('../lib/flow.js');
+  const fired: string[] = [];
+  const device = Object.assign(new EufyDeviceBase(), {
+    sn: SN,
+    driver: { id: 'station' },
+    hasCapability: () => false,
+    getName: () => 'HomeBase',
+    getSetting: () => undefined,
+    refresh: async () => undefined,
+    homey: { app: {}, flow: { getDeviceTriggerCard: (id: string) => ({ trigger: async () => void fired.push(id) }) } },
+  }) as unknown as { onEufyEvent(event: unknown): Promise<void> };
+  const off = triggerIdFor('station', 'alarmOff');
+  const offs = (): number => fired.filter((id) => id === off).length;
+
+  await device.onEufyEvent({ eventName: 'armingModeChanged', deviceSn: SN });
+  expect(offs()).toBe(0);
+  await device.onEufyEvent({ eventName: 'alarm', phase: 'triggered', deviceSn: SN });
+  await device.onEufyEvent({ eventName: 'armingModeChanged', deviceSn: SN });
+  await device.onEufyEvent({ eventName: 'armingModeChanged', deviceSn: SN });
+  expect(offs()).toBe(1);
+  await device.onEufyEvent({ eventName: 'alarm', phase: 'triggered', deviceSn: SN });
+  await device.onEufyEvent({ eventName: 'alarm', phase: 'stopped', deviceSn: SN });
+  await device.onEufyEvent({ eventName: 'armingModeChanged', deviceSn: SN });
+  expect(offs()).toBe(2);
+});
+
 test('"Stop the alarm" during a "Sound the alarm" still being sent leaves nothing to sound again', async () => {
   const { EufyDeviceBase } = await import('../lib/device-base.js');
   const sent: (() => void)[] = [];

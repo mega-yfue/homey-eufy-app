@@ -1271,6 +1271,7 @@ export const CLIENT_TRIGGERS: readonly ClientTrigger[] = [
    * `delayed` for the countdown, or `stopped`. That event's own card is the alarm starting to sound
    * (see {@link eventCardFires}); this is the other edge. The SDK reads `stopped` only off the stop
    * code it has seen on the wire, so a stop it cannot name yet fires nothing rather than a wrong card.
+   * A guard mode change after an alarm fires this card too: see `EufyDeviceBase.onEufyEvent`.
    */
   {
     id: triggerIdFor('station', 'alarmOff'),
