@@ -26,6 +26,13 @@ test('a Smart Display is never called unreachable for its silence', () => {
   assert.equal(reachability('display', NOW - 365 * DAY, NOW).reachable, true);
 });
 
+test('a robot vacuum is never called unreachable for its silence', () => {
+  // Docked, it reports nothing, and its cloud stamp does not follow its data points. One was called
+  // unavailable at 3 days, half a minute after pairing had shown its state.
+  assert.equal(reachability('vacuum', NOW - 3 * DAY, NOW).reachable, true);
+  assert.equal(reachability('vacuum', NOW - 365 * DAY, NOW).reachable, true);
+});
+
 test('a battery camera or doorbell behind a HomeBase stays reachable through days of quiet', () => {
   // A garage camera that sees no motion: it reports only when it wakes, and its cloud params move
   // only when its charge does, so three silent days is a working camera, not a missing one.

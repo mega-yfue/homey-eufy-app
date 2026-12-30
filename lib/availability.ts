@@ -31,7 +31,9 @@ const SILENCE_BUDGET_MS: Readonly<Record<string, number>> = {
   lock: 2 * DAY,
   keypad: 7 * DAY, // reports on use, and little else
   sensor: 7 * DAY, // by design near-silent; this is the one that must not flap
-  vacuum: 12 * HOUR,
+  // Never: a robot's data points arrive only over its realtime wire, and the cloud params `lastSeenMs` is
+  // built from are not among them. Docked it reports nothing, and a restart forgets when it last did.
+  vacuum: Infinity,
   mower: 2 * DAY,
   light: 12 * HOUR,
   printer: 7 * DAY,
