@@ -567,7 +567,7 @@ export class EufyDriverBase extends Homey.Driver {
         });
       } catch (err) {
         // One unresolvable device must not empty the whole list.
-        this.log(`skipping ${sn}: ${err instanceof Error ? err.message : String(err)}`);
+        this.log(`skipping ${sn.slice(0, 5)}: ${err instanceof Error ? err.message : String(err)}`);
       }
     }
     return out;

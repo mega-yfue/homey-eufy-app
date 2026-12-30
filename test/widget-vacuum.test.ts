@@ -143,7 +143,7 @@ test('a press is logged as it happens', async () => {
 test('a serial nobody is paired to is named in the log', async () => {
   const { homey: h, logged } = homey(device());
   await api.getState({ homey: h, query: { sn: 'T0000P1111111111' } });
-  assert.match(logged.join('\n'), /no paired robot for T0000P1111111111/);
+  assert.match(logged.join('\n'), /no paired robot for T0000$/m);
 });
 
 test('a robot that reported no cleaning state is told apart from one that cannot be commanded', async () => {
