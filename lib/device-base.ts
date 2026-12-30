@@ -204,6 +204,12 @@ const PROOF_WORDING: Readonly<Record<StationProof['source'], string>> = {
 };
 
 /**
+ * The wait after the first retry of a failed bring-up, doubled per retry up to the cloud poll interval.
+ * A retry fetches the account's device list, and a device removed from the account fails every one.
+ */
+const RETRY_MIN_MS = 60_000;
+
+/**
  * How long a device is held back while its capability set settles, before it is offered to the user.
  *
  * A device's capabilities are reconciled from `describe().details`, and those are EVIDENCE-GATED: the
@@ -426,6 +432,10 @@ export class EufyDeviceBase extends Homey.Device {
   /** The SDK client this device's object was resolved against — see {@link connected}. */
   private connectedTo?: EufyMega;
 
+  /** When {@link refresh} may next retry a failed bring-up, and the wait it last used; both 0 once one succeeds. */
+  private retryAt = 0;
+  private retryMs = 0;
+
   /** A bring-up in flight, so a second caller joins it rather than assembling the device twice. */
   private connecting?: Promise<void>;
 
@@ -522,6 +532,7 @@ export class EufyDeviceBase extends Homey.Device {
       // half-way leaves this alone and is retried by the next caller, which is what a device stuck
       // permanently half-built would otherwise cost.
       this.connectedTo = eufy;
+      this.retryAt = this.retryMs = 0;
     } finally {
       // The gate comes down here and not a line earlier: `setAvailable` is the announcement that the
       // surface is finished, so everything that could still change it has to have run first. In a
@@ -1648,9 +1659,19 @@ export class EufyDeviceBase extends Homey.Device {
    * only on its realtime wire — a robot vacuum — can resolve with NOTHING installed if its first
    * report has not arrived yet, and the SDK's `deviceCapabilities` event fires off the cloud poll,
    * which such a device never appears in. Without this it would stay empty forever.
+   *
+   * A device whose bring-up failed is brought up again from here: Homey starts the app after a reboot
+   * before the network answers, and the lookup that fails then succeeds minutes later. Not awaited,
+   * because an event's Flow cards can be waiting on this refresh.
    */
   async refresh(): Promise<void> {
     if (this.preparing) return;
+    if (!this.connected && this.eufyApp.client && Date.now() >= this.retryAt) {
+      this.retryMs = Math.min(this.retryMs * 2 || RETRY_MIN_MS, this.eufyApp.readLagMs);
+      this.retryAt = Date.now() + this.retryMs;
+      void this.connect().catch((err: unknown) => this.error('bring-up retry failed', err));
+      return;
+    }
     await this.pull();
   }
 
