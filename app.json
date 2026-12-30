@@ -313,7 +313,7 @@
       {
         "id": "eufy_camera_camera_enabled_changed",
         "title": {
-          "en": "Camera enabled changed"
+          "en": "The camera was turned on or off"
         },
         "args": [
           {
@@ -2578,7 +2578,7 @@
       {
         "id": "eufy_doorbell_camera_enabled_changed",
         "title": {
-          "en": "Camera enabled changed"
+          "en": "The camera was turned on or off"
         },
         "args": [
           {

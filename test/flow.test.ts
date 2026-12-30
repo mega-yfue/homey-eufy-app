@@ -98,7 +98,7 @@ test('detections are detections, and state changes are not', () => {
     assert.ok(isDetection(e), `${e} should be a detection`);
   }
   // "Something was detected" must not fire because a number moved.
-  for (const e of ['batteryLevel', 'lockState', 'armingModeChanged', 'cameraEnabled', 'contactState']) {
+  for (const e of ['batteryLevel', 'lockState', 'armingModeChanged', 'cameraEnabledChanged', 'contactState']) {
     assert.ok(!isDetection(e), `${e} should not be a detection`);
   }
 });
