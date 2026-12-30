@@ -37,16 +37,6 @@ import { describeAccessUnit, isKeyframe, parseAnnexB } from "./annexb.js";
 import { memory } from "./memory.js";
 import type { LiveFrame, LiveSource } from "./snapshot.js";
 
-/**
- * Whether a start failed because a sibling camera holds the station.
- *
- * Matched on the SDK's own wording rather than a type, since it throws a plain Error. A miss costs
- * only the retry that would have cleared it — the failure is still reported either way.
- */
-function isStationBusy(err: unknown): boolean {
-  return err instanceof Error && err.message.includes("already serving");
-}
-
 /** How often a running stream reports what it has actually done, while anyone is watching. */
 const STATS_MS = 30_000;
 
@@ -115,7 +105,7 @@ class Feed {
     return this.viewers.has(viewer);
   }
 
-  /** Whether this feed is holding a pull — so the station's one slot may be its. */
+  /** Whether this feed is holding a pull. */
   get running(): boolean {
     return Boolean(this.source ?? this.starting);
   }
@@ -123,15 +113,8 @@ class Feed {
   /**
    * Release the pull the moment the last viewer goes, rather than lingering on it.
    *
-   * A station serves ONE camera at a time, and the SDK arbitrates that by consumer count: a sibling
-   * pull with no consumers is dropped so the camera somebody just asked for can start, while one that
-   * is genuinely being watched is left alone. It also keeps a stopped source around for ~8 s of its
-   * own, so reopening the SAME camera stays cheap.
-   *
-   * This used to hold the consumer for 10 s after the last viewer left, to make exactly that reopen
-   * cheap — duplicating the grace the SDK already provides, and defeating its arbitration in the
-   * process: an unwatched camera still counted as watched, so the next camera opened was refused with
-   * "the station is already serving channel N to a viewer". Measured 3.6 s after a player left.
+   * The SDK keeps a stopped source around for ~8 s of its own, so reopening the same camera stays
+   * cheap without this holding a consumer for nobody.
    */
   detach(viewer: Viewer): void {
     this.viewers.delete(viewer);
@@ -351,17 +334,8 @@ export class LiveEgress {
       };
       res.on("close", detach);
       res.on("error", detach);
-      // One retry, and only for the one failure this app can clear itself: another camera of ours
-      // still holding the station. Reactive rather than pre-emptive, so a camera on a DIFFERENT
-      // station — which this layer cannot tell apart — is never stopped for nothing.
       feed
         .attach(viewer)
-        .catch(async (err: unknown) => {
-          // A player that left while the station was refusing gets no retry: its `close` has already
-          // fired, so re-attaching it would hold the pull open for nobody, with nothing to detach it.
-          if (!isStationBusy(err) || res.destroyed || !this.yieldStation(feed)) throw err;
-          return feed.attach(viewer);
-        })
         .catch((err: unknown) => {
           this.log(
             `[live] could not start the stream: ${err instanceof Error ? err.message : String(err)}`,
@@ -380,27 +354,6 @@ export class LiveEgress {
     this.server = server;
     this.log(`[live] serving raw on ${this.base()}`);
     return this.base();
-  }
-
-  /**
-   * Stop every OTHER camera this app is streaming, so the one just asked for can take the station.
-   *
-   * A station serves one camera at a time, and the SDK deliberately leaves this call to its owner:
-   * whether taking the channel from a sibling is wanted depends on who is attached to each pull,
-   * which a single stream cannot see and this can. The newest request wins — someone opening a tile
-   * is asking for that camera now, and the tile they left is no longer being looked at.
-   *
-   * Answers whether anything was actually stopped, so a failure with nothing to free is reported
-   * rather than retried into the same wall.
-   */
-  private yieldStation(to: Feed): boolean {
-    let freed = false;
-    for (const feed of this.feeds.values()) {
-      if (feed === to || !feed.running) continue;
-      feed.stop("another camera was opened, and a station serves one at a time");
-      freed = true;
-    }
-    return freed;
   }
 
   /** How many cameras are being pulled right now. */
@@ -427,7 +380,7 @@ export class LiveEgress {
   /**
    * Close the pull behind ONE published URL, dropping whoever is watching it.
    *
-   * `close()` ends everything and `yieldStation` ends a rival, but a camera can also stop deserving its
+   * `close()` ends everything, but a camera can also stop deserving its
    * own pull: switched off while someone is watching, it is opened, encoding, and showing a picture the
    * person just said to stop. The URL is the only handle a caller holds, so it is what this takes.
    *
