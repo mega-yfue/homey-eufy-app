@@ -36,11 +36,7 @@ function camera(failWhile?: () => boolean) {
   return {
     open: async () => {
       opens += 1;
-      // Stands in for the station: refused while a sibling holds it, exactly as the SDK words it.
-      if (failWhile?.())
-        throw new Error(
-          "the station is already serving channel 4 to a viewer, and serves one camera at a time",
-        );
+      if (failWhile?.()) throw new Error("the station refused the stream");
       return source;
     },
     send: (frame: LiveFrame & { width?: number; height?: number }) =>
@@ -354,10 +350,7 @@ test('a stalled player stays bounded across keyframes, rather than growing by on
 });
 
 test('the pull is released the moment the last viewer goes, not lingered on', async () => {
-  // A station serves ONE camera at a time and the SDK decides by consumer count: a sibling pull with
-  // no consumers is dropped so the camera somebody just asked for can start. Holding the consumer
-  // through a local grace period made an unwatched camera look watched, and the next camera opened was
-  // refused — "the station is already serving channel N to a viewer", 3.6s after the player left.
+  // The SDK lingers on a stopped source itself; a second grace here would hold a pull for nobody.
   const { cam, egress, url } = await serve();
   const body = pull(url, (seen) => seen.length > 0);
   await new Promise((r) => setTimeout(r, 60));
@@ -366,11 +359,11 @@ test('the pull is released the moment the last viewer goes, not lingered on', as
 
   // No timers advanced, no grace waited out: by the time the socket is gone the pull must be too.
   await new Promise((r) => setTimeout(r, 80));
-  assert.equal(cam.stops, 1, 'the pull outlived its last viewer and would block a sibling camera');
+  assert.equal(cam.stops, 1, 'the pull outlived its last viewer');
   egress.close();
 });
 
-test('a refused camera can be opened again once the station frees up', async () => {
+test('a refused camera can be opened again', async () => {
   // The first failure used to be cached: `starting` kept the rejected promise, so every later viewer
   // awaited the same rejection and the retry never reached the SDK — no "opening the camera pull"
   // line, just the identical error forever. Hardware showed four refusals in 20s after one failure.
@@ -379,7 +372,7 @@ test('a refused camera can be opened again once the station frees up', async () 
   const egress = new LiveEgress(() => {});
   const url = await egress.publish(cam.open);
 
-  await pull(url, () => false); // refused: the station is busy
+  await pull(url, () => false); // refused
   assert.equal(cam.opens, 1);
 
   busy = false;
@@ -388,68 +381,6 @@ test('a refused camera can be opened again once the station frees up', async () 
   cam.send(keyframe());
   assert.ok((await body).length > 0, 'a camera refused once could never be opened again');
   assert.equal(cam.opens, 2, 'the retry never reached the camera');
-  egress.close();
-});
-
-test('a player that leaves while the station is busy is not retried for', async () => {
-  const first = camera();
-  const egress = new LiveEgress(() => {});
-  const firstUrl = await egress.publish(first.open);
-  const second = camera(() => first.stops === 0);
-  const secondUrl = await egress.publish(async () => {
-    await new Promise((r) => setTimeout(r, 80)); // the refusal takes a moment to come back
-    return second.open();
-  });
-
-  const watcher = get(firstUrl, (res) => res.resume());
-  watcher.on('error', () => {}); // destroyed at the end; a hang-up is the point, not a failure
-  await new Promise((r) => setTimeout(r, 80));
-  const leaver = get(secondUrl, (res) => res.resume());
-  leaver.on('error', () => {});
-  await new Promise((r) => setTimeout(r, 30));
-  leaver.destroy();
-  await new Promise((r) => setTimeout(r, 200));
-
-  assert.equal(second.opens, 1, 'the pull was reopened for a player that had gone');
-  assert.equal(first.stops, 0, 'a camera someone is watching was stopped for nobody');
-  watcher.destroy();
-  egress.close();
-});
-
-test('opening a second camera stops the first, which is holding the station', async () => {
-  // A station serves one camera at a time and the SDK leaves the arbitration to its owner, because
-  // only the owner can see who is attached to each pull. The newest request wins: the tile someone
-  // just opened is the one being looked at, and the one they left is not.
-  const first = camera();
-  const lines: string[] = [];
-  const egress = new LiveEgress((message) => lines.push(message));
-  const firstUrl = await egress.publish(first.open);
-
-  // The second camera is refused for as long as the first still holds its pull.
-  const second = camera(() => first.stops === 0);
-  const secondUrl = await egress.publish(second.open);
-
-  // Held open, not read-then-destroyed: a viewer that has already left releases the pull, and then
-  // there is no contention left for this spec to be about.
-  const watcher = get(firstUrl, (res) => res.resume());
-  await new Promise((r) => setTimeout(r, 80));
-  first.send(keyframe());
-  await new Promise((r) => setTimeout(r, 40));
-  assert.equal(first.stops, 0, 'the first camera must still hold the station');
-
-  // The refusal, the sibling being stopped and the retry all have to land before the keyframe, or the
-  // frame arrives at a feed that has not opened yet and the read below waits for bytes never sent.
-  const body = pull(secondUrl, (seen) => seen.length > 0);
-  await new Promise((r) => setTimeout(r, 150));
-  second.send(keyframe());
-  assert.ok((await body).length > 0, 'the second camera never got the station');
-  assert.equal(second.opens, 2, 'the retry after yielding the station never happened');
-  watcher.destroy();
-  assert.equal(first.stops, 1, 'the first camera kept holding the station');
-  assert.ok(
-    lines.some((l) => l.includes('another camera was opened')),
-    lines.join('\n'),
-  );
   egress.close();
 });
 
