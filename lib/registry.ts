@@ -213,7 +213,7 @@ export class Registry {
       // Device handlers are async; an unhandled rejection is fatal on some Homey platforms.
       if (result instanceof Promise) result.catch((err: unknown) => this.app.error(method, err));
     } catch (err) {
-      this.app.error(`[registry] ${method} threw for ${sn}`, err);
+      this.app.error(`[registry] ${method} threw for ${sn.slice(0, 5)}`, err);
     }
   }
 }

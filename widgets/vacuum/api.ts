@@ -100,7 +100,7 @@ export default {
   } | null> {
     const device = robot(homey, query?.sn);
     if (!device) {
-      if (query?.sn) report(homey, `[widget:vacuum] no paired robot for ${query.sn}`);
+      if (query?.sn) report(homey, `[widget:vacuum] no paired robot for ${query.sn.slice(0, 5)}`);
       return null;
     }
 

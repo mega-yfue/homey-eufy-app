@@ -1022,7 +1022,7 @@ export class EufyDeviceBase extends Homey.Device {
       } catch (err) {
         return alone(`house mode ${mode} failed (${(err as Error).message})`);
       }
-      this.log(`house mode ${mode}:`, results.map((r) => `${r.name ?? r.sn} ${r.result}`).join(', ') || 'no station written');
+      this.log(`house mode ${mode}:`, results.map((r) => `${r.name ?? r.sn.slice(0, 5)} ${r.result}`).join(', ') || 'no station written');
       const mine = results.find((r) => r.sn === this.sn);
       if (!mine) return alone('the house write left this station out');
       if (mine.result === 'failed') throw mine.error instanceof Error ? mine.error : new Error(String(mine.error));
