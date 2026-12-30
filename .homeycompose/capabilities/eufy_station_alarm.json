@@ -1,0 +1,36 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Alarm sound",
+    "nl": "Alarmgeluid",
+    "de": "Alarmton",
+    "fr": "Son de l'alarme",
+    "da": "Alarmlyd",
+    "es": "Sonido de la alarma",
+    "it": "Suono dell'allarme",
+    "no": "Alarmlyd",
+    "sv": "Larmljud",
+    "pl": "Dźwięk alarmu",
+    "ru": "Звук тревоги",
+    "ko": "알람 소리"
+  },
+  "desc": {
+    "en": "Marks a station that can sound its alarm. It has no control of its own — it is what the alarm Flow cards are offered on.",
+    "nl": "Markeert een station dat zijn alarm kan laten klinken. Het heeft zelf geen bediening — het is waarop de Flow-kaarten voor het alarm worden aangeboden.",
+    "de": "Kennzeichnet eine Station, die ihren Alarm auslösen kann. Sie hat kein eigenes Bedienelement — sie ist das, worauf die Flow-Karten für den Alarm angeboten werden.",
+    "fr": "Indique une station qui peut faire retentir son alarme. Elle n'a pas de commande propre — c'est sur elle que sont proposées les cartes de Flow de l'alarme.",
+    "da": "Markerer en station, der kan lade sin alarm lyde. Den har ingen egen betjening — det er det, Flow-kortene til alarmen tilbydes på.",
+    "es": "Indica una estación que puede hacer sonar su alarma. No tiene un control propio: es donde se ofrecen las tarjetas de Flow de la alarma.",
+    "it": "Indica una stazione che può far suonare il proprio allarme. Non ha un controllo proprio: è ciò su cui vengono offerte le schede di Flow dell'allarme.",
+    "no": "Markerer en stasjon som kan la alarmen lyde. Den har ingen egen betjening — det er det Flow-kortene for alarmen tilbys på.",
+    "sv": "Markerar en station som kan låta sitt larm ljuda. Den har ingen egen kontroll — det är på den som Flow-korten för larmet erbjuds.",
+    "pl": "Oznacza stację, która może uruchomić swój alarm. Nie ma własnego elementu sterowania — to na niej oferowane są karty Flow dotyczące alarmu.",
+    "ru": "Отмечает станцию, которая может включить свою тревогу. У неё нет собственного элемента управления — именно на ней предлагаются карточки Flow для тревоги.",
+    "ko": "알람을 울릴 수 있는 스테이션을 표시합니다. 자체 조작 요소는 없으며, 알람 Flow 카드가 제공되는 대상입니다."
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": null,
+  "insights": false,
+  "icon": "/assets/capabilities/sliders.svg"
+}
