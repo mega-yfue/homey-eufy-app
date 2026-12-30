@@ -429,7 +429,9 @@ the only other source of frames. `lib/live-egress.ts` serves them over HTTP on t
 URL with `createVideoOther`, whose documented `demuxer` option — `'h264' | 'h265' | 'mpegts' | 'ts'`,
 "only used for raw streams" — says the frontend reads raw Annex-B, which is what the camera already
 sends. But that demuxer is fixed at registration, before a single frame says which codec the camera
-sends, and the codec varies: H.264 behind a HomeBase 3, H.265 behind a HomeBase S1 Pro. Registered as
+sends, and the codec varies per camera, not per station: behind a HomeBase 3 an E340 doorbell (T8214) sends H.264 and
+an S3 Pro (T8162), S3 (T8160) or S340 (T8170) sends H.265 (user logs in mega-yfue/ha-eufy-sdk#170 and
+mega-yfue/ha-eufy-sdk-bridge#134); cameras behind a HomeBase S1 Pro were seen sending H.265. Registered as
 `h264`, an S1 Pro camera's tile failed with *"unable to open the MRL 'http/h264://…'"*. Fragmented MP4
 (a muxer since removed), whose init segment names the codec, was tried next and does not play: on a Homey Pro,
 with an H.265 camera, the player connected, took the init segment and never read again. So the egress
