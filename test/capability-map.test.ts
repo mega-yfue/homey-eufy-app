@@ -1115,6 +1115,14 @@ test('a camera that can be switched but not read still gets its onoff', () => {
   assert.equal(binding.driveOnly, true);
 });
 
+test('a camera whose spotlight can be switched but not read still gets its button', () => {
+  const detail = { capability: 'light', reads: [], actions: [{ name: 'set' }] };
+  const { capabilities, bindings } = capabilitiesFor({ details: [detail] }, 'camera');
+  assert.deepEqual(capabilities, ['eufy_light_light']);
+  assert.deepEqual(bindings.get('eufy_light_light').setter, { method: 'set', arg: 'isOn' });
+  assert.deepEqual(capabilitiesFor({ details: [{ ...detail, actions: [] }] }, 'camera').capabilities, []);
+});
+
 test('a switch that cannot be read is shown as on, not left to draw itself off', () => {
   // The other half of the T8410 case, and the one a tester actually saw: the capability came back,
   // but nothing ever publishes to a binding with no read, so Homey held `onoff` at `null` — and a
