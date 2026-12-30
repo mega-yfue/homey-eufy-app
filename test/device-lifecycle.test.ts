@@ -514,6 +514,22 @@ test('a guard mode change ends an alarm nothing reported stopped, once', async (
   expect(offs()).toBe(2);
 });
 
+test('the passcode pickers offer what the lock lists, asked once while it is fresh', async () => {
+  const { EufyDeviceBase } = await import('../lib/device-base.js');
+  const listPasscodes = vi.fn(async () => [{ shortUserId: '0001', passwordId: '0002', name: 'Cleaner', when: { once: true } }]);
+  const device = Object.assign(new EufyDeviceBase(), {
+    homey: { __: (key: string) => key, setTimeout, clearTimeout },
+    dev: { lock: () => ({ listPasscodes }), describe: () => ({ details: [{ capability: 'lock', accessor: 'lock' }] }) },
+    refresh: async () => undefined,
+    log: () => undefined,
+    getStoreValue: () => [{ id: '000C', name: 'Guest', shortUserId: '0007' }],
+  }) as unknown as InstanceType<typeof EufyDeviceBase>;
+
+  expect(await device.passcodeChoices('')).toEqual([{ id: '0002', name: 'Cleaner', shortUserId: '0001' }]);
+  expect(await device.passcodeChoices('gue')).toEqual([]);
+  expect(listPasscodes).toHaveBeenCalledTimes(1);
+});
+
 test('"Stop the alarm" during a "Sound the alarm" still being sent leaves nothing to sound again', async () => {
   const { EufyDeviceBase } = await import('../lib/device-base.js');
   const sent: (() => void)[] = [];
@@ -617,14 +633,14 @@ test('a passcode card keeps what it added by name, and logs no code', async () =
 
   await device.runArguments(card('addPasscode'), { name: 'Guest', code: '13572468', when: 'once' });
   expect(addPasscode).toHaveBeenCalledWith('Guest', '13572468', { once: true });
-  const [row] = device.passcodeChoices('gue');
+  const [row] = await device.passcodeChoices('gue');
   expect(row).toEqual({ id: '000C', name: 'Guest', shortUserId: '0007' });
   expect(JSON.stringify([logged, store])).not.toContain('13572468');
 
   await expect(device.runArguments(card('deleteUser'), {})).rejects.toThrow('error.nothing_picked');
   await device.runArguments(card('deleteUser'), { passcode: row });
   expect(deleteUser).toHaveBeenCalledWith('0007');
-  expect(device.passcodeChoices('')).toEqual([]);
+  expect(await device.passcodeChoices('')).toEqual([]);
 });
 
 test('a HomeBase that reports its storage gets the figures and the drive alarm, and one that does not is left alone', async () => {

@@ -312,7 +312,7 @@ export interface OfferedAction {
 /** One Homey Flow-card argument, as it is written into `driver.flow.compose.json`. */
 export interface FlowArg {
   name: string;
-  type: 'number' | 'dropdown' | 'checkbox' | 'text' | 'autocomplete';
+  type: 'number' | 'dropdown' | 'checkbox' | 'text' | 'autocomplete' | 'date' | 'time' | 'multiselect';
   title: { en: string };
   /** `false` for an argument the card runs without. Homey's default is required. */
   required?: boolean;
@@ -320,6 +320,9 @@ export interface FlowArg {
   max?: number;
   step?: number;
   values?: { id: string; label: { en: string } }[];
+  /** A `multiselect`'s options, which Homey titles rather than labels, and the word it joins the picked ones with. */
+  options?: { id: string; title: { en: string } }[];
+  conjunction?: 'and' | 'or';
 }
 
 /** What the SDK states about one argument, as far as rendering a control for it needs. */
@@ -763,13 +766,26 @@ const PASSCODE_PICK: FlowArg = { name: 'passcode', type: 'autocomplete', title: 
 /** A field of the picked autocomplete row. */
 const picked = (row: unknown, field: string): unknown => (row as Record<string, unknown> | undefined)?.[field];
 
+/** The code and name every add-passcode card asks first, and the SDK arguments they make. */
+const PASSCODE_ARGS: FlowArg[] = [
+  { name: 'code', type: 'text', title: { en: 'Passcode (digits only)' } },
+  { name: 'name', type: 'text', title: { en: 'Name' } },
+];
+const passcodeFor = ({ code, name }: Readonly<Record<string, unknown>>): [string, string] => [String(name).trim(), String(code).trim()];
+
+/** A Flow `date` argument, which Homey hands over as `dd-mm-yyyy`, as the `yyyy-mm-dd` day the SDK takes. */
+const isoDay = (date: unknown): string => String(date).split('-').reverse().join('-');
+
+/** The weekdays a passcode can repeat on, in the SDK's own names, Monday first. */
+const WEEKDAY_OPTIONS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'].map((day) => ({ id: day.toLowerCase(), title: { en: day } }));
+
 /**
  * The cards over an SDK method that takes arguments it publishes no spec for, so this app lays them out
  * itself: {@link args} is what the card asks and `call` the SDK arguments they make. Hand-written like
  * {@link CLIENT_ACTIONS}, and each is narrowed to the devices that have the method.
  */
 export const ARGUMENT_ACTIONS: readonly (Omit<OfferedAction, 'id' | 'call'> &
-  Required<Pick<OfferedAction, 'titleFormatted' | 'filter' | 'call'>> & { tiles: readonly Tile[] })[] = [
+  Required<Pick<OfferedAction, 'titleFormatted' | 'filter' | 'call'>> & { tiles: readonly Tile[]; card?: string })[] = [
   {
     capability: 'ptz',
     method: 'preset',
@@ -874,8 +890,7 @@ export const ARGUMENT_ACTIONS: readonly (Omit<OfferedAction, 'id' | 'call'> &
     title: 'Add a passcode',
     titleFormatted: 'Add passcode [[code]] for [[name]], valid [[when]]',
     args: [
-      { name: 'code', type: 'text', title: { en: 'Passcode (digits only)' } },
-      { name: 'name', type: 'text', title: { en: 'Name' } },
+      ...PASSCODE_ARGS,
       {
         name: 'when',
         type: 'dropdown',
@@ -887,7 +902,42 @@ export const ARGUMENT_ACTIONS: readonly (Omit<OfferedAction, 'id' | 'call'> &
       },
     ],
     filter: 'capabilities=eufy_passcodes',
-    call: ({ code, name, when }) => [String(name).trim(), String(code).trim(), ...(when === 'always' ? [] : [{ once: true }])],
+    call: (values) => [...passcodeFor(values), ...(values.when === 'always' ? [] : [{ once: true }])],
+  },
+  {
+    capability: 'lock',
+    method: 'addPasscode',
+    card: 'addPasscodeTimeSpan',
+    tiles: LOCK_CARD_TILES,
+    title: 'Add a passcode for a time span',
+    titleFormatted: 'Add passcode [[code]] for [[name]], valid from [[from]] [[fromTime]] until [[until]] [[untilTime]]',
+    hint: 'Dates and times are on the lock\'s own clock.',
+    args: [
+      ...PASSCODE_ARGS,
+      { name: 'from', type: 'date', title: { en: 'From' } },
+      { name: 'fromTime', type: 'time', title: { en: 'From time' } },
+      { name: 'until', type: 'date', title: { en: 'Until' } },
+      { name: 'untilTime', type: 'time', title: { en: 'Until time' } },
+    ],
+    filter: 'capabilities=eufy_passcodes',
+    call: (values) => [...passcodeFor(values), { starts: `${isoDay(values.from)}T${String(values.fromTime)}`, ends: `${isoDay(values.until)}T${String(values.untilTime)}` }],
+  },
+  {
+    capability: 'lock',
+    method: 'addPasscode',
+    card: 'addPasscodeWeekdays',
+    tiles: LOCK_CARD_TILES,
+    title: 'Add a passcode for certain weekdays',
+    titleFormatted: 'Add passcode [[code]] for [[name]], valid on [[days]] from [[from]] until [[until]]',
+    hint: 'Dates are on the lock\'s own clock.',
+    args: [
+      ...PASSCODE_ARGS,
+      { name: 'days', type: 'multiselect', title: { en: 'Weekdays' }, conjunction: 'and', options: WEEKDAY_OPTIONS },
+      { name: 'from', type: 'date', title: { en: 'From' } },
+      { name: 'until', type: 'date', title: { en: 'Until' } },
+    ],
+    filter: 'capabilities=eufy_passcodes',
+    call: (values) => [...passcodeFor(values), { starts: isoDay(values.from), ends: isoDay(values.until), days: values.days }],
   },
   {
     capability: 'lock',
@@ -895,7 +945,6 @@ export const ARGUMENT_ACTIONS: readonly (Omit<OfferedAction, 'id' | 'call'> &
     tiles: LOCK_CARD_TILES,
     title: 'Change a passcode',
     titleFormatted: 'Change passcode [[passcode]] to [[code]]',
-    hint: 'Lists the passcodes added from Homey.',
     args: [PASSCODE_PICK, { name: 'code', type: 'text', title: { en: 'Passcode (digits only)' } }],
     autocomplete: 'passcodes',
     rawArg: 'passcode',
@@ -908,7 +957,6 @@ export const ARGUMENT_ACTIONS: readonly (Omit<OfferedAction, 'id' | 'call'> &
     tiles: LOCK_CARD_TILES,
     title: 'Remove a passcode',
     titleFormatted: 'Remove passcode [[passcode]]',
-    hint: 'Lists the passcodes added from Homey.',
     args: [PASSCODE_PICK],
     autocomplete: 'passcodes',
     rawArg: 'passcode',
@@ -982,8 +1030,8 @@ export function offeredActions(tile: Tile): OfferedAction[] {
       });
     }
   }
-  for (const { tiles, ...action } of ARGUMENT_ACTIONS) {
-    if (tiles.includes(tile)) out.push({ ...action, id: actionIdFor(tile, action.method) });
+  for (const { tiles, card, ...action } of ARGUMENT_ACTIONS) {
+    if (tiles.includes(tile)) out.push({ ...action, id: actionIdFor(tile, card ?? action.method) });
   }
   return out.sort((a, b) => a.id.localeCompare(b.id));
 }

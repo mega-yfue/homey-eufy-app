@@ -1,9 +1,10 @@
 /**
- * The keypad passcodes this app added to a lock, as its device store keeps them, so a Flow card can offer
- * them by name to change or remove. The SDK cannot list a lock's codes, and the code itself is never kept.
+ * The keypad passcodes a Flow card offers by name to change or remove: the ones the lock lists, and the ones
+ * this app added, as its device store keeps them, for when the lock does not answer. The code itself is
+ * never kept.
  */
 
-/** One added passcode: its password id, the name it was added under, and its user on the lock. */
+/** One passcode: its password id, its name, and its user on the lock. */
 export interface AddedPasscode {
   id: string;
   name: string;
@@ -19,4 +20,10 @@ export function passcodesAfter(kept: readonly AddedPasscode[], method: string, a
   if (method !== 'addPasscode') return kept;
   const { shortUserId, passwordId } = result as { shortUserId: string; passwordId: string };
   return [{ id: passwordId, name: String(args[0]), shortUserId }, ...kept].slice(0, MAX_KEPT);
+}
+
+/** The passcodes a lock listed, as the cards offer them; `undefined` when it listed none it could. */
+export function listedPasscodes(listed: unknown): AddedPasscode[] | undefined {
+  if (!Array.isArray(listed)) return undefined;
+  return (listed as { passwordId: string; name: string; shortUserId: string }[]).map(({ passwordId, name, shortUserId }) => ({ id: passwordId, name, shortUserId }));
 }

@@ -92,7 +92,7 @@ import {
 } from './flow.js';
 import { writeUnprefixed, type Logger } from './log.js';
 import { runGuarded } from './op-guard.js';
-import { passcodesAfter, type AddedPasscode } from './passcodes.js';
+import { listedPasscodes, passcodesAfter, type AddedPasscode } from './passcodes.js';
 import { presetChoices, type PresetChoice } from './ptz-presets.js';
 import { quickResponseChoices, type QuickResponseChoice } from './quick-responses.js';
 import { filterRoomChoices, rememberedRoomsOf, roomChoicesOf, roomCleanOf, sceneMapIdOf, type RoomChoice } from './rooms.js';
@@ -1141,6 +1141,7 @@ export class EufyDeviceBase extends Homey.Device {
     await this.callBound(capability, method, args, async (result) => {
       const kept = this.addedPasscodes();
       const after = passcodesAfter(kept, method, args, result);
+      if (after !== kept) this.listedCache = undefined;
       if (after !== kept) await this.setStoreValue(PASSCODES_STORE, after);
     });
   }
@@ -1173,9 +1174,26 @@ export class EufyDeviceBase extends Homey.Device {
     return (this.getStoreValue(PASSCODES_STORE) as AddedPasscode[] | null) ?? [];
   }
 
-  /** The added passcodes the change and remove cards offer, filtered by what the user has typed. */
-  passcodeChoices(query: string): AddedPasscode[] {
-    return this.addedPasscodes().filter((row) => row.name.toLowerCase().includes(query.trim().toLowerCase()));
+  /** What the lock last listed, held for {@link PICKER_CACHE_MS} so typing in a picker asks it once. */
+  private listedCache?: { at: number; rows: Promise<AddedPasscode[] | undefined> };
+
+  /** The codes the lock holds, or `undefined` when it cannot list them or did not answer. */
+  private async listPasscodes(): Promise<AddedPasscode[] | undefined> {
+    let rows: AddedPasscode[] | undefined;
+    await this.callBound('lock', 'listPasscodes', [], async (listed) => void (rows = listedPasscodes(listed))).catch((err: unknown) =>
+      this.log('passcodes: the lock listed none', err),
+    );
+    return rows;
+  }
+
+  /**
+   * The passcodes the change and remove cards offer, filtered by what the user has typed: the lock's own
+   * list, or the ones added from Homey when the lock does not give one.
+   */
+  async passcodeChoices(query: string): Promise<AddedPasscode[]> {
+    if (!this.listedCache || Date.now() - this.listedCache.at >= PICKER_CACHE_MS) this.listedCache = { at: Date.now(), rows: this.listPasscodes() };
+    const rows = (await this.listedCache.rows) ?? this.addedPasscodes();
+    return rows.filter((row) => row.name.toLowerCase().includes(query.trim().toLowerCase()));
   }
 
   /** The camera's saved-position sub-API, or `undefined` on a camera without one. */
