@@ -307,7 +307,7 @@ export class EufyDriverBase extends Homey.Driver {
             const q = String(query ?? '');
             if (source === 'lightEffects') return this.eufyApp.lightEffectChoices(q);
             if (source === 'ptzPresets') return (await args?.device?.presetChoices(q)) ?? [];
-            if (source === 'passcodes') return args?.device?.passcodeChoices(q) ?? [];
+            if (source === 'passcodes') return (await args?.device?.passcodeChoices(q)) ?? [];
             if (source === 'attachedDevices') return (await args?.device?.attachedChoices(q)) ?? [];
             if (source === 'quickResponses') return (await args?.device?.quickResponseChoices(q)) ?? [];
             if (source === 'vacuumRooms') return (await args?.device?.roomChoices(q)) ?? [];

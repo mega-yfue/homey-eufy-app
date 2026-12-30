@@ -262,7 +262,8 @@ function actionsForTile(tile: Tile): ActionCard[] {
     title: { en: action.title },
     ...(action.titleFormatted ? { titleFormatted: { en: action.titleFormatted } } : {}),
     ...(action.hint ? { hint: { en: action.hint } } : {}),
-    ...(action.args.length ? { args: action.args } : {}),
+    // Homey calls a multiselect's options `values` too, with a `title` where a dropdown's carry a `label`.
+    ...(action.args.length ? { args: action.args.map(({ options, ...arg }) => (options ? { ...arg, values: options } : arg)) } : {}),
     ...(action.filter ? { $filter: action.filter } : {}),
   }));
 

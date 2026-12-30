@@ -986,6 +986,202 @@
       "$filter": "capabilities=eufy_passcodes"
     },
     {
+      "id": "eufy_lock_add_passcode_time_span",
+      "title": {
+        "en": "Add a passcode for a time span"
+      },
+      "titleFormatted": {
+        "en": "Add passcode [[code]] for [[name]], valid from [[from]] [[fromTime]] until [[until]] [[untilTime]]"
+      },
+      "hint": {
+        "en": "Dates and times are on the lock's own clock."
+      },
+      "args": [
+        {
+          "name": "code",
+          "type": "text",
+          "title": {
+            "en": "Passcode (digits only)",
+            "nl": "Toegangscode (alleen cijfers)",
+            "de": "Code (nur Ziffern)",
+            "fr": "Code (chiffres uniquement)",
+            "da": "Adgangskode (kun cifre)",
+            "es": "Código (solo números)",
+            "it": "Codice (solo cifre)",
+            "no": "Kode (bare sifre)",
+            "sv": "Kod (endast siffror)",
+            "pl": "Kod (tylko cyfry)",
+            "ru": "Код (только цифры)",
+            "ko": "비밀번호(숫자만)"
+          }
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "title": {
+            "en": "Name",
+            "nl": "Naam",
+            "de": "Name",
+            "fr": "Nom",
+            "da": "Navn",
+            "es": "Nombre",
+            "it": "Nome",
+            "no": "Navn",
+            "sv": "Namn",
+            "pl": "Nazwa",
+            "ru": "Имя",
+            "ko": "이름"
+          }
+        },
+        {
+          "name": "from",
+          "type": "date",
+          "title": {
+            "en": "From"
+          }
+        },
+        {
+          "name": "fromTime",
+          "type": "time",
+          "title": {
+            "en": "From time"
+          }
+        },
+        {
+          "name": "until",
+          "type": "date",
+          "title": {
+            "en": "Until"
+          }
+        },
+        {
+          "name": "untilTime",
+          "type": "time",
+          "title": {
+            "en": "Until time"
+          }
+        }
+      ],
+      "$filter": "capabilities=eufy_passcodes"
+    },
+    {
+      "id": "eufy_lock_add_passcode_weekdays",
+      "title": {
+        "en": "Add a passcode for certain weekdays"
+      },
+      "titleFormatted": {
+        "en": "Add passcode [[code]] for [[name]], valid on [[days]] from [[from]] until [[until]]"
+      },
+      "hint": {
+        "en": "Dates are on the lock's own clock."
+      },
+      "args": [
+        {
+          "name": "code",
+          "type": "text",
+          "title": {
+            "en": "Passcode (digits only)",
+            "nl": "Toegangscode (alleen cijfers)",
+            "de": "Code (nur Ziffern)",
+            "fr": "Code (chiffres uniquement)",
+            "da": "Adgangskode (kun cifre)",
+            "es": "Código (solo números)",
+            "it": "Codice (solo cifre)",
+            "no": "Kode (bare sifre)",
+            "sv": "Kod (endast siffror)",
+            "pl": "Kod (tylko cyfry)",
+            "ru": "Код (только цифры)",
+            "ko": "비밀번호(숫자만)"
+          }
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "title": {
+            "en": "Name",
+            "nl": "Naam",
+            "de": "Name",
+            "fr": "Nom",
+            "da": "Navn",
+            "es": "Nombre",
+            "it": "Nome",
+            "no": "Navn",
+            "sv": "Namn",
+            "pl": "Nazwa",
+            "ru": "Имя",
+            "ko": "이름"
+          }
+        },
+        {
+          "name": "days",
+          "type": "multiselect",
+          "title": {
+            "en": "Weekdays"
+          },
+          "conjunction": "and",
+          "values": [
+            {
+              "id": "monday",
+              "title": {
+                "en": "Monday"
+              }
+            },
+            {
+              "id": "tuesday",
+              "title": {
+                "en": "Tuesday"
+              }
+            },
+            {
+              "id": "wednesday",
+              "title": {
+                "en": "Wednesday"
+              }
+            },
+            {
+              "id": "thursday",
+              "title": {
+                "en": "Thursday"
+              }
+            },
+            {
+              "id": "friday",
+              "title": {
+                "en": "Friday"
+              }
+            },
+            {
+              "id": "saturday",
+              "title": {
+                "en": "Saturday"
+              }
+            },
+            {
+              "id": "sunday",
+              "title": {
+                "en": "Sunday"
+              }
+            }
+          ]
+        },
+        {
+          "name": "from",
+          "type": "date",
+          "title": {
+            "en": "From"
+          }
+        },
+        {
+          "name": "until",
+          "type": "date",
+          "title": {
+            "en": "Until"
+          }
+        }
+      ],
+      "$filter": "capabilities=eufy_passcodes"
+    },
+    {
       "id": "eufy_lock_change_passcode",
       "title": {
         "en": "Change a passcode",
@@ -1014,20 +1210,6 @@
         "pl": "Zmień kod [[passcode]] na [[code]]",
         "ru": "Изменить код [[passcode]] на [[code]]",
         "ko": "비밀번호 [[passcode]]을(를) [[code]](으)로 변경"
-      },
-      "hint": {
-        "en": "Lists the passcodes added from Homey.",
-        "nl": "Toont de toegangscodes die vanuit Homey zijn toegevoegd.",
-        "de": "Zeigt die Codes, die über Homey hinzugefügt wurden.",
-        "fr": "Affiche les codes ajoutés depuis Homey.",
-        "da": "Viser de adgangskoder, der er tilføjet fra Homey.",
-        "es": "Muestra los códigos añadidos desde Homey.",
-        "it": "Mostra i codici aggiunti da Homey.",
-        "no": "Viser kodene som er lagt til fra Homey.",
-        "sv": "Visar koderna som lagts till från Homey.",
-        "pl": "Pokazuje kody dodane z Homey.",
-        "ru": "Показывает коды, добавленные из Homey.",
-        "ko": "Homey에서 추가한 비밀번호를 표시합니다."
       },
       "args": [
         {
@@ -1098,20 +1280,6 @@
         "pl": "Usuń kod [[passcode]]",
         "ru": "Удалить код [[passcode]]",
         "ko": "비밀번호 [[passcode]] 삭제"
-      },
-      "hint": {
-        "en": "Lists the passcodes added from Homey.",
-        "nl": "Toont de toegangscodes die vanuit Homey zijn toegevoegd.",
-        "de": "Zeigt die Codes, die über Homey hinzugefügt wurden.",
-        "fr": "Affiche les codes ajoutés depuis Homey.",
-        "da": "Viser de adgangskoder, der er tilføjet fra Homey.",
-        "es": "Muestra los códigos añadidos desde Homey.",
-        "it": "Mostra i codici aggiunti da Homey.",
-        "no": "Viser kodene som er lagt til fra Homey.",
-        "sv": "Visar koderna som lagts till från Homey.",
-        "pl": "Pokazuje kody dodane z Homey.",
-        "ru": "Показывает коды, добавленные из Homey.",
-        "ko": "Homey에서 추가한 비밀번호를 표시합니다."
       },
       "args": [
         {

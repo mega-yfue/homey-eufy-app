@@ -621,6 +621,18 @@ test('those cards make the arguments the SDK method takes', () => {
   assert.deepEqual(made('sensor', 'setOpenAlert', { state: 'on', minutes: '15' }), [true, 15]);
   assert.deepEqual(made('lock', 'addPasscode', { name: ' Guest ', code: '13572468', when: 'once' }), ['Guest', '13572468', { once: true }]);
   assert.deepEqual(made('lock', 'addPasscode', { name: 'Guest', code: '13572468', when: 'always' }), ['Guest', '13572468']);
+  const card = (id: string, values: Record<string, unknown>) => offeredActions('lock').find((a) => a.id === id)!.call!(values);
+  const guest = { name: 'Guest', code: '13572468' };
+  assert.deepEqual(card('eufy_lock_add_passcode_time_span', { ...guest, from: '03-02-2027', fromTime: '09:00', until: '05-02-2027', untilTime: '17:30' }), [
+    'Guest',
+    '13572468',
+    { starts: '2027-02-03T09:00', ends: '2027-02-05T17:30' },
+  ]);
+  assert.deepEqual(card('eufy_lock_add_passcode_weekdays', { ...guest, days: ['tuesday', 'friday'], from: '03-02-2027', until: '31-12-2027' }), [
+    'Guest',
+    '13572468',
+    { starts: '2027-02-03', ends: '2027-12-31', days: ['tuesday', 'friday'] },
+  ]);
   const passcode = { id: '000C', name: 'Guest', shortUserId: '0007' };
   assert.deepEqual(made('lock', 'changePasscode', { passcode, code: '24681357' }), ['000C', '24681357']);
   assert.deepEqual(made('lock', 'deleteUser', { passcode }), ['0007']);
