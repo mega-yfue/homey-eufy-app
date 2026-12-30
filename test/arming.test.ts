@@ -226,8 +226,9 @@ test('only wire-verified write-only members are offered at all', () => {
   }
   assert.deepEqual(
     writeOnlyMembers('audio').map((w) => w.member).sort(),
-    ['promptVolume', 'ringtoneVolume'],
+    ['ringtoneVolume'],
   );
+  // promptVolume graduated: the SDK reads it back (param 1292), so it is no longer write-only.
 });
 
 test('every offered write-only member names the setter the SDK actually installs', () => {
@@ -249,12 +250,11 @@ test('every offered write-only member names the setter the SDK actually installs
   assert.equal(writeOnlyMembers('light').find((w) => w.member === 'spotlightEnabled'), undefined);
 });
 
-test('the four verified write-only members are the ones we expect', () => {
+test('the three verified write-only members are the ones we expect', () => {
   const all = ['siren', 'audio', 'camera', 'light', 'smart_light', 'doorbell', 'contact', 'motion']
     .flatMap((c) => writeOnlyMembers(c).map((w) => `${w.capability}.${w.member}`))
     .sort();
   assert.deepEqual(all, [
-    'audio.promptVolume',
     'audio.ringtoneVolume',
     'camera.privacy',
     'light.colorTemp',
@@ -264,7 +264,7 @@ test('the four verified write-only members are the ones we expect', () => {
 test('a write-only value is never charted', () => {
   // Insights plots a value over time; this one is only ever what Homey last wrote, so the chart would
   // be a flat line at the last write.
-  const def = JSON.parse(readFileSync('.homeycompose/capabilities/eufy_audio_promptvolume.json', 'utf8')) as {
+  const def = JSON.parse(readFileSync('.homeycompose/capabilities/eufy_audio_ringtonevolume.json', 'utf8')) as {
     insights: boolean;
     setable: boolean;
     uiComponent: string;
