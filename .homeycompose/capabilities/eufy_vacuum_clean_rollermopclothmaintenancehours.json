@@ -1,7 +1,18 @@
 {
   "type": "number",
   "title": {
-    "en": "Roller Mop Cloth Maintenance Hours"
+    "en": "Roller Mop Cloth Maintenance Hours",
+    "nl": "Onderhoudsuren doek dweilrol",
+    "de": "Wartungsstunden Wischwalzentuch",
+    "fr": "Heures d'entretien du tissu du rouleau de lavage",
+    "da": "Vedligeholdelsestimer for klud på mopperulle",
+    "es": "Horas de mantenimiento del paño del rodillo de fregado",
+    "it": "Ore di manutenzione del panno del rullo di lavaggio",
+    "no": "Vedlikeholdstimer for klut på mopperull",
+    "sv": "Underhållstimmar för duk på mopprulle",
+    "pl": "Godziny konserwacji ściereczki wałka mopującego",
+    "ru": "Часы обслуживания ткани моющего валика",
+    "ko": "롤러 걸레 천 유지보수 시간"
   },
   "getable": true,
   "setable": false,

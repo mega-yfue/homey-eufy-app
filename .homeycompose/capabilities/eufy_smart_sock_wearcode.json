@@ -1,7 +1,18 @@
 {
   "type": "number",
   "title": {
-    "en": "Wear Code"
+    "en": "Wear Code",
+    "nl": "Draagcode",
+    "de": "Tragecode",
+    "fr": "Code de port",
+    "da": "Bærekode",
+    "es": "Código de uso",
+    "it": "Codice di utilizzo",
+    "no": "Bærekode",
+    "sv": "Bärkod",
+    "pl": "Kod noszenia",
+    "ru": "Код ношения",
+    "ko": "착용 코드"
   },
   "getable": true,
   "setable": false,

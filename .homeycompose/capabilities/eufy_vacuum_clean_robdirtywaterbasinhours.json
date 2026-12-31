@@ -1,7 +1,18 @@
 {
   "type": "number",
   "title": {
-    "en": "Rob Dirty Water Basin Hours"
+    "en": "Rob Dirty Water Basin Hours",
+    "nl": "Uren vuilwaterbak robot",
+    "de": "Stunden Schmutzwasserbehälter des Roboters",
+    "fr": "Heures du bac d'eau sale du robot",
+    "da": "Timer for robottens snavsevandsbakke",
+    "es": "Horas de la bandeja de agua sucia del robot",
+    "it": "Ore della vaschetta dell'acqua sporca del robot",
+    "no": "Timer for robotens skittenvannsbeholder",
+    "sv": "Timmar för robotens smutsvattenbehållare",
+    "pl": "Godziny pojemnika na brudną wodę robota",
+    "ru": "Часы ёмкости грязной воды робота",
+    "ko": "로봇 오수받이 사용 시간"
   },
   "getable": true,
   "setable": false,

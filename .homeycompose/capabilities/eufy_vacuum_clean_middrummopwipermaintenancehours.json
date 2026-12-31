@@ -1,7 +1,18 @@
 {
   "type": "number",
   "title": {
-    "en": "Mid Drum Mop Wiper Maintenance Hours"
+    "en": "Mid Drum Mop Wiper Maintenance Hours",
+    "nl": "Onderhoudsuren wisser middelste dweilrol",
+    "de": "Wartungsstunden Abstreifer der mittleren Wischwalze",
+    "fr": "Heures d'entretien du racleur du rouleau central",
+    "da": "Vedligeholdelsestimer for skraber på midterste mopperulle",
+    "es": "Horas de mantenimiento del rascador del rodillo central",
+    "it": "Ore di manutenzione del raschietto del rullo centrale",
+    "no": "Vedlikeholdstimer for skrape på midtre mopperull",
+    "sv": "Underhållstimmar för skrapa på mittersta mopprullen",
+    "pl": "Godziny konserwacji zgarniacza środkowego wałka mopującego",
+    "ru": "Часы обслуживания скребка среднего моющего валика",
+    "ko": "중앙 물걸레 롤러 와이퍼 유지보수 시간"
   },
   "getable": true,
   "setable": false,

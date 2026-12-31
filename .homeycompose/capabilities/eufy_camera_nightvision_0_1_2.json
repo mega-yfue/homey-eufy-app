@@ -39,13 +39,35 @@
     {
       "id": "1",
       "title": {
-        "en": "Black"
+        "en": "Black",
+        "nl": "Zwart-wit",
+        "de": "Schwarzweiß",
+        "fr": "Noir et blanc",
+        "da": "Sort-hvid",
+        "es": "Blanco y negro",
+        "it": "Bianco e nero",
+        "no": "Svart-hvitt",
+        "sv": "Svartvitt",
+        "pl": "Czarno-biały",
+        "ru": "Чёрно-белый",
+        "ko": "흑백"
       }
     },
     {
       "id": "2",
       "title": {
-        "en": "Color"
+        "en": "Color",
+        "nl": "Kleur",
+        "de": "Farbe",
+        "fr": "Couleur",
+        "da": "Farve",
+        "es": "Color",
+        "it": "Colore",
+        "no": "Farge",
+        "sv": "Färg",
+        "pl": "Kolor",
+        "ru": "Цветной",
+        "ko": "컬러"
       }
     }
   ],

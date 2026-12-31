@@ -7,10 +7,10 @@
  */
 
 import type { EufyApp } from '../../app.js';
-import { batteryLevel, isOnline, widgetDevice, deviceIconId, widgetIcon } from '../../lib/widget.js';
+import { batteryLevel, isOnline, widgetDevice, type WidgetHomey, deviceIconId, widgetIcon } from '../../lib/widget.js';
 
 interface Handler {
-  homey: { app: unknown };
+  homey: WidgetHomey;
   query?: Record<string, string | undefined>;
   body?: { sn?: string; state?: string };
 }
@@ -43,11 +43,11 @@ export default {
 
   async setState({ homey, body }: Handler): Promise<{ ok: true }> {
     const device = widgetDevice(homey, body?.sn, MOWER);
-    if (!device) throw new Error('That mower is not paired any more.');
+    if (!device) throw new Error(homey.__('widget.mower_unpaired'));
     const verb = VERBS[String(body?.state)];
     if (!verb) throw new Error(`Unknown state: ${String(body?.state)}`);
     if (!device.runAction || !device.hasAction?.(MOWER, verb)) {
-      throw new Error('This mower has not reported its commands, so Homey can only show its state.');
+      throw new Error(homey.__('widget.mower_no_verbs'));
     }
     (homey.app as EufyApp).log(`[widget:mower] ${device.getName?.() ?? ''} → ${verb}`);
     await device.runAction(MOWER, verb, {});

@@ -22,13 +22,35 @@
     {
       "id": "2",
       "title": {
-        "en": "Full HD(1080P)"
+        "en": "Full HD(1080P)",
+        "nl": "Full HD (1080P)",
+        "de": "Full HD (1080P)",
+        "fr": "Full HD (1080P)",
+        "da": "Full HD (1080P)",
+        "es": "Full HD (1080P)",
+        "it": "Full HD (1080P)",
+        "no": "Full HD (1080P)",
+        "sv": "Full HD (1080P)",
+        "pl": "Full HD (1080P)",
+        "ru": "Full HD (1080P)",
+        "ko": "Full HD (1080P)"
       }
     },
     {
       "id": "11",
       "title": {
-        "en": "Storage Saver(1080P)"
+        "en": "Storage Saver(1080P)",
+        "nl": "Opslagbesparend (1080P)",
+        "de": "Speichersparend (1080P)",
+        "fr": "Économie de stockage (1080P)",
+        "da": "Pladsbesparende (1080P)",
+        "es": "Ahorro de almacenamiento (1080P)",
+        "it": "Risparmio di spazio (1080P)",
+        "no": "Plassbesparende (1080P)",
+        "sv": "Utrymmessnål (1080P)",
+        "pl": "Oszczędzanie miejsca (1080P)",
+        "ru": "Экономия памяти (1080P)",
+        "ko": "저장 공간 절약 (1080P)"
       }
     }
   ],

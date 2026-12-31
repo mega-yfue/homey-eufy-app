@@ -28,14 +28,14 @@ const RUNNING = 'eufy_smart_light_lightcloudeffectid';
 
 function light(homey: WidgetHomey, sn: string | undefined): Light {
   const device = widgetDevice(homey, sn, 'light') as Light | undefined;
-  if (!device) throw new Error('That light is not paired any more.');
+  if (!device) throw new Error(homey.__('widget.lights_unpaired'));
   return device;
 }
 
 /** Write one capability through its listener, refusing where the light would not hear it. */
-async function write(device: Light, id: string, value: unknown): Promise<void> {
+async function write(homey: WidgetHomey, device: Light, id: string, value: unknown): Promise<void> {
   if (!device.canWrite?.(id) || !device.triggerCapabilityListener) {
-    throw new Error('This light has not reported that control, so Homey can only show it.');
+    throw new Error(homey.__('widget.lights_read_only'));
   }
   await device.triggerCapabilityListener(id, value);
 }
@@ -79,7 +79,7 @@ export default {
     const device = light(homey, body?.sn);
     if (typeof body?.on !== 'boolean') throw new Error(`Unknown power state: ${String(body?.on)}`);
     log(homey, device, body.on ? 'on' : 'off');
-    await write(device, 'onoff', body.on);
+    await write(homey, device, 'onoff', body.on);
     return { ok: true };
   },
 
@@ -88,7 +88,7 @@ export default {
     const percent = Number(body?.dim);
     if (!Number.isFinite(percent) || percent < 1 || percent > 100) throw new Error(`Unknown brightness: ${String(body?.dim)}`);
     log(homey, device, `brightness ${Math.round(percent)}%`);
-    await write(device, 'dim', Math.round(percent) / 100);
+    await write(homey, device, 'dim', Math.round(percent) / 100);
     return { ok: true };
   },
 
@@ -96,7 +96,7 @@ export default {
     const device = light(homey, body?.sn);
     const id = Number(body?.id);
     if (!Number.isInteger(id)) throw new Error(`Unknown effect: ${String(body?.id)}`);
-    if (!device.runRawArg) throw new Error('This light cannot play effects.');
+    if (!device.runRawArg) throw new Error(homey.__('widget.lights_no_effects'));
     log(homey, device, `effect ${id}`);
     await device.runRawArg('smart_light', 'setEffect', id);
     return { ok: true };

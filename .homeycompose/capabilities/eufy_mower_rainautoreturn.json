@@ -1,17 +1,50 @@
 {
   "type": "boolean",
   "title": {
-    "en": "Rain Auto Return"
+    "en": "Rain Auto Return",
+    "nl": "Automatisch terugkeren bij regen",
+    "de": "Automatische Rückkehr bei Regen",
+    "fr": "Retour automatique en cas de pluie",
+    "da": "Automatisk retur ved regn",
+    "es": "Regreso automático con lluvia",
+    "it": "Rientro automatico in caso di pioggia",
+    "no": "Automatisk retur ved regn",
+    "sv": "Automatisk återgång vid regn",
+    "pl": "Automatyczny powrót podczas deszczu",
+    "ru": "Автовозврат при дожде",
+    "ko": "우천 시 자동 복귀"
   },
   "getable": true,
   "setable": false,
   "uiComponent": "sensor",
   "insights": true,
   "insightsTitleTrue": {
-    "en": "Rain Auto Return turned on"
+    "en": "Rain Auto Return turned on",
+    "nl": "Automatisch terugkeren bij regen: aan",
+    "de": "Automatische Rückkehr bei Regen: ein",
+    "fr": "Retour automatique en cas de pluie : activé",
+    "da": "Automatisk retur ved regn: til",
+    "es": "Regreso automático con lluvia: activado",
+    "it": "Rientro automatico in caso di pioggia: attivato",
+    "no": "Automatisk retur ved regn: på",
+    "sv": "Automatisk återgång vid regn: på",
+    "pl": "Automatyczny powrót podczas deszczu: włączono",
+    "ru": "Автовозврат при дожде: включено",
+    "ko": "우천 시 자동 복귀 켜짐"
   },
   "insightsTitleFalse": {
-    "en": "Rain Auto Return turned off"
+    "en": "Rain Auto Return turned off",
+    "nl": "Automatisch terugkeren bij regen: uit",
+    "de": "Automatische Rückkehr bei Regen: aus",
+    "fr": "Retour automatique en cas de pluie : désactivé",
+    "da": "Automatisk retur ved regn: fra",
+    "es": "Regreso automático con lluvia: desactivado",
+    "it": "Rientro automatico in caso di pioggia: disattivato",
+    "no": "Automatisk retur ved regn: av",
+    "sv": "Automatisk återgång vid regn: av",
+    "pl": "Automatyczny powrót podczas deszczu: wyłączono",
+    "ru": "Автовозврат при дожде: выключено",
+    "ko": "우천 시 자동 복귀 꺼짐"
   },
   "icon": "/assets/capabilities/sliders.svg"
 }

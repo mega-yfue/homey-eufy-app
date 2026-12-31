@@ -1,7 +1,18 @@
 {
   "type": "number",
   "title": {
-    "en": "Sensor Maintenance Hours"
+    "en": "Sensor Maintenance Hours",
+    "nl": "Onderhoudsuren sensor",
+    "de": "Wartungsstunden Sensor",
+    "fr": "Heures d'entretien du capteur",
+    "da": "Vedligeholdelsestimer for sensor",
+    "es": "Horas de mantenimiento del sensor",
+    "it": "Ore di manutenzione del sensore",
+    "no": "Vedlikeholdstimer for sensor",
+    "sv": "Underhållstimmar för sensor",
+    "pl": "Godziny konserwacji czujnika",
+    "ru": "Часы обслуживания датчика",
+    "ko": "센서 유지보수 시간"
   },
   "getable": true,
   "setable": false,

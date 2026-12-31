@@ -39,7 +39,18 @@
     {
       "id": "3",
       "title": {
-        "en": "Auto Night Vision"
+        "en": "Auto Night Vision",
+        "nl": "Automatisch nachtzicht",
+        "de": "Automatische Nachtsicht",
+        "fr": "Vision nocturne automatique",
+        "da": "Automatisk nattesyn",
+        "es": "Visión nocturna automática",
+        "it": "Visione notturna automatica",
+        "no": "Automatisk nattsyn",
+        "sv": "Automatiskt mörkerseende",
+        "pl": "Automatyczny tryb nocny",
+        "ru": "Автоматический ночной режим",
+        "ko": "자동 야간 투시"
       }
     },
     {

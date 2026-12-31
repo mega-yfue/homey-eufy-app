@@ -1,17 +1,50 @@
 {
   "type": "boolean",
   "title": {
-    "en": "Bird View Capture"
+    "en": "Bird View Capture",
+    "nl": "Opname in vogelvlucht",
+    "de": "Aufnahme aus der Vogelperspektive",
+    "fr": "Capture en vue aérienne",
+    "da": "Optagelse i fugleperspektiv",
+    "es": "Captura a vista de pájaro",
+    "it": "Acquisizione a volo d'uccello",
+    "no": "Opptak i fugleperspektiv",
+    "sv": "Fotografering i fågelperspektiv",
+    "pl": "Ujęcie z lotu ptaka",
+    "ru": "Съёмка с высоты птичьего полёта",
+    "ko": "조감도 촬영"
   },
   "getable": true,
   "setable": false,
   "uiComponent": "sensor",
   "insights": true,
   "insightsTitleTrue": {
-    "en": "Bird View Capture turned on"
+    "en": "Bird View Capture turned on",
+    "nl": "Opname in vogelvlucht: aan",
+    "de": "Aufnahme aus der Vogelperspektive: ein",
+    "fr": "Capture en vue aérienne : activé",
+    "da": "Optagelse i fugleperspektiv: til",
+    "es": "Captura a vista de pájaro: activado",
+    "it": "Acquisizione a volo d'uccello: attivato",
+    "no": "Opptak i fugleperspektiv: på",
+    "sv": "Fotografering i fågelperspektiv: på",
+    "pl": "Ujęcie z lotu ptaka: włączono",
+    "ru": "Съёмка с высоты птичьего полёта: включено",
+    "ko": "조감도 촬영 켜짐"
   },
   "insightsTitleFalse": {
-    "en": "Bird View Capture turned off"
+    "en": "Bird View Capture turned off",
+    "nl": "Opname in vogelvlucht: uit",
+    "de": "Aufnahme aus der Vogelperspektive: aus",
+    "fr": "Capture en vue aérienne : désactivé",
+    "da": "Optagelse i fugleperspektiv: fra",
+    "es": "Captura a vista de pájaro: desactivado",
+    "it": "Acquisizione a volo d'uccello: disattivato",
+    "no": "Opptak i fugleperspektiv: av",
+    "sv": "Fotografering i fågelperspektiv: av",
+    "pl": "Ujęcie z lotu ptaka: wyłączono",
+    "ru": "Съёмка с высоты птичьего полёта: выключено",
+    "ko": "조감도 촬영 꺼짐"
   },
   "icon": "/assets/capabilities/sliders.svg"
 }

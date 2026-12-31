@@ -1,7 +1,18 @@
 {
   "type": "number",
   "title": {
-    "en": "Filter Maintenance Hours"
+    "en": "Filter Maintenance Hours",
+    "nl": "Onderhoudsuren filter",
+    "de": "Wartungsstunden Filter",
+    "fr": "Heures d'entretien du filtre",
+    "da": "Vedligeholdelsestimer for filter",
+    "es": "Horas de mantenimiento del filtro",
+    "it": "Ore di manutenzione del filtro",
+    "no": "Vedlikeholdstimer for filter",
+    "sv": "Underhållstimmar för filter",
+    "pl": "Godziny konserwacji filtra",
+    "ru": "Часы обслуживания фильтра",
+    "ko": "필터 유지보수 시간"
   },
   "getable": true,
   "setable": false,

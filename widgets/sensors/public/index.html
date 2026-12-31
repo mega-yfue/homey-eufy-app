@@ -71,7 +71,7 @@
   <div class="summary">
     <span class="badge" id="badge"></span>
     <div class="who">
-      <div class="title" id="headline">Entry sensors</div>
+      <div class="title" id="headline" data-i18n="widget.sensors_title">Entry sensors</div>
       <div class="sub" id="subline"></div>
     </div>
   </div>
@@ -95,11 +95,11 @@
   /** "just now", "4 min ago", "2 h ago", then the clock time for anything older than a day. */
   function ago(ms, at) {
     var s = Math.max(0, Math.round(ms / 1000));
-    if (s < 45) return 'just now';
+    if (s < 45) return t('just_now');
     var m = Math.round(s / 60);
-    if (m < 60) return m + ' min ago';
+    if (m < 60) return t('minutes_ago', { count: m });
     var h = Math.round(m / 60);
-    if (h < 24) return h + ' h ago';
+    if (h < 24) return t('hours_ago', { count: h });
     return new Date(at).toLocaleString([], { weekday: 'short', hour: '2-digit', minute: '2-digit' });
   }
   /** Grow and shrink the widget with its content, so a long list is never cut off. */
@@ -119,7 +119,24 @@
     });
   }
 
+  /**
+   * The page's words in Homey's language: `t` looks up a `widget.*` key of `locales/`, `counted` picks its
+   * singular or plural, and `localize` hands both their Homey and fills in the markup's own text.
+   */
+  function t(key, tags) { return t.homey.__('widget.' + key, tags); }
+
+  function counted(key, count) { return t(key + (count === 1 ? '_one' : '_other'), { count: count }); }
+
+  function localize(Homey) {
+    t.homey = Homey;
+    [].forEach.call(document.querySelectorAll('[data-i18n]'), function (el) { el.textContent = Homey.__(el.dataset.i18n); });
+    [].forEach.call(document.querySelectorAll('[data-i18n-label]'), function (el) {
+      el.setAttribute('aria-label', Homey.__(el.dataset.i18nLabel));
+    });
+  }
+
   function onHomeyReady(Homey) {
+    localize(Homey);
     var grid = document.getElementById('grid');
     var badge = document.getElementById('badge');
     var headline = document.getElementById('headline');
@@ -128,8 +145,8 @@
     var fit = fitter(Homey, document.getElementById('wrap'));
 
     function tileMarkup(s, now) {
-      var state = !s.online ? 'Offline' : s.open === true ? 'Open' : s.open === false ? 'Closed' : 'Unknown';
-      if (s.lastOpened && s.online) state += ' · opened ' + ago(now - s.lastOpened, s.lastOpened);
+      var state = !s.online ? t('offline') : s.open === true ? t('open') : s.open === false ? t('closed') : t('unknown');
+      if (s.lastOpened && s.online) state += ' · ' + t('sensors_opened', { when: ago(now - s.lastOpened, s.lastOpened) });
       return '<div class="tile' + (s.open === true ? ' open' : '') + (s.online ? '' : ' offline') + '">' +
         icon(!s.online ? ICONS.offline : s.open === true ? ICONS.open : ICONS.closed) +
         '<div class="who"><div class="name">' + escape(s.name) + '</div><div class="state">' + escape(state) + '</div></div>' +
@@ -142,18 +159,18 @@
       var open = sensors.filter(function (s) { return s.open === true; }).length;
       var offline = sensors.filter(function (s) { return !s.online; }).length;
       if (!sensors.length) {
-        headline.textContent = 'No entry sensors';
-        subline.textContent = 'Pair a eufy door or window sensor to see it here.';
+        headline.textContent = t('sensors_none');
+        subline.textContent = t('sensors_none_hint');
         badge.className = 'badge';
         badge.innerHTML = icon(ICONS.closed);
       } else if (!open) {
-        headline.textContent = 'Everything is closed';
-        subline.textContent = sensors.length + (sensors.length === 1 ? ' sensor' : ' sensors') + (offline ? ', ' + offline + ' offline' : '');
+        headline.textContent = t('sensors_all_closed');
+        subline.textContent = counted('sensors', sensors.length) + (offline ? ', ' + t('count_offline', { count: offline }) : '');
         badge.className = 'badge ' + (offline ? 'tone-warn' : 'tone-ok');
         badge.innerHTML = icon(offline ? ICONS.alert : ICONS.ok);
       } else {
-        headline.textContent = open + (open === 1 ? ' is open' : ' are open');
-        subline.textContent = sensors.length + (sensors.length === 1 ? ' sensor' : ' sensors') + (offline ? ', ' + offline + ' offline' : '');
+        headline.textContent = counted('sensors_open', open);
+        subline.textContent = counted('sensors', sensors.length) + (offline ? ', ' + t('count_offline', { count: offline }) : '');
         badge.className = 'badge tone-warn';
         badge.innerHTML = icon(ICONS.open);
       }

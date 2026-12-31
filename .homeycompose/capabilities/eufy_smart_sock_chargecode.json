@@ -1,7 +1,18 @@
 {
   "type": "number",
   "title": {
-    "en": "Charge Code"
+    "en": "Charge Code",
+    "nl": "Laadcode",
+    "de": "Ladecode",
+    "fr": "Code de charge",
+    "da": "Opladningskode",
+    "es": "Código de carga",
+    "it": "Codice di carica",
+    "no": "Ladekode",
+    "sv": "Laddningskod",
+    "pl": "Kod ładowania",
+    "ru": "Код зарядки",
+    "ko": "충전 코드"
   },
   "getable": true,
   "setable": false,

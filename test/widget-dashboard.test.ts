@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
+import { __ } from './fixtures/english.js';
 import overview from '../widgets/overview/api.js';
 import lock from '../widgets/lock/api.js';
 import activity from '../widgets/activity/api.js';
@@ -59,6 +60,7 @@ function homey(devices: Record<string, Fake>, record = new ActivityLog(), langua
   );
   return {
     homey: {
+      __,
       app: {
         registry: { devices: bound, get: (sn: string) => bound.get(sn) },
         activity: record,
@@ -198,10 +200,10 @@ test('the guard widget sets any of the station\'s modes through its capability l
 
 test('every guard mode the station has can be shown or hidden in the widget settings', () => {
   const settings = (JSON.parse(readFileSync('widgets/guard/widget.compose.json', 'utf8')) as { settings: { id: string; value?: unknown }[] }).settings;
-  const ids = capabilityOptions({ app: {}, manifest: MANIFEST }, GUARD_MODE).map((m) => `mode_${m.id}`);
+  const ids = capabilityOptions({ __, app: {}, manifest: MANIFEST }, GUARD_MODE).map((m) => `mode_${m.id}`);
   assert.deepEqual(settings.filter((s) => s.id.startsWith('mode_')).map((s) => s.id).sort(), [...ids].sort());
   const on = settings.filter((s) => s.value === true).map((s) => s.id);
-  const byKey = new Map(capabilityOptions({ app: {}, manifest: MANIFEST }, GUARD_MODE).map((m) => [`mode_${m.id}`, m.key]));
+  const byKey = new Map(capabilityOptions({ __, app: {}, manifest: MANIFEST }, GUARD_MODE).map((m) => [`mode_${m.id}`, m.key]));
   assert.deepEqual(on.map((id) => byKey.get(id)).sort(), ['Away', 'Disarmed', 'Home']);
 });
 
@@ -210,6 +212,7 @@ function single(device: Record<string, unknown>, record = new ActivityLog()) {
   const logged: string[] = [];
   return {
     homey: {
+      __,
       app: {
         registry: { devices: new Map([['T8000P0000000001', device]]), get: (sn: string) => (sn === 'T8000P0000000001' ? device : undefined) },
         activity: record,
@@ -427,7 +430,7 @@ test('the camera grid shows the cameras asked for, else the most recently active
     ['T8000P0000000005', cam('Middle', 200)],
     ['T8000P0000000006', { getName: () => 'Lock', driver: { id: 'lock' } }],
   ]);
-  const h = { app: { registry: { devices, get: (sn: string) => devices.get(sn) } } };
+  const h = { __, app: { registry: { devices, get: (sn: string) => devices.get(sn) } } };
 
   const auto = await cameras.getCameras({ homey: h, query: {} });
   assert.deepEqual(auto.cameras.map((c) => c.name), ['New', 'Bell', 'Middle', 'Old']);
@@ -578,6 +581,7 @@ function settingsHomey(robot: unknown, language = 'en') {
   const logged: string[] = [];
   return {
     homey: {
+      __,
       app: { registry: { get: (sn: string) => (sn === SN ? robot : undefined) }, log: (...a: unknown[]) => logged.push(a.join(' ')) },
       manifest: MANIFEST,
       i18n: { getLanguage: () => language },

@@ -79,8 +79,8 @@
   <div class="head">
     <span class="badge" id="badge"></span>
     <div class="who">
-      <div class="title" id="name">Voice responses</div>
-      <div class="sub" id="status">Pick a doorbell in the widget settings.</div>
+      <div class="title" id="name" data-i18n="widget.quick_title">Voice responses</div>
+      <div class="sub" id="status" data-i18n="widget.quick_pick">Pick a doorbell in the widget settings.</div>
     </div>
   </div>
   <div class="grid" id="grid"></div>
@@ -102,11 +102,11 @@
   /** "just now", "4 min ago", "2 h ago", then the clock time for anything older than a day. */
   function ago(ms, at) {
     var s = Math.max(0, Math.round(ms / 1000));
-    if (s < 45) return 'just now';
+    if (s < 45) return t('just_now');
     var m = Math.round(s / 60);
-    if (m < 60) return m + ' min ago';
+    if (m < 60) return t('minutes_ago', { count: m });
     var h = Math.round(m / 60);
-    if (h < 24) return h + ' h ago';
+    if (h < 24) return t('hours_ago', { count: h });
     return new Date(at).toLocaleString([], { weekday: 'short', hour: '2-digit', minute: '2-digit' });
   }
   /** Grow and shrink the widget with its content, so a long list is never cut off. */
@@ -145,7 +145,22 @@
     return svg ? '<span class="dev-ico" style="-webkit-mask-image:url(' + svg + ');mask-image:url(' + svg + ')"></span>' : fallback;
   }
 
+  /**
+   * The page's words in Homey's language: `t` looks up a `widget.*` key of `locales/` and
+   * `localize` hands it its Homey and fills in the markup's own text.
+   */
+  function t(key, tags) { return t.homey.__('widget.' + key, tags); }
+
+  function localize(Homey) {
+    t.homey = Homey;
+    [].forEach.call(document.querySelectorAll('[data-i18n]'), function (el) { el.textContent = Homey.__(el.dataset.i18n); });
+    [].forEach.call(document.querySelectorAll('[data-i18n-label]'), function (el) {
+      el.setAttribute('aria-label', Homey.__(el.dataset.i18nLabel));
+    });
+  }
+
   function onHomeyReady(Homey) {
+    localize(Homey);
     var settings = Homey.getSettings();
     var sn = settings.doorbell && settings.doorbell.id;
     var grid = document.getElementById('grid');
@@ -168,8 +183,8 @@
       var skew = Date.now() - (state.now || Date.now());
       var ring = state.lastRing;
       var recent = ring && Date.now() - skew - ring < 120000;
-      status.textContent = !state.online ? 'Offline'
-        : ring ? 'Rang ' + ago(Date.now() - skew - ring, ring) : 'No ring since the app started';
+      status.textContent = !state.online ? t('offline')
+        : ring ? t('quick_rang', { when: ago(Date.now() - skew - ring, ring) }) : t('quick_no_ring');
       badge.className = 'badge ' + (!state.online ? '' : recent ? 'tone-warn' : 'tone-accent');
       badge.innerHTML = state.online ? deviceIcon(state.icon, icon(ICONS.bell)) : icon(ICONS.offline);
       [].forEach.call(grid.querySelectorAll('button[data-id]'), function (b) { b.disabled = !online; });
@@ -177,8 +192,8 @@
 
     function paintList(responses) {
       if (!responses.length) {
-        grid.innerHTML = '<div class="empty">This doorbell reported no voice responses. ' +
-          '<button type="button" class="link" id="retry">Ask again</button></div>';
+        grid.innerHTML = '<div class="empty">' + t('quick_none') + ' ' +
+          '<button type="button" class="link" id="retry">' + t('ask_again') + '</button></div>';
         document.getElementById('retry').addEventListener('click', load);
         fit();
         return;
@@ -221,12 +236,12 @@
 
     /** The full read, list included — on load and on a retry only, because the doorbell wakes for it. */
     function load() {
-      grid.innerHTML = '<div class="empty">Asking the doorbell for its responses…</div>';
+      grid.innerHTML = '<div class="empty">' + t('quick_loading') + '</div>';
       fit();
       return Homey.api('GET', '/?sn=' + encodeURIComponent(sn))
         .then(function (state) {
           if (!state) {
-            status.textContent = 'That doorbell is not paired any more.';
+            status.textContent = t('quick_unpaired');
             grid.innerHTML = '';
             return fit();
           }

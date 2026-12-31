@@ -1,7 +1,18 @@
 {
   "type": "string",
   "title": {
-    "en": "Sock Sample"
+    "en": "Sock Sample",
+    "nl": "Sokmeting",
+    "de": "Sockenmessung",
+    "fr": "Mesure de la chaussette",
+    "da": "Sokkemåling",
+    "es": "Medición del calcetín",
+    "it": "Misurazione del calzino",
+    "no": "Sokkemåling",
+    "sv": "Strumpmätning",
+    "pl": "Pomiar skarpetki",
+    "ru": "Измерение носка",
+    "ko": "양말 측정값"
   },
   "getable": true,
   "setable": false,

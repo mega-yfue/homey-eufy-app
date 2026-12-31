@@ -1,5 +1,6 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
+import { __ } from './fixtures/english.js';
 import { readFileSync } from 'node:fs';
 import { deviceIconId, widgetIcon } from '../lib/widget.js';
 import vacuum from '../widgets/vacuum/api.js';
@@ -36,6 +37,7 @@ test('only bundled artwork and the known tiles can be asked for', () => {
 test('a widget\'s state carries the icon id, and its own route answers the drawing', async () => {
   const robot = { ...device('T2351', 'vacuum'), getName: () => 'Robot', hasCapability: () => false };
   const homey = {
+    __,
     app: {
       registry: { get: () => robot, devices: new Map([['T8000P0000000001', robot]]) },
       log: () => undefined,

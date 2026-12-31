@@ -79,8 +79,8 @@
   <div class="head">
     <span class="badge" id="badge"></span>
     <div class="who">
-      <div class="title" id="name">Cleaning scenes</div>
-      <div class="sub" id="status">Pick a robot vacuum in the widget settings.</div>
+      <div class="title" id="name" data-i18n="widget.scenes_title">Cleaning scenes</div>
+      <div class="sub" id="status" data-i18n="widget.vacuum_pick">Pick a robot vacuum in the widget settings.</div>
     </div>
     <span id="battery"></span>
   </div>
@@ -124,20 +124,20 @@
 
   // The robot's own activity and the standard-state fallback, as the vacuum widget words them.
   var ACTIVITY = {
-    cleaning: ['Cleaning', 'tone-accent'],
-    returning: ['Returning to dock', 'tone-warn'],
-    docked: ['Docked', 'tone-ok'],
-    paused: ['Paused', 'tone-warn'],
-    idle: ['Idle', ''],
-    error: ['Needs attention', 'tone-bad'],
-    unknown: ['Unknown', '']
+    cleaning: ['vacuum_cleaning', 'tone-accent'],
+    returning: ['returning', 'tone-warn'],
+    docked: ['docked', 'tone-ok'],
+    paused: ['paused', 'tone-warn'],
+    idle: ['idle', ''],
+    error: ['needs_attention', 'tone-bad'],
+    unknown: ['unknown', '']
   };
   var STATE = {
-    cleaning: ['Cleaning', 'tone-accent'],
-    spot_cleaning: ['Spot cleaning', 'tone-accent'],
-    docked: ['Docked', 'tone-ok'],
-    charging: ['Charging', 'tone-ok'],
-    stopped: ['Stopped', 'tone-warn']
+    cleaning: ['vacuum_cleaning', 'tone-accent'],
+    spot_cleaning: ['vacuum_spot_cleaning', 'tone-accent'],
+    docked: ['docked', 'tone-ok'],
+    charging: ['charging', 'tone-ok'],
+    stopped: ['stopped', 'tone-warn']
   };
 
   /** How long a started scene keeps its tick. */
@@ -165,7 +165,22 @@
     return svg ? '<span class="dev-ico" style="-webkit-mask-image:url(' + svg + ');mask-image:url(' + svg + ')"></span>' : fallback;
   }
 
+  /**
+   * The page's words in Homey's language: `t` looks up a `widget.*` key of `locales/` and
+   * `localize` hands it its Homey and fills in the markup's own text.
+   */
+  function t(key, tags) { return t.homey.__('widget.' + key, tags); }
+
+  function localize(Homey) {
+    t.homey = Homey;
+    [].forEach.call(document.querySelectorAll('[data-i18n]'), function (el) { el.textContent = Homey.__(el.dataset.i18n); });
+    [].forEach.call(document.querySelectorAll('[data-i18n-label]'), function (el) {
+      el.setAttribute('aria-label', Homey.__(el.dataset.i18nLabel));
+    });
+  }
+
   function onHomeyReady(Homey) {
+    localize(Homey);
     var settings = Homey.getSettings();
     var sn = settings.vacuum && settings.vacuum.id;
     var grid = document.getElementById('grid');
@@ -184,10 +199,10 @@
 
     function paintHead(state) {
       lastDrawn = state;
-      var shown = ACTIVITY[state.activity] || STATE[state.state] || ['Waiting for the robot…', ''];
+      var shown = ACTIVITY[state.activity] || STATE[state.state] || ['vacuum_waiting', ''];
       online = state.online;
       document.getElementById('name').textContent = state.name || '';
-      status.textContent = state.online ? shown[0] : 'Offline';
+      status.textContent = state.online ? t(shown[0]) : t('offline');
       battery.innerHTML = batteryMarkup(state.battery);
       badge.className = 'badge ' + (state.online ? shown[1] : '');
       badge.innerHTML = state.online ? deviceIcon(state.icon, icon(ICONS.robot)) : icon(ICONS.offline);
@@ -196,8 +211,8 @@
 
     function paintList(scenes) {
       if (!scenes.length) {
-        grid.innerHTML = '<div class="empty">This robot has not reported any saved scenes. ' +
-          '<button type="button" class="link" id="retry">Ask again</button></div>';
+        grid.innerHTML = '<div class="empty">' + t('scenes_none') + ' ' +
+          '<button type="button" class="link" id="retry">' + t('ask_again') + '</button></div>';
         document.getElementById('retry').addEventListener('click', load);
         fit();
         return;
@@ -242,12 +257,12 @@
 
     /** The full read, scenes included — on load and on a retry. */
     function load() {
-      grid.innerHTML = '<div class="empty">Reading the robot’s scenes…</div>';
+      grid.innerHTML = '<div class="empty">' + t('scenes_loading') + '</div>';
       fit();
       return Homey.api('GET', '/?sn=' + encodeURIComponent(sn))
         .then(function (state) {
           if (!state) {
-            status.textContent = 'That robot vacuum is not paired any more.';
+            status.textContent = t('vacuum_unpaired');
             grid.innerHTML = '';
             return fit();
           }

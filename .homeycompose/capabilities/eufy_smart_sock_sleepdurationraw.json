@@ -1,7 +1,18 @@
 {
   "type": "number",
   "title": {
-    "en": "Sleep Duration Raw"
+    "en": "Sleep Duration Raw",
+    "nl": "Slaapduur (ruwe waarde)",
+    "de": "Schlafdauer (Rohwert)",
+    "fr": "Durée du sommeil (valeur brute)",
+    "da": "Søvnvarighed (rå værdi)",
+    "es": "Duración del sueño (valor bruto)",
+    "it": "Durata del sonno (valore grezzo)",
+    "no": "Søvnvarighet (råverdi)",
+    "sv": "Sömnlängd (råvärde)",
+    "pl": "Czas snu (wartość surowa)",
+    "ru": "Длительность сна (исходное значение)",
+    "ko": "수면 시간(원시 값)"
   },
   "getable": true,
   "setable": false,

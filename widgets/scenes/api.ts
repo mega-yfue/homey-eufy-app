@@ -56,10 +56,10 @@ export default {
 
   async startScene({ homey, body }: Handler): Promise<{ ok: true }> {
     const device = robot(homey, body?.sn);
-    if (!device) throw new Error('That robot vacuum is not paired any more.');
+    if (!device) throw new Error(homey.__('widget.vacuum_unpaired'));
     const id = Number(body?.id);
     if (!Number.isInteger(id)) throw new Error(`Unknown scene: ${String(body?.id)}`);
-    if (!device.runRawArg) throw new Error('This robot cannot start scenes.');
+    if (!device.runRawArg) throw new Error(homey.__('widget.scenes_unsupported'));
     (homey.app as EufyApp).log(`[widget:scenes] ${device.getName?.() ?? ''} → scene ${id}`);
     await device.runRawArg('vacuum_clean', 'startScene', id);
     return { ok: true };

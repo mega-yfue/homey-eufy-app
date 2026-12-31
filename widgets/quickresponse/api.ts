@@ -61,10 +61,10 @@ export default {
 
   async playResponse({ homey, body }: Handler): Promise<{ ok: true }> {
     const device = doorbell(homey, body?.sn);
-    if (!device) throw new Error('That doorbell is not paired any more.');
+    if (!device) throw new Error(homey.__('widget.quick_unpaired'));
     const id = Number(body?.id);
     if (!Number.isFinite(id)) throw new Error(`Unknown quick response: ${String(body?.id)}`);
-    if (!device.runRawArg) throw new Error('This doorbell cannot play quick responses.');
+    if (!device.runRawArg) throw new Error(homey.__('widget.quick_unsupported'));
     (homey.app as EufyApp).log(`[widget:quickresponse] ${device.getName?.() ?? ''} → response ${id}`);
     await device.runRawArg('doorbell', 'playQuickResponse', id);
     return { ok: true };

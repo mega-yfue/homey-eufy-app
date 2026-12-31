@@ -1,7 +1,18 @@
 {
   "type": "number",
   "title": {
-    "en": "Wear Threshold"
+    "en": "Wear Threshold",
+    "nl": "Draagdrempel",
+    "de": "Trageschwelle",
+    "fr": "Seuil de port",
+    "da": "Bæretærskel",
+    "es": "Umbral de uso",
+    "it": "Soglia di utilizzo",
+    "no": "Bæreterskel",
+    "sv": "Bärtröskel",
+    "pl": "Próg noszenia",
+    "ru": "Порог ношения",
+    "ko": "착용 임계값"
   },
   "getable": true,
   "setable": false,

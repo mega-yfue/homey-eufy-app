@@ -56,7 +56,18 @@
     {
       "id": "3",
       "title": {
-        "en": "logo"
+        "en": "logo",
+        "nl": "Logo",
+        "de": "Logo",
+        "fr": "Logo",
+        "da": "Logo",
+        "es": "Logotipo",
+        "it": "Logo",
+        "no": "Logo",
+        "sv": "Logotyp",
+        "pl": "Logo",
+        "ru": "Логотип",
+        "ko": "로고"
       }
     }
   ],

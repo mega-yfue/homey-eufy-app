@@ -78,15 +78,15 @@
   <div class="head">
     <span class="badge" id="badge"></span>
     <div class="who">
-      <div class="title" id="name">Robot mower</div>
-      <div class="sub" id="status">Pick a robot mower in the widget settings.</div>
+      <div class="title" id="name" data-i18n="widget.mower_title">Robot mower</div>
+      <div class="sub" id="status" data-i18n="widget.mower_pick">Pick a robot mower in the widget settings.</div>
     </div>
     <span id="battery"></span>
   </div>
   <div class="acts" id="acts" hidden>
-    <button type="button" data-state="cleaning" data-icon="clean">Resume</button>
-    <button type="button" data-state="stopped" data-icon="pause">Pause</button>
-    <button type="button" data-state="docked" data-icon="dock">Dock</button>
+    <button type="button" data-state="cleaning" data-icon="clean" data-i18n="widget.mower_start">Resume</button>
+    <button type="button" data-state="stopped" data-icon="pause" data-i18n="widget.pause">Pause</button>
+    <button type="button" data-state="docked" data-icon="dock" data-i18n="widget.dock">Dock</button>
   </div>
   <div class="note" id="note"></div>
 </div>
@@ -119,21 +119,21 @@
   // What the mower itself reported, which is more than `vacuumcleaner_state` can say, and the tone
   // its badge takes for it.
   var ACTIVITY = {
-    cleaning: ['Mowing', 'tone-accent'],
-    returning: ['Returning to dock', 'tone-warn'],
-    docked: ['Docked', 'tone-ok'],
-    paused: ['Paused', 'tone-warn'],
-    idle: ['Idle', ''],
-    error: ['Needs attention', 'tone-bad'],
-    unknown: ['Unknown', '']
+    cleaning: ['mower_cleaning', 'tone-accent'],
+    returning: ['returning', 'tone-warn'],
+    docked: ['docked', 'tone-ok'],
+    paused: ['paused', 'tone-warn'],
+    idle: ['idle', ''],
+    error: ['needs_attention', 'tone-bad'],
+    unknown: ['unknown', '']
   };
   // The fallback, for a mower whose decoded activity the SDK did not install.
   var STATE = {
-    cleaning: ['Mowing', 'tone-accent'],
-    spot_cleaning: ['Spot mowing', 'tone-accent'],
-    docked: ['Docked', 'tone-ok'],
-    charging: ['Charging', 'tone-ok'],
-    stopped: ['Stopped', 'tone-warn']
+    cleaning: ['mower_cleaning', 'tone-accent'],
+    spot_cleaning: ['mower_spot_cleaning', 'tone-accent'],
+    docked: ['docked', 'tone-ok'],
+    charging: ['charging', 'tone-ok'],
+    stopped: ['stopped', 'tone-warn']
   };
   // Which button an activity lights. A mower on its way home lights *Dock* — that is the button that
   // sent it, and calling it "cleaning" because the standard capability still says so would be a lie.
@@ -148,11 +148,10 @@
   // Why the buttons are dead, when they are. A widget that does nothing has to say so itself — and
   // the reasons need different answers from the person reading it, so they are worded apart.
   var BLOCKED = {
-    'no-state': 'This mower has not told Homey what it is doing, so there is nothing to command.',
-    'not-ready': 'Waiting for this mower to report in — its controls come back on their own.',
-    'no-verbs': 'This mower has not reported its commands, so Homey can only show its state.'
+    'no-state': 'mower_no_state',
+    'not-ready': 'mower_not_ready',
+    'no-verbs': 'mower_no_verbs'
   };
-  var UNPAIRED = 'That mower is not paired any more.';
 
   /**
    * Device icons by id, each fetched once: a model's drawing is the same on every poll, so a state
@@ -176,7 +175,22 @@
     return svg ? '<span class="dev-ico" style="-webkit-mask-image:url(' + svg + ');mask-image:url(' + svg + ')"></span>' : fallback;
   }
 
+  /**
+   * The page's words in Homey's language: `t` looks up a `widget.*` key of `locales/` and
+   * `localize` hands it its Homey and fills in the markup's own text.
+   */
+  function t(key, tags) { return t.homey.__('widget.' + key, tags); }
+
+  function localize(Homey) {
+    t.homey = Homey;
+    [].forEach.call(document.querySelectorAll('[data-i18n]'), function (el) { el.textContent = Homey.__(el.dataset.i18n); });
+    [].forEach.call(document.querySelectorAll('[data-i18n-label]'), function (el) {
+      el.setAttribute('aria-label', Homey.__(el.dataset.i18nLabel));
+    });
+  }
+
   function onHomeyReady(Homey) {
+    localize(Homey);
     var settings = Homey.getSettings();
     var sn = settings.mower && settings.mower.id;
     var acts = document.getElementById('acts');
@@ -213,14 +227,14 @@
         status.textContent = '';
         battery.innerHTML = '';
         badge.className = 'badge';
-        explain(UNPAIRED);
+        explain(t('mower_unpaired'));
         buttons.forEach(function (b) { b.disabled = true; });
         return;
       }
       var shown = ACTIVITY[state.activity] || STATE[state.state] || ['', ''];
       document.getElementById('name').textContent = state.name || '';
       battery.innerHTML = batteryMarkup(state.battery);
-      status.textContent = state.online === false ? 'Offline' : shown[0];
+      status.textContent = state.online === false ? t('offline') : shown[0] && t(shown[0]);
       badge.className = 'badge ' + (state.online === false ? '' : shown[1]) +
         (state.activity === 'cleaning' || (!state.activity && state.state === 'cleaning') ? ' working' : '');
       badge.innerHTML = state.online === false ? icon(ICONS.offline) : deviceIcon(state.icon, icon(ICONS.mower));
@@ -230,7 +244,7 @@
         b.disabled = !state.controllable;
       });
       // Three buttons that refuse to move is the one state a dashboard cannot explain by itself.
-      if (state.blocked) explain(BLOCKED[state.blocked] || '');
+      if (state.blocked) explain(BLOCKED[state.blocked] ? t(BLOCKED[state.blocked]) : '');
       else if (explained) {
         note.textContent = '';
         explained = false;

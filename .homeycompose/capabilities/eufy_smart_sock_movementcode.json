@@ -1,7 +1,18 @@
 {
   "type": "number",
   "title": {
-    "en": "Movement Code"
+    "en": "Movement Code",
+    "nl": "Bewegingscode",
+    "de": "Bewegungscode",
+    "fr": "Code de mouvement",
+    "da": "Bevægelseskode",
+    "es": "Código de movimiento",
+    "it": "Codice di movimento",
+    "no": "Bevegelseskode",
+    "sv": "Rörelsekod",
+    "pl": "Kod ruchu",
+    "ru": "Код движения",
+    "ko": "움직임 코드"
   },
   "getable": true,
   "setable": false,

@@ -39,19 +39,52 @@
     {
       "id": "2",
       "title": {
-        "en": "Full HD(1080P)"
+        "en": "Full HD(1080P)",
+        "nl": "Full HD (1080P)",
+        "de": "Full HD (1080P)",
+        "fr": "Full HD (1080P)",
+        "da": "Full HD (1080P)",
+        "es": "Full HD (1080P)",
+        "it": "Full HD (1080P)",
+        "no": "Full HD (1080P)",
+        "sv": "Full HD (1080P)",
+        "pl": "Full HD (1080P)",
+        "ru": "Full HD (1080P)",
+        "ko": "Full HD (1080P)"
       }
     },
     {
       "id": "6",
       "title": {
-        "en": "720P"
+        "en": "720P",
+        "nl": "720P",
+        "de": "720P",
+        "fr": "720P",
+        "da": "720P",
+        "es": "720P",
+        "it": "720P",
+        "no": "720P",
+        "sv": "720P",
+        "pl": "720P",
+        "ru": "720P",
+        "ko": "720P"
       }
     },
     {
       "id": "14",
       "title": {
-        "en": "2.5K"
+        "en": "2.5K",
+        "nl": "2.5K",
+        "de": "2.5K",
+        "fr": "2.5K",
+        "da": "2.5K",
+        "es": "2.5K",
+        "it": "2.5K",
+        "no": "2.5K",
+        "sv": "2.5K",
+        "pl": "2.5K",
+        "ru": "2.5K",
+        "ko": "2.5K"
       }
     }
   ],

@@ -1,17 +1,50 @@
 {
   "type": "boolean",
   "title": {
-    "en": "Smart No Go Zones"
+    "en": "Smart No Go Zones",
+    "nl": "Slimme verboden zones",
+    "de": "Intelligente Sperrzonen",
+    "fr": "Zones interdites intelligentes",
+    "da": "Smarte forbudte zoner",
+    "es": "Zonas prohibidas inteligentes",
+    "it": "Zone vietate intelligenti",
+    "no": "Smarte forbudte soner",
+    "sv": "Smarta förbjudna zoner",
+    "pl": "Inteligentne strefy zakazane",
+    "ru": "Умные запретные зоны",
+    "ko": "스마트 금지 구역"
   },
   "getable": true,
   "setable": false,
   "uiComponent": "sensor",
   "insights": true,
   "insightsTitleTrue": {
-    "en": "Smart No Go Zones turned on"
+    "en": "Smart No Go Zones turned on",
+    "nl": "Slimme verboden zones: aan",
+    "de": "Intelligente Sperrzonen: ein",
+    "fr": "Zones interdites intelligentes : activé",
+    "da": "Smarte forbudte zoner: til",
+    "es": "Zonas prohibidas inteligentes: activado",
+    "it": "Zone vietate intelligenti: attivato",
+    "no": "Smarte forbudte soner: på",
+    "sv": "Smarta förbjudna zoner: på",
+    "pl": "Inteligentne strefy zakazane: włączono",
+    "ru": "Умные запретные зоны: включено",
+    "ko": "스마트 금지 구역 켜짐"
   },
   "insightsTitleFalse": {
-    "en": "Smart No Go Zones turned off"
+    "en": "Smart No Go Zones turned off",
+    "nl": "Slimme verboden zones: uit",
+    "de": "Intelligente Sperrzonen: aus",
+    "fr": "Zones interdites intelligentes : désactivé",
+    "da": "Smarte forbudte zoner: fra",
+    "es": "Zonas prohibidas inteligentes: desactivado",
+    "it": "Zone vietate intelligenti: disattivato",
+    "no": "Smarte forbudte soner: av",
+    "sv": "Smarta förbjudna zoner: av",
+    "pl": "Inteligentne strefy zakazane: wyłączono",
+    "ru": "Умные запретные зоны: выключено",
+    "ko": "스마트 금지 구역 꺼짐"
   },
   "icon": "/assets/capabilities/sliders.svg"
 }

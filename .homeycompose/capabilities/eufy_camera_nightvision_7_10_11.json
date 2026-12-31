@@ -22,7 +22,18 @@
     {
       "id": "7",
       "title": {
-        "en": "Spotlights"
+        "en": "Spotlights",
+        "nl": "Spotlights",
+        "de": "Scheinwerfer",
+        "fr": "Projecteurs",
+        "da": "Spots",
+        "es": "Focos",
+        "it": "Faretti",
+        "no": "Kameralys",
+        "sv": "Strålkastare",
+        "pl": "Reflektory",
+        "ru": "Прожекторы",
+        "ko": "스포트라이트"
       }
     },
     {

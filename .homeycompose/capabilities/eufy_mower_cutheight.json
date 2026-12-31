@@ -19,7 +19,18 @@
   "uiComponent": "sensor",
   "insights": true,
   "units": {
-    "en": "mm"
+    "en": "mm",
+    "nl": "mm",
+    "de": "mm",
+    "fr": "mm",
+    "da": "mm",
+    "es": "mm",
+    "it": "mm",
+    "no": "mm",
+    "sv": "mm",
+    "pl": "mm",
+    "ru": "мм",
+    "ko": "mm"
   },
   "icon": "/assets/capabilities/sliders.svg"
 }

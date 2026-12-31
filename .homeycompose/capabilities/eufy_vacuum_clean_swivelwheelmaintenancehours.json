@@ -1,7 +1,18 @@
 {
   "type": "number",
   "title": {
-    "en": "Swivel Wheel Maintenance Hours"
+    "en": "Swivel Wheel Maintenance Hours",
+    "nl": "Onderhoudsuren zwenkwiel",
+    "de": "Wartungsstunden Schwenkrolle",
+    "fr": "Heures d'entretien de la roue pivotante",
+    "da": "Vedligeholdelsestimer for drejehjul",
+    "es": "Horas de mantenimiento de la rueda giratoria",
+    "it": "Ore di manutenzione della ruota girevole",
+    "no": "Vedlikeholdstimer for svinghjul",
+    "sv": "Underhållstimmar för länkhjul",
+    "pl": "Godziny konserwacji kółka obrotowego",
+    "ru": "Часы обслуживания поворотного колеса",
+    "ko": "회전 바퀴 유지보수 시간"
   },
   "getable": true,
   "setable": false,

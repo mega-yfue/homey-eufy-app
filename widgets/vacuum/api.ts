@@ -15,7 +15,7 @@
 
 import type { EufyApp } from '../../app.js';
 import { RepeatFilter } from '../../lib/log-repeat.js';
-import { batteryLevel, capabilityValue, isOnline, widgetDevice, type WidgetDevice, deviceIconId, widgetIcon } from '../../lib/widget.js';
+import { batteryLevel, capabilityValue, isOnline, widgetDevice, type WidgetDevice, type WidgetHomey, deviceIconId, widgetIcon } from '../../lib/widget.js';
 
 type Robot = WidgetDevice;
 
@@ -23,7 +23,7 @@ type Robot = WidgetDevice;
 type Blocked = 'no-state' | 'not-ready' | 'no-verbs';
 
 interface Handler {
-  homey: { app: unknown };
+  homey: WidgetHomey;
   query?: Record<string, string | undefined>;
   body?: { sn?: string; state?: string };
 }
@@ -130,13 +130,13 @@ export default {
 
   async setState({ homey, body }: Handler): Promise<{ ok: true }> {
     const device = robot(homey, body?.sn);
-    if (!device) throw new Error('That robot is not paired any more.');
+    if (!device) throw new Error(homey.__('widget.vacuum_unpaired'));
     if (!body?.state || !STATES.includes(body.state)) throw new Error(`Unknown state: ${String(body?.state)}`);
 
     // Through the capability listener, not setCapabilityValue: the listener is what actually commands
     // the robot. Setting the value directly would move the tile and leave the robot where it was.
     if (blocked(device) !== null || !device.triggerCapabilityListener) {
-      throw new Error('This robot has not reported the clean commands, so Homey can only show its state.');
+      throw new Error(homey.__('widget.vacuum_no_verbs'));
     }
     // One line per press, unfiltered: a press is a person asking, and "did the app even hear it" is
     // the first question when a button appears to do nothing.

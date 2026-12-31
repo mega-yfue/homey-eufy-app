@@ -1,7 +1,18 @@
 {
   "type": "number",
   "title": {
-    "en": "Mop Maintenance Hours"
+    "en": "Mop Maintenance Hours",
+    "nl": "Onderhoudsuren dweil",
+    "de": "Wartungsstunden Wischmopp",
+    "fr": "Heures d'entretien de la serpillière",
+    "da": "Vedligeholdelsestimer for moppe",
+    "es": "Horas de mantenimiento de la mopa",
+    "it": "Ore di manutenzione del panno",
+    "no": "Vedlikeholdstimer for mopp",
+    "sv": "Underhållstimmar för mopp",
+    "pl": "Godziny konserwacji mopa",
+    "ru": "Часы обслуживания насадки для мытья",
+    "ko": "걸레 유지보수 시간"
   },
   "getable": true,
   "setable": false,

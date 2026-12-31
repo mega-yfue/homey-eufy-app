@@ -58,7 +58,18 @@
     {
       "id": "eufy_doorbell_camera_enabled_changed",
       "title": {
-        "en": "The camera was turned on or off"
+        "en": "The camera was turned on or off",
+        "nl": "De camera is aan- of uitgezet",
+        "de": "Die Kamera wurde ein- oder ausgeschaltet",
+        "fr": "La caméra a été allumée ou éteinte",
+        "da": "Kameraet blev tændt eller slukket",
+        "es": "La cámara se encendió o se apagó",
+        "it": "La telecamera è stata accesa o spenta",
+        "no": "Kameraet ble slått på eller av",
+        "sv": "Kameran slogs på eller av",
+        "pl": "Kamera została włączona lub wyłączona",
+        "ru": "Камера была включена или выключена",
+        "ko": "카메라가 켜지거나 꺼짐"
       }
     },
     {
@@ -1045,19 +1056,52 @@
             {
               "id": "1",
               "label": {
-                "en": "Black"
+                "en": "Black",
+                "nl": "Zwart-wit",
+                "de": "Schwarzweiß",
+                "fr": "Noir et blanc",
+                "da": "Sort-hvid",
+                "es": "Blanco y negro",
+                "it": "Bianco e nero",
+                "no": "Svart-hvitt",
+                "sv": "Svartvitt",
+                "pl": "Czarno-biały",
+                "ru": "Чёрно-белый",
+                "ko": "흑백"
               }
             },
             {
               "id": "2",
               "label": {
-                "en": "Color"
+                "en": "Color",
+                "nl": "Kleur",
+                "de": "Farbe",
+                "fr": "Couleur",
+                "da": "Farve",
+                "es": "Color",
+                "it": "Colore",
+                "no": "Farge",
+                "sv": "Färg",
+                "pl": "Kolor",
+                "ru": "Цветной",
+                "ko": "컬러"
               }
             },
             {
               "id": "3",
               "label": {
-                "en": "Auto Night Vision"
+                "en": "Auto Night Vision",
+                "nl": "Automatisch nachtzicht",
+                "de": "Automatische Nachtsicht",
+                "fr": "Vision nocturne automatique",
+                "da": "Automatisk nattesyn",
+                "es": "Visión nocturna automática",
+                "it": "Visione notturna automatica",
+                "no": "Automatisk nattsyn",
+                "sv": "Automatiskt mörkerseende",
+                "pl": "Automatyczny tryb nocny",
+                "ru": "Автоматический ночной режим",
+                "ko": "자동 야간 투시"
               }
             },
             {
@@ -1080,31 +1124,86 @@
             {
               "id": "5",
               "label": {
-                "en": "Optimal Infrared"
+                "en": "Optimal Infrared",
+                "nl": "Optimaal infrarood",
+                "de": "Optimales Infrarot",
+                "fr": "Infrarouge optimal",
+                "da": "Optimal infrarød",
+                "es": "Infrarrojos óptimos",
+                "it": "Infrarossi ottimali",
+                "no": "Optimalt infrarødt",
+                "sv": "Optimalt infrarött",
+                "pl": "Optymalna podczerwień",
+                "ru": "Оптимальный инфракрасный",
+                "ko": "최적 적외선"
               }
             },
             {
               "id": "6",
               "label": {
-                "en": "Infrared Night Vision"
+                "en": "Infrared Night Vision",
+                "nl": "Infrarood nachtzicht",
+                "de": "Infrarot-Nachtsicht",
+                "fr": "Vision nocturne infrarouge",
+                "da": "Infrarødt nattesyn",
+                "es": "Visión nocturna por infrarrojos",
+                "it": "Visione notturna a infrarossi",
+                "no": "Infrarødt nattsyn",
+                "sv": "Infrarött mörkerseende",
+                "pl": "Tryb nocny na podczerwień",
+                "ru": "Инфракрасный ночной режим",
+                "ko": "적외선 야간 투시"
               }
             },
             {
               "id": "7",
               "label": {
-                "en": "Spotlights"
+                "en": "Spotlights",
+                "nl": "Spotlights",
+                "de": "Scheinwerfer",
+                "fr": "Projecteurs",
+                "da": "Spots",
+                "es": "Focos",
+                "it": "Faretti",
+                "no": "Kameralys",
+                "sv": "Strålkastare",
+                "pl": "Reflektory",
+                "ru": "Прожекторы",
+                "ko": "스포트라이트"
               }
             },
             {
               "id": "8",
               "label": {
-                "en": "Daylike"
+                "en": "Daylike",
+                "nl": "Als daglicht",
+                "de": "Wie am Tag",
+                "fr": "Comme en plein jour",
+                "da": "Som dagslys",
+                "es": "Como de día",
+                "it": "Come di giorno",
+                "no": "Som dagslys",
+                "sv": "Som dagsljus",
+                "pl": "Jak za dnia",
+                "ru": "Как днём",
+                "ko": "주간처럼"
               }
             },
             {
               "id": "9",
               "label": {
-                "en": "Spotlights"
+                "en": "Spotlights",
+                "nl": "Spotlights",
+                "de": "Scheinwerfer",
+                "fr": "Projecteurs",
+                "da": "Spots",
+                "es": "Focos",
+                "it": "Faretti",
+                "no": "Kameralys",
+                "sv": "Strålkastare",
+                "pl": "Reflektory",
+                "ru": "Прожекторы",
+                "ko": "스포트라이트"
               }
             },
             {
@@ -1229,7 +1328,18 @@
             {
               "id": "105",
               "label": {
-                "en": "Daylike"
+                "en": "Daylike",
+                "nl": "Als daglicht",
+                "de": "Wie am Tag",
+                "fr": "Comme en plein jour",
+                "da": "Som dagslys",
+                "es": "Como de día",
+                "it": "Come di giorno",
+                "no": "Som dagslys",
+                "sv": "Som dagsljus",
+                "pl": "Jak za dnia",
+                "ru": "Как днём",
+                "ko": "주간처럼"
               }
             }
           ]
@@ -1288,19 +1398,52 @@
             {
               "id": "0",
               "label": {
-                "en": "Most Efficient"
+                "en": "Most Efficient",
+                "nl": "Meest efficiënt",
+                "de": "Am effizientesten",
+                "fr": "Le plus efficace",
+                "da": "Mest effektiv",
+                "es": "Más eficiente",
+                "it": "Più efficiente",
+                "no": "Mest effektiv",
+                "sv": "Mest effektiv",
+                "pl": "Najwydajniejsze",
+                "ru": "Самый экономный",
+                "ko": "가장 효율적"
               }
             },
             {
               "id": "1",
               "label": {
-                "en": "Full Effect"
+                "en": "Full Effect",
+                "nl": "Volledig effect",
+                "de": "Voller Effekt",
+                "fr": "Effet complet",
+                "da": "Fuld effekt",
+                "es": "Efecto completo",
+                "it": "Effetto completo",
+                "no": "Full effekt",
+                "sv": "Full effekt",
+                "pl": "Pełny efekt",
+                "ru": "Полный эффект",
+                "ko": "전체 효과"
               }
             },
             {
               "id": "2",
               "label": {
-                "en": "Include Thumbnail"
+                "en": "Include Thumbnail",
+                "nl": "Met miniatuur",
+                "de": "Mit Vorschaubild",
+                "fr": "Avec miniature",
+                "da": "Med miniaturebillede",
+                "es": "Con miniatura",
+                "it": "Con miniatura",
+                "no": "Med miniatyrbilde",
+                "sv": "Med miniatyrbild",
+                "pl": "Z miniaturą",
+                "ru": "С миниатюрой",
+                "ko": "썸네일 포함"
               }
             }
           ]
@@ -1376,43 +1519,120 @@
             {
               "id": "1",
               "label": {
-                "en": "3K HD"
+                "en": "3K HD",
+                "nl": "3K HD",
+                "de": "3K HD",
+                "fr": "3K HD",
+                "da": "3K HD",
+                "es": "3K HD",
+                "it": "3K HD",
+                "no": "3K HD",
+                "sv": "3K HD",
+                "pl": "3K HD",
+                "ru": "3K HD",
+                "ko": "3K HD"
               }
             },
             {
               "id": "2",
               "label": {
-                "en": "Full HD(1080P)"
+                "en": "Full HD(1080P)",
+                "nl": "Full HD (1080P)",
+                "de": "Full HD (1080P)",
+                "fr": "Full HD (1080P)",
+                "da": "Full HD (1080P)",
+                "es": "Full HD (1080P)",
+                "it": "Full HD (1080P)",
+                "no": "Full HD (1080P)",
+                "sv": "Full HD (1080P)",
+                "pl": "Full HD (1080P)",
+                "ru": "Full HD (1080P)",
+                "ko": "Full HD (1080P)"
               }
             },
             {
               "id": "3",
               "label": {
-                "en": "HD"
+                "en": "HD",
+                "nl": "HD",
+                "de": "HD",
+                "fr": "HD",
+                "da": "HD",
+                "es": "HD",
+                "it": "HD",
+                "no": "HD",
+                "sv": "HD",
+                "pl": "HD",
+                "ru": "HD",
+                "ko": "HD"
               }
             },
             {
               "id": "4",
               "label": {
-                "en": "4K Ultra"
+                "en": "4K Ultra",
+                "nl": "4K Ultra",
+                "de": "4K Ultra",
+                "fr": "4K Ultra",
+                "da": "4K Ultra",
+                "es": "4K Ultra",
+                "it": "4K Ultra",
+                "no": "4K Ultra",
+                "sv": "4K Ultra",
+                "pl": "4K Ultra",
+                "ru": "4K Ultra",
+                "ko": "4K Ultra"
               }
             },
             {
               "id": "5",
               "label": {
-                "en": "2K HD"
+                "en": "2K HD",
+                "nl": "2K HD",
+                "de": "2K HD",
+                "fr": "2K HD",
+                "da": "2K HD",
+                "es": "2K HD",
+                "it": "2K HD",
+                "no": "2K HD",
+                "sv": "2K HD",
+                "pl": "2K HD",
+                "ru": "2K HD",
+                "ko": "2K HD"
               }
             },
             {
               "id": "6",
               "label": {
-                "en": "720P"
+                "en": "720P",
+                "nl": "720P",
+                "de": "720P",
+                "fr": "720P",
+                "da": "720P",
+                "es": "720P",
+                "it": "720P",
+                "no": "720P",
+                "sv": "720P",
+                "pl": "720P",
+                "ru": "720P",
+                "ko": "720P"
               }
             },
             {
               "id": "7",
               "label": {
-                "en": "360P"
+                "en": "360P",
+                "nl": "360P",
+                "de": "360P",
+                "fr": "360P",
+                "da": "360P",
+                "es": "360P",
+                "it": "360P",
+                "no": "360P",
+                "sv": "360P",
+                "pl": "360P",
+                "ru": "360P",
+                "ko": "360P"
               }
             },
             {
@@ -1469,25 +1689,69 @@
             {
               "id": "11",
               "label": {
-                "en": "Storage Saver(1080P)"
+                "en": "Storage Saver(1080P)",
+                "nl": "Opslagbesparend (1080P)",
+                "de": "Speichersparend (1080P)",
+                "fr": "Économie de stockage (1080P)",
+                "da": "Pladsbesparende (1080P)",
+                "es": "Ahorro de almacenamiento (1080P)",
+                "it": "Risparmio di spazio (1080P)",
+                "no": "Plassbesparende (1080P)",
+                "sv": "Utrymmessnål (1080P)",
+                "pl": "Oszczędzanie miejsca (1080P)",
+                "ru": "Экономия памяти (1080P)",
+                "ko": "저장 공간 절약 (1080P)"
               }
             },
             {
               "id": "12",
               "label": {
-                "en": "2K HD(2048*1536)"
+                "en": "2K HD(2048*1536)",
+                "nl": "2K HD (2048×1536)",
+                "de": "2K HD (2048×1536)",
+                "fr": "2K HD (2048×1536)",
+                "da": "2K HD (2048×1536)",
+                "es": "2K HD (2048×1536)",
+                "it": "2K HD (2048×1536)",
+                "no": "2K HD (2048×1536)",
+                "sv": "2K HD (2048×1536)",
+                "pl": "2K HD (2048×1536)",
+                "ru": "2K HD (2048×1536)",
+                "ko": "2K HD (2048×1536)"
               }
             },
             {
               "id": "13",
               "label": {
-                "en": "full HD(1600*1200)"
+                "en": "full HD(1600*1200)",
+                "nl": "Full HD (1600×1200)",
+                "de": "Full HD (1600×1200)",
+                "fr": "Full HD (1600×1200)",
+                "da": "Full HD (1600×1200)",
+                "es": "Full HD (1600×1200)",
+                "it": "Full HD (1600×1200)",
+                "no": "Full HD (1600×1200)",
+                "sv": "Full HD (1600×1200)",
+                "pl": "Full HD (1600×1200)",
+                "ru": "Full HD (1600×1200)",
+                "ko": "Full HD (1600×1200)"
               }
             },
             {
               "id": "14",
               "label": {
-                "en": "2.5K"
+                "en": "2.5K",
+                "nl": "2.5K",
+                "de": "2.5K",
+                "fr": "2.5K",
+                "da": "2.5K",
+                "es": "2.5K",
+                "it": "2.5K",
+                "no": "2.5K",
+                "sv": "2.5K",
+                "pl": "2.5K",
+                "ru": "2.5K",
+                "ko": "2.5K"
               }
             }
           ]
@@ -1650,43 +1914,120 @@
             {
               "id": "1",
               "label": {
-                "en": "3K HD"
+                "en": "3K HD",
+                "nl": "3K HD",
+                "de": "3K HD",
+                "fr": "3K HD",
+                "da": "3K HD",
+                "es": "3K HD",
+                "it": "3K HD",
+                "no": "3K HD",
+                "sv": "3K HD",
+                "pl": "3K HD",
+                "ru": "3K HD",
+                "ko": "3K HD"
               }
             },
             {
               "id": "2",
               "label": {
-                "en": "Full HD(1080P)"
+                "en": "Full HD(1080P)",
+                "nl": "Full HD (1080P)",
+                "de": "Full HD (1080P)",
+                "fr": "Full HD (1080P)",
+                "da": "Full HD (1080P)",
+                "es": "Full HD (1080P)",
+                "it": "Full HD (1080P)",
+                "no": "Full HD (1080P)",
+                "sv": "Full HD (1080P)",
+                "pl": "Full HD (1080P)",
+                "ru": "Full HD (1080P)",
+                "ko": "Full HD (1080P)"
               }
             },
             {
               "id": "3",
               "label": {
-                "en": "HD"
+                "en": "HD",
+                "nl": "HD",
+                "de": "HD",
+                "fr": "HD",
+                "da": "HD",
+                "es": "HD",
+                "it": "HD",
+                "no": "HD",
+                "sv": "HD",
+                "pl": "HD",
+                "ru": "HD",
+                "ko": "HD"
               }
             },
             {
               "id": "4",
               "label": {
-                "en": "4K Ultra"
+                "en": "4K Ultra",
+                "nl": "4K Ultra",
+                "de": "4K Ultra",
+                "fr": "4K Ultra",
+                "da": "4K Ultra",
+                "es": "4K Ultra",
+                "it": "4K Ultra",
+                "no": "4K Ultra",
+                "sv": "4K Ultra",
+                "pl": "4K Ultra",
+                "ru": "4K Ultra",
+                "ko": "4K Ultra"
               }
             },
             {
               "id": "5",
               "label": {
-                "en": "2K HD"
+                "en": "2K HD",
+                "nl": "2K HD",
+                "de": "2K HD",
+                "fr": "2K HD",
+                "da": "2K HD",
+                "es": "2K HD",
+                "it": "2K HD",
+                "no": "2K HD",
+                "sv": "2K HD",
+                "pl": "2K HD",
+                "ru": "2K HD",
+                "ko": "2K HD"
               }
             },
             {
               "id": "6",
               "label": {
-                "en": "720P"
+                "en": "720P",
+                "nl": "720P",
+                "de": "720P",
+                "fr": "720P",
+                "da": "720P",
+                "es": "720P",
+                "it": "720P",
+                "no": "720P",
+                "sv": "720P",
+                "pl": "720P",
+                "ru": "720P",
+                "ko": "720P"
               }
             },
             {
               "id": "7",
               "label": {
-                "en": "360P"
+                "en": "360P",
+                "nl": "360P",
+                "de": "360P",
+                "fr": "360P",
+                "da": "360P",
+                "es": "360P",
+                "it": "360P",
+                "no": "360P",
+                "sv": "360P",
+                "pl": "360P",
+                "ru": "360P",
+                "ko": "360P"
               }
             },
             {
@@ -1743,7 +2084,18 @@
             {
               "id": "14",
               "label": {
-                "en": "2.5K"
+                "en": "2.5K",
+                "nl": "2.5K",
+                "de": "2.5K",
+                "fr": "2.5K",
+                "da": "2.5K",
+                "es": "2.5K",
+                "it": "2.5K",
+                "no": "2.5K",
+                "sv": "2.5K",
+                "pl": "2.5K",
+                "ru": "2.5K",
+                "ko": "2.5K"
               }
             }
           ]
@@ -1836,19 +2188,52 @@
             {
               "id": "2",
               "label": {
-                "en": "Timestamp and logo"
+                "en": "Timestamp and logo",
+                "nl": "Tijdstempel en logo",
+                "de": "Zeitstempel und Logo",
+                "fr": "Horodatage et logo",
+                "da": "Tidsstempel og logo",
+                "es": "Marca de tiempo y logotipo",
+                "it": "Marca temporale e logo",
+                "no": "Tidsstempel og logo",
+                "sv": "Tidsstämpel och logotyp",
+                "pl": "Znacznik czasu i logo",
+                "ru": "Отметка времени и логотип",
+                "ko": "타임스탬프 및 로고"
               }
             },
             {
               "id": "3",
               "label": {
-                "en": "logo"
+                "en": "logo",
+                "nl": "Logo",
+                "de": "Logo",
+                "fr": "Logo",
+                "da": "Logo",
+                "es": "Logotipo",
+                "it": "Logo",
+                "no": "Logo",
+                "sv": "Logotyp",
+                "pl": "Logo",
+                "ru": "Логотип",
+                "ko": "로고"
               }
             },
             {
               "id": "4",
               "label": {
-                "en": "name"
+                "en": "name",
+                "nl": "Naam",
+                "de": "Name",
+                "fr": "Nom",
+                "da": "Navn",
+                "es": "Nombre",
+                "it": "Nome",
+                "no": "Navn",
+                "sv": "Namn",
+                "pl": "Nazwa",
+                "ru": "Название",
+                "ko": "이름"
               }
             }
           ]
@@ -2217,25 +2602,69 @@
             {
               "id": "0",
               "label": {
-                "en": "1min"
+                "en": "1min",
+                "nl": "1 min",
+                "de": "1 Min.",
+                "fr": "1 min",
+                "da": "1 min",
+                "es": "1 min",
+                "it": "1 min",
+                "no": "1 min",
+                "sv": "1 min",
+                "pl": "1 min",
+                "ru": "1 мин",
+                "ko": "1분"
               }
             },
             {
               "id": "1",
               "label": {
-                "en": "5min"
+                "en": "5min",
+                "nl": "5 min",
+                "de": "5 Min.",
+                "fr": "5 min",
+                "da": "5 min",
+                "es": "5 min",
+                "it": "5 min",
+                "no": "5 min",
+                "sv": "5 min",
+                "pl": "5 min",
+                "ru": "5 мин",
+                "ko": "5분"
               }
             },
             {
               "id": "2",
               "label": {
-                "en": "10min"
+                "en": "10min",
+                "nl": "10 min",
+                "de": "10 Min.",
+                "fr": "10 min",
+                "da": "10 min",
+                "es": "10 min",
+                "it": "10 min",
+                "no": "10 min",
+                "sv": "10 min",
+                "pl": "10 min",
+                "ru": "10 мин",
+                "ko": "10분"
               }
             },
             {
               "id": "3",
               "label": {
-                "en": "15min"
+                "en": "15min",
+                "nl": "15 min",
+                "de": "15 Min.",
+                "fr": "15 min",
+                "da": "15 min",
+                "es": "15 min",
+                "it": "15 min",
+                "no": "15 min",
+                "sv": "15 min",
+                "pl": "15 min",
+                "ru": "15 мин",
+                "ko": "15분"
               }
             }
           ]
@@ -3077,19 +3506,52 @@
             {
               "id": "1",
               "label": {
-                "en": "Black"
+                "en": "Black",
+                "nl": "Zwart-wit",
+                "de": "Schwarzweiß",
+                "fr": "Noir et blanc",
+                "da": "Sort-hvid",
+                "es": "Blanco y negro",
+                "it": "Bianco e nero",
+                "no": "Svart-hvitt",
+                "sv": "Svartvitt",
+                "pl": "Czarno-biały",
+                "ru": "Чёрно-белый",
+                "ko": "흑백"
               }
             },
             {
               "id": "2",
               "label": {
-                "en": "Color"
+                "en": "Color",
+                "nl": "Kleur",
+                "de": "Farbe",
+                "fr": "Couleur",
+                "da": "Farve",
+                "es": "Color",
+                "it": "Colore",
+                "no": "Farge",
+                "sv": "Färg",
+                "pl": "Kolor",
+                "ru": "Цветной",
+                "ko": "컬러"
               }
             },
             {
               "id": "3",
               "label": {
-                "en": "Auto Night Vision"
+                "en": "Auto Night Vision",
+                "nl": "Automatisch nachtzicht",
+                "de": "Automatische Nachtsicht",
+                "fr": "Vision nocturne automatique",
+                "da": "Automatisk nattesyn",
+                "es": "Visión nocturna automática",
+                "it": "Visione notturna automatica",
+                "no": "Automatisk nattsyn",
+                "sv": "Automatiskt mörkerseende",
+                "pl": "Automatyczny tryb nocny",
+                "ru": "Автоматический ночной режим",
+                "ko": "자동 야간 투시"
               }
             },
             {
@@ -3112,31 +3574,86 @@
             {
               "id": "5",
               "label": {
-                "en": "Optimal Infrared"
+                "en": "Optimal Infrared",
+                "nl": "Optimaal infrarood",
+                "de": "Optimales Infrarot",
+                "fr": "Infrarouge optimal",
+                "da": "Optimal infrarød",
+                "es": "Infrarrojos óptimos",
+                "it": "Infrarossi ottimali",
+                "no": "Optimalt infrarødt",
+                "sv": "Optimalt infrarött",
+                "pl": "Optymalna podczerwień",
+                "ru": "Оптимальный инфракрасный",
+                "ko": "최적 적외선"
               }
             },
             {
               "id": "6",
               "label": {
-                "en": "Infrared Night Vision"
+                "en": "Infrared Night Vision",
+                "nl": "Infrarood nachtzicht",
+                "de": "Infrarot-Nachtsicht",
+                "fr": "Vision nocturne infrarouge",
+                "da": "Infrarødt nattesyn",
+                "es": "Visión nocturna por infrarrojos",
+                "it": "Visione notturna a infrarossi",
+                "no": "Infrarødt nattsyn",
+                "sv": "Infrarött mörkerseende",
+                "pl": "Tryb nocny na podczerwień",
+                "ru": "Инфракрасный ночной режим",
+                "ko": "적외선 야간 투시"
               }
             },
             {
               "id": "7",
               "label": {
-                "en": "Spotlights"
+                "en": "Spotlights",
+                "nl": "Spotlights",
+                "de": "Scheinwerfer",
+                "fr": "Projecteurs",
+                "da": "Spots",
+                "es": "Focos",
+                "it": "Faretti",
+                "no": "Kameralys",
+                "sv": "Strålkastare",
+                "pl": "Reflektory",
+                "ru": "Прожекторы",
+                "ko": "스포트라이트"
               }
             },
             {
               "id": "8",
               "label": {
-                "en": "Daylike"
+                "en": "Daylike",
+                "nl": "Als daglicht",
+                "de": "Wie am Tag",
+                "fr": "Comme en plein jour",
+                "da": "Som dagslys",
+                "es": "Como de día",
+                "it": "Come di giorno",
+                "no": "Som dagslys",
+                "sv": "Som dagsljus",
+                "pl": "Jak za dnia",
+                "ru": "Как днём",
+                "ko": "주간처럼"
               }
             },
             {
               "id": "9",
               "label": {
-                "en": "Spotlights"
+                "en": "Spotlights",
+                "nl": "Spotlights",
+                "de": "Scheinwerfer",
+                "fr": "Projecteurs",
+                "da": "Spots",
+                "es": "Focos",
+                "it": "Faretti",
+                "no": "Kameralys",
+                "sv": "Strålkastare",
+                "pl": "Reflektory",
+                "ru": "Прожекторы",
+                "ko": "스포트라이트"
               }
             },
             {
@@ -3261,7 +3778,18 @@
             {
               "id": "105",
               "label": {
-                "en": "Daylike"
+                "en": "Daylike",
+                "nl": "Als daglicht",
+                "de": "Wie am Tag",
+                "fr": "Comme en plein jour",
+                "da": "Som dagslys",
+                "es": "Como de día",
+                "it": "Come di giorno",
+                "no": "Som dagslys",
+                "sv": "Som dagsljus",
+                "pl": "Jak za dnia",
+                "ru": "Как днём",
+                "ko": "주간처럼"
               }
             }
           ]
@@ -3320,19 +3848,52 @@
             {
               "id": "0",
               "label": {
-                "en": "Most Efficient"
+                "en": "Most Efficient",
+                "nl": "Meest efficiënt",
+                "de": "Am effizientesten",
+                "fr": "Le plus efficace",
+                "da": "Mest effektiv",
+                "es": "Más eficiente",
+                "it": "Più efficiente",
+                "no": "Mest effektiv",
+                "sv": "Mest effektiv",
+                "pl": "Najwydajniejsze",
+                "ru": "Самый экономный",
+                "ko": "가장 효율적"
               }
             },
             {
               "id": "1",
               "label": {
-                "en": "Full Effect"
+                "en": "Full Effect",
+                "nl": "Volledig effect",
+                "de": "Voller Effekt",
+                "fr": "Effet complet",
+                "da": "Fuld effekt",
+                "es": "Efecto completo",
+                "it": "Effetto completo",
+                "no": "Full effekt",
+                "sv": "Full effekt",
+                "pl": "Pełny efekt",
+                "ru": "Полный эффект",
+                "ko": "전체 효과"
               }
             },
             {
               "id": "2",
               "label": {
-                "en": "Include Thumbnail"
+                "en": "Include Thumbnail",
+                "nl": "Met miniatuur",
+                "de": "Mit Vorschaubild",
+                "fr": "Avec miniature",
+                "da": "Med miniaturebillede",
+                "es": "Con miniatura",
+                "it": "Con miniatura",
+                "no": "Med miniatyrbilde",
+                "sv": "Med miniatyrbild",
+                "pl": "Z miniaturą",
+                "ru": "С миниатюрой",
+                "ko": "썸네일 포함"
               }
             }
           ]
@@ -3408,43 +3969,120 @@
             {
               "id": "1",
               "label": {
-                "en": "3K HD"
+                "en": "3K HD",
+                "nl": "3K HD",
+                "de": "3K HD",
+                "fr": "3K HD",
+                "da": "3K HD",
+                "es": "3K HD",
+                "it": "3K HD",
+                "no": "3K HD",
+                "sv": "3K HD",
+                "pl": "3K HD",
+                "ru": "3K HD",
+                "ko": "3K HD"
               }
             },
             {
               "id": "2",
               "label": {
-                "en": "Full HD(1080P)"
+                "en": "Full HD(1080P)",
+                "nl": "Full HD (1080P)",
+                "de": "Full HD (1080P)",
+                "fr": "Full HD (1080P)",
+                "da": "Full HD (1080P)",
+                "es": "Full HD (1080P)",
+                "it": "Full HD (1080P)",
+                "no": "Full HD (1080P)",
+                "sv": "Full HD (1080P)",
+                "pl": "Full HD (1080P)",
+                "ru": "Full HD (1080P)",
+                "ko": "Full HD (1080P)"
               }
             },
             {
               "id": "3",
               "label": {
-                "en": "HD"
+                "en": "HD",
+                "nl": "HD",
+                "de": "HD",
+                "fr": "HD",
+                "da": "HD",
+                "es": "HD",
+                "it": "HD",
+                "no": "HD",
+                "sv": "HD",
+                "pl": "HD",
+                "ru": "HD",
+                "ko": "HD"
               }
             },
             {
               "id": "4",
               "label": {
-                "en": "4K Ultra"
+                "en": "4K Ultra",
+                "nl": "4K Ultra",
+                "de": "4K Ultra",
+                "fr": "4K Ultra",
+                "da": "4K Ultra",
+                "es": "4K Ultra",
+                "it": "4K Ultra",
+                "no": "4K Ultra",
+                "sv": "4K Ultra",
+                "pl": "4K Ultra",
+                "ru": "4K Ultra",
+                "ko": "4K Ultra"
               }
             },
             {
               "id": "5",
               "label": {
-                "en": "2K HD"
+                "en": "2K HD",
+                "nl": "2K HD",
+                "de": "2K HD",
+                "fr": "2K HD",
+                "da": "2K HD",
+                "es": "2K HD",
+                "it": "2K HD",
+                "no": "2K HD",
+                "sv": "2K HD",
+                "pl": "2K HD",
+                "ru": "2K HD",
+                "ko": "2K HD"
               }
             },
             {
               "id": "6",
               "label": {
-                "en": "720P"
+                "en": "720P",
+                "nl": "720P",
+                "de": "720P",
+                "fr": "720P",
+                "da": "720P",
+                "es": "720P",
+                "it": "720P",
+                "no": "720P",
+                "sv": "720P",
+                "pl": "720P",
+                "ru": "720P",
+                "ko": "720P"
               }
             },
             {
               "id": "7",
               "label": {
-                "en": "360P"
+                "en": "360P",
+                "nl": "360P",
+                "de": "360P",
+                "fr": "360P",
+                "da": "360P",
+                "es": "360P",
+                "it": "360P",
+                "no": "360P",
+                "sv": "360P",
+                "pl": "360P",
+                "ru": "360P",
+                "ko": "360P"
               }
             },
             {
@@ -3501,25 +4139,69 @@
             {
               "id": "11",
               "label": {
-                "en": "Storage Saver(1080P)"
+                "en": "Storage Saver(1080P)",
+                "nl": "Opslagbesparend (1080P)",
+                "de": "Speichersparend (1080P)",
+                "fr": "Économie de stockage (1080P)",
+                "da": "Pladsbesparende (1080P)",
+                "es": "Ahorro de almacenamiento (1080P)",
+                "it": "Risparmio di spazio (1080P)",
+                "no": "Plassbesparende (1080P)",
+                "sv": "Utrymmessnål (1080P)",
+                "pl": "Oszczędzanie miejsca (1080P)",
+                "ru": "Экономия памяти (1080P)",
+                "ko": "저장 공간 절약 (1080P)"
               }
             },
             {
               "id": "12",
               "label": {
-                "en": "2K HD(2048*1536)"
+                "en": "2K HD(2048*1536)",
+                "nl": "2K HD (2048×1536)",
+                "de": "2K HD (2048×1536)",
+                "fr": "2K HD (2048×1536)",
+                "da": "2K HD (2048×1536)",
+                "es": "2K HD (2048×1536)",
+                "it": "2K HD (2048×1536)",
+                "no": "2K HD (2048×1536)",
+                "sv": "2K HD (2048×1536)",
+                "pl": "2K HD (2048×1536)",
+                "ru": "2K HD (2048×1536)",
+                "ko": "2K HD (2048×1536)"
               }
             },
             {
               "id": "13",
               "label": {
-                "en": "full HD(1600*1200)"
+                "en": "full HD(1600*1200)",
+                "nl": "Full HD (1600×1200)",
+                "de": "Full HD (1600×1200)",
+                "fr": "Full HD (1600×1200)",
+                "da": "Full HD (1600×1200)",
+                "es": "Full HD (1600×1200)",
+                "it": "Full HD (1600×1200)",
+                "no": "Full HD (1600×1200)",
+                "sv": "Full HD (1600×1200)",
+                "pl": "Full HD (1600×1200)",
+                "ru": "Full HD (1600×1200)",
+                "ko": "Full HD (1600×1200)"
               }
             },
             {
               "id": "14",
               "label": {
-                "en": "2.5K"
+                "en": "2.5K",
+                "nl": "2.5K",
+                "de": "2.5K",
+                "fr": "2.5K",
+                "da": "2.5K",
+                "es": "2.5K",
+                "it": "2.5K",
+                "no": "2.5K",
+                "sv": "2.5K",
+                "pl": "2.5K",
+                "ru": "2.5K",
+                "ko": "2.5K"
               }
             }
           ]
@@ -3767,43 +4449,120 @@
             {
               "id": "1",
               "label": {
-                "en": "3K HD"
+                "en": "3K HD",
+                "nl": "3K HD",
+                "de": "3K HD",
+                "fr": "3K HD",
+                "da": "3K HD",
+                "es": "3K HD",
+                "it": "3K HD",
+                "no": "3K HD",
+                "sv": "3K HD",
+                "pl": "3K HD",
+                "ru": "3K HD",
+                "ko": "3K HD"
               }
             },
             {
               "id": "2",
               "label": {
-                "en": "Full HD(1080P)"
+                "en": "Full HD(1080P)",
+                "nl": "Full HD (1080P)",
+                "de": "Full HD (1080P)",
+                "fr": "Full HD (1080P)",
+                "da": "Full HD (1080P)",
+                "es": "Full HD (1080P)",
+                "it": "Full HD (1080P)",
+                "no": "Full HD (1080P)",
+                "sv": "Full HD (1080P)",
+                "pl": "Full HD (1080P)",
+                "ru": "Full HD (1080P)",
+                "ko": "Full HD (1080P)"
               }
             },
             {
               "id": "3",
               "label": {
-                "en": "HD"
+                "en": "HD",
+                "nl": "HD",
+                "de": "HD",
+                "fr": "HD",
+                "da": "HD",
+                "es": "HD",
+                "it": "HD",
+                "no": "HD",
+                "sv": "HD",
+                "pl": "HD",
+                "ru": "HD",
+                "ko": "HD"
               }
             },
             {
               "id": "4",
               "label": {
-                "en": "4K Ultra"
+                "en": "4K Ultra",
+                "nl": "4K Ultra",
+                "de": "4K Ultra",
+                "fr": "4K Ultra",
+                "da": "4K Ultra",
+                "es": "4K Ultra",
+                "it": "4K Ultra",
+                "no": "4K Ultra",
+                "sv": "4K Ultra",
+                "pl": "4K Ultra",
+                "ru": "4K Ultra",
+                "ko": "4K Ultra"
               }
             },
             {
               "id": "5",
               "label": {
-                "en": "2K HD"
+                "en": "2K HD",
+                "nl": "2K HD",
+                "de": "2K HD",
+                "fr": "2K HD",
+                "da": "2K HD",
+                "es": "2K HD",
+                "it": "2K HD",
+                "no": "2K HD",
+                "sv": "2K HD",
+                "pl": "2K HD",
+                "ru": "2K HD",
+                "ko": "2K HD"
               }
             },
             {
               "id": "6",
               "label": {
-                "en": "720P"
+                "en": "720P",
+                "nl": "720P",
+                "de": "720P",
+                "fr": "720P",
+                "da": "720P",
+                "es": "720P",
+                "it": "720P",
+                "no": "720P",
+                "sv": "720P",
+                "pl": "720P",
+                "ru": "720P",
+                "ko": "720P"
               }
             },
             {
               "id": "7",
               "label": {
-                "en": "360P"
+                "en": "360P",
+                "nl": "360P",
+                "de": "360P",
+                "fr": "360P",
+                "da": "360P",
+                "es": "360P",
+                "it": "360P",
+                "no": "360P",
+                "sv": "360P",
+                "pl": "360P",
+                "ru": "360P",
+                "ko": "360P"
               }
             },
             {
@@ -3860,7 +4619,18 @@
             {
               "id": "14",
               "label": {
-                "en": "2.5K"
+                "en": "2.5K",
+                "nl": "2.5K",
+                "de": "2.5K",
+                "fr": "2.5K",
+                "da": "2.5K",
+                "es": "2.5K",
+                "it": "2.5K",
+                "no": "2.5K",
+                "sv": "2.5K",
+                "pl": "2.5K",
+                "ru": "2.5K",
+                "ko": "2.5K"
               }
             }
           ]
@@ -3953,19 +4723,52 @@
             {
               "id": "2",
               "label": {
-                "en": "Timestamp and logo"
+                "en": "Timestamp and logo",
+                "nl": "Tijdstempel en logo",
+                "de": "Zeitstempel und Logo",
+                "fr": "Horodatage et logo",
+                "da": "Tidsstempel og logo",
+                "es": "Marca de tiempo y logotipo",
+                "it": "Marca temporale e logo",
+                "no": "Tidsstempel og logo",
+                "sv": "Tidsstämpel och logotyp",
+                "pl": "Znacznik czasu i logo",
+                "ru": "Отметка времени и логотип",
+                "ko": "타임스탬프 및 로고"
               }
             },
             {
               "id": "3",
               "label": {
-                "en": "logo"
+                "en": "logo",
+                "nl": "Logo",
+                "de": "Logo",
+                "fr": "Logo",
+                "da": "Logo",
+                "es": "Logotipo",
+                "it": "Logo",
+                "no": "Logo",
+                "sv": "Logotyp",
+                "pl": "Logo",
+                "ru": "Логотип",
+                "ko": "로고"
               }
             },
             {
               "id": "4",
               "label": {
-                "en": "name"
+                "en": "name",
+                "nl": "Naam",
+                "de": "Name",
+                "fr": "Nom",
+                "da": "Navn",
+                "es": "Nombre",
+                "it": "Nome",
+                "no": "Navn",
+                "sv": "Namn",
+                "pl": "Nazwa",
+                "ru": "Название",
+                "ko": "이름"
               }
             }
           ]
@@ -4834,25 +5637,69 @@
             {
               "id": "0",
               "label": {
-                "en": "1min"
+                "en": "1min",
+                "nl": "1 min",
+                "de": "1 Min.",
+                "fr": "1 min",
+                "da": "1 min",
+                "es": "1 min",
+                "it": "1 min",
+                "no": "1 min",
+                "sv": "1 min",
+                "pl": "1 min",
+                "ru": "1 мин",
+                "ko": "1분"
               }
             },
             {
               "id": "1",
               "label": {
-                "en": "5min"
+                "en": "5min",
+                "nl": "5 min",
+                "de": "5 Min.",
+                "fr": "5 min",
+                "da": "5 min",
+                "es": "5 min",
+                "it": "5 min",
+                "no": "5 min",
+                "sv": "5 min",
+                "pl": "5 min",
+                "ru": "5 мин",
+                "ko": "5분"
               }
             },
             {
               "id": "2",
               "label": {
-                "en": "10min"
+                "en": "10min",
+                "nl": "10 min",
+                "de": "10 Min.",
+                "fr": "10 min",
+                "da": "10 min",
+                "es": "10 min",
+                "it": "10 min",
+                "no": "10 min",
+                "sv": "10 min",
+                "pl": "10 min",
+                "ru": "10 мин",
+                "ko": "10분"
               }
             },
             {
               "id": "3",
               "label": {
-                "en": "15min"
+                "en": "15min",
+                "nl": "15 min",
+                "de": "15 Min.",
+                "fr": "15 min",
+                "da": "15 min",
+                "es": "15 min",
+                "it": "15 min",
+                "no": "15 min",
+                "sv": "15 min",
+                "pl": "15 min",
+                "ru": "15 мин",
+                "ko": "15분"
               }
             }
           ]
@@ -6413,19 +7260,52 @@
             {
               "id": "1",
               "label": {
-                "en": "Black"
+                "en": "Black",
+                "nl": "Zwart-wit",
+                "de": "Schwarzweiß",
+                "fr": "Noir et blanc",
+                "da": "Sort-hvid",
+                "es": "Blanco y negro",
+                "it": "Bianco e nero",
+                "no": "Svart-hvitt",
+                "sv": "Svartvitt",
+                "pl": "Czarno-biały",
+                "ru": "Чёрно-белый",
+                "ko": "흑백"
               }
             },
             {
               "id": "2",
               "label": {
-                "en": "Color"
+                "en": "Color",
+                "nl": "Kleur",
+                "de": "Farbe",
+                "fr": "Couleur",
+                "da": "Farve",
+                "es": "Color",
+                "it": "Colore",
+                "no": "Farge",
+                "sv": "Färg",
+                "pl": "Kolor",
+                "ru": "Цветной",
+                "ko": "컬러"
               }
             },
             {
               "id": "3",
               "label": {
-                "en": "Auto Night Vision"
+                "en": "Auto Night Vision",
+                "nl": "Automatisch nachtzicht",
+                "de": "Automatische Nachtsicht",
+                "fr": "Vision nocturne automatique",
+                "da": "Automatisk nattesyn",
+                "es": "Visión nocturna automática",
+                "it": "Visione notturna automatica",
+                "no": "Automatisk nattsyn",
+                "sv": "Automatiskt mörkerseende",
+                "pl": "Automatyczny tryb nocny",
+                "ru": "Автоматический ночной режим",
+                "ko": "자동 야간 투시"
               }
             },
             {
@@ -6448,31 +7328,86 @@
             {
               "id": "5",
               "label": {
-                "en": "Optimal Infrared"
+                "en": "Optimal Infrared",
+                "nl": "Optimaal infrarood",
+                "de": "Optimales Infrarot",
+                "fr": "Infrarouge optimal",
+                "da": "Optimal infrarød",
+                "es": "Infrarrojos óptimos",
+                "it": "Infrarossi ottimali",
+                "no": "Optimalt infrarødt",
+                "sv": "Optimalt infrarött",
+                "pl": "Optymalna podczerwień",
+                "ru": "Оптимальный инфракрасный",
+                "ko": "최적 적외선"
               }
             },
             {
               "id": "6",
               "label": {
-                "en": "Infrared Night Vision"
+                "en": "Infrared Night Vision",
+                "nl": "Infrarood nachtzicht",
+                "de": "Infrarot-Nachtsicht",
+                "fr": "Vision nocturne infrarouge",
+                "da": "Infrarødt nattesyn",
+                "es": "Visión nocturna por infrarrojos",
+                "it": "Visione notturna a infrarossi",
+                "no": "Infrarødt nattsyn",
+                "sv": "Infrarött mörkerseende",
+                "pl": "Tryb nocny na podczerwień",
+                "ru": "Инфракрасный ночной режим",
+                "ko": "적외선 야간 투시"
               }
             },
             {
               "id": "7",
               "label": {
-                "en": "Spotlights"
+                "en": "Spotlights",
+                "nl": "Spotlights",
+                "de": "Scheinwerfer",
+                "fr": "Projecteurs",
+                "da": "Spots",
+                "es": "Focos",
+                "it": "Faretti",
+                "no": "Kameralys",
+                "sv": "Strålkastare",
+                "pl": "Reflektory",
+                "ru": "Прожекторы",
+                "ko": "스포트라이트"
               }
             },
             {
               "id": "8",
               "label": {
-                "en": "Daylike"
+                "en": "Daylike",
+                "nl": "Als daglicht",
+                "de": "Wie am Tag",
+                "fr": "Comme en plein jour",
+                "da": "Som dagslys",
+                "es": "Como de día",
+                "it": "Come di giorno",
+                "no": "Som dagslys",
+                "sv": "Som dagsljus",
+                "pl": "Jak za dnia",
+                "ru": "Как днём",
+                "ko": "주간처럼"
               }
             },
             {
               "id": "9",
               "label": {
-                "en": "Spotlights"
+                "en": "Spotlights",
+                "nl": "Spotlights",
+                "de": "Scheinwerfer",
+                "fr": "Projecteurs",
+                "da": "Spots",
+                "es": "Focos",
+                "it": "Faretti",
+                "no": "Kameralys",
+                "sv": "Strålkastare",
+                "pl": "Reflektory",
+                "ru": "Прожекторы",
+                "ko": "스포트라이트"
               }
             },
             {
@@ -6597,7 +7532,18 @@
             {
               "id": "105",
               "label": {
-                "en": "Daylike"
+                "en": "Daylike",
+                "nl": "Als daglicht",
+                "de": "Wie am Tag",
+                "fr": "Comme en plein jour",
+                "da": "Som dagslys",
+                "es": "Como de día",
+                "it": "Come di giorno",
+                "no": "Som dagslys",
+                "sv": "Som dagsljus",
+                "pl": "Jak za dnia",
+                "ru": "Как днём",
+                "ko": "주간처럼"
               }
             }
           ]
@@ -6656,19 +7602,52 @@
             {
               "id": "0",
               "label": {
-                "en": "Most Efficient"
+                "en": "Most Efficient",
+                "nl": "Meest efficiënt",
+                "de": "Am effizientesten",
+                "fr": "Le plus efficace",
+                "da": "Mest effektiv",
+                "es": "Más eficiente",
+                "it": "Più efficiente",
+                "no": "Mest effektiv",
+                "sv": "Mest effektiv",
+                "pl": "Najwydajniejsze",
+                "ru": "Самый экономный",
+                "ko": "가장 효율적"
               }
             },
             {
               "id": "1",
               "label": {
-                "en": "Full Effect"
+                "en": "Full Effect",
+                "nl": "Volledig effect",
+                "de": "Voller Effekt",
+                "fr": "Effet complet",
+                "da": "Fuld effekt",
+                "es": "Efecto completo",
+                "it": "Effetto completo",
+                "no": "Full effekt",
+                "sv": "Full effekt",
+                "pl": "Pełny efekt",
+                "ru": "Полный эффект",
+                "ko": "전체 효과"
               }
             },
             {
               "id": "2",
               "label": {
-                "en": "Include Thumbnail"
+                "en": "Include Thumbnail",
+                "nl": "Met miniatuur",
+                "de": "Mit Vorschaubild",
+                "fr": "Avec miniature",
+                "da": "Med miniaturebillede",
+                "es": "Con miniatura",
+                "it": "Con miniatura",
+                "no": "Med miniatyrbilde",
+                "sv": "Med miniatyrbild",
+                "pl": "Z miniaturą",
+                "ru": "С миниатюрой",
+                "ko": "썸네일 포함"
               }
             }
           ]
@@ -6744,43 +7723,120 @@
             {
               "id": "1",
               "label": {
-                "en": "3K HD"
+                "en": "3K HD",
+                "nl": "3K HD",
+                "de": "3K HD",
+                "fr": "3K HD",
+                "da": "3K HD",
+                "es": "3K HD",
+                "it": "3K HD",
+                "no": "3K HD",
+                "sv": "3K HD",
+                "pl": "3K HD",
+                "ru": "3K HD",
+                "ko": "3K HD"
               }
             },
             {
               "id": "2",
               "label": {
-                "en": "Full HD(1080P)"
+                "en": "Full HD(1080P)",
+                "nl": "Full HD (1080P)",
+                "de": "Full HD (1080P)",
+                "fr": "Full HD (1080P)",
+                "da": "Full HD (1080P)",
+                "es": "Full HD (1080P)",
+                "it": "Full HD (1080P)",
+                "no": "Full HD (1080P)",
+                "sv": "Full HD (1080P)",
+                "pl": "Full HD (1080P)",
+                "ru": "Full HD (1080P)",
+                "ko": "Full HD (1080P)"
               }
             },
             {
               "id": "3",
               "label": {
-                "en": "HD"
+                "en": "HD",
+                "nl": "HD",
+                "de": "HD",
+                "fr": "HD",
+                "da": "HD",
+                "es": "HD",
+                "it": "HD",
+                "no": "HD",
+                "sv": "HD",
+                "pl": "HD",
+                "ru": "HD",
+                "ko": "HD"
               }
             },
             {
               "id": "4",
               "label": {
-                "en": "4K Ultra"
+                "en": "4K Ultra",
+                "nl": "4K Ultra",
+                "de": "4K Ultra",
+                "fr": "4K Ultra",
+                "da": "4K Ultra",
+                "es": "4K Ultra",
+                "it": "4K Ultra",
+                "no": "4K Ultra",
+                "sv": "4K Ultra",
+                "pl": "4K Ultra",
+                "ru": "4K Ultra",
+                "ko": "4K Ultra"
               }
             },
             {
               "id": "5",
               "label": {
-                "en": "2K HD"
+                "en": "2K HD",
+                "nl": "2K HD",
+                "de": "2K HD",
+                "fr": "2K HD",
+                "da": "2K HD",
+                "es": "2K HD",
+                "it": "2K HD",
+                "no": "2K HD",
+                "sv": "2K HD",
+                "pl": "2K HD",
+                "ru": "2K HD",
+                "ko": "2K HD"
               }
             },
             {
               "id": "6",
               "label": {
-                "en": "720P"
+                "en": "720P",
+                "nl": "720P",
+                "de": "720P",
+                "fr": "720P",
+                "da": "720P",
+                "es": "720P",
+                "it": "720P",
+                "no": "720P",
+                "sv": "720P",
+                "pl": "720P",
+                "ru": "720P",
+                "ko": "720P"
               }
             },
             {
               "id": "7",
               "label": {
-                "en": "360P"
+                "en": "360P",
+                "nl": "360P",
+                "de": "360P",
+                "fr": "360P",
+                "da": "360P",
+                "es": "360P",
+                "it": "360P",
+                "no": "360P",
+                "sv": "360P",
+                "pl": "360P",
+                "ru": "360P",
+                "ko": "360P"
               }
             },
             {
@@ -6837,25 +7893,69 @@
             {
               "id": "11",
               "label": {
-                "en": "Storage Saver(1080P)"
+                "en": "Storage Saver(1080P)",
+                "nl": "Opslagbesparend (1080P)",
+                "de": "Speichersparend (1080P)",
+                "fr": "Économie de stockage (1080P)",
+                "da": "Pladsbesparende (1080P)",
+                "es": "Ahorro de almacenamiento (1080P)",
+                "it": "Risparmio di spazio (1080P)",
+                "no": "Plassbesparende (1080P)",
+                "sv": "Utrymmessnål (1080P)",
+                "pl": "Oszczędzanie miejsca (1080P)",
+                "ru": "Экономия памяти (1080P)",
+                "ko": "저장 공간 절약 (1080P)"
               }
             },
             {
               "id": "12",
               "label": {
-                "en": "2K HD(2048*1536)"
+                "en": "2K HD(2048*1536)",
+                "nl": "2K HD (2048×1536)",
+                "de": "2K HD (2048×1536)",
+                "fr": "2K HD (2048×1536)",
+                "da": "2K HD (2048×1536)",
+                "es": "2K HD (2048×1536)",
+                "it": "2K HD (2048×1536)",
+                "no": "2K HD (2048×1536)",
+                "sv": "2K HD (2048×1536)",
+                "pl": "2K HD (2048×1536)",
+                "ru": "2K HD (2048×1536)",
+                "ko": "2K HD (2048×1536)"
               }
             },
             {
               "id": "13",
               "label": {
-                "en": "full HD(1600*1200)"
+                "en": "full HD(1600*1200)",
+                "nl": "Full HD (1600×1200)",
+                "de": "Full HD (1600×1200)",
+                "fr": "Full HD (1600×1200)",
+                "da": "Full HD (1600×1200)",
+                "es": "Full HD (1600×1200)",
+                "it": "Full HD (1600×1200)",
+                "no": "Full HD (1600×1200)",
+                "sv": "Full HD (1600×1200)",
+                "pl": "Full HD (1600×1200)",
+                "ru": "Full HD (1600×1200)",
+                "ko": "Full HD (1600×1200)"
               }
             },
             {
               "id": "14",
               "label": {
-                "en": "2.5K"
+                "en": "2.5K",
+                "nl": "2.5K",
+                "de": "2.5K",
+                "fr": "2.5K",
+                "da": "2.5K",
+                "es": "2.5K",
+                "it": "2.5K",
+                "no": "2.5K",
+                "sv": "2.5K",
+                "pl": "2.5K",
+                "ru": "2.5K",
+                "ko": "2.5K"
               }
             }
           ]
@@ -7245,43 +8345,120 @@
             {
               "id": "1",
               "label": {
-                "en": "3K HD"
+                "en": "3K HD",
+                "nl": "3K HD",
+                "de": "3K HD",
+                "fr": "3K HD",
+                "da": "3K HD",
+                "es": "3K HD",
+                "it": "3K HD",
+                "no": "3K HD",
+                "sv": "3K HD",
+                "pl": "3K HD",
+                "ru": "3K HD",
+                "ko": "3K HD"
               }
             },
             {
               "id": "2",
               "label": {
-                "en": "Full HD(1080P)"
+                "en": "Full HD(1080P)",
+                "nl": "Full HD (1080P)",
+                "de": "Full HD (1080P)",
+                "fr": "Full HD (1080P)",
+                "da": "Full HD (1080P)",
+                "es": "Full HD (1080P)",
+                "it": "Full HD (1080P)",
+                "no": "Full HD (1080P)",
+                "sv": "Full HD (1080P)",
+                "pl": "Full HD (1080P)",
+                "ru": "Full HD (1080P)",
+                "ko": "Full HD (1080P)"
               }
             },
             {
               "id": "3",
               "label": {
-                "en": "HD"
+                "en": "HD",
+                "nl": "HD",
+                "de": "HD",
+                "fr": "HD",
+                "da": "HD",
+                "es": "HD",
+                "it": "HD",
+                "no": "HD",
+                "sv": "HD",
+                "pl": "HD",
+                "ru": "HD",
+                "ko": "HD"
               }
             },
             {
               "id": "4",
               "label": {
-                "en": "4K Ultra"
+                "en": "4K Ultra",
+                "nl": "4K Ultra",
+                "de": "4K Ultra",
+                "fr": "4K Ultra",
+                "da": "4K Ultra",
+                "es": "4K Ultra",
+                "it": "4K Ultra",
+                "no": "4K Ultra",
+                "sv": "4K Ultra",
+                "pl": "4K Ultra",
+                "ru": "4K Ultra",
+                "ko": "4K Ultra"
               }
             },
             {
               "id": "5",
               "label": {
-                "en": "2K HD"
+                "en": "2K HD",
+                "nl": "2K HD",
+                "de": "2K HD",
+                "fr": "2K HD",
+                "da": "2K HD",
+                "es": "2K HD",
+                "it": "2K HD",
+                "no": "2K HD",
+                "sv": "2K HD",
+                "pl": "2K HD",
+                "ru": "2K HD",
+                "ko": "2K HD"
               }
             },
             {
               "id": "6",
               "label": {
-                "en": "720P"
+                "en": "720P",
+                "nl": "720P",
+                "de": "720P",
+                "fr": "720P",
+                "da": "720P",
+                "es": "720P",
+                "it": "720P",
+                "no": "720P",
+                "sv": "720P",
+                "pl": "720P",
+                "ru": "720P",
+                "ko": "720P"
               }
             },
             {
               "id": "7",
               "label": {
-                "en": "360P"
+                "en": "360P",
+                "nl": "360P",
+                "de": "360P",
+                "fr": "360P",
+                "da": "360P",
+                "es": "360P",
+                "it": "360P",
+                "no": "360P",
+                "sv": "360P",
+                "pl": "360P",
+                "ru": "360P",
+                "ko": "360P"
               }
             },
             {
@@ -7338,7 +8515,18 @@
             {
               "id": "14",
               "label": {
-                "en": "2.5K"
+                "en": "2.5K",
+                "nl": "2.5K",
+                "de": "2.5K",
+                "fr": "2.5K",
+                "da": "2.5K",
+                "es": "2.5K",
+                "it": "2.5K",
+                "no": "2.5K",
+                "sv": "2.5K",
+                "pl": "2.5K",
+                "ru": "2.5K",
+                "ko": "2.5K"
               }
             }
           ]
@@ -7431,19 +8619,52 @@
             {
               "id": "2",
               "label": {
-                "en": "Timestamp and logo"
+                "en": "Timestamp and logo",
+                "nl": "Tijdstempel en logo",
+                "de": "Zeitstempel und Logo",
+                "fr": "Horodatage et logo",
+                "da": "Tidsstempel og logo",
+                "es": "Marca de tiempo y logotipo",
+                "it": "Marca temporale e logo",
+                "no": "Tidsstempel og logo",
+                "sv": "Tidsstämpel och logotyp",
+                "pl": "Znacznik czasu i logo",
+                "ru": "Отметка времени и логотип",
+                "ko": "타임스탬프 및 로고"
               }
             },
             {
               "id": "3",
               "label": {
-                "en": "logo"
+                "en": "logo",
+                "nl": "Logo",
+                "de": "Logo",
+                "fr": "Logo",
+                "da": "Logo",
+                "es": "Logotipo",
+                "it": "Logo",
+                "no": "Logo",
+                "sv": "Logotyp",
+                "pl": "Logo",
+                "ru": "Логотип",
+                "ko": "로고"
               }
             },
             {
               "id": "4",
               "label": {
-                "en": "name"
+                "en": "name",
+                "nl": "Naam",
+                "de": "Name",
+                "fr": "Nom",
+                "da": "Navn",
+                "es": "Nombre",
+                "it": "Nome",
+                "no": "Navn",
+                "sv": "Namn",
+                "pl": "Nazwa",
+                "ru": "Название",
+                "ko": "이름"
               }
             }
           ]
@@ -9697,25 +10918,69 @@
             {
               "id": "0",
               "label": {
-                "en": "1min"
+                "en": "1min",
+                "nl": "1 min",
+                "de": "1 Min.",
+                "fr": "1 min",
+                "da": "1 min",
+                "es": "1 min",
+                "it": "1 min",
+                "no": "1 min",
+                "sv": "1 min",
+                "pl": "1 min",
+                "ru": "1 мин",
+                "ko": "1분"
               }
             },
             {
               "id": "1",
               "label": {
-                "en": "5min"
+                "en": "5min",
+                "nl": "5 min",
+                "de": "5 Min.",
+                "fr": "5 min",
+                "da": "5 min",
+                "es": "5 min",
+                "it": "5 min",
+                "no": "5 min",
+                "sv": "5 min",
+                "pl": "5 min",
+                "ru": "5 мин",
+                "ko": "5분"
               }
             },
             {
               "id": "2",
               "label": {
-                "en": "10min"
+                "en": "10min",
+                "nl": "10 min",
+                "de": "10 Min.",
+                "fr": "10 min",
+                "da": "10 min",
+                "es": "10 min",
+                "it": "10 min",
+                "no": "10 min",
+                "sv": "10 min",
+                "pl": "10 min",
+                "ru": "10 мин",
+                "ko": "10분"
               }
             },
             {
               "id": "3",
               "label": {
-                "en": "15min"
+                "en": "15min",
+                "nl": "15 min",
+                "de": "15 Min.",
+                "fr": "15 min",
+                "da": "15 min",
+                "es": "15 min",
+                "it": "15 min",
+                "no": "15 min",
+                "sv": "15 min",
+                "pl": "15 min",
+                "ru": "15 мин",
+                "ko": "15분"
               }
             }
           ]
@@ -10034,14 +11299,36 @@
           "name": "types",
           "type": "dropdown",
           "title": {
-            "en": "Alarm"
+            "en": "Alarm",
+            "nl": "Alarm",
+            "de": "Alarm",
+            "fr": "Alarme",
+            "da": "Alarm",
+            "es": "Alarma",
+            "it": "Allarme",
+            "no": "Alarm",
+            "sv": "Larm",
+            "pl": "Alarm",
+            "ru": "Тревога",
+            "ko": "경보"
           },
           "required": false,
           "values": [
             {
               "id": "0",
               "label": {
-                "en": "Sound"
+                "en": "Sound",
+                "nl": "Geluid",
+                "de": "Ton",
+                "fr": "Son",
+                "da": "Lyd",
+                "es": "Sonido",
+                "it": "Suono",
+                "no": "Lyd",
+                "sv": "Ljud",
+                "pl": "Dźwięk",
+                "ru": "Звук",
+                "ko": "소리"
               }
             },
             {
@@ -10064,13 +11351,35 @@
             {
               "id": "2",
               "label": {
-                "en": "Sound and light"
+                "en": "Sound and light",
+                "nl": "Geluid en licht",
+                "de": "Ton und Licht",
+                "fr": "Son et lumière",
+                "da": "Lyd og lys",
+                "es": "Sonido y luz",
+                "it": "Suono e luce",
+                "no": "Lyd og lys",
+                "sv": "Ljud och ljus",
+                "pl": "Dźwięk i światło",
+                "ru": "Звук и свет",
+                "ko": "소리 및 조명"
               }
             },
             {
               "id": "3",
               "label": {
-                "en": "HomeBase siren"
+                "en": "HomeBase siren",
+                "nl": "HomeBase-sirene",
+                "de": "HomeBase-Sirene",
+                "fr": "Sirène de la HomeBase",
+                "da": "HomeBase-sirene",
+                "es": "Sirena de la HomeBase",
+                "it": "Sirena della HomeBase",
+                "no": "HomeBase-sirene",
+                "sv": "HomeBase-siren",
+                "pl": "Syrena HomeBase",
+                "ru": "Сирена HomeBase",
+                "ko": "HomeBase 사이렌"
               }
             }
           ]

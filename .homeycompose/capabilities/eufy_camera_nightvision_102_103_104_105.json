@@ -73,7 +73,18 @@
     {
       "id": "105",
       "title": {
-        "en": "Daylike"
+        "en": "Daylike",
+        "nl": "Als daglicht",
+        "de": "Wie am Tag",
+        "fr": "Comme en plein jour",
+        "da": "Som dagslys",
+        "es": "Como de día",
+        "it": "Come di giorno",
+        "no": "Som dagslys",
+        "sv": "Som dagsljus",
+        "pl": "Jak za dnia",
+        "ru": "Как днём",
+        "ko": "주간처럼"
       }
     }
   ],

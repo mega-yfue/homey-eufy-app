@@ -46,7 +46,7 @@ export default {
 
   async setMode({ homey, body }: Handler): Promise<{ ok: true }> {
     const device = widgetDevice(homey, body?.sn, 'station');
-    if (!device) throw new Error('That HomeBase is not paired any more.');
+    if (!device) throw new Error(homey.__('widget.guard_unpaired'));
     const mode = String(body?.mode ?? '');
     if (!capabilityOptions(homey, GUARD_MODE).some((option) => option.id === mode)) {
       throw new Error(`Unknown guard mode: ${mode}`);
@@ -54,7 +54,7 @@ export default {
     // Through the capability listener, not setCapabilityValue: the listener is what actually reaches
     // the station. Setting the value directly would move the picker and change nothing.
     if (!device.canWrite?.(GUARD_MODE) || !device.triggerCapabilityListener) {
-      throw new Error('This HomeBase has not reported its guard mode yet, so it cannot be changed here.');
+      throw new Error(homey.__('widget.guard_unready'));
     }
     (homey.app as EufyApp).log(`[widget:guard] ${device.getName?.() ?? ''} → mode ${mode}`);
     await device.triggerCapabilityListener(GUARD_MODE, mode);

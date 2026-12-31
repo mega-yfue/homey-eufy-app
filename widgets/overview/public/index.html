@@ -119,22 +119,22 @@
 
   /** What each alert capability is called on a chip, and how loud it is. */
   var ALERTS = {
-    alarm_smoke: ['Smoke', 'tone-bad'],
-    alarm_co: ['CO', 'tone-bad'],
-    alarm_water: ['Leak', 'tone-bad'],
-    alarm_generic: ['Alarm', 'tone-bad'],
-    alarm_tamper: ['Tamper', 'tone-bad'],
-    alarm_contact: ['Open', 'tone-warn'],
-    alarm_motion: ['Motion', 'tone-accent'],
-    eufy_detect_person: ['Person', 'tone-accent'],
-    eufy_detect_stranger: ['Stranger', 'tone-warn'],
-    eufy_detect_pet: ['Pet', 'tone-accent'],
-    eufy_detect_vehicle: ['Vehicle', 'tone-accent'],
-    eufy_detect_sound: ['Sound', 'tone-accent'],
-    eufy_detect_crying: ['Crying', 'tone-warn'],
-    eufy_detect_package_delivered: ['Package', 'tone-accent'],
-    eufy_detect_package_taken: ['Package taken', 'tone-warn'],
-    eufy_detect_package_stranded: ['Package waiting', 'tone-warn']
+    alarm_smoke: ['smoke', 'tone-bad'],
+    alarm_co: ['co', 'tone-bad'],
+    alarm_water: ['leak', 'tone-bad'],
+    alarm_generic: ['alarm', 'tone-bad'],
+    alarm_tamper: ['tamper', 'tone-bad'],
+    alarm_contact: ['open', 'tone-warn'],
+    alarm_motion: ['motion', 'tone-accent'],
+    eufy_detect_person: ['person', 'tone-accent'],
+    eufy_detect_stranger: ['stranger', 'tone-warn'],
+    eufy_detect_pet: ['pet', 'tone-accent'],
+    eufy_detect_vehicle: ['vehicle', 'tone-accent'],
+    eufy_detect_sound: ['sound', 'tone-accent'],
+    eufy_detect_crying: ['crying', 'tone-warn'],
+    eufy_detect_package_delivered: ['package', 'tone-accent'],
+    eufy_detect_package_taken: ['package_taken', 'tone-warn'],
+    eufy_detect_package_stranded: ['package_waiting', 'tone-warn']
   };
 
   function escape(text) {
@@ -181,15 +181,15 @@
 
   function rowMarkup(device) {
     var chips = [];
-    if (!device.online) chips.push(chip('Offline'));
+    if (!device.online) chips.push(chip(t('offline')));
     device.alerts.forEach(function (id) {
       var alert = ALERTS[id];
-      if (alert) chips.push(chip(alert[0], alert[1]));
+      if (alert) chips.push(chip(t(alert[0]), alert[1]));
     });
-    if (device.lowBattery) chips.push(chip('Low battery', 'tone-bad'));
+    if (device.lowBattery) chips.push(chip(t('low_battery'), 'tone-bad'));
     if (device.mode) chips.push(chip(device.mode, 'tone-accent'));
-    if (device.locked === true) chips.push(chip('Locked', 'tone-ok'));
-    if (device.locked === false) chips.push(chip('Unlocked', 'tone-warn'));
+    if (device.locked === true) chips.push(chip(t('locked'), 'tone-ok'));
+    if (device.locked === false) chips.push(chip(t('unlocked'), 'tone-warn'));
     return '<div class="item' + (device.online ? '' : ' offline') + '">' +
       '<span class="badge ' + rowTone(device) + '">' + (device.online ? deviceIcon(device.icon, icon(TILE_ICONS[device.tile] || TILE_ICONS.camera)) : icon(ICONS.offline)) + '</span>' +
       '<div class="who"><div class="name">' + escape(device.name) + '</div><div class="chips">' + chips.join('') + '</div></div>' +
@@ -197,7 +197,24 @@
       '</div>';
   }
 
+  /**
+   * The page's words in Homey's language: `t` looks up a `widget.*` key of `locales/`, `counted` picks its
+   * singular or plural, and `localize` hands both their Homey and fills in the markup's own text.
+   */
+  function t(key, tags) { return t.homey.__('widget.' + key, tags); }
+
+  function counted(key, count) { return t(key + (count === 1 ? '_one' : '_other'), { count: count }); }
+
+  function localize(Homey) {
+    t.homey = Homey;
+    [].forEach.call(document.querySelectorAll('[data-i18n]'), function (el) { el.textContent = Homey.__(el.dataset.i18n); });
+    [].forEach.call(document.querySelectorAll('[data-i18n-label]'), function (el) {
+      el.setAttribute('aria-label', Homey.__(el.dataset.i18nLabel));
+    });
+  }
+
   function onHomeyReady(Homey) {
+    localize(Homey);
     var settings = Homey.getSettings();
     var onlyAttention = settings.show === 'attention';
     var wrap = document.getElementById('wrap');
@@ -225,18 +242,18 @@
       var needing = devices.filter(function (d) { return d.attention; });
       var offline = devices.filter(function (d) { return !d.online; }).length;
       if (!devices.length) {
-        headline.textContent = 'No devices yet';
-        subline.textContent = 'Pair a eufy device to see it here.';
+        headline.textContent = t('overview_none');
+        subline.textContent = t('overview_none_hint');
         badge.className = 'badge';
         badge.innerHTML = icon(TILE_ICONS.camera);
       } else if (!needing.length) {
-        headline.textContent = 'All good';
-        subline.textContent = devices.length + (devices.length === 1 ? ' device' : ' devices') + ', all online';
+        headline.textContent = t('overview_good');
+        subline.textContent = t('overview_all_online', { devices: counted('devices', devices.length) });
         badge.className = 'badge tone-ok';
         badge.innerHTML = icon(ICONS.ok);
       } else {
-        headline.textContent = needing.length + (needing.length === 1 ? ' device needs' : ' devices need') + ' attention';
-        subline.textContent = devices.length + (devices.length === 1 ? ' device' : ' devices') + (offline ? ', ' + offline + ' offline' : '');
+        headline.textContent = counted('attention', needing.length);
+        subline.textContent = counted('devices', devices.length) + (offline ? ', ' + t('count_offline', { count: offline }) : '');
         var loudest = needing.map(rowTone);
         badge.className = 'badge ' + (loudest.indexOf('tone-bad') >= 0 ? 'tone-bad' : 'tone-warn');
         badge.innerHTML = icon(ICONS.alert);

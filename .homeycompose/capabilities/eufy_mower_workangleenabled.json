@@ -1,17 +1,50 @@
 {
   "type": "boolean",
   "title": {
-    "en": "Work Angle Enabled"
+    "en": "Work Angle Enabled",
+    "nl": "Ingestelde maaihoek",
+    "de": "Eingestellter Mähwinkel",
+    "fr": "Angle de tonte défini",
+    "da": "Indstillet klippevinkel",
+    "es": "Ángulo de corte definido",
+    "it": "Angolo di taglio impostato",
+    "no": "Angitt klippevinkel",
+    "sv": "Inställd klippvinkel",
+    "pl": "Ustawiony kąt koszenia",
+    "ru": "Заданный угол стрижки",
+    "ko": "예초 각도 설정"
   },
   "getable": true,
   "setable": false,
   "uiComponent": "sensor",
   "insights": true,
   "insightsTitleTrue": {
-    "en": "Work Angle Enabled turned on"
+    "en": "Work Angle Enabled turned on",
+    "nl": "Ingestelde maaihoek: aan",
+    "de": "Eingestellter Mähwinkel: ein",
+    "fr": "Angle de tonte défini : activé",
+    "da": "Indstillet klippevinkel: til",
+    "es": "Ángulo de corte definido: activado",
+    "it": "Angolo di taglio impostato: attivato",
+    "no": "Angitt klippevinkel: på",
+    "sv": "Inställd klippvinkel: på",
+    "pl": "Ustawiony kąt koszenia: włączono",
+    "ru": "Заданный угол стрижки: включено",
+    "ko": "예초 각도 설정 켜짐"
   },
   "insightsTitleFalse": {
-    "en": "Work Angle Enabled turned off"
+    "en": "Work Angle Enabled turned off",
+    "nl": "Ingestelde maaihoek: uit",
+    "de": "Eingestellter Mähwinkel: aus",
+    "fr": "Angle de tonte défini : désactivé",
+    "da": "Indstillet klippevinkel: fra",
+    "es": "Ángulo de corte definido: desactivado",
+    "it": "Angolo di taglio impostato: disattivato",
+    "no": "Angitt klippevinkel: av",
+    "sv": "Inställd klippvinkel: av",
+    "pl": "Ustawiony kąt koszenia: wyłączono",
+    "ru": "Заданный угол стрижки: выключено",
+    "ko": "예초 각도 설정 꺼짐"
   },
   "icon": "/assets/capabilities/sliders.svg"
 }

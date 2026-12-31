@@ -2089,17 +2089,50 @@
     {
       "id": "eufy_vacuum_vacuum_clean_dirtywaterreservoirfiltermaintenancehours_equals",
       "title": {
-        "en": "Dirty Water Reservoir Filter Maintenance Hours is !{{above|below}}"
+        "en": "Dirty Water Reservoir Filter Maintenance Hours is !{{above|below}}",
+        "nl": "Onderhoudsuren filter vuilwatertank is !{{hoger dan|lager dan}}",
+        "de": "Wartungsstunden Schmutzwassertankfilter ist !{{über|unter}}",
+        "fr": "Heures d'entretien du filtre du réservoir d'eau sale est !{{supérieur à|inférieur à}}",
+        "da": "Vedligeholdelsestimer for filter i snavsevandstank er !{{over|under}}",
+        "es": "Horas de mantenimiento del filtro del depósito de agua sucia está !{{por encima de|por debajo de}}",
+        "it": "Ore di manutenzione del filtro del serbatoio dell'acqua sporca è !{{sopra|sotto}}",
+        "no": "Vedlikeholdstimer for filter i skittenvannstank er !{{over|under}}",
+        "sv": "Underhållstimmar för filter i smutsvattentank är !{{över|under}}",
+        "pl": "Godziny konserwacji filtra zbiornika brudnej wody jest !{{powyżej|poniżej}}",
+        "ru": "Часы обслуживания фильтра бака грязной воды !{{выше|ниже}}",
+        "ko": "오수통 필터 유지보수 시간이(가) !{{초과|미만}}"
       },
       "titleFormatted": {
-        "en": "Dirty Water Reservoir Filter Maintenance Hours is !{{above|below}} [[value]]"
+        "en": "Dirty Water Reservoir Filter Maintenance Hours is !{{above|below}} [[value]]",
+        "nl": "Onderhoudsuren filter vuilwatertank is !{{hoger dan|lager dan}} [[value]]",
+        "de": "Wartungsstunden Schmutzwassertankfilter ist !{{über|unter}} [[value]]",
+        "fr": "Heures d'entretien du filtre du réservoir d'eau sale est !{{supérieur à|inférieur à}} [[value]]",
+        "da": "Vedligeholdelsestimer for filter i snavsevandstank er !{{over|under}} [[value]]",
+        "es": "Horas de mantenimiento del filtro del depósito de agua sucia está !{{por encima de|por debajo de}} [[value]]",
+        "it": "Ore di manutenzione del filtro del serbatoio dell'acqua sporca è !{{sopra|sotto}} [[value]]",
+        "no": "Vedlikeholdstimer for filter i skittenvannstank er !{{over|under}} [[value]]",
+        "sv": "Underhållstimmar för filter i smutsvattentank är !{{över|under}} [[value]]",
+        "pl": "Godziny konserwacji filtra zbiornika brudnej wody jest !{{powyżej|poniżej}} [[value]]",
+        "ru": "Часы обслуживания фильтра бака грязной воды !{{выше|ниже}} [[value]]",
+        "ko": "오수통 필터 유지보수 시간이(가) [[value]] !{{초과|미만}}"
       },
       "args": [
         {
           "name": "value",
           "type": "number",
           "title": {
-            "en": "Dirty Water Reservoir Filter Maintenance Hours"
+            "en": "Dirty Water Reservoir Filter Maintenance Hours",
+            "nl": "Onderhoudsuren filter vuilwatertank",
+            "de": "Wartungsstunden Schmutzwassertankfilter",
+            "fr": "Heures d'entretien du filtre du réservoir d'eau sale",
+            "da": "Vedligeholdelsestimer for filter i snavsevandstank",
+            "es": "Horas de mantenimiento del filtro del depósito de agua sucia",
+            "it": "Ore di manutenzione del filtro del serbatoio dell'acqua sporca",
+            "no": "Vedlikeholdstimer for filter i skittenvannstank",
+            "sv": "Underhållstimmar för filter i smutsvattentank",
+            "pl": "Godziny konserwacji filtra zbiornika brudnej wody",
+            "ru": "Часы обслуживания фильтра бака грязной воды",
+            "ko": "오수통 필터 유지보수 시간"
           }
         }
       ]
@@ -2107,17 +2140,50 @@
     {
       "id": "eufy_vacuum_vacuum_clean_dirtywaterreservoirmaintenancehours_equals",
       "title": {
-        "en": "Dirty Water Reservoir Maintenance Hours is !{{above|below}}"
+        "en": "Dirty Water Reservoir Maintenance Hours is !{{above|below}}",
+        "nl": "Onderhoudsuren vuilwatertank is !{{hoger dan|lager dan}}",
+        "de": "Wartungsstunden Schmutzwassertank ist !{{über|unter}}",
+        "fr": "Heures d'entretien du réservoir d'eau sale est !{{supérieur à|inférieur à}}",
+        "da": "Vedligeholdelsestimer for snavsevandstank er !{{over|under}}",
+        "es": "Horas de mantenimiento del depósito de agua sucia está !{{por encima de|por debajo de}}",
+        "it": "Ore di manutenzione del serbatoio dell'acqua sporca è !{{sopra|sotto}}",
+        "no": "Vedlikeholdstimer for skittenvannstank er !{{over|under}}",
+        "sv": "Underhållstimmar för smutsvattentank är !{{över|under}}",
+        "pl": "Godziny konserwacji zbiornika brudnej wody jest !{{powyżej|poniżej}}",
+        "ru": "Часы обслуживания бака грязной воды !{{выше|ниже}}",
+        "ko": "오수통 유지보수 시간이(가) !{{초과|미만}}"
       },
       "titleFormatted": {
-        "en": "Dirty Water Reservoir Maintenance Hours is !{{above|below}} [[value]]"
+        "en": "Dirty Water Reservoir Maintenance Hours is !{{above|below}} [[value]]",
+        "nl": "Onderhoudsuren vuilwatertank is !{{hoger dan|lager dan}} [[value]]",
+        "de": "Wartungsstunden Schmutzwassertank ist !{{über|unter}} [[value]]",
+        "fr": "Heures d'entretien du réservoir d'eau sale est !{{supérieur à|inférieur à}} [[value]]",
+        "da": "Vedligeholdelsestimer for snavsevandstank er !{{over|under}} [[value]]",
+        "es": "Horas de mantenimiento del depósito de agua sucia está !{{por encima de|por debajo de}} [[value]]",
+        "it": "Ore di manutenzione del serbatoio dell'acqua sporca è !{{sopra|sotto}} [[value]]",
+        "no": "Vedlikeholdstimer for skittenvannstank er !{{over|under}} [[value]]",
+        "sv": "Underhållstimmar för smutsvattentank är !{{över|under}} [[value]]",
+        "pl": "Godziny konserwacji zbiornika brudnej wody jest !{{powyżej|poniżej}} [[value]]",
+        "ru": "Часы обслуживания бака грязной воды !{{выше|ниже}} [[value]]",
+        "ko": "오수통 유지보수 시간이(가) [[value]] !{{초과|미만}}"
       },
       "args": [
         {
           "name": "value",
           "type": "number",
           "title": {
-            "en": "Dirty Water Reservoir Maintenance Hours"
+            "en": "Dirty Water Reservoir Maintenance Hours",
+            "nl": "Onderhoudsuren vuilwatertank",
+            "de": "Wartungsstunden Schmutzwassertank",
+            "fr": "Heures d'entretien du réservoir d'eau sale",
+            "da": "Vedligeholdelsestimer for snavsevandstank",
+            "es": "Horas de mantenimiento del depósito de agua sucia",
+            "it": "Ore di manutenzione del serbatoio dell'acqua sporca",
+            "no": "Vedlikeholdstimer for skittenvannstank",
+            "sv": "Underhållstimmar för smutsvattentank",
+            "pl": "Godziny konserwacji zbiornika brudnej wody",
+            "ru": "Часы обслуживания бака грязной воды",
+            "ko": "오수통 유지보수 시간"
           }
         }
       ]
@@ -2193,17 +2259,50 @@
     {
       "id": "eufy_vacuum_vacuum_clean_dustbagmaintenancehours_equals",
       "title": {
-        "en": "Dust Bag Maintenance Hours is !{{above|below}}"
+        "en": "Dust Bag Maintenance Hours is !{{above|below}}",
+        "nl": "Onderhoudsuren stofzak is !{{hoger dan|lager dan}}",
+        "de": "Wartungsstunden Staubbeutel ist !{{über|unter}}",
+        "fr": "Heures d'entretien du sac à poussière est !{{supérieur à|inférieur à}}",
+        "da": "Vedligeholdelsestimer for støvpose er !{{over|under}}",
+        "es": "Horas de mantenimiento de la bolsa de polvo está !{{por encima de|por debajo de}}",
+        "it": "Ore di manutenzione del sacchetto della polvere è !{{sopra|sotto}}",
+        "no": "Vedlikeholdstimer for støvpose er !{{over|under}}",
+        "sv": "Underhållstimmar för dammpåse är !{{över|under}}",
+        "pl": "Godziny konserwacji worka na kurz jest !{{powyżej|poniżej}}",
+        "ru": "Часы обслуживания пылесборника !{{выше|ниже}}",
+        "ko": "먼지 봉투 유지보수 시간이(가) !{{초과|미만}}"
       },
       "titleFormatted": {
-        "en": "Dust Bag Maintenance Hours is !{{above|below}} [[value]]"
+        "en": "Dust Bag Maintenance Hours is !{{above|below}} [[value]]",
+        "nl": "Onderhoudsuren stofzak is !{{hoger dan|lager dan}} [[value]]",
+        "de": "Wartungsstunden Staubbeutel ist !{{über|unter}} [[value]]",
+        "fr": "Heures d'entretien du sac à poussière est !{{supérieur à|inférieur à}} [[value]]",
+        "da": "Vedligeholdelsestimer for støvpose er !{{over|under}} [[value]]",
+        "es": "Horas de mantenimiento de la bolsa de polvo está !{{por encima de|por debajo de}} [[value]]",
+        "it": "Ore di manutenzione del sacchetto della polvere è !{{sopra|sotto}} [[value]]",
+        "no": "Vedlikeholdstimer for støvpose er !{{over|under}} [[value]]",
+        "sv": "Underhållstimmar för dammpåse är !{{över|under}} [[value]]",
+        "pl": "Godziny konserwacji worka na kurz jest !{{powyżej|poniżej}} [[value]]",
+        "ru": "Часы обслуживания пылесборника !{{выше|ниже}} [[value]]",
+        "ko": "먼지 봉투 유지보수 시간이(가) [[value]] !{{초과|미만}}"
       },
       "args": [
         {
           "name": "value",
           "type": "number",
           "title": {
-            "en": "Dust Bag Maintenance Hours"
+            "en": "Dust Bag Maintenance Hours",
+            "nl": "Onderhoudsuren stofzak",
+            "de": "Wartungsstunden Staubbeutel",
+            "fr": "Heures d'entretien du sac à poussière",
+            "da": "Vedligeholdelsestimer for støvpose",
+            "es": "Horas de mantenimiento de la bolsa de polvo",
+            "it": "Ore di manutenzione del sacchetto della polvere",
+            "no": "Vedlikeholdstimer for støvpose",
+            "sv": "Underhållstimmar för dammpåse",
+            "pl": "Godziny konserwacji worka na kurz",
+            "ru": "Часы обслуживания пылесборника",
+            "ko": "먼지 봉투 유지보수 시간"
           }
         }
       ]
@@ -2313,17 +2412,50 @@
     {
       "id": "eufy_vacuum_vacuum_clean_filtermaintenancehours_equals",
       "title": {
-        "en": "Filter Maintenance Hours is !{{above|below}}"
+        "en": "Filter Maintenance Hours is !{{above|below}}",
+        "nl": "Onderhoudsuren filter is !{{hoger dan|lager dan}}",
+        "de": "Wartungsstunden Filter ist !{{über|unter}}",
+        "fr": "Heures d'entretien du filtre est !{{supérieur à|inférieur à}}",
+        "da": "Vedligeholdelsestimer for filter er !{{over|under}}",
+        "es": "Horas de mantenimiento del filtro está !{{por encima de|por debajo de}}",
+        "it": "Ore di manutenzione del filtro è !{{sopra|sotto}}",
+        "no": "Vedlikeholdstimer for filter er !{{over|under}}",
+        "sv": "Underhållstimmar för filter är !{{över|under}}",
+        "pl": "Godziny konserwacji filtra jest !{{powyżej|poniżej}}",
+        "ru": "Часы обслуживания фильтра !{{выше|ниже}}",
+        "ko": "필터 유지보수 시간이(가) !{{초과|미만}}"
       },
       "titleFormatted": {
-        "en": "Filter Maintenance Hours is !{{above|below}} [[value]]"
+        "en": "Filter Maintenance Hours is !{{above|below}} [[value]]",
+        "nl": "Onderhoudsuren filter is !{{hoger dan|lager dan}} [[value]]",
+        "de": "Wartungsstunden Filter ist !{{über|unter}} [[value]]",
+        "fr": "Heures d'entretien du filtre est !{{supérieur à|inférieur à}} [[value]]",
+        "da": "Vedligeholdelsestimer for filter er !{{over|under}} [[value]]",
+        "es": "Horas de mantenimiento del filtro está !{{por encima de|por debajo de}} [[value]]",
+        "it": "Ore di manutenzione del filtro è !{{sopra|sotto}} [[value]]",
+        "no": "Vedlikeholdstimer for filter er !{{over|under}} [[value]]",
+        "sv": "Underhållstimmar för filter är !{{över|under}} [[value]]",
+        "pl": "Godziny konserwacji filtra jest !{{powyżej|poniżej}} [[value]]",
+        "ru": "Часы обслуживания фильтра !{{выше|ниже}} [[value]]",
+        "ko": "필터 유지보수 시간이(가) [[value]] !{{초과|미만}}"
       },
       "args": [
         {
           "name": "value",
           "type": "number",
           "title": {
-            "en": "Filter Maintenance Hours"
+            "en": "Filter Maintenance Hours",
+            "nl": "Onderhoudsuren filter",
+            "de": "Wartungsstunden Filter",
+            "fr": "Heures d'entretien du filtre",
+            "da": "Vedligeholdelsestimer for filter",
+            "es": "Horas de mantenimiento del filtro",
+            "it": "Ore di manutenzione del filtro",
+            "no": "Vedlikeholdstimer for filter",
+            "sv": "Underhållstimmar för filter",
+            "pl": "Godziny konserwacji filtra",
+            "ru": "Часы обслуживания фильтра",
+            "ko": "필터 유지보수 시간"
           }
         }
       ]
@@ -2538,17 +2670,50 @@
     {
       "id": "eufy_vacuum_vacuum_clean_middrummopwipermaintenancehours_equals",
       "title": {
-        "en": "Mid Drum Mop Wiper Maintenance Hours is !{{above|below}}"
+        "en": "Mid Drum Mop Wiper Maintenance Hours is !{{above|below}}",
+        "nl": "Onderhoudsuren wisser middelste dweilrol is !{{hoger dan|lager dan}}",
+        "de": "Wartungsstunden Abstreifer der mittleren Wischwalze ist !{{über|unter}}",
+        "fr": "Heures d'entretien du racleur du rouleau central est !{{supérieur à|inférieur à}}",
+        "da": "Vedligeholdelsestimer for skraber på midterste mopperulle er !{{over|under}}",
+        "es": "Horas de mantenimiento del rascador del rodillo central está !{{por encima de|por debajo de}}",
+        "it": "Ore di manutenzione del raschietto del rullo centrale è !{{sopra|sotto}}",
+        "no": "Vedlikeholdstimer for skrape på midtre mopperull er !{{over|under}}",
+        "sv": "Underhållstimmar för skrapa på mittersta mopprullen är !{{över|under}}",
+        "pl": "Godziny konserwacji zgarniacza środkowego wałka mopującego jest !{{powyżej|poniżej}}",
+        "ru": "Часы обслуживания скребка среднего моющего валика !{{выше|ниже}}",
+        "ko": "중앙 물걸레 롤러 와이퍼 유지보수 시간이(가) !{{초과|미만}}"
       },
       "titleFormatted": {
-        "en": "Mid Drum Mop Wiper Maintenance Hours is !{{above|below}} [[value]]"
+        "en": "Mid Drum Mop Wiper Maintenance Hours is !{{above|below}} [[value]]",
+        "nl": "Onderhoudsuren wisser middelste dweilrol is !{{hoger dan|lager dan}} [[value]]",
+        "de": "Wartungsstunden Abstreifer der mittleren Wischwalze ist !{{über|unter}} [[value]]",
+        "fr": "Heures d'entretien du racleur du rouleau central est !{{supérieur à|inférieur à}} [[value]]",
+        "da": "Vedligeholdelsestimer for skraber på midterste mopperulle er !{{over|under}} [[value]]",
+        "es": "Horas de mantenimiento del rascador del rodillo central está !{{por encima de|por debajo de}} [[value]]",
+        "it": "Ore di manutenzione del raschietto del rullo centrale è !{{sopra|sotto}} [[value]]",
+        "no": "Vedlikeholdstimer for skrape på midtre mopperull er !{{over|under}} [[value]]",
+        "sv": "Underhållstimmar för skrapa på mittersta mopprullen är !{{över|under}} [[value]]",
+        "pl": "Godziny konserwacji zgarniacza środkowego wałka mopującego jest !{{powyżej|poniżej}} [[value]]",
+        "ru": "Часы обслуживания скребка среднего моющего валика !{{выше|ниже}} [[value]]",
+        "ko": "중앙 물걸레 롤러 와이퍼 유지보수 시간이(가) [[value]] !{{초과|미만}}"
       },
       "args": [
         {
           "name": "value",
           "type": "number",
           "title": {
-            "en": "Mid Drum Mop Wiper Maintenance Hours"
+            "en": "Mid Drum Mop Wiper Maintenance Hours",
+            "nl": "Onderhoudsuren wisser middelste dweilrol",
+            "de": "Wartungsstunden Abstreifer der mittleren Wischwalze",
+            "fr": "Heures d'entretien du racleur du rouleau central",
+            "da": "Vedligeholdelsestimer for skraber på midterste mopperulle",
+            "es": "Horas de mantenimiento del rascador del rodillo central",
+            "it": "Ore di manutenzione del raschietto del rullo centrale",
+            "no": "Vedlikeholdstimer for skrape på midtre mopperull",
+            "sv": "Underhållstimmar för skrapa på mittersta mopprullen",
+            "pl": "Godziny konserwacji zgarniacza środkowego wałka mopującego",
+            "ru": "Часы обслуживания скребка среднего моющего валика",
+            "ko": "중앙 물걸레 롤러 와이퍼 유지보수 시간"
           }
         }
       ]
@@ -2711,17 +2876,50 @@
     {
       "id": "eufy_vacuum_vacuum_clean_mopmaintenancehours_equals",
       "title": {
-        "en": "Mop Maintenance Hours is !{{above|below}}"
+        "en": "Mop Maintenance Hours is !{{above|below}}",
+        "nl": "Onderhoudsuren dweil is !{{hoger dan|lager dan}}",
+        "de": "Wartungsstunden Wischmopp ist !{{über|unter}}",
+        "fr": "Heures d'entretien de la serpillière est !{{supérieur à|inférieur à}}",
+        "da": "Vedligeholdelsestimer for moppe er !{{over|under}}",
+        "es": "Horas de mantenimiento de la mopa está !{{por encima de|por debajo de}}",
+        "it": "Ore di manutenzione del panno è !{{sopra|sotto}}",
+        "no": "Vedlikeholdstimer for mopp er !{{over|under}}",
+        "sv": "Underhållstimmar för mopp är !{{över|under}}",
+        "pl": "Godziny konserwacji mopa jest !{{powyżej|poniżej}}",
+        "ru": "Часы обслуживания насадки для мытья !{{выше|ниже}}",
+        "ko": "걸레 유지보수 시간이(가) !{{초과|미만}}"
       },
       "titleFormatted": {
-        "en": "Mop Maintenance Hours is !{{above|below}} [[value]]"
+        "en": "Mop Maintenance Hours is !{{above|below}} [[value]]",
+        "nl": "Onderhoudsuren dweil is !{{hoger dan|lager dan}} [[value]]",
+        "de": "Wartungsstunden Wischmopp ist !{{über|unter}} [[value]]",
+        "fr": "Heures d'entretien de la serpillière est !{{supérieur à|inférieur à}} [[value]]",
+        "da": "Vedligeholdelsestimer for moppe er !{{over|under}} [[value]]",
+        "es": "Horas de mantenimiento de la mopa está !{{por encima de|por debajo de}} [[value]]",
+        "it": "Ore di manutenzione del panno è !{{sopra|sotto}} [[value]]",
+        "no": "Vedlikeholdstimer for mopp er !{{over|under}} [[value]]",
+        "sv": "Underhållstimmar för mopp är !{{över|under}} [[value]]",
+        "pl": "Godziny konserwacji mopa jest !{{powyżej|poniżej}} [[value]]",
+        "ru": "Часы обслуживания насадки для мытья !{{выше|ниже}} [[value]]",
+        "ko": "걸레 유지보수 시간이(가) [[value]] !{{초과|미만}}"
       },
       "args": [
         {
           "name": "value",
           "type": "number",
           "title": {
-            "en": "Mop Maintenance Hours"
+            "en": "Mop Maintenance Hours",
+            "nl": "Onderhoudsuren dweil",
+            "de": "Wartungsstunden Wischmopp",
+            "fr": "Heures d'entretien de la serpillière",
+            "da": "Vedligeholdelsestimer for moppe",
+            "es": "Horas de mantenimiento de la mopa",
+            "it": "Ore di manutenzione del panno",
+            "no": "Vedlikeholdstimer for mopp",
+            "sv": "Underhållstimmar för mopp",
+            "pl": "Godziny konserwacji mopa",
+            "ru": "Часы обслуживания насадки для мытья",
+            "ko": "걸레 유지보수 시간"
           }
         }
       ]
@@ -2884,17 +3082,50 @@
     {
       "id": "eufy_vacuum_vacuum_clean_robdirtywaterbasinmaintenancehours_equals",
       "title": {
-        "en": "Rob Dirty Water Basin Maintenance Hours is !{{above|below}}"
+        "en": "Rob Dirty Water Basin Maintenance Hours is !{{above|below}}",
+        "nl": "Onderhoudsuren vuilwaterbak robot is !{{hoger dan|lager dan}}",
+        "de": "Wartungsstunden Schmutzwasserbehälter des Roboters ist !{{über|unter}}",
+        "fr": "Heures d'entretien du bac d'eau sale du robot est !{{supérieur à|inférieur à}}",
+        "da": "Vedligeholdelsestimer for robottens snavsevandsbakke er !{{over|under}}",
+        "es": "Horas de mantenimiento de la bandeja de agua sucia del robot está !{{por encima de|por debajo de}}",
+        "it": "Ore di manutenzione della vaschetta dell'acqua sporca del robot è !{{sopra|sotto}}",
+        "no": "Vedlikeholdstimer for robotens skittenvannsbeholder er !{{over|under}}",
+        "sv": "Underhållstimmar för robotens smutsvattenbehållare är !{{över|under}}",
+        "pl": "Godziny konserwacji pojemnika na brudną wodę robota jest !{{powyżej|poniżej}}",
+        "ru": "Часы обслуживания ёмкости грязной воды робота !{{выше|ниже}}",
+        "ko": "로봇 오수받이 유지보수 시간이(가) !{{초과|미만}}"
       },
       "titleFormatted": {
-        "en": "Rob Dirty Water Basin Maintenance Hours is !{{above|below}} [[value]]"
+        "en": "Rob Dirty Water Basin Maintenance Hours is !{{above|below}} [[value]]",
+        "nl": "Onderhoudsuren vuilwaterbak robot is !{{hoger dan|lager dan}} [[value]]",
+        "de": "Wartungsstunden Schmutzwasserbehälter des Roboters ist !{{über|unter}} [[value]]",
+        "fr": "Heures d'entretien du bac d'eau sale du robot est !{{supérieur à|inférieur à}} [[value]]",
+        "da": "Vedligeholdelsestimer for robottens snavsevandsbakke er !{{over|under}} [[value]]",
+        "es": "Horas de mantenimiento de la bandeja de agua sucia del robot está !{{por encima de|por debajo de}} [[value]]",
+        "it": "Ore di manutenzione della vaschetta dell'acqua sporca del robot è !{{sopra|sotto}} [[value]]",
+        "no": "Vedlikeholdstimer for robotens skittenvannsbeholder er !{{over|under}} [[value]]",
+        "sv": "Underhållstimmar för robotens smutsvattenbehållare är !{{över|under}} [[value]]",
+        "pl": "Godziny konserwacji pojemnika na brudną wodę robota jest !{{powyżej|poniżej}} [[value]]",
+        "ru": "Часы обслуживания ёмкости грязной воды робота !{{выше|ниже}} [[value]]",
+        "ko": "로봇 오수받이 유지보수 시간이(가) [[value]] !{{초과|미만}}"
       },
       "args": [
         {
           "name": "value",
           "type": "number",
           "title": {
-            "en": "Rob Dirty Water Basin Maintenance Hours"
+            "en": "Rob Dirty Water Basin Maintenance Hours",
+            "nl": "Onderhoudsuren vuilwaterbak robot",
+            "de": "Wartungsstunden Schmutzwasserbehälter des Roboters",
+            "fr": "Heures d'entretien du bac d'eau sale du robot",
+            "da": "Vedligeholdelsestimer for robottens snavsevandsbakke",
+            "es": "Horas de mantenimiento de la bandeja de agua sucia del robot",
+            "it": "Ore di manutenzione della vaschetta dell'acqua sporca del robot",
+            "no": "Vedlikeholdstimer for robotens skittenvannsbeholder",
+            "sv": "Underhållstimmar för robotens smutsvattenbehållare",
+            "pl": "Godziny konserwacji pojemnika na brudną wodę robota",
+            "ru": "Часы обслуживания ёмкости грязной воды робота",
+            "ko": "로봇 오수받이 유지보수 시간"
           }
         }
       ]
@@ -2902,17 +3133,50 @@
     {
       "id": "eufy_vacuum_vacuum_clean_rollermopclothmaintenancehours_equals",
       "title": {
-        "en": "Roller Mop Cloth Maintenance Hours is !{{above|below}}"
+        "en": "Roller Mop Cloth Maintenance Hours is !{{above|below}}",
+        "nl": "Onderhoudsuren doek dweilrol is !{{hoger dan|lager dan}}",
+        "de": "Wartungsstunden Wischwalzentuch ist !{{über|unter}}",
+        "fr": "Heures d'entretien du tissu du rouleau de lavage est !{{supérieur à|inférieur à}}",
+        "da": "Vedligeholdelsestimer for klud på mopperulle er !{{over|under}}",
+        "es": "Horas de mantenimiento del paño del rodillo de fregado está !{{por encima de|por debajo de}}",
+        "it": "Ore di manutenzione del panno del rullo di lavaggio è !{{sopra|sotto}}",
+        "no": "Vedlikeholdstimer for klut på mopperull er !{{over|under}}",
+        "sv": "Underhållstimmar för duk på mopprulle är !{{över|under}}",
+        "pl": "Godziny konserwacji ściereczki wałka mopującego jest !{{powyżej|poniżej}}",
+        "ru": "Часы обслуживания ткани моющего валика !{{выше|ниже}}",
+        "ko": "롤러 걸레 천 유지보수 시간이(가) !{{초과|미만}}"
       },
       "titleFormatted": {
-        "en": "Roller Mop Cloth Maintenance Hours is !{{above|below}} [[value]]"
+        "en": "Roller Mop Cloth Maintenance Hours is !{{above|below}} [[value]]",
+        "nl": "Onderhoudsuren doek dweilrol is !{{hoger dan|lager dan}} [[value]]",
+        "de": "Wartungsstunden Wischwalzentuch ist !{{über|unter}} [[value]]",
+        "fr": "Heures d'entretien du tissu du rouleau de lavage est !{{supérieur à|inférieur à}} [[value]]",
+        "da": "Vedligeholdelsestimer for klud på mopperulle er !{{over|under}} [[value]]",
+        "es": "Horas de mantenimiento del paño del rodillo de fregado está !{{por encima de|por debajo de}} [[value]]",
+        "it": "Ore di manutenzione del panno del rullo di lavaggio è !{{sopra|sotto}} [[value]]",
+        "no": "Vedlikeholdstimer for klut på mopperull er !{{over|under}} [[value]]",
+        "sv": "Underhållstimmar för duk på mopprulle är !{{över|under}} [[value]]",
+        "pl": "Godziny konserwacji ściereczki wałka mopującego jest !{{powyżej|poniżej}} [[value]]",
+        "ru": "Часы обслуживания ткани моющего валика !{{выше|ниже}} [[value]]",
+        "ko": "롤러 걸레 천 유지보수 시간이(가) [[value]] !{{초과|미만}}"
       },
       "args": [
         {
           "name": "value",
           "type": "number",
           "title": {
-            "en": "Roller Mop Cloth Maintenance Hours"
+            "en": "Roller Mop Cloth Maintenance Hours",
+            "nl": "Onderhoudsuren doek dweilrol",
+            "de": "Wartungsstunden Wischwalzentuch",
+            "fr": "Heures d'entretien du tissu du rouleau de lavage",
+            "da": "Vedligeholdelsestimer for klud på mopperulle",
+            "es": "Horas de mantenimiento del paño del rodillo de fregado",
+            "it": "Ore di manutenzione del panno del rullo di lavaggio",
+            "no": "Vedlikeholdstimer for klut på mopperull",
+            "sv": "Underhållstimmar för duk på mopprulle",
+            "pl": "Godziny konserwacji ściereczki wałka mopującego",
+            "ru": "Часы обслуживания ткани моющего валика",
+            "ko": "롤러 걸레 천 유지보수 시간"
           }
         }
       ]
@@ -2971,17 +3235,50 @@
     {
       "id": "eufy_vacuum_vacuum_clean_rollingbrushmaintenancehours_equals",
       "title": {
-        "en": "Rolling Brush Maintenance Hours is !{{above|below}}"
+        "en": "Rolling Brush Maintenance Hours is !{{above|below}}",
+        "nl": "Onderhoudsuren rolborstel is !{{hoger dan|lager dan}}",
+        "de": "Wartungsstunden Rollbürste ist !{{über|unter}}",
+        "fr": "Heures d'entretien de la brosse rotative est !{{supérieur à|inférieur à}}",
+        "da": "Vedligeholdelsestimer for rullebørste er !{{over|under}}",
+        "es": "Horas de mantenimiento del cepillo rotativo está !{{por encima de|por debajo de}}",
+        "it": "Ore di manutenzione della spazzola rotante è !{{sopra|sotto}}",
+        "no": "Vedlikeholdstimer for rullebørste er !{{over|under}}",
+        "sv": "Underhållstimmar för rullborste är !{{över|under}}",
+        "pl": "Godziny konserwacji szczotki obrotowej jest !{{powyżej|poniżej}}",
+        "ru": "Часы обслуживания основной щётки !{{выше|ниже}}",
+        "ko": "메인 브러시 유지보수 시간이(가) !{{초과|미만}}"
       },
       "titleFormatted": {
-        "en": "Rolling Brush Maintenance Hours is !{{above|below}} [[value]]"
+        "en": "Rolling Brush Maintenance Hours is !{{above|below}} [[value]]",
+        "nl": "Onderhoudsuren rolborstel is !{{hoger dan|lager dan}} [[value]]",
+        "de": "Wartungsstunden Rollbürste ist !{{über|unter}} [[value]]",
+        "fr": "Heures d'entretien de la brosse rotative est !{{supérieur à|inférieur à}} [[value]]",
+        "da": "Vedligeholdelsestimer for rullebørste er !{{over|under}} [[value]]",
+        "es": "Horas de mantenimiento del cepillo rotativo está !{{por encima de|por debajo de}} [[value]]",
+        "it": "Ore di manutenzione della spazzola rotante è !{{sopra|sotto}} [[value]]",
+        "no": "Vedlikeholdstimer for rullebørste er !{{over|under}} [[value]]",
+        "sv": "Underhållstimmar för rullborste är !{{över|under}} [[value]]",
+        "pl": "Godziny konserwacji szczotki obrotowej jest !{{powyżej|poniżej}} [[value]]",
+        "ru": "Часы обслуживания основной щётки !{{выше|ниже}} [[value]]",
+        "ko": "메인 브러시 유지보수 시간이(가) [[value]] !{{초과|미만}}"
       },
       "args": [
         {
           "name": "value",
           "type": "number",
           "title": {
-            "en": "Rolling Brush Maintenance Hours"
+            "en": "Rolling Brush Maintenance Hours",
+            "nl": "Onderhoudsuren rolborstel",
+            "de": "Wartungsstunden Rollbürste",
+            "fr": "Heures d'entretien de la brosse rotative",
+            "da": "Vedligeholdelsestimer for rullebørste",
+            "es": "Horas de mantenimiento del cepillo rotativo",
+            "it": "Ore di manutenzione della spazzola rotante",
+            "no": "Vedlikeholdstimer for rullebørste",
+            "sv": "Underhållstimmar för rullborste",
+            "pl": "Godziny konserwacji szczotki obrotowej",
+            "ru": "Часы обслуживания основной щётки",
+            "ko": "메인 브러시 유지보수 시간"
           }
         }
       ]
@@ -2989,17 +3286,50 @@
     {
       "id": "eufy_vacuum_vacuum_clean_sensormaintenancehours_equals",
       "title": {
-        "en": "Sensor Maintenance Hours is !{{above|below}}"
+        "en": "Sensor Maintenance Hours is !{{above|below}}",
+        "nl": "Onderhoudsuren sensor is !{{hoger dan|lager dan}}",
+        "de": "Wartungsstunden Sensor ist !{{über|unter}}",
+        "fr": "Heures d'entretien du capteur est !{{supérieur à|inférieur à}}",
+        "da": "Vedligeholdelsestimer for sensor er !{{over|under}}",
+        "es": "Horas de mantenimiento del sensor está !{{por encima de|por debajo de}}",
+        "it": "Ore di manutenzione del sensore è !{{sopra|sotto}}",
+        "no": "Vedlikeholdstimer for sensor er !{{over|under}}",
+        "sv": "Underhållstimmar för sensor är !{{över|under}}",
+        "pl": "Godziny konserwacji czujnika jest !{{powyżej|poniżej}}",
+        "ru": "Часы обслуживания датчика !{{выше|ниже}}",
+        "ko": "센서 유지보수 시간이(가) !{{초과|미만}}"
       },
       "titleFormatted": {
-        "en": "Sensor Maintenance Hours is !{{above|below}} [[value]]"
+        "en": "Sensor Maintenance Hours is !{{above|below}} [[value]]",
+        "nl": "Onderhoudsuren sensor is !{{hoger dan|lager dan}} [[value]]",
+        "de": "Wartungsstunden Sensor ist !{{über|unter}} [[value]]",
+        "fr": "Heures d'entretien du capteur est !{{supérieur à|inférieur à}} [[value]]",
+        "da": "Vedligeholdelsestimer for sensor er !{{over|under}} [[value]]",
+        "es": "Horas de mantenimiento del sensor está !{{por encima de|por debajo de}} [[value]]",
+        "it": "Ore di manutenzione del sensore è !{{sopra|sotto}} [[value]]",
+        "no": "Vedlikeholdstimer for sensor er !{{over|under}} [[value]]",
+        "sv": "Underhållstimmar för sensor är !{{över|under}} [[value]]",
+        "pl": "Godziny konserwacji czujnika jest !{{powyżej|poniżej}} [[value]]",
+        "ru": "Часы обслуживания датчика !{{выше|ниже}} [[value]]",
+        "ko": "센서 유지보수 시간이(가) [[value]] !{{초과|미만}}"
       },
       "args": [
         {
           "name": "value",
           "type": "number",
           "title": {
-            "en": "Sensor Maintenance Hours"
+            "en": "Sensor Maintenance Hours",
+            "nl": "Onderhoudsuren sensor",
+            "de": "Wartungsstunden Sensor",
+            "fr": "Heures d'entretien du capteur",
+            "da": "Vedligeholdelsestimer for sensor",
+            "es": "Horas de mantenimiento del sensor",
+            "it": "Ore di manutenzione del sensore",
+            "no": "Vedlikeholdstimer for sensor",
+            "sv": "Underhållstimmar för sensor",
+            "pl": "Godziny konserwacji czujnika",
+            "ru": "Часы обслуживания датчика",
+            "ko": "센서 유지보수 시간"
           }
         }
       ]
@@ -3058,17 +3388,50 @@
     {
       "id": "eufy_vacuum_vacuum_clean_sidebrushmaintenancehours_equals",
       "title": {
-        "en": "Side Brush Maintenance Hours is !{{above|below}}"
+        "en": "Side Brush Maintenance Hours is !{{above|below}}",
+        "nl": "Onderhoudsuren zijborstel is !{{hoger dan|lager dan}}",
+        "de": "Wartungsstunden Seitenbürste ist !{{über|unter}}",
+        "fr": "Heures d'entretien de la brosse latérale est !{{supérieur à|inférieur à}}",
+        "da": "Vedligeholdelsestimer for sidebørste er !{{over|under}}",
+        "es": "Horas de mantenimiento del cepillo lateral está !{{por encima de|por debajo de}}",
+        "it": "Ore di manutenzione della spazzola laterale è !{{sopra|sotto}}",
+        "no": "Vedlikeholdstimer for sidebørste er !{{over|under}}",
+        "sv": "Underhållstimmar för sidoborste är !{{över|under}}",
+        "pl": "Godziny konserwacji szczotki bocznej jest !{{powyżej|poniżej}}",
+        "ru": "Часы обслуживания боковой щётки !{{выше|ниже}}",
+        "ko": "사이드 브러시 유지보수 시간이(가) !{{초과|미만}}"
       },
       "titleFormatted": {
-        "en": "Side Brush Maintenance Hours is !{{above|below}} [[value]]"
+        "en": "Side Brush Maintenance Hours is !{{above|below}} [[value]]",
+        "nl": "Onderhoudsuren zijborstel is !{{hoger dan|lager dan}} [[value]]",
+        "de": "Wartungsstunden Seitenbürste ist !{{über|unter}} [[value]]",
+        "fr": "Heures d'entretien de la brosse latérale est !{{supérieur à|inférieur à}} [[value]]",
+        "da": "Vedligeholdelsestimer for sidebørste er !{{over|under}} [[value]]",
+        "es": "Horas de mantenimiento del cepillo lateral está !{{por encima de|por debajo de}} [[value]]",
+        "it": "Ore di manutenzione della spazzola laterale è !{{sopra|sotto}} [[value]]",
+        "no": "Vedlikeholdstimer for sidebørste er !{{over|under}} [[value]]",
+        "sv": "Underhållstimmar för sidoborste är !{{över|under}} [[value]]",
+        "pl": "Godziny konserwacji szczotki bocznej jest !{{powyżej|poniżej}} [[value]]",
+        "ru": "Часы обслуживания боковой щётки !{{выше|ниже}} [[value]]",
+        "ko": "사이드 브러시 유지보수 시간이(가) [[value]] !{{초과|미만}}"
       },
       "args": [
         {
           "name": "value",
           "type": "number",
           "title": {
-            "en": "Side Brush Maintenance Hours"
+            "en": "Side Brush Maintenance Hours",
+            "nl": "Onderhoudsuren zijborstel",
+            "de": "Wartungsstunden Seitenbürste",
+            "fr": "Heures d'entretien de la brosse latérale",
+            "da": "Vedligeholdelsestimer for sidebørste",
+            "es": "Horas de mantenimiento del cepillo lateral",
+            "it": "Ore di manutenzione della spazzola laterale",
+            "no": "Vedlikeholdstimer for sidebørste",
+            "sv": "Underhållstimmar för sidoborste",
+            "pl": "Godziny konserwacji szczotki bocznej",
+            "ru": "Часы обслуживания боковой щётки",
+            "ko": "사이드 브러시 유지보수 시간"
           }
         }
       ]
@@ -3076,17 +3439,50 @@
     {
       "id": "eufy_vacuum_vacuum_clean_stacleantraymaintenancehours_equals",
       "title": {
-        "en": "Sta Clean Tray Maintenance Hours is !{{above|below}}"
+        "en": "Sta Clean Tray Maintenance Hours is !{{above|below}}",
+        "nl": "Onderhoudsuren reinigingsbak station is !{{hoger dan|lager dan}}",
+        "de": "Wartungsstunden Reinigungswanne der Station ist !{{über|unter}}",
+        "fr": "Heures d'entretien du bac de nettoyage de la station est !{{supérieur à|inférieur à}}",
+        "da": "Vedligeholdelsestimer for stationens rengøringsbakke er !{{over|under}}",
+        "es": "Horas de mantenimiento de la bandeja de limpieza de la estación está !{{por encima de|por debajo de}}",
+        "it": "Ore di manutenzione della vaschetta di pulizia della stazione è !{{sopra|sotto}}",
+        "no": "Vedlikeholdstimer for stasjonens rengjøringsbrett er !{{over|under}}",
+        "sv": "Underhållstimmar för stationens rengöringsbricka är !{{över|under}}",
+        "pl": "Godziny konserwacji tacy czyszczącej stacji jest !{{powyżej|poniżej}}",
+        "ru": "Часы обслуживания лотка очистки станции !{{выше|ниже}}",
+        "ko": "스테이션 세척 트레이 유지보수 시간이(가) !{{초과|미만}}"
       },
       "titleFormatted": {
-        "en": "Sta Clean Tray Maintenance Hours is !{{above|below}} [[value]]"
+        "en": "Sta Clean Tray Maintenance Hours is !{{above|below}} [[value]]",
+        "nl": "Onderhoudsuren reinigingsbak station is !{{hoger dan|lager dan}} [[value]]",
+        "de": "Wartungsstunden Reinigungswanne der Station ist !{{über|unter}} [[value]]",
+        "fr": "Heures d'entretien du bac de nettoyage de la station est !{{supérieur à|inférieur à}} [[value]]",
+        "da": "Vedligeholdelsestimer for stationens rengøringsbakke er !{{over|under}} [[value]]",
+        "es": "Horas de mantenimiento de la bandeja de limpieza de la estación está !{{por encima de|por debajo de}} [[value]]",
+        "it": "Ore di manutenzione della vaschetta di pulizia della stazione è !{{sopra|sotto}} [[value]]",
+        "no": "Vedlikeholdstimer for stasjonens rengjøringsbrett er !{{over|under}} [[value]]",
+        "sv": "Underhållstimmar för stationens rengöringsbricka är !{{över|under}} [[value]]",
+        "pl": "Godziny konserwacji tacy czyszczącej stacji jest !{{powyżej|poniżej}} [[value]]",
+        "ru": "Часы обслуживания лотка очистки станции !{{выше|ниже}} [[value]]",
+        "ko": "스테이션 세척 트레이 유지보수 시간이(가) [[value]] !{{초과|미만}}"
       },
       "args": [
         {
           "name": "value",
           "type": "number",
           "title": {
-            "en": "Sta Clean Tray Maintenance Hours"
+            "en": "Sta Clean Tray Maintenance Hours",
+            "nl": "Onderhoudsuren reinigingsbak station",
+            "de": "Wartungsstunden Reinigungswanne der Station",
+            "fr": "Heures d'entretien du bac de nettoyage de la station",
+            "da": "Vedligeholdelsestimer for stationens rengøringsbakke",
+            "es": "Horas de mantenimiento de la bandeja de limpieza de la estación",
+            "it": "Ore di manutenzione della vaschetta di pulizia della stazione",
+            "no": "Vedlikeholdstimer for stasjonens rengjøringsbrett",
+            "sv": "Underhållstimmar för stationens rengöringsbricka",
+            "pl": "Godziny konserwacji tacy czyszczącej stacji",
+            "ru": "Часы обслуживания лотка очистки станции",
+            "ko": "스테이션 세척 트레이 유지보수 시간"
           }
         }
       ]
@@ -3094,17 +3490,50 @@
     {
       "id": "eufy_vacuum_vacuum_clean_stafiltertraymaintenancehours_equals",
       "title": {
-        "en": "Sta Filter Tray Maintenance Hours is !{{above|below}}"
+        "en": "Sta Filter Tray Maintenance Hours is !{{above|below}}",
+        "nl": "Onderhoudsuren filterbak station is !{{hoger dan|lager dan}}",
+        "de": "Wartungsstunden Filterwanne der Station ist !{{über|unter}}",
+        "fr": "Heures d'entretien du bac filtrant de la station est !{{supérieur à|inférieur à}}",
+        "da": "Vedligeholdelsestimer for stationens filterbakke er !{{over|under}}",
+        "es": "Horas de mantenimiento de la bandeja del filtro de la estación está !{{por encima de|por debajo de}}",
+        "it": "Ore di manutenzione della vaschetta del filtro della stazione è !{{sopra|sotto}}",
+        "no": "Vedlikeholdstimer for stasjonens filterbrett er !{{over|under}}",
+        "sv": "Underhållstimmar för stationens filterbricka är !{{över|under}}",
+        "pl": "Godziny konserwacji tacy filtra stacji jest !{{powyżej|poniżej}}",
+        "ru": "Часы обслуживания лотка фильтра станции !{{выше|ниже}}",
+        "ko": "스테이션 필터 트레이 유지보수 시간이(가) !{{초과|미만}}"
       },
       "titleFormatted": {
-        "en": "Sta Filter Tray Maintenance Hours is !{{above|below}} [[value]]"
+        "en": "Sta Filter Tray Maintenance Hours is !{{above|below}} [[value]]",
+        "nl": "Onderhoudsuren filterbak station is !{{hoger dan|lager dan}} [[value]]",
+        "de": "Wartungsstunden Filterwanne der Station ist !{{über|unter}} [[value]]",
+        "fr": "Heures d'entretien du bac filtrant de la station est !{{supérieur à|inférieur à}} [[value]]",
+        "da": "Vedligeholdelsestimer for stationens filterbakke er !{{over|under}} [[value]]",
+        "es": "Horas de mantenimiento de la bandeja del filtro de la estación está !{{por encima de|por debajo de}} [[value]]",
+        "it": "Ore di manutenzione della vaschetta del filtro della stazione è !{{sopra|sotto}} [[value]]",
+        "no": "Vedlikeholdstimer for stasjonens filterbrett er !{{over|under}} [[value]]",
+        "sv": "Underhållstimmar för stationens filterbricka är !{{över|under}} [[value]]",
+        "pl": "Godziny konserwacji tacy filtra stacji jest !{{powyżej|poniżej}} [[value]]",
+        "ru": "Часы обслуживания лотка фильтра станции !{{выше|ниже}} [[value]]",
+        "ko": "스테이션 필터 트레이 유지보수 시간이(가) [[value]] !{{초과|미만}}"
       },
       "args": [
         {
           "name": "value",
           "type": "number",
           "title": {
-            "en": "Sta Filter Tray Maintenance Hours"
+            "en": "Sta Filter Tray Maintenance Hours",
+            "nl": "Onderhoudsuren filterbak station",
+            "de": "Wartungsstunden Filterwanne der Station",
+            "fr": "Heures d'entretien du bac filtrant de la station",
+            "da": "Vedligeholdelsestimer for stationens filterbakke",
+            "es": "Horas de mantenimiento de la bandeja del filtro de la estación",
+            "it": "Ore di manutenzione della vaschetta del filtro della stazione",
+            "no": "Vedlikeholdstimer for stasjonens filterbrett",
+            "sv": "Underhållstimmar för stationens filterbricka",
+            "pl": "Godziny konserwacji tacy filtra stacji",
+            "ru": "Часы обслуживания лотка фильтра станции",
+            "ko": "스테이션 필터 트레이 유지보수 시간"
           }
         }
       ]
@@ -3112,17 +3541,50 @@
     {
       "id": "eufy_vacuum_vacuum_clean_swivelwheelmaintenancehours_equals",
       "title": {
-        "en": "Swivel Wheel Maintenance Hours is !{{above|below}}"
+        "en": "Swivel Wheel Maintenance Hours is !{{above|below}}",
+        "nl": "Onderhoudsuren zwenkwiel is !{{hoger dan|lager dan}}",
+        "de": "Wartungsstunden Schwenkrolle ist !{{über|unter}}",
+        "fr": "Heures d'entretien de la roue pivotante est !{{supérieur à|inférieur à}}",
+        "da": "Vedligeholdelsestimer for drejehjul er !{{over|under}}",
+        "es": "Horas de mantenimiento de la rueda giratoria está !{{por encima de|por debajo de}}",
+        "it": "Ore di manutenzione della ruota girevole è !{{sopra|sotto}}",
+        "no": "Vedlikeholdstimer for svinghjul er !{{over|under}}",
+        "sv": "Underhållstimmar för länkhjul är !{{över|under}}",
+        "pl": "Godziny konserwacji kółka obrotowego jest !{{powyżej|poniżej}}",
+        "ru": "Часы обслуживания поворотного колеса !{{выше|ниже}}",
+        "ko": "회전 바퀴 유지보수 시간이(가) !{{초과|미만}}"
       },
       "titleFormatted": {
-        "en": "Swivel Wheel Maintenance Hours is !{{above|below}} [[value]]"
+        "en": "Swivel Wheel Maintenance Hours is !{{above|below}} [[value]]",
+        "nl": "Onderhoudsuren zwenkwiel is !{{hoger dan|lager dan}} [[value]]",
+        "de": "Wartungsstunden Schwenkrolle ist !{{über|unter}} [[value]]",
+        "fr": "Heures d'entretien de la roue pivotante est !{{supérieur à|inférieur à}} [[value]]",
+        "da": "Vedligeholdelsestimer for drejehjul er !{{over|under}} [[value]]",
+        "es": "Horas de mantenimiento de la rueda giratoria está !{{por encima de|por debajo de}} [[value]]",
+        "it": "Ore di manutenzione della ruota girevole è !{{sopra|sotto}} [[value]]",
+        "no": "Vedlikeholdstimer for svinghjul er !{{over|under}} [[value]]",
+        "sv": "Underhållstimmar för länkhjul är !{{över|under}} [[value]]",
+        "pl": "Godziny konserwacji kółka obrotowego jest !{{powyżej|poniżej}} [[value]]",
+        "ru": "Часы обслуживания поворотного колеса !{{выше|ниже}} [[value]]",
+        "ko": "회전 바퀴 유지보수 시간이(가) [[value]] !{{초과|미만}}"
       },
       "args": [
         {
           "name": "value",
           "type": "number",
           "title": {
-            "en": "Swivel Wheel Maintenance Hours"
+            "en": "Swivel Wheel Maintenance Hours",
+            "nl": "Onderhoudsuren zwenkwiel",
+            "de": "Wartungsstunden Schwenkrolle",
+            "fr": "Heures d'entretien de la roue pivotante",
+            "da": "Vedligeholdelsestimer for drejehjul",
+            "es": "Horas de mantenimiento de la rueda giratoria",
+            "it": "Ore di manutenzione della ruota girevole",
+            "no": "Vedlikeholdstimer for svinghjul",
+            "sv": "Underhållstimmar för länkhjul",
+            "pl": "Godziny konserwacji kółka obrotowego",
+            "ru": "Часы обслуживания поворотного колеса",
+            "ko": "회전 바퀴 유지보수 시간"
           }
         }
       ]

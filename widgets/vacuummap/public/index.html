@@ -83,8 +83,8 @@
   <div class="head">
     <span class="badge" id="badge"></span>
     <div class="who">
-      <div class="title" id="name">Robot vacuum map</div>
-      <div class="sub" id="status">Pick a robot vacuum in the widget settings.</div>
+      <div class="title" id="name" data-i18n="widget.map_title">Robot vacuum map</div>
+      <div class="sub" id="status" data-i18n="widget.vacuum_pick">Pick a robot vacuum in the widget settings.</div>
     </div>
     <span id="battery"></span>
   </div>
@@ -92,9 +92,9 @@
   <div class="empty" id="empty" hidden><span id="emptyIcon"></span><span id="emptyText"></span></div>
   <div class="legend" id="legend"></div>
   <div class="tools" id="tools" hidden>
-    <button type="button" id="zoneStart">Clean a zone</button>
-    <button type="button" id="zoneCancel" hidden>Cancel</button>
-    <button type="button" id="zoneClean" class="primary" hidden disabled>Clean this zone</button>
+    <button type="button" id="zoneStart" data-i18n="widget.map_clean_zone">Clean a zone</button>
+    <button type="button" id="zoneCancel" hidden data-i18n="widget.cancel">Cancel</button>
+    <button type="button" id="zoneClean" class="primary" hidden disabled data-i18n="widget.map_clean_this">Clean this zone</button>
   </div>
   <div class="note" id="note" role="status"></div>
 </div>
@@ -134,20 +134,20 @@
 
   // What the robot itself reported, and the standard-state fallback, as the vacuum widget words them.
   var ACTIVITY = {
-    cleaning: ['Cleaning', 'tone-accent'],
-    returning: ['Returning to dock', 'tone-warn'],
-    docked: ['Docked', 'tone-ok'],
-    paused: ['Paused', 'tone-warn'],
-    idle: ['Idle', ''],
-    error: ['Needs attention', 'tone-bad'],
-    unknown: ['Unknown', '']
+    cleaning: ['vacuum_cleaning', 'tone-accent'],
+    returning: ['returning', 'tone-warn'],
+    docked: ['docked', 'tone-ok'],
+    paused: ['paused', 'tone-warn'],
+    idle: ['idle', ''],
+    error: ['needs_attention', 'tone-bad'],
+    unknown: ['unknown', '']
   };
   var STATE = {
-    cleaning: ['Cleaning', 'tone-accent'],
-    spot_cleaning: ['Spot cleaning', 'tone-accent'],
-    docked: ['Docked', 'tone-ok'],
-    charging: ['Charging', 'tone-ok'],
-    stopped: ['Stopped', 'tone-warn']
+    cleaning: ['vacuum_cleaning', 'tone-accent'],
+    spot_cleaning: ['vacuum_spot_cleaning', 'tone-accent'],
+    docked: ['docked', 'tone-ok'],
+    charging: ['charging', 'tone-ok'],
+    stopped: ['stopped', 'tone-warn']
   };
 
   /** Room fills, cycled by room order — soft enough for a label to read on, distinct side by side. */
@@ -185,7 +185,22 @@
     return svg ? '<span class="dev-ico" style="-webkit-mask-image:url(' + svg + ');mask-image:url(' + svg + ')"></span>' : fallback;
   }
 
+  /**
+   * The page's words in Homey's language: `t` looks up a `widget.*` key of `locales/` and
+   * `localize` hands it its Homey and fills in the markup's own text.
+   */
+  function t(key, tags) { return t.homey.__('widget.' + key, tags); }
+
+  function localize(Homey) {
+    t.homey = Homey;
+    [].forEach.call(document.querySelectorAll('[data-i18n]'), function (el) { el.textContent = Homey.__(el.dataset.i18n); });
+    [].forEach.call(document.querySelectorAll('[data-i18n-label]'), function (el) {
+      el.setAttribute('aria-label', Homey.__(el.dataset.i18nLabel));
+    });
+  }
+
   function onHomeyReady(Homey) {
+    localize(Homey);
     var settings = Homey.getSettings();
     var sn = settings.vacuum && settings.vacuum.id;
     var wrap = document.getElementById('wrap');
@@ -368,9 +383,9 @@
       stage.hidden = false;
       empty.hidden = true;
       legend.innerHTML = [
-        map.docks.length ? '<span><i style="background:#2f9e5f"></i>Dock</span>' : '',
-        map.noGoZones.length || map.virtualWalls.length ? '<span><i style="background:rgba(224,69,58,.6)"></i>No-go</span>' : '',
-        map.noMopZones.length ? '<span><i style="background:rgba(42,122,176,.45)"></i>No-mop</span>' : ''
+        map.docks.length ? '<span><i style="background:#2f9e5f"></i>' + t('map_dock') + '</span>' : '',
+        map.noGoZones.length || map.virtualWalls.length ? '<span><i style="background:rgba(224,69,58,.6)"></i>' + t('map_no_go') + '</span>' : '',
+        map.noMopZones.length ? '<span><i style="background:rgba(42,122,176,.45)"></i>' + t('map_no_mop') + '</span>' : ''
       ].join('');
       fit();
     }
@@ -394,7 +409,7 @@
       zoneStart.hidden = on;
       zoneCancel.hidden = zoneClean.hidden = !on;
       showBox(null);
-      note.textContent = message || (on ? 'Drag a box over the area to clean.' : '');
+      note.textContent = message || (on ? t('map_drag') : '');
       fit();
     }
 
@@ -431,7 +446,7 @@
     zoneClean.addEventListener('click', function () {
       zoneClean.disabled = true;
       Homey.api('POST', '/zone', { sn: sn, mapId: lastDrawn.zoneMap, corners: boxCorners() })
-        .then(function () { setDrawing(false, 'The robot was sent to clean the zone.'); })
+        .then(function () { setDrawing(false, t('map_sent')); })
         .catch(function (err) { note.textContent = errorText(err); zoneClean.disabled = !box; fit(); });
     });
 
@@ -441,7 +456,7 @@
       return Homey.api('GET', '/map?sn=' + encodeURIComponent(sn)).then(function (m) {
         if (!m) {
           map = null;
-          return showEmpty('The map appears once the robot reports it, usually when it starts cleaning.');
+          return showEmpty(t('map_none'));
         }
         map = m;
         shownVersion = m.version;
@@ -456,15 +471,15 @@
     function paint(state) {
       lastDrawn = state;
       if (!state) {
-        status.textContent = 'That robot is not paired any more.';
+        status.textContent = t('vacuum_unpaired');
         battery.innerHTML = '';
         return showEmpty('');
       }
-      var shown = ACTIVITY[state.activity] || STATE[state.state] || ['Waiting for the robot…', ''];
+      var shown = ACTIVITY[state.activity] || STATE[state.state] || ['vacuum_waiting', ''];
       working = state.online && (state.activity ? state.activity === 'cleaning' : state.state === 'cleaning');
       document.getElementById('name').textContent = state.name || '';
       var room = state.robot && state.robot.room;
-      status.textContent = !state.online ? 'Offline' : shown[0] + (room ? ' · ' + room : '');
+      status.textContent = !state.online ? t('offline') : t(shown[0]) + (room ? ' · ' + room : '');
       battery.innerHTML = batteryMarkup(state.battery);
       badge.className = 'badge ' + (state.online ? shown[1] : '');
       badge.innerHTML = state.online ? deviceIcon(state.icon, icon(ICONS.robot)) : icon(ICONS.offline);
@@ -474,7 +489,7 @@
       if (!state.version) {
         map = null;
         shownVersion = null;
-        return showEmpty('The map appears once the robot reports it, usually when it starts cleaning.');
+        return showEmpty(t('map_none'));
       }
       var stale = state.version !== shownVersion ||
         (state.changedMs !== fetchedChange && Date.now() - fetchedAt > MAP_REFETCH_MS);

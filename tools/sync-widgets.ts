@@ -39,10 +39,9 @@ const MOWER: readonly (readonly [RegExp, string])[] = [
   [/robot vacuum/g, 'robot mower'],
   // A mower has no verb that starts a job and reports no activity: see widgets/mower/api.ts.
   [/>Clean<\/button>/g, '>Resume</button>'],
-  [/'Waiting for the robot…'/g, "''"],
-  [/\['Cleaning', /g, "['Mowing', "],
-  [/\['Spot cleaning', /g, "['Spot mowing', "],
-  [/reported the clean commands/g, 'reported its commands'],
+  [/'vacuum_waiting'/g, "''"],
+  // The rest of its words are its own `mower_*` keys in `locales/`, one for each of the vacuum's.
+  [/\bvacuum_/g, 'mower_'],
   [/a robot cleaning that is gone/g, 'a mower working that is gone'],
   [/settings\.vacuum/g, 'settings.mower'],
   // The badge: the page's own `robot` glyph becomes the mower's, which the same page does not carry.

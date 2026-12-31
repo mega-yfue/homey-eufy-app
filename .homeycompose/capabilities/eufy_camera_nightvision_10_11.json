@@ -22,7 +22,18 @@
     {
       "id": "10",
       "title": {
-        "en": "Optimal Infrared"
+        "en": "Optimal Infrared",
+        "nl": "Optimaal infrarood",
+        "de": "Optimales Infrarot",
+        "fr": "Infrarouge optimal",
+        "da": "Optimal infrarød",
+        "es": "Infrarrojos óptimos",
+        "it": "Infrarossi ottimali",
+        "no": "Optimalt infrarødt",
+        "sv": "Optimalt infrarött",
+        "pl": "Optymalna podczerwień",
+        "ru": "Оптимальный инфракрасный",
+        "ko": "최적 적외선"
       }
     },
     {

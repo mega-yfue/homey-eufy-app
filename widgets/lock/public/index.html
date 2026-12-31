@@ -66,9 +66,9 @@
 </style>
 
 <div class="wrap">
-  <button type="button" class="knob" id="knob" disabled aria-label="Lock or unlock"></button>
+  <button type="button" class="knob" id="knob" disabled aria-label="Lock or unlock" data-i18n-label="widget.lock_toggle"></button>
   <div class="who">
-    <div class="sub" id="name">Pick a lock in the widget settings.</div>
+    <div class="sub" id="name" data-i18n="widget.lock_pick">Pick a lock in the widget settings.</div>
     <div class="state" id="state"></div>
     <div class="row"><span id="battery"></span><span id="hint" class="sub"></span></div>
     <div class="note" id="note"></div>
@@ -100,9 +100,9 @@
   function errorText(err) { return String((err && err.message) || err); }
 
   var BLOCKED = {
-    'no-state': 'This lock has not reported whether it is locked yet.',
-    'not-ready': 'Waiting for this lock to report in — its control comes back on its own.',
-    'no-verbs': 'This lock has not reported its lock commands, so Homey can only show its state.'
+    'no-state': 'lock_no_state',
+    'not-ready': 'lock_not_ready',
+    'no-verbs': 'lock_no_verbs'
   };
 
   /**
@@ -113,7 +113,22 @@
    */
   var CONFIRM_MS = 3000;
 
+  /**
+   * The page's words in Homey's language: `t` looks up a `widget.*` key of `locales/` and
+   * `localize` hands it its Homey and fills in the markup's own text.
+   */
+  function t(key, tags) { return t.homey.__('widget.' + key, tags); }
+
+  function localize(Homey) {
+    t.homey = Homey;
+    [].forEach.call(document.querySelectorAll('[data-i18n]'), function (el) { el.textContent = Homey.__(el.dataset.i18n); });
+    [].forEach.call(document.querySelectorAll('[data-i18n-label]'), function (el) {
+      el.setAttribute('aria-label', Homey.__(el.dataset.i18nLabel));
+    });
+  }
+
   function onHomeyReady(Homey) {
+    localize(Homey);
     var settings = Homey.getSettings();
     var sn = settings.lock && settings.lock.id;
     var knob = document.getElementById('knob');
@@ -140,7 +155,7 @@
       if (!state) {
         stateEl.textContent = '';
         battery.innerHTML = '';
-        note.textContent = 'That lock is not paired any more.';
+        note.textContent = t('lock_unpaired');
         knob.className = 'knob';
         knob.disabled = true;
         return;
@@ -148,12 +163,12 @@
       document.getElementById('name').textContent = state.name || '';
       battery.innerHTML = batteryMarkup(state.battery);
       var tone = !state.online ? '' : state.locked === true ? 'tone-ok' : state.locked === false ? 'tone-warn' : '';
-      stateEl.textContent = !state.online ? 'Offline' : state.locked === true ? 'Locked' : state.locked === false ? 'Unlocked' : 'Unknown';
+      stateEl.textContent = !state.online ? t('offline') : state.locked === true ? t('locked') : state.locked === false ? t('unlocked') : t('unknown');
       knob.className = 'knob ' + tone + (armed ? ' confirm' : '');
       knob.innerHTML = icon(!state.online ? ICONS.offline : state.locked === false ? ICONS.unlocked : state.locked ? ICONS.locked : ICONS.unknown);
       knob.disabled = busy || !state.controllable || !state.online;
-      if (state.blocked) note.textContent = BLOCKED[state.blocked] || '';
-      else if (Object.keys(BLOCKED).some(function (k) { return BLOCKED[k] === note.textContent; })) note.textContent = '';
+      if (state.blocked) note.textContent = BLOCKED[state.blocked] ? t(BLOCKED[state.blocked]) : '';
+      else if (Object.keys(BLOCKED).some(function (k) { return t(BLOCKED[k]) === note.textContent; })) note.textContent = '';
     }
 
     function refresh() {
@@ -181,7 +196,7 @@
       if (current.locked !== true) return send(true);
       if (armed) return send(false);
       knob.classList.add('confirm');
-      hint.textContent = 'Tap again to unlock';
+      hint.textContent = t('lock_confirm');
       armed = setTimeout(disarm, CONFIRM_MS);
     });
 

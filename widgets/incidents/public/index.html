@@ -69,8 +69,8 @@
 
 <div class="wrap" id="wrap">
   <div class="head">
-    <div class="title">Linked detections</div>
-    <div class="sub">since the app started</div>
+    <div class="title" data-i18n="widget.incidents_title">Linked detections</div>
+    <div class="sub" data-i18n="widget.since_start">since the app started</div>
   </div>
   <div class="list" id="list"></div>
   <div class="note" id="note"></div>
@@ -108,11 +108,11 @@
   /** "just now", "4 min ago", "2 h ago", then the clock time for anything older than a day. */
   function ago(ms, at) {
     var s = Math.max(0, Math.round(ms / 1000));
-    if (s < 45) return 'just now';
+    if (s < 45) return t('just_now');
     var m = Math.round(s / 60);
-    if (m < 60) return m + ' min ago';
+    if (m < 60) return t('minutes_ago', { count: m });
     var h = Math.round(m / 60);
-    if (h < 24) return h + ' h ago';
+    if (h < 24) return t('hours_ago', { count: h });
     return new Date(at).toLocaleString([], { weekday: 'short', hour: '2-digit', minute: '2-digit' });
   }
   /** Grow and shrink the widget with its content, so a long list is never cut off. */
@@ -128,21 +128,21 @@
 
   /** Each recorded kind (lib/activity.ts) as a chip label and a tone. */
   var KINDS = {
-    motion: ['Motion', 'tone-accent'],
-    personDetected: ['Person', 'tone-accent'],
-    strangerDetected: ['Stranger', 'tone-warn'],
-    petDetection: ['Pet', 'tone-accent'],
-    vehicleDetected: ['Vehicle', 'tone-accent'],
-    soundDetected: ['Sound', 'tone-accent'],
-    cryingDetected: ['Crying', 'tone-warn'],
-    doorbellPress: ['Doorbell', 'tone-ok'],
-    packageDelivered: ['Package delivered', 'tone-ok'],
-    packageTaken: ['Package taken', 'tone-warn'],
-    packageStranded: ['Package waiting', 'tone-warn'],
-    locked: ['Locked', 'tone-ok'],
-    unlocked: ['Unlocked', 'tone-warn'],
-    alarm: ['Alarm', 'tone-bad'],
-    opened: ['Opened', 'tone-warn']
+    motion: ['motion', 'tone-accent'],
+    personDetected: ['person', 'tone-accent'],
+    strangerDetected: ['stranger', 'tone-warn'],
+    petDetection: ['pet', 'tone-accent'],
+    vehicleDetected: ['vehicle', 'tone-accent'],
+    soundDetected: ['sound', 'tone-accent'],
+    cryingDetected: ['crying', 'tone-warn'],
+    doorbellPress: ['doorbell', 'tone-ok'],
+    packageDelivered: ['package_delivered', 'tone-ok'],
+    packageTaken: ['package_taken', 'tone-warn'],
+    packageStranded: ['package_waiting', 'tone-warn'],
+    locked: ['locked', 'tone-ok'],
+    unlocked: ['unlocked', 'tone-warn'],
+    alarm: ['alarm', 'tone-bad'],
+    opened: ['opened', 'tone-warn']
   };
 
   function escape(text) {
@@ -155,7 +155,7 @@
   function span(ms) {
     var s = Math.round(ms / 1000);
     if (s < 5) return '';
-    return s < 90 ? ' · over ' + s + ' s' : ' · over ' + Math.round(s / 60) + ' min';
+    return ' · ' + (s < 90 ? t('over_seconds', { count: s }) : t('over_minutes', { count: Math.round(s / 60) }));
   }
 
   function clock(at) {
@@ -167,19 +167,36 @@
       return '<span class="step">' + escape(d.name) + '</span>';
     }).join(icon(ICONS.arrow));
     var chips = incident.kinds.map(function (k) {
-      var kind = KINDS[k] || [k, ''];
-      return '<span class="chip ' + kind[1] + '">' + icon(KIND_ICONS[k]) + escape(kind[0]) + '</span>';
+      var kind = KINDS[k] || ['', ''];
+      return '<span class="chip ' + kind[1] + '">' + icon(KIND_ICONS[k]) + escape(kind[0] ? t(kind[0]) : k) + '</span>';
     }).join('');
     var devices = incident.devices.length;
     return '<div class="card' + (incident.linked ? ' linked' : '') + '">' +
       '<div class="meta"><span><b>' + clock(incident.start) + '</b> · ' + ago(now - incident.start, incident.start) +
-      span(incident.end - incident.start) + '</span><span>' + devices + (devices === 1 ? ' device' : ' devices') + '</span></div>' +
+      span(incident.end - incident.start) + '</span><span>' + counted('devices', devices) + '</span></div>' +
       '<div class="chain">' + chain + '</div>' +
       '<div class="chips">' + chips + '</div>' +
       '</div>';
   }
 
+  /**
+   * The page's words in Homey's language: `t` looks up a `widget.*` key of `locales/`, `counted` picks its
+   * singular or plural, and `localize` hands both their Homey and fills in the markup's own text.
+   */
+  function t(key, tags) { return t.homey.__('widget.' + key, tags); }
+
+  function counted(key, count) { return t(key + (count === 1 ? '_one' : '_other'), { count: count }); }
+
+  function localize(Homey) {
+    t.homey = Homey;
+    [].forEach.call(document.querySelectorAll('[data-i18n]'), function (el) { el.textContent = Homey.__(el.dataset.i18n); });
+    [].forEach.call(document.querySelectorAll('[data-i18n-label]'), function (el) {
+      el.setAttribute('aria-label', Homey.__(el.dataset.i18nLabel));
+    });
+  }
+
   function onHomeyReady(Homey) {
+    localize(Homey);
     var settings = Homey.getSettings();
     var show = settings.show || 'linked';
     var gap = settings.gap || '120';
@@ -192,8 +209,8 @@
       var now = (result && result.now) || Date.now();
       if (!found.length) {
         list.innerHTML = '<div class="empty">' + icon(show === 'all' ? ICONS.empty : ICONS.link) + '<span>' +
-          (show === 'all' ? 'Nothing has happened since the app started.'
-            : 'No detections on more than one device close together since the app started.') + '</span></div>';
+          (show === 'all' ? t('nothing_happened')
+            : t('incidents_none')) + '</span></div>';
       } else {
         list.innerHTML = found.map(function (i) { return cardMarkup(i, now); }).join('');
       }

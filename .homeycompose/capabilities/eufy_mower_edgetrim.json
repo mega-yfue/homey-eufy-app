@@ -1,17 +1,50 @@
 {
   "type": "boolean",
   "title": {
-    "en": "Edge Trim"
+    "en": "Edge Trim",
+    "nl": "Randen bijmaaien",
+    "de": "Kantenschnitt",
+    "fr": "Coupe des bords",
+    "da": "Kantklipning",
+    "es": "Recorte de bordes",
+    "it": "Taglio dei bordi",
+    "no": "Kantklipping",
+    "sv": "Kantklippning",
+    "pl": "Przycinanie krawędzi",
+    "ru": "Подстригание краёв",
+    "ko": "가장자리 다듬기"
   },
   "getable": true,
   "setable": false,
   "uiComponent": "sensor",
   "insights": true,
   "insightsTitleTrue": {
-    "en": "Edge Trim turned on"
+    "en": "Edge Trim turned on",
+    "nl": "Randen bijmaaien: aan",
+    "de": "Kantenschnitt: ein",
+    "fr": "Coupe des bords : activé",
+    "da": "Kantklipning: til",
+    "es": "Recorte de bordes: activado",
+    "it": "Taglio dei bordi: attivato",
+    "no": "Kantklipping: på",
+    "sv": "Kantklippning: på",
+    "pl": "Przycinanie krawędzi: włączono",
+    "ru": "Подстригание краёв: включено",
+    "ko": "가장자리 다듬기 켜짐"
   },
   "insightsTitleFalse": {
-    "en": "Edge Trim turned off"
+    "en": "Edge Trim turned off",
+    "nl": "Randen bijmaaien: uit",
+    "de": "Kantenschnitt: aus",
+    "fr": "Coupe des bords : désactivé",
+    "da": "Kantklipning: fra",
+    "es": "Recorte de bordes: desactivado",
+    "it": "Taglio dei bordi: disattivato",
+    "no": "Kantklipping: av",
+    "sv": "Kantklippning: av",
+    "pl": "Przycinanie krawędzi: wyłączono",
+    "ru": "Подстригание краёв: выключено",
+    "ko": "가장자리 다듬기 꺼짐"
   },
   "icon": "/assets/capabilities/sliders.svg"
 }

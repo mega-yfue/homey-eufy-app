@@ -1,7 +1,18 @@
 {
   "type": "number",
   "title": {
-    "en": "Dirty Water Reservoir Maintenance Hours"
+    "en": "Dirty Water Reservoir Maintenance Hours",
+    "nl": "Onderhoudsuren vuilwatertank",
+    "de": "Wartungsstunden Schmutzwassertank",
+    "fr": "Heures d'entretien du réservoir d'eau sale",
+    "da": "Vedligeholdelsestimer for snavsevandstank",
+    "es": "Horas de mantenimiento del depósito de agua sucia",
+    "it": "Ore di manutenzione del serbatoio dell'acqua sporca",
+    "no": "Vedlikeholdstimer for skittenvannstank",
+    "sv": "Underhållstimmar för smutsvattentank",
+    "pl": "Godziny konserwacji zbiornika brudnej wody",
+    "ru": "Часы обслуживания бака грязной воды",
+    "ko": "오수통 유지보수 시간"
   },
   "getable": true,
   "setable": false,

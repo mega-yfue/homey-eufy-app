@@ -1,17 +1,50 @@
 {
   "type": "boolean",
   "title": {
-    "en": "Gps Anti Theft"
+    "en": "Gps Anti Theft",
+    "nl": "GPS-antidiefstal",
+    "de": "GPS-Diebstahlschutz",
+    "fr": "Antivol GPS",
+    "da": "GPS-tyverisikring",
+    "es": "Antirrobo por GPS",
+    "it": "Antifurto GPS",
+    "no": "GPS-tyverisikring",
+    "sv": "GPS-stöldskydd",
+    "pl": "Ochrona GPS przed kradzieżą",
+    "ru": "GPS-защита от кражи",
+    "ko": "GPS 도난 방지"
   },
   "getable": true,
   "setable": false,
   "uiComponent": "sensor",
   "insights": true,
   "insightsTitleTrue": {
-    "en": "Gps Anti Theft turned on"
+    "en": "Gps Anti Theft turned on",
+    "nl": "GPS-antidiefstal: aan",
+    "de": "GPS-Diebstahlschutz: ein",
+    "fr": "Antivol GPS : activé",
+    "da": "GPS-tyverisikring: til",
+    "es": "Antirrobo por GPS: activado",
+    "it": "Antifurto GPS: attivato",
+    "no": "GPS-tyverisikring: på",
+    "sv": "GPS-stöldskydd: på",
+    "pl": "Ochrona GPS przed kradzieżą: włączono",
+    "ru": "GPS-защита от кражи: включено",
+    "ko": "GPS 도난 방지 켜짐"
   },
   "insightsTitleFalse": {
-    "en": "Gps Anti Theft turned off"
+    "en": "Gps Anti Theft turned off",
+    "nl": "GPS-antidiefstal: uit",
+    "de": "GPS-Diebstahlschutz: aus",
+    "fr": "Antivol GPS : désactivé",
+    "da": "GPS-tyverisikring: fra",
+    "es": "Antirrobo por GPS: desactivado",
+    "it": "Antifurto GPS: disattivato",
+    "no": "GPS-tyverisikring: av",
+    "sv": "GPS-stöldskydd: av",
+    "pl": "Ochrona GPS przed kradzieżą: wyłączono",
+    "ru": "GPS-защита от кражи: выключено",
+    "ko": "GPS 도난 방지 꺼짐"
   },
   "icon": "/assets/capabilities/shield-exclamation.svg"
 }

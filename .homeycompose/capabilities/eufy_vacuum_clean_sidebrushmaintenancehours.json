@@ -1,7 +1,18 @@
 {
   "type": "number",
   "title": {
-    "en": "Side Brush Maintenance Hours"
+    "en": "Side Brush Maintenance Hours",
+    "nl": "Onderhoudsuren zijborstel",
+    "de": "Wartungsstunden Seitenbürste",
+    "fr": "Heures d'entretien de la brosse latérale",
+    "da": "Vedligeholdelsestimer for sidebørste",
+    "es": "Horas de mantenimiento del cepillo lateral",
+    "it": "Ore di manutenzione della spazzola laterale",
+    "no": "Vedlikeholdstimer for sidebørste",
+    "sv": "Underhållstimmar för sidoborste",
+    "pl": "Godziny konserwacji szczotki bocznej",
+    "ru": "Часы обслуживания боковой щётки",
+    "ko": "사이드 브러시 유지보수 시간"
   },
   "getable": true,
   "setable": false,
