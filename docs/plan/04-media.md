@@ -71,9 +71,11 @@ clock. A HomeBase 3 was logged sending even timestamps and no lost packets, but 
 
 The station decides the picture size: a camera set to 4K Ultra was seen sending 1080p and 640×360. A
 real 4K picture stayed black on that tablet. There is no sound, since the player cannot pass on AAC over
-WebRTC. H.265 takes the same path as H.264, not yet measured on hardware: whether
-the picture shows depends on the viewer's own decoder, since nothing here transcodes. An S3 Pro (T8162) behind a
-HomeBase 3 sends H.264 here, though it sends the relay H.265 (a user's diagnostics report, 2026-12-31).
+WebRTC. H.265 takes the same path as H.264, not yet measured on hardware.
+
+The app does not convert the video, so the viewer's device must be able to play the codec the camera sends. That
+codec can differ per route for the same camera: an S3 Pro (T8162) behind a HomeBase 3 sends H.264 over RTSP, but
+H.265 over P2P, which the relay uses (a user's diagnostics report, 2026-12-31).
 
 Registered with `homey.videos.createVideoOther({ demuxer })`, for the codec the camera last streamed, and a URL listener, on cameras that report the
 publish switch and where the app can reach the station on the LAN. `lib/rtsp-video.ts` and
