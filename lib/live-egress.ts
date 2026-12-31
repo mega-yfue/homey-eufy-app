@@ -80,6 +80,7 @@ class Feed {
     private readonly open: () => Promise<LiveSource>,
     private readonly log: (message: string) => void,
     private readonly onCodec?: (codec: string) => void,
+    readonly codec: () => string = () => "h264",
   ) {}
 
   async attach(viewer: Viewer): Promise<void> {
@@ -303,7 +304,7 @@ export class LiveEgress {
       }
       this.log(`[live] a player connected (raw, from ${fromHomey ? "this Homey" : "the network"})`);
       res.writeHead(200, {
-        "content-type": "video/H264",
+        "content-type": `video/${feed.codec().toUpperCase()}`,
         "cache-control": "no-store",
         connection: "close",
       });
@@ -365,15 +366,17 @@ export class LiveEgress {
    * Offer one camera at an unguessable path, and answer the URL to play it from.
    *
    * `onCodec` hears the codec the camera's frames carry: on the first frame of every pull, and again
-   * whenever it changes within one.
+   * whenever it changes within one. `codec` is the one the video is registered with: the response names it
+   * before a frame has arrived.
    */
   async publish(
     open: () => Promise<LiveSource>,
     onCodec?: (codec: string) => void,
+    codec?: () => string,
   ): Promise<string> {
     const path = randomUUID();
     const base = await this.listen();
-    this.feeds.set(path, new Feed(open, this.log, onCodec));
+    this.feeds.set(path, new Feed(open, this.log, onCodec, codec));
     return `${base}/${path}`;
   }
 
