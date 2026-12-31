@@ -71,8 +71,11 @@ clock. A HomeBase 3 was logged sending even timestamps and no lost packets, but 
 
 The station decides the picture size: a camera set to 4K Ultra was seen sending 1080p and 640×360. A
 real 4K picture stayed black on that tablet. There is no sound, since the player cannot pass on AAC over
-WebRTC. H.265 takes the same path as H.264, not yet measured on hardware: whether
-the picture shows depends on the viewer's own decoder, since nothing here transcodes.
+WebRTC. H.265 takes the same path as H.264, not yet measured on hardware.
+
+The app does not convert the video, so the viewer's device must be able to play the codec the camera sends. That
+codec can differ per route for the same camera: an S3 Pro (T8162) behind a HomeBase 3 sends H.264 over RTSP, but
+H.265 over P2P, which the relay uses (a user's diagnostics report, 2026-12-31).
 
 Registered with `homey.videos.createVideoOther({ demuxer })`, for the codec the camera last streamed, and a URL listener, on cameras that report the
 publish switch and where the app can reach the station on the LAN. `lib/rtsp-video.ts` and
@@ -429,16 +432,16 @@ the only other source of frames. `lib/live-egress.ts` serves them over HTTP on t
 URL with `createVideoOther`, whose documented `demuxer` option — `'h264' | 'h265' | 'mpegts' | 'ts'`,
 "only used for raw streams" — says the frontend reads raw Annex-B, which is what the camera already
 sends. But that demuxer is fixed at registration, before a single frame says which codec the camera
-sends, and the codec varies per camera, not per station: behind a HomeBase 3 an E340 doorbell (T8214) sends H.264 and
-an S3 Pro (T8162), S3 (T8160) or S340 (T8170) sends H.265 (user logs in mega-yfue/ha-eufy-sdk#170 and
+sends, and the codec varies per camera, not per station: over P2P behind a HomeBase 3 an E340 doorbell (T8214) sends H.264
+and an S3 Pro (T8162), S3 (T8160) or S340 (T8170) sends H.265 (user logs in mega-yfue/ha-eufy-sdk#170 and
 mega-yfue/ha-eufy-sdk-bridge#134); cameras behind a HomeBase S1 Pro were seen sending H.265. Registered as
 `h264`, an S1 Pro camera's tile failed with *"unable to open the MRL 'http/h264://…'"*. Fragmented MP4
 (a muxer since removed), whose init segment names the codec, was tried next and does not play: on a Homey Pro,
 with an H.265 camera, the player connected, took the init segment and never read again. So the egress
-serves **raw Annex-B** and the demuxer is chosen per camera: the codec its frames last carried, kept in
-the device store, and `h265` for a camera never streamed. A pull whose frames disagree with the
+serves **raw Annex-B** and the demuxer is chosen per camera: the codec its frames last carried on this path, kept in
+the device store apart from the RTSP path's, and `h265` for a camera never relayed. A pull whose frames disagree with the
 registration re-registers the same URL with the right demuxer (`matchDemuxer()` in
-`lib/camera-device.ts`), so a camera is wrong at most once, on its first ever view.
+`lib/camera-device.ts`), so a camera is wrong at most once per path, on its first view there.
 
 Opt-in per camera, and reached only after the RTSP path declines, so a camera whose station serves
 RTSP is untouched. One device setting carries all three answers — off, RTSP only (the default), or

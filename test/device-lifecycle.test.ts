@@ -315,6 +315,49 @@ test('an RTSP camera that turns out to send H.265 is registered again as H.265, 
   expect(demuxers).toEqual(['h264', 'h265', 'h265']);
 });
 
+test('the codec of the relay and that of RTSP are remembered apart', async () => {
+  const { EufyCameraDevice } = await import('../lib/camera-device.js');
+  const store: Record<string, unknown> = {};
+  const demuxers: unknown[] = [];
+  const videos = {
+    createVideoOther: async (options: { demuxer: string }) => {
+      demuxers.push(options.demuxer);
+      return { registerVideoUrlListener: () => undefined };
+    },
+  };
+  const start = () =>
+    Object.assign(new EufyCameraDevice(), {
+      sn: SN,
+      homey: { videos, app: { liveEgress: { publish: async () => 'http://127.0.0.1:1/live' } } },
+      getSettings: () => ({}),
+      getSetting: () => 'local',
+      getStoreValue: (key: string) => store[key],
+      setStoreValue: async (key: string, value: unknown) => void (store[key] = value),
+      registerVideo: async () => undefined,
+      rtsp: () => ({}),
+      publicationFor: async () => ({}),
+      camera: () => ({ live: vi.fn() }),
+    }) as unknown as {
+      setupRtspVideo(videos: object): Promise<boolean>;
+      setupLocalVideo(videos: object): Promise<boolean>;
+      matchDemuxer(codec: string): Promise<void>;
+    };
+  const relay = start();
+  await relay.setupLocalVideo(videos);
+  await relay.matchDemuxer('h264');
+  const rtsp = start();
+  await rtsp.setupRtspVideo(videos);
+  await rtsp.matchDemuxer('h265');
+  await start().setupLocalVideo(videos);
+  await start().setupRtspVideo(videos);
+  expect(demuxers).toEqual(['h265', 'h264', 'h264', 'h265', 'h264', 'h265']);
+
+  for (const key of Object.keys(store)) delete store[key];
+  store.liveCodec = 'h265';
+  await start().setupRtspVideo(videos);
+  expect(demuxers.at(-1), 'an update keeps the codec 0.31.0 stored').toBe('h265');
+});
+
 test('a snapshot does not wait for an RTSP stream past the time P2P needs', async () => {
   const { EufyCameraDevice } = await import('../lib/camera-device.js');
   const device = new EufyCameraDevice() as unknown as Record<string, unknown> & { capturePublishing(): Promise<unknown> };
