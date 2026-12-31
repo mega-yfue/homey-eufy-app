@@ -17,7 +17,8 @@ through eufy's own cloud.
 | Devices under _Discovered devices_ | ✅ | ✅ ⁴ | ❌ |
 | "Welcome back" when the old app is installed | ✅ | ✅ | ❌ |
 
-¹ Homey Pro 2023 or newer, or Homey Pro mini.
+¹ Homey Pro 2023 or newer, or Homey Pro mini. The app also runs on a Homey Pro from 2016–2019, but
+those models have no video support, so there is no live video on them.
 
 ² The app runs on a Self-Hosted Server and treats it exactly like a Homey Pro: it is the same Homey
 software, and the app takes the same path on both. If something in this column does not work for
