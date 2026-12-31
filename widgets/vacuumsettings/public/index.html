@@ -86,8 +86,8 @@
   <div class="head">
     <span class="badge" id="badge"></span>
     <div class="who">
-      <div class="title" id="name">Cleaning settings</div>
-      <div class="sub" id="status">Pick a robot vacuum in the widget settings.</div>
+      <div class="title" id="name" data-i18n="widget.settings_title">Cleaning settings</div>
+      <div class="sub" id="status" data-i18n="widget.vacuum_pick">Pick a robot vacuum in the widget settings.</div>
     </div>
   </div>
   <div class="rows" id="rows"></div>
@@ -143,7 +143,22 @@
     return svg ? '<span class="dev-ico" style="-webkit-mask-image:url(' + svg + ');mask-image:url(' + svg + ')"></span>' : fallback;
   }
 
+  /**
+   * The page's words in Homey's language: `t` looks up a `widget.*` key of `locales/` and
+   * `localize` hands it its Homey and fills in the markup's own text.
+   */
+  function t(key, tags) { return t.homey.__('widget.' + key, tags); }
+
+  function localize(Homey) {
+    t.homey = Homey;
+    [].forEach.call(document.querySelectorAll('[data-i18n]'), function (el) { el.textContent = Homey.__(el.dataset.i18n); });
+    [].forEach.call(document.querySelectorAll('[data-i18n-label]'), function (el) {
+      el.setAttribute('aria-label', Homey.__(el.dataset.i18nLabel));
+    });
+  }
+
   function onHomeyReady(Homey) {
+    localize(Homey);
     var settings = Homey.getSettings();
     var sn = settings.vacuum && settings.vacuum.id;
     var rows = document.getElementById('rows');
@@ -184,7 +199,7 @@
       built = key;
       rows.innerHTML = '';
       if (!list.length) {
-        rows.innerHTML = '<div class="empty">This robot has not reported any cleaning settings Homey can change.</div>';
+        rows.innerHTML = '<div class="empty">' + t('settings_none') + '</div>';
         return;
       }
       list.forEach(function (setting) {
@@ -214,14 +229,14 @@
     function paint(state) {
       lastDrawn = state;
       if (!state) {
-        status.textContent = 'That robot is not paired any more.';
+        status.textContent = t('vacuum_unpaired');
         rows.innerHTML = '';
         built = '';
         return fit();
       }
       online = state.online;
       document.getElementById('name').textContent = state.name || '';
-      status.textContent = !online ? 'Offline' : state.start && state.start.cleaning ? 'Cleaning' : 'Cleaning settings';
+      status.textContent = !online ? t('offline') : state.start && state.start.cleaning ? t('vacuum_cleaning') : t('settings_title');
       badge.className = 'badge ' + (online ? 'tone-accent' : '');
       badge.innerHTML = online ? deviceIcon(state.icon, icon(ICONS.robot)) : icon(ICONS.offline);
       build(state.settings || []);
@@ -248,8 +263,8 @@
       cleaning = run.cleaning;
       start.className = 'start' + (cleaning ? ' running' : '');
       start.innerHTML = cleaning
-        ? icon(ICONS.stop) + '<span>Stop cleaning</span>'
-        : icon(ICONS.play) + '<span>Start cleaning</span>';
+        ? icon(ICONS.stop) + '<span>' + t('settings_stop') + '</span>'
+        : icon(ICONS.play) + '<span>' + t('settings_start') + '</span>';
       start.disabled = !online || !run.available;
     }
 

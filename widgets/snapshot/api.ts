@@ -42,9 +42,9 @@ export default {
 
   async takeSnapshot({ homey, body }: Handler): Promise<{ ok: true }> {
     const device = camera(homey, body?.sn);
-    if (!device) throw new Error('That camera is not paired any more.');
+    if (!device) throw new Error(homey.__('widget.snapshot_unpaired'));
     if (!device.canTakeSnapshot || !device.runClientAction) {
-      throw new Error('This camera cannot take a snapshot here; it shows its latest event picture instead.');
+      throw new Error(homey.__('widget.snapshot_unsupported'));
     }
     (homey.app as EufyApp).log(`[widget:snapshot] ${device.getName?.() ?? ''} → snapshot`);
     await device.runClientAction('snapshot');

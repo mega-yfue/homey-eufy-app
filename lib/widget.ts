@@ -79,6 +79,8 @@ type I18n = Record<string, string>;
 /** The `homey` a widget handler is called with: its app, and the manifest and language it labels by. */
 export interface WidgetHomey {
   app: unknown;
+  /** A runtime string from `locales/`, in this Homey's language. */
+  __(key: string): string;
   manifest?: {
     capabilities?: Record<string, { title?: I18n; values?: readonly { id?: string; title?: I18n }[] }>;
     flow?: {

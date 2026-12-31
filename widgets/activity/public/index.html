@@ -70,8 +70,8 @@
 
 <div class="wrap" id="wrap">
   <div class="head">
-    <div class="title">Recent activity</div>
-    <div class="sub">since the app started</div>
+    <div class="title" data-i18n="widget.activity_title">Recent activity</div>
+    <div class="sub" data-i18n="widget.since_start">since the app started</div>
   </div>
   <div class="list" id="list"></div>
   <div class="note" id="note"></div>
@@ -105,22 +105,22 @@
 
   /** Each recorded kind (lib/activity.ts) as a sentence fragment and a tone. */
   var KINDS = {
-    motion: ['Motion', 'tone-accent'],
-    personDetected: ['Person detected', 'tone-accent'],
-    strangerDetected: ['Stranger detected', 'tone-warn'],
-    petDetection: ['Pet detected', 'tone-accent'],
-    vehicleDetected: ['Vehicle detected', 'tone-accent'],
-    soundDetected: ['Sound detected', 'tone-accent'],
-    cryingDetected: ['Crying detected', 'tone-warn'],
-    doorbellPress: ['Doorbell rang', 'tone-ok'],
-    packageDelivered: ['Package delivered', 'tone-ok'],
-    packageTaken: ['Package taken', 'tone-warn'],
-    packageStranded: ['Package waiting', 'tone-warn'],
-    locked: ['Locked', 'tone-ok'],
-    unlocked: ['Unlocked', 'tone-warn'],
-    alarm: ['Alarm', 'tone-bad'],
-    opened: ['Opened', 'tone-warn'],
-    batteryLow: ['Battery low', 'tone-bad']
+    motion: ['motion', 'tone-accent'],
+    personDetected: ['person_detected', 'tone-accent'],
+    strangerDetected: ['stranger_detected', 'tone-warn'],
+    petDetection: ['pet_detected', 'tone-accent'],
+    vehicleDetected: ['vehicle_detected', 'tone-accent'],
+    soundDetected: ['sound_detected', 'tone-accent'],
+    cryingDetected: ['crying_detected', 'tone-warn'],
+    doorbellPress: ['doorbell_rang', 'tone-ok'],
+    packageDelivered: ['package_delivered', 'tone-ok'],
+    packageTaken: ['package_taken', 'tone-warn'],
+    packageStranded: ['package_waiting', 'tone-warn'],
+    locked: ['locked', 'tone-ok'],
+    unlocked: ['unlocked', 'tone-warn'],
+    alarm: ['alarm', 'tone-bad'],
+    opened: ['opened', 'tone-warn'],
+    batteryLow: ['low_battery', 'tone-bad']
   };
 
   function escape(text) {
@@ -132,15 +132,30 @@
   /** "just now", "4 min ago", "2 h ago", then the clock time for anything older than a day. */
   function ago(ms, at) {
     var s = Math.max(0, Math.round(ms / 1000));
-    if (s < 45) return 'just now';
+    if (s < 45) return t('just_now');
     var m = Math.round(s / 60);
-    if (m < 60) return m + ' min ago';
+    if (m < 60) return t('minutes_ago', { count: m });
     var h = Math.round(m / 60);
-    if (h < 24) return h + ' h ago';
+    if (h < 24) return t('hours_ago', { count: h });
     return new Date(at).toLocaleString([], { weekday: 'short', hour: '2-digit', minute: '2-digit' });
   }
 
+  /**
+   * The page's words in Homey's language: `t` looks up a `widget.*` key of `locales/` and
+   * `localize` hands it its Homey and fills in the markup's own text.
+   */
+  function t(key, tags) { return t.homey.__('widget.' + key, tags); }
+
+  function localize(Homey) {
+    t.homey = Homey;
+    [].forEach.call(document.querySelectorAll('[data-i18n]'), function (el) { el.textContent = Homey.__(el.dataset.i18n); });
+    [].forEach.call(document.querySelectorAll('[data-i18n-label]'), function (el) {
+      el.setAttribute('aria-label', Homey.__(el.dataset.i18nLabel));
+    });
+  }
+
   function onHomeyReady(Homey) {
+    localize(Homey);
     var settings = Homey.getSettings();
     var rows = settings.rows || '10';
     var only = settings.device && settings.device.id;
@@ -163,18 +178,18 @@
       var skew = Date.now() - ((result && result.now) || Date.now());
       if (!entries.length) {
         list.innerHTML = '<div class="empty">' + icon(KIND_ICONS.empty) +
-          '<span>Nothing has happened since the app started.</span></div>';
+          '<span>' + t('nothing_happened') + '</span></div>';
         fit();
         return;
       }
       var previous = newest;
       newest = entries[0].at;
       list.innerHTML = entries.map(function (e) {
-        var kind = KINDS[e.kind] || [e.kind, ''];
+        var kind = KINDS[e.kind] || ['', ''];
         var count = e.count > 1 ? ' ×' + e.count : '';
         return '<div class="item' + (previous && e.at > previous ? ' fresh' : '') + '">' +
           '<span class="badge ' + kind[1] + '">' + icon(KIND_ICONS[e.kind] || KIND_ICONS.motion) + '</span>' +
-          '<div class="who"><div class="what">' + escape(kind[0] + count) + '</div><div class="sub">' + escape(e.name) + '</div></div>' +
+          '<div class="who"><div class="what">' + escape((kind[0] ? t(kind[0]) : e.kind) + count) + '</div><div class="sub">' + escape(e.name) + '</div></div>' +
           '<div class="when">' + ago(Date.now() - skew - e.at, e.at) + '</div>' +
           '</div>';
       }).join('');

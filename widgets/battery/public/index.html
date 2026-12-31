@@ -78,7 +78,7 @@
   <div class="summary">
     <span class="badge" id="badge"></span>
     <div class="who">
-      <div class="title" id="headline">Battery report</div>
+      <div class="title" id="headline" data-i18n="widget.battery_title">Battery report</div>
       <div class="sub" id="subline"></div>
     </div>
   </div>
@@ -153,13 +153,30 @@
     var level = d.low ? 'low' : d.battery <= 50 ? 'mid' : '';
     return '<div class="item">' +
       '<span class="tile">' + deviceIcon(d.icon, icon(TILE_ICONS[d.tile] || TILE_ICONS.camera)) + '</span>' +
-      '<div class="name">' + escape(d.name) + (d.online ? '' : '<small>Offline — last reading</small>') + '</div>' +
+      '<div class="name">' + escape(d.name) + (d.online ? '' : '<small>' + t('battery_last_reading') + '</small>') + '</div>' +
       '<div class="meter ' + level + '"><span style="width:' + Math.max(2, d.battery) + '%"></span></div>' +
       '<div class="pct' + (d.low ? ' low' : '') + '">' + d.battery + '%</div>' +
       '</div>';
   }
 
+  /**
+   * The page's words in Homey's language: `t` looks up a `widget.*` key of `locales/`, `counted` picks its
+   * singular or plural, and `localize` hands both their Homey and fills in the markup's own text.
+   */
+  function t(key, tags) { return t.homey.__('widget.' + key, tags); }
+
+  function counted(key, count) { return t(key + (count === 1 ? '_one' : '_other'), { count: count }); }
+
+  function localize(Homey) {
+    t.homey = Homey;
+    [].forEach.call(document.querySelectorAll('[data-i18n]'), function (el) { el.textContent = Homey.__(el.dataset.i18n); });
+    [].forEach.call(document.querySelectorAll('[data-i18n-label]'), function (el) {
+      el.setAttribute('aria-label', Homey.__(el.dataset.i18nLabel));
+    });
+  }
+
   function onHomeyReady(Homey) {
+    localize(Homey);
     var settings = Homey.getSettings();
     var lowOnly = settings.show === 'low';
     var list = document.getElementById('list');
@@ -177,24 +194,24 @@
       var devices = (result && result.devices) || [];
       var low = devices.filter(function (d) { return d.low; });
       if (!devices.length) {
-        headline.textContent = 'No battery devices';
-        subline.textContent = 'None of your eufy devices reports a battery.';
+        headline.textContent = t('battery_none');
+        subline.textContent = t('battery_none_hint');
         badge.className = 'badge';
         badge.innerHTML = icon(ICONS.full);
       } else if (!low.length) {
-        headline.textContent = 'All batteries OK';
-        subline.textContent = devices.length + (devices.length === 1 ? ' device' : ' devices') + ', lowest ' + devices[0].battery + '%';
+        headline.textContent = t('battery_ok');
+        subline.textContent = t('battery_lowest', { devices: counted('devices', devices.length), level: devices[0].battery });
         badge.className = 'badge tone-ok';
         badge.innerHTML = icon(ICONS.ok);
       } else {
-        headline.textContent = low.length + (low.length === 1 ? ' battery is low' : ' batteries are low');
-        subline.textContent = devices.length + (devices.length === 1 ? ' device' : ' devices') + ' report a battery';
+        headline.textContent = counted('battery_low', low.length);
+        subline.textContent = t('battery_reporting', { devices: counted('devices', devices.length) });
         badge.className = 'badge tone-bad';
         badge.innerHTML = icon(ICONS.low);
       }
       var shown = lowOnly ? low : devices;
       list.innerHTML = shown.length || !devices.length ? shown.map(rowMarkup).join('')
-        : '<div class="empty">No battery is low.</div>';
+        : '<div class="empty">' + t('battery_none_low') + '</div>';
       fit();
     }
 

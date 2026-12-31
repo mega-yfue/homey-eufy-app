@@ -82,8 +82,8 @@
   <div class="head">
     <span class="badge" id="badge"></span>
     <div class="who">
-      <div class="title" id="name">Guard mode</div>
-      <div class="sub" id="status">Pick a HomeBase in the widget settings.</div>
+      <div class="title" id="name" data-i18n="widget.guard_title">Guard mode</div>
+      <div class="sub" id="status" data-i18n="widget.guard_pick">Pick a HomeBase in the widget settings.</div>
     </div>
   </div>
   <div class="alarm" id="alarm" hidden></div>
@@ -164,7 +164,22 @@
     return svg ? '<span class="dev-ico" style="-webkit-mask-image:url(' + svg + ');mask-image:url(' + svg + ')"></span>' : fallback;
   }
 
+  /**
+   * The page's words in Homey's language: `t` looks up a `widget.*` key of `locales/` and
+   * `localize` hands it its Homey and fills in the markup's own text.
+   */
+  function t(key, tags) { return t.homey.__('widget.' + key, tags); }
+
+  function localize(Homey) {
+    t.homey = Homey;
+    [].forEach.call(document.querySelectorAll('[data-i18n]'), function (el) { el.textContent = Homey.__(el.dataset.i18n); });
+    [].forEach.call(document.querySelectorAll('[data-i18n-label]'), function (el) {
+      el.setAttribute('aria-label', Homey.__(el.dataset.i18nLabel));
+    });
+  }
+
   function onHomeyReady(Homey) {
+    localize(Homey);
     var settings = Homey.getSettings();
     var sn = settings.station && settings.station.id;
     var wrap = document.getElementById('wrap');
@@ -201,7 +216,7 @@
       built = key;
       modesEl.innerHTML = '';
       if (!modes.length) {
-        modesEl.innerHTML = '<div class="note">Choose which guard modes to show in the widget settings.</div>';
+        modesEl.innerHTML = '<div class="note">' + t('guard_pick_modes') + '</div>';
         return;
       }
       modes.forEach(function (mode) {
@@ -224,7 +239,7 @@
       lastDrawn = state;
       // Null is a serial nobody is paired to any more: say so rather than leave a stale mode lit.
       if (!state) {
-        status.textContent = 'That HomeBase is not paired any more.';
+        status.textContent = t('guard_unpaired');
         badge.className = 'badge';
         modesEl.innerHTML = '';
         built = '';
@@ -233,19 +248,19 @@
       var modes = state.modes || [];
       var current = modes.filter(function (m) { return m.id === state.mode; })[0];
       document.getElementById('name').textContent = state.name || '';
-      status.textContent = !state.online ? 'Offline' : current ? current.title : 'Waiting for the HomeBase…';
+      status.textContent = !state.online ? t('offline') : current ? current.title : t('guard_waiting');
       var tone = current ? look(current)[1] : 'tone-accent';
       badge.className = 'badge ' + (!state.online ? '' : state.alarm ? 'tone-bad' : current ? tone : '');
       badge.innerHTML = !state.online ? icon(ICONS.offline) : state.alarm ? icon(ICONS.alarm)
         : deviceIcon(state.icon, icon(current ? ICONS[look(current)[0]] : ICONS.away));
       alarm.hidden = !state.alarm;
-      alarm.innerHTML = state.alarm ? icon(ICONS.alarm) + '<span>Alarm is sounding</span>' : '';
+      alarm.innerHTML = state.alarm ? icon(ICONS.alarm) + '<span>' + t('guard_alarm') + '</span>' : '';
       build(visible(modes));
       [].forEach.call(modesEl.querySelectorAll('button'), function (b) {
         b.setAttribute('aria-pressed', String(busy ? b.dataset.id === busy : b.dataset.id === state.mode));
         b.disabled = Boolean(busy) || !state.online || !state.controllable;
       });
-      var unready = 'This HomeBase has not reported its guard mode yet, so it cannot be changed here.';
+      var unready = t('guard_unready');
       if (!state.controllable && state.online) note.textContent = unready;
       else if (note.textContent === unready) note.textContent = '';
       fit();

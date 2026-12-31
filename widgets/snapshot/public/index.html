@@ -90,14 +90,14 @@
 
 <div class="wrap" id="wrap">
   <div class="frame" id="frame">
-    <div class="empty" id="empty"><span id="emptyIcon"></span><span id="emptyText">Pick a camera in the widget settings.</span></div>
+    <div class="empty" id="empty"><span id="emptyIcon"></span><span id="emptyText" data-i18n="widget.snapshot_pick">Pick a camera in the widget settings.</span></div>
     <img id="img" alt="">
     <div class="shade top" id="shadeTop" hidden></div>
     <div class="shade bottom" id="shadeBottom" hidden></div>
-    <div class="overlay top" id="top" hidden><span class="name" id="name"></span><span class="chip offline" id="offline" hidden>Offline</span></div>
+    <div class="overlay top" id="top" hidden><span class="name" id="name"></span><span class="chip offline" id="offline" hidden data-i18n="widget.offline">Offline</span></div>
     <div class="overlay bottom" id="caption" hidden><span class="live-dot" id="dot"></span><span id="captionText"></span></div>
     <div class="flash" id="flash"></div>
-    <button type="button" class="shutter" id="shutter" hidden aria-label="Take a snapshot"></button>
+    <button type="button" class="shutter" id="shutter" hidden aria-label="Take a snapshot" data-i18n-label="widget.snapshot_take"></button>
   </div>
   <div class="note" id="note"></div>
 </div>
@@ -118,11 +118,11 @@
   /** "just now", "4 min ago", "2 h ago", then the clock time for anything older than a day. */
   function ago(ms, at) {
     var s = Math.max(0, Math.round(ms / 1000));
-    if (s < 45) return 'just now';
+    if (s < 45) return t('just_now');
     var m = Math.round(s / 60);
-    if (m < 60) return m + ' min ago';
+    if (m < 60) return t('minutes_ago', { count: m });
     var h = Math.round(m / 60);
-    if (h < 24) return h + ' h ago';
+    if (h < 24) return t('hours_ago', { count: h });
     return new Date(at).toLocaleString([], { weekday: 'short', hour: '2-digit', minute: '2-digit' });
   }
 
@@ -132,7 +132,22 @@
    */
   var EVENT_SETTLE_MS = 15000;
 
+  /**
+   * The page's words in Homey's language: `t` looks up a `widget.*` key of `locales/` and
+   * `localize` hands it its Homey and fills in the markup's own text.
+   */
+  function t(key, tags) { return t.homey.__('widget.' + key, tags); }
+
+  function localize(Homey) {
+    t.homey = Homey;
+    [].forEach.call(document.querySelectorAll('[data-i18n]'), function (el) { el.textContent = Homey.__(el.dataset.i18n); });
+    [].forEach.call(document.querySelectorAll('[data-i18n-label]'), function (el) {
+      el.setAttribute('aria-label', Homey.__(el.dataset.i18nLabel));
+    });
+  }
+
   function onHomeyReady(Homey) {
+    localize(Homey);
     var settings = Homey.getSettings();
     var sn = settings.camera && settings.camera.id;
     var wrap = document.getElementById('wrap');
@@ -173,7 +188,7 @@
       caption.hidden = false;
       dot.className = 'live-dot' + (picture.source === 'event' ? ' event' : '');
       var when = picture.at ? ' · ' + ago(Date.now() - picture.at, picture.at) : '';
-      captionText.textContent = (picture.source === 'event' ? 'Last event' : 'Snapshot') + when;
+      captionText.textContent = (picture.source === 'event' ? t('snapshot_event') : t('snapshot_label')) + when;
     }
 
     function loadImage() {
@@ -183,7 +198,7 @@
           frame.classList.remove('has-image');
           img.classList.remove('shown');
           empty.hidden = false;
-          emptyText.textContent = 'No picture yet. Take a snapshot to see this camera.';
+          emptyText.textContent = t('snapshot_none');
           paintCaption();
           return;
         }
@@ -206,7 +221,7 @@
         frame.classList.remove('has-image');
         img.classList.remove('shown');
         empty.hidden = false;
-        emptyText.textContent = 'That camera is not paired any more.';
+        emptyText.textContent = t('snapshot_unpaired');
         return;
       }
       setOverlays(true);

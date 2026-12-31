@@ -169,9 +169,9 @@ export default {
 
   async setSetting({ homey, body }: Handler): Promise<{ ok: true }> {
     const device = widgetDevice(homey, body?.sn, 'vacuum');
-    if (!device) throw new Error('That robot is not paired any more.');
+    if (!device) throw new Error(homey.__('widget.vacuum_unpaired'));
     const setting = cleaningSettings(homey, device).find((s) => s.id === body?.id);
-    if (!setting || !setting.writable) throw new Error('This robot does not offer that setting.');
+    if (!setting || !setting.writable) throw new Error(homey.__('widget.settings_unsupported'));
     const value = body?.value;
     if (!setting.options.some((o) => o.id === value)) {
       throw new Error(`Unknown value for ${setting.title}: ${String(value)}`);
@@ -180,14 +180,14 @@ export default {
 
     if (setting.id === 'suction') {
       const capability = suctionId(device);
-      if (!capability || !device.triggerCapabilityListener) throw new Error('This robot does not offer that setting.');
+      if (!capability || !device.triggerCapabilityListener) throw new Error(homey.__('widget.settings_unsupported'));
       await device.triggerCapabilityListener(capability, value);
       return { ok: true };
     }
 
     // One call carries all three: the one being changed, and the other two as the robot reports them.
     const current = currentCleanParams(device);
-    if (!current || !device.runAction) throw new Error('This robot has not reported its cleaning options yet.');
+    if (!current || !device.runAction) throw new Error(homey.__('widget.settings_not_ready'));
     await device.runAction(CLEAN, SET_CLEAN_PARAM, { ...current, [setting.id]: value });
     return { ok: true };
   },

@@ -51,10 +51,10 @@ export default {
 
   async setLock({ homey, body }: Handler): Promise<{ ok: true }> {
     const device = widgetDevice(homey, body?.sn, 'lock');
-    if (!device) throw new Error('That lock is not paired any more.');
+    if (!device) throw new Error(homey.__('widget.lock_unpaired'));
     if (typeof body?.locked !== 'boolean') throw new Error(`Unknown lock state: ${String(body?.locked)}`);
     if (blocked(device) !== null || !device.triggerCapabilityListener) {
-      throw new Error('This lock has not reported its lock commands, so Homey can only show its state.');
+      throw new Error(homey.__('widget.lock_no_verbs'));
     }
     (homey.app as EufyApp).log(`[widget:lock] ${device.getName?.() ?? ''} → ${body.locked ? 'lock' : 'unlock'}`);
     await device.triggerCapabilityListener(LOCKED, body.locked);

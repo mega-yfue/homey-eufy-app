@@ -76,3 +76,45 @@ test('every key a pair view reaches through its own helpers exists in English', 
     }
   }
 });
+
+/** Every widget page and handler, with the `widget.*` keys it names. */
+const widgetSources = readdirSync('widgets').flatMap((id) =>
+  ['public/index.html', 'api.ts'].map((file) => {
+    const path = `widgets/${id}/${file}`;
+    const text = readFileSync(path, 'utf8');
+    const named = (pattern: RegExp) => [...text.matchAll(pattern)].map((m) => m[1]!);
+    return {
+      path,
+      keys: [
+        ...named(/["']widget\.(\w+)["']/g),
+        ...named(/\bt\('(\w+)'/g),
+        ...named(/\bcounted\('(\w+)'/g).flatMap((key) => [`${key}_one`, `${key}_other`]),
+        // The tables a page looks a kind, a state or a refusal up in: `['key', 'tone-…']`, `'no-verbs': 'key'`.
+        // The guard page's is the exception: its first item names an icon, and its modes are titled by the manifest.
+        ...(id === 'guard' ? [] : named(/\['(\w+)', '(?:tone-\w+)?'\]/g)),
+        ...named(/'(?:no-state|not-ready|no-verbs)': '(\w+)'/g),
+      ],
+    };
+  }),
+);
+
+test('every key a widget asks for exists in English, and every widget key is asked for', () => {
+  const english = new Set(Object.keys(bundles.get('en')!['widget']!));
+  for (const { path, keys } of widgetSources) {
+    for (const key of keys) assert.ok(english.has(key), `${path} asks for "widget.${key}", which en.json does not have`);
+  }
+  const asked = new Set(widgetSources.flatMap((source) => source.keys));
+  assert.deepEqual([...english].filter((key) => !asked.has(key)), [], 'a widget key nothing shows any more');
+});
+
+test('a translation keeps the values English puts in', () => {
+  // `__count__` is filled in by name: a language that dropped or renamed one shows it raw, or loses the number.
+  const values = (text: string) => [...text.matchAll(/__\w+?__/g)].map((m) => m[0]).sort();
+  for (const [lang, bundle] of bundles) {
+    for (const [section, keys] of Object.entries(bundle)) {
+      for (const [key, text] of Object.entries(keys)) {
+        assert.deepEqual(values(text), values(bundles.get('en')![section]![key]!), `${lang}: ${section}.${key}`);
+      }
+    }
+  }
+});

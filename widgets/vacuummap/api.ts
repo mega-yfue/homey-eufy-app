@@ -117,7 +117,7 @@ export default {
   /** Clean a zone drawn on the map: its four corners in the robot's centimetres on the map `mapId`. */
   async cleanZone({ homey, body }: Handler): Promise<{ ok: true }> {
     const device = widgetDevice(homey, body?.sn, 'vacuum') as Robot | undefined;
-    if (device?.zoneMap === undefined || !device.cleanZone) throw new Error('This robot cannot clean a zone right now.');
+    if (device?.zoneMap === undefined || !device.cleanZone) throw new Error(homey.__('widget.map_unsupported'));
     await device.cleanZone(body?.corners, body?.mapId);
     return { ok: true };
   },

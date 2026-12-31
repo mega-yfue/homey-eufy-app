@@ -91,11 +91,11 @@
   /** "just now", "4 min ago", "2 h ago", then the clock time for anything older than a day. */
   function ago(ms, at) {
     var s = Math.max(0, Math.round(ms / 1000));
-    if (s < 45) return 'just now';
+    if (s < 45) return t('just_now');
     var m = Math.round(s / 60);
-    if (m < 60) return m + ' min ago';
+    if (m < 60) return t('minutes_ago', { count: m });
     var h = Math.round(m / 60);
-    if (h < 24) return h + ' h ago';
+    if (h < 24) return t('hours_ago', { count: h });
     return new Date(at).toLocaleString([], { weekday: 'short', hour: '2-digit', minute: '2-digit' });
   }
   /** Grow and shrink the widget with its content, so a long list is never cut off. */
@@ -113,7 +113,22 @@
   var FRESH_MS = 60000;
   var EVENT_SETTLE_MS = 15000;
 
+  /**
+   * The page's words in Homey's language: `t` looks up a `widget.*` key of `locales/` and
+   * `localize` hands it its Homey and fills in the markup's own text.
+   */
+  function t(key, tags) { return t.homey.__('widget.' + key, tags); }
+
+  function localize(Homey) {
+    t.homey = Homey;
+    [].forEach.call(document.querySelectorAll('[data-i18n]'), function (el) { el.textContent = Homey.__(el.dataset.i18n); });
+    [].forEach.call(document.querySelectorAll('[data-i18n-label]'), function (el) {
+      el.setAttribute('aria-label', Homey.__(el.dataset.i18nLabel));
+    });
+  }
+
   function onHomeyReady(Homey) {
+    localize(Homey);
     var settings = Homey.getSettings();
     var asked = [1, 2, 3, 4]
       .map(function (n) { return settings['camera' + n] && settings['camera' + n].id; })
@@ -149,7 +164,7 @@
       var skew = Date.now() - ((result && result.now) || Date.now());
       var now = Date.now() - skew;
       if (!cameras.length) {
-        grid.innerHTML = '<div class="none">' + icon(ICONS.grid) + '<span>No cameras to show yet.</span></div>';
+        grid.innerHTML = '<div class="none">' + icon(ICONS.grid) + '<span>' + t('cameras_none') + '</span></div>';
         foot.textContent = '';
         tiles = {};
         order = '';
@@ -171,7 +186,7 @@
       cameras.forEach(function (c) {
         var tile = tiles[c.sn];
         tile.name.textContent = c.name;
-        tile.when.textContent = !c.online ? 'Offline' : c.lastDetection ? ago(now - c.lastDetection, c.lastDetection) : '';
+        tile.when.textContent = !c.online ? t('offline') : c.lastDetection ? ago(now - c.lastDetection, c.lastDetection) : '';
         tile.el.className = 'tile' + (c.online ? '' : ' offline') +
           (c.lastDetection && now - c.lastDetection < FRESH_MS ? ' fresh' : '');
         if (c.version !== tile.version) {
@@ -181,7 +196,7 @@
           if (event) setTimeout(function () { loadImage(c.sn).catch(function () {}); }, EVENT_SETTLE_MS);
         }
       });
-      foot.textContent = asked.length ? '' : 'Showing the most recently active cameras.';
+      foot.textContent = asked.length ? '' : t('cameras_recent');
       fit();
     }
 

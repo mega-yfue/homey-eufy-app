@@ -1,5 +1,6 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
+import { __ } from './fixtures/english.js';
 import api from '../widgets/vacuum/api.js';
 
 type Fake = {
@@ -39,6 +40,7 @@ function homey(fake: Fake | undefined, sn = 'T0000P0000000000') {
   };
   return {
     homey: {
+      __,
       app: {
         registry: { get: (asked: string) => (asked === sn ? bound : undefined) },
         log: (...args: unknown[]) => logged.push(args.join(' ')),
@@ -168,7 +170,7 @@ test('a device that cannot answer the question is not called uncontrollable', as
     hasCapability: (id: string) => id in fake.capabilities,
     getCapabilityValue: (id: string) => fake.capabilities[id],
   };
-  const homeyWithoutCanWrite = { app: { registry: { get: () => bare }, log: () => {} } };
+  const homeyWithoutCanWrite = { __, app: { registry: { get: () => bare }, log: () => {} } };
   const state = await api.getState({ homey: homeyWithoutCanWrite, query: { sn } });
   assert.equal(state?.blocked, null);
   assert.equal(state?.controllable, true);
