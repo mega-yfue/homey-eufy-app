@@ -381,5 +381,8 @@
   },
   "0.31.0": {
     "en": "NVRs show their recording type and schedule, and detections just outside the picture are recognised. A docked robot vacuum stays available, the alarm ends on every stop the eufy app ends it on, station alarm cards only appear where the alarm can sound, and an older install keeps its sign-in after updating. Docs: https://mega-yfue.github.io/homey-eufy-docs"
+  },
+  "0.32.0": {
+    "en": "New \"detected person's name contains\" condition, dashboard widgets in Homey's language, and doorbells report a recognised person as a person detected. Live video remembers each camera's codec per route and names it correctly over the relay, a doorbell keeps its battery level, a wired doorbell counts as mains-powered, and a T8214C is supported. Docs: https://mega-yfue.github.io/homey-eufy-docs"
   }
 }
