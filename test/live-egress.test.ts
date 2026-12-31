@@ -442,3 +442,23 @@ test('a camera refused while off can be opened once it is switched back on', asy
 
   egress.close();
 });
+
+test('the response names the codec the video is registered with', async () => {
+  const cam = camera();
+  const egress = new LiveEgress();
+  const url = await egress.publish(cam.open, undefined, () => 'h265');
+  // The headers leave with the first frame, so keep sending until the viewer has them.
+  const sending = setInterval(() => cam.send({ keyframe: true, codec: 'h265', data: Buffer.concat([SPS, PPS, IDR]) }), 5);
+  try {
+    const type = await new Promise((resolve, reject) => {
+      get(url, (res) => {
+        resolve(res.headers['content-type']);
+        res.destroy();
+      }).on('error', reject);
+    });
+    assert.equal(type, 'video/H265');
+  } finally {
+    clearInterval(sending);
+    egress.close();
+  }
+});

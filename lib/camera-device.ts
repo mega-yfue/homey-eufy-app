@@ -1225,7 +1225,7 @@ export class EufyCameraDevice extends EufyDeviceBase {
       const url = await egress.publish(() => {
         allowed();
         return open();
-      }, onCodec);
+      }, onCodec, () => this.demuxer ?? DEFAULT_DEMUXER);
       const demuxer = demuxerFor(this.getStoreValue(LIVE_CODEC)) ?? DEFAULT_DEMUXER;
       const video = await videos.createVideoOther({ demuxer });
       const listener = async (): Promise<{ url: string }> => {
