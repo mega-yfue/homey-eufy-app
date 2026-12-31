@@ -630,3 +630,9 @@ export function isPerson(detected: string, asked: unknown): boolean {
   const name = String(asked ?? '').trim().toLowerCase();
   return name !== '' && detected.trim().toLowerCase() === name;
 }
+
+/** Whether the detected person's name contains the text a Flow gives. Blank text matches nobody. */
+export function personContains(detected: string, asked: unknown): boolean {
+  const text = String(asked ?? '').trim().toLowerCase();
+  return text !== '' && detected.toLowerCase().includes(text);
+}

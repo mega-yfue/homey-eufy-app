@@ -1146,7 +1146,7 @@ export function clientActionsFor(tile: Tile): ClientAction[] {
  *
  * `EufyDeviceBase.runClientCondition` dispatches on it.
  */
-export type ClientQuestion = 'eventImage' | 'detectedPerson';
+export type ClientQuestion = 'eventImage' | 'detectedPerson' | 'detectedPersonContains';
 
 /** The recognised person's name: the token the trigger cards carry, and the argument the condition card asks with. */
 export const PERSON_TOKEN = 'person';
@@ -1233,6 +1233,20 @@ export const CLIENT_CONDITIONS: readonly ClientCondition[] = [
       'Checks the name of the last person this device detected. Put it after a person detection ' +
       'trigger and enter the name as it is in the eufy app. Answers no when the last person was not recognised.',
     args: [{ name: PERSON_TOKEN, type: 'text' as const, title: { en: 'Person' } }],
+    filter: detectionCardFilter('personDetected'),
+  })),
+  /** The same question by part of the name, for one person enrolled under several face profiles. */
+  ...(['camera', 'doorbell'] as const).map((tile) => ({
+    id: conditionIdFor(tile, 'detectedPersonContains'),
+    question: 'detectedPersonContains' as const,
+    tiles: [tile],
+    title: "The detected person's name !{{contains|does not contain}}",
+    titleFormatted: "The detected person's name !{{contains|does not contain}} [[person]]",
+    hint:
+      'Checks whether the name of the last person this device detected contains this text. Capitals do not ' +
+      'matter. Put it after a person detection trigger. "Alex" matches both "Alex" and "Alex glasses". ' +
+      'Answers no when the last person was not recognised.',
+    args: [{ name: PERSON_TOKEN, type: 'text' as const, title: { en: 'Part of the name' } }],
     filter: detectionCardFilter('personDetected'),
   })),
 ];
