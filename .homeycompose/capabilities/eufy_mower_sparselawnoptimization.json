@@ -1,17 +1,50 @@
 {
   "type": "boolean",
   "title": {
-    "en": "Sparse Lawn Optimization"
+    "en": "Sparse Lawn Optimization",
+    "nl": "Optimalisatie voor dun gazon",
+    "de": "Optimierung für lichten Rasen",
+    "fr": "Optimisation pour pelouse clairsemée",
+    "da": "Optimering til tynd græsplæne",
+    "es": "Optimización para césped ralo",
+    "it": "Ottimizzazione per prato rado",
+    "no": "Optimalisering for tynn plen",
+    "sv": "Optimering för gles gräsmatta",
+    "pl": "Optymalizacja dla rzadkiego trawnika",
+    "ru": "Оптимизация для редкого газона",
+    "ko": "듬성한 잔디 최적화"
   },
   "getable": true,
   "setable": false,
   "uiComponent": "sensor",
   "insights": true,
   "insightsTitleTrue": {
-    "en": "Sparse Lawn Optimization turned on"
+    "en": "Sparse Lawn Optimization turned on",
+    "nl": "Optimalisatie voor dun gazon: aan",
+    "de": "Optimierung für lichten Rasen: ein",
+    "fr": "Optimisation pour pelouse clairsemée : activé",
+    "da": "Optimering til tynd græsplæne: til",
+    "es": "Optimización para césped ralo: activado",
+    "it": "Ottimizzazione per prato rado: attivato",
+    "no": "Optimalisering for tynn plen: på",
+    "sv": "Optimering för gles gräsmatta: på",
+    "pl": "Optymalizacja dla rzadkiego trawnika: włączono",
+    "ru": "Оптимизация для редкого газона: включено",
+    "ko": "듬성한 잔디 최적화 켜짐"
   },
   "insightsTitleFalse": {
-    "en": "Sparse Lawn Optimization turned off"
+    "en": "Sparse Lawn Optimization turned off",
+    "nl": "Optimalisatie voor dun gazon: uit",
+    "de": "Optimierung für lichten Rasen: aus",
+    "fr": "Optimisation pour pelouse clairsemée : désactivé",
+    "da": "Optimering til tynd græsplæne: fra",
+    "es": "Optimización para césped ralo: desactivado",
+    "it": "Ottimizzazione per prato rado: disattivato",
+    "no": "Optimalisering for tynn plen: av",
+    "sv": "Optimering för gles gräsmatta: av",
+    "pl": "Optymalizacja dla rzadkiego trawnika: wyłączono",
+    "ru": "Оптимизация для редкого газона: выключено",
+    "ko": "듬성한 잔디 최적화 꺼짐"
   },
   "icon": "/assets/capabilities/sliders.svg"
 }

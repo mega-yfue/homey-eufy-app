@@ -22,13 +22,35 @@
     {
       "id": "0",
       "title": {
-        "en": "Most Efficient"
+        "en": "Most Efficient",
+        "nl": "Meest efficiënt",
+        "de": "Am effizientesten",
+        "fr": "Le plus efficace",
+        "da": "Mest effektiv",
+        "es": "Más eficiente",
+        "it": "Più efficiente",
+        "no": "Mest effektiv",
+        "sv": "Mest effektiv",
+        "pl": "Najwydajniejsze",
+        "ru": "Самый экономный",
+        "ko": "가장 효율적"
       }
     },
     {
       "id": "2",
       "title": {
-        "en": "Include Thumbnail"
+        "en": "Include Thumbnail",
+        "nl": "Met miniatuur",
+        "de": "Mit Vorschaubild",
+        "fr": "Avec miniature",
+        "da": "Med miniaturebillede",
+        "es": "Con miniatura",
+        "it": "Con miniatura",
+        "no": "Med miniatyrbilde",
+        "sv": "Med miniatyrbild",
+        "pl": "Z miniaturą",
+        "ru": "С миниатюрой",
+        "ko": "썸네일 포함"
       }
     }
   ],

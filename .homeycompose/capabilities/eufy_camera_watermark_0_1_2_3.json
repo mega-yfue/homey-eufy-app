@@ -39,19 +39,52 @@
     {
       "id": "1",
       "title": {
-        "en": "time"
+        "en": "time",
+        "nl": "Tijd",
+        "de": "Zeit",
+        "fr": "Heure",
+        "da": "Tid",
+        "es": "Hora",
+        "it": "Ora",
+        "no": "Tid",
+        "sv": "Tid",
+        "pl": "Czas",
+        "ru": "Время",
+        "ko": "시간"
       }
     },
     {
       "id": "2",
       "title": {
-        "en": "time and logo"
+        "en": "time and logo",
+        "nl": "Tijd en logo",
+        "de": "Zeit und Logo",
+        "fr": "Heure et logo",
+        "da": "Tid og logo",
+        "es": "Hora y logotipo",
+        "it": "Ora e logo",
+        "no": "Tid og logo",
+        "sv": "Tid och logotyp",
+        "pl": "Czas i logo",
+        "ru": "Время и логотип",
+        "ko": "시간 및 로고"
       }
     },
     {
       "id": "3",
       "title": {
-        "en": "log"
+        "en": "log",
+        "nl": "Logo",
+        "de": "Logo",
+        "fr": "Logo",
+        "da": "Logo",
+        "es": "Logotipo",
+        "it": "Logo",
+        "no": "Logo",
+        "sv": "Logotyp",
+        "pl": "Logo",
+        "ru": "Логотип",
+        "ko": "로고"
       }
     }
   ],

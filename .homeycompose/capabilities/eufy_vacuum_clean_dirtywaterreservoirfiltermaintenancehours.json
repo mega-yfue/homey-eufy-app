@@ -1,7 +1,18 @@
 {
   "type": "number",
   "title": {
-    "en": "Dirty Water Reservoir Filter Maintenance Hours"
+    "en": "Dirty Water Reservoir Filter Maintenance Hours",
+    "nl": "Onderhoudsuren filter vuilwatertank",
+    "de": "Wartungsstunden Schmutzwassertankfilter",
+    "fr": "Heures d'entretien du filtre du réservoir d'eau sale",
+    "da": "Vedligeholdelsestimer for filter i snavsevandstank",
+    "es": "Horas de mantenimiento del filtro del depósito de agua sucia",
+    "it": "Ore di manutenzione del filtro del serbatoio dell'acqua sporca",
+    "no": "Vedlikeholdstimer for filter i skittenvannstank",
+    "sv": "Underhållstimmar för filter i smutsvattentank",
+    "pl": "Godziny konserwacji filtra zbiornika brudnej wody",
+    "ru": "Часы обслуживания фильтра бака грязной воды",
+    "ko": "오수통 필터 유지보수 시간"
   },
   "getable": true,
   "setable": false,

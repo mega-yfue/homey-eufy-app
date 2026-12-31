@@ -1,7 +1,18 @@
 {
   "type": "number",
   "title": {
-    "en": "Sleep State"
+    "en": "Sleep State",
+    "nl": "Slaapstatus",
+    "de": "Schlafstatus",
+    "fr": "État du sommeil",
+    "da": "Søvnstatus",
+    "es": "Estado del sueño",
+    "it": "Stato del sonno",
+    "no": "Søvnstatus",
+    "sv": "Sömnstatus",
+    "pl": "Stan snu",
+    "ru": "Состояние сна",
+    "ko": "수면 상태"
   },
   "getable": true,
   "setable": false,

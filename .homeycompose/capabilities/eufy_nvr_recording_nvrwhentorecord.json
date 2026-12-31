@@ -1,7 +1,18 @@
 {
   "type": "enum",
   "title": {
-    "en": "Nvr When To Record"
+    "en": "Nvr When To Record",
+    "nl": "Wanneer NVR opneemt",
+    "de": "NVR-Aufnahmezeit",
+    "fr": "Quand enregistrer sur le NVR",
+    "da": "Hvornår NVR optager",
+    "es": "Cuándo graba el NVR",
+    "it": "Quando registra l'NVR",
+    "no": "Når NVR tar opp",
+    "sv": "När NVR spelar in",
+    "pl": "Kiedy nagrywa NVR",
+    "ru": "Когда записывает NVR",
+    "ko": "NVR 녹화 시점"
   },
   "getable": true,
   "setable": false,
@@ -45,7 +56,18 @@
     {
       "id": "3",
       "title": {
-        "en": "Never"
+        "en": "Never",
+        "nl": "Nooit",
+        "de": "Nie",
+        "fr": "Jamais",
+        "da": "Aldrig",
+        "es": "Nunca",
+        "it": "Mai",
+        "no": "Aldri",
+        "sv": "Aldrig",
+        "pl": "Nigdy",
+        "ru": "Никогда",
+        "ko": "안 함"
       }
     }
   ],

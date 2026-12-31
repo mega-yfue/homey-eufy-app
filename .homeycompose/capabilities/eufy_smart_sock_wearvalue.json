@@ -1,7 +1,18 @@
 {
   "type": "number",
   "title": {
-    "en": "Wear Value"
+    "en": "Wear Value",
+    "nl": "Draagwaarde",
+    "de": "Tragewert",
+    "fr": "Valeur de port",
+    "da": "Bæreværdi",
+    "es": "Valor de uso",
+    "it": "Valore di utilizzo",
+    "no": "Bæreverdi",
+    "sv": "Bärvärde",
+    "pl": "Wartość noszenia",
+    "ru": "Значение ношения",
+    "ko": "착용 값"
   },
   "getable": true,
   "setable": false,

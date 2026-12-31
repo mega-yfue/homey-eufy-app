@@ -22,13 +22,35 @@
     {
       "id": "2",
       "title": {
-        "en": "Full HD(1080P)"
+        "en": "Full HD(1080P)",
+        "nl": "Full HD (1080P)",
+        "de": "Full HD (1080P)",
+        "fr": "Full HD (1080P)",
+        "da": "Full HD (1080P)",
+        "es": "Full HD (1080P)",
+        "it": "Full HD (1080P)",
+        "no": "Full HD (1080P)",
+        "sv": "Full HD (1080P)",
+        "pl": "Full HD (1080P)",
+        "ru": "Full HD (1080P)",
+        "ko": "Full HD (1080P)"
       }
     },
     {
       "id": "4",
       "title": {
-        "en": "4K Ultra"
+        "en": "4K Ultra",
+        "nl": "4K Ultra",
+        "de": "4K Ultra",
+        "fr": "4K Ultra",
+        "da": "4K Ultra",
+        "es": "4K Ultra",
+        "it": "4K Ultra",
+        "no": "4K Ultra",
+        "sv": "4K Ultra",
+        "pl": "4K Ultra",
+        "ru": "4K Ultra",
+        "ko": "4K Ultra"
       }
     }
   ],

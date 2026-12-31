@@ -1,7 +1,18 @@
 {
   "type": "number",
   "title": {
-    "en": "Sta Filter Tray Hours"
+    "en": "Sta Filter Tray Hours",
+    "nl": "Uren filterbak station",
+    "de": "Stunden Filterwanne der Station",
+    "fr": "Heures du bac filtrant de la station",
+    "da": "Timer for stationens filterbakke",
+    "es": "Horas de la bandeja del filtro de la estación",
+    "it": "Ore della vaschetta del filtro della stazione",
+    "no": "Timer for stasjonens filterbrett",
+    "sv": "Timmar för stationens filterbricka",
+    "pl": "Godziny tacy filtra stacji",
+    "ru": "Часы лотка фильтра станции",
+    "ko": "스테이션 필터 트레이 사용 시간"
   },
   "getable": true,
   "setable": false,

@@ -1,7 +1,18 @@
 {
   "type": "number",
   "title": {
-    "en": "Rolling Brush Maintenance Hours"
+    "en": "Rolling Brush Maintenance Hours",
+    "nl": "Onderhoudsuren rolborstel",
+    "de": "Wartungsstunden Rollbürste",
+    "fr": "Heures d'entretien de la brosse rotative",
+    "da": "Vedligeholdelsestimer for rullebørste",
+    "es": "Horas de mantenimiento del cepillo rotativo",
+    "it": "Ore di manutenzione della spazzola rotante",
+    "no": "Vedlikeholdstimer for rullebørste",
+    "sv": "Underhållstimmar för rullborste",
+    "pl": "Godziny konserwacji szczotki obrotowej",
+    "ru": "Часы обслуживания основной щётки",
+    "ko": "메인 브러시 유지보수 시간"
   },
   "getable": true,
   "setable": false,

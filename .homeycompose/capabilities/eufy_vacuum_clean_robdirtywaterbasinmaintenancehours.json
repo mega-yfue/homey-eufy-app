@@ -1,7 +1,18 @@
 {
   "type": "number",
   "title": {
-    "en": "Rob Dirty Water Basin Maintenance Hours"
+    "en": "Rob Dirty Water Basin Maintenance Hours",
+    "nl": "Onderhoudsuren vuilwaterbak robot",
+    "de": "Wartungsstunden Schmutzwasserbehälter des Roboters",
+    "fr": "Heures d'entretien du bac d'eau sale du robot",
+    "da": "Vedligeholdelsestimer for robottens snavsevandsbakke",
+    "es": "Horas de mantenimiento de la bandeja de agua sucia del robot",
+    "it": "Ore di manutenzione della vaschetta dell'acqua sporca del robot",
+    "no": "Vedlikeholdstimer for robotens skittenvannsbeholder",
+    "sv": "Underhållstimmar för robotens smutsvattenbehållare",
+    "pl": "Godziny konserwacji pojemnika na brudną wodę robota",
+    "ru": "Часы обслуживания ёмкости грязной воды робота",
+    "ko": "로봇 오수받이 유지보수 시간"
   },
   "getable": true,
   "setable": false,

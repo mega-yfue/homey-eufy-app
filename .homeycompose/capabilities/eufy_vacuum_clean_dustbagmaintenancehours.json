@@ -1,7 +1,18 @@
 {
   "type": "number",
   "title": {
-    "en": "Dust Bag Maintenance Hours"
+    "en": "Dust Bag Maintenance Hours",
+    "nl": "Onderhoudsuren stofzak",
+    "de": "Wartungsstunden Staubbeutel",
+    "fr": "Heures d'entretien du sac à poussière",
+    "da": "Vedligeholdelsestimer for støvpose",
+    "es": "Horas de mantenimiento de la bolsa de polvo",
+    "it": "Ore di manutenzione del sacchetto della polvere",
+    "no": "Vedlikeholdstimer for støvpose",
+    "sv": "Underhållstimmar för dammpåse",
+    "pl": "Godziny konserwacji worka na kurz",
+    "ru": "Часы обслуживания пылесборника",
+    "ko": "먼지 봉투 유지보수 시간"
   },
   "getable": true,
   "setable": false,

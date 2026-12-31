@@ -133,11 +133,13 @@ test('no translation is left as its English source', () => {
     // An example name and an example address, which read the same everywhere.
     'Alex', 'you@example.com',
     // Units and symbols, and the bare numerals a dropdown offers as its choices.
-    '%', '°', 's', 'h', 'min', 'MB', 'GB', 'bpm', '5', '10', '15', '20', '30', '60',
+    '%', '°', 's', 'h', 'min', 'mm', 'MB', 'GB', 'bpm', '5', '10', '15', '20', '30', '60',
+    // Resolution names, which the eufy app shows the same way in every language.
+    '360P', '720P', 'HD', '2K HD', '2.5K', '3K HD', '4K Ultra',
     '32°F', '33°F', '35°F', '37°F', '40°F',
     // Loanwords and technical terms that several of these languages have taken as they are.
-    'App', 'Camera', 'Camera 1', 'Camera 2', 'Camera 3', 'Camera 4', 'Effect', 'Error', 'Full HD (1080P)', 'HD (720P)', 'Keypads', 'Minutes', 'Name', 'Normal', 'Password',
-    'Person', 'Position', 'Privacy', 'Robot', 'Scene', 'Spotlight', 'Standard', 'Volume', 'Water', 'Zone', 'Zoom',
+    'Alarm', 'App', 'Camera', 'Camera 1', 'Camera 2', 'Camera 3', 'Camera 4', 'Color', 'Effect', 'Error', 'Full HD (1080P)', 'HD (720P)', 'Keypads', 'Minutes', 'Name', 'Normal', 'Password',
+    'Person', 'Position', 'Privacy', 'Robot', 'Scene', 'Spotlight', 'Spotlights', 'Standard', 'Volume', 'Water', 'Zone', 'Zoom',
   ]);
 
   for (const { path, value } of found) {

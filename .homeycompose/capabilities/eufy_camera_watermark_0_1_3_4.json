@@ -56,13 +56,35 @@
     {
       "id": "3",
       "title": {
-        "en": "logo"
+        "en": "logo",
+        "nl": "Logo",
+        "de": "Logo",
+        "fr": "Logo",
+        "da": "Logo",
+        "es": "Logotipo",
+        "it": "Logo",
+        "no": "Logo",
+        "sv": "Logotyp",
+        "pl": "Logo",
+        "ru": "Логотип",
+        "ko": "로고"
       }
     },
     {
       "id": "4",
       "title": {
-        "en": "name"
+        "en": "name",
+        "nl": "Naam",
+        "de": "Name",
+        "fr": "Nom",
+        "da": "Navn",
+        "es": "Nombre",
+        "it": "Nome",
+        "no": "Navn",
+        "sv": "Namn",
+        "pl": "Nazwa",
+        "ru": "Название",
+        "ko": "이름"
       }
     }
   ],

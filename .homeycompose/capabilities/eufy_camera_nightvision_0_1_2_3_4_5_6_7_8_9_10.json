@@ -39,37 +39,103 @@
     {
       "id": "1",
       "title": {
-        "en": "Black"
+        "en": "Black",
+        "nl": "Zwart-wit",
+        "de": "Schwarzweiß",
+        "fr": "Noir et blanc",
+        "da": "Sort-hvid",
+        "es": "Blanco y negro",
+        "it": "Bianco e nero",
+        "no": "Svart-hvitt",
+        "sv": "Svartvitt",
+        "pl": "Czarno-biały",
+        "ru": "Чёрно-белый",
+        "ko": "흑백"
       }
     },
     {
       "id": "2",
       "title": {
-        "en": "Color"
+        "en": "Color",
+        "nl": "Kleur",
+        "de": "Farbe",
+        "fr": "Couleur",
+        "da": "Farve",
+        "es": "Color",
+        "it": "Colore",
+        "no": "Farge",
+        "sv": "Färg",
+        "pl": "Kolor",
+        "ru": "Цветной",
+        "ko": "컬러"
       }
     },
     {
       "id": "3",
       "title": {
-        "en": "Auto Night Vision"
+        "en": "Auto Night Vision",
+        "nl": "Automatisch nachtzicht",
+        "de": "Automatische Nachtsicht",
+        "fr": "Vision nocturne automatique",
+        "da": "Automatisk nattesyn",
+        "es": "Visión nocturna automática",
+        "it": "Visione notturna automatica",
+        "no": "Automatisk nattsyn",
+        "sv": "Automatiskt mörkerseende",
+        "pl": "Automatyczny tryb nocny",
+        "ru": "Автоматический ночной режим",
+        "ko": "자동 야간 투시"
       }
     },
     {
       "id": "4",
       "title": {
-        "en": "On INFRARED"
+        "en": "On INFRARED",
+        "nl": "Infrarood aan",
+        "de": "Infrarot ein",
+        "fr": "Infrarouge activé",
+        "da": "Infrarød til",
+        "es": "Infrarrojos activados",
+        "it": "Infrarossi attivati",
+        "no": "Infrarødt på",
+        "sv": "Infrarött på",
+        "pl": "Podczerwień włączona",
+        "ru": "Инфракрасный включён",
+        "ko": "적외선 켜짐"
       }
     },
     {
       "id": "5",
       "title": {
-        "en": "Optimal Infrared"
+        "en": "Optimal Infrared",
+        "nl": "Optimaal infrarood",
+        "de": "Optimales Infrarot",
+        "fr": "Infrarouge optimal",
+        "da": "Optimal infrarød",
+        "es": "Infrarrojos óptimos",
+        "it": "Infrarossi ottimali",
+        "no": "Optimalt infrarødt",
+        "sv": "Optimalt infrarött",
+        "pl": "Optymalna podczerwień",
+        "ru": "Оптимальный инфракрасный",
+        "ko": "최적 적외선"
       }
     },
     {
       "id": "6",
       "title": {
-        "en": "Infrared Night Vision"
+        "en": "Infrared Night Vision",
+        "nl": "Infrarood nachtzicht",
+        "de": "Infrarot-Nachtsicht",
+        "fr": "Vision nocturne infrarouge",
+        "da": "Infrarødt nattesyn",
+        "es": "Visión nocturna por infrarrojos",
+        "it": "Visione notturna a infrarossi",
+        "no": "Infrarødt nattsyn",
+        "sv": "Infrarött mörkerseende",
+        "pl": "Tryb nocny na podczerwień",
+        "ru": "Инфракрасный ночной режим",
+        "ko": "적외선 야간 투시"
       }
     },
     {
@@ -92,13 +158,35 @@
     {
       "id": "8",
       "title": {
-        "en": "Daylike"
+        "en": "Daylike",
+        "nl": "Als daglicht",
+        "de": "Wie am Tag",
+        "fr": "Comme en plein jour",
+        "da": "Som dagslys",
+        "es": "Como de día",
+        "it": "Come di giorno",
+        "no": "Som dagslys",
+        "sv": "Som dagsljus",
+        "pl": "Jak za dnia",
+        "ru": "Как днём",
+        "ko": "주간처럼"
       }
     },
     {
       "id": "9",
       "title": {
-        "en": "Spotlights"
+        "en": "Spotlights",
+        "nl": "Spotlights",
+        "de": "Scheinwerfer",
+        "fr": "Projecteurs",
+        "da": "Spots",
+        "es": "Focos",
+        "it": "Faretti",
+        "no": "Kameralys",
+        "sv": "Strålkastare",
+        "pl": "Reflektory",
+        "ru": "Прожекторы",
+        "ko": "스포트라이트"
       }
     },
     {

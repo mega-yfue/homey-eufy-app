@@ -56,19 +56,52 @@
     {
       "id": "2",
       "title": {
-        "en": "Timestamp and logo"
+        "en": "Timestamp and logo",
+        "nl": "Tijdstempel en logo",
+        "de": "Zeitstempel und Logo",
+        "fr": "Horodatage et logo",
+        "da": "Tidsstempel og logo",
+        "es": "Marca de tiempo y logotipo",
+        "it": "Marca temporale e logo",
+        "no": "Tidsstempel og logo",
+        "sv": "Tidsstämpel och logotyp",
+        "pl": "Znacznik czasu i logo",
+        "ru": "Отметка времени и логотип",
+        "ko": "타임스탬프 및 로고"
       }
     },
     {
       "id": "3",
       "title": {
-        "en": "logo"
+        "en": "logo",
+        "nl": "Logo",
+        "de": "Logo",
+        "fr": "Logo",
+        "da": "Logo",
+        "es": "Logotipo",
+        "it": "Logo",
+        "no": "Logo",
+        "sv": "Logotyp",
+        "pl": "Logo",
+        "ru": "Логотип",
+        "ko": "로고"
       }
     },
     {
       "id": "4",
       "title": {
-        "en": "name"
+        "en": "name",
+        "nl": "Naam",
+        "de": "Name",
+        "fr": "Nom",
+        "da": "Navn",
+        "es": "Nombre",
+        "it": "Nome",
+        "no": "Navn",
+        "sv": "Namn",
+        "pl": "Nazwa",
+        "ru": "Название",
+        "ko": "이름"
       }
     }
   ],

@@ -1,17 +1,50 @@
 {
   "type": "boolean",
   "title": {
-    "en": "Cellular Enabled"
+    "en": "Cellular Enabled",
+    "nl": "Mobiel netwerk",
+    "de": "Mobilfunkverbindung",
+    "fr": "Connexion cellulaire",
+    "da": "Mobilforbindelse",
+    "es": "Conexión móvil",
+    "it": "Connessione mobile",
+    "no": "Mobilforbindelse",
+    "sv": "Mobilanslutning",
+    "pl": "Połączenie komórkowe",
+    "ru": "Мобильная связь",
+    "ko": "셀룰러 연결"
   },
   "getable": true,
   "setable": false,
   "uiComponent": "sensor",
   "insights": true,
   "insightsTitleTrue": {
-    "en": "Cellular Enabled turned on"
+    "en": "Cellular Enabled turned on",
+    "nl": "Mobiel netwerk: aan",
+    "de": "Mobilfunkverbindung: ein",
+    "fr": "Connexion cellulaire : activé",
+    "da": "Mobilforbindelse: til",
+    "es": "Conexión móvil: activado",
+    "it": "Connessione mobile: attivato",
+    "no": "Mobilforbindelse: på",
+    "sv": "Mobilanslutning: på",
+    "pl": "Połączenie komórkowe: włączono",
+    "ru": "Мобильная связь: включено",
+    "ko": "셀룰러 연결 켜짐"
   },
   "insightsTitleFalse": {
-    "en": "Cellular Enabled turned off"
+    "en": "Cellular Enabled turned off",
+    "nl": "Mobiel netwerk: uit",
+    "de": "Mobilfunkverbindung: aus",
+    "fr": "Connexion cellulaire : désactivé",
+    "da": "Mobilforbindelse: fra",
+    "es": "Conexión móvil: desactivado",
+    "it": "Connessione mobile: disattivato",
+    "no": "Mobilforbindelse: av",
+    "sv": "Mobilanslutning: av",
+    "pl": "Połączenie komórkowe: wyłączono",
+    "ru": "Мобильная связь: выключено",
+    "ko": "셀룰러 연결 꺼짐"
   },
   "icon": "/assets/capabilities/sliders.svg"
 }

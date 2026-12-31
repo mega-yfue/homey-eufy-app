@@ -484,25 +484,69 @@
             {
               "id": "0",
               "label": {
-                "en": "1min"
+                "en": "1min",
+                "nl": "1 min",
+                "de": "1 Min.",
+                "fr": "1 min",
+                "da": "1 min",
+                "es": "1 min",
+                "it": "1 min",
+                "no": "1 min",
+                "sv": "1 min",
+                "pl": "1 min",
+                "ru": "1 мин",
+                "ko": "1분"
               }
             },
             {
               "id": "1",
               "label": {
-                "en": "5min"
+                "en": "5min",
+                "nl": "5 min",
+                "de": "5 Min.",
+                "fr": "5 min",
+                "da": "5 min",
+                "es": "5 min",
+                "it": "5 min",
+                "no": "5 min",
+                "sv": "5 min",
+                "pl": "5 min",
+                "ru": "5 мин",
+                "ko": "5분"
               }
             },
             {
               "id": "2",
               "label": {
-                "en": "10min"
+                "en": "10min",
+                "nl": "10 min",
+                "de": "10 Min.",
+                "fr": "10 min",
+                "da": "10 min",
+                "es": "10 min",
+                "it": "10 min",
+                "no": "10 min",
+                "sv": "10 min",
+                "pl": "10 min",
+                "ru": "10 мин",
+                "ko": "10분"
               }
             },
             {
               "id": "3",
               "label": {
-                "en": "15min"
+                "en": "15min",
+                "nl": "15 min",
+                "de": "15 Min.",
+                "fr": "15 min",
+                "da": "15 min",
+                "es": "15 min",
+                "it": "15 min",
+                "no": "15 min",
+                "sv": "15 min",
+                "pl": "15 min",
+                "ru": "15 мин",
+                "ko": "15분"
               }
             }
           ]
@@ -1320,25 +1364,69 @@
             {
               "id": "0",
               "label": {
-                "en": "1min"
+                "en": "1min",
+                "nl": "1 min",
+                "de": "1 Min.",
+                "fr": "1 min",
+                "da": "1 min",
+                "es": "1 min",
+                "it": "1 min",
+                "no": "1 min",
+                "sv": "1 min",
+                "pl": "1 min",
+                "ru": "1 мин",
+                "ko": "1분"
               }
             },
             {
               "id": "1",
               "label": {
-                "en": "5min"
+                "en": "5min",
+                "nl": "5 min",
+                "de": "5 Min.",
+                "fr": "5 min",
+                "da": "5 min",
+                "es": "5 min",
+                "it": "5 min",
+                "no": "5 min",
+                "sv": "5 min",
+                "pl": "5 min",
+                "ru": "5 мин",
+                "ko": "5분"
               }
             },
             {
               "id": "2",
               "label": {
-                "en": "10min"
+                "en": "10min",
+                "nl": "10 min",
+                "de": "10 Min.",
+                "fr": "10 min",
+                "da": "10 min",
+                "es": "10 min",
+                "it": "10 min",
+                "no": "10 min",
+                "sv": "10 min",
+                "pl": "10 min",
+                "ru": "10 мин",
+                "ko": "10분"
               }
             },
             {
               "id": "3",
               "label": {
-                "en": "15min"
+                "en": "15min",
+                "nl": "15 min",
+                "de": "15 Min.",
+                "fr": "15 min",
+                "da": "15 min",
+                "es": "15 min",
+                "it": "15 min",
+                "no": "15 min",
+                "sv": "15 min",
+                "pl": "15 min",
+                "ru": "15 мин",
+                "ko": "15분"
               }
             }
           ]
@@ -2339,25 +2427,69 @@
             {
               "id": "0",
               "label": {
-                "en": "1min"
+                "en": "1min",
+                "nl": "1 min",
+                "de": "1 Min.",
+                "fr": "1 min",
+                "da": "1 min",
+                "es": "1 min",
+                "it": "1 min",
+                "no": "1 min",
+                "sv": "1 min",
+                "pl": "1 min",
+                "ru": "1 мин",
+                "ko": "1분"
               }
             },
             {
               "id": "1",
               "label": {
-                "en": "5min"
+                "en": "5min",
+                "nl": "5 min",
+                "de": "5 Min.",
+                "fr": "5 min",
+                "da": "5 min",
+                "es": "5 min",
+                "it": "5 min",
+                "no": "5 min",
+                "sv": "5 min",
+                "pl": "5 min",
+                "ru": "5 мин",
+                "ko": "5분"
               }
             },
             {
               "id": "2",
               "label": {
-                "en": "10min"
+                "en": "10min",
+                "nl": "10 min",
+                "de": "10 Min.",
+                "fr": "10 min",
+                "da": "10 min",
+                "es": "10 min",
+                "it": "10 min",
+                "no": "10 min",
+                "sv": "10 min",
+                "pl": "10 min",
+                "ru": "10 мин",
+                "ko": "10분"
               }
             },
             {
               "id": "3",
               "label": {
-                "en": "15min"
+                "en": "15min",
+                "nl": "15 min",
+                "de": "15 Min.",
+                "fr": "15 min",
+                "da": "15 min",
+                "es": "15 min",
+                "it": "15 min",
+                "no": "15 min",
+                "sv": "15 min",
+                "pl": "15 min",
+                "ru": "15 мин",
+                "ko": "15분"
               }
             }
           ]

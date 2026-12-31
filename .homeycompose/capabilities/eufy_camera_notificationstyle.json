@@ -22,19 +22,52 @@
     {
       "id": "0",
       "title": {
-        "en": "Most Efficient"
+        "en": "Most Efficient",
+        "nl": "Meest efficiënt",
+        "de": "Am effizientesten",
+        "fr": "Le plus efficace",
+        "da": "Mest effektiv",
+        "es": "Más eficiente",
+        "it": "Più efficiente",
+        "no": "Mest effektiv",
+        "sv": "Mest effektiv",
+        "pl": "Najwydajniejsze",
+        "ru": "Самый экономный",
+        "ko": "가장 효율적"
       }
     },
     {
       "id": "1",
       "title": {
-        "en": "Full Effect"
+        "en": "Full Effect",
+        "nl": "Volledig effect",
+        "de": "Voller Effekt",
+        "fr": "Effet complet",
+        "da": "Fuld effekt",
+        "es": "Efecto completo",
+        "it": "Effetto completo",
+        "no": "Full effekt",
+        "sv": "Full effekt",
+        "pl": "Pełny efekt",
+        "ru": "Полный эффект",
+        "ko": "전체 효과"
       }
     },
     {
       "id": "2",
       "title": {
-        "en": "Include Thumbnail"
+        "en": "Include Thumbnail",
+        "nl": "Met miniatuur",
+        "de": "Mit Vorschaubild",
+        "fr": "Avec miniature",
+        "da": "Med miniaturebillede",
+        "es": "Con miniatura",
+        "it": "Con miniatura",
+        "no": "Med miniatyrbilde",
+        "sv": "Med miniatyrbild",
+        "pl": "Z miniaturą",
+        "ru": "С миниатюрой",
+        "ko": "썸네일 포함"
       }
     }
   ],

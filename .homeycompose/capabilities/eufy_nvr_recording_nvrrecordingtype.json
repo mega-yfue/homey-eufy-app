@@ -1,7 +1,18 @@
 {
   "type": "enum",
   "title": {
-    "en": "Nvr Recording Type"
+    "en": "Nvr Recording Type",
+    "nl": "Type NVR-opname",
+    "de": "NVR-Aufnahmetyp",
+    "fr": "Type d'enregistrement NVR",
+    "da": "NVR-optagetype",
+    "es": "Tipo de grabación NVR",
+    "it": "Tipo di registrazione NVR",
+    "no": "NVR-opptakstype",
+    "sv": "NVR-inspelningstyp",
+    "pl": "Typ nagrywania NVR",
+    "ru": "Тип записи NVR",
+    "ko": "NVR 녹화 유형"
   },
   "getable": true,
   "setable": false,
@@ -11,7 +22,18 @@
     {
       "id": "2",
       "title": {
-        "en": "Event-based"
+        "en": "Event-based",
+        "nl": "Bij gebeurtenissen",
+        "de": "Ereignisbasiert",
+        "fr": "Sur événement",
+        "da": "Hændelsesbaseret",
+        "es": "Por eventos",
+        "it": "Basata su eventi",
+        "no": "Hendelsesbasert",
+        "sv": "Händelsebaserad",
+        "pl": "Na podstawie zdarzeń",
+        "ru": "По событиям",
+        "ko": "이벤트 기반"
       }
     },
     {

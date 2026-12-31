@@ -1,7 +1,18 @@
 {
   "type": "number",
   "title": {
-    "en": "Movement Value"
+    "en": "Movement Value",
+    "nl": "Bewegingswaarde",
+    "de": "Bewegungswert",
+    "fr": "Valeur de mouvement",
+    "da": "Bevægelsesværdi",
+    "es": "Valor de movimiento",
+    "it": "Valore di movimento",
+    "no": "Bevegelsesverdi",
+    "sv": "Rörelsevärde",
+    "pl": "Wartość ruchu",
+    "ru": "Значение движения",
+    "ko": "움직임 값"
   },
   "getable": true,
   "setable": false,

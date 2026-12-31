@@ -1,7 +1,18 @@
 {
   "type": "number",
   "title": {
-    "en": "Sta Filter Tray Maintenance Hours"
+    "en": "Sta Filter Tray Maintenance Hours",
+    "nl": "Onderhoudsuren filterbak station",
+    "de": "Wartungsstunden Filterwanne der Station",
+    "fr": "Heures d'entretien du bac filtrant de la station",
+    "da": "Vedligeholdelsestimer for stationens filterbakke",
+    "es": "Horas de mantenimiento de la bandeja del filtro de la estación",
+    "it": "Ore di manutenzione della vaschetta del filtro della stazione",
+    "no": "Vedlikeholdstimer for stasjonens filterbrett",
+    "sv": "Underhållstimmar för stationens filterbricka",
+    "pl": "Godziny konserwacji tacy filtra stacji",
+    "ru": "Часы обслуживания лотка фильтра станции",
+    "ko": "스테이션 필터 트레이 유지보수 시간"
   },
   "getable": true,
   "setable": false,

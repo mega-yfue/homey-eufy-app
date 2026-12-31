@@ -22,25 +22,69 @@
     {
       "id": "0",
       "title": {
-        "en": "OPTIMAL_BATTERY_LIFE"
+        "en": "OPTIMAL_BATTERY_LIFE",
+        "nl": "Optimale batterijduur",
+        "de": "Optimale Akkulaufzeit",
+        "fr": "Autonomie optimale",
+        "da": "Optimal batteritid",
+        "es": "Duración óptima de la batería",
+        "it": "Durata ottimale della batteria",
+        "no": "Optimal batteritid",
+        "sv": "Optimal batteritid",
+        "pl": "Optymalny czas pracy baterii",
+        "ru": "Оптимальное время работы от батареи",
+        "ko": "최적 배터리 수명"
       }
     },
     {
       "id": "1",
       "title": {
-        "en": "OPTIMAL_SURVEILLANCE"
+        "en": "OPTIMAL_SURVEILLANCE",
+        "nl": "Optimale bewaking",
+        "de": "Optimale Überwachung",
+        "fr": "Surveillance optimale",
+        "da": "Optimal overvågning",
+        "es": "Vigilancia óptima",
+        "it": "Sorveglianza ottimale",
+        "no": "Optimal overvåking",
+        "sv": "Optimal övervakning",
+        "pl": "Optymalny nadzór",
+        "ru": "Оптимальное наблюдение",
+        "ko": "최적 감시"
       }
     },
     {
       "id": "2",
       "title": {
-        "en": "BALANCE_SURVEILLANCE"
+        "en": "BALANCE_SURVEILLANCE",
+        "nl": "Gebalanceerde bewaking",
+        "de": "Ausgewogene Überwachung",
+        "fr": "Surveillance équilibrée",
+        "da": "Afbalanceret overvågning",
+        "es": "Vigilancia equilibrada",
+        "it": "Sorveglianza bilanciata",
+        "no": "Balansert overvåking",
+        "sv": "Balanserad övervakning",
+        "pl": "Zrównoważony nadzór",
+        "ru": "Сбалансированное наблюдение",
+        "ko": "균형 감시"
       }
     },
     {
       "id": "3",
       "title": {
-        "en": "CUSTOMIZE_RECORDING"
+        "en": "CUSTOMIZE_RECORDING",
+        "nl": "Aangepaste opname",
+        "de": "Benutzerdefinierte Aufnahme",
+        "fr": "Enregistrement personnalisé",
+        "da": "Brugerdefineret optagelse",
+        "es": "Grabación personalizada",
+        "it": "Registrazione personalizzata",
+        "no": "Egendefinert opptak",
+        "sv": "Anpassad inspelning",
+        "pl": "Nagrywanie niestandardowe",
+        "ru": "Пользовательская запись",
+        "ko": "사용자 지정 녹화"
       }
     }
   ],
