@@ -68,7 +68,7 @@ import {
   presentedDetection,
 } from './detection.js';
 import { colorWrite } from './color.js';
-import { isPerson, personClaimFrom, type SeenPerson } from './faces.js';
+import { isPerson, personClaimFrom, personContains, type SeenPerson } from './faces.js';
 import {
   LOCK_WARNING_TOKEN,
   PERSON_TOKEN,
@@ -2091,6 +2091,7 @@ export class EufyDeviceBase extends Homey.Device {
    */
   async runClientCondition(question: ClientQuestion, values: Record<string, unknown>): Promise<boolean> {
     if (question === 'detectedPerson') return isPerson(this.lastPerson, values[PERSON_TOKEN]);
+    if (question === 'detectedPersonContains') return personContains(this.lastPerson, values[PERSON_TOKEN]);
     throw new Error(this.homey.__('error.action_unavailable'));
   }
 

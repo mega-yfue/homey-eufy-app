@@ -38,6 +38,10 @@ AND    The detected person is not Alex  (Front door)
 THEN   Send push notification
 ```
 
+If one person has several face profiles, such as "Alex" and "Alex glasses", use the condition **The
+detected person's name contains** instead. Entering `Alex` matches both, and capitals don't matter. It
+matches any name with that text in it, so `Alex` also matches "Alexandra".
+
 _An unrecognised person was detected_ fires only when eufy itself reports a stranger. Some cameras and
 doorbells report a face they don't know as just a person, and then only _A person was detected_ fires.
 

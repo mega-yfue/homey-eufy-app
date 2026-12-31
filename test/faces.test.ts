@@ -1,7 +1,7 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { FaceRoster, isPerson, namesFromRoster, namesFromStation, personClaimFrom, stationsOf } from '../lib/faces.js';
+import { FaceRoster, isPerson, namesFromRoster, namesFromStation, personClaimFrom, personContains, stationsOf } from '../lib/faces.js';
 
 test('a push that names nobody makes no claim', () => {
   assert.equal(personClaimFrom(undefined), undefined);
@@ -587,4 +587,13 @@ test('the detected-person condition matches a name, and never an unrecognised pe
   assert.equal(isPerson('', 'Alex'), false);
   assert.equal(isPerson('', ''), false);
   assert.equal(isPerson('', undefined), false);
+});
+
+test('the name-contains condition matches part of a name, and never an unrecognised person', () => {
+  assert.equal(personContains('Alex glasses', ' alex '), true);
+  assert.equal(personContains('Alex', 'ALEX'), true);
+  assert.equal(personContains('Alex', 'Alex glasses'), false);
+  assert.equal(personContains('', 'Alex'), false);
+  assert.equal(personContains('Alex', ' '), false);
+  assert.equal(personContains('Alex', undefined), false);
 });

@@ -784,12 +784,14 @@ test('the camera tiles can wait for the picture a detection is bringing', () => 
   }
 });
 
-test('the detected-person condition is offered where the known-person trigger is', () => {
+test('the detected-person conditions are offered where the known-person trigger is', () => {
   for (const tile of ['camera', 'doorbell'] as const) {
-    const card = clientConditionsFor(tile).find((c) => c.question === 'detectedPerson')!;
-    assert.equal(card.id, conditionIdFor(tile, 'detectedPerson'));
-    assert.equal(card.filter, detectionCardFilter('personDetected'));
-    assert.ok(card.titleFormatted.includes(`[[${card.args[0]!.name}]]`));
+    for (const question of ['detectedPerson', 'detectedPersonContains'] as const) {
+      const card = clientConditionsFor(tile).find((c) => c.question === question)!;
+      assert.equal(card.id, conditionIdFor(tile, question));
+      assert.equal(card.filter, detectionCardFilter('personDetected'));
+      assert.ok(card.titleFormatted.includes(`[[${card.args[0]!.name}]]`));
+    }
   }
 });
 
