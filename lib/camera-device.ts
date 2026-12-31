@@ -139,12 +139,13 @@ const RTSP_NOT_SERVED = 'rtspNotServed';
 const SNAPSHOT_RTSP_MS = 4_000;
 
 /**
- * Device store key: the codec this camera's live frames last carried, `h264` or `h265`.
+ * Device store keys: the codec this camera's live frames last carried, `h264` or `h265`, for each path. One camera
+ * can differ by path: an S3 Pro behind a HomeBase 3 sends H.265 to the relay and H.264 over RTSP.
  *
  * Homey fixes a raw stream's demuxer when the video is registered, before any frame arrives, and no
  * device record states the codec ahead of a stream: it is known only from the frames themselves.
  */
-const LIVE_CODEC = 'liveCodec';
+const LIVE_CODEC: Record<VideoPath, string> = { local: 'liveCodec', rtsp: 'rtspCodec' };
 
 /** How long this Homey's own LAN address gets to answer before a viewer is given loopback. */
 const LAN_PROBE_MS = 1_000;
@@ -1226,7 +1227,7 @@ export class EufyCameraDevice extends EufyDeviceBase {
         allowed();
         return open();
       }, onCodec, () => this.demuxer ?? DEFAULT_DEMUXER);
-      const demuxer = demuxerFor(this.getStoreValue(LIVE_CODEC)) ?? DEFAULT_DEMUXER;
+      const demuxer = demuxerFor(this.getStoreValue(LIVE_CODEC.local)) ?? DEFAULT_DEMUXER;
       const video = await videos.createVideoOther({ demuxer });
       const listener = async (): Promise<{ url: string }> => {
         this.log(`live: relayed through this app (${this.describeCamera()})`);
@@ -1285,7 +1286,7 @@ export class EufyCameraDevice extends EufyDeviceBase {
       // which runs inside the customer's home — pulls it locally and relays it out, so the viewer can
       // be anywhere. Turning this into "surface the URL" would remove remote viewing without touching
       // a line that mentions it. See docs/plan/04-media.md.
-      const demuxer = demuxerFor(this.getStoreValue(LIVE_CODEC)) ?? 'h264';
+      const demuxer = demuxerFor(this.getStoreValue(LIVE_CODEC.rtsp)) ?? 'h264';
       const video = await videos.createVideoOther({ demuxer });
       const listener = async (): Promise<{ url: string }> => {
         // Before `url()`, not inside it, because "off" and "RTSP is dead here" need different answers.
@@ -1411,7 +1412,7 @@ export class EufyCameraDevice extends EufyDeviceBase {
     const was = this.demuxer;
     this.demuxer = demuxer;
     try {
-      await this.setStoreValue(LIVE_CODEC, codec);
+      await this.setStoreValue(LIVE_CODEC[this.videoPath], codec);
       const previous = this.video;
       const video = await videos.createVideoOther({ demuxer });
       video.registerVideoUrlListener(listener);
