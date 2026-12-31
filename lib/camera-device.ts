@@ -145,7 +145,13 @@ const SNAPSHOT_RTSP_MS = 4_000;
  * Homey fixes a raw stream's demuxer when the video is registered, before any frame arrives, and no
  * device record states the codec ahead of a stream: it is known only from the frames themselves.
  */
-const LIVE_CODEC: Record<VideoPath, string> = { local: 'liveCodec', rtsp: 'rtspCodec' };
+const LIVE_CODEC: Record<VideoPath, string> = { local: 'relayCodec', rtsp: 'rtspCodec' };
+
+/**
+ * Device store key: the codec 0.31.0 and older kept for both paths. Read for a path without a codec of its own, so
+ * an update keeps a camera on the demuxer it already had. Never written.
+ */
+const SHARED_CODEC = 'liveCodec';
 
 /** How long this Homey's own LAN address gets to answer before a viewer is given loopback. */
 const LAN_PROBE_MS = 1_000;
@@ -1227,7 +1233,7 @@ export class EufyCameraDevice extends EufyDeviceBase {
         allowed();
         return open();
       }, onCodec, () => this.demuxer ?? DEFAULT_DEMUXER);
-      const demuxer = demuxerFor(this.getStoreValue(LIVE_CODEC.local)) ?? DEFAULT_DEMUXER;
+      const demuxer = this.storedDemuxer('local') ?? DEFAULT_DEMUXER;
       const video = await videos.createVideoOther({ demuxer });
       const listener = async (): Promise<{ url: string }> => {
         this.log(`live: relayed through this app (${this.describeCamera()})`);
@@ -1286,7 +1292,7 @@ export class EufyCameraDevice extends EufyDeviceBase {
       // which runs inside the customer's home — pulls it locally and relays it out, so the viewer can
       // be anywhere. Turning this into "surface the URL" would remove remote viewing without touching
       // a line that mentions it. See docs/plan/04-media.md.
-      const demuxer = demuxerFor(this.getStoreValue(LIVE_CODEC.rtsp)) ?? 'h264';
+      const demuxer = this.storedDemuxer('rtsp') ?? 'h264';
       const video = await videos.createVideoOther({ demuxer });
       const listener = async (): Promise<{ url: string }> => {
         // Before `url()`, not inside it, because "off" and "RTSP is dead here" need different answers.
@@ -1393,6 +1399,11 @@ export class EufyCameraDevice extends EufyDeviceBase {
     } finally {
       probe.destroy();
     }
+  }
+
+  /** The demuxer for the codec this camera last sent on `path`, or `undefined` where none is known. */
+  private storedDemuxer(path: VideoPath): 'h264' | 'h265' | undefined {
+    return demuxerFor(this.getStoreValue(LIVE_CODEC[path]) ?? this.getStoreValue(SHARED_CODEC));
   }
 
   /**

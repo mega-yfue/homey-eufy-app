@@ -351,6 +351,11 @@ test('the codec of the relay and that of RTSP are remembered apart', async () =>
   await start().setupLocalVideo(videos);
   await start().setupRtspVideo(videos);
   expect(demuxers).toEqual(['h265', 'h264', 'h264', 'h265', 'h264', 'h265']);
+
+  for (const key of Object.keys(store)) delete store[key];
+  store.liveCodec = 'h265';
+  await start().setupRtspVideo(videos);
+  expect(demuxers.at(-1), 'an update keeps the codec 0.31.0 stored').toBe('h265');
 });
 
 test('a snapshot does not wait for an RTSP stream past the time P2P needs', async () => {
