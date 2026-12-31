@@ -4,8 +4,9 @@ Five minutes from install to your first device.
 
 ## What you need
 
-- A **Homey Pro** (2023 or newer, or Pro mini), a **Homey Self-Hosted Server** or **Homey Cloud**.
-  All three work. Homey Cloud can't do live video or on-demand snapshots, though. See
+- Any **Homey Pro** (every model from 2016 on, and the Pro mini), a **Homey Self-Hosted Server** or
+  **Homey Cloud**. A Homey Pro from 2016–2019 can't do live video, and Homey Cloud can't do live
+  video or on-demand snapshots. See
   [Homey Pro, Self-Hosted Server and Cloud](/pro-vs-cloud).
 - Your **eufy account**: the e-mail and password you use in the eufy app.
 - The **country the account was registered in**. You'll be asked for it, and it matters more than
