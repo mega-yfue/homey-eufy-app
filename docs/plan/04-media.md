@@ -1,7 +1,7 @@
 # 4 · Media
 
-Live video is **eufy's own RTSP server, and only that**. Snapshots are a separate, on-demand path.
-The app holds no media server, no muxer, and no video bytes of its own.
+Live video is **eufy's own RTSP server**, or this app relaying the camera's P2P stream where that does not
+answer. The app picks; the owner picks only automatic or off. Snapshots are a separate, on-demand path.
 
 > Historical note: an earlier draft of this plan served **HLS from an in-app media server**, with a
 > WebRTC preference in front and RTSP as an opt-in — muxing the SDK's fMP4 fragments in-process. All
@@ -100,8 +100,8 @@ publish switch and where the app can reach the station on the LAN. `lib/rtsp-vid
    read the device's own pair, use it, withdraw the publication when idle if the app was the one that
    turned it on. A publication the app found already on is left exactly as it is.
 
-If the URL cannot be read or proved, the camera simply has **no live video** — there is no fallback
-path. See `lib/rtsp-video.ts` and `docs/investigations/nas-test-stream.md`.
+If the URL cannot be read or proved, or takes longer than 7 s of the 10 s Homey waits for one, the viewer is
+answered with the relay instead. See `lib/rtsp-video.ts` and `docs/investigations/nas-test-stream.md`.
 
 ## Platforms
 
@@ -323,18 +323,12 @@ A publication that really was somebody else's (a NAS, the vendor app) is still n
 
 | | Where | |
 | --- | --- | --- |
-| **Live video** | a capability, `eufy_live_video` | `off` · `rtsp` (default) · `local`. Off registers nothing, so the camera is never published or woken for a tile; `local` is the only value that spends this app's memory. Moving it re-decides on the spot — the listener schedules the rework for the next tick rather than making Homey wait on a camera waking — and turning it off withdraws any publication this app holds. |
+| **Live video** | driver settings, cameras and doorbells | `auto` (default) · `off`. Automatic is the camera's own RTSP, or the relay where that does not answer; the status row below it says which. Off registers nothing, so the camera is never published or woken for a tile. Moving it re-decides on the spot — the rework is scheduled for the next tick rather than making Homey wait on a camera waking — and turning it off withdraws any publication this app holds. |
 | **Device / station serial** | driver settings | Every driver, not just cameras. The station serial answers the question behind most odd behaviour here: which HomeBase a camera is attached to, and therefore whether it can serve RTSP at all. |
 | **Take a snapshot** | a capability, `eufy_snapshot`, and a Flow card of the same name | A press opens the camera briefly, keeps the still, and updates the Snapshot image. Offered where the SDK publishes `camera.live`; the card also covers the rare camera with no `live` whose station is already serving RTSP. |
 | **RTSP address** | a driver setting, cameras and doorbells | Written when one is actually SERVED, never looked up on demand — reading it means publishing the camera and asking the station over P2P, and a settings screen must not wake a camera to fill in a field. Credentials included, deliberately: pasting it into a NAS or VLC is the point of showing it. |
 
-Live video is a **capability** and not a setting for the reason [03](./03-capabilities-and-flows.md)
-already gives for configuration generally: Homey declares settings statically per driver while this
-app resolves everything per device, so a setting has to be shown to devices that do not have it. It
-was an exception to that rule until the cost was plain — every camera offered the choice, including
-ones with nothing able to serve it — and `lib/preferences.ts` is where it went.
-
-The **RTSP address** is the one control that could not follow it, and deliberately: it embeds the
+The **RTSP address** is a setting deliberately: it embeds the
 camera's credentials, and `WITHHELD` states it must never become a visible capability, because a tile
 sensor would put a secret on screen and a permanent time-series of it into Insights. A settings label
 is the exception, so it stays a setting, on the two tiles whose devices can have one.
@@ -443,12 +437,10 @@ the device store apart from the RTSP path's, and `h265` for a camera never relay
 registration re-registers the same URL with the right demuxer (`matchDemuxer()` in
 `lib/camera-device.ts`), so a camera is wrong at most once per path, on its first view there.
 
-Opt-in per camera, and reached only after the RTSP path declines, so a camera whose station serves
-RTSP is untouched. One device setting carries all three answers — off, RTSP only (the default), or
-RTSP with the relay behind it — because a station that refuses RTSP is not a reason to spend memory
-on a camera nobody watches. A camera that reports no RTSP has nothing to prefer, so its setting is moved to
-the relay once, and back if it reports RTSP later (`relayDefault` in `lib/preferences.ts`); a person's own
-choice holds. **Off is a real choice**: RTSP costs this app nothing, but registering it
+Reached only after the RTSP path declines, so a camera whose station serves RTSP is untouched. The app picks
+the path and the owner picks only automatic or off; the `rtsp`, `local` and `relay` choices of 0.31 and older all
+became automatic. What the app cannot see is a picture that stays black or freezes on the viewer's own device:
+someone who chose the relay for that is back on RTSP. **Off is a real choice**: registering live video
 still publishes the camera at play time, which wakes it, spends its battery and takes the station's
 one serving slot. Three
 rules keep video out of this app's memory, which is what an in-process media server gets wrong: the
@@ -485,9 +477,10 @@ extend while a viewer is attached, stay silent when none is. Unanswered, a watch
 
 **RTSP is chosen at registration and can only be disproved at play time.** A HomeBase 3 on
 older firmware refuses TCP 554, but its cameras report the publish switch like any other, so registration succeeds and the first
-viewer is what discovers nothing is listening. The device switches itself to the local URL there,
-once, and keeps it for the session — see `switchToLocalVideo()` in `lib/camera-device.ts`. A reachable
-camera that has never served RTSP keeps it across restarts too, and its snapshots skip RTSP, until an app
-update or a change of the Live video setting. Choosing up
+viewer is what discovers nothing is listening. That viewer is answered with the relay on the registration it has, so
+it plays if the relay sends the codec registered for RTSP; otherwise the first frame registers the other one and the
+view has to be opened again. See `switchToLocalVideo()` in `lib/camera-device.ts`. A reachable camera that has never
+served RTSP stays on the relay across restarts, and its snapshots skip RTSP, until an app update or a change of the
+Live video setting. After any other failure RTSP is tried again half an hour later, once nobody is watching. Choosing up
 front would mean publishing every camera on connect to probe it, which wakes four cameras to answer a
 question nobody asked.

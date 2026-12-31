@@ -17,15 +17,11 @@
  * straight from the station, so no video enters this process and the app is out of the media path
  * entirely. See {@link EufyCameraDevice.setupRtspVideo} and lib/rtsp-video.ts.
  *
- * Where it will not — a HomeBase 3 on older firmware refuses TCP 554 — the app can relay the P2P stream
- * itself over loopback (lib/live-egress.ts). That is the one path where video passes through this process,
- * and the only one that costs memory this app does not otherwise need, so it is opt-in per camera —
- * except behind a HomeBase S1 Pro, which cannot switch RTSP on at all, so the relay is the only live
- * video its cameras can have.
+ * Where it will not — a HomeBase 3 on older firmware refuses TCP 554, and a HomeBase S1 Pro cannot switch RTSP
+ * on — the app relays the P2P stream itself (lib/live-egress.ts), which costs memory while someone watches.
  *
- * All three answers live in one per-device control, the `eufy_live_video` capability: off, RTSP only
- * (the default), or RTSP with the relay behind it. A capability rather than a driver setting because
- * Homey's settings schema is static per driver — see lib/preferences.ts. **Off is a real choice.** RTSP costs no memory, but registering it still
+ * The app picks the path; the owner picks only `auto` or `off` ({@link LIVE_VIDEO_SETTING}). **Off is a real
+ * choice.** Registering live video still
  * publishes the camera at play time — which wakes it, spends its battery, and takes the station's one
  * serving slot from a sibling. A camera nobody watches should be asked for none of that.
  *
@@ -67,10 +63,8 @@ import {
   EVENT_IMAGE_WAIT_SETTING,
   LIVE_VIDEO_RESTART_DEFAULTED,
   LIVE_VIDEO_RESTART_SETTING,
-  LIVE_VIDEO_CHOSEN_BY,
   LIVE_VIDEO_SETTING,
   liveVideoFrom,
-  relayDefault,
   restartDefaultsOn,
   type LiveVideo,
 } from './preferences.js';
@@ -134,6 +128,12 @@ const RTSP_OWNED = 'rtspOwned';
  * or a change of the Live video setting tries RTSP again.
  */
 const RTSP_NOT_SERVED = 'rtspNotServed';
+
+/** How long a viewer waits for RTSP before the relay answers instead, inside the 10 s Homey gives a video URL. */
+const RTSP_ANSWER_MS = 7_000;
+
+/** How long a camera stays on the relay after an RTSP failure that may be temporary. */
+const RTSP_RETRY_MS = 30 * 60_000;
 
 /** How long a snapshot waits for RTSP: a station that serves does so within 2 s, and P2P needs about 4 of Homey's 10. */
 const SNAPSHOT_RTSP_MS = 4_000;
@@ -946,6 +946,18 @@ export class EufyCameraDevice extends EufyDeviceBase {
   private demuxer?: 'h264' | 'h265';
   private urlListener?: () => Promise<{ url: string }>;
 
+  /**
+   * What every registered handle asks for its URL: the path in use at that moment, so a handle registered for
+   * RTSP answers with the relay once RTSP failed.
+   */
+  private readonly answerUrl = async (): Promise<{ url: string }> => {
+    if (!this.urlListener) throw new Error(this.homey.__('error.unreachable'));
+    return this.urlListener();
+  };
+
+  /** The pending {@link retryRtsp}. */
+  private rtspRetry?: NodeJS.Timeout;
+
   /** The registered handle, kept so a path being replaced can be freed. */
   private video?: VideoHandle;
 
@@ -979,6 +991,7 @@ export class EufyCameraDevice extends EufyDeviceBase {
    */
   private async setupVideo(): Promise<void> {
     if (this.videoPath) return;
+    await this.adoptAuto();
     if (isCloud(this.homey)) {
       this.log('Homey Cloud: live video is not offered; nothing registered');
       await this.recordVideoStatus(
@@ -1008,10 +1021,7 @@ export class EufyCameraDevice extends EufyDeviceBase {
       return;
     }
 
-    await this.defaultToRelay();
-    // `relay` is for a camera without RTSP, or one whose station's is unreliable: it is never published at all.
-    const relayFirst = this.liveVideo() === 'relay' || (this.liveVideo() === 'local' && this.rtspNotServed());
-    if (!relayFirst && (await this.setupRtspVideo(videos))) {
+    if (!this.rtspNotServed() && (await this.setupRtspVideo(videos))) {
       await this.recordVideoStatus("Registered: the camera's own RTSP, passed on to Homey by this app.");
       return;
     }
@@ -1024,7 +1034,7 @@ export class EufyCameraDevice extends EufyDeviceBase {
     if (await this.setupLocalVideo(videos)) return;
     this.log('neither RTSP nor a local URL could be registered on this camera; no live video');
     await this.recordVideoStatus(
-      'Not registered: this camera has no usable RTSP, and relaying through the app is not enabled for it.',
+      'Not registered: this camera has no usable RTSP, and no stream this app can relay.',
     );
   }
 
@@ -1087,38 +1097,20 @@ export class EufyCameraDevice extends EufyDeviceBase {
     ].join(', ');
   }
 
-  /**
-   * Move {@link LIVE_VIDEO_SETTING} to the relay on a camera without RTSP, and back once it reports RTSP
-   * after all. See {@link relayDefault}.
-   *
-   * Only where video can be registered, so a host without it leaves the setting alone.
-   */
-  private async defaultToRelay(): Promise<void> {
-    if (!(LIVE_VIDEO_SETTING in (this.getSettings() as Record<string, unknown>))) return;
-    const next = relayDefault({
-      choice: this.liveVideo(),
-      hasRtsp: this.reportsRtsp(),
-      canRelay: typeof this.camera()?.live === 'function',
-      chosenBy: this.getStoreValue(LIVE_VIDEO_CHOSEN_BY),
-    });
-    if (!next) return;
-    try {
-      await this.setStoreValue(LIVE_VIDEO_CHOSEN_BY, 'app');
-      await this.setSettings({ [LIVE_VIDEO_SETTING]: next });
-      this.log(
-        next === 'relay'
-          ? 'this camera has no RTSP; live video is set to relay through this app (its settings)'
-          : 'this camera reports RTSP now; live video is set back to its own RTSP (its settings)',
-      );
-    } catch (err) {
-      this.error('could not set the live video default', err);
-    }
+  /** Store `auto` where the setting still holds a path that 0.31 and older offered. See {@link liveVideoFrom}. */
+  private async adoptAuto(): Promise<void> {
+    const stored = (this.getSettings() as Record<string, unknown>)[LIVE_VIDEO_SETTING];
+    if (stored === undefined || stored === this.liveVideo()) return;
+    this.log(`live video was set to ${String(stored)}; it is automatic now`);
+    await this.setSettings({ [LIVE_VIDEO_SETTING]: this.liveVideo() }).catch((err: unknown) =>
+      this.error('could not store the automatic live video setting', err),
+    );
   }
 
   /**
    * What this camera's owner asked live video to do.
    *
-   * `off` is a real answer, not an absence: RTSP costs this app no memory, but registering it still
+   * `off` is a real answer, not an absence: registering live video still
    * publishes the camera at play time, which wakes it, spends its battery and takes the station's one
    * serving slot. A camera nobody watches should be asked for none of that.
    *
@@ -1146,7 +1138,6 @@ export class EufyCameraDevice extends EufyDeviceBase {
   override async onSettings({ changedKeys }: { changedKeys: readonly string[] }): Promise<void> {
     if (!changedKeys.includes(LIVE_VIDEO_SETTING)) return;
     await this.unsetStoreValue(RTSP_NOT_SERVED);
-    await this.setStoreValue(LIVE_VIDEO_CHOSEN_BY, 'owner');
     this.homey.setTimeout(() => {
       void this.reworkVideo();
     }, 0);
@@ -1159,6 +1150,7 @@ export class EufyCameraDevice extends EufyDeviceBase {
     this.video = undefined;
     this.videoPath = undefined;
     this.switching = undefined;
+    this.homey.clearTimeout(this.rtspRetry);
     // The viewers first: a stream that ends with one still connected is published again.
     await this.closeStream();
     const publication = this.publication;
@@ -1197,69 +1189,70 @@ export class EufyCameraDevice extends EufyDeviceBase {
    * here.
    */
   private async setupLocalVideo(videos: ManagerVideos): Promise<boolean> {
-    const choice = this.liveVideo();
-    if (choice === 'rtsp' && !this.rtspUnswitchable()) {
-      this.log(
-        'this camera has no RTSP, and relaying through the app is not enabled for it (its Live video control)',
-      );
-      return false;
-    }
-    if (choice === 'rtsp') this.log('its station cannot switch RTSP on; relaying through the app instead');
-    const camera = this.camera();
-    if (!camera?.live) {
-      this.log('this camera has no live source; no live video registered');
-      return false;
-    }
     if (!videos.createVideoOther) {
       this.log('this Homey offers no non-RTSP video registration; no live video registered');
       return false;
     }
     try {
-      const egress = (this.homey.app as unknown as { liveEgress?: LiveEgress }).liveEgress;
-      if (!egress) {
-        this.log('the app holds no live egress; no live video registered');
-        return false;
-      }
-      // Runs when a viewer arrives, not here, so this is the moment the camera would be opened — and
-      // the same rule applies as on the RTSP path: an off camera is not opened.
-      const allowed = (): void => {
-        if (!this.switchedOff()) return;
-        void this.logReportedState();
-        throw new Error(this.homey.__('error.camera_off'));
-      };
-      const open = (): Promise<LiveSource> => camera.live!() as Promise<LiveSource>;
-      const onCodec = (codec: string): void => void this.matchDemuxer(codec);
-      const url = await egress.publish(() => {
-        allowed();
-        return open();
-      }, onCodec, () => this.demuxer ?? DEFAULT_DEMUXER);
+      const listener = await this.relayListener();
+      if (!listener) return false;
       const demuxer = this.storedDemuxer('local') ?? DEFAULT_DEMUXER;
       const video = await videos.createVideoOther({ demuxer });
-      const listener = async (): Promise<{ url: string }> => {
-        this.log(`live: relayed through this app (${this.describeCamera()})`);
-        return { url: await this.playUrl(url) };
-      };
-      video.registerVideoUrlListener(listener);
+      video.registerVideoUrlListener(this.answerUrl);
       await this.registerVideo(video);
       this.video = video;
-      this.videoPath = 'local';
-      this.localUrl = url;
       this.demuxer = demuxer;
-      this.urlListener = listener;
-      this.log(`live video registered on a local URL (${url.replace(/[^/]+$/, '…')}); the P2P pull opens when a viewer does`);
-      await this.recordVideoStatus(
-        choice === 'relay'
-          ? this.getStoreValue(LIVE_VIDEO_CHOSEN_BY) === 'app'
-            ? 'Registered: relayed through this app, because this camera has no RTSP.'
-            : 'Registered: relayed through this app, as chosen.'
-          : 'Registered: relayed through this app, because RTSP could not be used.',
-      );
+      await this.useRelay(listener);
       return true;
     } catch (err) {
       if (this.noteVideoUnsupported(err)) return false;
       this.error('[live] local video registration failed', err);
       return false;
     }
+  }
+
+  /** Answer viewers with the relay from here on, and say so in the settings. */
+  private async useRelay(listener: () => Promise<{ url: string }>): Promise<void> {
+    this.videoPath = 'local';
+    this.urlListener = listener;
+    this.log(`live video on a local URL (${this.localUrl?.replace(/[^/]+$/, '…')}); the P2P pull opens when a viewer does`);
+    await this.recordVideoStatus(
+      this.reportsRtsp()
+        ? 'Registered: relayed through this app, because RTSP could not be used.'
+        : 'Registered: relayed through this app, because this camera has no RTSP.',
+    );
+  }
+
+  /** Publish this camera on the app's egress, and answer what gives a viewer its URL. `undefined` where nothing can be relayed. */
+  private async relayListener(): Promise<(() => Promise<{ url: string }>) | undefined> {
+    const camera = this.camera();
+    if (!camera?.live) {
+      this.log('this camera has no live source; nothing to relay');
+      return undefined;
+    }
+    const egress = this.liveHost();
+    if (!egress) {
+      this.log('the app holds no live egress; nothing to relay');
+      return undefined;
+    }
+    // Runs when a viewer arrives, not here, so this is the moment the camera would be opened — and
+    // the same rule applies as on the RTSP path: an off camera is not opened.
+    const allowed = (): void => {
+      if (!this.switchedOff()) return;
+      void this.logReportedState();
+      throw new Error(this.homey.__('error.camera_off'));
+    };
+    const open = (): Promise<LiveSource> => camera.live!() as Promise<LiveSource>;
+    const onCodec = (codec: string): void => void this.matchDemuxer(codec);
+    const url = await egress.publish(() => {
+      allowed();
+      return open();
+    }, onCodec, () => this.demuxer ?? DEFAULT_DEMUXER);
+    this.localUrl = url;
+    return async () => {
+      this.log(`live: relayed through this app (${this.describeCamera()})`);
+      return { url: await this.playUrl(url) };
+    };
   }
 
   /**
@@ -1305,7 +1298,12 @@ export class EufyCameraDevice extends EufyDeviceBase {
           void this.logReportedState();
           throw new Error(this.homey.__('error.camera_off'));
         }
-        const url = await publication.url();
+        const answer = publication.url();
+        const wait = withTimeout(answer, RTSP_ANSWER_MS, () => new Error('RTSP took too long'), {
+          setTimeout: (fn, ms) => this.homey.setTimeout(fn, ms),
+          clearTimeout: (handle) => this.homey.clearTimeout(handle as never),
+        });
+        let url = await wait.catch(() => undefined);
         if (!url) {
           const line = this.liveRepeats.admit(
             publication.accountRefused
@@ -1313,16 +1311,12 @@ export class EufyCameraDevice extends EufyDeviceBase {
               : 'RTSP is not answering on this camera (no station address, no served path, or nothing listening)',
           );
           if (line) this.error(line);
-          const moved = await this.switchToLocalVideo();
-          // Kept across restarts, or the first viewer after each one waits for RTSP again. Not for a refused
-          // account, which fails at once, an unreachable camera, or one that has served before.
-          if (moved && !publication.accountRefused && this.getAvailable() && !this.publishedRtspUrl()) {
-            await this.setStoreValue(RTSP_NOT_SERVED, this.homey.manifest.version).catch((err: unknown) =>
-              this.error('could not record that this camera does not serve RTSP', err),
-            );
-          }
-          throw new Error(this.homey.__(publication.accountRefused ? 'error.rtsp_refused' : 'error.unreachable'));
+          // Another viewer may have moved this camera already, and live video may have been turned off meanwhile.
+          if (this.videoPath === 'local') return this.answerUrl();
+          if (this.publication === publication && (await this.switchToLocalVideo(answer))) return this.answerUrl();
+          url = await answer;
         }
+        if (!url) throw new Error(this.homey.__(publication.accountRefused ? 'error.rtsp_refused' : 'error.unreachable'));
         void this.publishRtspUrl(url);
         // Homey gets the RELAY's address, so its connection — the only sign of a viewer — is one this
         // app can count. A relay that cannot listen falls back to the station's own URL.
@@ -1335,7 +1329,7 @@ export class EufyCameraDevice extends EufyDeviceBase {
         this.log(`live: ${redactUrl(served)} (${this.describeCamera()})`);
         return { url: served };
       };
-      video.registerVideoUrlListener(listener);
+      video.registerVideoUrlListener(this.answerUrl);
       await this.registerVideo(video);
 
       this.video = video;
@@ -1418,15 +1412,14 @@ export class EufyCameraDevice extends EufyDeviceBase {
     const demuxer = demuxerFor(codec);
     if (!demuxer || demuxer === this.demuxer || !this.videoPath) return;
     const videos = (this.homey as unknown as { videos?: ManagerVideos }).videos;
-    const listener = this.urlListener;
-    if (!videos?.createVideoOther || !listener) return;
+    if (!videos?.createVideoOther) return;
     const was = this.demuxer;
     this.demuxer = demuxer;
     try {
       await this.setStoreValue(LIVE_CODEC[this.videoPath], codec);
       const previous = this.video;
       const video = await videos.createVideoOther({ demuxer });
-      video.registerVideoUrlListener(listener);
+      video.registerVideoUrlListener(this.answerUrl);
       await this.registerVideo(video);
       this.video = video;
       if (previous && videos.unregisterVideo) {
@@ -1446,19 +1439,20 @@ export class EufyCameraDevice extends EufyDeviceBase {
    * viewer discovers that nothing is listening. Choosing the path up front would mean publishing
    * every camera on connect to probe it — waking four cameras to answer a question nobody asked.
    *
-   * So the discovery happens once, here, and sticks for the session: the RTSP handle is dropped, the
-   * publication withdrawn, and `createVideoOther` registered in its place. THIS viewer still gets an
-   * error — the URL it is waiting on does not exist — and the next one opens the local stream.
+   * So the discovery happens here, and the viewer that made it is answered with the relay: the registration
+   * stays, and only what it answers changes. A relay stream in the other codec re-registers it on its first
+   * frame ({@link matchDemuxer}). The publication is withdrawn once `answer`, a URL request still running, is
+   * settled: withdrawing under it could leave the camera publishing.
    *
-   * Once per device. A camera that has no local path either (no live source, no egress) keeps the
-   * RTSP registration it had, so a station that starts answering later is not locked out.
+   * A camera that has never served RTSP stays on the relay ({@link RTSP_NOT_SERVED}). Any other failure may be
+   * temporary, so RTSP is tried again later ({@link retryRtsp}). A camera with nothing to relay stays on RTSP, so
+   * a station that starts answering later is not locked out.
    */
-  private async switchToLocalVideo(): Promise<boolean> {
+  private async switchToLocalVideo(answer: Promise<string | undefined> = Promise.resolve(undefined)): Promise<boolean> {
     this.switching ??= (async (): Promise<boolean> => {
-      const videos = (this.homey as unknown as { videos?: ManagerVideos }).videos;
-      if (!videos) return false;
-      this.log('RTSP registered but does not answer; trying a local URL instead');
-      if (this.publication?.isForeign) {
+      this.log('RTSP registered but does not answer; relaying through this app instead');
+      const publication = this.publication;
+      if (publication?.isForeign) {
         // The one case the app cannot clear itself: a switch it did not set is not its to unset (a NAS
         // recording is not this app's to end), and a station serves ONE camera at a time — so this
         // publication holds the slot the local pull is about to ask for.
@@ -1467,27 +1461,46 @@ export class EufyCameraDevice extends EufyDeviceBase {
             'turn it off; if the local stream is refused with "already serving", that publication is why',
         );
       }
-      const previous = this.video;
-      this.videoPath = undefined;
-      if (!(await this.setupLocalVideo(videos))) {
-        this.videoPath = 'rtsp';
-        this.log('no local URL either; this camera keeps its RTSP registration');
+      const listener = await this.relayListener().catch((err: unknown) => {
+        this.error('[live] could not relay this camera', err);
+        return undefined;
+      });
+      if (!listener) {
+        this.switching = undefined;
         return false;
       }
-      await this.closeStream();
-      const publication = this.publication;
+      await this.useRelay(listener);
       this.publication = undefined;
       this.reclaimed = publication ?? this.reclaimed;
-      await publication?.release();
-      // Best-effort, and after the replacement is in: a handle this app can no longer reach is a leak,
-      // but failing to free it must not undo a switch that already succeeded.
-      if (previous && videos.unregisterVideo) {
-        await videos.unregisterVideo(previous).catch((err: unknown) => this.error('could not free the RTSP video handle', err));
-      }
-      this.log('live video switched to a local URL; reopen the camera to start it');
+      await this.closeStream();
+      void answer
+        .then(async (url) => {
+          // Not for a refused account, which fails at once, an unreachable camera, or one that has served before.
+          if (publication && !url && !publication.accountRefused && this.getAvailable() && !this.publishedRtspUrl()) {
+            await this.setStoreValue(RTSP_NOT_SERVED, this.homey.manifest.version);
+          }
+          await publication?.release();
+        })
+        .catch((err: unknown) => this.error('could not settle the RTSP publication', err));
+      this.scheduleRtspRetry();
       return true;
     })();
     return this.switching;
+  }
+
+  private scheduleRtspRetry(): void {
+    this.homey.clearTimeout(this.rtspRetry);
+    this.rtspRetry = this.homey.setTimeout(() => void this.retryRtsp(), RTSP_RETRY_MS);
+  }
+
+  /**
+   * Set live video up from scratch, RTSP first, on a camera relayed since RTSP failed. It contacts no camera: the
+   * next viewer does. Put off while somebody watches the relay.
+   */
+  private async retryRtsp(): Promise<void> {
+    if (this.videoPath !== 'local' || this.rtspNotServed()) return;
+    if (this.localUrl && this.liveHost()?.watching(this.localUrl)) return this.scheduleRtspRetry();
+    await this.reworkVideo();
   }
 
   /**
@@ -1771,18 +1784,6 @@ export class EufyCameraDevice extends EufyDeviceBase {
     return rtsp as RtspCapability;
   }
 
-  /**
-   * Whether this camera reports RTSP but its station cannot switch it on — a camera behind a HomeBase
-   * S1 Pro, where the SDK installs no publish switch.
-   *
-   * "RTSP only" then names a path that cannot exist, so the relay stands in for it rather than the
-   * camera having no live video at all. A camera that never reported RTSP is not this case: its setting
-   * is moved to the relay by {@link defaultToRelay}.
-   */
-  private rtspUnswitchable(): boolean {
-    return this.reportsRtsp() && this.rtsp() === undefined;
-  }
-
   /** Whether this camera reports RTSP at all, switchable by this app or not. */
   private reportsRtsp(): boolean {
     return (this.dev as (EufyDevice & { rtsp?: () => unknown }) | undefined)?.rtsp?.() !== undefined;
@@ -1820,6 +1821,7 @@ export class EufyCameraDevice extends EufyDeviceBase {
    * pictures, so they are handed back too.
    */
   override async onDeleted(): Promise<void> {
+    this.homey.clearTimeout(this.rtspRetry);
     await this.closeStream();
     await this.publication?.release();
     this.unpublishLocal();
@@ -1834,6 +1836,7 @@ export class EufyCameraDevice extends EufyDeviceBase {
   }
 
   override async onUninit(): Promise<void> {
+    this.homey.clearTimeout(this.rtspRetry);
     await this.closeStream();
     await this.publication?.release();
     await super.onUninit();

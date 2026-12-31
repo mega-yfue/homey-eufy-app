@@ -1,4 +1,4 @@
-import { test } from 'vitest';
+import { test, vi } from 'vitest';
 import assert from 'node:assert/strict';
 import { get, type IncomingMessage } from 'node:http';
 import { networkInterfaces } from 'node:os';
@@ -461,4 +461,16 @@ test('the response names the codec the video is registered with', async () => {
     clearInterval(sending);
     egress.close();
   }
+});
+
+test('a camera is watched only while a viewer is attached', async () => {
+  const cam = camera();
+  const egress = new LiveEgress();
+  const url = await egress.publish(cam.open);
+  assert.equal(egress.watching(url), false);
+  const req = get(url).on('error', () => {});
+  await vi.waitFor(() => assert.equal(egress.watching(url), true));
+  req.destroy();
+  await vi.waitFor(() => assert.equal(egress.watching(url), false));
+  egress.close();
 });

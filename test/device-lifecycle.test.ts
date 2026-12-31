@@ -119,10 +119,12 @@ test('a host with no decoder refuses a snapshot each time, without waking the ca
 
 test('live video that falls back from RTSP to the relay says so in the settings', async () => {
   const { EufyCameraDevice } = await import('../lib/camera-device.js');
-  const settings: Record<string, unknown> = { liveVideo: 'local', liveVideoStatus: "Registered: the camera's own RTSP." };
+  const settings: Record<string, unknown> = { liveVideo: 'auto', liveVideoStatus: "Registered: the camera's own RTSP." };
   const device = new EufyCameraDevice() as unknown as Record<string, unknown> & { switchToLocalVideo(): Promise<boolean> };
   device.sn = SN;
   device.homey = {
+    setTimeout: () => undefined,
+    clearTimeout: () => undefined,
     videos: { createVideoOther: async () => ({ registerVideoUrlListener: () => undefined }) },
     app: { liveEgress: { publish: async () => 'http://127.0.0.1:1/live' } },
   };
@@ -137,7 +139,7 @@ test('live video that falls back from RTSP to the relay says so in the settings'
   expect(settings.liveVideoStatus).toMatch(/^Registered: relayed through this app/);
 });
 
-test('relay only registers the relay and never asks the camera for RTSP', async () => {
+test('a camera set to relay only becomes automatic, and tries RTSP first', async () => {
   const { EufyCameraDevice } = await import('../lib/camera-device.js');
   const settings: Record<string, unknown> = { liveVideo: 'relay', liveVideoStatus: '' };
   const device = new EufyCameraDevice() as unknown as Record<string, unknown> & { setupVideo(): Promise<void> };
@@ -148,6 +150,7 @@ test('relay only registers the relay and never asks the camera for RTSP', async 
   device.log = vi.fn();
   device.homey = {
     platform: 'local',
+    manifest: { version: '1.0.0' },
     videos: { createVideoOther: async () => ({ registerVideoUrlListener: (l: typeof view) => void (view = l) }) },
     app: {
       liveEgress: { publish: async () => 'http://127.0.0.1:1/live' },
@@ -159,13 +162,14 @@ test('relay only registers the relay and never asks the camera for RTSP', async 
   device.setSettings = async (next: object) => void Object.assign(settings, next);
   device.getStoreValue = () => undefined;
   device.registerVideo = async () => undefined;
-  device.setupRtspVideo = vi.fn(async () => true);
+  device.setupRtspVideo = vi.fn(async () => false);
   device.camera = () => ({ live: vi.fn() });
 
   await device.setupVideo();
-  expect(device.setupRtspVideo).not.toHaveBeenCalled();
+  expect(settings.liveVideo).toBe('auto');
+  expect(device.setupRtspVideo).toHaveBeenCalled();
   expect(device.videoPath).toBe('local');
-  expect(settings.liveVideoStatus).toBe('Registered: relayed through this app, as chosen.');
+  expect(settings.liveVideoStatus).toBe('Registered: relayed through this app, because this camera has no RTSP.');
 
   await view?.();
   expect(device.log).toHaveBeenCalledWith('live: relayed through this app (T8000, behind a T8001)');
@@ -173,7 +177,7 @@ test('relay only registers the relay and never asks the camera for RTSP', async 
 
 test('a camera whose RTSP only answers 404 moves to P2P, and stays there after a restart', async () => {
   const { EufyCameraDevice } = await import('../lib/camera-device.js');
-  const settings: Record<string, unknown> = { liveVideo: 'local', liveVideoStatus: '', rtspUrl: '' };
+  const settings: Record<string, unknown> = { liveVideo: 'auto', liveVideoStatus: '', rtspUrl: '' };
   const store: Record<string, unknown> = {};
   const homey = {
     platform: 'local',
@@ -233,53 +237,122 @@ test('a camera whose RTSP only answers 404 moves to P2P, and stays there after a
   expect(retried.setupRtspVideo).toHaveBeenCalled();
 });
 
-test('a camera whose RTSP never answers is remembered, unless that may be temporary', async () => {
+/** A camera registered over RTSP whose publication answers `url`, and the listener Homey asks. */
+async function rtspCamera(over: { available?: boolean; refused?: boolean; rtspUrl?: string; url?: () => Promise<string | undefined>; live?: boolean } = {}) {
   const { EufyCameraDevice } = await import('../lib/camera-device.js');
-  const view = async (over: { available?: boolean; refused?: boolean; rtspUrl?: string; choice?: string } = {}) => {
-    const settings: Record<string, unknown> = { liveVideo: over.choice ?? 'local', liveVideoStatus: '', rtspUrl: over.rtspUrl ?? '' };
-    const store: Record<string, unknown> = {};
-    let listener: (() => Promise<unknown>) | undefined;
-    const videos = {
-      createVideoOther: async () => ({ registerVideoUrlListener: (fn: () => Promise<unknown>) => void (listener ??= fn) }),
-    };
-    const device = new EufyCameraDevice() as unknown as Record<string, unknown> & {
-      setupRtspVideo(videos: object): Promise<boolean>;
-    };
-    Object.assign(device, {
-      sn: SN,
-      homey: {
-        manifest: { version: '1.0.0' },
-        __: (key: string) => key,
-        videos,
-        app: { liveEgress: { publish: async () => 'http://127.0.0.1:1/live' } },
-      },
-      getSettings: () => settings,
-      getSetting: (key: string) => settings[key],
-      setSettings: async (next: object) => void Object.assign(settings, next),
-      getStoreValue: (key: string) => store[key],
-      setStoreValue: async (key: string, value: unknown) => void (store[key] = value),
-      getAvailable: () => over.available ?? true,
-      hasCapability: () => false,
-      registerVideo: async () => undefined,
-      closeStream: async () => undefined,
-      rtsp: () => ({}),
-      publicationFor: async () => ({
-        url: async () => undefined,
-        release: async () => undefined,
-        accountRefused: over.refused ?? false,
-      }),
-      camera: () => ({ live: vi.fn() }),
-    });
-    await device.setupRtspVideo(videos);
-    await expect(listener!()).rejects.toThrow(over.refused ? 'error.rtsp_refused' : 'error.unreachable');
-    return store.rtspNotServed;
+  const settings: Record<string, unknown> = { liveVideo: 'auto', liveVideoStatus: '', rtspUrl: over.rtspUrl ?? '' };
+  const store: Record<string, unknown> = {};
+  const listeners: (() => Promise<{ url: string }>)[] = [];
+  const release = vi.fn(async () => undefined);
+  const egress = { publish: async () => 'http://127.0.0.1:1/live', watching: vi.fn(() => false), unpublish: vi.fn() };
+  const videos = {
+    createVideoOther: vi.fn(async () => ({ registerVideoUrlListener: (fn: () => Promise<{ url: string }>) => void listeners.push(fn) })),
   };
+  const device = new EufyCameraDevice() as unknown as Record<string, unknown> & {
+    setupVideo(): Promise<void>;
+    onSettings(change: { changedKeys: string[] }): Promise<void>;
+  };
+  Object.assign(device, {
+    sn: SN,
+    homey: {
+      platform: 'local',
+      manifest: { version: '1.0.0' },
+      __: (key: string) => key,
+      setTimeout: (fn: () => void, ms: number) => setTimeout(fn, ms),
+      clearTimeout: (handle: NodeJS.Timeout) => clearTimeout(handle),
+      videos,
+      app: { liveEgress: egress },
+    },
+    getSettings: () => settings,
+    getSetting: (key: string) => settings[key],
+    setSettings: async (next: object) => void Object.assign(settings, next),
+    getStoreValue: (key: string) => store[key],
+    setStoreValue: async (key: string, value: unknown) => void (store[key] = value),
+    unsetStoreValue: async (key: string) => void delete store[key],
+    getAvailable: () => over.available ?? true,
+    hasCapability: () => false,
+    registerVideo: async () => undefined,
+    closeStream: async () => undefined,
+    playUrl: async (url: string) => url,
+    rtsp: () => ({}),
+    publicationFor: async () => ({
+      url: over.url ?? (async () => undefined),
+      release,
+      clearBackOff: () => undefined,
+      accountRefused: over.refused ?? false,
+    }),
+    camera: () => (over.live === false ? {} : { live: vi.fn() }),
+  });
+  await device.setupVideo();
+  expect(device.videoPath).toBe('rtsp');
+  return { device, settings, store, release, egress, videos, view: () => listeners.at(-1)!() };
+}
 
+test('a viewer whose RTSP does not answer gets the relay at once, and the camera is remembered unless it may be temporary', async () => {
+  const view = async (over: Parameters<typeof rtspCamera>[0] = {}) => {
+    const camera = await rtspCamera(over);
+    expect(await camera.view()).toEqual({ url: 'http://127.0.0.1:1/live' });
+    await vi.waitFor(() => expect(camera.release).toHaveBeenCalled());
+    expect(camera.videos.createVideoOther, 'the viewer keeps its registration').toHaveBeenCalledTimes(1);
+    clearTimeout(camera.device.rtspRetry as NodeJS.Timeout);
+    return camera.store.rtspNotServed;
+  };
   expect(await view()).toBe('1.0.0');
   expect(await view({ available: false }), 'an unreachable camera').toBeUndefined();
   expect(await view({ refused: true }), 'a refused account').toBeUndefined();
   expect(await view({ rtspUrl: 'rtsp://u:p@10.0.0.5/live0' }), 'served before').toBeUndefined();
-  expect(await view({ choice: 'rtsp' }), 'RTSP only').toBeUndefined();
+});
+
+test('a camera with nothing to relay keeps the RTSP error', async () => {
+  await expect((await rtspCamera({ live: false })).view()).rejects.toThrow('error.unreachable');
+  await expect((await rtspCamera({ live: false, refused: true })).view()).rejects.toThrow('error.rtsp_refused');
+});
+
+test('a slow RTSP answer gives way to the relay inside Homey\'s 10 s, and RTSP is tried again later', async () => {
+  vi.useFakeTimers();
+  try {
+    let answer!: (url: string) => void;
+    const pending = new Promise<string>((resolve) => (answer = resolve));
+    const camera = await rtspCamera({ url: () => pending });
+    const viewed = camera.view();
+    await vi.advanceTimersByTimeAsync(1_000);
+    const second = camera.view();
+    await vi.advanceTimersByTimeAsync(6_000);
+    expect(await viewed).toEqual({ url: 'http://127.0.0.1:1/live' });
+    await vi.advanceTimersByTimeAsync(1_000);
+    expect(await second, 'a viewer already waiting').toEqual({ url: 'http://127.0.0.1:1/live' });
+    expect(camera.release, 'not withdrawn under a request still running').not.toHaveBeenCalled();
+    answer('rtsp://u:p@10.0.0.5/live0');
+    await vi.advanceTimersByTimeAsync(0);
+    expect(camera.release).toHaveBeenCalledTimes(1);
+    expect(camera.store.rtspNotServed).toBeUndefined();
+
+    camera.egress.watching.mockReturnValue(true);
+    await vi.advanceTimersByTimeAsync(30 * 60_000);
+    expect(camera.device.videoPath, 'not under a viewer').toBe('local');
+    camera.egress.watching.mockReturnValue(false);
+    await vi.advanceTimersByTimeAsync(30 * 60_000);
+    expect(camera.device.videoPath).toBe('rtsp');
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+test('live video turned off while a viewer waits for RTSP does not start the relay', async () => {
+  vi.useFakeTimers();
+  try {
+    let answer!: (url: undefined) => void;
+    const camera = await rtspCamera({ url: () => new Promise((resolve) => (answer = resolve)) });
+    const viewed = expect(camera.view()).rejects.toThrow('error.unreachable');
+    camera.settings.liveVideo = 'off';
+    await camera.device.onSettings({ changedKeys: ['liveVideo'] });
+    await vi.advanceTimersByTimeAsync(7_000);
+    answer(undefined);
+    await viewed;
+    expect(camera.device.videoPath).toBeUndefined();
+  } finally {
+    vi.useRealTimers();
+  }
 });
 
 test('an RTSP camera that turns out to send H.265 is registered again as H.265, now and after a restart', async () => {
@@ -330,7 +403,7 @@ test('the codec of the relay and that of RTSP are remembered apart', async () =>
       sn: SN,
       homey: { videos, app: { liveEgress: { publish: async () => 'http://127.0.0.1:1/live' } } },
       getSettings: () => ({}),
-      getSetting: () => 'local',
+      getSetting: () => 'auto',
       getStoreValue: (key: string) => store[key],
       setStoreValue: async (key: string, value: unknown) => void (store[key] = value),
       registerVideo: async () => undefined,
@@ -758,7 +831,7 @@ async function watchedCamera() {
     },
     url: async () => void sent.push('on'),
   };
-  device.homey = {};
+  device.homey = { clearTimeout };
   device.getSetting = () => true;
   device.setupVideo = async () => undefined;
   device.unpublishLocal = () => undefined;
@@ -905,7 +978,7 @@ test('a publication sends its commands to the device of the latest sign-in', asy
     device.dev = { rtsp: () => rtsp, getProperties: () => ({}) };
     return rtsp;
   };
-  device.homey = { app: { reportedRtspUrlFor: async () => undefined } };
+  device.homey = { clearTimeout, app: { reportedRtspUrlFor: async () => undefined } };
   device.hasCapability = () => false;
   device.getAvailable = () => true;
   device.getStoreValue = () => undefined;
@@ -951,53 +1024,4 @@ test('Always on refuses switching off, and nothing else', async () => {
   settings.alwaysOn = false;
   await listeners.onoff!(false);
   expect(writeInstalled.mock.calls).toEqual([['onoff', true], ['eufy_light_light', false], ['onoff', false]]);
-});
-
-test('a camera without RTSP relays by default, until its owner chooses or it reports RTSP', async () => {
-  const { EufyCameraDevice } = await import('../lib/camera-device.js');
-  const settings: Record<string, unknown> = { liveVideo: 'rtsp', liveVideoStatus: '' };
-  const store: Record<string, unknown> = {};
-  const start = async (dev: object) => {
-    const device = new EufyCameraDevice() as unknown as Record<string, unknown> & {
-      setupVideo(): Promise<void>;
-      onSettings(change: { changedKeys: string[] }): Promise<void>;
-    };
-    Object.assign(device, {
-      sn: SN,
-      dev,
-      homey: {
-        platform: 'local',
-        setTimeout: () => undefined,
-        videos: { createVideoOther: async () => ({ registerVideoUrlListener: () => undefined }) },
-        app: { liveEgress: { publish: async () => 'http://127.0.0.1:1/live' } },
-      },
-      getSettings: () => settings,
-      getSetting: (key: string) => settings[key],
-      setSettings: async (next: object) => void Object.assign(settings, next),
-      getStoreValue: (key: string) => store[key],
-      setStoreValue: async (key: string, value: unknown) => void (store[key] = value),
-      unsetStoreValue: async (key: string) => void delete store[key],
-      registerVideo: async () => undefined,
-      setupRtspVideo: async () => 'rtsp' in dev,
-    });
-    await device.setupVideo();
-    return device;
-  };
-  const camera = () => ({ live: vi.fn() });
-  const rtsp = () => ({ publish: vi.fn(), withdraw: vi.fn() });
-
-  const first = await start({ camera });
-  expect(settings.liveVideo).toBe('relay');
-  expect(first.videoPath).toBe('local');
-  expect(settings.liveVideoStatus).toBe('Registered: relayed through this app, because this camera has no RTSP.');
-
-  await start({ camera, rtsp });
-  expect(settings.liveVideo).toBe('rtsp');
-
-  const chosen = await start({ camera });
-  expect(settings.liveVideo).toBe('relay');
-  settings.liveVideo = 'rtsp';
-  await chosen.onSettings({ changedKeys: ['liveVideo'] });
-  expect((await start({ camera })).videoPath).toBeUndefined();
-  expect(settings.liveVideo).toBe('rtsp');
 });

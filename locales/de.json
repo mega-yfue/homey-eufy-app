@@ -20,7 +20,7 @@
     "not_ready": "Dieses Gerät hat seit dem Start der App seinen Zustand noch nicht gemeldet. Versuche es erneut, sobald es das getan hat.",
     "camera_off": "Diese Kamera ist ausgeschaltet. Schalten Sie sie ein, um Live-Video zu sehen.",
     "always_on": "In den Einstellungen dieses Geräts ist „Immer an“ aktiviert, daher kann es nicht über Homey ausgeschaltet werden.",
-    "rtsp_refused": "eufy hat den Start von RTSP für diese Kamera abgelehnt. Prüfe, ob diese App mit dem eufy-Konto des Eigentümers angemeldet ist, oder lass Live-Video über diese App weiterleiten.",
+    "rtsp_refused": "eufy hat den Start von RTSP für diese Kamera abgelehnt. Prüfe, ob diese App mit dem eufy-Konto des Eigentümers angemeldet ist.",
     "action_unavailable": "Dieses Gerät unterstützt diese Aktion nicht.",
     "read_only": "Homey kann diese Einstellung bei diesem Gerät anzeigen, aber nicht ändern. Ändere sie in der eufy-App.",
     "device_timeout": "Das Gerät hat nicht rechtzeitig geantwortet.",

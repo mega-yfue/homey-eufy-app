@@ -20,7 +20,7 @@
     "not_ready": "Den här enheten har inte rapporterat sin status sedan appen startade. Försök igen när den har gjort det.",
     "camera_off": "Den här kameran är avstängd. Slå på den för att se livevideo.",
     "always_on": "Alltid på är aktiverat i enhetens inställningar, så den kan inte stängas av från Homey.",
-    "rtsp_refused": "eufy nekade att starta RTSP för den här kameran. Kontrollera att appen är inloggad med ägarens eufy-konto, eller låt Direktvideo vidarebefordras via den här appen.",
+    "rtsp_refused": "eufy nekade att starta RTSP för den här kameran. Kontrollera att appen är inloggad med ägarens eufy-konto.",
     "action_unavailable": "Den här enheten stöder inte den åtgärden.",
     "read_only": "Homey kan visa den här inställningen på den här enheten, men inte ändra den. Ändra den i eufy-appen.",
     "device_timeout": "Enheten svarade inte i tid.",

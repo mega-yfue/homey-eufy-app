@@ -12,7 +12,6 @@ import {
   LIVE_VIDEO_SETTING,
   RETIRED_PREFERENCES,
   liveVideoFrom,
-  relayDefault,
   restartDefaultsOn,
 } from '../lib/preferences.js';
 import { TILES } from '../lib/routing.js';
@@ -102,22 +101,17 @@ test('the migration names a real setting for every capability it retires', () =>
   }
 });
 
-test('the shipped live-video default is the one that costs this app no memory', () => {
-  // `local` relays the stream through this process, which is ~30 MB of a Homey Pro's ~31 MB
-  // discretionary budget. It must never be what a camera does without being asked.
-  assert.equal(LIVE_VIDEO_DEFAULT, 'rtsp');
+test('live video offers automatic and off, and ships automatic', () => {
   for (const tile of ['camera', 'doorbell']) {
-    const rows = driver(tile).settings;
-    const row = JSON.parse(JSON.stringify(rows)).flatMap((g) => g.children ?? [g]).find((r) => r.id === LIVE_VIDEO_SETTING);
+    const row = JSON.parse(JSON.stringify(driver(tile).settings)).flatMap((g) => g.children ?? [g]).find((r) => r.id === LIVE_VIDEO_SETTING);
     assert.equal(row.value, LIVE_VIDEO_DEFAULT, `drivers/${tile} ships a different live-video default`);
+    assert.deepEqual(row.values.map((v) => v.id), ['auto', 'off']);
   }
 });
 
-test('an unset or nonsense live-video value reads as the default, never as off', () => {
-  // A camera silently losing its live tile because a value could not be parsed is a worse failure
-  // than one that streams when it was asked not to.
-  for (const raw of [null, undefined, '', 'nonsense', 0, {}]) assert.equal(liveVideoFrom(raw), LIVE_VIDEO_DEFAULT);
-  for (const raw of ['off', 'rtsp', 'local', 'relay']) assert.equal(liveVideoFrom(raw), raw);
+test('only off turns live video off: an unset, unknown or older value is automatic', () => {
+  for (const raw of [null, undefined, '', 'nonsense', 0, {}, 'auto', 'rtsp', 'local', 'relay']) assert.equal(liveVideoFrom(raw), 'auto');
+  assert.equal(liveVideoFrom('off'), 'off');
 });
 
 test('waiting for the Event image ships off, so a detection fires its Flows at once', () => {
@@ -162,25 +156,5 @@ test('restarting past the limit defaults on once, and only for a camera with no 
   for (const tile of ['camera', 'doorbell']) {
     const row = driver(tile).settings.flatMap((g) => g.children ?? [g]).find((r) => r.id === LIVE_VIDEO_RESTART_SETTING);
     assert.equal(row.value, false, `drivers/${tile}: a battery camera must not restart unasked`);
-  }
-});
-
-test('a camera without RTSP is moved to the relay, and back when it reports RTSP after all', () => {
-  const none = { choice: 'rtsp', hasRtsp: false, canRelay: true, chosenBy: undefined };
-  assert.equal(relayDefault(none), 'relay');
-  assert.equal(relayDefault({ ...none, canRelay: false }), undefined);
-  assert.equal(relayDefault({ ...none, hasRtsp: true }), undefined);
-  const moved = { ...none, choice: 'relay', chosenBy: 'app' };
-  assert.equal(relayDefault(moved), undefined);
-  assert.equal(relayDefault({ ...moved, hasRtsp: true }), 'rtsp');
-});
-
-test('a choice someone made about live video is never overruled', () => {
-  for (const hasRtsp of [true, false]) {
-    for (const choice of ['off', 'rtsp', 'local', 'relay']) {
-      assert.equal(relayDefault({ choice, hasRtsp, canRelay: true, chosenBy: 'owner' }), undefined);
-      if (choice === 'rtsp') continue;
-      assert.equal(relayDefault({ choice, hasRtsp, canRelay: true, chosenBy: undefined }), undefined);
-    }
   }
 });

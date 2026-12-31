@@ -20,7 +20,7 @@
     "not_ready": "Dit apparaat heeft sinds het starten van de app zijn status nog niet doorgegeven. Probeer het opnieuw zodra dat gebeurd is.",
     "camera_off": "Deze camera staat uit. Zet hem aan om live beeld te zien.",
     "always_on": "Altijd aan staat aan in de instellingen van dit apparaat, dus het kan niet vanuit Homey worden uitgezet.",
-    "rtsp_refused": "eufy weigerde RTSP voor deze camera te starten. Controleer of deze app is aangemeld met het eufy-account van de eigenaar, of laat Livebeeld doorsturen via deze app.",
+    "rtsp_refused": "eufy weigerde RTSP voor deze camera te starten. Controleer of deze app is aangemeld met het eufy-account van de eigenaar.",
     "action_unavailable": "Dit apparaat ondersteunt die actie niet.",
     "read_only": "Homey kan deze instelling op dit apparaat tonen, maar niet wijzigen. Wijzig hem in de eufy-app.",
     "device_timeout": "Het apparaat reageerde niet op tijd.",

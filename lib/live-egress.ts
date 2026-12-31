@@ -106,6 +106,11 @@ class Feed {
     return this.viewers.has(viewer);
   }
 
+  /** Whether anybody is attached. */
+  get watched(): boolean {
+    return this.viewers.size > 0;
+  }
+
   /** Whether this feed is holding a pull. */
   get running(): boolean {
     return Boolean(this.source ?? this.starting);
@@ -393,6 +398,11 @@ export class LiveEgress {
   stopFeed(url: string, why: string): void {
     const feed = this.feeds.get(url.slice(url.lastIndexOf('/') + 1));
     if (feed?.running) feed.stop(why);
+  }
+
+  /** Whether somebody is watching the camera published on `url`. */
+  watching(url: string): boolean {
+    return this.feeds.get(url.slice(url.lastIndexOf('/') + 1))?.watched ?? false;
   }
 
   /** Stop the pull behind one published URL and forget it — its camera is gone or was re-registered. */
