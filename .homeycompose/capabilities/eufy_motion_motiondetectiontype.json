@@ -1,0 +1,55 @@
+{
+  "type": "enum",
+  "title": {
+    "en": "Motion Detection Type"
+  },
+  "getable": true,
+  "setable": true,
+  "uiComponent": "picker",
+  "insights": false,
+  "values": [
+    {
+      "id": "0",
+      "title": {
+        "en": "Human Recognition"
+      }
+    },
+    {
+      "id": "1",
+      "title": {
+        "en": "Human Detection"
+      }
+    },
+    {
+      "id": "2",
+      "title": {
+        "en": "Vehicle"
+      }
+    },
+    {
+      "id": "3",
+      "title": {
+        "en": "Pet"
+      }
+    },
+    {
+      "id": "4",
+      "title": {
+        "en": "All Other Motions"
+      }
+    },
+    {
+      "id": "5",
+      "title": {
+        "en": "Human Only"
+      }
+    },
+    {
+      "id": "6",
+      "title": {
+        "en": "All Motions"
+      }
+    }
+  ],
+  "icon": "/assets/capabilities/activity.svg"
+}

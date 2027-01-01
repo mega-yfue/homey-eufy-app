@@ -24,7 +24,7 @@ jobs:
     # A healthy run finishes in about two minutes. Without a limit a hung `npm run verify` holds the
     # runner for GitHub's default of six hours.
     timeout-minutes: 15
-    # beta-0.9.0 is the SDK the app ships against. homey-app is beta-0.9.0 with open SDK pull requests
+    # beta-0.10.0 is the SDK the app ships against. homey-app is beta-0.10.0 with open SDK pull requests
     # merged in, so the app is checked against fixes that are still under review. Each leg reports on
     # its own, and the homey-app leg never fails the run: those fixes are not merged yet, so a change
     # they would require of the app is a preview, not a regression. Being a preview of a change under
@@ -33,7 +33,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        sdk_ref: ${{ fromJSON(github.event_name == 'pull_request' && '["beta-0.9.0","homey-app"]' || '["beta-0.9.0"]') }}
+        sdk_ref: ${{ fromJSON(github.event_name == 'pull_request' && '["beta-0.10.0","homey-app"]' || '["beta-0.10.0"]') }}
     steps:
       - uses: actions/checkout@v4
         with:

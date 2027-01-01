@@ -1,0 +1,31 @@
+{
+  "type": "enum",
+  "title": {
+    "en": "Motion Detection Type"
+  },
+  "getable": true,
+  "setable": true,
+  "uiComponent": "picker",
+  "insights": false,
+  "values": [
+    {
+      "id": "1",
+      "title": {
+        "en": "Human Detection"
+      }
+    },
+    {
+      "id": "3",
+      "title": {
+        "en": "Pet"
+      }
+    },
+    {
+      "id": "4",
+      "title": {
+        "en": "All Other Motions"
+      }
+    }
+  ],
+  "icon": "/assets/capabilities/activity.svg"
+}
