@@ -2478,6 +2478,73 @@
         ]
       },
       {
+        "id": "eufy_camera_motion_motiondetectiontype_became",
+        "title": {
+          "en": "Motion Detection Type changed"
+        },
+        "titleFormatted": {
+          "en": "Motion Detection Type became [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=camera"
+          },
+          {
+            "name": "value",
+            "type": "dropdown",
+            "title": {
+              "en": "Motion Detection Type"
+            },
+            "values": [
+              {
+                "id": "0",
+                "label": {
+                  "en": "Human Recognition"
+                }
+              },
+              {
+                "id": "1",
+                "label": {
+                  "en": "Human Detection"
+                }
+              },
+              {
+                "id": "2",
+                "label": {
+                  "en": "Vehicle"
+                }
+              },
+              {
+                "id": "3",
+                "label": {
+                  "en": "Pet"
+                }
+              },
+              {
+                "id": "4",
+                "label": {
+                  "en": "All Other Motions"
+                }
+              },
+              {
+                "id": "5",
+                "label": {
+                  "en": "Human Only"
+                }
+              },
+              {
+                "id": "6",
+                "label": {
+                  "en": "All Motions"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
         "id": "eufy_camera_rtsp_recordingmode_became",
         "title": {
           "en": "Recording Mode changed",
@@ -5554,6 +5621,73 @@
         ]
       },
       {
+        "id": "eufy_doorbell_motion_motiondetectiontype_became",
+        "title": {
+          "en": "Motion Detection Type changed"
+        },
+        "titleFormatted": {
+          "en": "Motion Detection Type became [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=doorbell"
+          },
+          {
+            "name": "value",
+            "type": "dropdown",
+            "title": {
+              "en": "Motion Detection Type"
+            },
+            "values": [
+              {
+                "id": "0",
+                "label": {
+                  "en": "Human Recognition"
+                }
+              },
+              {
+                "id": "1",
+                "label": {
+                  "en": "Human Detection"
+                }
+              },
+              {
+                "id": "2",
+                "label": {
+                  "en": "Vehicle"
+                }
+              },
+              {
+                "id": "3",
+                "label": {
+                  "en": "Pet"
+                }
+              },
+              {
+                "id": "4",
+                "label": {
+                  "en": "All Other Motions"
+                }
+              },
+              {
+                "id": "5",
+                "label": {
+                  "en": "Human Only"
+                }
+              },
+              {
+                "id": "6",
+                "label": {
+                  "en": "All Motions"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
         "id": "eufy_doorbell_rtsp_recordingmode_became",
         "title": {
           "en": "Recording Mode changed",
@@ -7108,6 +7242,73 @@
                   "pl": "40°F",
                   "ru": "40°F",
                   "ko": "40°F"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "eufy_sensor_motion_motiondetectiontype_became",
+        "title": {
+          "en": "Motion Detection Type changed"
+        },
+        "titleFormatted": {
+          "en": "Motion Detection Type became [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=sensor"
+          },
+          {
+            "name": "value",
+            "type": "dropdown",
+            "title": {
+              "en": "Motion Detection Type"
+            },
+            "values": [
+              {
+                "id": "0",
+                "label": {
+                  "en": "Human Recognition"
+                }
+              },
+              {
+                "id": "1",
+                "label": {
+                  "en": "Human Detection"
+                }
+              },
+              {
+                "id": "2",
+                "label": {
+                  "en": "Vehicle"
+                }
+              },
+              {
+                "id": "3",
+                "label": {
+                  "en": "Pet"
+                }
+              },
+              {
+                "id": "4",
+                "label": {
+                  "en": "All Other Motions"
+                }
+              },
+              {
+                "id": "5",
+                "label": {
+                  "en": "Human Only"
+                }
+              },
+              {
+                "id": "6",
+                "label": {
+                  "en": "All Motions"
                 }
               }
             ]
@@ -11753,6 +11954,73 @@
         ]
       },
       {
+        "id": "eufy_camera_motion_motiondetectiontype_equals",
+        "title": {
+          "en": "Motion Detection Type !{{is|is not}}"
+        },
+        "titleFormatted": {
+          "en": "Motion Detection Type !{{is|is not}} [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=camera"
+          },
+          {
+            "name": "value",
+            "type": "dropdown",
+            "title": {
+              "en": "Motion Detection Type"
+            },
+            "values": [
+              {
+                "id": "0",
+                "label": {
+                  "en": "Human Recognition"
+                }
+              },
+              {
+                "id": "1",
+                "label": {
+                  "en": "Human Detection"
+                }
+              },
+              {
+                "id": "2",
+                "label": {
+                  "en": "Vehicle"
+                }
+              },
+              {
+                "id": "3",
+                "label": {
+                  "en": "Pet"
+                }
+              },
+              {
+                "id": "4",
+                "label": {
+                  "en": "All Other Motions"
+                }
+              },
+              {
+                "id": "5",
+                "label": {
+                  "en": "Human Only"
+                }
+              },
+              {
+                "id": "6",
+                "label": {
+                  "en": "All Motions"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
         "id": "eufy_camera_motion_snoozetime_equals",
         "title": {
           "en": "Snooze Time is !{{above|below}}",
@@ -15220,6 +15488,73 @@
         ]
       },
       {
+        "id": "eufy_doorbell_motion_motiondetectiontype_equals",
+        "title": {
+          "en": "Motion Detection Type !{{is|is not}}"
+        },
+        "titleFormatted": {
+          "en": "Motion Detection Type !{{is|is not}} [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=doorbell"
+          },
+          {
+            "name": "value",
+            "type": "dropdown",
+            "title": {
+              "en": "Motion Detection Type"
+            },
+            "values": [
+              {
+                "id": "0",
+                "label": {
+                  "en": "Human Recognition"
+                }
+              },
+              {
+                "id": "1",
+                "label": {
+                  "en": "Human Detection"
+                }
+              },
+              {
+                "id": "2",
+                "label": {
+                  "en": "Vehicle"
+                }
+              },
+              {
+                "id": "3",
+                "label": {
+                  "en": "Pet"
+                }
+              },
+              {
+                "id": "4",
+                "label": {
+                  "en": "All Other Motions"
+                }
+              },
+              {
+                "id": "5",
+                "label": {
+                  "en": "Human Only"
+                }
+              },
+              {
+                "id": "6",
+                "label": {
+                  "en": "All Motions"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
         "id": "eufy_doorbell_motion_snoozetime_equals",
         "title": {
           "en": "Snooze Time is !{{above|below}}",
@@ -17775,6 +18110,73 @@
             "type": "device",
             "name": "device",
             "filter": "driver_id=sensor"
+          }
+        ]
+      },
+      {
+        "id": "eufy_sensor_motion_motiondetectiontype_equals",
+        "title": {
+          "en": "Motion Detection Type !{{is|is not}}"
+        },
+        "titleFormatted": {
+          "en": "Motion Detection Type !{{is|is not}} [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=sensor"
+          },
+          {
+            "name": "value",
+            "type": "dropdown",
+            "title": {
+              "en": "Motion Detection Type"
+            },
+            "values": [
+              {
+                "id": "0",
+                "label": {
+                  "en": "Human Recognition"
+                }
+              },
+              {
+                "id": "1",
+                "label": {
+                  "en": "Human Detection"
+                }
+              },
+              {
+                "id": "2",
+                "label": {
+                  "en": "Vehicle"
+                }
+              },
+              {
+                "id": "3",
+                "label": {
+                  "en": "Pet"
+                }
+              },
+              {
+                "id": "4",
+                "label": {
+                  "en": "All Other Motions"
+                }
+              },
+              {
+                "id": "5",
+                "label": {
+                  "en": "Human Only"
+                }
+              },
+              {
+                "id": "6",
+                "label": {
+                  "en": "All Motions"
+                }
+              }
+            ]
           }
         ]
       },
@@ -25339,6 +25741,73 @@
         ]
       },
       {
+        "id": "eufy_camera_motion_motiondetectiontype_set_value",
+        "title": {
+          "en": "Set Motion Detection Type"
+        },
+        "titleFormatted": {
+          "en": "Set Motion Detection Type to [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=camera"
+          },
+          {
+            "name": "value",
+            "type": "dropdown",
+            "title": {
+              "en": "Motion Detection Type"
+            },
+            "values": [
+              {
+                "id": "0",
+                "label": {
+                  "en": "Human Recognition"
+                }
+              },
+              {
+                "id": "1",
+                "label": {
+                  "en": "Human Detection"
+                }
+              },
+              {
+                "id": "2",
+                "label": {
+                  "en": "Vehicle"
+                }
+              },
+              {
+                "id": "3",
+                "label": {
+                  "en": "Pet"
+                }
+              },
+              {
+                "id": "4",
+                "label": {
+                  "en": "All Other Motions"
+                }
+              },
+              {
+                "id": "5",
+                "label": {
+                  "en": "Human Only"
+                }
+              },
+              {
+                "id": "6",
+                "label": {
+                  "en": "All Motions"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
         "id": "eufy_camera_motion_snoozetime_set_value",
         "title": {
           "en": "Set Snooze Time",
@@ -31132,6 +31601,73 @@
         ]
       },
       {
+        "id": "eufy_doorbell_motion_motiondetectiontype_set_value",
+        "title": {
+          "en": "Set Motion Detection Type"
+        },
+        "titleFormatted": {
+          "en": "Set Motion Detection Type to [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=doorbell"
+          },
+          {
+            "name": "value",
+            "type": "dropdown",
+            "title": {
+              "en": "Motion Detection Type"
+            },
+            "values": [
+              {
+                "id": "0",
+                "label": {
+                  "en": "Human Recognition"
+                }
+              },
+              {
+                "id": "1",
+                "label": {
+                  "en": "Human Detection"
+                }
+              },
+              {
+                "id": "2",
+                "label": {
+                  "en": "Vehicle"
+                }
+              },
+              {
+                "id": "3",
+                "label": {
+                  "en": "Pet"
+                }
+              },
+              {
+                "id": "4",
+                "label": {
+                  "en": "All Other Motions"
+                }
+              },
+              {
+                "id": "5",
+                "label": {
+                  "en": "Human Only"
+                }
+              },
+              {
+                "id": "6",
+                "label": {
+                  "en": "All Motions"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
         "id": "eufy_doorbell_motion_snoozetime_set_value",
         "title": {
           "en": "Set Snooze Time",
@@ -34868,6 +35404,73 @@
                   "pl": "Wyłączone",
                   "ru": "Выключено",
                   "ko": "꺼짐"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "eufy_sensor_motion_motiondetectiontype_set_value",
+        "title": {
+          "en": "Set Motion Detection Type"
+        },
+        "titleFormatted": {
+          "en": "Set Motion Detection Type to [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=sensor"
+          },
+          {
+            "name": "value",
+            "type": "dropdown",
+            "title": {
+              "en": "Motion Detection Type"
+            },
+            "values": [
+              {
+                "id": "0",
+                "label": {
+                  "en": "Human Recognition"
+                }
+              },
+              {
+                "id": "1",
+                "label": {
+                  "en": "Human Detection"
+                }
+              },
+              {
+                "id": "2",
+                "label": {
+                  "en": "Vehicle"
+                }
+              },
+              {
+                "id": "3",
+                "label": {
+                  "en": "Pet"
+                }
+              },
+              {
+                "id": "4",
+                "label": {
+                  "en": "All Other Motions"
+                }
+              },
+              {
+                "id": "5",
+                "label": {
+                  "en": "Human Only"
+                }
+              },
+              {
+                "id": "6",
+                "label": {
+                  "en": "All Motions"
                 }
               }
             ]
@@ -52852,6 +53455,253 @@
         "ru": "Обнаружение движения: выключено",
         "ko": "동작 감지 꺼짐"
       },
+      "icon": "/assets/capabilities/activity.svg"
+    },
+    "eufy_motion_motiondetectiontype": {
+      "type": "enum",
+      "title": {
+        "en": "Motion Detection Type"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "picker",
+      "insights": false,
+      "values": [
+        {
+          "id": "0",
+          "title": {
+            "en": "Human Recognition"
+          }
+        },
+        {
+          "id": "1",
+          "title": {
+            "en": "Human Detection"
+          }
+        },
+        {
+          "id": "2",
+          "title": {
+            "en": "Vehicle"
+          }
+        },
+        {
+          "id": "3",
+          "title": {
+            "en": "Pet"
+          }
+        },
+        {
+          "id": "4",
+          "title": {
+            "en": "All Other Motions"
+          }
+        },
+        {
+          "id": "5",
+          "title": {
+            "en": "Human Only"
+          }
+        },
+        {
+          "id": "6",
+          "title": {
+            "en": "All Motions"
+          }
+        }
+      ],
+      "icon": "/assets/capabilities/activity.svg"
+    },
+    "eufy_motion_motiondetectiontype_0_1_2_3_4": {
+      "type": "enum",
+      "title": {
+        "en": "Motion Detection Type"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "picker",
+      "insights": false,
+      "values": [
+        {
+          "id": "0",
+          "title": {
+            "en": "Human Recognition"
+          }
+        },
+        {
+          "id": "1",
+          "title": {
+            "en": "Human Detection"
+          }
+        },
+        {
+          "id": "2",
+          "title": {
+            "en": "Vehicle"
+          }
+        },
+        {
+          "id": "3",
+          "title": {
+            "en": "Pet"
+          }
+        },
+        {
+          "id": "4",
+          "title": {
+            "en": "All Other Motions"
+          }
+        }
+      ],
+      "icon": "/assets/capabilities/activity.svg"
+    },
+    "eufy_motion_motiondetectiontype_1_2_3_4": {
+      "type": "enum",
+      "title": {
+        "en": "Motion Detection Type"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "picker",
+      "insights": false,
+      "values": [
+        {
+          "id": "1",
+          "title": {
+            "en": "Human Detection"
+          }
+        },
+        {
+          "id": "2",
+          "title": {
+            "en": "Vehicle"
+          }
+        },
+        {
+          "id": "3",
+          "title": {
+            "en": "Pet"
+          }
+        },
+        {
+          "id": "4",
+          "title": {
+            "en": "All Other Motions"
+          }
+        }
+      ],
+      "icon": "/assets/capabilities/activity.svg"
+    },
+    "eufy_motion_motiondetectiontype_1_2_4": {
+      "type": "enum",
+      "title": {
+        "en": "Motion Detection Type"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "picker",
+      "insights": false,
+      "values": [
+        {
+          "id": "1",
+          "title": {
+            "en": "Human"
+          }
+        },
+        {
+          "id": "2",
+          "title": {
+            "en": "Vehicle"
+          }
+        },
+        {
+          "id": "4",
+          "title": {
+            "en": "All Other Motions"
+          }
+        }
+      ],
+      "icon": "/assets/capabilities/activity.svg"
+    },
+    "eufy_motion_motiondetectiontype_1_3_4": {
+      "type": "enum",
+      "title": {
+        "en": "Motion Detection Type"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "picker",
+      "insights": false,
+      "values": [
+        {
+          "id": "1",
+          "title": {
+            "en": "Human Detection"
+          }
+        },
+        {
+          "id": "3",
+          "title": {
+            "en": "Pet"
+          }
+        },
+        {
+          "id": "4",
+          "title": {
+            "en": "All Other Motions"
+          }
+        }
+      ],
+      "icon": "/assets/capabilities/activity.svg"
+    },
+    "eufy_motion_motiondetectiontype_1_4": {
+      "type": "enum",
+      "title": {
+        "en": "Motion Detection Type"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "picker",
+      "insights": false,
+      "values": [
+        {
+          "id": "1",
+          "title": {
+            "en": "Human Detection"
+          }
+        },
+        {
+          "id": "4",
+          "title": {
+            "en": "All Other Motions"
+          }
+        }
+      ],
+      "icon": "/assets/capabilities/activity.svg"
+    },
+    "eufy_motion_motiondetectiontype_5_6": {
+      "type": "enum",
+      "title": {
+        "en": "Motion Detection Type"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "picker",
+      "insights": false,
+      "values": [
+        {
+          "id": "5",
+          "title": {
+            "en": "Human Only"
+          }
+        },
+        {
+          "id": "6",
+          "title": {
+            "en": "All Motions"
+          }
+        }
+      ],
       "icon": "/assets/capabilities/activity.svg"
     },
     "eufy_motion_motionsensitivity": {

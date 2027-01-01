@@ -433,6 +433,68 @@
       ]
     },
     {
+      "id": "eufy_sensor_motion_motiondetectiontype_became",
+      "title": {
+        "en": "Motion Detection Type changed"
+      },
+      "titleFormatted": {
+        "en": "Motion Detection Type became [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Motion Detection Type"
+          },
+          "values": [
+            {
+              "id": "0",
+              "label": {
+                "en": "Human Recognition"
+              }
+            },
+            {
+              "id": "1",
+              "label": {
+                "en": "Human Detection"
+              }
+            },
+            {
+              "id": "2",
+              "label": {
+                "en": "Vehicle"
+              }
+            },
+            {
+              "id": "3",
+              "label": {
+                "en": "Pet"
+              }
+            },
+            {
+              "id": "4",
+              "label": {
+                "en": "All Other Motions"
+              }
+            },
+            {
+              "id": "5",
+              "label": {
+                "en": "Human Only"
+              }
+            },
+            {
+              "id": "6",
+              "label": {
+                "en": "All Motions"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "eufy_sensor_siren_alarmduration_became",
       "title": {
         "en": "Alarm Duration changed",
@@ -1245,6 +1307,68 @@
       }
     },
     {
+      "id": "eufy_sensor_motion_motiondetectiontype_equals",
+      "title": {
+        "en": "Motion Detection Type !{{is|is not}}"
+      },
+      "titleFormatted": {
+        "en": "Motion Detection Type !{{is|is not}} [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Motion Detection Type"
+          },
+          "values": [
+            {
+              "id": "0",
+              "label": {
+                "en": "Human Recognition"
+              }
+            },
+            {
+              "id": "1",
+              "label": {
+                "en": "Human Detection"
+              }
+            },
+            {
+              "id": "2",
+              "label": {
+                "en": "Vehicle"
+              }
+            },
+            {
+              "id": "3",
+              "label": {
+                "en": "Pet"
+              }
+            },
+            {
+              "id": "4",
+              "label": {
+                "en": "All Other Motions"
+              }
+            },
+            {
+              "id": "5",
+              "label": {
+                "en": "Human Only"
+              }
+            },
+            {
+              "id": "6",
+              "label": {
+                "en": "All Motions"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "eufy_sensor_motion_snoozetime_equals",
       "title": {
         "en": "Snooze Time is !{{above|below}}",
@@ -2042,6 +2166,68 @@
         }
       ],
       "$filter": "capabilities=eufy_motion_motiondetection"
+    },
+    {
+      "id": "eufy_sensor_motion_motiondetectiontype_set_value",
+      "title": {
+        "en": "Set Motion Detection Type"
+      },
+      "titleFormatted": {
+        "en": "Set Motion Detection Type to [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Motion Detection Type"
+          },
+          "values": [
+            {
+              "id": "0",
+              "label": {
+                "en": "Human Recognition"
+              }
+            },
+            {
+              "id": "1",
+              "label": {
+                "en": "Human Detection"
+              }
+            },
+            {
+              "id": "2",
+              "label": {
+                "en": "Vehicle"
+              }
+            },
+            {
+              "id": "3",
+              "label": {
+                "en": "Pet"
+              }
+            },
+            {
+              "id": "4",
+              "label": {
+                "en": "All Other Motions"
+              }
+            },
+            {
+              "id": "5",
+              "label": {
+                "en": "Human Only"
+              }
+            },
+            {
+              "id": "6",
+              "label": {
+                "en": "All Motions"
+              }
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "eufy_sensor_motion_snoozetime_set_value",
