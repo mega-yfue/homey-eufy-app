@@ -71,6 +71,159 @@
   ],
   "actions": [
     {
+      "id": "eufy_light_set_color_rgbcw",
+      "title": {
+        "en": "Set the color channels",
+        "nl": "De kleurkanalen instellen",
+        "de": "Die Farbkanäle einstellen",
+        "fr": "Régler les canaux de couleur",
+        "da": "Indstil farvekanalerne",
+        "es": "Ajustar los canales de color",
+        "it": "Imposta i canali di colore",
+        "no": "Still inn fargekanalene",
+        "sv": "Ställ in färgkanalerna",
+        "pl": "Ustaw kanały kolorów",
+        "ru": "Задать цветовые каналы",
+        "ko": "색상 채널 설정"
+      },
+      "titleFormatted": {
+        "en": "Set red [[red]], green [[green]], blue [[blue]], warm white [[warmWhite]], cold white [[coldWhite]]",
+        "nl": "Stel rood [[red]], groen [[green]], blauw [[blue]], warm wit [[warmWhite]], koud wit [[coldWhite]] in",
+        "de": "Rot [[red]], Grün [[green]], Blau [[blue]], Warmweiß [[warmWhite]], Kaltweiß [[coldWhite]] einstellen",
+        "fr": "Régler rouge [[red]], vert [[green]], bleu [[blue]], blanc chaud [[warmWhite]], blanc froid [[coldWhite]]",
+        "da": "Indstil rød [[red]], grøn [[green]], blå [[blue]], varm hvid [[warmWhite]], kold hvid [[coldWhite]]",
+        "es": "Ajustar rojo [[red]], verde [[green]], azul [[blue]], blanco cálido [[warmWhite]], blanco frío [[coldWhite]]",
+        "it": "Imposta rosso [[red]], verde [[green]], blu [[blue]], bianco caldo [[warmWhite]], bianco freddo [[coldWhite]]",
+        "no": "Still inn rød [[red]], grønn [[green]], blå [[blue]], varmhvit [[warmWhite]], kaldhvit [[coldWhite]]",
+        "sv": "Ställ in röd [[red]], grön [[green]], blå [[blue]], varmvit [[warmWhite]], kallvit [[coldWhite]]",
+        "pl": "Ustaw czerwony [[red]], zielony [[green]], niebieski [[blue]], ciepłą biel [[warmWhite]], zimną biel [[coldWhite]]",
+        "ru": "Задать красный [[red]], зелёный [[green]], синий [[blue]], тёплый белый [[warmWhite]], холодный белый [[coldWhite]]",
+        "ko": "빨강 [[red]], 초록 [[green]], 파랑 [[blue]], 웜 화이트 [[warmWhite]], 쿨 화이트 [[coldWhite]](으)로 설정"
+      },
+      "hint": {
+        "en": "Each channel goes from 0 to 255. For a pure white, set red, green and blue to 0.",
+        "nl": "Elk kanaal gaat van 0 tot 255. Zet rood, groen en blauw op 0 voor zuiver wit.",
+        "de": "Jeder Kanal geht von 0 bis 255. Für reines Weiß Rot, Grün und Blau auf 0 setzen.",
+        "fr": "Chaque canal va de 0 à 255. Pour un blanc pur, mettez le rouge, le vert et le bleu à 0.",
+        "da": "Hver kanal går fra 0 til 255. Sæt rød, grøn og blå til 0 for en ren hvid.",
+        "es": "Cada canal va de 0 a 255. Para un blanco puro, pon el rojo, el verde y el azul a 0.",
+        "it": "Ogni canale va da 0 a 255. Per un bianco puro, imposta rosso, verde e blu a 0.",
+        "no": "Hver kanal går fra 0 til 255. Sett rød, grønn og blå til 0 for ren hvit.",
+        "sv": "Varje kanal går från 0 till 255. Sätt röd, grön och blå till 0 för en ren vit.",
+        "pl": "Każdy kanał ma zakres od 0 do 255. Aby uzyskać czystą biel, ustaw czerwony, zielony i niebieski na 0.",
+        "ru": "Каждый канал принимает значения от 0 до 255. Для чистого белого задайте красный, зелёный и синий равными 0.",
+        "ko": "각 채널은 0~255입니다. 순수한 흰색을 원하면 빨강, 초록, 파랑을 0으로 설정하세요."
+      },
+      "args": [
+        {
+          "name": "red",
+          "type": "number",
+          "title": {
+            "en": "Red",
+            "nl": "Rood",
+            "de": "Rot",
+            "fr": "Rouge",
+            "da": "Rød",
+            "es": "Rojo",
+            "it": "Rosso",
+            "no": "Rød",
+            "sv": "Röd",
+            "pl": "Czerwony",
+            "ru": "Красный",
+            "ko": "빨강"
+          },
+          "min": 0,
+          "max": 255,
+          "step": 1
+        },
+        {
+          "name": "green",
+          "type": "number",
+          "title": {
+            "en": "Green",
+            "nl": "Groen",
+            "de": "Grün",
+            "fr": "Vert",
+            "da": "Grøn",
+            "es": "Verde",
+            "it": "Verde",
+            "no": "Grønn",
+            "sv": "Grön",
+            "pl": "Zielony",
+            "ru": "Зелёный",
+            "ko": "초록"
+          },
+          "min": 0,
+          "max": 255,
+          "step": 1
+        },
+        {
+          "name": "blue",
+          "type": "number",
+          "title": {
+            "en": "Blue",
+            "nl": "Blauw",
+            "de": "Blau",
+            "fr": "Bleu",
+            "da": "Blå",
+            "es": "Azul",
+            "it": "Blu",
+            "no": "Blå",
+            "sv": "Blå",
+            "pl": "Niebieski",
+            "ru": "Синий",
+            "ko": "파랑"
+          },
+          "min": 0,
+          "max": 255,
+          "step": 1
+        },
+        {
+          "name": "warmWhite",
+          "type": "number",
+          "title": {
+            "en": "Warm white",
+            "nl": "Warm wit",
+            "de": "Warmweiß",
+            "fr": "Blanc chaud",
+            "da": "Varm hvid",
+            "es": "Blanco cálido",
+            "it": "Bianco caldo",
+            "no": "Varmhvit",
+            "sv": "Varmvit",
+            "pl": "Ciepła biel",
+            "ru": "Тёплый белый",
+            "ko": "웜 화이트"
+          },
+          "min": 0,
+          "max": 255,
+          "step": 1
+        },
+        {
+          "name": "coldWhite",
+          "type": "number",
+          "title": {
+            "en": "Cold white",
+            "nl": "Koud wit",
+            "de": "Kaltweiß",
+            "fr": "Blanc froid",
+            "da": "Kold hvid",
+            "es": "Blanco frío",
+            "it": "Bianco freddo",
+            "no": "Kaldhvit",
+            "sv": "Kallvit",
+            "pl": "Zimna biel",
+            "ru": "Холодный белый",
+            "ko": "쿨 화이트"
+          },
+          "min": 0,
+          "max": 255,
+          "step": 1
+        }
+      ],
+      "$filter": "capabilities=eufy_rgbcw"
+    },
+    {
       "id": "eufy_light_set_effect",
       "title": {
         "en": "Play a light effect",

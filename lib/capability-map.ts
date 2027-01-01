@@ -2174,6 +2174,7 @@ export const CARD_MARKERS: Readonly<Record<string, { capability: string; action:
   eufy_zoom: { capability: 'ptz', action: 'zoom' },
   eufy_mode_notifications: { capability: 'arming', action: 'setDeviceNotification' },
   eufy_station_alarm: { capability: 'siren', action: 'trigger' },
+  eufy_rgbcw: { capability: 'smart_light', action: 'setColorRgbcw' },
 };
 
 /**
