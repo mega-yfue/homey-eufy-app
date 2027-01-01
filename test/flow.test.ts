@@ -619,6 +619,9 @@ test('those cards make the arguments the SDK method takes', () => {
     offeredActions(tile).find((a) => a.method === method && a.call)!.call!(values);
   assert.deepEqual(made('camera', 'preset', { position: { id: 2, name: 'Position 1' } }), [2]);
   assert.deepEqual(made('camera', 'zoom', { zoom: 2 }), [2]);
+  assert.deepEqual(made('light', 'setColorRgbcw', { red: 0, green: 0, blue: 0, warmWhite: 255, coldWhite: 128 }), [
+    { red: 0, green: 0, blue: 0, warmWhite: 255, coldWhite: 128 },
+  ]);
   assert.deepEqual(made('camera', 'setAutoSpotlight', { state: 'on', brightness: 60, seconds: 30 }), [true, { brightness: 60, time: 30 }]);
   assert.deepEqual(made('camera', 'setRecordingMode', { mode: '1' }), [1]);
   assert.deepEqual(made('camera', 'unlock', {}), []);

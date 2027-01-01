@@ -775,6 +775,15 @@ const PASSCODE_ARGS: FlowArg[] = [
 ];
 const passcodeFor = ({ code, name }: Readonly<Record<string, unknown>>): [string, string] => [String(name).trim(), String(code).trim()];
 
+/** What the color channels card asks: the five channels of the SDK's `RgbcwColor`, in its range. */
+const RGBCW_ARGS = [
+  ['red', 'Red'],
+  ['green', 'Green'],
+  ['blue', 'Blue'],
+  ['warmWhite', 'Warm white'],
+  ['coldWhite', 'Cold white'],
+].map(([name, title]): FlowArg => ({ name: name!, type: 'number', title: { en: title! }, min: 0, max: 255, step: 1 }));
+
 /** A Flow `date` argument, which Homey hands over as `dd-mm-yyyy`, as the `yyyy-mm-dd` day the SDK takes. */
 const isoDay = (date: unknown): string => String(date).split('-').reverse().join('-');
 
@@ -987,6 +996,17 @@ export const ARGUMENT_ACTIONS: readonly (Omit<OfferedAction, 'id' | 'call'> &
     rawArg: 'target',
     filter: 'capabilities=eufy_mode_notifications',
     call: ({ target, state, mode }) => [mode, picked(target, 'id'), state === 'on'],
+  },
+  {
+    capability: 'smart_light',
+    method: 'setColorRgbcw',
+    tiles: ['light'],
+    title: 'Set the color channels',
+    titleFormatted: 'Set red [[red]], green [[green]], blue [[blue]], warm white [[warmWhite]], cold white [[coldWhite]]',
+    hint: 'Each channel goes from 0 to 255. For a pure white, set red, green and blue to 0.',
+    args: RGBCW_ARGS,
+    filter: 'capabilities=eufy_rgbcw',
+    call: (values) => [Object.fromEntries(RGBCW_ARGS.map(({ name }) => [name, Number(values[name])]))],
   },
 ];
 

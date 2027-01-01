@@ -668,6 +668,10 @@ const CARD_MARKER_COPY: Record<string, { title: string; desc: string }> = {
     title: 'Alarm sound',
     desc: 'Marks a station that can sound its alarm. It has no control of its own — it is what the alarm Flow cards are offered on.',
   },
+  eufy_rgbcw: {
+    title: 'White channels',
+    desc: 'Marks a light whose warm and cold white can be set directly. It has no control of its own — it is what the color channels Flow card is offered on.',
+  },
   eufy_zoom: {
     title: 'Zoom',
     desc: 'Marks a camera that can zoom. It has no control of its own — it is what the zoom Flow card is offered on.',
