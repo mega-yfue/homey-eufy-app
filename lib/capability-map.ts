@@ -868,8 +868,9 @@ export interface Binding {
    */
   driveOnly?: true;
   /**
-   * This capability is one half of a light's COLOUR (`light_hue` / `light_saturation`), set together
-   * through the SDK's `setColor` verb rather than a property write. There is no colour read-back, so it
+   * This capability is one part of a light's COLOUR (`light_hue` / `light_saturation`, and
+   * `light_temperature` / `light_mode` where it has white channels), set together through the SDK's
+   * `setColor` or `setColorRgbcw` verb rather than a property write. There is no colour read-back, so it
    * shows the last value set — see the colour listener in device-base and lib/color.ts.
    */
   color?: true;
@@ -2488,7 +2489,9 @@ export function capabilitiesFor(
   // method directly rather than going through `runAction`.
   for (const detail of details) {
     if (detail.capability !== 'smart_light' || !(detail.actions ?? []).some((a) => a.name === 'setColor')) continue;
-    for (const id of ['light_hue', 'light_saturation']) {
+    // The white channels are what a colour temperature is made of; `light_mode` is Homey's switch between the two.
+    const whites = declaredActions(detail).has('setColorRgbcw');
+    for (const id of ['light_hue', 'light_saturation', ...(whites ? ['light_temperature', 'light_mode'] : [])]) {
       if (bindings.has(id)) continue;
       bindings.set(id, { id, standard: true, writable: true, capability: 'smart_light', property: id, color: true });
       capabilities.push(id);

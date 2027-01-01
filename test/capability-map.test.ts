@@ -586,6 +586,19 @@ test('a colour-capable light gets hue and saturation from its setColor verb', ()
   assert.ok(capabilities.includes('light_saturation'));
   assert.equal(bindings.get('light_hue')?.color, true);
   assert.equal(bindings.get('light_saturation')?.writable, true);
+  // No white channels, so no temperature: the picker stays a colour wheel alone.
+  assert.ok(!capabilities.includes('light_temperature') && !capabilities.includes('light_mode'));
+});
+
+test('a light with white channels gets a colour temperature beside its colour', () => {
+  const { capabilities, bindings } = capabilitiesFor({
+    details: [{ capability: 'smart_light', reads: [], actions: [{ name: 'setColor' }, { name: 'setColorRgbcw' }] }],
+  } as never);
+  for (const id of ['light_hue', 'light_saturation', 'light_temperature', 'light_mode', 'eufy_rgbcw']) {
+    assert.ok(capabilities.includes(id), id);
+  }
+  assert.equal(bindings.get('light_temperature')?.color, true);
+  assert.equal(bindings.get('light_mode')?.color, true);
 });
 
 test('the SDK publishes setColor with no argument spec — the shape the colour install must accept', () => {
