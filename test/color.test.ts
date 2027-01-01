@@ -1,6 +1,6 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { colorWrite, hsvToRgb } from '../lib/color.js';
+import { colorWrite, hsvToRgb, lightWrite, temperatureWrite } from '../lib/color.js';
 
 test('the primaries convert to full RGB channels', () => {
   assert.deepEqual(hsvToRgb(0, 1), { red: 255, green: 0, blue: 0 }, 'red');
@@ -64,4 +64,27 @@ test('an axis nothing has ever set falls back rather than throwing', () => {
 test('a non-numeric axis is ignored instead of indexing the colour table with NaN', () => {
   assert.deepEqual(colorWrite({ hue: 'green' }, { hue: 0.31, saturation: 1 }), hsvToRgb(0.31, 1));
   assert.deepEqual(hsvToRgb(Number.NaN, 1), hsvToRgb(0, 1));
+});
+
+const whites = (warmWhite: number, coldWhite: number) => ({ red: 0, green: 0, blue: 0, warmWhite, coldWhite });
+
+test('a temperature runs from cold to warm on the white channels alone', () => {
+  assert.deepEqual(temperatureWrite(0), whites(0, 255));
+  assert.deepEqual(temperatureWrite(1), whites(255, 0));
+  assert.deepEqual(temperatureWrite(0.5), whites(128, 127));
+  assert.deepEqual(temperatureWrite(7), whites(255, 0), 'out of range is clamped');
+});
+
+test('the mode decides between colour and temperature, and the axis that was sent where it is missing', () => {
+  const held = { light_hue: 0.31, light_saturation: 1, light_temperature: 1, light_mode: 'color' };
+  assert.deepEqual(lightWrite({ light_temperature: 0 }, held), { mode: 'temperature', color: whites(0, 255) });
+  assert.deepEqual(lightWrite({ light_mode: 'temperature' }, held), { mode: 'temperature', color: whites(255, 0) });
+  assert.deepEqual(lightWrite({ light_mode: 'color' }, held), { mode: 'color', color: hsvToRgb(0.31, 1) });
+  // A light left in temperature mode still takes a colour from a Flow card that names no mode.
+  assert.deepEqual(lightWrite({ light_hue: 0 }, { ...held, light_mode: 'temperature' }), { mode: 'color', color: hsvToRgb(0, 1) });
+});
+
+test('white on the colour wheel lights the white channels, and any colour does not', () => {
+  assert.deepEqual(lightWrite({ light_hue: 0.3, light_saturation: 0, light_mode: 'color' }, {}), { mode: 'color', color: whites(255, 255) });
+  assert.ok(!('warmWhite' in lightWrite({ light_hue: 0.3, light_saturation: 0.5 }, {}).color));
 });

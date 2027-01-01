@@ -1001,3 +1001,31 @@ test('a camera without RTSP relays by default, until its owner chooses or it rep
   expect((await start({ camera })).videoPath).toBeUndefined();
   expect(settings.liveVideo).toBe('rtsp');
 });
+
+test('a light with white channels writes its temperature through them, and keeps the mode in step', async () => {
+  const { EufyDeviceBase } = await import('../lib/device-base.js');
+  const held: Record<string, unknown> = { light_hue: 0.3, light_saturation: 1, light_temperature: 0.5, light_mode: 'color' };
+  let run: (values: Record<string, unknown>) => Promise<void> = async () => undefined;
+  const callBound = vi.fn(async () => undefined);
+  const device = new EufyDeviceBase() as unknown as { registerColorListener(): void };
+  Object.assign(device, {
+    bindings: new Map(Object.keys(held).map((id) => [id, { color: true }])),
+    getCapabilityValue: (id: string) => held[id],
+    setCapabilityValue: async (id: string, value: unknown) => void (held[id] = value),
+    registerMultipleCapabilityListener: (ids: string[], listener: typeof run) => {
+      expect(ids).toEqual(Object.keys(held));
+      run = listener;
+    },
+    callBound,
+    log: () => undefined,
+  });
+  device.registerColorListener();
+
+  await run({ light_temperature: 1 });
+  expect(callBound).toHaveBeenLastCalledWith('smart_light', 'setColorRgbcw', [{ red: 0, green: 0, blue: 0, warmWhite: 255, coldWhite: 0 }]);
+  expect(held.light_mode).toBe('temperature');
+
+  await run({ light_hue: 0, light_saturation: 1 });
+  expect(callBound).toHaveBeenLastCalledWith('smart_light', 'setColor', [{ red: 255, green: 0, blue: 0 }]);
+  expect(held.light_mode).toBe('color');
+});

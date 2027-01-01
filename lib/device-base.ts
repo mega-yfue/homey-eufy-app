@@ -67,7 +67,7 @@ import {
   detectionsToReset,
   presentedDetection,
 } from './detection.js';
-import { colorWrite } from './color.js';
+import { colorWrite, lightWrite } from './color.js';
 import { isPerson, personClaimFrom, personContains, type SeenPerson } from './faces.js';
 import {
   LOCK_WARNING_TOKEN,
@@ -1072,6 +1072,10 @@ export class EufyDeviceBase extends Homey.Device {
    * call; an axis that still did not arrive falls back to what the capability holds, which is right
    * for the axis the user did not touch and is all there is for the one they did.
    *
+   * A light with white channels adds `light_temperature` and `light_mode` to the same act, through
+   * `setColorRgbcw` — see `lightWrite` in lib/color.ts. The mode is written back, because a Flow card sets
+   * a temperature or a colour without it.
+   *
    * Brightness is untouched: `setColor` preserves it, so the colour is sent at full value and `dim`
    * carries the level. There is no colour read-back, so the tile shows the last colour set.
    */
@@ -1081,9 +1085,19 @@ export class EufyDeviceBase extends Homey.Device {
     if (this.colorListener) return;
     if (!this.bindings.get('light_hue')?.color || !this.bindings.get('light_saturation')?.color) return;
     this.colorListener = true;
+    const whites = Boolean(this.bindings.get('light_temperature')?.color && this.bindings.get('light_mode')?.color);
+    const ids = ['light_hue', 'light_saturation', ...(whites ? ['light_temperature', 'light_mode'] : [])];
     this.registerMultipleCapabilityListener(
-      ['light_hue', 'light_saturation'],
+      ids,
       async (values: Record<string, unknown>) => {
+        if (whites) {
+          const { mode, color } = lightWrite(values, Object.fromEntries(ids.map((id) => [id, this.getCapabilityValue(id)])));
+          const method = 'warmWhite' in color ? 'setColorRgbcw' : 'setColor';
+          this.log(`write ${mode} → smart_light.${method}(${Object.values(color).join(', ')})`);
+          await this.callBound('smart_light', method, [color]);
+          await this.setCapabilityValue('light_mode', mode).catch((err: unknown) => this.error('light_mode', err));
+          return;
+        }
         const rgb = colorWrite(
           { hue: values.light_hue, saturation: values.light_saturation },
           { hue: this.getCapabilityValue('light_hue'), saturation: this.getCapabilityValue('light_saturation') },
