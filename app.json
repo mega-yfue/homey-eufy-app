@@ -1103,6 +1103,96 @@
         ]
       },
       {
+        "id": "eufy_camera_arming_armingworkingmode_became",
+        "title": {
+          "en": "Arming Working Mode changed"
+        },
+        "titleFormatted": {
+          "en": "Arming Working Mode became [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=camera"
+          },
+          {
+            "name": "value",
+            "type": "dropdown",
+            "title": {
+              "en": "Arming Working Mode"
+            },
+            "values": [
+              {
+                "id": "0",
+                "label": {
+                  "en": "away"
+                }
+              },
+              {
+                "id": "1",
+                "label": {
+                  "en": "home"
+                }
+              },
+              {
+                "id": "2",
+                "label": {
+                  "en": "schedule"
+                }
+              },
+              {
+                "id": "3",
+                "label": {
+                  "en": "custom1"
+                }
+              },
+              {
+                "id": "4",
+                "label": {
+                  "en": "custom2"
+                }
+              },
+              {
+                "id": "5",
+                "label": {
+                  "en": "custom3"
+                }
+              },
+              {
+                "id": "6",
+                "label": {
+                  "en": "off",
+                  "nl": "Uit",
+                  "de": "aus",
+                  "fr": "désactivé",
+                  "da": "fra",
+                  "es": "apagado",
+                  "it": "spento",
+                  "no": "av",
+                  "sv": "av",
+                  "pl": "wyłączone",
+                  "ru": "выключено",
+                  "ko": "꺼짐"
+                }
+              },
+              {
+                "id": "47",
+                "label": {
+                  "en": "geo"
+                }
+              },
+              {
+                "id": "63",
+                "label": {
+                  "en": "disarmed"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
         "id": "eufy_camera_battery_powersource_became",
         "title": {
           "en": "Power Source changed",
@@ -4011,6 +4101,96 @@
                   "pl": "Wyłączony",
                   "ru": "Снято с охраны",
                   "ko": "해제됨"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "eufy_doorbell_arming_armingworkingmode_became",
+        "title": {
+          "en": "Arming Working Mode changed"
+        },
+        "titleFormatted": {
+          "en": "Arming Working Mode became [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=doorbell"
+          },
+          {
+            "name": "value",
+            "type": "dropdown",
+            "title": {
+              "en": "Arming Working Mode"
+            },
+            "values": [
+              {
+                "id": "0",
+                "label": {
+                  "en": "away"
+                }
+              },
+              {
+                "id": "1",
+                "label": {
+                  "en": "home"
+                }
+              },
+              {
+                "id": "2",
+                "label": {
+                  "en": "schedule"
+                }
+              },
+              {
+                "id": "3",
+                "label": {
+                  "en": "custom1"
+                }
+              },
+              {
+                "id": "4",
+                "label": {
+                  "en": "custom2"
+                }
+              },
+              {
+                "id": "5",
+                "label": {
+                  "en": "custom3"
+                }
+              },
+              {
+                "id": "6",
+                "label": {
+                  "en": "off",
+                  "nl": "Uit",
+                  "de": "aus",
+                  "fr": "désactivé",
+                  "da": "fra",
+                  "es": "apagado",
+                  "it": "spento",
+                  "no": "av",
+                  "sv": "av",
+                  "pl": "wyłączone",
+                  "ru": "выключено",
+                  "ko": "꺼짐"
+                }
+              },
+              {
+                "id": "47",
+                "label": {
+                  "en": "geo"
+                }
+              },
+              {
+                "id": "63",
+                "label": {
+                  "en": "disarmed"
                 }
               }
             ]
@@ -7946,6 +8126,96 @@
         ]
       },
       {
+        "id": "eufy_station_arming_armingworkingmode_became",
+        "title": {
+          "en": "Arming Working Mode changed"
+        },
+        "titleFormatted": {
+          "en": "Arming Working Mode became [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=station"
+          },
+          {
+            "name": "value",
+            "type": "dropdown",
+            "title": {
+              "en": "Arming Working Mode"
+            },
+            "values": [
+              {
+                "id": "0",
+                "label": {
+                  "en": "away"
+                }
+              },
+              {
+                "id": "1",
+                "label": {
+                  "en": "home"
+                }
+              },
+              {
+                "id": "2",
+                "label": {
+                  "en": "schedule"
+                }
+              },
+              {
+                "id": "3",
+                "label": {
+                  "en": "custom1"
+                }
+              },
+              {
+                "id": "4",
+                "label": {
+                  "en": "custom2"
+                }
+              },
+              {
+                "id": "5",
+                "label": {
+                  "en": "custom3"
+                }
+              },
+              {
+                "id": "6",
+                "label": {
+                  "en": "off",
+                  "nl": "Uit",
+                  "de": "aus",
+                  "fr": "désactivé",
+                  "da": "fra",
+                  "es": "apagado",
+                  "it": "spento",
+                  "no": "av",
+                  "sv": "av",
+                  "pl": "wyłączone",
+                  "ru": "выключено",
+                  "ko": "꺼짐"
+                }
+              },
+              {
+                "id": "47",
+                "label": {
+                  "en": "geo"
+                }
+              },
+              {
+                "id": "63",
+                "label": {
+                  "en": "disarmed"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
         "id": "eufy_station_siren_alarmduration_became",
         "title": {
           "en": "Alarm Duration changed",
@@ -9811,6 +10081,96 @@
           }
         ],
         "highlight": true
+      },
+      {
+        "id": "eufy_camera_arming_armingworkingmode_equals",
+        "title": {
+          "en": "Arming Working Mode !{{is|is not}}"
+        },
+        "titleFormatted": {
+          "en": "Arming Working Mode !{{is|is not}} [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=camera"
+          },
+          {
+            "name": "value",
+            "type": "dropdown",
+            "title": {
+              "en": "Arming Working Mode"
+            },
+            "values": [
+              {
+                "id": "0",
+                "label": {
+                  "en": "away"
+                }
+              },
+              {
+                "id": "1",
+                "label": {
+                  "en": "home"
+                }
+              },
+              {
+                "id": "2",
+                "label": {
+                  "en": "schedule"
+                }
+              },
+              {
+                "id": "3",
+                "label": {
+                  "en": "custom1"
+                }
+              },
+              {
+                "id": "4",
+                "label": {
+                  "en": "custom2"
+                }
+              },
+              {
+                "id": "5",
+                "label": {
+                  "en": "custom3"
+                }
+              },
+              {
+                "id": "6",
+                "label": {
+                  "en": "off",
+                  "nl": "Uit",
+                  "de": "aus",
+                  "fr": "désactivé",
+                  "da": "fra",
+                  "es": "apagado",
+                  "it": "spento",
+                  "no": "av",
+                  "sv": "av",
+                  "pl": "wyłączone",
+                  "ru": "выключено",
+                  "ko": "꺼짐"
+                }
+              },
+              {
+                "id": "47",
+                "label": {
+                  "en": "geo"
+                }
+              },
+              {
+                "id": "63",
+                "label": {
+                  "en": "disarmed"
+                }
+              }
+            ]
+          }
+        ]
       },
       {
         "id": "eufy_camera_audio_audiorecording_is",
@@ -12927,6 +13287,96 @@
           }
         ],
         "highlight": true
+      },
+      {
+        "id": "eufy_doorbell_arming_armingworkingmode_equals",
+        "title": {
+          "en": "Arming Working Mode !{{is|is not}}"
+        },
+        "titleFormatted": {
+          "en": "Arming Working Mode !{{is|is not}} [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=doorbell"
+          },
+          {
+            "name": "value",
+            "type": "dropdown",
+            "title": {
+              "en": "Arming Working Mode"
+            },
+            "values": [
+              {
+                "id": "0",
+                "label": {
+                  "en": "away"
+                }
+              },
+              {
+                "id": "1",
+                "label": {
+                  "en": "home"
+                }
+              },
+              {
+                "id": "2",
+                "label": {
+                  "en": "schedule"
+                }
+              },
+              {
+                "id": "3",
+                "label": {
+                  "en": "custom1"
+                }
+              },
+              {
+                "id": "4",
+                "label": {
+                  "en": "custom2"
+                }
+              },
+              {
+                "id": "5",
+                "label": {
+                  "en": "custom3"
+                }
+              },
+              {
+                "id": "6",
+                "label": {
+                  "en": "off",
+                  "nl": "Uit",
+                  "de": "aus",
+                  "fr": "désactivé",
+                  "da": "fra",
+                  "es": "apagado",
+                  "it": "spento",
+                  "no": "av",
+                  "sv": "av",
+                  "pl": "wyłączone",
+                  "ru": "выключено",
+                  "ko": "꺼짐"
+                }
+              },
+              {
+                "id": "47",
+                "label": {
+                  "en": "geo"
+                }
+              },
+              {
+                "id": "63",
+                "label": {
+                  "en": "disarmed"
+                }
+              }
+            ]
+          }
+        ]
       },
       {
         "id": "eufy_doorbell_audio_audiorecording_is",
@@ -18764,6 +19214,96 @@
           }
         ],
         "highlight": true
+      },
+      {
+        "id": "eufy_station_arming_armingworkingmode_equals",
+        "title": {
+          "en": "Arming Working Mode !{{is|is not}}"
+        },
+        "titleFormatted": {
+          "en": "Arming Working Mode !{{is|is not}} [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=station"
+          },
+          {
+            "name": "value",
+            "type": "dropdown",
+            "title": {
+              "en": "Arming Working Mode"
+            },
+            "values": [
+              {
+                "id": "0",
+                "label": {
+                  "en": "away"
+                }
+              },
+              {
+                "id": "1",
+                "label": {
+                  "en": "home"
+                }
+              },
+              {
+                "id": "2",
+                "label": {
+                  "en": "schedule"
+                }
+              },
+              {
+                "id": "3",
+                "label": {
+                  "en": "custom1"
+                }
+              },
+              {
+                "id": "4",
+                "label": {
+                  "en": "custom2"
+                }
+              },
+              {
+                "id": "5",
+                "label": {
+                  "en": "custom3"
+                }
+              },
+              {
+                "id": "6",
+                "label": {
+                  "en": "off",
+                  "nl": "Uit",
+                  "de": "aus",
+                  "fr": "désactivé",
+                  "da": "fra",
+                  "es": "apagado",
+                  "it": "spento",
+                  "no": "av",
+                  "sv": "av",
+                  "pl": "wyłączone",
+                  "ru": "выключено",
+                  "ko": "꺼짐"
+                }
+              },
+              {
+                "id": "47",
+                "label": {
+                  "en": "geo"
+                }
+              },
+              {
+                "id": "63",
+                "label": {
+                  "en": "disarmed"
+                }
+              }
+            ]
+          }
+        ]
       },
       {
         "id": "eufy_station_battery_batteryhealth_equals",
@@ -44987,6 +45527,84 @@
         }
       ],
       "icon": "/assets/capabilities/shield-lock.svg"
+    },
+    "eufy_arming_armingworkingmode": {
+      "type": "enum",
+      "title": {
+        "en": "Arming Working Mode"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": false,
+      "values": [
+        {
+          "id": "0",
+          "title": {
+            "en": "away"
+          }
+        },
+        {
+          "id": "1",
+          "title": {
+            "en": "home"
+          }
+        },
+        {
+          "id": "2",
+          "title": {
+            "en": "schedule"
+          }
+        },
+        {
+          "id": "3",
+          "title": {
+            "en": "custom1"
+          }
+        },
+        {
+          "id": "4",
+          "title": {
+            "en": "custom2"
+          }
+        },
+        {
+          "id": "5",
+          "title": {
+            "en": "custom3"
+          }
+        },
+        {
+          "id": "6",
+          "title": {
+            "en": "off",
+            "nl": "Uit",
+            "de": "aus",
+            "fr": "désactivé",
+            "da": "fra",
+            "es": "apagado",
+            "it": "spento",
+            "no": "av",
+            "sv": "av",
+            "pl": "wyłączone",
+            "ru": "выключено",
+            "ko": "꺼짐"
+          }
+        },
+        {
+          "id": "47",
+          "title": {
+            "en": "geo"
+          }
+        },
+        {
+          "id": "63",
+          "title": {
+            "en": "disarmed"
+          }
+        }
+      ],
+      "icon": "/assets/capabilities/gear.svg"
     },
     "eufy_audio_audiorecording": {
       "type": "boolean",

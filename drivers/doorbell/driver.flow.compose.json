@@ -901,6 +901,91 @@
       "$filter": "capabilities=eufy_arming_armingmode"
     },
     {
+      "id": "eufy_doorbell_arming_armingworkingmode_became",
+      "title": {
+        "en": "Arming Working Mode changed"
+      },
+      "titleFormatted": {
+        "en": "Arming Working Mode became [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Arming Working Mode"
+          },
+          "values": [
+            {
+              "id": "0",
+              "label": {
+                "en": "away"
+              }
+            },
+            {
+              "id": "1",
+              "label": {
+                "en": "home"
+              }
+            },
+            {
+              "id": "2",
+              "label": {
+                "en": "schedule"
+              }
+            },
+            {
+              "id": "3",
+              "label": {
+                "en": "custom1"
+              }
+            },
+            {
+              "id": "4",
+              "label": {
+                "en": "custom2"
+              }
+            },
+            {
+              "id": "5",
+              "label": {
+                "en": "custom3"
+              }
+            },
+            {
+              "id": "6",
+              "label": {
+                "en": "off",
+                "nl": "Uit",
+                "de": "aus",
+                "fr": "désactivé",
+                "da": "fra",
+                "es": "apagado",
+                "it": "spento",
+                "no": "av",
+                "sv": "av",
+                "pl": "wyłączone",
+                "ru": "выключено",
+                "ko": "꺼짐"
+              }
+            },
+            {
+              "id": "47",
+              "label": {
+                "en": "geo"
+              }
+            },
+            {
+              "id": "63",
+              "label": {
+                "en": "disarmed"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "eufy_doorbell_battery_powersource_became",
       "title": {
         "en": "Power Source changed",
@@ -3167,6 +3252,91 @@
       ],
       "$filter": "capabilities=eufy_arming_armingmode",
       "highlight": true
+    },
+    {
+      "id": "eufy_doorbell_arming_armingworkingmode_equals",
+      "title": {
+        "en": "Arming Working Mode !{{is|is not}}"
+      },
+      "titleFormatted": {
+        "en": "Arming Working Mode !{{is|is not}} [[value]]"
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "dropdown",
+          "title": {
+            "en": "Arming Working Mode"
+          },
+          "values": [
+            {
+              "id": "0",
+              "label": {
+                "en": "away"
+              }
+            },
+            {
+              "id": "1",
+              "label": {
+                "en": "home"
+              }
+            },
+            {
+              "id": "2",
+              "label": {
+                "en": "schedule"
+              }
+            },
+            {
+              "id": "3",
+              "label": {
+                "en": "custom1"
+              }
+            },
+            {
+              "id": "4",
+              "label": {
+                "en": "custom2"
+              }
+            },
+            {
+              "id": "5",
+              "label": {
+                "en": "custom3"
+              }
+            },
+            {
+              "id": "6",
+              "label": {
+                "en": "off",
+                "nl": "Uit",
+                "de": "aus",
+                "fr": "désactivé",
+                "da": "fra",
+                "es": "apagado",
+                "it": "spento",
+                "no": "av",
+                "sv": "av",
+                "pl": "wyłączone",
+                "ru": "выключено",
+                "ko": "꺼짐"
+              }
+            },
+            {
+              "id": "47",
+              "label": {
+                "en": "geo"
+              }
+            },
+            {
+              "id": "63",
+              "label": {
+                "en": "disarmed"
+              }
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "eufy_doorbell_audio_audiorecording_is",

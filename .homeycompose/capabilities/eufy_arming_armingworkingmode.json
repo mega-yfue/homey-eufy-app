@@ -1,0 +1,78 @@
+{
+  "type": "enum",
+  "title": {
+    "en": "Arming Working Mode"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "insights": false,
+  "values": [
+    {
+      "id": "0",
+      "title": {
+        "en": "away"
+      }
+    },
+    {
+      "id": "1",
+      "title": {
+        "en": "home"
+      }
+    },
+    {
+      "id": "2",
+      "title": {
+        "en": "schedule"
+      }
+    },
+    {
+      "id": "3",
+      "title": {
+        "en": "custom1"
+      }
+    },
+    {
+      "id": "4",
+      "title": {
+        "en": "custom2"
+      }
+    },
+    {
+      "id": "5",
+      "title": {
+        "en": "custom3"
+      }
+    },
+    {
+      "id": "6",
+      "title": {
+        "en": "off",
+        "nl": "Uit",
+        "de": "aus",
+        "fr": "désactivé",
+        "da": "fra",
+        "es": "apagado",
+        "it": "spento",
+        "no": "av",
+        "sv": "av",
+        "pl": "wyłączone",
+        "ru": "выключено",
+        "ko": "꺼짐"
+      }
+    },
+    {
+      "id": "47",
+      "title": {
+        "en": "geo"
+      }
+    },
+    {
+      "id": "63",
+      "title": {
+        "en": "disarmed"
+      }
+    }
+  ],
+  "icon": "/assets/capabilities/gear.svg"
+}
