@@ -1,7 +1,18 @@
 {
   "type": "enum",
   "title": {
-    "en": "Motion Detection Type"
+    "en": "Motion Detection Type",
+    "nl": "Type bewegingsdetectie",
+    "de": "Art der Bewegungserkennung",
+    "fr": "Type de détection de mouvement",
+    "da": "Type af bevægelsesregistrering",
+    "es": "Tipo de detección de movimiento",
+    "it": "Tipo di rilevamento del movimento",
+    "no": "Type bevegelsesdeteksjon",
+    "sv": "Typ av rörelsedetektering",
+    "pl": "Typ wykrywania ruchu",
+    "ru": "Тип обнаружения движения",
+    "ko": "동작 감지 유형"
   },
   "getable": true,
   "setable": true,
@@ -11,13 +22,35 @@
     {
       "id": "5",
       "title": {
-        "en": "Human Only"
+        "en": "Human Only",
+        "nl": "Alleen mensen",
+        "de": "Nur Personen",
+        "fr": "Personnes uniquement",
+        "da": "Kun personer",
+        "es": "Solo personas",
+        "it": "Solo persone",
+        "no": "Kun personer",
+        "sv": "Endast personer",
+        "pl": "Tylko osoby",
+        "ru": "Только люди",
+        "ko": "사람만"
       }
     },
     {
       "id": "6",
       "title": {
-        "en": "All Motions"
+        "en": "All Motions",
+        "nl": "Alle bewegingen",
+        "de": "Alle Bewegungen",
+        "fr": "Tous les mouvements",
+        "da": "Alle bevægelser",
+        "es": "Todos los movimientos",
+        "it": "Tutti i movimenti",
+        "no": "Alle bevegelser",
+        "sv": "Alla rörelser",
+        "pl": "Wszystkie ruchy",
+        "ru": "Все движения",
+        "ko": "모든 동작"
       }
     }
   ],

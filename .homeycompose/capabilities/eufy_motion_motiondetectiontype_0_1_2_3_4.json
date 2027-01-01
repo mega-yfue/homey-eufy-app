@@ -1,7 +1,18 @@
 {
   "type": "enum",
   "title": {
-    "en": "Motion Detection Type"
+    "en": "Motion Detection Type",
+    "nl": "Type bewegingsdetectie",
+    "de": "Art der Bewegungserkennung",
+    "fr": "Type de détection de mouvement",
+    "da": "Type af bevægelsesregistrering",
+    "es": "Tipo de detección de movimiento",
+    "it": "Tipo di rilevamento del movimento",
+    "no": "Type bevegelsesdeteksjon",
+    "sv": "Typ av rörelsedetektering",
+    "pl": "Typ wykrywania ruchu",
+    "ru": "Тип обнаружения движения",
+    "ko": "동작 감지 유형"
   },
   "getable": true,
   "setable": true,
@@ -11,31 +22,86 @@
     {
       "id": "0",
       "title": {
-        "en": "Human Recognition"
+        "en": "Human Recognition",
+        "nl": "Persoonsherkenning",
+        "de": "Personenidentifizierung",
+        "fr": "Reconnaissance de personne",
+        "da": "Persongenkendelse",
+        "es": "Reconocimiento de personas",
+        "it": "Riconoscimento di persone",
+        "no": "Persongjenkjenning",
+        "sv": "Personigenkänning",
+        "pl": "Rozpoznawanie osób",
+        "ru": "Распознавание людей",
+        "ko": "사람 인식"
       }
     },
     {
       "id": "1",
       "title": {
-        "en": "Human Detection"
+        "en": "Human Detection",
+        "nl": "Persoonsdetectie",
+        "de": "Personenerkennung",
+        "fr": "Détection de personne",
+        "da": "Personregistrering",
+        "es": "Detección de personas",
+        "it": "Rilevamento di persone",
+        "no": "Persondeteksjon",
+        "sv": "Persondetektering",
+        "pl": "Wykrywanie osób",
+        "ru": "Обнаружение людей",
+        "ko": "사람 감지"
       }
     },
     {
       "id": "2",
       "title": {
-        "en": "Vehicle"
+        "en": "Vehicle",
+        "nl": "Voertuig",
+        "de": "Fahrzeug",
+        "fr": "Véhicule",
+        "da": "Køretøj",
+        "es": "Vehículo",
+        "it": "Veicolo",
+        "no": "Kjøretøy",
+        "sv": "Fordon",
+        "pl": "Pojazd",
+        "ru": "Транспорт",
+        "ko": "차량"
       }
     },
     {
       "id": "3",
       "title": {
-        "en": "Pet"
+        "en": "Pet",
+        "nl": "Huisdier",
+        "de": "Haustier",
+        "fr": "Animal",
+        "da": "Kæledyr",
+        "es": "Mascota",
+        "it": "Animale",
+        "no": "Kjæledyr",
+        "sv": "Husdjur",
+        "pl": "Zwierzę",
+        "ru": "Питомец",
+        "ko": "반려동물"
       }
     },
     {
       "id": "4",
       "title": {
-        "en": "All Other Motions"
+        "en": "All Other Motions",
+        "nl": "Alle andere bewegingen",
+        "de": "Alle anderen Bewegungen",
+        "fr": "Tous les autres mouvements",
+        "da": "Alle andre bevægelser",
+        "es": "Todos los demás movimientos",
+        "it": "Tutti gli altri movimenti",
+        "no": "Alle andre bevegelser",
+        "sv": "Alla andra rörelser",
+        "pl": "Wszystkie inne ruchy",
+        "ru": "Все остальные движения",
+        "ko": "기타 모든 동작"
       }
     }
   ],

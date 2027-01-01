@@ -1105,10 +1105,32 @@
       {
         "id": "eufy_camera_arming_armingworkingmode_became",
         "title": {
-          "en": "Arming Working Mode changed"
+          "en": "Arming Working Mode changed",
+          "nl": "Actieve beveiligingsmodus is veranderd",
+          "de": "Aktiver Sicherheitsmodus hat sich geändert",
+          "fr": "Mode de surveillance actif a changé",
+          "da": "Aktiv vagttilstand blev ændret",
+          "es": "Modo de vigilancia activo cambió",
+          "it": "Modalità di sorveglianza attiva è cambiato",
+          "no": "Aktiv vaktmodus endret seg",
+          "sv": "Aktivt bevakningsläge ändrades",
+          "pl": "Aktywny tryb ochrony zmieniło się",
+          "ru": "Действующий режим охраны изменилось",
+          "ko": "현재 경비 모드 변경됨"
         },
         "titleFormatted": {
-          "en": "Arming Working Mode became [[value]]"
+          "en": "Arming Working Mode became [[value]]",
+          "nl": "Actieve beveiligingsmodus werd [[value]]",
+          "de": "Aktiver Sicherheitsmodus wurde [[value]]",
+          "fr": "Mode de surveillance actif est devenu [[value]]",
+          "da": "Aktiv vagttilstand blev [[value]]",
+          "es": "Modo de vigilancia activo pasó a [[value]]",
+          "it": "Modalità di sorveglianza attiva è diventato [[value]]",
+          "no": "Aktiv vaktmodus ble [[value]]",
+          "sv": "Aktivt bevakningsläge blev [[value]]",
+          "pl": "Aktywny tryb ochrony zmieniło się na [[value]]",
+          "ru": "Действующий режим охраны стало [[value]]",
+          "ko": "현재 경비 모드이(가) [[value]](으)로 변경됨"
         },
         "args": [
           {
@@ -1120,72 +1142,171 @@
             "name": "value",
             "type": "dropdown",
             "title": {
-              "en": "Arming Working Mode"
+              "en": "Arming Working Mode",
+              "nl": "Actieve beveiligingsmodus",
+              "de": "Aktiver Sicherheitsmodus",
+              "fr": "Mode de surveillance actif",
+              "da": "Aktiv vagttilstand",
+              "es": "Modo de vigilancia activo",
+              "it": "Modalità di sorveglianza attiva",
+              "no": "Aktiv vaktmodus",
+              "sv": "Aktivt bevakningsläge",
+              "pl": "Aktywny tryb ochrony",
+              "ru": "Действующий режим охраны",
+              "ko": "현재 경비 모드"
             },
             "values": [
               {
                 "id": "0",
                 "label": {
-                  "en": "away"
+                  "en": "Away",
+                  "nl": "Afwezig",
+                  "de": "Abwesend",
+                  "fr": "Absent",
+                  "da": "Ude",
+                  "es": "Fuera",
+                  "it": "Fuori casa",
+                  "no": "Borte",
+                  "sv": "Borta",
+                  "pl": "Poza domem",
+                  "ru": "Не дома",
+                  "ko": "외출"
                 }
               },
               {
                 "id": "1",
                 "label": {
-                  "en": "home"
+                  "en": "Home",
+                  "nl": "Thuis",
+                  "de": "Zu Hause",
+                  "fr": "À la maison",
+                  "da": "Hjemme",
+                  "es": "En casa",
+                  "it": "A casa",
+                  "no": "Hjemme",
+                  "sv": "Hemma",
+                  "pl": "W domu",
+                  "ru": "Дома",
+                  "ko": "재실"
                 }
               },
               {
                 "id": "2",
                 "label": {
-                  "en": "schedule"
+                  "en": "Schedule",
+                  "nl": "Schema",
+                  "de": "Zeitplan",
+                  "fr": "Programmation",
+                  "da": "Tidsplan",
+                  "es": "Programación",
+                  "it": "Pianificazione",
+                  "no": "Tidsplan",
+                  "sv": "Schema",
+                  "pl": "Harmonogram",
+                  "ru": "Расписание",
+                  "ko": "예약"
                 }
               },
               {
                 "id": "3",
                 "label": {
-                  "en": "custom1"
+                  "en": "Custom 1",
+                  "nl": "Aangepast 1",
+                  "de": "Benutzerdefiniert 1",
+                  "fr": "Personnalisé 1",
+                  "da": "Brugerdefineret 1",
+                  "es": "Personalizado 1",
+                  "it": "Personalizzato 1",
+                  "no": "Egendefinert 1",
+                  "sv": "Anpassad 1",
+                  "pl": "Własny 1",
+                  "ru": "Пользовательский 1",
+                  "ko": "사용자 지정 1"
                 }
               },
               {
                 "id": "4",
                 "label": {
-                  "en": "custom2"
+                  "en": "Custom 2",
+                  "nl": "Aangepast 2",
+                  "de": "Benutzerdefiniert 2",
+                  "fr": "Personnalisé 2",
+                  "da": "Brugerdefineret 2",
+                  "es": "Personalizado 2",
+                  "it": "Personalizzato 2",
+                  "no": "Egendefinert 2",
+                  "sv": "Anpassad 2",
+                  "pl": "Własny 2",
+                  "ru": "Пользовательский 2",
+                  "ko": "사용자 지정 2"
                 }
               },
               {
                 "id": "5",
                 "label": {
-                  "en": "custom3"
+                  "en": "Custom 3",
+                  "nl": "Aangepast 3",
+                  "de": "Benutzerdefiniert 3",
+                  "fr": "Personnalisé 3",
+                  "da": "Brugerdefineret 3",
+                  "es": "Personalizado 3",
+                  "it": "Personalizzato 3",
+                  "no": "Egendefinert 3",
+                  "sv": "Anpassad 3",
+                  "pl": "Własny 3",
+                  "ru": "Пользовательский 3",
+                  "ko": "사용자 지정 3"
                 }
               },
               {
                 "id": "6",
                 "label": {
-                  "en": "off",
+                  "en": "Off",
                   "nl": "Uit",
-                  "de": "aus",
-                  "fr": "désactivé",
-                  "da": "fra",
-                  "es": "apagado",
-                  "it": "spento",
-                  "no": "av",
-                  "sv": "av",
-                  "pl": "wyłączone",
-                  "ru": "выключено",
+                  "de": "Aus",
+                  "fr": "Désactivé",
+                  "da": "Fra",
+                  "es": "Apagado",
+                  "it": "Spento",
+                  "no": "Av",
+                  "sv": "Av",
+                  "pl": "Wyłączone",
+                  "ru": "Выключено",
                   "ko": "꺼짐"
                 }
               },
               {
                 "id": "47",
                 "label": {
-                  "en": "geo"
+                  "en": "Geo",
+                  "nl": "Locatie",
+                  "de": "Standort",
+                  "fr": "Position",
+                  "da": "Position",
+                  "es": "Ubicación",
+                  "it": "Posizione",
+                  "no": "Posisjon",
+                  "sv": "Plats",
+                  "pl": "Lokalizacja",
+                  "ru": "Геопозиция",
+                  "ko": "위치"
                 }
               },
               {
                 "id": "63",
                 "label": {
-                  "en": "disarmed"
+                  "en": "Disarmed",
+                  "nl": "Uitgeschakeld",
+                  "de": "Deaktiviert",
+                  "fr": "Désarmé",
+                  "da": "Slået fra",
+                  "es": "Desactivado",
+                  "it": "Disattivato",
+                  "no": "Avslått",
+                  "sv": "Avstängt",
+                  "pl": "Wyłączony",
+                  "ru": "Снято с охраны",
+                  "ko": "해제됨"
                 }
               }
             ]
@@ -2570,10 +2691,32 @@
       {
         "id": "eufy_camera_motion_motiondetectiontype_became",
         "title": {
-          "en": "Motion Detection Type changed"
+          "en": "Motion Detection Type changed",
+          "nl": "Type bewegingsdetectie is veranderd",
+          "de": "Art der Bewegungserkennung hat sich geändert",
+          "fr": "Type de détection de mouvement a changé",
+          "da": "Type af bevægelsesregistrering blev ændret",
+          "es": "Tipo de detección de movimiento cambió",
+          "it": "Tipo di rilevamento del movimento è cambiato",
+          "no": "Type bevegelsesdeteksjon endret seg",
+          "sv": "Typ av rörelsedetektering ändrades",
+          "pl": "Typ wykrywania ruchu zmieniło się",
+          "ru": "Тип обнаружения движения изменилось",
+          "ko": "동작 감지 유형 변경됨"
         },
         "titleFormatted": {
-          "en": "Motion Detection Type became [[value]]"
+          "en": "Motion Detection Type became [[value]]",
+          "nl": "Type bewegingsdetectie werd [[value]]",
+          "de": "Art der Bewegungserkennung wurde [[value]]",
+          "fr": "Type de détection de mouvement est devenu [[value]]",
+          "da": "Type af bevægelsesregistrering blev [[value]]",
+          "es": "Tipo de detección de movimiento pasó a [[value]]",
+          "it": "Tipo di rilevamento del movimento è diventato [[value]]",
+          "no": "Type bevegelsesdeteksjon ble [[value]]",
+          "sv": "Typ av rörelsedetektering blev [[value]]",
+          "pl": "Typ wykrywania ruchu zmieniło się na [[value]]",
+          "ru": "Тип обнаружения движения стало [[value]]",
+          "ko": "동작 감지 유형이(가) [[value]](으)로 변경됨"
         },
         "args": [
           {
@@ -2585,49 +2728,137 @@
             "name": "value",
             "type": "dropdown",
             "title": {
-              "en": "Motion Detection Type"
+              "en": "Motion Detection Type",
+              "nl": "Type bewegingsdetectie",
+              "de": "Art der Bewegungserkennung",
+              "fr": "Type de détection de mouvement",
+              "da": "Type af bevægelsesregistrering",
+              "es": "Tipo de detección de movimiento",
+              "it": "Tipo di rilevamento del movimento",
+              "no": "Type bevegelsesdeteksjon",
+              "sv": "Typ av rörelsedetektering",
+              "pl": "Typ wykrywania ruchu",
+              "ru": "Тип обнаружения движения",
+              "ko": "동작 감지 유형"
             },
             "values": [
               {
                 "id": "0",
                 "label": {
-                  "en": "Human Recognition"
+                  "en": "Human Recognition",
+                  "nl": "Persoonsherkenning",
+                  "de": "Personenidentifizierung",
+                  "fr": "Reconnaissance de personne",
+                  "da": "Persongenkendelse",
+                  "es": "Reconocimiento de personas",
+                  "it": "Riconoscimento di persone",
+                  "no": "Persongjenkjenning",
+                  "sv": "Personigenkänning",
+                  "pl": "Rozpoznawanie osób",
+                  "ru": "Распознавание людей",
+                  "ko": "사람 인식"
                 }
               },
               {
                 "id": "1",
                 "label": {
-                  "en": "Human Detection"
+                  "en": "Human Detection",
+                  "nl": "Persoonsdetectie",
+                  "de": "Personenerkennung",
+                  "fr": "Détection de personne",
+                  "da": "Personregistrering",
+                  "es": "Detección de personas",
+                  "it": "Rilevamento di persone",
+                  "no": "Persondeteksjon",
+                  "sv": "Persondetektering",
+                  "pl": "Wykrywanie osób",
+                  "ru": "Обнаружение людей",
+                  "ko": "사람 감지"
                 }
               },
               {
                 "id": "2",
                 "label": {
-                  "en": "Vehicle"
+                  "en": "Vehicle",
+                  "nl": "Voertuig",
+                  "de": "Fahrzeug",
+                  "fr": "Véhicule",
+                  "da": "Køretøj",
+                  "es": "Vehículo",
+                  "it": "Veicolo",
+                  "no": "Kjøretøy",
+                  "sv": "Fordon",
+                  "pl": "Pojazd",
+                  "ru": "Транспорт",
+                  "ko": "차량"
                 }
               },
               {
                 "id": "3",
                 "label": {
-                  "en": "Pet"
+                  "en": "Pet",
+                  "nl": "Huisdier",
+                  "de": "Haustier",
+                  "fr": "Animal",
+                  "da": "Kæledyr",
+                  "es": "Mascota",
+                  "it": "Animale",
+                  "no": "Kjæledyr",
+                  "sv": "Husdjur",
+                  "pl": "Zwierzę",
+                  "ru": "Питомец",
+                  "ko": "반려동물"
                 }
               },
               {
                 "id": "4",
                 "label": {
-                  "en": "All Other Motions"
+                  "en": "All Other Motions",
+                  "nl": "Alle andere bewegingen",
+                  "de": "Alle anderen Bewegungen",
+                  "fr": "Tous les autres mouvements",
+                  "da": "Alle andre bevægelser",
+                  "es": "Todos los demás movimientos",
+                  "it": "Tutti gli altri movimenti",
+                  "no": "Alle andre bevegelser",
+                  "sv": "Alla andra rörelser",
+                  "pl": "Wszystkie inne ruchy",
+                  "ru": "Все остальные движения",
+                  "ko": "기타 모든 동작"
                 }
               },
               {
                 "id": "5",
                 "label": {
-                  "en": "Human Only"
+                  "en": "Human Only",
+                  "nl": "Alleen mensen",
+                  "de": "Nur Personen",
+                  "fr": "Personnes uniquement",
+                  "da": "Kun personer",
+                  "es": "Solo personas",
+                  "it": "Solo persone",
+                  "no": "Kun personer",
+                  "sv": "Endast personer",
+                  "pl": "Tylko osoby",
+                  "ru": "Только люди",
+                  "ko": "사람만"
                 }
               },
               {
                 "id": "6",
                 "label": {
-                  "en": "All Motions"
+                  "en": "All Motions",
+                  "nl": "Alle bewegingen",
+                  "de": "Alle Bewegungen",
+                  "fr": "Tous les mouvements",
+                  "da": "Alle bevægelser",
+                  "es": "Todos los movimientos",
+                  "it": "Tutti i movimenti",
+                  "no": "Alle bevegelser",
+                  "sv": "Alla rörelser",
+                  "pl": "Wszystkie ruchy",
+                  "ru": "Все движения",
+                  "ko": "모든 동작"
                 }
               }
             ]
@@ -4110,10 +4341,32 @@
       {
         "id": "eufy_doorbell_arming_armingworkingmode_became",
         "title": {
-          "en": "Arming Working Mode changed"
+          "en": "Arming Working Mode changed",
+          "nl": "Actieve beveiligingsmodus is veranderd",
+          "de": "Aktiver Sicherheitsmodus hat sich geändert",
+          "fr": "Mode de surveillance actif a changé",
+          "da": "Aktiv vagttilstand blev ændret",
+          "es": "Modo de vigilancia activo cambió",
+          "it": "Modalità di sorveglianza attiva è cambiato",
+          "no": "Aktiv vaktmodus endret seg",
+          "sv": "Aktivt bevakningsläge ändrades",
+          "pl": "Aktywny tryb ochrony zmieniło się",
+          "ru": "Действующий режим охраны изменилось",
+          "ko": "현재 경비 모드 변경됨"
         },
         "titleFormatted": {
-          "en": "Arming Working Mode became [[value]]"
+          "en": "Arming Working Mode became [[value]]",
+          "nl": "Actieve beveiligingsmodus werd [[value]]",
+          "de": "Aktiver Sicherheitsmodus wurde [[value]]",
+          "fr": "Mode de surveillance actif est devenu [[value]]",
+          "da": "Aktiv vagttilstand blev [[value]]",
+          "es": "Modo de vigilancia activo pasó a [[value]]",
+          "it": "Modalità di sorveglianza attiva è diventato [[value]]",
+          "no": "Aktiv vaktmodus ble [[value]]",
+          "sv": "Aktivt bevakningsläge blev [[value]]",
+          "pl": "Aktywny tryb ochrony zmieniło się na [[value]]",
+          "ru": "Действующий режим охраны стало [[value]]",
+          "ko": "현재 경비 모드이(가) [[value]](으)로 변경됨"
         },
         "args": [
           {
@@ -4125,72 +4378,171 @@
             "name": "value",
             "type": "dropdown",
             "title": {
-              "en": "Arming Working Mode"
+              "en": "Arming Working Mode",
+              "nl": "Actieve beveiligingsmodus",
+              "de": "Aktiver Sicherheitsmodus",
+              "fr": "Mode de surveillance actif",
+              "da": "Aktiv vagttilstand",
+              "es": "Modo de vigilancia activo",
+              "it": "Modalità di sorveglianza attiva",
+              "no": "Aktiv vaktmodus",
+              "sv": "Aktivt bevakningsläge",
+              "pl": "Aktywny tryb ochrony",
+              "ru": "Действующий режим охраны",
+              "ko": "현재 경비 모드"
             },
             "values": [
               {
                 "id": "0",
                 "label": {
-                  "en": "away"
+                  "en": "Away",
+                  "nl": "Afwezig",
+                  "de": "Abwesend",
+                  "fr": "Absent",
+                  "da": "Ude",
+                  "es": "Fuera",
+                  "it": "Fuori casa",
+                  "no": "Borte",
+                  "sv": "Borta",
+                  "pl": "Poza domem",
+                  "ru": "Не дома",
+                  "ko": "외출"
                 }
               },
               {
                 "id": "1",
                 "label": {
-                  "en": "home"
+                  "en": "Home",
+                  "nl": "Thuis",
+                  "de": "Zu Hause",
+                  "fr": "À la maison",
+                  "da": "Hjemme",
+                  "es": "En casa",
+                  "it": "A casa",
+                  "no": "Hjemme",
+                  "sv": "Hemma",
+                  "pl": "W domu",
+                  "ru": "Дома",
+                  "ko": "재실"
                 }
               },
               {
                 "id": "2",
                 "label": {
-                  "en": "schedule"
+                  "en": "Schedule",
+                  "nl": "Schema",
+                  "de": "Zeitplan",
+                  "fr": "Programmation",
+                  "da": "Tidsplan",
+                  "es": "Programación",
+                  "it": "Pianificazione",
+                  "no": "Tidsplan",
+                  "sv": "Schema",
+                  "pl": "Harmonogram",
+                  "ru": "Расписание",
+                  "ko": "예약"
                 }
               },
               {
                 "id": "3",
                 "label": {
-                  "en": "custom1"
+                  "en": "Custom 1",
+                  "nl": "Aangepast 1",
+                  "de": "Benutzerdefiniert 1",
+                  "fr": "Personnalisé 1",
+                  "da": "Brugerdefineret 1",
+                  "es": "Personalizado 1",
+                  "it": "Personalizzato 1",
+                  "no": "Egendefinert 1",
+                  "sv": "Anpassad 1",
+                  "pl": "Własny 1",
+                  "ru": "Пользовательский 1",
+                  "ko": "사용자 지정 1"
                 }
               },
               {
                 "id": "4",
                 "label": {
-                  "en": "custom2"
+                  "en": "Custom 2",
+                  "nl": "Aangepast 2",
+                  "de": "Benutzerdefiniert 2",
+                  "fr": "Personnalisé 2",
+                  "da": "Brugerdefineret 2",
+                  "es": "Personalizado 2",
+                  "it": "Personalizzato 2",
+                  "no": "Egendefinert 2",
+                  "sv": "Anpassad 2",
+                  "pl": "Własny 2",
+                  "ru": "Пользовательский 2",
+                  "ko": "사용자 지정 2"
                 }
               },
               {
                 "id": "5",
                 "label": {
-                  "en": "custom3"
+                  "en": "Custom 3",
+                  "nl": "Aangepast 3",
+                  "de": "Benutzerdefiniert 3",
+                  "fr": "Personnalisé 3",
+                  "da": "Brugerdefineret 3",
+                  "es": "Personalizado 3",
+                  "it": "Personalizzato 3",
+                  "no": "Egendefinert 3",
+                  "sv": "Anpassad 3",
+                  "pl": "Własny 3",
+                  "ru": "Пользовательский 3",
+                  "ko": "사용자 지정 3"
                 }
               },
               {
                 "id": "6",
                 "label": {
-                  "en": "off",
+                  "en": "Off",
                   "nl": "Uit",
-                  "de": "aus",
-                  "fr": "désactivé",
-                  "da": "fra",
-                  "es": "apagado",
-                  "it": "spento",
-                  "no": "av",
-                  "sv": "av",
-                  "pl": "wyłączone",
-                  "ru": "выключено",
+                  "de": "Aus",
+                  "fr": "Désactivé",
+                  "da": "Fra",
+                  "es": "Apagado",
+                  "it": "Spento",
+                  "no": "Av",
+                  "sv": "Av",
+                  "pl": "Wyłączone",
+                  "ru": "Выключено",
                   "ko": "꺼짐"
                 }
               },
               {
                 "id": "47",
                 "label": {
-                  "en": "geo"
+                  "en": "Geo",
+                  "nl": "Locatie",
+                  "de": "Standort",
+                  "fr": "Position",
+                  "da": "Position",
+                  "es": "Ubicación",
+                  "it": "Posizione",
+                  "no": "Posisjon",
+                  "sv": "Plats",
+                  "pl": "Lokalizacja",
+                  "ru": "Геопозиция",
+                  "ko": "위치"
                 }
               },
               {
                 "id": "63",
                 "label": {
-                  "en": "disarmed"
+                  "en": "Disarmed",
+                  "nl": "Uitgeschakeld",
+                  "de": "Deaktiviert",
+                  "fr": "Désarmé",
+                  "da": "Slået fra",
+                  "es": "Desactivado",
+                  "it": "Disattivato",
+                  "no": "Avslått",
+                  "sv": "Avstängt",
+                  "pl": "Wyłączony",
+                  "ru": "Снято с охраны",
+                  "ko": "해제됨"
                 }
               }
             ]
@@ -5803,10 +6155,32 @@
       {
         "id": "eufy_doorbell_motion_motiondetectiontype_became",
         "title": {
-          "en": "Motion Detection Type changed"
+          "en": "Motion Detection Type changed",
+          "nl": "Type bewegingsdetectie is veranderd",
+          "de": "Art der Bewegungserkennung hat sich geändert",
+          "fr": "Type de détection de mouvement a changé",
+          "da": "Type af bevægelsesregistrering blev ændret",
+          "es": "Tipo de detección de movimiento cambió",
+          "it": "Tipo di rilevamento del movimento è cambiato",
+          "no": "Type bevegelsesdeteksjon endret seg",
+          "sv": "Typ av rörelsedetektering ändrades",
+          "pl": "Typ wykrywania ruchu zmieniło się",
+          "ru": "Тип обнаружения движения изменилось",
+          "ko": "동작 감지 유형 변경됨"
         },
         "titleFormatted": {
-          "en": "Motion Detection Type became [[value]]"
+          "en": "Motion Detection Type became [[value]]",
+          "nl": "Type bewegingsdetectie werd [[value]]",
+          "de": "Art der Bewegungserkennung wurde [[value]]",
+          "fr": "Type de détection de mouvement est devenu [[value]]",
+          "da": "Type af bevægelsesregistrering blev [[value]]",
+          "es": "Tipo de detección de movimiento pasó a [[value]]",
+          "it": "Tipo di rilevamento del movimento è diventato [[value]]",
+          "no": "Type bevegelsesdeteksjon ble [[value]]",
+          "sv": "Typ av rörelsedetektering blev [[value]]",
+          "pl": "Typ wykrywania ruchu zmieniło się na [[value]]",
+          "ru": "Тип обнаружения движения стало [[value]]",
+          "ko": "동작 감지 유형이(가) [[value]](으)로 변경됨"
         },
         "args": [
           {
@@ -5818,49 +6192,137 @@
             "name": "value",
             "type": "dropdown",
             "title": {
-              "en": "Motion Detection Type"
+              "en": "Motion Detection Type",
+              "nl": "Type bewegingsdetectie",
+              "de": "Art der Bewegungserkennung",
+              "fr": "Type de détection de mouvement",
+              "da": "Type af bevægelsesregistrering",
+              "es": "Tipo de detección de movimiento",
+              "it": "Tipo di rilevamento del movimento",
+              "no": "Type bevegelsesdeteksjon",
+              "sv": "Typ av rörelsedetektering",
+              "pl": "Typ wykrywania ruchu",
+              "ru": "Тип обнаружения движения",
+              "ko": "동작 감지 유형"
             },
             "values": [
               {
                 "id": "0",
                 "label": {
-                  "en": "Human Recognition"
+                  "en": "Human Recognition",
+                  "nl": "Persoonsherkenning",
+                  "de": "Personenidentifizierung",
+                  "fr": "Reconnaissance de personne",
+                  "da": "Persongenkendelse",
+                  "es": "Reconocimiento de personas",
+                  "it": "Riconoscimento di persone",
+                  "no": "Persongjenkjenning",
+                  "sv": "Personigenkänning",
+                  "pl": "Rozpoznawanie osób",
+                  "ru": "Распознавание людей",
+                  "ko": "사람 인식"
                 }
               },
               {
                 "id": "1",
                 "label": {
-                  "en": "Human Detection"
+                  "en": "Human Detection",
+                  "nl": "Persoonsdetectie",
+                  "de": "Personenerkennung",
+                  "fr": "Détection de personne",
+                  "da": "Personregistrering",
+                  "es": "Detección de personas",
+                  "it": "Rilevamento di persone",
+                  "no": "Persondeteksjon",
+                  "sv": "Persondetektering",
+                  "pl": "Wykrywanie osób",
+                  "ru": "Обнаружение людей",
+                  "ko": "사람 감지"
                 }
               },
               {
                 "id": "2",
                 "label": {
-                  "en": "Vehicle"
+                  "en": "Vehicle",
+                  "nl": "Voertuig",
+                  "de": "Fahrzeug",
+                  "fr": "Véhicule",
+                  "da": "Køretøj",
+                  "es": "Vehículo",
+                  "it": "Veicolo",
+                  "no": "Kjøretøy",
+                  "sv": "Fordon",
+                  "pl": "Pojazd",
+                  "ru": "Транспорт",
+                  "ko": "차량"
                 }
               },
               {
                 "id": "3",
                 "label": {
-                  "en": "Pet"
+                  "en": "Pet",
+                  "nl": "Huisdier",
+                  "de": "Haustier",
+                  "fr": "Animal",
+                  "da": "Kæledyr",
+                  "es": "Mascota",
+                  "it": "Animale",
+                  "no": "Kjæledyr",
+                  "sv": "Husdjur",
+                  "pl": "Zwierzę",
+                  "ru": "Питомец",
+                  "ko": "반려동물"
                 }
               },
               {
                 "id": "4",
                 "label": {
-                  "en": "All Other Motions"
+                  "en": "All Other Motions",
+                  "nl": "Alle andere bewegingen",
+                  "de": "Alle anderen Bewegungen",
+                  "fr": "Tous les autres mouvements",
+                  "da": "Alle andre bevægelser",
+                  "es": "Todos los demás movimientos",
+                  "it": "Tutti gli altri movimenti",
+                  "no": "Alle andre bevegelser",
+                  "sv": "Alla andra rörelser",
+                  "pl": "Wszystkie inne ruchy",
+                  "ru": "Все остальные движения",
+                  "ko": "기타 모든 동작"
                 }
               },
               {
                 "id": "5",
                 "label": {
-                  "en": "Human Only"
+                  "en": "Human Only",
+                  "nl": "Alleen mensen",
+                  "de": "Nur Personen",
+                  "fr": "Personnes uniquement",
+                  "da": "Kun personer",
+                  "es": "Solo personas",
+                  "it": "Solo persone",
+                  "no": "Kun personer",
+                  "sv": "Endast personer",
+                  "pl": "Tylko osoby",
+                  "ru": "Только люди",
+                  "ko": "사람만"
                 }
               },
               {
                 "id": "6",
                 "label": {
-                  "en": "All Motions"
+                  "en": "All Motions",
+                  "nl": "Alle bewegingen",
+                  "de": "Alle Bewegungen",
+                  "fr": "Tous les mouvements",
+                  "da": "Alle bevægelser",
+                  "es": "Todos los movimientos",
+                  "it": "Tutti i movimenti",
+                  "no": "Alle bevegelser",
+                  "sv": "Alla rörelser",
+                  "pl": "Wszystkie ruchy",
+                  "ru": "Все движения",
+                  "ko": "모든 동작"
                 }
               }
             ]
@@ -7431,10 +7893,32 @@
       {
         "id": "eufy_sensor_motion_motiondetectiontype_became",
         "title": {
-          "en": "Motion Detection Type changed"
+          "en": "Motion Detection Type changed",
+          "nl": "Type bewegingsdetectie is veranderd",
+          "de": "Art der Bewegungserkennung hat sich geändert",
+          "fr": "Type de détection de mouvement a changé",
+          "da": "Type af bevægelsesregistrering blev ændret",
+          "es": "Tipo de detección de movimiento cambió",
+          "it": "Tipo di rilevamento del movimento è cambiato",
+          "no": "Type bevegelsesdeteksjon endret seg",
+          "sv": "Typ av rörelsedetektering ändrades",
+          "pl": "Typ wykrywania ruchu zmieniło się",
+          "ru": "Тип обнаружения движения изменилось",
+          "ko": "동작 감지 유형 변경됨"
         },
         "titleFormatted": {
-          "en": "Motion Detection Type became [[value]]"
+          "en": "Motion Detection Type became [[value]]",
+          "nl": "Type bewegingsdetectie werd [[value]]",
+          "de": "Art der Bewegungserkennung wurde [[value]]",
+          "fr": "Type de détection de mouvement est devenu [[value]]",
+          "da": "Type af bevægelsesregistrering blev [[value]]",
+          "es": "Tipo de detección de movimiento pasó a [[value]]",
+          "it": "Tipo di rilevamento del movimento è diventato [[value]]",
+          "no": "Type bevegelsesdeteksjon ble [[value]]",
+          "sv": "Typ av rörelsedetektering blev [[value]]",
+          "pl": "Typ wykrywania ruchu zmieniło się na [[value]]",
+          "ru": "Тип обнаружения движения стало [[value]]",
+          "ko": "동작 감지 유형이(가) [[value]](으)로 변경됨"
         },
         "args": [
           {
@@ -7446,49 +7930,137 @@
             "name": "value",
             "type": "dropdown",
             "title": {
-              "en": "Motion Detection Type"
+              "en": "Motion Detection Type",
+              "nl": "Type bewegingsdetectie",
+              "de": "Art der Bewegungserkennung",
+              "fr": "Type de détection de mouvement",
+              "da": "Type af bevægelsesregistrering",
+              "es": "Tipo de detección de movimiento",
+              "it": "Tipo di rilevamento del movimento",
+              "no": "Type bevegelsesdeteksjon",
+              "sv": "Typ av rörelsedetektering",
+              "pl": "Typ wykrywania ruchu",
+              "ru": "Тип обнаружения движения",
+              "ko": "동작 감지 유형"
             },
             "values": [
               {
                 "id": "0",
                 "label": {
-                  "en": "Human Recognition"
+                  "en": "Human Recognition",
+                  "nl": "Persoonsherkenning",
+                  "de": "Personenidentifizierung",
+                  "fr": "Reconnaissance de personne",
+                  "da": "Persongenkendelse",
+                  "es": "Reconocimiento de personas",
+                  "it": "Riconoscimento di persone",
+                  "no": "Persongjenkjenning",
+                  "sv": "Personigenkänning",
+                  "pl": "Rozpoznawanie osób",
+                  "ru": "Распознавание людей",
+                  "ko": "사람 인식"
                 }
               },
               {
                 "id": "1",
                 "label": {
-                  "en": "Human Detection"
+                  "en": "Human Detection",
+                  "nl": "Persoonsdetectie",
+                  "de": "Personenerkennung",
+                  "fr": "Détection de personne",
+                  "da": "Personregistrering",
+                  "es": "Detección de personas",
+                  "it": "Rilevamento di persone",
+                  "no": "Persondeteksjon",
+                  "sv": "Persondetektering",
+                  "pl": "Wykrywanie osób",
+                  "ru": "Обнаружение людей",
+                  "ko": "사람 감지"
                 }
               },
               {
                 "id": "2",
                 "label": {
-                  "en": "Vehicle"
+                  "en": "Vehicle",
+                  "nl": "Voertuig",
+                  "de": "Fahrzeug",
+                  "fr": "Véhicule",
+                  "da": "Køretøj",
+                  "es": "Vehículo",
+                  "it": "Veicolo",
+                  "no": "Kjøretøy",
+                  "sv": "Fordon",
+                  "pl": "Pojazd",
+                  "ru": "Транспорт",
+                  "ko": "차량"
                 }
               },
               {
                 "id": "3",
                 "label": {
-                  "en": "Pet"
+                  "en": "Pet",
+                  "nl": "Huisdier",
+                  "de": "Haustier",
+                  "fr": "Animal",
+                  "da": "Kæledyr",
+                  "es": "Mascota",
+                  "it": "Animale",
+                  "no": "Kjæledyr",
+                  "sv": "Husdjur",
+                  "pl": "Zwierzę",
+                  "ru": "Питомец",
+                  "ko": "반려동물"
                 }
               },
               {
                 "id": "4",
                 "label": {
-                  "en": "All Other Motions"
+                  "en": "All Other Motions",
+                  "nl": "Alle andere bewegingen",
+                  "de": "Alle anderen Bewegungen",
+                  "fr": "Tous les autres mouvements",
+                  "da": "Alle andre bevægelser",
+                  "es": "Todos los demás movimientos",
+                  "it": "Tutti gli altri movimenti",
+                  "no": "Alle andre bevegelser",
+                  "sv": "Alla andra rörelser",
+                  "pl": "Wszystkie inne ruchy",
+                  "ru": "Все остальные движения",
+                  "ko": "기타 모든 동작"
                 }
               },
               {
                 "id": "5",
                 "label": {
-                  "en": "Human Only"
+                  "en": "Human Only",
+                  "nl": "Alleen mensen",
+                  "de": "Nur Personen",
+                  "fr": "Personnes uniquement",
+                  "da": "Kun personer",
+                  "es": "Solo personas",
+                  "it": "Solo persone",
+                  "no": "Kun personer",
+                  "sv": "Endast personer",
+                  "pl": "Tylko osoby",
+                  "ru": "Только люди",
+                  "ko": "사람만"
                 }
               },
               {
                 "id": "6",
                 "label": {
-                  "en": "All Motions"
+                  "en": "All Motions",
+                  "nl": "Alle bewegingen",
+                  "de": "Alle Bewegungen",
+                  "fr": "Tous les mouvements",
+                  "da": "Alle bevægelser",
+                  "es": "Todos los movimientos",
+                  "it": "Tutti i movimenti",
+                  "no": "Alle bevegelser",
+                  "sv": "Alla rörelser",
+                  "pl": "Wszystkie ruchy",
+                  "ru": "Все движения",
+                  "ko": "모든 동작"
                 }
               }
             ]
@@ -8128,10 +8700,32 @@
       {
         "id": "eufy_station_arming_armingworkingmode_became",
         "title": {
-          "en": "Arming Working Mode changed"
+          "en": "Arming Working Mode changed",
+          "nl": "Actieve beveiligingsmodus is veranderd",
+          "de": "Aktiver Sicherheitsmodus hat sich geändert",
+          "fr": "Mode de surveillance actif a changé",
+          "da": "Aktiv vagttilstand blev ændret",
+          "es": "Modo de vigilancia activo cambió",
+          "it": "Modalità di sorveglianza attiva è cambiato",
+          "no": "Aktiv vaktmodus endret seg",
+          "sv": "Aktivt bevakningsläge ändrades",
+          "pl": "Aktywny tryb ochrony zmieniło się",
+          "ru": "Действующий режим охраны изменилось",
+          "ko": "현재 경비 모드 변경됨"
         },
         "titleFormatted": {
-          "en": "Arming Working Mode became [[value]]"
+          "en": "Arming Working Mode became [[value]]",
+          "nl": "Actieve beveiligingsmodus werd [[value]]",
+          "de": "Aktiver Sicherheitsmodus wurde [[value]]",
+          "fr": "Mode de surveillance actif est devenu [[value]]",
+          "da": "Aktiv vagttilstand blev [[value]]",
+          "es": "Modo de vigilancia activo pasó a [[value]]",
+          "it": "Modalità di sorveglianza attiva è diventato [[value]]",
+          "no": "Aktiv vaktmodus ble [[value]]",
+          "sv": "Aktivt bevakningsläge blev [[value]]",
+          "pl": "Aktywny tryb ochrony zmieniło się na [[value]]",
+          "ru": "Действующий режим охраны стало [[value]]",
+          "ko": "현재 경비 모드이(가) [[value]](으)로 변경됨"
         },
         "args": [
           {
@@ -8143,72 +8737,171 @@
             "name": "value",
             "type": "dropdown",
             "title": {
-              "en": "Arming Working Mode"
+              "en": "Arming Working Mode",
+              "nl": "Actieve beveiligingsmodus",
+              "de": "Aktiver Sicherheitsmodus",
+              "fr": "Mode de surveillance actif",
+              "da": "Aktiv vagttilstand",
+              "es": "Modo de vigilancia activo",
+              "it": "Modalità di sorveglianza attiva",
+              "no": "Aktiv vaktmodus",
+              "sv": "Aktivt bevakningsläge",
+              "pl": "Aktywny tryb ochrony",
+              "ru": "Действующий режим охраны",
+              "ko": "현재 경비 모드"
             },
             "values": [
               {
                 "id": "0",
                 "label": {
-                  "en": "away"
+                  "en": "Away",
+                  "nl": "Afwezig",
+                  "de": "Abwesend",
+                  "fr": "Absent",
+                  "da": "Ude",
+                  "es": "Fuera",
+                  "it": "Fuori casa",
+                  "no": "Borte",
+                  "sv": "Borta",
+                  "pl": "Poza domem",
+                  "ru": "Не дома",
+                  "ko": "외출"
                 }
               },
               {
                 "id": "1",
                 "label": {
-                  "en": "home"
+                  "en": "Home",
+                  "nl": "Thuis",
+                  "de": "Zu Hause",
+                  "fr": "À la maison",
+                  "da": "Hjemme",
+                  "es": "En casa",
+                  "it": "A casa",
+                  "no": "Hjemme",
+                  "sv": "Hemma",
+                  "pl": "W domu",
+                  "ru": "Дома",
+                  "ko": "재실"
                 }
               },
               {
                 "id": "2",
                 "label": {
-                  "en": "schedule"
+                  "en": "Schedule",
+                  "nl": "Schema",
+                  "de": "Zeitplan",
+                  "fr": "Programmation",
+                  "da": "Tidsplan",
+                  "es": "Programación",
+                  "it": "Pianificazione",
+                  "no": "Tidsplan",
+                  "sv": "Schema",
+                  "pl": "Harmonogram",
+                  "ru": "Расписание",
+                  "ko": "예약"
                 }
               },
               {
                 "id": "3",
                 "label": {
-                  "en": "custom1"
+                  "en": "Custom 1",
+                  "nl": "Aangepast 1",
+                  "de": "Benutzerdefiniert 1",
+                  "fr": "Personnalisé 1",
+                  "da": "Brugerdefineret 1",
+                  "es": "Personalizado 1",
+                  "it": "Personalizzato 1",
+                  "no": "Egendefinert 1",
+                  "sv": "Anpassad 1",
+                  "pl": "Własny 1",
+                  "ru": "Пользовательский 1",
+                  "ko": "사용자 지정 1"
                 }
               },
               {
                 "id": "4",
                 "label": {
-                  "en": "custom2"
+                  "en": "Custom 2",
+                  "nl": "Aangepast 2",
+                  "de": "Benutzerdefiniert 2",
+                  "fr": "Personnalisé 2",
+                  "da": "Brugerdefineret 2",
+                  "es": "Personalizado 2",
+                  "it": "Personalizzato 2",
+                  "no": "Egendefinert 2",
+                  "sv": "Anpassad 2",
+                  "pl": "Własny 2",
+                  "ru": "Пользовательский 2",
+                  "ko": "사용자 지정 2"
                 }
               },
               {
                 "id": "5",
                 "label": {
-                  "en": "custom3"
+                  "en": "Custom 3",
+                  "nl": "Aangepast 3",
+                  "de": "Benutzerdefiniert 3",
+                  "fr": "Personnalisé 3",
+                  "da": "Brugerdefineret 3",
+                  "es": "Personalizado 3",
+                  "it": "Personalizzato 3",
+                  "no": "Egendefinert 3",
+                  "sv": "Anpassad 3",
+                  "pl": "Własny 3",
+                  "ru": "Пользовательский 3",
+                  "ko": "사용자 지정 3"
                 }
               },
               {
                 "id": "6",
                 "label": {
-                  "en": "off",
+                  "en": "Off",
                   "nl": "Uit",
-                  "de": "aus",
-                  "fr": "désactivé",
-                  "da": "fra",
-                  "es": "apagado",
-                  "it": "spento",
-                  "no": "av",
-                  "sv": "av",
-                  "pl": "wyłączone",
-                  "ru": "выключено",
+                  "de": "Aus",
+                  "fr": "Désactivé",
+                  "da": "Fra",
+                  "es": "Apagado",
+                  "it": "Spento",
+                  "no": "Av",
+                  "sv": "Av",
+                  "pl": "Wyłączone",
+                  "ru": "Выключено",
                   "ko": "꺼짐"
                 }
               },
               {
                 "id": "47",
                 "label": {
-                  "en": "geo"
+                  "en": "Geo",
+                  "nl": "Locatie",
+                  "de": "Standort",
+                  "fr": "Position",
+                  "da": "Position",
+                  "es": "Ubicación",
+                  "it": "Posizione",
+                  "no": "Posisjon",
+                  "sv": "Plats",
+                  "pl": "Lokalizacja",
+                  "ru": "Геопозиция",
+                  "ko": "위치"
                 }
               },
               {
                 "id": "63",
                 "label": {
-                  "en": "disarmed"
+                  "en": "Disarmed",
+                  "nl": "Uitgeschakeld",
+                  "de": "Deaktiviert",
+                  "fr": "Désarmé",
+                  "da": "Slået fra",
+                  "es": "Desactivado",
+                  "it": "Disattivato",
+                  "no": "Avslått",
+                  "sv": "Avstängt",
+                  "pl": "Wyłączony",
+                  "ru": "Снято с охраны",
+                  "ko": "해제됨"
                 }
               }
             ]
@@ -10085,10 +10778,32 @@
       {
         "id": "eufy_camera_arming_armingworkingmode_equals",
         "title": {
-          "en": "Arming Working Mode !{{is|is not}}"
+          "en": "Arming Working Mode !{{is|is not}}",
+          "nl": "Actieve beveiligingsmodus !{{is|is niet}}",
+          "de": "Aktiver Sicherheitsmodus !{{ist|ist nicht}}",
+          "fr": "Mode de surveillance actif !{{est|n’est pas}}",
+          "da": "Aktiv vagttilstand !{{er|er ikke}}",
+          "es": "Modo de vigilancia activo !{{es|no es}}",
+          "it": "Modalità di sorveglianza attiva !{{è|non è}}",
+          "no": "Aktiv vaktmodus !{{er|er ikke}}",
+          "sv": "Aktivt bevakningsläge !{{är|är inte}}",
+          "pl": "Aktywny tryb ochrony !{{jest|nie jest}}",
+          "ru": "Действующий режим охраны !{{равно|не равно}}",
+          "ko": "현재 경비 모드이(가) !{{임|아님}}"
         },
         "titleFormatted": {
-          "en": "Arming Working Mode !{{is|is not}} [[value]]"
+          "en": "Arming Working Mode !{{is|is not}} [[value]]",
+          "nl": "Actieve beveiligingsmodus !{{is|is niet}} [[value]]",
+          "de": "Aktiver Sicherheitsmodus !{{ist|ist nicht}} [[value]]",
+          "fr": "Mode de surveillance actif !{{est|n’est pas}} [[value]]",
+          "da": "Aktiv vagttilstand !{{er|er ikke}} [[value]]",
+          "es": "Modo de vigilancia activo !{{es|no es}} [[value]]",
+          "it": "Modalità di sorveglianza attiva !{{è|non è}} [[value]]",
+          "no": "Aktiv vaktmodus !{{er|er ikke}} [[value]]",
+          "sv": "Aktivt bevakningsläge !{{är|är inte}} [[value]]",
+          "pl": "Aktywny tryb ochrony !{{jest|nie jest}} [[value]]",
+          "ru": "Действующий режим охраны !{{равно|не равно}} [[value]]",
+          "ko": "현재 경비 모드이(가) [[value]] !{{임|아님}}"
         },
         "args": [
           {
@@ -10100,72 +10815,171 @@
             "name": "value",
             "type": "dropdown",
             "title": {
-              "en": "Arming Working Mode"
+              "en": "Arming Working Mode",
+              "nl": "Actieve beveiligingsmodus",
+              "de": "Aktiver Sicherheitsmodus",
+              "fr": "Mode de surveillance actif",
+              "da": "Aktiv vagttilstand",
+              "es": "Modo de vigilancia activo",
+              "it": "Modalità di sorveglianza attiva",
+              "no": "Aktiv vaktmodus",
+              "sv": "Aktivt bevakningsläge",
+              "pl": "Aktywny tryb ochrony",
+              "ru": "Действующий режим охраны",
+              "ko": "현재 경비 모드"
             },
             "values": [
               {
                 "id": "0",
                 "label": {
-                  "en": "away"
+                  "en": "Away",
+                  "nl": "Afwezig",
+                  "de": "Abwesend",
+                  "fr": "Absent",
+                  "da": "Ude",
+                  "es": "Fuera",
+                  "it": "Fuori casa",
+                  "no": "Borte",
+                  "sv": "Borta",
+                  "pl": "Poza domem",
+                  "ru": "Не дома",
+                  "ko": "외출"
                 }
               },
               {
                 "id": "1",
                 "label": {
-                  "en": "home"
+                  "en": "Home",
+                  "nl": "Thuis",
+                  "de": "Zu Hause",
+                  "fr": "À la maison",
+                  "da": "Hjemme",
+                  "es": "En casa",
+                  "it": "A casa",
+                  "no": "Hjemme",
+                  "sv": "Hemma",
+                  "pl": "W domu",
+                  "ru": "Дома",
+                  "ko": "재실"
                 }
               },
               {
                 "id": "2",
                 "label": {
-                  "en": "schedule"
+                  "en": "Schedule",
+                  "nl": "Schema",
+                  "de": "Zeitplan",
+                  "fr": "Programmation",
+                  "da": "Tidsplan",
+                  "es": "Programación",
+                  "it": "Pianificazione",
+                  "no": "Tidsplan",
+                  "sv": "Schema",
+                  "pl": "Harmonogram",
+                  "ru": "Расписание",
+                  "ko": "예약"
                 }
               },
               {
                 "id": "3",
                 "label": {
-                  "en": "custom1"
+                  "en": "Custom 1",
+                  "nl": "Aangepast 1",
+                  "de": "Benutzerdefiniert 1",
+                  "fr": "Personnalisé 1",
+                  "da": "Brugerdefineret 1",
+                  "es": "Personalizado 1",
+                  "it": "Personalizzato 1",
+                  "no": "Egendefinert 1",
+                  "sv": "Anpassad 1",
+                  "pl": "Własny 1",
+                  "ru": "Пользовательский 1",
+                  "ko": "사용자 지정 1"
                 }
               },
               {
                 "id": "4",
                 "label": {
-                  "en": "custom2"
+                  "en": "Custom 2",
+                  "nl": "Aangepast 2",
+                  "de": "Benutzerdefiniert 2",
+                  "fr": "Personnalisé 2",
+                  "da": "Brugerdefineret 2",
+                  "es": "Personalizado 2",
+                  "it": "Personalizzato 2",
+                  "no": "Egendefinert 2",
+                  "sv": "Anpassad 2",
+                  "pl": "Własny 2",
+                  "ru": "Пользовательский 2",
+                  "ko": "사용자 지정 2"
                 }
               },
               {
                 "id": "5",
                 "label": {
-                  "en": "custom3"
+                  "en": "Custom 3",
+                  "nl": "Aangepast 3",
+                  "de": "Benutzerdefiniert 3",
+                  "fr": "Personnalisé 3",
+                  "da": "Brugerdefineret 3",
+                  "es": "Personalizado 3",
+                  "it": "Personalizzato 3",
+                  "no": "Egendefinert 3",
+                  "sv": "Anpassad 3",
+                  "pl": "Własny 3",
+                  "ru": "Пользовательский 3",
+                  "ko": "사용자 지정 3"
                 }
               },
               {
                 "id": "6",
                 "label": {
-                  "en": "off",
+                  "en": "Off",
                   "nl": "Uit",
-                  "de": "aus",
-                  "fr": "désactivé",
-                  "da": "fra",
-                  "es": "apagado",
-                  "it": "spento",
-                  "no": "av",
-                  "sv": "av",
-                  "pl": "wyłączone",
-                  "ru": "выключено",
+                  "de": "Aus",
+                  "fr": "Désactivé",
+                  "da": "Fra",
+                  "es": "Apagado",
+                  "it": "Spento",
+                  "no": "Av",
+                  "sv": "Av",
+                  "pl": "Wyłączone",
+                  "ru": "Выключено",
                   "ko": "꺼짐"
                 }
               },
               {
                 "id": "47",
                 "label": {
-                  "en": "geo"
+                  "en": "Geo",
+                  "nl": "Locatie",
+                  "de": "Standort",
+                  "fr": "Position",
+                  "da": "Position",
+                  "es": "Ubicación",
+                  "it": "Posizione",
+                  "no": "Posisjon",
+                  "sv": "Plats",
+                  "pl": "Lokalizacja",
+                  "ru": "Геопозиция",
+                  "ko": "위치"
                 }
               },
               {
                 "id": "63",
                 "label": {
-                  "en": "disarmed"
+                  "en": "Disarmed",
+                  "nl": "Uitgeschakeld",
+                  "de": "Deaktiviert",
+                  "fr": "Désarmé",
+                  "da": "Slået fra",
+                  "es": "Desactivado",
+                  "it": "Disattivato",
+                  "no": "Avslått",
+                  "sv": "Avstängt",
+                  "pl": "Wyłączony",
+                  "ru": "Снято с охраны",
+                  "ko": "해제됨"
                 }
               }
             ]
@@ -12316,10 +13130,32 @@
       {
         "id": "eufy_camera_motion_motiondetectiontype_equals",
         "title": {
-          "en": "Motion Detection Type !{{is|is not}}"
+          "en": "Motion Detection Type !{{is|is not}}",
+          "nl": "Type bewegingsdetectie !{{is|is niet}}",
+          "de": "Art der Bewegungserkennung !{{ist|ist nicht}}",
+          "fr": "Type de détection de mouvement !{{est|n’est pas}}",
+          "da": "Type af bevægelsesregistrering !{{er|er ikke}}",
+          "es": "Tipo de detección de movimiento !{{es|no es}}",
+          "it": "Tipo di rilevamento del movimento !{{è|non è}}",
+          "no": "Type bevegelsesdeteksjon !{{er|er ikke}}",
+          "sv": "Typ av rörelsedetektering !{{är|är inte}}",
+          "pl": "Typ wykrywania ruchu !{{jest|nie jest}}",
+          "ru": "Тип обнаружения движения !{{равно|не равно}}",
+          "ko": "동작 감지 유형이(가) !{{임|아님}}"
         },
         "titleFormatted": {
-          "en": "Motion Detection Type !{{is|is not}} [[value]]"
+          "en": "Motion Detection Type !{{is|is not}} [[value]]",
+          "nl": "Type bewegingsdetectie !{{is|is niet}} [[value]]",
+          "de": "Art der Bewegungserkennung !{{ist|ist nicht}} [[value]]",
+          "fr": "Type de détection de mouvement !{{est|n’est pas}} [[value]]",
+          "da": "Type af bevægelsesregistrering !{{er|er ikke}} [[value]]",
+          "es": "Tipo de detección de movimiento !{{es|no es}} [[value]]",
+          "it": "Tipo di rilevamento del movimento !{{è|non è}} [[value]]",
+          "no": "Type bevegelsesdeteksjon !{{er|er ikke}} [[value]]",
+          "sv": "Typ av rörelsedetektering !{{är|är inte}} [[value]]",
+          "pl": "Typ wykrywania ruchu !{{jest|nie jest}} [[value]]",
+          "ru": "Тип обнаружения движения !{{равно|не равно}} [[value]]",
+          "ko": "동작 감지 유형이(가) [[value]] !{{임|아님}}"
         },
         "args": [
           {
@@ -12331,49 +13167,137 @@
             "name": "value",
             "type": "dropdown",
             "title": {
-              "en": "Motion Detection Type"
+              "en": "Motion Detection Type",
+              "nl": "Type bewegingsdetectie",
+              "de": "Art der Bewegungserkennung",
+              "fr": "Type de détection de mouvement",
+              "da": "Type af bevægelsesregistrering",
+              "es": "Tipo de detección de movimiento",
+              "it": "Tipo di rilevamento del movimento",
+              "no": "Type bevegelsesdeteksjon",
+              "sv": "Typ av rörelsedetektering",
+              "pl": "Typ wykrywania ruchu",
+              "ru": "Тип обнаружения движения",
+              "ko": "동작 감지 유형"
             },
             "values": [
               {
                 "id": "0",
                 "label": {
-                  "en": "Human Recognition"
+                  "en": "Human Recognition",
+                  "nl": "Persoonsherkenning",
+                  "de": "Personenidentifizierung",
+                  "fr": "Reconnaissance de personne",
+                  "da": "Persongenkendelse",
+                  "es": "Reconocimiento de personas",
+                  "it": "Riconoscimento di persone",
+                  "no": "Persongjenkjenning",
+                  "sv": "Personigenkänning",
+                  "pl": "Rozpoznawanie osób",
+                  "ru": "Распознавание людей",
+                  "ko": "사람 인식"
                 }
               },
               {
                 "id": "1",
                 "label": {
-                  "en": "Human Detection"
+                  "en": "Human Detection",
+                  "nl": "Persoonsdetectie",
+                  "de": "Personenerkennung",
+                  "fr": "Détection de personne",
+                  "da": "Personregistrering",
+                  "es": "Detección de personas",
+                  "it": "Rilevamento di persone",
+                  "no": "Persondeteksjon",
+                  "sv": "Persondetektering",
+                  "pl": "Wykrywanie osób",
+                  "ru": "Обнаружение людей",
+                  "ko": "사람 감지"
                 }
               },
               {
                 "id": "2",
                 "label": {
-                  "en": "Vehicle"
+                  "en": "Vehicle",
+                  "nl": "Voertuig",
+                  "de": "Fahrzeug",
+                  "fr": "Véhicule",
+                  "da": "Køretøj",
+                  "es": "Vehículo",
+                  "it": "Veicolo",
+                  "no": "Kjøretøy",
+                  "sv": "Fordon",
+                  "pl": "Pojazd",
+                  "ru": "Транспорт",
+                  "ko": "차량"
                 }
               },
               {
                 "id": "3",
                 "label": {
-                  "en": "Pet"
+                  "en": "Pet",
+                  "nl": "Huisdier",
+                  "de": "Haustier",
+                  "fr": "Animal",
+                  "da": "Kæledyr",
+                  "es": "Mascota",
+                  "it": "Animale",
+                  "no": "Kjæledyr",
+                  "sv": "Husdjur",
+                  "pl": "Zwierzę",
+                  "ru": "Питомец",
+                  "ko": "반려동물"
                 }
               },
               {
                 "id": "4",
                 "label": {
-                  "en": "All Other Motions"
+                  "en": "All Other Motions",
+                  "nl": "Alle andere bewegingen",
+                  "de": "Alle anderen Bewegungen",
+                  "fr": "Tous les autres mouvements",
+                  "da": "Alle andre bevægelser",
+                  "es": "Todos los demás movimientos",
+                  "it": "Tutti gli altri movimenti",
+                  "no": "Alle andre bevegelser",
+                  "sv": "Alla andra rörelser",
+                  "pl": "Wszystkie inne ruchy",
+                  "ru": "Все остальные движения",
+                  "ko": "기타 모든 동작"
                 }
               },
               {
                 "id": "5",
                 "label": {
-                  "en": "Human Only"
+                  "en": "Human Only",
+                  "nl": "Alleen mensen",
+                  "de": "Nur Personen",
+                  "fr": "Personnes uniquement",
+                  "da": "Kun personer",
+                  "es": "Solo personas",
+                  "it": "Solo persone",
+                  "no": "Kun personer",
+                  "sv": "Endast personer",
+                  "pl": "Tylko osoby",
+                  "ru": "Только люди",
+                  "ko": "사람만"
                 }
               },
               {
                 "id": "6",
                 "label": {
-                  "en": "All Motions"
+                  "en": "All Motions",
+                  "nl": "Alle bewegingen",
+                  "de": "Alle Bewegungen",
+                  "fr": "Tous les mouvements",
+                  "da": "Alle bevægelser",
+                  "es": "Todos los movimientos",
+                  "it": "Tutti i movimenti",
+                  "no": "Alle bevegelser",
+                  "sv": "Alla rörelser",
+                  "pl": "Wszystkie ruchy",
+                  "ru": "Все движения",
+                  "ko": "모든 동작"
                 }
               }
             ]
@@ -13291,10 +14215,32 @@
       {
         "id": "eufy_doorbell_arming_armingworkingmode_equals",
         "title": {
-          "en": "Arming Working Mode !{{is|is not}}"
+          "en": "Arming Working Mode !{{is|is not}}",
+          "nl": "Actieve beveiligingsmodus !{{is|is niet}}",
+          "de": "Aktiver Sicherheitsmodus !{{ist|ist nicht}}",
+          "fr": "Mode de surveillance actif !{{est|n’est pas}}",
+          "da": "Aktiv vagttilstand !{{er|er ikke}}",
+          "es": "Modo de vigilancia activo !{{es|no es}}",
+          "it": "Modalità di sorveglianza attiva !{{è|non è}}",
+          "no": "Aktiv vaktmodus !{{er|er ikke}}",
+          "sv": "Aktivt bevakningsläge !{{är|är inte}}",
+          "pl": "Aktywny tryb ochrony !{{jest|nie jest}}",
+          "ru": "Действующий режим охраны !{{равно|не равно}}",
+          "ko": "현재 경비 모드이(가) !{{임|아님}}"
         },
         "titleFormatted": {
-          "en": "Arming Working Mode !{{is|is not}} [[value]]"
+          "en": "Arming Working Mode !{{is|is not}} [[value]]",
+          "nl": "Actieve beveiligingsmodus !{{is|is niet}} [[value]]",
+          "de": "Aktiver Sicherheitsmodus !{{ist|ist nicht}} [[value]]",
+          "fr": "Mode de surveillance actif !{{est|n’est pas}} [[value]]",
+          "da": "Aktiv vagttilstand !{{er|er ikke}} [[value]]",
+          "es": "Modo de vigilancia activo !{{es|no es}} [[value]]",
+          "it": "Modalità di sorveglianza attiva !{{è|non è}} [[value]]",
+          "no": "Aktiv vaktmodus !{{er|er ikke}} [[value]]",
+          "sv": "Aktivt bevakningsläge !{{är|är inte}} [[value]]",
+          "pl": "Aktywny tryb ochrony !{{jest|nie jest}} [[value]]",
+          "ru": "Действующий режим охраны !{{равно|не равно}} [[value]]",
+          "ko": "현재 경비 모드이(가) [[value]] !{{임|아님}}"
         },
         "args": [
           {
@@ -13306,72 +14252,171 @@
             "name": "value",
             "type": "dropdown",
             "title": {
-              "en": "Arming Working Mode"
+              "en": "Arming Working Mode",
+              "nl": "Actieve beveiligingsmodus",
+              "de": "Aktiver Sicherheitsmodus",
+              "fr": "Mode de surveillance actif",
+              "da": "Aktiv vagttilstand",
+              "es": "Modo de vigilancia activo",
+              "it": "Modalità di sorveglianza attiva",
+              "no": "Aktiv vaktmodus",
+              "sv": "Aktivt bevakningsläge",
+              "pl": "Aktywny tryb ochrony",
+              "ru": "Действующий режим охраны",
+              "ko": "현재 경비 모드"
             },
             "values": [
               {
                 "id": "0",
                 "label": {
-                  "en": "away"
+                  "en": "Away",
+                  "nl": "Afwezig",
+                  "de": "Abwesend",
+                  "fr": "Absent",
+                  "da": "Ude",
+                  "es": "Fuera",
+                  "it": "Fuori casa",
+                  "no": "Borte",
+                  "sv": "Borta",
+                  "pl": "Poza domem",
+                  "ru": "Не дома",
+                  "ko": "외출"
                 }
               },
               {
                 "id": "1",
                 "label": {
-                  "en": "home"
+                  "en": "Home",
+                  "nl": "Thuis",
+                  "de": "Zu Hause",
+                  "fr": "À la maison",
+                  "da": "Hjemme",
+                  "es": "En casa",
+                  "it": "A casa",
+                  "no": "Hjemme",
+                  "sv": "Hemma",
+                  "pl": "W domu",
+                  "ru": "Дома",
+                  "ko": "재실"
                 }
               },
               {
                 "id": "2",
                 "label": {
-                  "en": "schedule"
+                  "en": "Schedule",
+                  "nl": "Schema",
+                  "de": "Zeitplan",
+                  "fr": "Programmation",
+                  "da": "Tidsplan",
+                  "es": "Programación",
+                  "it": "Pianificazione",
+                  "no": "Tidsplan",
+                  "sv": "Schema",
+                  "pl": "Harmonogram",
+                  "ru": "Расписание",
+                  "ko": "예약"
                 }
               },
               {
                 "id": "3",
                 "label": {
-                  "en": "custom1"
+                  "en": "Custom 1",
+                  "nl": "Aangepast 1",
+                  "de": "Benutzerdefiniert 1",
+                  "fr": "Personnalisé 1",
+                  "da": "Brugerdefineret 1",
+                  "es": "Personalizado 1",
+                  "it": "Personalizzato 1",
+                  "no": "Egendefinert 1",
+                  "sv": "Anpassad 1",
+                  "pl": "Własny 1",
+                  "ru": "Пользовательский 1",
+                  "ko": "사용자 지정 1"
                 }
               },
               {
                 "id": "4",
                 "label": {
-                  "en": "custom2"
+                  "en": "Custom 2",
+                  "nl": "Aangepast 2",
+                  "de": "Benutzerdefiniert 2",
+                  "fr": "Personnalisé 2",
+                  "da": "Brugerdefineret 2",
+                  "es": "Personalizado 2",
+                  "it": "Personalizzato 2",
+                  "no": "Egendefinert 2",
+                  "sv": "Anpassad 2",
+                  "pl": "Własny 2",
+                  "ru": "Пользовательский 2",
+                  "ko": "사용자 지정 2"
                 }
               },
               {
                 "id": "5",
                 "label": {
-                  "en": "custom3"
+                  "en": "Custom 3",
+                  "nl": "Aangepast 3",
+                  "de": "Benutzerdefiniert 3",
+                  "fr": "Personnalisé 3",
+                  "da": "Brugerdefineret 3",
+                  "es": "Personalizado 3",
+                  "it": "Personalizzato 3",
+                  "no": "Egendefinert 3",
+                  "sv": "Anpassad 3",
+                  "pl": "Własny 3",
+                  "ru": "Пользовательский 3",
+                  "ko": "사용자 지정 3"
                 }
               },
               {
                 "id": "6",
                 "label": {
-                  "en": "off",
+                  "en": "Off",
                   "nl": "Uit",
-                  "de": "aus",
-                  "fr": "désactivé",
-                  "da": "fra",
-                  "es": "apagado",
-                  "it": "spento",
-                  "no": "av",
-                  "sv": "av",
-                  "pl": "wyłączone",
-                  "ru": "выключено",
+                  "de": "Aus",
+                  "fr": "Désactivé",
+                  "da": "Fra",
+                  "es": "Apagado",
+                  "it": "Spento",
+                  "no": "Av",
+                  "sv": "Av",
+                  "pl": "Wyłączone",
+                  "ru": "Выключено",
                   "ko": "꺼짐"
                 }
               },
               {
                 "id": "47",
                 "label": {
-                  "en": "geo"
+                  "en": "Geo",
+                  "nl": "Locatie",
+                  "de": "Standort",
+                  "fr": "Position",
+                  "da": "Position",
+                  "es": "Ubicación",
+                  "it": "Posizione",
+                  "no": "Posisjon",
+                  "sv": "Plats",
+                  "pl": "Lokalizacja",
+                  "ru": "Геопозиция",
+                  "ko": "위치"
                 }
               },
               {
                 "id": "63",
                 "label": {
-                  "en": "disarmed"
+                  "en": "Disarmed",
+                  "nl": "Uitgeschakeld",
+                  "de": "Deaktiviert",
+                  "fr": "Désarmé",
+                  "da": "Slået fra",
+                  "es": "Desactivado",
+                  "it": "Disattivato",
+                  "no": "Avslått",
+                  "sv": "Avstängt",
+                  "pl": "Wyłączony",
+                  "ru": "Снято с охраны",
+                  "ko": "해제됨"
                 }
               }
             ]
@@ -15940,10 +16985,32 @@
       {
         "id": "eufy_doorbell_motion_motiondetectiontype_equals",
         "title": {
-          "en": "Motion Detection Type !{{is|is not}}"
+          "en": "Motion Detection Type !{{is|is not}}",
+          "nl": "Type bewegingsdetectie !{{is|is niet}}",
+          "de": "Art der Bewegungserkennung !{{ist|ist nicht}}",
+          "fr": "Type de détection de mouvement !{{est|n’est pas}}",
+          "da": "Type af bevægelsesregistrering !{{er|er ikke}}",
+          "es": "Tipo de detección de movimiento !{{es|no es}}",
+          "it": "Tipo di rilevamento del movimento !{{è|non è}}",
+          "no": "Type bevegelsesdeteksjon !{{er|er ikke}}",
+          "sv": "Typ av rörelsedetektering !{{är|är inte}}",
+          "pl": "Typ wykrywania ruchu !{{jest|nie jest}}",
+          "ru": "Тип обнаружения движения !{{равно|не равно}}",
+          "ko": "동작 감지 유형이(가) !{{임|아님}}"
         },
         "titleFormatted": {
-          "en": "Motion Detection Type !{{is|is not}} [[value]]"
+          "en": "Motion Detection Type !{{is|is not}} [[value]]",
+          "nl": "Type bewegingsdetectie !{{is|is niet}} [[value]]",
+          "de": "Art der Bewegungserkennung !{{ist|ist nicht}} [[value]]",
+          "fr": "Type de détection de mouvement !{{est|n’est pas}} [[value]]",
+          "da": "Type af bevægelsesregistrering !{{er|er ikke}} [[value]]",
+          "es": "Tipo de detección de movimiento !{{es|no es}} [[value]]",
+          "it": "Tipo di rilevamento del movimento !{{è|non è}} [[value]]",
+          "no": "Type bevegelsesdeteksjon !{{er|er ikke}} [[value]]",
+          "sv": "Typ av rörelsedetektering !{{är|är inte}} [[value]]",
+          "pl": "Typ wykrywania ruchu !{{jest|nie jest}} [[value]]",
+          "ru": "Тип обнаружения движения !{{равно|не равно}} [[value]]",
+          "ko": "동작 감지 유형이(가) [[value]] !{{임|아님}}"
         },
         "args": [
           {
@@ -15955,49 +17022,137 @@
             "name": "value",
             "type": "dropdown",
             "title": {
-              "en": "Motion Detection Type"
+              "en": "Motion Detection Type",
+              "nl": "Type bewegingsdetectie",
+              "de": "Art der Bewegungserkennung",
+              "fr": "Type de détection de mouvement",
+              "da": "Type af bevægelsesregistrering",
+              "es": "Tipo de detección de movimiento",
+              "it": "Tipo di rilevamento del movimento",
+              "no": "Type bevegelsesdeteksjon",
+              "sv": "Typ av rörelsedetektering",
+              "pl": "Typ wykrywania ruchu",
+              "ru": "Тип обнаружения движения",
+              "ko": "동작 감지 유형"
             },
             "values": [
               {
                 "id": "0",
                 "label": {
-                  "en": "Human Recognition"
+                  "en": "Human Recognition",
+                  "nl": "Persoonsherkenning",
+                  "de": "Personenidentifizierung",
+                  "fr": "Reconnaissance de personne",
+                  "da": "Persongenkendelse",
+                  "es": "Reconocimiento de personas",
+                  "it": "Riconoscimento di persone",
+                  "no": "Persongjenkjenning",
+                  "sv": "Personigenkänning",
+                  "pl": "Rozpoznawanie osób",
+                  "ru": "Распознавание людей",
+                  "ko": "사람 인식"
                 }
               },
               {
                 "id": "1",
                 "label": {
-                  "en": "Human Detection"
+                  "en": "Human Detection",
+                  "nl": "Persoonsdetectie",
+                  "de": "Personenerkennung",
+                  "fr": "Détection de personne",
+                  "da": "Personregistrering",
+                  "es": "Detección de personas",
+                  "it": "Rilevamento di persone",
+                  "no": "Persondeteksjon",
+                  "sv": "Persondetektering",
+                  "pl": "Wykrywanie osób",
+                  "ru": "Обнаружение людей",
+                  "ko": "사람 감지"
                 }
               },
               {
                 "id": "2",
                 "label": {
-                  "en": "Vehicle"
+                  "en": "Vehicle",
+                  "nl": "Voertuig",
+                  "de": "Fahrzeug",
+                  "fr": "Véhicule",
+                  "da": "Køretøj",
+                  "es": "Vehículo",
+                  "it": "Veicolo",
+                  "no": "Kjøretøy",
+                  "sv": "Fordon",
+                  "pl": "Pojazd",
+                  "ru": "Транспорт",
+                  "ko": "차량"
                 }
               },
               {
                 "id": "3",
                 "label": {
-                  "en": "Pet"
+                  "en": "Pet",
+                  "nl": "Huisdier",
+                  "de": "Haustier",
+                  "fr": "Animal",
+                  "da": "Kæledyr",
+                  "es": "Mascota",
+                  "it": "Animale",
+                  "no": "Kjæledyr",
+                  "sv": "Husdjur",
+                  "pl": "Zwierzę",
+                  "ru": "Питомец",
+                  "ko": "반려동물"
                 }
               },
               {
                 "id": "4",
                 "label": {
-                  "en": "All Other Motions"
+                  "en": "All Other Motions",
+                  "nl": "Alle andere bewegingen",
+                  "de": "Alle anderen Bewegungen",
+                  "fr": "Tous les autres mouvements",
+                  "da": "Alle andre bevægelser",
+                  "es": "Todos los demás movimientos",
+                  "it": "Tutti gli altri movimenti",
+                  "no": "Alle andre bevegelser",
+                  "sv": "Alla andra rörelser",
+                  "pl": "Wszystkie inne ruchy",
+                  "ru": "Все остальные движения",
+                  "ko": "기타 모든 동작"
                 }
               },
               {
                 "id": "5",
                 "label": {
-                  "en": "Human Only"
+                  "en": "Human Only",
+                  "nl": "Alleen mensen",
+                  "de": "Nur Personen",
+                  "fr": "Personnes uniquement",
+                  "da": "Kun personer",
+                  "es": "Solo personas",
+                  "it": "Solo persone",
+                  "no": "Kun personer",
+                  "sv": "Endast personer",
+                  "pl": "Tylko osoby",
+                  "ru": "Только люди",
+                  "ko": "사람만"
                 }
               },
               {
                 "id": "6",
                 "label": {
-                  "en": "All Motions"
+                  "en": "All Motions",
+                  "nl": "Alle bewegingen",
+                  "de": "Alle Bewegungen",
+                  "fr": "Tous les mouvements",
+                  "da": "Alle bevægelser",
+                  "es": "Todos los movimientos",
+                  "it": "Tutti i movimenti",
+                  "no": "Alle bevegelser",
+                  "sv": "Alla rörelser",
+                  "pl": "Wszystkie ruchy",
+                  "ru": "Все движения",
+                  "ko": "모든 동작"
                 }
               }
             ]
@@ -18566,10 +19721,32 @@
       {
         "id": "eufy_sensor_motion_motiondetectiontype_equals",
         "title": {
-          "en": "Motion Detection Type !{{is|is not}}"
+          "en": "Motion Detection Type !{{is|is not}}",
+          "nl": "Type bewegingsdetectie !{{is|is niet}}",
+          "de": "Art der Bewegungserkennung !{{ist|ist nicht}}",
+          "fr": "Type de détection de mouvement !{{est|n’est pas}}",
+          "da": "Type af bevægelsesregistrering !{{er|er ikke}}",
+          "es": "Tipo de detección de movimiento !{{es|no es}}",
+          "it": "Tipo di rilevamento del movimento !{{è|non è}}",
+          "no": "Type bevegelsesdeteksjon !{{er|er ikke}}",
+          "sv": "Typ av rörelsedetektering !{{är|är inte}}",
+          "pl": "Typ wykrywania ruchu !{{jest|nie jest}}",
+          "ru": "Тип обнаружения движения !{{равно|не равно}}",
+          "ko": "동작 감지 유형이(가) !{{임|아님}}"
         },
         "titleFormatted": {
-          "en": "Motion Detection Type !{{is|is not}} [[value]]"
+          "en": "Motion Detection Type !{{is|is not}} [[value]]",
+          "nl": "Type bewegingsdetectie !{{is|is niet}} [[value]]",
+          "de": "Art der Bewegungserkennung !{{ist|ist nicht}} [[value]]",
+          "fr": "Type de détection de mouvement !{{est|n’est pas}} [[value]]",
+          "da": "Type af bevægelsesregistrering !{{er|er ikke}} [[value]]",
+          "es": "Tipo de detección de movimiento !{{es|no es}} [[value]]",
+          "it": "Tipo di rilevamento del movimento !{{è|non è}} [[value]]",
+          "no": "Type bevegelsesdeteksjon !{{er|er ikke}} [[value]]",
+          "sv": "Typ av rörelsedetektering !{{är|är inte}} [[value]]",
+          "pl": "Typ wykrywania ruchu !{{jest|nie jest}} [[value]]",
+          "ru": "Тип обнаружения движения !{{равно|не равно}} [[value]]",
+          "ko": "동작 감지 유형이(가) [[value]] !{{임|아님}}"
         },
         "args": [
           {
@@ -18581,49 +19758,137 @@
             "name": "value",
             "type": "dropdown",
             "title": {
-              "en": "Motion Detection Type"
+              "en": "Motion Detection Type",
+              "nl": "Type bewegingsdetectie",
+              "de": "Art der Bewegungserkennung",
+              "fr": "Type de détection de mouvement",
+              "da": "Type af bevægelsesregistrering",
+              "es": "Tipo de detección de movimiento",
+              "it": "Tipo di rilevamento del movimento",
+              "no": "Type bevegelsesdeteksjon",
+              "sv": "Typ av rörelsedetektering",
+              "pl": "Typ wykrywania ruchu",
+              "ru": "Тип обнаружения движения",
+              "ko": "동작 감지 유형"
             },
             "values": [
               {
                 "id": "0",
                 "label": {
-                  "en": "Human Recognition"
+                  "en": "Human Recognition",
+                  "nl": "Persoonsherkenning",
+                  "de": "Personenidentifizierung",
+                  "fr": "Reconnaissance de personne",
+                  "da": "Persongenkendelse",
+                  "es": "Reconocimiento de personas",
+                  "it": "Riconoscimento di persone",
+                  "no": "Persongjenkjenning",
+                  "sv": "Personigenkänning",
+                  "pl": "Rozpoznawanie osób",
+                  "ru": "Распознавание людей",
+                  "ko": "사람 인식"
                 }
               },
               {
                 "id": "1",
                 "label": {
-                  "en": "Human Detection"
+                  "en": "Human Detection",
+                  "nl": "Persoonsdetectie",
+                  "de": "Personenerkennung",
+                  "fr": "Détection de personne",
+                  "da": "Personregistrering",
+                  "es": "Detección de personas",
+                  "it": "Rilevamento di persone",
+                  "no": "Persondeteksjon",
+                  "sv": "Persondetektering",
+                  "pl": "Wykrywanie osób",
+                  "ru": "Обнаружение людей",
+                  "ko": "사람 감지"
                 }
               },
               {
                 "id": "2",
                 "label": {
-                  "en": "Vehicle"
+                  "en": "Vehicle",
+                  "nl": "Voertuig",
+                  "de": "Fahrzeug",
+                  "fr": "Véhicule",
+                  "da": "Køretøj",
+                  "es": "Vehículo",
+                  "it": "Veicolo",
+                  "no": "Kjøretøy",
+                  "sv": "Fordon",
+                  "pl": "Pojazd",
+                  "ru": "Транспорт",
+                  "ko": "차량"
                 }
               },
               {
                 "id": "3",
                 "label": {
-                  "en": "Pet"
+                  "en": "Pet",
+                  "nl": "Huisdier",
+                  "de": "Haustier",
+                  "fr": "Animal",
+                  "da": "Kæledyr",
+                  "es": "Mascota",
+                  "it": "Animale",
+                  "no": "Kjæledyr",
+                  "sv": "Husdjur",
+                  "pl": "Zwierzę",
+                  "ru": "Питомец",
+                  "ko": "반려동물"
                 }
               },
               {
                 "id": "4",
                 "label": {
-                  "en": "All Other Motions"
+                  "en": "All Other Motions",
+                  "nl": "Alle andere bewegingen",
+                  "de": "Alle anderen Bewegungen",
+                  "fr": "Tous les autres mouvements",
+                  "da": "Alle andre bevægelser",
+                  "es": "Todos los demás movimientos",
+                  "it": "Tutti gli altri movimenti",
+                  "no": "Alle andre bevegelser",
+                  "sv": "Alla andra rörelser",
+                  "pl": "Wszystkie inne ruchy",
+                  "ru": "Все остальные движения",
+                  "ko": "기타 모든 동작"
                 }
               },
               {
                 "id": "5",
                 "label": {
-                  "en": "Human Only"
+                  "en": "Human Only",
+                  "nl": "Alleen mensen",
+                  "de": "Nur Personen",
+                  "fr": "Personnes uniquement",
+                  "da": "Kun personer",
+                  "es": "Solo personas",
+                  "it": "Solo persone",
+                  "no": "Kun personer",
+                  "sv": "Endast personer",
+                  "pl": "Tylko osoby",
+                  "ru": "Только люди",
+                  "ko": "사람만"
                 }
               },
               {
                 "id": "6",
                 "label": {
-                  "en": "All Motions"
+                  "en": "All Motions",
+                  "nl": "Alle bewegingen",
+                  "de": "Alle Bewegungen",
+                  "fr": "Tous les mouvements",
+                  "da": "Alle bevægelser",
+                  "es": "Todos los movimientos",
+                  "it": "Tutti i movimenti",
+                  "no": "Alle bevegelser",
+                  "sv": "Alla rörelser",
+                  "pl": "Wszystkie ruchy",
+                  "ru": "Все движения",
+                  "ko": "모든 동작"
                 }
               }
             ]
@@ -19218,10 +20483,32 @@
       {
         "id": "eufy_station_arming_armingworkingmode_equals",
         "title": {
-          "en": "Arming Working Mode !{{is|is not}}"
+          "en": "Arming Working Mode !{{is|is not}}",
+          "nl": "Actieve beveiligingsmodus !{{is|is niet}}",
+          "de": "Aktiver Sicherheitsmodus !{{ist|ist nicht}}",
+          "fr": "Mode de surveillance actif !{{est|n’est pas}}",
+          "da": "Aktiv vagttilstand !{{er|er ikke}}",
+          "es": "Modo de vigilancia activo !{{es|no es}}",
+          "it": "Modalità di sorveglianza attiva !{{è|non è}}",
+          "no": "Aktiv vaktmodus !{{er|er ikke}}",
+          "sv": "Aktivt bevakningsläge !{{är|är inte}}",
+          "pl": "Aktywny tryb ochrony !{{jest|nie jest}}",
+          "ru": "Действующий режим охраны !{{равно|не равно}}",
+          "ko": "현재 경비 모드이(가) !{{임|아님}}"
         },
         "titleFormatted": {
-          "en": "Arming Working Mode !{{is|is not}} [[value]]"
+          "en": "Arming Working Mode !{{is|is not}} [[value]]",
+          "nl": "Actieve beveiligingsmodus !{{is|is niet}} [[value]]",
+          "de": "Aktiver Sicherheitsmodus !{{ist|ist nicht}} [[value]]",
+          "fr": "Mode de surveillance actif !{{est|n’est pas}} [[value]]",
+          "da": "Aktiv vagttilstand !{{er|er ikke}} [[value]]",
+          "es": "Modo de vigilancia activo !{{es|no es}} [[value]]",
+          "it": "Modalità di sorveglianza attiva !{{è|non è}} [[value]]",
+          "no": "Aktiv vaktmodus !{{er|er ikke}} [[value]]",
+          "sv": "Aktivt bevakningsläge !{{är|är inte}} [[value]]",
+          "pl": "Aktywny tryb ochrony !{{jest|nie jest}} [[value]]",
+          "ru": "Действующий режим охраны !{{равно|не равно}} [[value]]",
+          "ko": "현재 경비 모드이(가) [[value]] !{{임|아님}}"
         },
         "args": [
           {
@@ -19233,72 +20520,171 @@
             "name": "value",
             "type": "dropdown",
             "title": {
-              "en": "Arming Working Mode"
+              "en": "Arming Working Mode",
+              "nl": "Actieve beveiligingsmodus",
+              "de": "Aktiver Sicherheitsmodus",
+              "fr": "Mode de surveillance actif",
+              "da": "Aktiv vagttilstand",
+              "es": "Modo de vigilancia activo",
+              "it": "Modalità di sorveglianza attiva",
+              "no": "Aktiv vaktmodus",
+              "sv": "Aktivt bevakningsläge",
+              "pl": "Aktywny tryb ochrony",
+              "ru": "Действующий режим охраны",
+              "ko": "현재 경비 모드"
             },
             "values": [
               {
                 "id": "0",
                 "label": {
-                  "en": "away"
+                  "en": "Away",
+                  "nl": "Afwezig",
+                  "de": "Abwesend",
+                  "fr": "Absent",
+                  "da": "Ude",
+                  "es": "Fuera",
+                  "it": "Fuori casa",
+                  "no": "Borte",
+                  "sv": "Borta",
+                  "pl": "Poza domem",
+                  "ru": "Не дома",
+                  "ko": "외출"
                 }
               },
               {
                 "id": "1",
                 "label": {
-                  "en": "home"
+                  "en": "Home",
+                  "nl": "Thuis",
+                  "de": "Zu Hause",
+                  "fr": "À la maison",
+                  "da": "Hjemme",
+                  "es": "En casa",
+                  "it": "A casa",
+                  "no": "Hjemme",
+                  "sv": "Hemma",
+                  "pl": "W domu",
+                  "ru": "Дома",
+                  "ko": "재실"
                 }
               },
               {
                 "id": "2",
                 "label": {
-                  "en": "schedule"
+                  "en": "Schedule",
+                  "nl": "Schema",
+                  "de": "Zeitplan",
+                  "fr": "Programmation",
+                  "da": "Tidsplan",
+                  "es": "Programación",
+                  "it": "Pianificazione",
+                  "no": "Tidsplan",
+                  "sv": "Schema",
+                  "pl": "Harmonogram",
+                  "ru": "Расписание",
+                  "ko": "예약"
                 }
               },
               {
                 "id": "3",
                 "label": {
-                  "en": "custom1"
+                  "en": "Custom 1",
+                  "nl": "Aangepast 1",
+                  "de": "Benutzerdefiniert 1",
+                  "fr": "Personnalisé 1",
+                  "da": "Brugerdefineret 1",
+                  "es": "Personalizado 1",
+                  "it": "Personalizzato 1",
+                  "no": "Egendefinert 1",
+                  "sv": "Anpassad 1",
+                  "pl": "Własny 1",
+                  "ru": "Пользовательский 1",
+                  "ko": "사용자 지정 1"
                 }
               },
               {
                 "id": "4",
                 "label": {
-                  "en": "custom2"
+                  "en": "Custom 2",
+                  "nl": "Aangepast 2",
+                  "de": "Benutzerdefiniert 2",
+                  "fr": "Personnalisé 2",
+                  "da": "Brugerdefineret 2",
+                  "es": "Personalizado 2",
+                  "it": "Personalizzato 2",
+                  "no": "Egendefinert 2",
+                  "sv": "Anpassad 2",
+                  "pl": "Własny 2",
+                  "ru": "Пользовательский 2",
+                  "ko": "사용자 지정 2"
                 }
               },
               {
                 "id": "5",
                 "label": {
-                  "en": "custom3"
+                  "en": "Custom 3",
+                  "nl": "Aangepast 3",
+                  "de": "Benutzerdefiniert 3",
+                  "fr": "Personnalisé 3",
+                  "da": "Brugerdefineret 3",
+                  "es": "Personalizado 3",
+                  "it": "Personalizzato 3",
+                  "no": "Egendefinert 3",
+                  "sv": "Anpassad 3",
+                  "pl": "Własny 3",
+                  "ru": "Пользовательский 3",
+                  "ko": "사용자 지정 3"
                 }
               },
               {
                 "id": "6",
                 "label": {
-                  "en": "off",
+                  "en": "Off",
                   "nl": "Uit",
-                  "de": "aus",
-                  "fr": "désactivé",
-                  "da": "fra",
-                  "es": "apagado",
-                  "it": "spento",
-                  "no": "av",
-                  "sv": "av",
-                  "pl": "wyłączone",
-                  "ru": "выключено",
+                  "de": "Aus",
+                  "fr": "Désactivé",
+                  "da": "Fra",
+                  "es": "Apagado",
+                  "it": "Spento",
+                  "no": "Av",
+                  "sv": "Av",
+                  "pl": "Wyłączone",
+                  "ru": "Выключено",
                   "ko": "꺼짐"
                 }
               },
               {
                 "id": "47",
                 "label": {
-                  "en": "geo"
+                  "en": "Geo",
+                  "nl": "Locatie",
+                  "de": "Standort",
+                  "fr": "Position",
+                  "da": "Position",
+                  "es": "Ubicación",
+                  "it": "Posizione",
+                  "no": "Posisjon",
+                  "sv": "Plats",
+                  "pl": "Lokalizacja",
+                  "ru": "Геопозиция",
+                  "ko": "위치"
                 }
               },
               {
                 "id": "63",
                 "label": {
-                  "en": "disarmed"
+                  "en": "Disarmed",
+                  "nl": "Uitgeschakeld",
+                  "de": "Deaktiviert",
+                  "fr": "Désarmé",
+                  "da": "Slået fra",
+                  "es": "Desactivado",
+                  "it": "Disattivato",
+                  "no": "Avslått",
+                  "sv": "Avstängt",
+                  "pl": "Wyłączony",
+                  "ru": "Снято с охраны",
+                  "ko": "해제됨"
                 }
               }
             ]
@@ -26283,10 +27669,32 @@
       {
         "id": "eufy_camera_motion_motiondetectiontype_set_value",
         "title": {
-          "en": "Set Motion Detection Type"
+          "en": "Set Motion Detection Type",
+          "nl": "Type bewegingsdetectie instellen",
+          "de": "Art der Bewegungserkennung einstellen",
+          "fr": "Régler Type de détection de mouvement",
+          "da": "Indstil Type af bevægelsesregistrering",
+          "es": "Ajustar Tipo de detección de movimiento",
+          "it": "Imposta Tipo di rilevamento del movimento",
+          "no": "Still inn type bevegelsesdeteksjon",
+          "sv": "Ställ in Typ av rörelsedetektering",
+          "pl": "Ustaw Typ wykrywania ruchu",
+          "ru": "Задать Тип обнаружения движения",
+          "ko": "동작 감지 유형 설정"
         },
         "titleFormatted": {
-          "en": "Set Motion Detection Type to [[value]]"
+          "en": "Set Motion Detection Type to [[value]]",
+          "nl": "Type bewegingsdetectie instellen op [[value]]",
+          "de": "Art der Bewegungserkennung auf [[value]] einstellen",
+          "fr": "Régler Type de détection de mouvement sur [[value]]",
+          "da": "Indstil Type af bevægelsesregistrering til [[value]]",
+          "es": "Ajustar Tipo de detección de movimiento a [[value]]",
+          "it": "Imposta Tipo di rilevamento del movimento su [[value]]",
+          "no": "Still inn type bevegelsesdeteksjon til [[value]]",
+          "sv": "Ställ in Typ av rörelsedetektering på [[value]]",
+          "pl": "Ustaw Typ wykrywania ruchu na [[value]]",
+          "ru": "Задать Тип обнаружения движения: [[value]]",
+          "ko": "동작 감지 유형을(를) [[value]](으)로 설정"
         },
         "args": [
           {
@@ -26298,49 +27706,137 @@
             "name": "value",
             "type": "dropdown",
             "title": {
-              "en": "Motion Detection Type"
+              "en": "Motion Detection Type",
+              "nl": "Type bewegingsdetectie",
+              "de": "Art der Bewegungserkennung",
+              "fr": "Type de détection de mouvement",
+              "da": "Type af bevægelsesregistrering",
+              "es": "Tipo de detección de movimiento",
+              "it": "Tipo di rilevamento del movimento",
+              "no": "Type bevegelsesdeteksjon",
+              "sv": "Typ av rörelsedetektering",
+              "pl": "Typ wykrywania ruchu",
+              "ru": "Тип обнаружения движения",
+              "ko": "동작 감지 유형"
             },
             "values": [
               {
                 "id": "0",
                 "label": {
-                  "en": "Human Recognition"
+                  "en": "Human Recognition",
+                  "nl": "Persoonsherkenning",
+                  "de": "Personenidentifizierung",
+                  "fr": "Reconnaissance de personne",
+                  "da": "Persongenkendelse",
+                  "es": "Reconocimiento de personas",
+                  "it": "Riconoscimento di persone",
+                  "no": "Persongjenkjenning",
+                  "sv": "Personigenkänning",
+                  "pl": "Rozpoznawanie osób",
+                  "ru": "Распознавание людей",
+                  "ko": "사람 인식"
                 }
               },
               {
                 "id": "1",
                 "label": {
-                  "en": "Human Detection"
+                  "en": "Human Detection",
+                  "nl": "Persoonsdetectie",
+                  "de": "Personenerkennung",
+                  "fr": "Détection de personne",
+                  "da": "Personregistrering",
+                  "es": "Detección de personas",
+                  "it": "Rilevamento di persone",
+                  "no": "Persondeteksjon",
+                  "sv": "Persondetektering",
+                  "pl": "Wykrywanie osób",
+                  "ru": "Обнаружение людей",
+                  "ko": "사람 감지"
                 }
               },
               {
                 "id": "2",
                 "label": {
-                  "en": "Vehicle"
+                  "en": "Vehicle",
+                  "nl": "Voertuig",
+                  "de": "Fahrzeug",
+                  "fr": "Véhicule",
+                  "da": "Køretøj",
+                  "es": "Vehículo",
+                  "it": "Veicolo",
+                  "no": "Kjøretøy",
+                  "sv": "Fordon",
+                  "pl": "Pojazd",
+                  "ru": "Транспорт",
+                  "ko": "차량"
                 }
               },
               {
                 "id": "3",
                 "label": {
-                  "en": "Pet"
+                  "en": "Pet",
+                  "nl": "Huisdier",
+                  "de": "Haustier",
+                  "fr": "Animal",
+                  "da": "Kæledyr",
+                  "es": "Mascota",
+                  "it": "Animale",
+                  "no": "Kjæledyr",
+                  "sv": "Husdjur",
+                  "pl": "Zwierzę",
+                  "ru": "Питомец",
+                  "ko": "반려동물"
                 }
               },
               {
                 "id": "4",
                 "label": {
-                  "en": "All Other Motions"
+                  "en": "All Other Motions",
+                  "nl": "Alle andere bewegingen",
+                  "de": "Alle anderen Bewegungen",
+                  "fr": "Tous les autres mouvements",
+                  "da": "Alle andre bevægelser",
+                  "es": "Todos los demás movimientos",
+                  "it": "Tutti gli altri movimenti",
+                  "no": "Alle andre bevegelser",
+                  "sv": "Alla andra rörelser",
+                  "pl": "Wszystkie inne ruchy",
+                  "ru": "Все остальные движения",
+                  "ko": "기타 모든 동작"
                 }
               },
               {
                 "id": "5",
                 "label": {
-                  "en": "Human Only"
+                  "en": "Human Only",
+                  "nl": "Alleen mensen",
+                  "de": "Nur Personen",
+                  "fr": "Personnes uniquement",
+                  "da": "Kun personer",
+                  "es": "Solo personas",
+                  "it": "Solo persone",
+                  "no": "Kun personer",
+                  "sv": "Endast personer",
+                  "pl": "Tylko osoby",
+                  "ru": "Только люди",
+                  "ko": "사람만"
                 }
               },
               {
                 "id": "6",
                 "label": {
-                  "en": "All Motions"
+                  "en": "All Motions",
+                  "nl": "Alle bewegingen",
+                  "de": "Alle Bewegungen",
+                  "fr": "Tous les mouvements",
+                  "da": "Alle bevægelser",
+                  "es": "Todos los movimientos",
+                  "it": "Tutti i movimenti",
+                  "no": "Alle bevegelser",
+                  "sv": "Alla rörelser",
+                  "pl": "Wszystkie ruchy",
+                  "ru": "Все движения",
+                  "ko": "모든 동작"
                 }
               }
             ]
@@ -32143,10 +33639,32 @@
       {
         "id": "eufy_doorbell_motion_motiondetectiontype_set_value",
         "title": {
-          "en": "Set Motion Detection Type"
+          "en": "Set Motion Detection Type",
+          "nl": "Type bewegingsdetectie instellen",
+          "de": "Art der Bewegungserkennung einstellen",
+          "fr": "Régler Type de détection de mouvement",
+          "da": "Indstil Type af bevægelsesregistrering",
+          "es": "Ajustar Tipo de detección de movimiento",
+          "it": "Imposta Tipo di rilevamento del movimento",
+          "no": "Still inn type bevegelsesdeteksjon",
+          "sv": "Ställ in Typ av rörelsedetektering",
+          "pl": "Ustaw Typ wykrywania ruchu",
+          "ru": "Задать Тип обнаружения движения",
+          "ko": "동작 감지 유형 설정"
         },
         "titleFormatted": {
-          "en": "Set Motion Detection Type to [[value]]"
+          "en": "Set Motion Detection Type to [[value]]",
+          "nl": "Type bewegingsdetectie instellen op [[value]]",
+          "de": "Art der Bewegungserkennung auf [[value]] einstellen",
+          "fr": "Régler Type de détection de mouvement sur [[value]]",
+          "da": "Indstil Type af bevægelsesregistrering til [[value]]",
+          "es": "Ajustar Tipo de detección de movimiento a [[value]]",
+          "it": "Imposta Tipo di rilevamento del movimento su [[value]]",
+          "no": "Still inn type bevegelsesdeteksjon til [[value]]",
+          "sv": "Ställ in Typ av rörelsedetektering på [[value]]",
+          "pl": "Ustaw Typ wykrywania ruchu na [[value]]",
+          "ru": "Задать Тип обнаружения движения: [[value]]",
+          "ko": "동작 감지 유형을(를) [[value]](으)로 설정"
         },
         "args": [
           {
@@ -32158,49 +33676,137 @@
             "name": "value",
             "type": "dropdown",
             "title": {
-              "en": "Motion Detection Type"
+              "en": "Motion Detection Type",
+              "nl": "Type bewegingsdetectie",
+              "de": "Art der Bewegungserkennung",
+              "fr": "Type de détection de mouvement",
+              "da": "Type af bevægelsesregistrering",
+              "es": "Tipo de detección de movimiento",
+              "it": "Tipo di rilevamento del movimento",
+              "no": "Type bevegelsesdeteksjon",
+              "sv": "Typ av rörelsedetektering",
+              "pl": "Typ wykrywania ruchu",
+              "ru": "Тип обнаружения движения",
+              "ko": "동작 감지 유형"
             },
             "values": [
               {
                 "id": "0",
                 "label": {
-                  "en": "Human Recognition"
+                  "en": "Human Recognition",
+                  "nl": "Persoonsherkenning",
+                  "de": "Personenidentifizierung",
+                  "fr": "Reconnaissance de personne",
+                  "da": "Persongenkendelse",
+                  "es": "Reconocimiento de personas",
+                  "it": "Riconoscimento di persone",
+                  "no": "Persongjenkjenning",
+                  "sv": "Personigenkänning",
+                  "pl": "Rozpoznawanie osób",
+                  "ru": "Распознавание людей",
+                  "ko": "사람 인식"
                 }
               },
               {
                 "id": "1",
                 "label": {
-                  "en": "Human Detection"
+                  "en": "Human Detection",
+                  "nl": "Persoonsdetectie",
+                  "de": "Personenerkennung",
+                  "fr": "Détection de personne",
+                  "da": "Personregistrering",
+                  "es": "Detección de personas",
+                  "it": "Rilevamento di persone",
+                  "no": "Persondeteksjon",
+                  "sv": "Persondetektering",
+                  "pl": "Wykrywanie osób",
+                  "ru": "Обнаружение людей",
+                  "ko": "사람 감지"
                 }
               },
               {
                 "id": "2",
                 "label": {
-                  "en": "Vehicle"
+                  "en": "Vehicle",
+                  "nl": "Voertuig",
+                  "de": "Fahrzeug",
+                  "fr": "Véhicule",
+                  "da": "Køretøj",
+                  "es": "Vehículo",
+                  "it": "Veicolo",
+                  "no": "Kjøretøy",
+                  "sv": "Fordon",
+                  "pl": "Pojazd",
+                  "ru": "Транспорт",
+                  "ko": "차량"
                 }
               },
               {
                 "id": "3",
                 "label": {
-                  "en": "Pet"
+                  "en": "Pet",
+                  "nl": "Huisdier",
+                  "de": "Haustier",
+                  "fr": "Animal",
+                  "da": "Kæledyr",
+                  "es": "Mascota",
+                  "it": "Animale",
+                  "no": "Kjæledyr",
+                  "sv": "Husdjur",
+                  "pl": "Zwierzę",
+                  "ru": "Питомец",
+                  "ko": "반려동물"
                 }
               },
               {
                 "id": "4",
                 "label": {
-                  "en": "All Other Motions"
+                  "en": "All Other Motions",
+                  "nl": "Alle andere bewegingen",
+                  "de": "Alle anderen Bewegungen",
+                  "fr": "Tous les autres mouvements",
+                  "da": "Alle andre bevægelser",
+                  "es": "Todos los demás movimientos",
+                  "it": "Tutti gli altri movimenti",
+                  "no": "Alle andre bevegelser",
+                  "sv": "Alla andra rörelser",
+                  "pl": "Wszystkie inne ruchy",
+                  "ru": "Все остальные движения",
+                  "ko": "기타 모든 동작"
                 }
               },
               {
                 "id": "5",
                 "label": {
-                  "en": "Human Only"
+                  "en": "Human Only",
+                  "nl": "Alleen mensen",
+                  "de": "Nur Personen",
+                  "fr": "Personnes uniquement",
+                  "da": "Kun personer",
+                  "es": "Solo personas",
+                  "it": "Solo persone",
+                  "no": "Kun personer",
+                  "sv": "Endast personer",
+                  "pl": "Tylko osoby",
+                  "ru": "Только люди",
+                  "ko": "사람만"
                 }
               },
               {
                 "id": "6",
                 "label": {
-                  "en": "All Motions"
+                  "en": "All Motions",
+                  "nl": "Alle bewegingen",
+                  "de": "Alle Bewegungen",
+                  "fr": "Tous les mouvements",
+                  "da": "Alle bevægelser",
+                  "es": "Todos los movimientos",
+                  "it": "Tutti i movimenti",
+                  "no": "Alle bevegelser",
+                  "sv": "Alla rörelser",
+                  "pl": "Wszystkie ruchy",
+                  "ru": "Все движения",
+                  "ko": "모든 동작"
                 }
               }
             ]
@@ -35953,10 +37559,32 @@
       {
         "id": "eufy_sensor_motion_motiondetectiontype_set_value",
         "title": {
-          "en": "Set Motion Detection Type"
+          "en": "Set Motion Detection Type",
+          "nl": "Type bewegingsdetectie instellen",
+          "de": "Art der Bewegungserkennung einstellen",
+          "fr": "Régler Type de détection de mouvement",
+          "da": "Indstil Type af bevægelsesregistrering",
+          "es": "Ajustar Tipo de detección de movimiento",
+          "it": "Imposta Tipo di rilevamento del movimento",
+          "no": "Still inn type bevegelsesdeteksjon",
+          "sv": "Ställ in Typ av rörelsedetektering",
+          "pl": "Ustaw Typ wykrywania ruchu",
+          "ru": "Задать Тип обнаружения движения",
+          "ko": "동작 감지 유형 설정"
         },
         "titleFormatted": {
-          "en": "Set Motion Detection Type to [[value]]"
+          "en": "Set Motion Detection Type to [[value]]",
+          "nl": "Type bewegingsdetectie instellen op [[value]]",
+          "de": "Art der Bewegungserkennung auf [[value]] einstellen",
+          "fr": "Régler Type de détection de mouvement sur [[value]]",
+          "da": "Indstil Type af bevægelsesregistrering til [[value]]",
+          "es": "Ajustar Tipo de detección de movimiento a [[value]]",
+          "it": "Imposta Tipo di rilevamento del movimento su [[value]]",
+          "no": "Still inn type bevegelsesdeteksjon til [[value]]",
+          "sv": "Ställ in Typ av rörelsedetektering på [[value]]",
+          "pl": "Ustaw Typ wykrywania ruchu na [[value]]",
+          "ru": "Задать Тип обнаружения движения: [[value]]",
+          "ko": "동작 감지 유형을(를) [[value]](으)로 설정"
         },
         "args": [
           {
@@ -35968,49 +37596,137 @@
             "name": "value",
             "type": "dropdown",
             "title": {
-              "en": "Motion Detection Type"
+              "en": "Motion Detection Type",
+              "nl": "Type bewegingsdetectie",
+              "de": "Art der Bewegungserkennung",
+              "fr": "Type de détection de mouvement",
+              "da": "Type af bevægelsesregistrering",
+              "es": "Tipo de detección de movimiento",
+              "it": "Tipo di rilevamento del movimento",
+              "no": "Type bevegelsesdeteksjon",
+              "sv": "Typ av rörelsedetektering",
+              "pl": "Typ wykrywania ruchu",
+              "ru": "Тип обнаружения движения",
+              "ko": "동작 감지 유형"
             },
             "values": [
               {
                 "id": "0",
                 "label": {
-                  "en": "Human Recognition"
+                  "en": "Human Recognition",
+                  "nl": "Persoonsherkenning",
+                  "de": "Personenidentifizierung",
+                  "fr": "Reconnaissance de personne",
+                  "da": "Persongenkendelse",
+                  "es": "Reconocimiento de personas",
+                  "it": "Riconoscimento di persone",
+                  "no": "Persongjenkjenning",
+                  "sv": "Personigenkänning",
+                  "pl": "Rozpoznawanie osób",
+                  "ru": "Распознавание людей",
+                  "ko": "사람 인식"
                 }
               },
               {
                 "id": "1",
                 "label": {
-                  "en": "Human Detection"
+                  "en": "Human Detection",
+                  "nl": "Persoonsdetectie",
+                  "de": "Personenerkennung",
+                  "fr": "Détection de personne",
+                  "da": "Personregistrering",
+                  "es": "Detección de personas",
+                  "it": "Rilevamento di persone",
+                  "no": "Persondeteksjon",
+                  "sv": "Persondetektering",
+                  "pl": "Wykrywanie osób",
+                  "ru": "Обнаружение людей",
+                  "ko": "사람 감지"
                 }
               },
               {
                 "id": "2",
                 "label": {
-                  "en": "Vehicle"
+                  "en": "Vehicle",
+                  "nl": "Voertuig",
+                  "de": "Fahrzeug",
+                  "fr": "Véhicule",
+                  "da": "Køretøj",
+                  "es": "Vehículo",
+                  "it": "Veicolo",
+                  "no": "Kjøretøy",
+                  "sv": "Fordon",
+                  "pl": "Pojazd",
+                  "ru": "Транспорт",
+                  "ko": "차량"
                 }
               },
               {
                 "id": "3",
                 "label": {
-                  "en": "Pet"
+                  "en": "Pet",
+                  "nl": "Huisdier",
+                  "de": "Haustier",
+                  "fr": "Animal",
+                  "da": "Kæledyr",
+                  "es": "Mascota",
+                  "it": "Animale",
+                  "no": "Kjæledyr",
+                  "sv": "Husdjur",
+                  "pl": "Zwierzę",
+                  "ru": "Питомец",
+                  "ko": "반려동물"
                 }
               },
               {
                 "id": "4",
                 "label": {
-                  "en": "All Other Motions"
+                  "en": "All Other Motions",
+                  "nl": "Alle andere bewegingen",
+                  "de": "Alle anderen Bewegungen",
+                  "fr": "Tous les autres mouvements",
+                  "da": "Alle andre bevægelser",
+                  "es": "Todos los demás movimientos",
+                  "it": "Tutti gli altri movimenti",
+                  "no": "Alle andre bevegelser",
+                  "sv": "Alla andra rörelser",
+                  "pl": "Wszystkie inne ruchy",
+                  "ru": "Все остальные движения",
+                  "ko": "기타 모든 동작"
                 }
               },
               {
                 "id": "5",
                 "label": {
-                  "en": "Human Only"
+                  "en": "Human Only",
+                  "nl": "Alleen mensen",
+                  "de": "Nur Personen",
+                  "fr": "Personnes uniquement",
+                  "da": "Kun personer",
+                  "es": "Solo personas",
+                  "it": "Solo persone",
+                  "no": "Kun personer",
+                  "sv": "Endast personer",
+                  "pl": "Tylko osoby",
+                  "ru": "Только люди",
+                  "ko": "사람만"
                 }
               },
               {
                 "id": "6",
                 "label": {
-                  "en": "All Motions"
+                  "en": "All Motions",
+                  "nl": "Alle bewegingen",
+                  "de": "Alle Bewegungen",
+                  "fr": "Tous les mouvements",
+                  "da": "Alle bevægelser",
+                  "es": "Todos los movimientos",
+                  "it": "Tutti i movimenti",
+                  "no": "Alle bevegelser",
+                  "sv": "Alla rörelser",
+                  "pl": "Wszystkie ruchy",
+                  "ru": "Все движения",
+                  "ko": "모든 동작"
                 }
               }
             ]
@@ -45531,7 +47247,18 @@
     "eufy_arming_armingworkingmode": {
       "type": "enum",
       "title": {
-        "en": "Arming Working Mode"
+        "en": "Arming Working Mode",
+        "nl": "Actieve beveiligingsmodus",
+        "de": "Aktiver Sicherheitsmodus",
+        "fr": "Mode de surveillance actif",
+        "da": "Aktiv vagttilstand",
+        "es": "Modo de vigilancia activo",
+        "it": "Modalità di sorveglianza attiva",
+        "no": "Aktiv vaktmodus",
+        "sv": "Aktivt bevakningsläge",
+        "pl": "Aktywny tryb ochrony",
+        "ru": "Действующий режим охраны",
+        "ko": "현재 경비 모드"
       },
       "getable": true,
       "setable": false,
@@ -45541,66 +47268,154 @@
         {
           "id": "0",
           "title": {
-            "en": "away"
+            "en": "Away",
+            "nl": "Afwezig",
+            "de": "Abwesend",
+            "fr": "Absent",
+            "da": "Ude",
+            "es": "Fuera",
+            "it": "Fuori casa",
+            "no": "Borte",
+            "sv": "Borta",
+            "pl": "Poza domem",
+            "ru": "Не дома",
+            "ko": "외출"
           }
         },
         {
           "id": "1",
           "title": {
-            "en": "home"
+            "en": "Home",
+            "nl": "Thuis",
+            "de": "Zu Hause",
+            "fr": "À la maison",
+            "da": "Hjemme",
+            "es": "En casa",
+            "it": "A casa",
+            "no": "Hjemme",
+            "sv": "Hemma",
+            "pl": "W domu",
+            "ru": "Дома",
+            "ko": "재실"
           }
         },
         {
           "id": "2",
           "title": {
-            "en": "schedule"
+            "en": "Schedule",
+            "nl": "Schema",
+            "de": "Zeitplan",
+            "fr": "Programmation",
+            "da": "Tidsplan",
+            "es": "Programación",
+            "it": "Pianificazione",
+            "no": "Tidsplan",
+            "sv": "Schema",
+            "pl": "Harmonogram",
+            "ru": "Расписание",
+            "ko": "예약"
           }
         },
         {
           "id": "3",
           "title": {
-            "en": "custom1"
+            "en": "Custom 1",
+            "nl": "Aangepast 1",
+            "de": "Benutzerdefiniert 1",
+            "fr": "Personnalisé 1",
+            "da": "Brugerdefineret 1",
+            "es": "Personalizado 1",
+            "it": "Personalizzato 1",
+            "no": "Egendefinert 1",
+            "sv": "Anpassad 1",
+            "pl": "Własny 1",
+            "ru": "Пользовательский 1",
+            "ko": "사용자 지정 1"
           }
         },
         {
           "id": "4",
           "title": {
-            "en": "custom2"
+            "en": "Custom 2",
+            "nl": "Aangepast 2",
+            "de": "Benutzerdefiniert 2",
+            "fr": "Personnalisé 2",
+            "da": "Brugerdefineret 2",
+            "es": "Personalizado 2",
+            "it": "Personalizzato 2",
+            "no": "Egendefinert 2",
+            "sv": "Anpassad 2",
+            "pl": "Własny 2",
+            "ru": "Пользовательский 2",
+            "ko": "사용자 지정 2"
           }
         },
         {
           "id": "5",
           "title": {
-            "en": "custom3"
+            "en": "Custom 3",
+            "nl": "Aangepast 3",
+            "de": "Benutzerdefiniert 3",
+            "fr": "Personnalisé 3",
+            "da": "Brugerdefineret 3",
+            "es": "Personalizado 3",
+            "it": "Personalizzato 3",
+            "no": "Egendefinert 3",
+            "sv": "Anpassad 3",
+            "pl": "Własny 3",
+            "ru": "Пользовательский 3",
+            "ko": "사용자 지정 3"
           }
         },
         {
           "id": "6",
           "title": {
-            "en": "off",
+            "en": "Off",
             "nl": "Uit",
-            "de": "aus",
-            "fr": "désactivé",
-            "da": "fra",
-            "es": "apagado",
-            "it": "spento",
-            "no": "av",
-            "sv": "av",
-            "pl": "wyłączone",
-            "ru": "выключено",
+            "de": "Aus",
+            "fr": "Désactivé",
+            "da": "Fra",
+            "es": "Apagado",
+            "it": "Spento",
+            "no": "Av",
+            "sv": "Av",
+            "pl": "Wyłączone",
+            "ru": "Выключено",
             "ko": "꺼짐"
           }
         },
         {
           "id": "47",
           "title": {
-            "en": "geo"
+            "en": "Geo",
+            "nl": "Locatie",
+            "de": "Standort",
+            "fr": "Position",
+            "da": "Position",
+            "es": "Ubicación",
+            "it": "Posizione",
+            "no": "Posisjon",
+            "sv": "Plats",
+            "pl": "Lokalizacja",
+            "ru": "Геопозиция",
+            "ko": "위치"
           }
         },
         {
           "id": "63",
           "title": {
-            "en": "disarmed"
+            "en": "Disarmed",
+            "nl": "Uitgeschakeld",
+            "de": "Deaktiviert",
+            "fr": "Désarmé",
+            "da": "Slået fra",
+            "es": "Desactivado",
+            "it": "Disattivato",
+            "no": "Avslått",
+            "sv": "Avstängt",
+            "pl": "Wyłączony",
+            "ru": "Снято с охраны",
+            "ko": "해제됨"
           }
         }
       ],
@@ -54078,7 +55893,18 @@
     "eufy_motion_motiondetectiontype": {
       "type": "enum",
       "title": {
-        "en": "Motion Detection Type"
+        "en": "Motion Detection Type",
+        "nl": "Type bewegingsdetectie",
+        "de": "Art der Bewegungserkennung",
+        "fr": "Type de détection de mouvement",
+        "da": "Type af bevægelsesregistrering",
+        "es": "Tipo de detección de movimiento",
+        "it": "Tipo di rilevamento del movimento",
+        "no": "Type bevegelsesdeteksjon",
+        "sv": "Typ av rörelsedetektering",
+        "pl": "Typ wykrywania ruchu",
+        "ru": "Тип обнаружения движения",
+        "ko": "동작 감지 유형"
       },
       "getable": true,
       "setable": true,
@@ -54088,43 +55914,120 @@
         {
           "id": "0",
           "title": {
-            "en": "Human Recognition"
+            "en": "Human Recognition",
+            "nl": "Persoonsherkenning",
+            "de": "Personenidentifizierung",
+            "fr": "Reconnaissance de personne",
+            "da": "Persongenkendelse",
+            "es": "Reconocimiento de personas",
+            "it": "Riconoscimento di persone",
+            "no": "Persongjenkjenning",
+            "sv": "Personigenkänning",
+            "pl": "Rozpoznawanie osób",
+            "ru": "Распознавание людей",
+            "ko": "사람 인식"
           }
         },
         {
           "id": "1",
           "title": {
-            "en": "Human Detection"
+            "en": "Human Detection",
+            "nl": "Persoonsdetectie",
+            "de": "Personenerkennung",
+            "fr": "Détection de personne",
+            "da": "Personregistrering",
+            "es": "Detección de personas",
+            "it": "Rilevamento di persone",
+            "no": "Persondeteksjon",
+            "sv": "Persondetektering",
+            "pl": "Wykrywanie osób",
+            "ru": "Обнаружение людей",
+            "ko": "사람 감지"
           }
         },
         {
           "id": "2",
           "title": {
-            "en": "Vehicle"
+            "en": "Vehicle",
+            "nl": "Voertuig",
+            "de": "Fahrzeug",
+            "fr": "Véhicule",
+            "da": "Køretøj",
+            "es": "Vehículo",
+            "it": "Veicolo",
+            "no": "Kjøretøy",
+            "sv": "Fordon",
+            "pl": "Pojazd",
+            "ru": "Транспорт",
+            "ko": "차량"
           }
         },
         {
           "id": "3",
           "title": {
-            "en": "Pet"
+            "en": "Pet",
+            "nl": "Huisdier",
+            "de": "Haustier",
+            "fr": "Animal",
+            "da": "Kæledyr",
+            "es": "Mascota",
+            "it": "Animale",
+            "no": "Kjæledyr",
+            "sv": "Husdjur",
+            "pl": "Zwierzę",
+            "ru": "Питомец",
+            "ko": "반려동물"
           }
         },
         {
           "id": "4",
           "title": {
-            "en": "All Other Motions"
+            "en": "All Other Motions",
+            "nl": "Alle andere bewegingen",
+            "de": "Alle anderen Bewegungen",
+            "fr": "Tous les autres mouvements",
+            "da": "Alle andre bevægelser",
+            "es": "Todos los demás movimientos",
+            "it": "Tutti gli altri movimenti",
+            "no": "Alle andre bevegelser",
+            "sv": "Alla andra rörelser",
+            "pl": "Wszystkie inne ruchy",
+            "ru": "Все остальные движения",
+            "ko": "기타 모든 동작"
           }
         },
         {
           "id": "5",
           "title": {
-            "en": "Human Only"
+            "en": "Human Only",
+            "nl": "Alleen mensen",
+            "de": "Nur Personen",
+            "fr": "Personnes uniquement",
+            "da": "Kun personer",
+            "es": "Solo personas",
+            "it": "Solo persone",
+            "no": "Kun personer",
+            "sv": "Endast personer",
+            "pl": "Tylko osoby",
+            "ru": "Только люди",
+            "ko": "사람만"
           }
         },
         {
           "id": "6",
           "title": {
-            "en": "All Motions"
+            "en": "All Motions",
+            "nl": "Alle bewegingen",
+            "de": "Alle Bewegungen",
+            "fr": "Tous les mouvements",
+            "da": "Alle bevægelser",
+            "es": "Todos los movimientos",
+            "it": "Tutti i movimenti",
+            "no": "Alle bevegelser",
+            "sv": "Alla rörelser",
+            "pl": "Wszystkie ruchy",
+            "ru": "Все движения",
+            "ko": "모든 동작"
           }
         }
       ],
@@ -54133,7 +56036,18 @@
     "eufy_motion_motiondetectiontype_0_1_2_3_4": {
       "type": "enum",
       "title": {
-        "en": "Motion Detection Type"
+        "en": "Motion Detection Type",
+        "nl": "Type bewegingsdetectie",
+        "de": "Art der Bewegungserkennung",
+        "fr": "Type de détection de mouvement",
+        "da": "Type af bevægelsesregistrering",
+        "es": "Tipo de detección de movimiento",
+        "it": "Tipo di rilevamento del movimento",
+        "no": "Type bevegelsesdeteksjon",
+        "sv": "Typ av rörelsedetektering",
+        "pl": "Typ wykrywania ruchu",
+        "ru": "Тип обнаружения движения",
+        "ko": "동작 감지 유형"
       },
       "getable": true,
       "setable": true,
@@ -54143,31 +56057,86 @@
         {
           "id": "0",
           "title": {
-            "en": "Human Recognition"
+            "en": "Human Recognition",
+            "nl": "Persoonsherkenning",
+            "de": "Personenidentifizierung",
+            "fr": "Reconnaissance de personne",
+            "da": "Persongenkendelse",
+            "es": "Reconocimiento de personas",
+            "it": "Riconoscimento di persone",
+            "no": "Persongjenkjenning",
+            "sv": "Personigenkänning",
+            "pl": "Rozpoznawanie osób",
+            "ru": "Распознавание людей",
+            "ko": "사람 인식"
           }
         },
         {
           "id": "1",
           "title": {
-            "en": "Human Detection"
+            "en": "Human Detection",
+            "nl": "Persoonsdetectie",
+            "de": "Personenerkennung",
+            "fr": "Détection de personne",
+            "da": "Personregistrering",
+            "es": "Detección de personas",
+            "it": "Rilevamento di persone",
+            "no": "Persondeteksjon",
+            "sv": "Persondetektering",
+            "pl": "Wykrywanie osób",
+            "ru": "Обнаружение людей",
+            "ko": "사람 감지"
           }
         },
         {
           "id": "2",
           "title": {
-            "en": "Vehicle"
+            "en": "Vehicle",
+            "nl": "Voertuig",
+            "de": "Fahrzeug",
+            "fr": "Véhicule",
+            "da": "Køretøj",
+            "es": "Vehículo",
+            "it": "Veicolo",
+            "no": "Kjøretøy",
+            "sv": "Fordon",
+            "pl": "Pojazd",
+            "ru": "Транспорт",
+            "ko": "차량"
           }
         },
         {
           "id": "3",
           "title": {
-            "en": "Pet"
+            "en": "Pet",
+            "nl": "Huisdier",
+            "de": "Haustier",
+            "fr": "Animal",
+            "da": "Kæledyr",
+            "es": "Mascota",
+            "it": "Animale",
+            "no": "Kjæledyr",
+            "sv": "Husdjur",
+            "pl": "Zwierzę",
+            "ru": "Питомец",
+            "ko": "반려동물"
           }
         },
         {
           "id": "4",
           "title": {
-            "en": "All Other Motions"
+            "en": "All Other Motions",
+            "nl": "Alle andere bewegingen",
+            "de": "Alle anderen Bewegungen",
+            "fr": "Tous les autres mouvements",
+            "da": "Alle andre bevægelser",
+            "es": "Todos los demás movimientos",
+            "it": "Tutti gli altri movimenti",
+            "no": "Alle andre bevegelser",
+            "sv": "Alla andra rörelser",
+            "pl": "Wszystkie inne ruchy",
+            "ru": "Все остальные движения",
+            "ko": "기타 모든 동작"
           }
         }
       ],
@@ -54176,7 +56145,18 @@
     "eufy_motion_motiondetectiontype_1_2_3_4": {
       "type": "enum",
       "title": {
-        "en": "Motion Detection Type"
+        "en": "Motion Detection Type",
+        "nl": "Type bewegingsdetectie",
+        "de": "Art der Bewegungserkennung",
+        "fr": "Type de détection de mouvement",
+        "da": "Type af bevægelsesregistrering",
+        "es": "Tipo de detección de movimiento",
+        "it": "Tipo di rilevamento del movimento",
+        "no": "Type bevegelsesdeteksjon",
+        "sv": "Typ av rörelsedetektering",
+        "pl": "Typ wykrywania ruchu",
+        "ru": "Тип обнаружения движения",
+        "ko": "동작 감지 유형"
       },
       "getable": true,
       "setable": true,
@@ -54186,25 +56166,69 @@
         {
           "id": "1",
           "title": {
-            "en": "Human Detection"
+            "en": "Human Detection",
+            "nl": "Persoonsdetectie",
+            "de": "Personenerkennung",
+            "fr": "Détection de personne",
+            "da": "Personregistrering",
+            "es": "Detección de personas",
+            "it": "Rilevamento di persone",
+            "no": "Persondeteksjon",
+            "sv": "Persondetektering",
+            "pl": "Wykrywanie osób",
+            "ru": "Обнаружение людей",
+            "ko": "사람 감지"
           }
         },
         {
           "id": "2",
           "title": {
-            "en": "Vehicle"
+            "en": "Vehicle",
+            "nl": "Voertuig",
+            "de": "Fahrzeug",
+            "fr": "Véhicule",
+            "da": "Køretøj",
+            "es": "Vehículo",
+            "it": "Veicolo",
+            "no": "Kjøretøy",
+            "sv": "Fordon",
+            "pl": "Pojazd",
+            "ru": "Транспорт",
+            "ko": "차량"
           }
         },
         {
           "id": "3",
           "title": {
-            "en": "Pet"
+            "en": "Pet",
+            "nl": "Huisdier",
+            "de": "Haustier",
+            "fr": "Animal",
+            "da": "Kæledyr",
+            "es": "Mascota",
+            "it": "Animale",
+            "no": "Kjæledyr",
+            "sv": "Husdjur",
+            "pl": "Zwierzę",
+            "ru": "Питомец",
+            "ko": "반려동물"
           }
         },
         {
           "id": "4",
           "title": {
-            "en": "All Other Motions"
+            "en": "All Other Motions",
+            "nl": "Alle andere bewegingen",
+            "de": "Alle anderen Bewegungen",
+            "fr": "Tous les autres mouvements",
+            "da": "Alle andre bevægelser",
+            "es": "Todos los demás movimientos",
+            "it": "Tutti gli altri movimenti",
+            "no": "Alle andre bevegelser",
+            "sv": "Alla andra rörelser",
+            "pl": "Wszystkie inne ruchy",
+            "ru": "Все остальные движения",
+            "ko": "기타 모든 동작"
           }
         }
       ],
@@ -54213,7 +56237,18 @@
     "eufy_motion_motiondetectiontype_1_2_4": {
       "type": "enum",
       "title": {
-        "en": "Motion Detection Type"
+        "en": "Motion Detection Type",
+        "nl": "Type bewegingsdetectie",
+        "de": "Art der Bewegungserkennung",
+        "fr": "Type de détection de mouvement",
+        "da": "Type af bevægelsesregistrering",
+        "es": "Tipo de detección de movimiento",
+        "it": "Tipo di rilevamento del movimento",
+        "no": "Type bevegelsesdeteksjon",
+        "sv": "Typ av rörelsedetektering",
+        "pl": "Typ wykrywania ruchu",
+        "ru": "Тип обнаружения движения",
+        "ko": "동작 감지 유형"
       },
       "getable": true,
       "setable": true,
@@ -54223,19 +56258,52 @@
         {
           "id": "1",
           "title": {
-            "en": "Human"
+            "en": "Human",
+            "nl": "Mens",
+            "de": "Person",
+            "fr": "Personne",
+            "da": "Person",
+            "es": "Persona",
+            "it": "Persona",
+            "no": "Person",
+            "sv": "Person",
+            "pl": "Osoba",
+            "ru": "Человек",
+            "ko": "사람"
           }
         },
         {
           "id": "2",
           "title": {
-            "en": "Vehicle"
+            "en": "Vehicle",
+            "nl": "Voertuig",
+            "de": "Fahrzeug",
+            "fr": "Véhicule",
+            "da": "Køretøj",
+            "es": "Vehículo",
+            "it": "Veicolo",
+            "no": "Kjøretøy",
+            "sv": "Fordon",
+            "pl": "Pojazd",
+            "ru": "Транспорт",
+            "ko": "차량"
           }
         },
         {
           "id": "4",
           "title": {
-            "en": "All Other Motions"
+            "en": "All Other Motions",
+            "nl": "Alle andere bewegingen",
+            "de": "Alle anderen Bewegungen",
+            "fr": "Tous les autres mouvements",
+            "da": "Alle andre bevægelser",
+            "es": "Todos los demás movimientos",
+            "it": "Tutti gli altri movimenti",
+            "no": "Alle andre bevegelser",
+            "sv": "Alla andra rörelser",
+            "pl": "Wszystkie inne ruchy",
+            "ru": "Все остальные движения",
+            "ko": "기타 모든 동작"
           }
         }
       ],
@@ -54244,7 +56312,18 @@
     "eufy_motion_motiondetectiontype_1_3_4": {
       "type": "enum",
       "title": {
-        "en": "Motion Detection Type"
+        "en": "Motion Detection Type",
+        "nl": "Type bewegingsdetectie",
+        "de": "Art der Bewegungserkennung",
+        "fr": "Type de détection de mouvement",
+        "da": "Type af bevægelsesregistrering",
+        "es": "Tipo de detección de movimiento",
+        "it": "Tipo di rilevamento del movimento",
+        "no": "Type bevegelsesdeteksjon",
+        "sv": "Typ av rörelsedetektering",
+        "pl": "Typ wykrywania ruchu",
+        "ru": "Тип обнаружения движения",
+        "ko": "동작 감지 유형"
       },
       "getable": true,
       "setable": true,
@@ -54254,19 +56333,52 @@
         {
           "id": "1",
           "title": {
-            "en": "Human Detection"
+            "en": "Human Detection",
+            "nl": "Persoonsdetectie",
+            "de": "Personenerkennung",
+            "fr": "Détection de personne",
+            "da": "Personregistrering",
+            "es": "Detección de personas",
+            "it": "Rilevamento di persone",
+            "no": "Persondeteksjon",
+            "sv": "Persondetektering",
+            "pl": "Wykrywanie osób",
+            "ru": "Обнаружение людей",
+            "ko": "사람 감지"
           }
         },
         {
           "id": "3",
           "title": {
-            "en": "Pet"
+            "en": "Pet",
+            "nl": "Huisdier",
+            "de": "Haustier",
+            "fr": "Animal",
+            "da": "Kæledyr",
+            "es": "Mascota",
+            "it": "Animale",
+            "no": "Kjæledyr",
+            "sv": "Husdjur",
+            "pl": "Zwierzę",
+            "ru": "Питомец",
+            "ko": "반려동물"
           }
         },
         {
           "id": "4",
           "title": {
-            "en": "All Other Motions"
+            "en": "All Other Motions",
+            "nl": "Alle andere bewegingen",
+            "de": "Alle anderen Bewegungen",
+            "fr": "Tous les autres mouvements",
+            "da": "Alle andre bevægelser",
+            "es": "Todos los demás movimientos",
+            "it": "Tutti gli altri movimenti",
+            "no": "Alle andre bevegelser",
+            "sv": "Alla andra rörelser",
+            "pl": "Wszystkie inne ruchy",
+            "ru": "Все остальные движения",
+            "ko": "기타 모든 동작"
           }
         }
       ],
@@ -54275,7 +56387,18 @@
     "eufy_motion_motiondetectiontype_1_4": {
       "type": "enum",
       "title": {
-        "en": "Motion Detection Type"
+        "en": "Motion Detection Type",
+        "nl": "Type bewegingsdetectie",
+        "de": "Art der Bewegungserkennung",
+        "fr": "Type de détection de mouvement",
+        "da": "Type af bevægelsesregistrering",
+        "es": "Tipo de detección de movimiento",
+        "it": "Tipo di rilevamento del movimento",
+        "no": "Type bevegelsesdeteksjon",
+        "sv": "Typ av rörelsedetektering",
+        "pl": "Typ wykrywania ruchu",
+        "ru": "Тип обнаружения движения",
+        "ko": "동작 감지 유형"
       },
       "getable": true,
       "setable": true,
@@ -54285,13 +56408,35 @@
         {
           "id": "1",
           "title": {
-            "en": "Human Detection"
+            "en": "Human Detection",
+            "nl": "Persoonsdetectie",
+            "de": "Personenerkennung",
+            "fr": "Détection de personne",
+            "da": "Personregistrering",
+            "es": "Detección de personas",
+            "it": "Rilevamento di persone",
+            "no": "Persondeteksjon",
+            "sv": "Persondetektering",
+            "pl": "Wykrywanie osób",
+            "ru": "Обнаружение людей",
+            "ko": "사람 감지"
           }
         },
         {
           "id": "4",
           "title": {
-            "en": "All Other Motions"
+            "en": "All Other Motions",
+            "nl": "Alle andere bewegingen",
+            "de": "Alle anderen Bewegungen",
+            "fr": "Tous les autres mouvements",
+            "da": "Alle andre bevægelser",
+            "es": "Todos los demás movimientos",
+            "it": "Tutti gli altri movimenti",
+            "no": "Alle andre bevegelser",
+            "sv": "Alla andra rörelser",
+            "pl": "Wszystkie inne ruchy",
+            "ru": "Все остальные движения",
+            "ko": "기타 모든 동작"
           }
         }
       ],
@@ -54300,7 +56445,18 @@
     "eufy_motion_motiondetectiontype_5_6": {
       "type": "enum",
       "title": {
-        "en": "Motion Detection Type"
+        "en": "Motion Detection Type",
+        "nl": "Type bewegingsdetectie",
+        "de": "Art der Bewegungserkennung",
+        "fr": "Type de détection de mouvement",
+        "da": "Type af bevægelsesregistrering",
+        "es": "Tipo de detección de movimiento",
+        "it": "Tipo di rilevamento del movimento",
+        "no": "Type bevegelsesdeteksjon",
+        "sv": "Typ av rörelsedetektering",
+        "pl": "Typ wykrywania ruchu",
+        "ru": "Тип обнаружения движения",
+        "ko": "동작 감지 유형"
       },
       "getable": true,
       "setable": true,
@@ -54310,13 +56466,35 @@
         {
           "id": "5",
           "title": {
-            "en": "Human Only"
+            "en": "Human Only",
+            "nl": "Alleen mensen",
+            "de": "Nur Personen",
+            "fr": "Personnes uniquement",
+            "da": "Kun personer",
+            "es": "Solo personas",
+            "it": "Solo persone",
+            "no": "Kun personer",
+            "sv": "Endast personer",
+            "pl": "Tylko osoby",
+            "ru": "Только люди",
+            "ko": "사람만"
           }
         },
         {
           "id": "6",
           "title": {
-            "en": "All Motions"
+            "en": "All Motions",
+            "nl": "Alle bewegingen",
+            "de": "Alle Bewegungen",
+            "fr": "Tous les mouvements",
+            "da": "Alle bevægelser",
+            "es": "Todos los movimientos",
+            "it": "Tutti i movimenti",
+            "no": "Alle bevegelser",
+            "sv": "Alla rörelser",
+            "pl": "Wszystkie ruchy",
+            "ru": "Все движения",
+            "ko": "모든 동작"
           }
         }
       ],

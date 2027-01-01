@@ -128,6 +128,9 @@ test('one SET card sets the guard mode, and it is the only one', () => {
     'Away', 'Home', 'Schedule', 'Custom 1', 'Custom 2', 'Custom 3', 'Off', 'Geo', 'Disarmed',
   ]);
   assert.ok(card!.conditionId && card!.triggerId);
+  // The mode in effect is named the same way, not by the SDK's bare identifiers.
+  const inEffect = valueCapabilitiesForTile('station').find((v) => v.capabilityId === 'eufy_arming_armingworkingmode');
+  assert.deepEqual(inEffect?.values?.map((v) => v.label), card!.values?.map((v) => v.label));
   // And nothing on the station tile carries a `homealarm_state` card any more.
   assert.equal(valueCapabilitiesForTile('station').find((v) => v.capabilityId === 'homealarm_state'), undefined);
 });
