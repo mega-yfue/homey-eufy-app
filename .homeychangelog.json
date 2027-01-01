@@ -384,5 +384,8 @@
   },
   "0.32.0": {
     "en": "New \"detected person's name contains\" condition, dashboard widgets in Homey's language, and doorbells report a recognised person as a person detected. Live video remembers each camera's codec per route and names it correctly over the relay, a doorbell keeps its battery level, a wired doorbell counts as mains-powered, and a T8214C is supported. Docs: https://mega-yfue.github.io/homey-eufy-docs"
+  },
+  "0.33.0": {
+    "en": "Stations show the guard mode in effect, cameras can be set to detect humans only or all motions, sensors show their battery level, and twenty more models have their own icon. Motion pushes tell a person, vehicle or animal from plain motion, a refused write now shows as an error, Tuya robots report what they are doing, classic Wi-Fi locks confirm their commands properly, and the 2016-2019 Homey Pro is supported without live video. Docs: https://mega-yfue.github.io/homey-eufy-docs"
   }
 }
