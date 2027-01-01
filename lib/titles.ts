@@ -76,9 +76,12 @@ const GUARD_MODE_LABELS: Readonly<Record<string, string>> = {
   custom3: 'Custom 3', off: 'Off', geo: 'Geo', disarmed: 'Disarmed',
 };
 
-/** The label for one value of an SDK enum: the guard mode's by hand, else the SDK's own. */
+/** The properties that hold a guard mode: the one set, and the one in effect under a schedule or geofence. */
+const GUARD_MODE_PROPERTIES: ReadonlySet<string> = new Set(['armingMode', 'armingWorkingMode']);
+
+/** The label for one value of an SDK enum: the guard modes' by hand, else the SDK's own. */
 export function enumLabel(capability: string, property: string, label: string): string {
-  return (capability === 'arming' && property === 'armingMode' && GUARD_MODE_LABELS[label]) || label;
+  return (capability === 'arming' && GUARD_MODE_PROPERTIES.has(property) && GUARD_MODE_LABELS[label]) || label;
 }
 
 /** `nightVision` → `Night Vision`; `rssi` → `RSSI`. */
