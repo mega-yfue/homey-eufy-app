@@ -119,6 +119,9 @@ import { WriteHold } from './write-hold.js';
  */
 const OPERATION_TIMEOUT_MS = 20_000;
 
+/** How long a detected person's name stands against a push that names nobody: the pushes of one visit, not the next. */
+const PERSON_HOLD_MS = 10_000;
+
 /** The station's guard-mode capability, written through {@link EufyDeviceBase.writeHouseMode}. */
 const GUARD_MODE_ID = customIdFor(...(HOUSE_MODE_KEY.split('.') as [string, string]));
 
@@ -2325,6 +2328,9 @@ export class EufyDeviceBase extends Homey.Device {
   /** The name on the last person detection whose cards fired; empty when the camera did not recognise them. */
   private lastPerson = '';
 
+  /** When {@link lastPerson} was last given a name. */
+  private lastPersonMs = 0;
+
   /** A raw push arrived. See {@link seen}. */
   async onEufyPush(push: unknown): Promise<void> {
     const keys = new Set<string>();
@@ -2427,8 +2433,8 @@ export class EufyDeviceBase extends Homey.Device {
 
     const tokens = await this.tokensFor(event, seen);
     if (isDetection(event)) await this.awaitTriggerImage();
-    // Set as the cards fire, so their Flows ask about this detection. A stranger clears the name.
-    if (event === 'personDetected' || event === 'strangerDetected') this.lastPerson = String(tokens[PERSON_TOKEN] ?? '');
+    // Set as the cards fire, so their Flows ask about this detection.
+    if (event === 'personDetected' || event === 'strangerDetected') this.notePerson(event, String(tokens[PERSON_TOKEN] ?? ''));
     if (specific) await fire(triggerIdFor(tile, event), tokens);
     // The narrowed cards, with the same tokens as the event's own: a client trigger is that event
     // seen through a distinction the semantic name does not carry, not a different occasion.
@@ -2437,6 +2443,20 @@ export class EufyDeviceBase extends Homey.Device {
     // declare is at best ignored and at worst a rejected trigger. The name is the one the detection is
     // PRESENTED as, so a Flow comparing the token against a kind sees what its card is called.
     if (generic) await fire(anyDetectionIdFor(tile), { type: presentedDetection(event) });
+  }
+
+  /**
+   * Hold who was detected, for the condition cards that ask.
+   *
+   * One visit can bring several pushes: a doorbell names the person in one and sends another beside it
+   * that names nobody. Both are `personDetected`, and Homey asks the condition after the second has
+   * arrived, so a nameless one leaves a name younger than {@link PERSON_HOLD_MS} standing. A reported
+   * stranger clears it at once.
+   */
+  private notePerson(event: string, name: string): void {
+    if (!name && event === 'personDetected' && Date.now() - this.lastPersonMs < PERSON_HOLD_MS) return;
+    this.lastPerson = name;
+    if (name) this.lastPersonMs = Date.now();
   }
 
   /**

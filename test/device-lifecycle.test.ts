@@ -1029,3 +1029,38 @@ test('a light with white channels writes its temperature through them, and keeps
   expect(callBound).toHaveBeenLastCalledWith('smart_light', 'setColor', [{ red: 255, green: 0, blue: 0 }]);
   expect(held.light_mode).toBe('color');
 });
+
+test('a push that names nobody does not erase the name a push beside it gave', async () => {
+  const { EufyCameraDevice } = await import('../lib/camera-device.js');
+  vi.useFakeTimers();
+  try {
+    const device = new EufyCameraDevice() as unknown as {
+      fireTriggers(event: string, payload: unknown, seen: unknown): Promise<void>;
+      runClientCondition(question: string, values: unknown): Promise<boolean>;
+    };
+    Object.assign(device, {
+      getSetting: () => undefined,
+      homey: {
+        app: { faces: { nameFor: async (claim?: { name?: string }) => claim?.name, noteUnclaimedPush: () => undefined } },
+        flow: { getDeviceTriggerCard: () => ({ trigger: async () => undefined }) },
+      },
+    });
+    Object.defineProperty(device, 'tile', { value: 'doorbell' });
+    const alex = () => device.runClientCondition('detectedPersonContains', { person: 'alex' });
+    const named = { claim: { ids: [], name: 'Alex glasses' } };
+
+    await device.fireTriggers('personDetected', {}, named);
+    await device.fireTriggers('personDetected', {}, {});
+    expect(await alex(), 'the nameless push of the same visit').toBe(true);
+
+    await vi.advanceTimersByTimeAsync(11_000);
+    await device.fireTriggers('personDetected', {}, {});
+    expect(await alex(), 'a later person nobody recognised').toBe(false);
+
+    await device.fireTriggers('personDetected', {}, named);
+    await device.fireTriggers('strangerDetected', {}, {});
+    expect(await alex(), 'a reported stranger').toBe(false);
+  } finally {
+    vi.useRealTimers();
+  }
+});
