@@ -42,6 +42,10 @@ If one person has several face profiles, such as "Alex" and "Alex glasses", use 
 detected person's name contains** instead. Entering `Alex` matches both, and capitals don't matter. It
 matches any name with that text in it, so `Alex` also matches "Alexandra".
 
+One visit can bring two detections: one with the name and one without. Both start _A person was detected_,
+so both conditions keep the name for 10 seconds. Use _A known person was detected_ to start a Flow only on
+the detection that carries a name.
+
 _An unrecognised person was detected_ fires only when eufy itself reports a stranger. Some cameras and
 doorbells report a face they don't know as just a person, and then only _A person was detected_ fires.
 
